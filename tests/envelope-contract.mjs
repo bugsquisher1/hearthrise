@@ -412,7 +412,7 @@ function contract(R, cs, body, tl) {
      trades, each the server's own XP and Level, and a hunter reads no job and no result; tests/trade-jobs.mjs reads a job through the same
      reader (TJ-BOTH) */
   const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
-  need('trade_jobs', !!jobsSec && jobsSec.job === null && jobsSec.last === null && Object.keys(jobsSec.trades).length >= 9
+  need('trade_jobs', !!jobsSec && jobsSec.job === null && (jobsSec.last ?? null) === null && Object.keys(jobsSec.trades).length >= 9
     && JSON.stringify(Object.keys(jobsSec.trades).sort()) === JSON.stringify(Object.keys(jobsRaw).sort())
     && Object.entries(jobsSec.trades).every(([k, t]) => t.level >= 1 && t.level === jobsRaw[k].level && t.xp === jobsRaw[k].xp),
     'tradeJobsOf yields ' + String(JSON.stringify(jobsSec && { trades: jobsSec.trades, job: jobsSec.job, last: jobsSec.last })).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));

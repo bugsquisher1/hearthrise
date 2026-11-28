@@ -23,7 +23,7 @@ export const SHOP_TEXT = Object.freeze({
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',
-  /* What a seed still needs before it can be planted: the hero's Farming and the account's plot tier, from the server. */
+  /* What a seed still needs before it can be planted: the company's Farming and the account's plot tier, from the server. */
   seed_needs_farming: 'Needs Farming {level} to plant',
   seed_needs_tier: 'Needs plot tier {tier} to plant',
   seed_needs_both: 'Requires Farming {level} and plot tier {tier}',

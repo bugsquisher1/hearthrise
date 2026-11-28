@@ -29,7 +29,7 @@ export const FARM_TEXT = Object.freeze({
   refused_nothing_to_tend: 'Nothing to tend',
 
   /* The window's frame. */
-  shared: 'Shared land: each hero keeps their own crop and Farming XP',
+  shared: 'Shared land: each hero keeps their own crop · One Farming Level for all heroes',
   plots_aria: 'Plots',
   loading: 'Loading the farm…',
   open_shop: 'Open Shop',

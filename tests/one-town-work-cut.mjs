@@ -14,6 +14,12 @@
 //
 //   OTW-TAKE      hr_apply's craft window (as hr_engine): a hearth run's fuel leaves the bag, then Storage; any other spent line, and a
 //                 cut bench's input, leaves the bag only and is refused from Storage with nothing moved; `bench_tax` is no delta key
+//   OTW-GOLD      A TOWN WINDOW MOVES NO GOLD (town_window_gold, 2027-02-19-bench-tax.sql's refusal by its own name). Window open (hr_apply
+//                 as hr_engine) and browser closed (hr_tick_settle): a credit or a debit on a hearth, gather, idle or sessionless combat
+//                 window, or the crew's, under any journal kind, moves nothing and frees its key; the hunt settle's coin, a claim and a
+//                 job's fee still move, and a craft row's gold files as town_work, never as the tax that is gone
+//   OTW-RETRY     every staged file before 1079 that restates, patches or reads what 1079 restated or dropped, applied ALONE at the chain
+//                 end: it refuses, or each of 1079's bodies is left byte for byte, nothing dropped is back and nothing names it
 //   OTW-STRANDED  §0 refuses the apply, naming the table, for an unknown item in each of the seven places one is held, and deletes none
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
@@ -23,7 +29,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bootReplay, ROOT } from './schema-replay.mjs';
+import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 
 const FILE = '1079-one-town-work-cut.sql';
@@ -78,6 +84,139 @@ const ARMS = {
     if (!c || c.error !== 'insufficient_item' || js(await held('shrimp')) !== '[0,4]') p.push('a cut bench took its input from Storage: ' + js(c) + ', shrimp ' + js(await held('shrimp')));
     const d = await craft('fuel_pithwood', { pithwood: -1 }, { bench_tax: { crafts: 1 } });
     if (!d || d.error !== 'unknown_delta_key') p.push('a bench_tax key answered ' + js(d));
+    return p;
+  },
+
+  async 'OTW-GOLD'(db, text, t) {
+    const p = [];
+    let n = 0;
+    const nextKey = () => '000000c0-0000-4000-a000-' + String(107956000000 + (++n)).padStart(12, '0');
+    const node = await t.one("select activity_id from public.hr_activities where kind = 'gather' order by 1 limit 1") || 'mine_copper';
+    const foe = await t.one("select activity_id from public.hr_activities where kind = 'combat' order by 1 limit 1");
+    const at = async (kind, id) => {
+      await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [U, 'pithwood']);
+      await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [U, 'pithwood']);
+      await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'pithwood', 5)", [U]);
+      await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'pithwood', 5)", [U]);
+      await db.query("insert into public.account_wallet as w (user_id, gold) values ($1, 1000) on conflict (user_id) do update set gold = 1000", [U]);
+      await db.query("update public.player_state set active_kind = $2, active_id = $3, active_since = now() - interval '2 minutes', accrued_to = now() - interval '2 minutes', work_day = null, work_ms = 0 where user_id = $1 and slot = 0", [U, kind, id]);
+      await db.query('delete from public.hr_rate_counters');
+    };
+    const face = async () => js((await db.query(`select (select gold::text from public.account_wallet where user_id = $1) as purse, (select version::text from public.player_state where user_id = $1 and slot = 0) as v,
+      (select coalesce(sum(qty), 0)::text from public.player_inventory where user_id = $1 and item_id = 'pithwood') as bag, (select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = 'pithwood') as sto,
+      (select count(*)::text from public.player_ledger where user_id = $1) as rows`, [U])).rows[0]);
+    const apply = async (delta, key, session = '') => {
+      const v = await t.one('select version::text from public.player_state where user_id = $1 and slot = 0', [U]);
+      await db.query("select set_config('hr.hunt_session', $1, true)", [session]);
+      await db.exec('set role hr_engine');
+      try { return await t.one('select public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid, $4::jsonb)', [U, v, key, JSON.stringify(delta)]); }
+      finally { await db.exec('reset role'); await db.query("select set_config('hr.hunt_session', '', true)"); }
+    };
+    const held = (key) => t.one('select count(*)::int from public.player_intents where user_id = $1 and intent_id = $2', [U, key]);
+    const now = () => new Date().toISOString();
+    const win = (gold, kind = 'craft', items = { pithwood: -1 }) => ({ accrued_to: now(), gold, items, journal: { kind, intent: kind === 'craft' ? 'accrue' : 'x' } });
+    const refused = async (what, delta, session = '') => {
+      const key = nextKey(), was = await face();
+      const r = await apply(delta, key, session);
+      if (!r || r.error !== 'town_window_gold') p.push(what + ' answered ' + js(r && (r.error || (r.ok ? 'PAID' : r))));
+      if (await face() !== was) p.push(what + ' moved something: ' + was + ' -> ' + await face());
+      if (await held(key) !== 0) p.push(what + ' kept its key: the refusal replays for a day');
+    };
+    /* (1) the hearth's own window: a credit to the clamp's edge, and a debit */
+    for (const g of [1, 49999999, -1]) { await at('artisan', 'fuel_pithwood'); await refused('a hearth window with gold ' + g, win(g)); }
+    /* (2) whatever the journal calls itself */
+    for (const k of ['accrue', 'gather', 'combat', 'farm', 'shop', 'quest', 'admin', 'worker', 'hunt']) { await at('artisan', 'fuel_pithwood'); await refused('a hearth window journalled ' + k, win(7, k)); }
+    /* (3) every other pointer, and a work pointer even under a session */
+    for (const [kind, id] of [['gather', node], ['idle', null], ['combat', foe]]) { await at(kind, id); await refused('a window on a ' + kind + ' pointer', win(7, kind === 'idle' ? 'admin' : kind, {})); }
+    await at('artisan', 'fuel_pithwood'); await refused('a hearth window under a hunt session', win(7), '000000c0-0000-4000-a000-00000000a11e');
+    /* (4) the crew's window, alone and beside the hero's */
+    await at('idle', null); await refused('the crew\'s window', { workers_accrued_to: 'now', gold: 7, journal: { kind: 'worker', intent: 'worker_accrue' } });
+    await at('artisan', 'fuel_pithwood'); await refused('a hearth window with the crew\'s', { ...win(7), workers_accrued_to: 'now' });
+    /* (5) THE KEY WORKS ONCE THE GOLD IS GONE (an engine fixed under a derived key) */
+    { await at('artisan', 'fuel_pithwood'); const key = nextKey();
+      await apply(win(7), key);
+      const r = await apply({ accrued_to: now(), items: { pithwood: -1 }, journal: { kind: 'craft', intent: 'accrue' } }, key);
+      if (!r || r.ok !== true || r.replayed) p.push('the same key with no gold answered ' + js(r && (r.error || { replayed: r.replayed }))); }
+    /* (6) CONTROLS: the hunt settle's coin, a claim's and a debit with no window still move; a whole-number 0 is no gold */
+    { await at('combat', foe); const was = JSON.parse(await face());
+      const r = await apply({ accrued_to: now(), gold: 7, journal: { kind: 'combat', intent: 'accrue' } }, nextKey(), '000000c0-0000-4000-a000-00000000a11e');
+      if (!r || r.ok !== true || Number(JSON.parse(await face()).purse) !== Number(was.purse) + 7) p.push('CONTROL: a hunt settle\'s coin answered ' + js(r && (r.error || r.ok)) + ' ' + await face()); }
+    for (const [what, delta, d] of [['a claim', { gold: 7, journal: { kind: 'quest', intent: 'claim:x' } }, 7], ['a shop line', { gold: -7, journal: { kind: 'shop', intent: 'shop_buy:x' } }, -7], ['a window with gold 0', win(0), 0]]) {
+      await at('artisan', 'fuel_pithwood');
+      await db.query('update public.player_state set accrued_to = now() where user_id = $1 and slot = 0', [U]);
+      const r = await apply(delta, nextKey());
+      const purse = Number(JSON.parse(await face()).purse);
+      if (!r || r.ok !== true || purse !== 1000 + d) p.push('CONTROL: ' + what + ' answered ' + js(r && (r.error || r.ok)) + ', purse ' + purse);
+    }
+    /* (7) BROWSER CLOSED: the world tick's fence hands the same window to the same body */
+    { await db.query("insert into public.hr_flags (key, enabled, note) values ('town_presence', true, 'one-town-work-cut') on conflict (key) do update set enabled = true");
+      await db.query('update public.hr_tick_config set enabled = true where id');
+      const settle = async (gold) => {
+        await at('artisan', 'fuel_pithwood');
+        await db.query('delete from public.hr_return_anchor where user_id = $1', [U]);
+        await db.query('insert into public.hr_return_anchor (user_id, slot, real_return_at) values ($1, 0, now() - interval \'3 minutes\')', [U]);
+        await db.query('select public.hr_tick_enrol(200)');
+        const holder = await t.one("select left('cron:' || coalesce(current_database(), 'db'), 64)");
+        await db.query("select count(*) from public.hr_tick_roster((select channels from public.hr_tick_config where id), 0, 200, $1, 30000, null, null, null)", [holder]);
+        const st = (await db.query("select version::text as v, accrued_to as a from public.player_state where user_id = $1 and slot = 0", [U])).rows[0];
+        const to = await t.one("select (now() - interval '10 seconds')::timestamptz::text");
+        const delta = { accrued_to: to, items: { pithwood: -1 }, journal: { kind: 'craft', intent: 'accrue', meta: { src: 'tick' } }, ...(gold ? { gold } : {}) };
+        await db.exec('set role hr_engine');
+        try { return await t.one("select public.hr_tick_settle($1, $2::uuid, 0, 'artisan', $3::bigint, $4::timestamptz, $5::timestamptz, $6::uuid, $7::jsonb)",
+          [holder, U, st.v, st.a.toISOString(), to, nextKey(), JSON.stringify(delta)]); }
+        finally { await db.exec('reset role'); }
+      };
+      const bad = await settle(7);
+      if (!bad || bad.error !== 'town_window_gold' || bad.mode !== 'armed' || Number(JSON.parse(await face()).purse) !== 1000) p.push('BROWSER CLOSED: a hearth window with gold answered ' + js(bad) + ', ' + await face());
+      const good = await settle(0);
+      if (!good || good.ok !== true || good.paid !== true) p.push('CONTROL: the tick\'s hearth window with no gold answered ' + js(good && (good.error || { ok: good.ok, paid: good.paid, mode: good.mode }))); }
+    /* (8) what the ledger calls a craft row's gold now: a job's fee and refund, gather, refine and make alike */
+    const kinds = await t.one("select jsonb_build_array(public.hr_gold_kind('craft', 'trade_job:meal_b0', null), public.hr_gold_kind('gather', 'trade_job:ore_b0', null), public.hr_gold_kind('craft', 'accrue', null))");
+    if (js(kinds) !== '["town_work","town_work","town_work"]') p.push('a craft row\'s gold files as ' + js(kinds));
+    return p;
+  },
+
+  async 'OTW-RETRY'(db, text, t, files) {
+    const p = [];
+    const RESTATED = ['hr_apply', 'hr_bench_makes', 'hr_hearth_fuel_of', 'hr_market_eligible', 'hr_lb_skills', 'hr_gold_kind',
+      'hr_farm_harvest', 'hr_farm_plant', 'hr_farm_water', 'hr_farm_upgrade_plot', 'hr_farm_tend_plan', 'hr_farm_tend_view'];
+    const GONE = /(hr_bench_inputs|hr_bench_tax|hr_recipe_learn|hr_recipes_of|hr_trade_row_sync|hr_trade_lock|hr_trade_is|company_trades)/;
+    const picture = async () => js2({
+      bodies: (await db.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [RESTATED])).rows,
+      gone: (await db.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
+      rels: await t.one("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades'))"),
+      section: await t.one("select count(*)::int from public.hr_state_sections where key = 'bench_tax'"),
+      lit: await t.one("select enabled from public.hr_flags where key = 'trade_jobs'"),
+    });
+    const js2 = (v) => JSON.stringify(v);
+    const chain = await chainFiles();
+    const order = chain.map(([name]) => name);
+    const staged = (name) => { try { return /"note":\s*"STAGED/.test(readFileSync(join(ROOT, 'supabase', 'migration-notes', name + '.json'), 'utf8')); } catch { return false; } };
+    const RX = new RegExp('function public\\.(' + RESTATED.join('|') + ')\\(|pg_get_functiondef\\(\'public\\.(' + RESTATED.join('|') + ')|' + GONE.source, 'i');
+    const list = [];
+    for (const [name, path] of chain) {
+      if (order.indexOf(name) >= order.indexOf(FILE) || !/^1\d{3}-/.test(name) || !staged(name)) continue;
+      const src = (files && files[name]) || readFileSync(path, 'utf8').replace(/\r/g, '');
+      if (RX.test(src.replace(/^\s*--.*$/gm, ''))) list.push([name, src]);
+    }
+    for (const must of ['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1075-work-blocks-midnight.sql']) {
+      if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries');
+    }
+    const was = await picture();
+    for (const [name, src] of list) {
+      await db.query('savepoint retry');
+      let refused = null;
+      try { await db.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
+      if (refused) { await db.query('rollback to savepoint retry'); t.note(name + ': refused (' + refused.slice(0, 120) + ')'); continue; }
+      const is = await picture();
+      await db.query('rollback to savepoint retry');
+      t.note(name + ': applied alone');
+      if (is !== was) {
+        const a = JSON.parse(was), b = JSON.parse(is);
+        const moved = b.bodies.filter((x) => !a.bodies.some((y) => js2(y) === js2(x))).map((x) => x.s);
+        p.push(name + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
+      }
+    }
     return p;
   },
 
@@ -161,6 +300,21 @@ const MUTANTS = [
   { arm: 'OTW-TAKE', name: 'the take serves every spent line', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find: 'and t.k = public.hr_hearth_fuel_of(v_st.active_id);', repl: 'and true;' },
   { arm: 'OTW-TAKE', name: 'the take serves no hearth run', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find: 'and t.k = public.hr_hearth_fuel_of(v_st.active_id);', repl: 'and false;' },
   { arm: 'OTW-TAKE', name: 'bench_tax is a delta key again', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find: "    'active_left',", repl: "    'active_left', 'bench_tax'," },
+  ...[
+    ['the refusal is gone', "if v_n <> 0 and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')", 'if false'],
+    ['only a credit is refused', "if v_n <> 0 and (p_delta ? 'accrued_to' or", "if v_n > 0 and (p_delta ? 'accrued_to' or"],
+    ['the crew\'s window may pay', "(p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')\n         and (coalesce", "(p_delta ? 'accrued_to')\n         and (coalesce"],
+    ['only a window journalled craft is refused (the old tax\'s own test)', "if v_n <> 0 and (p_delta ? 'accrued_to' or", "if v_n <> 0 and p_delta #>> '{journal,kind}' = 'craft' and (p_delta ? 'accrued_to' or"],
+    ['only an artisan pointer is refused', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then", "and coalesce(v_st.active_kind, 'idle') = 'artisan' then"],
+    ['a work pointer under a session may pay', " or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then", ') then'],
+    ['the hunt settle is refused too', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or", "and (true or"],
+    ['every gold move is refused', "and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')\n         and (coalesce", 'and (coalesce'],
+    ['the refusal keeps its key', "    'town_window_gold'];", "    'x_town_window_gold'];"],
+  ].map(([name, find, repl]) => ({ arm: 'OTW-GOLD', name, fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find, repl })),
+  { arm: 'OTW-GOLD', name: 'a job\'s fee files as the bench tax', fn: 'public.hr_gold_kind(text,text,uuid)', find: '  select case\n', repl: "  select case\n    when p_kind = 'craft' then 'bench_tax'\n" },
+  ...['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1075-work-blocks-midnight.sql'].map((name) => ({ arm: 'OTW-RETRY', name: name + ' forgets the body it found',
+    file: name, find: "    execute current_setting('hr.keep_" + name.slice(0, 4) + "');", repl: '    null;' })),
+  { arm: 'OTW-RETRY', name: '1040 remembers nothing', file: '1040-rested-bank-cut.sql', find: "and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0", repl: 'and false' },
   ...['account_bank', 'market_listings', 'hunt_bag', 'clan_stores'].map((x) => ({ arm: 'OTW-STRANDED', name: 'no refusal for ' + x, text: [`'${x}'`, "'player_inventory'"] })),
   { arm: 'OTW-STRANDED', name: 'the file deletes a held stack', text: ['-- THE POINTERS.', 'delete from public.account_bank b where not exists (select 1 from public.hr_items t where t.item_id = b.item_id);\n-- THE POINTERS.'] },
   { arm: 'OTW-SKILLS', name: 'the removal is journalled under no name of its own', text: ["'admin', 'one_town_work_cut', jsonb_build_object", "'admin', 'one_town_work_x', jsonb_build_object"] },
@@ -172,8 +326,9 @@ const MUTANTS = [
   { arm: 'OTW-LIT', name: 'the switch is not the last statement', text: ["update public.hr_flags set enabled = true where key = 'trade_jobs';", "update public.hr_flags set enabled = true where key = 'trade_jobs';\nselect 1;"] },
 ];
 
-async function play(db, name, text) {
-  const t = { one: async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; } };
+const NOTES = [];
+async function play(db, name, text, files = null) {
+  const t = { note: (x) => NOTES.push(x), one: async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; } };
   await db.query('begin');
   try {
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [U]);
@@ -181,7 +336,7 @@ async function play(db, name, text) {
     await db.query("select set_config('request.jwt.claim.sub', $1, true)", [U]);
     const c = await t.one('select public.hr_create_character(0)');
     if (!c || c.ok !== true) throw Object.assign(new Error('hr_create_character refused: ' + js(c)), { harness: true });
-    return await ARMS[name](db, text, t);
+    return await ARMS[name](db, text, t, files);
   } catch (e) { if (e.harness) throw e; return ['threw: ' + String(e.message).split('\n')[0].slice(0, 300)]; }
   finally { await db.query('rollback'); }
 }
@@ -193,6 +348,7 @@ async function main() {
     if (!process.argv.includes('--mutate')) {
       let red = 0;
       for (const name of Object.keys(ARMS)) { const p = await play(db, name, TEXT); red += p.length ? 1 : 0; console.log((p.length ? '✗ ' : '✓ ') + name + (p.length ? ': ' + p.join(' | ') : '')); }
+      if (process.argv.includes('--verbose')) for (const x of NOTES) console.log('    retry ' + x);
       console.log('one-town-work-cut: ' + (red ? red + ' arm(s) RED' : 'green'));
       process.exit(red ? 1 : 0);
     }
@@ -208,6 +364,10 @@ async function main() {
         await db.exec(def.replace(m.find, () => m.repl));
         after = await play(db, m.arm, TEXT);
         await db.exec(def);
+      } else if (m.file) {
+        const src = readFileSync(join(ROOT, 'supabase', 'migrations', m.file), 'utf8').replace(/\r/g, '');
+        if (src.split(m.find).length !== 2) { bad++; console.log('✗ anchor not found once in ' + m.file + ': ' + m.name); continue; }
+        after = await play(db, m.arm, TEXT, { [m.file]: src.replace(m.find, () => m.repl) });
       } else {
         if (m.text[0] && TEXT.split(m.text[0]).length < 2) { bad++; console.log('✗ anchor not found: ' + m.name); continue; }
         after = await play(db, m.arm, TEXT.replace(m.text[0], () => m.text[1]));

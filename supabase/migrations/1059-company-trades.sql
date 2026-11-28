@@ -111,9 +111,19 @@ begin
   -- ...or 1072-piece-verbs.sql's (this file's plus its PIECE-VERBS equip edit: a retry after it, which 1040's retry restates first)
   -- ...or 1075-work-blocks-midnight.sql's restatement (1072's plus the work fold's call: a retry after it, the same way)
   if v_md5 not in ('dd5c083803e9a54ebe8b7765ab5c2983', '4c9289bb76e2f7eec7d862bb8a7ac9e1', '4f08e462afab250381d5d0b3ea8e3634',
-                   '10bfc07dd1c5bc243d847824bc7ca149') then
+                   '10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then   -- ...or 1079-one-town-work-cut.sql's, which a retry leaves alone (1040's §0b)
     raise exception 'PIN: hr_apply is neither 1040''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
+
+-- ── §0b A RETRY AFTER 1071-work-blocks.sql OR 1075-work-blocks-midnight.sql KEEPS THEIR BODIES (lane/bench-cut-guards) ──────────────────────────────────
+-- 1071 restates this file's hr_work_extra_ms (the bought work) and 1075 its fold and state (each day's own bought blocks). Since a retry no
+-- longer stops at hr_apply's pin once 1079-one-town-work-cut.sql ran, a body they restated is remembered and put back by the last block.
+do $keep$
+begin
+  perform set_config('hr.keep_1059', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.oid::regprocedure::text) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_work_fold', 'hr_work_state', 'hr_work_extra_ms')
+      and (position('WORK-BLOCKS (1071' in p.prosrc) > 0 or position('WORK-BLOCKS-MIDNIGHT (1075' in p.prosrc) > 0)), ''), false);
+end $keep$;
 
 -- ── §1-§2 WHAT TOWN WORK IS (the company-trades table and its key were cut: the header) ──────────────────────────────────────
 create or replace function public.hr_work_kinds()
@@ -473,3 +483,13 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'company-trades: a hero''s town work stops at its day (8 h, 10 h Premium), work_cap refuses a window past it and a new job on a spent day; all green';
 end $$;
+
+-- ── §9 THE RETRY'S LAST BLOCK (§0b): a body 1071 or 1075 restated goes back, byte for byte ──────────────────────
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1059', true), '') <> '' then
+    execute current_setting('hr.keep_1059');
+    raise notice 'a retry after 1071-work-blocks.sql: its bodies and 1075''s are kept';
+  end if;
+  perform set_config('hr.keep_1059', '', false);
+end $keep$;

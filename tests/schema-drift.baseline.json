@@ -7,12 +7,12 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-11-28",
- "digest": "41349700b99cf733cc172ecf87d0dd13ac625c58a3945c5bc3170ce8037fa08d",
+ "digest": "a3f1c48ba3a1904a362e0de9da3676c637deca5761b43f5fd115b737fb9e4588",
  "counts": {
   "relations": 383,
   "functions": 993,
   "policies": 125,
-  "indexes": 539,
+  "indexes": 540,
   "triggers": 121,
   "constraints": 1763,
   "columns": 2287,
@@ -2008,6 +2008,7 @@
    "player_item_rules_pkey",
    "player_key_ring_pkey",
    "player_ledger_bounty_idx",
+   "player_ledger_farm_harvest_idx",
    "player_ledger_gems_in_idx",
    "player_ledger_gold_idx",
    "player_ledger_hearthfind_idx",

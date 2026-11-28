@@ -75,7 +75,7 @@ begin
     raise exception 'PRECONDITION: a helper this file calls is missing (1059-company-trades.sql first)'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149') then
+  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then   -- ...or 1079-one-town-work-cut.sql's, kept (§3b)
     raise exception 'PIN: hr_apply is neither 1072-piece-verbs.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc
    where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure;
@@ -176,7 +176,7 @@ begin
             from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot);
 end $fn$;
 
--- ── §0b A RETRY AFTER 1079-one-town-work-cut.sql KEEPS 1079's BODIES (lane/bench-cut-guards) ─────────────────────────────────────
+-- ── §3b A RETRY AFTER 1079-one-town-work-cut.sql KEEPS 1079's BODIES (lane/bench-cut-guards) ─────────────────────────────────────
 -- 1079 restates hr_apply whole and DROPS what this file's image calls (hr_bench_tax_settle, hr_bench_inputs): retried ALONE after it,
 -- this file would put back a body whose every hearth window throws, the bench tax's delta key with it.
 -- So a body 1079 has restated is remembered here and put back by this file's last block, after its own checks ran on its own image.
@@ -3015,7 +3015,7 @@ begin
   raise notice 'work-blocks-midnight: a work window across midnight counts each UTC day''s own bought blocks (hr_apply''s fold, the engine''s read); a hero with none folds as before; all green';
 end $$;
 
--- ── §7 THE RETRY'S LAST BLOCK (§0b): a body 1079-one-town-work-cut.sql restated goes back, byte for byte ──────────────────────────
+-- ── §7 THE RETRY'S LAST BLOCK (§3b): a body 1079-one-town-work-cut.sql restated goes back, byte for byte ──────────────────────────
 do $keep$
 begin
   if coalesce(current_setting('hr.keep_1075', true), '') <> '' then

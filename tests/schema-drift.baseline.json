@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-11-28",
- "digest": "5b35adc54ca7e9686ea571c0e6a0d48cbbe199f7bd33df20a02e0b043acc3759",
+ "digest": "6b80ddd844143ea2de679ddfc814a5d327c8e88d835aed5b058f75179268478e",
  "counts": {
   "relations": 383,
-  "functions": 996,
+  "functions": 997,
   "policies": 125,
   "indexes": 539,
   "triggers": 121,
@@ -1306,6 +1306,7 @@
    "hr_town_works_stages(p_at bigint[], p_goal bigint)",
    "hr_town_works_view(p_slot integer)",
    "hr_town_zone()",
+   "hr_trade_afford(p_kind text, p_band integer, p_count bigint, p_gold bigint, OUT n bigint, OUT fee bigint)",
    "hr_trade_band_open(p_user uuid, p_band integer)",
    "hr_trade_band_rung(p_kind text, p_band integer)",
    "hr_trade_behind_pm(p_steps integer)",

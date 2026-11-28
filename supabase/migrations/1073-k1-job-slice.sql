@@ -149,8 +149,9 @@
 -- quote (the "is it an item yet" check scanned all of hr_items for every recipe; one set-based anti-join is 1.0 ms), the rest the number
 -- of quotes (two work-day reads, a Level and a band an open recipe, 129 jsonb appends). hr_trade_open_of reads each once. The set-based
 -- read is 7.0 ms (new company) and 28.4 ms (every recipe open), and it is asked for, at most 30 times a minute an account, not
--- built every settle. THE PURSE IN THE COUNT (MEASURED the same day, the numbers with it): 7.8 ms, 29.3 ms with a purse that
--- pays for every day, 35.1 ms with every recipe open and a purse that pays for none of them whole. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
+-- built every settle. With the purse in the count: 7.8 ms (new company), 29.3 ms (every recipe open, a purse that pays for all of it),
+-- 35.1 ms (every recipe open, a purse that cuts all 73 rows with a fee). At 2,000 accounts opening the Work window 20 times a day:
+-- 40,000 reads, no row but the rate counter's.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
 -- Drop the cron 'hr-trade-jobs', the trigger hr_trade_job_busy, the section row, the two verbs and the read (+ their baseline rows) and the internal

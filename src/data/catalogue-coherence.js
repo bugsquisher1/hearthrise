@@ -281,8 +281,8 @@ export const UNREACHABLE = Object.freeze({
 /* 55 -> 51 (lane/named-pieces, 2026-11-23): nine named pieces cut from `later` and `cut`, and four sourceless pieces took four of their lucky rows (55 -> 51; the Chitinweave Cloak stays, a cape rung) (28-named-pieces.md). */
 /* 64 -> 61 (lane/d-morrow-grounds, 2026-11-14): Carter's Rest stages Troll Hide, Wyvern Roost Dragon Bones and Dragon Scale. */
 /* 51 -> 49 (lane/bench-cut-data, 2026-11-28): the Cooked Panther Meat and the Void Banquet left ITEMS with the bench.
-   49 -> 68 (lane/bench-cut-data-guards, 2026-11-28): the sixteen Trait bases (`traitBase`, ruled in 09-crafting.md 4.13 to 4.16) and the three
-   gathering trophies (`jobFind`), sourced by the bench and the nodes until the cut, are counted here. The cut had them outside the ceiling
+   49 -> 68 (lane/bench-cut-data-guards, 2026-11-28): the sixteen Trait bases (`traitBase`, ruled in 09-crafting.md 4.13 to 4.16; `staged` until the cut) and the three
+   gathering trophies (`jobFind`, the nodes' until the cut) are counted here. The cut had both outside the ceiling
    under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68. */
 export const UNREACHABLE_CEILING = 68;
 

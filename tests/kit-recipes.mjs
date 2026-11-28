@@ -387,6 +387,9 @@ const MUTANTS = [
     "    kitRow('shaft', 1, 'Saw Oak Planks'),\n", "    kitRow('shaft', 1, 'Saw Oak Planks'),\n    kitRow('cut_stone', 1, 'Cut Blank Runes'),\n"],
   ['band 1 without its crop (Carrot Juice has no carrot from a job)', 'KR-CLOSED', 'src/data/trades.js', "    kitRow('grain', 1, 'Pull Carrots'),\n", ''],
   ['band 1\'s runes have no binder', 'KR-SOURCE', 'src/data/job-faces.js', "remains: Object.freeze(['bones', 'bones', 'bones'", "remains: Object.freeze(['bones', null, 'bones'"],
+  /* (recipe-yield-guard's retired check 1, a batch typed on a bench row: lane/bench-cut-data-guards, 2026-11-28) */
+  ['a recipe row types its own batch (five hundred arrows an attempt)', 'KR-ROWS', 'src/data/trades.js',
+    'Object.freeze({ id: recipeId(kind, band), kind, band, name })', 'Object.freeze({ id: recipeId(kind, band), kind, band, name, outputQty: 500 })'],
   ['a recipe row types its own time', 'KR-ROWS', 'src/data/trades.js',
     'Object.freeze({ id: recipeId(kind, band), kind, band, name })', 'Object.freeze({ id: recipeId(kind, band), kind, band, name, ms: 3000 })'],
   ['the catalogue opens a named recipe a rung late', 'KR-RUNG', 'src/core/trades.js', 'const k = out[r.kind], rung = bandRung(k, r.band);', 'const k = out[r.kind], rung = bandRung(k, r.band) + 1;'],

@@ -79,6 +79,7 @@ import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verd
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { frames, until } from './_page-steps.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { barWindows } from './_bar.mjs';
 
@@ -108,14 +109,15 @@ function withSections(env, o = {}) {
 
 function scripted(o) {
   const s = { env: withSections(clone(FIXTURE), o), version: 1, calls: [], residue: {}, held: {}, sheetFresh: o && o.fresh === false ? false : true };
-  /* hold(name): the next answers of that call wait for go() (or never come: go('lost')). `arrived` says one is on the wire, false when none
-     came in 8 s. A press is followed by what has happened, not by a guess at how long it takes: a fixed 900 ms read "Claiming…" once on a slow
-     runner (46184243065 in-page-56), with a re-read that took 0.7 s every time. */
+  /* hold(name): the next answers of that call wait for go() (or never come: go('lost')). `arrived(page)` says one is on the wire, false when
+     the page has drawn 600 frames with none. A press is followed by what has happened, not by a guess at how long it takes: a fixed 900 ms read
+     "Claiming…" on a runner that had stopped for a second (46184243065 in-page-56), and with a re-read that took 0.7 s every time. */
   s.hold = (name) => {
     const h = s.held[name] = {};
     h.let = new Promise((ok) => { h.open = ok; });
-    h.arrived = Promise.race([new Promise((ok) => { h.arrive = ok; }), new Promise((ok) => { setTimeout(() => ok(false), 8000).unref(); })]);
-    return { arrived: h.arrived, go: (how) => { if (s.held[name] === h) delete s.held[name]; h.open(how); } };
+    h.arrive = () => { h.here = true; };
+    const arrived = async (page) => { for (let i = 0; i < 600 && !h.here; i++) await frames(page, 1); return !!h.here; };
+    return { arrived, go: (how) => { if (s.held[name] === h) delete s.held[name]; h.open(how); } };
   };
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version, client_state: clone(s.residue) }));
@@ -130,7 +132,7 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(withServerLevel(b)) });
-    if (s.held[name]) { const h = s.held[name]; h.arrive(true); if ((await h.let) === 'lost') return; }   // hold(): answered when the rule says so, or never
+    if (s.held[name]) { const h = s.held[name]; h.arrive(); if ((await h.let) === 'lost') return; }   // hold(): answered when the rule says so, or never
     /* A read restates the record at the server's version (a sheet put moves no version). */
     if (name === 'hr_load') return json(Object.assign(clone(s.env), { version: s.version, client_state: clone(s.residue) }));
     if (name === 'hr-accrue') {
@@ -470,15 +472,15 @@ async function checks(overrides, shots) {
       const wears = () => s.calls.filter((c) => c.name === 'hr_title_wear');
       const line = () => page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
       /* the line once it no longer reads `busy` (or still `busy`, when it never left it) */
-      const settled = async (busy) => { await wait(page, (b) => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent !== b, busy); return line(); };
+      const settled = async (busy) => { await until(page, (b) => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent !== b, busy); return line(); };
       /* ONE PRESS, each step taken when the one before has happened: the intent on the wire and its answer held, then the answer in and the
          re-read held (the row moves only from the re-read, a refusal's too: A20), then both in. */
       const pressed = async (id, verb, busy) => {
         const answer = s.hold(verb), reread = s.hold('hr_load');
         await press(id);
-        const at = { sent: await answer.arrived, inFlight: (await read())[id], line: await line() };
+        const at = { sent: await answer.arrived(page), inFlight: (await read())[id], line: await line() };
         answer.go();
-        at.reread = await reread.arrived;
+        at.reread = await reread.arrived(page);
         at.waiting = (await read())[id];
         at.waitingLine = await line();
         reread.go();
@@ -493,7 +495,7 @@ async function checks(overrides, shots) {
       const purse = async (gold, v, short) => {
         s.env.state = Object.assign({}, s.env.state, { gold, gold_v: v });
         await push(page, s);
-        await wait(page, ([id, want]) => { const b = document.querySelector('[data-hs-win="character"] [data-hs-act="title-go"][data-title="' + id + '"]'); return !!b && b.disabled === want; }, [claimable, short]);
+        await until(page, ([id, want]) => { const b = document.querySelector('[data-hs-win="character"] [data-hs-act="title-go"][data-title="' + id + '"]'); return !!b && b.disabled === want; }, [claimable, short]);
         return (await read())[claimable];
       };
       if (up) {
@@ -542,7 +544,7 @@ async function checks(overrides, shots) {
            (src/session/server.js, session-core ANS-1) the line says so and the presses are back. Last: the clock jumps. */
         const lost = s.hold('hr_title_buy');
         await press(claimable);
-        if (!(await lost.arrived)) fails.push('CW-9 the press whose answer is lost was never sent');
+        if (!(await lost.arrived(page))) fails.push('CW-9 the press whose answer is lost was never sent');
         await page.clock.fastForward(SESSION_CONFIG.answerLimitMs + 500);
         const over = { line: await settled('Claiming…'), row: (await read())[claimable] };
         lost.go('lost');

@@ -17,9 +17,11 @@
 // ci-step: in-page-53 | Call out window, mutants shard 3 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3
 //
-// mutant-anchors: src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-calls.js
+// mutant-anchors: src/styles/windows.css src/shell/launcher.js src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-calls.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs).
+//   BW-0  THE PAGE CAN BE PLAYED: the hunt's row and every press stand still, on, and under the pointer (tests/_page-steps.mjs: each step is taken
+//         when the one before has happened, counted in the page's own frames, never in the machine's seconds)
 //   BW-1  THE SERVER'S WORDS: alone, the press is on, the line says what a fight costs (the quote's stamina and gold) and the warning carries one more line (a
 //         warning, never a lock: the designer's ruling 2, 2026-11-10); one confirm calls ONE fight and the answer names no party; a member reads the leader's
 //         line; a seat that can't pay is named; a ground with no boss to call shows nothing
@@ -50,6 +52,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { watchAsks, frames, settled, until, pressStill, typeIn } from './_page-steps.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -69,7 +72,7 @@ const QUOTE = (o = {}) => {
   q.totals = o.totals || { fee: Array.from({ length: q.max_fights }, (_, i) => (i + 1) * q.price + (q.price ? 7 : 0)), stamina_ms: Array.from({ length: q.max_fights }, (_, i) => (i + 1) * q.fight_stamina_ms + 30000) };
   return q;
 };
-const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+const ROW = '.hw-hunt[data-hunt="millrace_sewer"]';
 
 async function stub(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
@@ -89,13 +92,13 @@ async function stub(page, s) {
 async function signInAndPlay(page, base) {
   /* the page's first load is the harness, not a rule: a cold or loaded runner takes it past the 6 s rule timeout (tests/tally-window.mjs) */
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 60000 });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
-  await page.click('[data-app="play"][data-slot="0"]');
-  return wait(page, () => document.querySelector('.hs-launchers'));
+  /* every step of the way in is a step of the page's own: what could not be pressed, and why, is a rule's red (BW-0), never a thrown deadline */
+  const steps = [() => until(page, () => !!document.querySelector('form[data-auth="sign-in"]')).then((ok) => (ok ? null : 'the sign-in form never came')),
+    () => typeIn(page, 'input[name=email]', 'qa@example.test').then(() => typeIn(page, 'input[name=password]', 'not-a-real-password')),
+    () => pressStill(page, '.auth-submit'), () => pressStill(page, '[data-app="play"][data-slot="0"]'),
+    () => until(page, () => !!document.querySelector('.hs-launchers')).then((ok) => (ok ? null : 'the shell never came'))];
+  for (const [i, step] of steps.entries()) { const why = await step(); if (why) return 'BW-0 sign-in, step ' + (i + 1) + ': ' + why; }
+  return null;
 }
 
 async function checks(overrides) {
@@ -115,16 +118,25 @@ async function checks(overrides) {
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
     const s = { env, version: 1, calls: [], view, answer };
     await stub(page, s);
-    await signInAndPlay(page, 'http://127.0.0.1:' + port);
-    await page.click('[data-hs-open="hunts"]');
-    await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
-    await page.waitForTimeout(600);
+    await watchAsks(page);
+    const why = await signInAndPlay(page, 'http://127.0.0.1:' + port);
+    if (why) fails.push(why);
+    await pick(page, '.hw-hunt[data-hunt="' + hunt + '"]');
     return { ctx, page, errors, s };
+  };
+  /* the Hunts window, and one hunt's page in it, with everything it asked the server answered and drawn */
+  const pick = async (page, row) => {
+    for (const sel of [...(await page.evaluate((r) => !!document.querySelector(r), row) ? [] : ['[data-hs-open="hunts"]']), row]) {
+      const why = await pressStill(page, sel);
+      if (why) fails.push('BW-0 ' + sel + ' could not be pressed: ' + why);
+    }
+    if (!(await settled(page))) fails.push('BW-0 the page never stopped asking the server');
   };
   const sent = (s, n) => s.calls.filter((c) => c.name === n);
   const txt = (page, sel) => page.evaluate((q) => { const e = document.querySelector('.hw-hd-call ' + q); return e ? e.textContent : null; }, sel);
   const shown = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.offsetParent !== null; }, sel);
-  const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
+  /* (a press's own limit is short: a control that is off stays off) */
+  const press = async (page, sel, rule) => { const why = await pressStill(page, sel, 90); if (why) fails.push(rule + ' could not press ' + sel + ': ' + why); return !why; };
   const off = (page) => page.evaluate(() => { const b = document.querySelector('.hw-call-press'); return b ? b.disabled : null; });
   /* The slider, moved the way a hand moves it: its value set and an `input` fired (no release: it must answer as it moves). */
   const slide = (page, n) => page.evaluate((v) => { const el = document.querySelector('.hw-call-n'); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); return el.value; }, n);
@@ -141,7 +153,7 @@ async function checks(overrides) {
          scrolled just far enough to show the press at its foot, as a player reads down to it, a press opens the warning and its confirm stands in the page's box */
       await page.evaluate(() => { const box = document.querySelector('.hw-hd-page'), b = document.querySelector('.hw-call-press');
         box.scrollTop += b.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom; b.click(); });
-      await page.waitForTimeout(200);
+      await frames(page);
       const seen = await page.evaluate(() => { const box = document.querySelector('.hw-hd-page').getBoundingClientRect(), go = document.querySelector('[data-hs-act="call-go"]'), g = go.getBoundingClientRect();
         return { top: Math.round(g.top), bottom: Math.round(g.bottom), box: [Math.round(box.top), Math.round(box.bottom)], hit: document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === go }; });
       if (!(seen.top >= seen.box[0] && seen.bottom <= seen.box[1] && seen.hit)) fails.push('BW-10 the confirm opened out of view: ' + JSON.stringify(seen));
@@ -152,13 +164,12 @@ async function checks(overrides) {
       if (!/Cost: 50 gp a fight, win or lose/.test(warned) || !/50% HP: summons adds that target non-tanks/.test(warned)) fails.push('BW-1 alone, the warning reads ' + JSON.stringify(warned));
       if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call him out once') fails.push('BW-1 one fight\'s confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
       await press(page, '[data-hs-act="call-go"]', 'BW-1');
-      await page.waitForTimeout(500);
+      await settled(page);
       const calls = sent(s, 'hr_boss_call');
       if (calls.length !== 1 || calls[0].body.p_price !== 50 || calls[0].body.p_fights !== 1 || calls[0].body.p_call !== 'rat_king') fails.push('BW-1 alone, the press sent ' + JSON.stringify(calls.map((c) => c.body)));
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/The Rat King answers, heading in/.test(msg) || /party/.test(msg)) fails.push('BW-1 alone, the answer reads ' + JSON.stringify(msg));
-      await page.click('.hw-hunt[data-hunt="mill_cellar"]');
-      await page.waitForTimeout(200);
+      await pick(page, '.hw-hunt[data-hunt="mill_cellar"]');
       if (await shown(page, '.hw-hd-call')) fails.push('BW-1 a ground with no boss to call shows the section');
       if (errors.length) fails.push('BW-1 console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
@@ -188,7 +199,7 @@ async function checks(overrides) {
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 50 gp.') fails.push('BW-2 the page reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       if (await off(page) !== false) fails.push('BW-2 the leader\'s press is off');
       await press(page, '[data-hs-act="call-warn"]', 'BW-2');
-      await page.waitForTimeout(150);
+      await frames(page);
       if (sent(s, 'hr_boss_call').length) fails.push('BW-2 the first press charged');
       if (!await shown(page, '.hw-call-warn')) fails.push('BW-2 no warning');
       const warned = await txt(page, '.hw-call-warn') || '';
@@ -206,17 +217,17 @@ async function checks(overrides) {
       if (JSON.stringify(one) !== JSON.stringify(wantOne)) fails.push('BW-2 at one fight the warning reads ' + JSON.stringify(one));
       /* moved to 5, not released: it answers as it moves, and the total is the SERVER'S entry for 5 (10.5 min and 257 gp, not 5 x 2 min and 5 x 50 gp) */
       await slide(page, 5);
-      await page.waitForTimeout(150);
+      await frames(page);
       const five = await facts(page);
       if (five.count !== 'Fights: 5' || five['f-total'] !== 'Total: 10.5 min of stamina, 257 gp') fails.push('BW-2 at five fights the warning reads ' + JSON.stringify({ count: five.count, total: five['f-total'] }));
       if ((await txt(page, '[data-hs-act="call-go"]')) !== 'Call him out 5 times') fails.push('BW-2 five fights\' confirm reads ' + JSON.stringify(await txt(page, '[data-hs-act="call-go"]')));
       if (sent(s, 'hr_boss_call').length) fails.push('BW-2 moving the slider sent something');
       await press(page, '[data-hs-act="call-no"]', 'BW-2');
-      await page.waitForTimeout(150);
+      await frames(page);
       if (await shown(page, '.hw-call-warn')) fails.push('BW-2 Not yet left the warning up');
       await press(page, '[data-hs-act="call-warn"]', 'BW-2');
       await press(page, '[data-hs-act="call-go"]', 'BW-2');
-      await page.waitForTimeout(500);
+      await settled(page);
       const calls = sent(s, 'hr_boss_call');
       if (calls.length !== 1) fails.push('BW-2 ' + calls.length + ' calls went out');
       else if (calls[0].body.p_call !== 'rat_king' || calls[0].body.p_price !== 50 || calls[0].body.p_fights !== 5 || calls[0].body.p_slot !== 0 || !calls[0].body.p_idem || Object.keys(calls[0].body).length !== 5) fails.push('BW-2 the press sent ' + JSON.stringify(calls[0].body));
@@ -228,9 +239,9 @@ async function checks(overrides) {
       const { ctx, page } = await open(PARTY(0), QUOTE({ max_fights: 7, price: 0, covers: 7, heroes: 2 }));
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and no gold.') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-2');
-      await page.waitForTimeout(150);
+      await frames(page);
       const got = await slide(page, 40);
-      await page.waitForTimeout(150);
+      await frames(page);
       const f = await facts(page);
       if (got !== '7' || f.count !== 'Fights: 7') fails.push('BW-2 a top of 7 let the slider reach ' + got + ' and reads ' + JSON.stringify(f.count));
       if (f['f-cost'] !== 'Cost: no gold' || f['f-total'] !== 'Total: 14.5 min of stamina') fails.push('BW-2 a fight with no fee reads ' + JSON.stringify({ cost: f['f-cost'], total: f['f-total'] }));
@@ -246,11 +257,11 @@ async function checks(overrides) {
       const lines = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-hd-call .hw-call-wins li')).map((li) => li.textContent));
       const reopen = async (page) => {
         await page.reload({ waitUntil: 'load', timeout: 60000 });
-        if (await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, 4000)) await page.click('[data-app="play"][data-slot="0"]');
-        await wait(page, () => document.querySelector('.hs-launchers'));
-        if (!(await page.evaluate(() => !!document.querySelector('.hw-hunt[data-hunt="millrace_sewer"]')))) await page.click('[data-hs-open="hunts"]');
-        await page.click('.hw-hunt[data-hunt="millrace_sewer"]');
-        await page.waitForTimeout(600);
+        /* the tab's own hero is reopened, or the characters screen stands */
+        await until(page, () => !!document.querySelector('.hs-launchers, [data-app="play"][data-slot="0"]'));
+        if (!(await page.evaluate(() => !!document.querySelector('.hs-launchers')))) { const why = await pressStill(page, '[data-app="play"][data-slot="0"]'); if (why) fails.push('BW-0 Play after a reload: ' + why); }
+        await until(page, () => !!document.querySelector('.hs-launchers'));
+        await pick(page, ROW);
       };
       /* ALONE, TWO WINS: the press off, the line says what it takes, the count under it; nothing sent */
       const short = QUOTE({ available: false, why: 'call_wins', seats: 1, alone: true, wins: wins(2) });
@@ -280,7 +291,7 @@ async function checks(overrides) {
       if ((await lines(o.page)).length || await off(o.page) !== false) fails.push('BW-11 every win earned reads ' + JSON.stringify([await lines(o.page), await off(o.page)]));
       await press(o.page, '[data-hs-act="call-warn"]', 'BW-11');
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
-      await o.page.waitForTimeout(500);
+      await settled(o.page);
       let msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/Requires 10 Rat King wins, not charged/.test(msg)) fails.push('BW-11 a call_wins refusal reads ' + JSON.stringify(msg));
       if (sent(o.s, 'hr_boss_call').length !== 1) fails.push('BW-11 the happy press sent ' + sent(o.s, 'hr_boss_call').length + ' calls');
@@ -289,7 +300,7 @@ async function checks(overrides) {
       o = await open({ ...PARTY(0), ...gate(10) }, QUOTE({ wins: wins(10) }), (b) => answer(b));
       await press(o.page, '[data-hs-act="call-warn"]', 'BW-11');
       await press(o.page, '[data-hs-act="call-go"]', 'BW-11');
-      await o.page.waitForTimeout(500);
+      await settled(o.page);
       msg = await o.page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/Tessaly: Rat King wins 9\/10, nobody charged/.test(msg)) fails.push('BW-11 a party_wins refusal reads ' + JSON.stringify(msg));
       if (o.errors.length) fails.push('BW-11 console errors: ' + o.errors.join(' | ').slice(0, 300));
@@ -310,7 +321,7 @@ async function checks(overrides) {
       const before = await dangerOf(page);
       if (JSON.stringify(before) !== JSON.stringify(wantDanger)) fails.push('BW-9 a weak party reads ' + JSON.stringify(before) + ' before the press');
       await press(page, '[data-hs-act="call-warn"]', 'BW-9');
-      await page.waitForTimeout(150);
+      await frames(page);
       /* ...and still, with the slider on the page: the danger stands above it */
       const beside = await page.evaluate(() => { const li = document.querySelector('.hw-call-danger li'), sl = document.querySelector('.hw-call-n');
         return li && sl && li.offsetParent !== null && sl.offsetParent !== null ? li.getBoundingClientRect().top < sl.getBoundingClientRect().top : false; });
@@ -340,13 +351,13 @@ async function checks(overrides) {
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await slide(page, 3);
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
-      await page.waitForTimeout(500);
+      await settled(page);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (!/not charged/.test(msg)) fails.push('BW-3 the answer reads ' + JSON.stringify(msg));
       if ((await txt(page, '.hw-call-line')) !== 'A fight costs 2 min of stamina and 60 gp.') fails.push('BW-3 the page still reads ' + JSON.stringify(await txt(page, '.hw-call-line')));
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
-      await page.waitForTimeout(500);
+      await settled(page);
       const calls = sent(s, 'hr_boss_call');
       if (calls.length !== 2 || calls[1].body.p_price !== 60 || calls[1].body.p_fights !== 3) fails.push('BW-3 the second press sent ' + JSON.stringify(calls.map((c) => [c.body.p_fights, c.body.p_price])));
       await ctx.close();
@@ -356,7 +367,7 @@ async function checks(overrides) {
       const { ctx, page } = await open(PARTY(0), QUOTE({}), () => ({ ok: false, error: 'bad_fights', max_fights: 25 }));
       await press(page, '[data-hs-act="call-warn"]', 'BW-3');
       await press(page, '[data-hs-act="call-go"]', 'BW-3');
-      await page.waitForTimeout(500);
+      await settled(page);
       const msg = await page.evaluate(() => (document.querySelector('.hw-hunts .hh-intent-msg') || {}).textContent || '');
       if (msg !== 'Pick 1 to 25 fights, not charged') fails.push('BW-3 a refused count reads ' + JSON.stringify(msg));
       await ctx.close();
@@ -500,6 +511,10 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  /* BW-0: the steps' own proof (tests/_page-steps.mjs), through the page that plays them */
+  { name: 'the hunts never stand still', file: 'src/styles/windows.css', from: '.hw-hunt { position: relative; display: flex; align-items: flex-start;', to: '@keyframes bw0 { to { transform: translateX(9px); } }\n.hw-hunt { animation: bw0 700ms linear infinite alternate; position: relative; display: flex; align-items: flex-start;', want: /BW-0 .*millrace_sewer.*it never stands still/ },
+  { name: 'something stands over the hunts', file: 'src/styles/windows.css', from: '.hw-hunt { position: relative; display: flex; align-items: flex-start;', to: '.hw-hunt { pointer-events: none; position: relative; display: flex; align-items: flex-start;', want: /BW-0 .*millrace_sewer.*a press there hits / },
+  { name: 'the Hunts launcher is off', file: 'src/shell/launcher.js', from: '<button type="button" class="hs-launch\' + (on', to: '<button type="button" disabled class="hs-launch\' + (on', want: /BW-0 .*data-hs-open="hunts".*it is off/ },
   /* BW-11 NATURAL WINS BEFORE THE CALL (lane/c-entry-gates) */
   { name: 'wins: the press ignores the envelope\x27s shut gate', file: 'src/shell/windows/boss-call-pane.js', from: 'const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);', to: 'const open = !!q && q.available && !v.now && !v.pending;', want: /BW-11/ },
   { name: 'wins: the wins still owed are never drawn', file: 'src/shell/windows/boss-call-pane.js', from: "rows(box.querySelector('.hw-call-wins'), v.now ? [] :", to: "rows(box.querySelector('.hw-call-wins'), v.now || true ? [] :", want: /BW-11/ },

@@ -57,3 +57,5 @@ jobs:
             grep -A3 'Claiming' out.txt | tr '\n' ';' ; echo
           done
           echo "$n plays, $red red"
+
+# second push: GitHub reads only 300 changed files of a first push

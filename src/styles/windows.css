@@ -622,83 +622,28 @@
 .hw-skill:focus-visible .hw-skill-next { display: none; }
 .hw-skill:focus-visible .hw-skill-all:not(:empty) { display: block; }
 
-/* ── Gathering and crafting: a skill is a door to its work (src/shell/windows/work.js) ── */
+/* ── Work: the hearth's line, the Jobs list's rows, the trades' ledger (src/shell/windows/work.js, work-jobs.js, skills.js) ── */
 .hw-trade .hw-work-now { margin: 0 0 8px; }
-.hw-trade-ledger.is-off { display: none; }
-.hw-skill[data-hs-act] { cursor: pointer; }
-.hw-skill[data-hs-act]:hover, .hw-skill[data-hs-act]:focus-visible { background: var(--surf-panel); }
-.hw-skill[data-hs-act]:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
-.hw-skill.is-working .hw-skill-name { color: var(--gold-2); }
-.hw-skill[data-hs-act] .hw-skill-lv::after { content: '\203A'; margin-left: 4px; color: var(--ink-3); }
-.hw-work-hint { margin-bottom: 4px; }
-.hw-work-use, .hw-work-tool, .hw-work-end { white-space: pre-line; }
-.hw-work { display: none; }
-.hw-work.is-on { display: block; }
-.hw-work-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-.hw-work-title { flex: 1; min-width: 0; color: var(--ink); }
-/* The open skill's own bar beside its title (the ledger's, src/shell/windows/skills.js), once the server's level is read:
-   the title keeps its own width, the bar takes what is left (up to a ledger bar's length), the level stays at the edge. */
-.hw-work-head.has-xp .hw-work-title { flex: none; white-space: nowrap; }
-.hw-work-head .hw-skill-bar { flex: 1 1 24px; max-width: 160px; }
-.hw-work-head .hw-skill-lv { margin-left: auto; }
-.hw-work-head:not(.has-xp) .hw-skill-bar, .hw-work-head:not(.has-xp) .hw-skill-xp { display: none; }
-/* TOWN WORK BETWEEN PAYOUTS (src/shell/town-ticker.js): what the server's engine has certainly done and not yet paid
-   reads as pending, never as a control: italic in a quieter ink, and a translucent segment after a bar's fill. */
+/* a trade whose XP is not inside the Level the server says draws no bar (skills.js tradeProgress): the XP alone, the row's shape kept */
+.hw-skill.is-nobar .hw-skill-bar { visibility: hidden; }
+/* A count the server's engine has done and not yet paid reads as pending, never as a control (the hunt analyzer's skill line): italic in a
+   quieter ink, and a translucent segment after a bar's fill. */
 .hw-skill-ahead { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--line-strong); }
 .hw-burying-q .is-ahead, .hw-count.is-ahead { font-style: italic; color: var(--ink-2); }
 .hw-skill-xp.is-ahead { font-style: italic; }
+/* A JOB'S ROW (work-jobs.js rowHtml): the name and the Level that opens it, what one set uses, then the quote or why it is shut. */
 .hw-work-row .hw-line-name small { white-space: normal; }
-/* A RECIPE ROW (work.js rowHtml; UI audit 2026-11-18): the name and the Level it needs, the inputs as icon chips with their counts
-   beside the numbers, then the status. What one run makes, past one, is the icon's corner count (the bag's .hw-count). */
 .hw-work-row { align-items: flex-start; padding: 6px 0; }
 .hw-work-row > .hw-ico { position: relative; margin-top: 2px; }
-.hw-work-yield { position: absolute; right: 1px; bottom: 1px; font-size: var(--t-micro); font-weight: 800; line-height: 1; font-variant-numeric: lining-nums tabular-nums; color: var(--ink);
-  paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); pointer-events: none; }
 .hw-work-row > .hw-work-go { align-self: center; }
 .hw-work-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .hw-work-top b { flex: 1; min-width: 0; }
 .hw-work-row .hw-line-name .hw-work-lv { flex: none; white-space: nowrap; color: var(--ink-3); }
 .hw-work-row .hw-line-name .hw-work-lv.is-short { color: var(--ink); font-weight: 700; }
-.hw-work-ins { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: var(--icon-1); }
-.hw-work-what { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
-.hw-work-in { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-micro); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.hw-work-in .hh-icon { flex: none; width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
-.hw-work-row .hw-line-name .hw-work-stat { color: var(--ink-3); }
 .hw-work-why { color: var(--ink-3); }
-.hw-work-why:empty, .hw-work-fee:empty, .hw-work-end:empty { display: none; }
-.hw-work-fee { color: var(--ink-3); }
+.hw-work-why:empty, .hw-job-inputs:empty { display: none; }
 .hw-work-row.is-on .hw-line-name b, .hw-work-row.is-on .hw-work-why { color: var(--gold-2); }
 .hw-work-row.is-locked .hw-ico { opacity: .5; }
-/* "Make N": the amount sits under the row's words, a quiet well (hunt.css .hh-segs); a locked row has none. */
-.hw-work-n { align-self: flex-start; margin-top: 4px; }
-.hw-work-n .hh-seg { min-width: 32px; min-height: 24px; padding: 0 6px; }
-.hw-work-row.is-locked .hw-work-n { display: none; }
-.hw-work-x { display: inline-flex; gap: 4px; margin-left: 4px; }
-.hw-work-x[hidden] { display: none; }
-.hw-work-xf { width: 72px; min-height: 24px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: var(--gold-2); font: inherit; font-size: 12px; text-align: center; }
-.hw-work-xf:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
-/* A crafting station's Sort menu (src/shell/station-sort.js): the bag's own label and select, at the list's top right. */
-.hw-work-sort { display: flex; justify-content: flex-end; margin: 4px 0; }
-.hw-work-sort[hidden] { display: none; }
-/* WHAT IT MAKES AGAINST WHAT IS WORN (src/shell/bench-output.js; itemization audit 2026-11-18 #1): one plain line under the name, its stats
-   in ink, the change against the worn piece in gain or loss, as the item card says it. */
-.hw-work-row .hw-line-name .hw-work-is { color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.hw-work-is[hidden] { display: none; }
-.hw-work-is .is-gain { color: var(--green); }
-.hw-work-is .is-loss { color: var(--red); }
-.hw-work-is .hw-work-vs { color: var(--ink-3); }
-.hw-work-row > .hw-ico[data-item] { cursor: help; }
-/* THE WHOLE LADDER past the rows in full: one rung a Level, the Level in a fixed column and what it opens as icon and name, wrapping.
-   Read-only (the card on the pointer), so no row is a box: the rungs part on the list's own hairline. */
-.hw-work-ladder:empty { display: none; }
-.hw-ladder { margin: 0; padding: 0; list-style: none; }
-.hw-ladder-rung { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line-soft); }
-.hw-ladder-rung:first-child { border-top: 0; }
-.hw-ladder-lv { flex: none; width: 52px; padding-top: 4px; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.hw-ladder-items { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-width: 0; }
-.hw-ladder-item { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
-.hw-ladder-item[data-item] { cursor: help; }
-.hw-ladder-item .hh-icon { flex: none; width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; opacity: .6; }
 
 /* ── The shop and hunt prep ── */
 .hw-qty { width: 64px; }
@@ -888,6 +833,16 @@
   .hw-skill-glyph, .hw-skill-name, .hw-skill-bar, .hw-skill-xp, .hw-skill-lv, .hw-skill-next, .hw-skill-all { grid-area: auto; }
   .hw-skill-top, .hw-skill-bar, .hw-skill-all { grid-column: 1 / -1; }
   .hw-skill-mid { display: contents; }
+  /* THE TRADES FIT THE SHEET WHOLE (AW-17, measured with the shipped faces: nine trades in two columns stood 21 px over it): the bar shares the
+     name's line, the XP and the unlock the next one. */
+  .hw-trades .hw-skill { grid-template-columns: 18px max-content minmax(16px, 1fr) auto; grid-template-areas: "glyph name bar lv" "xp xp next next"; row-gap: 0; }
+  .hw-trades .hw-skill-top { display: contents; }
+  .hw-trades .hw-skill-glyph { grid-area: glyph; }
+  .hw-trades .hw-skill-name { grid-area: name; }
+  .hw-trades .hw-skill-bar { grid-area: bar; }
+  .hw-trades .hw-skill-lv { grid-area: lv; }
+  .hw-trades .hw-skill-xp { grid-area: xp; }
+  .hw-trades :is(.hw-skill-next, .hw-skill-all) { grid-area: next; }
   .hw-mi { min-height: 40px; }
   /* THE TOOLTIP ON A SHORT SCREEN (QA 10-24: an iron helm's was 411 px on a 390 px screen, its foot cut off): it
      runs wide, in two columns, and never past the screen's height. */
@@ -902,8 +857,7 @@
   /* THE PICKED ITEM STAYS IN REACH (QA 10-24: Equip sat under 42 stacks, a scroll away): its line pins to the
      sheet's foot while the bag scrolls, on the sheet's own floor. */
   .hw-pick.is-on { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px 0; padding: 6px 10px 8px; background: var(--bg-1); border-top: 2px solid var(--steel-sep); }
-  .hw-work-row .hh-tool, .hw-work-head .hh-tool, .hw-work-now .hh-tool, .hw-work-n .hh-seg, .hw-work-xf { min-height: 40px; }
-  .hw-work-hint { display: none; }
+  .hw-work-row .hh-tool, .hw-work-now .hh-tool, .hw-jobs-now .hh-tool { min-height: 40px; }
   /* Hunts on the sheet: the list first; a pick opens the ground's page in its place, with the way back on top. */
   .hw-hunts-cols { display: flex; flex-direction: column; }
   /* WHOLE LINES (audit 2026-11-15 F27, still open 2026-11-18: in a hunt the sheet held two 87 px lines and a scroll left the top one cut): a

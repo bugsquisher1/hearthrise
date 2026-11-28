@@ -45,7 +45,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { barWindows } from './_bar.mjs';
 import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
 
@@ -58,7 +58,6 @@ async function checks(overrides, shots, opts) {
          Slime Gel marked Sell, Sticky Core marked Sell but locked. The card waiting is "Sell what only pays coin". */
       const home5 = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
-        e.skills = Object.assign({}, e.skills, { farming: { xp: 28, level: 1, frac: 0 } });
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];
         e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [], bar: [] });
       };
@@ -204,7 +203,6 @@ async function checks(overrides, shots, opts) {
          Boots, so its weight is medium: a heavy Bronze Belt is never its buy (the full-game audit's A11; tests/hunt-summary.mjs T5 holds that rule). */
       const sorted = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
-        e.skills = Object.assign({}, e.skills, { farming: { xp: 28, level: 1, frac: 0 } });
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow', 'rat_tail', 'slime_gel', 'bronze_belt', 'leather_belt']) delete e.inventory[id];
         e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [], bar: [] });
         e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'gear.leather_belt', item: 'leather_belt', kind: 'gear', price: 110 }]) });
@@ -293,7 +291,8 @@ async function checks(overrides, shots, opts) {
       const seeds = (e) => {
         e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 },
           { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) });
-        e.skills = Object.assign({}, e.skills, { farming: { xp: 1154, level: 10, frac: 0 } });
+        e.trade_jobs = tradeJobsFixture(e.now, { farming: 10 });   // the company's Farming (1079): no hero holds the old skill
+        delete e.skills.farming;
         e.farm_land = { cap: 2, plot_level: 1, deeds: 0, upgrade: { level: 2, gold: 500, deeds: 1, farming: 5 }, plots: [] };
       };
       const { ctx, page, up } = await open({ mutateEnv: seeds });
@@ -316,7 +315,6 @@ async function checks(overrides, shots, opts) {
         'steel_bar', 'hell_ember', 'dark_sigil', 'brute_plate', 'cracked_spellstone'];
       const back5 = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
-        e.skills = Object.assign({}, e.skills, { farming: { xp: 28, level: 1, frac: 0 } });
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];
         for (const id of MORE) { e.inventory[id] = 3; e.shop.bids[id] = 2; }
         e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [], bar: [] });

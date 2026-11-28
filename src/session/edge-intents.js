@@ -13,7 +13,7 @@
 //                                                                      server prices, gates and debits it)
 //   set_activity      { activity: { kind: 'artisan', id: 'fuel_<item>', count? } | { kind: 'idle' } }  (count: a run of N; none
 //                                                                      burns the stack) start a run of fuel into the Great
-//                                                                      Hearth (src/shell/hearth-run.js) / stop; the engine
+//                                                                      Hearth (src/shell/windows/inventory/bury.js) / stop; the engine
 //                                                                      collects before it switches. Since the bench cut (09
 //                                                                      4.17) there is no gathering node and no bench row
 //   gm_stop           { gm: { target, slot, reason } }                the Game Master stops a hero (gm-intents.js)

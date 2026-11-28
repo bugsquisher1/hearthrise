@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// mutant-rule-functions: checks pure jobsRules
+// mutant-rule-functions: checks pure jobsRules jobWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
 // tests/alpha-windows-work.mjs — THE WORK WINDOW (THE JOBS LIST, THE WORK DAY, THE HEARTH, THE TRADES) AND THE SKILLS, IN A REAL CHROMIUM.
@@ -27,6 +27,9 @@
 //                cap and what is left; a trade's unlock names the job its next Level opens; a trade's bar is drawn only while the server's
 //                XP sits inside the server's Level; a fuel row is read by its id, a bench id is none, and a spent fuel run's instant is the
 //                server's watermark plus what its bag and Storage still cover
+//   AW-J2 PURE   what a job stops and what stops a job, in the words a player reads: the strip and the roster, every press that would be
+//                refused, the raise HRJ01, a refused start, every shut row with the hero's own number; a job past its end is read again;
+//                the done line and the away line in the server's own result; a fuel run's count the server's or none
 //   AW-22 THE JOBS LIST (in the page): G opens the Work window on the work day, the Jobs list and the trades, every number the server's;
 //         no gathering or bench row is drawn; Start is ONE hr_trade_job_start naming the quote's recipe, count and fee; the running job's
 //         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early; a fuel run the
@@ -80,39 +83,85 @@ async function jobsRules(base) {
   if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || open.quote.lenMs !== 4 * 3600000 || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
     fails.push('AW-J1 the quotes read ' + JSON.stringify([open && open.quote, shut && shut.quote]));
   if (!JQ.jobListOf(heroOf(1)).loading) fails.push('AW-J1 another hero reads this one\'s quotes');
-  /* WHEN IT READS AGAIN: not while nothing moved; a version that moved; never for a version while a job runs; the job ended; past until; never two in ASK_EVERY_MS */
+  /* WHEN IT READS AGAIN (HANDOFFS bench-cut-quotes item 4): not while nothing moved; the record is newer (a start or an end landed), never two
+     in ASK_EVERY_MS; never for that while a job runs; the job ended, at once; past until */
+  const JOB = { id: '11111111-1111-4111-8111-111111111111', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0,
+    level: 3, started_at: now, ends_at: new Date(Date.parse(now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
   const reads = [];
-  cs.clock = 10000; reads.push(await ask(cs));
-  cs.record.version = 8; reads.push(await ask(cs)); reads.push(await ask(cs));
-  cs.sections.trade_jobs = { ...lean, job: { id: 'j' } }; cs.clock = 20000; reads.push(await ask(cs, true));
-  cs.clock = 30000; cs.record.version = 9; reads.push(await ask(cs));
-  cs.sections.trade_jobs = lean; cs.record.version = 7; cs.clock = 40000; reads.push(await ask(cs));
-  seen.answer = () => ({ ok: true, body: quotesAnswer(sec, now, 7) }); cs.clock = 50000; await ask(cs, true);
-  cs.clock = 60000; reads.push(await ask(cs)); cs.clock = 13 * 3600000; reads.push(await ask(cs));
-  if (reads.join() !== 'false,true,false,true,false,true,false,true') fails.push('AW-J1 the reads asked again: ' + reads.join());
+  cs.clock = 20000; reads.push(await ask(cs));
+  cs.record.version = 8; reads.push(await ask(cs)); cs.clock += 4000; reads.push(await ask(cs, true));
+  cs.sections.trade_jobs = { ...lean, job: JOB }; cs.record.version = 12; cs.clock = 60000; reads.push(await ask(cs));
+  cs.sections.trade_jobs = lean; seen.answer = () => ({ ok: true, body: quotesAnswer(sec, now, 12) }); cs.clock += 500; reads.push(await ask(cs)); cs.clock += 20000; reads.push(await ask(cs));
+  cs.clock = 13 * 3600000; reads.push(await ask(cs));
+  if (reads.join() !== 'false,true,false,false,true,false,true') fails.push('AW-J1 the reads asked again: ' + reads.join());
   /* a job started and stopped between two reads: its end asks at once, though nothing else moved */
+  seen.answer = () => ({ ok: true, body: { ...quotesAnswer(sec, now, 12), until: '2027-01-01T00:00:00Z' } });
   cs.clock += 10000; await ask(cs, true);
-  cs.sections.trade_jobs = { ...lean, job: { id: 'k' } }; await ask(cs);
+  cs.sections.trade_jobs = { ...lean, job: JOB }; await ask(cs);
   cs.sections.trade_jobs = lean;
   if (!(await ask(cs))) fails.push('AW-J1 a job that came and went between two reads asked nothing');
-  /* rate_limited keeps the list with Start off, and waits */
+  /* THE PURSE AND THE STORAGE THE QUOTES WERE READ AT (item 4: another hero's hunt or job moves them, this hero's version does not): read again,
+     at most one in MOVED_EVERY_MS; a Storage move no job uses, and a purse that moves while this hero hunts, ask nothing */
+  cs.sections.state = { active_kind: 'idle', gold: 100, gold_v: 1 };
+  cs.clock += 30000; await ask(cs, true);
+  const moves = [];
+  cs.clock += 20000; cs.sections.state = { active_kind: 'idle', gold: 90, gold_v: 2 }; moves.push(await ask(cs));
+  cs.clock += 6000; cs.sections.state = { active_kind: 'idle', gold: 80, gold_v: 3 }; moves.push(await ask(cs)); cs.clock += 5000; moves.push(await ask(cs));
+  cs.clock += 20000; cs.sections.bank = { rat_tail: 4 }; moves.push(await ask(cs)); cs.sections.bank = { shrimp: 4 }; moves.push(await ask(cs));
+  cs.clock += 20000; cs.sections.hunt = { session_id: 'h1', hunt_id: 'mill_cellar' }; cs.sections.state = { active_kind: 'combat', active_id: 'mill_cellar', gold: 70, gold_v: 4 }; cs.record.version = 40; moves.push(await ask(cs));
+  delete cs.sections.hunt; cs.sections.state = { active_kind: 'idle', gold: 70, gold_v: 4 }; seen.answer = () => ({ ok: true, body: { ...quotesAnswer(sec, now, 40), until: '2027-01-01T00:00:00Z' } }); moves.push(await ask(cs));
+  if (moves.join() !== 'true,false,true,false,true,false,true') fails.push('AW-J1 what another hero moved asked: ' + moves.join());
+  /* THE QUOTES AHEAD OF THE RECORD: the record is read, once an answer, and the quotes are not asked for again */
+  const behind = heroOf(3); let loads = 0; behind.load = async () => { loads++; }; behind.sections.trade_jobs = lean; behind.record.version = 30;
+  await ask(behind, true);
+  const after = []; for (let k = 0; k < 4; k++) { behind.clock += 6000; after.push(await ask(behind)); }
+  if (after.join() !== 'false,false,false,false' || loads !== 1) fails.push('AW-J1 a record behind the quotes asked ' + after.join() + ' and was read ' + loads + ' time(s)');
+  /* rate_limited keeps the list with Start off, waits, and is asked again on its own */
   seen.answer = () => ({ ok: true, body: { ok: false, error: 'rate_limited' } });
   cs.clock += 10000; await ask(cs, true);
-  const held = JQ.jobListOf(cs); cs.clock += 5000;
-  if (!held.off || held.rows.length !== 2 || await ask(cs, true)) fails.push('AW-J1 after rate_limited the list reads ' + JSON.stringify([held.off, held.rows.length]));
+  const held = JQ.jobListOf(cs); cs.clock += 6000;
+  if (!held.off || held.why !== 'rate_limited' || held.rows.length !== 2 || await ask(cs, true)) fails.push('AW-J1 after rate_limited the list reads ' + JSON.stringify([held.off, held.why, held.rows.length]));
+  cs.clock += 30000; if (!(await ask(cs))) fails.push('AW-J1 a refused ask is never asked again (with the window already open)');
+  /* A BLIP (QA 2026-11-28, P1: close and reopen Work during one, and every Start stayed off with no words): asked again with nothing moved, in
+     seconds, and said meanwhile; a FIRST ask lost is not Loading for good, and an ask that never answers is over */
+  seen.answer = () => ({ ok: false, status: 0, error: 'network', body: null });
+  cs.clock += 40000; await ask(cs, true);
+  const blip = JQ.jobListOf(cs);
+  seen.answer = () => ({ ok: true, body: { ...quotesAnswer(sec, now, 40), until: '2027-01-01T00:00:00Z' } });
+  cs.clock += 5000; const again = await ask(cs), up = JQ.jobListOf(cs);
+  if (!blip.off || blip.why !== 'lost' || !again || up.off || up.why !== null) fails.push('AW-J1 after a blip: ' + JSON.stringify([blip.off, blip.why, again, up.off]));
+  const first = heroOf(4); seen.answer = () => ({ ok: false, status: 0, error: 'network', body: null }); await ask(first, true);
+  if (JQ.jobListOf(first).loading || JQ.jobListOf(first).why !== 'lost') fails.push('AW-J1 a first ask that was lost reads ' + JSON.stringify(JQ.jobListOf(first)));
+  const hung = heroOf(5); const gates = []; seen.answer = () => new Promise((ok) => gates.push(ok));
+  await ask(hung, true); hung.clock += 10000; const early = await ask(hung, true); hung.clock += 15000; const late = await ask(hung);
+  if (early || !late || gates.length !== 2) fails.push('AW-J1 a hung ask: asked again ' + early + ' in 10 s, ' + late + ' in 25 s');
+  /* ...and its late answer never takes the newer one's place, by the order asked or by the version read at */
+  gates[1]({ ok: true, body: quotesAnswer(sec, now, 9) }); await new Promise((r) => setTimeout(r, 0));
+  gates[0]({ ok: true, body: quotesAnswer({ ...sec, recipes: [] }, now, 9) }); await new Promise((r) => setTimeout(r, 0));
+  if (JQ.jobListOf(hung).rows.length !== 2) fails.push('AW-J1 a late answer took the newer list\'s place');
+  seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [] }, now, 8) }); hung.clock += 10000; await ask(hung, true);
+  if (JQ.jobListOf(hung).rows.length !== 2) fails.push('AW-J1 an answer read at an older version took the newer list\'s place');
   /* A REFUSED START'S OWN QUOTE takes the row's place, whole, before the refusal is re-read */
   const TI = await imp('src/session/trade-intents.js');
   let shown = null;
+  const out = []; seen.answer = () => new Promise((ok) => out.push(ok));
+  cs.clock += 40000; await ask(cs, true);   // an ask is out as the press is made: its answer was read before the press
   cs.resync = async () => { shown = JQ.jobListOf(cs).rows[0].quote; };
   seen.answer = () => ({ ok: true, body: { ok: false, error: 'quote_changed', quote: { ok: true, count: 4, count_cap: 9, level: 1, fee: 77, spent_ms: 600000, ends_at: now } } });
   const no = await TI.startTradeJob(account, cs, 'meal_b0', 10, 0);
   const fresh = JQ.jobListOf(cs).rows[0].quote;
   if (no.ok || !fresh || fresh.count !== 4 || fresh.fee !== 77 || fresh.lenMs !== 600000 || !shown || shown.fee !== 77) fails.push('AW-J1 after a refused start the row reads ' + JSON.stringify([fresh, shown]));
+  if (no.verb !== 'trade_job') fails.push('AW-J1 a refused start names no verb: ' + JSON.stringify(no));
+  for (const g of out) g({ ok: true, body: { ...quotesAnswer(sec, now, 41), until: '2027-01-01T00:00:00Z' } });
+  await new Promise((r) => setTimeout(r, 0));
+  if (JQ.jobListOf(cs).rows[0].quote.fee !== 77) fails.push('AW-J1 an ask sent before the press took the refusal\'s quote back');
+  seen.answer = () => ({ ok: true, body: quotesAnswer(sec, now, 41) }); cs.clock += 6000;
+  if (!(await ask(cs))) fails.push('AW-J1 the ask a refused start overtook is never asked again');
   /* a row the purse can't pay keeps its fee */
-  seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [{ ...sec.recipes[0], quote: { ok: false, error: 'insufficient_gold', fee: 12882, count: 114 } }] }, now, 9) });
+  seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [{ ...sec.recipes[0], quote: { ok: false, error: 'insufficient_gold', fee: 12882, count_cap: 114 } }] }, now, 9) });
   const poor = heroOf(2); await ask(poor, true);
   const pq = JQ.jobListOf(poor).rows[0].quote;
-  if (pq.ok || pq.fee !== 12882 || pq.count !== 114) fails.push('AW-J1 a row over the purse reads ' + JSON.stringify(pq));
+  if (pq.ok || pq.fee !== 12882 || pq.countCap !== 114) fails.push('AW-J1 a row over the purse reads ' + JSON.stringify(pq));
   if (TS.tradeJobsOf(at({})) !== null || TS.tradeJobsOf(at({ trade_jobs: null })) !== null) fails.push('AW-J1 a dark switch (no section) reads as a Jobs list');
   /* the coach: the company's trade XP and best Level are the section's, unknown while it is dark; a card's ring.job is the row's Start */
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
@@ -160,8 +209,140 @@ async function jobsRules(base) {
   return fails;
 }
 
+/* AW-J2 PURE: WHAT A JOB STOPS AND WHAT STOPS A JOB, IN THE WORDS A PLAYER READS (src/shell/job-words.js), and a job's end. */
+async function jobWordRules(base) {
+  const fails = [];
+  const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const JW = await imp('src/shell/job-words.js');
+  const IW = await imp('src/shell/intent-words.js');
+  const PS = await imp('src/session/party-sections.js');
+  const AS = await imp('src/session/account-session.js');
+  const TP = await imp('src/session/town-poll.js');
+  const TN = await imp('src/shell/town-news.js');
+  const AW = await imp('src/shell/away-work.js');
+  const BU = await imp('src/shell/windows/inventory/bury.js');
+  const LN = await imp('src/session/server.js');
+  const RF = await imp('src/session/refusal.js');
+  const LORE = await imp('src/shell/item-lore.js');
+  const now = '2026-11-01T12:00:00.000Z', t0 = Date.parse(now);
+  const job = (o) => ({ id: '11111111-1111-4111-8111-111111111111', recipe: 'fish_b0', name: 'Catch Shrimp', face: 'shrimp', trade: 'fishing', band: 0, count: 143, fee: 0,
+    level: 1, started_at: now, ends_at: new Date(t0 + 4 * 3600000).toISOString(), attempt_ms: 250000, due: false, ...o });
+  const hero = (sections, at = t0) => ({ slot: 0, record: { version: 1 }, clock: at, now() { return this.clock; }, serverNow() { return this.clock; }, read(k) { return this.sections[k]; },
+    sections: { name: 'Marlow', state: { active_kind: 'idle' }, inventory: {}, ...sections } });
+  const at = (j, more) => hero({ trade_jobs: { trades: { fishing: { xp: 10, level: 2 } }, job: j }, ...more });
+  const want = (what, got, expected) => { if (got !== expected) fails.push('AW-J2 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(expected)); };
+  /* THE STRIP AND THE ROSTER say the job (QA P1-4: "In town, idle" over a hero at work) */
+  const busy = at(job());
+  want('the strip', JSON.stringify(PS.assignmentOf(busy)), JSON.stringify({ kind: 'busy', where: null, text: 'Working: Catch Shrimp' }));
+  want('the strip past its end', PS.assignmentOf(at(job({ due: true }))).text, 'Job done: Catch Shrimp');
+  want('the strip of a free hero', PS.assignmentOf(at(null)).text, 'In town, idle');
+  want('the roster', AS.heroOf({ ok: true, name: 'Marlow', now, state: { active_kind: 'idle' }, trade_jobs: { trades: {}, job: job() } }).doing, 'Working: Catch Shrimp');
+  /* THE PRESSES IT STOPS, before they are made: its own, and a party's by the own hero's name */
+  want('a hunt, a fuel run and training for a hero at a job', JW.jobBlock(busy), 'Working: Catch Shrimp · Stop the job first');
+  want('a free hero', JW.jobBlock(at(null)), '');
+  const party = (id) => ({ id, max: 4, open: false, leader_seat: 0, self_seat: 0, members: [{ seat: 0, name: 'Marlow' }, { seat: 1, name: 'Wren' }] });
+  const lead = at(null, { party: party('22222222-2222-4222-8222-222222222222') });
+  const mate = at(job(), { name: 'Wren', party: party('22222222-2222-4222-8222-222222222222') }), other = at(job(), { name: 'Oren', party: party('33333333-3333-4333-8333-333333333333') });
+  want('a party start with an own hero at work', JW.partyJobBlock(lead, [lead, other, mate]), 'Wren is working: Catch Shrimp · Stop the job first');
+  want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
+  want('Burn for a hero at a job', BU.buryBlock(at(job(), { skills: { inner_flame: { xp: 0, level: 1 } }, inventory: { bones: 5 } }), BU.buryRecipeOf('bones')), 'Working: Catch Shrimp · Stop the job first');
+  /* ...the bag says it (nothing runs unseen), its press the job's row */
+  want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4 h left');
+  want('the bag\'s line past the end', BU.buryLine(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 5 * 3600000)), 'Job done: Catch Shrimp');
+  want('the bag\'s press', JSON.stringify(BU.jobLinkOf(busy)), JSON.stringify({ win: 'skills-trade', tab: 'jobs', find: 'fish_b0' }));
+  want('a fuel run\'s press', BU.jobLinkOf(at(null, { state: { active_kind: 'artisan', active_id: 'fuel_bones', active_since: now, accrued_to: now } })), null);
+  /* ...and what stops a job (QA P1-5: Start was on while hunting and fueling) */
+  want('a start while hunting', JW.startJobBlock(at(null, { state: { active_kind: 'combat', active_id: 'mill_cellar' }, hunt: { session_id: 'h', hunt_id: 'mill_cellar' } })), 'Leave the hunt first');
+  want('a start while fueling', JW.startJobBlock(at(null, { state: { active_kind: 'artisan', active_id: 'fuel_bones' } })), 'Stop fueling the Great Hearth first');
+  want('a start in town', JW.startJobBlock(at(null)), '');
+  /* THE RAISE (1073 hr_trade_job_busy, SQLSTATE HRJ01: an HTTP 400): the link names it, the hero is re-read, the player reads words */
+  const link = LN.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 't', fetch: async () => ({ ok: false, status: 400, json: async () => ({ code: 'HRJ01', message: 'trade_job_open' }) }) });
+  const raised = await link.rpc('hr_hunt_enter', {});
+  want('a raised HRJ01', raised.error, 'trade_job_open');
+  want('a raise re-reads the hero', RF.refusedByServer(raised), true);
+  want('a raise for its own hero', IW.refusalText(RF.refusalOf(raised), busy), 'Working: Catch Shrimp · Stop the job first');
+  want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero in the party is at a job');
+  /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving, try again") */
+  const no = (body) => IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null));
+  want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
+  want('busy with the Hearth', no({ error: 'busy', doing: 'artisan' }), 'Stop fueling the Great Hearth first');
+  want('busy with a job', no({ error: 'busy', doing: 'trade_job' }), 'Already at a job');
+  want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
+  want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');
+  want('quote_changed', no({ error: 'quote_changed' }), 'Price changed, check it again');
+  want('work_cap', no({ error: 'work_cap' }), 'No town work left today · Resets 00:00 UTC');
+  want('a collect the sweep made first', IW.refusalText({ ok: false, error: 'no_job', verb: 'trade_job_end' }, at(null)), 'Already collected');
+  want('a collect too early', IW.refusalText({ ok: false, error: 'not_due', verb: 'trade_job_end' }, at(null)), 'Not done yet');
+  /* EVERY SHUT ROW SAYS WHY, with the hero's own number (QA 9, 10, 16): the Level now, the fee and what is missing, the good and where it comes from */
+  const row = (quote, o) => ({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', band: 0, rLevel: 1, inputs: { copper_ore: 2 }, quote, ...o });
+  const purse = (g) => at(null, { state: { active_kind: 'idle', gold: g, gold_v: 1 } });
+  want('rung_locked row', JW.shutWords(purse(0), row({ ok: false, error: 'rung_locked', need: 21, level: 3 })), 'Requires Smithing 21, now 3');
+  want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No town work left today');
+  want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Fee 113 gp · Need 77 gp more');
+  want('an unknown refusal row', JW.shutWords(purse(0), row({ ok: false, error: 'bad_recipe' })), 'Not open yet');
+  want('an open row', JW.shutWords(purse(0), row({ ok: true, count: 1, fee: 0 })), '');
+  const ground = JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 }, { band: 2 }));
+  if (!/^Hunt [A-Z].* first$/.test(ground) || /metal/.test(ground)) fails.push('AW-J2 band_locked row reads ' + JSON.stringify(ground) + ', want the ground to hunt');
+  want('a band no ground opens', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 99 }, { band: 99 })), 'No ground open for it yet');
+  const short = JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 1 });
+  if (!short || short.head !== 'Needs 2 Copper Ore, have 1' || short.places.length !== 1 || !/Mining/.test(short.places[0].words) || !short.places[0].place) fails.push('AW-J2 a short row reads ' + JSON.stringify(short));
+  if (JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 2 }) || JW.shortOf(row({ ok: true, count: 1, fee: 0 }), {})) fails.push('AW-J2 a row that is not short names a material');
+  /* A JOB PAST ITS END IS READ AGAIN (QA P1-3: the list said done with Collect on and the bag stayed old), each read further from the last, until
+     the record no longer holds it; never before its end, never for a hero with none */
+  let loads = 0; const ended = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 4 * 3600000); ended.load = async () => { loads++; return true; };
+  const asked = [];
+  const step = async (ms) => { ended.clock += ms; asked.push(TP.settleDoneJob(ended)); await new Promise((r) => setTimeout(r, 0)); };
+  await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
+  ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
+  if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
+  /* THE DONE LINE (QA P1-4, restored): the server's own result, once; a job stopped early says none */
+  const last = { id: job().id, recipe: 'fish_b0', trade: 'fishing', name: 'Catch Shrimp', face: 'shrimp', plain: 118, fine: 2, master: 0, xp: 35964 };
+  const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
+  want('the done line', (TN.jobDoneOf(gone, saw, last) || {}).text, 'Marlow: Catch Shrimp done · 120 Raw Shrimp · +35,964 Fishing XP');
+  want('the done line with no result read', (TN.jobDoneOf(gone, saw, null) || {}).text, 'Marlow: Catch Shrimp done');
+  want('a job stopped early', TN.jobDoneOf(hero({ trade_jobs: { trades: {}, job: null } }, t0 + 3600000), saw, last), null);
+  want('a job still running', TN.jobDoneOf(busy, saw, last), null);
+  /* THE AWAY LINE for a job: still running, and done with the server's result */
+  const stamp = AW.workStampOf(busy);
+  want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }));
+  const span = (ms) => Math.round(ms / 3600000) + ' h';
+  const back = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 3600000), over = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 6 * 3600000);
+  want('the away line, running', (AW.awayWorkLineOf(back, stamp, span) || {}).text, 'Away 1 h · Marlow at work: Catch Shrimp · 3 h left');
+  want('the away line, done', (AW.awayWorkLineOf(over, stamp, span, last) || {}).text, 'Away 6 h · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, +35,964 Fishing XP');
+  want('the away line, its result not read', (AW.awayWorkLineOf(over, stamp, span) || {}).askJob, job().id);
+  if (AW.awayWorkSettled(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 6 * 3600000), stamp, 600000) || !AW.awayWorkSettled(over, stamp, 600000)) fails.push('AW-J2 the away line is judged before the server collected the job');
+  /* THE FUEL RUN'S END (QA 7: selling bones read as "burned"): the count is the server's or is not said */
+  const ran = { key: 'fuel_bones:' + t0, id: 'fuel_bones', item: 'bones', since: t0 };
+  const idle = (more) => at(null, { skills: { inner_flame: { xp: 0, level: 3 } }, ...more });
+  want('an uncounted run whose fuel is gone', (TN.workDoneOf(idle({ inventory: {} }), ran) || {}).text, 'Marlow: Bones burned up in the Great Hearth · Inner Flame 3');
+  want('a counted run', (TN.workDoneOf(idle({ inventory: { bones: 40 }, bench_run: { ended: { id: 'fuel_bones', done: 5, count: 5, end: 'count', at: new Date(t0 + 20000).toISOString() } } }), ran) || {}).text, 'Marlow: 5 Bones burned in the Great Hearth · Inner Flame 3');
+  want('a counted run from before this one', (TN.workDoneOf(idle({ inventory: {}, bench_run: { ended: { id: 'fuel_bones', done: 5, count: 5, end: 'count', at: new Date(t0 - 20000).toISOString() } } }), ran) || {}).text, 'Marlow: Bones burned up in the Great Hearth · Inner Flame 3');
+  want('a run stopped with fuel left', TN.workDoneOf(idle({ inventory: { bones: 4 } }), ran), null);
+  /* the Stop's own line claims nothing it did not see (QA 14, 17): no run known, or none burned yet */
+  const said = async (sections, after) => { const cs = at(null, sections); cs.edgeIntent = async () => ({ ok: true }); let line = ''; await BU.stopBury(cs, {}, async (fn, w, done) => { await fn(); Object.assign(cs.sections, after); line = done({ ok: true }); }); return line; };
+  const run = { state: { active_kind: 'artisan', active_id: 'fuel_bones', active_since: now, accrued_to: now }, inventory: { bones: 5 }, skills: { inner_flame: { xp: 0, level: 3 } } };
+  want('a Stop that burned none', await said(run, {}), 'Stopped');
+  want('a Stop that burned two', await said(run, { inventory: { bones: 3 } }), 'Marlow: 2 Bones burned in the Great Hearth · Inner Flame 3');
+  want('a Stop of a training session', await said({ state: { active_kind: 'training', active_id: 'x' } }, {}), 'Stopped');
+  /* THE JOB NO LONGER SOLD BY A BENCH: no item's card guarantees a piece of a bench job (item 5) */
+  const { JEWEL_GUARANTEES } = await imp('src/data/jewelry.js');
+  const claims = Object.keys(JEWEL_GUARANTEES || {}).filter((id) => LORE.usesOf(id, ['jewel_guarantees']).some((x) => /^Guarantees/.test(x)));
+  if (claims.length) fails.push('AW-J2 the card still guarantees a bench job\'s piece: ' + claims.join(', '));
+  /* ONE PIECE IS NEVER "1 Bones" (TK-8b, TK-8c, live v0.2.135): a count beside a name goes through itemNameFor in every Work and bag source, and every
+     stack named in the plural has its one-form */
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const files = (d) => readdirSync(join(base, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : []));
+  const raw = files('src/shell').concat(files('src/app'), files('src/hunt-view')).filter((f) => /whole\([^()]*(?:\([^()]*\))?[^()]*\) \+ ' ' \+ itemName\(/.test(readFileSync(join(base, f), 'utf8')));
+  if (raw.length) fails.push('AW-J2 a count beside an item\'s plain name in ' + raw.join(', ') + ': itemNameFor');
+  const { ITEMS } = await imp('src/data/items.js');
+  const BITS = await imp('src/shell/widgets/bits.js');
+  const plain = Object.keys(ITEMS).filter((id) => /(Bones|Runes|Arrows|Bolts|Feathers|Shards)$/.test(ITEMS[id].n || '') && BITS.itemNameFor(id, 1) === BITS.itemName(id) && /s$/.test(ITEMS[id].n));
+  if (plain.length) fails.push('AW-J2 a stack named in the plural has no one-form: ' + plain.slice(0, 4).join(', '));
+  return fails;
+}
+
 async function pure() {
-  return jobsRules(ROOT);
+  return (await jobsRules(ROOT)).concat(await jobWordRules(ROOT));
 }
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
@@ -232,6 +413,8 @@ async function checks(overrides, shots, opts) {
           inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
+      let letQuotes = () => {};
+      s.quotesGate = new Promise((ok) => { letQuotes = ok; });
       /* the server takes the job: the next read holds it running (the stub moves its own record, as hr_trade_job_start does) */
       s.onCall = (name, b) => {
         const tj = s.env.trade_jobs;
@@ -248,6 +431,17 @@ async function checks(overrides, shots, opts) {
       if (!up) fails.push('AW-22 the town did not mount');
       else if (!(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-22 G opened no Work window');
       else {
+        /* THE LIST WHILE IT IS READ: no row and no press, and it says so; then a first read that is refused says that, and the next one lands */
+        const loading = await page.evaluate((w) => { const p = document.querySelector(w + ' .hw-jobs-loading'); return { on: !!p && p.classList.contains('is-on') && p.getClientRects().length > 0, text: p && p.textContent, rows: document.querySelectorAll(w + ' .hw-job').length }; }, W);
+        if (!loading.on || !/^Loading/.test(loading.text || '') || loading.rows) fails.push('AW-22 while the quotes are out the list reads ' + JSON.stringify(loading));
+        s.quotesNo = { ok: false, error: 'rate_limited' };
+        letQuotes();
+        await wait(page, (w) => /Too fast/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
+        const limited = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').classList.contains('is-on') }), W);
+        if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
+        s.quotesGate = null; s.quotesNo = null;
+        if (!(await reloadAndPlay(page)) || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-22 the reload did not come back');
+        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length > 0, W);
         await page.waitForTimeout(300);
         /* AW-22T (UI audit 2026-11-18) the band's name stands on ONE line */
         const titleLines = await page.evaluate((w) => { const h = document.querySelector(w + ' .hs-win-title'); return Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); }, W);
@@ -266,6 +460,42 @@ async function checks(overrides, shots, opts) {
         const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
         if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
         if (shots) await shot(page, 'work-1440x900-jobs');
+        /* A ROW THE PURSE CAN'T PAY (item 4): the server's refusal, and an open quote over the purse now: Start can't be pressed by mouse, touch or
+           keyboard, the row says the fee and what is missing, and nothing is sent whichever way it is pressed */
+        s.env.state = Object.assign({}, s.env.state, { gold: 36, gold_v: 50 });
+        delete s.env.inventory.normal_log; if (s.env.bank) delete s.env.bank.normal_log;
+        s.env.trade_jobs.recipes.push({ id: 'drink_b0', name: 'Press Turnip Juice', trade: 'cooking', kind: 'drink', band: 0, face: 'turnip_juice', r_level: 1, inputs: { turnip: 1 }, quote: { ok: false, error: 'insufficient_gold', fee: 113, count_cap: 40 } });
+        s.env.trade_jobs.recipes.push({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 1 }, quote: { ok: true, count: 4, fee: 400, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
+        s.env.trade_jobs.recipes.push({ id: 'shaft_b0', name: 'Saw Normal Planks', trade: 'woodcrafting', kind: 'shaft', band: 0, face: 'normal_plank', r_level: 1, inputs: { normal_log: 1 }, quote: { ok: false, error: 'short_inputs', count_cap: 40 } });
+        await pushEnvelope(page, s);
+        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 5, W, 14000);
+        for (const [id, words] of [['drink_b0', 'Fee 113 gp · Need 77 gp more'], ['bar_b0', 'Fee 400 gp · Need 364 gp more'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
+          const b = W + ' .hw-job[data-id="' + id + '"] [data-hs-act="work-go"]';
+          const seen = await page.evaluate(([w, i]) => { const li = document.querySelector(w + ' .hw-job[data-id="' + i + '"]'); const go = li.querySelector('[data-hs-act="work-go"]'); go.scrollIntoView({ block: 'center' }); return { words: li.querySelector('.hw-job-quote').textContent, off: go.disabled }; }, [W, id]);
+          if (seen.words !== words || !seen.off) fails.push('AW-22 a shut row reads ' + JSON.stringify(seen) + ', want ' + JSON.stringify(words));
+          const box = await (await page.$(b)).boundingBox();
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          const focus = await page.evaluate((q) => { const e = document.querySelector(q); e.focus(); return document.activeElement === e; }, b);
+          await page.keyboard.press('Enter'); await page.keyboard.press(' ');
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          await cdp.detach();
+          /* ...nor by a press the page itself sends the window's handler (a control re-enabled by hand) */
+          await page.evaluate((q) => { const e = document.querySelector(q); e.disabled = false; e.click(); }, b);
+          await page.waitForTimeout(250);
+          if (focus || sent(s, 'hr_trade_job_start').length) fails.push('AW-22 a Start the hero can\'t pay for or supply was pressed: ' + id + ' focus ' + focus + ', sent ' + sent(s, 'hr_trade_job_start').length);
+        }
+        /* A HUNT TURNS EVERY START OFF, in words, and nothing is asked while it runs (QA P1-5, 12) */
+        const hunting = { session_id: '44444444-4444-4444-8444-444444444444', hunt_id: 'mill_cellar' };
+        const kept = s.env.state;
+        s.env.state = Object.assign({}, kept, { active_kind: 'combat', active_id: 'mill_cellar' }); s.env.hunt = hunting;
+        await pushEnvelope(page, s);
+        const out = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, on: Array.from(document.querySelectorAll(w + ' [data-hs-act="work-go"]')).filter((x) => !x.disabled).length }), W);
+        if (out.why !== 'Leave the hunt first' || out.on) fails.push('AW-22 while hunting the list reads ' + JSON.stringify(out));
+        s.env.state = Object.assign({}, kept, { gold: 5000, gold_v: 60 }); delete s.env.hunt; s.env.trade_jobs.recipes.splice(2);
+        await pushEnvelope(page, s);
+        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 2 && !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
         /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
@@ -288,12 +518,35 @@ async function checks(overrides, shots, opts) {
           if (end.length !== 1 || end[0].body.p_early !== true || end[0].body.p_slot !== 0) fails.push('AW-22 Stop sent ' + JSON.stringify(end.map((c) => c.body)));
           const last = await say(W + ' .hw-jobs-last');
           if (!/^Last job: 2 Cooked Shrimp · \+1,440 Cooking XP$/.test(last || '')) fails.push('AW-22 after the Stop the last job reads ' + JSON.stringify(last));
+          /* A JOB PAST ITS END: Collect is on (the server's end, on the server's clock), it is ONE hr_trade_job_end that is no stop; and the page reads
+             the hero again by itself, so the job the server's sweep collected is gone with its line (QA P1-3) */
+          s.env.trade_jobs.job = { id: '55555555-5555-4555-8555-555555555555', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0, started_at: s.clock(-60000), ends_at: s.clock(2500), attempt_ms: 1000, due: false };
+          await pushEnvelope(page, s);
+          const working = await jobLine();
+          if (!working || !working.on || !working.collect || working.stop) fails.push('AW-22 before its end the job reads ' + JSON.stringify(working));
+          const ended = await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-collect"]').disabled, W, 9000);
+          const doneLine = await jobLine();
+          if (!ended || !doneLine || doneLine.text !== 'Cook Shrimp: done' || !doneLine.stop) fails.push('AW-22 past its end the job reads ' + JSON.stringify(doneLine));
+          else await page.click(W + ' [data-hs-act="tjob-collect"]');
+          await page.waitForTimeout(900);
+          const coll = sent(s, 'hr_trade_job_end');
+          if (coll.length !== 2 || coll[1].body.p_early !== false) fails.push('AW-22 Collect sent ' + JSON.stringify(coll.slice(1).map((c) => c.body)));
+          s.env.trade_jobs.job = { id: '66666666-6666-4666-8666-666666666666', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0, started_at: s.clock(-60000), ends_at: s.clock(1500), attempt_ms: 1000, due: false };
+          await pushEnvelope(page, s);
+          s.env.trade_jobs.job = null;   // the sweep: no frame tells the page
+          if (!(await wait(page, (w) => !document.querySelector(w + ' .hw-jobs-now').classList.contains('is-on'), W, 12000))) fails.push('AW-22 a job the sweep collected still reads ' + JSON.stringify(await jobLine()));
           /* THE HEARTH: a fuel run the server's pointer holds shows its line and its Stop here too, and Stop is ONE set_activity idle */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
           await pushEnvelope(page, s);
           const hearth = await page.evaluate((w) => { const l = document.querySelector(w + ' .hw-work-now'); return l ? { on: l.classList.contains('is-on'), text: l.textContent, off: l.querySelector('button').disabled } : null; }, W);
           if (!hearth || !hearth.on || !/^Fueling the Great Hearth with Bones · 5 left/.test(hearth.text) || hearth.off) fails.push('AW-22 the hearth line reads ' + JSON.stringify(hearth));
           if (shots) await shot(page, 'work-1440x900-hearth');
+          /* WATCHED TOWN WORK IS READ AGAIN (town-poll.js watchTown): with the Work window open and a run of fuel on, one settle in townPollMs */
+          s.env.state.active_since = s.env.state.accrued_to = s.clock();
+          const hellos = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length;
+          await page.waitForTimeout(18500);
+          const more = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length - hellos;
+          if (more !== 1) fails.push('AW-22 a fuel run watched for 18 s was read again ' + more + ' time(s), want 1');
           await page.click(W + ' .hw-work-now [data-hs-act="work-stop"]');
           await page.waitForTimeout(900);
           const idle = sent(s, 'hr-accrue', 'set_activity');
@@ -315,7 +568,8 @@ async function checks(overrides, shots, opts) {
     { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
       const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now); };
-      const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh });
+      /* (the shipped faces: the stand-in ones are no player's, and nine trades stood 21 px over the sheet on the real ones while this rule was green) */
+      const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
         const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent : null; });
         if (!ptr || !/Hunts → Mill Cellar → Enter/.test(ptr)) fails.push('AW-17 a fresh character sees no pointer to Hunts: ' + JSON.stringify(ptr));
@@ -351,7 +605,12 @@ async function checks(overrides, shots, opts) {
           if (!(await openWin(page, key, id))) { fails.push('AW-17 ' + id + ' did not open'); continue; }
           await page.waitForTimeout(300);
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
+          await page.evaluate(() => document.fonts.ready.then(() => true));
           await page.waitForTimeout(150);
+          const face = await page.evaluate(() => { const f = Array.from(document.fonts).filter((x) => x.family.replace(/["']/g, '') === 'Alegreya Sans' && x.status === 'loaded'); return f.length; });
+          if (!face) fails.push('AW-17 the shipped face is not the one drawn: the rule measures nothing a player sees');
+          const tiny = await page.evaluate((w) => Array.from(document.querySelectorAll('[data-hs-win="' + w + '"] .hw-trades *')).filter((e) => e.getClientRects().length && e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length, id);
+          if (tiny) fails.push('AW-17 ' + tiny + ' words on the Skills tab are under 12 px');
           const m = await page.evaluate((w) => { const b = document.querySelector('[data-hs-win="' + w + '"] .hs-win-body'); return { sh: b.scrollHeight, ch: b.clientHeight, n: b.querySelectorAll('.hw-trades .hw-skill').length }; }, id);
           if (m.sh > m.ch + 1 || m.n < 4) fails.push('AW-17 ' + id + ' at 922x423 scrolls (' + m.sh + ' > ' + m.ch + ') or lists ' + m.n + ' skills');
         }

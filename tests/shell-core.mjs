@@ -1207,10 +1207,10 @@ async function runTests(mods) {
        rows say how it ended, so no hunt advice under any end */
     eq(['died', 'party_member_left', 'gold_out', 'stamina'].map((r) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), r, { hunt: 'the_burning_tower' }), 's-1')),
       ['', '', '', ''], 'a climb\'s end gives no hunt advice');
-    const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'wheat_bread' } }] };
+    const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }] };
     const goldOut = (inventory) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'gold_out', { settings: bar, inventory }), 's-1');
     eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Tip: put Cooked Trout on the bar', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
-    eq(goldOut({ wheat_bread: 4, copper_ore: 3 }), 'Tip: lower the gold reserve or pack supplies', 'only what the bar names: the old line');
+    eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Tip: lower the gold reserve or pack supplies', 'only what the bar names: the old line');
     eq(goldOut({}), 'Tip: lower the gold reserve or pack supplies', 'nothing in the bag: the old line');
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
     ok(away.includes('Waited in town: 5 h 46 min · Tip: put Cooked Trout on the bar'), 'the away card says it too: ' + away);
@@ -1414,6 +1414,10 @@ async function runTests(mods) {
       cs.env = env(8, true);
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(!centre.list().some((a) => a.kind === 'work'), 'a settle part way raised a line');
+      /* the last bone is on the fire: the bag reads empty and the server still runs it, so nothing is done yet */
+      cs.env = env(0, true);
+      for (const fn of cs.subs) fn(cs, 'changed');
+      ok(!centre.list().some((x) => x.kind === 'work'), 'a run the server still holds was called done');
       /* the bones ran out: the server's pointer is idle and its bag holds none, so the run counts from the first read it saw */
       cs.env = env(0, false);
       for (const fn of cs.subs) fn(cs, 'changed');
@@ -1598,8 +1602,8 @@ async function runTests(mods) {
       };
       const loops = (b) => (b.rest ? b.rest.loops.map((l) => l.go + ':' + l.label) : null);
       const all = card({});
-      /* the Work window's own name, as the data says it (the bench cut's data lane renames it) */
-      const WORK = 'work:' + SW.find((r) => r.id === 'skills-trade').label;
+      /* the label is the text table's own (src/data/text/away.js free_go_work) */
+      const WORK = 'work:' + PT.t('away.free_go_work');
       eq([all.go, loops(all), all.rest && all.rest.head], ['again', ['train:Training Yard', WORK, 'farm:Farm'], ''],
         'Level 12, solo, a field: the yard, gathering and crafting, the farm; the stamina end already said them, so no second line');
       ok(all.when.includes('While stamina refills: train at the yard, gather, craft or farm'), 'the end line names the same loops: ' + all.when);

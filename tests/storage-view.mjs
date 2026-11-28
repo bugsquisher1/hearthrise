@@ -52,19 +52,20 @@ async function load(base) {
   /* the recipe rows bag-model.js reads, at the same URL it imports them by (sourceQuery), so V6 can add one */
   const v = sourceQuery(base);
   return { B: await import(u(BAG)), S: await import(u(STORE)), R: await import(u(RES)), H: await import(u('src/data/homestead-tiers.js')),
-    REC: await import(u('src/data/recipes.js') + v), MON: await import(u('src/data/monsters.js') + v), ITM: await import(u('src/data/items.js') + v) };
+    REC: await import(u('src/data/recipes.js') + v), MON: await import(u('src/data/monsters.js') + v), T: await import(u('src/core/trades.js') + v), ITM: await import(u('src/data/items.js') + v) };
 }
 
-async function runTests({ B, S, R, H, REC, MON, ITM }) {
+async function runTests({ B, S, R, H, REC, MON, ITM, T }) {
   const fails = [];
   const ok = (test, cond, msg) => { if (!cond) fails.push(test + ' ' + msg); };
   const ids = (rows) => rows.map((r) => r.id).join(',');
 
-  /* V6 (first, before the bag files anything): a new recipe's input files itself. The Goblin Totem drops and nothing spends it;
-     a Hearth fuel row that takes it, added to the rows, makes it a Material with no other edit. */
-  const NEW = 'goblin_totem';
-  REC.ARTISAN_RECIPES.inner_flame.push({ id: 'fuel_v6_totem', name: 'Goblin Totem', input: NEW, inputQty: 1, output: null, req: 1, xp: 1 });
-  ok('V6', B.kindOf(NEW) === 'material', 'a drop a new recipe spends files under ' + B.kindOf(NEW) + ', not material');
+  /* V6 a spender's input files itself, off the rows and no id list (the rows are frozen, so none is planted): every drop a Hearth fuel or a
+     job takes is a Material, unless it is a food, a drink or a shot of its own */
+  const eaten = new Set(['food', 'drink', 'ammo', 'gear', 'rare']);
+  const dropIds = new Set(Object.values(MON.MONSTERS).flatMap((m) => ((m && m.drops) || []).map((d) => d && d.id).filter(Boolean)));
+  const spent = [...new Set(REC.ARTISAN_RECIPES.inner_flame.map((r) => r.input).concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))].filter((id) => dropIds.has(id) && !eaten.has(B.kindOf(id)));
+  ok('V6', spent.length >= 5 && spent.every((id) => B.kindOf(id) === 'material'), 'a drop a fuel or a job spends files under ' + spent.filter((id) => B.kindOf(id) !== 'material').join(',') + ' (' + spent.length + ' spent drops)');
   for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'material', rat_tail: 'junk', gold_bar: 'material', rat_kings_crown: 'rare' }))
     ok('V6', B.kindOf(id) === k, id + ' files under ' + B.kindOf(id) + ', not ' + k);
   /* a quest keepsake nothing drops (the boss's crown is a Rare drop too, so it alone no longer proves the tag's rule) */

@@ -78,9 +78,9 @@ async function pure() {
   const sold = lootToSell([{ id: 'bones', qty: 15 }, { id: 'rat_tail', qty: 4 }, { id: 'razor_claw', qty: 1 }, { id: 'lamp_jelly', qty: 3 }, { id: 'den_knot', qty: 1 }]);
   if (sold.join(',') !== 'rat_tail') fails.push('AW-0 Sell all loot would sell ' + sold.join(', ') + ' (bones and every Hearth fuel are kept for the Great Hearth)');
   /* board 2026-10-25 #22: Sell all loot sold Silk Thread, the first Crafting recipes' thread. Tyler 2026-11-08: a bulk sale never
-     sweeps a Material, whatever the hero's level: Slime Gel (a Crafting 30 input) stays too, and only the Junk is sold */
-  const crafter = lootToSell([{ id: 'silk_thread', qty: 6 }, { id: 'slime_gel', qty: 3 }, { id: 'rat_tail', qty: 2 }]);
-  if (crafter.join(',') !== 'rat_tail') fails.push('AW-0 Sell all junk sells ' + crafter.join(', ') + ' (want rat_tail only: Silk Thread and Slime Gel are Materials)');
+     sweeps a Material, whatever the hero's level: Big Bones (an Inner Flame 15 fuel) stay too, and only the Junk is sold */
+  const crafter = lootToSell([{ id: 'silk_thread', qty: 6 }, { id: 'big_bones', qty: 3 }, { id: 'rat_tail', qty: 2 }]);
+  if (crafter.join(',') !== 'rat_tail') fails.push('AW-0 Sell all junk sells ' + crafter.join(', ') + ' (want rat_tail only: Silk Thread and Big Bones are Materials)');
   /* WHAT THE PRICE LEAVES OUT (blind playtest 2026-10-31: "Sell all loot · 423 gp" over a list worth 1,215; "×2,004 · 1 gp
      each · Sell · 1,000 gp"): the loot the button keeps is named with its worth, and a stack past one sale's limit is marked. */
   {
@@ -508,7 +508,7 @@ async function planRules(base) {
     /* the player's order stands: a store slot ahead of his own is said as what it is, the store first */
     ['store ahead of own', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + gp('salted_shrimp') + '), then 5 Cooked Shrimp'],
     /* carried first, the worn ahead of the bar's, the store last, whatever the bar's order */
-    ['the engine\'s order', 'ammo', ['A', 'ranger', [shoot('barbed_arrows')], { barbed_arrows: 5, iron_arrows: 3 }, { weapon: 'willow_longbow', ammo: 'iron_arrows' }], 'Ammo: 3 Iron Arrows (loaded), then 5 Barbed Arrows, then Plain Iron Arrows (1 gp)'],
+    ['the engine\'s order', 'ammo', ['A', 'ranger', [shoot('steel_arrows')], { steel_arrows: 5, iron_arrows: 3 }, { weapon: 'willow_longbow', ammo: 'iron_arrows' }], 'Ammo: 3 Iron Arrows (loaded), then 5 Steel Arrows, then Plain Iron Arrows (1 gp)'],
     /* a whetstone or a rune is no one's shot, and the free rung ends the line */
     ['no whetstone in the arrows', 'ammo', ['A', 'ranger', [shoot('loaded')], { coarse_whetstone: 30000, chalked_fire_rune: 40, bronze_arrows: 5 }, { weapon: 'willow_longbow', ammo: 'bronze_arrows' }], 'Ammo: Bronze Arrows (loaded), never runs out'],
     /* the worn slot empty, own stock behind: the store is reached only when it is gone, and idle stock is said beside it */
@@ -688,6 +688,10 @@ async function planRules(base) {
       || ops2(plan({ weapon: 'klappas_club' }, [['iron_warhammer']], lv1, 15)) !== '{"weapon":"iron_warhammer"}' || Object.keys(plan({ weapon: 'iron_warhammer' }, [['klappas_club']], lv1, 15).ops).length) fails.push('AW-21 the club\'s climb is broken');
     /* A RING'S PERKS ARE WORTH WEARING (Andy, live 2026-11-09: a plain Banded Signet stayed on Ring 2 beside a perked ring, over a perked one in the bag). A perk plays once (combat.js
        jewelPerksOf), so a second ring of a worn perk adds nothing; Keen against Surge trades off, so it is never a silent swap, and both over a plain ring are the player's pick. */
+    const { ITEMS: RINGS } = await imp('src/data/items.js');
+    const plainRing = { n: 'Banded Signet', v: 260, type: 'jewelry', slot: 'ring', tier: 2, reqSkill: 'level', reqLv: 10, atkB: 2, strB: 2, rangeAtkB: 2, rangeStrB: 2, magicAtkB: 2, magicStrB: 2 };
+    for (const [perk, name] of [['keen', 'Keen'], ['follow', 'Follow-through'], ['surge', 'Surge']])
+      if (!RINGS['banded_signet_' + perk]) RINGS['banded_signet_' + perk] = { ...plainRing, ...RINGS.banded_signet, n: 'Banded Signet (' + name + ')', jewelGrade: 'fine', jewelBase: 'banded_signet', jewelPerks: { [perk]: 40 } };
     const rings = (ring1, ring2, bag) => plan({ weapon: 'practice_sword', ring1, ring2 }, bag.map((id) => [id]), lv1, 20);
     const follow = rings('banded_signet_keen', 'banded_signet', ['banded_signet_follow']);
     /* the ring's name says its perk, so the line names the piece only; a perk a name does not say is said in a few words */
@@ -869,12 +873,12 @@ async function planRules(base) {
     const { reasonOf } = await imp('src/shell/action-facts.js');
     const spell = { action: { type: 'ability', id: 'fireball' }, conditions: [], join: 'and', usable: false };
     const bar = [Object.assign(slot('consume', 'cooked_shrimp', 0), { usable: false, why: 'none_left' }), spell];
-    const BAG = { rat_tail: 9, bronze_sword: 1, wheat_bread: 300, cooked_shrimp: 40, scored_fire_rune: 2, chalked_fire_rune: 12 };
+    const BAG = { rat_tail: 9, bronze_sword: 1, cooked_trout: 300, cooked_shrimp: 40, scored_fire_rune: 2, chalked_fire_rune: 12 };
     const hunting = (session, inv = BAG) => sess({ hunt_settings: { preset: 0, presets: [], slots: bar, store: STORE, discipline: 'destruction' }, inventory: inv,
       hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: false, session } });
-    const open = { bag: [{ item: 'wheat_bread', left: 5, loaded: 5 }, { item: 'cooked_shrimp', left: 0, loaded: 3 }] };
+    const open = { bag: [{ item: 'cooked_trout', left: 5, loaded: 5 }, { item: 'cooked_shrimp', left: 0, loaded: 3 }] };
     const said = (rows) => (rows ? rows.map((r) => r.id + ':' + r.have + '/' + r.inHunt + (r.named ? '*' : '')).join(' ') : String(rows));
-    const want65 = 'cooked_shrimp:40/0* chalked_fire_rune:12/0* scored_fire_rune:2/0* wheat_bread:300/5';
+    const want65 = 'cooked_shrimp:40/0* chalked_fire_rune:12/0* scored_fire_rune:2/0* cooked_trout:300/5';
     if (said(carryRows(hunting(open))) !== want65) fails.push('AW-65 a running hunt offers ' + said(carryRows(hunting(open))) + ', want ' + want65);
     for (const [what, cs] of [['in town', sess({ inventory: BAG })], ['on the way home', hunting(Object.assign({ leave_at: '2026-11-02T12:00:00Z' }, open))],
       ['once it ended', sess({ inventory: BAG, hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: true, session: open } })], ['with no session read', hunting(undefined)]]) {
@@ -966,17 +970,20 @@ async function itemTruthRules(base) {
     if (Number(it.v) > 0 && !it.bop && isStartKit(id) !== /not at the Weighhouse/.test(sale)) fails.push('AW-60 ' + id + ' (kit ' + isStartKit(id) + ') says of its buyers: ' + JSON.stringify(sale));
   }
   /* Bug 7 and worse: what a hero makes or gathers is a material, whoever else drops it. */
-  for (const id of ['copper_ore', 'oak_log', 'iron_bar', 'steel_bar', 'timber_beam', 'iron_fitting', 'gold_bar']) if (kindWords(id) !== 'Material') fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
+  const { jobRecipes } = await imp('src/core/trades.js');
+  const made = [...new Set(jobRecipes().filter((j) => j.stage !== 'make' && j.trade !== 'fishing' && j.trade !== 'farming').map((j) => j.face))];
+  if (made.length < 12) fails.push('AW-60 CONTROL only ' + made.length + ' gathered or refined goods');
+  for (const id of made) if (kindWords(id) !== 'Material') fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
   /* SELL ALL LOOT: Slime Gel at Crafting 1 with deed III next (Timber Beam -> Slime Gel); Timber Beam itself; the next deed's Silk Thread. */
   const skills = { crafting: { xp: 0, level: 1 }, smithing: { xp: 0, level: 1 } };
-  const bag = ['slime_gel', 'silk_thread', 'timber_beam', 'iron_ore', 'copper_ore', 'normal_log', 'rat_tail', 'bat_wing'].map((id) => ({ id, qty: 5 }));
+  const bag = ['big_bones', 'silk_thread', 'iron_bar', 'iron_ore', 'copper_ore', 'normal_log', 'rat_tail', 'bat_wing'].map((id) => ({ id, qty: 5 }));
   const step = (items) => ({ gold: 1, items: items.map((id) => ({ id, qty: 1 })) });
   const manor = { tier: 2, rooms: [], tiers: [{ tier: 1, owned: true, ...step([]) }, { tier: 2, owned: true, ...step([]) }, { tier: 3, owned: false, ...step(['iron_ore', 'silk_thread', 'timber_beam', 'iron_fitting', 'willow_plank']) }] };
   const needs = upgradeNeeds(manor, null);
   const sold = lootToSell(bag, needs);
-  if (sold.includes('slime_gel') || sold.includes('timber_beam') || sold.includes('iron_ore') || !sold.includes('rat_tail')) fails.push('AW-60 with deed III next, Sell all junk sells ' + sold.join(', '));
-  if (lootToSell(bag, upgradeNeeds({ tier: 5, rooms: [], tiers: [{ tier: 5, owned: true, ...step([]) }] }, null)).includes('slime_gel')) fails.push('AW-60 Sell all junk sells Slime Gel, a Material, once the House stops asking');
-  if (lootToSell(bag, upgradeNeeds(null, null)).includes('slime_gel')) fails.push('AW-60 a House not yet read sells a recipe\'s material on a guess');
+  if (sold.includes('big_bones') || sold.includes('iron_bar') || sold.includes('iron_ore') || !sold.includes('rat_tail')) fails.push('AW-60 with deed III next, Sell all junk sells ' + sold.join(', '));
+  if (lootToSell(bag, upgradeNeeds({ tier: 5, rooms: [], tiers: [{ tier: 5, owned: true, ...step([]) }] }, null)).includes('big_bones')) fails.push('AW-60 Sell all junk sells Big Bones, a Material, once the House stops asking');
+  if (lootToSell(bag, upgradeNeeds(null, null)).includes('big_bones')) fails.push('AW-60 a House not yet read sells a recipe\'s material on a guess');
   /* the House's own word keeps even Junk: a next step the server prices names it (its catalogue can run ahead of this client's) */
   const asked = upgradeNeeds({ tier: 1, rooms: [], tiers: [{ tier: 2, owned: false, ...step(['rat_tail']) }] }, null);
   if (lootToSell(bag, asked).includes('rat_tail')) fails.push('AW-60 Sell all junk sells the Rat Tail the House\'s next step names');
@@ -986,7 +993,7 @@ async function itemTruthRules(base) {
   const shop = { bids };
   const onePress = lootSale(bag, { locked: new Set() }, shop, needs);
   const kept = lootKept(bag, { locked: new Set() }, shop, needs);
-  if (onePress.lines.some((l) => l.item === 'slime_gel') || !kept.ids.includes('slime_gel')) fails.push('AW-60 the button sells ' + JSON.stringify(onePress.lines) + ' and says it keeps ' + kept.ids.join());
+  if (onePress.lines.some((l) => l.item === 'big_bones') || !kept.ids.includes('big_bones')) fails.push('AW-60 the button sells ' + JSON.stringify(onePress.lines) + ' and says it keeps ' + kept.ids.join());
   /* A KEY IS NEVER JUNK (lane/a-key-never-junk, 2026-11-20): the Hall Key opens Krell's Hold (`opens`), and nothing at a bench spends it, so
      kindOf filed it as Junk and Sell all junk sold it. Every row that opens something, from the catalogue: no bulk sale takes one. */
   const keys = Object.keys(ITEMS).filter((id) => ITEMS[id].opens);
@@ -1014,8 +1021,8 @@ async function itemTruthRules(base) {
   const sess = (slots, inv) => { const e = { hunt_settings: { preset: 0, presets: [], slots, store: STORE }, state: { gold: 500 }, inventory: inv, stamina: { ms: 28800000, at: '2026-10-22T00:00:00Z', max_ms: 28800000 }, equipment: { weapon: 'practice_sword' } }; return { read: (k) => e[k] }; };
   const lines = (cs) => beforeLines(cs).map((l) => l.text).join(' | ');
   const starter = [slot('cooked_shrimp'), slot('salted_shrimp'), slot('thin_turnip_juice')];
-  const unused = lines(sess(starter, { turnip_juice: 78, cooked_wolf_meat: 112, cooked_shrimp: 34 }));
-  if (!unused.includes('Carried: 78 Turnip Juice, put it on the bar') || !unused.includes('Carried: 112 Cooked Wolf Meat, put it on the bar')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  const unused = lines(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
+  if (!unused.includes('Carried: 78 Turnip Juice, put it on the bar') || !unused.includes('Carried: 112 Cooked Trout, put it on the bar')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
   const named = lines(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (/Carried: /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
@@ -1040,8 +1047,8 @@ async function panelLeftovers(base) {
   const START = () => [row('cooked_shrimp', hp(60)), row('salted_shrimp', hp(60)), row('thin_turnip_juice', mana(30))];
   const own = await sent(START(), 'turnip_juice');
   if (own !== 'cooked_shrimp:60 salted_shrimp:60 turnip_juice:30 thin_turnip_juice:30 -') fails.push('AW-61 own juice goes on the bar as ' + own);
-  const food = await sent(START(), 'cooked_wolf_meat');
-  if (food !== 'cooked_shrimp:60 cooked_wolf_meat:60 salted_shrimp:60 thin_turnip_juice:30 -') fails.push('AW-61 own food goes on the bar as ' + food);
+  const food = await sent(START(), 'cooked_trout');
+  if (food !== 'cooked_shrimp:60 cooked_trout:60 salted_shrimp:60 thin_turnip_juice:30 -') fails.push('AW-61 own food goes on the bar as ' + food);
   const named = await sent(START(), 'turnip_juice', 7);
   if (!/^cooked_shrimp:60 salted_shrimp:60 thin_turnip_juice:30 -/.test(named)) fails.push('AW-61 a slot the player named is overridden: ' + named);
   const gap = await sent([row('cooked_shrimp', hp(60)), { empty: true }, row('thin_turnip_juice', mana(25))], 'turnip_juice');

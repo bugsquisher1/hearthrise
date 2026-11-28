@@ -69,6 +69,7 @@
     "src/shell/windows/float-menu.js": 2,
     "src/shell/windows/friends.js": 23,
     "src/shell/windows/game-master-body.js": 66,
+    "src/shell/windows/hallmark-pane.js": 16,
     "src/shell/windows/havora/index.js": 25,
     "src/shell/windows/havora/works.js": 29,
     "src/shell/windows/honor.js": 26,

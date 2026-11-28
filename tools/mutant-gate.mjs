@@ -37,19 +37,21 @@
 // ran on the very same commit; its plain runs still run. A job green at an earlier commit
 // of this release branch is measured from that commit, so a fix-forward re-proves the fix.
 //
-// STEPS MOVED (Tyler 2026-11-29, "Yes, change the gate"). That earlier green stays the job's base when only smoke.yml's STEPS
+// STEPS MOVED (Tyler 2026-11-28, "Yes, change the gate"). That earlier green stays the job's base when only smoke.yml's STEPS
 // moved since it. Before, any edit of smoke.yml threw every green away: each job measured from main's merge base and re-proved
 // every guard, past its timeout, and a cancelled job is never green, so the next run did it again (db-replay, 46117646677 and
-// 46123337940). smoke.yml is compared step by step (workflowDelta): the job, the step's name, its `run:` commands. Only a guard
-// step can move (guardStep: a name, `if: ${{ !cancelled() }}` or none, and plain `node`/`bash` commands). One new to this job
-// (moved from another job, or new) or whose commands changed re-proves every proof it holds IN FULL (no mutant scope), beside
-// everything the range rules above pick; one only removed proves nothing new; comment and blank lines are no change. Every other
-// line of the file is the frame, and any difference in it falls back to the merge base for EVERY job, as before: triggers,
-// permissions, env: and its HR_RELEASE_PROOFS, any job's settings (runs-on, timeout-minutes, env:, needs), a job added or
-// removed, setup and install steps, a step with any other key or shell syntax, and the gate's own steps. So do a changed if:, the
-// kept steps of a job in another order, and an edit of this file (GATE_OWN). Under plain-only the moved steps wait for the nightly
-// like every other proof. A rehearsal of A..B is planned as a push whose green base is A. The nightly rules do not move: a job
-// the last sweep left red still runs in full, and the schedule is still the full sweep.
+// 46123337940). tools/lib/workflow-delta.mjs reads smoke.yml step by step and says what a change of it does, from WHATEVER commit the
+// job is measured from (a green, the merge base, main's previous tip, a rehearsal's start) and from every commit pushed here since:
+//   moved   a guard step new to its job, or whose commands changed: every proof it holds runs IN FULL (no mutant scope), under every
+//           HR_RELEASE_PROOFS value, and tests/mutant-control.mjs controls its guard (every guard, when its own step moved).
+//   frame   any other change of smoke.yml, of what GitHub reads to run it (.github/**), of what decides a step's tools (package.json,
+//           package-lock.json, the Node version), or of the gate and the files it loads: THE FULL SWEEP, every proof of every job.
+//   lost    a step that ran on a push and now sits only in a job a push does not run: the full sweep, and every gated proof and the
+//           "Nightly gate" step are red.
+//   a step the last nightly left in a job it did not prove green, and which lives in another job now, re-proves in full here too.
+// A rehearsal of A..B is planned as a push measured from A. A branch history that cannot be read, or a commit of it that cannot be
+// fetched, is the full sweep. The gate skips only a command smoke.yml registers word for word in that job: one spelled another way, or
+// run through a wrapper, always runs, in full.
 //
 // NIGHTLY ONLY (Tyler 2026-11-19, architecture audit row 6). One line in smoke.yml's `env:`,
 // HR_RELEASE_PROOFS, chooses what a release or next push proves:
@@ -60,9 +62,10 @@
 //                   that base (ci-history.mjs sweepCovers), and the 48 h staleness no longer puts jobs in full.
 //                   A job the sweep left red or never ran still runs every proof it holds, so the release that
 //                   carries the fix stays red until the fix holds.
-//   plain-only      the same, but no proof at all for the guard side either: a release runs its plain suites (and
-//                   the jobs the sweep left red, in full); every proof waits for the nightly. One value away.
+//   plain-only      the same, but no proof at all for the guard side either: a release runs its plain suites (and the jobs the
+//                   sweep left red, in full); every proof the diff alone would pick waits for the nightly. One value away.
 //   anything else   every guard the diff touches; a stale or unreadable nightly puts every job in full (before).
+// Neither value touches STEPS MOVED above: its full sweep and its re-proved steps are the same under both.
 // Plain runs always run either way. A dispatch with rehearse_range=full is the full sweep and needs no nightly.
 // A LANE proves the same and no more (Tyler 2026-11-21): tools/guards-for.local.mjs --run runs the proofs releaseScope keeps of
 // its own diff (preflight --proofs --as-release reads the switch from this file's text), and --remote dispatches a rehearsal of
@@ -83,15 +86,17 @@
 //
 //   node tools/mutant-gate.mjs node tests/x.mjs --mutate   gate one command (CI)
 //   node tools/mutant-gate.mjs --explain [--base REF | --range A..B | --files a,b] [--nightly-only] [--all]
-//                                     which registered proofs a diff would run (from a green base at its start: the
-//                                     steps it moved re-proved, and the jobs it sends back to the merge base named)
-//   node tools/mutant-gate.mjs --nightly-gate   nightly-only: red when the last sweep does not cover this push's base
+//                                     which registered proofs a diff would run (as a push measured from its start: the
+//                                     steps it moved re-proved, or the full sweep and why)
+//   node tools/mutant-gate.mjs --nightly-gate   nightly-only: red when the last sweep does not cover this push's base, and
+//                                     (any value) when a push loses a step
 //   node tools/mutant-gate.mjs --selftest   the selection, the modes and the CLI,
 //                                     each proved by a planted mutant
 //   node tools/mutant-gate.mjs --rules-from <run log>   refresh tests/<guard>.mutant-rules.json
 //                                     from a full run (`gh run view <id> --log`)
 //
 // mutant-anchors: .github/workflows/smoke.yml tools/lib/guard-deps.mjs tools/guard-anchors.mjs tools/lib/mutant-scope.mjs tools/lib/ci-history.mjs
+// mutant-anchors: tools/lib/workflow-delta.mjs tools/lib/gate-moves.selftest.mjs tests/mutant-control.mjs
 //
 // ci-step: client-guards | Nightly gate - a release builds only on swept code
 // ci-run: node tools/mutant-gate.mjs --nightly-gate
@@ -101,14 +106,14 @@ import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync
 import { join, dirname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  PROOF_FLAG, GATE_PREFIX, unwrapGate, isProofCommand, guardFileOf, touchedBy, guardSources, committedDiff, cacheBusterOnly, changedLines,
+  PROOF_FLAG, GATE_PREFIX, unwrapGate, guardFileOf, touchedBy, guardSources, committedDiff, cacheBusterOnly, changedLines,
 } from './lib/guard-deps.mjs';
 import { scopedProofs, committedTexts, anchorLinesIn } from './guard-anchors.mjs';
 import { scopeMutants, splitMutants, parseMutants, classifyRuleEdit } from './lib/mutant-scope.mjs';
-import { stampPage } from './lib/version-stamp.mjs';
-import { readHistory, readNightly, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
+import { readHistory, readNightly, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
+import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
@@ -119,10 +124,16 @@ const DEPTH = 400;
 const HUB_AT = 25;
 
 // ── MODE ──────────────────────────────────────────────────────────────────
+/* What stood in for the diff and for GitHub in this file's selftest until 2026-11-28, when a push could set them: an env: line reading
+   HR_MUTANT_GATE_FILES: '' proved nothing, and HR_GATE_HISTORY could invent a green run. Nothing reads them now (the selftest hands
+   planFor a stand-in, which no environment can), and a run that sets one is the full sweep. */
+export const TEST_HOOKS = Object.freeze(['HR_MUTANT_GATE_FILES', 'HR_GATE_HISTORY']);
 /** Full sweep or gated, from the environment alone. */
 export function decideMode(env) {
   if (env.HR_MUTANT_GATE === 'all') return { full: true, why: 'HR_MUTANT_GATE=all' };
   if (env.GITHUB_ACTIONS !== 'true') return { full: true, why: 'not a GitHub Actions run — local runs prove everything' };
+  const hook = TEST_HOOKS.find((k) => env[k] !== undefined);
+  if (hook) return { full: true, why: `${hook} is set, and nothing may stand in for a push's diff or its history` };
   const ev = env.GITHUB_EVENT_NAME || '';
   if (ev === 'push' || ev === 'pull_request') return { full: false, event: ev };
   /* A release or next started by hand because its push started no run (an existing SHA on a new ref): the
@@ -167,9 +178,17 @@ export function nightlyOnly(env, mode = decideMode(env)) {
 }
 
 // ── THE DIFF ──────────────────────────────────────────────────────────────
-const gitOut = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 }).trim();
-const gitOk = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).status === 0;
+/* Where the diff and GitHub come from. The selftest hands planFor a stand-in of the same shape; nothing in the environment can. */
+const REAL = Object.freeze({
+  git: (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e8 }),
+  ok: (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' }).status === 0,
+  diff: (range) => committedDiff(ROOT, range),
+  reader: githubReader,
+  select: (changed, o) => selectGuards(changed, o),
+});
+const gitOut = (io, args) => io.git(args).trim();
 const ZERO = /^0+$/;
+const SHA = /^[0-9a-f]{40}$/;
 const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
 
 /** Deepen a shallow checkout enough to diff (trees only when the server allows it). */
@@ -178,218 +197,116 @@ const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
    base side — come lazily; the repository is public, no credential is needed), 50 deep
    first, deepened once to DEPTH if the merge base is further back. A failure throws, and
    the caller fails safe to the full sweep. */
-function fetchHistory(refspecs, depth) {
-  if (gitOut(['rev-parse', '--is-shallow-repository']) !== 'true') {
-    if (!gitOk(['fetch', '--no-tags', '--quiet', 'origin', ...refspecs])) throw new Error(`git fetch ${refspecs.join(' ')} failed`);
+function fetchHistory(io, refspecs, depth) {
+  if (gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') {
+    if (!io.ok(['fetch', '--no-tags', '--quiet', 'origin', ...refspecs])) throw new Error(`git fetch ${refspecs.join(' ')} failed`);
     return;
   }
-  gitOk(['config', 'remote.origin.promisor', 'true']);
-  gitOk(['config', 'remote.origin.partialclonefilter', 'blob:none']);
+  io.ok(['config', 'remote.origin.promisor', 'true']);
+  io.ok(['config', 'remote.origin.partialclonefilter', 'blob:none']);
   const args = ['fetch', '--no-tags', '--quiet', `--depth=${depth}`, 'origin', ...refspecs];
-  if (gitOk([...args.slice(0, 3), '--filter=blob:none', ...args.slice(3)])) return;
-  if (!gitOk(args)) throw new Error(`git fetch --depth=${depth} ${refspecs.join(' ')} failed`);
+  if (io.ok([...args.slice(0, 3), '--filter=blob:none', ...args.slice(3)])) return;
+  if (!io.ok(args)) throw new Error(`git fetch --depth=${depth} ${refspecs.join(' ')} failed`);
 }
+const holds = (io, sha) => io.ok(['cat-file', '-e', `${sha}^{commit}`]);
 
-/** { sha, how } — the commit this push is measured against. Throws when it cannot be found. */
-export function ciBase(env) {
+/**
+ * { sha, how, later, history } — the commit this push is measured against, and the commits pushed to its branch since (`later`): a
+ * step moved at one of them and moved back by now was red there for all we know. Throws when it cannot be found.
+ */
+export function ciBase(env, io = REAL, get = io.reader(env)) {
   const ev = env.GITHUB_EVENT_NAME;
-  const head = env.GITHUB_SHA || gitOut(['rev-parse', 'HEAD']);
+  const head = env.GITHUB_SHA || gitOut(io, ['rev-parse', 'HEAD']);
   if (ev === 'push' && env.GITHUB_REF_NAME === 'main') {
     let before = null;
     try { before = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')).before || null; } catch { /* no event file */ }
     if (before && ZERO.test(before)) before = null;
-    fetchHistory([`+${head}:refs/hr-gate/head`, ...(before ? [`+${before}:refs/hr-gate/before`] : [])], 2);
-    if (before) return { sha: gitOut(['rev-parse', '--verify', `${before}^{commit}`]), how: 'the previous tip of main (the push\'s before)' };
-    return { sha: gitOut(['rev-parse', '--verify', 'HEAD^']), how: 'HEAD^ (the push carried no before)' };
+    fetchHistory(io, [`+${head}:refs/hr-gate/head`, ...(before ? [`+${before}:refs/hr-gate/before`] : [])], 2);
+    if (before) return { sha: gitOut(io, ['rev-parse', '--verify', `${before}^{commit}`]), how: 'the previous tip of main (the push\'s before)', later: [] };
+    return { sha: gitOut(io, ['rev-parse', '--verify', 'HEAD^']), how: 'HEAD^ (the push carried no before)', later: [] };
   }
-  const b = releaseBase(env, head);
-  return (ev === 'push' && greenBase(env)) || b;
+  const b = releaseBase(env, io, get, head);
+  if (ev === 'pull_request') return { ...b, later: [] };
+  return greenBase(env, io, get, b);
 }
 
 /** { sha, how } — the main side of a release, next or PR push: the merge base, or the previous release when main holds HEAD. */
-function releaseBase(env, head = env.GITHUB_SHA || gitOut(['rev-parse', 'HEAD'])) {
+function releaseBase(env, io = REAL, get = io.reader(env), head = env.GITHUB_SHA || gitOut(io, ['rev-parse', 'HEAD'])) {
   const ev = env.GITHUB_EVENT_NAME;
   const branch = ev === 'pull_request' ? (env.GITHUB_BASE_REF || 'main') : 'main';
   const refspecs = [`+${head}:refs/hr-gate/head`, `+refs/heads/${branch}:refs/remotes/origin/${branch}`];
   const how = `the merge base of origin/${branch} and HEAD`;
-  fetchHistory(refspecs, 50);
+  fetchHistory(io, refspecs, 50);
   let sha = null;
-  try { sha = gitOut(['merge-base', `origin/${branch}`, 'HEAD']); } catch { /* further back than 50 */ }
-  if (!sha) { fetchHistory(refspecs, DEPTH); sha = gitOut(['merge-base', `origin/${branch}`, 'HEAD']); }
-  const tip = gitOut(['rev-parse', 'HEAD']);
-  const prev = sha === tip ? previousReleaseBase(env, tip, refspecs) : null;
+  try { sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); } catch { /* further back than 50 */ }
+  if (!sha) { fetchHistory(io, refspecs, DEPTH); sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); }
+  const tip = gitOut(io, ['rev-parse', 'HEAD']);
+  const prev = sha === tip ? previousReleaseBase(env, io, get, tip, refspecs) : null;
   if (!prev) usableBase(sha, tip);
   return prev || { sha, how };
 }
 
 /* Main already holds this commit: the previous release, by the newest green release run on a strict ancestor of HEAD
-   (ci-history.mjs previousRelease). HR_GATE_HISTORY's `releaseRuns` stands in for GitHub in the selftest. Null when none
-   is found or GitHub cannot be read, and the caller fails safe as before. */
-function previousReleaseBase(env, head, refspecs) {
+   (ci-history.mjs previousRelease). Null when none is found or GitHub cannot be read, and the caller fails safe as before. */
+function previousReleaseBase(env, io, get, head, refspecs) {
   try {
-    const stand = env.HR_GATE_HISTORY ? JSON.parse(env.HR_GATE_HISTORY).releaseRuns : undefined;
-    const get = stand ? () => ({ workflow_runs: stand }) : githubReader(env);
     let deepened = false;
     const isAncestor = (sha) => {
-      if (!/^[0-9a-f]{40}$/.test(sha)) return false;
-      if (!gitOk(['cat-file', '-e', `${sha}^{commit}`])) fetchHistory([`+${sha}:refs/hr-gate/previous`], 50);
-      if (gitOk(['merge-base', '--is-ancestor', sha, head])) return true;
+      if (!SHA.test(sha)) return false;
+      if (!holds(io, sha)) fetchHistory(io, [`+${sha}:refs/hr-gate/previous`], 50);
+      if (io.ok(['merge-base', '--is-ancestor', sha, head])) return true;
       /* a shallow history may stop short of it: deepen once, as the merge base does */
-      if (deepened || gitOut(['rev-parse', '--is-shallow-repository']) !== 'true') return false;
+      if (deepened || gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') return false;
       deepened = true;
-      fetchHistory(refspecs, DEPTH);
-      return gitOk(['merge-base', '--is-ancestor', sha, head]);
+      fetchHistory(io, refspecs, DEPTH);
+      return io.ok(['merge-base', '--is-ancestor', sha, head]);
     };
     const p = previousRelease({ head, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get, isAncestor });
     return p ? { sha: p.sha, how: `the previous release: main already holds this commit, and run ${p.id} on ${p.branch} went green at ${p.sha.slice(0, 9)}` } : null;
   } catch { return null; }
 }
 
-/* A job green at an earlier commit of this branch is measured from there (ci-history.mjs), unless more than smoke.yml's steps
-   moved since (STEPS MOVED, greenVerdict): the steps new or changed in this job since come back as `reprove`, re-proved in full.
-   Any doubt keeps the release's whole diff. */
-function greenBase(env) {
-  let get;
-  if (env.HR_GATE_HISTORY) {
-    /* the selftest's stand-in history: its branch runs, or none (no GitHub call from a selftest) */
-    const stand = JSON.parse(env.HR_GATE_HISTORY).branchRuns;
-    if (!stand) return null;
-    get = (path) => {
-      const m = /\/runs\/(\d+)\/jobs/.exec(path);
-      if (m) return { jobs: Object.entries((stand.find((r) => String(r.id) === m[1]) || {}).jobs || {}).map(([name, conclusion]) => ({ name, conclusion })) };
-      return { workflow_runs: stand.map((r) => ({ id: r.id, head_sha: r.head_sha })) };
-    };
-  } else get = githubReader(env);
-  try {
-    const verdicts = new Map();
-    const usable = (sha) => {
-      if (!/^[0-9a-f]{40}$/.test(sha) || !gitOk(['cat-file', '-e', `${sha}^{commit}`])) {
-        fetchHistory([`+${sha}:refs/hr-gate/green`], 50);
-      }
-      if (!gitOk(['merge-base', '--is-ancestor', sha, 'HEAD'])) return false;
-      const v = greenVerdict({ files: committedDiff(ROOT, `${sha}..HEAD`).files, job: env.GITHUB_JOB, read: () => workflowAt(sha, 'HEAD') });
-      if (!v.keep) console.log(`mutant-gate: job ${env.GITHUB_JOB} was green at ${sha.slice(0, 9)}, which is no base: ${v.why}`);
-      verdicts.set(sha, v);
-      return v.keep;
-    };
-    const g = lastGreenRun({ job: env.GITHUB_JOB, ref: env.GITHUB_REF_NAME, own: env.GITHUB_RUN_ID, usable, get });
-    if (!g) return null;
-    const { steps } = verdicts.get(g.sha);
-    return { sha: g.sha, how: `job ${env.GITHUB_JOB} was green here in run ${g.id}${steps.length ? `; ${steps.length} step(s) of this job moved in smoke.yml since` : ''}`, reprove: steps };
-  } catch { return null; }
-}
-
-/** smoke.yml at two commits, for the step diff. */
-const workflowAt = (base, tip) => ({ base: gitOut(['show', `${base}:${WORKFLOW_PATH}`]), head: gitOut(['show', `${tip}:${WORKFLOW_PATH}`]) });
-
-// ── STEPS MOVED (Tyler 2026-11-29): smoke.yml step by step ──────────────────
-const SELF = 'tools/mutant-gate.mjs';
-/* The gate's own file (the ruling's word): an edit of it is no step move, so no earlier green is a base. */
-export const GATE_OWN = Object.freeze([SELF]);
-/* A guard command the gate meets word for word in its own argv: no quotes, expansions, pipes, env prefixes or continued lines. */
-const PLAIN_CMD = /^(?:node tools\/mutant-gate\.mjs )?(?:node|bash) [\w./:-]+\.(?:mjs|js|sh)(?: [\w./=:,@%+-]+)*$/;
-const CANCELLED = '        if: ${{ !cancelled() }}';
-/** The words of a command, the gate's own wrapper taken off: how a re-proved step's command meets the argv the gate is handed. */
-export const runKey = (cmd) => unwrapGate(String(cmd).trim()).split(/\s+/).join(' ');
-
-/* A step that can move: `- name:`, perhaps `if: ${{ !cancelled() }}`, and a `run:` of plain guard commands, in that order and
-   nothing else; not the gate's own. Any other step (setup, installs, other keys, shell syntax) is frame: null. */
-function guardStep([first, ...rest]) {
-  const name = /^ {6}- name: (?![&*!|>%@`{[])(\S.*)$/.exec(first);
-  const cond = rest[0] === CANCELLED ? rest.shift() : '';
-  const run = /^ {8}run: (.+)$/.exec(rest.shift() || '');
-  if (!name || !run) return null;
-  const body = rest.filter(Boolean);
-  const cmds = run[1] === '|' ? body.map((l) => l.replace(/^ {10}(?=\S)/, '')) : [run[1], ...body];
-  return cmds.length && cmds.every((c) => PLAIN_CMD.test(c) && guardFileOf(c) !== SELF) ? { name: name[1], cond, cmds } : null;
-}
-
-/**
- * smoke.yml in two parts: { frame, jobs: Map(id -> { steps: Map(name -> step), order }) }. `steps` are the guard steps (guardStep),
- * `frame` every other line of the file, and `order` a job's frame steps and guard steps as they run. Comment and blank lines are in
- * neither, except inside a block scalar, whose lines are content. What it cannot place throws, and no green is kept. Pure.
- */
-export function workflowShape(text) {
-  const lines = String(text).replace(/\r\n/g, '\n').split('\n').map((l) => l.replace(/\s+$/, ''));
-  const frame = []; const jobs = new Map();
-  let inJobs = false; let job = null; let inSteps = false; let step = null; let block = -1; let blanks = 0;
-  const put = (l) => (step || frame).push(l);
-  const close = () => {
-    if (!step) return;
-    const s = guardStep(step);
-    if (s && job.steps.has(s.name)) throw new Error(`two steps named "${s.name}" in one job`);
-    if (s) job.steps.set(s.name, s); else frame.push(...step);
-    job.order.push(s ? s.name : `frame ${step[0]}`);
-    step = null;
+/* A job green at an earlier commit of this branch is measured from there (ci-history.mjs lastGreenRun), whatever moved since: STEPS
+   MOVED says what that costs. Only a push is: a release started by hand keeps the release's whole diff `b`, and so does a job with no
+   green. Either way `later` is what was pushed here since that base. Anything unreadable throws, and the caller sweeps in full. */
+function greenBase(env, io, get, b) {
+  const isAncestor = (sha) => {
+    if (!holds(io, sha)) fetchHistory(io, [`+${sha}:refs/hr-gate/green`], 50);
+    return io.ok(['merge-base', '--is-ancestor', sha, 'HEAD']);
   };
-  for (const [i, line] of lines.entries()) {
-    const indent = line.length - line.trimStart().length;
-    if (/^ *\t/.test(line)) throw new Error(`line ${i + 1}: a tab in the indentation`);
-    if (block >= 0) {
-      if (!line) { blanks++; continue; }
-      if (indent > block) { for (; blanks > 0; blanks--) put(''); put(line); continue; }
-      block = -1; blanks = 0;
-    }
-    /* a comment deeper than a step's dash stays in its step, and makes it frame */
-    if (!line || (line[indent] === '#' && indent <= 6)) continue;
-    if (indent <= 6) close();
-    if (indent === 0) { inJobs = line === 'jobs:'; inSteps = false; } else if (inJobs && indent === 2) {
-      const m = /^ {2}([A-Za-z0-9_-]+):$/.exec(line);
-      if (!m || jobs.has(m[1])) throw new Error(`line ${i + 1}: a new job id was expected`);
-      job = { steps: new Map(), order: [] }; jobs.set(m[1], job); inSteps = false;
-    } else if (inJobs && indent === 4) inSteps = line === '    steps:';
-    if (inSteps && indent > 4 && !step && !line.startsWith('      - ')) throw new Error(`line ${i + 1}: a step was expected`);
-    if (inSteps && line.startsWith('      - ')) step = [line]; else put(line);
-    /* `key: |` (or >, |-, ...): the lines below, deeper than the key, are its content */
-    if (/(?:^|[\s:-])[|>][-+0-9]*(?: +#.*)?$/.test(line)) block = /^ *- /.test(line) ? indent + 2 : indent;
-  }
-  close();
-  if (!jobs.size) throw new Error('no jobs: block');
-  return { frame, jobs };
+  const { green, later, whole } = lastGreenRun({ job: env.GITHUB_JOB, ref: env.GITHUB_REF_NAME, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get,
+    isAncestor: env.GITHUB_EVENT_NAME === 'push' ? isAncestor : null });
+  if (green) return { sha: green.sha, how: `job ${env.GITHUB_JOB} was green here in run ${green.id}`, later };
+  if (!whole) throw new Error(`job ${env.GITHUB_JOB} has no recent green here, and this branch has more runs than one list holds`);
+  return { ...b, later };
 }
 
-/**
- * What smoke.yml's change from `baseText` to `headText` does to the greens at the base: { keep, why, steps }. keep: only guard steps
- * moved (or nothing did), and `steps` lists job `job`'s steps that are new to it or run other commands now, with the proof commands
- * to re-prove in full. keep false: anything else changed, whichever job it is in. Pure.
- */
-export function workflowDelta(baseText, headText, job) {
-  const back = (why) => ({ keep: false, why, steps: [] });
-  let a; let b;
-  try { a = workflowShape(baseText); b = workflowShape(headText); } catch (e) { return back(`smoke.yml could not be read step by step (${e.message})`); }
-  const n = Math.max(a.frame.length, b.frame.length);
-  for (let i = 0; i < n; i++) if (a.frame[i] !== b.frame[i]) return back(`more than guard steps changed in smoke.yml ("${(b.frame[i] ?? a.frame[i]).trim().slice(0, 70)}")`);
-  if (!b.jobs.has(job)) return back(`job ${job} is not in smoke.yml`);
-  const kept = (j, other) => j.order.filter((x) => x.startsWith('frame ') || other.steps.has(x)).join('\n');
-  const steps = [];
-  for (const [id, jb] of b.jobs) {
-    const ja = a.jobs.get(id);
-    if (kept(ja, jb) !== kept(jb, ja)) return back(`the steps of job ${id} run in another order`);
-    for (const [name, s] of jb.steps) {
-      const old = ja.steps.get(name);
-      const from = old ? null : [...a.jobs].find(([, j]) => j.steps.has(name));
-      const was = old || (from && from[1].steps.get(name));
-      if (was && was.cond !== s.cond) return back(`the step "${name}" of job ${id} changed its if:`);
-      if (id !== job || (old && old.cmds.join('\n') === s.cmds.join('\n'))) continue;
-      steps.push({ step: name, why: old ? 'changed its run: commands' : from ? `moved here from job ${from[0]}` : 'is new to this job', proofs: s.cmds.filter(isProofCommand) });
-    }
-  }
-  return { keep: true, why: `${steps.length} step(s) of job ${job} moved`, steps };
+/* The commits of `later` worth asking about: each once, and none the base is built on (the branch's life before it). */
+function pushedSince(io, base, later) {
+  const list = [...new Set(later)];
+  const missing = list.filter((s) => !holds(io, s));
+  if (missing.length) fetchHistory(io, missing.map((s, i) => `+${s}:refs/hr-gate/later-${i}`), 1);
+  return list.filter((s) => !io.ok(['merge-base', '--is-ancestor', s, base]));
 }
 
-/** Is the green at a commit, `files` (committed) changed since, still job `job`'s base? `read` gives smoke.yml at both ends. Pure. */
-export function greenVerdict({ files, job, read }) {
-  if (files.some((f) => GATE_OWN.includes(f))) return { keep: false, why: `the gate itself changed since (${GATE_OWN.join(', ')})`, steps: [] };
-  if (!files.includes(WORKFLOW_PATH)) return { keep: true, why: 'smoke.yml did not change', steps: [] };
-  const { base, head } = read();
-  return workflowDelta(base, head, job);
+/** smoke.yml at a commit, byte for byte: a trim would lose a character at its end that the reader refuses. */
+const workflowAt = (io, rev) => io.git(['show', `${rev}:${WORKFLOW_PATH}`]);
+/* Every path two commits differ in, the cache-buster's too: `?v=` in an action's URL is no bump. */
+const pathsBetween = (io, a, b) => io.git(['diff', '--name-only', '-z', '--no-renames', a, b]).split('\0').filter(Boolean);
+
+/** STEPS MOVED for job `job` measured from `base` (and from each commit of `later`) to `tip`: workflow-delta's one answer. */
+export function movedSince(io, { base, later = [], tip = 'HEAD', job }) {
+  const head = workflowAt(io, tip);
+  return mergeVerdicts([base, ...pushedSince(io, base, later)].map((from) => pushVerdict({ files: pathsBetween(io, from, tip), job, read: () => ({ base: workflowAt(io, from), head }) })));
 }
 
-/** A plan's `reprove`: the moved steps' proof commands, each with why. Pure. */
-export function reproveOf(steps) {
-  const commands = {};
-  for (const s of steps) for (const c of s.proofs) commands[runKey(c)] = `smoke.yml's step "${s.step}" ${s.why} since the base`;
-  return { commands, steps: steps.map((s) => ({ step: s.step, why: s.why, proofs: s.proofs.length })) };
+/* The steps the last nightly held in a job it did not prove green that live in job `job` now (workflow-delta sweptRed). */
+function sweptRedHere(io, nightly, job, tip) {
+  const red = nightly && Object.values(nightly.jobs || {}).some((c) => c !== 'success');
+  if (!nightly || (!red && nightly.sha === undefined)) return [];
+  if (!SHA.test(nightly.sha || '')) throw new Error(`the last nightly (${nightly.id}) names no commit`);
+  if (!holds(io, nightly.sha)) fetchHistory(io, [`+${nightly.sha}:refs/hr-gate/sweep`], 1);
+  return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), job, jobs: nightly.jobs || {}, id: nightly.id });
 }
 
 /* Main already holds this commit (a release and main pushed together: run 41327717372 went
@@ -400,10 +317,10 @@ export function usableBase(mergeBase, head) {
 }
 
 /* A rehearsal's two ends, fetched by full SHA. */
-function rehearsalRange(range) {
+function rehearsalRange(io, range) {
   const m = /^([0-9a-f]{40})\.\.([0-9a-f]{40})$/.exec(range);
   if (!m) throw new Error(`rehearse_range must be <40 hex>..<40 hex>, got ${range}`);
-  fetchHistory([`+${m[1]}:refs/hr-gate/before`, `+${m[2]}:refs/hr-gate/tip`], 1);
+  fetchHistory(io, [`+${m[1]}:refs/hr-gate/before`, `+${m[2]}:refs/hr-gate/tip`], 1);
   return { base: m[1], tip: m[2] };
 }
 
@@ -445,73 +362,72 @@ export function decide(cmd, plan, guard = guardFileOf(cmd)) {
   if (!PROOF_FLAG.test(inner)) return { run: true, why: 'a plain run — always runs' };
   if (plan.proved) return { run: false, why: `run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit` };
   if (plan.full) return { run: true, why: `full sweep: ${plan.why}` };
-  /* STEPS MOVED: a step new to this job or changed since the base re-proves every mutant it holds, never only the diff's */
-  const again = plan.reprove && plan.reprove.commands[runKey(inner)];
-  if (again) return { run: true, inFull: true, why: `re-proved in full: ${again}` };
+  /* STEPS MOVED: a step new to this job or changed since the base re-proves every mutant it holds, never only the diff's; and a
+     command this job's smoke.yml does not spell this way (a wrapper's, `tools/./x`) is one no rule here has read: it runs, in full */
+  const key = runKey(inner);
+  if (plan.reprove && Object.hasOwn(plan.reprove.commands, key)) return { run: true, inFull: true, why: `re-proved in full: ${plan.reprove.commands[key]}` };
+  if (plan.registered && !plan.registered.includes(key)) return { run: true, inFull: true, why: 'smoke.yml registers no such command in this job, word for word — runs in full (fail safe)' };
   if (!guard) return { run: true, why: 'the guard file could not be read from the command — runs (fail safe)' };
   const why = (plan.selected || {})[norm(guard)];
   return why ? { run: true, why: `touched: ${why}` } : { run: false, why: 'not touched by this diff' };
 }
 
+/**
+ * The plan of one gated run, uncached: { full, why, lost } | { proved } | { base, changed, selected, reprove, registered, ... }.
+ * `stand` is the selftest's stand-in { files?, history?, get? }, and `io` its git: arguments, never the environment.
+ */
+function makePlan(env, mode, io, stand) {
+  const get = stand?.get || io.reader(env);
+  const only = nightlyOnly(env, mode);
+  const job = env.GITHUB_JOB;
+  /* A stand-in diff is hermetic unless it hands over a history; a rehearsal has no release to block. */
+  const history = !mode.rehearsal && (!stand?.files || stand.history) ? stand?.history || readHistory(env, get) : null;
+  const policy = history ? historyPolicy(history, { job, event: env.GITHUB_EVENT_NAME, ref: env.GITHUB_REF_NAME, now: Date.now(), nightlyOnly: only }) : {};
+  if (policy.sweptBy) console.log(`mutant-gate: job ${job} went green in full in run ${policy.sweptBy.id} (${policy.sweptBy.branch}): back to its diff`);
+  if (policy.proved) return { full: false, proved: policy.proved, selected: {} };
+  let d;
+  try {
+    if (stand?.files) d = { base: null, tip: null, how: 'a stand-in diff', files: stand.files, regions: null, v: { full: false, steps: [], moved: [], lost: [] }, swept: [] };
+    else {
+      let base; let tip = null; let how; let later = [];
+      if (mode.rehearsal) { ({ base, tip } = rehearsalRange(io, env.HR_MUTANT_GATE_RANGE)); how = `a rehearsal of ${env.HR_MUTANT_GATE_RANGE}`; } else ({ sha: base, how, later } = ciBase(env, io, get));
+      /* asked whatever the nightly says, so a push that loses a step is red in every job */
+      const v = movedSince(io, { base, later, tip: tip || 'HEAD', job });
+      if (v.full) return { full: true, why: `${v.why} since ${base.slice(0, 9)} (${how}) or a commit pushed here after it`, lost: v.lost };
+      d = { base, tip, how, v, ...io.diff(`${base}..${tip || 'HEAD'}`), swept: sweptRedHere(io, history && history.nightly, job, 'HEAD'), registered: registeredIn(workflowAt(io, 'HEAD'), job) };
+    }
+  } catch (e) {
+    return { full: true, why: policy.full ? policy.why : `the diff could not be computed (${e.message.split('\n')[0]}) — fail safe` };
+  }
+  if (policy.full) return { full: true, why: policy.why };
+  /* NIGHTLY ONLY: the rest of the diff is the nightly sweep's to prove; the moved steps never wait for it */
+  const scope = releaseScope(d.files, only);
+  const steps = [...d.v.steps, ...d.swept];
+  const plan = { full: false, base: d.base, tip: d.tip, how: `${d.how}${d.v.steps.length ? `; ${d.v.steps.length} step(s) of this job moved in smoke.yml since` : ''}`,
+    changed: scope.changed, deferred: scope.deferred, selected: {}, reprove: reproveOf(steps, [...d.v.moved, ...d.swept]), ...(d.registered ? { registered: d.registered } : {}) };
+  try {
+    const read = plan.tip ? (rel) => committedTexts(ROOT, plan.base, rel, plan.tip) : undefined;
+    plan.selected = Object.fromEntries(io.select(plan.changed, { base: plan.base, regions: d.regions, read }));
+  } catch (e) {
+    return { full: true, why: `the guard map could not be built (${e.message.split('\n')[0]}) — fail safe` };
+  }
+  return plan;
+}
+
 /** The job's plan; computed once (cached under $RUNNER_TEMP), always fails safe to the full sweep. */
-export function planFor(env, { extraGuards = [] } = {}) {
+export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {}) {
   const mode = decideMode(env);
   if (mode.full) return mode;
-  const key = createHash('sha256').update(JSON.stringify([env.GITHUB_SHA, env.GITHUB_EVENT_NAME, env.GITHUB_REF_NAME,
-    env.GITHUB_BASE_REF, env.HR_MUTANT_GATE_FILES ?? null, env.HR_GATE_HISTORY ?? null, env.GITHUB_JOB ?? null])).digest('hex').slice(0, 16);
+  const key = createHash('sha256').update(JSON.stringify([env.GITHUB_SHA, env.GITHUB_EVENT_NAME, env.GITHUB_REF_NAME, env.GITHUB_BASE_REF, env.GITHUB_JOB,
+    env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT, env.HR_RELEASE_PROOFS, env.HR_MUTANT_GATE_RANGE, stand].map((x) => x ?? null))).digest('hex').slice(0, 16);
   const cache = join(env.RUNNER_TEMP || tmpdir(), `hr-mutant-gate-${key}.json`);
   let plan = null;
   try { plan = JSON.parse(readFileSync(cache, 'utf8')); } catch { /* first command of the job */ }
   if (!plan) {
-    /* The selftest's diff is hermetic unless it hands over a history; a rehearsal has no release to block. */
-    const asks = !mode.rehearsal && (env.HR_MUTANT_GATE_FILES === undefined || env.HR_GATE_HISTORY);
-    const only = nightlyOnly(env, mode);
-    const policy = asks ? historyPolicy(readHistory(env), { job: env.GITHUB_JOB, event: env.GITHUB_EVENT_NAME, ref: env.GITHUB_REF_NAME, now: Date.now(), nightlyOnly: only }) : {};
-    if (policy.sweptBy) console.log(`mutant-gate: job ${env.GITHUB_JOB} went green in full in run ${policy.sweptBy.id} (${policy.sweptBy.branch}): back to its diff`);
-    if (policy.full) plan = { full: true, why: policy.why };
-    else if (policy.proved) plan = { full: false, proved: policy.proved, selected: {} };
-    if (plan) {
-      try { writeFileSync(cache, JSON.stringify(plan)); } catch { /* recomputed next time */ }
-      console.log(plan.full ? `mutant-gate: ${plan.why}` : `mutant-gate: run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit; plain runs only`);
-      return plan;
-    }
-    try {
-      let changed; let base = null; let how; let regions = null; let tip = null; let moved = [];
-      if (mode.rehearsal) {
-        ({ base, tip } = rehearsalRange(env.HR_MUTANT_GATE_RANGE));
-        how = `a rehearsal of ${env.HR_MUTANT_GATE_RANGE}`;
-        ({ files: changed, regions } = committedDiff(ROOT, `${base}..${tip}`));
-        /* planned as a push whose green base is the range's start (STEPS MOVED) */
-        const v = greenVerdict({ files: changed, job: env.GITHUB_JOB, read: () => workflowAt(base, tip) });
-        if (v.keep) moved = v.steps;
-        else console.log(`mutant-gate: a push would not keep a green base at ${base.slice(0, 9)} for job ${env.GITHUB_JOB}: ${v.why}`);
-      } else if (env.HR_MUTANT_GATE_FILES !== undefined) {
-        changed = env.HR_MUTANT_GATE_FILES.split(',').map((s) => s.trim()).filter(Boolean);
-        how = 'HR_MUTANT_GATE_FILES';
-      } else {
-        const b = ciBase(env);
-        base = b.sha; how = b.how; moved = b.reprove || [];
-        ({ files: changed, regions } = committedDiff(ROOT, `${base}..HEAD`));
-      }
-      /* NIGHTLY ONLY: the rest of the diff is the nightly sweep's to prove; under plain-only the moved steps wait for it too */
-      const scope = releaseScope(changed, only);
-      plan = { full: false, base, tip, how, changed: scope.changed, deferred: scope.deferred, selected: {}, reprove: reproveOf(only === 'plain' ? [] : moved) };
-      if (moved.length && only === 'plain') console.log(`mutant-gate: ${moved.length} step(s) of job ${env.GITHUB_JOB} moved in smoke.yml since the base; under HR_RELEASE_PROOFS=plain-only they wait for the nightly sweep`);
-      /* The line map is used once, here; the cached plan keeps only what the guards read. */
-      Object.defineProperty(plan, 'regions', { value: regions, enumerable: false });
-    } catch (e) {
-      plan = { full: true, why: `the diff could not be computed (${e.message.split('\n')[0]}) — fail safe` };
-    }
-    if (!plan.full) {
-      try {
-        const read = plan.tip ? (rel) => committedTexts(ROOT, plan.base, rel, plan.tip) : undefined;
-        plan.selected = Object.fromEntries(selectGuards(plan.changed, { base: plan.base, regions: plan.regions, read }));
-      } catch (e) {
-        plan = { full: true, why: `the guard map could not be built (${e.message.split('\n')[0]}) — fail safe` };
-      }
-    }
+    plan = makePlan(env, mode, io, stand);
     try { writeFileSync(cache, JSON.stringify(plan)); } catch { /* recomputed next time */ }
     if (plan.full) console.log(`mutant-gate: ${plan.why}`);
+    else if (plan.proved) console.log(`mutant-gate: run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit; plain runs only`);
     else {
       const sel = Object.keys(plan.selected);
       console.log(`mutant-gate: ${mode.event} on ${env.GITHUB_REF_NAME || '?'} — base ${String(plan.base || '-').slice(0, 9)} `
@@ -535,11 +451,16 @@ export function planFor(env, { extraGuards = [] } = {}) {
   return plan;
 }
 
+/** What a push that loses a step is told, or ''. Pure. */
+export const lostLine = (lost) => (lost && lost.length ? `RED — a push to a release or next no longer runs ${lost.length} command(s) it ran before, which sit now only in a job a push skips: ${lost.slice(0, 3).join(' | ')}${lost.length > 3 ? ' | …' : ''}` : '');
+
 // ── the CLI ───────────────────────────────────────────────────────────────
-function gate(argv) {
+export function gate(argv, env = process.env, deps = {}) {
   const guard = argv[1];
   const cmd = argv.join(' ');
-  const plan = planFor(process.env, { extraGuards: guard ? [guard] : [] });
+  const plan = planFor(env, { extraGuards: guard ? [guard] : [], ...deps });
+  const red = lostLine(plan.lost);
+  if (red) console.error(`mutant-gate: ${red}`);
   const d = decide(cmd, plan, guard);
   if (!d.run) {
     console.log(`mutant-gate: SKIP  ${cmd} — ${d.why} (the nightly sweep runs it)`);
@@ -548,18 +469,18 @@ function gate(argv) {
   console.log(`mutant-gate: RUN   ${cmd} — ${d.why}`);
   /* The diff goes with it, so a guard with a long mutant list runs only the mutants the
      diff touches (tools/lib/mutant-scope.mjs); the full sweep hands over no scope. */
-  const env = { ...process.env };
-  delete env.HR_MUTANT_SCOPE;
-  if (!plan.full && plan.cachePath && !d.inFull) env.HR_MUTANT_SCOPE = plan.cachePath;
-  const r = spawnSync(argv[0] === 'node' ? process.execPath : argv[0], argv.slice(1), { stdio: 'inherit', cwd: process.cwd(), env });
+  const child = { ...env };
+  delete child.HR_MUTANT_SCOPE;
+  if (!plan.full && plan.cachePath && !d.inFull) child.HR_MUTANT_SCOPE = plan.cachePath;
+  const r = spawnSync(argv[0] === 'node' ? process.execPath : argv[0], argv.slice(1), { stdio: 'inherit', cwd: process.cwd(), env: child });
   if (r.error) { console.error(`mutant-gate: could not start ${argv[0]}: ${r.error.message}`); return 2; }
-  return r.status === null ? 1 : r.status;
+  return (r.status === null ? 1 : r.status) || (red ? 1 : 0);
 }
 
 /**
  * NIGHTLY ONLY's one block: { ok, why }. Red when the last sweep cannot be read, or its commit does not cover this push's base
- * (ci-history.mjs sweepCovers): the release would otherwise ship code no sweep has proved. `o` injects the history, the base and
- * git for the selftest. Anything that is not a nightly-only release push passes, and says why.
+ * (ci-history.mjs sweepCovers): the release would otherwise ship code no sweep has proved. Red too when the release loses a step
+ * since that base, in however many pushes (STEPS MOVED). `o` injects the history, the base, git and smoke.yml for the selftest. Anything that is not a nightly-only release push passes, and says why.
  */
 export function nightlyGate(env, o = {}) {
   const mode = decideMode(env);
@@ -570,7 +491,7 @@ export function nightlyGate(env, o = {}) {
   const fix = 'to clear it: run the sweep on main (gh workflow run smoke.yml --ref main) and re-run this job, or sweep this commit in full (gh workflow run smoke.yml --ref <this branch> -f rehearse_range=full)';
   let n = null;
   try {
-    const h = o.history || (env.HR_GATE_HISTORY ? JSON.parse(env.HR_GATE_HISTORY) : { nightly: readNightly(githubReader(env)) });
+    const h = o.history || { nightly: readNightly(githubReader(env)) };
     if (h.nightlyError) throw new Error(h.nightlyError);
     n = h.nightly;
   } catch (e) { return { ok: false, why: `the last nightly sweep could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
@@ -579,8 +500,8 @@ export function nightlyGate(env, o = {}) {
   try { base = (o.base || releaseBase)(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
   const git = o.git || {
     isAncestor: (a, b) => {
-      if (!gitOk(['cat-file', '-e', `${b}^{commit}`])) fetchHistory([`+${b}:refs/hr-gate/nightly`], DEPTH);
-      return gitOk(['merge-base', '--is-ancestor', a, b]);
+      if (!holds(REAL, b)) fetchHistory(REAL, [`+${b}:refs/hr-gate/nightly`], DEPTH);
+      return REAL.ok(['merge-base', '--is-ancestor', a, b]);
     },
     filesBetween: (a, b) => committedDiff(ROOT, `${a}..${b}`).files,
   };
@@ -588,6 +509,9 @@ export function nightlyGate(env, o = {}) {
   try { covered = sweepCovers({ base, sweepSha: n.sha, ...git }); } catch { covered = false; }
   const red = Object.entries(n.jobs || {}).filter(([, c]) => c !== 'success').map(([j, c]) => `${j} (${c})`);
   if (!covered) return { ok: false, why: `the last nightly sweep (run ${n.id}, ${n.at}, commit ${n.sha.slice(0, 9)}) never saw this push's base ${base.slice(0, 9)}, so no sweep has proved the code it builds on — ${fix}` };
+  let lost;
+  try { lost = lostSteps(...(o.texts || (() => [workflowAt(REAL, base), workflowAt(REAL, 'HEAD')]))().map(workflowShape)); } catch (e) { return { ok: false, why: `smoke.yml could not be read step by step, so nothing says this release still runs every step (${String(e.message).split('\n')[0]})` }; }
+  if (lost.length) return { ok: false, why: `since this release's base ${base.slice(0, 9)}: ${lostLine(lost)}` };
   return { ok: true, why: `the last nightly sweep (run ${n.id}, commit ${n.sha.slice(0, 9)}) covers base ${base.slice(0, 9)}${red.length ? `; the jobs it left red re-prove in full in their own jobs: ${red.join(', ')}` : ''}` };
 }
 
@@ -605,20 +529,21 @@ function explain(argv) {
   if (files !== null) changed = files.split(',').map((s) => s.trim()).filter(Boolean);
   else if (at('--range')) {
     const [a, b] = at('--range').split('..');
-    base = gitOut(['rev-parse', a]);
-    tip = gitOut(['rev-parse', b || 'HEAD']);
+    base = gitOut(REAL, ['rev-parse', a]);
+    tip = gitOut(REAL, ['rev-parse', b || 'HEAD']);
     ({ files: changed, regions } = committedDiff(ROOT, `${base}..${tip}`));
     /* The tip's texts, not HEAD's: the regions describe base..tip. */
     read = (rel) => committedTexts(ROOT, base, rel, tip);
   } else {
-    base = gitOut(['merge-base', at('--base') || 'origin/main', 'HEAD']);
+    base = gitOut(REAL, ['merge-base', at('--base') || 'origin/main', 'HEAD']);
     ({ files: changed, regions } = committedDiff(ROOT, `${base}..HEAD`));
   }
-  /* STEPS MOVED: each job's plan as a push whose green base is `base` (no base with --files) */
+  /* STEPS MOVED: each job's plan as a push measured from `base` (nothing to read it from with --files) */
+  const texts = base ? { base: workflowAt(REAL, base), head: workflowAt(REAL, tip) } : null;
+  const paths = base ? pathsBetween(REAL, base, tip) : [];
   const verdicts = new Map();
-  const texts = base && changed.includes(WORKFLOW_PATH) ? workflowAt(base, tip) : null;
   const verdictOf = (job) => {
-    if (!verdicts.has(job)) verdicts.set(job, base ? greenVerdict({ files: changed, job, read: () => texts }) : { keep: true, steps: [] });
+    if (!verdicts.has(job)) verdicts.set(job, texts ? pushVerdict({ files: paths, job, read: () => texts }) : { full: false, steps: [], moved: [], lost: [] });
     return verdicts.get(job);
   };
   /* --nightly-only: the plan a release gets under HR_RELEASE_PROOFS=nightly-only (its guard side only) */
@@ -630,14 +555,15 @@ function explain(argv) {
   let n = 0;
   for (const p of proofs) {
     const v = verdictOf(p.job);
-    const d = decide(p.cmd, { ...plan, reprove: reproveOf(v.keep ? v.steps : []) });
+    const d = decide(p.cmd, v.full ? v : { ...plan, reprove: reproveOf(v.steps, v.moved) });
     if (d.run) n++;
     if (d.run || argv.includes('--all')) console.log(`${d.run ? 'RUN ' : 'skip'}  ${p.job.padEnd(20)} ${unwrapGate(p.cmd)}   (${d.why})`);
   }
-  const back = [...verdicts].filter(([, v]) => !v.keep);
-  for (const [job, v] of back) console.log(`job ${job} would not keep a green base at ${String(base).slice(0, 9)}: ${v.why}`);
-  console.log(`\n${changed.length} changed file(s) → ${n} of ${proofs.length} registered proof command(s) run`
-    + `${back.length ? `; ${back.length} job(s) named above would measure from main's merge base instead` : ''}.`);
+  const sweep = [...verdicts.values()].find((v) => v.full);
+  if (sweep) console.log(`\nthe FULL SWEEP of every job on a push measured from ${String(base).slice(0, 9)}: ${sweep.why}`);
+  const red = lostLine([...new Set([...verdicts.values()].flatMap((v) => v.lost))]);
+  if (red) console.log(red);
+  console.log(`\n${changed.length} changed file(s) → ${n} of ${proofs.length} registered proof command(s) run.`);
   return 0;
 }
 
@@ -713,6 +639,7 @@ function properties(impl, proofs) {
    kept (EDIT); that line deleted (DELETE). The guard G is DERIVED, never named: a registered
    proof the whole-file view runs on PRELOAD and the line view skips. Returns the failure count. */
 async function lineViewSelftest() {
+  const { stampPage } = await import('./lib/version-stamp.mjs');
   const HUB = 'play.html';
   /* Stamped as a release page was, by the build's own stamp (tools/lib/version-stamp.mjs): since the flag day the source carries
      no `?v=`, so BUMP bumped nothing and its mutant could not be caught (red on set/v0.2.144). The gate still reads both states. */
@@ -1748,8 +1675,10 @@ if (isMain(import.meta.url)) {
     else if (argv.includes('--selftest')) code = await selftest();
     else if (argv.includes('--nightly-gate')) {
       const r = nightlyGate(process.env);
+      const red = lostLine(planFor(process.env).lost);
       console.log(`mutant-gate: ${r.ok ? 'nightly gate open' : 'BLOCKED'} — ${r.why}`);
-      code = r.ok ? 0 : 1;
+      if (red) console.error(`mutant-gate: ${red}`);
+      code = r.ok && !red ? 0 : 1;
     }
     else if (argv.includes('--explain')) code = explain(argv);
     else if (argv[0] === '--rules-from') code = rulesFrom(argv[1]);

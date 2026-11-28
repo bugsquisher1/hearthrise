@@ -8,9 +8,18 @@
 //   node tools/guards-for.local.mjs --run --pages      with the page guards' proofs (one Chrome, a minute a mutant)
 //   node tools/guards-for.local.mjs --run --no-proofs  the plain tests only (a quick loop while editing)
 //   node tools/guards-for.local.mjs --remote     run this PUSHED branch's plan on GitHub instead of this PC: the whole matrix's
-//                                                plain guards + the proofs a release would run for the lane's own diff
+//                                                plain guards + the proofs a release would run for the lane's own diff. It ends at the
+//                                                dispatch, so it EXITS 3: nothing is judged yet
+//   node tools/guards-for.local.mjs --remote --wait [RUN]   the same (or RUN, already dispatched), ending with that run's own verdict
+//                                                (about 30 min; start it in the background)
 //   node tools/guards-for.local.mjs --base X     diff against X (default: the nearest of origin/set/v*, next and main)
 //   node tools/guards-for.local.mjs --selftest
+//
+// THE EXIT CODE IS THE VERDICT (2026-11-28; tools/lib/run-verdict.mjs decides it, for --run and --remote alike):
+//   0 everything it was asked for was judged, and green · 1 a red · 2 the run could not be made
+//   3 nothing red, but something was NOT JUDGED: the list is the last thing printed. Report it as not judged, never as green.
+// Not judged: a test past the 900 s cap or killed, an empty test list, every test run before the tree moved under it, a proof past its
+// limit, a page guard's proof without --pages, proofs over uncommitted changes, a GitHub run not finished or of another commit.
 //
 // A test is picked when it changed itself, when its source names a changed file's basename, or when
 // it imports a picked helper; migrations add the replay guards. The rule is tools/lib/guard-deps.mjs.
@@ -27,10 +36,12 @@
 // (its base's merge base..HEAD), which the gate scopes by the same switch: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedFiles, guardSources, touchedBy, importsOf } from './lib/guard-deps.mjs';
+import { EXIT, ending, proofsOutcome, runVerdict, verdictLines, remoteVerdict, treeState, movedSince } from './lib/run-verdict.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
 /* The mapping is shared with tools/mutant-gate.mjs (CI's --mutate/--selftest gate): one rule, two callers. */
@@ -100,6 +111,10 @@ export function remoteRefusal({ branch, head, remoteSha, base }) {
   return null;
 }
 
+/** The flags this tool takes. A flag it does not know is refused (exit 2): "--proof" for "--proofs" ran the light plan and read as the full one. */
+const FLAGS = ['--run', '--proofs', '--no-proofs', '--pages', '--remote', '--wait', '--base', '--selftest'];
+export const unknownFlags = (argv) => argv.filter((a) => a.startsWith('-') && !FLAGS.includes(a));
+
 /** gh's argv for the dispatch: a rehearsal of the lane's own range (tools/mutant-gate.mjs decideMode), never the full sweep. Pure. */
 export const dispatchArgs = (branch, base, head) => ['workflow', 'run', 'smoke.yml', '--ref', branch, '-f', `rehearse_range=${base}..${head}`];
 
@@ -138,40 +153,69 @@ function laneBase(head) {
   return nearestBase(cands, head);
 }
 
-function remote(base) {
+/* --remote --wait: how often GitHub is read, and for how long (the run's jobs time out long before). */
+const WATCH_EVERY_MS = 60000;
+const WATCH_MAX_MS = 3 * 3600000;
+const LOST_READS = 10;   // GitHub unreadable this many times in a row: not judged
+
+/** Wait for a GitHub run to end: its view, or the last one read when it has not. */
+function watchRun(id, d) {
+  let view = null, lost = 0;
+  for (const t0 = d.now(); ; d.sleep(WATCH_EVERY_MS)) {
+    const r = d.gh(['run', 'view', String(id), '--json', 'status,conclusion,headSha']);
+    let v = null;
+    if (r.status === 0) { try { v = JSON.parse(r.stdout); } catch { /* read again */ } }
+    if (v) { view = v; lost = 0; } else if (++lost >= LOST_READS) return null;
+    if (view && view.status === 'completed') return view;
+    if (d.now() - t0 >= WATCH_MAX_MS) return view;
+  }
+}
+
+function remote(base, args, d) {
+  const { git, gh, log, err } = d;
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
   const head = git(['rev-parse', 'HEAD']);
+  const dirty = () => !!(git(['status', '--porcelain']) || '').trim();
+  /* the verdict of run `id` as GitHub has it (`view`), its words last */
+  const end = (id, view) => {
+    const { code, why } = d.verdicts.remoteVerdict(view, { sha: head, head: git(['rev-parse', 'HEAD']), dirty: dirty() });
+    log(`guards-for --remote: EXIT ${code}: GitHub run ${id}: ${why}`);
+    if (code === EXIT.red) log(`  the red:  "${GH}" run view ${id} --log-failed`);
+    if (code === EXIT.unjudged) { log('NOT JUDGED (1):'); log(`  GitHub run ${id}: ${why}. Wait for it:  node tools/guards-for.local.mjs --remote --wait ${id}`); }
+    return code;
+  };
+  const wait = args.includes('--wait');
+  const given = wait ? args[args.indexOf('--wait') + 1] : null;
+  if (given && /^\d+$/.test(given)) return end(given, watchRun(given, d));
   const ls = branch && branch !== 'HEAD' ? git(['ls-remote', 'origin', `refs/heads/${branch}`]) : null;
   const remoteSha = ls ? ls.split(/\s+/)[0] : null;
   const baseSha = git(['merge-base', base, 'HEAD']);
   const no = remoteRefusal({ branch, head, remoteSha, base: baseSha });
-  if (no) { console.error(`guards-for --remote: REFUSED: ${no}`); return 2; }
-  if ((git(['status', '--porcelain']) || '').trim()) console.log('guards-for --remote: uncommitted changes here are NOT in the run (GitHub runs the pushed commit)');
+  if (no) { err(`guards-for --remote: REFUSED: ${no}`); return EXIT.harness; }
+  if (dirty()) log('guards-for --remote: uncommitted changes here are NOT in the run (GitHub runs the pushed commit)');
   const list = () => {
     const r = gh(['run', 'list', '--workflow', 'smoke.yml', '--branch', branch, '--event', 'workflow_dispatch', '--limit', '20', '--json', 'databaseId,headSha,event,createdAt,url,status']);
     if (r.status !== 0) throw new Error(`gh run list: ${(r.stderr || r.error?.message || '').trim().split('\n')[0]}`);
     return JSON.parse(r.stdout || '[]');
   };
   let before;
-  try { before = new Set(list().map((r) => String(r.databaseId))); } catch (e) { console.error(`guards-for --remote: ${e.message} (gh: ${GH}; set HR_GH to its path)`); return 2; }
-  const args = dispatchArgs(branch, baseSha, head);
-  console.log(`guards-for --remote: ${branch} at ${head.slice(0, 9)}, base ${baseSha.slice(0, 9)} (merge base with ${base})\n  gh ${args.join(' ')}`);
-  const d = gh(args);
-  if (d.status !== 0) { console.error(`guards-for --remote: the dispatch failed: ${(d.stderr || d.stdout || '').trim()}`); return 2; }
+  try { before = new Set(list().map((r) => String(r.databaseId))); } catch (e) { err(`guards-for --remote: ${e.message} (gh: ${GH}; set HR_GH to its path)`); return EXIT.harness; }
+  const dispatch = dispatchArgs(branch, baseSha, head);
+  log(`guards-for --remote: ${branch} at ${head.slice(0, 9)}, base ${baseSha.slice(0, 9)} (merge base with ${base})\n  gh ${dispatch.join(' ')}`);
+  const sent = gh(dispatch);
+  if (sent.status !== 0) { err(`guards-for --remote: the dispatch failed: ${(sent.stderr || sent.stdout || '').trim()}`); return EXIT.harness; }
   /* gh prints the run's URL on newer versions; otherwise the new run is found in the list (GitHub lists it within seconds) */
-  const said = /https:\/\/\S+\/actions\/runs\/(\d+)/.exec(`${d.stdout}${d.stderr}`);
-  let run = said ? { databaseId: said[1], url: said[0] } : null;
-  for (let i = 0; !run && i < 18; i++) {
-    spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 5000)']);
-    try { run = pickRun(list(), { head, before }); } catch { /* listed on the next try */ }
+  const said = /https:\/\/\S+\/actions\/runs\/(\d+)/.exec(`${sent.stdout}${sent.stderr}`);
+  let found = said ? { databaseId: said[1], url: said[0] } : null;
+  for (let i = 0; !found && i < 18; i++) {
+    d.sleep(5000);
+    try { found = pickRun(list(), { head, before }); } catch { /* listed on the next try */ }
   }
-  if (!run) { console.error(`guards-for --remote: dispatched, but no run for ${head.slice(0, 9)} was listed after 90 s: "${GH}" run list --workflow smoke.yml --branch ${branch}`); return 3; }
-  const id = run.databaseId;
-  console.log(`guards-for --remote: run ${id}  ${run.url || ''}`.trimEnd());
-  console.log('  the plain guards of every job + the proofs a release would run for this diff; mutant-gate logs "a rehearsal of <base>..<head>"');
-  console.log(`  wait for it:  "${GH}" run watch ${id} --exit-status --compact --interval 60`);
-  console.log(`  a red:        "${GH}" run view ${id} --log-failed`);
-  return 0;
+  if (!found) { err(`guards-for --remote: dispatched, but no run for ${head.slice(0, 9)} was listed after 90 s: "${GH}" run list --workflow smoke.yml --branch ${branch}`); return EXIT.unjudged; }
+  const id = found.databaseId;
+  log(`guards-for --remote: run ${id}  ${found.url || ''}`.trimEnd());
+  log('  the plain guards of every job + the proofs a release would run for this diff; mutant-gate logs "a rehearsal of <base>..<head>"');
+  return end(id, wait ? watchRun(id, d) : { status: 'dispatched', headSha: head });
 }
 
 // ── --selftest ───────────────────────────────────────────────────────────────
@@ -273,60 +317,277 @@ function selftest() {
     console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
     if (missed) fails.push(`mutant missed: ${label}`);
   }
-  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, --remote dispatches only a pushed lane\'s own range, every mutant caught');
+  verdictSelftest(ok, fails);
+  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, --remote dispatches only a pushed lane\'s own range, the exit code says what was judged, every mutant caught');
   return fails.length ? 1 : 0;
 }
 
+/* THE EXIT CODE, ARM BY ARM (2026-11-28): main() itself, on a scratch repository (real git, real child processes, a 1.5 s cap) or handed a
+   GitHub and a preflight of its own. Every arm is one a lane met or could; every mutant is a way back to a green nobody got, and each is
+   judged on the arms that must catch it. */
+function verdictSelftest(ok, fails) {
+  const root = mkdtempSync(join(tmpdir(), 'hr-guards-for-self-'));
+  const g = (...a) => { const r = spawnSync('git', ['-c', 'user.email=t@example.test', '-c', 'user.name=t', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...a], { cwd: root, encoding: 'utf8' }); if (r.status !== 0) throw new Error(`git ${a.join(' ')}: ${r.stderr}`); return r.stdout.trim(); };
+  const write = (o) => { for (const [f, body] of Object.entries(o)) { mkdirSync(join(root, f, '..'), { recursive: true }); writeFileSync(join(root, f), body); } };
+  const commit = (o, m) => { write(o); g('add', '-A'); g('commit', '-qm', m); return g('rev-parse', 'HEAD'); };
+  const NAMES = "const f = 'src/alpha.js';\n";
+  const says = (code) => NAMES + `import { readFileSync, writeFileSync } from 'node:fs';\nimport { execSync } from 'node:child_process';\n${code}\n`;
+  try {
+    g('init', '-q');
+    g('config', 'core.autocrlf', 'false');
+    const C1 = commit({ 'src/alpha.js': 'a1\n', 'src/other.js': 'o1\n', 'docs/x.md': 'x\n', 'tests/aa.mjs': NAMES, 'tests/bb.mjs': NAMES }, 'one');
+    const C2 = commit({ 'src/alpha.js': 'a2\n' }, 'two');
+    const reset = () => { g('reset', '-q', '--hard', C2); g('clean', '-fdq'); };
+    const sh = (c) => c.repeat(40);
+
+    /* a run of main() on the scratch repository: { code, out, calls } */
+    const local = (impl, args, o = {}) => {
+      reset();
+      if (o.commit) commit(o.commit, 'three');
+      if (o.dirty) write(o.dirty);
+      const out = [], calls = [];
+      const rgit = (a) => { const r = spawnSync('git', a, { cwd: root, encoding: 'utf8' }); return r.status === 0 ? r.stdout.trim() : null; };
+      const d = { ...live(root), git: rgit, capMs: 1500, log: (m) => out.push(...String(m).split('\n')), err: (m) => out.push(...String(m).split('\n')),
+        proofs: (argv) => { calls.push(argv); if (o.during) o.during(); return o.proofs || { status: 0, signal: null, report: { green: 1, red: [], unjudged: [], pages: [] } }; } };
+      const V = { ...d.verdicts, ...(impl.verdicts || {}) };
+      const code = main(args, { ...d, verdicts: V, ...(impl.state ? { state: impl.state(d) } : {}), ...(impl.moved ? { moved: impl.moved(d) } : {}) });
+      return { code, out, calls };
+    };
+    const RUN = ['--run', '--base', C1], PLAIN = [...RUN, '--no-proofs'];
+    const R = (o) => ({ status: 0, signal: null, ...o, report: { green: 0, red: [], unjudged: [], pages: [], ...(o && o.report) } });
+    /* the list is the last thing printed: nothing after its last line */
+    const lastSays = (r, ...res) => { const at = r.out.findIndex((l) => /^NOT JUDGED \(\d+\):$/.test(l)); const tail = at < 0 ? [] : r.out.slice(at + 1);
+      return at > 0 && /EXIT \d/.test(r.out[at - 1]) && tail.length === Number(/\d+/.exec(r.out[at])[0]) && res.every((re) => tail.some((l) => re.test(l))); };
+    const noList = (r) => !r.out.some((l) => /^NOT JUDGED/.test(l));
+
+    /* a run of main(--remote) on a git and a GitHub of its own */
+    const away = (impl, args, o = {}) => {
+      const out = [], sent = [];
+      let clock = 0, reads = 0;
+      const heads = [sh('f'), o.headNow || sh('f')];
+      const views = o.views || [];
+      const d = { ...live(root), git: (a) => (a.includes('--abbrev-ref') ? 'lane/x' : a[0] === 'ls-remote' ? sh('f') + '\trefs/heads/lane/x' : a[0] === 'merge-base' ? sh('a')
+        : a[0] === 'status' ? (o.dirty ? ' M src/x.js' : '') : a[0] === 'rev-parse' ? (heads.length > 1 ? heads.shift() : heads[0]) : ''),
+      gh: (a) => { if (a[0] === 'workflow') { sent.push(a); return { status: 0, stdout: 'https://github.com/o/r/actions/runs/77\n', stderr: '' }; }
+        if (a[1] === 'list') return { status: 0, stdout: '[]', stderr: '' };
+        const v = views[Math.min(reads++, views.length - 1)]; return v ? { status: 0, stdout: JSON.stringify({ headSha: sh('f'), ...v }), stderr: '' } : { status: 1, stdout: '', stderr: 'HTTP 502' }; },
+      log: (m) => out.push(...String(m).split('\n')), err: (m) => out.push(...String(m).split('\n')), now: () => clock, sleep: (ms) => { clock += ms; } };
+      /* main() reads HEAD once before --remote does */
+      heads.unshift(sh('f'));
+      const code = main(['--remote', '--base', 'origin/set/v1', ...args], { ...d, verdicts: { ...d.verdicts, ...(impl.verdicts || {}) } });
+      return { code, out, sent, reads };
+    };
+    const busy = { status: 'in_progress', conclusion: null }, done = (conclusion) => ({ status: 'completed', conclusion });
+
+    const ARMS = {
+      'all green is 0, and lists nothing': (i) => { const r = local(i, PLAIN); return r.code === 0 && noList(r) && /EXIT 0/.test(r.out.at(-1)); },
+      'green tests and green proofs are 0': (i) => { const r = local(i, RUN); return r.code === 0 && r.calls.length === 1 && noList(r); },
+      'a red is 1': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says('process.exit(1);') } }); return r.code === 1 && /EXIT 1.*tests\/bb\.mjs/.test(r.out.at(-1)); },
+      'a test past the cap is not judged: 3, never red': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says('setInterval(() => {}, 1000);') } }); return r.code === 3 && lastSays(r, /tests\/bb\.mjs: no verdict in 2 s/); },
+      'a killed test is not judged': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says("process.kill(process.pid, 'SIGKILL');") } }); return (r.code === 3 && lastSays(r, /tests\/bb\.mjs/)) || (process.platform === 'win32' && r.code === 1); },
+      'a test killed by a signal, or never started, is not judged (read off spawnSync: Windows has no signals to kill by)': (i) => {
+        const e = (i.verdicts && i.verdicts.ending) || ending;
+        return /SIGKILL/.test(e({ status: null, signal: 'SIGKILL' }, 1000).unjudged || '') && /ENOBUFS/.test(e({ status: null, signal: 'SIGTERM', error: { code: 'ENOBUFS' } }, 1000).unjudged || '');
+      },
+      'a file with a space in its name, and one deleted': (i) => {
+        const r = local(i, PLAIN, { commit: { 'src/a name.js': 'n1\n', 'tests/bb.mjs': says("writeFileSync('src/a name.js', 'n2'); execSync('git rm -qf src/other.js');") } });
+        return r.code === 3 && lastSays(r, /tests\/aa\.mjs: .*src\/a name\.js, src\/other\.js moved/);
+      },
+      'a red outranks a test past the cap, and the list is still last': (i) => { const r = local(i, PLAIN, { commit: { 'tests/aa.mjs': says('process.exit(1);'), 'tests/bb.mjs': says('setInterval(() => {}, 1000);') } }); return r.code === 1 && lastSays(r, /tests\/bb\.mjs/); },
+      'an empty list is 3': (i) => { const r = local(i, ['--run', '--no-proofs', '--base', C2], { commit: { 'docs/x.md': 'y\n' } }); return r.code === 3 && lastSays(r, /0 tests is not a pass/); },
+      'an empty list is 3 with every proof green': (i) => { const r = local(i, ['--run', '--base', C2], { commit: { 'docs/x.md': 'y\n' } }); return r.code === 3 && r.calls.length === 1; },
+      'a touched file edited mid-run': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says("writeFileSync('src/alpha.js', 'a3\\n');") } }); return r.code === 3 && lastSays(r, /tests\/aa\.mjs: green on a tree that has moved since: src\/alpha\.js moved while tests\/bb\.mjs ran/, /tests\/bb\.mjs/); },
+      'any other file edited mid-run': (i) => { const r = local(i, PLAIN, { commit: { 'tests/aa.mjs': says("writeFileSync('src/other.js', 'o2\\n');") } }); return r.code === 3 && lastSays(r, /tests\/aa\.mjs: green on a tree that has moved since: src\/other\.js/) && !r.out.slice(-1)[0].includes('tests/bb.mjs'); },
+      'a new file mid-run': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says("writeFileSync('src/new.js', 'n');") } }); return r.code === 3 && lastSays(r, /src\/new\.js/); },
+      'a file edited again while already dirty': (i) => { const r = local(i, PLAIN, { dirty: { 'src/other.js': 'o2\n' }, commit: { 'tests/bb.mjs': says("writeFileSync('src/other.js', 'o3\\n');") } }); return r.code === 3 && lastSays(r, /src\/other\.js/); },
+      'edited and put back between two tests': (i) => { const r = local(i, PLAIN, { commit: { 'tests/aa.mjs': says("writeFileSync('src/other.js', 'o2\\n');"), 'tests/bb.mjs': says("writeFileSync('src/other.js', 'o1\\n');") } }); return r.code === 3 && lastSays(r, /tests\/aa\.mjs/, /tests\/bb\.mjs/); },
+      'another commit mid-run': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says(`execSync('git checkout -q ${C2}');`) } }); return r.code === 3 && lastSays(r, /tests\/bb\.mjs moved while/); },
+      'the same bytes committed mid-run moved nothing': (i) => { const r = local(i, PLAIN, { dirty: { 'src/other.js': 'o2\n' }, commit: { 'tests/bb.mjs': says("execSync('git -c user.email=t@example.test -c user.name=t -c commit.gpgsign=false commit -qam same');") } }); return r.code === 0 && noList(r); },
+      'a red on a moved tree is still 1': (i) => { const r = local(i, PLAIN, { commit: { 'tests/bb.mjs': says("writeFileSync('src/alpha.js', 'a3\\n'); process.exit(1);") } }); return r.code === 1 && lastSays(r, /tests\/aa\.mjs/); },
+      'proofs not judged are 3, listed last (the bug)': (i) => { const r = local(i, RUN, { proofs: R({ status: 3, report: { green: 27, unjudged: [{ what: 'node tests/p.mjs --mutate', why: 'past its limit at 1200 s' }, { what: 'node tests/q.mjs --selftest', why: 'the run ran out of time before it' }] } }) });
+        return r.code === 3 && lastSays(r, /tests\/p\.mjs --mutate: past its limit/, /tests\/q\.mjs --selftest: the run ran out/); },
+      'a red proof is 1': (i) => { const r = local(i, RUN, { proofs: R({ status: 1, report: { red: ['node tests/p.mjs --mutate (exit 1)'] } }) }); return r.code === 1 && /p\.mjs/.test(r.out.at(-1)); },
+      'preflight exit 1 with no red in its report is 1': (i) => local(i, RUN, { proofs: R({ status: 1 }) }).code === 1,
+      'preflight exit 3 with nothing in its report is 3': (i) => local(i, RUN, { proofs: R({ status: 3 }) }).code === 3,
+      'preflight exit 2 is 2': (i) => { const r = local(i, RUN, { proofs: R({ status: 2 }) }); return r.code === 2 && lastSays(r, /the proofs: preflight could not run/); },
+      'preflight with no report is 2': (i) => local(i, RUN, { proofs: { status: 0, signal: null, report: null } }).code === 2,
+      'preflight killed is 3': (i) => local(i, RUN, { proofs: { status: null, signal: 'SIGTERM', report: null } }).code === 3,
+      'a red test outranks proofs that could not run': (i) => local(i, RUN, { commit: { 'tests/bb.mjs': says('process.exit(1);') }, proofs: R({ status: 2 }) }).code === 1,
+      'a page guard\'s proof left out is 3': (i) => { const r = local(i, RUN, { proofs: R({ report: { pages: ['node tests/page.mjs --mutate'] } }) }); return r.code === 3 && lastSays(r, /page\.mjs --mutate: a browser proof/); },
+      'proofs over uncommitted changes are not run, and 3': (i) => { const r = local(i, RUN, { dirty: { 'src/other.js': 'o2\n' } }); return r.code === 3 && !r.calls.length && lastSays(r, /the proofs: not run: uncommitted/); },
+      'HEAD moved under the proofs': (i) => { const r = local(i, RUN, { during: () => commit({ 'docs/x.md': 'z\n' }, 'under') }); return r.code === 3 && lastSays(r, /the proofs: HEAD moved/); },
+      'a file edited under the proofs': (i) => { const r = local(i, RUN, { during: () => write({ 'src/other.js': 'o9\n' }) }); return r.code === 3 && lastSays(r, /moved while the proofs ran/); },
+      'a base git does not know is 2': (i) => local(i, ['--run', '--base', 'origin/nope']).code === 2,
+      'a flag it does not know is 2': (i) => { const r = local(i, [...RUN, '--proof']); return r.code === 2 && !r.calls.length && /unknown flag --proof/.test(r.out.join('\n')); },
+      '--remote ends at the dispatch: 3': (i) => { const r = away(i, []); return r.code === 3 && r.sent.length === 1 && lastSays(r, /run 77.*--remote --wait 77/); },
+      '--remote --wait: success is 0': (i) => { const r = away(i, ['--wait'], { views: [busy, busy, done('success')] }); return r.code === 0 && r.reads === 3 && /EXIT 0/.test(r.out.at(-1)); },
+      '--remote --wait: failure is 1': (i) => away(i, ['--wait'], { views: [busy, done('failure')] }).code === 1,
+      '--remote --wait: a timeout is 1': (i) => away(i, ['--wait'], { views: [done('timed_out')] }).code === 1,
+      '--remote --wait: cancelled is 3': (i) => { const r = away(i, ['--wait'], { views: [done('cancelled')] }); return r.code === 3 && lastSays(r, /cancelled/); },
+      '--remote --wait: a run that never ends is 3': (i) => away(i, ['--wait'], { views: [busy] }).code === 3,
+      '--remote --wait: GitHub unreadable is 3': (i) => away(i, ['--wait'], { views: [null] }).code === 3,
+      '--remote --wait: a bad read is read again': (i) => away(i, ['--wait'], { views: [busy, null, null, done('success')] }).code === 0,
+      '--remote --wait: HEAD moved on is 3': (i) => away(i, ['--wait'], { views: [done('success')], headNow: sh('e') }).code === 3,
+      '--remote --wait: uncommitted changes are 3': (i) => away(i, ['--wait'], { views: [done('success')], dirty: true }).code === 3,
+      '--remote --wait RUN: reads that run and dispatches nothing': (i) => { const r = away(i, ['--wait', '77'], { views: [done('success')] }); return r.code === 0 && !r.sent.length; },
+      '--remote --wait RUN: another commit\'s run is 3': (i) => away(i, ['--wait', '77'], { views: [{ ...done('success'), headSha: sh('b') }] }).code === 3,
+    };
+    for (const [name, arm] of Object.entries(ARMS)) ok(arm({}), name);
+
+    const V = { unknownFlags, ending, proofsOutcome, runVerdict, verdictLines, remoteVerdict };
+    const runV = (f) => ({ verdicts: { runVerdict: (o) => f(V.runVerdict(o), o) } });
+    const proofsV = (f) => ({ verdicts: { proofsOutcome: (o) => f(o) } });
+    const remoteV = (f) => ({ verdicts: { remoteVerdict: (v, o) => f(v, o) } });
+    for (const [label, impl, ...arms] of [
+      ['what was not judged exits 0 (the 2026-11-28 bug)', runV((v) => ({ ...v, code: v.code === 3 ? 0 : v.code })), 'proofs not judged are 3, listed last (the bug)'],
+      ['a red with something unjudged is 3', runV((v) => ({ ...v, code: v.unjudged.length ? 3 : v.code })), 'a red outranks a test past the cap, and the list is still last'],
+      ['a red exits 0', runV((v) => ({ ...v, code: v.code === 1 ? 0 : v.code })), 'a red is 1'],
+      ['proofs that could not run exit 0', runV((v) => ({ ...v, code: v.code === 2 ? 0 : v.code })), 'preflight exit 2 is 2'],
+      ['proofs that could not run hide a red', runV((v, o) => ({ ...v, code: o.proofs.harness ? 2 : v.code })), 'a red test outranks proofs that could not run'],
+      ['0 tests is a pass', runV((v, o) => { const u = v.unjudged.filter((x) => x.what !== 'the plain tests'); return { ...v, unjudged: u, code: v.code === 3 && !u.length ? 0 : v.code, ...(o.plain.length ? {} : {}) }; }), 'an empty list is 3'],
+      ['0 tests pass on green proofs', runV((v, o) => (!o.plain.length && o.proofs.green ? { ...v, code: 0, unjudged: [] } : v)), 'an empty list is 3 with every proof green'],
+      ['the cap is a red', { verdicts: { ending: (r, c) => (r.status === 0 ? 'green' : r.error ? 'red' : V.ending(r, c)) } }, 'a test past the cap is not judged: 3, never red'],
+      ['the cap is a green', { verdicts: { ending: (r, c) => (r.error ? 'green' : V.ending(r, c)) } }, 'a test past the cap is not judged: 3, never red'],
+      ['a killed test is a red', { verdicts: { ending: (r) => (r.status === 0 ? 'green' : 'red') } }, 'a test killed by a signal, or never started, is not judged (read off spawnSync: Windows has no signals to kill by)'],
+      ['every test is green',{ verdicts: { ending: () => 'green' } }, 'a red is 1'],
+      ['the tree is not looked at', { moved: () => () => [] }, 'a touched file edited mid-run', 'a new file mid-run'],
+      ['only HEAD is looked at', { state: (d) => () => ({ ...d.state(), dirty: new Map() }) }, 'a touched file edited mid-run'],
+      ['only which files are dirty is looked at, not their bytes', { state: (d) => () => { const s = d.state(); return { ...s, dirty: new Map([...s.dirty.keys()].map((p) => [p, 'x'])) }; } }, 'a file edited again while already dirty'],
+      ['only the touched file is looked at', { moved: (d) => (a, b) => d.moved(a, b).filter((p) => p === 'src/alpha.js') }, 'any other file edited mid-run'],
+      ['the tree is looked at once, at the end', { state: (d) => { let n = 0; const first = []; return () => { const s = d.state(); if (!first.length) first.push(s); return ++n <= 2 ? first[0] : s; }; } }, 'edited and put back between two tests'],
+      ['another commit moves nothing', { moved: (d) => (a, b) => (a.head === b.head ? d.moved(a, b) : []) }, 'another commit mid-run'],
+      ['any commit moves the tree', { moved: (d) => (a, b) => (a.head === b.head ? d.moved(a, b) : ['HEAD']) }, 'the same bytes committed mid-run moved nothing'],
+      ['a moved tree hides a red', runV((v, o) => (o.plain.some((p) => p.stale) ? { ...v, code: 3 } : v)), 'a red on a moved tree is still 1'],
+      ['a moved tree is green', runV((v, o) => (o.plain.some((p) => p.stale) && v.code === 3 ? { ...v, code: 0 } : v)), 'a touched file edited mid-run', 'a file edited under the proofs'],
+      ['the proofs run over uncommitted changes', proofsV((o) => V.proofsOutcome({ ...o, dirty: false, status: o.dirty ? 0 : o.status, report: o.dirty ? { green: 0, red: [], unjudged: [], pages: [] } : o.report })), 'proofs over uncommitted changes are not run, and 3'],
+      ['the browser proofs left out count for nothing', proofsV((o) => V.proofsOutcome({ ...o, report: o.report && { ...o.report, pages: [] } })), 'a page guard\'s proof left out is 3'],
+      ['HEAD may move under the proofs', proofsV((o) => V.proofsOutcome({ ...o, headMoved: false })), 'HEAD moved under the proofs'],
+      ['no report reads as no red', proofsV((o) => V.proofsOutcome({ ...o, report: o.asked && !o.dirty && !o.report && o.status !== null ? { green: 0, red: [], unjudged: [], pages: [] } : o.report })), 'preflight with no report is 2'],
+      ['a killed preflight reads as no red', proofsV((o) => V.proofsOutcome({ ...o, status: o.asked && o.status === null ? 0 : o.status, report: o.report || { green: 0, red: [], unjudged: [], pages: [] } })), 'preflight killed is 3'],
+      ['preflight exit 1 is read off its report alone', proofsV((o) => V.proofsOutcome({ ...o, status: o.status === 1 ? 0 : o.status })), 'preflight exit 1 with no red in its report is 1'],
+      ['preflight exit 3 is read off its report alone', proofsV((o) => V.proofsOutcome({ ...o, status: o.status === 3 ? 0 : o.status })), 'preflight exit 3 with nothing in its report is 3'],
+      ['the proofs\' red is dropped', proofsV((o) => ({ ...V.proofsOutcome(o), red: [] })), 'a red proof is 1'],
+      ['the list is not printed', { verdicts: { verdictLines: (v) => V.verdictLines(v).slice(0, 1) } }, 'proofs not judged are 3, listed last (the bug)'],
+      ['the list is printed first', { verdicts: { verdictLines: (v) => { const [h, ...r] = V.verdictLines(v); return [...r, h]; } } }, 'proofs not judged are 3, listed last (the bug)'],
+      ['a red prints no list', { verdicts: { verdictLines: (v) => V.verdictLines(v.code === 1 ? { ...v, unjudged: [] } : v) } }, 'a red outranks a test past the cap, and the list is still last'],
+      ['a flag it does not know is ignored', { verdicts: { unknownFlags: () => [] } }, 'a flag it does not know is 2'],
+      ['a dispatch is a green (--remote returned 0 at once)', remoteV((v, o) => (v && v.status === 'dispatched' ? { code: 0, why: '' } : V.remoteVerdict(v, o))), '--remote ends at the dispatch: 3'],
+      ['a run still going is a green', remoteV((v, o) => (v && v.status !== 'completed' ? { code: 0, why: '' } : V.remoteVerdict(v, o))), '--remote --wait: a run that never ends is 3'],
+      ['every finished run is a green', remoteV((v, o) => (v && v.status === 'completed' ? { code: 0, why: '' } : V.remoteVerdict(v, o))), '--remote --wait: failure is 1', '--remote --wait: cancelled is 3'],
+      ['a timed-out run is not judged', remoteV((v, o) => (v && v.conclusion === 'timed_out' ? { code: 3, why: '' } : V.remoteVerdict(v, o))), '--remote --wait: a timeout is 1'],
+      ['cancelled is a red', remoteV((v, o) => (v && v.conclusion === 'cancelled' ? { code: 1, why: '' } : V.remoteVerdict(v, o))), '--remote --wait: cancelled is 3'],
+      ['an unreadable GitHub is a green', remoteV((v, o) => (v ? V.remoteVerdict(v, o) : { code: 0, why: '' })), '--remote --wait: GitHub unreadable is 3'],
+      ['another commit\'s run is this one\'s', remoteV((v, o) => V.remoteVerdict(v && { ...v, headSha: o.sha }, o)), '--remote --wait RUN: another commit\'s run is 3'],
+      ['HEAD may move past the run', remoteV((v, o) => V.remoteVerdict(v, { ...o, head: o.sha })), '--remote --wait: HEAD moved on is 3'],
+      ['uncommitted changes ride on the run\'s green', remoteV((v, o) => V.remoteVerdict(v, { ...o, dirty: false })), '--remote --wait: uncommitted changes are 3'],
+    ]) {
+      const unknown = arms.filter((a) => !ARMS[a]);
+      const missed = unknown.length > 0 || arms.some((a) => ARMS[a](impl));   // each named arm must go red
+      console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}${unknown.length ? ` (no arm ${unknown.join(', ')})` : ''}`);
+      if (missed) fails.push(`verdict mutant missed: ${label}`);
+    }
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+}
+
 // ── the CLI ──────────────────────────────────────────────────────────────────
-function main(args) {
+/* What a run touches, in one object: --selftest hands main() a scratch repository, a short cap, a GitHub of its own and planted verdicts. */
+const TEST_CAP_MS = 15 * 60000;
+const live = (cwd = process.cwd()) => ({
+  cwd, git, gh, capMs: TEST_CAP_MS,
+  log: (m) => console.log(m), err: (m) => console.error(m), now: () => Date.now(),
+  sleep: (ms) => spawnSync(process.execPath, ['-e', `setTimeout(() => {}, ${ms})`]),
+  test: (t, capMs) => spawnSync(process.execPath, [t], { cwd, encoding: 'utf8', timeout: capMs, maxBuffer: 1e8 }),
+  state: () => treeState(cwd), moved: (a, b) => movedSince(cwd, a, b),
+  /* preflight's exit status and its --report (null when it wrote none) */
+  proofs: (argv) => {
+    const dir = mkdtempSync(join(tmpdir(), 'hr-guards-for-'));
+    try {
+      const out = join(dir, 'proofs.json');
+      const p = spawnSync(process.execPath, [fileURLToPath(new URL('./preflight.local.mjs', import.meta.url)), ...argv, '--report', out], { stdio: 'inherit' });
+      return { status: p.status, signal: p.signal, report: existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : null };
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  },
+  verdicts: { unknownFlags, ending, proofsOutcome, runVerdict, verdictLines, remoteVerdict },
+});
+
+export function main(args, d = live()) {
+  const { log, err, verdicts: V } = d;
+  const bad = V.unknownFlags(args);
+  if (bad.length) { err(`guards-for: unknown flag ${bad.join(' ')} (it takes ${FLAGS.join(' ')})`); return EXIT.harness; }
   if (args.includes('--selftest')) return selftest();
-  const t0 = Date.now();
-  const head = git(['rev-parse', 'HEAD']);
+  const t0 = d.now();
+  const head = d.git(['rev-parse', 'HEAD']);
   const auto = args.includes('--base') ? null : laneBase(head);
   const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : auto?.at || 'origin/main';
-  if (args.includes('--remote')) return remote(base);
-  const changed = changedFiles(process.cwd(), `${base}...HEAD`, { worktree: true });
-  const touched = touchedBy(changed, guardSources(process.cwd()));
-  const byHand = byHandTools();
+  if (args.includes('--remote')) return remote(base, args, d);
+  let changed, touched;
+  try {
+    changed = changedFiles(d.cwd, `${base}...HEAD`, { worktree: true });
+    touched = touchedBy(changed, guardSources(d.cwd));
+  } catch (e) { err(`guards-for: the diff against ${base} could not be read: ${e.message.split('\n')[0]}`); return EXIT.harness; }
+  const byHand = byHandTools(d.cwd);
   const pick = pickTests(touched, byHand);
   const list = [...pick.entries()].sort();
   const named = auto ? (auto.before ? `${auto.ref} as it stood before it took this lane in (${base.slice(0, 9)})` : auto.ref) : base;
-  console.log(`${changed.length} changed files vs ${named}${auto ? ` (the nearest base: ${auto.ahead} commit(s) since its merge base${auto.ahead === 0 ? ', so the diff is the uncommitted work' : ''})` : ''} → ${list.length} tests`);
+  log(`${changed.length} changed files vs ${named}${auto ? ` (the nearest base: ${auto.ahead} commit(s) since its merge base${auto.ahead === 0 ? ', so the diff is the uncommitted work' : ''})` : ''} → ${list.length} tests`);
   const handOnly = [...touched.keys()].filter((t) => byHand.has(t)).sort();
-  if (handOnly.length) console.log(`  not run (by-hand tools no workflow runs, tests/guards-unregistered.json): ${handOnly.join(' ')}`);
+  if (handOnly.length) log(`  not run (by-hand tools no workflow runs, tests/guards-unregistered.json): ${handOnly.join(' ')}`);
   if (!args.includes('--run')) {
-    for (const [t, why] of list) console.log(`  node ${t}   (${why})`);
-    console.log(`  + the proofs a release runs for this diff: node tools/preflight.local.mjs --proofs --as-release --list --base ${base}`);
+    for (const [t, why] of list) log(`  node ${t}   (${why})`);
+    log(`  + the proofs a release runs for this diff: node tools/preflight.local.mjs --proofs --as-release --list --base ${base}`);
     return 0;
   }
 
-  let red = 0;
+  const plain = [];
+  let tree = d.state();
+  /* THE TREE MOVED (one lane edited five files while its run was going, and read the old tree's greens as the new one's): every verdict
+     so far is of a tree the lane no longer has. Looked at after each test, so a file edited and put back between two is seen. */
+  const settle = (when) => {
+    const now = d.state();
+    const files = d.moved(tree, now);
+    tree = now;
+    if (!files.length) return;
+    const what = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''} moved ${when}`;
+    log(`  ! ${what}: the ${plain.length} verdict(s) so far are of another tree`);
+    for (const p of plain) p.stale = what;
+  };
   for (const [t] of list) {
-    const t1 = Date.now();
-    const r = spawnSync('node', [t], { encoding: 'utf8', timeout: 15 * 60000 });
-    const secs = Math.round((Date.now() - t1) / 1000);
-    if (r.status === 0) { console.log(`  ✓ ${t} (${secs}s)`); continue; }
-    red++;
-    const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-12).join('\n      ');
-    console.log(`  ✗ ${t} exit ${r.status ?? 'timeout'} (${secs}s)\n      ${tail}`);
+    const t1 = d.now();
+    const r = d.test(t, d.capMs);
+    const secs = Math.round((d.now() - t1) / 1000);
+    const end = V.ending(r, d.capMs);
+    plain.push({ test: t, end, stale: null });
+    if (end === 'green') log(`  ✓ ${t} (${secs}s)`);
+    else {
+      const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-12).join('\n      ');
+      log(`  ${end === 'red' ? `✗ ${t} exit ${r.status}` : `? ${t} NOT JUDGED: ${end.unjudged}`} (${secs}s)\n      ${tail}`);
+    }
+    settle(`while ${t} ran`);
   }
-  console.log(red ? `RED: ${red} of ${list.length}` : `GREEN: ${list.length} of ${list.length}`);
+  const n = (k) => plain.filter((p) => (k === 'unjudged' ? p.end.unjudged : p.end === k)).length;
+  log(`plain: ${n('green')} green, ${n('red')} red, ${n('unjudged')} not judged, of ${list.length}`);
 
-  let proofs = 0;
   const pArgs = proofArgs(args, base);
+  let proofs = V.proofsOutcome({ asked: false });
   if (pArgs) {
-    const dirty = (spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).stdout || '').trim();
-    if (dirty) console.log('\nguards-for: UNCOMMITTED changes are not in the proofs\' diff (GitHub reads commits): commit, then run again');
-    console.log(pArgs.includes('--as-release') ? '\nThe proofs a release runs for this diff:' : '\nEvery proof this diff touches (--proofs):');
-    const p = spawnSync(process.execPath, [fileURLToPath(new URL('./preflight.local.mjs', import.meta.url)), ...pArgs], { stdio: 'inherit' });
-    proofs = p.status ?? 1;
-    if (proofs === 3) console.log('guards-for: some proofs were NOT JUDGED here; GitHub will judge them');
+    const before = d.git(['rev-parse', 'HEAD']);
+    if ((d.git(['status', '--porcelain']) || '').trim()) {
+      log('\nguards-for: UNCOMMITTED changes: the proofs read commits, so none was run. Commit, then run again');
+      proofs = V.proofsOutcome({ asked: true, dirty: true });
+    } else {
+      log(pArgs.includes('--as-release') ? '\nThe proofs a release runs for this diff:' : '\nEvery proof this diff touches (--proofs):');
+      const p = d.proofs(pArgs);
+      proofs = V.proofsOutcome({ asked: true, ...p, headMoved: d.git(['rev-parse', 'HEAD']) !== before });
+      settle('while the proofs ran');
+    }
   }
   const how = !pArgs ? 'no proofs (--no-proofs)' : pArgs.includes('--as-release')
     ? 'the proofs a release runs (guards whose own files moved); any touched proof listed as skipped is proved by GitHub\'s nightly sweep. --proofs runs them here, --remote runs this plan on GitHub'
     : 'every touched proof (--proofs)';
-  console.log(`\nguards-for: ${list.length} plain test(s) ${red ? `RED ${red}` : 'green'}; ${how}. ${Math.round((Date.now() - t0) / 1000)} s`);
-  return red || proofs === 1 || proofs === 2 ? 1 : 0;
+  log(`\nguards-for: ${list.length} plain test(s); ${how}. ${Math.round((d.now() - t0) / 1000)} s`);
+  const v = V.runVerdict({ plain, proofs });
+  for (const l of V.verdictLines(v)) log(l);
+  return v.code;
 }
 
 if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));

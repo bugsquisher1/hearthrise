@@ -15,6 +15,7 @@
 //   node tools/preflight.local.mjs --proofs --as-release   only the proofs a release runs for this diff (smoke.yml's HR_RELEASE_PROOFS,
 //                                               mutant-gate.mjs releaseScope), and the touched ones it leaves to the nightly, named;
 //                                               a lane's default through tools/guards-for.local.mjs --run (Tyler 2026-11-21)
+//   node tools/preflight.local.mjs --proofs --report FILE   also write what became of each proof (JSON: green, red, unjudged, pages)
 //   node tools/preflight.local.mjs --selftest   the plan and the verdict, each proved by a planted mutant
 //
 // WHY (lane r-release-gate, 2026-11-04). Of the 79 causes behind the last 30 red release runs, 24 were a forgotten pin or
@@ -175,7 +176,18 @@ export function proofsFor(text, files, pick, { asRelease = false, solo = new Set
   const selected = pick(scoped.changed);
   const plan = proofsPlan(text, { selected, solo, pages, plant });
   const skipped = RELEASE_PROOFS[sw] ? proofsPlan(text, { selected: pick(files), solo, pages, plant }).run.filter((r) => !plan.run.some((x) => x.cmd === r.cmd)) : [];
-  return { sw, scoped, selected, plan, skipped };
+  /* THE BROWSER PROOFS OF THE SAME PLAN (2026-11-28): without --pages they were neither run nor named, so a lane that edited a page guard
+     read "the proofs a release runs: green" with that guard's own proof in none of it. */
+  const pageLeft = pages ? [] : proofsPlan(text, { selected, solo, pages: true, plant }).run.filter((r) => !plan.run.some((x) => x.cmd === r.cmd));
+  return { sw, scoped, selected, plan, skipped, pageLeft };
+}
+
+/** What --report FILE holds: every proof of this run by what became of it, for tools/guards-for.local.mjs's verdict. Pure. */
+export function proofReport(results, pageLeft = []) {
+  const v = verdict(results);
+  return { green: v.green, red: v.red.map((r) => `${r.cmd} (exit ${r.status})`),
+    unjudged: v.unjudged.map((r) => ({ what: r.cmd, why: r.notRun ? 'the run ran out of time before it' : `past its limit at ${Math.round(r.seconds)} s` })),
+    pages: pageLeft.map((r) => r.cmd) };
 }
 
 /** Run one command; never throws. { status, seconds, out, killed }. */
@@ -489,7 +501,11 @@ async function selftest() {
     const forced = impl(SWITCHED('nightly-only'), ['src/shell/x.js'], fakePick, { asRelease: false });
     const off = impl(SWITCHED('every-touched'), ['src/shell/x.js'], fakePick, { asRelease: true });
     const plain = impl(SWITCHED('plain-only'), ['tests/plain-b.mjs'], fakePick, { asRelease: true });
+    const pg = (o) => impl(SWITCHED('nightly-only'), ['tests/page.mjs', 'tests/plain-b.mjs'], (files) => new Set(files), { asRelease: true, ...o });
     return [
+      [cmds(pg()).join() === 'node tests/plain-b.mjs --mutate' && pg().pageLeft.map((r) => r.cmd).join() === 'node tests/page.mjs --mutate',
+        'a page guard\'s own proof, not run without --pages, is named'],
+      [cmds(pg({ pages: true })).includes('node tests/page.mjs --mutate') && !pg({ pages: true }).pageLeft.length, '--pages runs it and leaves none'],
       [!cmds(shell).length && shell.skipped.map((r) => r.cmd).join() === 'node tests/plain-a.mjs --selftest', '--as-release: a src/shell-only diff runs no proof, and names the one it left'],
       [cmds(own).join() === 'node tests/plain-b.mjs --mutate' && !own.skipped.length, '--as-release: a diff touching tests/plain-b.mjs runs plain-b\'s proof'],
       [cmds(mixed).join() === 'node tests/plain-b.mjs --mutate' && mixed.skipped.map((r) => r.cmd).sort().join() === 'node tests/census.mjs --mutate,node tests/plain-a.mjs --selftest',
@@ -505,11 +521,32 @@ async function selftest() {
     ['--as-release is always on', (t, f, p, o) => proofsFor(t, f, p, { ...o, asRelease: true })],
     ['the switch is assumed, not read', (t, f, p, o) => proofsFor(SWITCHED('nightly-only'), f, p, o)],
     ['what was skipped is not said', (t, f, p, o) => ({ ...proofsFor(t, f, p, o), skipped: [] })],
+    ['the browser proofs left out are not said (2026-11-28)', (t, f, p, o) => ({ ...proofsFor(t, f, p, o), pageLeft: [] })],
     ['the selection reads the whole diff', (t, f, p, o) => { const r = proofsFor(t, f, p, o); return { ...r, plan: proofsPlan(t, { selected: p(f) }), skipped: r.skipped }; }],
   ]) {
     const missed = releaseChecks(impl).every(([c]) => c);
     console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} --as-release mutant: ${label}`);
     if (missed) fails.push(`--as-release mutant missed: ${label}`);
+  }
+  /* --report: what became of each proof, in words; nothing a limit stopped or time ran out on is green, nothing left out is missing */
+  const reportChecks = (impl) => {
+    const r = impl([{ cmd: 'a', status: 0, seconds: 1 }, { cmd: 'b', status: 1, seconds: 2 }, { cmd: 'c', status: 1, seconds: 1200.4, killed: true }, { cmd: 'd', status: null, seconds: 0, notRun: true }], [{ cmd: 'p' }]);
+    return [
+      [r.green === 1 && r.red.join() === 'b (exit 1)', '--report: one green, the red with its exit code'],
+      [r.unjudged.map((u) => u.what).join() === 'c,d' && /past its limit at 1200 s/.test(r.unjudged[0].why) && /ran out of time/.test(r.unjudged[1].why), '--report: a proof cut at its limit and one never started are unjudged, each with why'],
+      [r.pages.join() === 'p', '--report: the browser proofs left out are in it'],
+    ];
+  };
+  for (const [c, m] of reportChecks(proofReport)) ok(c, m);
+  for (const [label, impl] of [
+    ['--report drops the unjudged', (r, p) => ({ ...proofReport(r, p), unjudged: [] })],
+    ['--report counts a cut proof as red', (r, p) => proofReport(r.map((x) => ({ ...x, killed: false })), p)],
+    ['--report drops the browser proofs', (r) => proofReport(r, [])],
+    ['--report counts the unjudged green', (r, p) => { const x = proofReport(r, p); return { ...x, green: x.green + x.unjudged.length }; }],
+  ]) {
+    const missed = reportChecks(impl).every(([c]) => c);
+    console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} --report mutant: ${label}`);
+    if (missed) fails.push(`--report mutant missed: ${label}`);
   }
   console.log(fails.length ? `\n  preflight --selftest: ${fails.length} failed` : '\n  preflight --selftest: the plan is read from smoke.yml, a red and a timeout are red, every mutant caught');
   return fails.length ? 1 : 0;
@@ -521,10 +558,15 @@ async function deepProofs(text, d, allProofs, read, solo, argv) {
   const pick = (files) => new Set(selectGuards(files, { base: d.sha, extraGuards: allProofs, regions: d.regions, read }).keys());
   const plant = argv.includes('--plant');
   const pages = argv.includes('--pages');
-  const { sw, scoped, selected, plan, skipped } = proofsFor(text, d.files, pick, { asRelease: argv.includes('--as-release'), solo, pages, plant });
+  const { sw, scoped, selected, plan, skipped, pageLeft } = proofsFor(text, d.files, pick, { asRelease: argv.includes('--as-release'), solo, pages, plant });
+  const report = argv.includes('--report') ? argv[argv.indexOf('--report') + 1] : null;
   const said = sw ? ` (--as-release, HR_RELEASE_PROOFS=${sw}: ${scoped.changed.length} on the guard side${scoped.deferred ? `, ${scoped.deferred} left to the nightly sweep` : ''})` : '';
   console.log(`preflight --proofs: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)}${said}; ${plan.run.length} proof(s) to run, ${plan.left.length} that plant into the tree stay on GitHub${plant ? ' (--plant: none)' : ''}`);
   const sayWhatWasSkipped = () => {
+    if (pageLeft.length) {
+      console.log(`\npreflight --proofs: ${pageLeft.length} browser proof(s) of this plan NOT run (--pages runs them, one Chrome, a minute a mutant):`);
+      for (const r of pageLeft) console.log(`  page     ${r.cmd}`);
+    }
     if (!skipped.length) return;
     console.log(`\npreflight --proofs --as-release: ${skipped.length} proof(s) this diff touches NOT run here; a release does not run them either (HR_RELEASE_PROOFS=${sw}), the nightly sweep on main proves them:`);
     for (const r of skipped) console.log(`  skipped  ${r.cmd}`);
@@ -547,6 +589,7 @@ async function deepProofs(text, d, allProofs, read, solo, argv) {
     } });
     const v = verdict(results);
     console.log(`\npreflight --proofs: ${v.green} green, ${v.red.length} red, ${v.unjudged.length} not judged, ${Math.round((Date.now() - t0) / 1000)} s`);
+    if (report) writeFileSync(report, JSON.stringify(proofReport(results, pageLeft)));
     const left = plant ? status().trim() : '';
     if (left) { console.error(`preflight --proofs --plant: a proof left the tree changed; restore it before committing:\n${left}`); return 2; }
     sayWhatWasSkipped();

@@ -107,7 +107,7 @@ export const ITEMS={
   rat_tail:{n:'Rat Tail',icon:'🐀',v:6},
   /* The Rat King's shard (15%, ~3 an hour for a full party): sold, the sewer's profit. */
   crown_shard:{n:'Crown Shard',icon:'👑',v:150},small_fang:{n:'Small Fang',icon:'🦷',v:15},
-  bone_chips:{n:'Bone Chips',icon:'🦴',v:10},ancient_fragment:{n:'Ancient Fragment',icon:'🏺',v:85},goblin_totem:{n:'Goblin Totem',icon:'🗿',v:120},
+  bone_chips:{n:'Bone Chips',icon:'🦴',v:10},goblin_totem:{n:'Goblin Totem',icon:'🗿',v:120},
   night_fang:{n:'Night Fang',icon:'🦇',v:90},dark_sigil:{n:'Dark Sigil',icon:'🔯',v:180},venom_sac:{n:'Venom Sac',icon:'🟣',v:75},
   silk_thread:{n:'Silk Thread',icon:'🧵',v:55},spider_eye:{n:'Spider Eye',icon:'👁️',v:220},brute_plate:{n:'Brute Plate',icon:'🛡️',v:130},
   dire_fang:{n:'Dire Fang',icon:'🦷',v:150},alpha_fang:{n:'Alpha Fang',icon:'🦷',v:450},grave_dust:{n:'Grave Dust',icon:'⚱️',v:95},
@@ -121,12 +121,12 @@ export const ITEMS={
   /* Old Grayjaw's Rare (loot redesign 2026-10-23): a cape for any build, more guard than the Traveler Cape and a
      little crit, at the Woollen Cloak's gate, short of the Houndskin Cloak (slot-ladders.js); the tier-2 cape value. */
   grayjaws_ruff:{n:'Grayjaw\'s Ruff',icon:'🦸',v:310,type:'armor',slot:'cape',armourClass:'cape',steadyPm: 50,tier:2,rarity:'uncommon',reqSkill:'level',reqLv:12},
-  cracked_spellstone:{n:'Cracked Spellstone',icon:'🔮',v:260},plague_ichor:{n:'Plague Ichor',icon:'🧪',v:180},swarm_heart:{n:'Swarm Heart',icon:'💚',v:650},
+  plague_ichor:{n:'Plague Ichor',icon:'🧪',v:180},swarm_heart:{n:'Swarm Heart',icon:'💚',v:650},
   warlord_badge:{n:'Warlord Badge',icon:'🎖️',v:350},bear_pelt:{n:'Bear Pelt',icon:'🐻',v:260},bear_claw:{n:'Bear Claw',icon:'爪',v:180},
   wraith_veil:{n:'Wraith Veil',icon:'👻',v:420},hell_ember:{n:'Hell Ember',icon:'🔥',v:600},shadow_thread:{n:'Shadow Thread',icon:'🧵',v:320},
   void_chitin:{n:'Void Chitin',icon:'🪲',v:800},captain_medal:{n:'Captain Medal',icon:'🏅',v:700},shadow_pelt:{n:'Shadow Pelt',icon:'🐈‍⬛',v:480},
   razor_claw:{n:'Razor Claw',icon:'爪',v:360},death_steel:{n:'Death Steel',icon:'⚙️',v:550},
-  hollow_sigil:{n:'Hollow Sigil',icon:'🔯',v:1400},void_core:{n:'Void Core',icon:'⚫',v:2200},war_crown:{n:'War Crown',icon:'👑',v:2500},
+  hollow_sigil:{n:'Hollow Sigil',icon:'🔯',v:1400},war_crown:{n:'War Crown',icon:'👑',v:2500},
   ancient_claw:{n:'Ancient Claw',icon:'爪',v:1600},
   /* defB 2 -> 1, its ladder value: at 2 the tier-2 Studded Boots stopped no more damage (balance ruling 2026-10-25 §9; tests/hunt-core/first-week-bands.mjs armor-rungs).
      v 90 -> 35, its ladder value (gear-tiers.js leather boots, tier 1): at 90 it outsold the tier-2 Studded Boots (75). */
@@ -185,19 +185,14 @@ export const ITEMS={
      combat loop started spending (E1, 2026-08-31, src/core/ammo.js). Both are
      enforced by the ammo-ladder guard in tests/recipe-yield-guard.mjs.
 
-     b542 — `reqSkill:'ranged', reqLv:1` is the LAST ammo row to carry a gate: the
-     other 27 rungs (slot-ladders.js) all author ranged/magic/attack 1-88, and this
-     one had neither, so hr_items.req_lv was NULL for the one arrow a level-1 buys
-     off the storefront. reqLv 1 is not a restriction (the gate is `level < req_lv`)
-     — it is the data form of "belongs to Ranged", which is what keeps the column
-     non-NULL across the whole slot and lets the ammo guard read one shape. */
+     b542: every ammo row carries a gate, so hr_items.req_lv is never NULL and the ammo guard can read one shape. */
   /* Iron Bolts: against Iron Arrows (3/3) a bolt misses more and hits harder (1/4). */
   iron_bolts:{n:'Iron Bolts',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:1,rangeStrB:4,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
   /* THE ARROW LADDER'S RUNG 2 (the bench cut, 09-crafting 4.13): band 1's arrow is its metal's, the Fletch Iron Arrows job's face, so it
-     takes the rung the Barbed Arrows held (cut with the bench as a second arrow at one band), on the rung's own numbers. It keeps the
-     first gate (b542, below): it is the one arrow a Level 1 hero buys off the storefront (Plain Iron Arrows), which a crossbow, with no
-     free bolt rung, fires from the first hour (tests/hunt-core/drop-tables.mjs ranger-floor). A rung opens by its band at the latest (09 4.16). */
-  iron_arrows:{n:'Iron Arrows',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:3,rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[0],madeLv:15},
+     takes the rung the Barbed Arrows held (cut with the bench as a second arrow at one band): the rung's stats AND its gate (09 4.18 call 5;
+     tests/bands.mjs BD-10 holds every arrow's gate to its rung's). Under it a bow or a crossbow shoots the free Bronze Arrows
+     (hunt-roles.js shootsItem: any Ranged ammo), so no new Ranger buys a shot it does not need. */
+  iron_arrows:{n:'Iron Arrows',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:3,rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
   iron_ore:{n:'Iron Ore',icon:'⬜',v:10},
   normal_log:{n:'Normal Log',icon:'🪵',v:8},oak_log:{n:'Oak Log',icon:'🪵',v:10},
   willow_log:{n:'Willow Log',icon:'🪵',v:15},maple_log:{n:'Maple Log',icon:'🪵',v:15},
@@ -504,7 +499,6 @@ export const ITEMS={
      sync. Keep both this file and legacy.js's NEW_ITEMS aligned until
      legacy.js's block is deleted. */
   raw_wolf_meat:    {n:'Raw Wolf Meat',    icon:'🍖', v:5,  cookedFrom:null},
-  raw_panther_meat: {n:'Raw Panther Meat', icon:'🍖', v:8,  cookedFrom:null},
   raw_bear_meat:    {n:'Raw Bear Meat',    icon:'🍖', v:15, cookedFrom:null},
   // Tier 2 buff foods
   // Tier 3 buff foods
@@ -890,7 +884,7 @@ const RAW_DROPS = [
   'bone_chips', 'venom_sac', 'silk_thread', 'grave_dust', 'plague_ichor',
   'bear_pelt', 'bear_claw', 'dire_fang', 'shadow_pelt', 'razor_claw',
   'shadow_thread', 'void_chitin', 'death_steel', 'brute_plate',
-  'raw_wolf_meat', 'raw_panther_meat', 'raw_bear_meat',
+  'raw_wolf_meat', 'raw_bear_meat',
   /* the gems monsters carry for the jeweler (src/data/jewelry.js) */
   'road_carnelian', 'seam_jasper',
 ];

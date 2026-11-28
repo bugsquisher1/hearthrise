@@ -328,17 +328,17 @@ export const NEW_FACES = Object.freeze({ bronze_arrowheads: 'Bronze Arrowheads',
   ember_whetstone: 'Emberforged Whetstone', dawn_arrowheads: 'Dawnsteel Arrowheads', cobalt_ore: 'Cobalt Ore',
   cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW });
 
-/** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, output, inputs: [item ids] }, the
-    output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
+/** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, band, output, inputs: [item ids] }, the
+    band whose ground's depth record opens it, the output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
     same list with counts). A face that is not named (null) is left in as null, so the guard sees the hole. */
 export function jobFaces() {
   const out = KIT_RECIPES.map((r) => {
     const k = KINDS[r.kind];
     const ins = [...(k.parts || []), ...(k.from || []).map((m) => m.kind)].map((kind) => faceOf(kind, r.band));
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
-    return Object.freeze({ id: r.id, trade: k.trade, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt]) });
+    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt]) });
   });
-  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
+  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
   return Object.freeze(out);
 }
 

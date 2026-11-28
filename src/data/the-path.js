@@ -71,7 +71,7 @@ export const THE_PATH = Object.freeze([
   row('safe_to_close', event('party_hunt_15min', 6), ['safe_to_close'], null, 'account',
     'It is safe to close the game. Your party hunts for about {hours} more hours, then goes to work. Come back in about {back} hours.'),
   row('wickstead', level(HUNTS('wickstead')), ['hunts'], null, 'hero', 'Level 8. Wickstead'),
-  /* gear drops since the bench cut (09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's Scarce row, the Houndskin Cloak a drop too */
+  /* gear drops since the bench cut (09-crafting 4.13): the Graypelt Cloak is a Gray Wolf's Rare row, the Houndskin Cloak a drop too */
   row('graypelt_cloak', level(ref('src/data/slot-ladders.js', 'SLOT_ITEMS', 'graypelt_cloak', ['reqLv'])), ['hunts'], null, 'hero',
     'Level 8. Graypelt Cloak. The gray wolves drop it in the Thicket.'),
   row('first_stamina_end', event('first_stamina_end', 10), ['return_card', 'house', 'weighhouse', 'clan_roster', 'calendar'], null, 'account',

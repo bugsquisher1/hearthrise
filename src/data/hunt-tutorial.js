@@ -487,7 +487,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Put Turnip Juice in a slot before store juice',
     'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
       when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),
-  /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Whelp's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
+  /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Wolf Pup's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
   /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
      speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's
      prices; the summary's Next opens the House. Read once: the What next line keeps saying it. */
@@ -503,7 +503,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('own_runes', 'Make your own runes',
     'Work → Jobs → Mine Rune Essence, then cut Blank Runes and your runes',
     'crafting', { kind: 'rune_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'rune_unowned' }] }),
-  /* (the Graypelt Cloak drops since the bench cut: a Gray Wolf's Scarce row in the Thicket, worn by the Equip upgrades card) */
+  /* NO CARD FOR A DROP (the designer, 09-crafting 4.18 calls 3 and 4, re-ruling 4.13's "point at the drop" for a card): a card rings a control the player
+     presses now, and a Rare has none. The Path's Level 8 line and the Thicket's drop list name the Graypelt Cloak (a Gray Wolf's
+     Rare row), and the Equip upgrades card puts it on. */
   step('bless_paid', 'Blessings cost gold now',
     'Shop → Services → Bless',
     'services', { kind: 'any', of: [{ kind: 'blessed' }, READ] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'can_die' }, { kind: 'at_free' }, { kind: 'unblessed' }],

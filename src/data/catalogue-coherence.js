@@ -46,6 +46,7 @@ import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
 import { jobFaces, IMBUE_JOBS } from './trades.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
+import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 import { BOSS_CALLS } from './boss-calls.js';
 import { HUNT_INDEX } from './hunts.js';
 import { TRAINING_GEAR_ITEMS } from './training.js';
@@ -84,12 +85,16 @@ export const CODED_SOURCES = Object.freeze({
 export const CODED_USES = Object.freeze({
 });
 
-/* ── VENDOR TRASH — the one use that is selling ──────────────────────────────
-   A few early drops have no craft use ON PURPOSE: they are the early gold
-   faucet (slime/goblin tier), worth carrying to town and nothing more, and a
-   burnt cook is the price of a missed one. An explicit, named list so a NEW
-   dead end fails the guard instead of quietly joining it. Was legacy.js
-   window.__DROP_SINK_EXEMPT; this is now its only home. */
+/* ── JUNK: the one use that is selling (the designer's rule, 09-crafting.md 4.18 call 1) ──
+   HOW IT PLAYS: Junk is part of a ground's coin. It goes in one press (Sell all junk, or the hunt's end card) or by a loot rule set once,
+   and nothing in the game ever asks for it. So selling is a use when, and only when:
+     1. a player gets it on the way to something else: a Common or Uncommon body drop, or a burnt cook. A RARE is never Junk: its reveal
+        promises something, so a Rare here is a named leader's own piece (KEEPSAKES, C18c) and any other Rare gets a job or leaves its table;
+     2. its words promise no work: no "smelt", "cook" or "craft" on a thing nobody can smelt, cook or craft (tests C18a);
+     3. nothing pays it out as a prize: Tamsin's picks are goods a player can use (C18b);
+     4. some ground drops it. A thing on no ground has no use to rule: it leaves ITEMS (the old roster's 17 rows under UNREACHABLE.cut
+        are the cut list that waits on Tyler, and none may join them).
+   An explicit, named list, so a NEW dead end fails the guard instead of quietly joining it. */
 export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_totem', 'burnt_food',
   /* DEMOLITION (2026-10-14): crafted gear, its recipes and the dungeon chests
      were deleted, and these lost every consumer they had. They still drop,
@@ -131,13 +136,16 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'eggshell', 'gizzard_stone', 'tail_spur', 'fire_gland', 'stolen_fleece',
   /* Unmarked Catacombs (lane/d-catacombs), the same promise, and the Vault Leech's own Common, Junk that only sells */
   'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
-  /* THE BENCH CUT (lane/bench-cut-data, 2026-11-28; 09-crafting 4.17): drops whose one use was a bench recipe. They sell until a job or
-     a line spends them: the beast meats and the bear's claw are the camp pot's (09 3.2: Cooking, from beast meat and grain), Slime Gel and
-     the Small Fang were the Timber Beam's and the Klub's reforge, the two gems the jewel grades', Gold Ore the Gold Bar's, and the
-     keystone's fragment and spellstone and the void core the late recipes'. Shrink as those land. */
-  'slime_gel', 'small_fang', 'road_carnelian', 'seam_jasper', 'gold_ore', 'bear_claw',
-  'raw_wolf_meat', 'raw_panther_meat', 'raw_bear_meat', 'ancient_fragment', 'cracked_spellstone', 'void_core',
+  /* THE BENCH CUT, RULED (09-crafting.md 4.18 call 1): the five Commons whose one use was a bench recipe are Junk by the rule above. The two
+     meats are the camp pot's (09 3.2), and leave this list the day it ships (after v0.3.0). The three Rares took jobs instead (a Road
+     Carnelian seals the Manor's deed, a Seam Jasper the Keep's, a Bear Claw hangs over its gate), and the four nobody could get (Raw Panther
+     Meat, the Ancient Fragment, the Cracked Spellstone, the Void Core) left ITEMS. */
+  'slime_gel', 'small_fang', 'gold_ore', 'raw_wolf_meat', 'raw_bear_meat',
 ]);
+
+/** THE RARES THAT ONLY SELL: each a named leader's own piece, kept for its story (the Rat King, Old Grayjaw, Rook, Chief Coppercap). Typed and
+    SHRINK-ONLY (C18c): any other Rare has a job to do. */
+export const KEEPSAKES = Object.freeze(['crown_shard', 'rat_kings_crown', 'alpha_fang', 'rooks_whistle', 'coppercaps_cauldron']);
 
 /* ── AWAITING THE ROSTER — catalogued, kept, and deliberately unobtainable ───
    DEMOLITION (2026-10-14). Crafted gear, the dungeons and their chests were
@@ -191,7 +199,7 @@ export const UNREACHABLE_FATES = Object.freeze({
   staged:     Object.freeze({ bucket: 'a', door: 'its staged ground opens, and its keyed hall with it (the Barrow March opened 2026-11-14, and a later staged pack files its rows here)', open: Object.freeze({ grounds: Object.freeze({ ...HUNT_GROUNDS, ...HALL_GROUNDS }) }) }),
   premium:    Object.freeze({ bucket: 'a', door: 'premium sells and the daily login claim pays', open: Object.freeze({ premium: true }) }),
   traitBase:  Object.freeze({ bucket: 'a', door: "Artificing's Trait craft ships (after v0.3.0) and sets a Trait on the base (09-crafting.md 4.13)", open: Object.freeze({ traitCraft: true }) }),
-  jobFind:    Object.freeze({ bucket: 'a', door: "a gathering job's set rolls it (the Hearthfind's job roll, the trade engine's to build; src/data/hearthfind.js)", open: Object.freeze({ jobFind: true }) }),
+  jobFind:    Object.freeze({ bucket: 'a', door: "a gathering job's set rolls it (the Hearthfind's job roll, after v0.3.0; hidden whole until then, 09-crafting.md 4.18 call 2)", open: Object.freeze({ jobFind: true }) }),
   greenhaven: Object.freeze({ bucket: 'a', door: 'a Greenhaven ground not yet built puts it on one of its creatures' }),
   later:      Object.freeze({ bucket: 'c', door: 'none in Early Access, kept for a later region or cut (Tyler)' }),
   cut:        Object.freeze({ bucket: 'c', door: 'none: dead weight, listed for a cut (Tyler approves)' }),
@@ -203,6 +211,14 @@ export const UNREACHABLE_FATES = Object.freeze({
 /* what the bodies on the open grounds and open halls drop on their own rows (the step tiers' staged list reads it) */
 const OPEN_BODY_DROPS = new Set(Object.values({ ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS }).flatMap((g) => (g.pockets || [])
   .flatMap((pk) => (pk.pack || []).concat(pk.spawns || [], pk.adds || [])).flatMap((sp) => ((MONSTERS[sp.monster] || {}).drops || []).map((d) => d.id))));
+/* every good made ONLY by a job of a band no open ground opens: no open body, crop, listed Shop row or kit has it, and no job of an open band */
+function stagedJobGoods() {
+  const deepest = deepestBandOf(OPEN_GROUNDS), jobs = jobFaces();
+  const other = new Set([...OPEN_BODY_DROPS, ...Object.values(CROPS).map((c) => c.prod), ...Object.keys(START_INVENTORY), ...jobs.filter((j) => j.band <= deepest).map((j) => j.output),
+    ...SHOP_OFFERS.filter((o) => o && SHOP_LISTED_OFFER_IDS.has(o.id)).flatMap((o) => (o.grant || []).map((g) => g && g.id)),
+    ...Object.keys(CODED_SOURCES)]);
+  return [...new Set(jobs.filter((j) => j.band > deepest).map((j) => j.output).filter((id) => ITEMS[id] && !other.has(id)))];
+}
 export const UNREACHABLE = Object.freeze({
   /* THE BARROW MARCH OPENED (lane/b-open-march, 2026-11-14): the five packs shipped (tools/pack.mjs ship), so every row the five staged packs
      held (lane/d-packs-retune 2026-11-12, lane/b-barrow-integrate 2026-11-14: the tier 4-7 sets, weapons, imbuement items, Grave Dust, Razor Claw,
@@ -229,6 +245,9 @@ export const UNREACHABLE = Object.freeze({
     ...STEP_MATERIALS.filter((m) => !m.homes.some((g) => Object.prototype.hasOwnProperty.call(OPEN_GROUNDS, g)))
       .flatMap((m) => basePiecesOf(m))
       .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id)),
+    /* A BAND WHOSE GROUNDS ARE ALL STAGED (09-crafting.md 4.18 call 6): what only its jobs make waits for its ground's record. DERIVED like
+       the pieces above, from the jobs' own bands: a good leaves the build its band's ground opens, or an open ground drops it */
+    ...stagedJobGoods(),
   ]),
   /* THE TRAIT CRAFT'S BASES (09-crafting.md 4.13 and 4.16, the bench cut): every step tier's ring, earrings, necklace and cloak (bands 5 to
      8), held for Artificing's Trait craft after v0.3.0. The typed, ruled list is slot-ladders.js TRAIT_BASE_HOLDS, inside the ceiling: a
@@ -242,7 +261,7 @@ export const UNREACHABLE = Object.freeze({
   greenhaven: Object.freeze([
     'rat_stick',
     'spidersilk_choker', 'tusker_charm', 'packlord_band',
-    'mirewort_drops', 'ancient_fragment', 'cracked_spellstone',
+    'mirewort_drops',
   ]),
   /* Tier 4+ ladder rungs, the old roster's uniques, and the dragon, undead, demon, troll and void materials
      with the late recipes they feed (Cooking 25 panther and 70+, Inner Flame 35+, Crafting 60 keystones). */
@@ -253,7 +272,7 @@ export const UNREACHABLE = Object.freeze({
     'ruby_signet', 'dawnlit_mantle', 'dawnbound_amulet', 'rubyfire_studs',
     'keystone',
     'vamp_dust', 'demon_shard', 'lich_soul', 'ancient_rune',
-    'dragon_gem', 'void_chitin', 'void_core', 'ancient_claw', 'raw_panther_meat',
+    'dragon_gem', 'void_chitin', 'ancient_claw',
     'emberheart',
   ]),
   /* Vendor trash of creatures with no home in the plan: no recipe, room or quest reads them. */
@@ -283,8 +302,35 @@ export const UNREACHABLE = Object.freeze({
 /* 51 -> 49 (lane/bench-cut-data, 2026-11-28): the Cooked Panther Meat and the Void Banquet left ITEMS with the bench.
    49 -> 68 (lane/bench-cut-data-guards, 2026-11-28): the sixteen Trait bases (`traitBase`, ruled in 09-crafting.md 4.13 to 4.16; `staged` until the cut) and the three
    gathering trophies (`jobFind`, the nodes' until the cut) are counted here. The cut had both outside the ceiling
-   under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68. */
-export const UNREACHABLE_CEILING = 68;
+   under lists that filled themselves, so a new unsourced trophy or ring passed. Not a precedent: the list only shrinks from 68.
+   68 -> 64 (lane/bench-cut-rulings, 2026-11-28): the Ancient Fragment, the Cracked Spellstone, the Void Core and Raw Panther Meat left ITEMS. */
+export const UNREACHABLE_CEILING = 64;
+
+/** THE DEEPEST BAND THESE GROUNDS OPEN: a job at band b needs a depth record on a ground of band b or deeper (hr_trade_band_open,
+    1073-k1-job-slice.sql), and band 0 is open to all. The bench cut left every band 5 to 8 good reading "made by a job" with no open ground
+    to open it, so the Castle and six fifth rungs asked for goods nobody could make (09-crafting.md 4.18 call 6). */
+export function deepestBandOf(grounds) {
+  return Math.max(0, ...Object.keys(grounds).filter((g) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, g))
+    .map((g) => Math.floor(DANGER_GROUNDS[g].gearLevel / GEAR_STEPS.tierSteps)));
+}
+
+/** id -> the shallowest band a player can get it in on the open grounds (C12d): a drop's ground's band, a job's band, band 0 for a crop, a
+    listed Shop row and the kit. A good with no such door is absent. */
+export function bandOfGoods() {
+  const m = new Map();
+  const put = (id, b) => { if (id && ITEMS[id] && !(m.get(id) <= b)) m.set(id, b); };
+  for (const [gid, g] of Object.entries(OPEN_GROUNDS)) {
+    const b = deepestBandOf({ [gid]: g });
+    for (const p of g.pockets || []) for (const s of (p.pack || []).concat(p.spawns || [], p.adds || [])) for (const d of (MONSTERS[s.monster] || {}).drops || []) put(d.id, b);
+    for (const d of g.drops || []) put(d.id, b);
+  }
+  for (const c of Object.values(CROPS)) put(c.prod, 0);
+  for (const id of Object.keys(START_INVENTORY)) put(id, 0);
+  for (const o of SHOP_OFFERS) if (o && SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g && g.kind === 'item') put(g.id, 0);
+  const deepest = deepestBandOf(OPEN_GROUNDS);
+  for (const j of jobFaces()) if (j.band <= deepest) put(j.output, j.band);
+  return m;
+}
 
 /**
  * id -> the first reachable door (a label). `opts` opens planned doors for C11's proof:
@@ -326,13 +372,14 @@ export function reachableSources(opts = {}) {
   if (opts.jobFind) for (const id of JOB_FIND_TROPHIES) put(id, JOB_FIND_DOOR);
   /* the Trait craft, over every step tier's piece, only with its planned door open (C11: UNREACHABLE.traitBase holds the ruled ones) */
   if (opts.traitCraft) for (const id of STEP_TRAIT_PIECES) put(id, TRAIT_CRAFT_DOOR);
+  const deepest = deepestBandOf(grounds);
   for (let grew = true; grew;) {
     grew = false;
     for (const k of Object.keys(CROPS)) if (m.has(CROPS[k].seed)) grew = put(CROPS[k].prod, 'harvested') || grew;
-    /* a job recipe (src/data/trades.js jobFaces; hr_trade_job_start): its face is made by its trade once every input is reachable. The
+    /* a job recipe (src/data/trades.js jobFaces; hr_trade_job_start): its face is made by its trade once every input and its band's ground are. The
        hearth's fuel runs (recipes.js, the one artisan row left) make no item */
     for (const j of jobFaces()) {
-      if (j.output && !m.has(j.output) && j.inputs.every((id) => id && m.has(id))) grew = put(j.output, 'made by ' + j.trade) || grew;
+      if (j.output && j.band <= deepest && !m.has(j.output) && j.inputs.every((id) => id && m.has(id))) grew = put(j.output, 'made by ' + j.trade) || grew;
     }
   }
   return m;

@@ -93,9 +93,9 @@ export const TALLY_TASKS = Object.freeze([
      sends a hero out of at 16). Three fresh heroes had 24 to 29 rats at hunt minute 5 to 6 (rats are 61% of the Cellar's kills). 25 gp for 25 rats is
      the old 100 for 120 per rat, and her three pays a day cap it. Her Cellar piece is a helmet in every weight, worn at Level 1. */
   row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 25, gold: 25, hoursPm: 90, party: false,
-    materials: [{ item: 'slime_gel', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
+    materials: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
   row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 200, gold: 480, party: false,
-    materials: [{ item: 'raw_wolf_meat', qty: 5 }, { item: 'bones', qty: 6 }] }),
+    materials: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }] }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
      ground's ~600 kills an hour and ~2,200 gp of coin an hour, so 50 is about an hour and 780 gp about 35% of it. Her
@@ -106,7 +106,7 @@ export const TALLY_TASKS = Object.freeze([
     materials: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }] }),
   /* The designer's Sewer materials (2026-10-23). */
   row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, gold: 1020, party: true,
-    materials: [{ item: 'silk_thread', qty: 3 }, { item: 'bat_wing', qty: 4 }, { item: 'bone_chips', qty: 3 }] }),
+    materials: [{ item: 'silk_thread', qty: 3 }, { item: 'copper_ore', qty: 8 }, { item: 'bone_chips', qty: 3 }] }),
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
@@ -137,7 +137,7 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'pyre_stokers', hunt: 'pyre_field', monster: 'stoker', label: 'Stokers', count: 35, gold: 3880, party: false, piecesFrom: 'krells_hold',
     materials: [{ item: 'grave_dust', qty: 12 }, { item: 'coal', qty: 12 }, { item: 'big_bones', qty: 10 }] }),
   row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 20, gold: 4290, party: false,
-    materials: [{ item: 'grave_dust', qty: 14 }, { item: 'coal', qty: 14 }, { item: 'gold_bar', qty: 4 }] }),
+    materials: [{ item: 'grave_dust', qty: 14 }, { item: 'coal', qty: 14 }, { item: 'rune_ore', qty: 6 }] }),
 ]);
 
 /** The task row of an id, or null. */

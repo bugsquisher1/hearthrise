@@ -175,7 +175,7 @@ export const MONSTERS = {
      a player reads as fragile without being told it is the tutorial version. */
   weak_skeleton: { name: 'Brittle Skeleton', icon: '💀', tier: 1, cls: 'undead', family: 'Undead',
     hp: 14, atk: 3, aim: 23, evasion: 22, def: 2, xp: 12, gp: [2, 7],
-    drops: [{ id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .45 }, { id: 'ancient_fragment', ch: .015 }] },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .45 }] },
   imp: { name: 'Imp', icon: '👿', tier: 1, cls: 'demon', family: 'Demon',
     hp: 10, atk: 4, aim: 24, evasion: 21, def: 0, xp: 10, gp: [2, 6],
     drops: [{ id: 'demon_shard', ch: .1 }, { id: 'coal', ch: .25 }, { id: 'rune_frag', ch: .08 },
@@ -240,7 +240,7 @@ export const MONSTERS = {
      absorbed by dark_wizard so the merged drop table loses nothing. */
   skeleton: { name: 'Skeleton', icon: '💀', tier: 2, cls: 'undead', family: 'Undead',
     hp: 35, atk: 10, aim: 27, evasion: 13, def: 2, xp: 45, gp: [8, 20],
-    drops: [{ id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .6 }, { id: 'iron_ore', ch: .15 }, { id: 'ancient_fragment', ch: .025 },
+    drops: [{ id: 'bones', ch: 1 }, { id: 'bone_chips', ch: .6 }, { id: 'iron_ore', ch: .15 },
       { id: 'iron_belt', ch: .004, salvage: true }] },
   wight: { name: 'Wight', icon: '🪦', tier: 2, cls: 'undead', family: 'Undead',
     hp: 30, atk: 10, aim: 27, evasion: 14, def: 3, xp: 42, gp: [7, 18],
@@ -310,7 +310,7 @@ export const MONSTERS = {
   warlock: { name: 'Warlock', icon: '🧙', tier: 3, cls: 'human', family: 'Human',
     dropBonus: 1.15,
     hp: 58, atk: 24, aim: 39, evasion: 7, def: 5, xp: 135, gp: [24, 60],
-    drops: [{ id: 'magic_essence', ch: .55 }, { id: 'rune_frag', ch: .35 }, { id: 'cracked_spellstone', ch: .025 },
+    drops: [{ id: 'magic_essence', ch: .55 }, { id: 'rune_frag', ch: .35 },
       { id: 'willow_wand', ch: .001 }, { id: 'willow_spellbook', ch: .001 }, { id: 'scholar_gloves', ch: .0035, salvage: true }] },
   deserter: { name: 'Deserter', icon: '🗡️', tier: 3, cls: 'human', family: 'Human',
     /* one override (weapon): he wears real plate — the first monster where
@@ -330,7 +330,7 @@ export const MONSTERS = {
      That is a real choice at the card, and it costs two data fields each. */
   zombie: { name: 'Zombie', icon: '🧟', tier: 3, cls: 'undead', family: 'Undead',
     hp: 78, atk: 14, aim: 20, evasion: 7, def: 12, xp: 115, gp: [18, 45],
-    drops: [{ id: 'grave_dust', ch: .65 }, { id: 'big_bones', ch: .5 }, { id: 'ancient_fragment', ch: .04 },
+    drops: [{ id: 'grave_dust', ch: .65 }, { id: 'big_bones', ch: .5 },
       { id: 'lazlos_maul', ch: .0005, lucky: true }] },
   ghoul: { name: 'Ghoul', icon: '🧟', tier: 3, cls: 'undead', family: 'Undead',
     hp: 52, atk: 24, aim: 39, evasion: 7, def: 5, xp: 100, gp: [17, 42],
@@ -401,7 +401,7 @@ export const MONSTERS = {
   adept: { name: 'Adept', icon: '📿', tier: 4, cls: 'human', family: 'Human',
     /* the `magic_essence` faucet at the tier Runecrafting actually needs it. */
     hp: 106, atk: 37, aim: 44, evasion: 10, def: 13, xp: 318, gp: [56, 122],
-    drops: [{ id: 'magic_essence', ch: .9 }, { id: 'rune_frag', ch: .5 }, { id: 'cracked_spellstone', ch: .04 },
+    drops: [{ id: 'magic_essence', ch: .9 }, { id: 'rune_frag', ch: .5 },
       { id: 'maple_wand', ch: .0015 }, { id: 'warlock_gloves', ch: .003, salvage: true }] },
   conjurer: { name: 'Conjurer', icon: '🔮', tier: 4, cls: 'human', family: 'Human',
     /* one override (element): he casts the fire he half shrugs off, the first
@@ -416,7 +416,7 @@ export const MONSTERS = {
       { id: 'warlock_belt', ch: .003, salvage: true }] },
   barrow_knight: { name: 'Barrow Knight', icon: '⚔️', tier: 4, cls: 'undead', family: 'Undead',
     hp: 148, atk: 31, aim: 29, evasion: 10, def: 21, xp: 282, gp: [48, 104],
-    drops: [{ id: 'big_bones', ch: 1 }, { id: 'steel_bar', ch: .3 }, { id: 'ancient_fragment', ch: .06 },
+    drops: [{ id: 'big_bones', ch: 1 }, { id: 'steel_bar', ch: .3 },
       { id: 'mithril_gauntlets', ch: .0028, salvage: true }] },
   drowned_dead: { name: 'Drowned Dead', icon: '🌊', tier: 4, cls: 'undead', family: 'Undead',
     /* one override (weapon): waterlogged — crushing does nothing here. */
@@ -472,7 +472,7 @@ export const MONSTERS = {
     drops: [{ id: 'plague_ichor', ch: .7 }, { id: 'swarm_heart', ch: .04 }, { id: 'venom_sac', ch: .6 }] },
   panther: { name: 'Night Panther', icon: '🐈‍⬛', tier: 5, cls: 'mammal', family: 'Mammal',
     hp: 205, atk: 60, aim: 80, evasion: 13, def: 25, xp: 520, gp: [100, 210],
-    drops: [{ id: 'shadow_pelt', ch: .65 }, { id: 'razor_claw', ch: .3 }, { id: 'ruby', ch: .03 }, { id: 'raw_panther_meat', ch: .7 },
+    drops: [{ id: 'shadow_pelt', ch: .65 }, { id: 'razor_claw', ch: .3 }, { id: 'ruby', ch: .03 },
       { id: 'ruby_signet', ch: .0005, lucky: true }] },
   giant_boar: { name: 'Giant Boar', icon: '🐗', tier: 5, cls: 'mammal', family: 'Mammal',
     /* fat, slow, enormous HP — the away-farming beast, forgiving of a bad loadout. */
@@ -641,19 +641,19 @@ export const MONSTERS = {
   void_parasite: { name: 'Void Parasite', icon: '🪱', tier: 6, cls: 'extradimensional', family: 'Extra Dimensional',
     elements: { ember: 25, frost: 25, poison: -15 },
     hp: 340, atk: 82, aim: 143, evasion: 14, def: 42, xp: 900, gp: [210, 420],
-    drops: [{ id: 'void_chitin', ch: .55 }, { id: 'plague_ichor', ch: .35 }, { id: 'void_core', ch: .015 },
+    drops: [{ id: 'void_chitin', ch: .55 }, { id: 'plague_ichor', ch: .35 },
       { id: 'archmage_boots', ch: .0017, salvage: true }] },
   the_silence: { name: 'The Silence', icon: '🌑', tier: 6, cls: 'extradimensional', family: 'Extra Dimensional',
     /* one override (weapon): arrows find nothing to hit. */
     weaponResist: ['ranged'],
     elements: { ember: 25, frost: 25, poison: -15 },
     hp: 364, atk: 99, aim: 311, evasion: 14, def: 36, xp: 1170, gp: [292, 614],
-    drops: [{ id: 'void_chitin', ch: .7 }, { id: 'void_core', ch: .04 }, { id: 'shadow_thread', ch: .6 }, { id: 'hollow_sigil', ch: .05 }] },
+    drops: [{ id: 'void_chitin', ch: .7 }, { id: 'shadow_thread', ch: .6 }, { id: 'hollow_sigil', ch: .05 }] },
   the_unlit: { name: 'The Unlit', icon: '⬛', tier: 6, cls: 'extradimensional', family: 'Extra Dimensional', boss: true,
     /* the endgame's actual final boss, which the game did not have. */
     elements: { ember: -15, frost: 25, poison: 25 },
     hp: 508, atk: 104, aim: 311, evasion: 37, def: 59, xp: 1248, gp: [318, 698],
-    drops: [{ id: 'void_core', ch: .12 }, { id: 'void_chitin', ch: 1 }, { id: 'hollow_sigil', ch: .1 }, { id: 'ancient_rune', ch: .5 }, { id: 'dawnstone_ore', ch: .15 }] },
+    drops: [{ id: 'void_chitin', ch: 1 }, { id: 'hollow_sigil', ch: .1 }, { id: 'ancient_rune', ch: .5 }, { id: 'dawnstone_ore', ch: .15 }] },
 
   /* ══ FIELD CHAMPIONS (W0, 2026-10-10) — one named foe per tier 1–5 ═══════
      The ruling and the relics are in src/data/champions.js. APPENDED AFTER
@@ -676,12 +676,12 @@ export const MONSTERS = {
   mire_witch: { name: 'The Mire Witch', icon: '🧹', tier: 3, cls: 'human', family: 'Human', champion: true,
     /* the bog's hermit, who taught the warlocks everything they know. */
     hp: 115, atk: 30, aim: 51, evasion: 7, def: 14, xp: 240, gp: [40, 90],
-    drops: [{ id: 'magic_essence', ch: .9 }, { id: 'rune_frag', ch: .6 }, { id: 'cracked_spellstone', ch: .05 },
+    drops: [{ id: 'magic_essence', ch: .9 }, { id: 'rune_frag', ch: .6 },
       { id: 'mirewort_drops', ch: .0038, champion: true }] },
   barrow_king: { name: 'The Barrow King', icon: '👑', tier: 4, cls: 'undead', family: 'Undead', champion: true,
     /* the barrow knights' liege, risen in his rusted crown. */
     hp: 205, atk: 52, aim: 90, evasion: 10, def: 26, xp: 520, gp: [95, 200],
-    drops: [{ id: 'big_bones', ch: 1 }, { id: 'steel_bar', ch: .5 }, { id: 'ancient_fragment', ch: .12 },
+    drops: [{ id: 'big_bones', ch: 1 }, { id: 'steel_bar', ch: .5 },
       { id: 'barrowking_mantle', ch: .0043, champion: true }] },
   frost_jarl: { name: 'The Frost Jarl', icon: '🧊', tier: 5, cls: 'humanoid', family: 'Humanoid', champion: true,
     /* one override (element), the same as the giants he rules: Ember answers. */
@@ -759,7 +759,7 @@ export const MONSTERS = {
     hp: 19, atk: 4, aim: 18, evasion: 10, def: 1, xp: 38, gp: [2, 6], formula: true, speed: 4200,
     drops: [{ id: 'raw_wolf_meat', everyHours: 0.0602, ch: 0.375, band: 'common' }, { id: 'bones', everyHours: 0.0602, ch: 0.375, band: 'common' }, { id: 'gray_dewclaw', everyHours: 0.3765, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 3.346, ch: 0.00675, band: 'scarce' }, { id: 'leather_helmet', everyHours: 3.346, ch: 0.00675, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 3.346, ch: 0.00675, band: 'scarce' },
-      { id: 'graypelt_cloak', everyHours: 40, ch: 0.000565, band: 'rare' }, { id: 'leather_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }, { id: 'apprentice_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }] },
+      { id: 'graypelt_cloak', everyHours: 26, ch: 0.000869, band: 'rare' }, { id: 'leather_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }, { id: 'apprentice_belt', everyHours: 45.2, ch: 0.0005, band: 'rare' }] },
   briarcoat_wolf: { name: 'Briarcoat Wolf', icon: '🐺', tier: 1, level: 10, cls: 'mammal', family: 'Mammal',
     /* one override (weapon): arrows snag in the burrs; a club knocks them loose. */
     weaponWeak: 'hammer', weaponResist: ['ranged'],

@@ -192,7 +192,11 @@ export const HEARTHFIND_TABLE = Object.freeze([
   Object.freeze({ kind: 'monster', id: 'elk_king',    item: 'emberheart', hours: 250, killsPerHour: 142 }),
   Object.freeze({ kind: 'monster', id: 'grim_reaper', item: 'emberheart', hours: 220, killsPerHour: 170 }),
   Object.freeze({ kind: 'monster', id: 'dragon',      item: 'emberheart', hours: 180, killsPerHour: 117 }),
-  /* THE GATHERING TROPHIES WAIT FOR THE JOBS (the bench cut, lane/bench-cut-data 2026-11-28; the designer's call). The nine node rows
+  /* HIDDEN WHOLE UNTIL A PLAYER CAN FIND ONE (the designer, 09-crafting.md 4.18 call 2; CLAUDE.md 3.5): the three gathering trophies have no
+     roll, and the Emberheart's three bosses stand on no open ground, so no Hearthfind can be found in v0.3.0. No window, coach card, title
+     list, log or piece of help names one, the set, its titles or its plinth (tests/catalogue-coherence.mjs C19). The rows stay for the
+     day a job rolls them: hours are WORKED hours then, inside the same 100 to 400 band, one trophy a gathering trade.
+     THE GATHERING TROPHIES WAIT FOR THE JOBS (the bench cut, lane/bench-cut-data 2026-11-28). The nine node rows
      (three trees, three rocks, three fishing spots) left with the gathering nodes. The Worldroot Seed, the Deepvein Lodestar and the
      Tidecaller's Pearl come back as a roll on a gathering job's set (Chop, Mine, Catch at the door, mastery and cap rungs), which is
      the trade engine's to build: a 'job' kind here before an engine rolls it would be the b341 class. Until then they are held

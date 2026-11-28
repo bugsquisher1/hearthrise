@@ -62,6 +62,10 @@
 //       C12a every unlock-granting shop row and storage chest not held costs only items reachableSources() reaches;
 //       C12b a held row (homestead-tiers.js HELD_HOME_OFFERS) exists and still costs an item with no door (shrink-only);
 //       C12c held rows are the top of their ladder: no visible rung above a held one, none gated on a held home.
+//       C12d A PRICE ASKS ONLY WHAT ITS OWN GATE REACHES (09-crafting 4.18 call 6: the Farmstead asked for Oak Logs and the first Kitchen for
+//            iron, both a Mosslight Glade record away): a deed's goods are of its step's band or under (homestead-tiers.js `step`, one band a
+//            GEAR_STEPS.tierSteps), a room's and the chests' k-th rung of that band plus k - 1, or its own gate's. A job counts at its band only
+//            while an open ground opens the band (reachableSources, so C12a owns a good no open ground's record opens).
 //   C13 no server function the game reaches trades in an item the catalogue does not hold (coverage bot 2026-11-07: the
 //       Farmer's Deed left ITEMS with every source at the 2026-10-23 demolition, and hr_farm_upgrade_plot still took it
 //       as payment while the Farm window offered it; C1-C12 read only ITEMS, so an id named only in SQL never reached them):
@@ -84,6 +88,10 @@
 //   C17 NO JOB MAKES WHAT DROPS (Tyler 2026-11-18: armor, weapons and shields drop, no bench makes them): no job's good is worn gear, ammo
 //       aside. The jewelry and cloak half is 09-crafting 4.13's, whose Trait craft makes a Trait piece, never an item id (the rule's other
 //       half: a bench back on the artisan table). It was sewer.mjs's "a weapon recipe back on the bench", read off What next's words.
+//   C18 JUNK KEEPS ITS RULE (09-crafting 4.18 call 1; VENDOR_TRASH's header): C18a its words promise no work; C18b nothing pays it out as a
+//       prize (Tamsin's picks); C18c a Rare that only sells is a named leader's own piece (KEEPSAKES, shrink-only).
+//   C19 THE HEARTHFINDS ARE HIDDEN WHOLE (09-crafting 4.18 call 2): while no player can find one, nothing a player reads names a trophy, its
+//       title, the set, its plinth or the word (src/shell, src/session, src/data/text and the coach, the Path, help and titles).
 //   C16 A DROP NEVER TEACHES (designer 2026-11-19: a pattern is learned per hero through hr_recipe_learn; the hr-accrue "b352"
 //       arms that turned any item carrying `recipe` into an instant unlock for whoever got it were cut 2026-11-18, dead since
 //       the cookbook cut): C16a no ITEMS row carries `recipe` (a pattern says `teaches`); C16b no engine source the edge
@@ -108,7 +116,7 @@ import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
   CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
-  reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING,
+  reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, KEEPSAKES, bandOfGoods,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
 } from '../src/data/catalogue-coherence.js';
@@ -118,6 +126,10 @@ import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
 import { START_CURRENCY } from '../src/data/start-kit.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, HELD_HOME_OFFERS } from '../src/data/homestead-tiers.js';
+import { GEAR_STEPS } from '../src/data/danger.js';
+import { ITEM_DESC } from '../src/data/item-descriptions.js';
+import { TALLY_TASKS } from '../src/data/tally-tasks.js';
+import { HEARTHFIND_TROPHIES, HEARTHFIND_ITEMS, HEARTHFIND_SET_NAME, HEARTHFIND_SET_TITLE, HEARTHFIND_PLINTH } from '../src/data/hearthfind.js';
 import { latestBodies, clientRpcNames, serverEntryNames, reachedFunctions } from './_sql-bodies.mjs';
 import { GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS } from '../src/data/gold-ladders.js';
 
@@ -133,6 +145,12 @@ let TIERS_PLANT = null;
 /* C12's held list and chests: the shipped ones, or planted ones (mutate() only). */
 let HELD_PLANT = null;
 let CHESTS_PLANT = null;
+/* C18's Junk list, words, prizes and keepsakes, and C19's read texts: the shipped ones, or planted ones (mutate() only). */
+let TRASH_PLANT = null;
+let DESC_PLANT = null;
+let TALLY_PLANT = null;
+let KEEP_PLANT = null;
+let READ_PLANT = null;
 /* C13's reached server bodies and debt list: the repo's, or planted ones (mutate() only). */
 let BODIES_PLANT = null;
 let DEBT_PLANT = null;
@@ -401,6 +419,11 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   fails.push(...far.fails);
   // C12 — a house price a player can pay.
   fails.push(...housePriceFails());
+  fails.push(...priceGateFails());
+  // C18 — Junk keeps its rule.
+  fails.push(...junkFails());
+  // C19 — the Hearthfinds are hidden whole.
+  fails.push(...hearthfindHiddenFails());
   // C13 — no server function the game reaches trades in an item the catalogue does not hold.
   fails.push(...serverItemFails());
   // C14 — nothing sells a cut capability.
@@ -490,6 +513,60 @@ export function housePriceFails({ held = HELD_PLANT || HELD_HOME_OFFERS, chests 
       if (!held.includes(id) && heldTiers.has(Number(r.tier))) out.push(`C12c ${id} is gated on a held home (tier ${r.tier}): a rung no player can reach`);
     });
   }
+  return out;
+}
+
+/* C12d. What a price asks against what its own gate reaches (homestead-tiers.js header). */
+export function priceGateFails({ chests = CHESTS_PLANT || STORAGE_CHESTS, offers = SHOP_OFFERS, rooms = ROOM_RUNGS, tiers = PROPERTY_TIERS } = {}) {
+  const out = [], bands = bandOfGoods();
+  const bandAt = (tier) => Math.floor(tiers[tier].step / GEAR_STEPS.tierSteps);
+  let judged = 0;
+  const judge = (what, ids, most) => {
+    for (const id of ids) { judged++; const b = bands.get(id); if (b > most) out.push(`C12d ${what} asks for ${id}, a band ${b} good, and its own gate reaches band ${most}: re-cost it to a good the player can get there`); }
+  };
+  const items = (o) => (o.cost || []).filter((c) => c && c.kind === 'item').map((c) => c.id);
+  tiers.forEach((t, i) => { const o = offers.find((x) => x && x.id === 'property.' + t.id); if (i && o) judge('the ' + t.name + '\'s deed', items(o), bandAt(i)); });
+  for (const [room, rungs] of Object.entries(rooms)) {
+    const open = tiers.findIndex((t) => t.rooms.includes(room));
+    rungs.forEach((r, k) => { const o = offers.find((x) => x && x.id === `room.${room}.${k + 1}`);
+      judge(`${r.name}`, o ? items(o) : [], Math.max(bandAt(open) + k, bandAt(Math.max(open, r.tier || 0)))); });
+  }
+  chests.forEach((c, k) => judge('the ' + c.name, Object.keys(c.cost || {}).filter((x) => x !== 'gold'), Math.max(k, bandAt(c.tier))));
+  if (judged < 100) out.push(`C12d judged only ${judged} costs: the prices were not read`);
+  return out;
+}
+
+/* C18. Junk: selling is the one use of a thing nothing asks for (VENDOR_TRASH's header). */
+const PROMISE = /\b(smelt(s|ed)?|cooks?|cooked|crafters?|crafting|recipes?|smiths?|bakes?|brews?|stitch(es|ed)?|goes into|worked into|used for)\b/i;
+export function junkFails({ trash = TRASH_PLANT || VENDOR_TRASH, desc = DESC_PLANT || ITEM_DESC, tasks = TALLY_PLANT || TALLY_TASKS, keep = KEEP_PLANT || KEEPSAKES } = {}) {
+  const out = [], junk = new Set(trash);
+  if (junk.size < 50) out.push(`C18 only ${junk.size} Junk rows: nothing to judge`);
+  for (const id of junk) { const w = desc[id] || '', hit = w.match(PROMISE); if (hit) out.push(`C18a ${id} only sells, and its words promise work ("${hit[0]}"): ${w}`); }
+  let picks = 0;
+  for (const t of tasks) for (const m of t.materials || []) { picks++; if (junk.has(m.item)) out.push(`C18b Tamsin's ${t.id} pays ${m.item}, which only sells: pay a good the player can use`); }
+  if (picks < 10) out.push(`C18b only ${picks} prizes read`);
+  const rare = new Set();
+  for (const m of Object.values(MONSTERS)) for (const d of (m && m.drops) || []) if (d && ['rare', 'trophy'].includes(d.band) && junk.has(d.id)) rare.add(d.id);
+  for (const id of rare) if (!keep.includes(id)) out.push(`C18c ${id} is a Rare that only sells: give it a job, cut its row, or it is a named leader's own piece (KEEPSAKES, shrink-only)`);
+  for (const id of keep) if (!rare.has(id)) out.push(`C18c stale KEEPSAKES row ${id}: no Rare row that only sells drops it, delete it`);
+  return out;
+}
+
+/* C19. What a player reads, comments blanked: no Hearthfind word while none can be found. */
+function readTexts() {
+  if (READ_PLANT) return READ_PLANT;
+  const out = [];
+  const walk = (rel) => { for (const e of readdirSync(join(ROOT, rel), { withFileTypes: true })) { const r = rel + '/' + e.name; if (e.isDirectory()) walk(r); else if (/\.js$/.test(e.name)) out.push({ name: r, text: realRead(r) }); } };
+  for (const d of ['src/shell', 'src/session', 'src/data/text']) walk(d);
+  for (const f of ['src/data/hunt-tutorial.js', 'src/data/the-path.js', 'src/data/how-to-play.js', 'src/data/titles.js']) out.push({ name: f, text: realRead(f) });
+  return out;
+}
+export function hearthfindHiddenFails({ texts = readTexts(), reach = reachableSources() } = {}) {
+  if (HEARTHFIND_ITEMS.some((id) => reach.has(id))) return [];
+  const out = [];
+  if (texts.length < 100) out.push(`C19 only ${texts.length} files read: the scan is reading the wrong tree`);
+  const words = ['hearthfind', HEARTHFIND_SET_NAME, HEARTHFIND_SET_TITLE.code, HEARTHFIND_PLINTH, ...HEARTHFIND_TROPHIES.flatMap((t) => [t.item, t.title, (ITEMS[t.item] || {}).n])].filter(Boolean).map((w) => w.toLowerCase());
+  for (const f of texts) { const code = strip(f.text).noC.toLowerCase(); const hit = words.find((w) => code.includes(w)); if (hit) out.push(`C19 ${f.name} names "${hit}", and no player can find a Hearthfind: hide it until a job rolls one`); }
   return out;
 }
 
@@ -786,6 +863,28 @@ async function mutate() {
     HELD_PLANT = [...HELD_HOME_OFFERS, 'property.castle'];
     return { restore: () => { o.cost = was; HELD_PLANT = null; } };
   });
+  /* C12d — a price asks only what its own gate reaches (the bench cut's walk-through: 09-crafting 4.18 call 6) */
+  const cost = (id, item) => () => { const o = offerOf(id), was = o.cost; o.cost = [...was, { kind: 'item', id: item, amount: 1 }]; return { restore: () => { o.cost = was; } }; };
+  run('the Farmstead asks for Oak Logs again (band 1 at a band 0 gate)', 'C12d the Fieldworth Farmstead\'s deed asks for oak_log', cost('property.farmstead', 'oak_log'));
+  run('the first Kitchen asks for Iron Bars again', 'C12d Kitchen — Hearthstone asks for iron_bar', cost('room.kitchen.1', 'iron_bar'));
+  run('a room\'s second rung asks two bands past its gate', 'C12d Kitchen — Iron Stove asks for willow_plank', cost('room.kitchen.2', 'willow_plank'));
+  run('a chest asks past its gate', 'C12d the Millrace Crate asks for oak_plank', () => { CHESTS_PLANT = STORAGE_CHESTS.map((c, i) => (i ? c : { ...c, cost: { ...c.cost, oak_plank: 1 } })); return { restore: () => { CHESTS_PLANT = null; } }; });
+  run('the Castle asks for Runewood again (no open ground is band 5)', 'C12a property.castle', cost('property.castle', 'runewood_plank'));
+  run('the fifth Kitchen asks for Emberforged Bars again', 'C12a room.kitchen.5', cost('room.kitchen.5', 'ember_bar'));
+  await planted('a job reads as open with no ground that opens its band', 'C11b', 'runewood_plank', [['src/data/catalogue-coherence.js', 'j.output && j.band <= deepest && !m.has', 'j.output && !m.has']]);
+  await planted('a band\'s job goods leave the staged list', 'C11a', 'cobalt_bar', [['src/data/catalogue-coherence.js', '    ...stagedJobGoods(),\n', '']]);
+  /* C18 — Junk's rule, each clause */
+  run('a Junk drop\'s words promise a smelter again', 'C18a gold_ore', () => { DESC_PLANT = { ...ITEM_DESC, gold_ore: 'Gleaming gold ore, smelted into bars for fine jewelry' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('Raw Wolf Meat says cook it, and nothing cooks it', 'C18a raw_wolf_meat', () => { DESC_PLANT = { ...ITEM_DESC, raw_wolf_meat: 'A tough cut of raw wolf meat. Cook it first' }; return { restore: () => { DESC_PLANT = null; } }; });
+  run('Tamsin pays Slime Gel again', 'C18b Tamsin\'s cellar_giant_rats pays slime_gel', () => { TALLY_PLANT = TALLY_TASKS.map((x, i) => (i ? x : { ...x, materials: [{ item: 'slime_gel', qty: 4 }] })); return { restore: () => { TALLY_PLANT = null; } }; });
+  run('the Bear Claw is Junk again (a Rare with no job)', 'C18c bear_claw', () => { TRASH_PLANT = [...VENDOR_TRASH, 'bear_claw']; return { restore: () => { TRASH_PLANT = null; } }; });
+  run('a keepsake no table drops', 'C18c stale KEEPSAKES row bear_claw', () => { KEEP_PLANT = [...KEEPSAKES, 'bear_claw']; return { restore: () => { KEEP_PLANT = null; } }; });
+  run('the Junk list is empty (the rule judges nothing)', 'C18 only 0', () => { TRASH_PLANT = []; return { restore: () => { TRASH_PLANT = null; } }; });
+  /* C19 — hidden whole */
+  const reads = (name, text) => () => { const real = readTexts(); READ_PLANT = [...real, { name, text }]; return { restore: () => { READ_PLANT = null; } }; };
+  run('a window lists the Worldroot Seed', 'C19 src/shell/planted.js', reads('src/shell/planted.js', "export const x = 'Worldroot Seed';"));
+  run('the coach names the Wonderkeeper title', 'C19 src/data/planted.js', reads('src/data/planted.js', "export const x = 'Win the wonderkeeper title';"));
+  run('the scan reads nothing', 'C19 only 0', () => { READ_PLANT = []; return { restore: () => { READ_PLANT = null; } }; });
   /* C13 — the item a server function trades in (coverage bot 2026-11-07, the Farmer's Deed). */
   const bodiesWith = (edit) => { const m = new Map(reached()); edit(m); BODIES_PLANT = m; return { restore: () => { BODIES_PLANT = null; } }; };
   run('a plant takes a seed the catalogue lost (an item id only SQL names)', 'C13a', () => bodiesWith((m) => {

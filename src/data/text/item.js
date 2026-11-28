@@ -69,7 +69,6 @@ export const ITEM_TEXT = Object.freeze({
   kit_unlisted: 'Sells to the Shop only, not at the Weighhouse',
   qty_item: '{qty} {item}',
   sells_rares: 'Sells rare finds: {items}',
-  kit_once: '{item}: one only ({kit} not sold)',
 
   /* What it is for. */
   used_in: 'Used in {skill}: {items}',

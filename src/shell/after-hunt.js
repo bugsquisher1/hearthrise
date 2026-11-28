@@ -94,13 +94,13 @@ export function spareSupplyOf(cs) {
    ground): what this hero has OPEN that uses no stamina, each read off the server's sections and failing safe to "not open" (CLAUDE.md §6,
    never a client-held Level):
      yard  the yard's rate says the hero's Level reaches its first (training-sections.js rate.level, rate.min_level), with no party: training is solo
-     work  gathering and crafting, open from Level 1 (every gathering skill and bench has Level 1 rows): the Gathering and crafting window
+     work  the town work, open from Level 1 (every trade has a Level 1 job; 09-crafting 4.17): the Work window's Jobs list
      farm  the server sent a field with room for a plot (farm-sections.js farmFieldOf)
    `words` name it in the after-the-hunt sentence, `go` is the away card's press (windows/away.js), `label` its words. */
 const LOOPS = Object.freeze([
   { id: 'yard', go: 'train', words: ['away.free_yard'], label: 'away.free_go_yard',
     open: (cs) => { const tr = trainingOf(cs), r = tr && tr.rate; return !!r && r.level !== null && r.minLevel !== null && r.level >= r.minLevel && !partyMembershipOf(cs); } },
-  { id: 'work', go: 'work', words: ['away.free_gather', 'away.free_craft'], label: 'away.free_go_work', open: () => true },
+  { id: 'work', go: 'work', words: ['away.free_work'], label: 'away.free_go_work', open: () => true },
   { id: 'farm', go: 'farm', words: ['away.free_farm'], label: 'away.free_go_farm', open: (cs) => { const f = farmFieldOf(cs); return !!f && f.cap > 0; } },
 ]);
 

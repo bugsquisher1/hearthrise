@@ -101,11 +101,6 @@ function madeSet() {
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
 /** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
-/* A kit piece reforged at the bench into its own slot (Klappa's Club, style-gear.js): the kit holds one and nothing sells another, so a sale is the end of it. */
-const KIT_MADE = new Map();
-for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r && ITEMS[r.output]) for (const id of Object.keys(rowInputs(r))) if (KIT.has(id) && ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot === ITEMS[r.output].slot) KIT_MADE.set(r.output, id);
-/** The kit piece this one was made from, or null. */
-export const madeFromKit = (id) => KIT_MADE.get(id) || null;
 
 let HOME_SPENDS = null;
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
@@ -320,7 +315,7 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).map((p
 
 /**
  * GEAR THE HERO HAS OUTGROWN, of any weight or weapon family: never what Equip upgrades would put on (`o.wanted`: upgradeWanted), an empty slot's
- * piece, a higher tier than the piece worn in that slot, the start kit or what the bench made from it, or a stack the player gave a plan to Keep or
+ * piece, a higher tier than the piece worn in that slot, the start kit, or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
  * bag (the server's inventory). `worn`: equipmentOf. Ids, in the bag's order. Pure.
@@ -329,7 +324,7 @@ export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !madeFromKit(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 

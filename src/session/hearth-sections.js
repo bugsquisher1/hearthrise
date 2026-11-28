@@ -7,6 +7,7 @@
 //   fuelRowOf(id)          a fuel row by its recipe id ({ id, item, need, ms, req, xp }), or null (no bench row is ever one)
 //   fuelRunOf(cs)          the fuel row the server says this hero is burning now, with no hunt open, or null
 //   fuelLeftOf(cs)         fuels left on a counted run (the server's `bench_run.left`), or null: it burns the stack
+//   fuelEndOf(cs, id, at) how the server ended the last counted run (`bench_run.ended`): its end and its count burned, or null
 //   fuelEachMs(row)        one fuel's time at the shared pace with no perk (a perk only makes it shorter)
 //   fuelSpentAtMs(cs)      the server-clock ms by which the run has certainly burned what the server's bag and Storage hold, or null
 //   fuelRunOver(r, nowMs)  has the run a roster read names already burned out? (a closed page's run is settled only when the hero opens)
@@ -50,6 +51,18 @@ export const fuelEachMs = (row) => actionIntervalMs(FLAME, row.ms || 3000, {});
 export function fuelLeftOf(cs) {
   const b = cs && typeof cs.read === 'function' ? cs.read('bench_run') : null;
   return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;
+}
+
+/**
+ * How the server ended the counted run of `recipe` (`bench_run.ended`, player_state.job_end): { end: 'count' | 'stopped', done }, or null:
+ * no counted run, another recipe's, or one that ended before `since` (this run's start).
+ */
+export function fuelEndOf(cs, recipe, since) {
+  const b = cs && typeof cs.read === 'function' ? cs.read('bench_run') : null;
+  const e = isObj(b) && isObj(b.ended) ? b.ended : null;
+  if (!e || e.id !== recipe || !Number.isSafeInteger(e.done) || typeof e.end !== 'string') return null;
+  const at = Date.parse(e.at);
+  return Number.isFinite(at) && Number.isFinite(since) && at < since ? null : { end: e.end, done: e.done };
 }
 
 /* How many fuels this run can still burn: what the server's bag and Storage cover, cut to its count. */

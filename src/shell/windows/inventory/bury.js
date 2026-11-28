@@ -17,7 +17,7 @@
 // Every number here is the server's envelope; nothing here moves one.
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../data/skills.js';
-import { whole } from '../../../render/format.js';
+import { whole, hoursWords } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { riteOf, cookOf, namedFuelOf } from '../../bag-model.js';
@@ -28,6 +28,9 @@ import { townActivityWords } from '../../../session/party-sections.js';
 import { fuelRowOf, fuelRunOf, fuelLeftOf } from '../../../session/hearth-sections.js';
 import { burnNamedFuel } from '../../../session/hearth-intents.js';
 import { busyWords } from '../../training-words.js';
+import { jobBlock } from '../../job-words.js';
+import { openJobOf } from '../../../session/trade-sections.js';
+import { serverNowOf } from '../../../session/hunt-sections.js';
 
 /* The Hearth's skill: every output-less row is a fuel (src/data/hearth.js). */
 const FLAME = 'inner_flame';
@@ -72,6 +75,8 @@ export function buryBlock(cs, e) {
   if (on) return 'Already fueling the Great Hearth with ' + itemName(on.input) + '. Stop it first.';
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, 'Great Hearth is in town');
+  const job = jobBlock(cs);
+  if (job) return job;
   const lv = levelIn(cs, e.skill);
   if (lv === null) return 'Loading ' + skillName(e.skill) + ' level…';
   if (lv < (e.recipe.req || 1)) return itemName(e.input) + ': requires ' + skillName(e.skill) + ' ' + e.recipe.req;
@@ -111,9 +116,10 @@ export function stopBury(cs, sc, send) {
   const from = row && was && was.id === row.id ? was : row ? { id: row.id, item: row.item, xp: xpIn(cs, FLAME), held: buryQty(cs, row.item) } : null;
   return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => {
     FROM.delete(cs);
-    if (!from) return t('work.job_stopped');
+    if (!from) return t('work.job_stopped');   // a training session, or a run this page never saw: nothing is claimed of it
     const burned = Math.max(0, from.held - buryQty(cs, from.item));
     const lv = levelIn(cs, FLAME);
+    if (!burned) return t('work.job_stopped');
     return t('work.done_fuel', { name: nameOf(cs) || t('away.your_hero'), count: whole(burned), item: itemNameFor(from.item, burned) })
       + (lv !== null ? ' · ' + t('work.done_level', { skill: skillName(FLAME), level: lv }) : '');
   });
@@ -148,7 +154,8 @@ export function burnNamed(account, cs, id, send) {
 /**
  * The line under the bag, or '' when the hero is free: the run the server holds and what its bag and Storage still hold of the fuel
  * ("Fueling the Great Hearth with Bones · 120 left"), or any other town activity the server holds (a training session: a resumed one the
- * player never started here), with the same Stop, so nothing runs unseen (live v0.2.11). A hunt's start ends it on the server anyway.
+ * player never started here), with the same Stop, or the job it works, whose Stop and Collect are its row's (jobLinkOf), so nothing runs
+ * unseen (live v0.2.11).
  */
 export function buryLine(cs) {
   const e = buryingOf(cs);
@@ -156,7 +163,19 @@ export function buryLine(cs) {
   const left = e ? fuelLeftOf(cs) : null;
   if (e && left !== null) return buryingWord() + ' ' + itemName(e.input) + ' · ' + t('work.run_to_go', { n: whole(left) });
   if (e) return buryingWord() + ' ' + itemName(e.input) + ' · ' + t('work.now_left', { n: whole(buryQty(cs, e.input)) });
+  const job = openJobOf(cs);
+  const now = job ? serverNowOf(cs) : null;
+  if (job) {
+    return job.due || (Number.isFinite(now) && now >= job.endsAt) ? t('work.doing_due', { name: job.name })
+      : t('work.doing', { name: job.name }) + (Number.isFinite(now) ? ' · ' + t('work.away_job_left', { left: hoursWords(job.endsAt - now) }) : '');
+  }
   const s = cs && typeof cs.read === 'function' ? cs.read('state') : null;
   const words = townActivityWords(s);
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+}
+
+/** The running job's row in the Work window (its Stop and Collect are there), for the line's press in place of Stop; null with none. */
+export function jobLinkOf(cs) {
+  const job = buryingOf(cs) ? null : openJobOf(cs);
+  return job ? targetOf({ kind: 'job', job: job.recipe }) : null;
 }

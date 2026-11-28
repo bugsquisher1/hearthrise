@@ -28,6 +28,7 @@ import { packFor, huntRows, seatsUnder, underWords } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
+import { partyJobBlock } from '../job-words.js';
 import { observeSessions } from '../../session/character-session.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
@@ -280,12 +281,14 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* THE LEADER OF A PARTY THE ACCOUNT FILLS ALONE: "Hunt again, all four" is Carry on for that party's heroes (21-combat change 9, ../carry-on.js) */
     const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
     text(go, trainAgain ? t('training.card_again') : own ? againAllWords(own.length) : t('controls.hunt_again'));
-    prop(go, 'disabled', sc.pending || huntOpen || !again || !route.how);
+    /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start */
+    const job = huntOpen || trainAgain ? '' : partyJobBlock(cs, ctx.peers());
+    prop(go, 'disabled', sc.pending || huntOpen || !again || !route.how || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
     attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : route.why || 'Same ground, bar and limits');
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
-    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? 'Hunt again off: ' + againOffWords(cur) : route.why ? 'Hunt again off: ' + route.why : '';
+    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? 'Hunt again off: ' + againOffWords(cur) : route.why ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
     const card = huntOpen ? null : nextStepOf(ctx);
     const next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card);
@@ -440,6 +443,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if (cur && cur.train) { ctx.show('training'); return true; }
     const args = huntAgainOf(cur);
     const how = args ? againRoute(partyMembershipOf(cs), args.hunt).how : null;
+    if (how && partyJobBlock(cs, ctx.peers())) { repaint(); return true; }
     const own = how === 'party' ? ownPartyOf(ctx, cs) : null;
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);

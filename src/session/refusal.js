@@ -43,6 +43,10 @@ export function refusalOf(ans) {
     reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };
 }
 
+/* A HERO AT A JOB DOES NOTHING ELSE (1073-k1-job-slice.sql hr_trade_job_busy): any verb that would move its pointer (a hunt, a party's
+   start, a fuel run) is raised, so the answer is an HTTP 400 carrying the SQLSTATE, or the engine's error naming the raise. One word for it. */
+export const JOB_OPEN_CODE = 'HRJ01';
+
 /**
  * True when the server was reached and said no to the press: a Postgres verb's { ok:false } (HTTP 200) or the engine's (HTTP
  * 409). The screen that sent it was behind the server (another tab, another hero, the server's clock), so the hero is re-read.
@@ -50,7 +54,9 @@ export function refusalOf(ans) {
  * the last envelope still stands; a re-read would feed the storm it guards). Pure.
  */
 export function refusedByServer(ans) {
-  if (!ans || ans.closed || !ans.body || typeof ans.body !== 'object' || ans.body.ok !== false) return false;
+  if (!ans || ans.closed || !ans.body || typeof ans.body !== 'object') return false;
+  if (ans.body.code === JOB_OPEN_CODE) return true;
+  if (ans.body.ok !== false) return false;
   return (ans.ok === true || ans.status === 409) && ans.body.error !== 'rate_limited';
 }
 

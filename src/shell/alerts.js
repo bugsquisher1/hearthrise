@@ -35,7 +35,8 @@
 //   spell   a level-up in the record unlocked moves for the weapon worn (spell-news.js:
 //           the projection's own diff, never on a load), one line for all of them,
 //           id = each move's (`also` records the rest); it goes once they are on the bar
-//   work    a fuel run into the Great Hearth this page watched burned out (town-news.js), id = the run's recipe and start
+//   work    a fuel run into the Great Hearth this page watched burned out, or a job it watched ended (town-news.js), id = the run's recipe
+//           and start, or the job's
 //   title   titles earned and not claimed (town-news.js), one line, id = each title's (`also` the rest)
 //
 // THE RULE: an alert fires ONCE per event id. The ids already shown are kept
@@ -63,7 +64,9 @@ import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { workDoneOf, runningRunOf, titleNewsOf } from './town-news.js';
+import { workDoneOf, runningRunOf, jobDoneOf, titleNewsOf } from './town-news.js';
+import { openJobOf } from '../session/trade-sections.js';
+import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
@@ -229,6 +232,9 @@ function ownUnitOf(h, known) {
   return known && known.session === h.sessionId && Number.isInteger(known.unit) ? known.unit : null;
 }
 
+/* How long a finished job's line waits for the server's result before it is said without one. */
+const JOB_RESULT_MS = 8000;
+
 /** The rare-drop alert for one arriving timeline event, or null. */
 function rareOf(cs, ev, known) {
   if (!ev || ev.type !== 'rare_drop' || typeof ev.item !== 'string' || typeof ev.key !== 'string') return null;
@@ -266,6 +272,7 @@ export function createAlertCenter(account, opts) {
   const gearSeen = new Map();        // slot -> { session, ids: Set } the gear already in the open hunt's loot
   const heroUnit = new Map();        // slot -> { session, unit } the hero's unit the last read of its hunt named (display state)
   const benchSeen = new Map();       // slot -> the first read this page saw of the fuel run running now (town-news.js runningRunOf)
+  const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
   const alerts = [];                 // newest first
   const seen = new Map();            // slot -> Set of ids shown on this page
   const watching = new Map();        // slot -> [unsubscribe]
@@ -381,6 +388,31 @@ export function createAlertCenter(account, opts) {
     }
   }
 
+  /* THE JOB THIS PAGE SAW (town-news.js jobDoneOf): kept while the record holds it; gone from the record, its line waits for the server's result
+     (job-quotes.js askLastJob, which scans again once it is read), at most JOB_RESULT_MS, then says it without. */
+  function jobDone(cs) {
+    const job = openJobOf(cs), saw = jobSeen.get(cs.slot);
+    if (job && (!saw || saw.id === job.id)) { jobSeen.set(cs.slot, job); return null; }
+    if (!saw || !cs.record) return null;
+    const last = askLastJob(account, cs, saw.id, () => scan(cs));
+    const line = jobDoneOf(cs, saw, last);
+    if (line && !last) {
+      if (!saw.waitFrom) { jobSeen.set(cs.slot, Object.assign({}, saw, { waitFrom: Date.now() })); setTimeout(() => { if (watching.has(cs.slot)) scan(cs); }, JOB_RESULT_MS); }
+      if (Date.now() - (saw.waitFrom || Date.now()) < JOB_RESULT_MS) return null;
+    }
+    if (job) jobSeen.set(cs.slot, job); else jobSeen.delete(cs.slot);
+    return line;
+  }
+  /* The away line of a job that ended while the page was away: its result, read once, then the line is judged again against its own stamp. */
+  function askJob(cs, a) {
+    if (!a.askJob || !a.stamp) return;
+    const last = askLastJob(account, cs, a.askJob, () => scan(cs));
+    const again = last && alerts.includes(a) ? awayRecapFrom(cs, a.stamp, last) : null;
+    if (!again || again.id !== a.id) return;
+    Object.assign(a, { facts: again.facts, text: again.text, askJob: null });
+    changed();
+  }
+
   function scan(cs) {
     let any = false;
     noteGear(cs);
@@ -399,8 +431,10 @@ export function createAlertCenter(account, opts) {
     const done = workDoneOf(cs, benchSeen.get(cs.slot));
     if (done) now.push(done);
     const running = runningRunOf(cs);
-    const was = benchSeen.get(cs.slot);
-    if (running && (!was || was.key !== running.key)) benchSeen.set(cs.slot, running);
+    if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);
+    /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
+    const ended = jobDone(cs);
+    if (ended) now.push(ended);
     const titled = titleNewsOf(cs, (id) => wasSeen(cs, id));
     if (titled) now.push(titled);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
@@ -438,7 +472,7 @@ export function createAlertCenter(account, opts) {
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
-      if (a.kind === 'away') askPast(cs, a);
+      if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;
       if (line === null) { alerts.splice(i, 1); any = true; } else if (line !== a.text) { a.text = line; any = true; }
     }
@@ -463,6 +497,7 @@ export function createAlertCenter(account, opts) {
     gearSeen.delete(slot);
     heroUnit.delete(slot);
     benchSeen.delete(slot);
+    jobSeen.delete(slot);
     spells.forget(slot);
     seen.delete(slot);
     for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].slot === slot) alerts.splice(i, 1);

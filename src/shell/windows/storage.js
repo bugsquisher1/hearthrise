@@ -64,7 +64,6 @@ import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
-import { featuresOf } from '../../session/character-sections.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }; SCRATCH.set(cs, s); } return s; };
@@ -352,7 +351,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   if (action !== 'withdraw' && action !== 'deposit') return false;
   const id = el.getAttribute('data-item');
   const type = ev.type;
-  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs), features: featuresOf(cs) }); return false; }
+  if (type === 'mouseover') { showTip(ctx.doc, el, id, { ground: heroGroundOf(cs) }); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   if (type === 'pointerup' || type === 'pointercancel') { clearTimeout(sc.press); return false; }
   const off = el.getAttribute('aria-disabled') === 'true';

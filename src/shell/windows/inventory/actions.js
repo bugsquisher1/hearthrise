@@ -59,7 +59,7 @@ import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { buryRecipeOf, buryLabel, buryBlock, startBury, stopBury, buryQty, namedBlock, burnNamed, cookTarget } from './bury.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock } from '../../gear-gate.js';
-import { levelOf, featuresOf } from '../../../session/character-sections.js';
+import { levelOf } from '../../../session/character-sections.js';
 import { unlockRing } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
 import { actPlanCopy } from './plan-copy.js';
@@ -104,7 +104,6 @@ function tipFor(ctx, st, li) {
     skills: skillsOf(st.cs),
     level: heroLevel(st.cs),
     ground: heroGroundOf(st.cs),
-    features: featuresOf(st.cs),
   });
 }
 

@@ -4,19 +4,29 @@
 // One read, hr_trade_job_quotes(p_slot) (1073-k1-job-slice.sql section 4b), asked by the open Work window; the envelope's trade_jobs is only
 // { trades, job }. The Work window, its Start and its last-job line read the answer here and nowhere else. It is held per character session:
 // never past a reload, never another hero's.
-//   askJobQuotes(account, cs, opened, done)  asks when one is owed: the window opened; nothing answered yet; the running job ended; with no job
-//                       running, the hero's version is not the quotes' own (a start or an end landed); past the server's `until`. One at a
-//                       time, at most one in ASK_EVERY_MS (the server takes 30 a minute an account); after a refusal, one in WAIT_MS
-//   jobListOf(cs)       { loading, off, rows, last, stock }   loading: nothing answered yet. off: the last ask was refused (rate_limited), so
-//                       the list stays with every Start off until the next answer
+//   askJobQuotes(account, cs, opened, done)  asks when one is owed (HANDOFFS 2026-11-28 bench-cut-quotes, item 4): the window opened; nothing
+//                       answered yet; the last ask was refused or lost; the running job ended; past the server's `until`; and, while this
+//                       hero could start a job (no job, no hunt, no fuel run), the record is NEWER than the quotes (a start or an end
+//                       landed), or the purse or the Storage of the inputs moved since they were read (another hero's hunt or job). One at
+//                       a time, at most one in ASK_EVERY_MS, MOVED_EVERY_MS for what another hero moved and WAIT_MS once refused as too
+//                       fast (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
+//                       record's to read (cs.load), once an answer, never a reason to ask again. An ask with no answer in LOST_MS is over
+//   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
+//   jobListOf(cs)       { loading, off, why, rows, last, stock }   loading: nothing answered yet and nothing refused. off: the last ask was
+//                       refused or lost (`why`: rate_limited, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
-//     quote             { ok: true, count, countCap, fee, lenMs, level }, or the refusal { ok: false, error, count?, fee?, ... }, or null
-//   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged)
+//     quote             { ok: true, count, countCap, fee, lenMs, level }, or the refusal { ok: false, error, fee?, need?, ... }, or null
+//   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
+//                       an answer to an ask sent before that press never takes it back
 // Nothing here works a quote out, and no price is read from it: hr_trade_job_start prices the job again under the hero's lock.
 // ════════════════════════════════════════════════════════════════════════
+import { goldOf, bankOf } from './item-sections.js';
+import { openJobOf, townFree } from './trade-sections.js';
 
-const ASK_EVERY_MS = 3000;
+const ASK_EVERY_MS = 5000;
+const MOVED_EVERY_MS = 10000;
 const WAIT_MS = 30000;
+const LOST_MS = 20000;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : null);
@@ -50,10 +60,11 @@ function rowsOf(list, at) {
   return rows;
 }
 
-function lastOf(l) {
+/* the newest settled job's result; its trade is its recipe's row's */
+function lastOf(l, rows) {
   const r = isObj(l) && isObj(l.result) ? l.result : null;
   if (!r || !id(l.recipe)) return null;
-  return { recipe: l.recipe, name: typeof l.name === 'string' ? l.name : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
+  return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? l.name : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
     master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0 };
 }
@@ -64,47 +75,96 @@ function stockOf(o) {
   return stock;
 }
 
-/* character session -> { list, until, version, hadJob, off, busy, askedAt } */
+/* character session -> what the last answer held (the list, `until`, the `version`, and `moved`: the purse and Storage it was read at); the
+   asks: `seq` sent, `took` the newest taken (an older ask's answer is never taken over it), `out` the one still out and when it went. */
 const HELD = new WeakMap();
-const heldOf = (cs) => { let h = HELD.get(cs); if (!h) { h = { list: null, until: null, version: null, hadJob: false, off: false, busy: false, askedAt: -Infinity }; HELD.set(cs, h); } return h; };
-const jobOn = (cs) => { const s = cs.read('trade_jobs'); return isObj(s) && isObj(s.job); };
+const heldOf = (cs) => {
+  let h = HELD.get(cs);
+  if (!h) {
+    h = { list: null, items: new Set(), until: null, version: null, moved: null, hadJob: false, off: false, why: null, seq: 0, took: 0, out: 0, askedAt: -Infinity, behind: null, again: false };
+    HELD.set(cs, h);
+  }
+  return h;
+};
 const versionOf = (cs) => (cs.record && Number.isSafeInteger(cs.record.version) ? cs.record.version : null);
+/* What the quotes count that the hero's version does not move with: the account's purse, and its Storage of the goods the jobs use. */
+const movedOf = (cs, items) => (goldOf(cs) ?? '') + '|' + (bankOf(cs) || []).filter((r) => items.has(r.id)).map((r) => r.id + ':' + r.qty).sort().join(',');
+const nowOf = (cs) => (typeof cs.now === 'function' ? cs.now() : Date.now());
+const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot) && isObj(cs.read('trade_jobs'));
 
-/** Ask for the quotes when a read is owed. Returns true when it asked; `done` repaints once the answer is held. */
-export function askJobQuotes(account, cs, opened, done) {
-  if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !isObj(cs.read('trade_jobs'))) return false;
-  const h = heldOf(cs), job = jobOn(cs);
-  const now = typeof cs.now === 'function' ? cs.now() : Date.now(), srv = typeof cs.serverNow === 'function' ? cs.serverNow() : null;
-  if (job) h.hadJob = true;
-  const ended = h.hadJob && !job;
-  const owed = opened || !h.list || ended || (!job && versionOf(cs) !== h.version) || (h.until !== null && Number.isFinite(srv) && srv >= h.until);
-  /* (a job's end asks at once: its last-job line is the press's own answer) */
-  if (!owed || h.busy || (!(ended && !h.off) && now - h.askedAt < (h.off ? WAIT_MS : ASK_EVERY_MS))) return false;
-  h.busy = true;
-  h.askedAt = now;
-  Promise.resolve(account.server.rpc('hr_trade_job_quotes', { p_slot: cs.slot })).catch(() => null).then((ans) => {
+/* ONE ASK. Its answer is taken unless a later ask's (or a refused start's fresh quote) already was, or it was read at an older version. */
+function send(account, cs, h, done) {
+  const seq = ++h.seq;
+  h.out = seq;
+  h.askedAt = nowOf(cs);
+  h.again = false;
+  Promise.resolve().then(() => account.server.rpc('hr_trade_job_quotes', { p_slot: cs.slot })).catch(() => null).then((ans) => {
     const b = ans && ans.ok && isObj(ans.body) && ans.body.ok === true && Array.isArray(ans.body.recipes) ? ans.body : null;
-    h.busy = false;
-    h.off = !b;
-    if (b) {
-      h.list = { rows: rowsOf(b.recipes, ms(b.at)), last: lastOf(b.last), stock: stockOf(b.stock) };
-      h.until = ms(b.until);
-      h.version = count(b.version);
-      h.hadJob = jobOn(cs);
+    const version = b ? count(b.version) : null;
+    if (h.out === seq) h.out = 0;
+    if (b && seq > h.took && !(h.version !== null && version !== null && version < h.version)) {
+      const rows = rowsOf(b.recipes, ms(b.at)), items = new Set(rows.flatMap((r) => Object.keys(r.inputs)));
+      Object.assign(h, { list: { rows, last: lastOf(b.last, rows), stock: stockOf(b.stock) }, items, until: ms(b.until), version, moved: movedOf(cs, items),
+        hadJob: !!openJobOf(cs), off: false, why: null, took: seq });
+    } else if (!b && seq === h.seq) {
+      h.off = true;
+      h.why = ans && isObj(ans.body) && ans.body.error === 'rate_limited' ? 'rate_limited' : 'lost';
     }
     if (done) done();
   });
   return true;
 }
 
-/** The Jobs list as the server last answered it, or { loading: true } with no row while it has not. */
+/* An ask with no answer in LOST_MS is over: every Start is off, and the next one goes. */
+function lost(cs, h) {
+  if (!h.out || nowOf(cs) - h.askedAt < LOST_MS) return;
+  h.out = 0;
+  h.off = true;
+  h.why = 'lost';
+}
+
+/** Ask for the quotes when a read is owed. Returns true when it asked; `done` repaints once the answer is held. */
+export function askJobQuotes(account, cs, opened, done) {
+  if (!usable(account, cs)) return false;
+  const h = heldOf(cs), job = openJobOf(cs), can = townFree(cs), v = versionOf(cs);
+  lost(cs, h);
+  if (job) h.hadJob = true;
+  /* the quotes are ahead of the record on screen: that is the record's read, once an answer */
+  if (h.version !== null && v !== null && h.version > v && h.behind !== h.version && typeof cs.load === 'function') { h.behind = h.version; cs.load(); }
+  if (h.out) return false;
+  const srv = typeof cs.serverNow === 'function' ? cs.serverNow() : null;
+  const ended = h.hadJob && !job;
+  const newer = can && v !== null && (h.version === null || v > h.version);
+  const owed = opened || !h.list || h.off || h.again || newer || (h.until !== null && Number.isFinite(srv) && srv >= h.until);
+  if (!ended && !owed && !(can && h.moved !== movedOf(cs, h.items))) return false;
+  /* (a job's end asks at once: its last-job line is the press's own answer) */
+  const wait = h.off ? (h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS) : ended ? 0 : owed ? ASK_EVERY_MS : MOVED_EVERY_MS;
+  return nowOf(cs) - h.askedAt < wait ? false : send(account, cs, h, done);
+}
+
+/** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
+export function askLastJob(account, cs, job, done) {
+  if (!usable(account, cs)) return null;
+  const h = heldOf(cs), last = h.list ? h.list.last : null;
+  if (last && last.id === job) return last;
+  lost(cs, h);
+  if (!h.out && nowOf(cs) - h.askedAt >= (h.off && h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS)) send(account, cs, h, done);
+  return null;
+}
+
+/** The Jobs list as the server last answered it; with none yet, no row, and `loading` until it answers or refuses. */
 export function jobListOf(cs) {
   const h = cs ? HELD.get(cs) : null;
-  return h && h.list ? { loading: false, off: h.off, ...h.list } : { loading: true, off: true, rows: [], last: null, stock: {} };
+  return h && h.list ? { loading: false, off: h.off, why: h.why, ...h.list }
+    : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {} };
 }
 
 /** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. */
 export function replaceQuote(cs, recipe, quote) {
   const h = HELD.get(cs), q = quoteOf(quote, null);
-  if (h && h.list && q) h.list.rows = h.list.rows.map((r) => (r.id === recipe ? { ...r, quote: q } : r));
+  if (!h || !h.list || !q) return;
+  h.list.rows = h.list.rows.map((r) => (r.id === recipe ? { ...r, quote: q } : r));
+  h.again = h.again || !!h.out;
+  h.out = 0;
+  h.took = ++h.seq;
 }

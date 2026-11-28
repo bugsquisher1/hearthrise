@@ -1,5 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/away-work.js — "WHILE YOU WERE AWAY", FOR A HERO FUELING THE GREAT HEARTH.
+// src/shell/away-work.js — "WHILE YOU WERE AWAY", FOR A HERO AT A JOB OR FUELING THE GREAT HEARTH.
+//
+// A JOB (09-crafting 4.17; trade-sections.js openJobOf) is stamped by its id at the server's clock. On the return it still runs (its time
+// left, the server's end), or the server settled it: what it made and the XP are its own result (job-quotes.js, one read by the alert
+// centre), never a difference of two bags. A job past its end the record still holds waits for the read that clears it (town-poll.js).
 //
 // The crafter's panel, 2026-11-01: hours of town work came back to a card that named an old hunt, or no line at all. The line says what
 // the town work did, the same way the hunt's does (away-recap.js): every number is a difference of two server answers, the stamp's and
@@ -17,14 +21,17 @@
 // times one fuel's time: display only, and worded as an estimate.
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../data/skills.js';
-import { whole } from '../render/format.js';
+import { whole, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { itemName } from './widgets/bits.js';
+import { itemName, itemNameFor, skillName } from './widgets/bits.js';
+import { openJobOf } from '../session/trade-sections.js';
+import { jobRecipes } from '../core/trades.js';
 import { heldOf, nameOf, skillsOf } from '../session/item-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { fuelRowOf, fuelRunOf, fuelEachMs } from '../session/hearth-sections.js';
 
 const TOWN_STAMP = /^town:artisan:(fuel_[a-z0-9_]+)$/;
+const JOB_STAMP = /^town:job:([A-Za-z0-9-]{1,50})$/;
 const FLAME = 'inner_flame';
 /* A record settled this recently is the return's answer; an older one waits for the sign-in's settle. */
 const SETTLED_WITHIN_MS = 2 * 60 * 1000;
@@ -33,11 +40,19 @@ const stateOf = (cs) => (typeof cs.read === 'function' ? cs.read('state') : null
 const heldIn = (cs, id) => { const n = (heldOf(cs) || {})[id]; return Number.isSafeInteger(n) && n > 0 ? n : 0; };
 const keyOf = (row) => 'town:artisan:' + row.id;
 
-/** Is this stamp a town run's? */
-export const isWorkStamp = (was) => !!was && TOWN_STAMP.test(was.s);
+/** Is this stamp a town run's or a job's? */
+export const isWorkStamp = (was) => !!was && (TOWN_STAMP.test(was.s) || JOB_STAMP.test(was.s));
+/** The job a stamp is of (its id), or null. */
+export const jobOfStamp = (was) => { const m = was ? JOB_STAMP.exec(was.s) : null; return m ? m[1] : null; };
 
-/** The numbers to stamp for the run going now (true as of the server's watermark), or null when none runs. */
+let JOB_NAMES = null;
+/* a stamped recipe's name (src/core/trades.js jobRecipes, the rows the server's catalogue is generated from), for a job the record no longer holds */
+const jobName = (recipe) => { if (!JOB_NAMES) JOB_NAMES = new Map(jobRecipes().map((j) => [j.id, j.name])); return JOB_NAMES.get(recipe) || ''; };
+
+/** The numbers to stamp for the job or the run going now (a run's true as of the server's watermark), or null when none runs. */
 export function workStampOf(cs) {
+  const job = openJobOf(cs), clock = job ? serverNowOf(cs) : NaN;
+  if (job) return Number.isFinite(clock) && JOB_STAMP.test('town:job:' + job.id) ? { s: 'town:job:' + job.id, at: Math.floor(clock), h: job.recipe } : null;
   const row = fuelRunOf(cs);
   const st = stateOf(cs);
   const at = row && st ? Date.parse(st.accrued_to) : NaN;
@@ -52,17 +67,45 @@ export function workStampOf(cs) {
 export function awayWorkSettled(cs, was, minMs) {
   const now = serverNowOf(cs);
   if (!Number.isFinite(now) || now - was.at < minMs) return true;
+  const id = jobOfStamp(was);
+  if (id) { const job = openJobOf(cs); return !job || job.id !== id || now < job.endsAt; }
   const row = fuelRunOf(cs);
   if (!row || keyOf(row) !== was.s) return true;   // the engine pays before it stops or switches a run
   const paid = Date.parse(stateOf(cs).accrued_to);
   return paid > was.at && now - paid < SETTLED_WITHIN_MS;
 }
 
+/* The away line for a stamped job: running with its time left, or done with the server's own result once it is read (`last`). */
+function awayJobLineOf(cs, was, awayWords, id, last) {
+  const now = serverNowOf(cs);
+  const job = openJobOf(cs);
+  const still = !!job && job.id === id;
+  const result = !still && last && last.id === id ? last : null;
+  const name = nameOf(cs) || t('away.your_hero');
+  const what = still ? job.name : (result && result.name) || jobName(was.h);
+  if (!Number.isFinite(now) || !what || (!still && !JOB_STAMP.test(was.s))) return null;
+  const made = result ? result.plain + result.fine + result.master : 0;
+  const facts = still ? t('work.away_job_left', { left: hoursWords(Math.max(0, job.endsAt - now)) })
+    : [t('work.away_job_done'), result && result.face ? t('work.away_job_made', { made: whole(made), item: itemNameFor(result.face, made), xp: whole(result.xp), trade: skillName(result.trade) }) : ''].filter(Boolean).join(' · ');
+  const who = t('work.away_job', { who: name, name: what });
+  return {
+    id: 'away:' + was.s + ':' + was.at, kind: 'away', session: null, work: was.s, still, stamp: was,
+    /* the job whose result the line still waits for (alerts.js reads it once) */
+    askJob: still || result ? null : id,
+    action: still ? 'work' : 'show', button: still ? t('away.work_change') : t('away.see_hero'),
+    facts: { name, gone: now - was.at, body: t('away.card_work', { who, facts }) },
+    text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,
+  };
+}
+
 /**
- * The away line for a stamped fuel run, or null when nothing came of it. Pure.
+ * The away line for a stamped job or fuel run, or null when nothing came of it. Pure.
  * @param {(ms: number) => string} awayWords  away-recap.js's "1 h 58 min"
+ * @param {object|null} [last]  the server's result of the hero's last job (job-quotes.js), once it is read
  */
-export function awayWorkLineOf(cs, was, awayWords) {
+export function awayWorkLineOf(cs, was, awayWords, last = null) {
+  const jobId = jobOfStamp(was);
+  if (jobId) return awayJobLineOf(cs, was, awayWords, jobId, last);
   const m = TOWN_STAMP.exec(was.s);
   const row = m && fuelRowOf(m[1]);
   const now = serverNowOf(cs);
@@ -87,7 +130,7 @@ export function awayWorkLineOf(cs, was, awayWords) {
   return {
     id: 'away:' + was.s.slice(0, 64) + ':' + was.at, kind: 'away', session: null, work: was.s, still,
     /* a run still burning: its press is the window that stops it (windows/away.js OPENS.work) */
-    action: still ? 'work' : 'show', button: still ? t('away.work_change') : 'See your hero',
+    action: still ? 'work' : 'show', button: still ? t('away.work_change') : t('away.see_hero'),
     /* the away card's (windows/away.js): the hero, the absence, and the line after its head ("Tess fed the Great Hearth with Bones · 4,303 burned") */
     facts: { name, gone: now - was.at, body: t('away.card_work', { who, facts }) },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,

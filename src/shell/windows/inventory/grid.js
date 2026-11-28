@@ -34,7 +34,7 @@ import { pocketHtml, patchCount } from './pockets.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
-import { buryLine, buryBlock, buryRecipeOf, buryingOf, namedBlock, cookTarget } from './bury.js';
+import { buryLine, jobLinkOf, buryBlock, buryRecipeOf, buryingOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
 import { upgradeLineHtml, patchUpgradeLine } from '../../widgets/upgrade-line.js';
 import { wearBlock, gearLockWhy } from '../../gear-gate.js';
@@ -191,7 +191,11 @@ export function patchTools(root, st, ctx) {
   const bl = root.querySelector('.hw-burying');
   cls(bl, 'is-on', !!line);
   text(bl.querySelector('.hw-burying-q'), line);
-  prop(bl.querySelector('[data-hs-act="bury-stop"]'), 'disabled', sc.pending);
+  /* a job's Stop and Collect are its row's: the press is a link there (goto.js), as Cook's is */
+  const stop = bl.querySelector('[data-hs-act="bury-stop"]'), jobLink = jobLinkOf(st.cs);
+  attr(stop, 'data-hs-goto', gotoKey(jobLink));
+  text(stop, jobLink ? t('work.job_show') : t('controls.stop'));
+  prop(stop, 'disabled', sc.pending);
   prop(pick.querySelector('.hw-more'), 'disabled', sc.pending || !cur);
 
   /* The selection: the server's rows it still names, counted and valued at the shop's bids (selection.js). */

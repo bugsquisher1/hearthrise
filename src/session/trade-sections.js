@@ -43,3 +43,25 @@ export function tradeJobsOf(cs) {
   if (isObj(s.trades)) for (const [k, v] of Object.entries(s.trades)) if (id(k) && isObj(v) && count(v.level)) trades[k] = { xp: count(v.xp) ?? 0, level: v.level };
   return { trades, job: jobOf(s.job) };
 }
+
+/** The job this hero works now, or null (the server's `trade_jobs.job`). */
+export function openJobOf(cs) {
+  const s = tradeJobsOf(cs);
+  return s ? s.job : null;
+}
+
+/**
+ * The company's Level in a trade as the server states it (`trade_jobs.trades`), or null before it has: what a farm gate, a plot and a
+ * job's rung read on the server (1079: hr_trade_level_of). The hero's own `skills` hold none of the eight old trades.
+ */
+export function tradeLevelOf(cs, trade) {
+  const s = tradeJobsOf(cs);
+  return s && Object.hasOwn(s.trades, trade) ? s.trades[trade].level : null;
+}
+
+/** Could this hero start a job now? False while it hunts, works a job or holds any town pointer (hr_trade_job_start refuses `busy`). */
+export function townFree(cs) {
+  const hunt = read(cs, 'hunt'), st = read(cs, 'state');
+  const out = isObj(hunt) && typeof hunt.session_id === 'string' && hunt.ended !== true;
+  return !openJobOf(cs) && !out && !(isObj(st) && typeof st.active_kind === 'string' && st.active_kind !== 'idle');
+}

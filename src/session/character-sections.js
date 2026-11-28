@@ -70,11 +70,6 @@ export function characterSheetOf(cs) {
 /** The server says this account is the Game Master (2027-03-13-gm-tools.sql's `gm` section). Fails safe to false. */
 export function gmOf(cs) { return read(cs, 'gm') === true; }
 
-/** The ids of every server switch on for this hero's account (the `features` section), [] before the server says. */
-export function featuresOf(cs) {
-  const on = read(cs, 'features');
-  return Array.isArray(on) ? on.filter((x) => typeof x === 'string') : [];
-}
 /** `titles` (2027-02-28-titles.sql): every title with the server's price, the kills it takes and this hero's own count, or null. A row with words the client refuses is not drawn. */
 export function titlesOf(cs) {
   const t = read(cs, 'titles');

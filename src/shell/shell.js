@@ -57,7 +57,7 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy } from '../hunt-view/summary-recorder.js';
 import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { watchTown, settleSpentBench, settleStaleTown } from '../session/town-poll.js';
+import { watchTown, settleSpentBench, settleStaleTown, settleDoneJob } from '../session/town-poll.js';
 import { STAMP_EVERY_MS } from './away-recap.js';
 import { fuelSpentAtMs } from '../session/hearth-sections.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -454,8 +454,8 @@ export function mountShell(root, o) {
     if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     /* The Work window or the bag watches the town work: the viewed character re-reads at townPollMs (town-poll.js). */
     if (ctx.character && (wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);
-    /* A fuel run the server's own numbers say is spent is settled for EVERY open character, watched or not (report #68). */
-    for (const p of ctx.peers()) settleSpentBench(p, fuelSpentAtMs(p));
+    /* A fuel run the server's own numbers say is spent (report #68) or a job past its end is read again for EVERY open character, watched or not. */
+    for (const p of ctx.peers()) { settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }
     /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js). */
     if (ctx.character && !doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS);
     for (const row of hud.rows()) {

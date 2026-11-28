@@ -30,6 +30,7 @@ import { text, cls, attr, prop, rows, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
+import { partyJobBlock } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords, keyFamilyWord } from '../tower-words.js';
@@ -60,9 +61,11 @@ export function doorPicked(sc, w) {
 }
 
 /** Why Enter is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the server's record. */
-export function descentBlock(cs, cat, w, door) {
+export function descentBlock(cs, cat, w, door, peers) {
   const h = huntOf(cs);
   if (h && !h.ended) { const run = runRulesOf(h.huntId); return run && run.family === 'catacomb' ? t('catacomb.off_descending') : busyWords(cs, t('tower.off_hunting')); }
+  const job = partyJobBlock(cs, peers);
+  if (job) return job;
   /* a party descends together on its leader's press (hr_catacomb_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
   if (party && !party.isLeader) return t('tower.off_leader');
@@ -229,7 +232,7 @@ function lastRows(cat) {
 }
 
 /** The Catacombs tab, every line from the section. `before` is the Tower window's Before entering reader (tower.js towerBeforeLines). */
-export function patchCatacombs(pane, cs, cat, sc, before) {
+export function patchCatacombs(pane, cs, cat, sc, before, peers) {
   const w = wingPicked(sc, cat), door = doorPicked(sc, w);
   const name = nameOf(cs) || t('away.your_hero');
   const run = cat.run, runWing = run ? wingRow(cat, run.wing) : null;
@@ -284,7 +287,7 @@ export function patchCatacombs(pane, cs, cat, sc, before) {
   });
   prop(sel, 'value', door === null ? '' : String(door));
   prop(sel, 'disabled', sc.pending || !w || !w.checkpoints.length);
-  const block = descentBlock(cs, cat, w, door);
+  const block = descentBlock(cs, cat, w, door, peers);
   const go = pane.querySelector('.tk-go');
   prop(go, 'disabled', sc.pending || !!block);
   attr(go, 'data-off-why', block || null);
@@ -333,7 +336,7 @@ export function actCatacomb(ctx, cs, sc, action, ev, el, repaint) {
   }
   if (sc.pending || !ctx.account) return true;
   const door = doorPicked(sc, w);
-  if (descentBlock(cs, cat, w, door)) { repaint(); return true; }
+  if (descentBlock(cs, cat, w, door, ctx.peers())) { repaint(); return true; }
   runIntent(sc, repaint, () => startDescent(ctx.account, cs, w.wing, door), t('catacomb.busy_start'),
     () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs);
   return true;

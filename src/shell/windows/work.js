@@ -58,12 +58,13 @@ renderWork.patch = function patchWork(body, ctx) {
   if (want) sc.tab = want === 'jobs' ? 'jobs' : 'skills';
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
-  /* The hearth's line: what the server's pointer burns, with its Stop (any other town activity it holds is named the same way). */
-  const line = buryLine(cs);
+  /* The hearth's line: the run of fuel the server's pointer burns, with its Stop. Nothing else is its to stop (a training session's Stop is
+     the Training window's and the hunt bar's; a job's line is the Jobs list's own, below). */
+  const line = buryingOf(cs) ? buryLine(cs) : '';
   const now = root.querySelector('.hw-work-now');
   cls(now, 'is-on', !!line);
   text(now.querySelector('.hw-burying-q'), line);
-  prop(now.querySelector('button'), 'disabled', sc.pending || !buryingOf(cs));
+  prop(now.querySelector('button'), 'disabled', sc.pending || !line);
   /* THE WORK DAY as the server counted it at its last settle */
   const day = workDayOf(cs);
   const dayEl = root.querySelector('.hw-work-day');

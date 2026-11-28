@@ -7,6 +7,8 @@
 //   the line    the running job, its count and the time left to the server's own end (a display countdown: nothing spends it, and the
 //               next envelope replaces it), with Collect (on once the server's end has come; the server still says not_due before its
 //               own clock does) and Stop (now: the server lands what is done and returns the rest)
+//   the why     (hw-jobs-why) why every Start is off: the hero hunts, trains or fuels the Hearth (job-words.js), or the last read was refused
+//               or lost (then it is asked again on its own)
 //   the rows    (src/session/job-quotes.js jobListOf, the one reader of a job's quote; "Loading…" until it has the list, and a row with no
 //               quote yet says so with its Start off) each recipe the company may run, its inputs a set, and the server's whole-day quote (how many, the fee, the hours) or
 //               why it is shut (the trade Level, the band's depth record, the day used, the materials). Start sends exactly that quote.
@@ -15,10 +17,12 @@
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
-import { goldOf } from '../../session/item-sections.js';
+import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { TRADES } from '../../data/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
+import { patchParts, placesParts } from '../goto.js';
+import { shutWords, shortOf, feeShort, startJobBlock } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -35,7 +39,9 @@ export function jobsPaneHtml() {
     + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop">' + esc(t('work.job_stop')) + '</button></div>'
-    + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul></div>';
+    + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
+    /* every Start off, said once over the rows: the hero is out or at the Hearth, or the last read was refused or lost */
+    + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul></div>';
 }
 
 /* A JOB IS A GENRE ROW (the work row's layout, windows.css .hw-work-row): what it makes is the row's icon, its name with the trade Level
@@ -49,34 +55,28 @@ function rowHtml(g, r) {
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }
 
-/** Why a row is shut, in the server's own words and numbers. */
-function shutWords(r) {
-  const q = r.quote;
-  if (!q || q.ok) return '';
-  if (q.error === 'rung_locked') return t('work.job_needs', { trade: tradeName(r.trade), level: whole(q.need ?? r.rLevel) });
-  if (q.error === 'band_locked') return t('work.job_band');
-  if (q.error === 'short_inputs') return t('work.job_short');
-  if (q.error === 'work_cap') return t('work.job_day_used');
-  /* the purse can't pay it: its fee, and no press (the server's row, or the open quote over the purse: patchRow) */
-  if (q.fee !== null && q.fee > 0) return q.count ? t('work.job_quote', { count: whole(q.count), fee: gold(q.fee), hours: '' }).replace(/[\s·]+$/, '') : gold(q.fee);
-  return t('work.job_shut');
-}
+const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
+/* May this row's Start be pressed? Its quote is open and paid for, the list is the server's last word, no job runs and the hero is free. The
+   button's `disabled` and the press itself (actJobsPane) both ask this. */
+const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && !v.job && !v.off && !v.why;
 
-function patchRow(li, r, sc, job, off, purse) {
+function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
   const ins = Object.entries(r.inputs).map(([id, n]) => whole(n) + ' ' + itemNameFor(id, n));
   text(li.querySelector('.hw-job-inputs'), ins.length ? t('work.job_inputs', { list: listWords(ins) }) : '');
   const q = r.quote;
   const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
-  const poor = !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
-  text(li.querySelector('.hw-job-quote'), q && q.ok
-    ? t(q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free', { count: whole(q.count), fee: gold(q.fee), hours }) + (poor ? ' · ' + t('jewel.gold_short', { gold: gold(q.fee - purse) }) : '')
-    : q ? shutWords(r) : t('share.state_unread'));
-  prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !(q && q.ok) || poor || !!job || off || sc.pending);
+  /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
+  const poor = poorOf(q, v.purse);
+  const short = shortOf(r, v.held);
+  const said = !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poor ? feeShort(cs, q.fee)
+    : t(q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free', { count: whole(q.count), fee: gold(q.fee), hours });
+  patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
+  prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);
   cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
-  cls(li, 'is-on', !!job && job.recipe === r.id);
+  cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
   cls(li.querySelector('.hw-work-lv'), 'is-short', !!q && q.error === 'rung_locked');
 }
 
@@ -114,13 +114,15 @@ export function patchJobsPane(root, ctx, sc) {
      imbuements and its Cook Shrimp sat below the fold): the jobs the server quotes open, then the shut ones, each by the Level that
      opens it, the server's order kept between equals. Display order only: every row and number is the server's. */
   const purse = goldOf(cs);
-  const open = (r) => (r.quote && r.quote.ok && !(purse !== null && r.quote.fee > purse) ? 1 : 0);
+  const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
+  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
+  text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost') : ''));
   const order = list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
   rows(pane.querySelector('.hw-jobs-rows'), order, {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, rowHtml(ctx.glyphs, r)),
-    patch: (li, r) => patchRow(li, r, sc, job, list.off, purse),
+    patch: (li, r) => patchRow(cs, li, r, sc, v),
   });
 }
 
@@ -130,8 +132,8 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   const s = tradeJobsOf(cs);
   if (!s) return true;
   if (action === 'work-go') {
-    const list = jobListOf(cs), r = list.off ? null : list.rows.find((x) => x.id === el.getAttribute('data-id'));
-    if (!r || !r.quote || !r.quote.ok || s.job) return true;
+    const list = jobListOf(cs), r = list.rows.find((x) => x.id === el.getAttribute('data-id'));
+    if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }
     runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
     return true;
   }

@@ -42,7 +42,8 @@ import { farmLandOf, readyInMs } from '../../session/farm-sections.js';
 import { plantCrop, waterPlot, harvestPlot, clearPlot, upgradePlot } from '../../session/farm-intents.js';
 import { tendField } from '../../session/farm-tend.js';
 import { tendHtml, patchTend, tendPress, tendLine, cropMakes } from './farm-tend.js';
-import { bagOf, skillsOf, goldOf, shopOf, heldOf, drawsOnStorage } from '../../session/item-sections.js';
+import { bagOf, goldOf, shopOf, heldOf, drawsOnStorage } from '../../session/item-sections.js';
+import { tradeLevelOf } from '../../session/trade-sections.js';
 import { CROPS } from '../../data/gathering.js';
 import { requiredPlotLevel, unlockedCrops, emptyPlotIndices } from '../../core/farm.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
@@ -224,11 +225,11 @@ renderFarm.patch = function patchFarm(body, ctx) {
   const purse = goldOf(cs);
   text(root.querySelector('.hw-gold'), purse === null ? '' : t('farm.purse', { gold: gold(purse) }));   // the ACCOUNT's purse
   if (!land) { rows(root.querySelector('.hw-field'), [], { key: String, build: () => null, patch: () => {} }); return; }
-  const sk = skillsOf(cs);
   const shop = shopOf(cs);
   const st = {
     land, sc, glyphs: ctx.glyphs, purse,
-    farming: sk && sk.farming ? sk.farming.level : sk ? 1 : null,
+    /* THE COMPANY'S FARMING, as the server states it: what hr_farm_plant, the plot upgrade and the tend plan gate on (1079) */
+    farming: tradeLevelOf(cs, 'farming'),
     /* The seeds a plant can spend: the server's bag, then the account's Storage (heldOf; Tyler 2026-10-25). */
     seeds: new Map(Object.entries(heldOf(cs))),
     seedsWhere: drawsOnStorage(cs) ? 'farm.seeds_in_bag_storage' : 'farm.seeds_in_bag',

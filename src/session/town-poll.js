@@ -12,9 +12,11 @@
 // settle and REPLACES what is on screen (§6). Closed windows ask nothing: the
 // run still burns on the server, and the next settle (a watched
 // one, the stop, a hunt's start or the next sign-in) pays all of it.
+// A job is no pointer: settleDoneJob (below) re-reads a hero whose job's end has passed.
 // Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
+import { openJobOf } from './trade-sections.js';
 
 /** Does the server say this hero works in town (a fuel run at the Great Hearth: the one artisan pointer left), with no hunt open? */
 export function townWorkRunning(state, hunt) {
@@ -82,3 +84,28 @@ export function settleStaleTown(cs, everyMs) {
   if (!Number.isFinite(serverNow) || !Number.isFinite(paid) || serverNow - paid < everyMs) return false;
   return askTown(cs, townWorkRunning(st, cs.read('hunt')));
 }
+
+/**
+ * A JOB THAT IS OVER IS READ AGAIN, WATCHED OR NOT. The server's sweep collects a finished job within the minute (1073 section 5) and
+ * tells no one: the record kept "done, Collect" with the goods, the XP and the bag from before. Every open hero whose job's end (the
+ * server's own) has passed is re-read (one hr_load, no settle: its pointer is idle), each ask JOB_WAIT further from the last up to a
+ * minute, until the record no longer holds that job. Returns true when it asked.
+ */
+export function settleDoneJob(cs) {
+  const job = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? openJobOf(cs) : null;
+  const serverNow = job && typeof cs.serverNow === 'function' ? cs.serverNow() : null;
+  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;
+  let a = JOBS.get(cs);
+  if (!a || a.job !== job.id) { a = { job: job.id, at: -Infinity, n: 0, busy: false }; JOBS.set(cs, a); }
+  const now = typeof cs.now === 'function' ? cs.now() : Date.now();
+  if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;
+  a.busy = true;
+  a.at = now;
+  a.n += 1;
+  Promise.resolve().then(() => cs.load()).catch(() => false).then(() => { a.busy = false; });
+  return true;
+}
+const JOBS = new WeakMap();
+/* past the end by the sweep's own start; and the most a page waits between two reads of one ended job */
+const JOB_SLACK_MS = 2000;
+const JOB_WAIT_MAX_MS = 60000;

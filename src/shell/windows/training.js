@@ -27,6 +27,7 @@ import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
+import { jobBlock } from '../job-words.js';
 import { skillWord, timeWords, endedWords } from '../training-words.js';
 import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
@@ -64,6 +65,8 @@ export function wherePicked(sc, tr, skill) {
 export function startBlock(cs, tr, skill, where) {
   const h = huntOf(cs);
   if (h && !h.ended && h.huntId !== YARD_GROUND) return t('training.hunting');
+  const job = jobBlock(cs);
+  if (job) return job;
   /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
   const r = tr.rate;
   if (r && r.level !== null && r.minLevel !== null && r.level < r.minLevel) return t('training.low_level', { need: r.minLevel });

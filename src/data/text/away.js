@@ -4,26 +4,22 @@
 //
 // One row per sentence, read by t('away.<key>'). Every fact behind a row is the server's: the hunt's end
 // reason and time, and the hero's activity pointer (player_state.active_kind / active_id / active_since).
-// An automatic end sends the hero back to its last gathering job (src/data/hunt-sessions.js RESUME_AFTER_END), so the
-// gathering line is true after every one of them. A bench that was running goes back too, but only for the count it
-// had left when the hunt started (2027-04-24-bench-resume.sql), so it is gathering that fills a night.
 // ════════════════════════════════════════════════════════════════════════
 
 export const AWAY_TEXT = Object.freeze({
   /* {name} when the server has not sent the hero's name yet. */
   your_hero: 'Hero',
   /* Out of stamina (after-hunt.js NEXT.stamina): what uses none while it comes back. {loops} the free_* words this hero has open
-     (after-hunt.js staminaFreeOf: "train at the yard, gather, craft or farm"). */
+     (after-hunt.js staminaFreeOf: "train at the yard, work a job or farm"). */
   next_stamina: 'While stamina refills: {loops}',
   free_yard: 'train at the yard',
-  free_gather: 'gather',
-  free_craft: 'craft',
+  free_work: 'work a job',
   free_farm: 'farm',
   /* THE RETURN WITH STAMINA SHORT (audit 2026-11-19 L4: 1 h 9 min of 12 h and one press, Hunt again): the away card's line and its presses,
      each opening that loop's window. */
   rest_head: 'No stamina needed',
   free_go_yard: 'Training Yard',
-  free_go_work: 'Gathering and crafting',
+  free_go_work: 'Jobs',
   free_go_farm: 'Farm',
   /* A training session that reached its longest run (after-hunt.js TRAIN_NEXT). */
   next_train_again: 'Tip: start training again',
@@ -40,35 +36,12 @@ export const AWAY_TEXT = Object.freeze({
   /* how long ago the hunt ended ({time}), or that it has with no time said */
   card_ended_ago: 'Hunt ended {time} ago',
   card_ended: 'Hunt ended',
-  /* A town job's line on the card, after the card's own head ({who} "Tess mined the Copper Rock", {facts} what it made and where it stands). */
+  /* A town job's line on the card, after the card's own head ({who} "Tess at work: Mine Copper Ore", {facts} what it made and where it stands). */
   card_work: '{who} · {facts}',
-  /* A TOWN JOB STILL RUNNING SAYS HOW IT ENDS (retention dive 2026-11-20: "Still mining", 6,001 Copper Ore for a 20-ore errand, and no way back).
-     A gathering job has no count (the server's job runs until stopped), a bench run may ({n}: the server's count left). Its press opens the window. */
-  work_how_gather: 'Runs until stopped (Gathering and crafting)',
-  work_how_left: '{n} left · Stop in Gathering and crafting',
+  /* A run of fuel still burning says how it ends (retention dive 2026-11-20); its press opens the Work window. */
   work_how_bench: 'Runs until out of materials',
+  see_hero: 'See your hero',
   work_change: 'Stop or change it',
-  /* What a job still running is doing, by its skill, before how it ends (src/shell/away-work.js); a bench with no word of its own says work_still. */
-  work_still_woodcutting: 'Still chopping',
-  work_still_mining: 'Still mining',
-  work_still_fishing: 'Still fishing',
-  work_still_cooking: 'Still cooking',
-  work_still: 'Still crafting',
-  /* What a gathering hero did, before the node's name: "Wren chopped the Oak Tree" ({node}: the node's own name). */
-  work_did_woodcutting: 'chopped the {node}',
-  work_did_mining: 'mined the {node}',
-  work_did_fishing: 'fished at the {node}',
-  /* A JOB'S COUNT AND ITS "THEN" (1026-job-counts.sql, plan L08): the server's count ({done} of {count}) and what the hero does at the end. */
-  work_how_count: '{done} of {count} done · {after}',
-  work_then_wait: 'Then: wait in town',
-  work_then_hunt: 'Then: back to hunting',
-  /* ...and a job the server ended while you were away: its count, and what came of its "then" ({why}: the hunt's own refusal, said plainly). */
-  work_end_count: 'Done: {done} of {count}',
-  work_end_stopped: 'Stopped at {done} of {count}',
-  work_end_waited: 'Waiting in town',
-  work_end_hunting: 'Back to hunting',
-  work_end_going: 'Heading back to hunting',
-  work_end_no_hunt: 'Can\'t hunt ({why}) · Waiting in town',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */
   card_gone: 'Away {time}',
   card_best: 'Best find',

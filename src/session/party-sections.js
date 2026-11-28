@@ -34,6 +34,8 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { ARTISAN_RECIPES } from '../data/recipes.js';
 import { huntOf, staminaOf } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
+import { openJobOf } from './trade-sections.js';
+import { t } from '../data/player-text.js';
 import { heroVitalsOf } from './character-sections.js';
 import { dyeKeyOf } from '../data/outfits.js';
 
@@ -166,6 +168,9 @@ export function assignmentOf(cs) {
   if (st.active_kind === 'combat' && typeof st.active_id === 'string') return { kind: 'hunting', where: st.active_id, text: fightWords(st.active_id) };
   /* Idle is idle: "the hunt is over" stayed on a hero that had chopped or cooked since (board 2026-10-25 #10); the
      hunt's end is its summary's to say. */
+  /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
+  const job = !st.active_kind || st.active_kind === 'idle' ? openJobOf(cs) : null;
+  if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
   if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: 'In town, idle' };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
   return { kind: 'busy', where: null, text: 'In town, ' + what };

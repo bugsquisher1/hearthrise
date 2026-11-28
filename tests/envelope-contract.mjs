@@ -326,12 +326,11 @@ function contract(R, cs, body, tl) {
     'huntBlockOf yields ' + JSON.stringify(tb) + ' from ' + JSON.stringify(body.time_blocks));
   /* The Game Master's section (2027-03-13-gm-tools.sql): the key stands on every envelope, and a real hero reads false. */
   need('gm', 'gm' in body && body.gm === null && R.CS.gmOf(cs) === false, 'gmOf yields ' + JSON.stringify(R.CS.gmOf(cs)) + ' from ' + JSON.stringify(body.gm));
-  /* The server switches on for this account (2027-03-21-feature-switches.sql): a list of ids, read by featuresOf (an item's uses behind a
-     switch, item-lore.js usesOf). The chain as applied holds jewel_guarantees off, so no hero reads it on. */
+  /* The server switches on for this account (2027-03-21-feature-switches.sql): a list of ids. The client reads none since the bench cut took
+     the one use a switch hid (an item's guarantee line); the chain as applied holds jewel_guarantees off, so no hero is sent it on. */
   const sw = body.features;
-  const on = R.CS.featuresOf(cs);
-  need('features', Array.isArray(sw) && sw.length > 0 && sw.every((x) => typeof x === 'string' && on.includes(x)) && !on.includes('jewel_guarantees'),
-    'featuresOf reads ' + JSON.stringify(on) + ' from ' + JSON.stringify(sw));
+  need('features', Array.isArray(sw) && sw.length > 0 && sw.every((x) => typeof x === 'string') && !sw.includes('jewel_guarantees'),
+    'the features section is ' + JSON.stringify(sw));
   /* the Characters window's Rename (2026-12-04-hero-rename.sql): what a new name costs this hero now */
   const rn = R.IS.renameOf(cs);
   need('rename', !!rn && isNum(rn.price) && rn.price > 0 && isNum(rn.level) && typeof rn.available === 'boolean',

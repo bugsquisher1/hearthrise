@@ -16,6 +16,7 @@ import { REFUSAL_WORDS, REFUSAL_FAMILIES, REFUSAL_FALLBACK, REFUSAL_VERB_WORDS }
 import { skillsOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { needOf, needWords } from './item-lore.js';
+import { skillName } from './widgets/bits.js';
 import { listWords, whole } from '../render/format.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
@@ -26,6 +27,7 @@ import { t } from '../render/player-text.js';
 import { trainingRefusal } from './training-words.js';
 import { factionRefusal } from './faction-words.js';
 import { towerRefusal } from './tower-words.js';
+import { jobRefusal } from './job-words.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -69,7 +71,7 @@ function requirementWords(item, cs, counts) {
  * Wolf Meat"). The client's pre-check and the server's refusal say this one sentence. Pure.
  */
 export function skillShortWords(skill, need, have, doing) {
-  const name = (SKILLS_DEF[skill] && SKILLS_DEF[skill].name) || String(skill);
+  const name = skillName(skill);
   return 'Requires ' + name + ' ' + need + (Number.isInteger(have) ? ', now ' + have : '');
 }
 
@@ -102,6 +104,9 @@ export function refusalText(r, cs) {
   /* The Burning Tower and the Hearth Chest: the day's and the week's keys, as labels (tower-words.js). */
   const tower = towerRefusal(r);
   if (tower) return tower;
+  /* A job: what stopped its press, or the press it stopped (job-words.js). */
+  const job = jobRefusal(r, cs);
+  if (job) return job;
   const seats = r && Array.isArray(r.seats) ? r.seats : [];
   if (r && r.error === 'not_ready' && seats.length) {
     /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */

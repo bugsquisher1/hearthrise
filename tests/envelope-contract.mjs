@@ -411,11 +411,11 @@ function contract(R, cs, body, tl) {
   /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
      trades, each the server's own XP and Level, and a hunter reads no job and no result; tests/trade-jobs.mjs reads a job through the same
      reader (TJ-BOTH) */
-  const tj = R.TJ.tradeJobsOf(cs), tb = (body.trade_jobs || {}).trades || {};
-  need('trade_jobs', !!tj && tj.job === null && tj.last === null && Object.keys(tj.trades).length >= 9
-    && JSON.stringify(Object.keys(tj.trades).sort()) === JSON.stringify(Object.keys(tb).sort())
-    && Object.entries(tj.trades).every(([k, t]) => t.level >= 1 && t.level === tb[k].level && t.xp === tb[k].xp),
-    'tradeJobsOf yields ' + String(JSON.stringify(tj && { trades: tj.trades, job: tj.job, last: tj.last })).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
+  const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
+  need('trade_jobs', !!jobsSec && jobsSec.job === null && jobsSec.last === null && Object.keys(jobsSec.trades).length >= 9
+    && JSON.stringify(Object.keys(jobsSec.trades).sort()) === JSON.stringify(Object.keys(jobsRaw).sort())
+    && Object.entries(jobsSec.trades).every(([k, t]) => t.level >= 1 && t.level === jobsRaw[k].level && t.xp === jobsRaw[k].xp),
+    'tradeJobsOf yields ' + String(JSON.stringify(jobsSec && { trades: jobsSec.trades, job: jobsSec.job, last: jobsSec.last })).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
   return out;
 }
 

@@ -120,7 +120,7 @@ begin
   if v_md5 is distinct from '5ceedcbdc2d4fb76769286b31c2b6cd9' and v_md5 is distinct from '237a858350aa66ac7e5f824b7069acfe' then
     raise exception 'PIN: hr_gold_kind is neither 2027-02-19-bench-tax.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure;
-  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from 'c4c7eaa6329fe9e8a7e2ba42303ae7d4' then
+  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from '5d33f48f5b940a206467943ba7e1e587' then
     raise exception 'PIN: hr_farm_harvest is neither 2027-03-22-dead-plot-deed.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_plant(integer,integer,text,uuid)'::regprocedure;
   if v_md5 is distinct from '3afdde2f463aee5da658a819389a22ac' and v_md5 is distinct from 'aad5413dcf1f4d4640fb3e7bc8f7adc4' then
@@ -2871,8 +2871,9 @@ declare
   v_cached jsonb;
   v_budget jsonb;
   -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): THE DAY'S FUSE ON THE COMPANY'S FARMING, an account's UTC day. NOT balance: the honest
-  -- most is 360,360 (22 plots of the fastest crop at its best yield, watered without a break for 24 h, one harvest left ripe from the day
-  -- before), and tests/farm-company.mjs FC-FUSE measures it from the catalogue and fails outside 2x to 10x of it.
+  -- most is 278,460 (17 plots of the fastest crop at its best yield, watered without a break for 24 h, one harvest left ripe from the day
+  -- before: MEASURED 2026-11-28, the fuse is 3.59x it), and tests/farm-company.mjs FC-FUSE measures it again from the catalogue each run and
+  -- fails outside 2x to 10x. A company level 99 is 3,600,000.
   c_day_trade_xp constant bigint := 1000000;
   v_day_xp bigint;
 begin

@@ -119,7 +119,7 @@ begin
      or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null then
     raise exception 'PRECONDITION: a helper the tend calls is missing'; end if;
   for v_sig, v_pin, v_pin2 in values
-    ('public.hr_farm_harvest(integer,integer,uuid)',      '6eecf24a7b44ed6b21b21c24678fce0a', 'c4c7eaa6329fe9e8a7e2ba42303ae7d4'),
+    ('public.hr_farm_harvest(integer,integer,uuid)',      '6eecf24a7b44ed6b21b21c24678fce0a', '5d33f48f5b940a206467943ba7e1e587'),
     ('public.hr_farm_plant(integer,integer,text,uuid)',   '3afdde2f463aee5da658a819389a22ac', 'aad5413dcf1f4d4640fb3e7bc8f7adc4'),
     ('public.hr_farm_water(integer,integer,uuid)',        '68c370148c33add05e756ddaa2f45b60', '434c2d700812436e2eb9d2d07eb6bf2a'),
     ('public.hr_farm_purse_pay(uuid,integer,bigint)',     'a8d70b18926e10157c873126aab36fdb', 'a8d70b18926e10157c873126aab36fdb')

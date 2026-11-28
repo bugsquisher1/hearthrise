@@ -166,15 +166,17 @@ async function seed(db, uid, gold, farmXp, farmLv = 1) {
   /* The gold the hero spends: the ACCOUNT purse from 2026-12-15-account-gold.sql on, its own before
      (the mutation arms stop at ARMS_API, where the per-hero column still exists). */
   await setGold(async (sql, p) => (await db.query(sql, p)).rows, uid, 0, gold);
-  await db.exec(`insert into public.player_skills (user_id, slot, skill_id, xp)
-                 values ('${uid}', 0, 'farming', ${farmXp})
-                 on conflict (user_id, slot, skill_id) do update set xp=${farmXp};`);
-  /* since 1079-one-town-work-cut.sql the plot gate is the COMPANY's Farming on 09's table (hr_trade_level_of): the same Level there */
+  /* ONE STORE, THE ONE THE GATE READS (lane/bench-cut-guards): at the chain end that is the COMPANY's Farming on 09's table
+     (1079-one-town-work-cut.sql, hr_trade_level_of) and the hero's row is GONE, so a gate that still reads it is shut and this guard is
+     red; at ARMS_API it is the hero's. Seeding both let a gate on the dead store pass. */
   await db.exec(`do $c$ begin
+                   delete from public.player_skills where user_id = '${uid}' and skill_id = 'farming';
                    if to_regclass('public.company_trade_xp') is not null and to_regclass('public.hr_trade_xp') is not null then
                      insert into public.company_trade_xp (user_id, trade_id, xp)
                        select '${uid}', 'farming', x.xp from public.hr_trade_xp x where x.level = ${farmLv}
                        on conflict (user_id, trade_id) do update set xp = excluded.xp;
+                   else
+                     insert into public.player_skills (user_id, slot, skill_id, xp) values ('${uid}', 0, 'farming', ${farmXp});
                    end if; end $c$;`);
 }
 
@@ -390,6 +392,21 @@ if (argv.includes('--selftest')) {
       if (wentRed) { if (!threw) console.log(`  ${label}: RED (assertions failed) — ${MUTATIONS[name].why}`); }
       else { bad++; console.error(`  x ${label}: STAYED GREEN — the guard does not catch: ${MUTATIONS[name].why}`); }
     }
+  }
+  /* THE CHAIN END'S OWN MUTANT (the arms above stop at ARMS_API): the plot gate back on the hero's row, the store 1079 removes */
+  {
+    n++;
+    const saveFail = failed; failed = 0; let threw = null;
+    const db = await boot(null);
+    const FN = 'public.hr_farm_upgrade_plot(integer,uuid,integer)';
+    const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [FN])).rows[0].d).replace(/\r/g, '');
+    const find = "public.hr_trade_level_of(v_uid, 'farming')";
+    if (def.split(find).length !== 2) { console.error('  x dead_store_gate: anchor not found once in ' + FN); process.exit(2); }
+    await db.exec(def.replace(find, () => "public.hr_level_from_xp(coalesce((select s.xp from public.player_skills s where s.user_id = v_uid and s.slot = p_slot and s.skill_id = 'farming'), 0))"));
+    try { await runAll(db); } catch (e) { threw = String(e.message).split('\n')[0]; }
+    const red = failed > 0; failed = saveFail;
+    if (red) console.log('  dead_store_gate [chain end]: RED (assertions failed) — the plot upgrade gates on the hero\'s Farming row, the store 1079 removes');
+    else { bad++; console.error('  x dead_store_gate [chain end]: STAYED GREEN' + (threw ? ' (threw: ' + threw + ')' : '') + ' — a gate on the dead store passes'); }
   }
   if (bad) { console.error(`\n${bad} mutation arm(s) not caught.`); process.exit(1); }
   console.log(`\nAll ${n} mutation arms caught (${Object.keys(MUTATIONS).length} defects x gate / gate-blind). `

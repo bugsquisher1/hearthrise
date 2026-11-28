@@ -97,14 +97,16 @@ async function run(db) {
   // P2
   const xp = (await db.query('select xp from public.hr_xp_table where level = $1', [PLOT_TIER_PRICES[2].farming])).rows[0];
   ok('P2', !!xp, `hr_xp_table has no row for farming ${PLOT_TIER_PRICES[2].farming}`);
-  await db.exec(`insert into public.player_skills (user_id, slot, skill_id, xp) values ('${UID}', 0, 'farming', ${Number(xp ? xp.xp : 0)})
-                 on conflict (user_id, slot, skill_id) do update set xp = excluded.xp;`);
-  /* since 1079-one-town-work-cut.sql the gate is the COMPANY's Farming on 09's table (hr_trade_level_of): seed it at the same Level */
+  /* ONE STORE, THE ONE THE GATE READS (lane/bench-cut-guards): at the chain end the COMPANY's Farming on 09's table
+     (1079-one-town-work-cut.sql, hr_trade_level_of), the hero's row gone, so a gate still on it is shut; before it, the hero's. */
   await db.exec(`do $c$ begin
+                   delete from public.player_skills where user_id = '${UID}' and skill_id = 'farming';
                    if to_regclass('public.company_trade_xp') is not null and to_regclass('public.hr_trade_xp') is not null then
                      insert into public.company_trade_xp (user_id, trade_id, xp)
                        select '${UID}', 'farming', x.xp from public.hr_trade_xp x where x.level = ${PLOT_TIER_PRICES[2].farming}
                        on conflict (user_id, trade_id) do update set xp = excluded.xp;
+                   else
+                     insert into public.player_skills (user_id, slot, skill_id, xp) values ('${UID}', 0, 'farming', ${Number(xp ? xp.xp : 0)});
                    end if; end $c$;`);
   const up = (await asUser(db, 'select public.hr_farm_upgrade_plot(0, $1::uuid, 2) as res', [uuid()])).res;
   ok('P2', up && up.ok === true, `the tier-2 upgrade at farming ${PLOT_TIER_PRICES[2].farming} was refused: ${JSON.stringify(up)}`);
@@ -126,6 +128,21 @@ if (process.argv.includes('--mutate')) {
     catch (e) { console.error(`  x ${m.name}: the replay threw (${String(e.message).split('\n')[0]}) — the short-circuit did not take`); escaped++; continue; }
     if (fails.length) console.log(`  caught   ${m.name}\n    ${fails.join('\n    ')}`);
     else { console.error(`  x ESCAPED ${m.name}`); escaped++; }
+  }
+  /* THE CHAIN END'S OWN MUTANTS (the one above stops at FARM): the gate back on the hero's row, the store 1079 removes, and no gate */
+  for (const [name, find, repl] of [
+    ['the plot gate reads the hero\'s dead Farming row', "public.hr_trade_level_of(v_uid, 'farming')",
+      "public.hr_level_from_xp(coalesce((select s.xp from public.player_skills s where s.user_id = v_uid and s.slot = p_slot and s.skill_id = 'farming'), 0))"],
+    ['the plot gate is open', 'if v_farmlv < coalesce(v_reqlv, 1) then', 'if false then'],
+  ]) {
+    const { db } = await bootReplay();
+    const def = String((await db.query("select pg_get_functiondef('public.hr_farm_upgrade_plot(integer,uuid,integer)'::regprocedure) d")).rows[0].d).replace(/\r/g, '');
+    if (def.split(find).length !== 2) { console.error(`  x ${name}: anchor not found once`); escaped++; continue; }
+    await db.exec(def.replace(find, () => repl));
+    let fails;
+    try { fails = await run(db); } catch (e) { console.error(`  x ${name}: the arms threw (${String(e.message).split('\n')[0]})`); escaped++; continue; }
+    if (fails.length) console.log(`  caught   ${name}\n    ${fails.join('\n    ')}`);
+    else { console.error(`  x ESCAPED ${name}`); escaped++; }
   }
   if (escaped) process.exit(1);
   console.log('plot-tier-price-replay --mutate: every mutant caught');

@@ -31,7 +31,9 @@
 //              rest refunded)
 //   TJ-COMPANY ONE COMPANY, TWO HEROES, BOTH DOORS (re-aimed from company-trades' CT-SHARED, lane/bench-cut-server): hero 0's job is
 //              collected with the window open, hero 1's by the sweep with the browser closed; company_trade_xp ends at the sum of both,
-//              each hero's section and a hero made afterwards read that one total, and no hero's own skill row moves
+//              each hero's section and a hero made afterwards read that one total, and no hero's own skill row moves. THE STORE IS THE
+//              JOURNAL (CT-SHARED's second half, restored by lane/bench-cut-guards): each trade's XP is exactly the sum of its journalled
+//              trade_xp rows, one row a job, every one positive, under the job's own trade; a job's fee files as town_work
 //   TJ-STOP    a stop an hour in lands exactly the first hour of the seeded sequence, hands every unattempted set back to Storage
 //              (trade_refund) and their share of the fee (fee - ceil(fee x attempted / count), one trade_fee_refund credit: 09 4.11
 //              row 5), and the restart is a new job with a new seed
@@ -414,6 +416,20 @@ const ARMS = {
       if (!t || !t[r.trade] || Number(t[r.trade].xp) !== total) p.push('hero ' + slot + ' reads ' + js(t && t[r.trade]) + ', not the company\'s ' + total);
     }
     if (js(await skills()) !== before) p.push('a job moved a hero\'s own skill row');
+    /* THE JOURNAL: what the append-only ledger says was credited, by trade, is the store, to the last point */
+    const store = js(await one(db, "select coalesce(jsonb_object_agg(x.trade_id, x.xp), '{}'::jsonb) from public.company_trade_xp x where x.user_id = $1", [u]));
+    const rows = await q(db, `select meta->>'job' as job, meta->>'trade' as trade, (meta->>'xp')::bigint::int as xp, xp as hero_xp, xp_in from public.player_ledger
+      where user_id = $1 and meta->>'reason' = 'trade_xp' order by id`, [u]);
+    const sums = {};
+    for (const w of rows) sums[w.trade] = (sums[w.trade] || 0) + w.xp;
+    if (store !== js(sums)) p.push('the store reads ' + store + ', the journal sums to ' + js(sums));
+    for (const [i, j] of jobs.entries()) {
+      const mine = rows.filter((w) => w.job === j.id);
+      if (mine.length !== 1 || mine[0].trade !== j.trade || mine[0].xp !== want[i] || !(mine[0].xp > 0)) p.push('hero ' + i + '\'s job is journalled ' + js(mine) + ', want one row of ' + want[i] + ' ' + j.trade);
+    }
+    if (rows.length !== jobs.length || rows.some((w) => w.hero_xp !== null || w.xp_in !== null)) p.push('the trade XP rows are ' + js(rows));
+    const kinds = await q(db, "select distinct gold_kind as k from public.player_ledger where user_id = $1 and meta->>'reason' = 'trade_fee' and gold <> 0", [u]);
+    if (js(kinds.map((x) => x.k)) !== '["town_work"]') p.push('the jobs\' fees file as ' + js(kinds.map((x) => x.k)));
     return p;
   },
 
@@ -745,6 +761,16 @@ const MUTANTS = [
     find: 'do update set xp = x.xp + excluded.xp, updated_at = now();', repl: 'do update set xp = excluded.xp, updated_at = now();' },
   { arm: 'TJ-COMPANY', name: 'a second hero\'s credit is dropped', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'on conflict (user_id, trade_id) do update set xp = x.xp + excluded.xp, updated_at = now();', repl: 'on conflict (user_id, trade_id) do nothing;' },
+  { arm: 'TJ-COMPANY', name: 'the journal row says 0 XP', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: "'trade', j.trade, 'xp', (v_roll->>'xp')::bigint,", repl: "'trade', j.trade, 'xp', 0," },
+  { arm: 'TJ-COMPANY', name: 'the journal row is under the wrong trade', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: "'trade', j.trade, 'xp', (v_roll->>'xp')::bigint,", repl: "'trade', 'mining', 'xp', (v_roll->>'xp')::bigint," },
+  { arm: 'TJ-COMPANY', name: 'the XP is journalled nowhere', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: "if (v_roll->>'xp')::bigint > 0 then\n    insert into public.player_ledger", repl: 'if false then\n    insert into public.player_ledger' },
+  { arm: 'TJ-COMPANY', name: 'the store is credited more than the journal says', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: "values (p_user, j.trade, (v_roll->>'xp')::bigint)", repl: "values (p_user, j.trade, (v_roll->>'xp')::bigint + 1)" },
+  { arm: 'TJ-COMPANY', name: 'a job\'s fee files as the bench tax', fn: 'public.hr_gold_kind(text,text,uuid)',
+    find: '  select case\n', repl: "  select case\n    when p_kind = 'craft' then 'bench_tax'\n" },
   { arm: 'TJ-ORDER', name: 'every band is open', fn: 'public.hr_trade_band_open(uuid,integer)',
     find: 'return coalesce(p_band, -1) = 0 or exists', repl: 'return true or exists' },
   { arm: 'TJ-ORDER', name: 'the fee is never re-quoted', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
@@ -787,10 +813,15 @@ async function main() {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   if (MUTATE) {
     let bad = 0;
-    const clean = await runArms(db);
+    const oi0 = process.argv.indexOf('--only');
+    const clean = await runArms(db, oi0 > 0 ? process.argv[oi0 + 1].split(',') : null);
     for (const [name, pr] of Object.entries(clean)) if (pr.length) { console.error('✗ harness: ' + name + ' is red on the clean chain: ' + pr[0]); bad++; }
     if (bad) process.exit(1);
+    const mi = process.argv.indexOf('--only');
+    let ran = 0;
     for (const m of MUTANTS) {
+      if (mi > 0 && !process.argv[mi + 1].split(',').includes(m.arm)) continue;
+      ran++;
       const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
       if (def.split(m.find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + m.fn); bad++; continue; }
       await db.exec(def.replace(m.find, () => m.repl));
@@ -801,7 +832,7 @@ async function main() {
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
       } finally { await db.exec(def); }
     }
-    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + MUTANTS.length + ' mutants killed');
+    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: ' + (ran === MUTANTS.length ? 'all ' + ran : ran + ' of ' + MUTANTS.length + ' (--only)') + ' mutants killed');
     process.exit(bad ? 1 : 0);
   }
   const oi = process.argv.indexOf('--only');

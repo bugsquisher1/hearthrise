@@ -101,6 +101,10 @@ function mutate() {
   const control = check();
   if (control.length) { console.error('MUTATE CONTROL: the tree is not clean:\n  ' + control.join('\n  ')); process.exit(2); }
   const setField = (id, k, v) => { const had = Object.prototype.hasOwnProperty.call(ITEMS[id], k); const was = ITEMS[id][k]; ITEMS[id][k] = v; return () => { if (had) ITEMS[id][k] = was; else delete ITEMS[id][k]; }; };
+  /* an arm with nothing in front of it is red, each on its own floor */
+  for (const [arm, gone] of [['W-STEP', (r) => r.trade !== 'smithing'], ['W-ROOM', (r) => r.trade !== 'cooking'], ['W-RUNE', (r) => r.trade !== 'runecutting']]) {
+    results.push([arm + ' judges nothing (its trade left the jobs)', check(gone).some((f) => f.startsWith(arm + ' judged '))]);
+  }
   run('an Oak Plank that pays less than the log time it takes', 'W-STEP shaft_b1', () => setField('oak_plank', 'v', 5));
   run('an Iron Bar that pays less than the ore time it takes', 'W-STEP bar_b1', () => setField('iron_bar', 'v', 5));
   run('Cooked Pikeperch bid over the Salted Trout the store sells', 'W-ROOM cooked_pikeperch', () => setField('cooked_pikeperch', 'v', 500));
@@ -110,10 +114,6 @@ function mutate() {
   const rung = (room, i, gold) => { const c = ROOM_RUNGS[room][i].cost; const was = c.gold; try { c.gold = gold; } catch { /* frozen below */ } return () => { c.gold = was; }; };
   run('the Forge back at 800 g', 'W-BENCH', () => rung('forge', 0, 800));
   run('a Kitchen rung cheaper than the one below it', 'W-BENCH', () => rung('kitchen', 2, 50000));
-  /* an arm with nothing in front of it is red, each on its own floor */
-  for (const [arm, gone] of [['W-STEP', (r) => r.trade !== 'smithing'], ['W-ROOM', (r) => r.trade !== 'cooking'], ['W-RUNE', (r) => r.trade !== 'runecutting']]) {
-    results.push([arm + ' judges nothing (its trade left the jobs)', check(gone).some((f) => f.startsWith(arm + ' judged '))]);
-  }
   let bad = 0;
   for (const [name, hit] of results) { console.log(`  ${hit ? 'CAUGHT ' : 'MISSED '} ${name}`); if (!hit) bad++; }
   const after = check();

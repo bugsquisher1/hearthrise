@@ -8,12 +8,12 @@
 //                       answered yet; the last ask was refused or lost; the running job ended; past the server's `until`; and, while this
 //                       hero could start a job (no job, no hunt, no fuel run), the record is NEWER than the quotes (a start or an end
 //                       landed), or the purse or the Storage of the inputs moved since they were read (another hero's hunt or job). One at
-//                       a time, at most one in ASK_EVERY_MS, MOVED_EVERY_MS for what another hero moved and WAIT_MS once refused as too
-//                       fast (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
+//                       a time, at most one in ASK_EVERY_MS, MOVED_EVERY_MS for what another hero moved and WAIT_MS once refused
+//                       (the server takes 30 a minute an account: two open tabs stay under it). A record BEHIND the quotes is the
 //                       record's to read (cs.load), once an answer, never a reason to ask again. An ask with no answer in LOST_MS is over
 //   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
 //   jobListOf(cs)       { loading, off, why, rows, last, stock }   loading: nothing answered yet and nothing refused. off: the last ask was
-//                       refused or lost (`why`: rate_limited, or lost), so every Start is off until the next answer; the list stays
+//                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
 //     quote             { ok: true, count, countCap, fee, lenMs, level }, or the refusal { ok: false, error, fee?, need?, ... }, or null
 //   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
@@ -92,6 +92,14 @@ const movedOf = (cs, items) => (goldOf(cs) ?? '') + '|' + (bankOf(cs) || []).fil
 const nowOf = (cs) => (typeof cs.now === 'function' ? cs.now() : Date.now());
 const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot) && isObj(cs.read('trade_jobs'));
 
+/* Why an ask gave no list: the server's own refusal (rate_limited, gm_walled, not_open …), or `lost` when nothing it said came back. */
+const whyOf = (ans) => {
+  const said = ans && isObj(ans.body) && typeof ans.body.error === 'string' ? ans.body.error : ans && typeof ans.error === 'string' && !/^(network|no_token|http_)/.test(ans.error) ? ans.error : null;
+  return said || 'lost';
+};
+/* An answer that never came is asked again soon; one the server gave (too fast, a Game Master's account, not open) waits. */
+const waitOf = (h) => (h.why === 'lost' ? ASK_EVERY_MS : WAIT_MS);
+
 /* ONE ASK. Its answer is taken unless a later ask's (or a refused start's fresh quote) already was, or it was read at an older version. */
 function send(account, cs, h, done) {
   const seq = ++h.seq;
@@ -108,7 +116,7 @@ function send(account, cs, h, done) {
         hadJob: !!openJobOf(cs), off: false, why: null, took: seq });
     } else if (!b && seq === h.seq) {
       h.off = true;
-      h.why = ans && isObj(ans.body) && ans.body.error === 'rate_limited' ? 'rate_limited' : 'lost';
+      h.why = whyOf(ans);
     }
     if (done) done();
   });
@@ -138,7 +146,7 @@ export function askJobQuotes(account, cs, opened, done) {
   const owed = opened || !h.list || h.off || h.again || newer || (h.until !== null && Number.isFinite(srv) && srv >= h.until);
   if (!ended && !owed && !(can && h.moved !== movedOf(cs, h.items))) return false;
   /* (a job's end asks at once: its last-job line is the press's own answer) */
-  const wait = h.off ? (h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS) : ended ? 0 : owed ? ASK_EVERY_MS : MOVED_EVERY_MS;
+  const wait = h.off ? waitOf(h) : ended ? 0 : owed ? ASK_EVERY_MS : MOVED_EVERY_MS;
   return nowOf(cs) - h.askedAt < wait ? false : send(account, cs, h, done);
 }
 
@@ -148,7 +156,7 @@ export function askLastJob(account, cs, job, done) {
   const h = heldOf(cs), last = h.list ? h.list.last : null;
   if (last && last.id === job) return last;
   lost(cs, h);
-  if (!h.out && nowOf(cs) - h.askedAt >= (h.off && h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS)) send(account, cs, h, done);
+  if (!h.out && nowOf(cs) - h.askedAt >= (h.off ? waitOf(h) : ASK_EVERY_MS)) send(account, cs, h, done);
   return null;
 }
 

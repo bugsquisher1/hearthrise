@@ -26,7 +26,7 @@ import { shutWords, shortOf, feeShort, startJobBlock } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, refusalWords } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
@@ -55,6 +55,8 @@ function rowHtml(g, r) {
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }
 
+/* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
+const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
 /* May this row's Start be pressed? Its quote is open and paid for, the list is the server's last word, no job runs and the hero is free. The
    button's `disabled` and the press itself (actJobsPane) both ask this. */
@@ -117,7 +119,7 @@ export function patchJobsPane(root, ctx, sc) {
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
-  text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost') : ''));
+  text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? offWords(list.why) : ''));
   const order = list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
   rows(pane.querySelector('.hw-jobs-rows'), order, {
     key: (r) => r.id,

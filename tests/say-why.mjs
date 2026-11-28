@@ -325,7 +325,7 @@ export const REASONS = Object.freeze({
     { cond: '!startable(r, v) || sc.pending', words: 'const short = shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from' },
     { cond: '!startable(r, v) || sc.pending', words: 'poor ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
     { cond: '!startable(r, v) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
-    { cond: '!startable(r, v) || sc.pending', words: "t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost')", where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
+    { cond: '!startable(r, v) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
     { cond: '!startable(r, v) || sc.pending', words: "t('work.job_now', { name: job.name", where: 'a job runs: the line above the rows names it, with its Stop' },
     { cond: '!done || sc.pending', words: "t('work.job_now'", where: 'the job line\'s Collect: off until the server\'s end, and the line says the time left' },
     { cond: '!job || done || sc.pending', words: "t('work.job_due'", where: 'the job line\'s Stop: off once the job is done, and the line says done (Collect lands it)' },

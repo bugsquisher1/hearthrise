@@ -611,10 +611,12 @@ async function jobsContract(db, M, R, H) {
   await H.inTx(db, async () => {
     await H.character(db, M, uid, { inv: { shrimp: 30 } });
     const as = async (q, p) => { await db.query('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]); return H.one(db, q, p || []); };
+    await as("select public.hr_character_name_set(0, 'Jobber', gen_random_uuid())");
     const calls = [];
     const server = { rpc: async (name, args) => { calls.push(name); const k = Object.keys(args);
       const r = await as('select public.' + name + '(' + k.map((x, i) => x + ' => $' + (i + 1)).join(', ') + ')', k.map((x) => args[x])); return { ok: true, status: 200, body: r }; } };
-    const cs = new R.CSN.CharacterSession({ slot: 0, uid, server, now: () => 1e6 });
+    let clock = 1e6;
+    const cs = new R.CSN.CharacterSession({ slot: 0, uid, server, now: () => (clock += 6000) });
     const take = async () => cs._take(await as('select public.hr_load(0)'), 'load');
     const read = async () => { R.JQ.askJobQuotes({ server }, cs, true); for (let i = 0; i < 40; i++) await new Promise((ok) => setTimeout(ok, 5)); return R.JQ.jobListOf(cs); };
     if (!(await take())) { need(false, 'the client refused the town hero: ' + cs.lastVerdict); return; }

@@ -1839,7 +1839,7 @@ const MUTANTS = [
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
   { test: 'R3p', file: 'src/data/text/away.js', from: "uncheck Leave if anyone leaves the hunt or dies'", to: "uncheck Leave if anyone leaves'" },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'Tip: set When the hunt ends", to: "next_gather: 'Tip: set After the hunt" },
-  { test: 'R3k', file: 'src/shell/alerts.js', from: "      if (a.kind === 'away') askPast(cs, a);\n", to: '' },
+  { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },

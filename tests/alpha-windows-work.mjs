@@ -132,6 +132,10 @@ async function jobsRules(base) {
   if (!blip.off || blip.why !== 'lost' || !again || up.off || up.why !== null) fails.push('AW-J1 after a blip: ' + JSON.stringify([blip.off, blip.why, again, up.off]));
   const first = heroOf(4); seen.answer = () => ({ ok: false, status: 0, error: 'network', body: null }); await ask(first, true);
   if (JQ.jobListOf(first).loading || JQ.jobListOf(first).why !== 'lost') fails.push('AW-J1 a first ask that was lost reads ' + JSON.stringify(JQ.jobListOf(first)));
+  /* A GAME MASTER'S ACCOUNT is refused every job verb and the read, by design: its list says so (never Loading…), and is not asked for every few seconds */
+  const gm = heroOf(6); seen.answer = () => ({ ok: false, status: 400, error: 'gm_walled', body: { code: 'hr_gm_walled' } }); await ask(gm, true);
+  const walled = JQ.jobListOf(gm); gm.clock += 10000;
+  if (walled.loading || walled.why !== 'gm_walled' || await ask(gm)) fails.push('AW-J1 a walled account reads ' + JSON.stringify(walled));
   const hung = heroOf(5); const gates = []; seen.answer = () => new Promise((ok) => gates.push(ok));
   await ask(hung, true); hung.clock += 10000; const early = await ask(hung, true); hung.clock += 15000; const late = await ask(hung);
   if (early || !late || gates.length !== 2) fails.push('AW-J1 a hung ask: asked again ' + early + ' in 10 s, ' + late + ' in 25 s');
@@ -376,24 +380,24 @@ async function checks(overrides, shots, opts) {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
         e.bank = {};
-        e.inventory = { slime_gel: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 1 };
-        e.shop = Object.assign({}, e.shop, { bids: { slime_gel: 5, rat_tail: 6, venom_sac: 40, turnip_juice: 6, cooked_shrimp: 3, stone_maul: 20 } });
+        e.inventory = { bone_chips: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 1 };
+        e.shop = Object.assign({}, e.shop, { bids: { bone_chips: 5, rat_tail: 6, venom_sac: 40, turnip_juice: 6, cooked_shrimp: 3, stone_maul: 20 } });
         /* the deed names Venom Sac, a Junk drop no recipe spends: only the House's own word keeps it from Sell all junk */
-        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { timber_beam: 6, silk_thread: 8, venom_sac: 2 } }] };
+        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
       if (!up) fails.push('AW-60 the town did not mount');
       else {
-        /* The Shop: Slime Gel is a Material (Timber Beam is made from it); Venom Sac is Junk the House's next deed names;
+        /* The Shop: Bone Chips are a Material (the Hearth burns them, the jobs take them); Venom Sac is Junk the House's next deed names;
            Rat Tail is Junk nothing wants. Only the first two are kept, and the button's price is the Rat Tails alone. */
         await openWin(page, 'v', 'shop');
         await page.click('[data-hs-win="shop"] .hw-tab[data-tab="sell"]');
         await page.waitForTimeout(200);
-        const gel = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="slime_gel"] small');
+        const gel = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="bone_chips"] small');
         const tail = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="rat_tail"] small');
         const sac = await say('[data-hs-win="shop"] .hw-sell-list .hw-line[data-item="venom_sac"] small');
-        if (!/Kept by Sell all junk/.test(gel || '') || /Kept by Sell all junk/.test(tail || '')) fails.push('AW-60 the Shop: Slime Gel ' + gel + ' / Rat Tail ' + tail);
+        if (!/Kept by Sell all junk/.test(gel || '') || /Kept by Sell all junk/.test(tail || '')) fails.push('AW-60 the Shop: Bone Chips ' + gel + ' / Rat Tail ' + tail);
         if (!/Kept by Sell all junk/.test(sac || '')) fails.push('AW-60 the Shop forgets the deed that names Venom Sac: ' + sac);
         if (!/ for 186 gp$/.test(await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]') || '')) fails.push('AW-60 Sell all junk is priced ' + await say('[data-hs-win="shop"] [data-hs-act="sell-loot"]'));
         /* AW-60n the note under the two sales reads aloud as sentences (audit 2026-11-18 A14: "Keeps worn, higher-tier and Rare pieces Keeps 8 Material
@@ -404,7 +408,7 @@ async function checks(overrides, shots, opts) {
         /* The House: a short material's source sits under its cost. */
         await openWin(page, 'e', 'house');
         const house = await say('[data-hs-win="house"] .hw-deed');
-        if (!/Timber Beam 6 \(none in bag or Storage\)/.test(house || '') || !/Silk Thread 8[^.]*Dropped by .* at Mill Cellar/.test(house || '')) fails.push('AW-60 the House reads ' + house);
+        if (!/Oak Plank 6 \(none in bag or Storage\)/.test(house || '') || !/Silk Thread 8[^.]*Dropped by .* at Mill Cellar/.test(house || '')) fails.push('AW-60 the House reads ' + house);
         /* (a bench row's short input and no-buyer tag, and the tool line, left with the client's bench: 09-crafting 4.17) */
         /* The ground's page lists its materials, with the engine's chance. */
         await openWin(page, 'h', 'hunts');
@@ -460,8 +464,15 @@ async function checks(overrides, shots, opts) {
         letQuotes();
         await wait(page, (w) => /Too fast/.test(document.querySelector(w + ' .hw-jobs-why').textContent), W);
         const limited = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').classList.contains('is-on') }), W);
+        s.quotesNo = { ok: false, error: 'gm_walled' };
         if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
-        s.quotesGate = null; s.quotesNo = null;
+        s.quotesGate = null;
+        if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
+          await wait(page, (w) => document.querySelector(w + ' .hw-jobs-why').textContent !== '', W);
+          const gm = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').getClientRects().length }), W);
+          if (gm.why !== 'Not with a Game Master\'s account' || gm.loading) fails.push('AW-22 a Game Master\'s Jobs list reads ' + JSON.stringify(gm));
+        } else fails.push('AW-22 the reload did not come back');
+        s.quotesNo = null;
         if (!(await reloadAndPlay(page)) || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-22 the reload did not come back');
         await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length > 0, W);
         await page.waitForTimeout(300);
@@ -664,7 +675,7 @@ const MUTANTS = [
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', " : poor ? feeShort(cs, q.fee)\n", '\n'],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],
-  ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "v.why || (list.off && !list.loading ? t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost') : '')", 'v.why'],
+  ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "v.why || (list.off && !list.loading ? offWords(list.why) : '')", 'v.why'],
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
@@ -687,9 +698,9 @@ const MUTANTS = [
   ['jobs: a job that ended asks nothing', 'src/session/job-quotes.js', 'const ended = h.hadJob && !job;', 'const ended = false;'],
   ['jobs: a job started and stopped between two reads is missed', 'src/session/job-quotes.js', '  if (job) h.hadJob = true;\n', ''],
   ['jobs: past midnight the day stays', 'src/session/job-quotes.js', ' || (h.until !== null && Number.isFinite(srv) && srv >= h.until)', ''],
-  ['jobs: rate_limited leaves Start on', 'src/session/job-quotes.js', "      h.off = true;\n      h.why = ans", "      h.why = ans"],
+  ['jobs: rate_limited leaves Start on', 'src/session/job-quotes.js', '      h.off = true;\n      h.why = whyOf(ans);', '      h.why = whyOf(ans);'],
   ['jobs: a refused ask is never asked again', 'src/session/job-quotes.js', '!h.list || h.off || h.again', '!h.list || h.again'],
-  ['jobs: a refused ask waits as long as the server\'s limit on every slip', 'src/session/job-quotes.js', "h.off ? (h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS)", 'h.off ? WAIT_MS'],
+  ['jobs: a refused ask waits as long as the server\'s limit on every slip', 'src/session/job-quotes.js', "h.why === 'lost' ? ASK_EVERY_MS : WAIT_MS", 'WAIT_MS'],
   ['jobs: a hung ask holds the list for good', 'src/session/job-quotes.js', "  if (!h.out || nowOf(cs) - h.askedAt < LOST_MS) return;", '  if (true) return;'],
   ['jobs: a late answer takes the newer list\'s place', 'src/session/job-quotes.js', 'if (b && seq > h.took && !(', 'if (b && !('],
   ['jobs: an older version\'s answer takes the list\'s place', 'src/session/job-quotes.js', ' && !(h.version !== null && version !== null && version < h.version)) {', ') {'],

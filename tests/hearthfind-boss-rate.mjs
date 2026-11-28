@@ -6,11 +6,10 @@
 // The Designer's ruling (2026-09-08 §4) authors a hearthfind as EXPECTED HOURS
 // at its source and lets the build derive the per-roll denominator:
 //
-//     nodes   oneIn = round( (3600000 / node.ms) x hours )
-//     bosses  oneIn = round( killsPerHour        x hours )
+//     bosses  oneIn = round( killsPerHour x hours )
 //
-// For a NODE the rate is a fact in src/data/gathering.js, so the derivation is
-// self-checking. For a BOSS it is not: `killsPerHour` is a number somebody
+// (A gathering node's rate was a fact in src/data/gathering.js; its rows left with
+// the one-town-work cut, 09-crafting.md 4.17.) `killsPerHour` is a number somebody
 // wrote down. The ruling's own table was drafted against "~144 kills/h at a
 // ~25 s kill+respawn" and asked for it to be MEASURED — because if that number
 // is wrong, every downstream guard still passes. The migration's §4 self-check
@@ -48,12 +47,11 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { HEARTHFIND_TABLE, HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX } from '../src/data/hearthfind.js';
-import { deriveOneIn, derivedHours, actionsPerHour } from '../src/core/hearthfind.js';
+import { deriveOneIn, derivedHours, HEARTHFIND_ROLLED_KINDS } from '../src/core/hearthfind.js';
 import { huntSpan } from './hunt-fixture.mjs';
 import { createRng } from '../src/core/rng.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
-import { TREES, ROCKS, FISH_SPOTS } from '../src/data/gathering.js';
 import {
   playerCombatRolls, weaknessInfo, equipmentStats,
   COMBAT_BALANCE, DEFAULT_PROFILE,
@@ -130,9 +128,6 @@ function measure(monsterId) {
 
 function runAll(mutTable) {
   const table = mutTable || HEARTHFIND_TABLE;
-  const nodeMs = Object.create(null);
-  for (const n of [...TREES, ...ROCKS, ...FISH_SPOTS]) if (!(n.id in nodeMs)) nodeMs[n.id] = n.ms;
-
   const lines = [];
   for (const row of table) {
     if (row.kind === 'monster') {
@@ -157,13 +152,9 @@ function runAll(mutTable) {
       lines.push(`  ${row.id.padEnd(12)} measured ${String(got.kills).padStart(4)}/h  `
         + `pinned ${String(row.killsPerHour).padStart(4)}/h  ${row.hours} h → 1 in ${deriveOneIn(row)}`);
     } else {
-      const ms = nodeMs[row.id];
-      ok(Number.isFinite(ms) && ms > 0, `${row.id} is not a TREES/ROCKS/FISH_SPOTS node`);
-      if (!(ms > 0)) continue;
-      ok(Math.abs(actionsPerHour(row) - 3600000 / ms) < 1e-9,
-        `${row.id}: the derived action rate does not match the node's own ms (${ms})`);
-      lines.push(`  ${row.id.padEnd(12)} ${String(ms).padStart(6)} ms  `
-        + `${(3600000 / ms).toFixed(0).padStart(5)}/h  ${row.hours} h → 1 in ${deriveOneIn(row)}`);
+      ok(HEARTHFIND_ROLLED_KINDS.includes(row.kind),
+        `${row.kind}:${row.id} has no roll site in the engine, so no rate can be measured for it`);
+      continue;
     }
 
     /* THE BAND, on the number that is actually stored. Restated here rather

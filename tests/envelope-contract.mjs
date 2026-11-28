@@ -624,7 +624,7 @@ async function jobsContract(db, M, R, H) {
   const list = await read();
   need(raw && raw.ok === true && raw.recipes.length >= 100, 'hr_trade_job_quotes answered ' + JSON.stringify(raw).slice(0, 200));
   need(!list.loading && !list.off && list.rows.length === raw.recipes.length, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
-  const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs).sort())
+  const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs || {}).sort())
     || !r.quote || r.quote.ok !== x.quote.ok || (x.quote.ok ? r.quote.count !== x.quote.count || r.quote.fee !== x.quote.fee || !(r.quote.lenMs > 0) : r.quote.error !== x.quote.error); });
   need(!bad.length, bad.length + ' rows are not the server\'s, first ' + JSON.stringify([bad[0], bad[0] && raw.recipes.find((y) => y.id === bad[0].id)]).slice(0, 400));
   const kinds = new Set(list.rows.filter((r) => r.quote && !r.quote.ok).map((r) => r.quote.error));

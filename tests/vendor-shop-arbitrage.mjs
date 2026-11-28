@@ -27,7 +27,7 @@
 //   not understand FAILS CLOSED (exit 2) rather than being skipped.
 //
 // THE CRAFT LOOP RETIRED (lane/bench-cut-data-guards, 2026-11-28; W0 Security follow-up of 2026-10-10). It judged the bench
-// recipes whose inputs can ALL be bought for gold, and had no subject on the set the cut branched from (0 of 22 offers sell an
+// recipes whose inputs can ALL be bought for gold, and had no subject on the set the cut branched from (0 recipes, no offer sells an
 // input: MEASURED at 8840e85c87) and none on the jobs (0 of 129). It passed on nothing. The buy -> make -> sell loop it was
 // for is the JOB LOOP's, which prices each input at the CHEAPER of its vendor sale and its shop price: its mutant (Security's
 // cheap bars, M5) is planted there now, and the JOB LOOP has a floor (MIN_JOB_GOODS).
@@ -301,10 +301,10 @@ update public.hr_items set value = value * 2 where item_id = '${item}';
   } catch (e) { if (!(e instanceof HarnessError)) throw e; }
 
   // M5 — Security's mutant (the retired CRAFT LOOP's): the counter sells a job's inputs cheap, so buy -> make -> sell pays. Planted on a
-  //      one-input job and on a two-input job; the JOB LOOP must name each.
+  //      one-input job and on one whose inputs are another job's goods; the JOB LOOP must name each.
   const cheap = (...ids) => Object.assign(Object.create(null), GOLD_OFFERS, Object.fromEntries(ids.map((id) => ['equip.__mut_' + id,
     { id: 'equip.__mut_' + id, gold: 1, grant: [{ id, amount: 1 }] }])));
-  for (const [job, ids] of [['bar_b3', ['mithril_ore']], ['arrow_b2', ['steel_arrowheads', 'willow_plank']]]) {
+  for (const [job, ids] of [['bar_b3', ['mithril_ore']], ['honing_stone_b3', ['mithril_bar']]]) {
     const r = findJobArbitrage({ offers: cheap(...ids) });
     if (!r.bad.some((b) => b.recipe === job)) fails.push(`M5 the counter sells ${ids.join(' and ')} at 1 g (${job} pays over its inputs): not caught`);
   }

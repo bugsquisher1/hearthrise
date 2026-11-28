@@ -112,7 +112,7 @@ begin
     raise exception 'PRECONDITION: a helper or table this file reads is missing (1059-company-trades.sql, 2027-03-13-gm-tools.sql first)'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '5e75c772479224bfc66e291581fff46a' then
+  if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '15912166fac631181fa84c2de79e98a5' then
     raise exception 'PIN: hr_apply is neither 1075-work-blocks-midnight.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_bench_makes(uuid,integer,text)'::regprocedure;
   if v_md5 is distinct from '78249866d00329972367a1738314291d' and v_md5 is distinct from 'f3b0ced04c523a54bb67ebe7f7c6b0b6' then
@@ -402,14 +402,14 @@ declare
     'unknown_skill', 'unknown_item', 'unknown_activity',
     'bad_equip', 'unknown_equip_slot', 'wrong_slot', 'requirement_not_met',
     'too_many_equip_ops', 'bad_enchant',
+    -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): gold on a town window (an engine's bug). An accrue key is DERIVED from the watermark
+    -- and the version, and a refusal moves neither: stored, the fixed engine would replay it for a day (bench_tax_* were released for this).
+    'town_window_gold',
     -- 2026-09-28-settle-before-mutate.sql: a statement about the READ (the
     -- window is still unpaid), not the delta — the same key works once the
     -- settle lands, exactly like version_conflict. party_hunt_running is its
     -- partied twin (the key works once the hunt stops and the settle lands).
-    'settle_first', 'party_hunt_running',
-    -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): gold on a town window (an engine's bug). An accrue key is DERIVED from the watermark
-    -- and the version, and a refusal moves neither: stored, the fixed engine would replay it for a day (bench_tax_* were released for this).
-    'town_window_gold'];
+    'settle_first', 'party_hunt_running'];
   c_ledger_kinds constant text[] := array[
     'accrue','craft','gather','combat','farm','trade','shop',
     'quest','equip','admin','iap','clan','raid','enchant','worker',

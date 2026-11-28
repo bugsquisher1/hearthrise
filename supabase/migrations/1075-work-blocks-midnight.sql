@@ -75,7 +75,7 @@ begin
     raise exception 'PRECONDITION: a helper this file calls is missing (1059-company-trades.sql first)'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then   -- ...or 1079-one-town-work-cut.sql's, kept (§3b)
+  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5') then   -- ...or 1079-one-town-work-cut.sql's, kept (§3b)
     raise exception 'PIN: hr_apply is neither 1072-piece-verbs.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc
    where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure;
@@ -3006,7 +3006,7 @@ begin
     from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and prosecdef;
   if v_n is distinct from 1 then raise exception 'VERIFY(e): hr_apply carries % WORK-BLOCKS-MIDNIGHT edits or is no security definer (want 1)', v_n; end if;
   if md5(replace((select prosrc from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure), chr(13), ''))
-     not in ('10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then   -- this file's, or 1079-one-town-work-cut.sql's (it keeps this edit; the count above is 1)
+     not in ('10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5') then   -- this file's, or 1079-one-town-work-cut.sql's (it keeps this edit; the count above is 1)
     raise exception 'VERIFY(e): hr_apply is not this file''s image'; end if;
   if position('hr_work_fold(p_day, p_used, p_from, p_to, p_base, p_extra, p_today, ''{}''::jsonb)' in
               (select prosrc from pg_proc where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure)) = 0 then

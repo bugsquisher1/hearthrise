@@ -309,7 +309,7 @@ const MUTANTS = [
     ['a work pointer under a session may pay', " or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then", ') then'],
     ['the hunt settle is refused too', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or", "and (true or"],
     ['every gold move is refused', "and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')\n         and (coalesce", 'and (coalesce'],
-    ['the refusal keeps its key', "    'town_window_gold'];", "    'x_town_window_gold'];"],
+    ['the refusal keeps its key', "    'town_window_gold',\n", "    'x_town_window_gold',\n"],
   ].map(([name, find, repl]) => ({ arm: 'OTW-GOLD', name, fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find, repl })),
   { arm: 'OTW-GOLD', name: 'a job\'s fee files as the bench tax', fn: 'public.hr_gold_kind(text,text,uuid)', find: '  select case\n', repl: "  select case\n    when p_kind = 'craft' then 'bench_tax'\n" },
   ...['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1075-work-blocks-midnight.sql'].map((name) => ({ arm: 'OTW-RETRY', name: name + ' forgets the body it found',

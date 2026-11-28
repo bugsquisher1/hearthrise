@@ -116,8 +116,8 @@ const SB4_WINDOW = WINDOWS + 2;
 const SEQUENCE_REFS = Object.freeze({ 'public.hunt_session_tally': ['ledger_hwm'] });
 const PRE_NAMES = Object.freeze({ hrsr_role_of: 'hr_hunt_role_of', hrsr_role_view: 'hr_role_view', hrsr_sections: 'hr_state_sections_of' });
 /* Bodies a LATER file moved on purpose. Their old pre-image would undo that file, not the settle-cost lanes (party-truth's why a
-   friend's end sent a hero home; bench tax's gold kind), so the "before" image holds the body as the chain ended, taken before any plant. */
-const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql', hr_gold_kind: '2027-02-19-bench-tax.sql', hr_social_party_view: '2027-03-05-hero-colors.sql',
+   friend's end sent a hero home; the cut's gold kind, the bench tax's line gone), so the "before" image holds the body as the chain ended, taken before any plant. */
+const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql', hr_gold_kind: '1079-one-town-work-cut.sql', hr_social_party_view: '2027-03-05-hero-colors.sql',
   /* a bundle outfit (the Sweep's Coat) is owned only by the hero that used its bundle: the plan cache's SQL pre-image owns it for everyone */
   hr_outfit_owned: '2027-04-30-sweeps-coat.sql',
   /* each setup says what it fights as and whether its gear is on (a setup switches mid-hunt, bar only): the plan cache's pre-image says neither */

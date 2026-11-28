@@ -302,6 +302,28 @@ async function jobWordRules(base) {
   want('the done line with no result read', (TN.jobDoneOf(gone, saw, null) || {}).text, 'Marlow: Catch Shrimp done');
   want('a job stopped early', TN.jobDoneOf(hero({ trade_jobs: { trades: {}, job: null } }, t0 + 3600000), saw, last), null);
   want('a job still running', TN.jobDoneOf(busy, saw, last), null);
+  /* ...and THE ALERT CENTRE tells it once, with the result it reads (one ask), and nothing for a Stop; the away card's line takes its result the same way */
+  const AL = await imp('src/shell/alerts.js');
+  const centreOf = (cs, asks) => AL.createAlertCenter({ viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {},
+    server: { rpc: async (n) => { asks.push(n); return { ok: true, body: { ok: true, at: now, until: '2027-01-01T00:00:00Z', version: 1, recipes: [{ id: 'fish_b0', name: 'Catch Shrimp', trade: 'fishing', face: 'shrimp', inputs: {}, quote: null }],
+      last: { id: job().id, recipe: 'fish_b0', name: 'Catch Shrimp', face: 'shrimp', settled_at: now, result: { end: 'done', recipe: 'fish_b0', plain: 118, fine: 2, master: 0, xp: 35964 } }, stock: {} } }; } } }, { track: () => {}, clock: () => 0 });
+  const live = (sections, clock, stamp) => Object.assign(hero(sections, clock), { status: 'live', subs: new Set(), record: { version: 1, residue: stamp ? { awaySeen: stamp } : {} }, setResidue(f, v) { this.record = { version: 1, residue: Object.assign({}, this.record.residue, { [f]: v }) }; return true; },
+    subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }, flushResidue: async () => {}, load: async () => {} });
+  const say = async (cs) => { for (const fn of cs.subs) fn(cs, 'changed'); for (let k = 0; k < 6; k++) await new Promise((r) => setTimeout(r, 0)); };
+  const works = (c) => c.list().filter((a) => a.kind === 'work').map((a) => a.text);
+  const asks1 = [], watched = live({ trade_jobs: { trades: {}, job: job() } }, t0), c1 = centreOf(watched, asks1);
+  await say(watched); watched.clock = t0 + 4 * 3600000 + 5000; watched.sections.trade_jobs = { trades: {}, job: null }; await say(watched); await say(watched);
+  if (JSON.stringify(works(c1)) !== '["Marlow: Catch Shrimp done · 120 Raw Shrimp · +35,964 Fishing XP"]' || asks1.length !== 1) fails.push('AW-J2 a job that ended in view is told ' + JSON.stringify([works(c1), asks1]));
+  c1.destroy();
+  const stopped = live({ trade_jobs: { trades: {}, job: job() } }, t0), c2 = centreOf(stopped, []);
+  await say(stopped); stopped.clock = t0 + 60000; stopped.sections.trade_jobs = { trades: {}, job: null }; await say(stopped);
+  if (works(c2).length) fails.push('AW-J2 a job the player stopped is told as done: ' + JSON.stringify(works(c2)));
+  c2.destroy();
+  const back1 = live({ trade_jobs: { trades: {}, job: null } }, t0 + 6 * 3600000, { s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }), c3 = centreOf(back1, []);
+  await say(back1); await say(back1);
+  const awaySaid = c3.list().filter((a) => a.kind === 'away').map((a) => a.text);
+  if (awaySaid.length !== 1 || !/^Away 6 h 0 min · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, \+35,964 Fishing XP$/.test(awaySaid[0])) fails.push('AW-J2 the away line of a job reads ' + JSON.stringify(awaySaid));
+  c3.destroy();
   /* THE AWAY LINE for a job: still running, and done with the server's result */
   const stamp = AW.workStampOf(busy);
   want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }));
@@ -712,6 +734,10 @@ const MUTANTS = [
   ['jobs: an old counted run is this one\'s', 'src/session/hearth-sections.js', 'return Number.isFinite(at) && Number.isFinite(since) && at < since ? null : ', 'return '],
   ['jobs: a run stopped with fuel left reads as burned up', 'src/shell/town-news.js', '  if (!counted && ((heldOf(cs) || {})[row.item] || 0) >= row.need) return null;\n', ''],
   ['jobs: a Stop says 0 burned', 'src/shell/windows/inventory/bury.js', "    if (!burned) return t('work.job_stopped');\n", ''],
+  ['jobs: the alert centre forgets the job it saw', 'src/shell/alerts.js', 'if (job && (!saw || saw.id === job.id)) { jobSeen.set(cs.slot, job); return null; }', 'if (job) return null;'],
+  ['jobs: the done line never has its result', 'src/shell/alerts.js', 'const line = jobDoneOf(cs, saw, last);', 'const line = jobDoneOf(cs, saw, null);'],
+  ['jobs: the done line is told twice', 'src/shell/town-news.js', "return { id: 'job:' + saw.id, kind: 'work',", "return { id: 'job:' + saw.id + ':' + Math.random(), kind: 'work',"],
+  ['jobs: the away card never reads the job\'s result', 'src/shell/alerts.js', "{ askPast(cs, a); askJob(cs, a); }", "{ askPast(cs, a); }"],
   ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { tradeLevelOf }", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { tradeLevelOf }"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],

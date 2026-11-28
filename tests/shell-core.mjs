@@ -1131,7 +1131,7 @@ async function runTests(mods) {
   }, o);
   const NOW = T0 + 9 * H;                                              // the player reopens 9 h after leaving: 5 h 46 min idle
   /* out of stamina, the next line names what uses none and this hero has open (R3n; Wrenna's record sends no yard rate and no field) */
-  const STAMINA_NEXT = 'While stamina refills: gather or craft';
+  const STAMINA_NEXT = 'While stamina refills: work a job';
   t('R3c the browser closed: the away card says the hero waited in town, and the one thing that would have filled it', () => {
     const night = AR.awayRecapOf(wrenna(NOW, idleSince(END + 8000)));
     ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town: 5 h 46 min · '
@@ -1169,7 +1169,7 @@ async function runTests(mods) {
   });
   /* R3n (the designer's coherence pass 2026-11-15, walk row 6): out of stamina the card named gathering only, the first day's dead moment,
      with the yard and the benches using none. Every other automatic end keeps the gathering line. */
-  t('R3n out of stamina, the next line names the yard and a bench as well as gathering', () => {
+  t('R3n out of stamina, the next line names the yard and the jobs', () => {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1'), STAMINA_NEXT, 'the stamina end');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'died'), 's-1'),
       PT.t('away.next_gather'), 'a death keeps the When the hunt ends line');
@@ -1418,11 +1418,12 @@ async function runTests(mods) {
       cs.env = env(0, true);
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(!centre.list().some((x) => x.kind === 'work'), 'a run the server still holds was called done');
-      /* the bones ran out: the server's pointer is idle and its bag holds none, so the run counts from the first read it saw */
+      /* the bones ran out: the server's pointer is idle and its bag holds none, what burned is the server's to count, and an
+         uncounted run has no count of it */
       cs.env = env(0, false);
       for (const fn of cs.subs) fn(cs, 'changed');
       const line = centre.list().find((a) => a.kind === 'work');
-      ok(line && line.text === 'Ashwick: 14 Bones burned in the Great Hearth · Inner Flame 3', 'the Burn all watched to its end: ' + JSON.stringify(line && line.text));
+      ok(line && line.text === 'Ashwick: Bones burned up in the Great Hearth · Inner Flame 3', 'the Burn all watched to its end: ' + JSON.stringify(line && line.text));
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(centre.list().filter((a) => a.kind === 'work').length === 1, 'told once: ' + JSON.stringify(centre.list().map((a) => a.text)));
       centre.destroy();
@@ -1432,6 +1433,10 @@ async function runTests(mods) {
       stopped.env = env(6, false);
       for (const fn of stopped.subs) fn(stopped, 'changed');
       ok(!sc.list().some((a) => a.kind === 'work'), 'a run the player stopped raised a line');
+      /* ...and the bones it kept, SOLD later, are no run burned up (QA 2026-11-28: the run was never forgotten) */
+      stopped.env = env(0, false);
+      for (const fn of stopped.subs) fn(stopped, 'changed');
+      ok(!sc.list().some((a) => a.kind === 'work'), 'bones sold after a Stop read as burned: ' + JSON.stringify(sc.list().map((a) => a.text)));
       sc.destroy();
       /* a page that never saw the run (a load after it ended) leaves it to the away card */
       const late = centreOf(heroOf(env(0, false), null, T0 + 6 * MIN));
@@ -1605,8 +1610,8 @@ async function runTests(mods) {
       /* the label is the text table's own (src/data/text/away.js free_go_work) */
       const WORK = 'work:' + PT.t('away.free_go_work');
       eq([all.go, loops(all), all.rest && all.rest.head], ['again', ['train:Training Yard', WORK, 'farm:Farm'], ''],
-        'Level 12, solo, a field: the yard, gathering and crafting, the farm; the stamina end already said them, so no second line');
-      ok(all.when.includes('While stamina refills: train at the yard, gather, craft or farm'), 'the end line names the same loops: ' + all.when);
+        'Level 12, solo, a field: the yard, the Jobs list, the farm; the stamina end already said them, so no second line');
+      ok(all.when.includes('While stamina refills: train at the yard, work a job or farm'), 'the end line names the same loops: ' + all.when);
       /* the yard only from the SERVER's Level and solo; the farm only with a field */
       eq(loops(card({ lv: 7 })), [WORK, 'farm:Farm'], 'under the yard\'s Level: no yard');
       eq(loops(card({ env: { training: null, farm_land: null } })), [WORK], 'no yard rate, no field sent: neither (fail safe)');
@@ -1820,8 +1825,8 @@ const MUTANTS = [
   /* R7, R8: town news said once (audit 2026-11-18 A17 A24; src/shell/town-news.js) */
   { test: 'R7', file: 'src/shell/alerts.js', from: '    const done = workDoneOf(cs, benchSeen.get(cs.slot));', to: '    const done = null;' },
   { test: 'R7', file: 'src/shell/town-news.js', from: '  if (!row || (now && now.key === saw.key)) return null;', to: '  if (!row) return null;' },
-  { test: 'R7', file: 'src/shell/town-news.js', from: '  if (left >= row.need || !(n > 0)) return null;', to: '  if (!(n > 0)) return null;' },
-  { test: 'R7', file: 'src/shell/alerts.js', from: '    if (running && (!was || was.key !== running.key)) benchSeen.set(cs.slot, running);', to: '    if (running) benchSeen.set(cs.slot, running);' },
+  { test: 'R7', file: 'src/shell/town-news.js', from: '  if (!counted && ((heldOf(cs) || {})[row.item] || 0) >= row.need) return null;\n', to: '' },
+  { test: 'R7', file: 'src/shell/alerts.js', from: 'if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);', to: 'if (running) benchSeen.set(cs.slot, running);' },
   { test: 'R8', file: 'src/shell/alerts.js', from: '    const titled = titleNewsOf(cs, (id) => wasSeen(cs, id));', to: '    const titled = null;' },
   /* R3k-R3m: the post-patch audit's return findings (2026-11-18 v0.2.139 B4 B5 B3) */
   { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);', to: '  const a = over ? null : analyzerOf(cs);' },

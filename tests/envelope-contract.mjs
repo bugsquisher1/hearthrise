@@ -399,10 +399,14 @@ function contract(R, cs, body, tl) {
      return card's reader yields no hunt (tests/flame-client.mjs reads the lit section through the same reader, tests/flame-settle-db.mjs the server) */
   need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
     'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
-  /* trade_jobs (1073-k1-job-slice.sql): the switch is off, so the server projects null and the Jobs pane's reader yields null (it hides);
-     tests/trade-jobs.mjs reads the lit section through the same reader (TJ-BOTH) */
-  need('trade_jobs', body.trade_jobs === null && R.TJ.tradeJobsOf(cs) === null,
-    'tradeJobsOf yields ' + JSON.stringify(R.TJ.tradeJobsOf(cs)) + ' from ' + JSON.stringify(body.trade_jobs));
+  /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
+     trades, each the server's own XP and Level, and a hunter reads no job. Its quotes, last job and stock are hr_trade_job_quotes' (jobsContract). */
+  const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
+  need('trade_jobs', !!jobsSec && jobsSec.job === null && Object.keys(jobsSec.trades).length >= 9
+    && JSON.stringify(Object.keys(jobsSec.trades).sort()) === JSON.stringify(Object.keys(jobsRaw).sort())
+    && Object.entries(jobsSec.trades).every(([k, t]) => t.level >= 1 && t.level === jobsRaw[k].level && t.xp === jobsRaw[k].xp)
+    && R.TJ.tradeLevelOf(cs, 'farming') === jobsRaw.farming.level && !('recipes' in body.trade_jobs),
+    'tradeJobsOf yields ' + String(JSON.stringify(jobsSec)).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
   return out;
 }
 
@@ -505,7 +509,7 @@ async function readers(root) {
     TL: await import(u('src/session/talent-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
-    TJ: await import(u('src/session/trade-sections.js')),
+    TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),
     GT: await import(u('src/session/gate-sections.js')), BC: await import(u('src/data/boss-calls.js')),
     CFG: await import(u('src/session/config.js')), CSN: await import(u('src/session/character-session.js')),
@@ -587,12 +591,57 @@ async function check(db, M, H, R, SH) {
     if (!mons.length || !mons.every((x) => x.kind && R.M.MONSTERS[x.kind])) problems.push({ sec: 'hunt', msg: 'no pose over six minutes shows a monster huntOf can name: ' + JSON.stringify(mons.slice(0, 3)) });
     for (const k of Object.keys(PENDING)) if (body[k] !== undefined) problems.push({ sec: 'PENDING', msg: k + ' is now projected by the server: move it to CONTRACT' });
   });
+  problems.push(...await jobsContract(db, R, H));
   const reads = clientReadKeys(H.ROOT);
   for (const k of reads) if (!CONTRACT_KEYS.includes(k) && !Object.prototype.hasOwnProperty.call(PENDING, k)) {
     problems.push({ sec: 'COVERAGE', msg: 'a client reader reads `' + k + '`, which has no contract here and no PENDING owner' });
   }
   if (reads.size < 10) problems.push({ sec: 'COVERAGE', msg: 'only ' + reads.size + ' reader keys were found in src/ — the scan is blind' });
   return problems;
+}
+
+/* THE JOBS LIST AND A JOB, READ BY THE CLIENT'S OWN READERS (1073 section 4b, 1079 lights it): a hero in town asks hr_trade_job_quotes and the
+   rows job-quotes.js draws are the server's, refusal and all; it starts the list's own quote, the next envelope's job is the one openJobOf reads;
+   the sweep collects it and the next read's last job is its result. */
+async function jobsContract(db, R, H) {
+  const out = [];
+  const need = (cond, msg) => { if (!cond) out.push({ sec: 'trade_jobs', msg }); };
+  const uid = H.UIDS[2];
+  if (!(await H.one(db, "select to_regprocedure('public.hr_trade_job_quotes(integer)') is not null"))) return [{ sec: 'trade_jobs', msg: 'the chain has no hr_trade_job_quotes: the Jobs list reads nothing' }];
+  await H.inTx(db, async () => {
+    await H.character(db, null, uid, { inv: { shrimp: 30 } });
+    const as = async (q, p) => { await db.query('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]); return H.one(db, q, p || []); };
+    const calls = [];
+    const server = { rpc: async (name, args) => { calls.push(name); const k = Object.keys(args);
+      const r = await as('select public.' + name + '(' + k.map((x, i) => x + ' => $' + (i + 1)).join(', ') + ')', k.map((x) => args[x])); return { ok: true, status: 200, body: r }; } };
+    const cs = new R.CSN.CharacterSession({ slot: 0, uid, server, now: () => 1e6 });
+    const take = async () => cs._take(await as('select public.hr_load(0)'), 'load');
+    const read = async () => { R.JQ.askJobQuotes({ server }, cs, true); for (let i = 0; i < 40; i++) await new Promise((ok) => setTimeout(ok, 5)); return R.JQ.jobListOf(cs); };
+    if (!(await take())) { need(false, 'the client refused the town hero: ' + cs.lastVerdict); return; }
+    const raw = await as('select public.hr_trade_job_quotes(0)');
+    const list = await read();
+    need(raw && raw.ok === true && raw.recipes.length >= 100, 'hr_trade_job_quotes answered ' + JSON.stringify(raw).slice(0, 200));
+    need(!list.loading && !list.off && list.rows.length === raw.recipes.length, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
+    const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs).sort())
+      || !r.quote || r.quote.ok !== x.quote.ok || (x.quote.ok ? r.quote.count !== x.quote.count || r.quote.fee !== x.quote.fee || !(r.quote.lenMs > 0) : r.quote.error !== x.quote.error); });
+    need(!bad.length, bad.length + ' rows are not the server\'s, first ' + JSON.stringify([bad[0], bad[0] && raw.recipes.find((y) => y.id === bad[0].id)]).slice(0, 400));
+    const kinds = new Set(list.rows.filter((r) => r.quote && !r.quote.ok).map((r) => r.quote.error));
+    need(list.rows.some((r) => r.quote.ok) && ['rung_locked', 'band_locked', 'short_inputs'].every((k) => kinds.has(k)), 'the list holds no open job, or not every way one is shut: ' + [...kinds].join());
+    const meal = list.rows.find((r) => r.id === 'meal_b0');
+    need(meal && meal.quote.ok && meal.quote.fee > 0, 'Cook Shrimp reads ' + JSON.stringify(meal));
+    if (out.length) return;
+    const went = await R.TI.startTradeJob({ server }, cs, meal.id, meal.quote.count, meal.quote.fee);
+    const job = R.TJ.openJobOf(cs);
+    need(went.ok && job && job.recipe === 'meal_b0' && job.count === meal.quote.count && job.fee === meal.quote.fee && job.endsAt > job.startedAt && typeof job.name === 'string', 'a started job reads ' + JSON.stringify([went.ok, went.error, job]));
+    if (!job) return;
+    await db.query("update public.trade_jobs set started_at = started_at - interval '9 hours', ends_at = now() - interval '1 second' where user_id = $1", [uid]);
+    await as('select public.hr_trade_jobs_sweep(10, $1::uuid)', [uid]);
+    await take();
+    need(R.TJ.openJobOf(cs) === null, 'the swept job still reads open');
+    const after = R.JQ.askLastJob({ server }, cs, job.id) || (await read()).last;
+    need(after && after.id === job.id && after.trade === 'cooking' && after.face === 'cooked_shrimp' && after.plain + after.fine + after.master > 0 && after.xp > 0, 'the last job reads ' + JSON.stringify(after));
+  });
+  return out;
 }
 
 /* Each mutant renames ONE server field; the named section must go red. */
@@ -650,6 +699,10 @@ const DB_MUTANTS = [
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
   /* lane/r12-company-trades: the Work window's work-day line reads cap_ms and left_ms (src/session/bench-sections.js workDayOf) */
+  ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
+  ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'ends_at', v_end,", "'end_at', v_end,"],
+  ['trade_jobs', 'public.hr_trade_quotes_of(uuid,integer,text)', "'inputs', r.inputs, 'quote',", "'input', r.inputs, 'quote',"],
+  ['trade_jobs', 'public.hr_trade_job_quotes(integer)', "'last', (select jsonb_build_object(", "'newest', (select jsonb_build_object("],
   ['work_day', 'public.hr_work_day_view(uuid,integer)', "'left_ms', greatest(0, v_cap - v_t),", "'left', greatest(0, v_cap - v_t),"],
   /* lane/gold-per-hour: the Hunts window's gold line reads grounds (src/session/gold-estimate-sections.js goldEstimateOf) */
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('level', v_lv, 'grounds', v_out)", "jsonb_build_object('level', v_lv, 'ground', v_out)"],

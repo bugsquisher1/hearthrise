@@ -8,10 +8,9 @@
 // world.wait(n, { away: true }) for the absence. Needs Node 23.6+ and, on a machine's first run, about 6 min to replay the chain;
 // so it is a manual tool (tests/guards-unregistered.json). The rules are mutation-proven in CI by tests/shell-core.mjs R3 and
 // tests/hud-reachable.mjs HR-7, HR-9. The crafter's and the friends' panels, 2026-11-01:
-//   AR-1  a hero who has only ever gathered, away 8 h at a rock: the ore gained, Mining from and to, the job's count done (1026-job-counts.sql:
-//         a gathering job ends), the hero waiting in town. No hunt named.
-//   AR-2  the hunt ended before the player left, then a gathering job: the line is the job's and never names the hunt
-//   AR-3  a bench run that runs out while away: what it made, the level gained, when and why it stopped, no "still"
+//   AR-1  a hero who has only ever worked, eight hours into a ten hour job (09-crafting 4.17): the job and its time left. No hunt named.
+//   AR-2  the hunt ended before the player left, then a job: the line is the job's and never names the hunt
+//   AR-3  a job that ends while away: the server's own result, what it made and the XP
 //   AR-4  a hunt that ended before the player left, then nothing: no line at all
 //   AR-5  a job stopped in view, then away: no line at all
 //   AR-6  a hunt still running: only what the absence earned, not the whole hunt (the goodbye stamps the numbers on the way out)
@@ -62,15 +61,12 @@ const enter = async (account) => {
   await p.page.waitForSelector('.hs-launchers');
   return p;
 };
-/* The player's two presses: the Work window on this skill, this row's Start. */
-const startWork = async (p, skill, row) => {
+/* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
+const startWork = async (p, row) => {
   if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.click('[data-hs-open="skills-trade"]');
-  await p.page.waitForSelector('[data-hs-win="skills-trade"]');
-  const back = await p.page.$('[data-hs-act="work-back"]');
-  if (back && await back.isVisible()) await back.click();
-  await p.page.click('[data-hs-win="skills-trade"] [data-hs-act="open-skill"][data-skill="' + skill + '"]');
-  await p.page.click('[data-hs-act="work-go"][data-id="' + row + '"]');
-  await p.page.waitForFunction((id) => document.querySelector('[data-hs-act="work-stop"][data-id="' + id + '"]'), row);
+  await p.page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
+  await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]');
+  await p.page.waitForSelector('.hw-jobs-now.is-on');
   await p.page.click('[data-hs-open="skills-trade"]');
   await p.page.waitForFunction(() => !document.querySelector('[data-hs-win="skills-trade"]'));
 };
@@ -107,19 +103,16 @@ const levelTo = async (p, L, gold) => {
 };
 
 try {
-  if (want('AR-1')) { // AR-1 a hero who has only ever gathered
+  if (want('AR-1')) { // AR-1 a hero who has only ever worked, away eight of its ten hours: still at it
     const p = await open('gatherer');
     await p.createHero('Tessel');
-    await startWork(p, 'mining', 'copper_rock');
-    await leave(p, 'town:gather:copper_rock');
+    await startWork(p, 'fish_b0');
+    await leave(p, 'town:job:%');
     await world.wait(480, { away: true });
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
-    await q.shot('ar1-gathered');
-    /* a gathering job carries a count (1026-job-counts.sql; the Work window's default, hunt-after.js GATHER_COUNT_DEFAULT 100): eight hours
-       finish it, so the card says how many of how many and that the hero waits in town, never "Still mining" */
-    step('AR-1 eight hours at a rock are told', !!line && /^Away 8 h \d+ min Tessel Tessel mined the Copper Rock · \+100 Copper Ore, Mining 1 to \d+ · Done: 100 of 100 · Waiting in town/.test(line)
-      && !/Still mining|hunt/i.test(line), line);
+    await q.shot('ar1-working');
+    step('AR-1 eight hours into a job are told', !!line && /^Away 8 h \d+ min Tessel Tessel at work: Catch Shrimp · 1 h \d+ m left/.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -131,28 +124,28 @@ try {
     await p.page.click('[data-hs-act="leave"]');
     await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
     await p.page.keyboard.press('Escape');
-    await startWork(p, 'mining', 'copper_rock');
-    await leave(p, 'town:gather:copper_rock');
+    await startWork(p, 'fish_b0');
+    await leave(p, 'town:job:%');
     await world.wait(180, { away: true });
     const q = await enter('mixer');
     const line = await cardOf(q, 30000);
-    step('AR-2 the line is the job\'s and names no hunt', !!line && /mined the Copper Rock/.test(line) && !/hunted|Mill Cellar|hunt has ended/.test(line), line);
+    step('AR-2 the line is the job\'s and names no hunt', !!line && /at work: Catch Shrimp/.test(line) && !/hunted|Mill Cellar|hunt has ended/.test(line), line);
     await q.close();
   }
 
-  if (want('AR-3')) { // AR-3 a bench run that runs out while away
+  if (want('AR-3')) { // AR-3 a job that ends while away: the server's sweep collects it (pg_cron's hr-trade-jobs: a wait runs no job), the card says its result
     const p = await open('benchhand');
     await p.createHero('Benchy');
-    await startWork(p, 'woodcutting', 'normal_tree');
-    await world.wait(30);
-    await p.page.waitForTimeout(1000);
-    await startWork(p, 'crafting', 'saw_normal');
-    await leave(p, 'town:artisan:saw_normal');
-    await world.wait(480, { away: true });
+    await startWork(p, 'fish_b0');
+    await leave(p, 'town:job:%');
+    await world.wait(660, { away: true });
+    await world.db.query('select public.hr_trade_jobs_sweep()');
     const q = await enter('benchhand');
     const line = await cardOf(q, 30000);
-    await q.shot('ar3-bench');
-    step('AR-3 the bench run is told, with when and why it stopped', !!line && /Benchy made Normal Plank · \+[\d,]+ Normal Plank, Crafting \d+ to \d+ · Stopped about .+ in, out of Normal Log/.test(line), line);
+    await q.page.waitForFunction(() => /Fishing XP/.test(document.querySelector('[data-hs-win="away"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    const told = await q.page.evaluate(() => document.querySelector('[data-hs-win="away"]')?.innerText.replace(/\s+/g, ' ') || null);
+    await q.shot('ar3-job-done');
+    step('AR-3 the job is told with what it made and the XP, the server\'s own', !!line && /Benchy at work: Catch Shrimp · Job done · [\d,]+ Raw Shrimp, \+[\d,]+ Fishing XP/.test(told), told);
     await q.close();
   }
 
@@ -175,11 +168,10 @@ try {
   if (want('AR-5')) { // AR-5 a job stopped in view, then away
     const p = await open('stopper');
     await p.createHero('Stopper');
-    await startWork(p, 'mining', 'copper_rock');
+    await startWork(p, 'fish_b0');
     await p.page.click('[data-hs-open="skills-trade"]');
-    await p.page.waitForSelector('[data-hs-act="work-stop"]');
-    await p.page.click('[data-hs-act="work-stop"]');
-    await p.page.waitForFunction(() => !document.querySelector('[data-hs-act="work-stop"]')?.offsetWidth);
+    await p.page.click('[data-hs-act="tjob-stop"]');
+    await p.page.waitForFunction(() => !document.querySelector('.hw-jobs-now.is-on'));
     await leave(p, 'idle');
     await world.wait(120, { away: true });
     const q = await enter('stopper');

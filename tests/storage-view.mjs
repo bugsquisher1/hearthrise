@@ -52,21 +52,22 @@ async function load(base) {
   /* the recipe rows bag-model.js reads, at the same URL it imports them by (sourceQuery), so V6 can add one */
   const v = sourceQuery(base);
   return { B: await import(u(BAG)), S: await import(u(STORE)), R: await import(u(RES)), H: await import(u('src/data/homestead-tiers.js')),
-    REC: await import(u('src/data/recipes.js') + v), MON: await import(u('src/data/monsters.js') + v), T: await import(u('src/core/trades.js') + v), ITM: await import(u('src/data/items.js') + v) };
+    REC: await import(u('src/data/recipes.js') + v), DRK: await import(u('src/data/drinks.js') + v), HTH: await import(u('src/data/hearth.js') + v), MON: await import(u('src/data/monsters.js') + v), T: await import(u('src/core/trades.js') + v), ITM: await import(u('src/data/items.js') + v) };
 }
 
-async function runTests({ B, S, R, H, REC, MON, ITM, T }) {
+async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
   const fails = [];
   const ok = (test, cond, msg) => { if (!cond) fails.push(test + ' ' + msg); };
   const ids = (rows) => rows.map((r) => r.id).join(',');
 
-  /* V6 a spender's input files itself, off the rows and no id list (the rows are frozen, so none is planted): every drop a Hearth fuel or a
-     job takes is a Material, unless it is a food, a drink or a shot of its own */
-  const eaten = new Set(['food', 'drink', 'ammo', 'gear', 'rare']);
+  /* V6 a spender's input files itself, off the rows and no id list (the rows are frozen, so none is planted): EVERY good a Hearth fuel or a job
+     takes, dropped or made, is a Material, but for what its own catalogue row is (never read back off kindOf): a food, a drink, a shot, a piece
+     worn, a trophy or a named fuel files under that */
+  const own = (id) => { const it = ITM.ITEMS[id] || {}; return !!DRK.DRINK_ITEMS[id] || Number(it.heals) > 0 || !!it.slot || it.type === 'ammo' || it.type === 'trophy' || /_(arrows|rune)$/.test(id) || !!HTH.NAMED_FUELS[id] || /rare|epic|legendary/.test(it.rarity || ''); };
   const dropIds = new Set(Object.values(MON.MONSTERS).flatMap((m) => ((m && m.drops) || []).map((d) => d && d.id).filter(Boolean)));
-  const spent = [...new Set(REC.ARTISAN_RECIPES.inner_flame.map((r) => r.input).concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))].filter((id) => dropIds.has(id) && !eaten.has(B.kindOf(id)));
-  ok('V6', spent.length >= 5 && spent.every((id) => B.kindOf(id) === 'material'), 'a drop a fuel or a job spends files under ' + spent.filter((id) => B.kindOf(id) !== 'material').join(',') + ' (' + spent.length + ' spent drops)');
-  for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'material', rat_tail: 'junk', gold_bar: 'material', rat_kings_crown: 'rare' }))
+  const spent = [...new Set(REC.ARTISAN_RECIPES.inner_flame.map((r) => r.input).concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))].filter((id) => ITM.ITEMS[id] && !own(id));
+  ok('V6', spent.length >= 40 && spent.filter((id) => dropIds.has(id)).length >= 5 && spent.every((id) => B.kindOf(id) === 'material'), 'a drop a fuel or a job spends files under ' + spent.filter((id) => B.kindOf(id) !== 'material').join(',') + ' (' + spent.length + ' spent drops)');
+  for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'junk', raw_bear_meat: 'junk', gold_bar: 'junk', rat_tail: 'junk', rat_kings_crown: 'rare' }))
     ok('V6', B.kindOf(id) === k, id + ' files under ' + B.kindOf(id) + ', not ' + k);
   /* a quest keepsake nothing drops (the boss's crown is a Rare drop too, so it alone no longer proves the tag's rule) */
   ITM.ITEMS.v6_keepsake = { n: 'Keepsake', tag: 'quest', v: 1 };
@@ -184,6 +185,8 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T }) {
 }
 
 const MUTANTS = [
+  { test: 'V6', file: BAG, from: '  for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);\n', to: '' },
+  { test: 'V6', file: BAG, from: '  for (const r of FUEL_ROWS) INPUTS.add(r.input);\n', to: '' },
   { test: 'V1', file: BAG, from: "if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';", to: "if (it.raw || it.tag === 'crafting-mat') return 'material';" },
   { test: 'V1', file: BAG, from: "  if (RARE_RUNGS.has(it.rarity)) return 'rare';\n", to: '' },
   { test: 'V6', file: BAG, from: "  if (it.type === 'trophy' || RARE_TAGS.has(it.tag)) return 'rare';\n", to: '' },

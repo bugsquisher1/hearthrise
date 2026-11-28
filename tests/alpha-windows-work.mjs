@@ -161,7 +161,7 @@ async function jobsRules(base) {
   seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [{ ...sec.recipes[0], quote: { ok: false, error: 'insufficient_gold', fee: 12882, count_cap: 114 } }] }, now, 9) });
   const poor = heroOf(2); await ask(poor, true);
   const pq = JQ.jobListOf(poor).rows[0].quote;
-  if (pq.ok || pq.fee !== 12882 || pq.countCap !== 114) fails.push('AW-J1 a row over the purse reads ' + JSON.stringify(pq));
+  if (!pq || pq.ok || pq.fee !== 12882 || pq.countCap !== 114) fails.push('AW-J1 a row over the purse reads ' + JSON.stringify(pq));
   if (TS.tradeJobsOf(at({})) !== null || TS.tradeJobsOf(at({ trade_jobs: null })) !== null) fails.push('AW-J1 a dark switch (no section) reads as a Jobs list');
   /* the coach: the company's trade XP and best Level are the section's, unknown while it is dark; a card's ring.job is the row's Start */
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
@@ -261,7 +261,7 @@ async function jobWordRules(base) {
   want('a raised HRJ01', raised.error, 'trade_job_open');
   want('a raise re-reads the hero', RF.refusedByServer(raised), true);
   want('a raise for its own hero', IW.refusalText(RF.refusalOf(raised), busy), 'Working: Catch Shrimp · Stop the job first');
-  want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero in the party is at a job');
+  want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero is at a job · Stop the job first');
   /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving, try again") */
   const no = (body) => IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null));
   want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
@@ -673,7 +673,7 @@ const MUTANTS = [
   ['jobs: an older version\'s answer takes the list\'s place', 'src/session/job-quotes.js', ' && !(h.version !== null && version !== null && version < h.version)) {', ') {'],
   ['jobs: the purse and the Storage are not watched', 'src/session/job-quotes.js', '!(can && h.moved !== movedOf(cs, h.items))', 'true'],
   ['jobs: every Storage move asks', 'src/session/job-quotes.js', '(bankOf(cs) || []).filter((r) => items.has(r.id))', '(bankOf(cs) || [])'],
-  ['jobs: a hunting hero asks with every settle', 'src/session/trade-sections.js', 'return !openJobOf(cs) && !out && !(', 'return !openJobOf(cs) && !('],
+  ['jobs: a hunting hero asks with every settle', 'src/session/trade-sections.js', "  return !openJobOf(cs) && !out && !(isObj(st) && typeof st.active_kind === 'string' && st.active_kind !== 'idle');", '  return !openJobOf(cs);'],
   ['jobs: a record behind the quotes asks for the quotes again', 'src/session/job-quotes.js', '(h.version === null || v > h.version);', 'v !== h.version;'],
   ['jobs: a record behind the quotes is never read', 'src/session/job-quotes.js', "{ h.behind = h.version; cs.load(); }", '{ h.behind = h.version; }'],
   ['jobs: an ask out before the press takes its quote back', 'src/session/job-quotes.js', '  h.took = ++h.seq;\n', ''],

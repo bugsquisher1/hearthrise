@@ -87,7 +87,7 @@ export const WORK_TEXT = Object.freeze({
   doing_due: 'Job done: {name}',
   block_job: 'Working: {name} · Stop the job first',
   block_job_on: 'Already at a job',
-  block_job_any: 'A hero in the party is at a job',
+  block_job_any: 'A hero is at a job · Stop the job first',
   block_member: '{who} is working: {name} · Stop the job first',
   block_hunt: 'Leave the hunt first',
   block_fuel: 'Stop fueling the Great Hearth first',

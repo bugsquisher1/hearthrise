@@ -105,6 +105,11 @@ async function pure() {
   if (cooks.join() !== 'meal_b0,meal_b1,,,') fails.push('AW-20 cookOf reads ' + cooks.join());
   const toJob = cookTarget('shrimp');
   if (!toJob || toJob.win !== 'skills-trade' || toJob.find !== 'meal_b0' || cookTarget('bones') !== null) fails.push('AW-20 the bag\'s Cook goes to ' + JSON.stringify([toJob, cookTarget('bones')]));
+  /* RAW MEAT IS JUNK UNTIL THE CAMP POT (09-crafting 4.18 call 1b): no job cooks it, so Sell all junk takes it, its card promises no cooking and the
+     bag offers none */
+  const meat = ['raw_wolf_meat', 'raw_bear_meat'];
+  if (lootToSell(meat.map((id) => ({ id, qty: 4 }))).join() !== meat.join()) fails.push('AW-20 Sell all junk keeps the raw meat: ' + lootToSell(meat.map((id) => ({ id, qty: 4 }))).join());
+  for (const id of meat) if (cookOf(id) || cookTarget(id) || usesOf(id).some((l) => /[Cc]ook/.test(l))) fails.push('AW-20 ' + id + ' still promises a cook: ' + JSON.stringify(usesOf(id)));
   if (!usesOf('shrimp').includes('Cookable (requires Cooking 1)') || !usesOf('trout').includes('Cookable (requires Cooking 11)')) fails.push('AW-20 the raw fish tooltips read ' + JSON.stringify([usesOf('shrimp'), usesOf('trout')]));
   /* the Hearth refuses in words, from the server's level and bag */
   const cs = (lv, inv, st) => ({ read: (k) => (k === 'skills' ? { inner_flame: { xp: 0, level: lv } } : k === 'inventory' ? inv : k === 'state' ? st || { active_kind: 'idle', active_id: null } : null) });
@@ -801,7 +806,7 @@ async function planRules(base) {
     planBlock('practice_bow', 'sell', noBid, false)].join('|');
   if (planSaid !== '|Shop won\'t buy this|Shop won\'t buy this|Shop doesn\'t buy starting kit') fails.push('AW-21 a loot plan off for a stack not held reads ' + JSON.stringify(planSaid));
   /* AW-70 SELL SPARE GEAR (designer 2026-11-03; optimizer panel, its quit moment: "sell-all, hand-sell 17-20 armor stacks" each return). One sale with its total first: what the hero has outgrown,
-     of any weight or family; never what Equip upgrades wants, an empty slot's piece, a higher tier than worn, a Rare, the start kit, what the bench made from the kit (nothing sells another), or a stack locked or planned Keep or Deposit. */
+     of any weight or family; never what Equip upgrades wants, an empty slot's piece, a higher tier than worn, a Rare, the start kit, or a stack locked or planned Keep or Deposit. */
   const { spareSale } = await imp('src/shell/bag-model.js');
   const FACTS = await imp('src/shell/hunt-ground-facts.js');
   const IRON = { weapon: 'iron_sword', shield: 'ironbound_shield', helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs', boots: 'iron_boots', gloves: 'leather_gloves', belt: 'bronze_belt',
@@ -821,9 +826,6 @@ async function planRules(base) {
     ['a Rare of a lower tier', 'kingstooth', null, { ...IRON, weapon: 'steel_sword' }],
     ['the start kit', 'practice_club', null, IRON],
     ['the Practice Club with Klappa\'s Club in hand', 'practice_club', null, { ...IRON, weapon: 'klappas_club' }],
-    ['Klappa\'s Club, another family in hand', 'klappas_club', null, IRON],
-    ['Klappa\'s Club, a Tier 1 sword in hand', 'klappas_club', null, { ...IRON, weapon: 'practice_sword' }],
-    ['Klappa\'s Club, outgrown by its own family', 'klappas_club', null, { ...IRON, weapon: 'iron_warhammer' }],
     ['a locked stack', 'bronze_helm', null, IRON, rulesAre({}, ['bronze_helm'])],
     ['a stack planned Keep', 'bronze_helm', null, IRON, rulesAre({ bronze_helm: 'keep' })],
     ['a stack planned Deposit', 'bronze_helm', null, IRON, rulesAre({ bronze_helm: 'deposit' })],
@@ -831,11 +833,13 @@ async function planRules(base) {
     ['a potato, not gear', 'rat_tail', null, IRON],
   ]) if (spareIds(stack([id]), worn, rules, o)) fails.push('AW-70 Sell spare gear would sell ' + what + ': ' + id);
   const clubs = stack(['practice_club', 'klappas_club']);
-  const { lootSale, madeFromKit } = await imp('src/shell/bag-model.js');
+  const { lootSale } = await imp('src/shell/bag-model.js');
   if (lootSale(clubs, rulesAre(), bidsOn(clubs), null).lines.length) fails.push('AW-70 Sell all junk would sell a club: ' + JSON.stringify(lootSale(clubs, rulesAre(), bidsOn(clubs), null).lines));
-  if (madeFromKit('klappas_club') !== 'practice_club' || madeFromKit('cooked_shrimp') || madeFromKit('bronze_helm')) fails.push('AW-70 made from the kit reads ' + [madeFromKit('klappas_club'), madeFromKit('cooked_shrimp'), madeFromKit('bronze_helm')].join());
+  /* KLAPPA'S KLUB IS A DROP (09-crafting 4.18 call 3a: a Gray Wolf Pup's Scarce row, another drops): once outgrown it sells like any spare drop,
+     and nothing on a card or a sale says there is only one */
+  if (spareIds(stack(['klappas_club']), { ...IRON, weapon: 'iron_warhammer' }) !== 'klappas_club') fails.push('AW-70 an outgrown Klappa\'s Klub is kept from Sell spare gear');
   const saleWords = (await imp('src/shell/item-lore.js')).rareSaleWords;
-  if (saleWords([{ item: 'klappas_club', qty: 1 }]) !== 'Klappa\'s Klub: one only (Practice Club not sold)' || saleWords([{ item: 'bronze_helm', qty: 3 }])) fails.push('AW-70 a hand sale of the club says ' + JSON.stringify(saleWords([{ item: 'klappas_club', qty: 1 }])));
+  if (saleWords([{ item: 'klappas_club', qty: 1 }]) !== '' || saleWords([{ item: 'bronze_helm', qty: 3 }])) fails.push('AW-70 a hand sale of the club says ' + JSON.stringify(saleWords([{ item: 'klappas_club', qty: 1 }])));
   const big = spareSale(stack(Array.from({ length: 70 }, () => 'bronze_helm')), IRON, rulesAre(), { bids: new Map([['bronze_helm', 10]]) }, {});
   if (big.lines.length !== 64 || big.total !== 64 * 3 * 10 || big.more !== 6 || big.capped) fails.push('AW-70 past the engine\'s 64 lines a sale reads ' + big.lines.length + ' lines, ' + big.total + ' gp, ' + big.more + ' more, capped ' + big.capped);
   /* AW-70b BULK SALES OF A BIG BAG (audit F18, 2026-11-15: a Level 60 bag of 145 outgrown stacks; replayed on the local world 11-16: Sell spare gear
@@ -1284,9 +1288,7 @@ const MUTANTS = [
   ['plans: AW-64 ammo under its skill is said as what flies', 'src/shell/hunt-go.js', "    if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }\n", ''],
   ['plans: AW-64 a stack under its skill is offered as a spare', 'src/shell/hunt-go.js', ' && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));', ' && !plan.order.includes(r.id));'],
   ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && "],
-  ['plans: AW-70 spare gear sells what the bench made from the kit', 'src/shell/bag-model.js', ' && !madeFromKit(r.id) && ', ' && '],
-  ['plans: AW-70 selling the one club says nothing', 'src/shell/item-lore.js', "listWords(rare) }) : '', ...once]", "listWords(rare) }) : '']"],
-  ['plans: AW-70 a kit-made piece reads as any bench work', 'src/shell/bag-model.js', "if (KIT.has(id) && ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot === ITEMS[r.output].slot) KIT_MADE.set(r.output, id);", "if (KIT.has(id)) KIT_MADE.set(r.output, id);"],
+  ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && !isStartKit(r.id) && r.id !== 'klappas_club' && "],
   ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],

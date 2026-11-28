@@ -29,6 +29,7 @@ import { fuelRowOf, fuelRunOf, fuelLeftOf } from '../../../session/hearth-sectio
 import { burnNamedFuel } from '../../../session/hearth-intents.js';
 import { busyWords } from '../../training-words.js';
 import { jobBlock } from '../../job-words.js';
+import { skillShortWords } from '../../intent-words.js';
 import { openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 
@@ -79,7 +80,7 @@ export function buryBlock(cs, e) {
   if (job) return job;
   const lv = levelIn(cs, e.skill);
   if (lv === null) return 'Loading ' + skillName(e.skill) + ' level…';
-  if (lv < (e.recipe.req || 1)) return itemName(e.input) + ': requires ' + skillName(e.skill) + ' ' + e.recipe.req;
+  if (lv < (e.recipe.req || 1)) return itemName(e.input) + ': ' + skillShortWords(e.skill, e.recipe.req, lv).replace(/^R/, 'r');
   const qty = buryQty(cs, e.input);
   if (qty < e.need) return 'Need ' + e.need + ' ' + itemNameFor(e.input, e.need) + ', have ' + whole(qty);
   return '';
@@ -136,8 +137,8 @@ export function namedBlock(cs, id) {
   if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';
   const lv = levelIn(cs, FLAME);
   if (lv === null) return 'Loading ' + skillName(FLAME) + ' level…';
-  /* "Den Knot: requires Inner Flame 3" (the board's words) */
-  if (lv < f.req) return itemName(id) + ': requires ' + skillName(FLAME) + ' ' + f.req;
+  /* "Den Knot: requires Inner Flame 3, now 1" (the board's words, with the hero's own number) */
+  if (lv < f.req) return itemName(id) + ': ' + skillShortWords(FLAME, f.req, lv).replace(/^R/, 'r');
   return '';
 }
 

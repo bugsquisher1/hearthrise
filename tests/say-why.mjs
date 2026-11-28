@@ -74,7 +74,7 @@ const QUIET = Object.freeze({
   "edgeIntent('sheet'": 'the Character window asks for its sheet on opening; a read, never a press',
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'r = await readWorks(ctx.account, cs); } catch': 'the closed Market\'s Works read (market/state.js readBuilding), never a press; a refusal leaves sc.works null and blockWords says the closed line instead',
-  'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
+  'r = await carryOnPlan(ctx.account, cs, scope); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
 });
 const RESERVED = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return']);
 
@@ -320,7 +320,13 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
-    { cond: '!(q && q.ok) || poor || !!job || off || sc.pending', words: 'shutWords(r)', where: 'a job row\'s Start: its quote line says why it is shut (the trade Level, the band\'s depth record, the day used, the materials); while a job runs the line above names it' },
+    /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another */
+    { cond: '!startable(r, v) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
+    { cond: '!startable(r, v) || sc.pending', words: 'const short = shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from' },
+    { cond: '!startable(r, v) || sc.pending', words: 'poor ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
+    { cond: '!startable(r, v) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
+    { cond: '!startable(r, v) || sc.pending', words: "t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost')", where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
+    { cond: '!startable(r, v) || sc.pending', words: "t('work.job_now', { name: job.name", where: 'a job runs: the line above the rows names it, with its Stop' },
     { cond: '!done || sc.pending', words: "t('work.job_now'", where: 'the job line\'s Collect: off until the server\'s end, and the line says the time left' },
     { cond: '!job || done || sc.pending', words: "t('work.job_due'", where: 'the job line\'s Stop: off once the job is done, and the line says done (Collect lands it)' },
   ],
@@ -394,7 +400,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work.js': [
     /* the Great Hearth's fuel run (09-crafting 4.17): its Stop shows only with the line that names the run */
-    { cond: 'sc.pending || !buryingOf(cs)', words: 'buryLine(cs)', where: 'the hearth line\'s Stop: the line beside it names the run the server holds; with none it is hidden, and a press in flight says so on the window\'s line' },
+    { cond: 'sc.pending || !line', words: 'buryLine(cs)', where: 'the hearth line\'s Stop: the line beside it names the run the server holds; with none it is hidden, and a press in flight says so on the window\'s line' },
   ],
   'src/shell/windows/party.js': [],
   'src/shell/windows/chat.js': [
@@ -497,7 +503,7 @@ async function pure(base = ROOT) {
   const { refusalOf } = await imp('src/session/refusal.js');
   const read = (lv, inv) => (k) => (k === 'skills' ? { inner_flame: { xp: 0, level: lv } } : k === 'inventory' ? inv : k === 'state' ? { active_kind: 'idle', active_id: null } : null);
   const big = buryBlock({ read: read(11, { big_bones: 2 }) }, buryRecipeOf('big_bones'));
-  if (big !== 'Big Bones: requires Inner Flame 15') fails.push('SW-3 Burn all above the level reads ' + JSON.stringify(big));
+  if (big !== 'Big Bones: requires Inner Flame 15, now 11') fails.push('SW-3 Burn all above the level reads ' + JSON.stringify(big));
   /* The engine's own refusal of the same press (activity_locked), driven through the one start path (the bag's Burn all). */
   const sc = { pending: false, msg: '' };
   const cs = { read: read(11, { big_bones: 2 }), edgeIntent: async () => refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', kind: 'artisan', id: 'fuel_big_bones' } }) };
@@ -574,7 +580,7 @@ async function screens(overrides) {
             const why = document.querySelector('.hw-menu.is-on .hw-mi-why[data-why="m-bury"]');
             return { label: b && b.textContent, off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
           });
-          if (m.label !== 'Burn all 2' || !m.off || m.why !== 'Big Bones: requires Inner Flame 15' || !m.shown) fails.push('SW-4 the item menu\'s Burn all reads ' + JSON.stringify(m));
+          if (m.label !== 'Burn all 2' || !m.off || m.why !== 'Big Bones: requires Inner Flame 15, now 2' || !m.shown) fails.push('SW-4 the item menu\'s Burn all reads ' + JSON.stringify(m));
           await shot('burn-all');
           await page.keyboard.press('Escape');
         }

@@ -133,6 +133,8 @@ export const AWAY_TEXT = Object.freeze({
   carry_job_training: 'Stops training',
   carry_no: '{name}: stays in town ({why})',
   carry_leader: '{name}: waiting for {leader} (party leader)',
+  /* a hero at a job (1073): it stays at it, and the press leaves it out */
+  carry_working: '{name} is working: {job}',
   carry_parked: '{name}: unchanged',
   carry_went: { one: '{count} hero sent out', other: '{count} heroes sent out' },
   carry_went_none: 'No heroes sent out',

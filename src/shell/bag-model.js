@@ -73,14 +73,14 @@ function dropSet() {
 }
 
 let INPUTS = null;
-/* A catalogue row's inputs as { item: n } (a Hearth fuel names one `input`, any other row its `inputs`). */
-const rowInputs = (r) => Object.assign({}, (r && r.inputs) || {}, r && r.input ? { [r.input]: r.inputQty || 1 } : {});
+/* The one bench row left is a Hearth fuel (09-crafting 4.17, the bridge): what it burns, and nothing made. */
+const FUEL_ROWS = (ARTISAN_RECIPES.inner_flame || []).filter((r) => r && r.input && !r.output);
 /* Every item some job or Hearth fuel spends (bars, planks, blanks...), built once from the job recipes (src/core/trades.js jobRecipes,
    the rows hr_trade_job_start sells) and the fuel rows. */
 function inputSet() {
   if (INPUTS) return INPUTS;
   INPUTS = new Set();
-  for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r) for (const id of Object.keys(rowInputs(r))) INPUTS.add(id);
+  for (const r of FUEL_ROWS) INPUTS.add(r.input);
   for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);
   return INPUTS;
 }
@@ -91,7 +91,6 @@ let MADE = null;
 function madeSet() {
   if (MADE) return MADE;
   MADE = new Set();
-  for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r && r.output) MADE.add(r.output);
   for (const j of jobRecipes()) MADE.add(j.face);
   for (const n of Object.values(CROPS)) if (n && n.prod) MADE.add(n.prod);
   return MADE;

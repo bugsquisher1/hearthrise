@@ -176,6 +176,18 @@ begin
             from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot);
 end $fn$;
 
+-- ── §0b A RETRY AFTER 1079-one-town-work-cut.sql KEEPS 1079's BODIES (lane/bench-cut-guards) ─────────────────────────────────────
+-- 1079 restates hr_apply whole and DROPS what this file's image calls (hr_bench_tax_settle, hr_bench_inputs): retried ALONE after it,
+-- this file would put back a body whose every hearth window throws, the bench tax's delta key with it.
+-- So a body 1079 has restated is remembered here and put back by this file's last block, after its own checks ran on its own image.
+-- A first apply, and any apply before 1079, remembers nothing and puts nothing back.
+do $keep$
+begin
+  perform set_config('hr.keep_1075', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_apply')
+      and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0), ''), false);
+end $keep$;
+
 -- ── §4 hr_apply RESTATED WHOLE (the chain end read back; ONE change, WORK-BLOCKS-MIDNIGHT, the work fold's call) ─────────────
 CREATE OR REPLACE FUNCTION public.hr_apply(p_user uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_delta jsonb)
  RETURNS jsonb
@@ -2994,7 +3006,7 @@ begin
     from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and prosecdef;
   if v_n is distinct from 1 then raise exception 'VERIFY(e): hr_apply carries % WORK-BLOCKS-MIDNIGHT edits or is no security definer (want 1)', v_n; end if;
   if md5(replace((select prosrc from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure), chr(13), ''))
-     not in ('10bfc07dd1c5bc243d847824bc7ca149', '1fa68e8369dfa6ae73d105f8815932a9') then   -- this file's, or 1079-one-town-work-cut.sql's (it keeps this edit; the count above is 1)
+     not in ('10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then   -- this file's, or 1079-one-town-work-cut.sql's (it keeps this edit; the count above is 1)
     raise exception 'VERIFY(e): hr_apply is not this file''s image'; end if;
   if position('hr_work_fold(p_day, p_used, p_from, p_to, p_base, p_extra, p_today, ''{}''::jsonb)' in
               (select prosrc from pg_proc where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure)) = 0 then
@@ -3002,3 +3014,13 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'work-blocks-midnight: a work window across midnight counts each UTC day''s own bought blocks (hr_apply''s fold, the engine''s read); a hero with none folds as before; all green';
 end $$;
+
+-- ── §7 THE RETRY'S LAST BLOCK (§0b): a body 1079-one-town-work-cut.sql restated goes back, byte for byte ──────────────────────────
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1075', true), '') <> '' then
+    execute current_setting('hr.keep_1075');
+    raise notice 'a retry after 1079-one-town-work-cut.sql: its bodies are kept';
+  end if;
+  perform set_config('hr.keep_1075', '', false);
+end $keep$;

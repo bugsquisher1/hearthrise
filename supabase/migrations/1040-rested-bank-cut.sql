@@ -84,7 +84,7 @@ begin
   -- After 1075-work-blocks-midnight.sql it finds 1075's restatement (1072's plus the work fold's call), which 1075's retry restates.
   -- After 1079-one-town-work-cut.sql it finds 1079's restatement (1075's without the bench tax), which 1079's retry restates.
   if v_md5 not in ('993d484e09f51bc31a96f3a24330af32', 'dd5c083803e9a54ebe8b7765ab5c2983', '4c9289bb76e2f7eec7d862bb8a7ac9e1',
-                   '4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '1fa68e8369dfa6ae73d105f8815932a9') then
+                   '4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '5e75c772479224bfc66e291581fff46a') then
     raise exception 'PIN: hr_apply is neither the chain end this file was derived from nor its own image (md5 %): re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_accrue_read(uuid,integer)'::regprocedure;
   if v_md5 not in ('a9e71b5b4ddaa4ba2deb73d664e43cc2', '3daa5466fbab524f384e405065002502') then
@@ -106,6 +106,18 @@ begin
     raise notice 'rested-bank-cut: % hero(es) held % banked charge(s); they go with the bank (S-9 c, no refund)', v_n, v_sum;
   end if;
 end $mig$;
+
+-- ── §0b A RETRY AFTER 1079-one-town-work-cut.sql KEEPS 1079's BODIES (lane/bench-cut-guards) ─────────────────────────────────────
+-- 1079 restates hr_apply whole and DROPS what this file's image calls (hr_bench_tax_settle, hr_bench_inputs): retried ALONE after it,
+-- this file would put back a body whose every hearth window throws, the bench tax's delta key with it.
+-- So a body 1079 has restated is remembered here and put back by this file's last block, after its own checks ran on its own image.
+-- A first apply, and any apply before 1079, remembers nothing and puts nothing back.
+do $keep$
+begin
+  perform set_config('hr.keep_1040', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_apply')
+      and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0), ''), false);
+end $keep$;
 
 -- ── §1 THE ONE WRITE PATH, WITHOUT THE BANK (the chain end read back, three anchored cuts) ──────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.hr_apply(p_user uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_delta jsonb)
@@ -2803,3 +2815,13 @@ begin
   raise notice 'rested-bank-cut: the bank, its delta keys, its accrue-read scalars and the clan grant are gone; the write path, '
                'the envelope and the accrue read answer without them';
 end $$;
+
+-- ── §5 THE RETRY'S LAST BLOCK (§0b): a body 1079-one-town-work-cut.sql restated goes back, byte for byte ──────────────────────────
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1040', true), '') <> '' then
+    execute current_setting('hr.keep_1040');
+    raise notice 'a retry after 1079-one-town-work-cut.sql: its bodies are kept';
+  end if;
+  perform set_config('hr.keep_1040', '', false);
+end $keep$;

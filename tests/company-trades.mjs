@@ -20,14 +20,14 @@
 //   (CT-SHARED RETIRED, lane/bench-cut-server 2026-11-28, 09-crafting.md 4.17: its subject, 1059's projection of company_trades onto
 //              every hero's player_skills row, never ships; the company's one trade store is company_trade_xp. Its unique catch, two
 //              heroes of one company crediting one total on both doors, is RE-AIMED: tests/trade-jobs.mjs TJ-COMPANY and its mutants.)
-//   CT-OPEN    WINDOW OPEN: a hero with 10 minutes of town work left mines; a viewed settle four minutes in continues, the next one ends
+//   CT-OPEN    WINDOW OPEN: a hero with 10 minutes of town work left fuels the Hearth; a viewed settle four minutes in continues, the next one ends
 //              the job at the day's end (journal `work_cap`), the day's work reads its cap to the action, and nothing pays after.
-//   CT-CLOSED  BROWSER CLOSED: the same on the world tick (10 s polls folded into 90 s flushes, the day carried between polls): the
+//   CT-CLOSED  BROWSER CLOSED: the same on the world tick (one 90 s window a fire, the day read back each time): the
 //              tick ends the job at the day's end (`work_cap`, src tick) and the day reads its cap to the action.
 //   CT-REFUSE  THE SERVER DECIDES: a crafted window past the day is refused work_cap and moves nothing; a new job on a spent day is
 //              refused work_cap by the real intent; the Premium switch makes the day 10 h; the client's reader shows the section.
-//   CT-OPEN, CT-CLOSED and CT-REFUSE ride the gather channel (a level-1 Mining node): the edge lane that retires it (09 4.17) re-aims
-//              them at the Great Hearth's fuel run, the one town window the cut keeps.
+//   CT-OPEN, CT-CLOSED and CT-REFUSE ride the Great Hearth's fuel run, the one town window the cut keeps (re-aimed from a level-1
+//              Mining node by lane/bench-cut-edge, 09-crafting.md 4.17).
 // Exit: 0 green · 1 red · 2 harness.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -95,9 +95,12 @@ const stateOf = async (db, uid, slot = 0) => (await db.query(
      from public.player_state ps where ps.user_id = $1 and ps.slot = $2`, [uid, slot])).rows[0];
 const xpOf = async (db, uid, slot, skill) => Number(await one(db,
   'select xp::text from public.player_skills where user_id = $1 and slot = $2 and skill_id = $3', [uid, slot, skill]) ?? -1);
-const gatherRows = async (db, uid, slot = 0) => (await db.query(
-  "select meta, xp_in::text as xp_in from public.player_ledger where user_id = $1 and slot = $2 and kind = 'gather' and intent = 'accrue' order by id",
+const craftRows = async (db, uid, slot = 0) => (await db.query(
+  "select meta, xp_in::text as xp_in from public.player_ledger where user_id = $1 and slot = $2 and kind = 'craft' and intent = 'accrue' order by id",
   [uid, slot])).rows;
+/* More fuel than any day burns: what ends a run here is the day. */
+const fuelled = (db, uid) => db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 500000)
+  on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [uid]);
 
 async function startJob(db, edge, uid, slot, activity) {
   await db.query('delete from public.hr_rate_counters');
@@ -151,8 +154,7 @@ async function arms(db, edge, only = null) {
     if (!MUTATE) console.log(pass ? `  ✓ ${id} — ${good}` : `  ✗ ${id} — ${bad}`);
     if (!pass) red.set(id, bad);
   };
-  const node = await one(db, "select activity_id from public.hr_activities where kind = 'gather' and req_skill = 'mining' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
-  if (!node) throw Object.assign(new Error('no level-1 mining node'), { harness: true });
+  const RUN = { kind: 'artisan', id: 'fuel_bones', count: 100000 };
 
   /* ── CT-DATA ── */
   if (want('CT-DATA')) {
@@ -210,20 +212,21 @@ async function arms(db, edge, only = null) {
   /* ── CT-OPEN: window open, the day runs out ── */
   if (want('CT-OPEN')) {
     const u = await makeHero(db);
-    const st = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 100000, next: 'wait' });
+    await fuelled(db, u);
+    const st = await startJob(db, edge, u, 0, RUN);
     if (st.status !== 200) throw Object.assign(new Error('CT-OPEN start refused: ' + js(st.body)), { harness: true });
     const { t0, cap, day } = await dayLeft(db, u, 0, 10 * MIN);
     await viewedSettle(db, edge, u, 0, t0 + 4 * MIN);
     const mid = await stateOf(db, u, 0);
     await viewedSettle(db, edge, u, 0);
     const end = await stateOf(db, u, 0);
-    const rows = await gatherRows(db, u, 0);
+    const rows = await craftRows(db, u, 0);
     const v1 = end.version;
     await passes(db, u, 0, 300);
     await viewedSettle(db, edge, u, 0).catch(() => null);
     const after = await stateOf(db, u, 0);
     const last = rows[rows.length - 1] || {};
-    arm('CT-OPEN', mid.active_kind === 'gather' && Number(mid.work_ms) > cap - 10 * MIN && Number(mid.work_ms) < cap - 5 * MIN
+    arm('CT-OPEN', mid.active_kind === 'artisan' && Number(mid.work_ms) > cap - 10 * MIN && Number(mid.work_ms) < cap - 5 * MIN
         && end.active_kind === 'idle' && end.work_day === day && Number(end.work_ms) <= cap && cap - Number(end.work_ms) < 10000
         && rows.length === 2 && last.meta && last.meta.stopped === 'work_cap' && end.job_end && end.job_end.end === 'work_cap' && after.version === v1,
       `window open: four minutes in the job runs on (${Math.round((cap - Number(mid.work_ms)) / 1000)} s left), the next settle ends it at the day's end (work_cap, ${Math.round((cap - Number(end.work_ms)) / 1000)} s short of the cap: the last action's step), nothing pays after`,
@@ -233,20 +236,20 @@ async function arms(db, edge, only = null) {
   /* ── CT-CLOSED: browser closed, the tick, the day carried between polls ── */
   if (want('CT-CLOSED')) {
     const u = await makeHero(db);
-    const st = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 100000, next: 'wait' });
+    await fuelled(db, u);
+    const st = await startJob(db, edge, u, 0, RUN);
     if (st.status !== 200) throw Object.assign(new Error('CT-CLOSED start refused: ' + js(st.body)), { harness: true });
     await db.query('update public.player_state set last_seen_at = null where user_id = $1 and slot = 0', [u]);
     /* the tick owns a hero it enrolled while its watermark was fresh (hr_tick_enrol), as job-counts.mjs J-CLOSED does */
     await db.query('select public.hr_tick_enrol(200)');
     const { cap, day } = await dayLeft(db, u, 0, 10 * MIN);
     let f = null;
-    for (let i = 0; i < 20; i++) { f = await fire(db, edge, [[u, 0]]); if ((await stateOf(db, u, 0)).active_kind !== 'gather') break; }
+    for (let i = 0; i < 20; i++) { f = await fire(db, edge, [[u, 0]]); if ((await stateOf(db, u, 0)).active_kind !== 'artisan') break; }
     const end = await stateOf(db, u, 0);
-    const rows = await gatherRows(db, u, 0);
+    const rows = await craftRows(db, u, 0);
     const last = rows[rows.length - 1] || {};
-    /* the tick's journal row is accrueGather's shape without a stop word (foldGatherMeta); the job's end the server wrote says it */
     arm('CT-CLOSED', end.active_kind === 'idle' && end.work_day === day && Number(end.work_ms) <= cap && cap - Number(end.work_ms) < 10000
-        && rows.length >= 3 && rows.every((r) => r.meta.src === 'tick') && last.meta && end.job_end && end.job_end.end === 'work_cap',
+        && rows.length >= 3 && rows.every((r) => r.meta.src === 'tick') && last.meta && last.meta.stopped === 'work_cap' && end.job_end && end.job_end.end === 'work_cap',
       `browser closed: the tick worked ${rows.length} flushes and ended the job at the day's end (job end work_cap, ${Math.round((cap - Number(end.work_ms)) / 1000)} s short of the cap)`,
       `last fire ${js(f).slice(0, 200)}, end ${js(end)} (cap ${cap}, day ${day}), rows ${js(rows.map((r) => r.meta && [r.meta.src, r.meta.ms]))}`);
   }
@@ -254,17 +257,18 @@ async function arms(db, edge, only = null) {
   /* ── CT-REFUSE: the server decides ── */
   if (want('CT-REFUSE')) {
     const u = await makeHero(db);
-    const st = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 100000, next: 'wait' });
+    await fuelled(db, u);
+    const st = await startJob(db, edge, u, 0, RUN);
     if (st.status !== 200) throw Object.assign(new Error('CT-REFUSE start refused: ' + js(st.body)), { harness: true });
     const { t0, cap } = await dayLeft(db, u, 0, 10 * MIN);
     const before = await stateOf(db, u, 0);
     await db.query('delete from public.hr_rate_counters');
     const over = (await engineExec(db)('select public.hr_apply($1::uuid, 0, $2, $3::uuid, $4::jsonb) as r', [u, before.version, idem(), JSON.stringify({
-      accrued_to: new Date(t0 + 11 * MIN).toISOString(), xp: { mining: 50 }, journal: { kind: 'gather', intent: 'accrue' } })]))[0].r;
+      accrued_to: new Date(t0 + 11 * MIN).toISOString(), items: { bones: -5 }, xp: { inner_flame: 50 }, journal: { kind: 'craft', intent: 'accrue' } })]))[0].r;
     const still = await stateOf(db, u, 0);
     /* a spent day: the real intent refuses a new job */
     await db.query("update public.player_state set work_day = (now() at time zone 'utc')::date, work_ms = $2 where user_id = $1 and slot = 0", [u, cap]);
-    const again = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 20, next: 'wait' });
+    const again = await startJob(db, edge, u, 0, { ...RUN, count: 20 });
     const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [u]);
     const day = workDayOf({ read: (k) => env[k] });
     await db.query("update public.hr_flags set enabled = true where key = 'beta_premium'");
@@ -289,14 +293,15 @@ async function prepare(db) {
   await db.query("insert into public.hr_flags (key, enabled, note) values ('town_presence', true, 'company-trades') on conflict (key) do update set enabled = true");
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   await db.query('update public.hr_tick_config set enabled = true where id');
-  await db.query("update public.hr_tick_config set armed_channels = (select array_agg(distinct x) from unnest(armed_channels || 'gather'::text) x) where id");
 }
 
 const JS_MUTANTS = [
   { id: 'no_stop', arm: 'CT-OPEN', file: `${FN}/accrual.js`, why: 'the engine never stops a job at the day\'s end (the server refuses the window)',
     from: '    if (leftMs <= grantMs) { grantMs = leftMs; workCapped = true; }', to: '' },
-  { id: 'no_carry', arm: 'CT-CLOSED', file: `${FN}/tick-shadow.js`, why: 'the tick forgets the day between its 10 s polls',
-    from: '    char.workDay = { ...char.workDay, dayMs: f.dayMs, usedMs: f.usedMs };', to: '' },
+  /* (no_carry, the day carried between a gather flush's 10 s polls, retired with the poll fold: a fuel window is one engine call
+     and the next fire reads the day hr_apply folded. Its CT-CLOSED mutant now is the tick's own read of the day.) */
+  { id: 'tick_unread', arm: 'CT-CLOSED', file: `${FN}/tick-artisan.js`, why: 'the tick reads no work day: it works past the day\'s end and the server refuses every window',
+    from: '    ...engineInputsFromEnvelope(envelope, Date.parse(row.accrued_to)),', to: '    ...engineInputsFromEnvelope(envelope, Date.parse(row.accrued_to)), workDay: null,' },
 ];
 const SQL_MUTANTS = [
   { arm: 'CT-TWIN', name: 'the SQL twin ignores an earlier day\'s own bought work (1075\'s eight-argument fold drifts from foldWork)',

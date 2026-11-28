@@ -119,7 +119,7 @@ begin
      or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null then
     raise exception 'PRECONDITION: a helper the tend calls is missing'; end if;
   for v_sig, v_pin, v_pin2 in values
-    ('public.hr_farm_harvest(integer,integer,uuid)',      '6eecf24a7b44ed6b21b21c24678fce0a', '04175e3159395fccf049cf459aa4e942'),
+    ('public.hr_farm_harvest(integer,integer,uuid)',      '6eecf24a7b44ed6b21b21c24678fce0a', 'c4c7eaa6329fe9e8a7e2ba42303ae7d4'),
     ('public.hr_farm_plant(integer,integer,text,uuid)',   '3afdde2f463aee5da658a819389a22ac', 'aad5413dcf1f4d4640fb3e7bc8f7adc4'),
     ('public.hr_farm_water(integer,integer,uuid)',        '68c370148c33add05e756ddaa2f45b60', '434c2d700812436e2eb9d2d07eb6bf2a'),
     ('public.hr_farm_purse_pay(uuid,integer,bigint)',     'a8d70b18926e10157c873126aab36fdb', 'a8d70b18926e10157c873126aab36fdb')
@@ -130,6 +130,18 @@ begin
       raise exception 'PIN: % is not the image this file reads the answer of (%) - md5 %: another file moved it; re-read and re-pin', v_sig, v_pin, v_md5; end if;
   end loop;
 end $mig$;
+
+-- ── §0b A RETRY AFTER 1079-one-town-work-cut.sql KEEPS 1079's BODIES (lane/bench-cut-guards) ─────────────────────────────────────
+-- 1079 restates the plan and the view on the company's Farming: retried ALONE after it, this file would put back two gates that read a
+-- hero's player_skills row, the store 1079 removes, so every field would read Farming 1.
+-- So a body 1079 has restated is remembered here and put back by this file's last block, after its own checks ran on its own image.
+-- A first apply, and any apply before 1079, remembers nothing and puts nothing back.
+do $keep$
+begin
+  perform set_config('hr.keep_1017', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_farm_tend_plan', 'hr_farm_tend_view')
+      and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0), ''), false);
+end $keep$;
 
 -- ── §1 THE ONE PLAN ─────────────────────────────────────────────────────────
 create or replace function public.hr_farm_tend_plan(p_user uuid, p_slot integer, p_crop text, p_purse bigint)
@@ -702,3 +714,13 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   raise notice '1017-tend-the-field: one press harvests, plants again and waters exactly at the bill''s gold; a replay is the receipt; a forged seed, price or slot is refused; another account''s field is untouched; all green';
 end $chk$;
+
+-- ── §5 THE RETRY'S LAST BLOCK (§0b): a body 1079-one-town-work-cut.sql restated goes back, byte for byte ──────────────────────────
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1017', true), '') <> '' then
+    execute current_setting('hr.keep_1017');
+    raise notice 'a retry after 1079-one-town-work-cut.sql: its bodies are kept';
+  end if;
+  perform set_config('hr.keep_1017', '', false);
+end $keep$;

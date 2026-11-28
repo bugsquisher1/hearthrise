@@ -105,7 +105,7 @@ begin
     raise exception 'PRECONDITION: a helper or table this file reads is missing (1059-company-trades.sql, 2027-03-13-gm-tools.sql first)'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '1fa68e8369dfa6ae73d105f8815932a9' then
+  if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '5e75c772479224bfc66e291581fff46a' then
     raise exception 'PIN: hr_apply is neither 1075-work-blocks-midnight.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_bench_makes(uuid,integer,text)'::regprocedure;
   if v_md5 is distinct from '78249866d00329972367a1738314291d' and v_md5 is distinct from 'f3b0ced04c523a54bb67ebe7f7c6b0b6' then
@@ -116,8 +116,11 @@ begin
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_lb_skills()'::regprocedure;
   if v_md5 is distinct from '5464110938910727ed3237cb6f575dce' and v_md5 is distinct from '5c264678ce96fe894bf8dedc9fd59725' then
     raise exception 'PIN: hr_lb_skills is neither 2027-01-31-total-level-flame.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
+  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_gold_kind(text,text,uuid)'::regprocedure;
+  if v_md5 is distinct from '5ceedcbdc2d4fb76769286b31c2b6cd9' and v_md5 is distinct from '237a858350aa66ac7e5f824b7069acfe' then
+    raise exception 'PIN: hr_gold_kind is neither 2027-02-19-bench-tax.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure;
-  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from '04175e3159395fccf049cf459aa4e942' then
+  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from 'c4c7eaa6329fe9e8a7e2ba42303ae7d4' then
     raise exception 'PIN: hr_farm_harvest is neither 2027-03-22-dead-plot-deed.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_plant(integer,integer,text,uuid)'::regprocedure;
   if v_md5 is distinct from '3afdde2f463aee5da658a819389a22ac' and v_md5 is distinct from 'aad5413dcf1f4d4640fb3e7bc8f7adc4' then
@@ -396,7 +399,10 @@ declare
     -- window is still unpaid), not the delta — the same key works once the
     -- settle lands, exactly like version_conflict. party_hunt_running is its
     -- partied twin (the key works once the hunt stops and the settle lands).
-    'settle_first', 'party_hunt_running'];
+    'settle_first', 'party_hunt_running',
+    -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): gold on a town window (an engine's bug). An accrue key is DERIVED from the watermark
+    -- and the version, and a refusal moves neither: stored, the fixed engine would replay it for a day (bench_tax_* were released for this).
+    'town_window_gold'];
   c_ledger_kinds constant text[] := array[
     'accrue','craft','gather','combat','farm','trade','shop',
     'quest','equip','admin','iap','clan','raid','enchant','worker',
@@ -853,6 +859,17 @@ begin
       v_n := coalesce((p_delta->>'gold')::bigint, 0);
       if abs(v_n) > c_max_gold_delta then
         perform public.hr_reject('gold_clamp', jsonb_build_object('limit', c_max_gold_delta));
+      end if;
+      -- A TOWN WINDOW MOVES NO GOLD (ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql)): 2027-02-19-bench-tax.sql refused any gold on an
+      -- untaxed bench window (bench_tax_changed), and the tax took that refusal with it. A WINDOW is a delta that claims a span of time:
+      -- the pointer's (accrued_to) or the crew's (workers_accrued_to). Time earns gold in one place, the hunt settle (hr_hunt_apply_member
+      -- stamps its session and holds the coin to its own bounds). Every other window is refused whole: a hearth run, a gather or an idle
+      -- pointer, a combat pointer with no hunt, the crew, and a work pointer even under a session, whatever the journal calls itself. A
+      -- job's fee and its refund, a shop line and a claim carry no window, so they never reach this.
+      if v_n <> 0 and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')
+         and (coalesce(current_setting('hr.hunt_session', true), '') = '' or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then
+        perform public.hr_reject('town_window_gold', jsonb_build_object('gold', v_n, 'pointer', coalesce(v_st.active_kind, 'idle'),
+          'window', case when p_delta ? 'accrued_to' then 'hero' else 'crew' end));
       end if;
       if v_n <> 0 then
         v_new_gold := public.hr_purse_move(v_uid, v_n);
@@ -2818,6 +2835,8 @@ end $function$;
 --    trades came out of them in place (1048-narrow-town-read.sql, 1059-company-trades.sql: the header's AMENDED IN PLACE)
 
 -- ── §4 THE FARM: THE COMPANY'S FARMING, ON 09'S TABLE ─────────────────────────────────────────────────────────────────────────
+-- What the harvest's day fuse reads: an account's harvest rows of one UTC day. Partial, so no other ledger row pays for it.
+create index if not exists player_ledger_farm_harvest_idx on public.player_ledger (user_id, at desc) where kind = 'farm' and intent = 'farm_harvest';
 
 CREATE OR REPLACE FUNCTION public.hr_farm_harvest(p_slot integer, p_plot_idx integer, p_idem uuid)
  RETURNS jsonb
@@ -2851,6 +2870,11 @@ declare
   v_garden_lv int;
   v_cached jsonb;
   v_budget jsonb;
+  -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): THE DAY'S FUSE ON THE COMPANY'S FARMING, an account's UTC day. NOT balance: the honest
+  -- most is 360,360 (22 plots of the fastest crop at its best yield, watered without a break for 24 h, one harvest left ripe from the day
+  -- before), and tests/farm-company.mjs FC-FUSE measures it from the catalogue and fails outside 2x to 10x of it.
+  c_day_trade_xp constant bigint := 1000000;
+  v_day_xp bigint;
 begin
   -- SETTLE-BEFORE-MUTATE (2026-09-28-settle-before-mutate.sql, Security F2). An
   -- unpaid window is priced at the state that existed during it, so nothing that
@@ -2921,6 +2945,15 @@ begin
   v_budget := public.hr_day_budget_check(v_uid, p_slot, 0, 0, v_qty, 0);
   if v_budget is not null then
     return public.hr_note_rejection('farm_harvest', p_slot, jsonb_build_object('ok', false, 'error', 'day_budget', 'detail', v_budget));
+  end if;
+  -- A per-day clamp on anything rankable (CLAUDE.md 1). The old Farming was a hero's XP and answered to the budget above; the company's is
+  -- no hero's, so it answers here: the account's own harvest rows of this UTC day (player_ledger_farm_harvest_idx), read under the account
+  -- farm lock, so two heroes' harvests count each other. Refused, the crop stays ripe on its plot.
+  select coalesce(sum((l.meta ->> 'trade_xp')::bigint), 0) into v_day_xp from public.player_ledger l
+   where l.user_id = v_uid and l.kind = 'farm' and l.intent = 'farm_harvest' and l.at >= public.hr_utc_day_start(now());
+  if v_day_xp + v_xp > c_day_trade_xp then
+    return public.hr_note_rejection('farm_harvest', p_slot, jsonb_build_object('ok', false, 'error', 'day_budget', 'detail',
+      jsonb_build_object('dim', 'trade_xp', 'used', v_day_xp, 'add', v_xp, 'limit', c_day_trade_xp, 'day', public.hr_utc_day_key(now()))));
   end if;
 
   insert into public.player_inventory as inv (user_id, slot, item_id, qty)
@@ -3515,6 +3548,43 @@ AS $function$
     'melee','ranged','magic','defense','inner_flame','stonemason','bountyHunter'
   ]
 $function$;
+
+
+-- THE LEDGER'S NAME FOR A JOB'S GOLD. 2027-02-19-bench-tax.sql files every `craft` row's gold as bench_tax ("a bench run has no other gold
+-- move"). No window moves gold now (§2), so the craft rows with gold are a refine or make job's fee and its refund (1073), filed under a tax
+-- that is gone while a gather job's are filed town_work. The line leaves; one job, one name. The rows of the old tax keep theirs.
+create or replace function public.hr_gold_kind(p_kind text, p_intent text, p_session uuid)
+returns text language plpgsql immutable set search_path = public as $function$
+-- PLAN-CACHE (2027-02-11-settle-plan-cache-2.generated.sql): the SQL body below, planned once per backend.
+-- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): the bench tax's line is out; a job's fee and refund file as town_work, gather, refine and make alike.
+#variable_conflict use_column
+begin
+  return (select hr_q.v from (
+
+  select case
+    when p_intent like 'tally\_pay:%' then 'tally'
+    when p_intent = 'supply_buy' then 'hunt_supply'
+    when p_intent in ('vendor_cover', 'loot_sell') then 'hunt_sale'
+    when p_session is not null then 'hunt_loot'
+    when p_kind = 'wallet' then 'fold'
+    when p_kind = 'hero_slot' then 'hero_slot'
+    when p_intent like 'stamina\_refill:%' then 'stamina'
+    when p_intent like 'blessing\_buy:%' then 'blessing'
+    when p_intent like 'hero\_rename:%' then 'rename'
+    when p_intent like 'storage\_chest:%' then 'storage'
+    when p_kind = 'farm' or p_intent like 'farm\_%' then 'farm'
+    when p_intent like 'vendor\_sell%' then 'vendor_sale'
+    when p_kind = 'shop' then 'shop'
+    when p_intent = 'create_character' then 'start_kit'
+    when p_kind = 'clan' then 'clan'
+    when p_kind = 'trade' then 'trade'
+    when p_kind = 'trait' then 'trait'
+    when p_kind in ('accrue', 'worker', 'gather', 'craft', 'combat', 'farm') then 'town_work'
+    else 'other' end
+  ) as hr_q(v) limit 1);
+end
+$function$;
+revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, authenticated, service_role;
 
 
 -- ── §6 THE OLD TRADES' SKILL ROWS, JOURNALLED, AND THE POINTERS (nothing converts: 09 4.11 row 1, 4.12 server row) ─────────────

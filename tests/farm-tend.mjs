@@ -27,7 +27,7 @@
 //   FT-5 THE CHOSEN CROP: an empty plot, "Plant with: Turnip": the server's compact bill for it, then one press plants it.
 //   FT-6 FORGED: a crop above the hero's Farming, an unknown crop, a negative price: refused, nothing moves; ANOTHER
 //        account's press leaves this field byte-identical.
-//   FT-7 THE WORDS: each seed row says what its crop makes (Turnip Juice's mana, Moonbloom's elixir), from the data.
+//   FT-7 THE WORDS: each seed row says what a Cooking job makes of its crop (Turnip Juice's mana), and nothing where no job takes it.
 //   FT-8 THE ACL: authenticated only, the plan and the view the owner's; on hr_client_rpc_baseline.
 //   FT-9 A SECOND APPLY IS A NO-OP: the schema fingerprint, the three bodies, the section and the baseline row.
 // ════════════════════════════════════════════════════════════════════════
@@ -264,9 +264,17 @@ async function run(mutant) {
 
     // ── FT-7 ──
     const turnipMakes = WT.cropMakes('turnip');
-    const moonMakes = WT.cropMakes('moonbloom');
-    ok(/^Makes Turnip Juice \(\+\d+ mana\)$/.test(turnipMakes) && /^Cooked into Moonbloom Elixir/.test(moonMakes),
-      'FT-7 the seed rows read ' + JSON.stringify([turnipMakes, moonMakes]));
+    ok(/^Makes Turnip Juice \(\+\d+ mana\)$/.test(turnipMakes), 'FT-7 the turnip row reads ' + JSON.stringify(turnipMakes));
+    /* EVERY CROP, from the job recipes (09-crafting 4.17: a good is made by a job): one a Cooking job takes names what it makes, one no job takes
+       (Moonbloom until band 6's drink) promises nothing */
+    const { jobRecipes } = await import('../src/core/trades.js');
+    const { CROPS } = await import('../src/data/gathering.js');
+    const cooked = jobRecipes().filter((j) => j.trade === 'cooking');
+    const wrong = Object.keys(CROPS).filter((id) => {
+      const said = WT.cropMakes(id), jobs = cooked.filter((j) => j.inputs[CROPS[id].prod]);
+      return jobs.length ? !/^(Makes|Cooked into) /.test(said) : said !== '';
+    });
+    ok(!wrong.length && Object.keys(CROPS).some((id) => WT.cropMakes(id) === ''), 'FT-7 the seed rows of ' + wrong.join(', ') + ' do not say what a Cooking job makes of the crop: ' + JSON.stringify(wrong.map((id) => WT.cropMakes(id))));
 
     // ── FT-8 ──
     const acl = (await q(`select has_function_privilege('anon', 'public.hr_farm_tend(integer,text,bigint,uuid)', 'execute') a,

@@ -833,16 +833,6 @@
   .hw-skill-glyph, .hw-skill-name, .hw-skill-bar, .hw-skill-xp, .hw-skill-lv, .hw-skill-next, .hw-skill-all { grid-area: auto; }
   .hw-skill-top, .hw-skill-bar, .hw-skill-all { grid-column: 1 / -1; }
   .hw-skill-mid { display: contents; }
-  /* THE TRADES FIT THE SHEET WHOLE (AW-17, measured with the shipped faces: nine trades in two columns stood 21 px over it): the bar shares the
-     name's line, the XP and the unlock the next one. */
-  .hw-trades .hw-skill { grid-template-columns: 18px max-content minmax(16px, 1fr) auto; grid-template-areas: "glyph name bar lv" "xp xp next next"; row-gap: 0; }
-  .hw-trades .hw-skill-top { display: contents; }
-  .hw-trades .hw-skill-glyph { grid-area: glyph; }
-  .hw-trades .hw-skill-name { grid-area: name; }
-  .hw-trades .hw-skill-bar { grid-area: bar; }
-  .hw-trades .hw-skill-lv { grid-area: lv; }
-  .hw-trades .hw-skill-xp { grid-area: xp; }
-  .hw-trades :is(.hw-skill-next, .hw-skill-all) { grid-area: next; }
   .hw-mi { min-height: 40px; }
   /* THE TOOLTIP ON A SHORT SCREEN (QA 10-24: an iron helm's was 411 px on a 390 px screen, its foot cut off): it
      runs wide, in two columns, and never past the screen's height. */

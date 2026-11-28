@@ -567,7 +567,10 @@ async function checks(overrides, shots, opts) {
 
     { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
-      const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now); };
+      const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now);
+        /* a Jobs list as long as the server's, so it scrolls and the sheet is trimmed to a whole row before the tab is pressed */
+        const [job] = e.trade_jobs.recipes;
+        e.trade_jobs.recipes = Array.from({ length: 40 }, (_, k) => Object.assign({}, job, { id: 'meal_x' + k, quote: { ok: false, error: 'rung_locked', level: 1, need: 11 } })); };
       /* (the shipped faces: the stand-in ones are no player's, and nine trades stood 21 px over the sheet on the real ones while this rule was green) */
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
@@ -604,9 +607,13 @@ async function checks(overrides, shots, opts) {
         for (const [key, id] of [['g', 'skills-trade']]) {
           if (!(await openWin(page, key, id))) { fails.push('AW-17 ' + id + ' did not open'); continue; }
           await page.waitForTimeout(300);
+          await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-job').length === 40);
+          await page.waitForTimeout(400);
+          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hs-win-body').hasAttribute('data-hs-trim'));
+          if (!trimmed) fails.push('AW-17 the long Jobs list trims nothing: the case proves nothing');
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
           await page.evaluate(() => document.fonts.ready.then(() => true));
-          await page.waitForTimeout(150);
+          await page.waitForTimeout(500);
           const face = await page.evaluate(() => { const f = Array.from(document.fonts).filter((x) => x.family.replace(/["']/g, '') === 'Alegreya Sans' && x.status === 'loaded'); return f.length; });
           if (!face) fails.push('AW-17 the shipped face is not the one drawn: the rule measures nothing a player sees');
           const tiny = await page.evaluate((w) => Array.from(document.querySelectorAll('[data-hs-win="' + w + '"] .hw-trades *')).filter((e) => e.getClientRects().length && e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length, id);
@@ -628,7 +635,19 @@ const MUTANTS = [
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   /* AW-22 the Jobs list in the page */
   ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],
-  ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '|| poor || !!job || off || sc.pending', '|| poor || off || sc.pending'],
+  ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],
+  ['AW-22 a Start the purse can\'t pay is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && ', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && '],
+  ['AW-22 a shut row\'s Start is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && ', 'const startable = (r, v) => !!r.quote && '],
+  ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', "    if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }", '    if (!r || !r.quote) return true;'],
+  ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', " : poor ? feeShort(cs, q.fee)\n", '\n'],
+  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = shortOf(r, v.held);', '  const short = null;'],
+  ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],
+  ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "v.why || (list.off && !list.loading ? t(list.why === 'rate_limited' ? 'work.jobs_fast' : 'work.jobs_lost') : '')", 'v.why'],
+  ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
+  ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
+  ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }', 'settleSpentBench(p, fuelSpentAtMs(p)); }'],
+  ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'list.rows.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
@@ -640,13 +659,60 @@ const MUTANTS = [
   /* AW-J1 pure: `jobs:` mutants are judged by jobsRules on a temp copy of src (tickerMutant) */
   ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade)) continue;"],
   ['jobs: a refusal reads as a quote', 'src/session/job-quotes.js', '  if (q.ok === true) {', '  if (q.ok !== undefined) {'],
-  ['jobs: a list not answered reads as an empty one', 'src/session/job-quotes.js', ': { loading: true, off: true, rows: []', ': { loading: false, off: true, rows: []'],
-  ['jobs: the last job stays blank', 'src/session/job-quotes.js', 'last: lastOf(b.last), stock', 'last: null, stock'],
-  ['jobs: the version is not watched', 'src/session/job-quotes.js', ' || (!job && versionOf(cs) !== h.version)', ''],
-  ['jobs: a job that ended asks nothing', 'src/session/job-quotes.js', '!h.list || ended ||', '!h.list ||'],
+  ['jobs: a list not answered reads as an empty one', 'src/session/job-quotes.js', ': { loading: !(h && h.off), off: true,', ': { loading: false, off: true,'],
+  ['jobs: the last job stays blank', 'src/session/job-quotes.js', 'last: lastOf(b.last, rows), stock', 'last: null, stock'],
+  ['jobs: the version is not watched', 'src/session/job-quotes.js', 'h.again || newer || ', 'h.again || '],
+  ['jobs: a job that ended asks nothing', 'src/session/job-quotes.js', 'const ended = h.hadJob && !job;', 'const ended = false;'],
   ['jobs: a job started and stopped between two reads is missed', 'src/session/job-quotes.js', '  if (job) h.hadJob = true;\n', ''],
   ['jobs: past midnight the day stays', 'src/session/job-quotes.js', ' || (h.until !== null && Number.isFinite(srv) && srv >= h.until)', ''],
-  ['jobs: rate_limited leaves Start on', 'src/session/job-quotes.js', '    h.off = !b;', '    h.off = false;'],
+  ['jobs: rate_limited leaves Start on', 'src/session/job-quotes.js', "      h.off = true;\n      h.why = ans", "      h.why = ans"],
+  ['jobs: a refused ask is never asked again', 'src/session/job-quotes.js', '!h.list || h.off || h.again', '!h.list || h.again'],
+  ['jobs: a refused ask waits as long as the server\'s limit on every slip', 'src/session/job-quotes.js', "h.off ? (h.why === 'rate_limited' ? WAIT_MS : ASK_EVERY_MS)", 'h.off ? WAIT_MS'],
+  ['jobs: a hung ask holds the list for good', 'src/session/job-quotes.js', "  if (!h.out || nowOf(cs) - h.askedAt < LOST_MS) return;", '  if (true) return;'],
+  ['jobs: a late answer takes the newer list\'s place', 'src/session/job-quotes.js', 'if (b && seq > h.took && !(', 'if (b && !('],
+  ['jobs: an older version\'s answer takes the list\'s place', 'src/session/job-quotes.js', ' && !(h.version !== null && version !== null && version < h.version)) {', ') {'],
+  ['jobs: the purse and the Storage are not watched', 'src/session/job-quotes.js', '!(can && h.moved !== movedOf(cs, h.items))', 'true'],
+  ['jobs: every Storage move asks', 'src/session/job-quotes.js', '(bankOf(cs) || []).filter((r) => items.has(r.id))', '(bankOf(cs) || [])'],
+  ['jobs: a hunting hero asks with every settle', 'src/session/trade-sections.js', 'return !openJobOf(cs) && !out && !(', 'return !openJobOf(cs) && !('],
+  ['jobs: a record behind the quotes asks for the quotes again', 'src/session/job-quotes.js', '(h.version === null || v > h.version);', 'v !== h.version;'],
+  ['jobs: a record behind the quotes is never read', 'src/session/job-quotes.js', "{ h.behind = h.version; cs.load(); }", '{ h.behind = h.version; }'],
+  ['jobs: an ask out before the press takes its quote back', 'src/session/job-quotes.js', '  h.took = ++h.seq;\n', ''],
+  ['jobs: the ask a press overtook is never asked again', 'src/session/job-quotes.js', '  h.again = h.again || !!h.out;\n', ''],
+  ['jobs: a refused start names no verb', 'src/session/trade-intents.js', 'Object.assign(refusalOf(ans || {}), { verb, body: b })', 'Object.assign(refusalOf(ans || {}), { body: b })'],
+  /* AW-J2 (jobWordRules), judged the same way */
+  ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
+  ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
+  ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (false) return'],
+  ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (m) return'],
+  ['jobs: Burn is open for a hero at work', 'src/shell/windows/inventory/bury.js', '  if (job) return job;\n', ''],
+  ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
+  ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', 'const job = buryingOf(cs) ? null : openJobOf(cs);', 'const job = null;'],
+  ['jobs: a start is open while hunting', 'src/shell/job-words.js', "  if (h && !h.ended) return busyWords(cs, t('work.block_hunt'));\n", ''],
+  ['jobs: a start is open while fueling', 'src/shell/job-words.js', "  if (fuelRunOf(cs)) return t('work.block_fuel');\n", ''],
+  ['jobs: HRJ01 is a raw http line', 'src/session/server.js', "  if (body.code === JOB_OPEN_CODE) return 'trade_job_open';\n", ''],
+  ['jobs: HRJ01 re-reads nothing', 'src/session/refusal.js', '  if (ans.body.code === JOB_OPEN_CODE) return true;\n', ''],
+  ['jobs: a busy start says Still saving', 'src/shell/job-words.js', "  if (r.error === 'busy') return", '  if (false) return'],
+  ['jobs: a job\'s refusal is nobody\'s', 'src/shell/intent-words.js', '  if (job) return job;\n', ''],
+  ['jobs: a collect the sweep made first is an error', 'src/shell/job-words.js', "r.error === 'no_job' ? t('work.job_gone') : null", 'null'],
+  ['jobs: a locked row forgets the Level now', 'src/shell/job-words.js', '(Number.isInteger(have) ? ', '(false ? '],
+  ['jobs: insufficient_gold prints only a price', 'src/shell/job-words.js', "  return purse !== null && fee > purse ? ", '  return false ? '],
+  ['jobs: a day used up says not open', 'src/shell/job-words.js', "  if (q.error === 'work_cap') return t('work.job_day_used');\n", ''],
+  ['jobs: a band names the wrong ground', 'src/shell/job-words.js', 'BANDS.find((x) => x.band >= band)', 'BANDS.find((x) => x.band < band)'],
+  ['jobs: a short row names a material it holds', 'src/shell/job-words.js', '    if (have < n) return', '    if (true) return'],
+  ['jobs: a short row says no place', 'src/shell/job-words.js', 'places: wherePlaces(id).slice(0, 1)', 'places: []'],
+  ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],
+  ['jobs: a job is read before its end', 'src/session/town-poll.js', ' || serverNow < job.endsAt + JOB_SLACK_MS) return false;', ') return false;'],
+  ['jobs: an ended job is read four times a second', 'src/session/town-poll.js', 'if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', 'if (a.busy) return false;'],
+  ['jobs: a job stopped early reads as done', 'src/shell/town-news.js', ' || !Number.isFinite(now) || now < saw.endsAt) return null;', ') return null;'],
+  ['jobs: another job\'s result is told', 'src/shell/town-news.js', 'const r = last && last.id === saw.id ? last : null,', 'const r = null,'],
+  ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', "  if (job) return Number.isFinite(clock)", '  if (false) return Number.isFinite(clock)'],
+  ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', 'return !job || job.id !== id || now < job.endsAt; }', 'return true; }'],
+  ['jobs: the away line says no result', 'src/shell/away-work.js', 'const result = !still && last && last.id === id ? last : null;', 'const result = null;'],
+  ['jobs: a sale of bones reads as burned', 'src/shell/town-news.js', "const said = end && end.done > 0 ? ", "const said = true ? t('work.done_fuel', { name, count: '5', item: 'Bones' }) : end && end.done > 0 ? "],
+  ['jobs: an old counted run is this one\'s', 'src/session/hearth-sections.js', 'return Number.isFinite(at) && Number.isFinite(since) && at < since ? null : ', 'return '],
+  ['jobs: a run stopped with fuel left reads as burned up', 'src/shell/town-news.js', '  if (!counted && ((heldOf(cs) || {})[row.item] || 0) >= row.need) return null;\n', ''],
+  ['jobs: a Stop says 0 burned', 'src/shell/windows/inventory/bury.js', "    if (!burned) return t('work.job_stopped');\n", ''],
+  ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { tradeLevelOf }", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { tradeLevelOf }"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
   ['jobs: a counted fuel run says the stock', 'src/session/hearth-sections.js', '  return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;', '  return null;'],
@@ -666,7 +732,7 @@ const COMPANION = {};
 const GUARD = 'tests/alpha-windows-work.mjs';
 /* A mutant whose name starts so is judged by that pure rule function on a planted copy of src (tickerMutant), never the page. */
 const JUDGES = {
-  'jobs:': (over) => tickerMutant(over, jobsRules),
+  'jobs:': (over) => tickerMutant(over, async (base) => (await jobsRules(base)).concat(await jobWordRules(base))),
 };
 
 async function main() {

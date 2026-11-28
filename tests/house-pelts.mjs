@@ -387,8 +387,9 @@ async function wordsFails(root, fill = false) {
   }
   const shortSilk = costLines({ gold: 1, items: [{ id: 'silk_thread', qty: 8 }] }, 9, [], []).lines.find((l) => l.key === 'silk_thread');
   if (!/Dropped by .* at Mill Cellar/.test(shortSilk.where)) out.push('the House\'s short Silk Thread names no source: ' + shortSilk.where);
-  const shortBeam = costLines({ gold: 1, items: [{ id: 'timber_beam', qty: 6 }] }, 9, [], []).lines.find((l) => l.key === 'timber_beam');
-  if (!/Made with Crafting \d+/.test(shortBeam.where) || /Treant/.test(shortBeam.where)) out.push('the House\'s short Timber Beam reads: ' + shortBeam.where);
+  /* a made good names the job that makes it and the trade Level that opens it (09-crafting 4.17), never a creature no ground spawns */
+  const shortPlank = costLines({ gold: 1, items: [{ id: 'oak_plank', qty: 6 }] }, 9, [], []).lines.find((l) => l.key === 'oak_plank');
+  if (!/^Made with Woodcrafting \d+$/.test(shortPlank.where)) out.push('the House\'s short Oak Plank reads: ' + shortPlank.where);
   /* The Drops list names materials, with the engine's own chance. */
   const thicket = F.materialsOf('meadowbrook_thicket');
   const wolfRow = thicket.find((x) => x.id === 'wolf_pelt');

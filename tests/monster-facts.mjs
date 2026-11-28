@@ -241,14 +241,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(300);
           await page.screenshot({ path: join(shots, 'monster-facts-desktop-drops-1440x900.png') });
         }
-        /* MF-4: Wolf Pelt is spent at a bench and in the House; its first use opens the bench window */
+        /* MF-4: the Bones feed a job (09-crafting 4.17: the Work window's Jobs list), the Wolf Pelt the House; each use is a link that opens its window */
         const use = got ? got.uses.wolf_pelt || '' : '';
         if (!use || !/\.$/.test(use)) fails.push('MF-4 the Wolf Pelt does not say what it is for: ' + JSON.stringify(use));
-        const link = W + ' .mf-drop[data-item="wolf_pelt"] .hs-goto';
-        if (!(await page.evaluate((q) => !!document.querySelector(q), link))) fails.push('MF-4 the Wolf Pelt\'s use is not a link');
-        else {
+        for (const [item, name, win] of [['bones', 'Bones', 'skills-trade'], ['wolf_pelt', 'Wolf Pelt', 'house']]) {
+          const link = W + ' .mf-drop[data-item="' + item + '"] .hs-goto';
+          if (!(await page.evaluate((q) => !!document.querySelector(q), link))) { fails.push('MF-4 the ' + name + '\'s use is not a link'); continue; }
           await page.click(link);
-          if (!(await wait(page, () => document.querySelector('[data-hs-win="skills-trade"]'), null, 8000))) fails.push('MF-4 the Wolf Pelt\'s use link did not open the bench window');
+          if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]'), win, 8000))) fails.push('MF-4 the ' + name + '\'s use link did not open the ' + win + ' window');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
         }

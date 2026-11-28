@@ -14,7 +14,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
+import { goldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { TRADES } from '../../data/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
@@ -24,6 +25,8 @@ import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 
+/* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
+const OPENED = new WeakSet();
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 
 /** The pane's skeleton (inside the Work window, under the bought work). */
@@ -54,21 +57,24 @@ function shutWords(r) {
   if (q.error === 'band_locked') return t('work.job_band');
   if (q.error === 'short_inputs') return t('work.job_short');
   if (q.error === 'work_cap') return t('work.job_day_used');
+  /* the purse can't pay it: its fee, and no press (the server's row, or the open quote over the purse: patchRow) */
+  if (q.fee !== null && q.fee > 0) return q.count ? t('work.job_quote', { count: whole(q.count), fee: gold(q.fee), hours: '' }).replace(/[\s·]+$/, '') : gold(q.fee);
   return t('work.job_shut');
 }
 
-function patchRow(li, r, sc, job, now) {
+function patchRow(li, r, sc, job, off, purse) {
   text(li.querySelector('.hw-job-name'), r.name);
   const ins = Object.entries(r.inputs).map(([id, n]) => whole(n) + ' ' + itemNameFor(id, n));
   text(li.querySelector('.hw-job-inputs'), ins.length ? t('work.job_inputs', { list: listWords(ins) }) : '');
   const q = r.quote;
-  const hours = q && q.ok && q.endsAt !== null ? hoursWords(Math.max(0, q.endsAt - now)) : '';
+  const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
+  const poor = !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
   text(li.querySelector('.hw-job-quote'), q && q.ok
-    ? t(q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free', { count: whole(q.count), fee: gold(q.fee), hours })
+    ? t(q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free', { count: whole(q.count), fee: gold(q.fee), hours }) + (poor ? ' · ' + t('jewel.gold_short', { gold: gold(q.fee - purse) }) : '')
     : q ? shutWords(r) : t('share.state_unread'));
-  prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !(q && q.ok) || !!job || sc.pending);
-  cls(li, 'is-off', !(q && q.ok));
-  cls(li, 'is-locked', !(q && q.ok));
+  prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !(q && q.ok) || poor || !!job || off || sc.pending);
+  cls(li, 'is-off', !(q && q.ok) || poor);
+  cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
   cls(li, 'is-on', !!job && job.recipe === r.id);
   cls(li.querySelector('.hw-work-lv'), 'is-short', !!q && q.error === 'rung_locked');
@@ -82,6 +88,8 @@ export function patchJobsPane(root, ctx, sc) {
   const s = tradeJobsOf(cs);
   attr(pane, 'hidden', s ? null : '');
   if (!s) return;
+  askJobQuotes(ctx.account, cs, !OPENED.has(pane), () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
+  OPENED.add(pane);
   /* the countdown runs on the server's clock (the session's offset), never this machine's: display only */
   const srv = serverNowOf(cs);
   const now = Number.isFinite(srv) ? srv : Date.now();
@@ -93,11 +101,11 @@ export function patchJobsPane(root, ctx, sc) {
     : t('work.job_now', { name: job.name, count: whole(job.count), left: hoursWords(Math.max(0, job.endsAt - now)) }));
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
-  const last = s.last;
+  const list = jobListOf(cs);
+  const last = list.last;
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];
   if (last && last.fine) made.push(t('work.job_last_fine', { n: whole(last.fine) }));
   if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
-  const list = jobListOf(ctx.account, cs);
   const lastRecipe = last ? list.rows.find((r) => r.id === last.recipe) : null;
   text(pane.querySelector('.hw-jobs-last'), !last || job ? '' : t('work.job_last', { made: made.join(', '),
     name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
@@ -105,13 +113,14 @@ export function patchJobsPane(root, ctx, sc) {
   /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut
      imbuements and its Cook Shrimp sat below the fold): the jobs the server quotes open, then the shut ones, each by the Level that
      opens it, the server's order kept between equals. Display order only: every row and number is the server's. */
-  const open = (r) => (r.quote && r.quote.ok ? 1 : 0);
+  const purse = goldOf(cs);
+  const open = (r) => (r.quote && r.quote.ok && !(purse !== null && r.quote.fee > purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const order = list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
   rows(pane.querySelector('.hw-jobs-rows'), order, {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, rowHtml(ctx.glyphs, r)),
-    patch: (li, r) => patchRow(li, r, sc, job, now),
+    patch: (li, r) => patchRow(li, r, sc, job, list.off, purse),
   });
 }
 
@@ -121,7 +130,7 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   const s = tradeJobsOf(cs);
   if (!s) return true;
   if (action === 'work-go') {
-    const r = jobListOf(ctx.account, cs).rows.find((x) => x.id === el.getAttribute('data-id'));
+    const list = jobListOf(cs), r = list.off ? null : list.rows.find((x) => x.id === el.getAttribute('data-id'));
     if (!r || !r.quote || !r.quote.ok || s.job) return true;
     runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
     return true;

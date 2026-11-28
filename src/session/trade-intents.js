@@ -13,13 +13,16 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { newIdem } from './catch-up.js';
+import { replaceQuote } from './job-quotes.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-async function press(cs, send) {
+async function press(cs, send, recipe) {
   const ans = await send();
   const b = ans && isObj(ans.body) ? ans.body : {};
   if (!(ans && ans.ok && b.ok === true)) {
+    /* a refusal that priced the job again carries that row's quote: it is on screen before the words are, so the next press sends the server's */
+    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);
     await afterRefusal(cs, ans);
     return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', body: b };
   }
@@ -35,7 +38,7 @@ export function startTradeJob(account, cs, recipe, count, fee) {
   if (!ready(account, cs) || typeof recipe !== 'string' || !RECIPE.test(recipe) || !Number.isSafeInteger(count) || count < 1
       || !Number.isSafeInteger(fee) || fee < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'trade_job', () => press(cs, () => account.server.rpc('hr_trade_job_start',
-    { p_slot: cs.slot, p_recipe: recipe, p_count: count, p_fee: fee, p_idem: newIdem() })));
+    { p_slot: cs.slot, p_recipe: recipe, p_count: count, p_fee: fee, p_idem: newIdem() }), recipe));
 }
 
 /** Collect the hero's finished job (early false), or stop it now (early true). */

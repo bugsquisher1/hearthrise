@@ -38,7 +38,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { ROOT, tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
 import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
 
 /* AW-J1 PURE: the Work window's readers over the src at `base` (a temp copy of src a `jobs:` mutant was planted into, JUDGES below). */
@@ -60,17 +60,59 @@ async function jobsRules(base) {
   const sec = tradeJobsFixture(now, { smithing: 5 });
   sec.recipes.push({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 1, tin_ore: 1 }, quote: { ok: false, error: 'short_inputs' } },
     { id: 'Bad Id', name: 'x', trade: 'smithing', face: 'bronze_bar', quote: { ok: true, count: 1, fee: 0 } }, { id: 'no_face', name: 'x', trade: 'smithing', quote: { ok: true, count: 1, fee: 0 } });
-  const s = TS.tradeJobsOf(at({ trade_jobs: sec })), list = JQ.jobListOf(null, at({ trade_jobs: sec }));
-  if (!s || s.trades.smithing.level !== 5 || list.loading || list.rows.map((r) => r.id).join() !== 'meal_b0,bar_b0') fails.push('AW-J1 the Jobs list reads ' + JSON.stringify([s && s.trades, list]));
+  /* THE ONE READ (hr_trade_job_quotes): the section is { trades, job }, the rows, the last job and the stock are the read's */
+  const lean = { trades: sec.trades, job: null };
+  sec.last = { id: 'x', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: now, result: { end: 'early', attempts: 2, plain: 2, xp: 1440 } };
+  sec.stock = { iron_bar: { fine: 3, master: 1 } };
+  const seen = { asks: [], answer: () => ({ ok: true, body: quotesAnswer(sec, now, 7) }) };
+  const heroOf = (slot = 0) => ({ slot, status: 'live', clock: 0, sections: { trade_jobs: lean }, record: { version: 7 }, now() { return this.clock; }, serverNow() { return Date.parse(now) + this.clock; }, read(k) { return this.sections[k]; }, load: async () => {}, resync: async () => {} });
+  const account = { server: { rpc: async (name, args) => { seen.asks.push([name, args]); return seen.answer(name, args); } } };
+  const ask = async (cs, opened) => { const went = JQ.askJobQuotes(account, cs, opened); await new Promise((r) => setTimeout(r, 0)); return went; };
+  const cs = heroOf();
+  const s = TS.tradeJobsOf(cs);
+  if (!s || s.trades.smithing.level !== 5) fails.push('AW-J1 the lean section reads ' + JSON.stringify(s));
+  if (!JQ.jobListOf(cs).loading || JQ.jobListOf(cs).rows.length) fails.push('AW-J1 a list not asked for yet reads ' + JSON.stringify(JQ.jobListOf(cs)));
+  const went = await ask(cs, true), list = JQ.jobListOf(cs);
+  if (!went || JSON.stringify(seen.asks) !== '[["hr_trade_job_quotes",{"p_slot":0}]]') fails.push('AW-J1 the read asked ' + JSON.stringify(seen.asks));
+  if (list.loading || list.off || list.rows.map((r) => r.id).join() !== 'meal_b0,bar_b0') fails.push('AW-J1 the Jobs list reads ' + JSON.stringify(list));
+  if (!list.last || list.last.plain !== 2 || list.last.xp !== 1440 || !list.stock.iron_bar || list.stock.iron_bar.fine !== 3) fails.push('AW-J1 the last job and the stock read ' + JSON.stringify([list.last, list.stock]));
   const [open, shut] = list.rows;
-  if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || !Number.isFinite(open.quote.endsAt) || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
+  if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || open.quote.lenMs !== 4 * 3600000 || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
     fails.push('AW-J1 the quotes read ' + JSON.stringify([open && open.quote, shut && shut.quote]));
-  /* ONE READER, WITH A LOADING STATE (09 4.17: the quotes leave the envelope): with no list sent it is loading and shows no row, the section's
-     Levels and job still read, and a row whose quote has not arrived has none (nothing here works one out) */
-  const bare = { trades: sec.trades, job: null, last: null, stock: {} };
-  const waiting = JQ.jobListOf(null, at({ trade_jobs: bare })), half = JQ.jobListOf(null, at({ trade_jobs: { ...bare, recipes: [{ ...sec.recipes[0], quote: undefined }] } }));
-  if (!waiting.loading || waiting.rows.length || !TS.tradeJobsOf(at({ trade_jobs: bare })) || half.loading || half.rows.length !== 1 || half.rows[0].quote !== null)
-    fails.push('AW-J1 with the quotes on their way the list reads ' + JSON.stringify([waiting, half]));
+  if (!JQ.jobListOf(heroOf(1)).loading) fails.push('AW-J1 another hero reads this one\'s quotes');
+  /* WHEN IT READS AGAIN: not while nothing moved; a version that moved; never for a version while a job runs; the job ended; past until; never two in ASK_EVERY_MS */
+  const reads = [];
+  cs.clock = 10000; reads.push(await ask(cs));
+  cs.record.version = 8; reads.push(await ask(cs)); reads.push(await ask(cs));
+  cs.sections.trade_jobs = { ...lean, job: { id: 'j' } }; cs.clock = 20000; reads.push(await ask(cs, true));
+  cs.clock = 30000; cs.record.version = 9; reads.push(await ask(cs));
+  cs.sections.trade_jobs = lean; cs.record.version = 7; cs.clock = 40000; reads.push(await ask(cs));
+  seen.answer = () => ({ ok: true, body: quotesAnswer(sec, now, 7) }); cs.clock = 50000; await ask(cs, true);
+  cs.clock = 60000; reads.push(await ask(cs)); cs.clock = 13 * 3600000; reads.push(await ask(cs));
+  if (reads.join() !== 'false,true,false,true,false,true,false,true') fails.push('AW-J1 the reads asked again: ' + reads.join());
+  /* a job started and stopped between two reads: its end asks at once, though nothing else moved */
+  cs.clock += 10000; await ask(cs, true);
+  cs.sections.trade_jobs = { ...lean, job: { id: 'k' } }; await ask(cs);
+  cs.sections.trade_jobs = lean;
+  if (!(await ask(cs))) fails.push('AW-J1 a job that came and went between two reads asked nothing');
+  /* rate_limited keeps the list with Start off, and waits */
+  seen.answer = () => ({ ok: true, body: { ok: false, error: 'rate_limited' } });
+  cs.clock += 10000; await ask(cs, true);
+  const held = JQ.jobListOf(cs); cs.clock += 5000;
+  if (!held.off || held.rows.length !== 2 || await ask(cs, true)) fails.push('AW-J1 after rate_limited the list reads ' + JSON.stringify([held.off, held.rows.length]));
+  /* A REFUSED START'S OWN QUOTE takes the row's place, whole, before the refusal is re-read */
+  const TI = await imp('src/session/trade-intents.js');
+  let shown = null;
+  cs.resync = async () => { shown = JQ.jobListOf(cs).rows[0].quote; };
+  seen.answer = () => ({ ok: true, body: { ok: false, error: 'quote_changed', quote: { ok: true, count: 4, count_cap: 9, level: 1, fee: 77, spent_ms: 600000, ends_at: now } } });
+  const no = await TI.startTradeJob(account, cs, 'meal_b0', 10, 0);
+  const fresh = JQ.jobListOf(cs).rows[0].quote;
+  if (no.ok || !fresh || fresh.count !== 4 || fresh.fee !== 77 || fresh.lenMs !== 600000 || !shown || shown.fee !== 77) fails.push('AW-J1 after a refused start the row reads ' + JSON.stringify([fresh, shown]));
+  /* a row the purse can't pay keeps its fee */
+  seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [{ ...sec.recipes[0], quote: { ok: false, error: 'insufficient_gold', fee: 12882, count: 114 } }] }, now, 9) });
+  const poor = heroOf(2); await ask(poor, true);
+  const pq = JQ.jobListOf(poor).rows[0].quote;
+  if (pq.ok || pq.fee !== 12882 || pq.count !== 114) fails.push('AW-J1 a row over the purse reads ' + JSON.stringify(pq));
   if (TS.tradeJobsOf(at({})) !== null || TS.tradeJobsOf(at({ trade_jobs: null })) !== null) fails.push('AW-J1 a dark switch (no section) reads as a Jobs list');
   /* the coach: the company's trade XP and best Level are the section's, unknown while it is dark; a card's ring.job is the row's Start */
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
@@ -327,7 +369,7 @@ const MUTANTS = [
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   /* AW-22 the Jobs list in the page */
   ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],
-  ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', "prop(li.querySelector('[data-hs-act=\"work-go\"]'), 'disabled', !(q && q.ok) || !!job || sc.pending);", "prop(li.querySelector('[data-hs-act=\"work-go\"]'), 'disabled', !(q && q.ok) || sc.pending);"],
+  ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '|| poor || !!job || off || sc.pending', '|| poor || off || sc.pending'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'list.rows.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
@@ -339,8 +381,15 @@ const MUTANTS = [
   /* AW-J1 pure: `jobs:` mutants are judged by jobsRules on a temp copy of src (tickerMutant) */
   ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade)) continue;"],
   ['jobs: a refusal reads as a quote', 'src/session/job-quotes.js', '  if (q.ok === true) {', '  if (q.ok !== undefined) {'],
-  ['jobs: a list not sent reads as an empty one', 'src/session/job-quotes.js', '  if (!sent) return { loading: true, rows: [] };', '  if (!sent) return { loading: false, rows: [] };'],
-  ['jobs: a row with no quote yet is quoted here', 'src/session/job-quotes.js', '  if (!isObj(q)) return null;', '  if (!isObj(q)) return { ok: true, count: 1, fee: 0, endsAt: null };'],
+  ['jobs: a list not answered reads as an empty one', 'src/session/job-quotes.js', ': { loading: true, off: true, rows: []', ': { loading: false, off: true, rows: []'],
+  ['jobs: the last job stays blank', 'src/session/job-quotes.js', 'last: lastOf(b.last), stock', 'last: null, stock'],
+  ['jobs: the version is not watched', 'src/session/job-quotes.js', ' || (!job && versionOf(cs) !== h.version)', ''],
+  ['jobs: a job that ended asks nothing', 'src/session/job-quotes.js', '!h.list || ended ||', '!h.list ||'],
+  ['jobs: a job started and stopped between two reads is missed', 'src/session/job-quotes.js', '  if (job) h.hadJob = true;\n', ''],
+  ['jobs: past midnight the day stays', 'src/session/job-quotes.js', ' || (h.until !== null && Number.isFinite(srv) && srv >= h.until)', ''],
+  ['jobs: rate_limited leaves Start on', 'src/session/job-quotes.js', '    h.off = !b;', '    h.off = false;'],
+  ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
+  ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
   ['jobs: a counted fuel run says the stock', 'src/session/hearth-sections.js', '  return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;', '  return null;'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],

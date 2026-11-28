@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -104,6 +104,7 @@ async function stub(page, s) {
       return json(Object.assign({ accrued: true }, s.next()));
     }
     if (ITEM_RPCS.includes(name)) { await new Promise((ok) => setTimeout(ok, s.delayMs)); return json(s.reply); }
+    if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(s.quotesNo || quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): what was read and taught, a union of card ids, as the server keeps it */
     if (name === 'hr_account_coach') {

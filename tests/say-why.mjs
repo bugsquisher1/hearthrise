@@ -320,7 +320,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
-    { cond: '!(q && q.ok) || !!job || sc.pending', words: 'shutWords(r)', where: 'a job row\'s Start: its quote line says why it is shut (the trade Level, the band\'s depth record, the day used, the materials); while a job runs the line above names it' },
+    { cond: '!(q && q.ok) || poor || !!job || off || sc.pending', words: 'shutWords(r)', where: 'a job row\'s Start: its quote line says why it is shut (the trade Level, the band\'s depth record, the day used, the materials); while a job runs the line above names it' },
     { cond: '!done || sc.pending', words: "t('work.job_now'", where: 'the job line\'s Collect: off until the server\'s end, and the line says the time left' },
     { cond: '!job || done || sc.pending', words: "t('work.job_due'", where: 'the job line\'s Stop: off once the job is done, and the line says done (Collect lands it)' },
   ],

@@ -38,7 +38,7 @@ import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
@@ -114,6 +114,7 @@ async function stub(page, s) {
       if (no) return r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ ok: false, error: no }) });
       return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     }
+    if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
     if (s.rpcNo && s.rpcNo[name]) return json(s.rpcNo[name]);
     if (name === 'hr_blessing_buy') {
       await sleep(300);

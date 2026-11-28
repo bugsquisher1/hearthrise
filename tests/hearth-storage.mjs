@@ -32,6 +32,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 
 const FN = 'supabase/functions/hr-accrue';
 const idem = () => crypto.randomUUID();
@@ -59,6 +60,9 @@ const JS_MUTANTS = {
     find: "  return from && from.includes('storage') && bank && typeof bank === 'object' && !Array.isArray(bank) ? bank : null;", repl: '  return null;' },
 };
 const ALL = [...Object.keys(SQL_MUTANTS), ...Object.keys(JS_MUTANTS)];
+/* the arm each mutant must turn red */
+const RULE = { key_kept: 'HS-RACE', key_freed_for_all: 'HS-RACE', bag_only: 'HS-RACE', double_debit: 'HS-RACE', engine_bag_only: 'HS-RACE',
+  no_bag_cap: 'HS-FULL', over_cap_stuck: 'HS-FULL', cap_counted_late: 'HS-FULL', after_purse: 'HS-ORDER', replant_buys: 'HS-ORDER' };
 
 /* The edge, copied with the planted file: the working tree is never touched, and each copy is a fresh module graph. */
 const TEMP = [];
@@ -262,10 +266,12 @@ async function main() {
     if (clean.length) { for (const x of clean) console.log('  ✗ clean control RED: ' + x); return 1; }
     let bad = 0;
     for (const id of ALL) {
-      let p;
-      try { p = await play(id); } catch (e) { if (e.harness) throw e; p = ['threw: ' + String(e.message).split('\n')[0]]; }
-      if (/^threw: .*(syntax error|does not exist)/.test(p[0] || '')) { console.log('  ✗ BROKEN MUTANT ' + id + ': ' + p[0]); bad++; continue; }
-      if (p.length) console.log('  ✓ ' + id + ' — caught: ' + p[0].slice(0, 160)); else { console.log('  ✗ ' + id + ' — NOT caught (' + (SQL_MUTANTS[id] || JS_MUTANTS[id]).why + ')'); bad++; }
+      /* caught only by the arm that names the rule: a throw, or another arm's red, is no catch (tests/_mutant-verdict.mjs) */
+      const rule = RULE[id];
+      const v = await caseVerdict(async () => (await play(id)).filter((x) => x.startsWith(rule + ' ')), rule);
+      const miss = caseMiss(id + ': ' + (SQL_MUTANTS[id] || JS_MUTANTS[id]).why, rule, v);
+      console.log(miss ? '  ✗ ' + miss : '  ✓ ' + rule + ' goes red on ' + id + ': ' + v.why.slice(0, 150));
+      bad += miss ? 1 : 0;
     }
     console.log(bad ? `hearth-storage --mutate: ${bad} escaped` : `hearth-storage --mutate: ${ALL.length}/${ALL.length} mutants caught`);
     return bad ? 1 : 0;

@@ -36,6 +36,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 300);
 const U = '000000c0-0000-4000-a000-0000f1c00001';
@@ -476,18 +477,18 @@ async function main() {
       /* the control: the arm is green before its mutants, so a red is the mutant's */
       if (!green.has(arm)) { const c = await play(db, arm); green.set(arm, c.length === 0); if (c.length) console.log('✗ ' + arm + ' is red with no mutant: ' + c[0]); }
       if (!green.get(arm)) { bad++; continue; }
-      let after;
+      let v;
       if (fn) {
         const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [fn])).rows[0].d).replace(/\r/g, '');
         if (def.split(find).length !== 2) { bad++; console.log('✗ anchor not found once (' + (def.split(find).length - 1) + '): ' + arm + ': ' + name); continue; }
         await db.exec(def.replace(find, () => repl));
-        after = await play(db, arm);
+        v = await caseVerdict(() => play(db, arm), arm);
         await db.exec(def);
-      } else { await db.exec(find); after = await play(db, arm); await db.exec(repl); }
-      if (after.some((x) => /^threw: .*(syntax error|does not exist|ambiguous)/.test(x))) { bad++; console.log('✗ BROKEN MUTANT ' + arm + ': ' + name + ': ' + after[0]); continue; }
-      const caught = after.length > 0;
-      bad += caught ? 0 : 1;
-      console.log((caught ? '  caught  ' : '✗ SURVIVED ') + arm + ': ' + name + (caught ? ' (' + after[0].slice(0, 110) + ')' : ''));
+      } else { await db.exec(find); v = await caseVerdict(() => play(db, arm), arm); await db.exec(repl); }
+      /* a throw is HARNESS, never a catch (tests/_mutant-verdict.mjs) */
+      const miss = caseMiss(name, arm, v);
+      bad += miss ? 1 : 0;
+      console.log(miss ? '✗ ' + miss : '  caught  ' + arm + ': ' + name + ' (' + v.why.slice(0, 110) + ')');
     }
     console.log('farm-company --mutate: ' + (bad ? bad + ' failure(s)' : 'all ' + MUTANTS.length + ' caught'));
     process.exit(bad ? 1 : 0);

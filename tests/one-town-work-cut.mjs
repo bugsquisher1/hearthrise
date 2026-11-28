@@ -31,6 +31,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 
 const FILE = '1079-one-town-work-cut.sql';
 const TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').replace(/\r/g, '');
@@ -384,10 +385,10 @@ async function main() {
         if (m.text[0] && TEXT.split(m.text[0]).length < 2) { bad++; console.log('✗ anchor not found: ' + m.name); continue; }
         after = await play(db, m.arm, TEXT.replace(m.text[0], () => m.text[1]));
       }
-      if (after.some((x) => /^threw: .*(syntax error|does not exist)/.test(x))) { bad++; console.log('✗ BROKEN MUTANT ' + m.name + ': ' + after[0]); continue; }
-      const caught = after.length > 0;
-      bad += caught ? 0 : 1;
-      console.log((caught ? '  caught  ' : '✗ SURVIVED ') + m.arm + ': ' + m.name + (caught ? ' (' + after[0].slice(0, 90) + ')' : ''));
+      /* a throw is HARNESS, never a catch (tests/_mutant-verdict.mjs) */
+      const v = await caseVerdict(async () => after, m.arm), miss = caseMiss(m.name, m.arm, v);
+      bad += miss ? 1 : 0;
+      console.log(miss ? '✗ ' + miss : '  caught  ' + m.arm + ': ' + m.name + ' (' + v.why.slice(0, 90) + ')');
     }
     for (const [name, find, repl, want] of SELF) {
       let msg = null;

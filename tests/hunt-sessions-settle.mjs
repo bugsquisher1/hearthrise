@@ -5984,8 +5984,11 @@ const DB_MUTANTS = [
     find: '           active_left = v_left,\n', replace: '           active_left = null,\n' },
   { arm: 'RESUME', name: '[bench-resume] Enter remembers the run\'s count, not what the stock could make', fn: AL,
     find: 'coalesce(public.hr_bench_makes(p_user, p_slot, p_id), 100000)) as n', replace: '100000::bigint) as n' },
+  /* (re-aimed: 1079-one-town-work-cut.sql restated hr_bench_makes on the hearth's one fuel; the bag's half had no mutant of its own) */
   { arm: 'RESUME', name: '[bench-resume] the stock at Enter leaves Storage out', fn: BM,
-    find: "              + coalesce((select b.qty from public.account_bank b\n                           where b.user_id = p_user and b.item_id = i.key), 0))\n", replace: '              + 0)\n' },
+    find: '\n       + coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = f.fuel), 0)', replace: '' },
+  { arm: 'RESUME', name: '[bench-resume] the stock at Enter leaves the bag out', fn: BM,
+    find: 'coalesce((select v.qty from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and v.item_id = f.fuel), 0)', replace: '0::bigint' },
   /* (re-aimed: 2027-04-25-hunt-itinerary.sql restated the trigger; the CASE's last branch is the stopped bench's now) */
   { arm: 'RESUME', name: '[bench-resume] a bench that was not running at Enter keeps an old count', fn: LN,
     find: '      then public.hr_activity_left(old.user_id, old.slot, old.last_activity_kind, old.last_activity_id, old.last_activity_left) end;\n',

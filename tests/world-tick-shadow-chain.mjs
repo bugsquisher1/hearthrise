@@ -48,7 +48,6 @@
 
 import { readFile } from 'node:fs/promises';
 import { bootReplay, LAST_PATCHED } from './schema-replay.mjs';
-import { goldOf } from './_gold.mjs';
 import { applyShadowState, SHADOW_STATE_V } from '../supabase/functions/hr-accrue/tick-contract.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
@@ -105,13 +104,18 @@ async function fire(db, u, keys) {
   return rows[0].batch?.[0] ?? null;
 }
 
+/* THE VALUE MARKER IS AN ITEM, not gold (lane/bench-cut-guards): a town window moves no gold since 1079-one-town-work-cut.sql
+   (town_window_gold), so a gold marker would be refused for the wrong reason and every "paid nothing" arm below would pass on nothing.
+   A window pays `bones`; bonesOf is what a hero holds of them. */
+const bonesOf = async (db, u) => Number((await db.query("select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'), 0)::text as n", [u])).rows[0].n);
+
 /* The edge's half: it chains from whatever watermark the payload gave it. */
 async function settleFrom(db, u, mark, n) {
   const { rows } = await db.query(`
     select public.hr_tick_settle('cron:postgres', '${u}'::uuid, 0, 'gather', 1::bigint,
              '${mark}'::timestamptz, '${mark}'::timestamptz + interval '90 seconds',
              '${KEY(n)}'::uuid,
-             jsonb_build_object('gold', 100,
+             jsonb_build_object('items', jsonb_build_object('bones', 100),
                'accrued_to', to_jsonb('${mark}'::timestamptz + interval '90 seconds'),
                'journal', jsonb_build_object('kind','gather','intent','accrue',
                  'meta', jsonb_build_object('src','tick','qty',7,'ticks',3)))) as r`);
@@ -253,7 +257,7 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     const settle = async (mark, toIso, key, state) => (await db.query(`
       select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'gather', 1::bigint,
                $2::timestamptz, $3::timestamptz, $4::uuid,
-               jsonb_build_object('gold', 100, 'accrued_to', to_jsonb($3::timestamptz),
+               jsonb_build_object('items', jsonb_build_object('bones', 100), 'accrued_to', to_jsonb($3::timestamptz),
                  'journal', jsonb_build_object('kind','gather','intent','accrue',
                    'meta', jsonb_build_object('src','tick','qty',7,'ticks',3))),
                $5::jsonb) as r`,
@@ -294,10 +298,10 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     const ps1 = (await db.query(
       'select version, accrued_to from public.player_state where user_id = $1 and slot = 0',
       [U4])).rows[0];
-    ps1.gold = await goldOf((sql, p) => db.query(sql, p).then((r) => r.rows), U4, 0);   // the ACCOUNT purse (2026-12-15-account-gold.sql), or the hero's on an older chain
-    judge('SC-5', Number(ps1.gold) === 0 && Number(ps1.version) === 1
+    ps1.bones = await bonesOf(db, U4);
+    judge('SC-5', Number(ps1.bones) === 0 && Number(ps1.version) === 1
           && new Date(ps1.accrued_to).getTime() === new Date(mark0).getTime(),
-      'the shadow settle that stored a carrier still paid NOTHING — gold, version and '
+      'the shadow settle that stored a carrier still paid NOTHING — bones, version and '
       + 'accrued_to all unmoved (e15)',
       `a shadow settle MOVED player value: ${JSON.stringify(ps1)}`);
 
@@ -337,11 +341,11 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     //        built in the other mode gets believed by the writer.
     await db.exec('update public.hr_tick_config set armed_channels = channels where id;');
     const armedWithState = await settle(t2, plus(mark0, 270), KEY(43), ST2);
-    const goldAfter = Number(await goldOf((sql, p) => db.query(sql, p).then((r) => r.rows), U4, 0));
-    judge('SC-9', armedWithState.error === 'shadow_state_while_armed' && goldAfter === 0,
+    const bonesAfter = await bonesOf(db, U4);
+    judge('SC-9', armedWithState.error === 'shadow_state_while_armed' && bonesAfter === 0,
       'an ARMED settle REFUSES a carrier before hr_apply is reached, and pays nothing',
       `the armed branch accepted or mispriced a carrier: ${JSON.stringify(armedWithState)} `
-      + `gold=${goldAfter}`);
+      + `bones=${bonesAfter}`);
 
     // ── SC-10: AND AN ARMED PAYMENT CLEARS THE MARK AND THE CARRIER TOGETHER.
     //        ⚠ THIS ARM MUST PRESENT `hr_engine` OR IT ASSERTS NOTHING. hr_apply's
@@ -359,13 +363,13 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     const armedClean = await settle(t2, plus(mark0, 270), KEY(44), null);
     await db.exec('commit;');
     const own4 = await ownRow();
-    const paidGold = Number(await goldOf((sql, p) => db.query(sql, p).then((r) => r.rows), U4, 0));
-    judge('SC-10', armedClean.ok === true && armedClean.paid === true && paidGold > 0
+    const paidBones = await bonesOf(db, U4);
+    judge('SC-10', armedClean.ok === true && armedClean.paid === true && paidBones === 100
           && own4.shadow_state == null && own4.shadow_accrued_to == null,
-      `an armed payment landed (gold ${paidGold}) and cleared the shadow mark AND the `
+      `an armed payment landed (bones ${paidBones}) and cleared the shadow mark AND the `
       + 'carrier together — no stale continuation state survives arming',
       `the armed payment did not clear the chain: paid=${JSON.stringify(armedClean)} `
-      + `gold=${paidGold} row=${JSON.stringify(own4)}`);
+      + `bones=${paidBones} row=${JSON.stringify(own4)}`);
     // ══════════════════════════════════════════════════════════════════════════
     // SC-11 — "WE OVERLAID" AND "WE CARRY SOMETHING" ARE ONE DECISION
     //         (Security S-1, 2026-09-23)
@@ -397,12 +401,12 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     const armedMarker = (await db.query(`
       select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'gather', 1::bigint,
                $2::timestamptz, $3::timestamptz, $4::uuid,
-               jsonb_build_object('gold', 100, 'accrued_to', to_jsonb($3::timestamptz),
+               jsonb_build_object('items', jsonb_build_object('bones', 100), 'accrued_to', to_jsonb($3::timestamptz),
                  'journal', jsonb_build_object('kind','gather','intent','accrue',
                    'meta', jsonb_build_object('src','tick','qty',7,'ticks',3))),
                $5::jsonb) as r`,
       [U5, new Date(m0).toISOString(), plus(m0, 90), KEY(51), JSON.stringify(MARKER)])).rows[0].r;
-    const gold5 = Number(await goldOf((sql, p) => db.query(sql, p).then((r) => r.rows), U5, 0));
+    const bones5 = await bonesOf(db, U5);
     /* ...and read back over a session it must not disturb. The marker names no
        field, so every number stays the session's own and `_chain` opens empty —
        which IS the restart `carried === null` already meant. */
@@ -411,10 +415,10 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     const inert = sess.hp === 7 && sess.gold === 40 && sess.inventory.bread === 2
       && sess.skills.attack === 10 && !!sess._chain && sess._chain.gold === 0
       && Object.keys(sess._chain.items).length === 0;
-    judge('SC-11', armedMarker.error === 'shadow_state_while_armed' && gold5 === 0 && inert,
+    judge('SC-11', armedMarker.error === 'shadow_state_while_armed' && bones5 === 0 && inert,
       'the restart marker an overlaid window must send is REFUSED on the armed branch, pays '
       + 'nothing, and applies nothing when read back',
-      `the marker is not safe to send: settle=${JSON.stringify(armedMarker)} gold=${gold5} `
+      `the marker is not safe to send: settle=${JSON.stringify(armedMarker)} bones=${bones5} `
       + `inert=${inert}`);
 
     // ── SC-11b: and the DRIVER actually sends one on every overlaid window.

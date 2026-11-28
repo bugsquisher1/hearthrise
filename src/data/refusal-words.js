@@ -341,13 +341,8 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Items, gold and the bag. */
   insufficient_item: 'Not enough left',
   insufficient_gold: 'Not enough gold',
-  /* The work bench tax (2027-02-19-bench-tax.sql): the engine read something that moved. The next try reads it fresh. */
-  bench_tax_purse: 'Gold changed, try again',
-  bench_tax_changed: 'Bench fee changed, try again',
-  bench_tax_missing: 'Bench fee not settled, try again',
-  bench_tax_short: 'Bench fee not settled, try again',
-  bench_tax_bad: 'Bench fee not settled, try again',
-  /* Gold on a town window (1079-one-town-work-cut.sql): no edge proposes one; a window it refuses is owed, and the next try reads it fresh. */
+  /* Gold on a town window (1079-one-town-work-cut.sql, which dropped the bench tax and its five codes): no edge proposes one; the window is
+     owed, and the next try reads it fresh. */
   town_window_gold: 'Work not settled, try again',
   cannot_afford: 'Not enough gold',
   gold_short: 'Not enough gold',

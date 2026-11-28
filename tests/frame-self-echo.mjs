@@ -196,7 +196,7 @@ async function executed(db) {
       await db.exec('set local role hr_engine');
       const r = (await one(`select public.hr_tick_settle('guard-selfecho', $1::uuid, 0, 'gather', $2::bigint,
           date_trunc('second', now()) - $3::interval, date_trunc('second', now()) - $4::interval, $5::uuid,
-          jsonb_build_object('gold', 13, 'accrued_to', to_jsonb(date_trunc('second', now()) - $4::interval),
+          jsonb_build_object('items', jsonb_build_object('bones', 13), 'accrued_to', to_jsonb(date_trunc('second', now()) - $4::interval),
             'journal', jsonb_build_object('kind', 'gather', 'intent', 'accrue',
               'meta', jsonb_build_object('src', 'tick', 'qty', 1, 'ticks', 1)))) as r`,
       [U, version, from, to, id])).r;

@@ -108,21 +108,24 @@ async function seed(db) {
   `);
 }
 
+/* THE VALUE MARKER IS AN ITEM, not gold (lane/bench-cut-guards): a town window moves no gold since 1079-one-town-work-cut.sql
+   (town_window_gold), so a gold marker would be refused for the wrong reason and every "paid nothing" arm below would pass on nothing.
+   A window pays `bones`; what the hero holds of them is what it was paid. */
 const state = async (db) => (await db.query(
-  `select version, coalesce((select w.gold from public.account_wallet w where w.user_id = player_state.user_id), 0) gold, accrued_to from public.player_state
+  `select version, coalesce((select i.qty from public.player_inventory i where i.user_id = player_state.user_id and i.slot = player_state.slot and i.item_id = 'bones'), 0) bones, accrued_to from public.player_state
     where user_id = '${U}' and slot = 0`)).rows[0];
 
 /* One hr_apply call, made AS a named role — the transition PostgREST performs
    from `authenticator` on the JWT's `role` claim, and the only way either
    engine role is ever reached (both are `nologin`). */
-async function applyAs(db, role, ver, key, gold, accruedSql) {
+async function applyAs(db, role, ver, key, bones, accruedSql) {
   await db.exec('begin');
   await db.exec(`set local role ${role}`);
   let out;
   try {
     out = (await db.query(
       `select public.hr_apply('${U}'::uuid, 0, ${ver}::bigint, '${key}'::uuid,
-          jsonb_build_object('gold', ${gold}, 'accrued_to', ${accruedSql},
+          jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', ${accruedSql},
             'journal', jsonb_build_object('kind','gather','intent','accrue',
               'meta', jsonb_build_object('src','tick')))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
@@ -145,7 +148,7 @@ async function arm(db, { holder = 'proofs', shadow = false } = {}) {
 /* One settle through the FENCE, made AS a named role — the same `set local
    role` transition PostgREST performs, and the one the Edge Function performs
    before every apply it has made since 2026-08-11. */
-async function settleAs(db, role, { holder = 'proofs', ver, key, gold = 100, fromSql, toSql }) {
+async function settleAs(db, role, { holder = 'proofs', ver, key, bones = 100, fromSql, toSql }) {
   await db.exec('begin');
   await db.exec(`set local role ${role}`);
   let out;
@@ -153,7 +156,7 @@ async function settleAs(db, role, { holder = 'proofs', ver, key, gold = 100, fro
     out = (await db.query(
       `select public.hr_tick_settle('${holder}', '${U}'::uuid, 0, 'gather', ${ver}::bigint,
           ${fromSql}, ${toSql}, '${key}'::uuid,
-          jsonb_build_object('gold', ${gold}, 'accrued_to', to_jsonb(${toSql}),
+          jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${toSql}),
             'journal', jsonb_build_object('kind','gather','intent','accrue',
               'meta', jsonb_build_object('src','tick')))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
@@ -171,9 +174,9 @@ async function armWriterReachable(db) {
     { ver: 1, key: '22222222-2222-4222-8222-222222222222', fromSql: W_FROM, toSql: W_TO });
   const after = await state(db);
 
-  if (settled.ok !== true || Number(after.gold) !== 100) {
+  if (settled.ok !== true || Number(after.bones) !== 100) {
     bad('S-1', `the tick could not settle through hr_tick_settle: ${JSON.stringify(settled)} `
-      + `(gold=${after.gold}). The whole milestone rests on this arm: hr_apply's impersonation seam `
+      + `(bones=${after.bones}). The whole milestone rests on this arm: hr_apply's impersonation seam `
       + "tests `v_role = 'hr_engine'` literally, so the fence only works because the `role` GUC "
       + 'survives a SECURITY DEFINER boundary and the caller is the role the Edge Function already '
       + 'carries. If this is red, S-1 is NOT closed and the tick settles nothing.');
@@ -236,9 +239,9 @@ async function armDoublePayVersion(db) {
   const second = await applyAs(db, 'hr_engine', 1, 'dddddddd-0000-4000-8000-000000000002', 100, W);
   const after2 = await state(db);
 
-  if (second.error !== 'version_conflict' || Number(after2.gold) !== Number(after1.gold)) {
+  if (second.error !== 'version_conflict' || Number(after2.bones) !== Number(after1.bones)) {
     bad('S-2', `the second settle on the same version was not refused (err=${second.error}, `
-      + `gold ${after1.gold} -> ${after2.gold}) — the compare-and-set is not holding`);
+      + `bones ${after1.bones} -> ${after2.bones}) — the compare-and-set is not holding`);
   } else {
     good('S-2', 'refused version_conflict under the row lock; the window is paid exactly once. '
       + 'The prevention is in SQL (select … for update, then p_version <> v_st.version), '
@@ -263,8 +266,8 @@ async function armReplayedWindow(db) {
   await applyAs(db, 'hr_engine', Number(rawBefore.version), 'eeeeeeee-0000-4000-8000-000000000002',
     100, `to_jsonb(('${rawBefore.accrued_to.toISOString()}'::timestamptz - interval '3 minutes'))`);
   const rawAfter = await state(db);
-  console.log(`  ℹ raw hr_apply, replayed window, fresh version+key: gold ${rawBefore.gold} -> `
-    + `${rawAfter.gold}, accrued_to ${rawAfter.accrued_to.toISOString() === rawBefore.accrued_to.toISOString()
+  console.log(`  ℹ raw hr_apply, replayed window, fresh version+key: bones ${rawBefore.bones} -> `
+    + `${rawAfter.bones}, accrued_to ${rawAfter.accrued_to.toISOString() === rawBefore.accrued_to.toISOString()
       ? 'did NOT move' : 'moved'}. hr_apply clamps the TIMESTAMP (least(now(), greatest(old, `
     + 'proposed))) and applies the VALUE regardless — which is why the watermark was never the '
     + '"belt and braces" the lane claimed, and why hr_tick_settle supplies it.');
@@ -288,9 +291,9 @@ async function armReplayedWindow(db) {
       fromSql: W_FROM, toSql: W_TO });
   const after = await state(db);
 
-  if (Number(after.gold) > Number(before.gold) || replay.ok === true) {
-    bad('S-3', `the replayed window paid again through the fence (gold ${before.gold} -> `
-      + `${after.gold}, result ${JSON.stringify(replay)}). The watermark compare-and-set in `
+  if (Number(after.bones) > Number(before.bones) || replay.ok === true) {
+    bad('S-3', `the replayed window paid again through the fence (bones ${before.bones} -> `
+      + `${after.bones}, result ${JSON.stringify(replay)}). The watermark compare-and-set in `
       + 'hr_tick_settle (2026-09-21-world-tick-settle-fence.sql §3 (6)) is not holding.');
   } else if (replay.error !== 'window_already_settled') {
     bad('S-3', `the replay was refused, but by "${replay.error}" rather than by the watermark `

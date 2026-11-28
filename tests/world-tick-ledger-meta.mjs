@@ -142,7 +142,10 @@ try {
     on conflict (user_id, slot) do update set version = 1;`);
 
   const apply = async (ver, key, metaSql, extraSql = '') => {
+    /* the hunt settle's own stamp (hr_hunt_apply_member): combat earns in a hunt and nowhere else, and since 1079-one-town-work-cut.sql
+       a window with gold outside one is refused town_window_gold (lane/bench-cut-guards) */
     await db.exec('begin'); await db.exec('set local role hr_engine');
+    await db.query("select set_config('hr.hunt_session', '00000000-0000-4000-8000-00000000a0e7', true)");
     let out;
     try {
       out = (await db.query(

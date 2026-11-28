@@ -108,8 +108,11 @@ async function own(db, u, { holder = 'proofs', leaseMinutes = 5, owned = true } 
 
 const config = (db, sets) => db.exec(`update public.hr_tick_config set ${sets} where id;`);
 
+/* THE VALUE MARKER IS AN ITEM, not gold (lane/bench-cut-guards): a town window moves no gold since 1079-one-town-work-cut.sql
+   (town_window_gold), so a gold marker would be refused for the wrong reason and every "paid nothing" arm below would pass on nothing.
+   A window pays `bones`; what a hero holds of them is what it was paid. */
 const stateOf = async (db, u) => (await db.query(
-  `select version, coalesce((select w.gold from public.account_wallet w where w.user_id = player_state.user_id), 0) gold, accrued_to from public.player_state
+  `select version, coalesce((select i.qty from public.player_inventory i where i.user_id = player_state.user_id and i.slot = player_state.slot and i.item_id = 'bones'), 0) bones, accrued_to from public.player_state
     where user_id = '${u}' and slot = 0`)).rows[0];
 
 const shadowRows = async (db, u) => Number((await db.query(
@@ -117,8 +120,8 @@ const shadowRows = async (db, u) => Number((await db.query(
 
 /* ONE SETTLE. Through the fence normally; through RAW hr_apply under --mutate,
    which is precisely the pre-fence path and precisely what must fail. */
-async function settle(db, u, { holder = 'proofs', ver, key, gold = 100, from, to }) {
-  const delta = `jsonb_build_object('gold', ${gold}, 'accrued_to', to_jsonb(${to}),
+async function settle(db, u, { holder = 'proofs', ver, key, bones = 100, from, to }) {
+  const delta = `jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${to}),
       'journal', jsonb_build_object('kind','gather','intent','accrue',
         'meta', jsonb_build_object('src','tick','qty',7,'ticks',3)))`;
   const sql = MUTATE
@@ -139,14 +142,14 @@ async function settle(db, u, { holder = 'proofs', ver, key, gold = 100, from, to
    `accrue`. It is deliberately NOT routed through the fence under any flag —
    the client path is not fenced and must not be, and the question this guard
    asks is whether the TICK can double-pay ON TOP OF it. */
-async function clientApply(db, u, { ver, key, gold = 100, toSql }) {
+async function clientApply(db, u, { ver, key, bones = 100, toSql }) {
   await db.exec('begin');
   await db.exec('set local role hr_engine');
   let out;
   try {
     out = (await db.query(
       `select public.hr_apply('${u}'::uuid, 0, ${ver}::bigint, '${key}'::uuid,
-          jsonb_build_object('gold', ${gold}, 'accrued_to', to_jsonb(${toSql}),
+          jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${toSql}),
             'journal', jsonb_build_object('kind','gather','intent','collect'))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
   await db.exec('commit');
@@ -174,9 +177,9 @@ async function d1(db) {
   const midA = await stateOf(db, a);
   const tickA = await settle(db, a, { ver: 1, key: KEY(102), from: FROM, to: TO });
   const endA = await stateOf(db, a);
-  judgeBoth('D1a', Number(endA.gold) === Number(midA.gold) && tickA.ok !== true,
-    `the client paid 100 and the tick's stale settle was refused (${tickA.error}); gold stayed at ${endA.gold}`,
-    `THE WINDOW WAS PAID TWICE: gold ${midA.gold} -> ${endA.gold} after a tick settle holding the `
+  judgeBoth('D1a', Number(endA.bones) === Number(midA.bones) && tickA.ok !== true,
+    `the client paid 100 and the tick's stale settle was refused (${tickA.error}); bones stayed at ${endA.bones}`,
+    `THE WINDOW WAS PAID TWICE: bones ${midA.bones} -> ${endA.bones} after a tick settle holding the `
     + `pre-client version (result ${JSON.stringify(tickA)})`);
 
   // (b) the tick lands first; the client's in-flight collect must lose.
@@ -185,10 +188,10 @@ async function d1(db) {
   const midB = await stateOf(db, b);
   const cliB = await clientApply(db, b, { ver: 1, key: KEY(104), toSql: TO });
   const endB = await stateOf(db, b);
-  judgeBoth('D1b', tickB.ok === true && Number(endB.gold) === Number(midB.gold) && cliB.ok !== true,
-    `the tick paid 100 and the client's stale collect was refused (${cliB.error}); gold stayed at ${endB.gold}`,
+  judgeBoth('D1b', tickB.ok === true && Number(endB.bones) === Number(midB.bones) && cliB.ok !== true,
+    `the tick paid 100 and the client's stale collect was refused (${cliB.error}); bones stayed at ${endB.bones}`,
     `the tick settle returned ${JSON.stringify(tickB)} and the client's stale collect then moved `
-    + `gold ${midB.gold} -> ${endB.gold} (${JSON.stringify(cliB)})`);
+    + `bones ${midB.bones} -> ${endB.bones} (${JSON.stringify(cliB)})`);
 }
 
 // ── D2. THE REPLAY, WITH EVERY EXCUSE THE ATTACKER COULD WANT ───────────────
@@ -203,12 +206,12 @@ async function d2(db) {
   const replay = await settle(db, u,
     { ver: Number(before.version), key: KEY(202), from: FROM, to: TO });
   const after = await stateOf(db, u);
-  judge('D2', first.ok === true && Number(after.gold) === Number(before.gold)
+  judge('D2', first.ok === true && Number(after.bones) === Number(before.bones)
       && replay.error === 'window_already_settled',
-    `refused \`window_already_settled\` by the watermark compare-and-set; gold stayed at ${after.gold} `
+    `refused \`window_already_settled\` by the watermark compare-and-set; bones stayed at ${after.bones} `
     + 'and the refusal cited neither the key nor the version',
-    `first=${JSON.stringify(first)} replay=${JSON.stringify(replay)}; gold ${before.gold} -> `
-    + `${after.gold}. A replayed window paid again — the watermark CAS is not holding.`);
+    `first=${JSON.stringify(first)} replay=${JSON.stringify(replay)}; bones ${before.bones} -> `
+    + `${after.bones}. A replayed window paid again — the watermark CAS is not holding.`);
 
   // ...and the boundary is INCLUSIVE of an honest deferral: a window starting
   // exactly AT the watermark is the shape settledWatermarkMs produces and must
@@ -232,25 +235,25 @@ async function d3(db) {
   await config(db, 'enabled = false, armed_channels = channels');
   const off = await settle(db, u, { ver: 1, key: KEY(301), from: FROM, to: TO });
   const s1 = await stateOf(db, u);
-  judge('D3a', off.ok !== true && Number(s1.gold) === 0,
+  judge('D3a', off.ok !== true && Number(s1.bones) === 0,
     `with hr_tick_config.enabled = false the settle was refused (${off.error}) and paid nothing`,
-    `the tick paid ${s1.gold} gold while the kill switch was off (${JSON.stringify(off)})`);
+    `the tick paid ${s1.bones} bones while the kill switch was off (${JSON.stringify(off)})`);
 
   await config(db, 'enabled = true, armed_channels = channels');
   const on = await settle(db, u, { ver: 1, key: KEY(302), from: FROM, to: TO });
   const s2 = await stateOf(db, u);
-  judge('D3b', MUTATE ? false : (on.ok === true && Number(s2.gold) === 100),
+  judge('D3b', MUTATE ? false : (on.ok === true && Number(s2.bones) === 100),
     'flipping `enabled` back on resumes settling with no deploy and no schema change',
     MUTATE ? 'raw hr_apply never consulted the kill switch at all — it pays whatever the switch says'
-      : `the tick did not resume after the switch was turned on (${JSON.stringify(on)}, gold=${s2.gold})`);
+      : `the tick did not resume after the switch was turned on (${JSON.stringify(on)}, bones=${s2.bones})`);
 
   await config(db, 'enabled = false');
   const again = await settle(db, u, { ver: Number(s2.version), key: KEY(303),
     from: TO, to: `(now() - interval '1 minute')::timestamptz` });
   const s3 = await stateOf(db, u);
-  judge('D3c', again.ok !== true && Number(s3.gold) === Number(s2.gold),
+  judge('D3c', again.ok !== true && Number(s3.bones) === Number(s2.bones),
     'flipping it off again stops an ARMED tick dead, mid-flight',
-    `the tick kept paying after the switch was flipped off (gold ${s2.gold} -> ${s3.gold}, `
+    `the tick kept paying after the switch was flipped off (bones ${s2.bones} -> ${s3.bones}, `
     + `${JSON.stringify(again)})`);
 }
 
@@ -266,13 +269,13 @@ async function d4(db) {
   const after = await stateOf(db, u);
   const rows = await shadowRows(db, u);
 
-  const unmoved = Number(after.gold) === Number(before.gold)
+  const unmoved = Number(after.bones) === Number(before.bones)
     && Number(after.version) === Number(before.version)
     && after.accrued_to.toISOString() === before.accrued_to.toISOString();
   judge('D4a', unmoved && r.ok === true && r.mode === 'shadow' && r.paid === false,
-    `gold, version and accrued_to are all exactly where they were (gold=${after.gold}, `
+    `bones, version and accrued_to are all exactly where they were (bones=${after.bones}, `
     + `version=${after.version}) and the call reported mode=shadow paid=false`,
-    `SHADOW MODE MOVED PLAYER STATE: gold ${before.gold} -> ${after.gold}, version `
+    `SHADOW MODE MOVED PLAYER STATE: bones ${before.bones} -> ${after.bones}, version `
     + `${before.version} -> ${after.version}, accrued_to ${before.accrued_to.toISOString()} -> `
     + `${after.accrued_to.toISOString()} (${JSON.stringify(r)})`);
   judge('D4b', rows === 1,
@@ -292,9 +295,9 @@ async function d4(db) {
   // And nothing it wrote is payable: the shadow table is not read by anything
   // that decides a number, and the character is still where it started.
   const end = await stateOf(db, u);
-  judge('D4d', Number(end.gold) === 0,
-    'after two shadow settles the character still holds 0 gold — shadow is not a slow faucet',
-    `the character holds ${end.gold} gold after two SHADOW settles`);
+  judge('D4d', Number(end.bones) === 0,
+    'after two shadow settles the character still holds 0 bones — shadow is not a slow faucet',
+    `the character holds ${end.bones} bones after two SHADOW settles`);
 
   /* ── D4e. THE SHADOW RUN'S WHOLE POINT IS THE NUMBER IT PRODUCES ────────
      In SHADOW the tick pays nothing, so `player_state.accrued_to` never moves
@@ -393,25 +396,25 @@ async function d6(db) {
   const u = U(6); await makeChar(db, u); await own(db, u, { holder: 'process-A' });
   const foreign = await settle(db, u, { holder: 'process-B', ver: 1, key: KEY(501), from: FROM, to: TO });
   const s1 = await stateOf(db, u);
-  judge('D6a', foreign.ok !== true && Number(s1.gold) === 0,
+  judge('D6a', foreign.ok !== true && Number(s1.bones) === 0,
     `a settle in a holder name the lease does not carry was refused (${foreign.error})`,
-    `process-B settled a character leased to process-A (gold=${s1.gold}, ${JSON.stringify(foreign)})`);
+    `process-B settled a character leased to process-A (bones=${s1.bones}, ${JSON.stringify(foreign)})`);
 
   const u2 = U(7); await makeChar(db, u2); await own(db, u2, { holder: 'process-A' });
   await db.exec(`update public.hr_tick_ownership set lease_until = now() - interval '1 second'
                   where user_id = '${u2}';`);
   const expired = await settle(db, u2, { holder: 'process-A', ver: 1, key: KEY(502), from: FROM, to: TO });
   const s2 = await stateOf(db, u2);
-  judge('D6b', expired.ok !== true && Number(s2.gold) === 0,
+  judge('D6b', expired.ok !== true && Number(s2.bones) === 0,
     `an expired lease was refused (${expired.error}) — a dead tick process cannot settle on wake-up`,
-    `an expired lease still settled (gold=${s2.gold}, ${JSON.stringify(expired)})`);
+    `an expired lease still settled (bones=${s2.bones}, ${JSON.stringify(expired)})`);
 
   const u3 = U(8); await makeChar(db, u3); await own(db, u3, { holder: 'process-A', owned: false });
   const unowned = await settle(db, u3, { holder: 'process-A', ver: 1, key: KEY(503), from: FROM, to: TO });
   const s3 = await stateOf(db, u3);
-  judge('D6c', unowned.ok !== true && Number(s3.gold) === 0,
+  judge('D6c', unowned.ok !== true && Number(s3.bones) === 0,
     `a character flagged NOT OWNED was refused (${unowned.error}) — the rollout switch is real`,
-    `an unowned character was settled (gold=${s3.gold}, ${JSON.stringify(unowned)})`);
+    `an unowned character was settled (bones=${s3.bones}, ${JSON.stringify(unowned)})`);
 }
 
 // ── main ────────────────────────────────────────────────────────────────────

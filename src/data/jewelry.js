@@ -118,12 +118,12 @@ export const ODDS_SCALE = 10000;
    module throws on either. The sample is the Rat King's: his Crown Shard (Rare) fixes Follow-through, and his Crown (his Trophy, the
    board's "Master's Seal" role) fixes Hallmarked. The Crown Shard KEEPS both its uses (designer 2026-11-18): the itemization plan's cut
    into its tier's gem (§4 "Old Rare prizes", built with the gem chips) and this guarantee, which takes the shard IN PLACE of that gem with
-   the gem job's own time, XP and level, so it costs exactly what cutting it would make (tests/jewelry-rolls.mjs J10). Its card names the
+   the gem job's own time, XP and level, so it costs exactly what cutting it would make. No job reads these since the bench cut. Its card names the
    guarantee as a label where the switch is on (src/shell/item-lore.js usesOf, J17). ── */
 /** @typedef {{ perk?: string, grade?: string, words: string, pieces: readonly string[] }} JewelGuarantee */
 /** @type {Readonly<Record<string, JewelGuarantee>>} */
 export const JEWEL_GUARANTEES = Object.freeze({
-  /* `words` is how a job's name says the item: its article and its catalogue name (tests/jewelry-rolls.mjs J14 holds the name). */
+  /* `words` is how a job's name says the item: its article and its catalogue name (the jobs left with the bench cut). */
   crown_shard: Object.freeze({ perk: 'follow', words: 'a Crown Shard', pieces: Object.freeze(['banded_signet']) }),
   rat_kings_crown: Object.freeze({ grade: 'hallmarked', words: 'the Rat King\'s Crown', pieces: Object.freeze(['banded_signet']) }),
 });

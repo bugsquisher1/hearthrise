@@ -81,6 +81,9 @@
 //       name, its drop row is on its monster's table (the bench cut, 2026-11-28: gear drops and no bench reforges, so the Klub
 //       is a Gray Whelp's Scarce row), and a player can reach it (reachableSources). One row now, room for more: a row leaves only
 //       on Tyler's word.
+//   C17 NO JOB MAKES WHAT DROPS (Tyler 2026-11-18: armor, weapons and shields drop, no bench makes them): no job's good is worn gear, ammo
+//       aside. The jewelry and cloak half is 09-crafting 4.13's, whose Trait craft makes a Trait piece, never an item id (the rule's other
+//       half: a bench back on the artisan table). It was sewer.mjs's "a weapon recipe back on the bench", read off What next's words.
 //   C16 A DROP NEVER TEACHES (designer 2026-11-19: a pattern is learned per hero through hr_recipe_learn; the hr-accrue "b352"
 //       arms that turned any item carrying `recipe` into an instant unlock for whoever got it were cut 2026-11-18, dead since
 //       the cookbook cut): C16a no ITEMS row carries `recipe` (a pattern says `teaches`); C16b no engine source the edge
@@ -107,9 +110,10 @@ import {
   CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING,
   // The SAME data identities the module reads (see its re-export note).
-  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
+  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
 } from '../src/data/catalogue-coherence.js';
 
+import { jobFaces } from '../src/data/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
 import { START_CURRENCY } from '../src/data/start-kit.js';
@@ -120,6 +124,8 @@ import { GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS } from '../src/data/gold-ladder
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
+/* C17's jobs: the shipped ones, or planted ones (mutate() only; the data is frozen). */
+let JOBS_PLANT = null;
 /* C9's start kit: the shipped one, or a planted one (mutate() only; the data is frozen). */
 let KIT_PLANT = null;
 /* C10's ladder: the shipped one, or a planted one (mutate() only). */
@@ -236,6 +242,19 @@ export function protectedFails({ items = ITEMS, monsters = MONSTERS, reach = rea
     const m = monsters[p.monster];
     if (!m || !(m.drops || []).some((d) => d && d.id === p.id)) out.push(`C15 ${p.id}: ${p.monster} no longer drops it (${p.ruling})`);
     if (!reach.has(p.id)) out.push(`C15 ${p.id}: no player can reach it (${p.ruling})`);
+  }
+  return out;
+}
+
+/* C17. Every work row's good: the jobs', and the artisan table's (the hearth's fuel runs, which make none). */
+const WORN = { weapon: 1, armor: 1, jewelry: 1, offhand: 1 };
+export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, items = ITEMS } = {}) {
+  const out = [];
+  const rows = jobs.map((j) => ({ id: j.id, output: j.output })).concat(Object.values(artisan).flat().map((r) => ({ id: r.id, output: r.output })));
+  if (jobs.length < 100) out.push(`C17 only ${jobs.length} jobs: nothing to judge`);
+  for (const r of rows) {
+    const it = r.output ? items[r.output] : null;
+    if (it && it.type !== 'ammo' && (WORN[it.type] || (it.slot && it.slot !== 'ammo'))) out.push(`C17 ${r.id} makes ${r.output}, worn gear: gear drops, no work row makes it (Tyler 2026-11-18)`);
   }
   return out;
 }
@@ -390,6 +409,8 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   fails.push(...protectedFails());
   // C16 — a drop never teaches.
   fails.push(...dropTeachFails());
+  // C17 — no job makes what drops.
+  fails.push(...madeGearFails({ jobs: JOBS_PLANT || jobFaces() }));
   return { fails, counts: { items: ids.length, skills: Object.keys(SKILLS_DEF).length, pendingUse: Object.keys(PENDING_USE).length, pendingConsumer: Object.keys(PENDING_CONSUMER).length, pendingSource: Object.keys(PENDING_SOURCE).length, awaiting: AWAITING_ROSTER.length, ...far.counts } };
 }
 
@@ -824,6 +845,14 @@ async function mutate() {
     m.drops = was.filter((d) => d.id !== 'klappas_club');
     return { restore: () => { m.drops = was; } };
   });
+
+  /* C17 — no job makes what drops. The sewer's two bench mutants (a weapon forged at a bench) are planted on the jobs. */
+  const job = (output) => () => { JOBS_PLANT = jobFaces().concat({ id: '__mut_job', trade: 'smithing', output, inputs: [] }); return { restore: () => { JOBS_PLANT = null; } }; };
+  run('a job forges the Iron Sword', 'C17 __mut_job makes iron_sword', job('iron_sword'));
+  run('a job forges a shield', 'C17 __mut_job makes steelgrate', job('steelgrate'));
+  run('a job stitches a cloak', 'C17 __mut_job makes graypelt_cloak', job('graypelt_cloak'));
+  run('a job sets a plain ring', 'C17 __mut_job makes banded_signet', job('banded_signet'));
+  run('no job at all (the rule judges nothing)', 'C17 only 0', () => { JOBS_PLANT = []; return { restore: () => { JOBS_PLANT = null; } }; });
 
   /* C16 — a drop never teaches (the hr-accrue b352 arms, cut 2026-11-18). */
   run('a pattern authored as a b352 scroll (`recipe` on its row)', 'C16a', () => {

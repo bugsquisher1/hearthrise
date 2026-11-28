@@ -591,7 +591,7 @@ async function check(db, M, H, R, SH) {
     if (!mons.length || !mons.every((x) => x.kind && R.M.MONSTERS[x.kind])) problems.push({ sec: 'hunt', msg: 'no pose over six minutes shows a monster huntOf can name: ' + JSON.stringify(mons.slice(0, 3)) });
     for (const k of Object.keys(PENDING)) if (body[k] !== undefined) problems.push({ sec: 'PENDING', msg: k + ' is now projected by the server: move it to CONTRACT' });
   });
-  problems.push(...await jobsContract(db, R, H));
+  problems.push(...await jobsContract(db, M, R, H));
   const reads = clientReadKeys(H.ROOT);
   for (const k of reads) if (!CONTRACT_KEYS.includes(k) && !Object.prototype.hasOwnProperty.call(PENDING, k)) {
     problems.push({ sec: 'COVERAGE', msg: 'a client reader reads `' + k + '`, which has no contract here and no PENDING owner' });
@@ -603,13 +603,13 @@ async function check(db, M, H, R, SH) {
 /* THE JOBS LIST AND A JOB, READ BY THE CLIENT'S OWN READERS (1073 section 4b, 1079 lights it): a hero in town asks hr_trade_job_quotes and the
    rows job-quotes.js draws are the server's, refusal and all; it starts the list's own quote, the next envelope's job is the one openJobOf reads;
    the sweep collects it and the next read's last job is its result. */
-async function jobsContract(db, R, H) {
+async function jobsContract(db, M, R, H) {
   const out = [];
   const need = (cond, msg) => { if (!cond) out.push({ sec: 'trade_jobs', msg }); };
   const uid = H.UIDS[2];
   if (!(await H.one(db, "select to_regprocedure('public.hr_trade_job_quotes(integer)') is not null"))) return [{ sec: 'trade_jobs', msg: 'the chain has no hr_trade_job_quotes: the Jobs list reads nothing' }];
   await H.inTx(db, async () => {
-    await H.character(db, null, uid, { inv: { shrimp: 30 } });
+    await H.character(db, M, uid, { inv: { shrimp: 30 } });
     const as = async (q, p) => { await db.query('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]); return H.one(db, q, p || []); };
     const calls = [];
     const server = { rpc: async (name, args) => { calls.push(name); const k = Object.keys(args);

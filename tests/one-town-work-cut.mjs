@@ -19,7 +19,8 @@
 //                 window, or the crew's, under any journal kind, moves nothing and frees its key; the hunt settle's coin, a claim and a
 //                 job's fee still move, and a craft row's gold files as town_work, never as the tax that is gone
 //   OTW-RETRY     every staged file before 1079 that restates, patches or reads what 1079 restated or dropped, applied ALONE at the chain
-//                 end: it refuses, or each of 1079's bodies is left byte for byte, nothing dropped is back and nothing names it
+//                 end: it refuses, or each of 1079's bodies (and the work-day bodies 1071 and 1075 restated after 1059) is left byte for
+//                 byte, nothing dropped is back and nothing names it
 //   OTW-STRANDED  §0 refuses the apply, naming the table, for an unknown item in each of the seven places one is held, and deletes none
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
@@ -181,9 +182,11 @@ const ARMS = {
     const p = [];
     const RESTATED = ['hr_apply', 'hr_bench_makes', 'hr_hearth_fuel_of', 'hr_market_eligible', 'hr_lb_skills', 'hr_gold_kind',
       'hr_farm_harvest', 'hr_farm_plant', 'hr_farm_water', 'hr_farm_upgrade_plot', 'hr_farm_tend_plan', 'hr_farm_tend_view'];
+    /* 1059 restates these three and 1071 and 1075 restated them after it; with 1079's hr_apply in its pin a retry reaches them */
+    const LATER = ['hr_work_fold', 'hr_work_state', 'hr_work_extra_ms'];
     const GONE = /(hr_bench_inputs|hr_bench_tax|hr_recipe_learn|hr_recipes_of|hr_trade_row_sync|hr_trade_lock|hr_trade_is|company_trades)/;
     const picture = async () => js2({
-      bodies: (await db.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [RESTATED])).rows,
+      bodies: (await db.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [[...RESTATED, ...LATER]])).rows,
       gone: (await db.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
       rels: await t.one("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades'))"),
       section: await t.one("select count(*)::int from public.hr_state_sections where key = 'bench_tax'"),
@@ -200,7 +203,7 @@ const ARMS = {
       const src = (files && files[name]) || readFileSync(path, 'utf8').replace(/\r/g, '');
       if (RX.test(src.replace(/^\s*--.*$/gm, ''))) list.push([name, src]);
     }
-    for (const must of ['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1075-work-blocks-midnight.sql']) {
+    for (const must of ['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1059-company-trades.sql', '1075-work-blocks-midnight.sql']) {
       if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries');
     }
     const was = await picture();
@@ -313,7 +316,7 @@ const MUTANTS = [
     ['the refusal keeps its key', "    'town_window_gold',\n", "    'x_town_window_gold',\n"],
   ].map(([name, find, repl]) => ({ arm: 'OTW-GOLD', name, fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find, repl })),
   { arm: 'OTW-GOLD', name: 'a job\'s fee files as the bench tax', fn: 'public.hr_gold_kind(text,text,uuid)', find: '  select case\n', repl: "  select case\n    when p_kind = 'craft' then 'bench_tax'\n" },
-  ...['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1075-work-blocks-midnight.sql'].map((name) => ({ arm: 'OTW-RETRY', name: name + ' forgets the body it found',
+  ...['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1059-company-trades.sql', '1075-work-blocks-midnight.sql'].map((name) => ({ arm: 'OTW-RETRY', name: name + ' forgets the body it found',
     file: name, find: "    execute current_setting('hr.keep_" + name.slice(0, 4) + "');", repl: '    null;' })),
   { arm: 'OTW-RETRY', name: '1040 remembers nothing', file: '1040-rested-bank-cut.sql', find: "and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0", repl: 'and false' },
   ...['account_bank', 'market_listings', 'hunt_bag', 'clan_stores'].map((x) => ({ arm: 'OTW-STRANDED', name: 'no refusal for ' + x, text: [`'${x}'`, "'player_inventory'"] })),

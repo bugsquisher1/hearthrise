@@ -138,8 +138,9 @@ async function boot(patches) {
 
 /* A hunt window's delta without its Level XP: hr_apply credits level_xp only inside the hunt settle
    (hr.hunt_session, 2026-10-27-core-bodies.sql), and these arms apply the window through hr_apply
-   directly to read the progress ops it carries. */
-const outsideHunt = (d) => { const o = { ...d }; delete o.level_xp; return o; };
+   directly to read the progress ops it carries. Nor its coin: a window pays gold only inside the hunt settle
+   (town_window_gold, 1079-one-town-work-cut.sql). */
+const outsideHunt = (d) => { const o = { ...d }; delete o.level_xp; delete o.gold; return o; };
 
 /** Apply a delta through the REAL hr_apply, at the current version. */
 async function apply(db, delta) {

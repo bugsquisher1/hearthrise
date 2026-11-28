@@ -222,14 +222,14 @@ insert into public.hr_tally_pieces (hunt_id, item_id, weight, equip_slot, tier) 
 
 delete from public.hr_tally_materials;
 insert into public.hr_tally_materials (task_id, ord, item_id, qty) values
-  ('cellar_giant_rats', 1, 'slime_gel', 4),
+  ('cellar_giant_rats', 1, 'copper_ore', 4),
   ('cellar_giant_rats', 2, 'silk_thread', 1),
-  ('thicket_gray_wolves', 1, 'raw_wolf_meat', 5),
+  ('thicket_gray_wolves', 1, 'wolf_pelt', 1),
   ('thicket_gray_wolves', 2, 'bones', 6),
   ('wickstead_turncoats', 1, 'silk_thread', 4),
   ('wickstead_turncoats', 2, 'wolf_pelt', 6),
   ('sewer_rat_king', 1, 'silk_thread', 3),
-  ('sewer_rat_king', 2, 'bat_wing', 4),
+  ('sewer_rat_king', 2, 'copper_ore', 8),
   ('sewer_rat_king', 3, 'bone_chips', 3),
   ('glade_poachers', 1, 'magic_essence', 2),
   ('glade_poachers', 2, 'bone_chips', 4),
@@ -251,7 +251,7 @@ insert into public.hr_tally_materials (task_id, ord, item_id, qty) values
   ('pyre_stokers', 3, 'big_bones', 10),
   ('hold_gatekeepers', 1, 'grave_dust', 14),
   ('hold_gatekeepers', 2, 'coal', 14),
-  ('hold_gatekeepers', 3, 'gold_bar', 4);
+  ('hold_gatekeepers', 3, 'rune_ore', 6);
 
 delete from public.hr_tally_tiers;
 insert into public.hr_tally_tiers (item_id, equip_slot, tier) values

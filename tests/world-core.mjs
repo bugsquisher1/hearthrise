@@ -56,6 +56,7 @@
 // requires the named family to go red — after a clean control.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1246,23 +1247,26 @@ const MUTANTS = [
 
 async function selftest() {
   let bad = 0;
-  const clean = copyTree();
-  try {
-    const f = await check(await load(clean));
-    if (f.length) { console.log('  ✗ clean control is RED: ' + f.map((x) => x.id + ' ' + x.msg).join(' | ')); bad++; }
-    else console.log('  ✓ clean control — an unmutated copy is green');
-  } finally { rmSync(clean, { recursive: true, force: true }); }
-  for (const [id, why, rel, edits] of MUTANTS) {
-    const dir = copyTree();
+  if (!inMutantBatch()) {
+    const clean = copyTree();
     try {
-      plantIn(dir, rel, edits);
-      const f = await check(await load(dir));
-      if (f.some((x) => x.id === id || x.id === id[0] + '!')) console.log('  ✓ ' + id + ' caught: ' + why);
-      else { console.log('  ✗ ' + id + ' NOT CAUGHT: ' + why + (f.length ? ' (red elsewhere: ' + [...new Set(f.map((x) => x.id))].join(',') + ')' : '')); bad++; }
-    } catch (e) {
-      console.log('  ✗ ' + id + ' could not be planted or crashed the guard: ' + e.message); bad++;
-    } finally { rmSync(dir, { recursive: true, force: true }); }
+      const f = await check(await load(clean));
+      if (f.length) { console.log('  ✗ clean control is RED: ' + f.map((x) => x.id + ' ' + x.msg).join(' | ')); bad++; }
+      else console.log('  ✓ clean control — an unmutated copy is green');
+    } finally { rmSync(clean, { recursive: true, force: true }); }
   }
+  /* a batch of mutants a process (tests/_mutant-batch.mjs): one process still held 1,446 MB after its last full GC (lane/nightly-red-1128),
+     of Node 20's ~2,048. A list of rule ids is an answer; anything else (a throw, a dead batch) never is. */
+  const answers = await judgeMutants(MUTANTS, async ([, , rel, edits]) => {
+    const dir = copyTree();
+    try { plantIn(dir, rel, edits); return (await check(await load(dir))).map((x) => x.id); } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+  MUTANTS.forEach(([id, why], i) => {
+    const ids = answers[i];
+    if (!Array.isArray(ids)) { console.log('  ✗ ' + id + ' could not be planted or crashed the guard: ' + ids); bad++; }
+    else if (ids.some((x) => x === id || x === id[0] + '!')) console.log('  ✓ ' + id + ' caught: ' + why);
+    else { console.log('  ✗ ' + id + ' NOT CAUGHT: ' + why + (ids.length ? ' (red elsewhere: ' + [...new Set(ids)].join(',') + ')' : '')); bad++; }
+  });
   if (bad) { console.error('world-core --selftest FAILED — ' + bad + ' unproven'); process.exit(1); }
   console.log('world-core --selftest PASSED — clean control green, ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught by their own family.');
 }

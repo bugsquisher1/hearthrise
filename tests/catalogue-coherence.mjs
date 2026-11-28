@@ -240,7 +240,7 @@ export function protectedFails({ items = ITEMS, monsters = MONSTERS, reach = rea
     if (!it) { out.push(`C15 ${p.id} is gone from ITEMS (${p.ruling})`); continue; }
     if (it.n !== p.name) out.push(`C15 ${p.id} is named ${JSON.stringify(it.n)}, the ruling names it ${JSON.stringify(p.name)} (${p.ruling})`);
     const m = monsters[p.monster];
-    if (!m || !(m.drops || []).some((d) => d && d.id === p.id)) out.push(`C15 ${p.id}: ${p.monster} no longer drops it (${p.ruling})`);
+    if (!m || !(m.drops || []).some((d) => d && d.id === p.id && d.ch > 0)) out.push(`C15 ${p.id}: ${p.monster} no longer drops it (${p.ruling})`);
     if (!reach.has(p.id)) out.push(`C15 ${p.id}: no player can reach it (${p.ruling})`);
   }
   return out;
@@ -843,6 +843,12 @@ async function mutate() {
   run('Klappa\'s Klub: the Gray Whelp\'s drop row is cut', 'C15', () => {
     const m = MONSTERS.gray_whelp, was = m.drops;
     m.drops = was.filter((d) => d.id !== 'klappas_club');
+    return { restore: () => { m.drops = was; } };
+  });
+
+  run('Klappa\'s Klub: its drop row never lands', 'C15', () => {
+    const m = MONSTERS.gray_whelp, was = m.drops;
+    m.drops = was.map((d) => (d.id === 'klappas_club' ? { ...d, ch: 0 } : d));
     return { restore: () => { m.drops = was; } };
   });
 

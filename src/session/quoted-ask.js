@@ -4,7 +4,8 @@
 // afterRefusal(cs, ans): THE ONE RULE OF A REFUSED ASK (the full-game sweep's A20, CLAUDE.md §6). A refusal the SERVER answered
 // means the screen that sent the press was behind it (another tab, another hero, the server's clock): the hero is re-read ONCE
 // (read-gate.js resync, bounded however many presses are refused) before the refusal resolves, so every number on screen is the
-// server's again. A dropped network, a closed door or a rate limit is no news: nothing is read (refusal.js refusedByServer). Every
+// server's again. A dropped network, a closed door or a rate limit is no news: nothing is read (refusal.js refusedByServer). An answer
+// that never came ('timeout', server.js) may be a press that landed: the hero is re-read too, and the press, already over, waits on it no more. Every
 // ask of a hero's holds it: CharacterSession._settled (after the engine's own refusal envelope, envelope.js E7), the priced
 // presses below, and every module intent sent through askVia (tests/session-core.mjs REFUSE-ASKVIA names each call site).
 //
@@ -18,6 +19,7 @@ import { refusedByServer } from './refusal.js';
 /** Re-read `cs` ONCE when `ans` is a refusal the server answered; resolves when that read is done (or none was owed). */
 export async function afterRefusal(cs, ans) {
   if (refusedByServer(ans) && cs && cs.status !== 'closed' && typeof cs.resync === 'function') await cs.resync();
+  else if (ans && ans.error === 'timeout' && cs && cs.status !== 'closed' && typeof cs.resync === 'function') cs.resync();
 }
 
 /** `send` (one priced rpc) wrapped so a refusal the server answered re-reads `cs` before it resolves. */

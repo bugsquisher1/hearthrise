@@ -2456,6 +2456,26 @@ async function rules(M) {
       if (first.r !== false) return 'the lost read ended ' + JSON.stringify(first.r);
       if (riding.r !== true || cs.record.version !== 4) return 'a read asked behind a lost one never went out (' + n + ' sent)';
     }
+    /* THE PRESS MAY HAVE LANDED: the hero is re-read once, and the press, over, does not wait on that read (held here) */
+    {
+      const loads = [];
+      const g = rig((url, init) => {
+        if (/hr_item_lock/.test(url)) return never(init);
+        return new Promise((ok) => loads.push(() => ok(good(env(loads.length, { state: { gold: 100 * loads.length } })))));
+      });
+      const cs = new C.CharacterSession({ slot: 0, uid: UID, server: g.link, channel: fakeHub().channel, ...timers, now: () => 0 });
+      g.ask(cs.load());
+      await g.advance(0);
+      loads[0]();
+      await g.advance(0);
+      const got = g.ask(cs.lockItem('goblin_totem', true));
+      await g.advance(LIMIT);
+      if (!got.r || got.r.error !== 'timeout') return 'a press whose answer was lost reads ' + JSON.stringify(got.r) + ' while its re-read is out';
+      if (loads.length !== 2) return 'a press whose answer was lost sent ' + (loads.length - 1) + ' re-read(s), want 1';
+      loads[1]();
+      await g.advance(0);
+      if (cs.read('state').gold !== 200) return 'the re-read after a lost answer was not applied: ' + JSON.stringify(cs.read('state'));
+    }
     /* the server may have acted: a market press whose answer was lost keeps its key */
     if (!MG.answerLost({ ok: false, error: 'timeout' }) || MG.answerLost({ ok: false, error: 'insufficient_gold' })) return 'a timed-out market press is not a lost answer';
     /* ...and the line the player reads is words */
@@ -3053,6 +3073,8 @@ const MUTANTS = [
   ['[ANS-1] a timed-out ask is sent again with a renewed token', 'src/session/server.js', 'if (next && next !== jwt && !signal.aborted) {', 'if (next && next !== jwt) {'],
   ['[ANS-1] one limit for the whole ask, however it moves', 'src/session/server.js', '      const step = () => {\n', '      const step = () => {\n        if (timer !== null) return;\n'],
   ['[ANS-1] a report\'s picture has an ask\'s limit', 'src/session/server.js', ', body, false, SESSION_CONFIG.uploadLimitMs)', ', body)'],
+  ['[ANS-1] a press whose answer was lost leaves the screen as it was', 'src/session/quoted-ask.js', "else if (ans && ans.error === 'timeout' && cs", 'else if (false && cs'],
+  ['[ANS-1] a press whose answer was lost waits on the re-read too', 'src/session/quoted-ask.js', " && typeof cs.resync === 'function') cs.resync();", " && typeof cs.resync === 'function') await cs.resync();"],
   ['[ANS-1] a timed-out market press takes a new key', 'src/session/market-gesture.js', " || r.error === 'timeout'", ''],
   ['[RES-BYE] a goodbye put waits for a token behind the pagehide handler', 'src/session/server.js', 'let jwt = keep && o.held ? held() : null;', 'let jwt = null;'],
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],

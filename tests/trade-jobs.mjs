@@ -8,8 +8,8 @@
 //   node tests/trade-jobs.mjs            the guard (every arm, the whole replayed chain, real CharacterSessions for the presses)
 //   node tests/trade-jobs.mjs --mutate   the proof: each SQL mutant planted in the live body must turn its arm red
 //
-// mutant-anchors: none — every mutant is planted in a live function body read from the replayed chain (pg_get_functiondef), inside the
-//   arm's rolled-back transaction; no tracked file is patched
+// mutant-anchors: none — every mutant is planted in a live function body read from the replayed chain (pg_get_functiondef), in a row of the
+//   replay, or (TJ-RETRY) in 1073's own text in memory; no tracked file is patched
 //
 // ci-step: db-replay-17 | Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
 // ci-run: node tests/trade-jobs.mjs
@@ -46,6 +46,10 @@
 //              ran to 20:00 collected after midnight, land the same goods viewed and closed, the section's end unmoved by the date
 //   TJ-BAND    a band opens on a depth record at that band or deeper (the designer's ruling): a band 3 record opens bands 0 to 3 (a band
 //              1 job starts, a band 2 quotes), a band 1 record leaves band 3 band_locked
+//   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
+//              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
+//              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
+//              stays open; a purse that drops since the read is refused with the fresh row, one that rises changes nothing
 //   TJ-QUOTES  THE ONE READ (hr_trade_job_quotes, lane/bench-cut-quotes): every recipe that ships, its count what the hero's own bag and its
 //              account's Storage feed (core/trades.js's own fee, time and count), each row the start's decision on it; another account's
 //              read and another hero's bag reach none of it; 30 a minute an account; it writes nothing but its rate counter
@@ -58,6 +62,11 @@
 //   TJ-DARK    NOTHING LIGHTS trade_jobs BEFORE THE CUT (1079's last statement): the chain replayed to the file before it holds the switch
 //              dark. 1073's §9 cannot say so: it runs before a later file could light it, and again (a retried apply) when the cut has
 //              (PLANTED 2026-11-28: a file between 1073 and 1079 lighting it left every other guard green)
+//   TJ-RETRY   1073 APPLIED AGAIN AFTER THE CUT, whole: with the switch lit and with it turned off (1079's own way to close the jobs) it
+//              completes, leaves the switch where it was and every function's body as it was; before the cut a lit switch refuses it
+//   TJ-WALL    A GAME MASTER'S ACCOUNT REACHES NO JOB VERB: hr_gm_wall_allow is the door's whole list (default deny) and names none of the
+//              three, so the quotes, the start, the collect and the stop are refused hr_gm_walled by the pre-request hook and, with the
+//              hook lost, by each verb's own door, and nothing moves. CONTROL: past the door the same calls work
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
 //   TJ-SURFACE anon reaches neither verb nor the read, no client reaches the settle, the sweep, the gates or the roller, and the seed
 //              never leaves the server
@@ -98,6 +107,9 @@ const RECIPES = T.jobRecipes(CAT);
 const DAY = new Date(Math.ceil((Date.now() + HOUR - 10 * HOUR) / DAY_MS) * DAY_MS + 10 * HOUR).toISOString().slice(0, 10);
 const at = (hhmm) => DAY + 'T' + hhmm + ':00Z';
 const msOf = (iso) => Date.parse(iso);
+
+/* 1073 whole, as its retry applies it (TJ-RETRY's text mutants plant here, in memory). */
+let SQL_1073 = readFileSync(join(ROOT, 'supabase', 'migrations', '1073-k1-job-slice.sql'), 'utf8').replace(/\r/g, '');
 
 let seq = 0;
 const nextUid = () => '000000c1-0000-4000-8000-' + String(107300000000 + (++seq)).padStart(12, '0');
@@ -583,7 +595,7 @@ const ARMS = {
      started on, that day's blocks included, the same as before midnight; both doors land the bought time's attempts */
   async 'TJ-MIDNIGHT'(db) {
     const p = [];
-    const text = readFileSync(join(ROOT, 'supabase', 'migrations', '1073-k1-job-slice.sql'), 'utf8').replace(/\r/g, '');
+    const text = SQL_1073;
     const s9 = text.indexOf('-- ── §9 SELF-CHECK');
     const from = s9 < 0 ? -1 : text.indexOf('\ndo $$', s9);
     const to = text.lastIndexOf('end $$;');
@@ -696,6 +708,113 @@ const ARMS = {
     if (await open(b, 1) !== true || await open(b, 2) !== false) p.push('a band 1 record opens band 1 ' + (await open(b, 1)) + ', band 2 ' + (await open(b, 2)));
     const s3 = await start(db, b, 'imbuement_fire_edge', 1, 1);
     if (!s3 || s3.error !== 'band_locked' || s3.band !== 3) p.push('Make Fire Edge (band 3) on a band 1 record answered ' + js(s3));
+    return p;
+  },
+
+  async 'TJ-AFFORD'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await db.query('delete from public.player_inventory where user_id = $1', [u]);
+    await setBank(db, u, 'shrimp', 200);
+    const feeOf = (n) => T.jobFee(CAT.kinds.meal, 0, n);
+    const most = (n, gold, fee = feeOf) => { let c = 0; while (c < n && fee(c + 1) <= gold) c++; return c; };
+    const meal = async () => (await rowOf(db, u, 'meal_b0')).quote;
+    /* the press of a row, and of one set more than it: the count on screen is taken to the coin, one set more is not */
+    const presses = async (what, qt, top) => {
+      const g0 = await purse(db, u);
+      await db.query('savepoint tj_afford');
+      const ans = await start(db, u, 'meal_b0', qt.count, qt.fee);
+      const job = await openJob(db, u);
+      if (!ans || ans.ok !== true || !job || job.count !== qt.count || Number(job.fee) !== qt.fee || await purse(db, u) !== g0 - qt.fee || await purse(db, u) < 0) {
+        p.push(what + ': the row ' + js(qt) + ' on a purse of ' + g0 + ' answered ' + js(ans && (ans.error || ans.job)) + ', the purse reads ' + (await purse(db, u))); }
+      await db.query('rollback to savepoint tj_afford');
+      if (qt.count < top) {
+        const s0 = await snapshot(db, u);
+        const over = await start(db, u, 'meal_b0', qt.count + 1, feeOf(qt.count + 1));
+        if (!over || over.error !== 'insufficient_gold' || await snapshot(db, u) !== s0) p.push(what + ': one set more than the row answered ' + js(over && (over.error || over.job)));
+      }
+    };
+    /* (1) the first job a new company presses, its purse as the server made it */
+    const born = await purse(db, u);
+    const first = await meal();
+    const day = first.count_cap;
+    const top = Math.min(day, 200);
+    if (!(born > 0 && feeOf(top) > born)) return ['CONTROL: a new company holds ' + born + ' gold and the whole row costs ' + feeOf(top) + ': the purse is not what binds'];
+    if (first.ok !== true || first.count !== most(top, born) || first.fee !== feeOf(first.count) || !(first.count >= 1 && first.count < top)) {
+      p.push('a new company with ' + born + ' gold and 200 shrimp is quoted ' + js(first) + ', want ' + most(top, born) + ' for ' + feeOf(most(top, born))); }
+    else await presses('a new company', first, top);
+    /* (2) every edge of the purse: one gold under, exactly, and one gold over the fee of 1, 2, 3, 28 sets and of the whole row */
+    for (const n of [1, 2, 3, 28, top - 1, top]) for (const gold of [feeOf(n) - 1, feeOf(n), feeOf(n) + 1]) {
+      await setPurse(db, u, gold);
+      const want = most(top, gold);
+      const qt = await meal();
+      const what = 'a purse of ' + gold + ' (' + n + ' sets are ' + feeOf(n) + ')';
+      if (want < 1) { if (qt.ok !== false || qt.error !== 'insufficient_gold' || qt.fee !== feeOf(1) || qt.count !== undefined) p.push(what + ' is quoted ' + js(qt) + ', want insufficient_gold with one set at ' + feeOf(1)); continue; }
+      if (qt.ok !== true || qt.count !== want || qt.fee !== feeOf(want)) { p.push(what + ' is quoted ' + js(qt) + ', want ' + want + ' for ' + feeOf(want)); continue; }
+      await presses(what, qt, top);
+    }
+    /* (3) an empty purse: the fee row is shut and says one set's fee, its press refused with nothing moved; a job with no fee is open */
+    await setPurse(db, u, 0);
+    const list0 = (await quotes(db, u)).recipes;
+    const shut = list0.find((x) => x.id === 'meal_b0').quote, free = list0.find((x) => x.id === 'ore_b0').quote;
+    if (shut.error !== 'insufficient_gold' || shut.fee !== feeOf(1) || shut.count_cap !== day) p.push('an empty purse quotes ' + js(shut));
+    if (free.ok !== true || free.fee !== 0 || free.count !== free.count_cap) p.push('a job with no fee on an empty purse quotes ' + js(free));
+    const s0 = await snapshot(db, u);
+    const broke = await start(db, u, 'meal_b0', 1, feeOf(1));
+    if (!broke || broke.error !== 'insufficient_gold' || !same(broke.quote, shut) || await snapshot(db, u) !== s0) p.push('one set on an empty purse answered ' + js(broke));
+    /* (4) the stock and the day still bind a purse that pays for everything, and no goods is said before no gold */
+    await setPurse(db, u, 50000000);
+    if ((await meal()).count !== top) p.push('a full purse and 200 shrimp quote ' + js(await meal()) + ', want ' + top);
+    await setBank(db, u, 'shrimp', 5);
+    if ((await meal()).count !== 5) p.push('a full purse and 5 shrimp quote ' + js(await meal()));
+    await setBank(db, u, 'shrimp', 5000);
+    if ((await meal()).count !== day) p.push('a full purse and 5,000 shrimp quote ' + js(await meal()) + ', want the day, ' + day);
+    await setBank(db, u, 'shrimp', 0);
+    await setPurse(db, u, 0);
+    if ((await meal()).error !== 'short_inputs') p.push('no goods and no gold quote ' + js(await meal()) + ', the start says short_inputs first');
+    /* (5) the purse dropped between the read and the press: refused, nothing moved, the fresh row in the refusal, and it pays */
+    await setBank(db, u, 'shrimp', 200);
+    await setPurse(db, u, born);
+    const seen = await meal();
+    for (const gold of [feeOf(10), feeOf(1) - 1]) {
+      await setPurse(db, u, gold);
+      const a0 = await snapshot(db, u);
+      const ans = await start(db, u, 'meal_b0', seen.count, seen.fee);
+      const now = await meal();
+      if (!ans || ans.error !== 'insufficient_gold' || await snapshot(db, u) !== a0) p.push('a purse dropped to ' + gold + ' answered ' + js(ans && (ans.error || ans.job)) + ' or moved something');
+      if (!ans || !same(ans.quote, now)) p.push('a purse dropped to ' + gold + ': the refusal carries ' + js(ans && ans.quote) + ', the read says ' + js(now));
+      if (gold === feeOf(10) ? now.count !== 10 : now.error !== 'insufficient_gold') p.push('a purse dropped to ' + gold + ' reads ' + js(now));
+      if (now.ok) await presses('a purse dropped to ' + gold, now, top);
+    }
+    /* (6) a purse that rose since the read: the press stands at the count and the fee the player saw; (7) nobody else's purse counts */
+    await setPurse(db, u, feeOf(2));
+    const small = await meal();
+    await setPurse(db, u, 50000000);
+    if (small.count !== 2) p.push('a purse of two sets reads ' + js(small)); else await presses('a purse that rose', small, 0);
+    const v = await makeHero(db);
+    await setBank(db, v, 'shrimp', 200);
+    await setPurse(db, v, 0);
+    if ((await rowOf(db, v, 'meal_b0')).quote.error !== 'insufficient_gold') p.push('an empty purse beside a full one reads ' + js((await rowOf(db, v, 'meal_b0')).quote));
+    /* (8) every recipe that charges, all open and fed, at purses across the range: the count is the most, by core/trades.js, every row */
+    await openAll(db, u);
+    let paid = 0, bound = 0;
+    for (const gold of [0, 37, 1999, 25000, 120000]) {
+      await setPurse(db, u, gold);
+      for (const x of (await quotes(db, u)).recipes) {
+        const rec = RECIPES.find((y) => y.id === x.id); const k = CAT.kinds[rec.kind];
+        const full = Math.min(x.quote.count_cap, ...Object.values(rec.inputs).map((n) => Math.floor(5000 / n)));
+        const fee = (n) => T.jobFee(k, rec.band, n);
+        const want = most(full, gold, fee);
+        if (fee(1) > 0) paid++;
+        if (want < full) bound++;
+        if (want < 1 ? x.quote.error !== 'insufficient_gold' || x.quote.fee !== fee(1) : x.quote.ok !== true || x.quote.count !== want || x.quote.fee !== fee(want)
+            || x.quote.spent_ms !== T.jobBound(k, rec.rung, x.quote.level, { count: want, elapsedMs: 1e12 }).spentMs) {
+          p.push(x.id + ' on ' + gold + ' gold quotes ' + js(x.quote) + ', want ' + want + ' of ' + full + ' for ' + fee(want)); break; }
+      }
+    }
+    if (!(paid > 300 && bound > 200)) p.push('CONTROL: ' + paid + ' rows that charge, ' + bound + ' bound by the purse');
     return p;
   },
 
@@ -851,7 +970,7 @@ const ARMS = {
   async 'TJ-LEAN'(db) {
     const p = [];
     await lit(db);
-    const QUOTES = ['hr_trade_job_quotes', 'hr_trade_quotes_of', 'hr_trade_open_of', 'hr_trade_job_quote'];
+    const QUOTES = ['hr_trade_job_quotes', 'hr_trade_quotes_of', 'hr_trade_open_of', 'hr_trade_job_quote', 'hr_trade_afford'];
     /* the calls this transaction has made so far: the quotes', and every trade formula's */
     const calls = async () => { const r = (await q(db, `select coalesce(sum(calls) filter (where funcname = any ($1::text[])), 0)::int as quotes,
         coalesce(sum(calls) filter (where funcname like 'hr\\_trade\\_%'), 0)::int as trade from pg_stat_xact_user_functions where schemaname = 'public'`, [QUOTES]))[0];
@@ -920,6 +1039,94 @@ const ARMS = {
     return p;
   },
 
+  async 'TJ-RETRY'(db) {
+    const p = [];
+    const bodies = () => one(db, "select md5(string_agg(p.oid::regprocedure::text || md5(p.prosrc) || coalesce(p.proacl::text, ''), ',' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace = 'public'::regnamespace");
+    const apply = async (on) => {
+      await lit(db, on);
+      await db.query('savepoint tj_retry');
+      try { await db.exec(SQL_1073); } catch (e) { await db.query('rollback to savepoint tj_retry'); return String(e.message).split('\n')[0].slice(0, 200); }
+      const now = await one(db, "select enabled::text from public.hr_flags where key = 'trade_jobs'");
+      const b = await bodies();
+      await db.query('rollback to savepoint tj_retry');
+      return { now, b };
+    };
+    const was = await bodies();
+    /* after the cut: the operator's switch, either way */
+    for (const on of [true, false]) {
+      const r = await apply(on);
+      if (typeof r === 'string') p.push('1073 applied again with trade_jobs ' + (on ? 'lit' : 'turned off') + ' refuses: ' + r);
+      else {
+        if (r.now !== String(on)) p.push('1073 applied again moves trade_jobs from ' + on + ' to ' + r.now);
+        if (r.b !== was) p.push('1073 applied again after the cut moves a function body');
+      }
+    }
+    /* before the cut (its bridge helper is not there): dark applies, lit is refused and says so */
+    await db.query('savepoint tj_before');
+    await db.exec('drop function public.hr_hearth_fuel_of(text)');
+    const dark = await apply(false), early = await apply(true);
+    await db.query('rollback to savepoint tj_before');
+    if (typeof dark === 'string') p.push('1073 applied before the cut, dark, refuses: ' + dark);
+    if (typeof early !== 'string' || !/VERIFY\(a\): trade_jobs is true at the apply, before the cut/.test(early)) p.push('1073 applied before the cut with trade_jobs lit answered ' + js(early));
+    return p;
+  },
+
+  async 'TJ-WALL'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const path = (r) => db.query("select set_config('request.path', $1, true)", [r]);
+    /* the walled account, as tools/gm-allow.mjs makes one: the row first, its hero after (the list names hr_create_hero) */
+    const g = nextUid();
+    await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [g]);
+    await db.query("insert into public.hr_gm_accounts (user_id, note) values ($1, 'trade-jobs TJ-WALL')", [g]);
+    await path('/rpc/hr_create_hero');
+    await clear(db);
+    const h = await as(db, g, 'select public.hr_create_hero(0, $1, $2::jsonb, $3::uuid)', ['Wallab', COLORS, idem()]);
+    if (!h || h.ok !== true) throw Object.assign(new Error('the walled hero was refused: ' + js(h)), { harness: true });
+    await freshDay(db, g);
+    await path('');
+    const real = await makeHero(db);
+    for (const u of [g, real]) { await setPurse(db, u, 50000000); await setBank(db, u, 'shrimp', 40); }
+    const fee = T.jobFee(CAT.kinds.meal, 0, 3);
+    const VERBS = [['hr_trade_job_quotes', 'the quotes', 'select public.hr_trade_job_quotes(0) as r', () => []],
+      ['hr_trade_job_start', 'the start', "select public.hr_trade_job_start(0, 'meal_b0', 3, $1::bigint, $2::uuid) as r", () => [fee, idem()]],
+      ['hr_trade_job_end', 'the collect', 'select public.hr_trade_job_end(0, false, $1::uuid) as r', () => [idem()]],
+      ['hr_trade_job_end', 'the stop', 'select public.hr_trade_job_end(0, true, $1::uuid) as r', () => [idem()]]];
+    const walledAt = (r) => !!r && typeof r.thrown === 'string' && r.thrown.includes('hr_gm_walled');
+    const every = async (state) => {
+      const s0 = await snapshot(db, g);
+      for (const [verb, what, sql, args] of VERBS) {
+        for (const at0 of ['/rpc/' + verb, '']) {
+          await path(at0); await clear(db);
+          const hook = await as(db, g, 'select public.hr_access_check() as r', []);
+          if (!walledAt(hook)) p.push(state + ': the pre-request hook lets a walled account to ' + what + (at0 ? '' : ' with no path') + ': ' + js(hook));
+          await clear(db);
+          const own = await as(db, g, sql, args());
+          if (!walledAt(own)) p.push(state + ': with the hook lost, ' + what + (at0 ? '' : ' with no path') + ' answers a walled account ' + js(own));
+        }
+      }
+      await path('');
+      if (await snapshot(db, g) !== s0) p.push(state + ': a refused verb moved something of the walled account');
+    };
+    await every('no job');
+    /* CONTROL: the refusals are the door's. Past it (the path of a verb the list names) the same start works, and a real account is let in */
+    await path('/rpc/hr_load'); await clear(db);
+    const past = await as(db, g, VERBS[1][2], VERBS[1][3]());
+    if (!past || past.ok !== true) p.push('CONTROL: past the door the start answered ' + js(past && (past.error || past.thrown)));
+    for (const [verb, what, sql, args] of VERBS.slice(0, 2)) {
+      await path('/rpc/' + verb); await clear(db);
+      const ok = await as(db, real, sql, args());
+      if (!ok || ok.ok !== true) p.push('CONTROL: a real account at ' + what + ' reads ' + js(ok && (ok.error || ok.thrown)));
+    }
+    await path('');
+    /* and with a job open: neither collected nor stopped, the job still there */
+    await every('a job open');
+    if (!(await openJob(db, g))) p.push('the walled account\'s job is gone');
+    await path('');
+    return p;
+  },
+
   async 'TJ-KEY'(db) {
     const p = [];
     await lit(db);
@@ -964,6 +1171,7 @@ const ARMS = {
     for (const [w, sql] of [['a client settle', 'select public.hr_trade_job_close($1, 0, now(), true)'], ['a client sweep', 'select public.hr_trade_jobs_sweep(5)'],
       ['a client roll', "select public.hr_trade_roll('meal', 1, 1, false, 0, 1000, 5, 3600000, 1)"], ['a client quote', "select public.hr_trade_job_quote($1, 0, 'meal_b0', 1)"],
       ['a client list of any account', 'select public.hr_trade_quotes_of($1, 0, null)'], ['a client gate', 'select count(*) from public.hr_trade_open_of($1, 0, null)'],
+      ['a client price search', "select public.hr_trade_afford('meal', 0, 5, 100)"],
       ['a client section of any account', 'select public.hr_trade_jobs_view($1, 0)']]) {
       const r = await as(db, u, sql, sql.includes('$1') ? [u] : [], 'authenticated');
       if (!r || !r.thrown || !/permission denied/.test(r.thrown)) p.push(w + ' reached the server: ' + js(r));
@@ -1036,7 +1244,43 @@ const MUTANTS = [
   { arm: 'TJ-QUOTES', name: 'the stock is everyone\'s', fn: 'public.hr_trade_job_quotes(integer)',
     find: 'from public.company_stock where user_id = v_uid group by item_id', repl: 'from public.company_stock group by item_id' },
   { arm: 'TJ-QUOTES', name: 'the list prices one set more than it quotes', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
-    find: "'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int)", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int + 1)" },
+    find: "'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int)", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int + 1)" },
+  { arm: 'TJ-AFFORD', name: 'THE QUOTED COUNT IGNORES THE PURSE', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'then public.hr_trade_afford(r.kind, r.band, n.n, v_purse) end as n) m', repl: 'then n.n end as n) m' },
+  { arm: 'TJ-AFFORD', name: 'the count is one set more than the purse pays', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
+    find: 'return v_lo;', repl: 'return v_lo + 1;' },
+  { arm: 'TJ-AFFORD', name: 'the count is one set fewer than the purse pays', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
+    find: 'return v_lo;', repl: 'return greatest(0, v_lo - 1);' },
+  { arm: 'TJ-AFFORD', name: 'a purse of exactly the whole row\'s fee is short of it', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
+    find: 'if v_top <= coalesce(p_gold, 0) then return v_hi; end if;', repl: 'if v_top < coalesce(p_gold, 0) then return v_hi; end if;' },
+  { arm: 'TJ-AFFORD', name: 'a purse of exactly some sets\' fee is short of the last', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
+    find: '<= coalesce(p_gold, 0) then v_lo := v_mid;', repl: '< coalesce(p_gold, 0) then v_lo := v_mid;' },
+  { arm: 'TJ-AFFORD', name: 'a row the purse pays no set of is open', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'when m.n < 1 then', repl: 'when false then' },
+  { arm: 'TJ-AFFORD', name: 'the shut row names the whole row\'s fee, not one set\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: "'fee', public.hr_trade_job_fee(r.kind, r.band, 1))", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int))" },
+  { arm: 'TJ-AFFORD', name: 'the purse is the richest account\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'public.hr_purse_of(p_user)', repl: '(select max(w.gold) from public.account_wallet w)' },
+  { arm: 'TJ-AFFORD', name: 'a purse that dropped since the read keeps the old row on screen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "case when v_a->>'error' = 'insufficient_gold' then jsonb_build_object('quote'", repl: "case when false then jsonb_build_object('quote'" },
+  { arm: 'TJ-AFFORD', name: 'the time of the row is the whole day\'s, not the count\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'false, 0, 1000, m.n::int, 1000000000000)', repl: 'false, 0, 1000, n.n::int, 1000000000000)' },
+  { arm: 'TJ-RETRY', name: 'THE CHECK THIS REPLACED: the switch off after the cut refuses a retry',
+    text: ["if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then", "if v_lit is distinct from (to_regprocedure('public.hr_hearth_fuel_of(text)') is not null) then"] },
+  { arm: 'TJ-RETRY', name: 'a lit switch before the cut is not refused',
+    text: ["if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then", 'if v_lit is null then'] },
+  { arm: 'TJ-RETRY', name: 'a retry closes the jobs',
+    text: ["designer''s read of the sample.')\n  on conflict (key) do nothing;", "designer''s read of the sample.')\n  on conflict (key) do update set enabled = false;"] },
+  { arm: 'TJ-RETRY', name: 'the probe leaves the switch dark and nothing says so',
+    text: ["raise exception using errcode = 'HRF73', message = 'k1-job-slice §9 complete - rolling back';\n  exception when sqlstate 'HRF73' then\n    null;\n  end;", "raise exception using errcode = 'HRF73', message = 'k1-job-slice §9 complete - rolling back';\n  exception when sqlstate 'HRF73' then\n    update public.hr_flags set enabled = not enabled where key = 'trade_jobs';\n  end;"] },
+  ...['hr_trade_job_quotes', 'hr_trade_job_start', 'hr_trade_job_end'].map((rpc) => ({ arm: 'TJ-WALL', name: 'the Game Master\'s list names ' + rpc,
+    sql: "insert into public.hr_gm_wall_allow (rpc, why) values ('" + rpc + "', 'a mutant')", undo: "delete from public.hr_gm_wall_allow where rpc = '" + rpc + "'" })),
+  { arm: 'TJ-WALL', name: 'the read has no door of its own', fn: 'public.hr_trade_job_quotes(integer)',
+    find: 'perform public.hr_access_check();', repl: 'null;' },
+  { arm: 'TJ-WALL', name: 'the start has no door of its own', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "if not public.hr_rpc_gate('hunt') then", repl: 'if false then' },
+  { arm: 'TJ-WALL', name: 'the end has no door of its own', fn: 'public.hr_trade_job_end(integer,boolean,uuid)',
+    find: "if not public.hr_rpc_gate('hunt') then", repl: 'if false then' },
   { arm: 'TJ-QUOTES', name: 'the list opens a band the start refuses', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
     find: 'case when g.refusal is not null then g.refusal', repl: "case when g.refusal is not null and g.refusal->>'error' <> 'band_locked' then g.refusal" },
   { arm: 'TJ-STALE', name: 'THE START CHARGES THE FEE THE CLIENT SENT', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
@@ -1117,15 +1361,17 @@ async function main() {
     for (const [name, pr] of Object.entries(clean)) if (pr.length) { console.error('✗ harness: ' + name + ' is red on the clean chain: ' + pr[0]); bad++; }
     if (bad) process.exit(1);
     for (const m of MUTANTS) {
-      const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
-      if (def.split(m.find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + m.fn); bad++; continue; }
-      await db.exec(def.replace(m.find, () => m.repl));
+      const text = SQL_1073;
+      const def = m.fn ? String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '') : m.text ? text : null;
+      const [find, repl] = m.text || [m.find, m.repl];
+      if (def !== null && def.split(find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + (m.fn || '1073')); bad++; continue; }
+      if (m.fn) await db.exec(def.replace(find, () => repl)); else if (m.text) SQL_1073 = def.replace(find, () => repl); else await db.exec(m.sql);
       try {
         const first = ((await runArms(db, [m.arm]))[m.arm] || [])[0];
         if (!first) { console.error('✗ ' + m.arm + ' stayed GREEN on: ' + m.name); bad++; }
         else if (/^threw|^harness/.test(first)) { console.error('✗ harness: ' + m.arm + ' broke on: ' + m.name + ' (' + first.slice(0, 200) + ')'); bad++; }
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
-      } finally { await db.exec(def); }
+      } finally { SQL_1073 = text; if (m.fn) await db.exec(def); else if (m.sql) await db.exec(m.undo); }
     }
     console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + (MUTANTS.length + 1) + ' mutants killed');
     process.exit(bad ? 1 : 0);

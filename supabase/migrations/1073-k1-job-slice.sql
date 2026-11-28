@@ -51,8 +51,12 @@
 --      Level, a band's record, the items that exist) happen once, however many recipes.
 --    hr_trade_job_quote(user, slot, recipe, count) -> jsonb   the start's decision without a write: the gates, then
 --      count_cap; ok { fee, count, count_cap, spent_ms, ends_at, ... }.
+--    hr_trade_afford(kind, band, count, gold) -> bigint      the most sets of at most `count` whose hr_trade_job_fee `gold` pays (the
+--      start's own price, asked of it; nothing typed twice); 0 when it pays for none, the whole count when nothing is charged.
 --    hr_trade_quotes_of(user, slot, recipe or null) -> jsonb  the Jobs list's rows (the read, and a refused start's fresh row): each
---      recipe that ships with its whole-day quote, the count min(count_cap, what bag + Storage feed), its fee and its end.
+--      recipe that ships with its quote, the count the most sets THE DAY, THE STOCK AND THE PURSE allow (count_cap; what bag + Storage
+--      feed; hr_trade_afford of hr_purse_of), its fee and its end. No goods for one set: short_inputs {count_cap}. The goods and not the
+--      gold for one set: insufficient_gold {fee: one set's, count_cap}.
 --    hr_trade_job_close(user, slot, at, early) -> jsonb    THE SETTLE, the caller holding the hero's lock. The job's true end E is
 --      least(started + the time of its count, hr_trade_work_stop(started)); it settles at least(at, E) when `early` (a stop), else only
 --      when E <= at (a finished job; otherwise ends_at is raised to E and it answers not_due). Elapsed -> attempts, goods by quality,
@@ -70,8 +74,8 @@
 --      · no_character · bad_recipe {why} (not a catalogue recipe, its kind ships later, or its face or an input is no item yet)
 --      · busy {doing} (the hero hunts, holds a town pointer, or holds a job) · rung_locked {level, need} · band_locked {band}
 --      · work_cap {left_ms} · count_cap {count_cap} · quote_changed {fee, count} · short_inputs {item_id, have, need, bag, storage}
---      · insufficient_gold (hr_apply's) · ok { job, envelope }. A refusal of rung_locked, band_locked, work_cap, count_cap, quote_changed
---      or short_inputs carries `quote`: the recipe's row as the read would answer it at that instant (THE STALE QUOTE, below).
+--      · insufficient_gold (hr_apply's) · ok { job, envelope }. A refusal of rung_locked, band_locked, work_cap, count_cap, quote_changed,
+--      short_inputs or insufficient_gold carries `quote`: the recipe's row as the read would answer it then (THE STALE QUOTE, below).
 --      On ok: the inputs for p_count sets leave the hero's bag, then Storage (hr_materials_take, all or nothing); ONE hr_apply
 --      { gold: -fee } journalled (kind craft, or gather for a gathering job; intent trade_job:<recipe>:<count>:<fee>; meta.reason
 --      trade_fee) claims the key; the job row; ONE trade_in ledger row when inputs moved. A second press of the key answers the same job.
@@ -84,8 +88,8 @@
 --    work day turns over, read again), version (the hero's), recipes [ { id, name, trade, kind, band, face, r_level, inputs, quote } ]
 --    (hr_trade_quotes_of), last (the newest settled job: its result), stock { <item>: { fine, master } } }.
 --    THE STALE QUOTE (CLAUDE.md §6). A quote is a number on a screen, never a price: the start reads nothing of it. Between the read and
---    the press the inputs may leave Storage, the day may be spent, another hero may raise the trade's Level or a release may move the
---    fee. The start re-prices under the hero's lock; if what the player saw (p_count, p_fee) is not what the server would take, it
+--    the press the inputs may leave Storage, the day may be spent, another hero may spend the purse or raise the trade's Level, or a
+--    release may move the fee. The start re-prices under the hero's lock; if what the player saw (p_count, p_fee) is not what the server would take, it
 --    refuses before anything moves and answers the row's fresh quote in that refusal, so the screen is corrected by the answer itself
 --    and the next press sends the server's number. What the player saw is what is charged, or nothing is.
 -- §5 THE SWEEP hr_trade_jobs_sweep(p_limit, p_user) -> { seen, settled, busy, errors }, cron 'hr-trade-jobs' every minute: every open
@@ -145,7 +149,8 @@
 -- quote (the "is it an item yet" check scanned all of hr_items for every recipe; one set-based anti-join is 1.0 ms), the rest the number
 -- of quotes (two work-day reads, a Level and a band an open recipe, 129 jsonb appends). hr_trade_open_of reads each once. The set-based
 -- read is 7.0 ms (new company) and 28.4 ms (every recipe open), and it is asked for, at most 30 times a minute an account, not
--- built every settle. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
+-- built every settle. THE PURSE IN THE COUNT (MEASURED the same day, the numbers with it): __NEW__ ms, __RICH__ ms with a purse that
+-- pays for every day, __POOR__ ms with every recipe open and a purse that pays for none of them whole. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
 -- Drop the cron 'hr-trade-jobs', the trigger hr_trade_job_busy, the section row, the two verbs and the read (+ their baseline rows) and the internal
@@ -173,7 +178,7 @@ begin
      or to_regclass('public.hr_state_sections') is null or to_regclass('public.hunt_density') is null
      or to_regprocedure('public.hr_access_check()') is null or to_regprocedure('public.hr_rate_ok(uuid,text,integer,interval)') is null
      or to_regprocedure('public.hr_rate_sample_weight(bigint)') is null or to_regprocedure('public.hr_rate_over(uuid,text)') is null
-     or to_regprocedure('public.hr_utc_day_start(timestamp with time zone)') is null then
+     or to_regprocedure('public.hr_utc_day_start(timestamp with time zone)') is null or to_regprocedure('public.hr_purse_of(uuid)') is null then
     raise exception 'PRECONDITION: a seam this file calls is missing'; end if;
   if not exists (select 1 from public.hr_trade_recipes) then raise exception 'PRECONDITION: hr_trade_recipes is empty'; end if;
 end $mig$;
@@ -377,19 +382,42 @@ begin
     'ends_at', least(now() + ((v_full->>'spent_ms')::bigint * interval '1 millisecond'), g.stop_at));
 end $fn$;
 
+create or replace function public.hr_trade_afford(p_kind text, p_band int, p_count bigint, p_gold bigint)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_lo bigint := 0; v_hi bigint := greatest(0, coalesce(p_count, 0)); v_top bigint; v_mid bigint; v_i int := 0;
+begin
+  -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE MOST SETS THE PURSE PAYS, of at most p_count, at the start's own price
+  -- (hr_trade_job_fee, which never falls as the count grows: tests/trade-jobs.mjs TJ-AFFORD). The search asks the price itself at every
+  -- step, so the fee's formula is nowhere but in the fee; the first two steps only start it where a fee in proportion would end it.
+  v_top := public.hr_trade_job_fee(p_kind, p_band, v_hi::int);
+  if v_top is null then return 0; end if;
+  if v_top <= coalesce(p_gold, 0) then return v_hi; end if;
+  v_hi := v_hi - 1;
+  while v_lo < v_hi loop
+    v_i := v_i + 1;
+    v_mid := case v_i when 1 then least(v_hi, greatest(1, div(greatest(0, coalesce(p_gold, 0))::numeric * p_count, v_top)::bigint))
+                      when 2 then v_lo + 1 else (v_lo + v_hi + 1) / 2 end;
+    if public.hr_trade_job_fee(p_kind, p_band, v_mid::int) <= coalesce(p_gold, 0) then v_lo := v_mid; else v_hi := v_mid - 1; end if;
+  end loop;
+  return v_lo;
+end $fn$;
+
 create or replace function public.hr_trade_quotes_of(p_user uuid, p_slot int, p_recipe text)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_purse constant bigint := public.hr_purse_of(p_user);
 begin
   -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE JOBS LIST'S ROWS (header §3), every recipe that ships or one (p_recipe). The
-  -- quote is the whole-day job the start would take (as many sets as bag + Storage feed, at most the day's count) at the start's own
-  -- numbers for that count, or what shuts it. Read by hr_trade_job_quotes and by a refused start; never by the envelope (TJ-LEAN).
+  -- quote is the job the start would take: the most sets the day (g.cap), the stock (bag + Storage) and the purse allow, at the start's
+  -- own numbers for that count, or what shuts it. Read by hr_trade_job_quotes and by a refused start; never by the envelope (TJ-LEAN).
   return coalesce((
     select jsonb_agg(jsonb_build_object('id', r.recipe, 'name', r.name, 'trade', r.trade, 'kind', r.kind, 'band', r.band, 'face', r.face,
              'r_level', r.r_level, 'inputs', r.inputs, 'quote',
              case when g.refusal is not null then g.refusal
                   when n.n < 1 then jsonb_build_object('ok', false, 'error', 'short_inputs', 'count_cap', g.cap)
-                  else jsonb_build_object('ok', true, 'count', n.n, 'count_cap', g.cap, 'level', g.lv,
-                         'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int), 'spent_ms', s.ms,
+                  when m.n < 1 then jsonb_build_object('ok', false, 'error', 'insufficient_gold', 'count_cap', g.cap,
+                                                       'fee', public.hr_trade_job_fee(r.kind, r.band, 1))
+                  else jsonb_build_object('ok', true, 'count', m.n, 'count_cap', g.cap, 'level', g.lv,
+                         'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int), 'spent_ms', s.ms,
                          'ends_at', least(now() + (s.ms * interval '1 millisecond'), g.stop_at)) end) order by r.trade, r.band, r.recipe)
       from public.hr_trade_open_of(p_user, p_slot, p_recipe) g
       join public.hr_trade_recipes r on r.recipe = g.recipe_id
@@ -399,8 +427,9 @@ begin
                            left join public.player_inventory i on i.user_id = p_user and i.slot = p_slot and i.item_id = e.key
                            left join public.account_bank b on b.user_id = p_user and b.item_id = e.key
                           where g.refusal is null) n
-     cross join lateral (select case when g.refusal is null and n.n >= 1 then
-                           (public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, 1000, n.n::int, 1000000000000)->>'spent_ms')::bigint end as ms) s), '[]'::jsonb);
+     cross join lateral (select case when g.refusal is null and n.n >= 1 then public.hr_trade_afford(r.kind, r.band, n.n, v_purse) end as n) m
+     cross join lateral (select case when m.n >= 1 then
+                           (public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, 1000, m.n::int, 1000000000000)->>'spent_ms')::bigint end as ms) s), '[]'::jsonb);
 end $fn$;
 
 create or replace function public.hr_trade_job_close(p_user uuid, p_slot int, p_at timestamptz, p_early boolean)
@@ -598,7 +627,10 @@ begin
     when sqlstate 'HRJ11' then
       return public.hr_note_rejection(c_verb, p_slot, (v_take - 'error' - 'ok') || jsonb_build_object('ok', false, 'error', 'short_inputs'))
         || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote');
-    when sqlstate 'HRJ12' then return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
+    when sqlstate 'HRJ12' then
+      return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false))
+        || case when v_a->>'error' = 'insufficient_gold' then jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote')
+                else '{}'::jsonb end;
     when sqlstate 'HRJ13' then
       return jsonb_build_object('ok', true, 'replayed', true, 'job', (select to_jsonb(t) - 'seed' from public.trade_jobs t where t.user_id = v_uid and t.idem = p_idem));
   end;
@@ -910,6 +942,7 @@ begin
   foreach v_sig in array array['public.hr_trade_work_stop(uuid,integer,timestamp with time zone)', 'public.hr_trade_level_of(uuid,text)',
                                'public.hr_trade_band_open(uuid,integer)', 'public.hr_trade_job_quote(uuid,integer,text,integer)',
                                'public.hr_trade_open_of(uuid,integer,text)', 'public.hr_trade_quotes_of(uuid,integer,text)',
+                               'public.hr_trade_afford(text,integer,bigint,bigint)',
                                'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'public.hr_trade_jobs_sweep(integer,uuid)', 'public.hr_trade_jobs_prune(integer)',
                                'public.hr_trade_jobs_view(uuid,integer)', 'public.hr_trade_job_busy()', 'public.hr_trade_job_wants_block(uuid,integer)',
                                'public.hr_time_auto_buy(uuid,integer,text)', 'public.hr_time_auto_sweep(integer)'] loop
@@ -964,13 +997,15 @@ do $mig$ begin perform public.hr_cron_ensure('hr-trade-jobs', '* * * * *', 'sele
 -- (h) THE QUOTES ARE THE READ'S (lane/bench-cut-quotes): lit, the section is the trades and the job and nothing else; the read's row for
 --     every recipe is the start's own decision on that recipe at that count (fee, time, end, or the refusal); a fee the catalogue moved
 --     after the read is refused quote_changed with nothing moved and the fresh row in the refusal, and the fresh row's press is charged
---     exactly the server's fee; an empty slot has no quotes; the 31st read in a minute is rate_limited.
+--     exactly the server's fee; an empty slot has no quotes; the 31st read in a minute is rate_limited. THE PURSE: a purse of exactly
+--     three sets' fee quotes three and its press pays to the last coin, one gold less quotes two, one gold under one set's fee quotes
+--     insufficient_gold with that fee, and a purse that dropped since the read is refused with the fresh row and nothing moved.
 do $$
 declare
   v_u constant uuid := '000000c0-0000-4000-a000-000000c11073';
   v jsonb; q jsonb; v_job public.trade_jobs%rowtype; v_roll jsonb; v_g bigint; v_n bigint; v_cap bigint; v_ms bigint; v_t timestamptz;
   v_fine bigint; v_master bigint; v_plain bigint; v_stock bigint; v_now bigint; v_left bigint; v_blk bigint; v_room bigint; v_y timestamptz;
-  v_base bigint;
+  v_base bigint; v_lit boolean;
 begin
   -- (a) the surface, before any probe
   if exists (select 1 from pg_class t where t.oid in ('public.trade_jobs'::regclass, 'public.company_trade_xp'::regclass, 'public.company_stock'::regclass)
@@ -985,6 +1020,7 @@ begin
                        unnest(array['public.hr_trade_work_stop(uuid,integer,timestamp with time zone)', 'public.hr_trade_level_of(uuid,text)',
                                     'public.hr_trade_band_open(uuid,integer)', 'public.hr_trade_job_quote(uuid,integer,text,integer)',
                                     'public.hr_trade_open_of(uuid,integer,text)', 'public.hr_trade_quotes_of(uuid,integer,text)',
+                                    'public.hr_trade_afford(text,integer,bigint,bigint)',
                                     'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'public.hr_trade_jobs_sweep(integer,uuid)', 'public.hr_trade_jobs_prune(integer)',
                                     'public.hr_trade_jobs_view(uuid,integer)', 'public.hr_trade_job_wants_block(uuid,integer)',
                                     'public.hr_time_auto_buy(uuid,integer,text)', 'public.hr_time_auto_sweep(integer)']) f(s)
@@ -1000,9 +1036,12 @@ begin
     raise exception 'VERIFY(a): the two verbs and the read are not exactly the signed-in client''s'; end if;
   if to_regclass('cron.job') is not null and not exists (select 1 from cron.job where jobname = 'hr-trade-jobs') then
     raise exception 'VERIFY(a): the sweep is not scheduled'; end if;
-  -- the switch is dark until 1079-one-town-work-cut.sql lights it (its bridge helper marks that it has run: a retried apply finds it lit)
-  if (select enabled from public.hr_flags where key = 'trade_jobs') is distinct from (to_regprocedure('public.hr_hearth_fuel_of(text)') is not null) then
-    raise exception 'VERIFY(a): trade_jobs is % at the apply', (select case when enabled then 'lit' else 'dark' end from public.hr_flags where key = 'trade_jobs'); end if;
+  -- THE SWITCH (lane/bench-cut-quotes): before 1079-one-town-work-cut.sql (its bridge helper marks that it has run) it is dark, and a lit
+  -- one refuses. After it the position is the operator's (1079 lights it; turning it off is how the jobs are closed), so a retried apply
+  -- accepts either and leaves it where it was (the last line of this block). A file lighting it between the two: TJ-DARK.
+  v_lit := (select enabled from public.hr_flags where key = 'trade_jobs');
+  if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then
+    raise exception 'VERIFY(a): trade_jobs is % at the apply, before the cut lights it', coalesce(v_lit::text, 'missing'); end if;
   begin
     update public.hr_flags set enabled = false where key = 'trade_jobs';   -- the dark arm reads it dark (rolled back below)
     perform set_config('request.jwt.claim.sub', v_u::text, true);
@@ -1174,7 +1213,7 @@ begin
       if q->'quote'->>'ok' = 'true' then v_n := v_n + 1; end if;
       if (case q->'quote'->>'ok' when 'true' then (v_roll->'fee', v_roll->'spent_ms', v_roll->'ends_at', v_roll->'level', v_roll->'count_cap')
               is distinct from (q->'quote'->'fee', q->'quote'->'spent_ms', q->'quote'->'ends_at', q->'quote'->'level', q->'quote'->'count_cap')
-         when 'false' then case q->'quote'->>'error' when 'short_inputs' then v_roll->'count_cap' is distinct from q->'quote'->'count_cap'
+         when 'false' then case when q->'quote'->>'error' in ('short_inputs', 'insufficient_gold') then v_roll->'count_cap' is distinct from q->'quote'->'count_cap'
                                 else v_roll is distinct from q->'quote' end
          else true end) then
         raise exception 'VERIFY(h): the list quotes % as %, the start decides %', q->>'id', q->'quote', v_roll; end if;
@@ -1201,6 +1240,29 @@ begin
     v := public.hr_trade_job_end(0, true, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(h): the probe''s job could not be stopped: %', v - 'envelope'; end if;
     update public.hr_trade_levers set job_fee_pm = v_cap;
+    -- the purse in the count, both ends, and a purse that dropped since the read
+    v_g := (public.hr_trade_job_quote(v_u, 0, 'meal_b0', 3)->>'fee')::bigint;
+    v_cap := (public.hr_trade_job_quote(v_u, 0, 'meal_b0', 1)->>'fee')::bigint;
+    if not (v_cap > 1 and v_g > v_cap) then raise exception 'VERIFY(h)-harness: one set is % gold, three %', v_cap, v_g; end if;
+    for v_n in 0 .. 3 loop
+      update public.account_wallet set gold = case v_n when 0 then v_g when 1 then v_g - 1 when 2 then v_cap else v_cap - 1 end where user_id = v_u;
+      q := public.hr_trade_quotes_of(v_u, 0, 'meal_b0')->0->'quote';
+      if v_n < 3 and ((q->>'ok') is distinct from 'true' or (q->>'count')::bigint is distinct from (case v_n when 0 then 3 when 1 then 2 else 1 end)
+                      or (q->>'fee')::bigint is distinct from (public.hr_trade_job_quote(v_u, 0, 'meal_b0', (q->>'count')::int)->>'fee')::bigint)
+         or v_n = 3 and (q->>'error' is distinct from 'insufficient_gold' or (q->>'fee')::bigint is distinct from v_cap) then
+        raise exception 'VERIFY(h): a purse of % is quoted % (one set is %, three %)', (select gold from public.account_wallet where user_id = v_u), q, v_cap, v_g; end if;
+    end loop;
+    delete from public.hr_rate_counters where user_id = v_u;
+    v := public.hr_trade_job_start(0, 'meal_b0', 3, v_g, gen_random_uuid());
+    if v->>'error' is distinct from 'insufficient_gold' or v->'quote' is distinct from q or (select gold from public.account_wallet where user_id = v_u) <> v_cap - 1
+       or (select qty from public.account_bank where user_id = v_u and item_id = 'shrimp') <> v_stock or exists (select 1 from public.trade_jobs where user_id = v_u and settled_at is null) then
+      raise exception 'VERIFY(h): a purse that dropped since the read answered %', v - 'envelope'; end if;
+    update public.account_wallet set gold = v_g where user_id = v_u;
+    v := public.hr_trade_job_start(0, 'meal_b0', 3, v_g, gen_random_uuid());
+    if coalesce(v->>'ok', '') <> 'true' or (select gold from public.account_wallet where user_id = v_u) <> 0 then
+      raise exception 'VERIFY(h): a purse of exactly three sets answered % (purse %)', v - 'envelope', (select gold from public.account_wallet where user_id = v_u); end if;
+    v := public.hr_trade_job_end(0, true, gen_random_uuid());
+    update public.account_wallet set gold = 100000000 where user_id = v_u;
     -- an empty slot of this account has no quotes; the limit
     if public.hr_trade_job_quotes(1)->>'error' is distinct from 'no_character' or public.hr_trade_job_quotes(6)->>'error' is distinct from 'bad_slot' then
       raise exception 'VERIFY(h): an empty slot answered %, a slot that cannot be %', public.hr_trade_job_quotes(1) - 'recipes', public.hr_trade_job_quotes(6) - 'recipes'; end if;
@@ -1278,7 +1340,7 @@ begin
   if exists (select 1 from public.player_state where user_id = v_u) or exists (select 1 from public.trade_jobs where user_id = v_u)
      or exists (select 1 from public.company_trade_xp where user_id = v_u) then
     raise exception 'VERIFY(a): §9 LEAKED a probe row'; end if;
-  if (select enabled from public.hr_flags where key = 'trade_jobs') is distinct from (to_regprocedure('public.hr_hearth_fuel_of(text)') is not null) then
+  if (select enabled from public.hr_flags where key = 'trade_jobs') is distinct from v_lit then
     raise exception 'VERIFY(a): the probe moved the trade_jobs switch'; end if;
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'k1-job-slice: a job starts on the server''s quote, refuses in order, settles from its seed on the sweep and on a collect, stops with its sets back; the quotes are the read''s; all green';

@@ -142,8 +142,14 @@ export function createServerLink(o) {
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
   };
-  /* One ask, and the one place it ends: its answer, or 'timeout' once a step of it has taken `limitMs` (NO ASK WAITS FOR EVER,
-     above). `carry` starts in the caller's own turn (the goodbye, below). */
+  /**
+   * One ask, and the one place it ends: its answer, or 'timeout' once a step of it has taken `limitMs` (NO ASK WAITS FOR EVER,
+   * above). `carry` starts in the caller's own turn (the goodbye, below).
+   * @param {string} path
+   * @param {any} payload
+   * @param {boolean} [keep]
+   * @param {number} [limitMs]
+   */
   function post(path, payload, keep, limitMs = SESSION_CONFIG.answerLimitMs) {
     const stop = new AbortController();
     let timer = null;

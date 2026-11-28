@@ -39,15 +39,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
-| Economy sources and sinks | 48 | 35 | 2 | 11 | 0 | 0 | 43 | 35 |
-| **All** | **237** | 131 | 28 | 52 | 26 | 27 | 129 | 131 |
+| Economy sources and sinks | 47 | 34 | 2 | 11 | 0 | 0 | 42 | 34 |
+| **All** | **236** | 130 | 28 | 52 | 26 | 27 | 128 | 130 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 742 (in 260 files, 16920 typed numbers) |
-| Claimed by a lever | 308 |
+| Top-level bindings in the rule code that hold a typed number | 740 (in 259 files, 16897 typed numbers) |
+| Claimed by a lever | 306 |
 | Claimed by a not-a-lever reason | 434 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 17 and 9 |
@@ -304,7 +304,6 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `sustain.shares` Sustain shares at the reference (regeneration, heal spells, food) | Regeneration | a reading the V1 probe makes (tools/balance-program/redesign/foundations/run.mjs). The engine reads the heal rows and rates, not these yet |
 | outside-hunt | `damage.permanent-cap` Cap on permanent perks | Base damage coefficients | the kits hold no House rooms or renown, so no cell carries a permanent perk to cap |
 | outside-hunt | `econ.bank` Bank and key ring | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
-| outside-hunt | `econ.bench-tax` Public bench tax | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.block-rule-offer` When the standing block rule is offered | Economy sources and sinks | a coach card's trigger, never read by a cell |
 | outside-hunt | `econ.block-rule-reserve` The standing block rule's purse reserve | Economy sources and sinks | a purse rule, never read by a cell. Tools/balance-program/redesign/sinks/ledger.mjs models it |
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
@@ -362,31 +361,31 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 <!-- GENERATED:REACH (tools/balance-program/levers.mjs --write) -->
 | Lever | Formulas it feeds directly (COMPUTED) | Matrix outcomes it moves (JUDGED) | Formulas downstream (COMPUTED) | Perturbed by | Class |
 |---|---|---|---|---|---|
-| `level.hero-hp` Hero HP a Level | 16 | 11 | 78 | knob `heroHp` | global |
-| `danger.pay` Pay by depth | 16 | 6 | 76 | NOT PLAYABLE (not-in-runs) | global |
-| `danger.power-step` Danger power step | 15 | 19 | 78 | NOT PLAYABLE (not-in-runs) | global |
-| `mon.rows` A monster row's stats (formula rows and hand rows) | 13 | 19 | 78 | patch | content |
-| `mon.hp-line` Monster HP line | 13 | 9 | 77 | knob `monsterHp` | global |
-| `blow.gear-term` Gear term of the largest blow | 13 | 8 | 78 | knob `playerAttack` | global |
-| `gear.item-stats` Item rows' stats and requirements | 12 | 19 | 78 | patch | content |
-| `gear.material-tiers` Gear tiers: their Levels and value | 12 | 19 | 77 | patch | archetype |
-| `mon.aim-evasion` Monster aim and evasion | 12 | 9 | 78 | knob `monsterAccuracy` | global |
-| `mon.level-by-tier` A Level from the art tier | 12 | 0 | 78 | patch | exception-accidental |
-| `mf.role-dials` Role power dials (armor, seconds to kill, pressure, wind-up share and size) | 11 | 20 | 79 | NOT PLAYABLE (not-in-runs) | archetype |
-| `mf.ref` The reference company a formula ground is anchored on | 11 | 19 | 79 | NOT PLAYABLE (not-in-runs) | exception-intentional |
-| `mon.boss-kinds` Boss kinds and the ramp | 11 | 19 | 79 | NOT PLAYABLE (not-in-runs) | archetype |
-| `mon.party-fit` Party ground monster formula | 11 | 19 | 79 | knob `partyGroundHp` | exception-intentional |
-| `mon.roles` Monster roles | 11 | 19 | 79 | patch | archetype |
-| `danger.formula-step` Where a formula ground's reference monsters stand | 11 | 15 | 79 | NOT PLAYABLE (not-in-runs) | exception-intentional |
-| `mf.blow-cap` A formula monster's largest steady blow | 11 | 11 | 79 | NOT PLAYABLE (not-in-runs) | global |
-| `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | 11 | 11 | 79 | NOT PLAYABLE (not-in-runs) | global |
-| `mon.blow-line` Monster blow line and the gentle cap | 11 | 11 | 79 | knob `monsterDamage` | global |
-| `mon.danger-ramp` The gentle-ground ramp | 11 | 11 | 79 | patch | exception-intentional |
-| `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 78 | patch | content |
-| `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 79 | NOT PLAYABLE (not-in-runs) | archetype |
-| `mf.mend` A Warder's mend | 11 | 8 | 79 | NOT PLAYABLE (not-in-runs) | archetype |
-| `danger.pay-floor` Pay floor under the reference step | 10 | 6 | 77 | NOT PLAYABLE (not-in-runs) | global |
-| `armor.weights` Armor weights: points, HP and mana | 9 | 11 | 78 | patch | archetype |
+| `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
+| `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
+| `danger.power-step` Danger power step | 15 | 19 | 77 | NOT PLAYABLE (not-in-runs) | global |
+| `mon.rows` A monster row's stats (formula rows and hand rows) | 13 | 19 | 77 | patch | content |
+| `mon.hp-line` Monster HP line | 13 | 9 | 76 | knob `monsterHp` | global |
+| `blow.gear-term` Gear term of the largest blow | 13 | 8 | 77 | knob `playerAttack` | global |
+| `gear.item-stats` Item rows' stats and requirements | 12 | 19 | 77 | patch | content |
+| `gear.material-tiers` Gear tiers: their Levels and value | 12 | 19 | 76 | patch | archetype |
+| `mon.aim-evasion` Monster aim and evasion | 12 | 9 | 77 | knob `monsterAccuracy` | global |
+| `mon.level-by-tier` A Level from the art tier | 12 | 0 | 77 | patch | exception-accidental |
+| `mf.role-dials` Role power dials (armor, seconds to kill, pressure, wind-up share and size) | 11 | 20 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
+| `mf.ref` The reference company a formula ground is anchored on | 11 | 19 | 78 | NOT PLAYABLE (not-in-runs) | exception-intentional |
+| `mon.boss-kinds` Boss kinds and the ramp | 11 | 19 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
+| `mon.party-fit` Party ground monster formula | 11 | 19 | 78 | knob `partyGroundHp` | exception-intentional |
+| `mon.roles` Monster roles | 11 | 19 | 78 | patch | archetype |
+| `danger.formula-step` Where a formula ground's reference monsters stand | 11 | 15 | 78 | NOT PLAYABLE (not-in-runs) | exception-intentional |
+| `mf.blow-cap` A formula monster's largest steady blow | 11 | 11 | 78 | NOT PLAYABLE (not-in-runs) | global |
+| `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | 11 | 11 | 78 | NOT PLAYABLE (not-in-runs) | global |
+| `mon.blow-line` Monster blow line and the gentle cap | 11 | 11 | 78 | knob `monsterDamage` | global |
+| `mon.danger-ramp` The gentle-ground ramp | 11 | 11 | 78 | patch | exception-intentional |
+| `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 77 | patch | content |
+| `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
+| `mf.mend` A Warder's mend | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
+| `danger.pay-floor` Pay floor under the reference step | 10 | 6 | 76 | NOT PLAYABLE (not-in-runs) | global |
+| `armor.weights` Armor weights: points, HP and mana | 9 | 11 | 77 | patch | archetype |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

@@ -358,7 +358,7 @@ export const SYSTEMS = Object.freeze([
   S('room-perks', 'The room rung engine (40 perk rows, prices, gates)', 'home', 'live',
     /^(data:src\/data\/perks\.js|table:hr_room_perks$|fn:hr_perks_of|unlock:offers:room)/,
     /room (rung|perk|purpose|gate)s?|rooms\b/, 'gold (600k to 900k a top rung)', 'speed, yield and capacity perks for town work', 'Stacking rule owed: do room speeds add to or multiply good batch, curing and tools?'),
-  S('benches', 'House benches and the public bench tax', 'home', 'live',
+  S('benches', 'House benches and the public bench tax', 'home', 'cut',
     /^(data:src\/data\/bench-tax\.js|core:src\/core\/bench-tax\.js|table:hr_bench_tax|fn:hr_bench_tax_|section:bench_tax)/,
     /bench tax|bench-tax|bench prices|bench-prices|house bench|public bench/,
     'gold (a bench bought once, or tax per make)', 'untaxed town work at home', ''),

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "cacd036e5850ed2d",
+ "authored": "57a0d0dd66c91fed",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 237,
+  "levers": 236,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -82,12 +82,12 @@
    "rare-drops": 8,
    "equipment": 24,
    "imbuements": 2,
-   "economy": 48,
+   "economy": 47,
    "consumables": 9,
    "party": 6
   },
   "byClass": {
-   "global": 131,
+   "global": 130,
    "archetype": 28,
    "content": 52,
    "exception-intentional": 17,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 76,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 39,
+   "not-playable:outside-hunt": 38,
    "not-playable:harness-fixed": 6,
    "not-playable:not-in-runs": 40,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 131,
+   "asserted": 130,
    "mentioned only": 85,
    "none": 21
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 742,
-  "typed": 16920,
-  "files": 260,
-  "lever": 308,
+  "bindings": 740,
+  "typed": 16897,
+  "files": 259,
+  "lever": 306,
   "notLever": 434,
   "unclaimed": 0
  },
@@ -157,7 +157,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -241,7 +241,7 @@
    ],
    "reach": {
     "feeds": 13,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -301,7 +301,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -358,7 +358,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -427,7 +427,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -497,7 +497,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -541,7 +541,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -587,7 +587,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -636,7 +636,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -682,7 +682,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -744,7 +744,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -806,7 +806,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 80
+    "closure": 79
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -854,7 +854,7 @@
    ],
    "reach": {
     "feeds": 9,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -926,7 +926,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -1015,7 +1015,7 @@
    ],
    "reach": {
     "feeds": 9,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1066,7 +1066,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1127,7 +1127,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1180,7 +1180,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1243,7 +1243,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1309,7 +1309,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -1363,7 +1363,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -1416,7 +1416,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1500,7 +1500,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1653,7 +1653,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1726,7 +1726,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1807,7 +1807,7 @@
    ],
    "reach": {
     "feeds": 16,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -1881,7 +1881,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2123,7 +2123,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 80
+    "closure": 79
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2185,7 +2185,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2255,7 +2255,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -2324,7 +2324,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2380,7 +2380,7 @@
    ],
    "reach": {
     "feeds": 8,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2457,7 +2457,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2517,7 +2517,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -2585,7 +2585,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -2642,7 +2642,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -2721,7 +2721,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "exception-intentional",
    "change": "mixed: ",
@@ -2784,7 +2784,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -2846,7 +2846,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -2916,7 +2916,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -2983,7 +2983,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3069,7 +3069,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3132,7 +3132,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3153,9 +3153,10 @@
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-core/spell-rule.mjs",
      "tests/hunt-sessions-settle.mjs",
-     "tests/kit-recipes.mjs"
+     "tests/kit-recipes.mjs",
+     "tests/recipe-yield-guard.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -3216,7 +3217,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3289,7 +3290,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3450,7 +3451,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3548,7 +3549,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3607,7 +3608,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3675,7 +3676,7 @@
    ],
    "reach": {
     "feeds": 5,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3749,7 +3750,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -3808,7 +3809,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "mixed: ",
@@ -3962,7 +3963,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4032,7 +4033,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4096,7 +4097,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4183,7 +4184,7 @@
    ],
    "reach": {
     "feeds": 9,
-    "closure": 78
+    "closure": 77
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4255,7 +4256,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4310,7 +4311,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4371,7 +4372,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4431,7 +4432,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4483,7 +4484,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -4549,7 +4550,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4623,7 +4624,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "code: a typed number in engine code",
@@ -4688,7 +4689,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 78
+    "closure": 77
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4738,7 +4739,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-accidental",
    "change": "code: a typed number in engine code",
@@ -4885,7 +4886,7 @@
    ],
    "reach": {
     "feeds": 5,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -4947,7 +4948,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5008,7 +5009,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5048,7 +5049,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5115,7 +5116,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5177,7 +5178,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5240,7 +5241,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5295,7 +5296,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5360,7 +5361,7 @@
    ],
    "reach": {
     "feeds": 6,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5434,7 +5435,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5507,7 +5508,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5574,7 +5575,7 @@
    ],
    "reach": {
     "feeds": 13,
-    "closure": 77
+    "closure": 76
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5656,7 +5657,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5736,7 +5737,7 @@
    ],
    "reach": {
     "feeds": 12,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5802,7 +5803,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "mixed: data and code",
@@ -5872,7 +5873,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -5966,7 +5967,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6050,7 +6051,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6138,7 +6139,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-accidental",
    "change": "mixed: code and data",
@@ -6223,7 +6224,7 @@
    ],
    "reach": {
     "feeds": 13,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6308,7 +6309,7 @@
    ],
    "reach": {
     "feeds": 12,
-    "closure": 78
+    "closure": 77
    },
    "class": "exception-accidental",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6374,7 +6375,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6456,7 +6457,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6562,7 +6563,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6617,7 +6618,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "mixed: ",
@@ -6698,7 +6699,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6844,7 +6845,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -6973,7 +6974,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "mixed: ",
@@ -7061,7 +7062,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "mixed: ",
@@ -7159,7 +7160,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7222,7 +7223,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7348,7 +7349,7 @@
    ],
    "reach": {
     "feeds": 15,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7427,7 +7428,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7503,7 +7504,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7572,7 +7573,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7641,7 +7642,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7722,7 +7723,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7788,7 +7789,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7855,7 +7856,7 @@
    ],
    "reach": {
     "feeds": 16,
-    "closure": 76
+    "closure": 75
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7916,7 +7917,7 @@
    ],
    "reach": {
     "feeds": 8,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -7985,7 +7986,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8154,7 +8155,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8227,7 +8228,7 @@
    ],
    "reach": {
     "feeds": 8,
-    "closure": 78
+    "closure": 77
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8309,7 +8310,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8370,7 +8371,7 @@
    ],
    "reach": {
     "feeds": 10,
-    "closure": 77
+    "closure": 76
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8455,7 +8456,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8546,7 +8547,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8654,7 +8655,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8721,7 +8722,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8791,7 +8792,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8858,7 +8859,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8921,7 +8922,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -8984,7 +8985,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9061,7 +9062,7 @@
    ],
    "reach": {
     "feeds": 11,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9145,7 +9146,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9222,7 +9223,7 @@
    ],
    "reach": {
     "feeds": 7,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9283,7 +9284,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9345,7 +9346,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9398,7 +9399,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9468,7 +9469,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-accidental",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9528,7 +9529,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-accidental",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9672,7 +9673,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 6
+    "closure": 5
    },
    "class": "exception-accidental",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -9744,7 +9745,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "mixed: ",
@@ -10038,7 +10039,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "mixed: ",
@@ -10512,7 +10513,7 @@
    ],
    "reach": {
     "feeds": 12,
-    "closure": 77
+    "closure": 76
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -10610,7 +10611,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -10691,7 +10692,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -10782,7 +10783,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -10859,7 +10860,7 @@
    ],
    "reach": {
     "feeds": 5,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -10956,7 +10957,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -11011,7 +11012,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -11042,7 +11043,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11050,7 +11051,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11109,7 +11110,7 @@
    ],
    "reach": {
     "feeds": 12,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -11143,7 +11144,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 431,
       "distinct": 35,
       "low": 1,
@@ -11151,7 +11152,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 229,
       "distinct": 63,
       "low": 1,
@@ -11231,14 +11232,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs",
-     "tests/hunt-core/danger.mjs"
+     "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11306,14 +11307,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs",
-     "tests/hunt-core/danger.mjs"
+     "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11405,14 +11406,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs",
-     "tests/hunt-core/danger.mjs"
+     "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11709,14 +11710,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/catacomb-armor.mjs",
+     "tests/catalogue-coherence.mjs",
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs",
-     "tests/hunt-core/danger.mjs"
+     "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12823,7 +12824,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -12891,7 +12892,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13016,7 +13017,7 @@
    ],
    "reach": {
     "feeds": 5,
-    "closure": 78
+    "closure": 77
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13275,7 +13276,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "mixed: ",
@@ -13309,7 +13310,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -13317,7 +13318,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 718,
+      "rows": 714,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -13475,7 +13476,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13535,7 +13536,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13606,7 +13607,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "exception-intentional",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13679,7 +13680,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13763,7 +13764,7 @@
    ],
    "reach": {
     "feeds": 3,
-    "closure": 78
+    "closure": 77
    },
    "class": "archetype",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13825,7 +13826,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -13895,8 +13896,8 @@
     "E27"
    ],
    "reach": {
-    "feeds": 3,
-    "closure": 3
+    "feeds": 2,
+    "closure": 2
    },
    "class": "archetype",
    "change": "mixed: data and code",
@@ -15643,7 +15644,7 @@
    ],
    "reach": {
     "feeds": 4,
-    "closure": 78
+    "closure": 77
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -15692,13 +15693,13 @@
    "sites": [
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 57,
+     "line": 63,
      "text": "export const PROPERTY_TIERS = Object.freeze([",
      "binding": "PROPERTY_TIERS"
     },
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 131,
+     "line": 137,
      "text": "export const ROOM_RUNGS = Object.freeze({",
      "binding": "ROOM_RUNGS"
     },
@@ -15719,7 +15720,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -15864,7 +15865,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 79
+    "closure": 78
    },
    "class": "global",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -15937,7 +15938,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -15962,62 +15963,6 @@
    "perturb": {
     "kind": "not-playable",
     "gap": "not-in-runs",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "CONFIRMED (read)"
-  },
-  {
-   "id": "econ.bench-tax",
-   "category": "economy",
-   "name": "Public bench tax",
-   "sites": [
-    {
-     "file": "src/data/bench-tax.js",
-     "line": 22,
-     "text": "export const BENCH_TAX = Object.freeze({ smithing: 150, crafting: 150, cooking: 150, runecrafting: 150 });",
-     "binding": "BENCH_TAX"
-    },
-    {
-     "file": "src/data/bench-tax.js",
-     "line": 45,
-     "text": "export const BENCH_TAX_FREE_UNDER_MG = 500;",
-     "binding": "BENCH_TAX_FREE_UNDER_MG"
-    }
-   ],
-   "definition": "a public bench takes 15% of what a job's output sells for, free under half a gold",
-   "range": "permille",
-   "touches": "crafting margin",
-   "outcomes": [],
-   "formulas": [
-    "E33"
-   ],
-   "reach": {
-    "feeds": 1,
-    "closure": 1
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/bench-tax.mjs",
-      "what": "the tax",
-      "reads": [
-       "BENCH_TAX"
-      ]
-     }
-    ],
-    "mentions": [
-     "tests/bench-tax.mjs",
-     "tests/craft-wages.mjs"
-    ],
-    "mentionCount": 2,
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
     "existingPatches": []
    },
    "flags": [],
@@ -16102,7 +16047,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "code: a typed number in engine code",
@@ -16182,7 +16127,7 @@
    ],
    "reach": {
     "feeds": 2,
-    "closure": 79
+    "closure": 78
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -16229,10 +16174,11 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16271,7 +16217,7 @@
    ],
    "reach": {
     "feeds": 1,
-    "closure": 80
+    "closure": 79
    },
    "class": "content",
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
@@ -20189,23 +20135,22 @@
     "big_bones",
     "cooked_shrimp",
     "copper_ore",
-    "ember_bar",
     "gatekeepers_chain",
     "iron_bar",
     "iron_ore",
-    "maple_plank",
     "normal_log",
-    "oak_log",
+    "normal_plank",
     "oak_plank",
     "reqLv",
-    "runewood_plank",
+    "rune_bar",
     "silk_thread",
     "steel_bar",
     "willow_plank",
     "wolf_pelt",
+    "yew_plank",
     "·"
    ],
-   "typed": 31,
+   "typed": 30,
    "bindings": 1
   },
   "src/data/gold-ladders.js#BANK_BASE_HOURS_PM": {
@@ -20265,25 +20210,6 @@
     "hours"
    ],
    "typed": 20,
-   "bindings": 1
-  },
-  "src/data/bench-tax.js#BENCH_TAX": {
-   "pin": "count",
-   "keys": [
-    "cooking",
-    "crafting",
-    "runecrafting",
-    "smithing"
-   ],
-   "typed": 4,
-   "bindings": 1
-  },
-  "src/data/bench-tax.js#BENCH_TAX_FREE_UNDER_MG": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 1,
    "bindings": 1
   },
   "src/data/town-works.js#TOWN_WORKS": {
@@ -20363,7 +20289,7 @@
     "hoursPm",
     "qty"
    ],
-   "typed": 51,
+   "typed": 50,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

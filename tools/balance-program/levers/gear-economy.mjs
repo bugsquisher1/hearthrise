@@ -699,14 +699,6 @@ export const GEAR_ECONOMY = [
     tests: [['tests/training-gear-db.mjs', 'the items in the database']], testReads: ['TRAINING_GEAR', 'hr_training_gear'],
     perturb: NP('not-in-runs'),
     ev: 'CONFIRMED (read)' }),
-  L('econ.bench-tax', 'economy', 'global', 'Public bench tax', {
-    at: [at('src/data/bench-tax.js', 'export const BENCH_TAX = '), at('src/data/bench-tax.js', 'export const BENCH_TAX_FREE_UNDER_MG = 500')],
-    def: 'a public bench takes 15% of what a job\'s output sells for, free under half a gold',
-    range: 'permille',
-    touches: 'crafting margin', out: [], f: ['E33'],
-    tests: [['tests/bench-tax.mjs', 'the tax']], testReads: ['BENCH_TAX'],
-    perturb: NP('outside-hunt'),
-    ev: 'CONFIRMED (read)' }),
   L('econ.town-works', 'economy', 'global', 'The Weighhouse goal', {
     at: [at('src/data/town-works.js', 'hoursPm: Object.freeze({ minGift: 8, perDay: 1933, perActive: 1547 })')],
     def: 'in milli-hours of wage(1) as list prices (27 T-5): max(250,000, 20,000 x weekly active accounts); a gift 100 at least, 25,000 a day at most',

@@ -45,15 +45,15 @@ No fact is copied. The formulas and their edges stay in `formulas-architecture.j
 <!-- graph:counts -->
 | What | Count |
 |---|---|
-| Quantities on the closed list | 131 |
-| Formulas with typed reads and writes | 107 of 107 |
+| Quantities on the closed list | 130 |
+| Formulas with typed reads and writes | 106 of 106 |
 | Outcome readers (hand-declared, they stand where E14 stands) | 20 |
-| Reads declared, and how many the code shows (cited file:line) | 252, 94 derived |
-| Writes declared, and how many the code shows | 168, 117 derived |
-| Typed edges (one writes what another reads) | 327 |
-| Edges the formula register declares | 193 |
+| Reads declared, and how many the code shows (cited file:line) | 250, 94 derived |
+| Writes declared, and how many the code shows | 167, 116 derived |
+| Typed edges (one writes what another reads) | 325 |
+| Edges the formula register declares | 191 |
 | Calls between formula homes, read from the code | 40 |
-| Levers joined, and knobs | 237, 31 |
+| Levers joined, and knobs | 236, 31 |
 | Targets joined, and how many reach a measured outcome | 100, 37 |
 <!-- /graph:counts -->
 
@@ -215,7 +215,7 @@ CAREER      over many hunts, through earned XP becoming Levels and skill, it als
 <!-- graph:source -->
 Measured data: sensitivity-matrix, GitHub run 44969087150,44971044252,44972398698,44976040886, tree 0,1,2,3, 68 cells, 0+4 seeds. Rule: the sensitivity lane's own rule: an effect is resolved beyond Student's t times its standard error over the seeds, and beyond half a percent.
 
-Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 210 of 237.
+Not played in that data: none. Levers with no measured knob (they wait on the sensitivity lane): 209 of 236.
 <!-- /graph:source -->
 
 **How a direction is predicted.** A quantity's depth is the fewest mechanics between the lever and it. Its predicted direction is the direction of its shortest paths. If two shortest paths disagree the answer is "mixed" and the graph does not call it. A longer path that disagrees is kept and printed as the counter-path. This is a reading of a graph. It knows directions, never sizes.

@@ -69,7 +69,7 @@ export const ITEM_DESC = {
   'apprentice_primer': 'A dog-eared book of first spells. You carry it in your off hand next to a wand',
   'oak_spellbook': 'A spellbook with oak covers. Someone scribbled corrections all over the margins',
   /* The gem a Turncoat robs (its jewel grades left with the bench cut, 2026-11-28). */
-  'road_carnelian': 'A red carnelian pried from a traveler\'s signet on the Thicket road. Sealing wax won\'t stick to it, so a manor\'s deed is sealed with one',
+  'road_carnelian': 'A red carnelian pried from a traveler\'s signet on the Thicket road. Wax won\'t stick to it, so a manor\'s deed is sealed with one',
   /* The Warrens' gem (lane/d-jewelry-sample 2026-11-18). */
   'seam_jasper': 'A red and brown jasper the Warrens goblins break out of the copper seams. A keep\'s deed is sealed with one',
   'willow_spellbook': 'A spellbook with willow-leaf pages, full of spells that go off a little quicker',

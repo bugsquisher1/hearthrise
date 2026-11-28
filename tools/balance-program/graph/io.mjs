@@ -162,7 +162,6 @@ export const FORMULA_IO = Object.freeze({
   'E30': f(['src/data/shops.js#supplyOffer,SHOP_OFFERS,SUPPLY_PRICE_LIST'], [['+item.book', 'listed gear, tools, jewels and seeds sell at storeCeiling x book (store-kit.js storeAsk, K-3)']], ['shop.price'], { skip: { VENDOR_GEAR_RATES: 'the sale rates are E27\'s', reqLv: 'an offer names the Level that may buy it', HERO_SLOTS: 'the slot prices are E39\'s' } }),
   'E31': f(['src/data/imbuements.js#IMBUE_DROP,imbueValueFor'], [['+mon.level', 'the monster\'s Level arrives as the argument']], ['item.book']),
   'E32': f(NO_HOME, [['+sale.price', 'the floor is the shop\'s bid'], ['+item.book', 'the ceiling is book x 100']], [['sink.other', 'the listing fee and the house cut']], { note: 'SQL only: supabase/migrations/2027-01-12-market-account.sql' }),
-  'E33': f(['src/core/bench-tax.js#feeMgOf,taxFor,dueNext,canPayNext,payCraft,craftsCovered'], [['+sale.price', 'the cut is a share of what the output sells for']], ['sink.bench']),
   'E34': f(['src/data/gold-ladders.js#bankRungPrice'], [], ['sink.bank']),
   'E36': f(['src/data/gold-sinks.js#SINK_RULES'], [['+hero.level', 'a priced-by-Level sink reads base + perLevel x Level']], ['sink.town']),
   'E37': f(['src/core/wage.js#blessingPrice'], [['+hero.level', 'the Level arrives as the argument']], ['blessing.price', ['blessing.cut', 'the one Blessing\'s cut is a field of the same row (src/data/blessings.js BLESSING)']]),
@@ -185,7 +184,7 @@ export const FORMULA_IO = Object.freeze({
   'E54': f(NO_HOME, [], [['drop.chance', 'one Magic Find budget a hero'], ['sink.other', 'a Luck rank costs 100 x n^2']], { note: 'unbuilt (ruled 2026-11-20)' }),
   'E55': f(NO_HOME, [], [['hero.resist', 'an element guard'], ['hero.leech', 'or a leech']], { note: 'unbuilt (ruled 2026-11-18)' }),
   'E56': f(NO_HOME, [['+killsPerH', 'hero-hours times what an hour of kills pays'], ['+hero.coin', 'coin in'], ['+sale.price', 'sold loot'], ['-supplies.cost', 'store supplies'], ['-refill.price', 'refills'], ['-blessing.price', 'Blessings'], ['-sink.bank', 'bought sinks'], ['-sink.town', 'bought sinks'], ['-sink.temper', 'bought sinks'],
-    ['-sink.slots', 'bought sinks'], ['-sink.house', 'bought sinks'], ['-sink.works', 'gifts'], ['-sink.bench', 'taxes'], ['-sink.other', 'fees held in SQL']], [['gold.day', 'tools/balance-program/gold-model.mjs approximates it']], { note: 'no formula in the game: a tool approximates the account-day' }),
+    ['-sink.slots', 'bought sinks'], ['-sink.house', 'bought sinks'], ['-sink.works', 'gifts'], ['-sink.other', 'fees held in SQL']], [['gold.day', 'tools/balance-program/gold-model.mjs approximates it']], { note: 'no formula in the game: a tool approximates the account-day' }),
 });
 
 /* ── THE OUTCOME READERS: what each measured outcome follows. Hand-declared, every row, with the reason. ── */

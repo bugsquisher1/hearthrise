@@ -304,7 +304,7 @@ export function movedSince({ base, later = [], tip = 'HEAD', job }, io = REAL) {
 function sweptRedHere(io, nightly, job, tip) {
   const red = nightly && Object.values(nightly.jobs).some((c) => c !== 'success');
   if (!nightly || (!red && nightly.sha === undefined)) return [];
-  if (!SHA.test(nightly.sha || '')) throw new Error(`the last nightly (${nightly.id}) names no commit`);
+  if (!SHA.test(nightly.sha)) throw new Error(`the last nightly (${nightly.id}) names no commit`);
   if (!holds(io, nightly.sha)) fetchHistory(io, [`+${nightly.sha}:refs/hr-gate/sweep`], 1);
   return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), job, jobs: nightly.jobs, id: nightly.id });
 }

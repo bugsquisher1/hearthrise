@@ -596,7 +596,7 @@ export function arms(M, { root, tmp }) {
 
   const ngOf = (o, env = {}) => { try { return GT.nightlyGate({ GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: REF, HR_RELEASE_PROOFS: 'nightly-only', ...env }, { base: () => ({ sha: 'b' }), git: { isAncestor: () => true, filesBetween: () => [] }, texts: () => [BASE, BASE], ...o }); } catch { return { ok: 'threw' }; } };
   const SWEPT = { nightly: { at: 'now', id: 5, sha: 's', jobs: { x: 'failure', y: 'success' } } };
-  const ngIo = (r, sha, nightly, o = {}) => { r.head = sha; return GT.nightlyGate({ GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: REF, GITHUB_SHA: sha, GITHUB_REPOSITORY: REPO, HR_RELEASE_PROOFS: 'nightly-only' }, { io: r.io(), get: (p) => (/\/jobs/.test(p) ? { jobs: Object.entries(ALLOK).map(([name, conclusion]) => ({ name, conclusion })) } : { workflow_runs: nightly ? [{ id: 5, event: 'schedule', status: 'completed', conclusion: 'failure', head_sha: nightly, updated_at: new Date().toISOString() }] : [] }), ...o }); };
+  const ngIo = (r, sha, nightly, o = {}) => { r.head = sha; return GT.nightlyGate({ GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: REF, GITHUB_SHA: sha, GITHUB_REPOSITORY: REPO, HR_RELEASE_PROOFS: 'nightly-only' }, { io: { ...r.io(), reader: () => (p) => (/\/jobs/.test(p) ? { jobs: Object.entries(ALLOK).map(([name, conclusion]) => ({ name, conclusion })) } : { workflow_runs: nightly ? [{ id: 5, event: 'schedule', status: 'completed', conclusion: 'failure', head_sha: nightly, updated_at: new Date().toISOString() }] : [] }) }, ...o }); };
   arm('NG-9', 'the nightly gate off git and GitHub: open on a sweep of the base or of a commit on it, BLOCKED on one under it, and on none', () => { const at = (f) => { const r = world(); r.main = r.p0; const s = r.commit(r.p0, { 'src/x.js': '5' }); const n = f(r); return ngIo(r, s, n).ok; }; return at((r) => r.p0) === true && at((r) => r.commit(r.p0, { 'src/x.js': 'on' })) === true && at((r) => r.root) === false && at(() => null) === false; });
   arm('NG-10', 'the nightly gate off git: only docs between the sweep and the base is covered', () => { const r = world(); r.main = r.commit(r.root, { 'docs/a.md': '1' }); return ngIo(r, r.commit(r.main, { 'src/x.js': '5' }), r.root).ok === true; });
   arm('NG-11', 'the nightly gate fetches a sweep the checkout lacks, 400 deep, and asks for none it holds', () => { const go = (gone) => { const r = world(); r.shallow = true; r.main = r.p0; const n = r.commit(r.p0, { 'src/x.js': 'on' }); const s = r.commit(r.p0, { 'src/x.js': '5' }); if (gone) r.gone.add(n); return [ngIo(r, s, n).ok, r.fetched.filter((f) => f.some((q) => /hr-gate\/nightly/.test(q)))]; }; const [a, fa] = go(true); const [b, fb] = go(false); return a === true && fa.length === 1 && fa[0].includes('--depth=400') && b === true && !fb.length; });
@@ -708,7 +708,7 @@ mut('V-indent-mark', 'an indent mark is read', D, R`const opens = pair && value 
 mut('V-keep-mark', 'a keep mark is read', D, R`const opens = pair && value === '|';`, R`const opens = pair && /^\|\+?$/.test(value);`);
 mut('V-fold', 'a folded block is read', D, R`const opens = pair && value === '|';`, R`const opens = pair && /^[|>]$/.test(value);`);
 mut('V-item-block', 'a list item may be a block', D, R`const opens = pair && value === '|';`, R`const opens = value === '|';`);
-mut('V-anchor', 'no value is refused', D, R`if (!opens && !VALUE.test(value ?? 'none')) no(`, R`if (false) no(`);
+mut('V-anchor', 'no value is refused', D, R`if (!opens && !VALUE.test(String(value))) no(`, R`if (false) no(`);
 mut('V-key-space', 'a key may hold a space', D, R`/^([A-Za-z][\w-]*):(?: (.+))?$/`, R`/([A-Za-z][\w-]*):(?: (.+))?$/`);
 mut('V-nospace', 'a key needs no space after it', D, R`/^([A-Za-z][\w-]*):(?: (.+))?$/`, R`/^([A-Za-z][\w-]*):(?: (.+))?/`);
 mut('SM-1', 'a key may hold no dash', D, R`/^([A-Za-z][\w-]*):(?: (.+))?$/`, R`/^([A-Za-z]\w*):(?: (.+))?$/`);
@@ -724,8 +724,9 @@ mut('F-heredoc-blank', 'blank lines inside a block are dropped', D, R`if (raw.le
 mut('F-heredoc-space', 'the lines of a block lose their trailing spaces', D, R`if (indent > block) { put(raw); continue; }`, R`if (indent > block) { put(raw.replace(/ +$/, '')); continue; }`);
 mut('F-space-line', 'a line of spaces in a block is a blank line', D, R`if (indent > block) { put(raw); continue; }`, R`if (indent > block && raw.length !== indent) { put(raw); continue; }`);
 mut('SM-1', 'blocks are not recognised', D, R`if (opens) block = dash ? indent + 2 : indent;`, R``);
-mut('SM-5b', 'blank lines at the end of a block are content', D, R`while ((step || frame).at(-1) === '') (step || frame).pop();`, R``);
-mut('SM-5b', 'only one blank line at the end of a block is no content', D, R`while ((step || frame).at(-1) === '') (step || frame).pop();`, R`if ((step || frame).at(-1) === '') (step || frame).pop();`);
+mut('SM-5b', 'blank lines at the end of a block are content', D, R`to.length = to.findLastIndex((l) => l !== '') + 1;`, R``);
+mut('SM-5b', 'only one blank line at the end of a block is no content', D, R`to.length = to.findLastIndex((l) => l !== '') + 1;`, R`if (to.at(-1) === '') to.pop();`);
+mut('SM-5c', 'the blank lines at the end of a step\'s block are taken off the frame', D, R`const to = step || frame; block`, R`const to = frame; block`);
 mut('SM-5c', 'the blank lines at the end of the file are content', D, R`  endBlock();
   close();`, R`  close();`);
 mut('F-short-line', 'a line of spaces shorter than its block ends it', D, R`if (raw.length === indent) { put(''); continue; }`, R`if (raw === '') { put(''); continue; }`);
@@ -959,7 +960,7 @@ mut('P-lost', 'a nightly-red job does not ask what moved', G, R`  let d;
   try {
     if (stand?.files)`);
 mut('P-proved', 'main re-proves a proved commit', G, R`if (policy.proved) return {`, R`if (false) return {`);
-mut('P-night-sha', 'a red sweep that names no commit left nothing red', G, "if (!SHA.test(nightly.sha || '')) throw new Error(", "if (!SHA.test(nightly.sha || '')) return []; if (false) throw new Error(");
+mut('P-night-sha', 'a red sweep that names no commit left nothing red', G, 'if (!SHA.test(nightly.sha)) throw new Error(', 'if (!SHA.test(nightly.sha)) return []; if (false) throw new Error(');
 mut('P-night-fetch', 'the sweep\'s commit is not fetched', G, 'if (!holds(io, nightly.sha)) fetchHistory(', 'if (false) fetchHistory(');
 mut('P-night-absent', 'a job the sweep\'s list does not name is green', G, R`if (!nightly || (!red && nightly.sha === undefined)) return [];`, R`if (!nightly || !red) return [];`);
 mut('P-base-none', 'a base that cannot be found proves nothing', G, "return { full: true, why: policy.full ? policy.why : `the diff could not be computed", "return { full: false, selected: {}, changed: [], how: 'x', reprove: { commands: {}, guards: [], steps: [] }, why: policy.full ? policy.why : `the diff could not be computed");

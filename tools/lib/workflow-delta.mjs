@@ -93,7 +93,7 @@ export function workflowShape(text) {
   let inJobs = false; let job = null; let inSteps = false; let step = null; let block = null;
   const put = (l) => (step || frame).push(l);
   /* a block's last blank lines are no content of it */
-  const endBlock = () => { block = null; while ((step || frame).at(-1) === '') (step || frame).pop(); };
+  const endBlock = () => { const to = step || frame; block = null; to.length = to.findLastIndex((l) => l !== '') + 1; };
   const close = () => {
     if (!step) return;
     const s = guardStep([...step]);
@@ -120,7 +120,7 @@ export function workflowShape(text) {
     if (!pair && !dash) no('neither a key, an item nor a comment (a value that goes on to a second line?)');
     const key = pair ? pair[1] : ''; const value = pair ? pair[2] : rest;
     const opens = pair && value === '|';
-    if (!opens && !VALUE.test(value ?? 'none')) no(`a value this reader will not read (${value})`);
+    if (!opens && !VALUE.test(String(value))) no(`a value this reader will not read (${value})`);
     if (indent <= 6) close();
     if (indent === 0) { inJobs = line === 'jobs:'; inSteps = false; } else if (inJobs && indent === 2) {
       if (dash || value !== undefined || jobs.has(key)) no('a new job id was expected');

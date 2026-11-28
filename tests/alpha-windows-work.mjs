@@ -136,8 +136,8 @@ async function jobsRules(base) {
   await ask(hung, true); hung.clock += 10000; const early = await ask(hung, true); hung.clock += 15000; const late = await ask(hung);
   if (early || !late || gates.length !== 2) fails.push('AW-J1 a hung ask: asked again ' + early + ' in 10 s, ' + late + ' in 25 s');
   /* ...and its late answer never takes the newer one's place, by the order asked or by the version read at */
-  gates[1]({ ok: true, body: quotesAnswer(sec, now, 9) }); await new Promise((r) => setTimeout(r, 0));
-  gates[0]({ ok: true, body: quotesAnswer({ ...sec, recipes: [] }, now, 9) }); await new Promise((r) => setTimeout(r, 0));
+  if (gates[1]) gates[1]({ ok: true, body: quotesAnswer(sec, now, 9) }); await new Promise((r) => setTimeout(r, 0));
+  if (gates[0]) gates[0]({ ok: true, body: quotesAnswer({ ...sec, recipes: [] }, now, 9) }); await new Promise((r) => setTimeout(r, 0));
   if (JQ.jobListOf(hung).rows.length !== 2) fails.push('AW-J1 a late answer took the newer list\'s place');
   seen.answer = () => ({ ok: true, body: quotesAnswer({ ...sec, recipes: [] }, now, 8) }); hung.clock += 10000; await ask(hung, true);
   if (JQ.jobListOf(hung).rows.length !== 2) fails.push('AW-J1 an answer read at an older version took the newer list\'s place');

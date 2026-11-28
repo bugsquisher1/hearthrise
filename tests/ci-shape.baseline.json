@@ -932,6 +932,8 @@
     "node tools/mutant-gate.mjs node tests/replay-scope-guard.mjs --selftest": "db-replay-5",
     "node tests/farm-company.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/farm-company.mjs --mutate": "db-replay-17",
+    "node tests/hearth-storage.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate": "db-replay-17",
     "node tests/one-town-work-cut.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate": "db-replay-17",
     "node tests/time-offer-card.mjs": "db-replay-17",

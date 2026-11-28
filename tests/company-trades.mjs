@@ -34,7 +34,7 @@
 // TRUE CONCURRENCY: PGlite is one backend, so two heroes crediting one trade at once are played one after the other; the lock order
 // that makes the real race safe for a job's XP is 1073's (company_trade_xp, `xp = xp + n`).
 // ════════════════════════════════════════════════════════════════════════
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,7 +48,7 @@ const MIN = 60000;
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const WD = await mod('src/data/work-day.js');
 const CORE = await mod('src/core/work-day.js');
-const { workDayOf } = await mod('src/session/bench-sections.js');
+const { workDayOf } = await mod(existsSync(join(ROOT, 'src/session/bench-sections.js')) ? 'src/session/bench-sections.js' : 'src/session/trade-sections.js');   // (the client lane's move)
 
 let seq = 0;
 const nextUid = () => `000000c1-0000-4000-8000-0000001059${String(++seq).padStart(2, '0')}`;

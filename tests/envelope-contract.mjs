@@ -408,10 +408,14 @@ function contract(R, cs, body, tl) {
      return card's reader yields no hunt (tests/flame-client.mjs reads the lit section through the same reader, tests/flame-settle-db.mjs the server) */
   need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
     'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
-  /* trade_jobs (1073-k1-job-slice.sql): the switch is off, so the server projects null and the Jobs pane's reader yields null (it hides);
-     tests/trade-jobs.mjs reads the lit section through the same reader (TJ-BOTH) */
-  need('trade_jobs', body.trade_jobs === null && R.TJ.tradeJobsOf(cs) === null,
-    'tradeJobsOf yields ' + JSON.stringify(R.TJ.tradeJobsOf(cs)) + ' from ' + JSON.stringify(body.trade_jobs));
+  /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
+     trades, each the server's own XP and Level, and a hunter reads no job and no result; tests/trade-jobs.mjs reads a job through the same
+     reader (TJ-BOTH) */
+  const tj = R.TJ.tradeJobsOf(cs), tb = (body.trade_jobs || {}).trades || {};
+  need('trade_jobs', !!tj && tj.job === null && tj.last === null && Object.keys(tj.trades).length >= 9
+    && JSON.stringify(Object.keys(tj.trades).sort()) === JSON.stringify(Object.keys(tb).sort())
+    && Object.entries(tj.trades).every(([k, t]) => t.level >= 1 && t.level === tb[k].level && t.xp === tb[k].xp),
+    'tradeJobsOf yields ' + String(JSON.stringify(tj && { trades: tj.trades, job: tj.job, last: tj.last })).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
   return out;
 }
 
@@ -658,6 +662,8 @@ const DB_MUTANTS = [
   ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
+  /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
+  ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
   ['bench_tax', 'public.hr_bench_tax_view(uuid,integer)', "'carry_mg', v_st.carry,", "'carry', v_st.carry,"],
   /* lane/r12-company-trades: the Work window's work-day line reads cap_ms and left_ms (src/session/bench-sections.js workDayOf) */

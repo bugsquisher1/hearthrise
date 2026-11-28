@@ -347,6 +347,8 @@ export const REFUSAL_WORDS = Object.freeze({
   bench_tax_missing: 'Bench fee not settled, try again',
   bench_tax_short: 'Bench fee not settled, try again',
   bench_tax_bad: 'Bench fee not settled, try again',
+  /* Gold on a town window (1079-one-town-work-cut.sql): no edge proposes one; a window it refuses is owed, and the next try reads it fresh. */
+  town_window_gold: 'Work not settled, try again',
   cannot_afford: 'Not enough gold',
   gold_short: 'Not enough gold',
   item_locked: 'Item locked',

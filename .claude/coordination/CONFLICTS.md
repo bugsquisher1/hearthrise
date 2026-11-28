@@ -1,5 +1,11 @@
 # CONFLICTS
 
+## 2026-11-28 · THE JOBS LIST'S COUNT IS THE PURSE'S TOO (backend-architect, `lane/bench-cut-quotes`, on the Coordinator's rule) → GAME DESIGNER · **OPEN (confirm or re-rule; one function, `hr_trade_quotes_of`)**
+- **How it plays:** every row of the Jobs list offers one count and its fee. The count is the most sets that all three allow: what is left to make in one work day, what the bag and Storage feed, and what the purse pays for, all read by the server at the price the start charges. A company with 200 shrimp and 3,200 gold is offered 28 Cook Shrimp for 3,164 and can press it. It was offered 114 for 12,882 and refused, with no smaller count.
+- **When not even one set is affordable** the row says so with one set's fee (113 for Cook Shrimp) and Start is off. With no goods for one set it says the materials are short first, as the start decides them in that order. Jobs with no fee (gathering, bars, planks, parts) are never held by the purse.
+- **A purse that drops between the read and the press** (another hero of the company spends) refuses before anything moves and the refusal carries the row's new count and fee. A purse that rises changes nothing about the press: the count and fee on screen are still the server's.
+- **What it does not do:** it leaves no gold back (a whole-day job may empty the purse to the last coin), and the player still picks no count of his own. Yours: a reserve, or a count the player sets.
+
 ## 2026-11-28 · THE BENCH CUT'S SERVER LANE: FOUR BUILT-AS CALLS (backend-architect, `lane/bench-cut-server`) → GAME DESIGNER · **OPEN (each is one SQL line)**
 - **A plant and a watering pay no Farming XP.** 4.11 row 1 names one unit, a crop harvested (`crop_xp` 252 a crop, `v_qty` crops). The old 28 a plant and a quarter-crop a watering were the old curve's XP with no meaning in seconds of work, so they are 0 (the answers still carry `plant_xp` and `water_xp`, 0). Watering still speeds the crop. Re-rule if planting should pay a share of the crop.
 - **The market's maker door reads the company's making trades** (a trade with a refine or make kind) at the same `hr_market_config.min_skill_level` (30), now on 4.5's curve: 126,199 seconds, 35.1 work-hours of one trade (MEASURED, `tradeXpTable`). Re-rule the number or the trades.

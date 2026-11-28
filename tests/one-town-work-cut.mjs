@@ -21,6 +21,9 @@
 //   OTW-RETRY     every staged file before 1079 that restates, patches or reads what 1079 restated or dropped, applied ALONE at the chain
 //                 end: it refuses, or each of 1079's bodies (and the work-day bodies 1071 and 1075 restated after 1059) is left byte for
 //                 byte, nothing dropped is back and nothing names it
+//   OTW-DARK      THE SWITCH IS 1079'S TO LIGHT: on the replay of every file before it, a first apply with trade_jobs dark lands and lights it,
+//                 and with it lit (a file between 1073 and 1079, or a hand) is refused by name with nothing landed; after its own success a
+//                 retry passes with the switch on, and passes with it turned off by hand
 //   OTW-STRANDED  §0 refuses the apply, naming the table, for an unknown item in each of the seven places one is held, and deletes none
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
@@ -224,6 +227,39 @@ const ARMS = {
     return p;
   },
 
+  async 'OTW-DARK'(db, text, t) {
+    const p = [];
+    const state = async (d) => JSON.stringify((await d.query(`select (select enabled from public.hr_flags where key = 'trade_jobs') as lit, to_regprocedure('public.hr_hearth_fuel_of(text)') is not null as cut,
+      (select md5(string_agg(p.oid::regprocedure::text || md5(pg_get_functiondef(p.oid)), '|' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f') as bodies`)).rows[0]);
+    /* one whole apply inside a transaction, undone: what it answered, and what stood before and after it */
+    const apply = async (d, before) => {
+      await d.query(d === db ? 'savepoint dark' : 'begin');
+      await d.query("select set_config('request.jwt.claim.sub', '', true)");
+      if (before) await d.exec(before);
+      const was = await state(d);
+      await d.query('savepoint apply');
+      let threw = null;
+      try { await d.exec(text); } catch (e) { threw = String(e.message).split('\n')[0]; await d.query('rollback to savepoint apply'); }
+      const is = await state(d);
+      await d.query(d === db ? 'rollback to savepoint dark' : 'rollback');
+      return { threw, was: JSON.parse(was), is: JSON.parse(is), same: was === is };
+    };
+    const ON = "update public.hr_flags set enabled = true where key = 'trade_jobs'", OFF = "update public.hr_flags set enabled = false where key = 'trade_jobs'";
+    const pre = await beforeTheCut();
+    const a = await apply(pre);
+    if (a.was.cut || a.was.lit !== false) p.push('CONTROL: the replay before the cut is ' + js({ cut: a.was.cut, lit: a.was.lit }));
+    if (a.threw || a.is.lit !== true || !a.is.cut) p.push('a first apply with the switch dark answered ' + js(a.threw) + ', lit ' + a.is.lit);
+    const b = await apply(pre, ON);
+    if (!b.threw || !/^PRECONDITION: trade_jobs is lit before the cut/.test(b.threw)) p.push('a first apply with the switch lit answered ' + js(b.threw) + ', cut ' + b.is.cut);
+    else if (!b.same || b.is.cut) p.push('a refused first apply left something behind');
+    const c = await apply(db);
+    if (c.was.lit !== true || !c.was.cut) p.push('CONTROL: the chain end is ' + js({ cut: c.was.cut, lit: c.was.lit }));
+    if (c.threw || !c.same) p.push('a retry after its own success answered ' + js(c.threw) + (c.same ? '' : ', and moved something'));
+    const d = await apply(db, OFF);
+    if (d.threw || d.is.bodies !== d.was.bodies) p.push('a retry with the switch turned off by hand answered ' + js(d.threw));
+    return p;
+  },
+
   async 'OTW-STRANDED'(db, text, t) {
     const p = [];
     const run = async () => { await db.query('savepoint s'); try { await db.exec(blockOf(text, '§0')); await db.query('release savepoint s'); return null; } catch (e) { await db.query('rollback to savepoint s'); return String(e.message); } };
@@ -320,6 +356,11 @@ const MUTANTS = [
     file: name, find: "    execute current_setting('hr.keep_" + name.slice(0, 4) + "');", repl: '    null;' })),
   { arm: 'OTW-RETRY', name: '1040 remembers nothing', file: '1040-rested-bank-cut.sql', find: "and position('ONE-TOWN-WORK-CUT (1079' in p.prosrc) > 0", repl: 'and false' },
   ...['account_bank', 'market_listings', 'hunt_bag', 'clan_stores'].map((x) => ({ arm: 'OTW-STRANDED', name: 'no refusal for ' + x, text: [`'${x}'`, "'player_inventory'"] })),
+  { arm: 'OTW-DARK', name: 'a lit switch is not refused', text: ["if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled", 'if false and (select f.enabled'] },
+  { arm: 'OTW-DARK', name: 'a retry finding its own switch lit is refused too', text: ["if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled", 'if (select f.enabled'] },
+  { arm: 'OTW-DARK', name: 'a dark switch is refused', text: ["is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then", "is null and (select f.key = 'trade_jobs' from public.hr_flags f where f.key = 'trade_jobs') then"] },
+  { arm: 'OTW-DARK', name: 'a retry with the switch off is refused', text: ["if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then", "if (to_regprocedure('public.hr_hearth_fuel_of(text)') is null) = (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then"] },
+  { arm: 'OTW-DARK', name: 'the first apply does not light it', text: ["update public.hr_flags set enabled = true where key = 'trade_jobs';", ''] },
   { arm: 'OTW-STRANDED', name: 'the file deletes a held stack', text: ['-- THE POINTERS.', 'delete from public.account_bank b where not exists (select 1 from public.hr_items t where t.item_id = b.item_id);\n-- THE POINTERS.'] },
   { arm: 'OTW-SKILLS', name: 'the removal is journalled under no name of its own', text: ["'admin', 'one_town_work_cut', jsonb_build_object", "'admin', 'one_town_work_x', jsonb_build_object"] },
   { arm: 'OTW-SKILLS', name: 'the journal loses a row of the removal', text: ["returning s.slot, s.skill_id, s.xp)", "returning s.slot, 'mining'::text as skill_id, s.xp)"] },
@@ -341,6 +382,13 @@ const SELF = [
   ['(a) the fuse has no index', 'create index if not exists player_ledger_farm_harvest_idx', 'create index if not exists player_ledger_farm_x_idx', /VERIFY\(a\): the harvest fuse has no index/],
   ['(c) a client may call the gold kind', 'revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, authenticated, service_role;', 'grant execute on function public.hr_gold_kind(text, text, uuid) to authenticated;', /VERIFY\(c\): a privileged body/],
 ];
+
+/* The chain to the file before the cut, replayed once and kept (OTW-DARK's first applies, each rolled back). */
+let PRE = null;
+async function beforeTheCut() {
+  if (!PRE) { const order = (await chainFiles()).map(([name]) => name); PRE = (await bootReplay({ upTo: order[order.indexOf(FILE) - 1] })).db; }
+  return PRE;
+}
 
 const NOTES = [];
 async function play(db, name, text, files = null) {

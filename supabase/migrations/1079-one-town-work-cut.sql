@@ -25,7 +25,8 @@
 -- its fuel_* rows, `bench_run` and hr_apply's town-window path together.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
--- §0 PRECONDITIONS AND THE PINS (each body restated here is the image it was derived from, or this file's own: a retried apply), and
+-- §0 PRECONDITIONS (trade_jobs still dark on a first apply) AND THE PINS (each body restated here is the image it was derived from, or
+--    this file's own: a retried apply), and
 --    NOTHING STRANDED on a shared surface: a clan store holding an item the catalogue no longer has refuses the apply (a human decides).
 -- §1 INTERNAL hr_hearth_fuel_of(activity) -> text: the item a Great Hearth fuel run burns (`fuel_<item>`, one a run), null for any
 --    other id. The one rule hr_apply's Storage take and hr_bench_makes read. Owner only.
@@ -81,12 +82,12 @@
 --   than the bench's (one item, named by the server's pointer). LIGHTING trade_jobs opens 1073's two verbs and its sweep, ON THE
 --   PRE-EA SECURITY LIST (13-security-list.md S-10, S-27, S-28, S-33 and S-34, the cut's row).
 --
--- ── COST: LIGHTING trade_jobs RAISES IT, AND IT IS AN OPEN BLOCKER (rule 10; MEASURED 2026-11-28 on PGlite) ───────────────────────
--- 1073's section quotes every recipe (129) in every envelope. A new company's hr_state_of: 22.4 ms dark, 65.2 ms lit. tests/per-player-cost
---   town_hour_bench: 1,596 ms of settle CPU a hero-hour on the base, 3,594 here, past the ratchet (3,097): RED, its baseline not raised.
---   (Moving the section's feed read behind an ok quote, byte-equal on 72 hero states, saved 8%.) The fix is the section's contract: quote
---   on the Work window's ask, not in every envelope (1073 with its client reader), before this file applies. Statements, rows and ledger
---   rows a settle do not move. The bench tax's and the 160-bench jsonb's reads leave; a harvest writes one company row. §6 is one pass.
+-- ── COST: LIGHTING trade_jobs COSTS A SETTLE NOTHING MEASURABLE (rule 10; MEASURED 2026-11-28 on PGlite, lane/bench-cut-quotes) ─────
+-- 1073's section no longer quotes: it is the trades and the open job, and the quotes are one read on the Work window's ask
+--   (hr_trade_job_quotes). With 129 quotes in every envelope a new company's hr_state_of read 65 to 70 ms lit against 22 to 28 dark, and
+--   tests/per-player-cost town_hour_bench 3,536 ms of settle CPU a hero-hour; now 23.1 ms lit against 23.5 dark, and 1,472 (green, no
+--   baseline raised; one process, interleaved, the median of eight: 1,476 dark, 1,490 lit, 3,813 with the old section). Statements, rows and ledger rows a settle do not move. tests/trade-jobs.mjs TJ-LEAN holds a quote out of the settle
+--   and the envelope. The bench tax's and the 160-bench jsonb's reads leave; a harvest writes one company row. §6 is one pass.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
 -- Not reversible as a whole (a cut, CLAUDE.md section 1): the removed skills and items are in the ledger rows of §6 by account, so a
@@ -110,6 +111,11 @@ begin
      or to_regprocedure('public.hr_work_state(uuid,integer)') is null or to_regclass('public.hr_client_rpc_baseline') is null
      or to_regclass('public.hr_gm_wall_allow') is null or to_regclass('public.player_ledger') is null then
     raise exception 'PRECONDITION: a helper or table this file reads is missing (1059-company-trades.sql, 2027-03-13-gm-tools.sql first)'; end if;
+  -- THE SWITCH IS THIS FILE'S TO LIGHT (§9, its last statement; lane/bench-cut-guards). On a FIRST apply (this file's own helper does not
+  -- stand yet) a lit trade_jobs is another file's or a hand's: the jobs would have run beside the bench, two town works for one hero's hours.
+  -- Refused whole. A retry after this file's own success finds the helper and passes, the switch on or turned off by hand.
+  if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then
+    raise exception 'PRECONDITION: trade_jobs is lit before the cut, and lighting it is this file''s last statement: something lit it early (a file between 1073 and this one, or a hand). Turn it off and find what'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
   if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '15912166fac631181fa84c2de79e98a5' then

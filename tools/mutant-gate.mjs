@@ -211,7 +211,7 @@ function fetchHistory(io, refspecs, depth) {
 const holds = (io, sha) => io.ok(['cat-file', '-e', `${sha}^{commit}`]);
 
 /**
- * { sha, how, later, history } — the commit this push is measured against, and the commits pushed to its branch since (`later`): a
+ * { sha, how, later } — the commit this push is measured against, and the commits pushed to its branch since (`later`): a
  * step moved at one of them and moved back by now was red there for all we know. Throws when it cannot be found.
  */
 export function ciBase(env, io = REAL, get = io.reader(env)) {
@@ -292,7 +292,7 @@ function pushedSince(io, base, later) {
 /** smoke.yml at a commit, byte for byte: a trim would lose a character at its end that the reader refuses. */
 const workflowAt = (io, rev) => io.git(['show', `${rev}:${WORKFLOW_PATH}`]);
 /* Every path two commits differ in, the cache-buster's too: `?v=` in an action's URL is no bump. */
-const pathsBetween = (io, a, b) => io.git(['diff', '--name-only', '-z', '--no-renames', a, b]).split('\0').filter(Boolean);
+const pathsBetween = (io, a, b) => io.git(['diff', '--name-only', '-z', '--no-renames', a, b]).split('\0');
 
 /** STEPS MOVED for job `job` measured from `base` (and from each commit of `later`) to `tip`: workflow-delta's one answer. */
 export function movedSince({ base, later = [], tip = 'HEAD', job }, io = REAL) {
@@ -302,11 +302,11 @@ export function movedSince({ base, later = [], tip = 'HEAD', job }, io = REAL) {
 
 /* The steps the last nightly held in a job it did not prove green that live in job `job` now (workflow-delta sweptRed). */
 function sweptRedHere(io, nightly, job, tip) {
-  const red = nightly && Object.values(nightly.jobs || {}).some((c) => c !== 'success');
+  const red = nightly && Object.values(nightly.jobs).some((c) => c !== 'success');
   if (!nightly || (!red && nightly.sha === undefined)) return [];
   if (!SHA.test(nightly.sha || '')) throw new Error(`the last nightly (${nightly.id}) names no commit`);
   if (!holds(io, nightly.sha)) fetchHistory(io, [`+${nightly.sha}:refs/hr-gate/sweep`], 1);
-  return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), job, jobs: nightly.jobs || {}, id: nightly.id });
+  return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), job, jobs: nightly.jobs, id: nightly.id });
 }
 
 /* Main already holds this commit (a release and main pushed together: run 41327717372 went
@@ -404,7 +404,7 @@ function makePlan(env, mode, io, stand) {
   const scope = releaseScope(d.files, only);
   const steps = [...d.v.steps, ...d.swept];
   const plan = { full: false, base: d.base, tip: d.tip, how: `${d.how}${d.v.steps.length ? `; ${d.v.steps.length} step(s) of this job moved in smoke.yml since` : ''}`,
-    changed: scope.changed, deferred: scope.deferred, selected: {}, reprove: reproveOf(steps, [...d.v.moved, ...d.swept]), ...(d.registered ? { registered: d.registered } : {}) };
+    changed: scope.changed, deferred: scope.deferred, selected: {}, reprove: reproveOf(steps, [...d.v.moved, ...d.swept]), registered: d.registered };
   try {
     const read = plan.tip ? (rel) => committedTexts(ROOT, plan.base, rel, plan.tip) : undefined;
     plan.selected = Object.fromEntries(io.select(plan.changed, { base: plan.base, regions: d.regions, read }));
@@ -419,7 +419,7 @@ export function planFor(env, { extraGuards = [], io = REAL, stand = null } = {})
   const mode = decideMode(env);
   if (mode.full) return mode;
   const key = createHash('sha256').update(JSON.stringify([env.GITHUB_SHA, env.GITHUB_EVENT_NAME, env.GITHUB_REF_NAME, env.GITHUB_BASE_REF, env.GITHUB_JOB,
-    env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT, env.HR_RELEASE_PROOFS, env.HR_MUTANT_GATE_RANGE, stand].map((x) => x ?? null))).digest('hex').slice(0, 16);
+    env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT, env.HR_RELEASE_PROOFS, env.HR_MUTANT_GATE_RANGE, stand])).digest('hex');
   const cache = join(env.RUNNER_TEMP || tmpdir(), `hr-mutant-gate-${key}.json`);
   let plan = null;
   try { plan = JSON.parse(readFileSync(cache, 'utf8')); } catch { /* first command of the job */ }
@@ -480,9 +480,10 @@ export function gate(argv, env = process.env, deps = {}) {
 /**
  * NIGHTLY ONLY's one block: { ok, why }. Red when the last sweep cannot be read, or its commit does not cover this push's base
  * (ci-history.mjs sweepCovers): the release would otherwise ship code no sweep has proved. Red too when the release loses a step
- * since that base, in however many pushes (STEPS MOVED). `o` injects the history, the base, git and smoke.yml for the selftest. Anything that is not a nightly-only release push passes, and says why.
+ * since that base, in however many pushes (STEPS MOVED). `o` injects the history, the base, git, smoke.yml, or the io and get all four are read through, for the selftest. Anything that is not a nightly-only release push passes, and says why.
  */
 export function nightlyGate(env, o = {}) {
+  const io = o.io || REAL; const get = o.get || io.reader(env);
   const mode = decideMode(env);
   if (mode.full) return { ok: true, why: `a full sweep needs no nightly (${mode.why})` };
   if (!nightlyOnly(env, mode) || mode.rehearsal) {
@@ -491,26 +492,26 @@ export function nightlyGate(env, o = {}) {
   const fix = 'to clear it: run the sweep on main (gh workflow run smoke.yml --ref main) and re-run this job, or sweep this commit in full (gh workflow run smoke.yml --ref <this branch> -f rehearse_range=full)';
   let n = null;
   try {
-    const h = o.history || { nightly: readNightly(githubReader(env)) };
+    const h = o.history || { nightly: readNightly(get) };
     if (h.nightlyError) throw new Error(h.nightlyError);
     n = h.nightly;
   } catch (e) { return { ok: false, why: `the last nightly sweep could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
   if (!n || !n.sha) return { ok: false, why: `no nightly sweep on record with its commit — ${fix}` };
   let base;
-  try { base = (o.base || releaseBase)(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
+  try { base = (o.base || ((e) => releaseBase(e, io, get)))(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
   const git = o.git || {
     isAncestor: (a, b) => {
-      if (!holds(REAL, b)) fetchHistory(REAL, [`+${b}:refs/hr-gate/nightly`], DEPTH);
-      return REAL.ok(['merge-base', '--is-ancestor', a, b]);
+      if (!holds(io, b)) fetchHistory(io, [`+${b}:refs/hr-gate/nightly`], DEPTH);
+      return io.ok(['merge-base', '--is-ancestor', a, b]);
     },
-    filesBetween: (a, b) => committedDiff(ROOT, `${a}..${b}`).files,
+    filesBetween: (a, b) => io.diff(`${a}..${b}`).files,
   };
   let covered = false;
   try { covered = sweepCovers({ base, sweepSha: n.sha, ...git }); } catch { covered = false; }
   const red = Object.entries(n.jobs || {}).filter(([, c]) => c !== 'success').map(([j, c]) => `${j} (${c})`);
   if (!covered) return { ok: false, why: `the last nightly sweep (run ${n.id}, ${n.at}, commit ${n.sha.slice(0, 9)}) never saw this push's base ${base.slice(0, 9)}, so no sweep has proved the code it builds on — ${fix}` };
   let lost;
-  try { lost = lostSteps(...(o.texts || (() => [workflowAt(REAL, base), workflowAt(REAL, 'HEAD')]))().map(workflowShape)); } catch (e) { return { ok: false, why: `smoke.yml could not be read step by step, so nothing says this release still runs every step (${String(e.message).split('\n')[0]})` }; }
+  try { lost = lostSteps(...(o.texts || (() => [workflowAt(io, base), workflowAt(io, 'HEAD')]))().map(workflowShape)); } catch (e) { return { ok: false, why: `smoke.yml could not be read step by step, so nothing says this release still runs every step (${String(e.message).split('\n')[0]})` }; }
   if (lost.length) return { ok: false, why: `since this release's base ${base.slice(0, 9)}: ${lostLine(lost)}` };
   return { ok: true, why: `the last nightly sweep (run ${n.id}, commit ${n.sha.slice(0, 9)}) covers base ${base.slice(0, 9)}${red.length ? `; the jobs it left red re-prove in full in their own jobs: ${red.join(', ')}` : ''}` };
 }
@@ -1512,7 +1513,7 @@ async function selftest() {
       }],
       ['STEPS MOVED: an env: line beside the move is the full sweep', () => {
         const s = stepRepo(); const c = s.run(s.at.env, s.C); const a = s.run(s.at.env, s.A);
-        return c.status === 6 && a.status === 7 && /full sweep: more than guard steps changed in smoke\.yml \("HR_PG_MAX_CONNECTIONS/.test(a.stdout);
+        return c.status === 6 && a.status === 7 && /full sweep: more than guard steps changed in smoke\.yml \(" +HR_PG_MAX_CONNECTIONS/.test(a.stdout);
       }],
       ['STEPS MOVED: an edit of the gate itself is the full sweep', () => {
         const s = stepRepo(); const a = s.run(s.at.gate, s.A);

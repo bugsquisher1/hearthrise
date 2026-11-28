@@ -155,7 +155,7 @@ export const BRANCH_RULES = Object.freeze([
   ['this workflow file', (r) => r.path === WORKFLOW],
   ['this branch', (r, c) => !!c.ref && r.head_branch === c.ref],
   ['this repository, not a fork', (r, c) => !!c.repo && r.repository?.full_name === c.repo && r.head_repository?.full_name === c.repo],
-  ['a commit', (r) => /^[0-9a-f]{40}$/.test(r.head_sha || '')],
+  ['a commit', (r) => /^[0-9a-f]{40}$/.test(r.head_sha)],
   ['a run id', (r) => Number.isInteger(r.id)],
   ['when it was created', (r) => Number.isFinite(Date.parse(r.created_at))],
   ['a status, and a conclusion once it is over', (r) => LIVE.has(r.status) || (r.status === 'completed' && (JOBS_JUDGED.has(r.conclusion) || NEVER_JUDGED.has(r.conclusion)))],

@@ -49,6 +49,9 @@
 //   TJ-BAND    a band opens on a depth record at that band or deeper (the designer's ruling): a band 3 record opens bands 0 to 3 (a band
 //              1 job starts, a band 2 quotes), a band 1 record leaves band 3 band_locked
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
+//   TJ-PURSE   the fee and the inputs are one charge (the bench tax's T-GOLD and T-RACE, re-aimed by lane/bench-cut-guards): a purse one gold
+//              short, or emptied by another hero after the quote, starts nothing: insufficient_gold, the inputs back where they lay, no row, no
+//              job, THE KEY FREE; the same key then starts it once; a purse of exactly the fee ends at 0, never under
 //   TJ-SURFACE anon reaches neither verb, no client reaches the settle, the sweep or the roller, and the seed never leaves the server
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
@@ -702,6 +705,38 @@ const ARMS = {
     return p;
   },
 
+  async 'TJ-PURSE'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'shrimp'", [u]);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', 2)", [u]);
+    await setBank(db, u, 'shrimp', 50);
+    await setPurse(db, u, 50000000);
+    const fee = Number((await quote(db, u, 'meal_b0', 5)).fee);
+    if (!(fee > 1)) return ['CONTROL: five Cook Shrimp cost ' + fee + ' gold: nothing to be short of'];
+    const face = async () => js([await purse(db, u), await bank(db, u, 'shrimp'), Number(await one(db, "select qty::text from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'shrimp'", [u]) || 0),
+      await one(db, 'select count(*)::int from public.player_ledger where user_id = $1', [u]), await one(db, 'select count(*)::int from public.trade_jobs where user_id = $1', [u]),
+      await one(db, 'select version::text from public.player_state where user_id = $1 and slot = 0', [u])]);
+    const k = idem();
+    for (const [what, gold] of [['one gold short', fee - 1], ['emptied by another hero after the quote', 0]]) {
+      await setPurse(db, u, gold);
+      const was = await face();
+      const r = await start(db, u, 'meal_b0', 5, fee, k);
+      if (!r || r.error !== 'insufficient_gold') p.push('a purse ' + what + ' answered ' + js(r));
+      if (await face() !== was) p.push('a purse ' + what + ' moved something: ' + was + ' -> ' + await face());
+      if (await one(db, 'select count(*)::int from public.player_intents where user_id = $1 and intent_id = $2', [u, k]) !== 0) p.push('a purse ' + what + ' kept the key');
+    }
+    await setPurse(db, u, fee);
+    const good = await start(db, u, 'meal_b0', 5, fee, k);
+    const job = await openJob(db, u);
+    if (!good || good.ok !== true || good.replayed || !job || await purse(db, u) !== 0 || await bank(db, u, 'shrimp') !== 47) p.push('the same key on a purse of exactly the fee answered ' + js(good && (good.error || { ok: good.ok, replayed: good.replayed })) + ', purse ' + await purse(db, u) + ', Storage ' + await bank(db, u, 'shrimp'));
+    const again = await start(db, u, 'meal_b0', 5, fee, k);
+    if (!again || again.replayed !== true || await purse(db, u) !== 0) p.push('the key pressed once more answered ' + js(again && (again.error || again.replayed)) + ', purse ' + await purse(db, u));
+    return p;
+  },
+
   async 'TJ-SURFACE'(db) {
     const p = [];
     await lit(db);
@@ -802,6 +837,15 @@ const MUTANTS = [
     find: 'if not coalesce(p_early, false) and v_end > p_at then', repl: 'if false then' },
   { arm: 'TJ-KEY', name: 'the pointer leaves idle under a job', fn: 'public.hr_trade_job_busy()',
     find: 'if exists (select 1 from public.trade_jobs j where j.user_id = new.user_id', repl: 'if false and exists (select 1 from public.trade_jobs j where j.user_id = new.user_id' },
+  { arm: 'TJ-PURSE', name: 'a fee the purse cannot pay starts the job free', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "if coalesce(v_a->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRJ12'", repl: "if false then raise exception using errcode = 'HRJ12'" },
+  { arm: 'TJ-PURSE', name: 'a refused fee keeps the inputs it took', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "if coalesce(v_a->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRJ12', message = 'trade job: hr_apply refused'; end if;",
+    repl: "if coalesce(v_a->>'ok', 'false') <> 'true' then return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false)); end if;" },
+  { arm: 'TJ-PURSE', name: 'the fee is never charged', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "'gold', -v_fee,\n             'journal'", repl: "'gold', 0,\n             'journal'" },
+  { arm: 'TJ-PURSE', name: 'the inputs are taken twice', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "    if coalesce(v_take->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRJ11'", repl: "    v_take := public.hr_materials_take(v_uid, p_slot, v_need, true);\n    if coalesce(v_take->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRJ11'" },
   { arm: 'TJ-SURFACE', name: 'the start hands back the seed', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
     find: "'job', (select to_jsonb(t) - 'seed' from public.trade_jobs t where t.id = v_job)", repl: "'job', (select to_jsonb(t) from public.trade_jobs t where t.id = v_job)" },
 ];

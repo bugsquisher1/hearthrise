@@ -29,6 +29,8 @@
 --    NOTHING STRANDED on a shared surface: a clan store holding an item the catalogue no longer has refuses the apply (a human decides).
 -- §1 INTERNAL hr_hearth_fuel_of(activity) -> text: the item a Great Hearth fuel run burns (`fuel_<item>`, one a run), null for any
 --    other id. The one rule hr_apply's Storage take and hr_bench_makes read. Owner only.
+-- §2 A TOWN WINDOW MOVES NO GOLD (lane/bench-cut-guards): hr_apply refuses gold, a credit or a debit, on any window (accrued_to or
+--    workers_accrued_to) outside the hunt settle as town_window_gold, released; the tax's untaxed-bench refusal, by its own name.
 -- §2 RESTATED: hr_bench_makes (the hearth run's count, from hr_hearth_fuel_of; was hr_bench_inputs()) and hr_apply WHOLE from the chain
 --    end (1075's image, pg_get_functiondef): the BENCH-TAX branch, its `bench_tax` delta key, the purse floor it set, its two state
 --    columns, its `bt` journal key and its release code leave; the SKILLS-FROM-STORAGE take serves the hearth run (hr_hearth_fuel_of).
@@ -38,7 +40,8 @@
 --    src/core/trades.js cropXp) a crop harvested, journalled in the harvest's own ledger row (meta trade_xp: no hero's xp_in); a plant
 --    and a watering pay no XP (the unit is the crop); every farm gate (plant, plot upgrade, the tend plan and view) reads
 --    hr_trade_level_of(account, 'farming'). The crops' and plot tiers' req Levels are the data lane's, on the job ladder's rungs.
--- §5 RESTATED READERS: hr_market_eligible (the maker's door reads the company's making trades), hr_lb_skills (the eight old trades out).
+-- §5 RESTATED READERS: hr_market_eligible (the maker's door reads the company's making trades), hr_lb_skills (the eight old trades out),
+--    hr_gold_kind (a craft row's gold is a job's fee or its refund now, and files as town_work, not as the tax that left).
 --    NOT restated, read and left: hr_hunt_after_job, hr_hunt_resume, hr_resume_plan, hr_activity_left, hr_town_station_for,
 --    hr_hearth_errand and hr_players_online* key on hr_activities rows and pointer kinds, so the data lane's catalogue cuts them;
 --    hr_unlock_buy's req_skill block is inert (no offer names a skill); hr_daily_task_set_for and hr_daily_harvest_ready are gone.
@@ -56,8 +59,11 @@
 --   1048-narrow-town-read.sql's and 1059-company-trades.sql's town read without `bench_tax`; 1059 without its company-trades half
 --   (company_trades, its fold, hr_trade_row_sync, hr_trade_lock, hr_trade_is, the work_day section's `trades`), its self-check on a
 --   level-1 town job of either kind; 1073-k1-job-slice.sql's §9 reads the switch lit once this file has run (a retried apply).
---   RETRY PINS: 1040-rested-bank-cut.sql accepts this file's hr_apply, 1017-tend-the-field.sql this file's three farm verbs.
--- ERROR TAXONOMY: no new code. A stale engine's `bench_tax` is unknown_delta_key; `bench_tax_bad` and `bench_tax_purse` are never answered again.
+--   RETRIES (lane/bench-cut-guards): 1040, 1059 and 1075 accept this file's hr_apply and 1017 its three farm verbs, and each KEEPS what it
+--   finds: a body this file restated (hr_apply; hr_farm_tend_plan and _view) goes back byte for byte after the file's own checks, so a retry
+--   alone is harmless and the in-order second apply is byte-identical (tests/one-town-work-cut.mjs OTW-RETRY, tests/schema-drift.mjs).
+-- ERROR TAXONOMY: one new code, town_window_gold { gold, pointer, window } (§2; released, so a fixed engine's derived key re-reads). A harvest
+--   over the day's fuse is the farm's own day_budget, detail.dim trade_xp { used, add, limit, day }. A stale engine's `bench_tax` is unknown_delta_key; `bench_tax_bad` and `bench_tax_purse` are never answered again.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
 -- hr_apply's lock order is unchanged (the hero -> the depot -> bag rows -> Storage rows -> the purse, last); the take now names one
@@ -69,8 +75,9 @@
 -- ── EXPLOIT SURFACE DELTA ───────────────────────────────────────────────────
 -- Removed: one client verb (hr_recipe_learn), one gold-moving branch of hr_apply (the bench tax, a gold DEBIT the engine counted and
 --   the server priced), one envelope section, one engine delta key. Added: no verb, no grant, no table. The farm's XP is now company
---   XP, still server-priced (the catalogue lever, never the client) and per crop harvested; a plant or a watering pays none (a fuse
---   on the old curve's XP is no longer needed, so the harvest's day budget counts items only). The hearth's Storage take is narrower
+--   XP, still server-priced (the catalogue lever, never the client) and per crop harvested; a plant or a watering pays none. It is
+--   bounded a day by its own fuse (hr_farm_harvest c_day_trade_xp, an account's UTC day, summed from the harvest rows under the farm lock),
+--   because the day budget counts a hero's XP and this is none; the harvest's day budget counts items only. The hearth's Storage take is narrower
 --   than the bench's (one item, named by the server's pointer). LIGHTING trade_jobs opens 1073's two verbs and its sweep, ON THE
 --   PRE-EA SECURITY LIST (13-security-list.md S-10, S-27, S-28, S-33 and S-34, the cut's row).
 --
@@ -3692,7 +3699,7 @@ begin
     raise exception 'VERIFY(a): a recipe verb is still on the client surface'; end if;
   -- no restated body still reads a dropped object, and each carries this file's mark
   foreach t in array array['hr_apply', 'hr_bench_makes', 'hr_farm_harvest', 'hr_farm_plant',
-                           'hr_farm_water', 'hr_farm_upgrade_plot', 'hr_farm_tend_plan', 'hr_farm_tend_view', 'hr_market_eligible', 'hr_lb_skills'] loop
+                           'hr_farm_water', 'hr_farm_upgrade_plot', 'hr_farm_tend_plan', 'hr_farm_tend_view', 'hr_market_eligible', 'hr_lb_skills', 'hr_gold_kind'] loop
     select string_agg(prosrc, ' ') into v_item from pg_proc where pronamespace = 'public'::regnamespace and proname = t;
     if v_item is null or position('ONE-TOWN-WORK-CUT (1079' in v_item) = 0
        or v_item ~ '(hr_bench_inputs|hr_bench_tax|hr_trade_is|company_trades\M|''bench_tax''|v_tax)' then
@@ -3701,6 +3708,9 @@ begin
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'player_skills'
               and p.proname in ('hr_farm_harvest', 'hr_farm_plant', 'hr_farm_water', 'hr_farm_upgrade_plot', 'hr_farm_tend_plan', 'hr_farm_tend_view')) then
     raise exception 'VERIFY(a): a farm body still reads or writes a hero''s Farming'; end if;
+  if to_regclass('public.player_ledger_farm_harvest_idx') is null then raise exception 'VERIFY(a): the harvest fuse has no index'; end if;
+  if public.hr_gold_kind('craft', 'trade_job:meal_b0', null) is distinct from 'town_work' or public.hr_gold_kind('gather', 'trade_job:ore_b0', null) is distinct from 'town_work' then
+    raise exception 'VERIFY(a): a job''s gold files as % and %, not town_work', public.hr_gold_kind('craft', 'trade_job:meal_b0', null), public.hr_gold_kind('gather', 'trade_job:ore_b0', null); end if;
   if (select array_length(public.hr_lb_skills(), 1)) <> 7 or 'mining' = any (public.hr_lb_skills()) then
     raise exception 'VERIFY(a): the boards still list an old trade: %', public.hr_lb_skills(); end if;
 
@@ -3726,7 +3736,9 @@ begin
      or has_function_privilege('service_role', 'public.hr_hearth_fuel_of(text)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_bench_makes(uuid,integer,text)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', 'execute')
-     or has_function_privilege('authenticated', 'public.hr_tick_town_state(uuid,integer)', 'execute') then
+     or has_function_privilege('authenticated', 'public.hr_tick_town_state(uuid,integer)', 'execute')
+     or has_function_privilege('anon', 'public.hr_gold_kind(text,text,uuid)', 'execute')
+     or has_function_privilege('authenticated', 'public.hr_gold_kind(text,text,uuid)', 'execute') then
     raise exception 'VERIFY(c): a privileged body is executable by a client role'; end if;
   if exists (select 1 from pg_roles where rolname = 'hr_engine')
      and (not has_function_privilege('hr_engine', 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', 'execute')
@@ -3786,6 +3798,42 @@ begin
                        and (meta->>'trade_xp')::bigint = v_qty * (select l.crop_xp from public.hr_trade_levers l where l.id)) then
       raise exception 'VERIFY(d): the harvest wrote a hero''s Farming, or its journal row does not carry the company''s XP'; end if;
     if public.hr_trade_level_of(v_u, 'farming') < 1 then raise exception 'VERIFY(d): the company''s Farming reads no Level'; end if;
+    -- a second harvest ADDS (the first wrote the row, this one meets it); the first key pays nothing again, over a ripe crop
+    insert into public.account_farm_plots (user_id, plot_idx, crop_id, planted_at, waterings, regrow_count, planted_by)
+      select v_u, 1, c.crop_id, now() - interval '200 hours', '{}', 0, 0 from public.hr_crops c order by c.req_lv, c.crop_id limit 1;
+    v_x := (select x.xp from public.company_trade_xp x where x.user_id = v_u and x.trade_id = 'farming');
+    v := public.hr_farm_harvest(0, 1, '000000c0-0000-4000-a000-0000c0107902');
+    v_n := (select x.xp from public.company_trade_xp x where x.user_id = v_u and x.trade_id = 'farming');
+    if coalesce(v->>'ok', '') <> 'true' or v_n is distinct from v_x + (v->>'qty')::bigint * (select l.crop_xp from public.hr_trade_levers l where l.id) then
+      raise exception 'VERIFY(d): a second harvest took the company from % to % Farming XP: %', v_x, v_n, v; end if;
+    insert into public.account_farm_plots (user_id, plot_idx, crop_id, planted_at, waterings, regrow_count, planted_by)
+      select v_u, 1, c.crop_id, now() - interval '200 hours', '{}', 0, 0 from public.hr_crops c order by c.req_lv, c.crop_id limit 1;
+    if public.hr_farm_harvest(0, 1, '000000c0-0000-4000-a000-0000c0107902') is distinct from v then raise exception 'VERIFY(d): a spent key answered another receipt'; end if;
+    -- (its own statement: one expression would read the store as of before the press it calls)
+    if (select x.xp from public.company_trade_xp x where x.user_id = v_u and x.trade_id = 'farming') is distinct from v_n
+       or not exists (select 1 from public.account_farm_plots where user_id = v_u and plot_idx = 1) then
+      raise exception 'VERIFY(d): a spent key harvested again'; end if;
+    -- the day's fuse: a day one point under it has no room for a harvest, and the crop stays on its plot
+    insert into public.player_ledger (user_id, slot, kind, intent, qty, meta) values (v_u, 0, 'farm', 'farm_harvest', 0,
+      jsonb_build_object('trade', 'farming', 'trade_xp', 999999 - v_n));
+    v := public.hr_farm_harvest(0, 1, '000000c0-0000-4000-a000-0000c0107903');
+    if v->>'error' is distinct from 'day_budget' or v #>> '{detail,dim}' is distinct from 'trade_xp' or v #>> '{detail,used}' is distinct from '999999'
+       or not exists (select 1 from public.account_farm_plots where user_id = v_u and plot_idx = 1)
+       or (select x.xp from public.company_trade_xp x where x.user_id = v_u and x.trade_id = 'farming') is distinct from v_n then
+      raise exception 'VERIFY(d): a harvest over the day''s fuse answered %', v; end if;
+
+    -- A TOWN WINDOW MOVES NO GOLD: the hearth's and the crew's, by name, and the purse stays
+    if v_fuel is not null then
+      update public.player_state set active_kind = 'artisan', active_id = v_fuel, active_since = now() - interval '1 minute', accrued_to = now() - interval '1 minute'
+       where user_id = v_u and slot = 0;
+      v_x := public.hr_purse_of(v_u);
+      foreach v_item in array array['accrued_to', 'workers_accrued_to'] loop
+        v := public.hr_apply(v_u, 0, (select version from public.player_state where user_id = v_u and slot = 0), gen_random_uuid(),
+               jsonb_build_object(v_item, 'now', 'gold', 7, 'journal', jsonb_build_object('kind', 'craft', 'intent', 'accrue')));
+        if v->>'error' is distinct from 'town_window_gold' or public.hr_purse_of(v_u) is distinct from v_x then
+          raise exception 'VERIFY(d): a town window (%) with gold answered %, the purse % -> %', v_item, v->>'error', v_x, public.hr_purse_of(v_u); end if;
+      end loop;
+    end if;
 
     raise exception using errcode = 'HRF79', message = 'one-town-work-cut §8 complete - rolling back';
   exception when sqlstate 'HRF79' then

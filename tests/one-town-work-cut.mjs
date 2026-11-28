@@ -326,6 +326,18 @@ const MUTANTS = [
   { arm: 'OTW-LIT', name: 'the switch is not the last statement', text: ["update public.hr_flags set enabled = true where key = 'trade_jobs';", "update public.hr_flags set enabled = true where key = 'trade_jobs';\nselect 1;"] },
 ];
 
+/* 1079's OWN §8, PROVEN: the defect planted in the file's text (its pins judge only what stands before it) and the apply must refuse it */
+const SELF = [
+  ['(d) a second harvest replaces the total', 'do update set xp = x.xp + excluded.xp;', 'do update set xp = excluded.xp;', /VERIFY\(d\): a second harvest/],
+  ['(d) the harvest\'s fuse is gone', 'if v_day_xp + v_xp > c_day_trade_xp then', 'if false then', /VERIFY\(d\): a harvest over the day's fuse/],
+  ['(d) a spent key harvests again', "select public.hr_intent_replay(v_uid, p_slot, p_idem, 'farm_harvest') into v_cached;", 'v_cached := null;', /VERIFY\(d\): a spent key harvested again/],
+  ['(d) a hearth window moves gold', "if v_n <> 0 and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')", 'if false', /VERIFY\(d\): a town window \(accrued_to\)/],
+  ['(d) the crew\'s window moves gold', "if v_n <> 0 and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')", "if v_n <> 0 and (p_delta ? 'accrued_to')", /VERIFY\(d\): a town window \(workers_accrued_to\)/],
+  ['(a) a job\'s fee files as the bench tax', "  select case\n    when p_intent like 'tally", "  select case\n    when p_kind = 'craft' then 'bench_tax'\n    when p_intent like 'tally", /VERIFY\(a\): (a job's gold|hr_gold_kind)/],
+  ['(a) the fuse has no index', 'create index if not exists player_ledger_farm_harvest_idx', 'create index if not exists player_ledger_farm_x_idx', /VERIFY\(a\): the harvest fuse has no index/],
+  ['(c) a client may call the gold kind', 'revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, authenticated, service_role;', 'grant execute on function public.hr_gold_kind(text, text, uuid) to authenticated;', /VERIFY\(c\): a privileged body/],
+];
+
 const NOTES = [];
 async function play(db, name, text, files = null) {
   const t = { note: (x) => NOTES.push(x), one: async (sql, params) => { const r = (await db.query(sql, params)).rows[0]; return r ? Object.values(r)[0] : undefined; } };
@@ -377,7 +389,14 @@ async function main() {
       bad += caught ? 0 : 1;
       console.log((caught ? '  caught  ' : '✗ SURVIVED ') + m.arm + ': ' + m.name + (caught ? ' (' + after[0].slice(0, 90) + ')' : ''));
     }
-    console.log('one-town-work-cut --mutate: ' + (bad ? bad + ' failure(s)' : 'all ' + MUTANTS.length + ' caught'));
+    for (const [name, find, repl, want] of SELF) {
+      let msg = null;
+      try { const r = await bootReplay({ patches: new Map([[FILE, [[find, repl]]]]), upTo: FILE }); await r.db.close(); } catch (e) { msg = String(e.message); }
+      const caught = msg !== null && want.test(msg);
+      bad += caught ? 0 : 1;
+      console.log((caught ? '  caught  ' : '✗ ' + (msg === null ? 'APPLIED ' : 'WRONG REASON ')) + '§8 ' + name + (msg ? ' (' + (msg.split('\n').find((l) => /VERIFY|failed/.test(l)) || msg).trim().slice(0, 150) + ')' : ''));
+    }
+    console.log('one-town-work-cut --mutate: ' + (bad ? bad + ' failure(s)' : 'all ' + (MUTANTS.length + SELF.length) + ' caught'));
     process.exit(bad ? 1 : 0);
   } catch (e) { console.error('one-town-work-cut: HARNESS ' + String(e.message).slice(0, 300)); process.exit(2); }
 }

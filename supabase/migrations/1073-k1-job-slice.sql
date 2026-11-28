@@ -51,8 +51,8 @@
 --      Level, a band's record, the items that exist) happen once, however many recipes.
 --    hr_trade_job_quote(user, slot, recipe, count) -> jsonb   the start's decision without a write: the gates, then
 --      count_cap; ok { fee, count, count_cap, spent_ms, ends_at, ... }.
---    hr_trade_afford(kind, band, count, gold) -> bigint      the most sets of at most `count` whose hr_trade_job_fee `gold` pays (the
---      start's own price, asked of it; nothing typed twice); 0 when it pays for none, the whole count when nothing is charged.
+--    hr_trade_afford(kind, band, count, gold) -> (n, fee)    the most sets of at most `count` whose hr_trade_job_fee `gold` pays, and that
+--      fee (the start's own price, asked of it; nothing typed twice); 0 when it pays for none, the whole count when nothing is charged.
 --    hr_trade_quotes_of(user, slot, recipe or null) -> jsonb  the Jobs list's rows (the read, and a refused start's fresh row): each
 --      recipe that ships with its quote, the count the most sets THE DAY, THE STOCK AND THE PURSE allow (count_cap; what bag + Storage
 --      feed; hr_trade_afford of hr_purse_of), its fee and its end. No goods for one set: short_inputs {count_cap}. The goods and not the
@@ -149,8 +149,8 @@
 -- quote (the "is it an item yet" check scanned all of hr_items for every recipe; one set-based anti-join is 1.0 ms), the rest the number
 -- of quotes (two work-day reads, a Level and a band an open recipe, 129 jsonb appends). hr_trade_open_of reads each once. The set-based
 -- read is 7.0 ms (new company) and 28.4 ms (every recipe open), and it is asked for, at most 30 times a minute an account, not
--- built every settle. THE PURSE IN THE COUNT (MEASURED the same day, the numbers with it): __NEW__ ms, __RICH__ ms with a purse that
--- pays for every day, __POOR__ ms with every recipe open and a purse that pays for none of them whole. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
+-- built every settle. THE PURSE IN THE COUNT (MEASURED the same day, the numbers with it): 7.8 ms, 29.3 ms with a purse that
+-- pays for every day, 35.1 ms with every recipe open and a purse that pays for none of them whole. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
 -- Drop the cron 'hr-trade-jobs', the trigger hr_trade_job_busy, the section row, the two verbs and the read (+ their baseline rows) and the internal
@@ -382,24 +382,25 @@ begin
     'ends_at', least(now() + ((v_full->>'spent_ms')::bigint * interval '1 millisecond'), g.stop_at));
 end $fn$;
 
-create or replace function public.hr_trade_afford(p_kind text, p_band int, p_count bigint, p_gold bigint)
-returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
-declare v_lo bigint := 0; v_hi bigint := greatest(0, coalesce(p_count, 0)); v_top bigint; v_mid bigint; v_i int := 0;
+create or replace function public.hr_trade_afford(p_kind text, p_band int, p_count bigint, p_gold bigint, out n bigint, out fee bigint)
+language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare v_gold constant bigint := greatest(0, coalesce(p_gold, 0)); v_hi bigint := greatest(0, coalesce(p_count, 0)); v_top bigint; v_mid bigint; v_fee bigint; v_i int := 0;
 begin
-  -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE MOST SETS THE PURSE PAYS, of at most p_count, at the start's own price
-  -- (hr_trade_job_fee, which never falls as the count grows: tests/trade-jobs.mjs TJ-AFFORD). The search asks the price itself at every
-  -- step, so the fee's formula is nowhere but in the fee; the first two steps only start it where a fee in proportion would end it.
+  -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE MOST SETS THE PURSE PAYS, of at most p_count, and their fee, at the start's own
+  -- price (hr_trade_job_fee, which never falls as the count grows: tests/trade-jobs.mjs TJ-AFFORD). The search asks the price itself at
+  -- every step, so the fee's formula is nowhere but in the fee; the first two steps only start it where a fee in proportion would end it.
+  n := 0; fee := 0;
+  if v_hi < 1 then return; end if;
   v_top := public.hr_trade_job_fee(p_kind, p_band, v_hi::int);
-  if v_top is null then return 0; end if;
-  if v_top <= coalesce(p_gold, 0) then return v_hi; end if;
+  if v_top is null then return; end if;
+  if v_top <= v_gold then n := v_hi; fee := v_top; return; end if;
   v_hi := v_hi - 1;
-  while v_lo < v_hi loop
+  while n < v_hi loop
     v_i := v_i + 1;
-    v_mid := case v_i when 1 then least(v_hi, greatest(1, div(greatest(0, coalesce(p_gold, 0))::numeric * p_count, v_top)::bigint))
-                      when 2 then v_lo + 1 else (v_lo + v_hi + 1) / 2 end;
-    if public.hr_trade_job_fee(p_kind, p_band, v_mid::int) <= coalesce(p_gold, 0) then v_lo := v_mid; else v_hi := v_mid - 1; end if;
+    v_mid := case v_i when 1 then least(v_hi, greatest(1, div(v_gold::numeric * p_count, v_top)::bigint)) when 2 then n + 1 else (n + v_hi + 1) / 2 end;
+    v_fee := public.hr_trade_job_fee(p_kind, p_band, v_mid::int);
+    if v_fee <= v_gold then n := v_mid; fee := v_fee; else v_hi := v_mid - 1; end if;
   end loop;
-  return v_lo;
 end $fn$;
 
 create or replace function public.hr_trade_quotes_of(p_user uuid, p_slot int, p_recipe text)
@@ -417,7 +418,7 @@ begin
                   when m.n < 1 then jsonb_build_object('ok', false, 'error', 'insufficient_gold', 'count_cap', g.cap,
                                                        'fee', public.hr_trade_job_fee(r.kind, r.band, 1))
                   else jsonb_build_object('ok', true, 'count', m.n, 'count_cap', g.cap, 'level', g.lv,
-                         'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int), 'spent_ms', s.ms,
+                         'fee', m.fee, 'spent_ms', s.ms,
                          'ends_at', least(now() + (s.ms * interval '1 millisecond'), g.stop_at)) end) order by r.trade, r.band, r.recipe)
       from public.hr_trade_open_of(p_user, p_slot, p_recipe) g
       join public.hr_trade_recipes r on r.recipe = g.recipe_id
@@ -427,7 +428,7 @@ begin
                            left join public.player_inventory i on i.user_id = p_user and i.slot = p_slot and i.item_id = e.key
                            left join public.account_bank b on b.user_id = p_user and b.item_id = e.key
                           where g.refusal is null) n
-     cross join lateral (select case when g.refusal is null and n.n >= 1 then public.hr_trade_afford(r.kind, r.band, n.n, v_purse) end as n) m
+     cross join lateral public.hr_trade_afford(r.kind, r.band, case when g.refusal is null then n.n else 0 end, v_purse) m
      cross join lateral (select case when m.n >= 1 then
                            (public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, 1000, m.n::int, 1000000000000)->>'spent_ms')::bigint end as ms) s), '[]'::jsonb);
 end $fn$;

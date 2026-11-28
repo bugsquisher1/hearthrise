@@ -720,7 +720,7 @@ const ARMS = {
     await setBank(db, u, 'shrimp', 200);
     const feeOf = (n) => T.jobFee(CAT.kinds.meal, 0, n);
     const most = (n, gold, fee = feeOf) => { let c = 0; while (c < n && fee(c + 1) <= gold) c++; return c; };
-    const meal = async () => (await rowOf(db, u, 'meal_b0')).quote;
+    const meal = async () => ((await rowOf(db, u, 'meal_b0')) || {}).quote || {};
     /* the press of a row, and of one set more than it: the count on screen is taken to the coin, one set more is not */
     const presses = async (what, qt, top) => {
       const g0 = await purse(db, u);
@@ -757,8 +757,9 @@ const ARMS = {
     }
     /* (3) an empty purse: the fee row is shut and says one set's fee, its press refused with nothing moved; a job with no fee is open */
     await setPurse(db, u, 0);
-    const list0 = (await quotes(db, u)).recipes;
-    const shut = list0.find((x) => x.id === 'meal_b0').quote, free = list0.find((x) => x.id === 'ore_b0').quote;
+    const read0 = await quotes(db, u);
+    if (!Array.isArray(read0.recipes)) return [...p, 'the read on an empty purse answered ' + js(read0)];
+    const shut = read0.recipes.find((x) => x.id === 'meal_b0').quote, free = read0.recipes.find((x) => x.id === 'ore_b0').quote;
     if (shut.error !== 'insufficient_gold' || shut.fee !== feeOf(1) || shut.count_cap !== day) p.push('an empty purse quotes ' + js(shut));
     if (free.ok !== true || free.fee !== 0 || free.count !== free.count_cap) p.push('a job with no fee on an empty purse quotes ' + js(free));
     const s0 = await snapshot(db, u);
@@ -1244,17 +1245,19 @@ const MUTANTS = [
   { arm: 'TJ-QUOTES', name: 'the stock is everyone\'s', fn: 'public.hr_trade_job_quotes(integer)',
     find: 'from public.company_stock where user_id = v_uid group by item_id', repl: 'from public.company_stock group by item_id' },
   { arm: 'TJ-QUOTES', name: 'the list prices one set more than it quotes', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
-    find: "'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int)", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int + 1)" },
+    find: "'fee', m.fee, 'spent_ms'", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, m.n::int + 1), 'spent_ms'" },
   { arm: 'TJ-AFFORD', name: 'THE QUOTED COUNT IGNORES THE PURSE', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
-    find: 'then public.hr_trade_afford(r.kind, r.band, n.n, v_purse) end as n) m', repl: 'then n.n end as n) m' },
+    find: 'case when g.refusal is null then n.n else 0 end, v_purse) m', repl: 'case when g.refusal is null then n.n else 0 end, 1000000000000) m' },
   { arm: 'TJ-AFFORD', name: 'the count is one set more than the purse pays', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
-    find: 'return v_lo;', repl: 'return v_lo + 1;' },
+    find: 'end loop;', repl: 'end loop;\n  n := n + 1; fee := public.hr_trade_job_fee(p_kind, p_band, n::int);' },
   { arm: 'TJ-AFFORD', name: 'the count is one set fewer than the purse pays', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
-    find: 'return v_lo;', repl: 'return greatest(0, v_lo - 1);' },
+    find: 'end loop;', repl: 'end loop;\n  n := greatest(0, n - 1); fee := public.hr_trade_job_fee(p_kind, p_band, n::int);' },
+  { arm: 'TJ-AFFORD', name: 'the fee of the last set asked is said, not the count\'s', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
+    find: 'end loop;', repl: 'end loop;\n  fee := v_fee;' },
   { arm: 'TJ-AFFORD', name: 'a purse of exactly the whole row\'s fee is short of it', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
-    find: 'if v_top <= coalesce(p_gold, 0) then return v_hi; end if;', repl: 'if v_top < coalesce(p_gold, 0) then return v_hi; end if;' },
+    find: 'if v_top <= v_gold then n := v_hi;', repl: 'if v_top < v_gold or v_top = 0 then n := v_hi;' },
   { arm: 'TJ-AFFORD', name: 'a purse of exactly some sets\' fee is short of the last', fn: 'public.hr_trade_afford(text,integer,bigint,bigint)',
-    find: '<= coalesce(p_gold, 0) then v_lo := v_mid;', repl: '< coalesce(p_gold, 0) then v_lo := v_mid;' },
+    find: 'if v_fee <= v_gold then n := v_mid;', repl: 'if v_fee < v_gold then n := v_mid;' },
   { arm: 'TJ-AFFORD', name: 'a row the purse pays no set of is open', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
     find: 'when m.n < 1 then', repl: 'when false then' },
   { arm: 'TJ-AFFORD', name: 'the shut row names the whole row\'s fee, not one set\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
@@ -1271,7 +1274,7 @@ const MUTANTS = [
     text: ["if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then", 'if v_lit is null then'] },
   { arm: 'TJ-RETRY', name: 'a retry closes the jobs',
     text: ["designer''s read of the sample.')\n  on conflict (key) do nothing;", "designer''s read of the sample.')\n  on conflict (key) do update set enabled = false;"] },
-  { arm: 'TJ-RETRY', name: 'the probe leaves the switch dark and nothing says so',
+  { arm: 'TJ-RETRY', name: 'the self-check moves the switch',
     text: ["raise exception using errcode = 'HRF73', message = 'k1-job-slice §9 complete - rolling back';\n  exception when sqlstate 'HRF73' then\n    null;\n  end;", "raise exception using errcode = 'HRF73', message = 'k1-job-slice §9 complete - rolling back';\n  exception when sqlstate 'HRF73' then\n    update public.hr_flags set enabled = not enabled where key = 'trade_jobs';\n  end;"] },
   ...['hr_trade_job_quotes', 'hr_trade_job_start', 'hr_trade_job_end'].map((rpc) => ({ arm: 'TJ-WALL', name: 'the Game Master\'s list names ' + rpc,
     sql: "insert into public.hr_gm_wall_allow (rpc, why) values ('" + rpc + "', 'a mutant')", undo: "delete from public.hr_gm_wall_allow where rpc = '" + rpc + "'" })),

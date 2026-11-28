@@ -89,7 +89,7 @@ export const CODED_USES = Object.freeze({
    HOW IT PLAYS: Junk is part of a ground's coin. It goes in one press (Sell all junk, or the hunt's end card) or by a loot rule set once,
    and nothing in the game ever asks for it. So selling is a use when, and only when:
      1. a player gets it on the way to something else: a Common or Uncommon body drop, or a burnt cook. A RARE is never Junk: its reveal
-        promises something, so a Rare here is a named leader's own piece (KEEPSAKES, C18c) and any other Rare gets a job or leaves its table;
+        promises something, so a Rare here is a named leader's own piece (the guard's KEEPSAKES, C18c) and any other Rare gets a job or leaves its table;
      2. its words promise no work: no "smelt", "cook" or "craft" on a thing nobody can smelt, cook or craft (tests C18a);
      3. nothing pays it out as a prize: Tamsin's picks are goods a player can use (C18b);
      4. some ground drops it. A thing on no ground has no use to rule: it leaves ITEMS (the old roster's 17 rows under UNREACHABLE.cut
@@ -142,10 +142,6 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
      Meat, the Ancient Fragment, the Cracked Spellstone, the Void Core) left ITEMS. */
   'slime_gel', 'small_fang', 'gold_ore', 'raw_wolf_meat', 'raw_bear_meat',
 ]);
-
-/** THE RARES THAT ONLY SELL: each a named leader's own piece, kept for its story (the Rat King, Old Grayjaw, Rook, Chief Coppercap). Typed and
-    SHRINK-ONLY (C18c): any other Rare has a job to do. */
-export const KEEPSAKES = Object.freeze(['crown_shard', 'rat_kings_crown', 'alpha_fang', 'rooks_whistle', 'coppercaps_cauldron']);
 
 /* ── AWAITING THE ROSTER — catalogued, kept, and deliberately unobtainable ───
    DEMOLITION (2026-10-14). Crafted gear, the dungeons and their chests were
@@ -314,27 +310,10 @@ export function deepestBandOf(grounds) {
     .map((g) => Math.floor(DANGER_GROUNDS[g].gearLevel / GEAR_STEPS.tierSteps)));
 }
 
-/** id -> the shallowest band a player can get it in on the open grounds (C12d): a drop's ground's band, a job's band, band 0 for a crop, a
-    listed Shop row and the kit. A good with no such door is absent. */
-export function bandOfGoods() {
-  const m = new Map();
-  const put = (id, b) => { if (id && ITEMS[id] && !(m.get(id) <= b)) m.set(id, b); };
-  for (const [gid, g] of Object.entries(OPEN_GROUNDS)) {
-    const b = deepestBandOf({ [gid]: g });
-    for (const p of g.pockets || []) for (const s of (p.pack || []).concat(p.spawns || [], p.adds || [])) for (const d of (MONSTERS[s.monster] || {}).drops || []) put(d.id, b);
-    for (const d of g.drops || []) put(d.id, b);
-  }
-  for (const c of Object.values(CROPS)) put(c.prod, 0);
-  for (const id of Object.keys(START_INVENTORY)) put(id, 0);
-  for (const o of SHOP_OFFERS) if (o && SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g && g.kind === 'item') put(g.id, 0);
-  const deepest = deepestBandOf(OPEN_GROUNDS);
-  for (const j of jobFaces()) if (j.band <= deepest) put(j.output, j.band);
-  return m;
-}
-
 /**
  * id -> the first reachable door (a label). `opts` opens planned doors for C11's proof:
  * { grounds: every ground including staged ones, premium: true, traitCraft: true, jobFind: true }. The Shop is its LISTED rows (SHOP_LISTED_OFFER_IDS).
+ * @param {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean }} [opts]
  */
 export function reachableSources(opts = {}) {
   /* (an open pack's keyed hall pays like its ground: boss-halls.js) */
@@ -385,10 +364,11 @@ export function reachableSources(opts = {}) {
   return m;
 }
 
-/** The door options with every planned fate's door open, optionally all but one. */
+/** The door options with every planned fate's door open, optionally all but one. @param {string} [except] */
 export function plannedDoors(except) {
+  /** @type {{ grounds?: Record<string, any>, premium?: boolean, traitCraft?: boolean, jobFind?: boolean }} */
   const out = {};
-  for (const [fate, f] of Object.entries(UNREACHABLE_FATES)) {
+  for (const [fate, f] of /** @type {[string, any][]} */ (Object.entries(UNREACHABLE_FATES))) {
     if (!f.open || fate === except) continue;
     if (f.open.grounds) out.grounds = f.open.grounds;
     if (f.open.premium) out.premium = true;

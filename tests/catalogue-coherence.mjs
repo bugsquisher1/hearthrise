@@ -116,7 +116,7 @@ import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
   itemSources, itemUses, skillConsumers, deadEffectKinds, obtainableItemIds,
   CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
-  reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, KEEPSAKES, bandOfGoods,
+  reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
 } from '../src/data/catalogue-coherence.js';
@@ -124,7 +124,9 @@ import {
 import { jobFaces } from '../src/data/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
-import { START_CURRENCY } from '../src/data/start-kit.js';
+import { START_CURRENCY, START_INVENTORY } from '../src/data/start-kit.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
+import { CROPS } from '../src/data/gathering.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, HELD_HOME_OFFERS } from '../src/data/homestead-tiers.js';
 import { GEAR_STEPS } from '../src/data/danger.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
@@ -516,6 +518,24 @@ export function housePriceFails({ held = HELD_PLANT || HELD_HOME_OFFERS, chests 
   return out;
 }
 
+/** id -> the shallowest band a player can get it in on the open grounds (C12d): a drop's ground's band, a job's band, band 0 for a crop, a
+    listed Shop row and the kit. A good with no such door is absent. */
+export function bandOfGoods() {
+  const m = new Map();
+  const put = (id, b) => { if (id && ITEMS[id] && !(m.get(id) <= b)) m.set(id, b); };
+  for (const [gid, g] of Object.entries(OPEN_GROUNDS)) {
+    const b = deepestBandOf({ [gid]: g });
+    for (const p of g.pockets || []) for (const s of (p.pack || []).concat(p.spawns || [], p.adds || [])) for (const d of (MONSTERS[s.monster] || {}).drops || []) put(d.id, b);
+    for (const d of g.drops || []) put(d.id, b);
+  }
+  for (const c of Object.values(CROPS)) put(c.prod, 0);
+  for (const id of Object.keys(START_INVENTORY)) put(id, 0);
+  for (const o of SHOP_OFFERS) if (o && SHOP_LISTED_OFFER_IDS.has(o.id)) for (const g of o.grant || []) if (g && g.kind === 'item') put(g.id, 0);
+  const deepest = deepestBandOf(OPEN_GROUNDS);
+  for (const j of jobFaces()) if (j.band <= deepest) put(j.output, j.band);
+  return m;
+}
+
 /* C12d. What a price asks against what its own gate reaches (homestead-tiers.js header). */
 export function priceGateFails({ chests = CHESTS_PLANT || STORAGE_CHESTS, offers = SHOP_OFFERS, rooms = ROOM_RUNGS, tiers = PROPERTY_TIERS } = {}) {
   const out = [], bands = bandOfGoods();
@@ -535,6 +555,10 @@ export function priceGateFails({ chests = CHESTS_PLANT || STORAGE_CHESTS, offers
   if (judged < 100) out.push(`C12d judged only ${judged} costs: the prices were not read`);
   return out;
 }
+
+/** THE RARES THAT ONLY SELL: each a named leader's own piece, kept for its story (the Rat King, Old Grayjaw, Rook, Chief Coppercap). Typed and
+    SHRINK-ONLY (C18c): any other Rare has a job to do. */
+export const KEEPSAKES = Object.freeze(['crown_shard', 'rat_kings_crown', 'alpha_fang', 'rooks_whistle', 'coppercaps_cauldron']);
 
 /* C18. Junk: selling is the one use of a thing nothing asks for (VENDOR_TRASH's header). */
 const PROMISE = /\b(smelt(s|ed)?|cooks?|cooked|crafters?|crafting|recipes?|smiths?|bakes?|brews?|stitch(es|ed)?|goes into|worked into|used for)\b/i;

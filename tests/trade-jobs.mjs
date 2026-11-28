@@ -37,6 +37,9 @@
 //   TJ-STOP    a stop an hour in lands exactly the first hour of the seeded sequence, hands every unattempted set back to Storage
 //              (trade_refund) and their share of the fee (fee - ceil(fee x attempted / count), one trade_fee_refund credit: 09 4.11
 //              row 5), and the restart is a new job with a new seed
+//   TJ-PURSE   the fee and the inputs are one charge (the bench tax's T-GOLD and T-RACE, re-aimed by lane/bench-cut-guards): a purse one gold
+//              short, or emptied by another hero after the quote, starts nothing: insufficient_gold, the inputs back where they lay, no row, no
+//              job, THE KEY FREE; the same key then starts it once; a purse of exactly the fee ends at 0, never under
 //   TJ-DAY     a job the day ends stops at work_cap with the day used and the fee of its unattempted sets back; a work block bought
 //              under a running job moves its end (the sweep at the old end answers not_due and later collects the whole count)
 //   TJ-RULE    the standing work rule buys for a running job (09 4.11 row 7), the browser closed: nothing for a hero with no job; the
@@ -49,9 +52,6 @@
 //   TJ-BAND    a band opens on a depth record at that band or deeper (the designer's ruling): a band 3 record opens bands 0 to 3 (a band
 //              1 job starts, a band 2 quotes), a band 1 record leaves band 3 band_locked
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
-//   TJ-PURSE   the fee and the inputs are one charge (the bench tax's T-GOLD and T-RACE, re-aimed by lane/bench-cut-guards): a purse one gold
-//              short, or emptied by another hero after the quote, starts nothing: insufficient_gold, the inputs back where they lay, no row, no
-//              job, THE KEY FREE; the same key then starts it once; a purse of exactly the fee ends at 0, never under
 //   TJ-SURFACE anon reaches neither verb, no client reaches the settle, the sweep or the roller, and the seed never leaves the server
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
@@ -857,15 +857,10 @@ async function main() {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   if (MUTATE) {
     let bad = 0;
-    const oi0 = process.argv.indexOf('--only');
-    const clean = await runArms(db, oi0 > 0 ? process.argv[oi0 + 1].split(',') : null);
+    const clean = await runArms(db);
     for (const [name, pr] of Object.entries(clean)) if (pr.length) { console.error('✗ harness: ' + name + ' is red on the clean chain: ' + pr[0]); bad++; }
     if (bad) process.exit(1);
-    const mi = process.argv.indexOf('--only');
-    let ran = 0;
     for (const m of MUTANTS) {
-      if (mi > 0 && !process.argv[mi + 1].split(',').includes(m.arm)) continue;
-      ran++;
       const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
       if (def.split(m.find).length !== 2) { console.error('✗ mutant "' + m.name + '": its anchor is not found exactly once in ' + m.fn); bad++; continue; }
       await db.exec(def.replace(m.find, () => m.repl));
@@ -876,7 +871,7 @@ async function main() {
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
       } finally { await db.exec(def); }
     }
-    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: ' + (ran === MUTANTS.length ? 'all ' + ran : ran + ' of ' + MUTANTS.length + ' (--only)') + ' mutants killed');
+    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + MUTANTS.length + ' mutants killed');
     process.exit(bad ? 1 : 0);
   }
   const oi = process.argv.indexOf('--only');

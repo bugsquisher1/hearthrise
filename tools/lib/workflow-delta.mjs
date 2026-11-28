@@ -53,8 +53,10 @@ const CANCELLED = '        if: ${{ !cancelled() }}';
 /** The words of a command, the gate's own wrapper taken off: how a command in smoke.yml meets the argv the gate is handed. */
 export const runKey = (cmd) => unwrapGate(String(cmd).trim()).split(/ +/).join(' ');
 
+/* A guard by its command, set-up by what it does: the other chain guards of its job read the snapshot it checked (CI-SHAPE-4). */
+const SETUP = Object.freeze(['tests/pglite-template.mjs']);
 /* A step that can move: `- name:`, perhaps `if: ${{ !cancelled() }}`, and a `run:` of plain guard commands, in that order and
-   nothing else; not the gate's own. Any other step (setup, installs, other keys, shell syntax) is frame: null. */
+   nothing else; not the gate's own, and none of SETUP. Any other step (setup, installs, other keys, shell syntax) is frame: null. */
 function guardStep([first, ...rest]) {
   const name = /^ {6}- name: (\S.*)$/.exec(first);
   const cond = rest[0] === CANCELLED ? rest.shift() : '';
@@ -62,7 +64,7 @@ function guardStep([first, ...rest]) {
   if (!name || !run) return null;
   const body = rest.filter(Boolean);
   const cmds = run[1] === '|' ? body.map((l) => l.replace(/^ {10}(?=\S)/, '')) : [run[1], ...body];
-  return cmds.length && cmds.every((c) => PLAIN_CMD.test(c) && guardFileOf(c) !== SELF) ? { name: name[1], cond, cmds } : null;
+  return cmds.length && cmds.every((c) => PLAIN_CMD.test(c) && ![SELF, ...SETUP].includes(guardFileOf(c))) ? { name: name[1], cond, cmds } : null;
 }
 
 /* Every character but a space and a line feed that a YAML reader, GitHub or a shell could take for a space, a line break or nothing

@@ -152,6 +152,7 @@ export function arms(M, { root, tmp }) {
   F('F-gate', 'the gate\'s own step moved', WFT([x(A, B, CC), y(DD, GATE), JOB('z', []), night()]));
   F('F-gate-edit', 'the gate\'s own step edited', also('--nightly-gate', '--explain'));
   F('F-gate-self', 'a step that runs the gate\'s own selftest is frame', WFT([x(A, B, CC, STEP('Gate', ['node tools/mutant-gate.mjs node tools/mutant-gate.mjs --selftest'])), y(DD), z(), night()]));
+  F('F-setup-step', 'the step that checks the chain\'s snapshot moved to another job', WFT([x(A, B, CC, STEP('Snap', ['node tests/pglite-template.mjs --verify --for=x'])), y(DD), z(), night()]), WFT([x(A, B), y(CC, DD, STEP('Snap', ['node tests/pglite-template.mjs --verify --for=x'])), z(), night()]));
   F('F-kept-if', 'a kept step\'s if:', also('if: ${{ !cancelled() }}', 'if: ${{ always() }}'));
   F('F-kept-bare', 'a kept step\'s if: dropped', WFT([x(STEP('Probe A', ['node tests/a.mjs', gated('a')], { cond: '' }), B, CC), y(DD), z(), night()]));
   F('F-moved-if', 'a moved step\'s if: (it would never run)', WFT([x(A, B, rep(CC, OK, 'false')), y(DD), z(), night()]));
@@ -497,6 +498,14 @@ export function arms(M, { root, tmp }) {
   arm('NG-1', 'the nightly gate: a release that loses a step since its base is BLOCKED, whatever its last push did', () => { const r = ng([BASE, WFT([x(A), y(CC, DD), z(), night(B)])]); return !r.ok && /no longer runs 2 command/.test(r.why); });
   arm('NG-2', 'the nightly gate: one that loses nothing is open, and a smoke.yml that cannot be read is BLOCKED', () => ng([BASE, MOVE]).ok && !ng([BASE, 'bad']).ok && !ng(['bad', BASE]).ok);
 
+  const ngStep = (r, sha, ok, env = {}) => {
+    r.head = sha; const [l, er] = [console.log, console.error]; console.log = () => {}; console.error = () => {};
+    const e = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: REF, GITHUB_SHA: sha, GITHUB_JOB: 'z', GITHUB_RUN_ID: '900', GITHUB_REPOSITORY: REPO, RUNNER_TEMP: tmp, HR_RELEASE_PROOFS: 'nightly-only', ...env };
+    try { return GT.nightlyStep(e, { o: { history: { nightly: { at: new Date().toISOString(), id: 5, sha: 's', jobs: {} } }, base: () => ({ sha: 'b' }), git: { isAncestor: () => ok, filesBetween: () => ['x.js'] }, texts: () => [BASE, BASE] }, deps: { io: r.io(), stand: { history: { nightly: NIGHTLY(r) }, get: github([green(1, r.p0)]), turn: ++turn } } }); } finally { console.log = l; console.error = er; }
+  };
+  arm('NG-3', 'the "Nightly gate" step: 0 when the gate is open, 1 when it is not', () => { const r = world(); const s = r.commit(r.p0, { 'src/x.js': '3' }); return ngStep(r, s, true) === 0 && ngStep(r, s, false) === 1; });
+  arm('NG-4', 'the "Nightly gate" step is red on a push that loses a step, under any HR_RELEASE_PROOFS', () => ['nightly-only', 'plain-only', ''].every((v) => { const r = world(); return ngStep(r, r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }), true, { HR_RELEASE_PROOFS: v }) === 1; }));
+
   // ── the real smoke.yml ────────────────────────────────────────────────────
   const real = () => readFileSync(join(root, WF), 'utf8').replace(/\r\n/g, '\n');
   let memo = null;
@@ -558,8 +567,9 @@ mut('F-deeper', 'lines at any depth inside run: | are commands', D, R`l.replace(
 mut('F-after-block', 'keys after a run: | block are ignored', D, R`body.map((l) => l.replace(/^ {10}(?=\S)/, ''))`, R`body.filter((l) => /^ {10}/.test(l)).map((l) => l.replace(/^ {10}(?=\S)/, ''))`);
 mut('F-after-one', 'keys after a one-line run: are ignored', D, R`: [run[1], ...body];`, R`: [run[1]];`);
 mut('F-empty-run', 'a step with no command is a guard step', D, R`return cmds.length && cmds.every(`, R`return cmds.every(`);
-mut('F-tail-semi', 'one plain command makes a guard step', D, R`cmds.every((c) => PLAIN_CMD.test(c) && guardFileOf(c) !== SELF)`, R`(PLAIN_CMD.test(cmds[0]) || PLAIN_CMD.test(cmds[0].replace(/ ; true| ;.*/, '')))`);
-mut('F-gate-self', 'the gate\'s own steps can move', D, R` && guardFileOf(c) !== SELF)`, R`)`);
+mut('F-tail-semi', 'one plain command makes a guard step', D, R`cmds.every((c) => PLAIN_CMD.test(c) && ![SELF, ...SETUP].includes(guardFileOf(c)))`, R`(PLAIN_CMD.test(cmds[0]) || PLAIN_CMD.test(cmds[0].replace(/ ; true| ;.*/, '')))`);
+mut('F-gate-self', 'the gate\'s own steps can move', D, R`![SELF, ...SETUP].includes(`, R`![...SETUP].includes(`);
+mut('F-setup-step', 'the snapshot\'s step can move', D, R`![SELF, ...SETUP].includes(`, R`![SELF].includes(`);
 for (const [k, from, to] of [['R-nbsp', '[\\p{Z}\\p{C}\\uFFFD]', '[\\p{Zl}\\p{Zp}\\p{C}\\uFFFD]'], ['R-ls', '[\\p{Z}\\p{C}\\uFFFD]', '[\\p{Zs}\\p{Zp}\\p{C}\\uFFFD]'], ['R-ps', '[\\p{Z}\\p{C}\\uFFFD]', '[\\p{Zs}\\p{Zl}\\p{C}\\uFFFD]'], ['R-nel', '[\\p{Z}\\p{C}\\uFFFD]', '[\\p{Z}\\p{Cf}\\uFFFD]'], ['R-bom', '[\\p{Z}\\p{C}\\uFFFD]', '[\\p{Z}\\p{Cc}\\uFFFD]'], ['R-broken', '\\p{C}\\uFFFD]', '\\p{C}]'], ['R-tab', '(?![ \\n])', '(?![ \\n\\t])'], ['R-cr', '(?![ \\n])', '(?![ \\n\\r])']]) mut(k, `a character is not refused (${k})`, D, from, to);
 mut('R-ideo', 'only the first refused kind is looked for', D, R`(?![ \n])[\p{Z}\p{C}\uFFFD]`, R`(?![ \n])[\u00a0\u1680\p{Zl}\p{Zp}\p{C}\uFFFD]`);
 mut('R-nbsp-cmd', 'no character is refused', D, R`if (odd) throw new Error(`, R`if (false) throw new Error(`);
@@ -782,7 +792,7 @@ mut('P-1', 'under nightly-only the moved steps are dropped', G, R`const steps = 
 mut('P-plain-frame', 'under plain-only a frame change is no sweep', G, R`if (v.full) return { full: true, why:`, R`if (v.full && only !== 'plain') return { full: true, why:`);
 mut('P-reg', 'the job\'s commands never reach the plan', G, R`...(d.registered ? { registered: d.registered } : {}) };`, R`};`);
 mut('P-rehearse-tip', 'a rehearsal registers the range\'s commands', G, R`registered: registeredIn(workflowAt(io, 'HEAD'), job) };`, R`registered: registeredIn(workflowAt(io, tip || 'HEAD'), job) };`);
-mut('P-rehearse-tip', 'a rehearsal reads the checkout', G, R`const v = movedSince(io, { base, later, tip: tip || 'HEAD', job });`, R`const v = movedSince(io, { base, later, tip: 'HEAD', job });`);
+mut('P-rehearse-tip', 'a rehearsal reads the checkout', G, R`const v = movedSince({ base, later, tip: tip || 'HEAD', job }, io);`, R`const v = movedSince({ base, later, tip: 'HEAD', job }, io);`);
 mut('P-rehearse', 'a rehearsal re-proves no moved step', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = mode.rehearsal ? [] : [...d.v.steps, ...d.swept];`);
 mut('P-rehearse-frame', 'a rehearsal of a frame change is no sweep', G, R`if (v.full) return { full: true, why:`, R`if (v.full && !mode.rehearsal) return { full: true, why:`);
 mut('P-rehearse-bad', 'any range is a range', G, R`if (!m) throw new Error(`, R`if (!m) return { base: gitOut(io, ['rev-parse', 'HEAD^']), tip: gitOut(io, ['rev-parse', 'HEAD']) }; if (!m) throw new Error(`);
@@ -806,6 +816,9 @@ mut('EX-4', 'a command run in full gets the diff\'s scope', G, R`if (!plan.full 
 mut('LL-1', 'a lost step is told nothing', G, R`=> (lost && lost.length ?`, R`=> (false ?`);
 mut('NG-1', 'the nightly gate does not ask what the release loses', G, R`if (lost.length) return { ok: false, why: `, R`if (false) return { ok: false, why: `);
 mut('NG-2', 'a smoke.yml that cannot be read loses nothing', G, R`return { ok: false, why: ` + '`smoke.yml could not be read', R`return { ok: true, why: ` + '`smoke.yml could not be read');
+
+mut('NG-3', 'the step is green whatever the gate says', G, R`return r.ok && !red ? 0 : 1;`, R`return !red ? 0 : 1;`);
+mut('NG-4', 'the step does not ask what this push loses', G, R`return r.ok && !red ? 0 : 1;`, R`return r.ok ? 0 : 1;`);
 
 // tools/lib/ci-history.mjs
 for (const [k, from] of [['another workflow file', "  ['this workflow file', (r) => r.path === WORKFLOW],\n  ['this branch'"], ['another branch', "  ['this branch', (r, c) => !!c.ref && r.head_branch === c.ref],\n"], ['a fork', "  ['this repository, not a fork', (r, c) => !!c.repo && r.repository?.full_name === c.repo && r.head_repository?.full_name === c.repo],\n  ['a commit'"], ['sha-ref', "  ['a commit', (r) => /^[0-9a-f]{40}$/.test(r.head_sha || '')],\n"], ['no id', "  ['a run id', (r) => Number.isInteger(r.id)],\n"], ['no time', "  ['when it was created', (r) => Number.isFinite(Date.parse(r.created_at))],\n"], ['an unknown status', "  ['a status, and a conclusion once it is over', (r) => LIVE.has(r.status) || (r.status === 'completed' && (JOBS_JUDGED.has(r.conclusion) || NEVER_JUDGED.has(r.conclusion)))],\n"]]) mut(`API-${k}`, `a run's row is not checked for ${k}`, H, from, /\n {2}\['/.test(from) ? `  ['${from.split("  ['").pop()}` : '');

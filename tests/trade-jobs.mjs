@@ -55,6 +55,9 @@
 //   TJ-LEAN    NO QUOTE IN THE SETTLE OR THE ENVELOPE (CLAUDE.md §6 rule 10): the section is { trades, job }; the envelope is the same bytes
 //              and the same calls with 129 recipes and with 329; a town settle and a hunt settle (the shipped engine, the browser closed)
 //              and every read of the engine's call no quote; nothing hr_engine, hr_tick or a section may run reaches one by name
+//   TJ-DARK    NOTHING LIGHTS trade_jobs BEFORE THE CUT (1079's last statement): the chain replayed to the file before it holds the switch
+//              dark. 1073's §9 cannot say so: it runs before a later file could light it, and again (a retried apply) when the cut has
+//              (PLANTED 2026-11-28: a file between 1073 and 1079 lighting it left every other guard green)
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
 //   TJ-SURFACE anon reaches neither verb nor the read, no client reaches the settle, the sweep, the gates or the roller, and the seed
 //              never leaves the server
@@ -68,7 +71,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { bootReplay, ROOT } from './schema-replay.mjs';
+import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const MIN = 60000;
@@ -978,6 +981,19 @@ async function runArms(db, only) {
   return out;
 }
 
+/* TJ-DARK: the chain to the file before the cut, on its own replay; `plant` lights the switch before that last file (the proof). */
+const CUT = '1079-one-town-work-cut.sql';
+async function darkBeforeTheCut(plant = false) {
+  const order = (await chainFiles()).map(([n]) => n);
+  const i = order.indexOf(CUT);
+  if (i < 1) throw Object.assign(new Error(CUT + ' is not in the chain'), { harness: true });
+  const upTo = order[i - 1];
+  const { db } = await bootReplay({ upTo, ...(plant ? { seedBefore: new Map([[upTo, "update public.hr_flags set enabled = true where key = 'trade_jobs';"]]) } : {}) });
+  const r = (await db.query("select enabled from public.hr_flags where key = 'trade_jobs'")).rows;
+  await db.close();
+  return r.length === 1 && r[0].enabled === false ? [] : ['the chain up to ' + upTo + ' holds trade_jobs ' + js(r) + ': a file before the cut lights it'];
+}
+
 /* SQL MUTANTS, planted in the live body (each anchor found exactly once), and the arm that must go red. */
 const MUTANTS = [
   { arm: 'TJ-TWIN', name: 'the draw ORs 63 where mulberry32 ORs 61', fn: 'public.hr_trade_mulberry(bigint)',
@@ -1077,6 +1093,20 @@ const MUTANTS = [
 ];
 
 async function main() {
+  const oi = process.argv.indexOf('--only');
+  const only = oi > 0 ? process.argv[oi + 1].split(',') : null;
+  let dark = [];
+  if (!only || only.includes('TJ-DARK')) {
+    try {
+      dark = await darkBeforeTheCut();
+      if (MUTATE) {
+        const lit = await darkBeforeTheCut(true);
+        console.log(dark.length ? '✗ harness: TJ-DARK is red on the clean chain' : lit.length ? '✓ TJ-DARK goes red on: a file before the cut lights the switch  (' + lit[0].slice(0, 110) + ')'
+          : '✗ TJ-DARK stayed GREEN on: a file before the cut lights the switch');
+        if (dark.length || !lit.length) process.exit(1);
+      }
+    } catch (e) { console.error('✗ the chain would not replay to the file before the cut: ' + String(e.message).slice(0, 600)); process.exit(2); }
+  }
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 600)); process.exit(2); }
   await H.pinDice(db);
@@ -1097,11 +1127,10 @@ async function main() {
         else console.log('✓ ' + m.arm + ' goes red on: ' + m.name + '  (' + first.slice(0, 110) + ')');
       } finally { await db.exec(def); }
     }
-    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + MUTANTS.length + ' mutants killed');
+    console.log(bad ? 'trade-jobs --mutate: ' + bad + ' failure(s)' : 'trade-jobs --mutate: all ' + (MUTANTS.length + 1) + ' mutants killed');
     process.exit(bad ? 1 : 0);
   }
-  const oi = process.argv.indexOf('--only');
-  const res = await runArms(db, oi > 0 ? process.argv[oi + 1].split(',') : null);
+  const res = { ...(!only || only.includes('TJ-DARK') ? { 'TJ-DARK': dark } : {}), ...(await runArms(db, only)) };
   let red = 0;
   for (const [name, problems] of Object.entries(res)) {
     if (problems.length) { red++; for (const pr of problems) console.error('✗ ' + name + ': ' + pr); }

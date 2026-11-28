@@ -41,9 +41,11 @@ export function renderWork() {
     /* THE WORK DAY (1059-company-trades.sql): today's town work left; nothing gates on it here, the server stops the work */
     + '<p class="hs-note hw-work-day" role="status"></p>'
     + workBlocksPaneHtml()
+    /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17) */
+    + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     + jobsPaneHtml()
     + hallmarkPaneHtml()
-    + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills"><p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>' + tradeLedger() + '</div>'
+    + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 

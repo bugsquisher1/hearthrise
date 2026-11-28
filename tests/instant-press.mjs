@@ -64,6 +64,8 @@ const townEnv = () => {
   const quote = { ok: true, count: 10, fee: 0, ends_at: new Date(Date.parse(e.now || '2026-11-01T12:00:00Z') + 4 * 3600000).toISOString() };
   e.trade_jobs = { trades: Object.fromEntries(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'runecutting', 'artificing'].map((t) => [t, { xp: 0, level: 1 }])),
     job: null, last: null, stock: {}, recipes: [{ id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', kind: 'meal', band: 0, face: 'cooked_shrimp', r_level: 1, inputs: { shrimp: 1 }, quote }] };
+  /* ...and the shut ones under it, as the server's whole list has them: the window scrolls (IP-7) */
+  for (let i = 1; i <= 8; i++) e.trade_jobs.recipes.push({ id: 'shut_' + i, name: 'Cook Trout', trade: 'cooking', kind: 'meal', band: 1, face: 'cooked_trout', r_level: 11, inputs: { trout: 1 }, quote: { ok: false, error: 'rung_locked', need: 11 } });
   return e;
 };
 const shotsAt = process.argv.indexOf('--shots');

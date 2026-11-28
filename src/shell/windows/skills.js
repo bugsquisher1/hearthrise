@@ -142,7 +142,7 @@ export const combatLedger = skillsWindow([['combat', 'Combat skills']]);
 /* ── THE TRADES' LEDGER (the Work window's; 09-crafting 4.17) ───────────────────────────────────────────────────────────────────── */
 
 /* The trades that ship, by stage, in TRADES' order; a new trade row joins its group with no code. */
-const TRADE_GROUPS = Object.freeze([['gather', 'Gathering'], ['make', 'Crafting']]);
+const TRADE_STAGES = Object.freeze(['gather', 'make']);
 const shipped = (stage) => Object.keys(TRADES).filter((id) => TRADES[id].ships === 'v030' && TRADES[id].stage === stage);
 
 let NEXT_JOBS = null;
@@ -189,12 +189,12 @@ function tradeEntryHtml(g, id) {
 }
 
 /**
- * THE TRADES' LEDGER: the company's trade Levels as the server's `trade_jobs.trades` states them, one entry a trade it states, two groups
- * (Gathering, Crafting). Nothing while the server sends no section (the switch is dark). A component renderer (skeleton + .patch).
+ * THE TRADES' LEDGER: the company's trade Levels as the server's `trade_jobs.trades` states them, one entry a trade it states, gathering
+ * trades first. Nothing while the server sends no section (the switch is dark). A component renderer (skeleton + .patch).
  */
 export function tradeLedger() {
   return '<div class="hw-skills hw-trades">'
-    + TRADE_GROUPS.map(([stage, label]) => '<section class="hw-skill-group"><h3 class="hw-skill-head">' + esc(label) + '</h3><ul class="hw-skill-list" data-cat="' + stage + '"></ul></section>').join('')
+    + '<ul class="hw-skill-list" aria-label="' + esc(t('work.company_trades')) + '"></ul>'
     + '</div>';
 }
 
@@ -204,10 +204,10 @@ tradeLedger.patch = function patchTradeLedger(body, ctx) {
   const s = tradeJobsOf(ctx.character);
   const levels = s ? s.trades : null;
   attr(root, 'hidden', levels ? null : '');
-  for (const [stage] of TRADE_GROUPS) {
-    const ids = levels ? shipped(stage).filter((id) => levels[id]) : [];
-    const list = root.querySelector('.hw-skill-list[data-cat="' + stage + '"]');
-    attr(list.parentNode, 'hidden', ids.length ? null : '');
+  /* one list, gathering first: two headings cost the phone's sheet its fit (AW-17), and a trade's name says which it is */
+  {
+    const ids = levels ? TRADE_STAGES.flatMap(shipped).filter((id) => levels[id]) : [];
+    const list = root.querySelector('.hw-skill-list');
     rows(list, ids, {
       key: (id) => id,
       build: (id) => element(ctx.doc, tradeEntryHtml(ctx.glyphs, id)),

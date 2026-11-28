@@ -63,7 +63,7 @@ async function jobsRules(base) {
   const s = TS.tradeJobsOf(at({ trade_jobs: sec })), list = JQ.jobListOf(null, at({ trade_jobs: sec }));
   if (!s || s.trades.smithing.level !== 5 || list.loading || list.rows.map((r) => r.id).join() !== 'meal_b0,bar_b0') fails.push('AW-J1 the Jobs list reads ' + JSON.stringify([s && s.trades, list]));
   const [open, shut] = list.rows;
-  if (!open || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || !Number.isFinite(open.quote.endsAt) || !shut || shut.quote.ok || shut.quote.error !== 'short_inputs')
+  if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || !Number.isFinite(open.quote.endsAt) || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
     fails.push('AW-J1 the quotes read ' + JSON.stringify([open && open.quote, shut && shut.quote]));
   /* ONE READER, WITH A LOADING STATE (09 4.17: the quotes leave the envelope): with no list sent it is loading and shows no row, the section's
      Levels and job still read, and a row whose quote has not arrived has none (nothing here works one out) */
@@ -76,6 +76,9 @@ async function jobsRules(base) {
   const facts = (sections) => TU.tutorialFactsOf(at({ level: { level: 3, xp: 900, into: 0, need: 1 }, ...sections }));
   const f1 = facts({ trade_jobs: sec }), f0 = facts({});
   if (!f1 || !f1.tradeXp || f1.tradeXp.smithing !== 0 || f1.benchLevel !== 5 || !f0 || f0.tradeXp !== null || f0.benchLevel !== null) fails.push('AW-J1 the coach reads the trades as ' + JSON.stringify([f1 && f1.tradeXp, f1 && f1.benchLevel, f0 && f0.tradeXp]));
+  /* a gathering trade never opens the Weighhouse card: the server's door reads the making trades */
+  const mined = facts({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) });
+  if (!mined || mined.benchLevel !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + (mined && mined.benchLevel));
   const ring = LC.ringPlan({ anchor: 'crafting', ring: { job: 'meal_b0' } }, { open: (id) => id === 'skills-trade', configuring: null });
   if (!(ring[0] || '').includes('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]')) fails.push('AW-J1 ring.job rings ' + JSON.stringify(ring));
   /* A COUNTED FUEL RUN ("Burn" is a run of one) says its own count, never the stock behind it (live v0.2.135: "2,529 Bones left"), and is
@@ -340,11 +343,12 @@ const MUTANTS = [
   ['jobs: a row with no quote yet is quoted here', 'src/session/job-quotes.js', '  if (!isObj(q)) return null;', '  if (!isObj(q)) return { ok: true, count: 1, fee: 0, endsAt: null };'],
   ['jobs: a counted fuel run says the stock', 'src/session/hearth-sections.js', '  return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;', '  return null;'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
+  ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
   ['jobs: the work day says what is used as left', 'src/session/trade-sections.js', 'leftMs: n(s.left_ms)', 'leftMs: n(s.today_ms)'],
   ['jobs: the unlock names the job the Level already opened', 'src/shell/windows/skills.js', '  const next = jobsOf(trade).filter((j) => j.R > level);', '  const next = jobsOf(trade).filter((j) => j.R >= level - 10);'],
   ['jobs: the trade bar is drawn outside the server\'s Level', 'src/shell/windows/skills.js', '  if (!Number.isSafeInteger(lo) || r.xp < lo || (hi !== null && r.xp >= hi)) return null;', '  if (!Number.isSafeInteger(lo)) return null;'],
-  ['jobs: a bench row reads as a fuel', 'src/session/hearth-sections.js', '  if (!r || r.output || typeof r.input !== \'string\' || typeof r.id !== \'string\') continue;', '  if (!r || typeof r.id !== \'string\') continue;'],
+  ['jobs: a bench row reads as a fuel', 'src/session/hearth-sections.js', "return (typeof id === 'string' && FUELS.get(id)) || null;", "return (typeof id === 'string' && FUELS.get(id)) || FUELS.get('fuel_bones');"],
   ['jobs: a gathering pointer is town work again', 'src/session/town-poll.js', "  if (state.active_kind !== 'artisan') return false;", "  if (state.active_kind !== 'artisan' && state.active_kind !== 'gather') return false;"],
   ['jobs: the card names a closed ground again', 'src/shell/item-lore.js', '  if (drop) out.push(drop);', '  if (r && r.drops.length) out.push(drop || "Dropped by creatures on grounds no one can reach yet");'],
 ];

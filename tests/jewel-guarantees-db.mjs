@@ -69,7 +69,8 @@ const engineExec = (db) => async (text, params) => {
   try { return (await db.query(text, params)).rows; } finally { await db.exec('commit'); }
 };
 
-/* A hero made the real way: Level 20, a purse, a bag. */
+/* A hero made the real way: Level 20, a purse, a bag, and Smithing 37 wherever the chain still has the skill, so the level gate never
+   answers for the edge (1079 cuts the skill, and hr_activities then holds no such row either). */
 async function hero(db, { bag = {}, purse = 1000 } = {}) {
   const uid = nextUid();
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
@@ -80,6 +81,9 @@ async function hero(db, { bag = {}, purse = 1000 } = {}) {
   await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
   for (const [id, n] of Object.entries(bag)) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3)', [uid, id, n]);
   await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0', [uid]);
+  await db.query(`insert into public.player_skills (user_id, slot, skill_id, xp)
+                  select $1, 0, k.skill_id, public.hr_skill_xp_for_level(k.skill_id, 37) from public.hr_skills k where k.skill_id = 'smithing'
+                  on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [uid]);
   await db.query('update public.account_wallet set gold = $2 where user_id = $1', [uid, purse]);
   return uid;
 }
@@ -128,11 +132,12 @@ async function arms(db, edge) {
   const beforeOn = await viewOf(db, on);
   const rOn = await start(on, BOTH);
   const afterOn = await viewOf(db, on);
-  const refused = (r) => r.status === 409 && r.body.error === 'unknown_activity' && r.body.id === BOTH.id;
+  /* ON SHAPE: the edge's own answer names the id and carries no stage and no state (a refusal from the database carries both). */
+  const refused = (r) => r.status === 409 && r.body.error === 'unknown_activity' && r.body.id === BOTH.id && !r.body.stage && !r.body.state;
   arm('G-CUT', Array.isArray(f0) && !f0.includes(JEWEL_SWITCH) && refused(r0) && refused(rOn)
       && js(after0) === js(before0) && js(afterOn) === js(beforeOn) && after0.kind === 'idle' && afterOn.kind === 'idle',
     `set_activity refuses ${BOTH.id} unknown_activity with the switch off and on, nothing moved`,
-    `a bench jewel job: ${js({ off: r0, on: rOn, before0, after0, beforeOn, afterOn }).slice(0, 700)}`);
+    `a bench jewel job: ${js({ reached: { off: r0.body.stage || r0.status, on: rOn.body.stage || rOn.status }, off: r0, on: rOn, before0, after0, beforeOn, afterOn }).slice(0, 700)}`);
 
   /* ── G-FORGED ── */
   const forged = await hero(db, { bag: { banded_signet_follow: 1, road_carnelian: 1 }, purse: 100000 });
@@ -186,7 +191,7 @@ async function prepare(db) {
 const EDGE_MUTANTS = [
   /* The four bench mutants (the switch unasked, read inside `state`, the gem's perk forgotten, the open jobs alone) retired with the arms
      that judged them: their anchors were the cut bench's. */
-  { id: 'edge-bench-opens', arm: 'G-CUT', why: 'set_activity starts a bench job again', want: /"off":\{"status":200\b/,
+  { id: 'edge-bench-opens', arm: 'G-CUT', why: 'set_activity starts a bench job again', want: /"reached":\{"off":(200|"switch")/,
     file: `${FN}/set-activity.js`, from: "  if (decl.kind === 'artisan' && !catalogueHas(FUEL_RUNS, decl.id)) {", to: '  if (false) {' },
 ];
 const SQL_MUTANTS = [

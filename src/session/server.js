@@ -9,7 +9,18 @@
 //   intents               the account's asks in flight (src/session/intent-ledger.js):
 //                         its callers track each intent; the link only carries it
 // Every answer is { ok, status, body, closed } and never a throw: a network
-// failure is { ok:false, status:0, error:'network' }.
+// failure is { ok:false, status:0, error:'network' }, and an answer that never
+// comes is { ok:false, status:0, error:'timeout' }.
+//
+// NO ASK WAITS FOR EVER (2026-11-28). A fetch has no deadline of its own, and an
+// answer can be lost with the connection still up. A claim whose answer was lost
+// read "Claiming…" with every press of its window off until the page was reloaded
+// (12 minutes measured; closing the window changed nothing), and one lost hr_load
+// held every later read of that hero behind it (read-gate.js: one in flight). So
+// each step of an ask (the token, the answer's head, its body) has
+// SESSION_CONFIG.answerLimitMs; past it the ask is over, its fetch is aborted and
+// nothing of it is sent later. The server may have acted, as when the network
+// drops: only a frame or a read says so.
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, a
 // signed-in account that is not on the allowlist is refused by every Data-API
@@ -37,6 +48,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
+import { SESSION_CONFIG } from './config.js';
 import { createIntentLedger } from './intent-ledger.js';
 
 export const CLOSED_CODE = 'hr_closed';
@@ -109,23 +121,43 @@ function looksStale(status, body) {
  * @param {typeof fetch} [o.fetch]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
  * @param {object} [o.watch]      told of each ask, answer and network failure (src/net/connection.js): the words only
+ * @param {(fn: Function, ms: number) => any} [o.setTimer]
+ * @param {(t: any) => void} [o.clearTimer]
  */
 export function createServerLink(o) {
   const base = String(o.url || '').replace(/\/+$/, '');
   const doFetch = o.fetch || ((...a) => globalThis.fetch(...a));
   let banned = false;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
-  const send = (path, payload, jwt, keep) => {
+  const setTimer = o.setTimer || ((fn, ms) => setTimeout(fn, ms));
+  const clearTimer = o.clearTimer || ((t) => clearTimeout(t));
+  const send = (path, payload, jwt, keep, signal) => {
     const body = JSON.stringify(payload || {});
     return doFetch(base + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: o.publishableKey, Authorization: 'Bearer ' + jwt },
       body,
+      signal,
       /* the browser refuses a keepalive body over 64 KB outright: a larger one goes as a plain fetch while the page lasts */
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
   };
-  async function post(path, payload, keep) {
+  /* One ask, and the one place it ends: its answer, or 'timeout' once a step of it has taken `limitMs` (NO ASK WAITS FOR EVER,
+     above). `carry` starts in the caller's own turn (the goodbye, below). */
+  function post(path, payload, keep, limitMs = SESSION_CONFIG.answerLimitMs) {
+    const stop = new AbortController();
+    let timer = null;
+    return new Promise((done) => {
+      const end = (r) => { clearTimer(timer); done(r); };
+      const step = () => {
+        clearTimer(timer);
+        timer = setTimer(() => { end({ ok: false, status: 0, error: 'timeout', closed: false }); stop.abort(); }, limitMs);
+      };
+      step();
+      carry(path, payload, keep, stop.signal, step).then(end, () => end({ ok: false, status: 0, error: 'network', closed: false }));
+    });
+  }
+  async function carry(path, payload, keep, signal, step) {
     /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6, 2026-11-22): a page being closed can be torn down as soon as its pagehide
        work returns. Behind `await o.token()` the fetch only started after the handler and its microtasks,
        so on a slow or busy machine the page died first and the last-seen stamp never left: the away card then counted the hunt the player
@@ -133,15 +165,19 @@ export function createServerLink(o) {
     let jwt = keep && o.held ? held() : null;
     if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
     if (!jwt) return { ok: false, status: 0, error: 'no_token', closed: false };
+    if (signal.aborted) return { ok: false, status: 0, error: 'timeout', closed: false };   // the press was told it is over: never sent late
+    step();
     let res;
     const ask = o.watch ? o.watch.asked() : 0;
     try {
-      res = await send(path, payload, jwt, keep);
+      res = await send(path, payload, jwt, keep, signal);
       if (res.status === 401 && o.renew) {
+        step();
         let next = null;
         try { next = await o.renew(jwt); } catch (e) { next = null; }
-        if (next && next !== jwt) res = await send(path, payload, next, keep);
+        if (next && next !== jwt && !signal.aborted) { step(); res = await send(path, payload, next, keep, signal); }
       }
+      step();
     } catch (e) {
       if (o.watch) o.watch.failed(ask);
       return { ok: false, status: 0, error: 'network', closed: false };
@@ -160,7 +196,7 @@ export function createServerLink(o) {
       return post('/rest/v1/rpc/' + name, args, !!(opt && opt.keepalive));
     },
     accrue: (body) => post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body),
-    report: (body) => post('/functions/v1/bug-report-bridge', body),
+    report: (body) => post('/functions/v1/bug-report-bridge', body, false, SESSION_CONFIG.uploadLimitMs),
     intents: createIntentLedger(),
     /** The server named this account banned (the door's own word): the closed screen says so instead of "not on the list yet". */
     banned: () => banned,

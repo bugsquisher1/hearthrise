@@ -48,7 +48,8 @@
 //   CW-9  THE TITLES TAB (Tyler 2026-11-04, 2027-02-28-titles.sql; every number from the data's rows): a locked row reads "Wolves: 3,214 of 5,000, then 3,000 gp" with
 //         nothing to press; an earned one's "Claim for 3,000 gp" sends ONE hr_title_buy with the QUOTE and no count; Equip and Unequip are ONE
 //         hr_title_wear; each changes only from the re-read; a short purse is off and says how much more; a refusal says the server's numbers;
-//         the sheet's header shows (no title row says party-only: a lone hero walks the King's hall too, 2026-11-08)
+//         the sheet's header shows (no title row says party-only: a lone hero walks the King's hall too, 2026-11-08); a claim the server
+//         never answers ends at the link's limit with its words, and the presses are back (2026-11-28)
 //   CW-6  THE SKILLS: Gathering and crafting lists no combat skill; the combat
 //         ledger is the Character window's; an unlock line's tooltip names each
 //         thing and its kind ("Bronze Axe (woodcutting tool)")
@@ -85,6 +86,7 @@ const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envel
 /* Level totals on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const { TITLES } = await import(pathToFileURL(join(ROOT, 'src/data/titles.js')).href);
+const { SESSION_CONFIG } = await import(pathToFileURL(join(ROOT, 'src/session/config.js')).href);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
@@ -105,7 +107,16 @@ function withSections(env, o = {}) {
 }
 
 function scripted(o) {
-  const s = { env: withSections(clone(FIXTURE), o), version: 1, calls: [], residue: {}, sheetFresh: o && o.fresh === false ? false : true };
+  const s = { env: withSections(clone(FIXTURE), o), version: 1, calls: [], residue: {}, held: {}, sheetFresh: o && o.fresh === false ? false : true };
+  /* hold(name): the next answers of that call wait for go() (or never come: go('lost')). `arrived` says one is on the wire, false when none
+     came in 8 s. A press is followed by what has happened, not by a guess at how long it takes: a fixed 900 ms read "Claiming…" once on a slow
+     runner (46184243065 in-page-56), with a re-read that took 0.7 s every time. */
+  s.hold = (name) => {
+    const h = s.held[name] = {};
+    h.let = new Promise((ok) => { h.open = ok; });
+    h.arrived = Promise.race([new Promise((ok) => { h.arrive = ok; }), new Promise((ok) => { setTimeout(() => ok(false), 8000).unref(); })]);
+    return { arrived: h.arrived, go: (how) => { if (s.held[name] === h) delete s.held[name]; h.open(how); } };
+  };
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version, client_state: clone(s.residue) }));
   return s;
@@ -119,6 +130,7 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(withServerLevel(b)) });
+    if (s.held[name]) { const h = s.held[name]; h.arrive(true); if ((await h.let) === 'lost') return; }   // hold(): answered when the rule says so, or never
     /* A read restates the record at the server's version (a sheet put moves no version). */
     if (name === 'hr_load') return json(Object.assign(clone(s.env), { version: s.version, client_state: clone(s.residue) }));
     if (name === 'hr-accrue') {
@@ -131,7 +143,7 @@ async function stub(page, s) {
     }
     if (name === 'hr_outfit_set') { await new Promise((ok) => setTimeout(ok, 300)); return json({ ok: true }); }
     if (name === 'hr_hero_colors_view') return json({ ok: true, price: 1550 });
-    if (name === 'hr_title_buy' || name === 'hr_title_wear') { await new Promise((ok) => setTimeout(ok, 300)); return json(s.titleAnswer ? s.titleAnswer(name, body) : { ok: true }); }
+    if (name === 'hr_title_buy' || name === 'hr_title_wear') { return json(s.titleAnswer ? s.titleAnswer(name, body) : { ok: true }); }
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
     return json({ ok: true });
   });
@@ -229,6 +241,7 @@ async function checks(overrides, shots) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = scripted(o.sections);
     await stub(page, s);
+    if (o.clock) await page.clock.install();   // the page's timers on a clock the rule can move; it runs at real speed otherwise
     const up = await signInAndPlay(page, o.base || base);
     return { ctx, page, errors, s, up };
   };
@@ -432,7 +445,7 @@ async function checks(overrides, shots) {
       await ctx.close();
     }
     { // CW-9
-      const { ctx, page, errors, s, up } = await open();
+      const { ctx, page, errors, s, up } = await open({ clock: true });
       const ids = Object.keys(TITLES);
       const [earned, locked, claimable] = [ids[0], ids[1], ids[2]];
       const row = (id, o) => ({ id, words: TITLES[id].words, price: TITLES[id].price, kills: TITLES[id].kills, have: 0, held: false, worn: false, ...o });
@@ -455,6 +468,34 @@ async function checks(overrides, shots) {
       const press = (id) => page.click('[data-hs-win="character"] [data-hs-act="title-go"][data-title="' + id + '"]');
       const buys = () => s.calls.filter((c) => c.name === 'hr_title_buy');
       const wears = () => s.calls.filter((c) => c.name === 'hr_title_wear');
+      const line = () => page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
+      /* the line once it no longer reads `busy` (or still `busy`, when it never left it) */
+      const settled = async (busy) => { await wait(page, (b) => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent !== b, busy); return line(); };
+      /* ONE PRESS, each step taken when the one before has happened: the intent on the wire and its answer held, then the answer in and the
+         re-read held (the row moves only from the re-read, a refusal's too: A20), then both in. */
+      const pressed = async (id, verb, busy) => {
+        const answer = s.hold(verb), reread = s.hold('hr_load');
+        await press(id);
+        const at = { sent: await answer.arrived, inFlight: (await read())[id], line: await line() };
+        answer.go();
+        at.reread = await reread.arrived;
+        at.waiting = (await read())[id];
+        at.waitingLine = await line();
+        reread.go();
+        at.said = await settled(busy);
+        at.row = (await read())[id];
+        const stuck = [['the press', at.inFlight, at.line], ['the re-read', at.waiting, at.waitingLine]].filter(([, r, l]) => !r || !r.off || l !== busy);
+        if (!at.sent || !at.reread || stuck.length) fails.push('CW-9 ' + verb + ' ' + id + (at.sent ? '' : ': no intent went out') + (at.reread ? '' : ': no re-read went out')
+          + stuck.map(([w, r, l]) => ', while ' + w + ' is out the row reads ' + JSON.stringify(r) + ' and the line ' + JSON.stringify(l)).join(''));
+        return at;
+      };
+      /* a pushed purse, once the claimable row has taken it */
+      const purse = async (gold, v, short) => {
+        s.env.state = Object.assign({}, s.env.state, { gold, gold_v: v });
+        await push(page, s);
+        await wait(page, ([id, want]) => { const b = document.querySelector('[data-hs-win="character"] [data-hs-act="title-go"][data-title="' + id + '"]'); return !!b && b.disabled === want; }, [claimable, short]);
+        return (await read())[claimable];
+      };
       if (up) {
         await page.reload({ waitUntil: 'load' });
         await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'));
@@ -471,21 +512,15 @@ async function checks(overrides, shots) {
         /* EARNED: one claim, with the quote, and the row moves only from the re-read */
         const e = TITLES[earned];
         if (!t[earned] || t[earned].press !== `Claim for ${gp(e.price)}` || t[earned].off) fails.push('CW-9 the earned row reads ' + JSON.stringify(t[earned]));
-        await press(earned);
-        await page.waitForTimeout(100);
-        t = await read();
-        if (t[earned].press !== `Claim for ${gp(e.price)}` || !t[earned].off) fails.push('CW-9 while the claim is in flight: ' + JSON.stringify(t[earned]));
-        await page.waitForTimeout(900);
+        let at = await pressed(earned, 'hr_title_buy', 'Claiming…');
+        for (const r of [at.inFlight, at.waiting]) if (!r || r.press !== `Claim for ${gp(e.price)}` || !r.off) fails.push('CW-9 while the claim is in flight: ' + JSON.stringify(r));
         if (buys().length !== 1 || buys()[0].body.p_title !== earned || buys()[0].body.p_price !== e.price || buys()[0].body.p_slot !== 0 || !buys()[0].body.p_idem
             || Object.keys(buys()[0].body).sort().join() !== 'p_idem,p_price,p_slot,p_title') fails.push('CW-9 Claim sent ' + JSON.stringify(buys().map((c) => c.body)));
-        t = await read();
-        if (t[earned].press !== 'Equip') fails.push('CW-9 after the re-read the claimed row reads ' + JSON.stringify(t[earned]));
+        if (at.row.press !== 'Equip') fails.push('CW-9 after the re-read the claimed row reads ' + JSON.stringify(at.row));
         /* WEAR, one intent; the sheet's header follows the server; TAKE OFF, null */
-        await press(earned);
-        await page.waitForTimeout(900);
+        at = await pressed(earned, 'hr_title_wear', 'Equipping…');
         if (wears().length !== 1 || wears()[0].body.p_title !== earned || wears()[0].body.p_slot !== 0) fails.push('CW-9 Wear sent ' + JSON.stringify(wears().map((c) => c.body)));
-        t = await read();
-        if (t[earned].press !== 'Unequip') fails.push('CW-9 a worn row reads ' + JSON.stringify(t[earned]));
+        if (at.row.press !== 'Unequip') fails.push('CW-9 a worn row reads ' + JSON.stringify(at.row));
         await shot(page, 'character-titles');
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="sheet"]');
         await page.waitForTimeout(150);
@@ -493,22 +528,25 @@ async function checks(overrides, shots) {
         if (head !== 'Marlow ' + e.words) fails.push('CW-9 the sheet\'s header reads ' + JSON.stringify(head));
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="titles"]');
         await page.waitForTimeout(150);
-        await press(earned);
-        await page.waitForTimeout(900);
+        at = await pressed(earned, 'hr_title_wear', 'Unequipping…');
         if (wears().length !== 2 || wears()[1].body.p_title !== null) fails.push('CW-9 Unequip sent ' + JSON.stringify(wears().map((c) => c.body)));
         /* A SHORT PURSE: off, and says how much more; A REFUSAL: the server's numbers in the design's words */
         const c = TITLES[claimable];
-        s.env.state = Object.assign({}, s.env.state, { gold: c.price - 1, gold_v: 5 });
-        await push(page, s);
-        t = await read();
-        if (!t[claimable].off || !t[claimable].small.endsWith('Need 1 gp more')) fails.push('CW-9 a short purse reads ' + JSON.stringify(t[claimable]));
-        s.env.state = Object.assign({}, s.env.state, { gold: 10000000, gold_v: 6 });
-        await push(page, s);
+        const poor = await purse(c.price - 1, 5, true);
+        if (!poor.off || !poor.small.endsWith('Need 1 gp more')) fails.push('CW-9 a short purse reads ' + JSON.stringify(poor));
+        await purse(10000000, 6, false);
         s.titleAnswer = () => ({ ok: false, error: 'title_kills', title: claimable, need: c.kills, have: c.kills - 1 });
-        await press(claimable);
-        await page.waitForTimeout(900);
-        const said = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
+        const { said } = await pressed(claimable, 'hr_title_buy', 'Claiming…');
         if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't skip kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
+        /* A LOST ANSWER (2026-11-28: the line read "Claiming…" and every press of the tab stayed off until a reload): past the link's limit
+           (src/session/server.js, session-core ANS-1) the line says so and the presses are back. Last: the clock jumps. */
+        const lost = s.hold('hr_title_buy');
+        await press(claimable);
+        if (!(await lost.arrived)) fails.push('CW-9 the press whose answer is lost was never sent');
+        await page.clock.fastForward(SESSION_CONFIG.answerLimitMs + 500);
+        const over = { line: await settled('Claiming…'), row: (await read())[claimable] };
+        lost.go('lost');
+        if (over.line !== 'No answer from the server' || over.row.off) fails.push('CW-9 a claim the server never answers left ' + JSON.stringify(over));
       } else fails.push('CW-9 the character did not open');
       if (errors.length) fails.push('CW-9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

@@ -91,6 +91,8 @@
 //   ACC-3  the closed-game answer (403 hr_closed) is noticed, never retried as play
 //   ACC-5  a hero the server no longer holds closes in the tab; its pending residue reaches no later hero in that slot
 //   NET-1  the engine is asked in the database's region (forceFunctionRegion from SUPABASE_CONFIG)
+//   ANS-1  no ask waits for ever: an answer that never comes (its token, head or body) ends the ask at its limit ('timeout'), aborted and
+//          never sent late; a slow one that keeps moving is answered; one lost read holds no later read of the hero
 //   OUT-1  sign-out clears every copy of the session (device + tab, sb-*, retired keys, tab id) and closes every character
 //   OUT-2  sign-out tells the server its client is gone (report #78: the players-online count kept a signed-out account's
 //          idle heroes for 61 to 71 s): ONE hr_presence_leave with no argument, after the social poll has stopped and every
@@ -148,6 +150,9 @@ async function load(base) {
     A: await import(u('src/session/account-session.js')),
     AC: await import(u('src/session/account-coach.js')),
     S: await import(u('src/session/server.js')),
+    /* a lost answer's two readers (ANS-1) */
+    MG: await import(u('src/session/market-gesture.js')),
+    RW: await import(u('src/shell/intent-words.js')),
     AU: await import(u('src/net/auth.js')),
     NB: await import(u('src/net/supabase-bootstrap.js')),
     AR: await import(u('src/data/account-rules.js')),
@@ -340,7 +345,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, AC, S, AU, NB, AR, SI, CFG, TP, TW, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, ITEMS, LEVEL_REQ, SW, TT, RCP, ARTISAN, TI, HI } = M;
+  const { E, R, C, A, AC, S, MG, RW, AU, NB, AR, SI, CFG, TP, TW, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, ITEMS, LEVEL_REQ, SW, TT, RCP, ARTISAN, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2338,6 +2343,125 @@ async function rules(M) {
     const want = NB.SUPABASE_CONFIG.url + '/functions/v1/hr-accrue?forceFunctionRegion=' + NB.SUPABASE_CONFIG.functionRegion;
     return urls[0] === want || 'accrue fetched ' + urls[0] + ', not ' + want;
   });
+  /* ANS-1 (2026-11-28, found behind a red CW-9: "Can a real player get stuck on Claiming…?" Yes). An answer that never comes left the
+     press pending for ever, every press of its window off until a reload, and a lost hr_load held every later read of the hero. */
+  await t('ANS-1', async () => {
+    const LIMIT = CFG.SESSION_CONFIG.answerLimitMs;
+    if (!(LIMIT >= 20000 && LIMIT <= 60000) || !(CFG.SESSION_CONFIG.uploadLimitMs > LIMIT)) return 'the limits read ' + LIMIT + ' and ' + CFG.SESSION_CONFIG.uploadLimitMs;
+    /* a held clock: advance(ms) runs what falls due, in order, and lets the promises behind it settle */
+    const rig = (fetch, token, renew) => {
+      let now = 0, seq = 0;
+      const due = new Map(), told = [];
+      const settle = async () => { for (let i = 0; i < 12; i++) await new Promise((ok) => setImmediate(ok)); };
+      const watch = { asked: () => { told.push('asked'); return 1; }, answered: () => told.push('answered'), failed: () => told.push('failed') };
+      const link = S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: token || (() => 'jwt'), renew, fetch, watch,
+        setTimer: (fn, ms) => { due.set(++seq, { at: now + ms, fn }); return seq; }, clearTimer: (id) => due.delete(id) });
+      const advance = async (ms) => {
+        const end = now + ms;
+        await settle();
+        for (;;) {
+          const next = [...due].filter(([, d]) => d.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+          if (!next) break;
+          now = next[1].at; due.delete(next[0]); next[1].fn();
+          await settle();
+        }
+        now = end;
+      };
+      const ask = (p) => { const box = { r: null }; p.then((r) => { box.r = r; }); return box; };
+      return { link, advance, ask, told, armed: () => due.size };
+    };
+    const never = (init) => new Promise((_, no) => { if (init && init.signal) init.signal.addEventListener('abort', () => no(new Error('aborted'))); });
+    const good = (body) => ({ ok: true, status: 200, json: async () => body || { ok: true } });
+    /* the head never comes */
+    {
+      let signal = null, sent = 0;
+      const g = rig((url, init) => { sent++; signal = init.signal; return never(init); });
+      const got = g.ask(g.link.rpc('hr_title_buy', { p_slot: 0 }));
+      await g.advance(LIMIT - 1);
+      if (got.r) return 'the ask ended before its limit: ' + JSON.stringify(got.r);
+      await g.advance(1);
+      if (!got.r || got.r.ok !== false || got.r.error !== 'timeout' || got.r.status !== 0 || got.r.closed) return 'an ask never answered reads ' + JSON.stringify(got.r) + ' at its limit';
+      if (!signal || !signal.aborted) return 'the lost ask\'s fetch was not aborted';
+      if (g.told.join() !== 'asked,failed') return 'the connection line was told ' + g.told.join();
+      if (g.armed() || sent !== 1) return 'after the timeout ' + g.armed() + ' timer(s) stand and ' + sent + ' request(s) went out';
+    }
+    /* the body never comes */
+    {
+      const g = rig(async () => ({ ok: true, status: 200, json: () => new Promise(() => {}) }));
+      const got = g.ask(g.link.accrue({ slot: 0 }));
+      await g.advance(LIMIT);
+      if (!got.r || got.r.error !== 'timeout') return 'an answer with no body reads ' + JSON.stringify(got.r);
+    }
+    /* the token never comes, and comes late: told it is over, nothing is sent afterwards */
+    {
+      let sent = 0, give = null;
+      const g = rig(async () => { sent++; return good(); }, () => new Promise((ok) => { give = ok; }));
+      const got = g.ask(g.link.rpc('hr_title_buy', { p_slot: 0 }));
+      await g.advance(LIMIT);
+      if (!got.r || got.r.error !== 'timeout') return 'an ask with no token reads ' + JSON.stringify(got.r);
+      give('jwt');
+      await g.advance(LIMIT * 2);
+      if (sent) return 'a press already told "No answer" went out when its token came';
+      if (g.armed()) return 'a late token left a timer standing';
+    }
+    /* SLOW IS NOT LOST: each step has its own limit, so an ask that keeps moving is answered; and an answered ask leaves nothing armed */
+    {
+      const later = [];
+      const hold = (v) => new Promise((ok) => later.push(() => ok(v)));
+      const g = rig(() => hold({ ok: true, status: 200, json: () => hold({ ok: true, n: 7 }) }), () => hold('jwt'));
+      const got = g.ask(g.link.rpc('hr_load', { p_slot: 0 }));
+      for (let i = 0; i < 3; i++) { await g.advance(LIMIT - 1000); if (got.r) return 'a slow ask was cut at step ' + i + ': ' + JSON.stringify(got.r); const go = later.shift(); if (!go) return 'step ' + i + ' of the slow ask never started'; go(); }
+      await g.advance(0);
+      if (!got.r || got.r.ok !== true || got.r.body.n !== 7) return 'a slow answer reads ' + JSON.stringify(got.r);
+      if (g.armed()) return 'an answered ask left its limit standing';
+    }
+    /* an answer that comes after its limit (the abort met it on the way) moves nothing and arms nothing */
+    {
+      let late = null;
+      const g = rig(() => new Promise((ok) => { late = ok; }));
+      const got = g.ask(g.link.rpc('hr_load', { p_slot: 0 }));
+      await g.advance(LIMIT);
+      late(good(env(9)));
+      await g.advance(0);
+      if (!got.r || got.r.error !== 'timeout' || g.armed()) return 'a late answer left ' + g.armed() + ' limit(s) standing over ' + JSON.stringify(got.r);
+    }
+    /* a renewed token's second send has its own limit too, and is not sent once the ask is over */
+    {
+      let sent = 0, give = null;
+      const refused = { ok: false, status: 401, json: async () => ({}) };
+      const g = rig(async () => { sent++; return refused; }, null, () => new Promise((ok) => { give = ok; }));
+      const got = g.ask(g.link.rpc('hr_load', { p_slot: 0 }));
+      await g.advance(LIMIT);
+      if (!got.r || got.r.error !== 'timeout') return 'an ask whose token renewal never came reads ' + JSON.stringify(got.r);
+      give('jwt-2');
+      await g.advance(0);
+      if (sent !== 1) return 'a timed-out ask was sent again when its token was renewed: ' + sent + ' sends';
+    }
+    /* a report's picture has the longer limit */
+    {
+      const g = rig((url, init) => never(init));
+      const got = g.ask(g.link.report({ text: 'x' }));
+      await g.advance(LIMIT);
+      if (got.r) return 'a problem report was cut at an ask\'s limit';
+      await g.advance(CFG.SESSION_CONFIG.uploadLimitMs - LIMIT);
+      if (!got.r || got.r.error !== 'timeout') return 'a problem report never answered reads ' + JSON.stringify(got.r);
+    }
+    /* ONE LOST READ HOLDS NOBODY: the hero's next read goes out (read-gate.js, single-flight) */
+    {
+      let n = 0;
+      const g = rig((url, init) => { n++; return n === 1 ? never(init) : Promise.resolve(good(env(4))); });
+      const cs = new C.CharacterSession({ slot: 0, uid: UID, server: g.link, channel: fakeHub().channel, ...timers, now: () => 0 });
+      const first = g.ask(cs.load()), riding = g.ask(cs.load());
+      await g.advance(LIMIT);
+      if (first.r !== false) return 'the lost read ended ' + JSON.stringify(first.r);
+      if (riding.r !== true || cs.record.version !== 4) return 'a read asked behind a lost one never went out (' + n + ' sent)';
+    }
+    /* the server may have acted: a market press whose answer was lost keeps its key */
+    if (!MG.answerLost({ ok: false, error: 'timeout' }) || MG.answerLost({ ok: false, error: 'insufficient_gold' })) return 'a timed-out market press is not a lost answer';
+    /* ...and the line the player reads is words */
+    if (RW.refusalWords('timeout') !== 'No answer from the server') return 'a timeout reads ' + JSON.stringify(RW.refusalWords('timeout'));
+    return true;
+  });
 
   await t('OUT-1', async () => {
     const device = memStore(), tab = memStore();
@@ -2922,6 +3046,14 @@ const MUTANTS = [
   ['a roster answer is spent more than once', 'src/session/account-session.js', '    this._rosterReads.delete(slot);\n', ''],
   ['[tick-span] a mid-hunt verb refused settle_first is not caught up', 'src/session/catch-up.js', '    if (!catchingUp(ans) || !o.hunting()) return ans;', '    return ans;'],
   ['[RES-HIDE] a flickering page writes on every hide', 'src/session/character-session.js', "if (hidden && !('awaySeen' in this._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) return false;", ''],
+  ['[ANS-1] an ask waits for ever (the bug)', 'src/session/server.js', 'timer = setTimer(() => {', 'timer = ((x) => 0)(() => {'],
+  ['[ANS-1] a lost ask\'s fetch is left running', 'src/session/server.js', " closed: false }); stop.abort(); }, limitMs);", ' closed: false }); }, limitMs);'],
+  ['[ANS-1] the limit stands after the answer', 'src/session/server.js', 'const end = (r) => { clearTimer(timer); done(r); };', 'const end = (r) => { done(r); };'],
+  ['[ANS-1] a press told "No answer" is sent when its token comes', 'src/session/server.js', "    if (signal.aborted) return { ok: false, status: 0, error: 'timeout', closed: false };", '    if (false) return null;'],
+  ['[ANS-1] a timed-out ask is sent again with a renewed token', 'src/session/server.js', 'if (next && next !== jwt && !signal.aborted) {', 'if (next && next !== jwt) {'],
+  ['[ANS-1] one limit for the whole ask, however it moves', 'src/session/server.js', '      const step = () => {\n', '      const step = () => {\n        if (timer !== null) return;\n'],
+  ['[ANS-1] a report\'s picture has an ask\'s limit', 'src/session/server.js', ', body, false, SESSION_CONFIG.uploadLimitMs)', ', body)'],
+  ['[ANS-1] a timed-out market press takes a new key', 'src/session/market-gesture.js', " || r.error === 'timeout'", ''],
   ['[RES-BYE] a goodbye put waits for a token behind the pagehide handler', 'src/session/server.js', 'let jwt = keep && o.held ? held() : null;', 'let jwt = null;'],
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
   ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/character-session.js', "if (hidden && !('awaySeen' in this._pending) && ", 'if (hidden && '],

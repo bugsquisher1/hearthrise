@@ -29,6 +29,12 @@ export const SESSION_CONFIG = Object.freeze({
   openKey: 'hr-open',
   /** Pre-reset keys that may still hold a token on this device; sign-out removes them too. */
   retiredAuthKeys: Object.freeze(['hearthrise:supabaseSession']),
+  /** How long one step of an ask (the token, the answer's head, its body) may take before the ask is over with no answer
+      (server.js). Past the server's own longest: an RPC's 8 s statement limit behind a wait for a pooled connection, an
+      engine call's 2 s of CPU and its queries. */
+  answerLimitMs: 30000,
+  /** ...and a problem report's, whose picture may go up a phone's slow link. */
+  uploadLimitMs: 120000,
   /** A residue write waits this long for more changes before it is sent (one put per burst). */
   residueDebounceMs: 1500,
   /** Reconnect delay bounds for a character's push channel. */

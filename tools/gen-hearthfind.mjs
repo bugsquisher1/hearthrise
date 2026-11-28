@@ -40,10 +40,9 @@ import {
    exactly one place (src/core/hearthfind.js) — the function the ENGINE rolls
    from — so the catalogue the server clamps against and the odds the engine
    uses are one expression evaluated twice, never two numbers that can drift. */
-import { deriveOneIn, derivedHours } from '../src/core/hearthfind.js';
+import { deriveOneIn, derivedHours, HEARTHFIND_ROLLED_KINDS } from '../src/core/hearthfind.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
-import { TREES, ROCKS, FISH_SPOTS } from '../src/data/gathering.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE FORWARD FILE. 2026-09-08-, 2026-10-22- and 2026-10-23-hearthfind-catalogue.generated.sql
@@ -86,20 +85,18 @@ function rows() {
   }
   items.sort((a, b) => a.item.localeCompare(b.item));
 
-  // ── The sources. Every id must be a real monster or a real gather node, or
-  //    the catalogue advertises a source the engine can never roll.
-  const nodeIds = new Set([...TREES, ...ROCKS, ...FISH_SPOTS].map((n) => n.id));
+  // ── The sources. Every id must be a real monster (the one kind the engine
+  //    rolls), or the catalogue advertises a source nothing can ever roll.
   const seen = new Set();
   const sources = HEARTHFIND_TABLE.map((r) => {
-    if (!HEARTHFIND_SOURCE_KINDS.includes(r.kind)) {
-      die(`source kind ${JSON.stringify(r.kind)} has no roll site in src/core — see HEARTHFIND_SOURCE_KINDS`);
+    if (!HEARTHFIND_SOURCE_KINDS.includes(r.kind) || !HEARTHFIND_ROLLED_KINDS.includes(r.kind)) {
+      die(`source kind ${JSON.stringify(r.kind)} has no roll site in src/core — see HEARTHFIND_ROLLED_KINDS`);
     }
     if (!ID_RE.test(r.id)) die(`source id ${r.id} is not [a-z0-9_]`);
     const key = `${r.kind}:${r.id}`;
     if (seen.has(key)) die(`source ${key} appears twice — (kind,id) is the primary key`);
     seen.add(key);
     if (r.kind === 'monster' && !MONSTERS[r.id]) die(`source ${key} is not in src/data/monsters.js`);
-    if (r.kind === 'node' && !nodeIds.has(r.id)) die(`source ${key} is not a TREES/ROCKS/FISH_SPOTS node`);
     if (!HEARTHFIND_ITEMS.includes(r.item)) die(`source ${key} pays ${r.item}, which is not a hearthfind trophy`);
     if (r.oneIn !== undefined) die(`source ${key} authors oneIn — author \`hours\` and let the generator derive it`);
     if (!Number.isFinite(r.hours) || r.hours < HEARTHFIND_HOURS_MIN || r.hours > HEARTHFIND_HOURS_MAX) {

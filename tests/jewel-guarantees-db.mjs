@@ -34,9 +34,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
-import { ARTISAN_RECIPES_EVERY } from '../src/data/recipes.js';
 import { JEWEL_SWITCH } from '../src/data/jewelry.js';
-import { recipeInputs } from '../src/core/artisan.js';
 
 const MUTATE = process.argv.includes('--mutate');
 const CONTROL = !!process.env.HR_MUTANT_CONTROL;
@@ -44,9 +42,8 @@ const FN = 'supabase/functions/hr-accrue';
 const MIG = '2027-05-16-jewel-guarantees.sql';
 const FILES = ['2027-05-16-jewel-guarantees-items-catalogue.generated.sql', '2027-05-16-jewel-guarantees-bench-inputs.generated.sql', MIG];
 const COLORS = '{"head": 13, "body": 5, "legs": 3, "feet": 0}';
-const BENCH = 'smithing';
-const DARK = ARTISAN_RECIPES_EVERY[BENCH].filter((r) => r.switch === JEWEL_SWITCH);
-const BOTH = DARK.find((r) => r.perk && r.roll === 'seal');
+/* The cut bench's dark job, by name: the data lane deletes its row, and what is asserted is that no door starts it. */
+const BOTH = Object.freeze({ id: 'set_crown_shard_rat_kings_crown_banded_signet', inputs: Object.freeze({ banded_signet: 1, crown_shard: 1, rat_kings_crown: 1 }) });
 /* Enough of the job's inputs that only the edge's refusal, never an empty bag, is what keeps it from running. */
 const CRAFTS = 40;
 
@@ -72,8 +69,8 @@ const engineExec = (db) => async (text, params) => {
   try { return (await db.query(text, params)).rows; } finally { await db.exec('commit'); }
 };
 
-/* A hero made the real way: Level 20, Smithing `smith`, a purse, a bag. */
-async function hero(db, { smith = 37, bag = {}, purse = 1000 } = {}) {
+/* A hero made the real way: Level 20, a purse, a bag. */
+async function hero(db, { bag = {}, purse = 1000 } = {}) {
   const uid = nextUid();
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
   await db.query('insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name', [uid, 'Jeweler ' + seq]);
@@ -83,8 +80,6 @@ async function hero(db, { smith = 37, bag = {}, purse = 1000 } = {}) {
   await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
   for (const [id, n] of Object.entries(bag)) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3)', [uid, id, n]);
   await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(20) where user_id = $1 and slot = 0', [uid]);
-  await db.query(`insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, $2, public.hr_skill_xp_for_level($2, $3))
-                  on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [uid, BENCH, smith]);
   await db.query('update public.account_wallet set gold = $2 where user_id = $1', [uid, purse]);
   return uid;
 }
@@ -105,7 +100,7 @@ async function arms(db, edge) {
     if (!pass) red.set(id, bad);
   };
   await db.query('delete from public.hr_rate_counters');
-  const stock = Object.fromEntries(Object.entries(recipeInputs(BOTH)).map(([id, q]) => [id, q * CRAFTS]));
+  const stock = Object.fromEntries(Object.entries(BOTH.inputs).map(([id, q]) => [id, q * CRAFTS]));
   const start = (uid, job) => edge.setActivity({ exec: engineExec(db), user: uid, slot: 0, intentId: idem(), activity: { kind: 'artisan', id: job.id } });
 
   /* ── G-DARK: the chain as applied leaves the switch off for everyone ── */
@@ -140,7 +135,7 @@ async function arms(db, edge) {
     `a bench jewel job: ${js({ off: r0, on: rOn, before0, after0, beforeOn, afterOn }).slice(0, 700)}`);
 
   /* ── G-FORGED ── */
-  const forged = await hero(db, { bag: { banded_signet_follow: 1, road_carnelian: 1 }, smith: 45, purse: 100000 });
+  const forged = await hero(db, { bag: { banded_signet_follow: 1, road_carnelian: 1 }, purse: 100000 });
   const viaApply = await as(db, forged, `select public.hr_apply($1::uuid, 0, (select version from public.player_state where user_id = $1 and slot = 0), $2::uuid,
       '{"items": {"banded_signet_keen_follow": 1}}'::jsonb)`, [forged, idem()]);
   const viaHallmark = await as(db, forged, 'select public.hr_hallmark(0, $1, $2, 25000, $3::uuid)', ['banded_signet_follow', 'banded_signet_keen_surge', idem()]);
@@ -210,7 +205,6 @@ const plantEdge = (mu) => plant([[mu.file, mu.from, CONTROL ? mu.from : mu.to]],
 
 async function main() {
   let db;
-  if (!BOTH || DARK.length !== 3) { console.error(`jewel-guarantees-db: HARNESS — the ${BENCH} bench holds ${DARK.length} dark jobs, not the sample's three`); process.exit(2); }
   if (!MUTATE) {
     try { ({ db } = await bootReplay()); } catch (e) { console.error(`jewel-guarantees-db: HARNESS — ${String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 900)}`); process.exit(2); }
     try {

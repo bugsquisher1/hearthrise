@@ -144,7 +144,7 @@
 -- tests/per-player-cost.mjs 3,536 ms of settle CPU a hero-hour against 1,596 dark. WHERE IT WENT: 17.5 ms of it one slow thing in each
 -- quote (the "is it an item yet" check scanned all of hr_items for every recipe; one set-based anti-join is 1.0 ms), the rest the number
 -- of quotes (two work-day reads, a Level and a band an open recipe, 129 jsonb appends). hr_trade_open_of reads each once. The set-based
--- read is __NEW_MS__ ms (new company) and __RICH_MS__ ms (every recipe open), and it is asked for, at most 30 times a minute an account, not
+-- read is 7.0 ms (new company) and 28.4 ms (every recipe open), and it is asked for, at most 30 times a minute an account, not
 -- built every settle. At 2,000 accounts opening the Work window 20 times a day: 40,000 reads, no row but the rate counter's.
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────

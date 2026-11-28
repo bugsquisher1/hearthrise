@@ -23,9 +23,9 @@
 //              dark as shipped, every good Plain, and the cascade lit in a rolled-back transaction: 09 4.11 row 6),
 //              hr_trade_band_rung is bandRung for every kind and band 0 to 12, hr_trade_work_stop is workStopMs over day states and times
 //   TJ-ORDER   the start's refusals in the spec's order, each moving nothing: bad_recipe, busy, rung_locked, band_locked, work_cap,
-//              count_cap, quote_changed, short_inputs; the chain ends lit (1079, the cut), and dark, not_open and no section
-//   TJ-BOTH    THE DONE LINE, BOTH DOORS: one hero starts a job from the Work window's quote (a real CharacterSession: one RPC, its answer
-//              taken as the envelope, no hr_load); then (a) VIEWED, the window's Collect at the job's end, and (b) CLOSED, nothing from the
+//              count_cap, quote_changed, short_inputs; the chain ends lit (1079, the cut), and dark, not_open, no section and no read
+//   TJ-BOTH    THE DONE LINE, BOTH DOORS: one hero starts a job from the Work window's quote (the read; a real CharacterSession: one RPC,
+//              its answer taken as the envelope, no hr_load); then (a) VIEWED, the window's Collect at the job's end, and (b) CLOSED, nothing from the
 //              browser and the server's sweep a while after the end: the same goods by quality, XP and work day on both, and both are
 //              settleJob on the stored seed. Twice: a whole-count Cook Shrimp, and a band 2 imbuement the day cuts short (work_cap, the
 //              rest refunded)
@@ -46,8 +46,18 @@
 //              ran to 20:00 collected after midnight, land the same goods viewed and closed, the section's end unmoved by the date
 //   TJ-BAND    a band opens on a depth record at that band or deeper (the designer's ruling): a band 3 record opens bands 0 to 3 (a band
 //              1 job starts, a band 2 quotes), a band 1 record leaves band 3 band_locked
+//   TJ-QUOTES  THE ONE READ (hr_trade_job_quotes, lane/bench-cut-quotes): every recipe that ships, its count what the hero's own bag and its
+//              account's Storage feed (core/trades.js's own fee, time and count), each row the start's decision on it; another account's
+//              read and another hero's bag reach none of it; 30 a minute an account; it writes nothing but its rate counter
+//   TJ-STALE   A STALE OR FORGED QUOTE NEVER SETS A PRICE: the fee moved under the window, a fee forged low or high, the inputs, the day,
+//              the Level, the band or the count gone since the read: each refused before anything moves, each with the row's fresh quote in
+//              the refusal (the read's own row, exactly), and the fresh quote's press is charged the server's fee to the coin
+//   TJ-LEAN    NO QUOTE IN THE SETTLE OR THE ENVELOPE (CLAUDE.md §6 rule 10): the section is { trades, job }; the envelope is the same bytes
+//              and the same calls with 129 recipes and with 329; a town settle and a hunt settle (the shipped engine, the browser closed)
+//              and every read of the engine's call no quote; nothing hr_engine, hr_tick or a section may run reaches one by name
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
-//   TJ-SURFACE anon reaches neither verb, no client reaches the settle, the sweep or the roller, and the seed never leaves the server
+//   TJ-SURFACE anon reaches neither verb nor the read, no client reaches the settle, the sweep, the gates or the roller, and the seed
+//              never leaves the server
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -67,7 +77,6 @@ const DAY_MS = 86400000;
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const { CharacterSession } = await mod('src/session/character-session.js');
-const { tradeJobsOf } = await mod('src/session/trade-sections.js');
 const { startTradeJob, endTradeJob } = await mod('src/session/trade-intents.js');
 const T = await mod('src/core/trades.js');
 const { mulberry32 } = await mod('src/core/rng.js');
@@ -76,6 +85,7 @@ const { imbueRecipe } = await mod('src/core/imbue.js');
 const { ITEMS } = await mod('src/data/items.js');
 const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
 const { one, q } = H;
+const { FIXTURES, measure } = await import('./per-player-cost.mjs');
 const idem = () => crypto.randomUUID();
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 400);
 const COLORS = '{"head": 13, "body": 5, "legs": 3, "feet": 0}';
@@ -107,6 +117,27 @@ const start = async (db, uid, recipe, count, fee, key = idem(), slot = 0) => {
 const end = async (db, uid, early, slot = 0) => { await clear(db); return as(db, uid, 'select public.hr_trade_job_end($1, $2, $3::uuid) as r', [slot, early, idem()]); };
 const quote = (db, uid, recipe, count, slot = 0) => one(db, 'select public.hr_trade_job_quote($1, $2, $3, $4)', [uid, slot, recipe, count]);
 const section = (db, uid, slot = 0) => one(db, 'select public.hr_trade_jobs_view($1, $2)', [uid, slot]);
+/* THE READ, as the client asks it; one recipe's row of it. */
+const quotes = async (db, uid, slot = 0, role = 'authenticated') => { await clear(db); return as(db, uid, 'select public.hr_trade_job_quotes($1) as r', [slot], role); };
+const rowOf = async (db, uid, recipe, slot = 0) => ((await quotes(db, uid, slot)).recipes || []).find((x) => x.id === recipe);
+const sorted = (o) => (o && typeof o === 'object' ? (Array.isArray(o) ? o.map(sorted) : Object.fromEntries(Object.keys(o).sort().map((k) => [k, sorted(o[k])]))) : o);
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+const record = (db, u, g, slot = 0) => db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, $3, $2, 1, 10) on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u, g, slot]);
+const setTrade = (db, u, trade, level) => db.query('insert into public.company_trade_xp as x (user_id, trade_id, xp) values ($1, $2, (select xp from public.hr_trade_xp where level = $3)) on conflict (user_id, trade_id) do update set xp = excluded.xp', [u, trade, level]);
+/* every recipe open and fed: Level 99, a record on every ground, a full Storage */
+async function openAll(db, u) {
+  await db.query("insert into public.company_trade_xp as x (user_id, trade_id, xp) select $1::uuid, t.trade, (select xp from public.hr_trade_xp where level = 99) from (select distinct trade from public.hr_trade_kinds) t on conflict (user_id, trade_id) do update set xp = excluded.xp", [u]);
+  await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [u]);
+  await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) on conflict (user_id, item_id) do update set qty = 5000', [u]);
+}
+/* what a press may move: the purse, the hero, its goods, its jobs, its ledger */
+const snapshot = async (db, u) => js5(await q(db, `select (select gold::text from public.account_wallet where user_id = $1) as purse,
+  (select jsonb_agg(to_jsonb(p) order by p.slot) from public.player_state p where p.user_id = $1) as st,
+  (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = $1) as bank,
+  (select jsonb_agg(jsonb_build_array(slot, item_id, qty) order by slot, item_id) from public.player_inventory where user_id = $1) as bag,
+  (select count(*) from public.trade_jobs where user_id = $1) as jobs, (select count(*) from public.player_ledger where user_id = $1) as ledger,
+  (select count(*) from public.player_intents where user_id = $1) as intents, (select jsonb_agg(to_jsonb(x) order by x.trade_id) from public.company_trade_xp x where x.user_id = $1) as xp`, [u]));
+const js5 = (v) => JSON.stringify(v);
 const openJob = async (db, uid, slot = 0) => (await q(db, 'select * from public.trade_jobs where user_id = $1 and slot = $2 and settled_at is null', [uid, slot]))[0] || null;
 const bank = async (db, uid, item) => Number((await one(db, 'select qty::text from public.account_bank where user_id = $1 and item_id = $2', [uid, item])) || 0);
 const stockOf = async (db, uid, item, qual) => Number((await one(db, 'select qty::text from public.company_stock where user_id = $1 and item_id = $2 and quality = $3', [uid, item, qual])) || 0);
@@ -294,7 +325,9 @@ const ARMS = {
     if ((await one(db, "select enabled::text from public.hr_flags where key = 'trade_jobs'")) !== 'true') p.push('the chain end leaves trade_jobs dark: the cut did not light it');
     await lit(db, false);
     const dark = await start(db, u, 'meal_b0', 1, 0);
-    if (!dark || dark.error !== 'not_open' || (await section(db, u)) !== null) p.push('dark: the start answered ' + js(dark) + ' and the section ' + js(await section(db, u)));
+    const darkRead = await quotes(db, u);
+    if (!dark || dark.error !== 'not_open' || (await section(db, u)) !== null || !darkRead || darkRead.error !== 'not_open' || darkRead.recipes) {
+      p.push('dark: the start answered ' + js(dark) + ', the section ' + js(await section(db, u)) + ' and the read ' + js(darkRead)); }
     await lit(db);
     const g0 = await purse(db, u);
     const ledger0 = Number(await one(db, 'select count(*)::text from public.player_ledger where user_id = $1', [u]));
@@ -340,12 +373,12 @@ const ARMS = {
       /* THE PRESS: the window's quote, one RPC, its answer the envelope */
       const c = viewedClient(db, u);
       await loadClient(db, c, u);
-      const row = (tradeJobsOf(c.cs) || { recipes: [] }).recipes.find((x) => x.id === plan.recipe);
-      if (!row || !row.quote || !row.quote.ok) { p.push(plan.name + ': the section offers ' + js(row)); continue; }
+      const row = ((await c.account.server.rpc('hr_trade_job_quotes', { p_slot: 0 })).body.recipes || []).find((x) => x.id === plan.recipe);
+      if (!row || !row.quote || !row.quote.ok) { p.push(plan.name + ': the read offers ' + js(row)); continue; }
       const calls0 = c.calls.length;
       const ans = await startTradeJob(c.account, c.cs, row.id, row.quote.count, row.quote.fee);
       if (!ans.ok || c.calls.slice(calls0).join() !== 'hr_trade_job_start') { p.push(plan.name + ': the start answered ' + js(ans) + ' with calls ' + c.calls.slice(calls0)); continue; }
-      const seen = tradeJobsOf(c.cs);
+      const seen = c.cs.read('trade_jobs');
       if (!seen || !seen.job || seen.job.recipe !== plan.recipe) p.push(plan.name + ': the answer\'s envelope shows ' + js(seen && seen.job));
       const job = await openJob(db, u);
       const endMs = await trueEnd(db, job);
@@ -355,7 +388,9 @@ const ARMS = {
       await pin(db, new Date(endMs).toISOString());
       const got = await endTradeJob(c.account, c.cs, false);
       const a = await landed(db, u, job);
-      const last = tradeJobsOf(c.cs) && tradeJobsOf(c.cs).last;
+      const shown = c.cs.read('trade_jobs');
+      const last = ((await quotes(db, u)).last || {}).result;
+      if (!shown || shown.job !== null) p.push(plan.name + ': after the Collect the envelope shows ' + js(shown && shown.job));
       await db.query('rollback to savepoint tj_door');
       /* (b) CLOSED: nothing from the browser; the server's sweep half an hour after the end */
       await pin(db, new Date(endMs + 30 * MIN).toISOString());
@@ -374,7 +409,7 @@ const ARMS = {
         p.push(plan.name + ': the day did not end it: ' + js(a));
       }
       if (!plan.used && a.end !== 'done') p.push(plan.name + ': ended ' + a.end);
-      if (!last || last.attempts !== want.attempts || last.plain !== want.plain) p.push(plan.name + ': the window\'s last job reads ' + js(last));
+      if (!last || last.attempts !== want.attempts || last.plain !== want.plain) p.push(plan.name + ': the read\'s last job is ' + js(last));
     }
     return p;
   },
@@ -661,6 +696,227 @@ const ARMS = {
     return p;
   },
 
+  async 'TJ-QUOTES'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const a = await makeHero(db);
+    await makeHero(db, a, 1);
+    const b = await makeHero(db);
+    for (const u of [a, b]) { await setPurse(db, u, 50000000); await db.query('delete from public.player_inventory where user_id = $1', [u]); }
+    await setTrade(db, a, 'cooking', 24);
+    await setTrade(db, a, 'mining', 12);
+    await record(db, a, await one(db, 'select hunt_id from public.hr_trade_ground_bands where band = 1 order by hunt_id limit 1'));
+    await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 23 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.band <= 1 on conflict (user_id, item_id) do update set qty = 23', [a]);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', 7)", [a]);
+    for (const item of Object.keys(RECIPES.find((x) => x.id === 'drink_b0').inputs)) await setBank(db, a, item, 0);   // one open recipe with nothing to feed it
+    await db.query("insert into public.company_stock (user_id, item_id, quality, qty) values ($1, 'cooked_shrimp', 1, 4)", [a]);
+    /* a job done and collected, so the read has a last one */
+    const s1 = await start(db, a, 'ore_b0', 2, Number((await quote(db, a, 'ore_b0', 2)).fee));
+    const e1 = s1 && s1.ok ? await end(db, a, true) : s1;
+    if (!e1 || e1.ok !== true) return ['a job for the last line could not be run: ' + js(e1)];
+    await freshDay(db, a);
+    const before = await snapshot(db, a);
+    const r = await quotes(db, a);
+    if (!r || r.ok !== true || r.at === undefined || msOf(r.until) !== msOf(DAY + 'T00:00:00Z') + DAY_MS) return ['the read answered ' + js(r)];
+    if (r.version !== Number((await q(db, 'select version::text as v from public.player_state where user_id = $1 and slot = 0', [a]))[0].v)) p.push('the read names version ' + js(r.version));
+    if (Object.keys(r).sort().join() !== 'at,last,ok,recipes,stock,until,version') p.push('the read answers ' + Object.keys(r).sort().join());
+    if (!r.last || r.last.recipe !== 'ore_b0' || r.last.result.end !== 'stop' || !same(r.stock, { cooked_shrimp: { fine: 4, master: 0 } })) p.push('the last job and the stock read ' + js([r.last, r.stock]));
+    if (JSON.stringify(r).includes('"seed"')) p.push('the read carries a seed');
+    /* every row against core/trades.js and the hero's own goods, and against the start's decision on it */
+    const want = [...RECIPES].filter((x) => CAT.kinds[x.kind].ships === 'v030').sort((x, y) => (x.trade < y.trade ? -1 : x.trade > y.trade ? 1 : x.band - y.band || (x.id < y.id ? -1 : 1)));
+    if (r.recipes.map((x) => x.id).join() !== want.map((x) => x.id).join()) p.push('the read lists ' + r.recipes.length + ' recipes, jobRecipes ' + want.length + ', or another order');
+    const held = Object.fromEntries((await q(db, 'select item_id, sum(qty)::int as n from (select item_id, qty from public.account_bank where user_id = $1 union all select item_id, qty from public.player_inventory where user_id = $1 and slot = 0) x group by 1', [a])).map((x) => [x.item_id, x.n]));
+    const w = await one(db, 'select public.hr_work_state($1, 0)', [a]);
+    const seen = { ok: 0, rung_locked: 0, band_locked: 0, short_inputs: 0 };
+    for (const x of r.recipes) {
+      const rec = RECIPES.find((y) => y.id === x.id); const k = CAT.kinds[rec.kind]; const qt = x.quote;
+      seen[qt.ok ? 'ok' : qt.error] = (seen[qt.ok ? 'ok' : qt.error] || 0) + 1;
+      if (qt.ok) {
+        const b1 = T.jobBound(k, rec.rung, qt.level, { count: 100000, elapsedMs: w.base_ms + w.extra_ms });
+        const feed = Math.min(b1.attempts, ...Object.entries(rec.inputs).map(([i, n]) => Math.floor((held[i] || 0) / n)));
+        const full = T.jobBound(k, rec.rung, qt.level, { count: feed, elapsedMs: 1e12 });
+        if (qt.count !== feed || qt.count_cap !== b1.attempts || qt.fee !== T.jobFee(k, rec.band, feed) || qt.spent_ms !== full.spentMs
+            || msOf(qt.ends_at) - msOf(r.at) !== full.spentMs) p.push(x.id + ' quotes ' + js(qt) + ', core/trades.js says ' + js([feed, b1.attempts, T.jobFee(k, rec.band, feed), full.spentMs]));
+      }
+      const d = await quote(db, a, x.id, qt.ok ? qt.count : null);
+      if (qt.ok ? !d.ok || d.fee !== qt.fee || d.ends_at !== qt.ends_at || d.level !== qt.level : qt.error === 'short_inputs' ? d.count_cap !== qt.count_cap : !same(d, qt)) p.push(x.id + ' quotes ' + js(qt) + ', the start decides ' + js(d));
+    }
+    if (!seen.ok || !seen.rung_locked || !seen.band_locked || !seen.short_inputs) p.push('CONTROL: the rows are not a mix of open, locked and short: ' + js(seen));
+    /* the hero's own bag, its account's Storage, nobody else's */
+    const meal = (x) => x.recipes.find((y) => y.id === 'meal_b0').quote;
+    const second = await quotes(db, a, 1);
+    const other = await quotes(db, b);
+    if (!meal(r).ok || meal(r).count !== 30 || !meal(second).ok || meal(second).count !== 23) p.push('Cook Shrimp feeds ' + js(meal(r)) + ' from 7 in the bag and 23 in Storage, ' + js(meal(second)) + ' for the hero beside it');
+    if (other.last !== null || !same(other.stock, {}) || meal(other).error !== 'short_inputs') p.push('another account reads ' + js([other.last, other.stock, meal(other)]));
+    if (await snapshot(db, a) !== before) p.push('the read moved something');
+    /* the refusals and the limit */
+    for (const [slot, code] of [[2, 'no_character'], [6, 'bad_slot'], [-1, 'bad_slot'], [null, 'bad_slot']]) {
+      const x = await quotes(db, a, slot);
+      if (!x || x.error !== code || x.recipes) p.push('slot ' + slot + ' answered ' + js(x) + ', want ' + code);
+    }
+    await clear(db);
+    const read = () => as(db, a, 'select public.hr_trade_job_quotes(0) as r', []);
+    let okN = 0;
+    for (let i = 0; i < 30; i++) if ((await read()).ok === true) okN++;
+    const over = await read();
+    const fresh = await as(db, b, 'select public.hr_trade_job_quotes(0) as r', []);
+    if (okN !== 30 || !over || over.error !== 'rate_limited' || over.recipes || fresh.ok !== true) p.push('thirty reads answered ' + okN + ', the next ' + js(over) + ', another account ' + js(fresh && fresh.ok));
+    return p;
+  },
+
+  async 'TJ-STALE'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await db.query('delete from public.player_inventory where user_id = $1', [u]);
+    await setBank(db, u, 'shrimp', 40);
+    const ore1 = RECIPES.find((x) => x.id === 'ore_b1');
+    const ground = await one(db, 'select hunt_id from public.hr_trade_ground_bands where band = 1 order by hunt_id limit 1');
+    const levers = async () => Number(await one(db, 'select job_fee_pm from public.hr_trade_levers'));
+    const base = await levers();
+    const setFee = (n) => db.query('update public.hr_trade_levers set job_fee_pm = $1', [n]);
+    /* THE PRESS of a quote the world has moved past: refused `code`, nothing moved, the read's own fresh row in the refusal */
+    const refused = async (what, recipe, count, fee, code, quoted = true) => {
+      const s0 = await snapshot(db, u);
+      const ans = await start(db, u, recipe, count, fee);
+      if (!ans || ans.ok !== false || ans.error !== code) { p.push(what + ' answered ' + js(ans && (ans.ok ? ans.job : ans)) + ', want ' + code); return null; }
+      if (await snapshot(db, u) !== s0) p.push(what + ' moved something');
+      const now = await rowOf(db, u, recipe);
+      if (quoted ? !same(ans.quote, now && now.quote) : ans.quote !== undefined) p.push(what + ': the refusal carries ' + js(ans.quote) + ', the read says ' + js(now && now.quote));
+      return ans.quote;
+    };
+    /* ...and the press of a quote the server has just answered: charged exactly that, to the coin */
+    const pays = async (what, recipe, qt) => {
+      const g0 = await purse(db, u);
+      const ans = await start(db, u, recipe, qt.count, qt.fee);
+      const job = await openJob(db, u);
+      if (!ans || ans.ok !== true || !job || await purse(db, u) !== g0 - qt.fee || Number(job.fee) !== qt.fee || job.count !== qt.count) {
+        p.push(what + ': the fresh quote ' + js(qt) + ' answered ' + js(ans && (ans.error || ans.job)) + ', the purse moved ' + (g0 - await purse(db, u))); return; }
+      const st = await end(db, u, true);
+      if (!st || st.ok !== true || await purse(db, u) !== g0) p.push(what + ': the stop answered ' + js(st && st.error));
+      await freshDay(db, u);
+    };
+    const meal = (await rowOf(db, u, 'meal_b0')).quote;
+    if (!meal.ok || meal.count !== 40 || !(meal.fee > 1)) return ['CONTROL: Cook Shrimp quotes ' + js(meal)];
+    /* (1) the fee moved under the window, up and down: what the player saw is charged, or nothing is */
+    for (const [w, n] of [['raised', base * 2], ['lowered', Math.floor(base / 2)]]) {
+      await setFee(n);
+      const fq = await refused('the fee ' + w + ' since the read', 'meal_b0', meal.count, meal.fee, 'quote_changed');
+      if (fq && (fq.fee === meal.fee || fq.count !== 40)) p.push('the fee ' + w + ': the fresh quote is ' + js(fq));
+      if (fq) await pays('the fee ' + w, 'meal_b0', fq);
+      await setFee(base);
+    }
+    /* (2) a fee no read answered: forged low, high, and another count's */
+    const one1 = Number((await quote(db, u, 'meal_b0', 1)).fee);
+    for (const fee of [0, 1, meal.fee - 1, meal.fee + 1, 1000000000000, one1]) await refused('a forged fee of ' + fee, 'meal_b0', meal.count, fee, 'quote_changed');
+    /* (3) the inputs, the count, the day, the Level and the band gone since the read */
+    await setBank(db, u, 'shrimp', 3);
+    const short = await refused('37 shrimp gone', 'meal_b0', meal.count, meal.fee, 'short_inputs');
+    if (short && (!short.ok || short.count !== 3)) p.push('37 shrimp gone: the fresh quote is ' + js(short));
+    if (short && short.ok) await pays('37 shrimp gone', 'meal_b0', short);
+    await setBank(db, u, 'shrimp', 0);
+    const none = await refused('every shrimp gone', 'meal_b0', meal.count, meal.fee, 'short_inputs');
+    if (none && none.error !== 'short_inputs') p.push('every shrimp gone: the fresh quote is ' + js(none));
+    await setBank(db, u, 'shrimp', 40);
+    await refused('one past the day', 'meal_b0', meal.count_cap + 1, T.jobFee(CAT.kinds.meal, 0, meal.count_cap + 1), 'count_cap');
+    await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, 8 * HOUR]);
+    const day = await refused('the day used since', 'meal_b0', meal.count, meal.fee, 'work_cap');
+    if (day && day.error !== 'work_cap') p.push('the day used: the fresh quote is ' + js(day));
+    await freshDay(db, u);
+    await setTrade(db, u, ore1.trade, ore1.R);
+    await record(db, u, ground);
+    const ore = (await rowOf(db, u, 'ore_b1')).quote;
+    if (!ore.ok) return [...p, 'CONTROL: Mine Iron Ore quotes ' + js(ore)];
+    await db.query('delete from public.hunt_density where user_id = $1', [u]);
+    await refused('the depth record gone', 'ore_b1', ore.count, ore.fee, 'band_locked');
+    await db.query('delete from public.company_trade_xp where user_id = $1', [u]);
+    await refused('the trade Level gone', 'ore_b1', ore.count, ore.fee, 'rung_locked');
+    /* (4) a Level gained since the read: the count and the fee the player saw are still the server's, so the press stands at them */
+    await setTrade(db, u, 'cooking', 60);
+    await pays('a Level gained since the read', 'meal_b0', meal);
+    /* (5) busy and a recipe that is none carry no quote: the envelope's re-read is their fix */
+    await refused('no such recipe', 'meal_b77', 1, 0, 'bad_recipe', false);
+    const go = await start(db, u, 'meal_b0', 5, Number((await quote(db, u, 'meal_b0', 5)).fee));
+    if (!go || go.ok !== true) p.push('a job to be busy with: ' + js(go));
+    await refused('a job already open', 'meal_b0', 5, Number((await quote(db, u, 'meal_b0', 5)).fee), 'busy', false);
+    return p;
+  },
+
+  async 'TJ-LEAN'(db) {
+    const p = [];
+    await lit(db);
+    const QUOTES = ['hr_trade_job_quotes', 'hr_trade_quotes_of', 'hr_trade_open_of', 'hr_trade_job_quote'];
+    /* the calls this transaction has made so far: the quotes', and every trade formula's */
+    const calls = async () => { const r = (await q(db, `select coalesce(sum(calls) filter (where funcname = any ($1::text[])), 0)::int as quotes,
+        coalesce(sum(calls) filter (where funcname like 'hr\\_trade\\_%'), 0)::int as trade from pg_stat_xact_user_functions where schemaname = 'public'`, [QUOTES]))[0];
+      return { quotes: Number(r.quotes), trade: Number(r.trade) }; };
+    const grow = () => db.query("insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs) select 'lean_' || n, kind, trade, band, rung, r_level, face, name, inputs from public.hr_trade_recipes, generate_series(1, 200) n where recipe = 'meal_b0'");
+    const tracked = async (fn) => { const a = await calls(); const r = await fn(); const b = await calls(); return { r, quotes: b.quotes - a.quotes, trade: b.trade - a.trade }; };
+    await db.query("set local track_functions = 'all'");
+    /* CONTROL: the counter sees the read */
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    const c = await tracked(() => quotes(db, u));
+    if (!c.r || c.r.ok !== true || !(c.quotes >= 3)) return ['CONTROL: the read made ' + c.quotes + ' counted quote calls: ' + js(c.r && c.r.ok)];
+    /* (1) THE ENVELOPE, for a new company, one with every recipe open, and one with a job running: { trades, job }, and every read the
+       engine and the client take of a hero: no quote called, and 200 recipes more change no byte and add no trade formula's call */
+    const READS = [['hr_state_of', 'select public.hr_state_of($1, 0)'], ['hr_load', 'select public.hr_load(0)'], ['hr_accrue_read', 'select public.hr_accrue_read($1, 0)'],
+      ['hr_tick_town_state', 'select public.hr_tick_town_state($1, 0)'], ['the section', 'select public.hr_trade_jobs_view($1, 0)']];
+    const askAs = async (sql) => { await clear(db); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [u]);
+      const r = await one(db, sql, sql.includes('$1') ? [u] : []); await db.query("select set_config('request.jwt.claim.sub', '', true)"); return r; };
+    for (const shape of ['a new company', 'every recipe open', 'a job running']) {
+      if (shape === 'every recipe open') await openAll(db, u);
+      if (shape === 'a job running') { const s1 = await start(db, u, 'meal_b0', 5, Number((await quote(db, u, 'meal_b0', 5)).fee)); if (!s1 || s1.ok !== true) { p.push('no job to read: ' + js(s1)); continue; } }
+      const env = await askAs('select public.hr_state_of($1, 0)');
+      const sec = env && env.trade_jobs;
+      if (!sec || Object.keys(sec).sort().join() !== 'job,trades' || (sec.job !== null) !== (shape === 'a job running')) p.push(shape + ': the envelope\'s section holds ' + js(sec && Object.keys(sec)) + ', job ' + js(sec && sec.job));
+      for (const [name, sql] of READS) {
+        await askAs(sql);   // its plans and first-touch calls
+        const a = await tracked(() => askAs(sql));
+        await db.query('savepoint tj_lean');
+        await grow();
+        const b = await tracked(() => askAs(sql));
+        await db.query('rollback to savepoint tj_lean');
+        if (a.quotes || b.quotes) p.push(shape + ': ' + name + ' calls a quote ' + Math.max(a.quotes, b.quotes) + ' times');
+        if (b.trade !== a.trade) p.push(shape + ': ' + name + ' makes ' + a.trade + ' trade calls with ' + RECIPES.length + ' recipes and ' + b.trade + ' with 200 more');
+        const strip = (x) => { const o = sorted(x); if (o && o.state) delete o.state.now; return JSON.stringify(o); };
+        if (name !== 'hr_load' && strip(a.r) !== strip(b.r)) p.push(shape + ': ' + name + ' grows with the recipes (' + strip(a.r).length + ' bytes, ' + strip(b.r).length + ')');
+      }
+    }
+    /* (2) THE SETTLE: the shipped engine through the world tick, the browser closed, on the town hero and the lone hunter of the cost
+       ratchet (tests/per-player-cost.mjs): no quote called, the same trade calls with 200 recipes more */
+    const M = await H.loadEdge(ROOT);
+    await db.query("select set_config('hr.test_now', '', true)");
+    for (const name of ['town_hour_bench', 'lone_L10_meadowbrook_thicket']) {
+      const seen = [];
+      for (const more of [false, true]) {
+        await db.query('savepoint tj_settle');
+        if (more) await grow();
+        const fx = await FIXTURES[name].build(db, M);
+        const a = await tracked(() => measure(db, M, fx, FIXTURES[name].door, null, FIXTURES[name].minSettles));
+        await db.query('rollback to savepoint tj_settle');
+        seen.push(a);
+        if (a.quotes) p.push(name + ': a settle calls a quote (' + a.quotes + ' calls in ' + js(a.r.statements_a_settle) + '-statement settles)');
+      }
+      if (seen[0].trade !== seen[1].trade) p.push(name + ': its settles make ' + seen[0].trade + ' trade calls with ' + RECIPES.length + ' recipes and ' + seen[1].trade + ' with 200 more');
+    }
+    /* (3) BY NAME: everything the engine or the tick may run, and every section of the envelope, with what they call in turn: no quote */
+    const fns = await q(db, `select p.proname::text as n, string_agg(p.prosrc, E'\\n') as src,
+        bool_or(has_function_privilege('hr_engine', p.oid, 'execute') or has_function_privilege('hr_tick', p.oid, 'execute')) as engine
+      from pg_proc p where p.pronamespace = 'public'::regnamespace group by 1`);
+    const src = new Map(fns.map((x) => [x.n, String(x.src).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' ')]));
+    const roots = [...fns.filter((x) => x.engine).map((x) => x.n), 'hr_state_of', 'hr_load', 'hr_state_sections_of', 'hr_tick_town_state', 'hr_accrue_read', 'hr_trade_jobs_sweep',
+      ...(await q(db, 'select fn from public.hr_state_sections')).map((x) => String(x.fn))];
+    const from = new Map(roots.map((r) => [r, null])); const todo = [...from.keys()];
+    while (todo.length) { const n = todo.pop(); for (const m of (src.get(n) || '').matchAll(/\b(hr_[a-z0-9_]+)\b/g)) if (src.has(m[1]) && !from.has(m[1])) { from.set(m[1], n); todo.push(m[1]); } }
+    if (from.size < 100 || !from.has('hr_apply')) p.push('CONTROL: the walk reached ' + from.size + ' functions');
+    for (const bad of QUOTES) if (from.has(bad)) { const path = [bad]; while (from.get(path[0])) path.unshift(from.get(path[0])); p.push('a settle or envelope path reaches a quote: ' + path.join(' > ')); }
+    return p;
+  },
+
   async 'TJ-KEY'(db) {
     const p = [];
     await lit(db);
@@ -698,12 +954,14 @@ const ARMS = {
     if (!s || s.ok !== true || 'seed' in (s.job || {}) || JSON.stringify((s.envelope || {}).trade_jobs || {}).includes('"seed"')) p.push('the start\'s answer carries the seed: ' + js(s && s.job));
     const sec = await section(db, u);
     if (!sec || JSON.stringify(sec).includes('"seed"') || !sec.job) p.push('the section carries the seed or no job: ' + js(sec && sec.job));
-    for (const [w, sql] of [['anon start', "select public.hr_trade_job_start(0, 'meal_b0', 1, 0, gen_random_uuid())"], ['anon end', 'select public.hr_trade_job_end(0, false, gen_random_uuid())']]) {
+    for (const [w, sql] of [['anon start', "select public.hr_trade_job_start(0, 'meal_b0', 1, 0, gen_random_uuid())"], ['anon end', 'select public.hr_trade_job_end(0, false, gen_random_uuid())'], ['anon read', 'select public.hr_trade_job_quotes(0)']]) {
       const r = await as(db, u, sql, [], 'anon');
       if (!r || !r.thrown || !/permission denied/.test(r.thrown)) p.push(w + ' reached the server: ' + js(r));
     }
     for (const [w, sql] of [['a client settle', 'select public.hr_trade_job_close($1, 0, now(), true)'], ['a client sweep', 'select public.hr_trade_jobs_sweep(5)'],
-      ['a client roll', "select public.hr_trade_roll('meal', 1, 1, false, 0, 1000, 5, 3600000, 1)"], ['a client quote', "select public.hr_trade_job_quote($1, 0, 'meal_b0', 1)"]]) {
+      ['a client roll', "select public.hr_trade_roll('meal', 1, 1, false, 0, 1000, 5, 3600000, 1)"], ['a client quote', "select public.hr_trade_job_quote($1, 0, 'meal_b0', 1)"],
+      ['a client list of any account', 'select public.hr_trade_quotes_of($1, 0, null)'], ['a client gate', 'select count(*) from public.hr_trade_open_of($1, 0, null)'],
+      ['a client section of any account', 'select public.hr_trade_jobs_view($1, 0)']]) {
       const r = await as(db, u, sql, sql.includes('$1') ? [u] : [], 'authenticated');
       if (!r || !r.thrown || !/permission denied/.test(r.thrown)) p.push(w + ' reached the server: ' + js(r));
     }
@@ -749,8 +1007,46 @@ const MUTANTS = [
     find: 'return coalesce(p_band, -1) = 0 or exists', repl: 'return true or exists' },
   { arm: 'TJ-ORDER', name: 'the fee is never re-quoted', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
     find: 'if v_fee <> p_fee then', repl: 'if false then' },
-  { arm: 'TJ-ORDER', name: 'the trade Level never gates', fn: 'public.hr_trade_job_quote(uuid,integer,text,integer)',
-    find: 'if v_lv < r.r_level then', repl: 'if false then' },
+  { arm: 'TJ-ORDER', name: 'the trade Level never gates', fn: 'public.hr_trade_open_of(uuid,integer,text)',
+    find: 'when l.lv0 < r.r_level then', repl: 'when false then' },
+  { arm: 'TJ-QUOTES', name: 'the read is not limited', fn: 'public.hr_trade_job_quotes(integer)',
+    find: 'if not public.hr_rate_ok(', repl: 'if false and not public.hr_rate_ok(' },
+  { arm: 'TJ-QUOTES', name: 'every account\'s Storage feeds the count', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'left join public.account_bank b on b.user_id = p_user and b.item_id = e.key', repl: 'left join (select item_id, sum(qty) as qty from public.account_bank group by 1) b on b.item_id = e.key' },
+  { arm: 'TJ-QUOTES', name: 'every hero\'s bag feeds the count', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'left join public.player_inventory i on i.user_id = p_user and i.slot = p_slot and i.item_id = e.key', repl: 'left join (select item_id, sum(qty) as qty from public.player_inventory where user_id = p_user group by 1) i on i.item_id = e.key' },
+  { arm: 'TJ-QUOTES', name: 'the last job is anyone\'s', fn: 'public.hr_trade_job_quotes(integer)',
+    find: 'where t.user_id = v_uid and t.slot = p_slot and t.settled_at is not null', repl: 'where t.settled_at is not null' },
+  { arm: 'TJ-QUOTES', name: 'the stock is everyone\'s', fn: 'public.hr_trade_job_quotes(integer)',
+    find: 'from public.company_stock where user_id = v_uid group by item_id', repl: 'from public.company_stock group by item_id' },
+  { arm: 'TJ-QUOTES', name: 'the list prices one set more than it quotes', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: "'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int)", repl: "'fee', public.hr_trade_job_fee(r.kind, r.band, n.n::int + 1)" },
+  { arm: 'TJ-QUOTES', name: 'the list opens a band the start refuses', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'case when g.refusal is not null then g.refusal', repl: "case when g.refusal is not null and g.refusal->>'error' <> 'band_locked' then g.refusal" },
+  { arm: 'TJ-STALE', name: 'THE START CHARGES THE FEE THE CLIENT SENT', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "v_fee := (v_q->>'fee')::bigint;", repl: 'v_fee := p_fee;' },
+  { arm: 'TJ-STALE', name: 'a stale fee above the server\'s is charged at the server\'s, not refused', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: 'if v_fee <> p_fee then', repl: 'if v_fee > p_fee then' },
+  { arm: 'TJ-STALE', name: 'a stale fee below the server\'s is charged the server\'s unseen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: 'if v_fee <> p_fee then', repl: 'if v_fee < p_fee then' },
+  { arm: 'TJ-STALE', name: 'quote_changed keeps the old row on screen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "'error', 'quote_changed', 'fee', v_fee, 'count', p_count))\n      || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote'); end if;",
+    repl: "'error', 'quote_changed', 'fee', v_fee, 'count', p_count)); end if;" },
+  { arm: 'TJ-STALE', name: 'a refused gate keeps the old row on screen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "return public.hr_note_rejection(c_verb, p_slot, v_q) || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote'); end if;",
+    repl: 'return public.hr_note_rejection(c_verb, p_slot, v_q); end if;' },
+  { arm: 'TJ-STALE', name: 'short_inputs keeps the old row on screen', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "\n        || jsonb_build_object('quote', public.hr_trade_quotes_of(v_uid, p_slot, p_recipe)->0->'quote');", repl: ';' },
+  { arm: 'TJ-LEAN', name: 'THE SECTION QUOTES EVERY RECIPE AGAIN', fn: 'public.hr_trade_jobs_view(uuid,integer)',
+    find: "    'job', v_job);", repl: "    'job', v_job, 'recipes', public.hr_trade_quotes_of(p_user, p_slot, null));" },
+  { arm: 'TJ-LEAN', name: 'the section prices every recipe under another name, its keys unchanged', fn: 'public.hr_trade_jobs_view(uuid,integer)',
+    find: "    'job', v_job);", repl: "    'job', (select case when max(public.hr_trade_job_fee(r.kind, r.band, 1)) >= 0 then v_job end from public.hr_trade_recipes r));" },
+  { arm: 'TJ-LEAN', name: 'the section lists the recipes, unpriced', fn: 'public.hr_trade_jobs_view(uuid,integer)',
+    find: "    'job', v_job);", repl: "    'job', v_job, 'names', (select jsonb_agg(r.name) from public.hr_trade_recipes r));" },
+  { arm: 'TJ-LEAN', name: 'the town settle\'s read quotes a recipe', fn: 'public.hr_tick_town_state(uuid,integer)',
+    find: "  return v_m || jsonb_build_object(\n", repl: "  perform public.hr_trade_job_quote(p_user, v_st.slot, 'meal_b0', null);\n  return v_m || jsonb_build_object(\n" },
+  { arm: 'TJ-LEAN', name: 'an envelope read reaches a quote only for a hero at a bench', fn: 'public.hr_bench_run_view(uuid,integer)',
+    find: 'begin\n', repl: "begin\n  if exists (select 1 from public.player_state x where x.user_id = p_user and x.slot = p_slot and x.active_kind = 'nothing_yet') then perform public.hr_trade_quotes_of(p_user, p_slot, null); end if;\n" },
   { arm: 'TJ-BOTH', name: 'the settle rolls to its own instant, not the job\'s end', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'v_ms := floor(extract(epoch from (v_at - j.started_at)) * 1000)::bigint;', repl: 'v_ms := floor(extract(epoch from (p_at - j.started_at)) * 1000)::bigint;' },
   { arm: 'TJ-STOP', name: 'a stop lands the whole job', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',

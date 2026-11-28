@@ -47,10 +47,10 @@ const bid = (id) => vendorPriceOf(ITEMS, id);
    10-31 pace for the Kitchen, 31 h for the Forge and the Workshop (the priority board's 2026-11-01 bench table). */
 const BENCH_ROOMS = Object.freeze({ kitchen: 40000, forge: 75000, workshop: 75000, library: 60000 });
 
-export function check() {
+export function check(only = null) {
   const fails = [];
   const seen = { 'W-STEP': 0, 'W-ROOM': 0, 'W-RUNE': 0 };
-  const cat = tradeCatalogue(), jobs = jobRecipes(cat);
+  const cat = tradeCatalogue(), jobs = jobRecipes(cat).filter((r) => !only || only(r));
   const madeBy = new Map(jobs.map((r) => [r.face, r]));
   /* what one hero's hour of the whole chain pays at the shop, gold */
   const rate = (r) => (bid(r.face) * 1e6) / cat.kinds[r.kind].workUh;
@@ -110,6 +110,10 @@ function mutate() {
   const rung = (room, i, gold) => { const c = ROOM_RUNGS[room][i].cost; const was = c.gold; try { c.gold = gold; } catch { /* frozen below */ } return () => { c.gold = was; }; };
   run('the Forge back at 800 g', 'W-BENCH', () => rung('forge', 0, 800));
   run('a Kitchen rung cheaper than the one below it', 'W-BENCH', () => rung('kitchen', 2, 50000));
+  /* an arm with nothing in front of it is red, each on its own floor */
+  for (const [arm, gone] of [['W-STEP', (r) => r.trade !== 'smithing'], ['W-ROOM', (r) => r.trade !== 'cooking'], ['W-RUNE', (r) => r.trade !== 'runecutting']]) {
+    results.push([arm + ' judges nothing (its trade left the jobs)', check(gone).some((f) => f.startsWith(arm + ' judged '))]);
+  }
   let bad = 0;
   for (const [name, hit] of results) { console.log(`  ${hit ? 'CAUGHT ' : 'MISSED '} ${name}`); if (!hit) bad++; }
   const after = check();

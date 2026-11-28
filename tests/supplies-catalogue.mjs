@@ -397,10 +397,6 @@ function selftest() {
     ['B1', 'a shop supply that is also an item', (d) => { withBasic(d, 'salted_shrimp', { id: 'cooked_trout' }); }],
     /* BASIC_AMMO_PREMIUM is 1 since the spell-release balance (designer 2026-10-23): a store shot at its partner's book (4 g) holds, under it is red. */
     ['B1', 'a shop arrow under the crafted arrow book value per shot', (d) => { withBasic(d, 'plain_mithril_arrows', { price: 3 }); }],
-    ...['earth', 'water', 'fire', 'ice', 'poison', 'rupture'].map((family, i) => ['B1', `a free ${family} rune behind its store row`, (d) => {
-      const id = ['chalked', 'scored', 'etched', 'carved', 'graven'][i % 5] + '_' + family + '_rune';
-      d.items = { ...d.items, [id]: { ...d.items[id], ammoPerShot: 0 } };
-    }]),
     ['B2', 'a crafted arrow with no shop version', (d) => { d.basics = d.basics.filter((b) => b.id !== 'plain_dawnpoint_arrows'); }],
     ['B5', 'Iron Arrows with no store row again (live 10-23: the Ranger hunted on with no basic)', (d) => { d.basics = d.basics.filter((b) => b.id !== 'plain_iron_arrows'); }],
     ['B5', 'a food listed as needing no store row while one stands behind it', (d) => { d.noPartner = { ...d.noPartner, cooked_trout: 'a stale reason that is long enough' }; }],
@@ -422,6 +418,10 @@ function selftest() {
     ['M1', 'a drink batch that vends over 5x its crop', (d) => { d.drinks = { ...d.drinks, turnip_juice: { ...d.drinks.turnip_juice, v: 100 } }; }],
     ['M1', 'a drink no Cooking job makes', (d) => { d.drinkJobs = d.drinkJobs.filter((r) => r.output !== 'pumpkin_cider'); }],
     ['L1', 'the food cooldown back at 1 s', (d) => { d.consumable = Object.freeze({ ...CONSUMABLE_RULES, laneMs: 1000 }); }],
+    ...['earth', 'water', 'fire', 'ice', 'poison', 'rupture'].map((family, i) => ['B1', `a free ${family} rune behind its store row`, (d) => {
+      const id = ['chalked', 'scored', 'etched', 'carved', 'graven'][i % 5] + '_' + family + '_rune';
+      d.items = { ...d.items, [id]: { ...d.items[id], ammoPerShot: 0 } };
+    }]),
     ['R1', 'a target-mode table left unfrozen', (d) => { d.targets = { ...TARGET_MODES }; }],
     ['R2', 'the default hero eats only under 30%', (d) => { d.consumable = Object.freeze({ ...CONSUMABLE_RULES, foodBelowPct: 30 }); }],
     ['R2', 'a hunt stops for lack of stock by default', (d) => { d.onEmpty = { ...ON_EMPTY, default: 'end' }; }],

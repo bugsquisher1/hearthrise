@@ -26,12 +26,11 @@
 //   An `update public.hr_items` that writes `value` in a shape this parser does
 //   not understand FAILS CLOSED (exit 2) rather than being skipped.
 //
-// THE CRAFT LOOP (W0 Security follow-up, 2026-10-10). A recipe whose inputs can
-// ALL be bought for gold is a second buy -> craft -> sell loop: its output's
-// vendor bid (x outputQty) must not exceed MARGIN x the gold cost of buying its
-// inputs at the cheapest shop unit price. Security's mutant — a 200g Steel Bar
-// offer, a +100 loop through the platebody — stayed green before this arm (the
-// mutant now plants cheap copper into the whetstone grind; platebodies are gone).
+// THE CRAFT LOOP RETIRED (lane/bench-cut-data-guards, 2026-11-28; W0 Security follow-up of 2026-10-10). It judged the bench
+// recipes whose inputs can ALL be bought for gold, and had no subject on the set the cut branched from (0 of 22 offers sell an
+// input: MEASURED at 8840e85c87) and none on the jobs (0 of 129). It passed on nothing. The buy -> make -> sell loop it was
+// for is the JOB LOOP's, which prices each input at the CHEAPER of its vendor sale and its shop price: its mutant (Security's
+// cheap bars, M5) is planted there now, and the JOB LOOP has a floor (MIN_JOB_GOODS).
 //
 // THE JOB LOOP (lane/job-goods-vendor, 2026-11-27; HANDOFFS kit-bands-2-3 item
 // 5). Every good a town job makes (src/core/trades.js jobRecipes: every band,
@@ -54,8 +53,6 @@ import { writeFileSync, unlinkSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const { GOLD_OFFERS, VENDOR_RAW_RATE, SHOP_BUYBACK_RATE, SHOP_UNIT_PRICE } = CAT;
 import { ITEMS } from '../src/data/items.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
-import { recipeInputs } from '../src/core/artisan.js';
 import { SHOP_LISTED_OFFER_IDS } from '../src/data/supply-basics.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { tradeCatalogue, jobRecipes, valueAt, bandStep } from '../src/core/trades.js';
@@ -187,18 +184,6 @@ export function findArbitrage({ offers = GOLD_OFFERS, items = ITEMS, sqlVal, ven
   return { bad, priced, total: Object.keys(offers).length };
 }
 
-/* KNOWN CRAFT LOOPS — found by this arm the day it landed (W0, 2026-10-10), held
-   at their MEASURED numbers and SHRINK-ONLY. Blank Runes are sold 20 for 140g,
-   and binding them returns 100% (air) to 107-118% (earth) of the gold spent at
-   book value: the Runecrafting first rungs are a tiny faucet. Owner: lane w0e
-   (Runecrafting from level 1 / ammo rework) with the Game Designer's values.
-   A row whose loop GROWS (vendor or cost moves) fails; a row that is no longer
-   a loop fails as stale until deleted; anything not listed fails outright. */
-/* EMPTY since the b570 bundle: w0e moved Runecrafting onto mined rune essence,
-   so no blank-rune offer feeds a bind and all three loops closed (paid down
-   where the rework landed). */
-const KNOWN_CRAFT_LOOPS = Object.freeze({});
-
 /** Cheapest gold price of ONE unit of each item, over single-item gold offers. */
 function unitPrices(offers) {
   const unit = Object.create(null);
@@ -210,47 +195,6 @@ function unitPrices(offers) {
     if (!(g.id in unit) || each < unit[g.id]) unit[g.id] = each;
   }
   return unit;
-}
-
-/** Pure: every recipe whose inputs are all shop-buyable and whose output sells
-    for more than MARGIN x the inputs' gold cost. */
-export function findCraftArbitrage({ offers = GOLD_OFFERS, items = ITEMS, recipes = ARTISAN_RECIPES, sqlVal, vendorPriceOf = CAT.vendorPriceOf }) {
-  const unit = unitPrices(offers);
-  const bad = []; let buyable = 0;
-  for (const skill of Object.keys(recipes)) {
-    for (const rcp of recipes[skill] || []) {
-      if (!rcp || !rcp.output) continue;
-      const inp = recipeInputs(rcp);
-      const ids = Object.keys(inp);
-      if (!ids.length || !ids.every((id) => id in unit)) continue;
-      buyable++;
-      const cost = ids.reduce((t, id) => t + inp[id] * unit[id], 0);
-      const qty = Math.max(1, Number(rcp.outputQty) || 1);
-      const sell = qty * Math.max(vendorPriceOf(items, rcp.output), sqlBid(sqlVal, items, rcp.output));
-      if (sell > MARGIN * cost) bad.push({ recipe: rcp.id, output: rcp.output, cost, vendor: sell });
-    }
-  }
-  return { bad, buyable };
-}
-
-/** Splits the craft findings against KNOWN_CRAFT_LOOPS. */
-export function judgeCraft({ bad }, known = KNOWN_CRAFT_LOOPS) {
-  const fails = [], held = [];
-  for (const b of bad) {
-    const k = Object.prototype.hasOwnProperty.call(known, b.recipe) ? known[b.recipe] : null;
-    if (k && b.vendor <= k.vendor && b.cost >= k.cost) held.push(b);
-    else fails.push(`craft loop ${b.recipe} -> ${b.output}: vendor ${b.vendor}g > ${MARGIN} × inputs ${b.cost}g bought for gold`
-      + (k ? ` (GREW past the held ${k.vendor}g/${k.cost}g)` : ''));
-  }
-  for (const id of Object.keys(known)) if (!bad.some((b) => b.recipe === id)) fails.push(`stale KNOWN_CRAFT_LOOPS row ${id} — no longer a loop, delete it`);
-  return { fails, held };
-}
-
-function reportCraft(found) {
-  const { fails, held } = judgeCraft(found);
-  for (const f of fails) console.log(`  ✗ ${f}`);
-  console.log(`vendor-shop-arbitrage: ${found.buyable} recipe(s) with every input shop-buyable, ${fails.length} craft-loop violation(s), ${held.length} known loop(s) held (w0e)`);
-  return fails.length ? 1 : 0;
 }
 
 /* THE JOB LOOP's bound, computed HERE: floorShare from the lever (src/data/trades.js), V from the one value formula (src/core/trades.js
@@ -356,24 +300,18 @@ update public.hr_items set value = value * 2 where item_id = '${item}';
     fails.push('M4 unparsed hr_items.value UPDATE: accepted silently');
   } catch (e) { if (!(e instanceof HarnessError)) throw e; }
 
-  // M5 — Security's mutant, re-planted on a recipe that still exists: the
-  //      original (a 200g Steel Bar offer opening buy-bars -> forge platebody ->
-  //      vendor) left with crafted gear in the 2026-10-14 demolition. Cheap
-  //      copper bar + copper ore offers open buy -> grind copper whetstones ->
-  //      vendor. The craft arm must name the recipe.
-  const cleanCraft = findCraftArbitrage({ sqlVal });
-  if (judgeCraft(cleanCraft).fails.length) fails.push(`craft control: tree is not clean (${judgeCraft(cleanCraft).fails.join('; ')})`);
-  const mutOffers = Object.assign(Object.create(null), GOLD_OFFERS, {
-    'equip.__mut_copper_bar': { id: 'equip.__mut_copper_bar', gold: 1, grant: [{ id: 'copper_bar', amount: 1 }] },
-    'equip.__mut_copper_ore': { id: 'equip.__mut_copper_ore', gold: 1, grant: [{ id: 'copper_ore', amount: 1 }] } });
-  const m5 = findCraftArbitrage({ offers: mutOffers, sqlVal });
-  if (!judgeCraft(m5).fails.some((f) => / -> copper_whetstone:/.test(f))) fails.push('M5 cheap copper offers (whetstone loop): not caught');
-  // M6 — a held loop that GROWS must go red (and a held one that did not, stays held).
-  //      No real loop is held any more, so the row and the finding are planted.
-  const heldRow = { __mut_loop: { vendor: 40, cost: 40 } };
-  const grew = judgeCraft({ bad: [{ recipe: '__mut_loop', output: 'x', cost: 40, vendor: 60 }] }, heldRow);
-  const same = judgeCraft({ bad: [{ recipe: '__mut_loop', output: 'x', cost: 40, vendor: 40 }] }, heldRow);
-  if (!grew.fails.some((f) => /GREW/.test(f)) || same.fails.length || same.held.length !== 1) fails.push('M6 a held loop grew: not caught');
+  // M5 — Security's mutant (the retired CRAFT LOOP's): the counter sells a job's inputs cheap, so buy -> make -> sell pays. Planted on a
+  //      one-input job and on a two-input job; the JOB LOOP must name each.
+  const cheap = (...ids) => Object.assign(Object.create(null), GOLD_OFFERS, Object.fromEntries(ids.map((id) => ['equip.__mut_' + id,
+    { id: 'equip.__mut_' + id, gold: 1, grant: [{ id, amount: 1 }] }])));
+  for (const [job, ids] of [['bar_b3', ['mithril_ore']], ['arrow_b2', ['steel_arrowheads', 'willow_plank']]]) {
+    const r = findJobArbitrage({ offers: cheap(...ids) });
+    if (!r.bad.some((b) => b.recipe === job)) fails.push(`M5 the counter sells ${ids.join(' and ')} at 1 g (${job} pays over its inputs): not caught`);
+  }
+  // M6 — a loop over nothing is a harness error, never a pass: no job, and one good under the floor.
+  for (const goods of [0, MIN_JOB_GOODS - 1]) {
+    try { reportJob({ bad: [], goods, recipes: goods }); fails.push(`M6 ${goods} job goods: passed on nothing`); } catch (e) { if (!(e instanceof HarnessError)) throw e; }
+  }
 
   // M7 — an UPSERT's `on conflict (item_id) ... where (a,b) is distinct from (c,d)`
   //      must not be read as rows (it was: exit 2), and its VALUES row must land.
@@ -420,7 +358,7 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
 try {
   process.exitCode = process.argv.includes('--selftest')
     ? await selftest()
-    : (() => { const sv = sqlItemValues(); return report(findArbitrage({ sqlVal: sv })) | reportCraft(findCraftArbitrage({ sqlVal: sv })) | reportJob(findJobArbitrage()); })();
+    : report(findArbitrage({ sqlVal: sqlItemValues() })) | reportJob(findJobArbitrage());
 } catch (e) {
   console.error(`vendor-shop-arbitrage: HARNESS ${e instanceof HarnessError ? '' : 'CRASH '}${e.message}`);
   process.exitCode = 2;

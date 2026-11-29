@@ -22,6 +22,18 @@
 /** A step's limit, in frames the page has drawn: 10 s of a page at 60 a second. */
 const FRAMES = 600;
 
+/** A step's second limit, a storm's: 200 beats of Node's own 100 ms clock (20 s). A beat adds at most 100 ms, so a stopped machine spends
+ *  one beat, while a page whose frames crawl (or whose main thread never yields: page.evaluate has no timeout) spends them all and the step
+ *  ends with its name, never a hang. */
+export const BEATS = 200;
+export class StepBound extends Error {}
+export function bounded(work, what, beats = BEATS) {
+  let tick;
+  const out = new Promise((_, no) => { let n = 0; tick = setInterval(() => { if (++n >= beats) no(new StepBound('STEP BOUND: ' + what + ' did not end in ' + beats + ' beats (' + beats / 10 + ' s of Node clock)')); }, 100); });
+  return Promise.race([Promise.resolve(work), out]).finally(() => clearInterval(tick));
+}
+const soft = (work, what, miss) => bounded(work, what).catch((e) => { if (!(e instanceof StepBound)) throw e; console.error(e.message); return miss; });
+
 /** Count the page's asks of the server from its first line: in flight until the body is read (src/session/server.js reads every one). */
 export const watchAsks = (page) => page.addInitScript(() => {
   const asks = window.__hrAsks = { open: 0 };
@@ -40,20 +52,21 @@ export const watchAsks = (page) => page.addInitScript(() => {
   };
 });
 
-export const frames = (page, n = 2) => page.evaluate(async (k) => { for (let i = 0; i < k; i++) await new Promise((ok) => requestAnimationFrame(ok)); }, n);
+export const frames = (page, n = 2) => bounded(page.evaluate(async (k) => { for (let i = 0; i < k; i++) await new Promise((ok) => requestAnimationFrame(ok)); }, n), n + ' frames');
 
-export const settled = (page) => page.evaluate(async (limit) => {
+export const settled = (page) => soft(page.evaluate(async (limit) => {
   for (let i = 0, quiet = 0; i < limit; i++) {
     await new Promise((ok) => requestAnimationFrame(ok));
     quiet = window.__hrAsks.open === 0 ? quiet + 1 : 0;
     if (quiet > 2) return true;
   }
   return false;
-}, FRAMES);
+}, FRAMES), 'settled', false);
 
 /** `fn` is a page function, as page.waitForFunction takes one; `limit` in frames. */
-export async function until(page, fn, arg = null, limit = FRAMES) {
-  for (let i = 0; i < limit; i++) {
+export const until = (page, fn, arg = null, limit = FRAMES) => { const gone = { over: false }; return soft(untilFrames(page, fn, arg, limit, gone), 'until', false).finally(() => { gone.over = true; }); };
+async function untilFrames(page, fn, arg, limit, gone) {
+  for (let i = 0; i < limit && !gone.over; i++) {
     if (await page.evaluate(fn, arg)) return true;
     await frames(page, 1);
   }
@@ -61,7 +74,7 @@ export async function until(page, fn, arg = null, limit = FRAMES) {
 }
 
 export async function pressStill(page, sel, limit = FRAMES) {
-  const at = await page.evaluate(async ([s, n]) => {
+  const at = await soft(page.evaluate(async ([s, n]) => {
     const seen = [];
     let last = null, why = 'it is not on the page';
     for (let i = 0; i < n; i++) {
@@ -79,7 +92,7 @@ export async function pressStill(page, sel, limit = FRAMES) {
       why = hit ? 'a press there hits ' + (hit.id ? '#' + hit.id : hit.tagName.toLowerCase() + (hit.getAttribute('class') ? '.' + hit.getAttribute('class').trim().split(/\s+/).join('.') : '')) : 'it is off the screen';
     }
     return { why, seen: seen.slice(-4) };
-  }, [sel, limit]);
+  }, [sel, limit]), 'pressStill ' + sel, { why: 'the step bound ran out (' + BEATS / 10 + ' s of Node clock)', seen: [] });
   if (at.why) return at.why + (at.why === 'it never stands still' ? ' (' + at.seen.join(' | ') + ')' : '');
   await page.mouse.click(at.x, at.y);
   return null;

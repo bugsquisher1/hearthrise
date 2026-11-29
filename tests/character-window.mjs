@@ -79,7 +79,7 @@ import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verd
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
-import { frames, until } from './_page-steps.mjs';
+import { frames, until, bounded, StepBound } from './_page-steps.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { barWindows } from './_bar.mjs';
 
@@ -116,7 +116,7 @@ function scripted(o) {
     const h = s.held[name] = {};
     h.let = new Promise((ok) => { h.open = ok; });
     h.arrive = () => { h.here = true; };
-    const arrived = async (page) => { for (let i = 0; i < 600 && !h.here; i++) await frames(page, 1); return !!h.here; };
+    const arrived = (page) => { const gone = { over: false }; return bounded((async () => { for (let i = 0; i < 600 && !h.here && !gone.over; i++) await frames(page, 1); return !!h.here; })(), 'hold(' + name + ').arrived').catch((e) => { if (!(e instanceof StepBound)) throw e; console.error(e.message); return !!h.here; }).finally(() => { gone.over = true; }); };
     return { arrived, go: (how) => { if (s.held[name] === h) delete s.held[name]; h.open(how); } };
   };
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */

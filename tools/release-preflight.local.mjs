@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { PROOF_FLAG, unwrapGate, guardFileOf, guardSources, touchedBy } from './lib/guard-deps.mjs';
-import { LONG, ordered, planFor, runAll, theDiff, verdict } from './preflight.local.mjs';
+import { LONG, ordered, planFor, pushSays, pushVerdictOf, runAll, theDiff, verdict } from './preflight.local.mjs';
 import { nightlyHealth } from './lib/nightly-health.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -196,6 +196,7 @@ async function main(argv) {
   const more = touchedPlan(text, touched, new Set([...pinned, ...cheap.map((r) => r.cmd), ...plan.left.map((l) => l.cmd)]));
   console.log(`release-preflight: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)} (${base}); ${pins.run.length} pins, ${cheap.length} cheap, ${more.length} touched; budget ${budgetS / 60} min`);
   if (d.dirty) console.log('release-preflight: UNCOMMITTED changes here; GitHub judges the commit, not this tree');
+  for (const l of pushSays(pushVerdictOf(text, d)).lines) console.log(`release-preflight: ${l}`);
   if (argv.includes('--list')) {
     for (const [part, list] of [['pin', pins.run], ['cheap', cheap], ['touched', more]]) for (const r of list) console.log(`  ${part.padEnd(7)} ${r.cmd}   (${r.why})`);
     return 0;

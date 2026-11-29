@@ -242,7 +242,7 @@ export function parseMutants(block) {
  * @returns {{ all: true, why: string } | { all: false, keep: Set<string>, why: Map<string,string> }}
  */
 export function scopeMutants({ guard, root, changed, base = null, tip = null, headSource, baseSource, sources, companion = {}, rules, strict, helperText }) {
-  if (!Array.isArray(changed)) return { all: true, why: 'no gate scope — the full sweep' };
+  if (!Array.isArray(changed)) return { all: true, why: 'no gate scope (a full run, or a step the gate re-proves in full)' };
   let headText = headSource;
   if (headText === undefined && tip) {
     try { headText = execFileSync('git', ['show', `${tip}:${guard}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1e8 }); } catch { return { all: true, why: `${guard} is not readable at ${tip}` }; }

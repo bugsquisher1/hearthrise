@@ -56,10 +56,18 @@ export const REGISTERED = [
 /* A PUSH CONTROLS WHAT IT PROVES (lane r-release-gate, 2026-11-04). This is the half of a mutation proof nobody ran, so it belongs
    to the proof: 11.7 of db-replay-7's 18.5 min on a run that proved nothing (41327717372), the slowest plain step
    in the workflow. It asks tools/mutant-gate.mjs for this job's plan: a guard the plan does not select has its real
-   proof skipped too, and the nightly controls every guard. A plan that cannot say is every control. */
+   proof skipped too, and the nightly controls every guard. A plan that cannot say is every control.
+   A STEP THAT MOVED IS CONTROLLED TOO (2026-11-28). The plan re-proves a moved step's proof in full, so its control runs beside it,
+   whichever job that step and this one are in (plan.reprove.guards); and when this file or its own step is what moved, every guard
+   is. Before, a release red on its control went green on the push that moved this step to a job with a green of its own. */
+const OWN = 'tests/mutant-control.mjs';
 export function scopedControls(list, plan) {
   if (!plan || plan.full || !plan.selected || typeof plan.selected !== 'object') return list;
-  return list.filter(([f]) => Object.hasOwn(plan.selected, f));
+  if (plan.proved) return [];
+  const moved = plan.reprove && plan.reprove.guards;
+  if (!Array.isArray(moved)) return list;
+  if (moved.includes(OWN) || Object.hasOwn(plan.selected, OWN)) return list;
+  return list.filter(([f]) => Object.hasOwn(plan.selected, f) || moved.includes(f));
 }
 
 /* HOW MANY CONTROLS AT ONCE. Each control is a full PGlite chain replay. Four of
@@ -152,7 +160,12 @@ async function selftest() {
   const { decideMode } = await import('../tools/mutant-gate.mjs');
   for (const [name, got, want] of [
     ['no plan controls every guard', scoped(null), 'tests/a.mjs,tests/b.mjs'],
-    ['a plan selecting one guard controls that guard', scoped({ full: false, selected: { 'tests/b.mjs': 'x' } }), 'tests/b.mjs'],
+    ['a plan selecting one guard controls that guard', scoped({ full: false, selected: { 'tests/b.mjs': 'x' }, reprove: { guards: [] } }), 'tests/b.mjs'],
+    ['a plan selecting none, with one guard\'s step moved, controls that guard', scoped({ full: false, selected: {}, reprove: { guards: ['tests/b.mjs'] } }), 'tests/b.mjs'],
+    ['a plan whose moved step is the control\'s own controls every guard', scoped({ full: false, selected: {}, reprove: { guards: [OWN] } }), 'tests/a.mjs,tests/b.mjs'],
+    ['a plan that selects the control itself controls every guard', scoped({ full: false, selected: { [OWN]: 'changed' }, reprove: { guards: [] } }), 'tests/a.mjs,tests/b.mjs'],
+    ['a plan that selects and moves nothing controls nothing', scoped({ full: false, selected: {}, reprove: { guards: [] } }), ''],
+    ['a plan that does not say what moved controls every guard', scoped({ full: false, selected: { 'tests/b.mjs': 'x' } }), 'tests/a.mjs,tests/b.mjs'],
     ['a plan selecting nothing controls nothing (main, a proved commit)', scoped({ full: false, proved: { id: 1 }, selected: {} }), ''],
     ['a full plan (the nightly) controls every guard', scoped({ full: true, selected: {} }), 'tests/a.mjs,tests/b.mjs'],
     ['a plan with no selection controls every guard', scoped({ full: false }), 'tests/a.mjs,tests/b.mjs'],

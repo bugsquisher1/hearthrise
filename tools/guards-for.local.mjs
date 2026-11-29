@@ -24,7 +24,7 @@
 // a release proves of the lane's diff: preflight --proofs --as-release, which reads the switch from smoke.yml and filters the
 // diff with mutant-gate.mjs's releaseScope (one rule, three callers), and names every touched proof it left to the nightly.
 // --proofs is the old full run. --remote hands the same plan to GitHub: a workflow_dispatch rehearsal of the lane's own range
-// (its base's merge base..HEAD), which the gate scopes by the same switch: never wider than a release.
+// (its base's merge base..HEAD), which the gate plans as a release push of that range: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -100,7 +100,8 @@ export function remoteRefusal({ branch, head, remoteSha, base }) {
   return null;
 }
 
-/** gh's argv for the dispatch: a rehearsal of the lane's own range (tools/mutant-gate.mjs decideMode), never the full sweep. Pure. */
+/** gh's argv for the dispatch: a rehearsal of the lane's own range (tools/mutant-gate.mjs decideMode), never rehearse_range=full. The
+    range is planned as its push would be: one that changes the gate, or the workflow beyond its steps, is the full sweep there too. Pure. */
 export const dispatchArgs = (branch, base, head) => ['workflow', 'run', 'smoke.yml', '--ref', branch, '-f', `rehearse_range=${base}..${head}`];
 
 /** The run that dispatch started: a workflow_dispatch of smoke.yml on this head that was not listed before it. Pure. */
@@ -168,7 +169,7 @@ function remote(base) {
   if (!run) { console.error(`guards-for --remote: dispatched, but no run for ${head.slice(0, 9)} was listed after 90 s: "${GH}" run list --workflow smoke.yml --branch ${branch}`); return 3; }
   const id = run.databaseId;
   console.log(`guards-for --remote: run ${id}  ${run.url || ''}`.trimEnd());
-  console.log('  the plain guards of every job + the proofs a release would run for this diff; mutant-gate logs "a rehearsal of <base>..<head>"');
+  console.log('  the plain guards of every job + the proofs a release would run for this diff (every proof, when the diff changes the gate or the workflow beyond its steps); mutant-gate logs "a rehearsal of <base>..<head>"');
   console.log(`  wait for it:  "${GH}" run watch ${id} --exit-status --compact --interval 60`);
   console.log(`  a red:        "${GH}" run view ${id} --log-failed`);
   return 0;
@@ -232,7 +233,7 @@ function selftest() {
       [/not on origin/.test(refuse({ remoteSha: null }) || '') && /push first/.test(refuse({ remoteSha: sha('d') }) || ''), '--remote refuses a branch not pushed, or pushed behind HEAD'],
       [['main', 'next', 'release/v0.2.144', 'set/v0.2.144', 'HEAD'].every((b) => refuse({ branch: b })), '--remote refuses main, next, a release, a set and a detached HEAD'],
       [refuse({ base: H }) && refuse({ base: null }), '--remote refuses an empty or missing base'],
-      [dis.join(' ') === `workflow run smoke.yml --ref lane/c-x -f rehearse_range=${sha('a')}..${H}`, 'the dispatch is a rehearsal of the lane\'s own range on its own ref (never the full sweep)'],
+      [dis.join(' ') === `workflow run smoke.yml --ref lane/c-x -f rehearse_range=${sha('a')}..${H}`, 'the dispatch is a rehearsal of the lane\'s own range on its own ref (never rehearse_range=full)'],
       [impl.pickRun(runs, { head: H, before: new Set(['1']) })?.databaseId === 3 && impl.pickRun(runs, { head: H, before: new Set(['1', '3']) }) === null,
         'the run found is the new dispatch of this head, never an older one or a push'],
     ];
@@ -266,7 +267,7 @@ function selftest() {
     ['the line\'s oldest is read as the commit before', { ...real, firstWithout: (chain, holds) => (chain.length && !holds(chain[chain.length - 1]) ? chain[chain.length - 1] : null) }],
     ['an unpushed branch is dispatched', { ...real, remoteRefusal: (o) => remoteRefusal({ ...o, remoteSha: o.head }) }],
     ['a release branch is dispatched', { ...real, remoteRefusal: (o) => (/^release\//.test(o.branch) ? null : remoteRefusal(o)) }],
-    ['the dispatch is the full sweep', { ...real, dispatchArgs: (b) => ['workflow', 'run', 'smoke.yml', '--ref', b] }],
+    ['the dispatch is the full sweep whatever the diff', { ...real, dispatchArgs: (b) => ['workflow', 'run', 'smoke.yml', '--ref', b] }],
     ['an older run is reported', { ...real, pickRun: (r, o) => pickRun(r, { ...o, before: new Set() }) }],
   ]) {
     const missed = checks(impl).every(([c]) => c);

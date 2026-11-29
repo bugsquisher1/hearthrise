@@ -19,6 +19,10 @@
 // next push it is measured from that commit. A job that went red has no such commit and
 // keeps the release's whole diff.
 //
+// NOTHING GITHUB ANSWERS IS TAKEN ON THE QUERY'S WORD (2026-11-28). A green is a base only when its row says it is: this workflow
+// file, this branch, this repository and not a fork, a push, finished (BRANCH_RULES), and the job's row says the same run and commit
+// and success. A row that says otherwise makes the whole answer unreadable, and the job runs every proof.
+//
 // A FULL GREEN IS A SWEEP (2026-11-04). A job the last nightly did not prove ran every proof
 // on EVERY push until the next nightly, even after it had gone green in full: v0.2.84
 // (41697486160) ran 14 jobs in full for that reason alone, and nightlies are late, dropped (none
@@ -31,8 +35,9 @@
 // NIGHTLY ONLY (Tyler 2026-11-19, architecture audit row 6; HR_RELEASE_PROOFS in smoke.yml). A release or next push
 // proves only the guards whose own side moved (tests/, tools/, .github/); everything else is proved by the nightly
 // sweep. So the sweep must have seen the code the release builds on: a sweep whose commit does not cover the release's
-// base (sweepCovers) or that cannot be read BLOCKS the release (tools/mutant-gate.mjs --nightly-gate) instead of
-// putting every job in full, and the 48 h staleness no longer applies. A job the sweep left red, or never ran, still
+// base (sweepCovers) or that cannot be read BLOCKS the release (tools/mutant-gate.mjs --nightly-gate). One that cannot be
+// read, or none, still puts every job in full (2026-11-28: a failed read is never good news); only the 48 h staleness
+// no longer puts jobs in full. A job the sweep left red, or never ran, still
 // runs every proof it holds on the push, so the release that carries the fix is red until the fix holds.
 //
 // GitHub is read through one child process so the gate can stay synchronous, the token
@@ -43,6 +48,9 @@ import { spawnSync } from 'node:child_process';
 export const STALE_MS = 48 * 3600 * 1000;
 export const WORKFLOW = '.github/workflows/smoke.yml';
 const LOOKBACK = 6;
+/* A branch's runs read in one call, newest first: the greens are looked for in the last LOOKBACK finished pushes, the rest are the
+   commits pushed since (lastGreenRun's `later`). */
+const BRANCH_RUNS = 50;
 /* Runs read for a full green, newest first. Most jobs stop at the first: the token's 1000 calls an hour are shared by every job. */
 const FULL_LOOKBACK = 8;
 const GET =`const u = process.env.HR_GATE_URL, t = process.env.HR_GATE_TOKEN;
@@ -138,18 +146,51 @@ export function readProved(env, get = githubReader(env)) {
   return provedBy(runs, { sha: env.GITHUB_SHA, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY });
 }
 
+/* Every status and conclusion GitHub gives a run. A run whose jobs reached a verdict ended one of JOBS_JUDGED ways: one that timed out
+   or was cancelled may still hold a job that finished green before that. */
+const LIVE = new Set(['queued', 'in_progress', 'waiting', 'requested', 'pending']);
+const JOBS_JUDGED = new Set(['success', 'failure', 'cancelled', 'timed_out']);
+const NEVER_JUDGED = new Set(['skipped', 'neutral', 'stale', 'action_required', 'startup_failure']);
+/** What a row of a branch's runs must say, one rule each; a row that does not is an answer to some other question. */
+export const BRANCH_RULES = Object.freeze([
+  ['this workflow file', (r) => r.path === WORKFLOW],
+  ['this branch', (r, c) => !!c.ref && r.head_branch === c.ref],
+  ['this repository, not a fork', (r, c) => !!c.repo && r.repository?.full_name === c.repo && r.head_repository?.full_name === c.repo],
+  ['a commit', (r) => /^[0-9a-f]{40}$/.test(r.head_sha)],
+  ['a run id', (r) => Number.isInteger(r.id)],
+  ['when it was created', (r) => Number.isFinite(Date.parse(r.created_at))],
+  ['a status, and a conclusion once it is over', (r) => LIVE.has(r.status) || (r.status === 'completed' && (JOBS_JUDGED.has(r.conclusion) || NEVER_JUDGED.has(r.conclusion)))],
+]);
+
 /**
- * The newest earlier run of this branch whose job was green at a commit `usable` accepts:
- * { id, sha }, or null. `get` is GitHub's answer, injectable for the selftest.
+ * This branch's history for one job: { green, later, whole }. `green` is the newest earlier push whose job went green at a commit
+ * `isAncestor` says HEAD is built on ({ id, sha }, or null: looked for in the last LOOKBACK finished pushes). `later` is every
+ * commit pushed or dispatched here since it (every one listed, when there is none), newest first, this run's own apart. With no
+ * `isAncestor` no green is looked for (a release started by hand). `whole`, with no green: the list goes back to the branch's first run. A row that breaks a BRANCH_RULES, or a job row that is another
+ * run's, throws. `get` is GitHub's answer, injectable for the selftest.
  */
-export function lastGreenRun({ job, ref, own, usable, get }) {
-  const runs = get(`/actions/workflows/smoke.yml/runs?branch=${encodeURIComponent(ref)}&event=push&status=completed&per_page=${LOOKBACK}`).workflow_runs || [];
-  for (const run of runs) {
-    if (String(run.id) === String(own)) continue;
-    const jobs = get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || [];
-    if (jobs.some((j) => j.name === job && j.conclusion === 'success') && usable(run.head_sha)) return { id: run.id, sha: run.head_sha };
+export function lastGreenRun({ job, ref, own, repo, isAncestor, get }, rules = BRANCH_RULES) {
+  const rows = get(`/actions/workflows/smoke.yml/runs?branch=${encodeURIComponent(ref)}&per_page=${BRANCH_RUNS}`).workflow_runs;
+  if (!Array.isArray(rows)) throw new Error('GitHub listed no runs of this branch');
+  /* a fork's pull request from a branch of this name is listed too; it is nobody's push, and no row of ours */
+  const runs = rows.filter((r) => r.event === 'push' || r.event === 'workflow_dispatch');
+  for (const r of runs) {
+    const broken = rules.find(([, ok]) => !ok(r, { ref, repo }));
+    if (broken) throw new Error(`GitHub answered a run that is not ${broken[0]} (run ${r.id})`);
   }
-  return null;
+  runs.sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at));
+  const others = runs.filter((r) => String(r.id) !== String(own));
+  /* a run that never judged a job (a workflow file GitHub refused, a skipped run) can have seen no red */
+  const shas = (list) => list.filter((r) => !NEVER_JUDGED.has(r.conclusion)).map((r) => r.head_sha);
+  const pushes = isAncestor ? others.filter((r) => r.event === 'push' && r.status === 'completed').slice(0, LOOKBACK) : [];
+  for (const run of pushes.filter((r) => JOBS_JUDGED.has(r.conclusion))) {
+    const mine = (get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || []).filter((j) => j.name === job);
+    if (mine.length > 1) throw new Error(`GitHub answered ${mine.length} jobs named ${job} in run ${run.id}`);
+    for (const j of mine) if (j.run_id !== run.id || j.head_sha !== run.head_sha) throw new Error(`GitHub answered another run's job for run ${run.id}`);
+    if (!mine.some((j) => j.status === 'completed' && j.conclusion === 'success') || !isAncestor(run.head_sha)) continue;
+    return { green: { id: run.id, sha: run.head_sha }, later: shas(others.slice(0, others.indexOf(run))) };
+  }
+  return { green: null, later: shas(others), whole: rows.length < BRANCH_RUNS };
 }
 
 /**
@@ -166,16 +207,19 @@ export function fullSince(nightly, job) {
  * The newest finished result of this job on a release or next push created after `since`, if green:
  * { id, sha, at, branch }, or null. A red there means no proof, whatever came before it; a cancelled run
  * says nothing either way. Main's push is no proof: it may have skipped its proofs on a release
- * run's say-so. `get` is GitHub's answer, injectable for the selftest.
+ * run's say-so. `get` is GitHub's answer, injectable for the selftest. It counts a green as a sweep only because historyPolicy puts
+ * the job in full on every push from `since` until one is green in full, under every HR_RELEASE_PROOFS value (an unreadable or
+ * missing sweep included): a policy that leaves such a job scoped breaks it.
  */
-export function lastFullGreen({ job, since, own, get }) {
+export function lastFullGreen({ job, since, own, repo, get }) {
   if (!since) return null;
   const q = `/actions/workflows/smoke.yml/runs?event=push&status=completed&created=${encodeURIComponent(`>${since}`)}&per_page=${FULL_LOOKBACK * 2}`;
   const runs = (get(q).workflow_runs || [])
     .filter((r) => (/^release\//.test(r.head_branch) || r.head_branch === 'next') && String(r.id) !== String(own) && Date.parse(r.created_at) > Date.parse(since))
+    .filter((r) => r.event === 'push' && r.status === 'completed' && BRANCH_RULES.every(([, ok]) => ok(r, { ref: r.head_branch, repo })))
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, FULL_LOOKBACK);
   for (const run of runs) {
-    const seen = (get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || []).find((j) => j.name === job);
+    const seen = (get(`/actions/runs/${run.id}/jobs?per_page=100&filter=latest`).jobs || []).find((j) => j.name === job && j.run_id === run.id && j.head_sha === run.head_sha);
     if (seen?.conclusion === 'success') return { id: run.id, sha: run.head_sha, at: run.created_at, branch: run.head_branch };
     if (seen?.conclusion === 'failure') return null;
   }
@@ -201,11 +245,10 @@ export function sweepCovers({ base, sweepSha, isAncestor, filesBetween }) {
 export const githubReader = (env) => (path) => ghGet(path, env);
 
 /**
- * Everything the policy reads. HR_GATE_HISTORY (JSON) stands in for GitHub in the selftest.
+ * Everything the policy reads. No environment variable stands in for GitHub: a push could set it (tools/mutant-gate.mjs TEST_HOOKS).
  * A failed read never counts as good news: { nightlyError } goes full; no proof goes unproved.
  */
 export function readHistory(env, get = githubReader(env)) {
-  if (env.HR_GATE_HISTORY) return JSON.parse(env.HR_GATE_HISTORY);
   const out = { nightly: null, nightlyError: null, proved: null, fullGreen: null };
   try { out.nightly = readNightly(get); } catch (e) { out.nightlyError = e.message; }
   if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') {
@@ -215,7 +258,7 @@ export function readHistory(env, get = githubReader(env)) {
   if (env.GITHUB_EVENT_NAME === 'push' && out.nightly && !out.proved
     && !(out.nightly.jobs?.[env.GITHUB_JOB] === 'success' && Date.now() - Date.parse(out.nightly.at) <= STALE_MS)) {
     try {
-      out.fullGreen = lastFullGreen({ job: env.GITHUB_JOB, since: fullSince(out.nightly, env.GITHUB_JOB), own: env.GITHUB_RUN_ID, get });
+      out.fullGreen = lastFullGreen({ job: env.GITHUB_JOB, since: fullSince(out.nightly, env.GITHUB_JOB), own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get });
     } catch { /* no proof: the job stays full */ }
   }
   return out;
@@ -224,10 +267,12 @@ export function readHistory(env, get = githubReader(env)) {
 /** { full, why } | { proved } | { sweptBy } | {} — what the history does to this job's plan. Pure. */
 export function historyPolicy(history, { job, event, ref, now, nightlyOnly = false }) {
   if (event === 'push' && ref === 'main' && history.proved) return { proved: history.proved };
-  /* nightly-only: an unreadable, missing or stale sweep blocks the release in its own step (--nightly-gate), never by full jobs */
-  if (history.nightlyError) return nightlyOnly ? {} : { full: true, why: `the last nightly could not be read (${history.nightlyError}) — fail safe` };
+  /* A failed read never counts as good news, under EVERY HR_RELEASE_PROOFS value: an unreadable or missing sweep puts the job in full
+     (and --nightly-gate blocks a nightly-only release too). A job left scoped here would go green scoped, and lastFullGreen would read
+     that green back as a sweep of the job. Only nightly-only's 48 h staleness is the gate step's alone. */
+  if (history.nightlyError) return { full: true, why: `the last nightly could not be read (${history.nightlyError}) — fail safe` };
   const n = history.nightly;
-  if (!n) return nightlyOnly ? {} : { full: true, why: 'no nightly sweep on record — fail safe' };
+  if (!n) return { full: true, why: 'no nightly sweep on record — fail safe' };
   const seen = n.jobs?.[job];
   const stale = !nightlyOnly && !(now - Date.parse(n.at) <= STALE_MS);
   if (!stale && seen === 'success') return {};

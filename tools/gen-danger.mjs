@@ -41,7 +41,7 @@ const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const ppm = (x, what) => { const v = Math.round(x * 1e6); if (Math.abs(v - x * 1e6) > 1e-6 || v < 0) throw new Error('gen-danger: ' + what + ' ' + x + ' is not a whole ppm'); return v; };
 /* the Levels the SQL twins are pinned at (the self-check) */
-export const PIN_LEVELS = Object.freeze([1, 9, 40, 60, 75, 300, 1000]);
+export const PIN_LEVELS = Object.freeze([1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000]);
 
 async function load(root) {
   const v = sourceQuery(root);
@@ -68,14 +68,18 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
   /* THE HOURS A LEVEL TAKES (core-model.js LEVEL_HOURS): ceiling x L^2 / ((L + half) x (L + early)), three whole levers (half at least 1, or
      the curve never levels off; early may be 0) */
   const LH = model.LEVEL_HOURS || {};
-  for (const k of ['ceiling', 'half', 'early']) if (!Number.isSafeInteger(LH[k]) || LH[k] < (k === 'early' ? 0 : 1)) throw new Error('gen-danger: LEVEL_HOURS.' + k + ' ' + LH[k] + ' is not a positive whole number');
+  /* firstS (lane/early-pace): the seconds Level 1 takes on the first Levels' doubling ramp, at least 1; pauseAt: the Level the doubling pauses
+     at (the company's), at least 2 (the power is L - 2 from it on) */
+  for (const k of ['ceiling', 'half', 'early', 'firstS', 'pauseAt']) if (!Number.isSafeInteger(LH[k]) || LH[k] < (k === 'early' ? 0 : k === 'pauseAt' ? 2 : 1)) throw new Error('gen-danger: LEVEL_HOURS.' + k + ' ' + LH[k] + ' is not a positive whole number' + (k === 'pauseAt' ? ' of 2 or more' : ''));
+  /* past RAMP_TOP the ramp must be far over the ceiling, so the formula alone is the true smaller (every twin stops comparing there) */
+  if (!Number.isSafeInteger(model.RAMP_TOP) || !(LH.firstS * 2 ** (model.RAMP_TOP - 1) / 3600 > LH.ceiling)) throw new Error('gen-danger: RAMP_TOP ' + model.RAMP_TOP + ' stops the first Levels ramp under the ceiling');
   const rules = {
     step_max: DANGER.stepMax, pull_max: DANGER.pullMax, respawn_ms: DANGER.respawnMs, start_margin: DANGER.startMargin,
     climb_max: CLIMB.climbMax, clean_run: CLIMB.cleanRun, regroup_ms: tuning.HUNT_TUNING.regroupMs, power_step_ppm: ppm(DANGER.powerStep, 'powerStep'),
     pay_step_xp_ppm: ppm(PAY.payStepXp, 'payStepXp'), pay_step_coin_ppm: ppm(wage.WAGE.payStepCoin, 'payStepCoin'), gap_max: PAY.gapMax,
-    ref_kills_head: PAY.refKillsHead, hours_ceiling: LH.ceiling, hours_half: LH.half, hours_early: LH.early, default_risk: data.DEFAULT_RISK,
+    ref_kills_head: PAY.refKillsHead, hours_ceiling: LH.ceiling, hours_half: LH.half, hours_early: LH.early, hours_first_s: LH.firstS, hours_pause_at: LH.pauseAt, ramp_top: model.RAMP_TOP, default_risk: data.DEFAULT_RISK,
   };
-  for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early']) {
+  for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
   const ground = [];
@@ -186,6 +190,8 @@ create table if not exists public.hr_danger_rules (
   hours_ceiling     int not null check (hours_ceiling >= 1),
   hours_half        int not null check (hours_half >= 1),
   hours_early       int not null check (hours_early >= 0),
+  hours_first_s     int not null check (hours_first_s >= 1),
+  hours_pause_at    int not null check (hours_pause_at >= 2),
   default_risk      text not null check (default_risk ~ '^[a-z0-9_]{1,64}$')
 );
 alter table public.hr_danger_rules add column if not exists default_risk text;
@@ -201,6 +207,10 @@ end $mig$;
 alter table public.hr_danger_rules add column if not exists hours_ceiling int check (hours_ceiling >= 1);
 alter table public.hr_danger_rules add column if not exists hours_half int check (hours_half >= 1);
 alter table public.hr_danger_rules add column if not exists hours_early int check (hours_early >= 0);
+-- THE FIRST LEVELS DOUBLE (lane/early-pace, 2026-11-29): core-model.js LEVEL_HOURS.firstS, made if missing.
+alter table public.hr_danger_rules add column if not exists hours_first_s int check (hours_first_s >= 1);
+-- THE HAND-OFF (lane/early-pace, 2026-11-29): core-model.js LEVEL_HOURS.pauseAt, the Level the doubling pauses at, made if missing.
+alter table public.hr_danger_rules add column if not exists hours_pause_at int check (hours_pause_at >= 2);
 create table if not exists public.hr_danger_stances (
   risk        text primary key check (risk ~ '^[a-z0-9_]{1,64}$'),
   rank        int  not null unique check (rank >= 0),
@@ -226,9 +236,9 @@ comment on table public.hr_danger_grounds is '${OUT_NAME}: the grounds the Dange
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
-  pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, default_risk) values
+  pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk) values
   (true, ${R.step_max}, ${R.pull_max}, ${R.respawn_ms}, ${R.start_margin}, ${R.climb_max}, ${R.clean_run}, ${R.regroup_ms}, ${R.power_step_ppm}, ${R.pay_step_xp_ppm},
-   ${R.pay_step_coin_ppm}, ${R.gap_max}, ${R.ref_kills_head}, ${R.hours_ceiling}, ${R.hours_half}, ${R.hours_early}, '${R.default_risk}');
+   ${R.pay_step_coin_ppm}, ${R.gap_max}, ${R.ref_kills_head}, ${R.hours_ceiling}, ${R.hours_half}, ${R.hours_early}, ${R.hours_first_s}, ${R.hours_pause_at}, '${R.default_risk}');
 delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death) values
 ${stanceValues};
@@ -241,9 +251,15 @@ create or replace function public.hr_danger_hours_for(p_level int)
 returns numeric language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (${OUT_NAME}): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)).
+  -- DANGER-SCALE (${OUT_NAME}): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
+  -- Level ${R.ramp_top} (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
+  -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
+  if v_l <= ${R.ramp_top} then
+    return least(r.hours_ceiling * v_l * v_l / ((v_l + r.hours_half) * (v_l + r.hours_early)),
+                 r.hours_first_s * power(2::numeric, v_l - (case when v_l >= r.hours_pause_at then 2 else 1 end)) / 3600);
+  end if;
   return r.hours_ceiling * v_l * v_l / ((v_l + r.hours_half) * (v_l + r.hours_early));
 end $fn$;
 create or replace function public.hr_danger_level_xp_max(p_level int)
@@ -285,7 +301,7 @@ begin
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
-  if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null)) then
+  if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null or hours_first_s is null or hours_pause_at is null)) then
     raise exception 'VERIFY(a): the hours formula has a missing lever'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_danger_rules', 'select') or has_table_privilege(g.r, 'public.hr_danger_stances', 'select')
@@ -331,14 +347,14 @@ async function selftest() {
   tryRows('a pay step no whole ppm', (d) => ({ PAY: { ...d.PAY, payStepXp: 0.0070001 } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
   /* the hours formula's levers (core-model.js LEVEL_HOURS): a half of 0 never levels off, a fraction has no whole twin */
-  for (const [k, v] of [['half', 0], ['ceiling', 19.5], ['early', -1]]) {
+  for (const [k, v] of [['half', 0], ['ceiling', 19.5], ['early', -1], ['firstS', 0], ['pauseAt', 1]]) {
     try { rowsOf({ ...base, model: { ...base.model, LEVEL_HOURS: { ...base.model.LEVEL_HOURS, [k]: v } } }); bites.push('an hours lever ' + k + ' ' + v + ': NOT refused'); } catch { /* refused */ }
   }
   /* the twin's pin is the engine's: a hand edit of the file's pins or the data is caught by --check, and the SQL twin by its self-check */
   const sql = buildSql(rowsOf(base));
   if (!/VERIFY\(c\)/.test(sql) || !/hr_danger_level_xp_max/.test(sql)) bites.push('the twins are not pinned');
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-danger --selftest: 18 refusals bite, a staged ground stays out');
+  console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out');
 }
 
 if (isMain(import.meta.url)) {

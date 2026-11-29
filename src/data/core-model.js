@@ -108,17 +108,33 @@ export const LEVEL_CURVE = Object.freeze({
      · 200 1,683 h (about five and a half months: Level 200 is a big deal) · 400 4,600 h (fifteen months) · 1,000 14,930 h
    tests/hunt-core/danger.mjs pins the engine to this function; tests/level-curve.mjs C7 holds a Steady four at its held
    depth to it on the real engine. */
-export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6 });
-/** The hunted hours Level `level` takes (to `level` + 1), on the levers `k`. */
+/* THE FIRST LEVELS DOUBLE (lane/early-pace, 2026-11-29; LEVEL_PACE.early, 02 package 8). Levels 1-4 are played alone on the Mill Cellar,
+   before the company arrives at Level 5; on the formula alone a new player met Level 5 after 0.8-1.3 hunted hours. Two levers:
+     firstS   36  the seconds Level 1 takes at the table's rate; each Level after takes twice the one before, until the formula is quicker
+     pauseAt  5   the company's Level (early.level, the Cellar's end) takes what the Level before it took, then the doubling goes on. It is
+                  the first Level on the Thicket, which opens a fresh hero at step 0 under its reference: doubled, it played 3.2x Level 4
+   MEASURED (tests/early-pace.mjs): Level 5 at 0.31 h, no Level cheaper than the one before, from Level 6 none over twice. Level 10 moves
+   4.2 -> 2.3 table hours (C8a); from Level 9 on, the formula's. The combat skills follow it (SKILL_CURVE).
+   hours(L) = min(formula, firstS x 2^(L-1) / 3600), the power L-2 from pauseAt on; past Level 40 the ramp is never the smaller. */
+export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 36, pauseAt: 5 });
+/** The ramp's reach: past it the ramp is far over any ceiling, so the formula alone answers (every runtime agrees). */
+export const RAMP_TOP = 40;
+/** The hunted hours Level `level` takes (to `level` + 1), on the levers `k` (no firstS: the formula alone). */
 export function levelHoursOf(level, k = LEVEL_HOURS) {
   const L = Number.isInteger(level) && level >= 1 ? level : 1;
-  return (k.ceiling * L * L) / ((L + k.half) * (L + k.early));
+  const f = (k.ceiling * L * L) / ((L + k.half) * (L + k.early));
+  if (!Number.isInteger(k.firstS) || L > RAMP_TOP) return f;
+  return Math.min(f, (k.firstS * 2 ** (Number.isInteger(k.pauseAt) && L >= k.pauseAt ? L - 2 : L - 1)) / 3600);
 }
 /** The hunted hours from Level 1 to REACH Level `level`. */
 export function hoursToLevel(level, k = LEVEL_HOURS) {
   let s = 0;
   for (let L = 1; L < level; L++) s += levelHoursOf(L, k);
   return s;
+}
+/** LEVEL_PACE.targets on the levers `k` (a career snapshot measured on another clock reads its own: tools/balance-sim/skill-lines.mjs). */
+export function paceTargetsOf(k = LEVEL_HOURS) {
+  return Object.freeze([10, 25, 50, 100, 200, 300, 500, 750, 1000].map((L) => Object.freeze([L, Math.round(hoursToLevel(L, k) * 10) / 10])));
 }
 
 /* THE PACE THE CURVE IS HELD TO (tests/level-curve.mjs; not read by the game).
@@ -142,7 +158,7 @@ export function hoursToLevel(level, k = LEVEL_HOURS) {
               on `policy`, no event) inside `hours`, each step L -> L+1 in a `steps` band in `h`
               hours (tests/start-kit-pace.mjs); C2/C3 judge the careers on the rest. */
 export const LEVEL_PACE = Object.freeze({
-  targets: Object.freeze([10, 25, 50, 100, 200, 300, 500, 750, 1000].map((L) => Object.freeze([L, Math.round(hoursToLevel(L) * 10) / 10]))),
+  targets: paceTargetsOf(),
   tolerance: 0.1,
   early: Object.freeze({ level: 5, hours: Object.freeze([0.15, 0.35]), aim: 0.25 }),
   /* RE-PINNED 2026-11-08 (lane/b-one-difficulty) to the measured ladder on the re-tuned rows (plan ladder: the Cellar at 4.5 8,774, the Thicket at

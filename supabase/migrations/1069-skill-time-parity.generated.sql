@@ -8,16 +8,19 @@
 -- WHAT (lane/skills-time-parity, 2026-11-23; docs/design/redesign/04-math-strategy.md section 4, 27-formula-overhaul.md row P-3,
 -- stage 7): THE COMBAT SKILLS ON THE LEVEL CLOCK. Melee, Ranged, Magic and Defense cost a set ratio of the hours a Level takes:
 --   XP from skill level n to n + 1 = floor(1000 x 120 x 20 x n^2 x (150 + 10 (n - 1)) / (1000 (n + 100) (n + 6)))
+--   and through level 40 the smaller of that and floor(1000 x 120 x 36 x 2^(n-1) x (150 + 10 (n - 1)) / 3,600,000),
+--   the first Levels' doubling ramp (core-model.js LEVEL_HOURS.firstS, lane/early-pace 2026-11-29), the power n-2 from level 5
+--   (LEVEL_HOURS.pauseAt: the company's Level takes what the one before it took)
 -- (skillPace 1000 permille x the hours Level n takes x 120 skill XP a hunted hour a point of the reference health of
 -- Level n), so a specialist's skill tracks its Level. hr_skill_curve: 10000 rows, computed here in exact numeric (div truncates, as
 -- the browser's BigInt floors) and refused unless every row equals the browser's walk (an md5 of all of them). Skill 10 at
--- 103901 XP, 60 at 13795642, 100 at 50964792, 10000 at 1178814998292; past 10000 a skill keeps its XP and reads 10000.
+-- 61078 XP, 60 at 13752819, 100 at 50921969, 10000 at 1178814955469; past 10000 a skill keeps its XP and reads 10000.
 -- INNER FLAME keeps the geometric curve every combat skill walked until now (15 x s^2 x 1.04^(s-1), 476 rows to 2^53, the
 -- same rows hr_skill_curve held): its Hearth fuel's XP is sized on it (core-model.js FLAME_FUEL), and the flame of
 -- 21-flame-temper-imbue-loot.md retires the skill's XP. Its rows move to hr_flame_skill_curve, read the same way (an (xp, level)
 -- index, one probe: 1046-settle-plans.sql's rule).
 -- LIVE CHARACTERS (CLAUDE.md §1: no save migration): a combat skill's XP is kept and its level is read on the new curve. A skill under
--- 80 reads LOWER (the old curve's first levels were far cheaper: 10 reads 3, 30 reads 14, 60 reads 44), one over it higher (100 reads 136).
+-- 80 reads LOWER (the old curve's first levels were far cheaper: 10 reads 6, 30 reads 15, 60 reads 44), one over it higher (100 reads 136).
 -- Nothing is stored per level. Inner Flame reads what it read.
 -- READERS: every caller of hr_skill_level / hr_skill_xp_for_level (the envelope's skill bars hr_skill_block, the yard's fee, a death's
 -- skill loss 1063, rune and supply gates, the honor roll) follows with no edit.
@@ -545,7 +548,9 @@ insert into public.hr_flame_skill_curve (level, xp) values
 delete from public.hr_skill_curve;
 insert into public.hr_skill_curve (level, xp)
 select n, coalesce(sum(step) over (order by n rows between unbounded preceding and 1 preceding), 0)::bigint
-  from (select n, div(2400000::numeric * n * n * (150 + 10 * (n - 1)), 1000::numeric * (n + 100) * (n + 6))::bigint as step
+  from (select n, (case when n <= 40 then least(div(2400000::numeric * n * n * (150 + 10 * (n - 1)), 1000::numeric * (n + 100) * (n + 6)),
+                                               div(4320000::numeric * power(2::numeric, n - (case when n >= 5 then 2 else 1 end)) * (150 + 10 * (n - 1)), 3600000::numeric))
+                       else div(2400000::numeric * n * n * (150 + 10 * (n - 1)), 1000::numeric * (n + 100) * (n + 6)) end)::bigint as step
           from generate_series(1, 10000) n) s;
 
 -- ── §2 THE FUNCTIONS ─────────────────────────────────────────────────────────
@@ -608,7 +613,7 @@ do $chk$
 declare v_bad text; v_role text; v_plan text; v_line text; v_r record;
 begin
   if (select count(*) from public.hr_skill_curve) <> 10000
-     or (select md5(string_agg(level || ':' || xp, ',' order by level)) from public.hr_skill_curve) <> '4abc82aea9b6d168176d7d19d818f147' then
+     or (select md5(string_agg(level || ':' || xp, ',' order by level)) from public.hr_skill_curve) <> '08f7162567c9d0714e2af7e50e4886f1' then
     raise exception 'skill-curve §3(a): hr_skill_curve is not the browser''s 10000-row time curve'; end if;
   if (select count(*) from public.hr_flame_skill_curve) <> 476
      or (select md5(string_agg(level || ':' || xp, ',' order by level)) from public.hr_flame_skill_curve) <> '19f622f60f57fc72c88c6fcc5af6c16c' then
@@ -616,35 +621,35 @@ begin
   select string_agg(w.s || ' ' || w.l, ', ') into v_bad
     from (values
   ('melee', 1, 0, 1, 1, 1),
-  ('melee', 2, 509, 2, 1, 2),
-  ('melee', 3, 2391, 3, 2, 3),
-  ('melee', 10, 103901, 10, 9, 10),
-  ('melee', 30, 2199604, 30, 29, 30),
-  ('melee', 60, 13795642, 60, 59, 60),
-  ('melee', 100, 50964792, 100, 99, 100),
-  ('melee', 200, 278226786, 200, 199, 200),
-  ('melee', 475, 2038316698, 475, 474, 475),
-  ('melee', 476, 2047890719, 476, 475, 476),
-  ('melee', 477, 2057488077, 477, 476, 477),
-  ('melee', 1000, 10307898852, 1000, 999, 1000),
-  ('melee', 9999, 1178577208543, 9999, 9998, 9999),
-  ('melee', 10000, 1178814998292, 10000, 9999, 10000),
-  ('melee', 10001, 1178814998292, 10000, 9999, 10000),
+  ('melee', 2, 180, 2, 1, 2),
+  ('melee', 3, 564, 3, 2, 3),
+  ('melee', 10, 61078, 10, 9, 10),
+  ('melee', 30, 2156781, 30, 29, 30),
+  ('melee', 60, 13752819, 60, 59, 60),
+  ('melee', 100, 50921969, 100, 99, 100),
+  ('melee', 200, 278183963, 200, 199, 200),
+  ('melee', 475, 2038273875, 475, 474, 475),
+  ('melee', 476, 2047847896, 476, 475, 476),
+  ('melee', 477, 2057445254, 477, 476, 477),
+  ('melee', 1000, 10307856029, 1000, 999, 1000),
+  ('melee', 9999, 1178577165720, 9999, 9998, 9999),
+  ('melee', 10000, 1178814955469, 10000, 9999, 10000),
+  ('melee', 10001, 1178814955469, 10000, 9999, 10000),
   ('defense', 1, 0, 1, 1, 1),
-  ('defense', 2, 509, 2, 1, 2),
-  ('defense', 3, 2391, 3, 2, 3),
-  ('defense', 10, 103901, 10, 9, 10),
-  ('defense', 30, 2199604, 30, 29, 30),
-  ('defense', 60, 13795642, 60, 59, 60),
-  ('defense', 100, 50964792, 100, 99, 100),
-  ('defense', 200, 278226786, 200, 199, 200),
-  ('defense', 475, 2038316698, 475, 474, 475),
-  ('defense', 476, 2047890719, 476, 475, 476),
-  ('defense', 477, 2057488077, 477, 476, 477),
-  ('defense', 1000, 10307898852, 1000, 999, 1000),
-  ('defense', 9999, 1178577208543, 9999, 9998, 9999),
-  ('defense', 10000, 1178814998292, 10000, 9999, 10000),
-  ('defense', 10001, 1178814998292, 10000, 9999, 10000),
+  ('defense', 2, 180, 2, 1, 2),
+  ('defense', 3, 564, 3, 2, 3),
+  ('defense', 10, 61078, 10, 9, 10),
+  ('defense', 30, 2156781, 30, 29, 30),
+  ('defense', 60, 13752819, 60, 59, 60),
+  ('defense', 100, 50921969, 100, 99, 100),
+  ('defense', 200, 278183963, 200, 199, 200),
+  ('defense', 475, 2038273875, 475, 474, 475),
+  ('defense', 476, 2047847896, 476, 475, 476),
+  ('defense', 477, 2057445254, 477, 476, 477),
+  ('defense', 1000, 10307856029, 1000, 999, 1000),
+  ('defense', 9999, 1178577165720, 9999, 9998, 9999),
+  ('defense', 10000, 1178814955469, 10000, 9999, 10000),
+  ('defense', 10001, 1178814955469, 10000, 9999, 10000),
   ('inner_flame', 1, 0, 1, 1, 1),
   ('inner_flame', 2, 15, 2, 1, 2),
   ('inner_flame', 3, 77, 3, 2, 3),

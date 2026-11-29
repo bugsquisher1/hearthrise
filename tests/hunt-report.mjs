@@ -19,7 +19,7 @@
 //                viewed) and off the free analyzer's session block (an earlier hunt's card read on return, the browser closed) give the
 //                same facts and the same lines; an old hunt with no report shows no block
 //   HR-WORDS     the lines are genre labels (no semicolon or dash; a colon only as "Label: value", never joining clauses, Tyler
-//                2026-11-14, the GE-WORDS rule: the earned line's "Gold/hr: 4,812" passes), the word first, the swing and the spell in the house's
+//                2026-11-14, the GE-WORDS rule: the earned line's "Coins and loot/hr: 4,812" passes), the word first, the swing and the spell in the house's
 //                voice, a death's hunting time from the hunt's own Level XP an hour, the change line with what the slot did before
 //   HR-CAUSE     THE CAUSE LINE on the Danger scale (lane R5): from a fixture hunt section with the report's `deep` and two `falls` and the
 //                session's risk_end / danger_end, "Held Depth 12 of 20 (Steady) · Deepest Depth 14 of 20 · Fell back 2 times (last Bran
@@ -52,7 +52,7 @@ async function load(root) {
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
-   "Gold/hr: 4,812" and "Held Depth 14 of 20" pass; "used 6 times: it did 30% of healing" does not. */
+   "Coins and loot/hr: 4,812" and "Held Depth 14 of 20" pass; "used 6 times: it did 30% of healing" does not. */
 const unplain = (s) => typeof s !== 'string' || /[;—–]/.test(s) || /:\s+[a-z]/.test(s);
 
 const START = Date.UTC(2026, 10, 22, 8, 0, 0);
@@ -130,7 +130,7 @@ const ARMS = {
     if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times · 40% of damage' || rules[2] !== 'Mend never used (on cooldown)'
         || !/ never used \(condition never met\)$/.test(rules[3])) out.push('the rules block reads ' + JSON.stringify(rules));
     const spell = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom({ low: { pm: 900, by: 'rat', blow: 'gnaw', at: 1 } }), {}), null).map((l) => l.text);
-    if (spell[0] !== 'Safe' || !/^Lowest health 90% \(Giant Rat, .+\)$/.test(spell[1]) || spell[2] !== 'No close calls') out.push('a spell\'s fall reads ' + JSON.stringify(spell));
+    if (spell[0] !== 'Safe' || !/^Lowest health 90% \(Giant Rat, .+\)$/.test(spell[1]) || spell[2] !== 'Never under 25% health') out.push('a spell\'s fall reads ' + JSON.stringify(spell));
     /* the change line: slot 1's rule is new since the last hunt here, and the old hunt's Power Strike did 14% */
     const prev = { rules: [['e0000old1', 'power_strike', 0, 10, '', 'd', 140], ['e0001bb02', 'mend', 1, 2, '', 'h', 500]] };
     const ch = X.W.rulesLines(f, prev).map((l) => l.text);

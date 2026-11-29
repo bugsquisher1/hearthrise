@@ -249,6 +249,12 @@ const SEED = '-4611686018427387904';
    (src/data/items.js gold_ore loses `raw`): the run totals diffed field by field against set/v0.2.144 58d9d9acc4 move in totals.commons
    alone, 677 -> 713 (the run's 3 Gold Ore), items, XP, coin, rares, store and kills equal. The combat engine's diff against the set is
    empty (src/core/combat-sim.js, src/core/hunt/**): the cut moved the town half of the edge and src/core only. */
+/* RE-PINNED 2026-11-29 (lane/early-pace, LEVEL_PACE.early), THE RUN TOTALS ONLY: all five scenarios' run-total tally moved, every per-settle
+   world, timeline and tally hash and every kill count held (245 / 520 / 148 / 108 / 171). Cause: the combat skills follow the first Levels'
+   ramp (src/data/core-model.js LEVEL_HOURS firstS 36, pauseAt 5; src/core/xp.js timeStepOf), so skill levels 1-8 cost less, every skill
+   total from level 2 on is lower and the run totals carry the levels and XP each member holds. Proof: the set's src/core/xp.js and
+   src/data/core-model.js laid back over a copy of this tree: every one of the set's pins holds (exit 0, 11 mutants caught). The previous
+   commit of this lane (the ramp at firstS 30, unpaused) was already red here (warrens-4's run totals, the first it names). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

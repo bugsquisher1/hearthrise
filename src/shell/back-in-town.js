@@ -81,20 +81,29 @@ function partyToMake(cs, h) {
   return { name: nameOf(cs) || '', ground, count: o.slots.length, level: o.level, first: h.huntId === 'mill_cellar' };
 }
 
+/* The seats of the hero's party as the server holds it, 1 when it is in none. */
+function crewOf(cs) {
+  const p = partyMembershipOf(cs);
+  return p ? p.seats.length : 1;
+}
+
 /**
  * The Back in town steps from the server's sections, and which press is the gold one.
  * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {title:string, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
  *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[],
- *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null }} o
+ *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number }} o
  *        plan: upgradePlan's answer (upgrade-line.js upgradeOf); bids: the shop's (shopOf); purse: goldOf; did: the steps pressed on this
  *        card, each with its title as it was pressed (a done row keeps saying what it did: "Sell 17 stacks for 5,407 gp · Done"); buy: next-buy.js nextBuy's answer;
  *        needs: what the House's next steps name (bag-model.js upgradeNeeds), which no junk sale takes; sold: the junk this card's sale took with no plan;
  *        free: the hunt's mode takes nothing for a death (the Tower), so no Bless step; ground: the next ground (nextGroundFrom) and the Levels it was read for;
  *        outgrown: the hunt ended `outgrown` (hunt-grounds.js endsAtLevel), so it has no Hunt again and the next ground is the press;
  *        party: the account still has heroes to make when a ground is outgrown (the Path's first_level_5, designer D-1): Build your party is
- *        the press, and the next ground stays as the second, "Go on alone"
+ *        the press, and the next ground stays as the second, "Go on alone";
+ *        crew: the seats of the hero's party as the server holds it (party-sections.js partyMembershipOf), 1 alone. A hero already in a party
+ *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
+ *        each read "Recruit your party" and "Go on alone to The Sewer")
  * @returns {{ steps: {id:string, title:string, words:string, verb:string, icon:string|null, done:boolean, count:number,
  *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[]}[], primary: string }}
  */
@@ -154,7 +163,8 @@ export function townSteps(o) {
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier) });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */
-  const party = o && o.outgrown && o.party && o.party.count > 0 ? o.party : null;
+  const crew = o && Number.isInteger(o.crew) ? o.crew : 1;
+  const party = o && o.outgrown && o.party && o.party.count > 0 && crew < 2 ? o.party : null;
   if (party) {
     const first = FIRST_LEVEL_5 && party.first;
     /* a short title and the line as its words, so the gold press never squeezes a two-sentence title (art review 2026-11-21 #5); the
@@ -192,7 +202,7 @@ export function townStepsOf(cs, did, sold) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   return townSteps({ plan, bag: bagOf(cs), rules: rulesOf(cs), bids: shop ? shop.bids : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h),
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h) });
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs) });
 }
 
 /**

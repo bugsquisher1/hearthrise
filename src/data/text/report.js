@@ -19,7 +19,8 @@ export const REPORT_TEXT = Object.freeze({
   low_spell: 'Lowest health {pct}% ({monster}, {blow})',
   low_none: 'No damage taken',
   close: { one: '{count} close call under 25% health', other: '{count} close calls under 25% health' },
-  close_none: 'No close calls',
+  /* never "No close calls" under a "Close" word (audit 2026-11-29 R-18): the word reads the lowest health, this line the 25% mark */
+  close_none: 'Never under 25% health',
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
   ran_gold_out: 'Hunt ended · Out of gold for supplies',
@@ -45,8 +46,9 @@ export const REPORT_TEXT = Object.freeze({
   fell_hero: 'Hero',
   fell_monster: 'unknown',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */
-  earned: 'Gold/hr: {gold} · Supplies/hr: {supplies}',
-  earned_only: 'Gold/hr: {gold}',
+  /* coins and loot, so it never reads as a second Balance an hour beside the card's (audit 2026-11-29 R-18) */
+  earned: 'Coins and loot/hr: {gold} · Supplies/hr: {supplies}',
+  earned_only: 'Coins and loot/hr: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
   ledger_heal: 'Healing: {list}',

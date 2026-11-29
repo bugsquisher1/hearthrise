@@ -36,6 +36,10 @@ export const COACH_TEXT = Object.freeze({
   tower: 'Town → Burning Tower → Enter',
   tamsin_owes_title: 'Rats done',
   tamsin_owes: 'Leave the hunt · Collect from Tamsin',
+  /* a finished trade job holds its hero until it is collected (the hunt doors say so too) */
+  job_due_title: 'Job done',
+  job_due: 'Work → Collect',
+  job_due_in: 'Press Collect',
   /* THE FARM, from town (audit 2026-11-18 A4): the way there first, since the Farm lives in the Town menu */
   plant_land: 'Town → Farm (J) → Plant Turnip Seeds',
   plant_land_in: 'Press Plant on each empty plot',

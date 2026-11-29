@@ -27,6 +27,7 @@
 //   coach-gear-by-level    "What next" names the next gear at the next Level, only pieces a player can get
 //                          and the role wears (Tyler 2026-10-24: gear is worn by the hero's Level)
 //   coach-hold             a card the server finishes stays up long enough to read; the player's own press moves it at once
+//   coach-and-work-truth   the audit's L1 (2026-11-29): no ring without its card's words, none on a dead control, a finished job's Collect, no dead Buy
 //   coach-ring             the gold ring is on the control the card names (icon, then inside its window); the icon row draws its own
 //   coach-folds            the coach minimizes to its title, stays so through a re-render and a reload,
 //                          marks the tab on a new card, opens to its full text (Tyler 2026-10-24)
@@ -1091,6 +1092,51 @@ const cases = {
     if ((M.tut.currentCard({ ...back, visited: new Set(['mill_cellar', 'wickstead']) }) || {}).id !== 'loot_rules') return 'a hero past the Thicket never meets Decide once';
     return null;
   },
+  'coach-and-work-truth': async (M) => {
+    /* THE PLAYTHROUGH AUDIT'S LANE L1 (2026-11-29): no ring without its words, no ring on a dead control, a finished job named, no dead Buy. */
+    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
+    const { ringCoach, ringPlan } = await imp('src/shell/launcher-coach.js');
+    const { renderLaunchers } = await imp('src/shell/launcher.js');
+    const { SHELL_WINDOWS } = await imp('src/data/shell-windows.js');
+    const { patchWorkBlocksPane } = await imp('src/shell/windows/time-rule-pane.js');
+    const card = (id) => M.tut.HUNT_TUTORIAL.find((c) => c.id === id);
+    const el = () => ({ a: {}, parentElement: null, getClientRects: () => [1], closest: () => null, hasAttribute(n) { return n in this.a; },
+      getAttribute(n) { return n in this.a ? this.a[n] : null; }, setAttribute(n, v) { this.a[n] = String(v); }, removeAttribute(n) { delete this.a[n]; },
+      classList: { on: new Set(), contains(c) { return this.on.has(c); }, toggle(c, v) { if (v) this.on.add(c); else this.on.delete(c); } }, textContent: '' });
+    /* R-04: Leave hunt under an open Tally window that hides the card is never rung; with the card on screen it is */
+    const leave = el();
+    const root = (card) => ({ querySelector: (q) => (q.includes('data-hs-act="leave"') ? leave : q.startsWith('.hs-pointer') ? card : null), querySelectorAll: () => (leave.a['data-coach-ring'] !== undefined ? [leave] : []) });
+    const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
+    const ctx = { character: { read: (k) => env[k] }, wm: { isOpen: () => false, openIds: () => ['tally'], rows: () => [] } };
+    if (ringCoach(ctx, card('tamsin_owes'), [root(null)]) || leave.hasAttribute('data-coach-ring')) return 'R-04: Leave hunt is rung while no card says why';
+    if (ringCoach(ctx, card('tamsin_owes'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
+    const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
+    const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
+      wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
+    if (!/data-coach-ring/.test(row([]))) return 'R-04: a fresh hero icon row rings nothing';
+    if (/data-coach-ring/.test(row(['tally']))) return 'R-04: with a window over the coach, an icon is rung with no card';
+    /* R-02: a running job finishes Cook your catch; a finished one asks for Collect and rings it; collected, the card goes */
+    const T = tutKit(M, 'tank');
+    const at = walkChain(M, T).find((s) => s.id === 'cook_catch');
+    if (!at) return 'R-02: the walk never reaches Cook your catch';
+    const up = (more) => (M.tut.currentCard({ ...at.facts, ...more }) || {}).id;
+    if (up({ job: false }) !== 'cook_catch') return 'R-02: with no job the cook card is not up: ' + up({ job: false });
+    if (up({ job: { recipe: 'meal_b0', due: false } }) === 'cook_catch') return 'R-02: Cook your catch asks again over a running job';
+    if (up({ job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'R-02: a finished job names no Collect: ' + up({ job: { recipe: 'meal_b0', due: true } });
+    const due = M.tut.cardFor(card('job_due'), { ...at.facts, job: { recipe: 'meal_b0', due: true } });
+    if (!(ringPlan(due, { open: (id) => id === 'skills-trade' })[0] || '').includes('[data-hs-act="tjob-collect"]')) return 'R-02: the job card does not ring Collect';
+    /* R-13: no ring on the worn weapon (the style card) */
+    if (ringPlan(card('styles'), { open: (id) => id === 'inventory' }).some((q) => q.includes('data-slot="weapon"'))) return 'R-13: the style card rings the worn weapon';
+    /* R-10: a block the server will not sell today hides Buy and says why in words that match "10 h of 10 h" */
+    const els = new Map();
+    const pane = { ...el(), querySelector: (q) => { if (!els.has(q)) els.set(q, el()); return els.get(q); }, querySelectorAll: () => [] };
+    const cs = { read: (k) => (k === 'time_blocks' ? { work: { available: false, why: 'day_ending', block_ms: 7200000, bought: 0, per_day: 4, left_ms: 36000000, cap_ms: 36000000 } } : null) };
+    patchWorkBlocksPane({ querySelector: (q) => (q === '.hw-work-blocks' ? pane : null) }, { character: cs }, { pending: false });
+    const ask = els.get('[data-hs-act="wblock-ask"]'), said = els.get('.hw-wblock-quote');
+    if (!ask || !ask.hasAttribute('hidden')) return 'R-10: a work block the server will not sell shows a dead Buy';
+    if (!said || /Not enough of today/.test(said.textContent) || !/2 h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
+    return null;
+  },
   'tutorial-reactive': async (M) => {
     /* THE CARDS THAT EXPLAIN WHAT JUST HAPPENED, each on its own server fact, each worded from the server's numbers. A
        reactive card placed before the chain interrupts it while its fact holds; a day-one card waits for the chain. */
@@ -1828,9 +1874,10 @@ const cases = {
     for (const [id, a, sel] of want) if (!first(id, a).includes(sel)) return id + ' rings ' + JSON.stringify(first(id, a)) + ', wanted ' + sel;
     if (!ringPlan(card('tamsins_task'), at('tally', { weight: false })).some((q) => q.includes('.ht-weights'))) return 'with the Take off and no weight the picker is never rung';
     if (!ringPlan(card('to_the_cellar'), at('hunts')).some((q) => q.includes('.hw-hunt[data-hunt="mill_cellar"]'))) return 'Hunts open on a phone list: the Mill Cellar line is never ringed';
-    for (const id of ['first_kill', 'tamsin_pays']) if (ringPlan(card(id), at(null)).length) return id + ' rings something, but names no control';
-    /* a card on the bar's Level or stamina rings that hook (the bar draws it: lane/b-action-bar-fix) */
-    for (const [id, hook] of [['first_level', '[data-coach-hook="level"]'], ['earn_the_thicket', '[data-coach-hook="stamina"]']]) if (first(id, at(null)) !== hook) return id + ' rings ' + JSON.stringify(first(id, at(null))) + ', wanted ' + hook;
+    /* first_level: the Level circle is no control (audit 2026-11-29 R-13: the ring sat on an empty XP ring) */
+    for (const id of ['first_kill', 'tamsin_pays', 'first_level']) if (ringPlan(card(id), at(null)).length) return id + ' rings something, but names no control';
+    /* a card on the bar's stamina rings that hook (the bar draws it: lane/b-action-bar-fix) */
+    for (const [id, hook] of [['earn_the_thicket', '[data-coach-hook="stamina"]']]) if (first(id, at(null)) !== hook) return id + ' rings ' + JSON.stringify(first(id, at(null))) + ', wanted ' + hook;
     /* the bar card: the slot that holds the food, then Save once THAT slot's Configure action is open */
     const slot = (type, id, conditions) => ({ type, id, store: null, conditions: conditions || [], enabled: true, usable: true, count: null });
     const bar = { slots: [slot('ability', 'challenge'), slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }])] };
@@ -2051,7 +2098,8 @@ const cases = {
     if (!atStyles || atStyles.id !== 'styles') return 'after cooking, in town, the coach shows ' + (atStyles && atStyles.id) + ', want "Every weapon is a style"';
     /* the summary's Next is a step, never a tip's title (first-30 play 2026-11-12: "Next: Every weapon is a style") */
     if (L.heldStep(gotCtx) !== null) return 'the summary Next names the tip ' + JSON.stringify(L.heldStep(gotCtx).title);
-    if (L.ringPlan(atStyles, at('inventory'))[0] !== '[data-hs-win="inventory"] .hw-slot[data-slot="weapon"]') return 'the styles card rings ' + L.ringPlan(atStyles, at('inventory'))[0];
+    /* the bag's icon while it is shut; inside it nothing (audit 2026-11-29 R-13: the worn weapon's slot was rung, a press there changes nothing) */
+    if (L.ringPlan(atStyles, at(null))[0] !== '.hs-launchers [data-hs-open="inventory"]' || L.ringPlan(atStyles, at('inventory')).length) return 'the styles card rings ' + JSON.stringify(L.ringPlan(atStyles, at('inventory')));
     /* a press on a box still showing another card finishes nothing: the card it would finish was never read (a skipped step, QA 2026-11-04) */
     L.actCoach(gotCtx, null, 'coach-got', { type: 'click', target: { closest: () => ({ getAttribute: () => 'plant_land' }) } });
     if (g.accountCoach.read.has('styles') || g.puts.some(([f]) => f === 'coach')) return 'a Got it drawn on another card finished the held one: ' + JSON.stringify(g.puts);
@@ -2413,9 +2461,9 @@ const mutants = [
   { name: 'a solo hero hears no way to make a party', case: 'tutorial-launcher-card',
     edits: [['src/data/hunt-tutorial.js', "  const solo = facts.inParty !== true;\n", '  const solo = false;\n']] },
   { name: 'a card the server finishes is replaced before it can be read', case: 'coach-hold',
-    edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return had.card;\n', '']] },
+    edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '']] },
   { name: 'Got it on a held card does nothing for its reading time', case: 'coach-hold',
-    edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return had.card;\n', '  if (auto(had.card) && now - had.since < readMs(had.card)) return had.card;\n']] },
+    edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '  if (auto(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n']] },
   { name: 'a card the server passed while another was read is never shown', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', 'const passed = HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));', 'const passed = null;']] },
   { name: 'a card the player finished is held over (Save looks ignored)', case: 'coach-hold',

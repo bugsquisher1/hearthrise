@@ -816,6 +816,12 @@ async function runTests(M) {
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
       'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: full party recommended', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
+    /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
+       "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */
+    const inCrew = TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown: true,
+      ground: { row: { hunt: 'millrace_sewer', name: 'The Sewer', band: [5, 19] }, levels: [5] }, party: { name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true }, crew: 4 });
+    eq([inCrew.primary, inCrew.steps.map((s) => s.id), inCrew.steps.find((s) => s.id === 'ground').title], ['ground', ['ground'], 'Next ground: The Sewer'],
+      'a hero in a full party gets no Recruit your party and no Go on alone');
   });
 
   /* ── THE END CARD SELLS (balance program L03, 30-plan.md; economy dive change 1: hunt one paid 130 gold in coin and left 501 unsold, and one real

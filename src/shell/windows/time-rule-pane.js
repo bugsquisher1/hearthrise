@@ -65,7 +65,7 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const quote = pane.querySelector('.hw-wblock-quote');
   const ask = pane.querySelector('[data-hs-act="wblock-ask"]');
-  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending') : t('work.block_used', { max: whole(q.perDay) }));
+  if (!q.available) text(quote, q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs) }) : t('work.block_used', { max: whole(q.perDay) }));
   else {
     text(quote, t(purse !== null && purse < q.price ? 'work.block_quote_short' : 'work.block_quote', { hours: hoursWords(q.blockMs), price: gold(q.price),
       n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) }));
@@ -74,6 +74,8 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const can = q.available && !sc.pending && (purse === null || purse >= q.price);
   if (sc.wblockConfirm && !can) sc.wblockConfirm = false;
   prop(ask, 'disabled', !can || !!sc.wblockConfirm);
+  /* NO DEAD BUY (audit 2026-11-29 R-10): a block the server will not sell today shows its reason line alone, never a button that does nothing */
+  attr(ask, 'hidden', q.available ? null : '');
   const cf = pane.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!sc.wblockConfirm);
   const yes = pane.querySelector('[data-hs-act="wblock-yes"]');

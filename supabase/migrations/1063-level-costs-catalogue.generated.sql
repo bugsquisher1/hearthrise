@@ -145,10 +145,10 @@ begin
                  or has_function_privilege(g.r, 'public.hr_talent_reset_price(integer,integer)', 'execute')) then
     raise exception 'VERIFY(b): a client role reads the per-hero costs'; end if;
   for v_r in select * from (values
-    (1, 1000, 1::bigint, 55677::bigint, 0::bigint, 0::bigint),
-    (1, 500, 1::bigint, 27839::bigint, 0::bigint, 0::bigint),
-    (5, 1000, 2978::bigint, 111591::bigint, 178::bigint, 178::bigint),
-    (5, 500, 2978::bigint, 55796::bigint, 89::bigint, 89::bigint),
+    (1, 1000, 1::bigint, 157500::bigint, 0::bigint, 0::bigint),
+    (1, 500, 1::bigint, 78750::bigint, 0::bigint, 0::bigint),
+    (5, 1000, 2978::bigint, 603844::bigint, 178::bigint, 178::bigint),
+    (5, 500, 2978::bigint, 301922::bigint, 89::bigint, 89::bigint),
     (10, 1000, 105734::bigint, 422414::bigint, 6344::bigint, 6344::bigint),
     (10, 500, 105734::bigint, 211207::bigint, 3172::bigint, 3172::bigint),
     (20, 1000, 1193816::bigint, 475825::bigint, 71628::bigint, 71628::bigint),

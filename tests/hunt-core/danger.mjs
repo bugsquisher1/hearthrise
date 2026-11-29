@@ -364,7 +364,10 @@ const CASES = {
         const it = M.items.ITEMS[d.id];
         if (!it || !it.slot || it.type === 'ammo') continue;
         gear++; n++;
-        if (it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
+        /* NAMED (designer, 2026-11-29): a ground's named Scarce piece is a rung, its own item Level, above the base and at most 5 over it */
+        const named = row.named && row.named[d.id];
+        if (named !== undefined && (named !== it.iL || named <= row.gearLevel || named > row.gearLevel + 5 || d.band !== 'scarce')) return id + ' names ' + d.id + ' at ' + named + ', it reads item Level ' + it.iL + ' (a Scarce rung, at most 5 over the base ' + row.gearLevel + ')';
+        if (named === undefined && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
       }
       if (!gear) return 'CONTROL: ' + id + ' drops no gear';
     }
@@ -902,6 +905,7 @@ const MUTANTS = [
      drop the ladder tier" retired with its subject: the wings drop their tier's base alone and stamp nothing (12-targets 8.6.1) */
   { name: 'a scale drop keeps its reqLv', case: 'ilevel', edits: [['src/data/items.js', 'for (const [id, iL] of Object.entries(SCALE_ITEM_LEVELS)) ITEMS[id] = { ...ITEMS[id], iL };', 'void SCALE_ITEM_LEVELS;'],
     ['src/data/gear-stats.generated.js', '"grayjaws_ruff": f({ iL: 0 }),', '"grayjaws_ruff": f({}),']] },
+  { name: 'a named piece is read at any item Level', case: 'ilevel', edits: [['src/data/danger.js', 'named: Object.freeze({ klappas_club: 5 })', 'named: Object.freeze({ klappas_club: 10 })']] },
   { name: 'the power step reads reqLv over iL', case: 'ilevel', edits: [['src/core/hunt/danger.js', 'Number.isInteger(it.iL) ? it.iL : it.reqLv', 'it.reqLv']] },
   { name: 'a ground\'s rows never ride its kills', case: 'drops', edits: [['src/core/hunt/play-rows.js', "  if (!g || !Array.isArray(g.drops) || !g.drops.length) return null;", '  return null;']] },
   { name: 'a ground\'s rows go first', case: 'drops', edits: [['src/core/hunt/play-rows.js', "drops: (out[id].drops || []).concat(g.drops)", "drops: g.drops.concat(out[id].drops || [])"]] },

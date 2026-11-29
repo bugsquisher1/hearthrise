@@ -3795,14 +3795,15 @@ const DB_ARMS = {
     return problems;
   }),
   /* EACH PARTY SEAT'S OWN CHOICE FOR ITS OWN HERO: two seats on one hunt, one picked "wait in town", the other never picked
-     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the box, on by default). Each hunt
-     froze its own hero's choice, and each end ran its own. */
+     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the leader's line All come home,
+     1089-party-rule.sql). Each hunt froze its own hero's choice, and each end ran its own. */
   'ITINERARY-PARTY': async (db, M) => inTx(db, async () => {
     const problems = [];
     const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
     const h = await hunter(db, M, { deadly: true, party: [hearth({ ...FRAIL, keepKit: true }),
       hearth({ ...STRONG, level: 60, keepKit: true })], beforeEnter: async () => {
       for (const u of UIDS.slice(0, 2)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
+      await db.query('update public.player_state set party_leave_together = true where user_id = $1 and slot = 0', [UIDS[0]]);
       await asUser(db, UIDS[1]);
       const r = await one(db, 'select public.hr_hunt_after_set(0, $1, null, $2::uuid)', ['wait', idem()]);
       await db.query(`select set_config('request.jwt.claim.sub', '', true)`);

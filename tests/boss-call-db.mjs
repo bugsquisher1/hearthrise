@@ -825,6 +825,10 @@ const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uui
   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
   inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
 const MUTANTS = [
+  /* 1089-party-rule.sql: a called room is ONE fight, so its cascade is proven whatever the leader's line says (the engine's roomOf) */
+  { name: 'a room\'s cascade end is refused under The rest hunt on', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: '                    and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)',
+    repl: '                    and false and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)', arm: 'doors', want: /BD-|THREW/ },
   { name: 'the settle takes a forged record', fn: FN.apply, find: "(p_analyzer ? 'fight' and not public.hr_boss_fight_ok(p_analyzer->'fight', v_s.hunt_id))", repl: 'false', arm: 'forged', want: /BD-RECORD/ },
   { name: 'the record is never written', fn: FN.apply, find: "fight = case when p_analyzer ? 'fight' then", repl: 'fight = case when false then', arm: 'doors', want: /BD-RECORD/ },
   { name: 'the record keeps the first window\'s boss', fn: FN.apply, find: "jsonb_build_object('boss_pm', p_analyzer->'fight'->'boss_pm',", repl: "jsonb_build_object('boss_pm', coalesce(t.fight->'boss_pm', p_analyzer->'fight'->'boss_pm'),", arm: 'doors', want: /BD-RECORD/ },

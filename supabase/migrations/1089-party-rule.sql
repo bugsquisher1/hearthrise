@@ -18,7 +18,9 @@
 --
 -- ── THE CONTRACT ────────────────────────────────────────────────────────────
 -- hr_party_leave_together_of(p_user, p_slot, p_party) -> boolean   RESTATED (1025's body): the open party's leader's
---   player_state.party_leave_together, unsaid false; no open party, false. p_user and p_slot no longer move the answer (every seat
+--   player_state.party_leave_together, unsaid false; no open party, false; true while a boss room is open in the instance (a called
+--   room or a keyed hall is ONE fight: the engine sends every seat home with the first, combat-sim.js roomOf, so the cascade proof must
+--   accept it whatever the line says). p_user and p_slot no longer move the answer (every seat
 --   reads one value); the signature stays, so its three readers stand byte for byte: hr_hunt_instance_read (the engine's input,
 --   combat-sim.js cascadeFrom), hr_hunt_settle_session (the cascade end's proof, read in the same settle, so the two agree) and
 --   hr_hunt_party_view (the switch every seat shows).
@@ -63,10 +65,11 @@ declare v_r record; v_md5 text;
 begin
   if (select is_nullable from information_schema.columns
        where table_schema = 'public' and table_name = 'player_state' and column_name = 'party_leave_together') is distinct from 'YES'
-     or to_regprocedure('public.hr_party_nudge(uuid,integer)') is null or to_regprocedure('public.hr_party_invite_ttl()') is null then
-    raise exception 'PRECONDITION: apply 1025-own-heroes-apart.sql and 2027-02-18-party-truth.sql first'; end if;
+     or to_regprocedure('public.hr_party_nudge(uuid,integer)') is null or to_regprocedure('public.hr_party_invite_ttl()') is null
+     or to_regclass('public.hr_boss_calls') is null or to_regclass('public.hr_boss_halls') is null then
+    raise exception 'PRECONDITION: apply 1025-own-heroes-apart.sql, 2027-02-18-party-truth.sql and the boss rooms first'; end if;
   for v_r in select * from (values
-    ('public.hr_party_leave_together_of(uuid,integer,uuid)', '0084a98762ba062217ec08aead583c56', '15fea209b6d2108ffdaa3df45ba61a23'),
+    ('public.hr_party_leave_together_of(uuid,integer,uuid)', '0084a98762ba062217ec08aead583c56', 'b56685955f33d53c18f0148621faaf5e'),
     ('public.hr_hunt_party_view(uuid,integer)', '8a1c6092767da47b0399a6a2d7ad91a4', '9ab7083a79c95bc98b68d4b71d306e84')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
@@ -81,12 +84,17 @@ end $mig$;
 create or replace function public.hr_party_leave_together_of(p_user uuid, p_slot int, p_party uuid)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 -- PARTY-RULE (1089-party-rule.sql): the party's one rule, its leader's line (unsaid: the rest hunt on), the same for every seat.
+-- A BOSS ROOM IS ONE FIGHT (combat-sim.js roomOf, a called room or a keyed hall): while one is open in the instance, all come home.
 #variable_conflict use_column
 begin
   return (select hr_q.v from (
   select coalesce((select ps.party_leave_together from public.hunt_parties p
                      join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot
                     where p.id = p_party and p.closed_at is null), false)
+      or exists (select 1 from public.hunt_sessions s
+                  where s.instance_id = p_party and s.ended_at is null
+                    and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)
+                         or exists (select 1 from public.hr_boss_halls b where b.hunt_id = s.hunt_id)))
   ) as hr_q(v) limit 1);
 end
 $fn$;

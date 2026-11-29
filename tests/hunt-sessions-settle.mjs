@@ -3644,7 +3644,7 @@ const DB_ARMS = {
         want: { choice: 'train', skill: 'melee', state: 'waited', why: 'moved_on', active: HEARTH }, once: true },
       /* the job the player took is a TRADE job (1073): its hero's pointer stays idle, so the yard's own door says why (1080's splice) */
       { tag: 'train, but the player took a trade job first', hero: { ...TEN, gold: 5000 }, pick: ['train', 'melee'], moved: 'trade',
-        want: { choice: 'train', skill: 'melee', state: 'waited', why: 'trade_job_open', active: 'idle:' }, once: true },
+        want: { choice: 'train', skill: 'melee', state: 'waited', why: 'trade_job_open', active: 'idle:' } },
     ];
     /* the player's trade job: the first recipe the server quotes for one, its inputs in Storage, started through the real verb at the quote */
     const tradeJob = async () => {

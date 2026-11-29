@@ -68,10 +68,10 @@ const UID = '000000cd-0000-4000-a000-0000000000cd';
 /* The skill that actually produced the incident. Any catalogue skill would do
    — what matters is that the row is missing — but naming the real one keeps
    the guard readable next to hr_rejections. */
-const LATE_SKILL = 'runecrafting';   // the incident skill (stonemason) was cut in the 2026-10-14 demolition; runecrafting joined the catalogue in the same lane
+const LATE_SKILL = 'inner_flame';   // the incident skill (stonemason) was cut in the 2026-10-14 demolition; Inner Flame joined the catalogue after heroes existed (the Hearth, 2026-10-25) and is the one non-weapon skill the bench cut kept (1079)
 /* A skill whose row is LEFT ALONE, so the "existing row" arm is graded against
    a row that got there the ordinary way. */
-const SEEDED_SKILL = 'mining';
+const SEEDED_SKILL = 'defense';   // mining left hr_skills with the bench cut (1079: the combat skills and Inner Flame stay)
 const JUNK_SKILL = 'definitely_not_a_skill_zzz';
 
 export async function guard() {
@@ -215,7 +215,7 @@ export async function guard() {
   // block back WHOLE, so a stonemason line in a mining window took the mining
   // XP down with it.
   const before = { s: await xpOf(SEEDED_SKILL), l: await xpOf(LATE_SKILL) };
-  r = await apply({ xp: { [SEEDED_SKILL]: 7, [LATE_SKILL]: 9, crafting: 11 } });
+  r = await apply({ xp: { [SEEDED_SKILL]: 7, [LATE_SKILL]: 9, magic: 11 } });
   ok(r && r.ok === true, `SKILL-4: a mixed grant was refused — ${JSON.stringify(r)}`);
   ok(await xpOf(SEEDED_SKILL) === before.s + 7 && await xpOf(LATE_SKILL) === before.l + 9,
     'SKILL-4: a delta that mixes a seeded skill with a rowless one did not pay both.');

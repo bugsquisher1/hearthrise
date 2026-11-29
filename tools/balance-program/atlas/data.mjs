@@ -77,7 +77,7 @@ export async function loadData() {
     vendorPriceOf: (id) => CAT.vendorPriceOf(ITEMS, id),
   };
   /* What the store charges for one unit of `id` bought in a hunt: a store basic's partner at the basic's price scaled to the partner's effect
-     (the store row gives BASIC_EFFECT_SHARE of the crafted partner: recipes-table.mjs's "replaces"), a listed Shop row's gold, else 0. */
+     (the store row gives BASIC_EFFECT_SHARE of the crafted partner, src/data/supply-basics.js), a listed Shop row's gold, else 0. */
   const shopGold = new Map();
   for (const o of D.SHOP_OFFERS) {
     if (!D.SHOP_LISTED.has(o.id)) continue;

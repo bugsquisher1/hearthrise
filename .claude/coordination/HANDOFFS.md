@@ -1,5 +1,13 @@
 # Handoffs
 
+### 2026-11-29 · BACKEND (lane/bc-reds-server) → COORDINATOR, GAME DESIGNER, SYSTEMS · the bench cut's server reds: fixtures on cut data, one data table, two tools
+Base e271b90d9a. No SQL body moves; one STAGED generated catalogue re-run by its tool (1070, farm); nothing applied or deployed; tests/live-hash-drift.baseline.json untouched.
+1. **market-v2 M28 was a fixture, not a hole.** It pointed two heroes at `gather` with an open window; 1084 took gather out of hr_settle_first_of's payable kinds, so no settle is owed over it. No writer can make a gather pointer at the chain end (hr_activities holds 0 gather rows: hr_apply's activity arm answers `unknown_activity`, hr_hunt_resume `gone`). M28 now rides the hearth fuel run. Same class re-aimed in run-smoke: live-settlement SETTLE-1b/1c, eat-intent E7 (`roasted_carrot` -> `cooked_trout`), skill-row-upsert (runecrafting/mining -> inner_flame/defense); 56 orphan painted PNGs of cut item ids deleted (item-art preflight).
+2. **For SYSTEMS (world tick), residue, not a hole:** hr_tick_settle and hr_tick_roster still carry `c_payable := array['combat','gather','artisan']` (and the roster's gather channel), the mirror 1084 fixed in two other bodies; player_state's CHECK still admits `gather`. Dead while nothing writes a gather pointer; cut it with the tick's next body change.
+3. **Plot tiers (CONFLICTS 2026-11-29):** tiers follow the crop bands, gates 5/15/25/45, potato at tier 2; designer to confirm.
+4. **run-smoke locally:** the edge payload guard fails on any local run while the edge is staged (by design, tests/edge-payload-scope.mjs); everything else is green, and the `next` scope exits 0.
+5. **Tools:** drops-table re-aimed at the jobs (jobRecipes) and the fuel runs; recipes-table deleted (its bench recipes, nodes and trade-skill hours were cut). levers.json re-written with a `gear.named-piece` row for the Klub ruling.
+
 ### 2026-11-29 · SYSTEMS (lane/bc-reds-econ) → COORDINATOR, GAME DESIGNER, BACKEND · the cut's economy, curve and hunt-core reds of GitHub 46246171057, re-aimed on what the cut keeps
 Base aa4978ef14 (lane/bench-cut-assembled; it did not move). Tools and tests only, plus one sidecar note; no src, no SQL body, nothing applied or deployed; tests/live-hash-drift.baseline.json untouched.
 1. **No dial moved.** Every C7 and V4 red was the kit builder: the cut left the Trait craft's 16 held bases sourceless, so past Level 110 the MID kits wore tier 3 jewelry. The STAGED stretch now opens the craft over the bands its grounds reach (CONFLICTS 2026-11-29, the designer to confirm the order); the kits equal the set's again and C7 is 32 of 32.

@@ -957,7 +957,9 @@ async function run(mutate) {
     await q('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 5) on conflict (user_id, item_id) do update set qty = 5', [A, ITEM]);
     await q('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = 1', [B, ITEM]);
     const prior = await q('select user_id::text u, active_kind, active_id, accrued_to from public.player_state where user_id = any($1::uuid[]) and slot = 0', [[A, B]]);
-    await q("update public.player_state set active_kind = 'gather', active_id = 'm28_probe_target', accrued_to = now() - interval '2 hours' where user_id = any($1::uuid[]) and slot = 0", [[A, B]]);
+    /* Town work with an open window: the one artisan run the bench cut left (a Great Hearth fuel run, 1079). A gather pointer
+       would prove nothing: gather left the engine's payable kinds (1084), so no settle is owed over it. */
+    await q("update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones', accrued_to = now() - interval '2 hours' where user_id = any($1::uuid[]) and slot = 0", [[A, B]]);
     try {
       const bagList = await list({ user: A, item: ITEM, qty: 1, ask: ASK });
       ok(bagList && bagList.error === 'settle_first', `M28: a bag list over an unsettled window answered ${brief(bagList)}`);

@@ -209,7 +209,7 @@ async function body(db, call) {
   // town"; say-why). A plain food: already_full, nothing leaves the bag, HP unmoved, the envelope carried. A food
   // that carries a buff still eats at full HP (the buff is the point): it is debited once.
   {
-    ok((await admin(db, { items: { turnip: 1, roasted_carrot: 1 }, hp: maxHp })).ok === true, 'E7-SETUP: admin refused');
+    ok((await admin(db, { items: { turnip: 1, cooked_trout: 1 }, hp: maxHp })).ok === true, 'E7-SETUP: admin refused');
     const before = await invOf(db, 'turnip');
     const r = await call({ item: 'turnip' });
     ok(r.status === 409 && r.body.error === 'already_full' && r.body.state,
@@ -217,8 +217,8 @@ async function body(db, call) {
     ok(await invOf(db, 'turnip') === before,
       `E7: the food was spent at full HP (turnip ${await invOf(db, 'turnip')}, expected ${before}): eaten for nothing`);
     ok(await hpOf(db) === maxHp, `E7: a refused full-HP eat moved hp (${await hpOf(db)} vs ${maxHp})`);
-    const b = await call({ item: 'roasted_carrot' });
-    ok(b.status === 200 && b.body.ok === true && await invOf(db, 'roasted_carrot') === 0,
+    const b = await call({ item: 'cooked_trout' });
+    ok(b.status === 200 && b.body.ok === true && await invOf(db, 'cooked_trout') === 0,
       `E7: a food with a buff at full HP did not eat (${b.status} ${JSON.stringify(b.body).slice(0, 200)}): its buff is the point`);
   }
 

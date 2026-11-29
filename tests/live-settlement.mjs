@@ -40,7 +40,7 @@
 //              PostgreSQL — including a switch back to the SAME monster. This
 //              is "can you bank a nearly-dead boss?", answered.
 //   SETTLE-1c  hostile `fight` deltas (negative hp, hp above the monster's max,
-//              a different monster, a gathering node, a non-integer, an unknown
+//              a different monster, a town work row, a non-integer, an unknown
 //              key, a huge kill count) are REFUSED by hr_apply against the
 //              GENERATED catalogue — not by the engine, and not clamped.
 // ════════════════════════════════════════════════════════════════════════
@@ -171,7 +171,8 @@ export async function sqlGuard() {
     ['a zero hp (a dead monster is not a fight)', { monster: TARGET, hp: 0, kills: 0 }, 'bad_fight_hp'],
     ['a fractional hp', { monster: TARGET, hp: 1.5, kills: 0 }, 'bad_fight_hp'],
     ['a monster that does not exist', { monster: 'ancient_wyrm_of_gold', hp: 1, kills: 0 }, 'unknown_monster'],
-    ['a GATHERING node as the monster', { monster: 'normal_tree', hp: 1, kills: 0 }, 'unknown_monster'],
+    /* a catalogue row of another kind (the hearth fuel run; the gather nodes left with the bench cut) */
+    ['a TOWN WORK row as the monster', { monster: 'fuel_bones', hp: 1, kills: 0 }, 'unknown_monster'],
     ['a negative kill count', { monster: TARGET, hp: 5, kills: -1 }, 'bad_fight_kills'],
     ['an absurd kill count', { monster: TARGET, hp: 5, kills: 1e12 }, 'bad_fight_kills'],
     ['an unknown key', { monster: TARGET, hp: 5, kills: 0, xp: 999999 }, 'bad_fight'],
@@ -221,7 +222,8 @@ export async function sqlGuard() {
 
   const VOIDS = [
     ['switching to another monster', { kind: 'combat', id: 'goblin', restart: true }],
-    ['switching to a gathering node', { kind: 'gather', id: 'normal_tree', restart: true }],
+    /* town work: the one artisan run the bench cut left (a Great Hearth fuel run, Inner Flame 1; gather nodes left hr_activities, 1079) */
+    ['switching to town work', { kind: 'artisan', id: 'fuel_bones', restart: true }],
     ['going idle', { kind: 'idle', id: null }],
     // THE ONE A DELTA-ONLY RULE WOULD MISS, and the exploit as actually stated:
     // re-declaring the SAME target. The post-state check cannot see this (the

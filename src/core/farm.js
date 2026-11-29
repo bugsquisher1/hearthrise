@@ -27,11 +27,15 @@
 import { wageListPrice } from '../data/wage.js';
 
 /* Plot tier → crop unlock set. Lv 1 is the starting state; the price of each
-   tier above it is PLOT_TIER_PRICES below. */
+   tier above it is PLOT_TIER_PRICES below. A tier opens whole crop BANDS
+   (src/data/gathering.js CROPS[].band, a crop's Farming req being 1 + 10 x band):
+   tier 1 band 0, tier 2 band 1 (carrot, wheat, potato: all Farming 11), tier 3
+   band 2, tier 4 bands 3-4, tier 5 bands 5-6. A band split across two tiers
+   would make the dearer tier the wall for a crop the hero's Level already allows. */
 export const PLOT_TIERS = [
   null, // index 0 unused
   { unlocks: ['turnip'] },
-  { unlocks: ['turnip', 'carrot', 'wheat'] },
+  { unlocks: ['turnip', 'carrot', 'wheat', 'potato'] },
   { unlocks: ['turnip', 'carrot', 'wheat', 'potato', 'tomato'] },
   /* b223: the three b215 endgame crops had their own farming skill gates but
      were in no tier, so farming's last 37 levels had nothing new to plant even
@@ -52,7 +56,8 @@ export const MAX_PLOT_LEVEL = PLOT_TIERS.length - 1; // 5
 
    THE RULING: the plot tier is NEVER the gate. You buy it slightly BEFORE the
    crop it unlocks becomes plantable, and the CROP's own farming level does the
-   pacing (carrot 10, potato 30, pumpkin 50, emberfruit 75). Price is GOLD,
+   pacing (on the job ladder's rungs since the bench cut: carrot 11, tomato 21,
+   pumpkin 31, emberfruit 51). Price is GOLD,
    a sink a farmer actually meets. (The Farmer's Deed was an alternative
    payment until it left the catalogue with every source it had, 2026-10-23;
    the server stopped taking it with lane/c-dead-plot-deed, 2026-11-07.)
@@ -65,20 +70,23 @@ export const MAX_PLOT_LEVEL = PLOT_TIERS.length - 1; // 5
    tests/plot-tier-parity.mjs holds it equal to the server catalogue, so the
    client can never quote a price the server does not charge.
 
-   TARGET CURVE for a player who farms nightly:
-     tier 2  farming  5 +    510g — first evening (≈4 turnip harvests)
-     tier 3  farming 25 +  5,000g — days 3–5
-     tier 4  farming 45 + 25,000g — week 2–3
-     tier 5  farming 70 + 100,000g — the long tail toward 99
+   TARGET CURVE for a player who farms nightly. Each tier's Farming gate sits six
+   Levels before the first crop it opens (the rung's crop req, minus 6), so the
+   tier is bought on the way to that crop and never after it
+   (tests/plot-tier-parity.mjs NEVER-THE-GATE; bench-cut reds lane, 2026-11-29):
+     tier 2  farming  5 +    510g — first evening (≈4 turnip harvests), before band 1 at 11
+     tier 3  farming 15 +  5,000g — before tomato at 21
+     tier 4  farming 25 + 25,000g — before pumpkin at 31
+     tier 5  farming 45 + 100,000g — before emberfruit at 51
    THE SERVER PRICES IT. These numbers are a MIRROR for the UI and the
    pre-flight refusal; hr_farm_upgrade_plot re-reads its own catalogue under a
    row lock and is the only thing that may move plot_level or spend anything. */
 const plotTier = (hoursPm, farming) => Object.freeze({ hoursPm, gold: wageListPrice(hoursPm, 1), farming });
 export const PLOT_TIER_PRICES = Object.freeze({
   2: plotTier(39, 5),
-  3: plotTier(387, 25),
-  4: plotTier(1933, 45),
-  5: plotTier(7733, 70),
+  3: plotTier(387, 15),
+  4: plotTier(1933, 25),
+  5: plotTier(7733, 45),
 });
 
 /** The price of the NEXT tier, or null at max. Shape mirrors hr_plot_tier. */

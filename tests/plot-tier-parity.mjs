@@ -42,7 +42,7 @@
 // these numbers; this proves the four AUTHORED copies agree before either runs.
 //
 //   node tests/plot-tier-parity.mjs             the guard
-//   node tests/plot-tier-parity.mjs --selftest  10 planted defects, each caught
+//   node tests/plot-tier-parity.mjs --selftest  11 planted defects, each caught
 //                                               by its NAMED assertion, plus 2
 //                                               negative controls that must
 //                                               stay silent
@@ -298,29 +298,33 @@ const MUTATIONS = [
   { id: 'M1', by: 'GOLD-PARITY', what: 'the server re-priced tier 2 to 5,000g and nobody moved the client',
     edit: rep('generated', '  (2, 510, 5),', '  (2, 5000, 5),') },
   { id: 'M2', by: 'GOLD-PARITY', what: 'the client card quotes a cheaper tier 3 than the server charges',
-    edit: rep('client', '3: plotTier(387, 25)', '3: plotTier(300, 25)') },
+    edit: rep('client', '3: plotTier(387, 15)', '3: plotTier(300, 15)') },
   { id: 'M3', by: 'LEVEL-PARITY', what: 'the client enables the button a level early',
-    edit: rep('client', '4: plotTier(1933, 45)', '4: plotTier(1933, 44)') },
+    edit: rep('client', '4: plotTier(1933, 25)', '4: plotTier(1933, 24)') },
   { id: 'M4', by: 'GOLD-PARITY', what: 'the generated catalogue charges tier 3 below what the client quotes',
-    edit: rep('generated', '  (3, 5000, 25),', '  (3, 4000, 25),') },
+    edit: rep('generated', '  (3, 5000, 15),', '  (3, 4000, 15),') },
   { id: 'M5', by: 'LEVEL-PARITY', what: 'the generated catalogue opens tier 4 at a lower Farming level than the client says',
-    edit: rep('generated', '  (4, 25000, 45),', '  (4, 25000, 40),') },
+    edit: rep('generated', '  (4, 25000, 25),', '  (4, 25000, 20),') },
   { id: 'M6', by: 'MIG-SELF', what: "the migration's §4 self-check was updated but its §1 UPDATE was not",
     edit: rep('migration', '(4, 25000::bigint, 45), (5, 100000::bigint, 70)) as t(lv, g, r)',
                            '(4, 26000::bigint, 45), (5, 100000::bigint, 70)) as t(lv, g, r)') },
   { id: 'M7', by: 'FREE-START', what: 'the starting tier stopped being free',
     edit: rep('migration', '(1, 0::bigint, 1)', '(1, 250::bigint, 1)') },
   { id: 'M8', by: 'LADDER', what: 'a re-price lost a digit in EVERY copy and tier 4 became cheaper than tier 3',
-    edit: chain(rep('client', '4: plotTier(1933, 45)', '4: plotTier(193, 45)'),
-                rep('generated', '  (4, 25000, 45),', '  (4, 2500, 45),')) },
+    edit: chain(rep('client', '4: plotTier(1933, 25)', '4: plotTier(193, 25)'),
+                rep('generated', '  (4, 25000, 25),', '  (4, 2500, 25),')) },
   { id: 'M9', by: 'NEVER-THE-GATE',
     what: "tier 2 was pushed ABOVE carrot's own farming level in EVERY copy — the tier becomes the wall "
         + 'again, which is the whole 2026-09-06 outage',
-    edit: chain(rep('client', '2: plotTier(39, 5)', '2: plotTier(39, 15)'),
-                rep('generated', '  (2, 510, 5),', '  (2, 510, 15),')) },
+    edit: chain(rep('client', '2: plotTier(39, 5)', '2: plotTier(39, 12)'),
+                rep('generated', '  (2, 510, 5),', '  (2, 510, 12),')) },
   { id: 'M10', by: 'PRICED',
     what: 'tier 2 lost its gold price — the column default would hand the tier out free',
     edit: rep('generated', '  (2, 510, 5),', '  (2, 0, 5),') },
+  { id: 'M11', by: 'NEVER-THE-GATE',
+    what: 'a crop moved DOWN the Farming ladder under its tier and no tier followed (the bench cut put potato at 11 under '
+        + 'tier 3 at 25): the tier walls off a crop the Level already allows',
+    edit: rep('gathering', "req:21,seed:'tomato_seed'", "req:13,seed:'tomato_seed'") },
 ];
 
 const CONTROLS = [

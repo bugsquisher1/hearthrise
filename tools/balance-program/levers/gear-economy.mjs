@@ -149,6 +149,16 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-5 a whole tier and its pool']], testReads: ['DANGER_GROUNDS'],
     perturb: NP('not-built', 'read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step; no matrix RUN names a scale ground'),
     ev: 'STATED (Muster Barrows is a Level 55-75 ground)' }),
+  /* THE NAMED-PIECE RULE (game designer, 2026-11-29, .claude/coordination/CONFLICTS.md "Klappa's Klub"): the Thicket's row names a field
+     no lever row named, so levers --check read its key as new (lane/bc-reds-server) */
+  L('gear.named-piece', 'equipment', 'exception-intentional', 'A ground\'s named Scarce piece, a rung over its base', {
+    at: [at('src/data/danger.js', 'named: Object.freeze({ klappas_club: 5 })')],
+    def: 'a ground\'s named Scarce piece (a one-off a named monster drops at a Scarce rate) keeps its own item Level, above the ground\'s base (gearLevel) and at most one wear-ahead step (5) over it, and the power step reads it as it is; every other gear drop of a scale ground carries the base (danger.js `named` on the ground\'s row, scaleItemLevels: Klappa\'s Klub on the Thicket, base 0, Klub 5)',
+    range: 'gearLevel + 1 to gearLevel + 5, equal to the item\'s own iL (gear-stats.generated.js); a one-off that would read past base + 5 belongs on the next ground',
+    touches: 'the gear part the Danger scale credits a hero who wears the piece on its own ground, so the depth that hero holds there', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/hunt-core/danger.mjs', 'ilevel: a named Scarce rung above the base, at most +5, equal to its item Level; every other drop at the base']], testReads: ['named'],
+    perturb: NP('not-built', 'read as the item Level of one Scarce drop and the gear part it makes; no matrix RUN names a scale ground'),
+    ev: 'STATED (the designer\'s NAMED-PIECE RULE, 2026-11-29: the Klub stays the club\'s first rung over the Practice Club, tests/style-gear.mjs SG-2)' }),
   /* THE POWER LEDGER (lane/ledger-l1-l3, 19-power-ledger.md sections 1, 2 and 5 L1 and L3; Tyler 2026-11-22: the ramp only on what a hero
      grows into, never on gear, Traits, Signatures or Temper) */
   L('gear.trait-rank-gate', 'equipment', 'archetype', 'The highest Trait rank a ground rolls, by its entry Level', {

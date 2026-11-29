@@ -98,7 +98,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
      guess. The leave's own answer starts it; a reload reads the same leave_at from the envelope. */
   const over = !h || h.ended;
   const asked = leave.hasAttribute('data-pending');
-  const cd = over ? null : ctx.character.leaveCountdown();
+  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);
   const leaving = asked || cd !== null;
   const line = el.querySelector('.ht-leaving');
   /* The wait is timed from the last moment the line had a countdown to show. */

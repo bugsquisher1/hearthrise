@@ -124,6 +124,7 @@ export function mountShell(root, o) {
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq });
   const insetListeners = new Set();
+  let passAt = null;
   const ctx = {
     wm, hud, refresh, doc, get glyphs() { return host.HR_GLYPHS || {}; }, character: opts.character || null,
     peers: () => (opts.peers ? opts.peers() : (opts.character ? [opts.character] : [])),
@@ -132,6 +133,9 @@ export function mountShell(root, o) {
     goTo: opts.goTo || null,
     isPhone: () => phoneMq.matches, reducedMotion,
     now: () => host.performance.now(),
+    /* ONE INSTANT PER PAINT (TR-9, 2026-11-28): every reader in one synchronous pass sees the same moment, so two components that
+       count to one server instant (the hunt bar's and the Training window's "Leaving in Ns") never straddle a second between them. */
+    passNow() { if (passAt === null) { passAt = host.performance.now(); Promise.resolve().then(() => { passAt = null; }); } return passAt; },
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
 

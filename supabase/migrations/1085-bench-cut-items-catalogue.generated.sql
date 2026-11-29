@@ -180,6 +180,202 @@ create table if not exists public.hr_catalogue_meta (
   generated_at timestamptz not null default now()
 );
 
+-- ── THE CUT'S HELD GOODS LEAVE, EACH ROW JOURNALLED (Tyler 2026-11-29, "Delete, journalled"; 09-crafting.md 4.12) ──────────
+-- This file's replace is what removes an item from hr_items, so a held good of one leaves HERE, in this file's own transaction and before
+-- the catalogue rows go: every row of the seven places a good is held whose item the catalogue below does not land is deleted, and each
+-- deleted row is ONE `admin` player_ledger row (intent bench_cut_removed: the item, the units as a negative qty, the place in meta.source).
+-- WORN GEAR leaves as an unequip does: player_equipment's own triggers run (the setup follows the hero, a hero in town stands at the new
+-- max HP, a hunt keeps the engine's HP until its end comes home whole, a party reads the new weapon). A HUNT BAG line leaves with its
+-- session id on the ledger row: a settle reads the bag fresh (hr_hunt_member_read), a use of a line that is gone is refused not_in_bag,
+-- an essential line that is gone cannot read as "out" (the engine and hr_hunt_settle_session both need a line), and the hunt's end
+-- returns only what is left, so nothing is minted back. A MARKET LISTING's escrow leaves with it (its fee was the post's); a CLAN STORE
+-- row is journalled to the clan's founder. Every touched account's heroes move a version, so a proposal read before this file is stale.
+-- A retry finds nothing held and writes nothing. The §4 at the end proves both: nothing held, and one ledger row per row that left.
+do $$
+declare
+  c_keep constant text[] := array[
+    'abyssal_pearl', 'adept_belt', 'adept_body', 'adept_boots', 'adept_gloves', 'adept_helmet', 'adept_pants', 'almoners_hat', 'alpha_fang', 'ancient_claw',
+    'ancient_rune', 'apprentice_belt', 'apprentice_body', 'apprentice_boots', 'apprentice_gloves', 'apprentice_helmet', 'apprentice_pants', 'apprentice_primer', 'apprentice_staff', 'apprentice_wand',
+    'archmage_belt', 'archmage_body', 'archmage_boots', 'archmage_cloak', 'archmage_gloves', 'archmage_helmet', 'archmage_pants', 'bakers_cap', 'banded_legguards', 'banded_signet',
+    'barge_nail', 'barn_wasp_sting', 'barrow_nail', 'barrowking_mantle', 'bat_wing', 'bear_claw', 'bear_pelt', 'bierguard_sword', 'big_bones', 'boar_bristle',
+    'boarhide_belt', 'boarhide_body', 'boarhide_boots', 'boarhide_gloves', 'boarhide_helmet', 'boarhide_pants', 'bone_chips', 'bone_key_bronze', 'bone_key_gold', 'bone_key_platinum',
+    'bone_key_silver', 'bones', 'bonesetters_staff', 'bramble_blade', 'briar_burr', 'bronze_arrowheads', 'bronze_arrows', 'bronze_bar', 'bronze_belt', 'bronze_boots',
+    'bronze_gauntlets', 'bronze_helm', 'bronze_platebody', 'bronze_platelegs', 'bronze_rimmed_shield', 'bronze_sword', 'brook_bear_tooth', 'brute_plate', 'burnt_food', 'captain_medal',
+    'carrot', 'carrot_juice', 'carrot_seed', 'carved_earth_rune', 'carved_fire_rune', 'carved_ice_rune', 'carved_poison_rune', 'carved_rupture_rune', 'carved_water_rune', 'cauldron_lid',
+    'cerecloth_belt', 'cerecloth_body', 'cerecloth_boots', 'cerecloth_cloak', 'cerecloth_gloves', 'cerecloth_helmet', 'cerecloth_pants', 'chalked_earth_rune', 'chalked_fire_rune', 'chalked_ice_rune',
+    'chalked_poison_rune', 'chalked_rupture_rune', 'chalked_water_rune', 'chandlers_wand', 'chitin_belt', 'chitin_body', 'chitin_boots', 'chitin_gloves', 'chitin_helmet', 'chitin_pants',
+    'chitinweave_cloak', 'choirbone', 'cistern_venom_gland', 'coal', 'coalbearers_sword', 'coarse_whetstone', 'cobalt_bar', 'cobalt_belt', 'cobalt_boots', 'cobalt_earrings',
+    'cobalt_gauntlets', 'cobalt_hatchets', 'cobalt_helm', 'cobalt_necklace', 'cobalt_ore', 'cobalt_platebody', 'cobalt_platelegs', 'cobalt_ring', 'cobalt_shield', 'cobalt_sword',
+    'cobalt_temper_salts', 'cobalt_warhammer', 'coffer_guards_helm', 'coffin_nail', 'color_cord', 'cooked_frostfin', 'cooked_goldgill', 'cooked_lobster', 'cooked_moonfish', 'cooked_pikeperch',
+    'cooked_shark', 'cooked_shrimp', 'cooked_swordfish', 'cooked_trout', 'copper_ore', 'copper_ring', 'copper_studs', 'coppercap_shield', 'coppercaps_cauldron', 'coppercaps_tallow',
+    'cordwood_hatchets', 'cranemans_helm', 'crow_quill', 'crown_shard', 'culvert_bat_fang', 'dark_sigil', 'dawn_arrowheads', 'dawn_bar', 'dawn_belt', 'dawn_boots',
+    'dawn_earrings', 'dawn_gauntlets', 'dawn_hatchets', 'dawn_helm', 'dawn_necklace', 'dawn_platebody', 'dawn_platelegs', 'dawn_ring', 'dawn_shield', 'dawn_sword',
+    'dawn_temper_salts', 'dawn_warhammer', 'dawn_whetstone', 'dawnbound_amulet', 'dawnforged_signet', 'dawnhide_belt', 'dawnhide_body', 'dawnhide_boots', 'dawnhide_gloves', 'dawnhide_helmet',
+    'dawnhide_pants', 'dawnlit_mantle', 'dawnpoint_arrows', 'dawnstone_ore', 'death_steel', 'deepvein_lodestar', 'demon_shard', 'demoncaller_staff', 'den_knot', 'dented_copper_pot',
+    'dire_fang', 'dire_hackle', 'dockhands_boots', 'dragon_bones', 'dragon_gem', 'dragon_gem_earrings', 'dragon_relic', 'dragon_scale', 'dragonhide_belt', 'dragonhide_body',
+    'dragonhide_boots', 'dragonhide_gloves', 'dragonhide_helmet', 'dragonhide_pants', 'drakehide_belt', 'drakehide_body', 'drakehide_boots', 'drakehide_gloves', 'drakehide_helmet', 'drakehide_pants',
+    'drovers_crossbow', 'dry_husk', 'dunns_slippers', 'duskweave_belt', 'duskweave_body', 'duskweave_boots', 'duskweave_cloak', 'duskweave_gloves', 'duskweave_helmet', 'duskweave_pants',
+    'duskwood_bow', 'duskwood_codex', 'duskwood_crossbow', 'duskwood_log', 'duskwood_plank', 'duskwood_staff', 'duskwood_wand', 'dyers_boots', 'eelskin_belt', 'eelskin_body',
+    'eelskin_boots', 'eelskin_gloves', 'eelskin_helmet', 'eelskin_pants', 'elderscale_heart', 'ember_arrowheads', 'ember_bar', 'ember_belt', 'ember_boots', 'ember_earrings',
+    'ember_gauntlets', 'ember_hatchets', 'ember_helm', 'ember_necklace', 'ember_platebody', 'ember_platelegs', 'ember_ring', 'ember_sword', 'ember_temper_salts', 'ember_tower_shield',
+    'ember_warhammer', 'ember_whetstone', 'emberfruit', 'emberfruit_cordial', 'emberfruit_seed', 'emberhead_arrows', 'emberheart', 'emberstone_ore', 'etched_earth_rune', 'etched_fire_rune',
+    'etched_ice_rune', 'etched_poison_rune', 'etched_rupture_rune', 'etched_water_rune', 'fang_studs', 'farmhands_tag', 'ferrymans_bow', 'fine_temper_salts', 'fire_tenders_cap', 'first_keepers_staff',
+    'firstfell_hatchets', 'fishwifes_slippers', 'fletchers_hood', 'flue_watch_crossbow', 'ford_weed', 'foremans_lash', 'fowling_bow', 'frostfin', 'gatekeepers_chain', 'giant_rat_hide',
+    'glowing_copper_fleck', 'goblin_ear', 'goblin_totem', 'gold_bar', 'gold_ore', 'goldenroot', 'goldenroot_seed', 'goldenroot_tea', 'goldgill', 'granary_whisker',
+    'grave_dust', 'graven_earth_rune', 'graven_fire_rune', 'graven_ice_rune', 'graven_poison_rune', 'graven_rupture_rune', 'graven_water_rune', 'gray_dewclaw', 'grayjaw_whisker', 'grayjaws_ruff',
+    'graypelt_cloak', 'green_rivet', 'hall_key', 'hasks_coin', 'heartgarnet_maul', 'hearth_masons_maul', 'hell_ember', 'hive_wasp_stinger', 'hodmans_boots', 'hollow_sigil',
+    'houndskin_cloak', 'hunter_necklace', 'ice_cutters_boots', 'imbue_brute_edge', 'imbue_fire_edge', 'imbue_fire_ward', 'imbue_life_leech', 'imbue_mana_leech', 'iron_arrowheads', 'iron_arrows',
+    'iron_bar', 'iron_belt', 'iron_bolts', 'iron_boots', 'iron_gauntlets', 'iron_hatchets', 'iron_helm', 'iron_ore', 'iron_platebody', 'iron_platelegs',
+    'iron_sword', 'iron_warhammer', 'iron_whetstone', 'ironbound_shield', 'jarls_rimetorc', 'juniper_bow', 'juniper_codex', 'juniper_crossbow', 'juniper_staff', 'juniper_wand',
+    'kennel_tag', 'keystone', 'kindling_wand', 'kingsgrate', 'kingstooth', 'klappas_club', 'knotted_tails', 'kobold_scale', 'krells_tollgate', 'lamp_jelly',
+    'lamplighters_wand', 'lazlos_maul', 'leather_belt', 'leather_body', 'leather_boots', 'leather_gloves', 'leather_helmet', 'leather_pants', 'ledger_leaf', 'lexarch_seal',
+    'lich_soul', 'lobster', 'loft_web', 'longbow', 'lookouts_whistle', 'lychgate_crossbow', 'magic_essence', 'maple_bow', 'maple_crossbow', 'maple_log',
+    'maple_plank', 'maple_spellbook', 'maple_staff', 'maple_wand', 'midwifes_hat', 'millwrights_mallet', 'mirewort_drops', 'mithril_arrowheads', 'mithril_arrows', 'mithril_bar',
+    'mithril_belt', 'mithril_boots', 'mithril_faced_shield', 'mithril_gauntlets', 'mithril_hatchets', 'mithril_helm', 'mithril_ore', 'mithril_platebody', 'mithril_platelegs', 'mithril_sword',
+    'mithril_temper_salts', 'mithril_warhammer', 'mithril_whetstone', 'moonbloom', 'moonbloom_seed', 'moonfish', 'mosslight_clump', 'mosslight_tendril', 'mourners_staff', 'mudlark_hook',
+    'night_fang', 'normal_log', 'normal_plank', 'oak_crossbow', 'oak_log', 'oak_plank', 'oak_practice_blade', 'oak_spellbook', 'oak_staff', 'oak_wand',
+    'old_ash_rake', 'orchard_boar_tusk', 'orchard_keepers_crossbow', 'packlord_band', 'palisade_sword', 'passing_bell_hammer', 'pike_band', 'pike_ferrule', 'pikeperch', 'pithwood',
+    'plague_ichor', 'porters_boots', 'potato', 'potato_seed', 'pothunters_hood', 'practice_bow', 'practice_club', 'practice_crossbow', 'practice_hatchets', 'practice_shield',
+    'practice_spellbook', 'practice_staff', 'practice_sword', 'practice_wand', 'priests_cord', 'pumpkin', 'pumpkin_cider', 'pumpkin_seed', 'quarry_maul', 'queens_comb',
+    'raftwright_hatchets', 'rake_tine', 'rat_incisor', 'rat_kings_crown', 'rat_kings_knot', 'rat_stick', 'rat_tail', 'ratters_hood', 'raw_bear_meat', 'raw_wolf_meat',
+    'razor_claw', 'riftmaw_husk', 'road_carnelian', 'rooks_moss_charm', 'rooks_whistle', 'rowan_bow', 'rowan_codex', 'rowan_crossbow', 'rowan_staff', 'rowan_wand',
+    'ruby', 'ruby_signet', 'rubyfire_studs', 'rune_arrowheads', 'rune_arrows', 'rune_bar', 'rune_belt', 'rune_blank', 'rune_boots', 'rune_essence',
+    'rune_frag', 'rune_gauntlets', 'rune_hatchets', 'rune_helm', 'rune_ore', 'rune_platebody', 'rune_platelegs', 'rune_sword', 'rune_temper_salts', 'rune_warhammer',
+    'rune_whetstone', 'runebound_shield', 'runewood_bow', 'runewood_codex', 'runewood_crossbow', 'runewood_log', 'runewood_plank', 'runewood_staff', 'runewood_wand', 'samite_belt',
+    'samite_body', 'samite_boots', 'samite_cloak', 'samite_gloves', 'samite_helmet', 'samite_pants', 'scholar_belt', 'scholar_body', 'scholar_boots', 'scholar_gloves',
+    'scholar_helmet', 'scholar_pants', 'scored_earth_rune', 'scored_fire_rune', 'scored_ice_rune', 'scored_poison_rune', 'scored_rupture_rune', 'scored_water_rune', 'scribes_slippers', 'seam_jasper',
+    'seam_jasper_band', 'sergeant_spur', 'sewermans_boots', 'sextons_wand', 'shadow_pelt', 'shadow_thread', 'shadowsilk_cape', 'shark', 'shortbow', 'shrimp',
+    'shroud_pin', 'silk_thread', 'skulkers_shiv', 'slagheart_core', 'slime_gel', 'sluice_crust', 'small_fang', 'snakeskin_belt', 'snakeskin_body', 'snakeskin_boots',
+    'snakeskin_gloves', 'snakeskin_helmet', 'snakeskin_pants', 'snare_wire', 'soapboilers_boots', 'sorcerer_belt', 'sorcerer_body', 'sorcerer_boots', 'sorcerer_gloves', 'sorcerer_helmet',
+    'sorcerer_pants', 'spellstone_ring', 'spider_eye', 'spidereye_studs', 'spidersilk_choker', 'steel_arrowheads', 'steel_arrows', 'steel_bar', 'steel_belt', 'steel_boots',
+    'steel_gauntlets', 'steel_hatchets', 'steel_helm', 'steel_platebody', 'steel_platelegs', 'steel_sword', 'steel_warhammer', 'steel_whetstone', 'steelgrate', 'steeplejacks_bow',
+    'sticky_core', 'stone_maul', 'studded_belt', 'studded_body', 'studded_boots', 'studded_gloves', 'studded_helmet', 'studded_pants', 'sump_membrane', 'swarm_heart',
+    'sweeps_coat_bundle', 'swordfish', 'tanners_boots', 'temper_salts', 'tidecallers_pearl', 'tinkers_kettle', 'toll_token', 'tollkeepers_sword', 'tomato', 'tomato_juice',
+    'tomato_seed', 'torn_company_badge', 'tower_cinders', 'tower_key_bronze', 'tower_key_gold', 'tower_key_platinum', 'tower_key_silver', 'training_bow_12h', 'training_bow_12h_bound', 'training_bow_24h',
+    'training_bow_24h_bound', 'training_shield_12h', 'training_shield_12h_bound', 'training_shield_24h', 'training_shield_24h_bound', 'training_sword_12h', 'training_sword_12h_bound', 'training_sword_24h', 'training_sword_24h_bound', 'training_wand_12h',
+    'training_wand_12h_bound', 'training_wand_24h', 'training_wand_24h_bound', 'traveler_cape', 'troll_hide', 'trout', 'turnip', 'turnip_juice', 'turnip_seed', 'tusker_charm',
+    'urn_shard', 'vamp_dust', 'vault_cutters_helm', 'venom_sac', 'verdigris_cake', 'verdite_blade', 'verdite_helm', 'verdite_platebody', 'verdite_platelegs', 'vigil_bow',
+    'void_censer', 'void_chitin', 'void_essence', 'voidwoven_sigil', 'war_crown', 'warband_bulwark', 'warboss_standard', 'warden_seal', 'warlock_belt', 'warlock_body',
+    'warlock_boots', 'warlock_gloves', 'warlock_helmet', 'warlock_pants', 'warlord_badge', 'warlords_torc', 'warrant_seal', 'washerwomans_slippers', 'watchknight_belt', 'watchknight_body',
+    'watchknight_boots', 'watchknight_gloves', 'watchknight_helmet', 'watchknight_pants', 'waterlogged_key_bronze', 'waterlogged_key_gold', 'waterlogged_key_platinum', 'waterlogged_key_silver', 'westwood_hatchets', 'wheat',
+    'wheat_seed', 'whelp_milk_tooth', 'willow_crossbow', 'willow_log', 'willow_longbow', 'willow_plank', 'willow_spellbook', 'willow_staff', 'willow_wand', 'wolf_pelt',
+    'wolfbone_torc', 'wolfram_bar', 'wolfram_belt', 'wolfram_boots', 'wolfram_earrings', 'wolfram_gauntlets', 'wolfram_hatchets', 'wolfram_helm', 'wolfram_necklace', 'wolfram_ore',
+    'wolfram_platebody', 'wolfram_platelegs', 'wolfram_ring', 'wolfram_shield', 'wolfram_sword', 'wolfram_temper_salts', 'wolfram_warhammer', 'woodwards_hood', 'woolen_cloak', 'worldroot_seed',
+    'wraith_veil', 'wraithglass_drops', 'wyrm_gilding', 'wyrmgilt_mantle', 'wyvernhide_belt', 'wyvernhide_body', 'wyvernhide_boots', 'wyvernhide_gloves', 'wyvernhide_helmet', 'wyvernhide_pants',
+    'yew_bow', 'yew_crossbow', 'yew_log', 'yew_plank', 'yew_spellbook', 'yew_staff', 'yew_wand'
+  ];
+  c_why  constant text := 'Tyler 2026-11-29: the bench cut removes every held good of a cut item, each journalled';
+  c_tabs constant text[] := array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'];
+  v_t text; v_n bigint; v_held jsonb := '{}'; v_led0 jsonb := '{}'; v_all bigint := 0; v_users uuid[] := '{}'; v_owner uuid; r record;
+begin
+  if cardinality(c_keep) <> 687
+     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> '722aa54b1387a48f774b941a2a4c6eb4' then
+    raise exception 'PRECONDITION: the held-goods block''s kept list is not the catalogue this file lands (687 ids, digest 722aa54b1387a48f774b941a2a4c6eb4)'; end if;
+  -- what is held now, by place, and what this transaction has journalled under the name already (a retry in one transaction)
+  foreach v_t in array c_tabs loop
+    if to_regclass('public.' || v_t) is not null then
+      execute format('select count(*) from public.%I h where h.item_id <> all ($1)', v_t) into v_n using c_keep;
+      v_held := v_held || jsonb_build_object(v_t, v_n); v_all := v_all + v_n;
+      select count(*) into v_n from public.player_ledger l
+       where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+      v_led0 := v_led0 || jsonb_build_object(v_t, v_n);
+    end if;
+  end loop;
+
+  -- (1) THE BAG
+  for r in select distinct h.user_id from public.player_inventory h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.player_inventory h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.slot, h.item_id, h.qty)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty,
+           jsonb_build_object('source', 'player_inventory', 'units', g.qty, 'why', c_why)
+      from gone g order by g.slot, g.item_id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (2) STORAGE (the account's: journalled to its first hero)
+  for r in select distinct h.user_id from public.account_bank h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.account_bank h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.item_id, h.qty)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select g.user_id, coalesce((select min(s.slot) from public.player_state s where s.user_id = g.user_id), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'account_bank', 'units', g.qty, 'why', c_why)
+      from gone g order by g.item_id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (3) WORN (an unequip: the table's triggers keep the setup, HP and party right)
+  for r in select distinct h.user_id from public.player_equipment h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.player_equipment h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.slot, h.equip_slot, h.item_id)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -1,
+           jsonb_build_object('source', 'player_equipment', 'units', 1, 'equip_slot', g.equip_slot, 'why', c_why)
+      from gone g order by g.slot, g.equip_slot;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (4) HUNT BAGS, open or ended (what is left is what is held; an ended line's 0 is journalled as the row that left)
+  for r in select distinct h.user_id from public.hunt_bag h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.hunt_bag h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.session_id, h.user_id, h.slot, h.item_id, h.qty_loaded, h.qty_left, h.essential)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, session_id, meta)
+    select g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty_left, g.session_id,
+           jsonb_build_object('source', 'hunt_bag', 'units', g.qty_left, 'loaded', g.qty_loaded, 'essential', g.essential,
+                              'open', exists (select 1 from public.hunt_sessions s where s.id = g.session_id and s.ended_at is null), 'why', c_why)
+      from gone g order by g.session_id, g.item_id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (5) A COMPANY'S STOCK (where the table stands)
+  if to_regclass('public.company_stock') is not null then
+    -- static, like every place (plpgsql plans a statement at its first run, so a branch never taken never names a missing table)
+    for r in select distinct h.user_id from public.company_stock h where h.item_id <> all (c_keep) loop
+      with gone as (delete from public.company_stock h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                    returning h.user_id, h.item_id, h.quality, h.qty)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select g.user_id, coalesce((select min(s.slot) from public.player_state s where s.user_id = g.user_id), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'company_stock', 'units', g.qty, 'quality', g.quality, 'why', c_why)
+      from gone g order by g.item_id, g.quality;
+      v_users := v_users || r.user_id;
+    end loop;
+  end if;
+  -- (6) MARKET LISTINGS (the escrow leaves with the listing)
+  for r in select distinct h.user_id from public.market_listings h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.market_listings h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.id, h.user_id, h.slot, h.source, h.item_id, h.qty, h.qty_listed, h.ask_each, h.fee)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty,
+           jsonb_build_object('source', 'market_listings', 'units', g.qty, 'listing', g.id, 'from', g.source, 'listed', g.qty_listed,
+                              'ask_each', g.ask_each, 'fee', g.fee, 'why', c_why)
+      from gone g order by g.id;
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (7) CLAN STORES (journalled to the clan's founder; a clan with none is refused, never journalled to nobody)
+  for r in select distinct h.clan_id from public.clan_stores h where h.item_id <> all (c_keep) loop
+    select c.created_by into v_owner from public.clans c where c.id = r.clan_id;
+    if v_owner is null then raise exception 'PRECONDITION: clan % holds a cut item and has no founder to journal it to', r.clan_id; end if;
+    with gone as (delete from public.clan_stores h where h.clan_id = r.clan_id and h.item_id <> all (c_keep)
+                  returning h.clan_id, h.item_id, h.qty)
+    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
+    select v_owner, coalesce((select min(s.slot) from public.player_state s where s.user_id = v_owner), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'clan_stores', 'units', g.qty, 'clan', g.clan_id, 'why', c_why)
+      from gone g order by g.item_id;
+  end loop;
+
+  -- every touched account's heroes move a version: a proposal read before this file is stale
+  update public.player_state s set version = s.version + 1, updated_at = now() where s.user_id = any (v_users);
+
+  -- §4: nothing of an item the catalogue below does not land is held anywhere, and each place journalled exactly the rows that left it
+  foreach v_t in array c_tabs loop
+    if to_regclass('public.' || v_t) is not null then
+      execute format('select count(*) from public.%I h where h.item_id <> all ($1)', v_t) into v_n using c_keep;
+      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold a cut item after the removal', v_n, v_t; end if;
+      select count(*) into v_n from public.player_ledger l
+       where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then
+        raise exception 'VERIFY: public.% lost % held row(s) of a cut item and journalled %', v_t, v_held->>v_t, v_n - (v_led0->>v_t)::bigint; end if;
+    end if;
+  end loop;
+  raise notice 'bench cut: % held row(s) of a cut item removed, each journalled (%)', v_all, v_held;
+end $$;
+
 -- ── Replace the contents. Wholesale, so a DELETED item really disappears —
 --    an upsert-only generator leaves ghosts behind, and a ghost item id is a
 --    hole in exactly the allowlist this table exists to be.
@@ -1822,21 +2018,20 @@ begin
     (select count(*) from public.hr_runes);
 end $$;
 
--- ── NOTHING STRANDED (1032-approved-cuts.sql's rule, where the cut is: the review of lane/bench-cut-assembled, 2026-11-28) ──
--- This file's replace is what removes an item, so this is where a held good of a removed item is seen: 1079-one-town-work-cut.sql's
--- §0 runs before it and sees only what was gone already. An id hr_items no longer has, held in any of the seven places a good is held,
--- is refused here, in this file's own transaction: nothing rules what a held good of a removed item becomes, so nothing deletes a
--- player's item or listing. The whole file rolls back (the catalogue before it stands) and a human decides.
+-- ── NOTHING STRANDED, VERIFIED (§4 of THE CUT'S HELD GOODS above; 1032-approved-cuts.sql's rule) ──
+-- The list that block kept is the catalogue this file landed (one generator renders both; the digest pins them together), and no row of
+-- the seven places a good is held names an item hr_items no longer has: the held goods left before the catalogue rows did.
 do $$
 declare v_t text; v_n bigint; v_ids text;
 begin
-  for v_t in select x.t from unnest(array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock',
-                                          'market_listings', 'clan_stores']) as x(t) loop
+  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i) <> '722aa54b1387a48f774b941a2a4c6eb4' then
+    raise exception 'VERIFY: hr_items is not the list the held-goods block kept (expected digest 722aa54b1387a48f774b941a2a4c6eb4)'; end if;
+  foreach v_t in array array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'] loop
     if to_regclass('public.' || v_t) is not null then
       execute format('select count(*), string_agg(distinct h.item_id, '', '') from public.%I h
                        where h.item_id is not null and not exists (select 1 from public.hr_items i where i.item_id = h.item_id)', v_t)
          into v_n, v_ids;
-      if v_n <> 0 then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes (%): a human decides', v_n, v_t, left(v_ids, 300); end if;
+      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)', v_n, v_t, left(v_ids, 300); end if;
     end if;
   end loop;
 end $$;

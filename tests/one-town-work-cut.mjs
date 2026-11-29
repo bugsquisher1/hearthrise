@@ -24,10 +24,12 @@
 //   OTW-DARK      THE SWITCH IS 1079'S TO LIGHT: on the replay of every file before it, a first apply with trade_jobs dark lands and lights it,
 //                 and with it lit (a file between 1073 and 1079, or a hand) is refused by name with nothing landed; after its own success a
 //                 retry passes with the switch on, and passes with it turned off by hand AND LEAVES IT OFF (a retry relights nothing)
-//   OTW-STRANDED  1079's §0 and 1085's NOTHING STRANDED block each refuse, naming the table, for an unknown item in each of the seven places
-//                 one is held, and delete none; neither file's work deletes a held good
-//   OTW-IN-ORDER-STRANDED  the chain IN ORDER, a Storage stack of an item 1085 removes seeded before 1079: 1085 refuses it, STRANDED, by
-//                 table and item (1079's §0 runs before the cut and cannot see it; review of lane/bench-cut-assembled, 2026-11-28)
+//   OTW-STRANDED  1079's §0 refuses, naming the table, an unknown item in each of the seven places one is held, and deletes none (1079's
+//                 work deletes no held good); 1085's held-goods block removes it with ONE bench_cut_removed ledger row of its place, item
+//                 and units, and a retry finds nothing and writes nothing (Tyler 2026-11-29, "Delete, journalled")
+//   OTW-IN-ORDER-STRANDED  the chain IN ORDER, a hero seeded before 1079 holding cut items in the bag, Storage, worn and in an open hunt's
+//                 bag beside a kept line: at the chain end none is held, one ledger row each (the hunt's with its session), the hero's
+//                 vitals read, the hunt's end returns only the kept line, and a second apply of 1085 writes no ledger row
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
 //   OTW-IN-ORDER-SKILLS  the chain IN ORDER, a hero holding Mining and Smithing seeded before 1079 (hr_skills still holds both there): at
@@ -47,13 +49,15 @@ const TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').re
 /* The catalogue that removes the cut's items (tools/gen-catalogues.mjs): where a held good of a removed item is seen. */
 const F85 = '1085-bench-cut-items-catalogue.generated.sql';
 const TEXT85 = readFileSync(join(ROOT, 'supabase', 'migrations', F85), 'utf8').replace(/\r/g, '');
-const strandedOf85 = (text) => {
-  const s = text.indexOf('-- ── NOTHING STRANDED'), a = text.indexOf('do $$', s), z = text.indexOf('end $$;', a);
-  if (s < 0 || a < 0 || z < 0) throw Object.assign(new Error('no NOTHING STRANDED block in ' + F85), { harness: true });
+const heldOf85 = (text) => {
+  const s = text.indexOf("-- ── THE CUT'S HELD GOODS LEAVE"), a = text.indexOf('do $$', s), z = text.indexOf('end $$;', a);
+  if (s < 0 || a < 0 || z < 0) throw Object.assign(new Error("no THE CUT'S HELD GOODS block in " + F85), { harness: true });
   return text.slice(a, z + 'end $$;'.length);
 };
 /* An in-order arm's planted defect (--mutate only): file -> [[find, replace]], handed to its own bootReplay. */
 let PATCH = null;
+/* ...and 1085's text under that defect, for the arm's own second apply */
+let PATCHED85 = null;
 const inOrder = (seed) => bootReplay({ seedBefore: new Map([[FILE, seed]]),
   ...(PATCH ? { patches: PATCH, fullChain: 'the in-order arm judges the chain END: 1085, after 1079, is where the cut is seen' } : {}) });
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 260);
@@ -281,30 +285,43 @@ const ARMS = {
   async 'OTW-STRANDED'(db, text, t, files) {
     const p = [];
     const t85 = (files && files[F85]) || TEXT85;
-    const blocks = [['1079 §0', blockOf(text, '§0')], ['1085', strandedOf85(t85)]];
+    const f79 = blockOf(text, '§0'), f85 = heldOf85(t85);
     const once = async (sql) => { await db.query('savepoint s'); try { await db.exec(sql); await db.query('release savepoint s'); return null; } catch (e) { await db.query('rollback to savepoint s'); return String(e.message); } };
-    for (const [who, sql] of blocks) { const clean = await once(sql); if (clean) return ['CONTROL: ' + who + ' refuses a clean chain: ' + clean.slice(0, 200)]; }
+    for (const [who, sql] of [['1079 §0', f79], ['1085', f85]]) { const clean = await once(sql); if (clean) return ['CONTROL: ' + who + ' refuses a clean chain: ' + clean.slice(0, 200)]; }
+    const led = () => db.query("select qty::int q, meta->>'source' s, meta->>'units' u from public.player_ledger where kind = 'admin' and intent = 'bench_cut_removed' and item_id = 'otw_gone'");
     for (const tab of ['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores']) {
       await db.query('savepoint place');
       await db.exec('set session_replication_role = replica');
-      const cols = (await db.query(`select column_name c, data_type d, is_nullable n, column_default f from information_schema.columns where table_schema = 'public' and table_name = $1`, [tab])).rows;
-      const need = cols.filter((x) => x.c === 'item_id' || (x.n === 'NO' && x.f === null));
-      const val = (x) => (x.c === 'item_id' ? "'otw_gone'" : x.d === 'uuid' ? `'${U}'` : /timestamp/.test(x.d) ? 'now()' : x.c === 'source' ? "'bag'" : x.d === 'boolean' ? 'false' : /char|text/.test(x.d) ? "'weapon'" : '1');
-      await db.exec(`alter table public.${tab} disable trigger user; insert into public.${tab} (${need.map((x) => x.c).join(', ')}) values (${need.map(val).join(', ')})`);
-      for (const [who, sql] of blocks) {
-        const got = await once(sql);
-        const left = await t.one(`select count(*)::int from public.${tab} where item_id = 'otw_gone'`);
-        if (!got || !got.includes('STRANDED') || !got.includes('public.' + tab + ' ') || !got.includes('otw_gone')) p.push(tab + ': ' + who + ' answered ' + js(got));
-        if (left !== 1) p.push(tab + ': ' + who + ' touched the stranded row');
-      }
+      const seed = async (into, item) => {
+        const cols = (await db.query(`select column_name c, data_type d, is_nullable n, column_default f from information_schema.columns where table_schema = 'public' and table_name = $1`, [into])).rows;
+        const need = cols.filter((x) => (item && (x.c === 'item_id' || x.c === 'qty')) || (!item && (x.c === 'id' || x.c === 'created_by')) || (x.n === 'NO' && x.f === null));
+        const val = (x) => (x.c === 'item_id' ? "'otw_gone'" : x.d === 'uuid' ? `'${U}'` : /timestamp/.test(x.d) ? 'now()' : x.c === 'source' ? "'bag'" : x.d === 'boolean' ? 'false' : /char|text/.test(x.d) ? "'weapon'" : '1');
+        await db.exec(`alter table public.${into} disable trigger user; insert into public.${into} (${need.map((x) => x.c).join(', ')}) values (${need.map(val).join(', ')})`);
+      };
+      /* a clan store's row is journalled to its clan's founder */
+      if (tab === 'clan_stores') await seed('clans', false);
+      await seed(tab, true);
+      const left = () => t.one(`select count(*)::int from public.${tab} where item_id = 'otw_gone'`);
+      const got79 = await once(f79);
+      if (!got79 || !got79.includes('STRANDED') || !got79.includes('public.' + tab + ' ') || !got79.includes('otw_gone')) p.push(tab + ': 1079 §0 answered ' + js(got79));
+      if (await left() !== 1) p.push(tab + ': 1079 §0 touched the stranded row');
+      const got85 = await once(f85);
+      const rows = (await led()).rows;
+      if (got85) p.push(tab + ': 1085 refused instead of removing it: ' + got85.slice(0, 200));
+      else if (await left() !== 0) p.push(tab + ': 1085 left the row of a cut item held');
+      else if (rows.length !== 1 || rows[0].s !== tab || rows[0].q !== -1 || rows[0].u !== '1') p.push(tab + ': 1085 journalled ' + js(rows) + ', not one row of its place, item and units');
+      const again = await once(f85);
+      if (again || (await led()).rows.length !== rows.length) p.push(tab + ': a retry of 1085 answered ' + js(again) + ' and left ' + (await led()).rows.length + ' ledger row(s), was ' + rows.length);
       await db.query('rollback to savepoint place');
     }
-    /* and nothing in the file's work deletes a held good (the §8 probe's own rows aside) */
+    /* 1079's own work deletes no held good (the §8 probe's own rows aside): the cut's removal is 1085's, journalled */
     const work = text.slice(0, text.indexOf('-- ── §8')).replace(/CREATE OR REPLACE FUNCTION[\s\S]*?\$function\$;/g, '');
     const del = /delete from public\.(player_inventory|account_bank|player_equipment|hunt_bag|company_stock|market_listings|clan_stores)\b/.exec(work);
     if (del) p.push('1079 deletes a held good: ' + del[0]);
-    const del85 = /delete from public\.(player_inventory|account_bank|player_equipment|hunt_bag|company_stock|market_listings|clan_stores)\b/.exec(t85);
-    if (del85) p.push('1085 deletes a held good: ' + del85[0]);
+    /* and 1085 deletes a held good only inside its journalled block */
+    const out85 = t85.replace(heldOf85(t85), '');
+    const del85 = /delete from public\.(player_inventory|account_bank|player_equipment|hunt_bag|company_stock|market_listings|clan_stores)\b/.exec(out85);
+    if (del85) p.push('1085 deletes a held good outside its journalled block: ' + del85[0]);
     return p;
   },
 
@@ -313,19 +330,53 @@ const ARMS = {
     const pre = await beforeTheCut();
     const end = new Set((await db.query('select item_id from public.hr_items')).rows.map((r) => r.item_id));
     const gone = (await pre.query('select item_id from public.hr_items order by 1')).rows.map((r) => r.item_id).filter((id) => !end.has(id));
-    if (!gone.length) return ['CONTROL: no item leaves hr_items after 1079, so nothing can be held across the cut'];
-    const item = gone[0], V = '000000c0-0000-4000-a000-0000c0107958';
-    let msg = null;
+    if (gone.length < 3) return ['CONTROL: fewer than three items leave hr_items after 1079: ' + js(gone)];
+    const worn = (await pre.query('select s.item_id i, s.equip_slot e from public.hr_item_slots s where s.item_id = any ($1) order by 1, 2 limit 1', [gone])).rows[0];
+    if (!worn) return ['CONTROL: no item 1085 removes can be worn before the cut'];
+    const kept = (await pre.query("select item_id from public.hr_items where item_id = any ($1) and heals > 0 order by 1 limit 1", [[...end]])).rows[0]?.item_id;
+    const hunt = await pre.query('select hunt_id from public.hr_hunt_grounds order by 1 limit 1').then((r) => r.rows[0]?.hunt_id);
+    if (!kept || !hunt) return ['CONTROL: no kept food or no ground before the cut: ' + js({ kept, hunt })];
+    const [bag, sto, hb] = gone;
+    const V = '000000c0-0000-4000-a000-0000c0107958', I = '000000c0-0000-4000-a000-0000c010795a', S = '000000c0-0000-4000-a000-0000c010795b';
+    let r;
     try {
-      const r = await inOrder(`insert into auth.users (id) values ('${V}') on conflict do nothing;
-insert into public.account_bank (user_id, item_id, qty) values ('${V}', '${item}', 3);`);
-      const held = await r.db.query('select qty::int q, exists (select 1 from public.hr_items i where i.item_id = b.item_id) c from public.account_bank b where b.user_id = $1', [V]);
-      await r.db.close();
-      p.push('a Storage stack of ' + item + ', held before 1079 and removed by 1085, reached the chain end unrefused: ' + js(held.rows));
-    } catch (e) { if (e.harness && !e.replay) throw e; msg = String(e.message); }
-    if (msg && !(msg.includes(F85 + ' failed to apply: STRANDED: 1 row(s) of public.account_bank') && msg.includes(item))) {
-      p.push('the in-order replay refused, but not at 1085 by name: ' + msg.split('\n').slice(0, 2).join(' ').slice(0, 300));
-    }
+      r = await inOrder(`insert into auth.users (id) values ('${V}') on conflict do nothing;
+select set_config('request.jwt.claim.sub', '${V}', false);
+insert into public.hr_access_allowlist (user_id, note) values ('${V}', 'one-town-work-cut held goods') on conflict (user_id) do nothing;
+select public.hr_create_character(0);
+select set_config('request.jwt.claim.sub', '', false);
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${V}', 0, '${bag}', 3) on conflict (user_id, slot, item_id) do update set qty = 3;
+insert into public.account_bank (user_id, item_id, qty) values ('${V}', '${sto}', 3) on conflict (user_id, item_id) do update set qty = 3;
+insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ('${V}', 0, '${worn.e}', '${worn.i}')
+  on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id;
+insert into public.hunt_instances (id, hunt_id) values ('${I}', '${hunt}');
+insert into public.hunt_sessions (id, user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id) values ('${S}', '${V}', 0, '${hunt}', now(), now(), now(), '${I}');
+insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty_left, essential) values ('${S}', '${V}', 0, '${hb}', 5, 4, true), ('${S}', '${V}', 0, '${kept}', 2, 2, false);`);
+    } catch (e) { if (e.harness && !e.replay) throw e; return ['the in-order replay with cut items held refused: ' + String(e.message).split('\n').slice(0, 2).join(' ').slice(0, 300)]; }
+    try {
+      const q = async (sql, args = [V]) => (await r.db.query(sql, args)).rows;
+      const held = await q(`select 'bag' w, item_id from public.player_inventory where user_id = $1 and item_id = any ($2) union all select 'storage', item_id from public.account_bank where user_id = $1 and item_id = any ($2)
+        union all select 'worn', item_id from public.player_equipment where user_id = $1 and item_id = any ($2) union all select 'hunt', item_id from public.hunt_bag where user_id = $1 and item_id = any ($2)`, [V, gone]);
+      if (held.length) p.push('at the chain end the hero still holds ' + js(held));
+      const led = async () => q("select meta->>'source' s, item_id i, qty::int n, session_id::text sid, meta->>'open' o from public.player_ledger where user_id = $1 and kind = 'admin' and intent = 'bench_cut_removed' order by 1");
+      const rows = await led();
+      const want = [['account_bank', sto, -3, null], ['hunt_bag', hb, -4, S], ['player_equipment', worn.i, -1, null], ['player_inventory', bag, -3, null]];
+      if (js(rows.map((x) => [x.s, x.i, x.n, x.sid])) !== js(want) || rows[1]?.o !== 'true') p.push('the removal is journalled as ' + js(rows) + ', want one row each ' + js(want) + ' (the hunt line open)');
+      const vit = await q("select (public.hr_vitals_of($1, 0) ->> 'max_hp')::int m");
+      if (!(vit[0]?.m > 0)) p.push('the hero\'s vitals read ' + js(vit) + ' after the worn piece left');
+      /* the hunt's end returns only what is left: the kept line, never the cut one */
+      await r.db.query("select public.hr_hunt_close($1::uuid, 'left', now(), true)", [S]);
+      const home = await q('select item_id i, qty::int n from public.player_inventory where user_id = $1 and item_id = any ($2) order by 1', [V, [kept, ...gone]]);
+      const hp = await q("select hp, (public.hr_vitals_of($1, 0) ->> 'max_hp')::int m from public.player_state where user_id = $1 and slot = 0");
+      if (home.some((x) => gone.includes(x.i)) || !home.some((x) => x.i === kept && x.n >= 2)) p.push('the hunt\'s end brought home ' + js(home) + ', want the kept ' + kept + ' and no cut item');
+      if (!hp[0] || hp[0].hp !== hp[0].m) p.push('the hero came home at ' + js(hp[0]));
+      /* A RETRY: the whole file again finds nothing held and writes nothing */
+      const total = async () => Number((await q("select count(*)::int n from public.player_ledger where kind = 'admin' and intent = 'bench_cut_removed'", []))[0].n);
+      const was = await total();
+      let threw = null;
+      try { await r.db.exec(PATCHED85 || TEXT85); } catch (e) { threw = String(e.message).split('\n')[0]; }
+      if (threw || await total() !== was) p.push('a second apply of 1085 answered ' + js(threw) + ' and left ' + await total() + ' bench_cut_removed row(s), was ' + was);
+    } finally { await r.db.close(); }
     return p;
   },
 
@@ -445,9 +496,24 @@ const MUTANTS = [
   { arm: 'OTW-POINTERS', name: 'a bench pointer survives', text: ["where active_kind = 'gather' or (active_kind = 'artisan' and public.hr_hearth_fuel_of(active_id) is null)", "where active_kind = 'gather'"] },
   { arm: 'OTW-POINTERS', name: 'a hearth run is cleared too', text: ["(last_activity_kind = 'artisan' and public.hr_hearth_fuel_of(last_activity_id) is null)", "last_activity_kind = 'artisan'"] },
   { arm: 'OTW-LIT', name: 'the switch is not the last statement', text: [LIGHT, LIGHT + '\nselect 1;'] },
-  ...['market_listings', 'hunt_bag', 'clan_stores'].map((x) => ({ arm: 'OTW-STRANDED', name: '1085: no refusal for ' + x, file: F85, find: `'${x}'`, repl: "'player_inventory'" })),
-  { arm: 'OTW-STRANDED', name: '1085 deletes a held stack', file: F85, find: '-- ── NOTHING STRANDED', repl: 'delete from public.account_bank b where not exists (select 1 from public.hr_items t where t.item_id = b.item_id);\n-- ── NOTHING STRANDED' },
-  { arm: 'OTW-IN-ORDER-STRANDED', name: '1085 carries no NOTHING STRANDED refusal (only 1079 checks, before the cut)', patch: [F85, "      if v_n <> 0 then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes", "      if false then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes"] },
+  /* 1085's held-goods block (Tyler 2026-11-29, "Delete, journalled"), planted in the file text the arm executes */
+  { arm: 'OTW-STRANDED', name: '1085 skips the bag\'s ledger write', file: F85, find: '      from gone g order by g.slot, g.item_id;', repl: '      from gone g where false;' },
+  { arm: 'OTW-STRANDED', name: '1085 skips the hunt bags', file: F85, find: 'for r in select distinct h.user_id from public.hunt_bag h where h.item_id <> all (c_keep) loop', repl: 'for r in select distinct h.user_id from public.hunt_bag h where false loop' },
+  { arm: 'OTW-STRANDED', name: '1085 skips the clan stores', file: F85, find: 'for r in select distinct h.clan_id from public.clan_stores h where h.item_id <> all (c_keep) loop', repl: 'for r in select distinct h.clan_id from public.clan_stores h where false loop' },
+  { arm: 'OTW-STRANDED', name: '1085 journals a row twice', file: F85, find: '      from gone g order by g.id;', repl: '      from gone g cross join generate_series(1, 2) order by g.id;' },
+  { arm: 'OTW-STRANDED', name: '1085 refuses a held good again (a human decides)', file: F85, find: '  -- (1) THE BAG\n', repl: "  if v_all <> 0 then raise exception 'STRANDED: held'; end if;\n  -- (1) THE BAG\n" },
+  { arm: 'OTW-IN-ORDER-STRANDED', name: 'the worn piece is not journalled', patch: [F85, '      from gone g order by g.slot, g.equip_slot;', '      from gone g where false;'] },
+  { arm: 'OTW-IN-ORDER-STRANDED', name: 'the bag is not journalled and the block\'s own §4 is off', patch: [F85,
+    ['      from gone g order by g.slot, g.item_id;', '      from gone g where false;'],
+    ['      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then', '      if false then']] },
+  { arm: 'OTW-IN-ORDER-STRANDED', name: 'the open hunt\'s bag is skipped and both checks are off (the hunt\'s end mints it back)', patch: [F85,
+    ['for r in select distinct h.user_id from public.hunt_bag h where h.item_id <> all (c_keep) loop', 'for r in select distinct h.user_id from public.hunt_bag h where false loop'],
+    ["      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold a cut item after the removal'", "      if false then raise exception 'VERIFY: % row(s) of public.% still hold a cut item after the removal'"],
+    ['      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then', '      if false then'],
+    ["      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)'", "      if false then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)'"]] },
+  { arm: 'OTW-IN-ORDER-STRANDED', name: 'a retry journals again (the block\'s own §4 off)', patch: [F85,
+    ["  -- every touched account's heroes move a version", "  if v_all = 0 then insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta) select l.user_id, l.slot, l.kind, l.intent, l.item_id, l.qty, l.meta from public.player_ledger l where l.kind = 'admin' and l.intent = 'bench_cut_removed'; end if;\n  -- every touched account's heroes move a version"],
+    ['      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then', '      if false then']] },
   { arm: 'OTW-IN-ORDER-SKILLS', name: '§6 keys on "hr_skills no longer has it" again (the review\'s P2)', patch: [FILE, "'smithing', 'runecrafting') loop", "'smithing', 'runecrafting')\n              and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id) loop"] },
 ];
 
@@ -509,8 +575,11 @@ async function main() {
         after = await play(db, m.arm, TEXT);
         await db.exec(def);
       } else if (m.patch) {
-        PATCH = new Map([[m.patch[0], [[m.patch[1], m.patch[2]]]]]);
-        try { after = await play(db, m.arm, TEXT); } finally { PATCH = null; }
+        const pairs = Array.isArray(m.patch[1]) ? m.patch.slice(1) : [[m.patch[1], m.patch[2]]];
+        if (m.patch[0] === F85 && pairs.some(([a]) => TEXT85.split(a).length !== 2)) { bad++; console.log('✗ anchor not found once in ' + F85 + ': ' + m.name); continue; }
+        PATCH = new Map([[m.patch[0], pairs]]);
+        PATCHED85 = m.patch[0] === F85 ? pairs.reduce((x, [a, b]) => x.replace(a, () => b), TEXT85) : null;
+        try { after = await play(db, m.arm, TEXT); } finally { PATCH = null; PATCHED85 = null; }
       } else if (m.file) {
         const src = readFileSync(join(ROOT, 'supabase', 'migrations', m.file), 'utf8').replace(/\r/g, '');
         if (src.split(m.find).length !== 2) { bad++; console.log('✗ anchor not found once in ' + m.file + ': ' + m.name); continue; }

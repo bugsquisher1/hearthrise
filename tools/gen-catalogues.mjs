@@ -260,6 +260,8 @@ const { deriveCatalogueRows } = await import('./catalogue-rows.mjs');
 const { itemIds, items, itemSlots, activities } = await deriveCatalogueRows();
 
 /* The landed names' digest (the self-check's), in the same order Postgres reads them: item_id under the C collation. */
+/* The kept list of 1085's held-goods block, pinned to the hr_items this file lands (ids sorted as collate "C", comma-joined). */
+const KEEP_MD5 = createHash('md5').update([...items].map((r) => r.item_id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).join(',')).digest('hex');
 const ITEM_NAMES_MD5 = createHash('md5').update([...items].sort((x, y) => (x.item_id < y.item_id ? -1 : x.item_id > y.item_id ? 1 : 0)).map((r) => r.item_id + '=' + r.name).join('\n')).digest('hex');
 
 const equipSlots = EQUIP_SLOTS.map((s, i) => ({ equip_slot: s, ord: i }));
@@ -677,7 +679,7 @@ create table if not exists public.hr_catalogue_meta (
   digest       text not null,
   generated_at timestamptz not null default now()
 );
-
+${heldGoodsBlock()}
 -- ── Replace the contents. Wholesale, so a DELETED item really disappears —
 --    an upsert-only generator leaves ghosts behind, and a ghost item id is a
 --    hole in exactly the allowlist this table exists to be.
@@ -975,25 +977,158 @@ begin
     (select count(*) from public.hr_runes);
 end $$;
 
--- ── NOTHING STRANDED (1032-approved-cuts.sql's rule, where the cut is: the review of lane/bench-cut-assembled, 2026-11-28) ──
--- This file's replace is what removes an item, so this is where a held good of a removed item is seen: 1079-one-town-work-cut.sql's
--- §0 runs before it and sees only what was gone already. An id hr_items no longer has, held in any of the seven places a good is held,
--- is refused here, in this file's own transaction: nothing rules what a held good of a removed item becomes, so nothing deletes a
--- player's item or listing. The whole file rolls back (the catalogue before it stands) and a human decides.
+-- ── NOTHING STRANDED, VERIFIED (§4 of THE CUT'S HELD GOODS above; 1032-approved-cuts.sql's rule) ──
+-- The list that block kept is the catalogue this file landed (one generator renders both; the digest pins them together), and no row of
+-- the seven places a good is held names an item hr_items no longer has: the held goods left before the catalogue rows did.
 do $$
 declare v_t text; v_n bigint; v_ids text;
 begin
-  for v_t in select x.t from unnest(array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock',
-                                          'market_listings', 'clan_stores']) as x(t) loop
+  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i) <> ${q(KEEP_MD5)} then
+    raise exception 'VERIFY: hr_items is not the list the held-goods block kept (expected digest ${KEEP_MD5})'; end if;
+  foreach v_t in array array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'] loop
     if to_regclass('public.' || v_t) is not null then
       execute format('select count(*), string_agg(distinct h.item_id, '', '') from public.%I h
                        where h.item_id is not null and not exists (select 1 from public.hr_items i where i.item_id = h.item_id)', v_t)
          into v_n, v_ids;
-      if v_n <> 0 then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes (%): a human decides', v_n, v_t, left(v_ids, 300); end if;
+      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)', v_n, v_t, left(v_ids, 300); end if;
     end if;
   end loop;
 end $$;
 ${witherProbe()}`;
+
+/* THE CUT'S HELD GOODS LEAVE, EACH ROW JOURNALLED (Tyler 2026-11-29, "Delete, journalled"). Emitted BEFORE the replace: every held row
+   whose item the catalogue this file lands does not carry is deleted, one `admin` player_ledger row per deleted row. The kept list is
+   this generator's own `items` (never a second copy of the data: the post-replace VERIFY pins it to hr_items by KEEP_MD5). Each place's
+   delete is bound to one owner (a loop variable), the shape tests/selfcheck-no-global-dml.mjs reads as scoped work. */
+function heldGoodsBlock() {
+  const ids = [...items].map((r) => r.item_id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  const lines = [];
+  for (let i = 0; i < ids.length; i += 10) lines.push('    ' + ids.slice(i, i + 10).map(q).join(', '));
+  const led = (cols, vals) => `    insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, ${cols}meta)
+    select ${vals}`;
+  return `
+-- ── THE CUT'S HELD GOODS LEAVE, EACH ROW JOURNALLED (Tyler 2026-11-29, "Delete, journalled"; 09-crafting.md 4.12) ──────────
+-- This file's replace is what removes an item from hr_items, so a held good of one leaves HERE, in this file's own transaction and before
+-- the catalogue rows go: every row of the seven places a good is held whose item the catalogue below does not land is deleted, and each
+-- deleted row is ONE \`admin\` player_ledger row (intent bench_cut_removed: the item, the units as a negative qty, the place in meta.source).
+-- WORN GEAR leaves as an unequip does: player_equipment's own triggers run (the setup follows the hero, a hero in town stands at the new
+-- max HP, a hunt keeps the engine's HP until its end comes home whole, a party reads the new weapon). A HUNT BAG line leaves with its
+-- session id on the ledger row: a settle reads the bag fresh (hr_hunt_member_read), a use of a line that is gone is refused not_in_bag,
+-- an essential line that is gone cannot read as "out" (the engine and hr_hunt_settle_session both need a line), and the hunt's end
+-- returns only what is left, so nothing is minted back. A MARKET LISTING's escrow leaves with it (its fee was the post's); a CLAN STORE
+-- row is journalled to the clan's founder. Every touched account's heroes move a version, so a proposal read before this file is stale.
+-- A retry finds nothing held and writes nothing. The §4 at the end proves both: nothing held, and one ledger row per row that left.
+do $$
+declare
+  c_keep constant text[] := array[
+${lines.join(',\n')}
+  ];
+  c_why  constant text := 'Tyler 2026-11-29: the bench cut removes every held good of a cut item, each journalled';
+  c_tabs constant text[] := array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'];
+  v_t text; v_n bigint; v_held jsonb := '{}'; v_led0 jsonb := '{}'; v_all bigint := 0; v_users uuid[] := '{}'; v_owner uuid; r record;
+begin
+  if cardinality(c_keep) <> ${ids.length}
+     or (select md5(string_agg(x, ',' order by x collate "C")) from unnest(c_keep) x) <> ${q(KEEP_MD5)} then
+    raise exception 'PRECONDITION: the held-goods block''s kept list is not the catalogue this file lands (${ids.length} ids, digest ${KEEP_MD5})'; end if;
+  -- what is held now, by place, and what this transaction has journalled under the name already (a retry in one transaction)
+  foreach v_t in array c_tabs loop
+    if to_regclass('public.' || v_t) is not null then
+      execute format('select count(*) from public.%I h where h.item_id <> all ($1)', v_t) into v_n using c_keep;
+      v_held := v_held || jsonb_build_object(v_t, v_n); v_all := v_all + v_n;
+      select count(*) into v_n from public.player_ledger l
+       where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+      v_led0 := v_led0 || jsonb_build_object(v_t, v_n);
+    end if;
+  end loop;
+
+  -- (1) THE BAG
+  for r in select distinct h.user_id from public.player_inventory h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.player_inventory h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.slot, h.item_id, h.qty)
+${led('', `g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty,
+           jsonb_build_object('source', 'player_inventory', 'units', g.qty, 'why', c_why)
+      from gone g order by g.slot, g.item_id;`)}
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (2) STORAGE (the account's: journalled to its first hero)
+  for r in select distinct h.user_id from public.account_bank h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.account_bank h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.item_id, h.qty)
+${led('', `g.user_id, coalesce((select min(s.slot) from public.player_state s where s.user_id = g.user_id), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'account_bank', 'units', g.qty, 'why', c_why)
+      from gone g order by g.item_id;`)}
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (3) WORN (an unequip: the table's triggers keep the setup, HP and party right)
+  for r in select distinct h.user_id from public.player_equipment h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.player_equipment h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.user_id, h.slot, h.equip_slot, h.item_id)
+${led('', `g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -1,
+           jsonb_build_object('source', 'player_equipment', 'units', 1, 'equip_slot', g.equip_slot, 'why', c_why)
+      from gone g order by g.slot, g.equip_slot;`)}
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (4) HUNT BAGS, open or ended (what is left is what is held; an ended line's 0 is journalled as the row that left)
+  for r in select distinct h.user_id from public.hunt_bag h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.hunt_bag h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.session_id, h.user_id, h.slot, h.item_id, h.qty_loaded, h.qty_left, h.essential)
+${led('session_id, ', `g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty_left, g.session_id,
+           jsonb_build_object('source', 'hunt_bag', 'units', g.qty_left, 'loaded', g.qty_loaded, 'essential', g.essential,
+                              'open', exists (select 1 from public.hunt_sessions s where s.id = g.session_id and s.ended_at is null), 'why', c_why)
+      from gone g order by g.session_id, g.item_id;`)}
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (5) A COMPANY'S STOCK (where the table stands)
+  if to_regclass('public.company_stock') is not null then
+    -- static, like every place (plpgsql plans a statement at its first run, so a branch never taken never names a missing table)
+    for r in select distinct h.user_id from public.company_stock h where h.item_id <> all (c_keep) loop
+      with gone as (delete from public.company_stock h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                    returning h.user_id, h.item_id, h.quality, h.qty)
+${led('', `g.user_id, coalesce((select min(s.slot) from public.player_state s where s.user_id = g.user_id), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'company_stock', 'units', g.qty, 'quality', g.quality, 'why', c_why)
+      from gone g order by g.item_id, g.quality;`)}
+      v_users := v_users || r.user_id;
+    end loop;
+  end if;
+  -- (6) MARKET LISTINGS (the escrow leaves with the listing)
+  for r in select distinct h.user_id from public.market_listings h where h.item_id <> all (c_keep) loop
+    with gone as (delete from public.market_listings h where h.user_id = r.user_id and h.item_id <> all (c_keep)
+                  returning h.id, h.user_id, h.slot, h.source, h.item_id, h.qty, h.qty_listed, h.ask_each, h.fee)
+${led('', `g.user_id, g.slot, 'admin', 'bench_cut_removed', g.item_id, -g.qty,
+           jsonb_build_object('source', 'market_listings', 'units', g.qty, 'listing', g.id, 'from', g.source, 'listed', g.qty_listed,
+                              'ask_each', g.ask_each, 'fee', g.fee, 'why', c_why)
+      from gone g order by g.id;`)}
+    v_users := v_users || r.user_id;
+  end loop;
+  -- (7) CLAN STORES (journalled to the clan's founder; a clan with none is refused, never journalled to nobody)
+  for r in select distinct h.clan_id from public.clan_stores h where h.item_id <> all (c_keep) loop
+    select c.created_by into v_owner from public.clans c where c.id = r.clan_id;
+    if v_owner is null then raise exception 'PRECONDITION: clan % holds a cut item and has no founder to journal it to', r.clan_id; end if;
+    with gone as (delete from public.clan_stores h where h.clan_id = r.clan_id and h.item_id <> all (c_keep)
+                  returning h.clan_id, h.item_id, h.qty)
+${led('', `v_owner, coalesce((select min(s.slot) from public.player_state s where s.user_id = v_owner), 0), 'admin', 'bench_cut_removed',
+           g.item_id, -g.qty, jsonb_build_object('source', 'clan_stores', 'units', g.qty, 'clan', g.clan_id, 'why', c_why)
+      from gone g order by g.item_id;`)}
+  end loop;
+
+  -- every touched account's heroes move a version: a proposal read before this file is stale
+  update public.player_state s set version = s.version + 1, updated_at = now() where s.user_id = any (v_users);
+
+  -- §4: nothing of an item the catalogue below does not land is held anywhere, and each place journalled exactly the rows that left it
+  foreach v_t in array c_tabs loop
+    if to_regclass('public.' || v_t) is not null then
+      execute format('select count(*) from public.%I h where h.item_id <> all ($1)', v_t) into v_n using c_keep;
+      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold a cut item after the removal', v_n, v_t; end if;
+      select count(*) into v_n from public.player_ledger l
+       where l.at = now() and l.kind = 'admin' and l.intent = 'bench_cut_removed' and l.meta->>'source' = v_t;
+      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then
+        raise exception 'VERIFY: public.% lost % held row(s) of a cut item and journalled %', v_t, v_held->>v_t, v_n - (v_led0->>v_t)::bigint; end if;
+    end if;
+  end loop;
+  raise notice 'bench cut: % held row(s) of a cut item removed, each journalled (%)', v_all, v_held;
+end $$;
+`;
+}
 
 /* ONE VINE PLAYED TO ITS WITHER (2026-10-26, CLAUDE.md §4): the regrowing crop with the smallest limit is harvested
    through the real hr_farm_harvest as a probe player: it grows back `limit` times, withers on harvest limit+1 and the

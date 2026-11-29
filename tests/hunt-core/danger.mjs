@@ -44,6 +44,9 @@
 //   top     (lane/r10) THE TOP OF THE GROUND: no climb, dial or start past a scale ground's band top, no pay past it; off the scale, no top.
 //   ilevel  (lane/r10) ONE BASE A GROUND: every gear drop of every scale ground carries its ground's gearLevel as `iL`, which the gear part reads.
 //   drops   (lane/r10) A GROUND'S OWN ROWS: a wing's monsters carry its rows after their own; a ground with none reads the catalogue.
+//   traitorder (designer 2026-11-29, CONFLICTS "three bench-cut calls" (a)) THE TRAIT CRAFT GATES BANDS 5 TO 8: no open ground or hall of
+//           band 5 or deeper while Artificing's Trait craft has not shipped (its kinds are not shipping rows of the KINDS table items.js
+//           reads), and no open one off the scale (unbanded is not proven under 5); the fixtures prove each branch, the mutants the real rows.
 //   mutants each rule planted back, each caught by its own case.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -70,8 +73,40 @@ const load = async (root) => {
   M.GEAR_W = M.dangerData.GEAR_STEPS.slotPm.weapon;
   M.bands = await imp('src/core/bands.js');
   M.bandsData = await imp('src/data/bands.js');
+  M.trades = await imp('src/data/trades.js');
   return M;
 };
+
+/* THE TRAIT CRAFT GATES BANDS 5 TO 8 (the designer's ruling (a), 2026-11-29; 09-crafting.md 4.13). The Level 100 to 160 jewelry and the four
+   high cloaks are the Trait craft's bases and nothing else makes them, so a band 5 ground opened before the craft would be balanced on a kit
+   no player can wear. THE CRAFT'S KINDS are 09 4.13's table and 4.18's list: one kind a jewel slot, the cloak, and the Smithing `setting`
+   part. It has shipped when each is a row of src/data/trades.js KINDS (the one table src/data/items.js reads) that does not ship 'later'.
+   A GROUND'S BAND is its Danger scale gear band, gearLevel over GEAR_STEPS.tierSteps (catalogue-coherence.js deepestBandOf, the same
+   reading the staged stretch caps the craft's door at). The rule reads every OPEN hunting ground (OPEN_GROUNDS) and every open keyed hall,
+   which pays like a ground and is banded by its pack's ground (`hall`). An open one with no band is refused too: off the scale nothing
+   says it is under 5. Out of it: called rooms (they pay nothing), the training grounds, and the Tower's and the Catacombs' runs, whose room
+   is the dial at every Level (session-modes.js: no coin, no drops). */
+const TRAIT_CRAFT_KINDS = Object.freeze(['jewel_ring', 'jewel_earrings', 'jewel_necklace', 'cloak', 'setting']);
+const TRAIT_CRAFT_BAND = 5;
+
+/** The rule's inputs, read from a loaded tree. */
+const traitOrderOf = (M) => ({ open: M.grounds.OPEN_GROUNDS, openHalls: M.grounds.OPEN_HALL_GROUNDS, danger: M.dangerData.DANGER_GROUNDS,
+  tierSteps: M.dangerData.GEAR_STEPS.tierSteps, kinds: M.trades.KINDS });
+
+/** Every open ground or hall of band TRAIT_CRAFT_BAND or deeper (or with no band) while the Trait craft has not shipped, as sentences. */
+function traitOrderProblems(d) {
+  const missing = TRAIT_CRAFT_KINDS.filter((k) => !(Object.hasOwn(d.kinds, k) && d.kinds[k] && d.kinds[k].ships !== 'later'));
+  if (!missing.length) return [];
+  const bandOf = (id) => (Object.hasOwn(d.danger, id) && Number.isFinite(d.danger[id].gearLevel) ? Math.floor(d.danger[id].gearLevel / d.tierSteps) : null);
+  const out = [];
+  const judge = (id, band, what) => {
+    if (band === null) out.push(id + ': ' + what + ' is open off the Danger scale, so nothing proves it under band ' + TRAIT_CRAFT_BAND);
+    else if (band >= TRAIT_CRAFT_BAND) out.push(id + ': ' + what + ' of band ' + band + ' is open before the Trait craft ships (no shipping KINDS row: ' + missing.join(', ') + ')');
+  };
+  for (const id of Object.keys(d.open)) judge(id, bandOf(id), 'a hunting ground');
+  for (const [id, h] of Object.entries(d.openHalls)) judge(id, h && typeof h.hall === 'string' ? bandOf(h.hall) : null, 'the hall of ' + (h && h.hall));
+  return out;
+}
 
 /* A two-hero party walking into an empty instance (the engine opens the world at the first boundary, from the leader's plan). */
 function party(M, plan) {
@@ -818,6 +853,44 @@ const CASES = {
     if (k.w.packs[0].down) return 'a respawned pack still counts ' + k.w.packs[0].down + ' down';
     return null;
   },
+  traitorder(M) {
+    const real = traitOrderOf(M);
+    const reds = traitOrderProblems(real);
+    if (reds.length) return reds.slice(0, 4).join('; ');
+    /* THE FIXTURES stand on the real tables with the craft taken out (so they still bite the day it ships), and two planted scale rows on
+       the line the ruling draws, typed here as it is written: band 5 (the first that waits) and band 4 (the deepest that may open). Then
+       the deepest real scale ground opened, one off the scale, and a hall on each side of the line */
+    const deepest = Object.keys(real.danger).filter((id) => Object.hasOwn(M.grounds.HUNT_GROUNDS, id))
+      .sort((a, b) => real.danger[b].gearLevel - real.danger[a].gearLevel)[0];
+    const danger = { ...real.danger, planted_band5: { gearLevel: 5 * real.tierSteps }, planted_band4: { gearLevel: 5 * real.tierSteps - 1 } };
+    const bandOf = (id) => Math.floor(danger[id].gearLevel / real.tierSteps);
+    if (!deepest || bandOf(deepest) < 5) return 'CONTROL: no scale ground of band 5 or deeper (' + deepest + ') to open';
+    const under = (o, bandIdOf) => Object.fromEntries(Object.entries(o).filter(([id, row]) => { const b = bandIdOf(id, row); return b !== null && Object.hasOwn(danger, b) && bandOf(b) < 5; }));
+    const closed = { ...real, danger, open: under(real.open, (id) => id), openHalls: under(real.openHalls, (id, h) => (h && h.hall) || null),
+      kinds: Object.fromEntries(Object.entries(real.kinds).filter(([k]) => !TRAIT_CRAFT_KINDS.includes(k))) };
+    const plus = (id, row = M.grounds.HUNT_GROUNDS[id] || { id }) => ({ ...closed, open: { ...closed.open, [id]: row } });
+    const deep = 'planted_band5', shallow = 'planted_band4', opened = plus(deep);
+    const held = [...traitOrderProblems(closed), ...traitOrderProblems(plus(shallow))];
+    if (held.length) return 'CONTROL: the open grounds under band 5 (or a band 4 row) were refused: ' + held[0];
+    if (!traitOrderProblems(opened).some((x) => x.startsWith(deep + ':'))) return 'a band 5 ground opened before the Trait craft and passed';
+    if (!traitOrderProblems(plus(deepest)).some((x) => x.startsWith(deepest + ':'))) return 'a band ' + bandOf(deepest) + ' ground (' + deepest + ') opened before the Trait craft and passed';
+    /* the craft: every kind a shipping row lets band 5 open; one kind 'later', or one kind missing, is no craft */
+    const row = (ships) => ({ trade: 'artificing', stage: 'make', ships });
+    const ships = (over) => ({ ...closed.kinds, ...Object.fromEntries(TRAIT_CRAFT_KINDS.map((k) => [k, row('v030')])), ...over });
+    const lit = traitOrderProblems({ ...opened, kinds: ships({}) });
+    if (lit.length) return 'with every Trait craft kind a shipping row, ' + deep + ' was still refused: ' + lit[0];
+    if (!traitOrderProblems({ ...opened, kinds: ships({ cloak: row('later') }) }).length) return 'a Trait craft kind that ships later counted as shipped';
+    const four = ships({});
+    delete four.setting;
+    if (!traitOrderProblems({ ...opened, kinds: four }).length) return 'four of the five Trait craft kinds counted as the craft (the setting is missing)';
+    /* an open ground off the scale is unbanded: refused, never read as band 0 */
+    if (!traitOrderProblems(plus('planted_off_scale', {})).some((x) => x.startsWith('planted_off_scale:'))) return 'an open ground off the scale passed with no band';
+    /* a keyed hall is its pack's ground's band: a deep pack's hall open alone is refused, a shallow pack's passes */
+    const hall = (on) => ({ ...closed, openHalls: { ...closed.openHalls, planted_hall: { id: 'planted_hall', hall: on } } });
+    if (!traitOrderProblems(hall(deep)).some((x) => x.startsWith('planted_hall:'))) return 'the hall of a band ' + bandOf(deep) + ' ground opened and passed';
+    if (traitOrderProblems(hall(shallow)).length) return 'CONTROL: the hall of ' + shallow + ' (band ' + bandOf(shallow) + ') was refused';
+    return null;
+  },
 };
 
 const MUTANTS = [
@@ -935,6 +1008,11 @@ const MUTANTS = [
   { name: 'the snapshot carries no gear part', case: 'power', edits: [['src/core/member.js', '    gearPm,\n', '\n']] },
   { name: 'the frozen row drops the gear part', case: 'power', edits: [['src/core/member.js', '...jewelSnap(snap), gearPm: snap.gearPm || 0,\n', '...jewelSnap(snap),\n']] },
   { name: 'the unit never carries the gear part', case: 'power', edits: [['src/core/combat-sim.js', '  u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;\n', '']] },
+  /* the designer's ruling (a), 2026-11-29: the real rows a release would move (a pack opened as `tools/pack.mjs ship` opens it: a named file).
+     An open ground's gearLevel cannot be planted deeper (danger.js refuses a piece dropped at two item Levels at load), so the band reading
+     past the real rows is the case's fixtures' */
+  { name: 'a band 5 ground opens before the Trait craft', case: 'traitorder', edits: [['src/data/grounds/carters_rest/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: '2099-01-01-pack-carters_rest.generated.sql',"]] },
+  { name: 'a ground off the scale opens', case: 'traitorder', edits: [['src/data/grounds/unmarked_catacombs/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: '2099-01-01-pack-unmarked_catacombs.generated.sql',"]] },
 ];
 
 const R = makeReport('hunt-core/danger');

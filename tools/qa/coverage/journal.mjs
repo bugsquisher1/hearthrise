@@ -6,7 +6,7 @@
 //   obtained   item -> { first: in-game hour, via: [labels], hero }   a count that ROSE while an action ran
 //   used       item -> { first, via: [labels], hero }                  a count that FELL (sold, eaten, a craft's
 //                                                                     input, planted, paid), or a piece worn
-//   crafted    recipe -> { first, times, made }                        an artisan job whose output rose
+//   crafted    recipe -> { first, times, made }                        an artisan run or a company job whose output rose
 //   gathered   node -> { first, items }                                a gathering job whose product rose
 //   grounds    ground:tier -> { first, minutes, deaths, ends: {reason: n}, level }
 //   sinks      offer -> { first, gold } | refusals                     a purchase the server took
@@ -42,6 +42,8 @@ export function labelOf(a) {
   switch (a.type) {
     case 'hunt': return { up: 'drop on ' + a.ground + (a.tier && a.tier !== 'normal' ? ' (' + a.tier + ')' : ''), down: 'used on a hunt (' + a.ground + ')' };
     case 'work': return a.kind === 'gather' ? { up: 'gathered (' + a.id + ')', down: 'gathering (' + a.id + ')' } : { up: 'made by ' + a.skill + ' (' + a.id + ')', down: a.skill + ' input (' + a.id + ')' };
+    /* a company job (09-crafting 4.17): its trade made it, a set of its inputs was spent by it */
+    case 'job': return { up: 'made by ' + a.trade + ' (' + a.id + ')', down: a.trade + ' input (' + a.id + ')' };
     case 'sell': return { up: 'sold (?)', down: 'sold to the shop' };
     case 'buy': return { up: 'bought (' + a.offer + ')', down: 'paid for ' + a.offer };
     case 'unlock': case 'chest': case 'slot': case 'land': return { up: 'unlocked (' + a.offer + ')', down: 'paid for ' + a.offer };
@@ -70,7 +72,7 @@ export function record(j, { hour, hero, action, answer, before, after, wornAfter
     const d = (after[id] || 0) - (before[id] || 0);
     if (d > 0 && !/\(\?\)$/.test(lab.up)) first(j.obtained, id, round(hour), hero, lab.up);
     if (d < 0 && !/\(\?\)$/.test(lab.down)) first(j.used, id, round(hour), hero, lab.down);
-    if (d > 0 && action.type === 'work' && action.kind === 'artisan') {
+    if (d > 0 && (action.type === 'job' || (action.type === 'work' && action.kind === 'artisan'))) {
       const r = j.crafted[action.id] || (j.crafted[action.id] = { first: round(hour), hero, times: 0, made: {} });
       r.made[id] = (r.made[id] || 0) + d;
     }
@@ -79,7 +81,7 @@ export function record(j, { hour, hero, action, answer, before, after, wornAfter
       r.items[id] = (r.items[id] || 0) + d;
     }
   }
-  if (action.type === 'work' && action.kind === 'artisan' && j.crafted[action.id]) j.crafted[action.id].times++;
+  if ((action.type === 'job' || (action.type === 'work' && action.kind === 'artisan')) && j.crafted[action.id]) j.crafted[action.id].times++;
   /* an inner_flame bench burns its input with no output: the input fell, the skill rose (the journal sees the fall) */
   for (const id of Object.values(wornAfter || {})) if (id) first(j.used, id, round(hour), hero, 'worn');
   if (['buy', 'unlock', 'chest', 'slot', 'land'].includes(action.type) && action.offer && !j.sinks[action.offer]) j.sinks[action.offer] = { first: round(hour), hero };

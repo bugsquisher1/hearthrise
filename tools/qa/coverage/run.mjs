@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { STARTER_SETS } from '../../../src/data/start-kit.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { coverageMap } from './map.mjs';
-import { nextAction, keepHunting, partyHunt, newMemory, PACE } from './brain.mjs';
+import { nextAction, keepHunting, partyHunt, newMemory, PACE, wantsJobQuotes, stallWhy } from './brain.mjs';
 import { randomUUID } from 'node:crypto';
 import { viewOf, packOf, roleOfSet, sameFamily } from './view.mjs';
 import { newJournal, holdingsOf, record, stall, sample, huntOutcome, mergeJournals } from './journal.mjs';
@@ -81,6 +81,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     if (!r.ok) throw new Error('coverage: hr_load refused ' + c.name + ': ' + r.error);
     const v = viewOf(r.body, clock);
     c.level = v.level;
+    c.env = r.body;   // the stand-in session of the job hands reads its sections (hands.mjs jobHands)
     return v;
   };
   /* THE FIRST CHOICE a player makes: wear the way's starter set (the practice kit is in every new bag). */
@@ -123,7 +124,14 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
         const v = await look(c);
         c.mem.hour = clock / 60;
         if (guard === 0) sample(j, { hour: clock / 60, hero: c.name, v, huntH: hunted(c) / 60 });
-        const a = nextAction({ v, map, mem: c.mem });
+        let a = nextAction({ v, map, mem: c.mem });
+        /* rule 9 (job) is the last: the Work window's quotes are read only when the hero would otherwise rest, as a player opens the window */
+        if (!a && wantsJobQuotes(v, map, c.mem)) {
+          const list = await c.hero.jobQuotes(c.env);
+          if (list.off && list.why) j.refusals.push({ hour: clock / 60, hero: c.name, action: 'job quotes', error: list.why });
+          v.jobQuotes = list.rows;
+          a = nextAction({ v, map, mem: c.mem });
+        }
         const k = a && (a.key || a.type) + ' ' + JSON.stringify(a.lines || a.map || a.plot || '');
         if (a && seen.has(k)) {
           stall(j, { hour: clock / 60, hero: c.name, why: 'the same step came back after it ran: ' + k + ' (' + a.why + ')', v });
@@ -134,7 +142,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
         if (a) seen.add(k);
         if (!a) {
           /* a party member with nothing to do in town is waiting for its party's next hunt, not stuck */
-          if (!c.party) stall(j, { hour: clock / 60, hero: c.name, why: 'the brain found nothing sensible to do', v });
+          if (!c.party) stall(j, { hour: clock / 60, hero: c.name, why: stallWhy({ v, map, mem: c.mem }), v });
           c.doing = { type: 'rest', minutes: c.party ? 5 : PACE.restMin };
           c.busyUntil = clock + c.doing.minutes;
           break;
@@ -246,6 +254,14 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
         c.busyUntil = clock + a.minutes;
         return true;
       }
+      case 'job': {
+        /* the server's own quote, sent back as it is (hands.mjs jobHands: the client's startTradeJob) */
+        ans = await c.hero.jobStart(a.id, a.count, a.fee);
+        if (!ans.ok) { refuse(c, a, ans, hour, before); return false; }
+        c.doing = { ...a, at: clock, before };
+        c.busyUntil = clock + a.minutes;
+        return true;
+      }
       default: throw new Error('coverage: the brain asked for an unknown step ' + a.type);
     }
     const after = await look(c);
@@ -264,7 +280,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     /* a sale is judged per stack (the brain asks per item), a harvest per plot: both may pass later */
     if (a.type === 'sell') { for (const l of a.lines) c.mem.cooldown.set('sell:' + l.item, c.mem.hour + 2); return; }
     /* a refusal that names the hero's state (level, skill, stock, gold) may pass later: try again in 2 hours; any other is final */
-    if (a.type === 'harvest' || /level|skill|short|gold|afford|stock|input|stamina|busy|open|cooldown|rate|prereq|tier|locked/i.test(String(ans.error))) c.mem.cooldown.set(a.key, c.mem.hour + 2);
+    if (a.type === 'harvest' || /level|skill|short|gold|afford|stock|input|stamina|busy|open|cooldown|rate|prereq|tier|locked|quote|band|day/i.test(String(ans.error))) c.mem.cooldown.set(a.key, c.mem.hour + 2);
     else c.mem.refused.add(a.key);
   }
 
@@ -315,6 +331,14 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
       if (d.kind === 'artisan') c.mem.visitMin += clock - d.at;
       const stop = await c.hero.activity({ kind: 'idle' });
       if (!stop.ok) j.refusals.push({ hour: clock / 60, hero: c.name, action: 'stop ' + d.id, error: stop.error });
+      v = await look(c);
+      record(j, { hour: d.at / 60, hero: c.name, action: d, answer: { ok: true }, before: d.before, after: holdingsOf(v), wornAfter: v.worn });
+    } else if (d.type === 'job') {
+      /* Collect once the server says it is done, else Stop now (the server lands what is done and returns the rest); the other once if refused */
+      const due = !!(v.jobs && v.jobs.job && v.jobs.job.due);
+      let end = await c.hero.jobEnd(!due);
+      if (!end.ok) end = await c.hero.jobEnd(due);
+      if (!end.ok) j.refusals.push({ hour: clock / 60, hero: c.name, action: 'end ' + d.id, error: end.error });
       v = await look(c);
       record(j, { hour: d.at / 60, hero: c.name, action: d, answer: { ok: true }, before: d.before, after: holdingsOf(v), wornAfter: v.worn });
     }
@@ -407,7 +431,7 @@ if (isMain(import.meta.url)) {
   const say = (R) => { writeFileSync(join(out, 'coverage.json'), JSON.stringify(R, null, 1)); writeFileSync(join(out, 'coverage.md'), reportText(R)); };
   if (has('--selftest')) {
     const { selftest } = await import('./selftest.mjs');
-    const fails = selftest();
+    const fails = await selftest();
     for (const f of fails) console.log('  RED  ' + f);
     console.log(fails.length ? 'coverage --selftest: RED (' + fails.length + ')' : 'coverage --selftest: green (the map is the data, every rule answers, the journal and the verdicts bite)');
     process.exit(fails.length ? 1 : 0);

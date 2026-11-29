@@ -10,6 +10,11 @@
 //     is used "worn", a refusal is quoted and changes nothing (the held-tool check left with the tools, the bench cut 2026-11-28)
 // C4  the report's verdicts: a door on paper never walked through is "never reached"; a skill whose every try
 //     was refused is a STALL (blocked), quoting the server's word; a bought offer is "bought"
+// C5  the company's jobs (the designer's ruling (c), 2026-11-29): the map lists every job of src/data/trades.js and reads the client's
+//     own press (map.mjs jobPressOf); rule 9 sends the server's own quote back, only for a free hero, only while the client has the press
+//     and the server sends the jobs, the hunt first; with no press a spent hero's rest is "town work not wired"; the hands are the client's
+//     own functions (the RPC and the arguments startTradeJob, endTradeJob and askJobQuotes send), none without the press; a job's goods
+//     are "made by" its trade; the report says the one gap ONCE, with its count, and lists no stall for it
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../src/data/skills.js';
@@ -17,26 +22,29 @@ import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
 import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
-import { coverageMap } from './map.mjs';
-import { nextAction, newMemory, RULE_IDS } from './brain.mjs';
-import { newJournal, record, holdingsOf } from './journal.mjs';
-import { verdicts } from './report.mjs';
+import { jobFaces } from '../../../src/data/trades.js';
+import { coverageMap, jobPressOf } from './map.mjs';
+import { nextAction, newMemory, RULE_IDS, PACE, stallWhy, wantsJobQuotes, TOWN_NOT_WIRED } from './brain.mjs';
+import { jobHands } from './hands.mjs';
+import { newJournal, record, holdingsOf, stall } from './journal.mjs';
+import { verdicts, reportText } from './report.mjs';
 
-export function selftest() {
+export async function selftest() {
   const fails = [];
   const check = (name, ok, got) => { if (!ok) fails.push(name + (got === undefined ? '' : ': ' + JSON.stringify(got).slice(0, 300))); };
   const map = coverageMap();
 
   // ── C1 the map is the data ──
-  const lens = (m) => ({ skills: m.skills.length, grounds: m.grounds.length, recipes: m.recipes.length, nodes: m.nodes.length, items: m.items.length });
+  const lens = (m) => ({ skills: m.skills.length, grounds: m.grounds.length, recipes: m.recipes.length, jobs: m.jobs.length, nodes: m.nodes.length, items: m.items.length });
   const want = { skills: Object.keys(SKILLS_DEF).length, grounds: Object.keys(OPEN_GROUNDS).length,
     recipes: Object.values(ARTISAN_RECIPES).reduce((s, l) => s + (l || []).filter((r) => r && r.id).length, 0),
-    nodes: Object.keys(CROPS).length, items: Object.keys(ITEMS).length };
+    jobs: jobFaces().length, nodes: Object.keys(CROPS).length, items: Object.keys(ITEMS).length };
   check('C1 every list is the data\'s length', JSON.stringify(lens(map)) === JSON.stringify(want), { map: lens(map), data: want });
   check('C1 every open ground is a row with its tiers', Object.keys(OPEN_GROUNDS).every((id) => map.grounds.some((g) => g.id === id && g.tiers.includes('normal'))));
   /* the twin: a map missing one recipe must fail the length check */
   const short = { ...map, recipes: map.recipes.slice(1) };
   check('C1 (twin) a dropped row is seen', JSON.stringify(lens(short)) !== JSON.stringify(want));
+  check('C1 (twin) a dropped job is seen', JSON.stringify(lens({ ...map, jobs: map.jobs.slice(1) })) !== JSON.stringify(want));
 
   // ── C2 every rule answers ──
   const base = () => ({ level: 1, levelXp: 0, skills: {}, bag: {}, storage: {}, worn: { weapon: 'practice_sword', shield: 'practice_shield' }, gold: 500,
@@ -46,6 +54,10 @@ export function selftest() {
   const home = map.sinks.filter((s) => s.table === 'property').sort((a, b) => a.gold - b.gold)[0];
   /* the Great Hearth's first fuel run: the one artisan row the bench cut kept (it makes nothing) */
   const r1 = map.recipes.find((r) => r.req === 1 && Object.keys(r.inputs).length === 1);
+  /* rule 9's hero: a crafter in town (it never hunts), the server's trade_jobs section, and the server's quote for the first job */
+  const job1 = map.jobs[0];
+  const quoted = (over = {}) => [{ id: job1.id, trade: job1.trade, quote: { ok: true, count: 3, fee: 10, lenMs: 25 * 60000, ...over } }];
+  const jobReady = (v, mem, over) => { mem.focus = 'crafter'; v.jobs = { trades: {}, job: null }; v.jobQuotes = quoted(over); };
   const fixtures = {
     harvest: (v) => { v.farm = [{ idx: 0, crop: firstCrop.id, ready: true }]; },
     plant: (v) => { v.farm = [{ idx: 0, crop: null }]; v.bag[firstCrop.seed] = 3; },
@@ -54,8 +66,8 @@ export function selftest() {
     buy: (v) => { v.gold = 5000; },
     build: (v, mem) => { v.gold = home.gold + 5000; for (const c of home.items) v.bag[c.id] = c.qty; for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id); },
     craft: (v) => { for (const [id, n] of Object.entries(r1.inputs)) v.bag[id] = n * 10; v.skills[r1.skill] = 1; },
-    stock: (v, mem) => { v.gold = 5000; for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id); },
     hunt: () => {},
+    job: (v, mem) => { jobReady(v, mem); },
   };
   for (const id of RULE_IDS) {
     const v = base();
@@ -104,6 +116,104 @@ export function selftest() {
   check('C4 a skill whose every try was refused is a stall, with the server\'s word', blocked && /unknown_activity/.test(blocked.why), R.stalls);
   j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: { [r1.skill]: 5 }, gold: 1, staminaMin: 1 });
   check('C4 (twin) a trained skill is no blocked stall', !verdicts({ map, run, kills: {} }).stalls.some((s) => s.kind === 'blocked' && s.skill === r1.skill));
+
+  // ── C5 the company's jobs ──
+  check('C5 the map reads the client\'s own job press', map.jobPress !== null && map.jobPress === jobPressOf(), map.jobPress);
+  check('C5 (twin) a client with no press, or half of it, has none', jobPressOf({}) === null && jobPressOf({ startTradeJob() {} }) === null);
+  check('C5 every job is a trades.js row with its trade and Level', map.jobs.every((r) => r.id && r.trade && Number.isInteger(r.req) && r.req >= 1), map.jobs.find((r) => !(r.trade && r.req >= 1)));
+  const jv = (over) => { const v = base(); const mem = newMemory(null); v.gold = 200; jobReady(v, mem, over); return { v, mem }; };
+  const dark = Object.create(map, { jobPress: { value: null } });
+  {
+    const { v, mem } = jv();
+    const a = nextAction({ v, map, mem });
+    check('C5 a job sends the server\'s own quote back', a && a.type === 'job' && a.id === job1.id && a.count === 3 && a.fee === 10 && a.minutes === 25, a);
+  }
+  {
+    const { v, mem } = jv();
+    check('C5 (twin) no job press: no job, and the rest is town work not wired', nextAction({ v, map: dark, mem }) === null && !wantsJobQuotes(v, dark, mem)
+      && stallWhy({ v, map: dark, mem }).startsWith(TOWN_NOT_WIRED), stallWhy({ v, map: dark, mem }));
+  }
+  {
+    const { v, mem } = jv();
+    v.jobs = null;
+    check('C5 (twin) no trade_jobs section: no job, and the stall says the server sends none', nextAction({ v, map, mem }) === null
+      && /server sends no trade_jobs/.test(stallWhy({ v, map, mem })), stallWhy({ v, map, mem }));
+  }
+  { const { v, mem } = jv(); check('C5 with the press and the jobs a stall is no town-work line', !stallWhy({ v, map, mem }).startsWith(TOWN_NOT_WIRED)); }
+  { const { v, mem } = jv({ ok: false, error: 'short' }); check('C5 (twin) a quote the server refused is never pressed', nextAction({ v, map, mem }) === null); }
+  {
+    const { v, mem } = jv();
+    v.jobs.job = { id: 'x', recipe: job1.id };
+    check('C5 (twin) a hero at a job starts no other', nextAction({ v, map, mem }) === null && !wantsJobQuotes(v, map, mem));
+  }
+  {
+    /* a purse that would pay it, so only the party holds it back */
+    const { v, mem } = jv();
+    mem.focus = 'party';
+    v.gold = PACE.keepGold + 10;
+    for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id);
+    check('C5 (twin) a party member waits for its party, never a job', nextAction({ v, map, mem }) === null && !wantsJobQuotes(v, map, mem));
+  }
+  {
+    const { v, mem } = jv();
+    mem.focus = 'combat';
+    v.staminaMin = 0;
+    check('C5 (twin) a hunter keeps its purse for the next hunt', nextAction({ v, map, mem }) === null);
+    v.gold = PACE.keepGold + 10;
+    for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id);
+    const a = nextAction({ v, map, mem });
+    check('C5 a hunter with its purse and its hunting spent works a job', a && a.type === 'job', a);
+    check('C5 a spent hunter with no press is town work not wired', stallWhy({ v, map: dark, mem }).startsWith(TOWN_NOT_WIRED));
+  }
+  {
+    const { v, mem } = jv();
+    mem.focus = 'combat';
+    const a = nextAction({ v, map, mem });
+    check('C5 (twin) a hunter with stamina hunts first: the job rule is the last', a && a.type === 'hunt', a);
+    check('C5 (twin) a hunter with stamina is never town work not wired', !stallWhy({ v, map: dark, mem }).startsWith(TOWN_NOT_WIRED));
+  }
+  /* the hands: the client's own functions on a stand-in session; every RPC they send is the fake's */
+  const sent = [];
+  const fake = (answers) => async (name, args) => {
+    sent.push({ name, args });
+    const body = answers[name] || { ok: true };
+    return { kind: 'rpc', name, args, status: 200, ok: body.ok !== false, error: body.ok === false ? body.error : null, body };
+  };
+  const quoteRow = { id: job1.id, name: job1.name, trade: job1.trade, face: job1.output || 'copper_ore', band: job1.band, r_level: job1.req, inputs: {},
+    quote: { ok: true, count: 4, fee: 12, spent_ms: 600000 } };
+  const H = jobHands(fake({ hr_trade_job_quotes: { ok: true, at: '2026-11-29T00:00:00Z', recipes: [quoteRow] } }), 2);
+  const st = await H.jobStart(job1.id, 3, 10);
+  check('C5 the hands start a job as the client does (hr_trade_job_start, its own arguments)', sent.length === 1 && sent[0].name === 'hr_trade_job_start'
+    && sent[0].args.p_slot === 2 && sent[0].args.p_recipe === job1.id && sent[0].args.p_count === 3 && sent[0].args.p_fee === 10
+    && typeof sent[0].args.p_idem === 'string' && st.ok === true, sent);
+  sent.length = 0;
+  const bad = await H.jobStart('Not A Recipe', 3, 10);
+  check('C5 (twin) a press the client refuses is never sent', sent.length === 0 && bad.ok === false && bad.error === 'bad_intent', { sent, bad });
+  const en = await H.jobEnd(true);
+  check('C5 the hands stop a job as the client does (hr_trade_job_end, early)', sent.length === 1 && sent[0].name === 'hr_trade_job_end' && sent[0].args.p_early === true && en.ok === true, sent);
+  sent.length = 0;
+  const list = await H.jobQuotes({ trade_jobs: { trades: {}, job: null }, state: {}, account: { gold: 500 } });
+  const row = list.rows.find((r) => r.id === job1.id);
+  check('C5 the hands read the Jobs list as the window does (hr_trade_job_quotes, its parse)', sent.length === 1 && sent[0].name === 'hr_trade_job_quotes'
+    && sent[0].args.p_slot === 2 && row && row.quote && row.quote.ok === true && row.quote.count === 4 && row.quote.fee === 12, { sent, list });
+  check('C5 (twin) a client with no press has no job hands', Object.keys(jobHands(fake({}), 2, {})).length === 0);
+  /* the journal and the report */
+  const out = job1.output || 'copper_ore';
+  record(j, { hour: 5, hero: 'B', action: { type: 'job', id: job1.id, trade: job1.trade, key: 'job:' + job1.id }, answer: { ok: true }, before: {}, after: { [out]: 6 } });
+  check('C5 a job\'s goods are made by its trade', j.obtained[out] && j.obtained[out].via.includes('made by ' + job1.trade + ' (' + job1.id + ')')
+    && j.crafted[job1.id] && j.crafted[job1.id].times === 1, j.crafted[job1.id]);
+  const sv = base();
+  sv.staminaMin = 0;
+  for (const [hour, hero] of [[5, 'A'], [5.5, 'A'], [6, 'B']]) stall(j, { hour, hero, why: TOWN_NOT_WIRED + ': the client has no company-jobs press', v: sv });
+  stall(j, { hour: 6, hero: 'B', why: 'the brain found nothing sensible to do', v: sv });
+  const R2 = verdicts({ map, run, kills: {} });
+  const lines = reportText(R2).split('\n').filter((l) => l.includes('TOWN WORK NOT WIRED'));
+  check('C5 the report says the one gap once, with its count', R2.townWork.stalls === 3 && lines.length === 1 && /\b3 rest/.test(lines[0]), { tw: R2.townWork, lines });
+  check('C5 the gap is no stall of its own, and a real stall still is', !R2.stalls.some((x) => String(x.why).startsWith(TOWN_NOT_WIRED))
+    && R2.stalls.some((x) => x.why === 'the brain found nothing sensible to do'), R2.stalls);
+  check('C5 a job run is counted', R2.jobs.find((r) => r.id === job1.id).made === true && R2.summary.jobs.done >= 1, R2.summary.jobs);
+  j.stalls = j.stalls.filter((x) => !String(x.why).startsWith(TOWN_NOT_WIRED));
+  check('C5 (twin) with no such rest, no town-work line', !reportText(verdicts({ map, run, kills: {} })).includes('TOWN WORK NOT WIRED'));
 
   return fails;
 }

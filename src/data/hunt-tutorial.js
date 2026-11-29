@@ -170,8 +170,7 @@ const RATS_WORDS = Object.freeze({ label: RATS.label, count: RATS.count, ground:
 const UNDER_THICKET = { kind: 'level_at', at: 1, below: HUNT_INDEX[THICKET].band[0] };
 /* "Out to the brook" as a hero who never took her rats reads it (played 2026-11-10: Level 5 at 15 min 45 s of one unbroken first hunt). */
 const BROOK = t('coach.brook', RATS_WORDS);
-/* THE CELLAR'S REAL END (hunt-grounds.js endsAtLevel, audit 2026-11-29 R-01): the second trip says when the hunt ends, never that a night away is
-   safe, since the Cellar ends itself minutes after that close. A Cellar with no end says the first trip's words, which hold either way. */
+/* THE CELLAR'S REAL END (endsAtLevel; audit 2026-11-29 R-01): the second trip says when it ends, never "safe to close"; no end, the first trip's words */
 const CELLAR_END = (Object.values(HUNT_GROUNDS).find((g) => g.hunt === CELLAR) || {}).endsAtLevel;
 const ENDS = Number.isInteger(CELLAR_END) ? t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[THICKET].name }) : BROOK;
 /* A second hero skips the knowledge cards once another hero on the account is past this Level (the designer's rule:

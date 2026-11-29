@@ -420,8 +420,9 @@ export const REASONS = Object.freeze({
     { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Waiting for the price"' },
   ],
   'src/shell/widgets/party-hold.js': [],
+  /* THE PARTY'S ONE RULE (1089-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
-    { cond: '!own', words: "prop(label, 'hidden', !own)", where: 'hidden, not off, for anyone but its own seat' },
+    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'If one comes home on a seat that does not lead: the label reads "If one comes home, Brenna picks"' },
   ],
   'src/shell/widgets/hunt-topbar.js': [],
   'src/shell/context-menu.js': [

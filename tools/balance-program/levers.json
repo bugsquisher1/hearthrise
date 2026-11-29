@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "09aacab3159fccfb",
+ "authored": "78b3319ee5a3a29c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 715,
-  "typed": 16596,
+  "bindings": 718,
+  "typed": 16600,
   "files": 254,
   "lever": 299,
-  "notLever": 416,
+  "notLever": 419,
   "unclaimed": 0
  },
  "problems": [],
@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 335,
+     "line": 351,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -840,7 +840,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 177,
+     "line": 193,
      "text": "export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, top: 10000 });",
      "binding": "SKILL_CURVE"
     }
@@ -900,7 +900,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 205,
+     "line": 221,
      "text": "export const SUPPLY_GATES = Object.freeze({",
      "binding": "SUPPLY_GATES"
     }
@@ -1001,7 +1001,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 190,
+     "line": 206,
      "text": "export const FLAME_SKILL_CURVE = Object.freeze({ skill: 'inner_flame', base: 15, growthPermille: 40 });",
      "binding": "FLAME_SKILL_CURVE"
     }
@@ -1052,7 +1052,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 266,
+     "line": 282,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1113,7 +1113,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 267,
+     "line": 283,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -1709,13 +1709,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 111,
-     "text": "export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6 });",
+     "line": 119,
+     "text": "export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 36, pauseAt: 5 });",
      "binding": "LEVEL_HOURS"
     }
    ],
-   "definition": "hunted hours of the reference company (a Steady four at its ground's reference step) for Level L = ceiling x L^2 / ((L + half) x (L + early)); the pay a scale kill makes is derived from it (danger.js levelShareXp), and LEVEL_PACE.targets is derived from it",
-   "range": "ceiling 16 to 24, half 60 to 140, early 2 to 10, whole numbers (server twin hr_danger_hours_for, tools/gen-danger.mjs). Design promises held by tests/level-curve.mjs C8: Level 10 in the first 10 h day, Level 200 in 120 to 240 days, levels off",
+   "definition": "hunted hours of the reference company (a Steady four at its ground's reference step) for Level L = ceiling x L^2 / ((L + half) x (L + early)), and through Level 40 the smaller of that and the first Levels' ramp firstS x 2^(L-1) / 3600, the power L-2 from pauseAt (the company's Level, lane/early-pace); the pay a scale kill makes is derived from it (danger.js levelShareXp), the combat skills' clock follows it (xp.js timeStepOf), and LEVEL_PACE.targets is derived from it",
+   "range": "ceiling 16 to 24, half 60 to 140, early 2 to 10, firstS at least 1, pauseAt at least 2 (it is LEVEL_PACE.early.level and the Cellar's end: tests/early-pace.mjs EP-0), whole numbers (server twin hr_danger_hours_for, tools/gen-danger.mjs). tests/early-pace.mjs holds Level 5 inside LEVEL_PACE.early.hours and the climb to Level 10 with no wall. Design promises held by tests/level-curve.mjs C8: Level 10 in the first 10 h day, Level 200 in 120 to 240 days, levels off",
    "touches": "hours to every Level on the scale (so days to every gear tier and band), Level XP a kill (the server bound hr_danger_level_xp_max), the skill clock once skills run on time parity (04 section 4)",
    "outcomes": [
     "hoursPerLevel",
@@ -1747,15 +1747,26 @@
        "LEVEL_HOURS",
        "levelHoursOf"
       ]
+     },
+     {
+      "file": "tests/early-pace.mjs",
+      "what": "the first Levels on the real engine: Level 5 in its band, no wall to Level 10",
+      "reads": [
+       "LEVEL_HOURS"
+      ]
      }
     ],
     "mentions": [
      "tests/bands.mjs",
+     "tests/core-loop.mjs",
+     "tests/early-pace.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/level-curve.mjs",
-     "tests/wiki-window.mjs"
+     "tests/wiki-window.mjs",
+     "tests/xp-frac-carry.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -1774,13 +1785,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 215,
+     "line": 231,
      "text": "hpBase: 150,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 216,
+     "line": 232,
      "text": "hpPerLevel: 10,",
      "binding": "VITALS"
     }
@@ -1856,13 +1867,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 217,
+     "line": 233,
      "text": "manaBase: 100,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 218,
+     "line": 234,
      "text": "manaPerLevel: 10,   // Tyler 2026-10-19: \"10 and 10\"",
      "binding": "VITALS"
     }
@@ -3938,19 +3949,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 248,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 249,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 250,
+     "line": 266,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4014,13 +4025,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 248,
+     "line": 264,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 249,
+     "line": 265,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4084,7 +4095,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 251,
+     "line": 267,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4164,13 +4175,13 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 219,
+     "line": 235,
      "text": "heavyHpPermille: 280,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 220,
+     "line": 236,
      "text": "lightManaPermille: 350,",
      "binding": "VITALS"
     }
@@ -4928,7 +4939,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 223,
+     "line": 239,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -4995,7 +5006,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 275,
+     "line": 291,
      "text": "export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 });",
      "binding": "FLAME_REGEN"
     }
@@ -6303,7 +6314,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 279,
+     "line": 295,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -6999,7 +7010,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 48,
+    "mentionCount": 49,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7087,7 +7098,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7327,9 +7338,9 @@
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/gear-stats.mjs"
+     "tests/early-pace.mjs"
     ],
-    "mentionCount": 25,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7406,9 +7417,9 @@
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/gear-stats.mjs"
+     "tests/early-pace.mjs"
     ],
-    "mentionCount": 25,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7482,9 +7493,9 @@
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/gear-stats.mjs"
+     "tests/early-pace.mjs"
     ],
-    "mentionCount": 25,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7551,9 +7562,9 @@
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/gear-stats.mjs"
+     "tests/early-pace.mjs"
     ],
-    "mentionCount": 25,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7616,13 +7627,13 @@
      "tests/alpha-server.mjs",
      "tests/bands.mjs",
      "tests/danger-db.mjs",
+     "tests/early-pace.mjs",
      "tests/gear-stats.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/forest-cave.mjs",
-     "tests/new-ground.mjs",
-     "tests/shell-core.mjs"
+     "tests/new-ground.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12970,7 +12981,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 319,
+     "line": 335,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -16279,7 +16290,7 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 309,
+     "line": 325,
      "text": "export const FLAME_FUEL = Object.freeze({",
      "binding": "FLAME_FUEL"
     }
@@ -16572,6 +16583,18 @@
   {
    "at": "src/data/balance-sheet.js#BALANCE_SHEET",
    "why": "balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3's target spec, not a gameplay number"
+  },
+  {
+   "at": "src/data/core-model.js#paceTargetsOf",
+   "why": "LEVEL_PACE.targets' benchmark Levels (the pace TARGET, below) on any levers: a career snapshot measured on another clock reads its own (tools/balance-sim/skill-lines.mjs)"
+  },
+  {
+   "at": "src/data/core-model.js#RAMP_TOP",
+   "why": "the first Levels' ramp's reach (Level 40): past it the ramp is far over any ceiling, so every runtime and the SQL twins stop comparing there (gen-danger refuses a reach under the ceiling); it moves no hour"
+  },
+  {
+   "at": "src/data/core-model.js#levelHoursOf",
+   "why": "seconds in an hour (3600): the ramp lever firstS is in seconds, the table in hours"
   },
   {
    "at": "src/data/core-model.js#LEVEL_PACE",
@@ -18424,9 +18447,11 @@
    "pin": "count",
    "keys": [
     "ceiling",
-    "early"
+    "early",
+    "firstS",
+    "pauseAt"
    ],
-   "typed": 2,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/core-model.js#VITALS": {

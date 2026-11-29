@@ -51,7 +51,7 @@ export const madeOn = (o) => (o && (o.curve === 'time' || o.skillCurve === 'time
    110 (a party bow's 12 -> 11 at Level 140), and the mixed four lost 1.6% on the Wyvern Roost (lineup-v4 V4-1, 12 seeds) that the game
    itself never loses: a ramp makes low levels cheaper, never fewer. Re-measuring the careers (--run, --write) stamps this tree's clock. */
 const LEVERS = Object.freeze(['ceiling', 'half', 'early', 'firstS', 'pauseAt']);
-export const clockOf = (snap) => (snap && snap.levelHours) || Object.freeze({ ceiling: LEVEL_HOURS.ceiling, half: LEVEL_HOURS.half, early: LEVEL_HOURS.early });
+const clockOf = (snap) => (snap && snap.levelHours) || Object.freeze({ ceiling: LEVEL_HOURS.ceiling, half: LEVEL_HOURS.half, early: LEVEL_HOURS.early });
 /** The combat skills' Level clock on the levers `k`, from `XP` (src/core/xp.js: its timeStepOf, the one step formula, walked here; Inner
     Flame and the capped skills read as `XP` reads them). Pure. */
 export function clockOn(XP, k) {

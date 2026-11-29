@@ -1,5 +1,10 @@
 # Handoffs
 
+### 2026-11-28 · SYSTEMS (lane/bench-cut-client-2, resumed 2) → COORDINATOR, ART DIRECTOR, the next SYSTEMS agent · proofs closed, one stub-font red
+1. storage-view --selftest was exit 1: two V6 mutants escaped. Every job input is `raw` today, so the jobs/fuel INPUTS lines showed only through isSpentMaterial (V6 now asserts every job and fuel input is spent). The `|| plannedUse` drop mutant is equivalent (each imbue part is its own Artificing job's input, trades.js jobRecipes), so it is retired and V6 pins the equivalence. Plain exit 0, --selftest exit 0 (24/24).
+2. shell-core --selftest exit 0 (205/205). alpha-windows-work --mutate --only=jobs: exit 0 (71/71).
+3. Real fonts (scratch pinSheet switch, reverted): tower-window 0, tally-window 0, town-walk 0, phone-touch 1 (PH-7 the ring at Level 999 overflows 24.5 of 24 at 667/844/922; PH-26 844x390 numbers 80 px under 88; PH-27 922x423 no gold tip). The same test is exit 0 on the stub fonts: a layout green only on stub fonts, OPEN (art-director/systems).
+4. envelope-contract stays red on this branch alone until server half 1079. guards-for --remote: see the next commit.
 ### 2026-11-28 · SYSTEMS (lane/bench-cut-client-2, resumed) → COORDINATOR, the next SYSTEMS agent · proofs of the edited guards
 1. Merged origin/set/v0.2.144 (clean). [nd] rebuilt on throwaway/bcc2-nd from guards 737f807879 + quotes + edge (same conflicts as below).
 2. envelope-contract --mutate: the 1 miss (`inputs` -> `input`) came from the null-safe `x.inputs || {}`, which let a missing key match an empty client read. Now a recipe without an `inputs` object is a red. [nd] plain exit 0, --mutate exit 0 (83 of 83). [branch] plain exit 1 (no hr_trade_job_quotes, needs the server half).

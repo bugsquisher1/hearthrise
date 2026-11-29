@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "2ad36537381fdcdf",
+ "authored": "09aacab3159fccfb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 237,
+  "levers": 236,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -77,7 +77,7 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 33,
-   "spawn": 10,
+   "spawn": 9,
    "monster-rewards": 18,
    "rare-drops": 8,
    "equipment": 25,
@@ -89,7 +89,7 @@
   "byClass": {
    "global": 130,
    "archetype": 28,
-   "content": 52,
+   "content": 51,
    "exception-intentional": 18,
    "exception-accidental": 9
   },
@@ -102,26 +102,26 @@
    "not-playable:harness-fixed": 6,
    "not-playable:not-in-runs": 40,
    "variant": 5,
-   "not-playable:not-built": 29,
+   "not-playable:not-built": 28,
    "not-playable:sql-only": 6
   },
   "byTest": {
    "asserted": 131,
-   "mentioned only": 85,
+   "mentioned only": 84,
    "none": 21
   },
   "flags": {
    "redundant": 37,
-   "ineffective": 31,
+   "ineffective": 30,
    "contradictory": 33
   }
  },
  "census": {
-  "bindings": 717,
-  "typed": 16847,
+  "bindings": 715,
+  "typed": 16596,
   "files": 254,
-  "lever": 300,
-  "notLever": 417,
+  "lever": 299,
+  "notLever": 416,
   "unclaimed": 0
  },
  "problems": [],
@@ -7129,13 +7129,13 @@
    "sites": [
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 518,
+     "line": 436,
      "text": "export const DENSITY_FULL_BOX = 8;",
      "binding": "DENSITY_FULL_BOX"
     },
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 522,
+     "line": 440,
      "text": "export const DENSITY_PICK = Object.freeze({ min: 0, max: 16 });",
      "binding": "DENSITY_PICK"
     }
@@ -7261,60 +7261,6 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "CONFIRMED (read)"
-  },
-  {
-   "id": "spawn.gather-nodes",
-   "category": "spawn",
-   "name": "Gather nodes on hunting grounds",
-   "sites": [
-    {
-     "file": "src/data/hunt-grounds.js",
-     "line": 164,
-     "text": "export const GROUND_NODE_KINDS = Object.freeze({",
-     "binding": "GROUND_NODE_KINDS"
-    }
-   ],
-   "definition": "trees and rocks on a ground: skill, level, XP, ms. The slider is inert until the hunt-gathering engine lands",
-   "range": "n/a",
-   "touches": "nothing today",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "content",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [],
-    "mentions": [
-     "tests/hunt-core/forest-cave.mjs",
-     "tests/world-assets.mjs"
-    ],
-    "mentionCount": 2,
-    "verdict": "mentioned only"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "not-built",
-    "note": "the hunt-gathering engine is not built",
-    "existingPatches": []
-   },
-   "rows": {
-    "what": "gather on grounds and packs",
-    "homes": [
-     "src/data/hunt-grounds.js#BASE_GROUNDS",
-     "src/data/grounds/*/pack.js#default"
-    ]
-   },
-   "flags": [
-    {
-     "kind": "ineffective",
-     "why": "Inert data (pack comments: \"inert until the hunt-gathering engine lands\")",
-     "ev": "CONFIRMED (read)"
-    }
-   ],
    "evidence": "CONFIRMED (read)"
   },
   {
@@ -17477,7 +17423,6 @@
     "everyHours",
     "forParty",
     "frost",
-    "gather",
     "gp",
     "guardPm",
     "hitPm",
@@ -17556,7 +17501,6 @@
    "keys": [
     "densityMax",
     "endsAtLevel",
-    "gather",
     "pockets",
     "pullDist",
     "respawnMs",
@@ -18993,21 +18937,6 @@
     "max"
    ],
    "typed": 1,
-   "bindings": 1
-  },
-  "src/data/hunt-grounds.js#GROUND_NODE_KINDS": {
-   "pin": "count",
-   "keys": [
-    "coal_rock",
-    "copper_rock",
-    "gold_rock",
-    "hollow_oak_tree",
-    "iron_rock",
-    "normal_tree",
-    "oak_tree",
-    "willow_tree"
-   ],
-   "typed": 17,
    "bindings": 1
   },
   "src/data/danger.js#DANGER": {

@@ -32,7 +32,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 2 |
 | Monster HP, damage, armor, resistances and behavior | 33 | 13 | 8 | 4 | 8 | 5 | 18 | 22 |
-| Spawn pacing and encounter composition | 10 | 7 | 0 | 3 | 0 | 0 | 6 | 5 |
+| Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 18 | 9 | 0 | 2 | 7 | 2 | 8 | 10 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
@@ -40,15 +40,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 47 | 34 | 2 | 11 | 0 | 0 | 42 | 34 |
-| **All** | **237** | 130 | 28 | 52 | 27 | 27 | 129 | 131 |
+| **All** | **236** | 130 | 28 | 51 | 27 | 27 | 128 | 131 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 717 (in 254 files, 16847 typed numbers) |
-| Claimed by a lever | 300 |
-| Claimed by a not-a-lever reason | 417 |
+| Top-level bindings in the rule code that hold a typed number | 715 (in 254 files, 16596 typed numbers) |
+| Claimed by a lever | 299 |
+| Claimed by a not-a-lever reason | 416 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -146,7 +146,6 @@ Each row below is a flag on a lever, with its evidence label. The sources are th
 | ineffective | `mon.level-by-tier` A Level from the art tier | If every fielded row has a Level this is dead | 44 X-LEVEL-BY-TIER, HYPOTHESIS (not checked) |
 | ineffective | `mon.boss-phases` Boss phases | Elements, the enrage line, the guard and the adds read MONSTERS[kind] directly, past the row door a what-if uses, so a what-if can move a blow but not a phase | 44 X-ROW-DOOR-BYPASS, CONFIRMED (impact HYPOTHESIS) |
 | ineffective | `spawn.respawn` Pack respawn time | A hidden ceiling on kills an hour: past it a gear upgrade stops paying on that ground | 44 E-X34, HYPOTHESIS (report 69: two Level 45s cleared Wickstead faster than it respawned) |
-| ineffective | `spawn.gather-nodes` Gather nodes on hunting grounds | Inert data (pack comments: "inert until the hunt-gathering engine lands") | CONFIRMED (read) |
 | ineffective | `reward.coin-line` Coin a kill | Past floor 16 coin a HP point never moves again, while sinks are lists that end: from Level 110 gold only piles up | 44 E-X03 and summary item 4, CONFIRMED |
 | ineffective | `reward.drop-cap` Drop chance cap | The featured multiplier is an argument nobody passes (the boss-of-the-day file 44 cites is gone from the tree) | 44 E-X27, CONFIRMED. Src/core/botd.js absent on set |
 | ineffective | `rare.bestiary-mults` Bestiary drop and damage multipliers | Dead on the hunt path | 44 E51 and E-X26, CONFIRMED. Trophies.js TROPHY_DAMAGE_ARM_ENABLED false |
@@ -258,7 +257,6 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `roads.near-fall` Near fall-back: how close to the stance's line a Roads condition fires | Equipment stats and progression | dark behind TALENT_RULES.live |
 | not-built | `roads.nodes` The Roads sample's nodes: crossroads, waystones and vows, in steps and move modifiers | Equipment stats and progression | dark behind TALENT_RULES.live. Alloc-run.mjs measures the five allocations |
 | not-built | `roads.rules` The Roads: a point a Level, vow slots, borrowed moves, the idle point's cost | Equipment stats and progression | dark behind TALENT_RULES.live. The Lab runs it with tools/balance-program/redesign/roads/alloc-run.mjs |
-| not-built | `spawn.gather-nodes` Gather nodes on hunting grounds | Spawn pacing and encounter composition | the hunt-gathering engine is not built |
 | not-built | `spell.answers` The answers to a wind-up: Parried's window and the push bound | Spell coefficients, costs, cooldowns and areas | no played bar slots Parry or Stagger yet: both are the player's picks, off every default bar (23 section 9 step 8 re-runs the move table) |
 | not-built | `spell.status-keys` Stacking keys: how one effect's sources count | Spell coefficients, costs, cooldowns and areas | no hero carries an add-key status yet |
 | not-built | `spell.statuses-hidden` The hidden statuses (E2): Poison, Armor Break, Weakened, Silenced, Burning Ground, Guarded, Emboldened, Renewing, and the engine pieces: Mending, Echo, Sapped, Frozen Ground, Blunted, Kindled, Steeped, Stoked, Whetted, Braced | Spell coefficients, costs, cooldowns and areas | hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps) |

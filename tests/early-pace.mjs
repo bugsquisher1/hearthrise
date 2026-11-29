@@ -1,82 +1,122 @@
 #!/usr/bin/env node
-// ci-step: db-replay-8 | Early pace - a new player meets Level 5 in the first quarter hour, on the scale (LEVEL_PACE.early)
+// ci-step: db-replay-8 | Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
 // ci-run: node tests/early-pace.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
-// tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 IN THE FIRST QUARTER HOUR, PLAYED ON THE REAL ENGINE.
+// tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 IN THE FIRST QUARTER HOUR, AND THE CLIMB TO LEVEL 10 HAS NO WALL, PLAYED ON THE REAL ENGINE.
 //
 // The redesign's first hour (docs/design/redesign/02 package 8; src/data/core-model.js LEVEL_PACE.early): one hero, the Mill Cellar,
 // the company arriving at Level 5, and Level 5 inside early.hours hunted hours. The hero is the new player (LEVEL_PACE.newPlayer: its
 // party, the start kit and the start bar, policy new) playing the Danger scale as the server does: the default stance
-// (src/data/danger.js DEFAULT_RISK), a hunt opening at step 0 on a ground it never held (tools/balance-sim/life.mjs `risk`).
-// The dial that owns it is core-model.js LEVEL_HOURS.firstS (the first Levels' doubling ramp, lane/early-pace 2026-11-29).
+// (src/data/danger.js DEFAULT_RISK), a hunt opening at step 0 on a ground it never held and going on at the step it held
+// (tools/balance-sim/life.mjs `risk`). The dials that own it are core-model.js LEVEL_HOURS.firstS (the first Levels' doubling ramp) and
+// LEVEL_HOURS.pauseAt (the Level the doubling pauses at), lane/early-pace 2026-11-29.
 //
+//   EP-0  the doubling pauses at the Level the company arrives at: LEVEL_HOURS.pauseAt is early.level and the Mill Cellar's end
+//         (hunt-grounds.js endsAtLevel), the first Level played on the Thicket
 //   EP-1  the new player reaches early.level inside early.hours [lo, hi] (early.aim printed)
+//   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
+//         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
+//         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX times the last on the Cellar (c)
 //
-//   node tests/early-pace.mjs           the guard (one life, about 10 s)
-//   node tests/early-pace.mjs --mutate  each planted drift must turn EP-1 red (one life each)
+//   node tests/early-pace.mjs           the guard (one life to Level 10, about 5 s)
+//   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (one life each)
 //
-// mutant-anchors: none — every mutant plants a Level reading in memory, never a file (a monster plant does not reach the scale:
+// mutant-anchors: none — every mutant plants a Level reading or a lever in memory, never a file (a monster plant does not reach the scale:
 // its grounds play the monster formula, so a row's HP is not what a Cellar kill reads)
 //
-// A red EP-1: the first Levels moved. Too slow or too quick, the dial is LEVEL_HOURS.firstS (then node tools/gen-danger.mjs,
-// gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar is judged here first.
+// A red EP-1 or EP-2: the first Levels moved. The dials are LEVEL_HOURS.firstS and pauseAt (then node tools/gen-danger.mjs,
+// gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar or the Thicket is judged here first.
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
-import { LEVEL_PACE } from '../src/data/core-model.js';
+import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
 import { DEFAULT_RISK } from '../src/data/danger.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { playLife } from '../tools/balance-sim/life.mjs';
 
-const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer;
+const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
+/* EP-2c's most (lane/early-pace, MEASURED 2026-11-29): the hours table pauses at the company's Level (it takes what Level 4 took), and the
+   played step is still 2.2x Level 4's because the Thicket opens a hero who never held it at step 0, under its reference 110 (the Cellar's is
+   60), so the first Thicket Level pays a lone hero a third of the table where the Cellar paid half. That rest is the Danger scale's start
+   rule (src/data/danger.js DANGER.startMargin, the ground's floorStep), which no hours lever moves while Level 5 stays inside early.hours and
+   no table Level is cheaper than the one before (level-curve C8d). Doubling through the hand-off read 3.2x. */
+export const HANDOFF_MAX = 2.5;
 
 /** Level reads on a planted total-XP function (the engine keeps the game's curve). */
 const curveOf = (xpFor) => ({ charXpForLevel: xpFor, charLevelFromXp: (x) => { let L = 1; while (L < 5000 && xpFor(L + 1) <= x) L++; return L; } });
 const real = (L) => XP.charXpForLevel(L);
 /* XP to the judged Level scaled by f, every later total moved by the same amount (the curve past it unchanged) */
 const scaledTo = (f) => (L) => (L <= E.level ? Math.round(real(L) * f) : real(L) + Math.round(real(E.level) * (f - 1)));
+/* the one step from Level s to s + 1 scaled by f, every later total moved by the same amount */
+const stepScaled = (s, f) => (L) => (L <= s ? real(L) : real(L) + Math.round((real(s + 1) - real(s)) * (f - 1)));
 
-const lifeOf = (xp = null) => playLife({ party: [...NP.party], policy: NP.policy, to: E.level, maxHours: 3 * E.hours[1], risk: DEFAULT_RISK, xp });
-const at = (life) => (life.miles['0:' + E.level] ? life.miles['0:' + E.level].h : null);
+const TO = NP.level, MAX_H = 2 * NP.hours[1];
+const lifeOf = (xp = null) => playLife({ party: [...NP.party], policy: NP.policy, to: TO, maxHours: MAX_H, risk: DEFAULT_RISK, xp });
+const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].h : null);
 
-/** EP-1's verdict for one life, or null when green. */
-export function judge(life) {
-  const t = at(life);
-  return t !== null && t >= E.hours[0] && t <= E.hours[1] ? null
-    : `EP-1: Level ${E.level} at ${t === null ? 'never (inside ' + 3 * E.hours[1] + ' h)' : t + ' h'}, held to ${E.hours.join('-')} h`;
+/** EP-0's verdicts for the levers `k`, the early target `e` and the Cellar's end `end`. Pure. */
+export function judgeLevers(k = LEVEL_HOURS, e = E, end = HUNT_GROUNDS.mill_cellar && HUNT_GROUNDS.mill_cellar.endsAtLevel) {
+  return k.pauseAt === e.level && k.pauseAt === end ? []
+    : [`EP-0: the doubling pauses at Level ${k.pauseAt} (LEVEL_HOURS.pauseAt), the company arrives at Level ${e.level} (LEVEL_PACE.early) and the Cellar ends at ${end}`];
 }
 
+/** Every red line for one life (EP-1, EP-2). Pure. */
+export function judge(life) {
+  const out = [], t = at(life, E.level);
+  if (!(t !== null && t >= E.hours[0] && t <= E.hours[1])) out.push(`EP-1: Level ${E.level} at ${t === null ? 'never (inside ' + MAX_H + ' h)' : t + ' h'}, held to ${E.hours.join('-')} h`);
+  if (at(life, TO) === null) { out.push(`EP-2: the life stopped at Level ${life.reached[0]} after ${life.hours.toFixed(1)} h, short of Level ${TO}`); return out; }
+  const step = (L) => at(life, L + 1) - at(life, L);
+  for (let L = 2; L < TO; L++) {
+    const a = step(L - 1), b = step(L), k = b / a, what = `Level ${L} -> ${L + 1} takes ${b.toFixed(2)} h, ${k.toFixed(2)}x Level ${L - 1} -> ${L}'s ${a.toFixed(2)} h`;
+    if (!(b >= a)) out.push(`EP-2a: ${what} (none less than the one before)`);
+    if (L === E.level && !(k <= HANDOFF_MAX)) out.push(`EP-2c: ${what} (the company's Level at most ${HANDOFF_MAX}x)`);
+    if (L > E.level && !(k <= SMOOTH.ratio)) out.push(`EP-2b: ${what} (at most ${SMOOTH.ratio}x)`);
+  }
+  return out;
+}
+
+/* Planted drifts: [line, what, { xpFor } | { levers }]. Each must turn its own line red. */
 const MUTANTS = [
-  ['Levels 1-4 half again as dear (the ramp at firstS 45, not 30)', { xpFor: scaledTo(1.5) }],
-  ['Levels 1-4 twice as dear (the first Levels\' ramp gone, as on the formula alone)', { xpFor: scaledTo(2) }],
-  ['Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
+  ['EP-0', 'the pause one Level past the company (LEVEL_HOURS.pauseAt 6)', { levers: { ...LEVEL_HOURS, pauseAt: E.level + 1 } }],
+  ['EP-1', 'Levels 1-4 half again as dear (the ramp at firstS 54, not 36)', { xpFor: scaledTo(1.5) }],
+  ['EP-1', 'Levels 1-4 twice as dear (the first Levels\' ramp gone, as on the formula alone)', { xpFor: scaledTo(2) }],
+  ['EP-1', 'Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
+  ['EP-2c', 'the company\'s Level twice as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 2) }],
+  ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
+  ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
 
+function table(life) {
+  const rows = [];
+  for (let L = 1; L < TO; L++) { const a = at(life, L), z = at(life, L + 1); rows.push(`L${L}->${L + 1} ${a === null || z === null ? '-' : (z - a).toFixed(2)}`); }
+  return rows.join('  ');
+}
+
 async function main() {
-  if (!E || !Number.isInteger(E.level) || !Array.isArray(E.hours) || !NP || !Array.isArray(NP.party)) {
-    console.error('early-pace: HARNESS — src/data/core-model.js LEVEL_PACE.early or newPlayer is missing or malformed');
+  if (!E || !Number.isInteger(E.level) || !Array.isArray(E.hours) || !NP || !Array.isArray(NP.party) || !Number.isInteger(NP.level) || !SMOOTH || !(SMOOTH.ratio > 1)) {
+    console.error('early-pace: HARNESS — src/data/core-model.js LEVEL_PACE.early, newPlayer or smooth is missing or malformed');
     process.exit(2);
   }
   const life = await lifeOf();
-  const red = judge(life);
+  const red = [...judgeLevers(), ...judge(life)];
   if (process.argv.includes('--mutate')) {
-    if (red) { console.error('early-pace --mutate: the shipped game is already red: ' + red); process.exit(1); }
+    if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }
     let miss = 0;
-    for (const [what, plant] of MUTANTS) {
-      const v = judge(await lifeOf(curveOf(plant.xpFor)));
-      console.log(`  ${v ? 'ok  ' : 'MISS'} ${what}${v ? ' (' + v + ')' : ''}`);
-      if (!v) miss++;
+    for (const [line, what, plant] of MUTANTS) {
+      const v = (plant.levers ? judgeLevers(plant.levers) : judge(await lifeOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
+      console.log(`  ${v.length ? 'ok  ' : 'MISS'} ${line} ${what}${v.length ? ' (' + v[0] + ')' : ''}`);
+      if (!v.length) miss++;
     }
     const again = judge(await lifeOf());
-    if (again) { console.error('early-pace --mutate: the shipped game reads red after the mutants: ' + again); miss++; }
+    if (again.length) { console.error('early-pace --mutate: the shipped game reads red after the mutants: ' + again[0]); miss++; }
     console.log(miss ? `early-pace --mutate: ${miss} drift(s) not caught` : `early-pace --mutate: all ${MUTANTS.length} drifts caught`);
     process.exit(miss ? 1 : 0);
   }
-  const marks = [];
-  for (let L = 2; L <= E.level; L++) if (life.miles['0:' + L]) marks.push(`L${L} ${life.miles['0:' + L].h} h`);
-  console.log('  ' + marks.join('  ') + `  (aim ${E.aim} h)`);
-  if (red) { console.error('✗ ' + red); process.exit(1); }
-  console.log(`early-pace: green (${NP.party.join('+')} on the start kit, ${DEFAULT_RISK}: Level ${E.level} at ${at(life)} h, held to ${E.hours.join('-')} h)`);
+  console.log('  ' + table(life) + `  (Level ${E.level} aim ${E.aim} h)`);
+  if (red.length) { for (const r of red) console.error('✗ ' + r); process.exit(1); }
+  console.log(`early-pace: green (${NP.party.join('+')} on the start kit, ${DEFAULT_RISK}: Level ${E.level} at ${at(life, E.level)} h, held to ${E.hours.join('-')} h; `
+    + `Level ${TO} at ${at(life, TO)} h, no Level cheaper than the one before, none over ${SMOOTH.ratio}x past the company's, its own ${(((at(life, E.level + 1) - at(life, E.level)) / (at(life, E.level) - at(life, E.level - 1)))).toFixed(2)}x of at most ${HANDOFF_MAX}x)`);
   process.exit(0);
 }
 

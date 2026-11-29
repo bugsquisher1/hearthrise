@@ -7,7 +7,7 @@
 -- WHAT (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 04 sections 5 and 7): the scale's numbers the server reads, so
 -- no number is typed twice. hr_danger_rules (one row), hr_danger_stances (3 rows), hr_danger_grounds (11 rows), rewritten whole;
 -- hr_danger_hours_for(level) and hr_danger_level_xp_max(level), internal (no client grant), the twins of danger.js hoursForLevel and
--- levelShareXp at the gap ceiling, pinned to the JS values at Levels 1, 4, 7, 8, 9, 40, 60, 75, 300, 1000 (§3).
+-- levelShareXp at the gap ceiling, pinned to the JS values at Levels 1, 4, 5, 6, 8, 9, 40, 60, 75, 300, 1000 (§3).
 -- READERS: 1056-danger-scale.sql's freeze (the stance and the start step a hunt opens at), its bound (a window on the scale) and the
 -- `danger` section. The engine reads the same numbers from the data.
 -- MORE GROUNDS (lane/r10-more-grounds, systems-engineer, 2026-11-22; 12-targets.md 3 and 7): every open ground of DANGER_GROUNDS, each with its
@@ -53,6 +53,7 @@ create table if not exists public.hr_danger_rules (
   hours_half        int not null check (hours_half >= 1),
   hours_early       int not null check (hours_early >= 0),
   hours_first_s     int not null check (hours_first_s >= 1),
+  hours_pause_at    int not null check (hours_pause_at >= 2),
   default_risk      text not null check (default_risk ~ '^[a-z0-9_]{1,64}$')
 );
 alter table public.hr_danger_rules add column if not exists default_risk text;
@@ -70,6 +71,8 @@ alter table public.hr_danger_rules add column if not exists hours_half int check
 alter table public.hr_danger_rules add column if not exists hours_early int check (hours_early >= 0);
 -- THE FIRST LEVELS DOUBLE (lane/early-pace, 2026-11-29): core-model.js LEVEL_HOURS.firstS, made if missing.
 alter table public.hr_danger_rules add column if not exists hours_first_s int check (hours_first_s >= 1);
+-- THE HAND-OFF (lane/early-pace, 2026-11-29): core-model.js LEVEL_HOURS.pauseAt, the Level the doubling pauses at, made if missing.
+alter table public.hr_danger_rules add column if not exists hours_pause_at int check (hours_pause_at >= 2);
 create table if not exists public.hr_danger_stances (
   risk        text primary key check (risk ~ '^[a-z0-9_]{1,64}$'),
   rank        int  not null unique check (rank >= 0),
@@ -95,9 +98,9 @@ comment on table public.hr_danger_grounds is '1061-danger-grounds-danger-catalog
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
-  pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, default_risk) values
+  pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk) values
   (true, 4000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
-   4000, 120, 120, 20, 100, 6, 30, 'steady');
+   4000, 120, 120, 20, 100, 6, 36, 5, 'steady');
 delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death) values
   ('careful', 0, 450, 650, 'careful'),
@@ -123,11 +126,13 @@ returns numeric language plpgsql stable set search_path = public, pg_catalog as 
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
   -- DANGER-SCALE (1061-danger-grounds-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
-  -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600.
+  -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
+  -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
   if v_l <= 40 then
-    return least(r.hours_ceiling * v_l * v_l / ((v_l + r.hours_half) * (v_l + r.hours_early)), r.hours_first_s * power(2::numeric, v_l - 1) / 3600);
+    return least(r.hours_ceiling * v_l * v_l / ((v_l + r.hours_half) * (v_l + r.hours_early)),
+                 r.hours_first_s * power(2::numeric, v_l - (case when v_l >= r.hours_pause_at then 2 else 1 end)) / 3600);
   end if;
   return r.hours_ceiling * v_l * v_l / ((v_l + r.hours_half) * (v_l + r.hours_early));
 end $fn$;
@@ -170,7 +175,7 @@ begin
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
-  if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null or hours_first_s is null)) then
+  if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null or hours_first_s is null or hours_pause_at is null)) then
     raise exception 'VERIFY(a): the hours formula has a missing lever'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
               where has_table_privilege(g.r, 'public.hr_danger_rules', 'select') or has_table_privilege(g.r, 'public.hr_danger_stances', 'select')
@@ -179,10 +184,11 @@ begin
                  or has_function_privilege(g.r, 'public.hr_danger_level_xp_max(integer)', 'execute')) then
     raise exception 'VERIFY(b): a client role reads the Danger catalogue'; end if;
   for v_r in select * from (values
-    (1, 0.008333333333333333::numeric, 486::bigint),
-    (4, 0.06666666666666667::numeric, 451::bigint),
-    (7, 0.5333333333333333::numeric, 758::bigint),
-    (8, 0.8465608465608465::numeric, 660::bigint),
+    (1, 0.01::numeric, 405::bigint),
+    (4, 0.08::numeric, 376::bigint),
+    (5, 0.08::numeric, 1550::bigint),
+    (6, 0.16::numeric, 1482::bigint),
+    (8, 0.64::numeric, 873::bigint),
     (9, 0.9908256880733946::numeric, 661::bigint),
     (40, 4.968944099378882::numeric, 2614::bigint),
     (60, 6.818181818181818::numeric, 5471::bigint),
@@ -194,5 +200,5 @@ begin
     if abs(public.hr_danger_level_xp_max(v_r.l) - v_r.xp_max) > 1 then
       raise exception 'VERIFY(c): the most a kill pays Level % is % in SQL, % in the engine', v_r.l, public.hr_danger_level_xp_max(v_r.l), v_r.xp_max; end if;
   end loop;
-  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 11, 10;
+  raise notice 'gen-danger: % stances, % ground(s), the twins pinned at % Levels; all green', 3, 11, 11;
 end $mig$;

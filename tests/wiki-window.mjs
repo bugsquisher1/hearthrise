@@ -83,8 +83,8 @@ function skillTotalByHand(L) {
   for (let n = 1n; n < BigInt(L); n++) {
     const hp = BigInt(V.hpBase) + BigInt(V.hpPerLevel) * (n - 1n);
     const f = (BigInt(S.pacePm * S.xpPerHealthHour * H.ceiling) * n * n * hp) / (1000n * (n + BigInt(H.half)) * (n + BigInt(H.early)));
-    /* the first Levels' doubling ramp (LEVEL_HOURS.firstS, lane/early-pace): the smaller step through level 40 */
-    const r = n <= 40n ? (BigInt(S.pacePm * S.xpPerHealthHour * H.firstS) * (1n << (n - 1n)) * hp) / 3600000n : f;
+    /* the first Levels' doubling ramp (LEVEL_HOURS.firstS, paused one level at pauseAt, lane/early-pace): the smaller step through level 40 */
+    const r = n <= 40n ? (BigInt(S.pacePm * S.xpPerHealthHour * H.firstS) * (1n << (n >= BigInt(H.pauseAt) ? n - 2n : n - 1n)) * hp) / 3600000n : f;
     total += r < f ? r : f;
   }
   return Number(total);

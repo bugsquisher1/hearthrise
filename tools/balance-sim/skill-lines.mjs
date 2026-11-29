@@ -25,14 +25,14 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import { isMain } from '../../tests/_is-main.mjs';
-import { skillXpForLevel, skillLevelFromXp } from '../../src/core/xp.js';
-import { LEVEL_PACE, FLAME_SKILL_CURVE, SKILL_CURVE } from '../../src/data/core-model.js';
+import { skillXpForLevel, skillLevelFromXp, skillClockOn } from '../../src/core/xp.js';
+import { LEVEL_PACE, LEVEL_HOURS, FLAME_SKILL_CURVE, SKILL_CURVE, paceTargetsOf } from '../../src/data/core-model.js';
 
 /* what a projection past a line's top reads (skillsAt): this tree's skill curve and its pace of record. The two curve functions by NAME,
    never `import * as` handed on whole: this file is reached from tools/gen-ref-hero.mjs (a catalogue generator, tests/dead-exports.mjs
    ENTRY_TOOLS), and a namespace passed whole blinds the dead-export census to every export of src/core/xp.js (next run 44891464929: its
    two pinned dead exports read STALE). */
-const CTX = Object.freeze({ XP: Object.freeze({ skillXpForLevel, skillLevelFromXp }), targets: LEVEL_PACE.targets });
+const CTX = Object.freeze({ XP: Object.freeze({ skillXpForLevel, skillLevelFromXp, skillClockOn }), targets: LEVEL_PACE.targets });
 /* THE SNAPSHOT AS MEASURED (stage 7, lane/skills-time-parity): the levels as the careers held them, on the curve they were measured on. Read
    by what was written against those levels (tools/gen-ref-hero.mjs: REF_HERO, which every monster's aim and evasion are authored on) and by
    what compares them with heroes recorded on the same curve (tests/balance-calibration.mjs BC-6). Every other reader plays the hero this
@@ -44,6 +44,25 @@ export const AS_MEASURED = Object.freeze({ ...CTX, asMeasured: true });
    the Level clock names 'time'. */
 const FLAME = FLAME_SKILL_CURVE.skill;
 export const madeOn = (o) => (o && (o.curve === 'time' || o.skillCurve === 'time') ? 'time' : 'geometric');
+/* THE CLOCK A 'time' SNAPSHOT WAS MEASURED ON (lane/early-pace, 2026-11-29). --write stamps the levers (`levelHours`, core-model.js LEVEL_HOURS);
+   a snapshot with no stamp was measured before the first Levels' ramp (LEVEL_HOURS.firstS, pauseAt), on the formula's three levers alone.
+   A projection past the line's top reads the stretch's skill XP an hour off the measured levels, so it must read them on that clock: read on
+   this tree's ramp, a caster's Defense 7 at Level 90 (inside the ramp) made a cheaper last stretch and projected one level short past Level
+   110 (a party bow's 12 -> 11 at Level 140), and the mixed four lost 1.6% on the Wyvern Roost (lineup-v4 V4-1, 12 seeds) that the game
+   itself never loses: a ramp makes low levels cheaper, never fewer. Re-measuring the careers (--run, --write) stamps this tree's clock. */
+const LEVERS = Object.freeze(['ceiling', 'half', 'early', 'firstS', 'pauseAt']);
+export const clockOf = (snap) => (snap && snap.levelHours) || Object.freeze({ ceiling: LEVEL_HOURS.ceiling, half: LEVEL_HOURS.half, early: LEVEL_HOURS.early });
+const CLOCKS = new WeakMap();
+/* ctx on the clock `snap` was measured on: its skill curve (xp.js skillClockOn) and its pace targets; ctx itself when that is this tree's clock */
+function measuredClock(ctx, snap) {
+  const k = clockOf(snap);
+  if (!ctx.XP || typeof ctx.XP.skillClockOn !== 'function' || LEVERS.every((x) => k[x] === LEVEL_HOURS[x])) return ctx;
+  let byXp = CLOCKS.get(ctx.XP);
+  if (!byXp) CLOCKS.set(ctx.XP, (byXp = new Map()));
+  const key = JSON.stringify(LEVERS.map((x) => k[x]));
+  if (!byXp.has(key)) byXp.set(key, Object.freeze({ XP: ctx.XP.skillClockOn(k), targets: paceTargetsOf(k) }));
+  return { ...ctx, ...byXp.get(key) };
+}
 /* the main skill each way trains (the one the Level clock puts at its Level) */
 const MAIN_OF = Object.freeze({ tank: 'melee', sword: 'melee', hammer: 'melee', axes: 'melee', bow: 'ranged', crossbow: 'ranged', mage: 'magic', healer: 'magic' });
 
@@ -134,7 +153,7 @@ export function loadLines(file = SNAPSHOT) {
 export function skillsAt(snap, line, style, level, ctx = CTX) {
   const L = Math.max(1, Math.round(level));
   if (line === 'level') return Object.fromEntries(SKILLS.map((k) => [k, L]));
-  if (madeOn(snap) === 'time' || ctx.asMeasured) return measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? ctx : onCurve(ctx, FLAME));
+  if (madeOn(snap) === 'time' || ctx.asMeasured) return measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? measuredClock(ctx, snap) : onCurve(ctx, FLAME));
   /* A SNAPSHOT MEASURED ON THE OLD CURVE, READ ON THE LEVEL CLOCK (stage 7): the party career's main skill sits on the clock (the reference
      career, src/core/bands.js skillLevelPm: its own Level at skillPace 1000); a lone career's main skill keeps the share of the party career's
      main XP it earned (a hero alone takes every blow's XP: Level 26 alone held Melee 36 where a party seat held 31); every other skill keeps
@@ -230,8 +249,8 @@ if (isMain(import.meta.url)) {
     try { commit = execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { commit = null; }
     const snap = buildLines(rows, { generated: new Date().toISOString().slice(0, 10), version: BUILD.version, commit,
       note: 'Skill levels by Level from careers on the real engine (tools/balance-sim/skill-lines.mjs --run, then --write); never edit by hand.',
-      /* the curve the careers were measured on (madeOn): this tree's combat skills walk the Level clock */
-      curve: 'time' });
+      /* the curve the careers were measured on (madeOn): this tree's combat skills walk the Level clock, on these levers (clockOf) */
+      curve: 'time', levelHours: { ...LEVEL_HOURS } });
     writeFileSync(SNAPSHOT, JSON.stringify(snap) + '\n');
     console.log('skill-lines --write: ' + Object.keys(snap.lines.alone).length + ' lone lines, ' + Object.keys(snap.lines.party).length + ' party lines -> ' + SNAPSHOT);
     await check(snap);

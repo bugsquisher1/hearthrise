@@ -66,8 +66,12 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
   const trace = [], miles = {};
   let hours = 0, chunk = 0, held = null;
   /* risk: the life plays the Danger scale as the server does (a stance, each hunt opening startMargin steps under the step last held on that
-     ground, 0 on a ground never held: src/data/danger.js DANGER.startMargin); null plays every ground's rows as written */
+     ground, 0 on a ground never held: src/data/danger.js DANGER.startMargin); null plays every ground's rows as written. A chunk is the
+     simulator's cut, not a new hunt: the next chunk on the same ground, the hunt not ended, goes on at the step it held (lane/early-pace: it
+     re-opened 20 steps under every quarter hour, so a fresh hero on the Thicket never climbed past step 15 and a Level 9 read a cheaper
+     Level 10 than a Level 8 did) */
   const heldStep = {};
+  let going = null;
   while (hours < maxHours && Math.min(...seats.map(lv)) < to) {
     const levels = seats.map(lv), L = Math.min(...levels);
     const chunkH = L < 8 ? 0.25 : L < 12 ? 0.5 : 1;
@@ -93,7 +97,7 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     /* (the deadly and dangerous policies' harder tiers left with the tier rows, lane/retire-tier-chain: every chunk plays the ground as built) */
     const cell = { id: 'life:' + chunk, ground, party, startBySeat: seats.map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
       seedBase: seedBase + chunk, segmentH: chunkH, windowMs: 600000, supply: 'store', ...(plain ? {} : { profile: 'played' }),
-      ...extra, ...(risk ? { options: { risk, danger: Math.max(0, (heldStep[ground] ?? startMargin) - startMargin) } } : {}) };
+      ...extra, ...(risk ? { options: { risk, danger: going === ground ? heldStep[ground] : Math.max(0, (heldStep[ground] ?? startMargin) - startMargin) } } : {}) };
     const m = R.runCell(cell), h = m.party.hours, before = seats.map((s) => s.levelXp);
     m.heroes.forEach((x, i) => {
       const s = seats[i], b = bank[i];
@@ -111,6 +115,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     });
     hours += h;
     if (risk && Array.isArray(m.party.danger) && m.party.danger.length) heldStep[ground] = m.party.danger[m.party.danger.length - 1][3];
+    /* the hunt goes on unless a hero's ended it (an outgrown Cellar, a death that ends it: cell.mjs heroes[].ended, a reason map) */
+    going = Number.isInteger(heldStep[ground]) && !m.heroes.some((x) => x.ended && Object.keys(x.ended).length) ? ground : null;
     trace.push({ chunk, h, hours: Math.round(hours * 100) / 100, ground, tier, levels, deaths: m.heroes.map((x) => x.deaths), xpPerH: m.heroes.map((x) => x.levelXpPerH),
       coinPerH: m.heroes.map((x) => x.coinPerH), incomePerH: m.heroes.map((x) => x.incomePerH), storePerH: m.heroes.map((x) => x.storePerH), lowHp: m.heroes.map((x) => x.encMinHpPct.p50) });
     chunk++;

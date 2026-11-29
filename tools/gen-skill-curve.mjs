@@ -63,7 +63,7 @@ export function curvesOf({ CM, XP }) {
     if (!whole(v)) throw new Error('gen-skill-curve: SKILL_CURVE.' + k + ' ' + v + ' is not a whole number over 0');
   }
   if (S.top < 200) throw new Error('gen-skill-curve: SKILL_CURVE.top ' + S.top + ' is under 200: a far hero would meet the end of the curve');
-  for (const [k, v, min] of [['ceiling', H.ceiling, 1], ['half', H.half, 1], ['early', H.early, 0], ['firstS', H.firstS, 1], ['RAMP_TOP', CM.RAMP_TOP, 1]]) {
+  for (const [k, v, min] of [['ceiling', H.ceiling, 1], ['half', H.half, 1], ['early', H.early, 0], ['firstS', H.firstS, 1], ['pauseAt', H.pauseAt, 2], ['RAMP_TOP', CM.RAMP_TOP, 1]]) {
     if (!whole(v, min)) throw new Error('gen-skill-curve: LEVEL_HOURS.' + k + ' ' + v + ' is not a whole number');
   }
   if (!whole(V.hpBase) || !whole(V.hpPerLevel, 0)) throw new Error('gen-skill-curve: VITALS.hpBase / hpPerLevel are not whole numbers');
@@ -168,7 +168,8 @@ end
 -- stage 7): THE COMBAT SKILLS ON THE LEVEL CLOCK. Melee, Ranged, Magic and Defense cost a set ratio of the hours a Level takes:
 --   XP from skill level n to n + 1 = floor(${S.pacePm} x ${S.xpPerHealthHour} x ${H.ceiling} x n^2 x (${V.hpBase} + ${V.hpPerLevel} (n - 1)) / (1000 (n + ${H.half}) (n + ${H.early})))
 --   and through level ${C.rampTop} the smaller of that and floor(${S.pacePm} x ${S.xpPerHealthHour} x ${H.firstS} x 2^(n-1) x (${V.hpBase} + ${V.hpPerLevel} (n - 1)) / 3,600,000),
---   the first Levels' doubling ramp (core-model.js LEVEL_HOURS.firstS, lane/early-pace 2026-11-29)
+--   the first Levels' doubling ramp (core-model.js LEVEL_HOURS.firstS, lane/early-pace 2026-11-29), the power n-2 from level ${H.pauseAt}
+--   (LEVEL_HOURS.pauseAt: the company's Level takes what the one before it took)
 -- (skillPace ${S.pacePm} permille x the hours Level n takes x ${S.xpPerHealthHour} skill XP a hunted hour a point of the reference health of
 -- Level n), so a specialist's skill tracks its Level. hr_skill_curve: ${S.top} rows, computed here in exact numeric (div truncates, as
 -- the browser's BigInt floors) and refused unless every row equals the browser's walk (an md5 of all of them). Skill 10 at
@@ -232,7 +233,7 @@ delete from public.hr_skill_curve;
 insert into public.hr_skill_curve (level, xp)
 select n, coalesce(sum(step) over (order by n rows between unbounded preceding and 1 preceding), 0)::bigint
   from (select n, (case when n <= ${C.rampTop} then least(div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})),
-                                               div(${ramp}::numeric * power(2::numeric, n - 1) * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 3600000::numeric))
+                                               div(${ramp}::numeric * power(2::numeric, n - (case when n >= ${H.pauseAt} then 2 else 1 end)) * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 3600000::numeric))
                        else div(${num}::numeric * n * n * (${V.hpBase} + ${V.hpPerLevel} * (n - 1)), 1000::numeric * (n + ${H.half}) * (n + ${H.early})) end)::bigint as step
           from generate_series(1, ${S.top}) n) s;
 

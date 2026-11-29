@@ -136,8 +136,8 @@ const ok = (cond, msg) => { if (!cond) fails.push(msg); };
 
 /* BD-1: the line is the clock */
 const S = CM.SKILL_CURVE, H = CM.LEVEL_HOURS, CLOCK = CM.COMBAT_XP_SKILLS;
-/* the formula, and through RAMP_TOP the first Levels' doubling ramp (LEVEL_HOURS.firstS, lane/early-pace) */
-const hoursByHand = (L) => { const f = (H.ceiling * L * L) / ((L + H.half) * (L + H.early)); return L <= CM.RAMP_TOP ? Math.min(f, (H.firstS * 2 ** (L - 1)) / 3600) : f; };
+/* the formula, and through RAMP_TOP the first Levels' doubling ramp (LEVEL_HOURS.firstS, paused one Level at pauseAt: lane/early-pace) */
+const hoursByHand = (L) => { const f = (H.ceiling * L * L) / ((L + H.half) * (L + H.early)); return L <= CM.RAMP_TOP ? Math.min(f, (H.firstS * 2 ** (L >= H.pauseAt ? L - 2 : L - 1)) / 3600) : f; };
 const toByHand = (L) => { let h = 0; for (let l = 1; l < L; l++) h += hoursByHand(l); return h; };
 for (const skill of CLOCK) {
   for (const v of [1, 2, 10, 30, 60, 100, 175, 400, 1000]) ok(B.skillLevelPm(skill, v) === 1000 * v, 'BD-1 ' + skill + ' ' + v + ' does not read Level ' + v + ' at pace ' + S.pacePm);

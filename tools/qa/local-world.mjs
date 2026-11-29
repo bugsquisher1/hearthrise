@@ -807,9 +807,9 @@ async function smoke({ shots, viewport, touch, site }) {
       ended && /Level XP/.test(summary) && /Ground outgrown at Level 5/.test(summary) && /Go on alone to Meadowbrook Thicket/.test(summary)
       && JSON.stringify(lead) === '["Recruit your party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
-    /* this walk goes on alone: the Go on alone row's Show opens Hunts on that ground (a link, goto.js), where the second hunt goes */
+    /* this walk goes on alone: the Go on alone row's Show opens Hunts on that ground (a link, goto.js), where the second hunt goes (on a phone the ground's page stands over the list, so its row is attached, not shown) */
     await p.page.click('[data-hs-win="hunt-summary"] .hsum-step[data-step="ground"] [data-hs-act="town"]');
-    const shown = await p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { timeout: 15000 }).then(() => true, () => false);
+    const shown = await p.page.waitForSelector('.hw-hunt.is-picked[data-hunt="meadowbrook_thicket"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false);
     await p.shot('next-ground');
     step('Go on alone opens Hunts on that ground', shown, await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()));
     /* A second hunt, on that ground, skipped further than the first one lasted: still the newest, so the analyzer reads IT (the skip moves

@@ -763,6 +763,11 @@
         "bytes": 3768668,
         "on": "2026-11-29",
         "why": "merge of lane/a29-shop-market onto the set: the shop seed gate (offerGate, plan.gate, 1089) on top of early-pace's LEVEL_HOURS ramp; each lane raised alone, the merged tree carries both"
+      },
+      {
+        "bytes": 3771216,
+        "on": "2026-11-29",
+        "why": "merge of lane/a29-econ: the coin-below-reference rule (PAY.coinBelow/coinFloor, coinDepthRatio in src/core/hunt/danger.js) and the regenerated danger rows"
       }
     ]
   }

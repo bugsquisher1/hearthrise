@@ -822,6 +822,10 @@
   [data-hs-win="inventory"] .hw-doll { grid-column: 1; grid-row: 1 / span 4; }
   [data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { overflow-y: visible; }
   [data-hs-win="inventory"] .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
+  /* ...and that foot sticks to the sheet's bottom edge (phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px screen, under
+     the bag): the gold and Dispatch loot in reach as the sheet opens, the bag scrolling under them. In a hunt the sheet ends above the bar,
+     too short to give a picked item's Equip room beside a stuck foot, and Dispatch loot works in town only, so there it scrolls with the bag. */
+  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
   [data-hs-win="inventory"] .hw-inv-head > .hw-tabs { margin-bottom: 8px; }
   [data-hs-win="inventory"] .hw-inv-head > .hw-find { margin-bottom: 6px; }
   .hw-tab { min-height: 36px; }

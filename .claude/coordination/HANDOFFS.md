@@ -1,5 +1,13 @@
 # Handoffs
 
+### 2026-11-28 · SYSTEMS (lane/bench-cut-client-2, resumed) → COORDINATOR, the next SYSTEMS agent · proofs of the edited guards
+1. Merged origin/set/v0.2.144 (clean). [nd] rebuilt on throwaway/bcc2-nd from guards 737f807879 + quotes + edge (same conflicts as below).
+2. envelope-contract --mutate: the 1 miss (`inputs` -> `input`) came from the null-safe `x.inputs || {}`, which let a missing key match an empty client read. Now a recipe without an `inputs` object is a red. [nd] plain exit 0, --mutate exit 0 (83 of 83). [branch] plain exit 1 (no hr_trade_job_quotes, needs the server half).
+3. alpha-windows-work: P2-8 mutant exit 0. `--only=jobs:` exit 1 on 1 HARNESS + 1 escape; fixed (a job with no stamp is a red, the done line keeps one id), each re-run exit 0; plain exit 0.
+4. mutant-times/-rules: 43 (work) and 15 (pure) retired names pruned; mutant-times --selftest exit 0.
+5. Stub-font list (real self-hosted faces via a scratch-only pinSheet switch, reverted): alpha-windows-frame, -inventory, -hunts, -storage, -pure exit 0 on shipped fonts, so none of them is green only on stub fonts. tower-window, tally-window, phone-touch, town-walk NOT RUN (stopped at the 60 min line).
+6. OPEN: shell-core --selftest timed out at 300 s (not judged); storage-view --selftest exit 1 (NOT READ, its log was overwritten; this branch edited storage-view: re-run it first); market-window --selftest exit 0; the rest of `guards-for --run` (175 tests) NOT RUN; the server items stay with the server lane.
+
 ### 2026-11-28 · SYSTEMS (lane/bench-cut-client-2) → COORDINATOR, the next SYSTEMS agent, BACKEND, GAME DESIGNER · the client half of the bench cut, handed over part way
 Labels: [nd] the throwaway merge below (real read, real engine, chain replayed, nothing stubbed, NO data/rulings); [branch] this branch alone; OPEN not done or not proven. The last commits are WIP, not LANE DONE.
 1. **Rebuild [nd].** `git checkout -b throwaway/bcc2-nd lane/bench-cut-client-2`; merge origin/lane/bench-cut-guards 67950fd6a7 (server + quotes), then origin/lane/bench-cut-quotes 04b38493c4, then origin/lane/bench-cut-edge 8ef0ce33c1. Conflicts: `tests/envelope-contract.mjs` takes THIS branch's side of the trade_jobs hunk (guards' reads `jobsSec.last`, which the lean reader does not have); `.github/workflows/smoke.yml` and `tests/ci-shape.baseline.json` keep both sides (strip the markers), then `node tests/ci-shape.mjs --write`. Generators on it: gen-catalogues, hunt-sessions, store-prices, trades, jewelry, town-stations, storage-chests `--check` exit 0; gen-hearthfind exit 1. `local-world smoke` exit 0.

@@ -62,6 +62,8 @@ import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { partyJobBlock } from '../job-words.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
+import { dangerOf, onScale } from '../../session/danger-sections.js';
+import { DEFAULT_RISK } from '../../data/danger.js';
 
 const SCRATCH = new WeakMap();
 /* `paged`: on a phone, the picked ground's page is open in place of the list. */
@@ -89,10 +91,52 @@ function levelOf(cs) {
 /**
  * WHY THIS HERO'S ENTER IS OFF, or '' when it is live: a party member's belongs to its leader (the server refuses it: not_party_leader). No Level ever turns it off. Pure.
  */
-export function enterOffWords(party) {
-  if (party && !party.isLeader) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
+export function enterOffWords(party, rejoin = null, hunt = null) {
+  if (party && !party.isLeader && !(rejoin && rejoin === hunt)) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
   return '';
 }
+
+/**
+ * THE GROUND A MEMBER CAN GO BACK INTO (party audit 2026-11-29 R-09: a member who left read "Hunting: Mill Cellar" and had no way back), or
+ * null: a seat that is not the leader, with no hunt of its own open, whose party's ground (the server's `party.hunt`) another seat is still
+ * hunting (the server's seat `hunting`). hr_hunt_enter takes it back in (2027-02-20-party-leader-starts.sql: a member joins a hunt the party
+ * is on). Pure.
+ */
+export function rejoinOf(party, now) {
+  if (!party || party.isLeader || now || !party.hunt) return null;
+  const mine = party.seats.find((s) => s.seat === party.me);
+  if (mine && mine.hunting) return null;
+  return party.seats.some((s) => s.seat !== party.me && s.hunting) ? party.hunt : null;
+}
+
+/**
+ * THE LEAD LINE over the list, from the server's state (R-09: a hero whose leave pends read "Hunting: … Leave to switch").
+ * `o`: { trains, now, leaving, rejoin, follower, party }. Pure.
+ */
+export function leadWords(o) {
+  if (o.trains) return t('training.busy_hunts', o.trains);
+  if (o.now && o.leaving) return t('hunts.lead_leaving', { ground: huntName(o.now.huntId) });
+  if (o.now) return t('hunts.lead_hunting', { ground: huntName(o.now.huntId) });
+  if (o.rejoin) return t('hunts.lead_rejoin', { ground: huntName(o.rejoin) });
+  return o.follower ? t('hunts.lead_follower') : o.party ? t('hunts.lead_party') : t('hunts.lead_solo');
+}
+
+/**
+ * BOLD AT THE FLOOR (party audit 2026-11-29 R-16: four Level 5 heroes went into the Sewer on Bold, a death took Dalla to Level 4, under its
+ * floor, and the next Enter warned of her): on Bold (only Bold can die) every hero at exactly the ground's floor Level, this one at `level`
+ * and each seat at the server's, is named before Enter; '' on Careful or Steady, or with nobody at the floor. Pure.
+ */
+export function boldFloorWords(r, risk, party, level) {
+  if (!r || risk !== 'bold' || !Array.isArray(r.band) || !(r.band[0] > 1)) return '';
+  const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level })) : [{ name: null, level }];
+  const at = seats.filter((s) => s.level === r.band[0]);
+  if (!at.length) return '';
+  if (!party) return t('hunts.bold_floor_you', { level: r.band[0] });
+  return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => s.name).join(', ') });
+}
+
+/* The Risk the hero plays on a scale ground, the server's (danger section; no pick = the default), or null off the scale or before it comes. */
+const riskOn = (cs, hunt) => { if (!onScale(hunt)) return null; const d = dangerOf(cs); return d ? d.risk || DEFAULT_RISK : null; };
 
 /* What a warning covered: this ground and these seats (none, for a hero alone or a leader who alone stands under it). Someone who sits down under the floor afterwards has not been told. */
 const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();
@@ -190,6 +234,9 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
+  /* a member its party is still out without opens on the party's ground, Rejoin under it */
+  const rejoin = rejoinOf(party, now);
+  if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
   const tally = tallyOf(cs);
   /* "On the way to …" is the intent's answer, not the hunt's state: once the server's hunt section
      says the hero is hunting (or the hunt is over), the line below speaks for it (Tyler 10-19). */
@@ -197,10 +244,10 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const nowEl = root.querySelector('.hw-hunts-now');
   /* a hero at the yard is training, not hunting there (post-140 audit C7: "Hunting in Training Yard. Leave to switch hunts"): its press is Stop */
   const trains = now ? trainingPhrase(now.huntId) : null;
-  text(nowEl, trains ? t('training.busy_hunts', trains) : now ? t('hunts.lead_hunting', { ground: huntName(now.huntId) })
-    : follower ? t('hunts.lead_follower') : party ? t('hunts.lead_party') : t('hunts.lead_solo'));
+  const leaving = !!now && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
+  text(nowEl, leadWords({ trains, now, leaving, rejoin, follower, party }));
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
-  cls(nowEl, 'is-hint', !now);
+  cls(nowEl, 'is-hint', !now && !rejoin);
   /* No ground built for this group holds its level: said plainly (the pick is the nearest below). */
   const reco = root.querySelector('.hw-hunts-reco');
   const advice = !now && !follower && rec.note ? rec.note : '';
@@ -243,21 +290,21 @@ renderHunts.patch = function patchHunts(body, ctx) {
   cls(root, 'is-paged', sc.paged && !!r);
   const det = root.querySelector('.hw-hunt-detail');
   prop(det, 'hidden', !r);
-  if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests });
+  if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin });
   cls(root, 'is-pending', sc.pending);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
 /* THE PICKED GROUND'S PAGE: its facts (hunt-detail.js), the warning, the pull size, what it carries, Enter. */
 function patchPage(det, ctx, sc, v) {
-  const { r, level, size, party, follower, now } = v;
+  const { r, level, size, party, follower, now, rejoin } = v;
   const cs = ctx.character;
   patchGround(det, ctx, r, { level, size, bests: v.bests, worn: wornWeightOf(equipmentOf(cs) || {}), allLoot: sc.allLoot === r.hunt, repaint: () => ctx.refresh('hunts') });
   /* the floor is a warning (Tyler 2026-11-04 UTC): this hero's own gap, and a leader's every seat's too. The first press of Enter arms the one confirm (renderHunts.act). */
   const under = party && !follower ? seatsUnder(r, party).under : [];
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
   const blessed = blessingsOf(cs);
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0), underWords(r, under), shareWords(r, party, level)].filter(Boolean).join('\n'));
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, riskOn(cs, r.hunt), party, level)].filter(Boolean).join('\n'));
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
   text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried ? carriedWords(carried) : '');
@@ -286,7 +333,8 @@ function patchPage(det, ctx, sc, v) {
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = sc.warned === warnKey(r.hunt, under) && (under.length > 0 || !!rangeWords(r, level));
-  text(enter, party && !follower ? (armed ? t('controls.enter_anyway') : t('controls.enter_with_party')) : armed ? t('controls.enter_anyway') : t('controls.enter'));
+  const back = !!rejoin && rejoin === r.hunt;
+  text(enter, back ? t('hunts.rejoin') : party && !follower ? (armed ? t('controls.enter_anyway') : t('controls.enter_with_party')) : armed ? t('controls.enter_anyway') : t('controls.enter'));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out. */
@@ -295,10 +343,10 @@ function patchPage(det, ctx, sc, v) {
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
   const job = now ? '' : partyJobBlock(cs, ctx.peers());
-  const off = now ? '' : enterOffWords(party) || job || outgrownWords(r, grown, party);
+  const off = now ? '' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
-  prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower);
+  prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   /* The packs as the ground is built (on the Danger scale a pull grows with the depth the party holds: the Risk's lines say it). */
   text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
 }
@@ -362,7 +410,10 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     return r;
   }))) return inView();
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
-  if (action === 'enter' && partyMembershipOf(cs)) {
+  /* a member going back into its party's running hunt enters as a hero does (hr_hunt_enter takes a member into a hunt the party is on) */
+  const live = huntOf(cs);
+  const rejoining = action === 'enter' && !!hunt && rejoinOf(partyMembershipOf(cs), live && !live.ended ? live : null) === hunt;
+  if (action === 'enter' && partyMembershipOf(cs) && !rejoining) {
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (!lead.isLeader) return true;

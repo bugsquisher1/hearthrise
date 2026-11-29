@@ -109,6 +109,12 @@ export const HUNTS_TEXT = Object.freeze({
   level_band: 'Levels {lo}–{hi}',
   /* the lead line over the list */
   lead_hunting: 'Hunting: {ground} · Leave to switch',
+  lead_leaving: 'Leaving {ground}',
+  lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
+  rejoin: 'Rejoin',
+  /* Bold at the ground's floor Level: a death takes a Level, under the floor */
+  bold_floor: 'Bold: a death drops {who} under Level {level}',
+  bold_floor_you: 'Bold: a death drops you under Level {level}',
   lead_follower: 'Party leader picks the hunt',
   lead_party: 'Pick a hunt, then Enter with party',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */

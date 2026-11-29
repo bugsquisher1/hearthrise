@@ -17,9 +17,10 @@
 // A STAND'S ID is (station id, its 0-based index in `stands`): `hearth`#0 is the first fuel stand.
 // Authored in plan coordinates (town/plan.js) and stored as map tiles.
 //
-// ACTIVITY → STATION (stationFor): which station a hero's town activity stands it at: a gather
-// node → the Westwood / the Mine / the Shore / the river bank / the farm; an artisan skill → the
-// Smithy / the Tavern / the Rune block / the Hearth; training → the yard; a hunt → its departure.
+// ACTIVITY → STATION (stationFor): which station a hero's town activity stands it at: the Great
+// Hearth's fuel run → the Hearth; training → the yard; a hunt → its departure; anything else → the
+// square. Since the bench cut (09-crafting 4.17) no gathering or bench activity exists: the yards
+// where the trades were worked keep their props and taps and host no body.
 //
 // TAP_OPENS: a sprite that opens the same screen wherever it stands (the tally board, an anvil).
 // SITE_OPENS: one placed prop of a station opens that station's screen (the shop's counter and the
@@ -151,31 +152,31 @@ const ROWS = [
   { id: 'sewer_grate', district: 'sewer', kind: 'hunt', opens: null, props: [],
     stands: F(42, 68, 6, 1), overflow: [], fallback: 'gatehouse' },
   /* THE SMITHY YARD */
-  { id: 'smithy_forges', district: 'smithy', kind: 'artisan', skill: 'smithing', opens: work(), props: [...FORGES, ...ANVILS],
+  { id: 'smithy_forges', district: 'smithy', kind: 'artisan', opens: work(), props: [...FORGES, ...ANVILS],
     stands: [...south(FORGES), ...south(ANVILS)],
     overflow: [[64, 41], [63, 40], [65, 40], [66, 41], [64, 44], [61, 40], [68, 41], [64, 46]], fallback: 'square_benches' },
-  { id: 'smithy_benches', district: 'smithy', kind: 'artisan', skill: 'crafting', opens: work(), props: BENCHES,
+  { id: 'smithy_benches', district: 'smithy', kind: 'artisan', opens: work(), props: BENCHES,
     stands: south(BENCHES),
     overflow: [[73, 42], [72, 43], [74, 43], [72, 42], [74, 42], [76, 43], [72, 46], [74, 46], [70, 44], [76, 45], [75, 41], [70, 43]], fallback: 'square_benches' },
   /* THE TAVERN'S COOK YARD: two to a fire */
-  { id: 'tavern_kitchen', district: 'tavern', kind: 'artisan', skill: 'cooking', opens: work(), props: FIRES,
+  { id: 'tavern_kitchen', district: 'tavern', kind: 'artisan', opens: work(), props: FIRES,
     stands: FIRES.flatMap(([, x, y]) => [[x, y + 1], [x + 1, y + 1]]),
     overflow: [[65, 31], [68, 30], [64, 32], [68, 32], [69, 31], [63, 31], [67, 33], [62, 31], [70, 31], [67, 34], [63, 34], [61, 30], [66, 35], [68, 34]], fallback: 'square_benches' },
   /* THE TRAINING YARD: three to a dummy */
   { id: 'training_yard', district: 'training', kind: 'training', opens: win('training'), props: DUMMIES,
     stands: DUMMIES.flatMap(([, x, y]) => [[x, y + 1], [x - 1, y + 1], [x + 1, y + 1]]), overflow: [], fallback: 'square_benches' },
   /* GATHERING: one hero to a tree, a rock, a stretch of shore or a plot */
-  { id: 'westwood', district: 'westwood', kind: 'gather', skill: 'woodcutting', opens: work(), props: TREES,
+  { id: 'westwood', district: 'westwood', kind: 'gather', opens: work(), props: TREES,
     stands: treeStands(TREES), overflow: [], fallback: 'square_benches' },
-  { id: 'mine', district: 'mine', kind: 'gather', skill: 'mining', opens: work(), props: ROCKS,
+  { id: 'mine', district: 'mine', kind: 'gather', opens: work(), props: ROCKS,
     stands: south(ROCKS), overflow: [[149, 39], [155, 39], [148, 42], [156, 41], [152, 35], [147, 40]], fallback: 'square_benches' },
-  { id: 'rune_block', district: 'mine', kind: 'artisan', skill: 'runecrafting', opens: work(), props: ALTARS,
+  { id: 'rune_block', district: 'mine', kind: 'artisan', opens: work(), props: ALTARS,
     stands: F(150, 49, 8, 1), overflow: F(150, 50, 7, 1), fallback: 'square_benches' },
-  { id: 'shore', district: 'shore', kind: 'gather', skill: 'fishing', opens: work(), props: [['bucket', 48, 92]],
+  { id: 'shore', district: 'shore', kind: 'gather', opens: work(), props: [['bucket', 48, 92]],
     stands: F(50, 93, 40, 1), overflow: [], fallback: 'square_benches' },
-  { id: 'river_bank', district: 'river', kind: 'gather', skill: 'fishing', opens: work(), props: [],
+  { id: 'river_bank', district: 'river', kind: 'gather', opens: work(), props: [],
     stands: F(87, 54, 1, 8), overflow: F(86, 54, 1, 8), fallback: 'shore' },
-  { id: 'farm', district: 'farm', kind: 'gather', skill: 'farming', opens: win('farm'), props: [['cabbage_crate', 19, 86]],
+  { id: 'farm', district: 'farm', kind: 'gather', opens: win('farm'), props: [['cabbage_crate', 19, 86]],
     stands: FARM_PLOTS.flatMap(([x, y, w]) => F(x, y + 2, w, 1)), overflow: [], fallback: 'square_benches' },
 ];
 
@@ -196,11 +197,13 @@ export const SITE_OPENS = Object.freeze(Object.fromEntries(STATIONS.filter((s) =
 export const TAP_WINDOWS = Object.freeze(Array.from(new Set(Object.values(TAP_OPENS).concat(Object.values(SITE_OPENS))
   .filter((o) => o.open === 'window').map((o) => o.window))));
 
-/* ACTIVITY → STATION. A fishing node is the shore's unless it is a river fish. */
+/* ACTIVITY → STATION. THE BENCH CUT (docs/design/redesign/09-crafting.md 4.17, 4.18): the eight trade skills and the gathering nodes
+   are gone, and a trade is a JOB of the company's, worked from the Work window with no body at a station (trade_jobs). So no town
+   activity stands a hero at the Westwood, the Mine, the Shore, the river bank, the farm, the Smithy, the Tavern's kitchen or the Rune
+   block: they keep their props and their taps (a tap opens the Work window, or the farm's), and host nothing. The one town run left
+   is the Great Hearth's fuel run (an artisan Inner Flame pointer, the cut's bridge until the company flame lights: 09 4.17). */
 export const ACTIVITY_STATIONS = Object.freeze({
-  gather: Object.freeze({ woodcutting: 'westwood', mining: 'mine', fishing: 'shore', farming: 'farm' }),
-  node: Object.freeze({ trout_s: 'river_bank', pikeperch_s: 'river_bank' }),
-  artisan: Object.freeze({ smithing: 'smithy_forges', crafting: 'smithy_benches', cooking: 'tavern_kitchen', runecrafting: 'rune_block', inner_flame: 'hearth' }),
+  artisan: Object.freeze({ inner_flame: 'hearth' }),
   training: 'training_yard',
   /* a hunt leaves from its map's way in: the cellar hatch, the sewer grate, else the gatehouse */
   hunt: Object.freeze({ mill_cellar: 'mill_hatch', millrace_sewer: 'sewer_grate' }),
@@ -211,13 +214,12 @@ export const ACTIVITY_STATIONS = Object.freeze({
 
 /**
  * The station a town activity stands a hero at, or the square when nothing names one.
- * @param {{kind: string, skill?: string, node?: string, map?: string}|null} a  kind: gather | artisan | training | hunt | arrival | idle
+ * @param {{kind: string, skill?: string, map?: string}|null} a  kind: artisan | training | hunt | arrival | idle (anything else, gather among them, is idle)
  * @returns {string} a station id
  */
 export function stationFor(a) {
   const A = ACTIVITY_STATIONS;
   if (!a || typeof a.kind !== 'string') return A.idle;
-  if (a.kind === 'gather') return (a.node && A.node[a.node]) || A.gather[a.skill] || A.idle;
   if (a.kind === 'artisan') return A.artisan[a.skill] || A.idle;
   if (a.kind === 'training') return A.training;
   if (a.kind === 'hunt') return (a.map && A.hunt[a.map]) || A.huntDefault;

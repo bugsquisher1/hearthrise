@@ -42,8 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Havora's first stands, APPLIED 10-26; 2027-01-30: the work yards, quarry, Westwood and farm laid out organically,
    lane/b-havora-polish, APPLIED 10-26; 2027-01-31: the Hearth's fuel stands host Inner Flame, which replaced Prayer,
    lane/b-inner-flame, APPLIED 10-27; 2027-02-09: the kitchen's stands at its cook fires first, lane/a-first-hour-leftovers;
-   2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return). */
-export const OUT_FILE = '2027-02-23-town-stations.generated.sql';
+   2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1080-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
+   STAGED: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept). */
+export const OUT_FILE = '1080-bench-cut-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);
@@ -458,8 +459,9 @@ async function selftest() {
   expectThrow('an unknown role', () => buildSql(withStations((l) => { l[0].role = 'loiter'; }), walk));
   expectThrow('no idle station', () => buildSql(withStations((l) => { for (const s of l) if (s.role === 'idle') s.role = 'bench'; }), walk));
   expectThrow('two idle stations', () => buildSql(withStations((l) => { for (const s of l) if (s.role === 'bench') s.role = 'idle'; }), walk));
-  expectThrow('a gather skill that lands nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.skill !== 'mining'); }), walk));
-  expectThrow('a bench skill that lands nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.skill !== 'cooking'); }), walk));
+  /* the bench cut (09-crafting 4.17): no gathering node is left to land, and the one artisan run is the Great Hearth's fuel run */
+  expectThrow('the Great Hearth fuel run that lands nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.skill !== 'inner_flame'); }), walk));
+  expectThrow('a cut trade skill hosted again', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'artisan', skill: 'cooking' }); }), walk));
   expectThrow('a hunt that sets its heroes down nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.kind !== 'combat'); }), walk));
   expectThrow('a host skill that is no skill', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'gather', skill: 'fletching' }); }), walk));
   expectThrow('a host id that is no activity', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'gather', ids: ['moon_rock'] }); }), walk));

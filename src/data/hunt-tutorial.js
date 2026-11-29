@@ -245,7 +245,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('styles', 'Weapon sets the style',
     'Equip another weapon in town to switch style',
     'inventory', { kind: 'any', of: [READ, { kind: 'weapon_changed' }] },
-    /* no hook: the worn weapon's slot is the one control that changes nothing (audit 2026-11-29 R-13), so the bag's icon is the way in */
     { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }] }),
   /* ── A. Before the first pull ───────────────────────────────────────── */
   /* Before the first hunt only: a hero who has hunted meets her at the Thicket's card (tamsins_task), as before. */
@@ -276,7 +275,6 @@ export const HUNT_TUTORIAL = Object.freeze([
      over a bar that read Lv 1). */
   step('first_level', 'Level up',
     'Kill monsters to fill the ring around your Level',
-    /* no ring: the Level circle is no control (audit 2026-11-29 R-13, the gold ring sat on an empty XP ring as if to press it) */
     'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true }),
   /* THE COUNT IS DONE: ahead of every lesson of the first hunt, so a hero who pressed nothing still hears it. The hunt bar's Leave is ringed. */
   step('tamsin_owes', t('coach.tamsin_owes_title'), t('coach.tamsin_owes', RATS_WORDS),
@@ -340,8 +338,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,
       when: [IN_TOWN, { kind: 'level_at', at: RECRUITS.atLevel }, { kind: 'scale_ground' }],
       hooks: ['[data-hs-win="hunts"] [data-hs-act="stance"][data-risk="steady"]'] }),
-  /* A FINISHED JOB HOLDS ITS HERO (audit 2026-11-29 R-02: an uncollected Cook Shrimp kept a hero out of every hunt and no card said Collect). In town
-     while the server says the hero's job is done: the Work window's Collect. Collecting it (no job left) finishes the card. */
+  /* A FINISHED JOB HOLDS ITS HERO (audit 2026-11-29 R-02): in town, while the server says the job is done, ring the Work window's Collect. */
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
       inWindow: t('coach.job_due_in') }),
@@ -701,7 +698,6 @@ const FACTS = Object.freeze({
   skill_xp: (p, f) => known(xpIn(f, p.skill), (xp) => xp > 0),
   trade_xp: (p, f) => known(tradeXpIn(f, p.trade), (xp) => xp > 0),
   /* the hero's trade job as the server's `trade_jobs` section states it (f.job: false = none, null = not sent): one runs, one is done, none */
-  /* a job unseen is no job: false, so a card that also finishes on it is judged on its other facts */
   job_open: (p, f) => !!f.job,
   job_due: (p, f) => !!f.job && f.job.due === true,
   job_idle: (p, f) => known(f.job, (j) => j === false),

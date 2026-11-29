@@ -1048,17 +1048,6 @@
    "state": "live"
   },
   {
-   "id": "E33",
-   "also": [],
-   "categories": [
-    "economy"
-   ],
-   "owner": null,
-   "what": "A public bench takes 15% of what a job's output sells for, in milligold with a carry, free under half a gold",
-   "where": "src/core/bench-tax.js:20-58",
-   "state": "live"
-  },
-  {
    "id": "E34",
    "also": [],
    "categories": [
@@ -3722,10 +3711,6 @@
    "to": "E32"
   },
   {
-   "from": "E26",
-   "to": "E33"
-  },
-  {
    "from": "E31",
    "to": "E26"
   },
@@ -3779,10 +3764,6 @@
   },
   {
    "from": "E32",
-   "to": "E56"
-  },
-  {
-   "from": "E33",
    "to": "E56"
   },
   {

@@ -51,14 +51,11 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG, encodePNG, createImage } from '../tools/world-art/png.mjs';
 import { inPalette } from '../tools/world-art/lock.mjs';
 import { drawGrid, toImage } from '../tools/world-art/longbow-icon.mjs';
 import { DRAW as TWIN_ICONS, toImage as twinImage } from '../tools/world-art/twin-icons.mjs';
-import { DRAW as PICKAXE_ICONS, toImage as pickImage } from '../tools/world-art/pickaxe-icons.mjs';
-import { PICKAXE_REGENERATE } from '../src/data/item-art.js';
 import { DRAW as LADDER_ICONS } from '../tools/world-art/ladder-icons.mjs';
 import { DRAW as MARCH_SHIELD_ICONS } from '../tools/world-art/march-shield-icons.mjs';
 import { DRAW as ABILITY_TILES, toImage as tileImage } from '../tools/world-art/ability-tiles.mjs';
@@ -94,7 +91,7 @@ export function checkFactionList(list, sides = STANDING_SIDES, pieces = Object.k
 /** Pairs of items that share one icon. The second of each is a later or cut item no hero can reach today, so the two never
     share a shelf (src/data/catalogue-coherence.js reachableSources); it gets its own when it opens. A new pair is a finding. */
 const KNOWN_TWINS = [
-  ['graypelt_cloak', 'woolen_cloak'], ['skulkers_shiv', 'bronze_knife'],
+  ['graypelt_cloak', 'woolen_cloak'],
   ['torn_company_badge', 'warlord_badge']];
 
 /** Byte-identical icon files under two ids, except the listed twins. */
@@ -145,38 +142,8 @@ export function checkIcons(dir, ids) {
   return out;
 }
 
-/**
- * Pickaxe pins: the silhouette (alpha mask) of every pickaxe, sha1 prefix, REVIEWED BY EYE on 2026-11-13 as a pickaxe (a long
- * head with a point each side of the haft). The batch's steel, mithril and ember pickaxes were axes, and no pixel measure
- * tells the two apart (checked: overlap, area, core thickness all overlap), so a new or changed pickaxe silhouette needs a
- * person to look at it and re-pin it here. steel/mithril/ember are the iron pickaxe's shape (tools/world-art/pickaxe-icons.mjs).
- */
-const PICKAXE_SHAPES = {
-  bronze_pickaxe: 'dd7d2739b396', iron_pickaxe: '5c776ea29417', steel_pickaxe: '5c776ea29417', mithril_pickaxe: '5c776ea29417',
-  rune_pickaxe: 'ba7f984826ad', dawn_pickaxe: 'f4512e079c55', ember_pickaxe: '5c776ea29417',
-};
-const maskOf = (img) => { let s = ''; for (let i = 0; i < img.data.length; i += 4) s += img.data[i + 3] ? '1' : '0'; return s; };
-export const shapeHash = (img) => createHash('sha1').update(maskOf(img)).digest('hex').slice(0, 12);
-const overlap = (a, b) => { let i = 0, u = 0; for (let k = 0; k < a.length; k++) { if (a[k] === '1' && b[k] === '1') i++; if (a[k] === '1' || b[k] === '1') u++; } return u ? i / u : 0; };
-
-/** Every `*_pickaxe` icon: a pinned, reviewed silhouette, and not the silhouette of its tier's axe (an axe under a pickaxe's name). */
-export function checkPickaxes(dir, pins = PICKAXE_SHAPES) {
-  const out = [];
-  let ids;
-  try { ids = readdirSync(dir).filter((f) => f.endsWith('_pickaxe.png')).map((f) => f.slice(0, -4)); } catch { return out; }
-  for (const id of ids) {
-    let img;
-    try { img = decodePNG(readFileSync(join(dir, id + '.png'))); } catch { continue; }
-    const h = shapeHash(img);
-    if (pins[id] !== h) out.push({ rule: 'pickaxe', id, detail: id + '.png silhouette ' + h + ' is not the pinned reviewed one (' + (pins[id] || 'no pin') + '): LOOK at it, a pickaxe has a pointed head on both sides of the haft, then re-pin' });
-    try {
-      const axe = decodePNG(readFileSync(join(dir, id.replace('_pickaxe', '_axe') + '.png')));
-      if (overlap(maskOf(img), maskOf(axe)) >= 0.8) out.push({ rule: 'pickaxe', id, detail: id + '.png has the silhouette of its axe' });
-    } catch { /* no axe in this tier */ }
-  }
-  return out;
-}
-
+/* (the pickaxe rule, its pinned silhouettes and its worklist left with every gathering tool, the bench cut 2026-11-28: no pickaxe is an item, and a
+   stray one is the orphan rule's. A job tool's icon is reviewed by eye when the tool_* kinds ship, after v0.3.0) */
 /** The Longbow's icon is drawn by tools/world-art/longbow-icon.mjs (a tall stave and a string, no stock); `file` must hold exactly those pixels. */
 export function checkLongbow(file) {
   let img;
@@ -353,20 +320,6 @@ async function selftest(ids) {
     const orphan = checkIcons(dir, ['rat']).some((f) => f.rule === 'orphan' && f.id === 'stray');
     console.log(`  ${hit && quiet && orphan ? 'caught ' : 'ESCAPED'} heads`);
     if (!(hit && quiet && orphan)) escaped++; }
-  // pickaxe: shipped silent; an axe drawing under a pickaxe's name (the old steel_pickaxe was a different, unreviewed shape), a copy of the axe, and a stale worklist each trip it
-  { const d = mkdtempSync(join(tmp, 'pk-'));
-    for (const f of ['iron_pickaxe', 'steel_pickaxe', 'steel_axe']) copyFileSync(join(real, f + '.png'), join(d, f + '.png'));
-    const quiet = checkPickaxes(d).length === 0;
-    const olds = join(tmp, 'old-steel.png'); copyFileSync(join(real, 'steel_axe.png'), olds);
-    copyFileSync(olds, join(d, 'steel_pickaxe.png'));
-    const axeShape = checkPickaxes(d).some((f) => f.rule === 'pickaxe' && f.id === 'steel_pickaxe');
-    copyFileSync(join(real, 'rune_pickaxe.png'), join(d, 'steel_pickaxe.png'));
-    const unreviewed = checkPickaxes(d).some((f) => f.rule === 'pickaxe' && f.id === 'steel_pickaxe');
-    copyFileSync(olds, join(d, 'steel_pickaxe.png'));   // pinned as if reviewed: only the axe-silhouette rule can catch it now
-    const same = checkPickaxes(d, { ...PICKAXE_SHAPES, steel_pickaxe: shapeHash(decodePNG(readFileSync(olds))) }).some((f) => f.detail.includes('silhouette of its axe'));
-    const ok = quiet && axeShape && unreviewed && same;
-    console.log(`  ${ok ? 'caught ' : 'ESCAPED'} pickaxe`);
-    if (!ok) escaped++; }
   // factions: the shipped list and folder are silent; a piece left out of the list, an id that is no side or piece, a one-pixel edit to a
   // finished icon and a side's mark under a piece's name each trip it
   { const quiet = checkFactionList(FACTION_ART).length === 0 && checkIcons(join(ROOT, FACTION), FACTION_ART).length === 0
@@ -401,8 +354,7 @@ const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js
 const headIds = headArt.HEAD_ART.concat(headArt.HEAD_ART_AHEAD);
 const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(join(ROOT, HEADS), headIds, []), ...checkHeads(headArt, new Set(Object.keys(MONSTERS))),
   ...checkIcons(join(ROOT, DIR), ids), ...checkDuplicates(join(ROOT, DIR), ids), ...checkSupplies(join(ROOT, SUPPLY), supplyIds), ...(await checkWiring(ROOT, abilityIds)), ...checkSwitch(ROOT), ...checkLongbow(join(ROOT, DIR, 'longbow.png')),
-  ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), PICKAXE_ICONS, pickImage), ...checkPickaxes(join(ROOT, DIR)),
-  ...(Object.keys(PICKAXE_ICONS).sort().join() === PICKAXE_REGENERATE.map((s) => s.replace('items/', '')).sort().join() ? [] : [{ rule: 'pickaxe', id: 'worklist', detail: 'PICKAXE_REGENERATE (src/data/item-art.js) must list exactly the pickaxes tools/world-art/pickaxe-icons.mjs re-dyes' }]),
+  ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img),

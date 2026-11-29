@@ -173,7 +173,7 @@ function mutants() {
   const stepped = clone(ROOM_RUNGS); stepped[firstRoom][0].step = 90;
   const chests = clone(STORAGE_CHESTS); chests[0].cost.gold = 1500 + 1;
   const deed = clone(SHOP_OFFERS); deed.find((o) => o.id === 'property.castle').cost[0].amount = 2600000;
-  const premium = clone(SHOP_OFFERS); { const o = premium.find((x) => x.id === 'supply.bronze_axe'); o.cost[0].amount = 2 * ITEMS.bronze_axe.v; }
+  const premium = clone(SHOP_OFFERS); { const o = premium.find((x) => x.id === 'supply.leather_gloves'); o.cost[0].amount = 2 * ITEMS.leather_gloves.v; }
   const roomTwo = clone(SHOP_OFFERS); roomTwo.find((o) => o.id === 'room.kitchen.1').cost[0].amount = 41000;
   const sinks = clone(SINK_RULES); sinks.powder.prices[0] = 2100;
   const bank = clone(BANK_LADDER); bank[3].gold = 6900 + 100;

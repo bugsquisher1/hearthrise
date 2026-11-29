@@ -5,7 +5,7 @@
 // src/data/drop-hours.js (drops authored in hunted hours). A tier with homes (src/data/gear-tiers.js STEP_MATERIALS) names them; each home drops
 // the tier's whole plain base, every armor piece of the three weights, every weapon family's rung, the codex and the shield, as the ground's
 // OWN drop rows (src/data/hunt-grounds.js folds them onto the ground row's `drops`, after any rows it already has, so no earlier draw on the
-// seeded stream moves: src/core/hunt/play-rows.js groundDropsOn). The jewels and the cloak are made, never dropped (slot-ladders.js STEP_MADE).
+// seeded stream moves: src/core/hunt/play-rows.js groundDropsOn). The jewels and the cloak are the Trait craft's, never dropped (slot-ladders.js STEP_TRAIT_PIECES).
 //
 // A ROW is { id, everyHours, ch, band: 'scarce' }: one in about `everyHours` hunted hours a hero of the reference party at the ground's
 // reference step (drop-hours.js chanceOf over the ground's DANGER_GROUNDS refKillsHead; a home off the scale reads PAY.refKillsHead, the
@@ -38,7 +38,7 @@ export function basePiecesOf(mat) {
     be, at any tier: each GEAR_LADDERS rung (the armor lines, the weapon families, the spellbook) and each tier's plain shield (shields.js
     SHIELD_LADDER), sorted. A Trait piece lands only on one of these (src/core/drop-rate.js traitBasesOf, the server's hr_piece_bases). A
     piece off it is a NAMED piece whose one door is its own row: a `statsAs` twin, a ground's own `pieces` (danger.js), a drop row's
-    one-off (a Rat King's grate, a bane blade), and every cape and jewel (made, never a ground's base: slot-ladders.js STEP_MADE). */
+    one-off (a Rat King's grate, a bane blade), and every cape and jewel (the Trait craft's, never a ground's base: slot-ladders.js STEP_TRAIT_PIECES). */
 export const PLAIN_PIECES = Object.freeze([...new Set([...GEAR_LADDERS.flatMap((l) => l.ids), ...SHIELD_LADDER].filter(Boolean))].sort());
 
 /** The pieces the bodies of a home ground's pack drop on their own rows (empty for a ground cut from another pack's rooms, the wings). */

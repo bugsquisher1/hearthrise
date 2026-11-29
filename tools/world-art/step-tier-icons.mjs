@@ -22,7 +22,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 import { ITEMS } from '../../src/data/items.js';
 import { GEAR_LADDERS, STEP_MATERIALS } from '../../src/data/gear-tiers.js';
-import { STEP_MADE } from '../../src/data/slot-ladders.js';
+import { STEP_TRAIT_PIECES } from '../../src/data/slot-ladders.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
@@ -91,8 +91,8 @@ function sourceOf(id, it) {
 }
 
 /* THE PIECES THIS LANE ADDS (every other ladder piece keeps its shipped art): the ladder's rungs past Dawnsteel, the plain shield of a tier
-   with homes that had none (shields.js) and the made jewels and cloaks (slot-ladders.js STEP_MADE) */
-const ADDED = new Set([...GEAR_LADDERS.flatMap((l) => l.ids.slice(7)), ...Object.values(STEP_MADE).flat().map((r) => r.output),
+   with homes that had none (shields.js) and the step jewels and cloaks (slot-ladders.js STEP_TRAIT_PIECES) */
+const ADDED = new Set([...GEAR_LADDERS.flatMap((l) => l.ids.slice(7)), ...STEP_TRAIT_PIECES,
   ...STEP_MATERIALS.map((m) => m.id + '_shield')].filter((id) => id && ITEMS[id]));
 /** id -> () => the icon, for every piece the lane adds. Throws on a piece with no source or a word with no ramp. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ITEMS).filter(([id]) => ADDED.has(id)).map(([id, it]) => {

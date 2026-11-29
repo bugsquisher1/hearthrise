@@ -328,17 +328,17 @@ export const NEW_FACES = Object.freeze({ bronze_arrowheads: 'Bronze Arrowheads',
   ember_whetstone: 'Emberforged Whetstone', dawn_arrowheads: 'Dawnsteel Arrowheads', cobalt_ore: 'Cobalt Ore',
   cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW });
 
-/** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, output, inputs: [item ids] }, the
-    output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
+/** THE JOB'S DOORS for catalogue-coherence (data only, no counts): one row a job recipe, { id, trade, band, output, inputs: [item ids] }, the
+    band whose ground's depth record opens it, the output its face and the inputs the faces of its parts, materials and hunted streams at its band (src/core/trades.js jobRecipes is the
     same list with counts). A face that is not named (null) is left in as null, so the guard sees the hole. */
 export function jobFaces() {
   const out = KIT_RECIPES.map((r) => {
     const k = KINDS[r.kind];
     const ins = [...(k.parts || []), ...(k.from || []).map((m) => m.kind)].map((kind) => faceOf(kind, r.band));
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
-    return Object.freeze({ id: r.id, trade: k.trade, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt]) });
+    return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt]) });
   });
-  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
+  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
   return Object.freeze(out);
 }
 
@@ -510,6 +510,19 @@ export const KIT_BATCHES = Object.freeze([
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));
+
+/** The trade Level a kit recipe opens at: its band's rung (band b at rung b + 1, never before its kind's own, at most the last), rung r
+    at Level 1 + (r - 1) x span. The data side of src/core/trades.js rungLevel(bandRung(kind, band)); tests/kit-recipes.mjs KR-LEVEL holds
+    the two equal on every row. */
+export const recipeLevel = (kind, band) => 1 + (Math.max(KINDS[kind].opens, Math.min(TRADE_LEVERS.rungs.count, Math.max(0, Math.floor(Number(band) || 0)) + 1)) - 1) * TRADE_LEVERS.rungs.span;
+
+/** THE LEVEL A GOOD IS MADE AT (the bench cut, 09-crafting 4.17): the lowest trade Level of a kit recipe whose face it is, or null for a
+    good no job makes. The store prices a meal or drink row from its crafted partner's (src/data/supply-basics.js). */
+export function madeAtLevel(id) {
+  let best = null;
+  for (const r of KIT_RECIPES) if (faceOf(r.kind, r.band) === id) { const lv = recipeLevel(r.kind, r.band); if (best === null || lv < best) best = lv; }
+  return best;
+}
 
 /* A BATCH OF 20 OR FEWER (CLAUDE.md section 10), each batch on its own. Band 0 holds at most one row a kind, only for a kind that ships
    and has a band 0 face, so the first band is the whole first day; every band past it lands as batches of its own. */

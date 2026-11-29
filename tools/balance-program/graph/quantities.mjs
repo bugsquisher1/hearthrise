@@ -133,7 +133,6 @@ export const QUANTITIES = Object.freeze([
   q('sink.slots', S, 'Hero slot prices', ['HERO_SLOTS']),
   q('sink.house', S, 'Property, room, storage and curing slot prices', ['PROPERTY_TIERS', 'ROOM_RUNGS', 'STORAGE_CHESTS', 'HELD_HOME_OFFERS', 'HELD_HOME_ROOMS']),
   q('sink.works', S, 'The Weighhouse goal and gifts', ['TOWN_WORKS']),
-  q('sink.bench', S, 'The public bench\'s cut', ['feeMgOf', 'taxFor']),
   q('sink.other', S, 'Prices held only in SQL or not built yet (market fees, Hallmarks, the yard fee, bounties, Luck, linings)'),
   q('gold.day', S, 'Gold in and out an account-day'),
   // ── what the matrix measures (ids are matrix-metrics.mjs METRICS ids) ──

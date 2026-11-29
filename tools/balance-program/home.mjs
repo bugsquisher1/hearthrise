@@ -3,13 +3,12 @@
 // tools/balance-program/home.mjs — THE HOME DOMAIN'S TABLES, READ FROM THE GAME'S OWN DATA (balance program, dive 26).
 //
 // No engine plays the town (01-model.md section 6), so every number here is READ FROM DATA: the rows a generator turns into the
-// server's catalogue (src/data/homestead-tiers.js, shops.js, perks.js, gold-ladders.js, gold-sinks.js, training.js, bench-tax.js,
-// gathering.js CROPS, src/core/farm.js, recipes.js) priced with the model's own reference players (model.mjs, ref.json), the same
+// server's catalogue (src/data/homestead-tiers.js, shops.js, perks.js, gold-ladders.js, gold-sinks.js, training.js,
+// gathering.js CROPS, src/core/farm.js, trades.js) priced with the model's own reference players (model.mjs, ref.json), the same
 // arithmetic as `measure.mjs price`. It writes nothing and reads nothing outside the repository.
 //
 //   node tools/balance-program/home.mjs ladder      the property ladder: gold, materials at the Shop's bid, REF hours, days a player
 //   node tools/balance-program/home.mjs rooms       the 40 room rungs: price, gate, what it gives, payback
-//   node tools/balance-program/home.mjs benches     what an hour at each bench adds at the Shop, the tax, and what +2% of it is worth
 //   node tools/balance-program/home.mjs storage     chests, the depot's cap, the 30 bag rungs
 //   node tools/balance-program/home.mjs farm        every crop: a bed-day, a 12-bed day, presses, seed cost
 //   node tools/balance-program/home.mjs training    the yard's fee, hours a skill level, the dummy's payback
@@ -22,18 +21,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ITEMS } from '../../src/data/items.js';
 import { CROPS } from '../../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../../src/data/recipes.js';
+import { jobFaces } from '../../src/data/trades.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, DEPOT_BASE_STACKS } from '../../src/data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../src/data/perks.js';
 import { SHOP_OFFERS } from '../../src/data/shops.js';
 import { BANK_RUNGS, BANK_STACKS_PER_RUNG, bankRungPrice } from '../../src/data/gold-ladders.js';
 import { SINK_RULES } from '../../src/data/gold-sinks.js';
 import { TRAINING_RULES, TRAINING_GEAR, trainingFee } from '../../src/data/training.js';
-import { BENCH_TAX, BENCH_TAX_ROOMS, BENCH_TAX_FREE_UNDER_MG } from '../../src/data/bench-tax.js';
 import { PLOT_TIER_PRICES, PLOT_TIERS, WATER_WINDOW_H, REGROW_LIMITS } from '../../src/core/farm.js';
-import { recipeInputs } from '../../src/core/artisan.js';
-import { pacedActionMs } from '../../src/core/pacing.js';
-import { feeMgOf } from '../../src/core/bench-tax.js';
 import { vendorPriceOf } from '../../supabase/functions/hr-accrue/catalogue.js';
 import { SUPPLY_SHOP_OFFERS, BASIC_SUPPLIES } from '../../src/data/supply-basics.js';
 import { skillXpForLevel } from '../../src/core/xp.js';
@@ -88,52 +83,9 @@ function ladder() {
   console.log('gold to the Castle: ' + n(total));
 }
 
-/* What an hour at a bench is worth at the Shop: the value one job adds (output bid - inputs' bid), an hour, at the row's paced time. */
-function benchRows() {
-  const out = [];
-  for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const r of list) {
-    if (!r.output || r.gated) continue;
-    const q = Number(r.outputQty) || 1;
-    const ins = recipeInputs(r);
-    const inBid = Object.entries(ins).reduce((s, [id, k]) => s + k * bid(id), 0);
-    const outBid = bid(r.output) * q;
-    const perH = 3600000 / pacedActionMs(r.ms);
-    const fee = feeMgOf(BENCH_TAX[skill] || 0, bid(r.output), q, BENCH_TAX_FREE_UNDER_MG) / 1000;
-    out.push({ skill, id: r.id, req: r.req, jobsH: perH, outH: outBid * perH, addH: (outBid - inBid) * perH, taxH: fee * perH, inH: inBid * perH, roll: !!r.roll });
-  }
-  return out;
-}
-/* The recipes real players spent their bench hours on (10-real-players section 6), a skill. */
-const REAL_JOBS = { cooking: ['cook_frostfin', 'cook_swordfish', 'cook_shrimp', 'cook_shark', 'cook_lobster'], smithing: ['smelt_mithril', 'smelt_iron', 'smelt_ember', 'smelt_steel'],
-  crafting: ['saw_yew', 'saw_maple', 'saw_runewood', 'saw_normal'], runecrafting: ['cut_rune_blanks'] };
-const SPEED_ROOM = { cooking: 'kitchen', smithing: 'forge', crafting: 'workshop', runecrafting: 'library', inner_flame: 'shrine' };
-
-function benches() {
-  console.log('\nWHAT A BENCH HOUR MAKES AT THE SHOP (recipes.js at pacedActionMs, the Shop bid; bench-tax.js 15% of the output bid). READ FROM DATA.');
-  row('Bench', 'Recipe', 'Level', 'Jobs an hour', 'Output an hour (Shop bid)', 'Value added an hour', 'Public bench tax an hour', '+2% speed is worth, an hour', '+10%');
-  row(...Array(9).fill('---'));
-  const rows = benchRows();
-  for (const [skill, ids] of Object.entries(REAL_JOBS)) for (const id of ids) {
-    const r = rows.find((x) => x.id === id);
-    if (!r) { row(skill, id, 'no such recipe', '', '', '', '', '', ''); continue; }
-    row(skill, id, r.req, n(r.jobsH), n(r.outH), n(r.addH), n(r.taxH), n(r.outH * 0.02), n(r.outH * 0.1));
-  }
-  console.log('best value-added row a skill (any level, no rolled rows):');
-  for (const skill of Object.keys(BENCH_TAX)) {
-    const best = rows.filter((x) => x.skill === skill && !x.roll).sort((a, b) => b.outH - a.outH)[0];
-    row(skill, best.id, best.req, n(best.jobsH), n(best.outH), n(best.addH), n(best.taxH), n(best.outH * 0.02), n(best.outH * 0.1));
-  }
-  return rows;
-}
-
 function rooms() {
-  const rows = benchRows();
-  /* the bench hour a room speeds: the mean of the real jobs' output an hour (what the hour makes, since a faster bench makes more of it) */
-  const hourOf = (skill) => { const ids = REAL_JOBS[skill] || []; const rs = ids.map((id) => rows.find((x) => x.id === id)).filter(Boolean); return rs.length ? { out: rs.reduce((s, r) => s + r.outH, 0) / rs.length, tax: rs.reduce((s, r) => s + r.taxH, 0) / rs.length } : { out: 0, tax: 0 }; };
-  const roomSkill = Object.fromEntries(Object.entries(SPEED_ROOM).map(([s, r]) => [r, s]));
   const opensAt = {}; PROPERTY_TIERS.forEach((t, i) => t.rooms.forEach((r) => { opensAt[r] = i; }));
-  console.log('\nEVERY ROOM RUNG (homestead-tiers.js ROOM_RUNGS, perks.js ROOM_PERKS). READ FROM DATA. Payback = gold / what the rung adds an hour at its bench, in hero bench hours;');
-  console.log('a speed rung adds 2% of the bench hour\'s output at the Shop bid (the mean of the recipes real players ran), rung 1 of a bench room also ends the 15% tax.');
+  console.log('\nEVERY ROOM RUNG (homestead-tiers.js ROOM_RUNGS, perks.js ROOM_PERKS). READ FROM DATA. A room gives a job yield (09-crafting 4.4), priced by no table here.');
   row('Room', 'Rung', 'Gold', 'Materials', 'Materials at the Shop bid', 'Needs', 'Gives (whole rung)', 'Adds over the rung below', 'Lone REF h at', 'Own four d (at 17%)', 'Heavy four d', 'Worth an hour at its bench', 'Payback, bench hours');
   row(...Array(13).fill('---'));
   let all = 0; const perRoom = {};
@@ -147,15 +99,7 @@ function rooms() {
       const perk = ROOM_PERKS[room][i], prev = i ? ROOM_PERKS[room][i - 1] : {};
       const gives = Object.entries(perk).map(([k, v]) => k + ' ' + v).join(', ');
       const adds = Object.entries(perk).map(([k, v]) => k + ' +' + Math.round((v - (prev[k] || 0)) * 1000) / 1000).join(', ');
-      const skill = roomSkill[room];
-      let worth = '', pay = '';
-      if (skill && REAL_JOBS[skill]) {
-        const h = hourOf(skill);
-        const w = h.out * 0.02 + (i === 0 && BENCH_TAX_ROOMS[skill] ? h.tax : 0);
-        worth = n(w) + (i === 0 ? ' (tax ' + n(h.tax) + ' + speed ' + n(h.out * 0.02) + ')' : '');
-        pay = n(gold / w);
-      } else if (room === 'garden') { worth = 'one bed: see `farm`'; pay = 'see `farm`'; }
-      else { worth = 'none at a bench'; pay = 'never'; }
+      const worth = room === 'garden' ? 'one bed: see `farm`' : 'a job\'s yield (09 4.4)', pay = room === 'garden' ? 'see `farm`' : 'not priced';
       row(room, i + 1, n(gold), matsLine(items), n(matsBid(items)), PROPERTY_TIERS[tier].name, gives, adds, d1(p.refH) + ' @' + pid, d1(p.days.ownfour) + ' (' + d1(p.days.ownfour_share) + ')', d1(p.days.heavy), worth, pay);
     });
   }
@@ -193,7 +137,7 @@ function farm() {
   const tierOf = (id) => { for (let lv = 1; lv < PLOT_TIERS.length; lv++) if (PLOT_TIERS[lv].unlocks.includes(id)) return lv; return 0; };
   const seedPrice = (id) => (SUPPLY_SHOP_OFFERS.find((o) => o.item === id) || {}).price || 0;
   const drinkOf = (prod) => {
-    const r = ARTISAN_RECIPES.cooking.find((x) => { const ins = recipeInputs(x); return Object.keys(ins).length === 1 && ins[prod] === 1 && ITEMS[x.output] && ITEMS[x.output].mana; });
+    const r = jobFaces().find((x) => x.inputs.length === 1 && x.inputs[0] === prod && ITEMS[x.output] && ITEMS[x.output].mana);
     if (!r) return null;
     const st = BASIC_SUPPLIES.find((b) => b.partner === r.output);
     return st ? { id: r.output, each: st.price * ITEMS[r.output].mana / st.mana } : null;
@@ -258,8 +202,8 @@ function prices() {
 }
 
 const cmd = process.argv[2] || 'all';
-const run = { ladder, rooms, benches, storage, farm, training, prices };
+const run = { ladder, rooms, storage, farm, training, prices };
 if (cmd === 'all') for (const f of Object.values(run)) f();
 else if (run[cmd]) run[cmd]();
-else { console.error('home.mjs: ladder | rooms | benches | storage | farm | training | all'); process.exit(2); }
+else { console.error('home.mjs: ladder | rooms | storage | farm | training | all'); process.exit(2); }
 void REF_POINTS;

@@ -20,11 +20,7 @@ export function townSources(D, T) {
   const out = [];
   /* BENCH JOBS. A rolled job (jewelry) is a source of every outcome at its chance a job; a plain job of its output. */
   for (const x of T.recipes) {
-    const fee = (() => {
-      if (!D.benchTaxed(x.r) || !D.BENCH_TAX[x.skill]) return 0;
-      const mg = D.BENCH_TAX[x.skill] * D.vendorPriceOf(x.output) * x.outQty;
-      return mg < D.BENCH_TAX_FREE_UNDER_MG ? 0 : mg / 1000;
-    })();
+    const fee = 0; /* (the public bench and its tax left with the bench: 09-crafting 4.17; a job's fee is its trade's, src/core/trades.js) */
     const sys = x.roll ? 'jewelry' : SKILL_SYSTEM[x.skill] || x.skill;
     const outs = x.outcomes || (x.output ? [x.output] : []);
     for (const item of outs) {

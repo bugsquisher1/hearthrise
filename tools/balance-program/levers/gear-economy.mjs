@@ -29,7 +29,7 @@ export const GEAR_ECONOMY = [
     flags: [flag('ineffective', 'A tier of armor is worth 23 to 58% early and nothing once a set is at the 60% cap', '12-balance-pass item 6, MEASURED')],
     ev: 'CONFIRMED (read)' }),
   L('gear.accessories', 'equipment', 'content', 'Jewelry and cloaks', {
-    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_TOP = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_KEEP_PM = '), at('src/data/slot-ladders.js', 'const STEP_MAKE = ')],
+    at: [at('src/data/slot-ladders.js', 'export const SLOT_ITEMS'), at('src/data/slot-ladders.js', 'const STEP_JEWELS = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_TOP = '), at('src/data/slot-ladders.js', 'const STEP_CAPE_KEEP_PM = ')],
     rows: rows('rings, earrings, necklaces and cloaks on SLOT_ITEMS', [home('src/data/slot-ladders.js#SLOT_ITEMS', 'keys'), home('src/data/slot-ladders.js#TIER_VALUE', 'count'), home('src/data/slot-ladders.js#priced', 'count')], field('src/data/slot-ladders.js', 'SLOT_ITEMS', 'atkB')),
     def: 'a point of attack and strength a tier for every style (rings tiers 1-3, studs and necklaces 1-2), cloaks steadyPm; tiers 4 to 7 ruled, not built',
     range: 'whole',
@@ -42,7 +42,7 @@ export const GEAR_ECONOMY = [
     def: 'Keen +4/6% crit, Surge 6.7/10% of casts at x1.5, Follow-through 4/6%, Thrift 5.3/8% free casts, Deflect 2.7/4% blows turned, Steady 20/30% of misses land; the largest worn counts once',
     range: 'permille; one of each kind counts',
     touches: 'damage and survival of jeweled heroes', out: [...KILL, 'takenPerH'], f: ['C-JEWEL-PERKS'],
-    tests: [['tests/jewelry-rolls.mjs', 'the perks and their rolls']], testReads: ['JEWEL_PERKS'],
+    /* (its test, tests/jewelry-rolls.mjs, retired with the jewelry bench, 2026-11-28: no item carries a perk until the Trait craft) */
     perturb: P('the BiS kit wears the larger perk pair'),
     flags: [flag('redundant', 'One word, two mechanics: the jewel Steady (misses that land) and the food buff "defense" written to steady (a damage cut)', '44 X-STEADY-TWO-MEANINGS, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
@@ -699,14 +699,6 @@ export const GEAR_ECONOMY = [
     tests: [['tests/training-gear-db.mjs', 'the items in the database']], testReads: ['TRAINING_GEAR', 'hr_training_gear'],
     perturb: NP('not-in-runs'),
     ev: 'CONFIRMED (read)' }),
-  L('econ.bench-tax', 'economy', 'global', 'Public bench tax', {
-    at: [at('src/data/bench-tax.js', 'export const BENCH_TAX = '), at('src/data/bench-tax.js', 'export const BENCH_TAX_FREE_UNDER_MG = 500')],
-    def: 'a public bench takes 15% of what a job\'s output sells for, free under half a gold',
-    range: 'permille',
-    touches: 'crafting margin', out: [], f: ['E33'],
-    tests: [['tests/bench-tax.mjs', 'the tax']], testReads: ['BENCH_TAX'],
-    perturb: NP('outside-hunt'),
-    ev: 'CONFIRMED (read)' }),
   L('econ.town-works', 'economy', 'global', 'The Weighhouse goal', {
     at: [at('src/data/town-works.js', 'hoursPm: Object.freeze({ minGift: 8, perDay: 1933, perActive: 1547 })')],
     def: 'in milli-hours of wage(1) as list prices (27 T-5): max(250,000, 20,000 x weekly active accounts); a gift 100 at least, 25,000 a day at most',
@@ -716,7 +708,9 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('econ.town-work', 'economy', 'content', 'Gathering, cooking and crafting rates', {
     at: [at('src/core/pacing.js', 'export const SPEED_FUSE = 0.70'), at('src/core/pacing.js', 'export const MIN_ACTION_MS = 500'), at('src/core/artisan.js', 'export const BURN_BASE = 0.25')],
-    rows: rows('ms, xp, req, qty on gathering nodes and recipes', [home('src/data/gathering.js#TREES', 'keys'), home('src/data/gathering.js#ROCKS', 'keys'), home('src/data/gathering.js#FISH_SPOTS', 'keys'), home('src/data/gathering.js#CROPS', 'keys'), home('src/data/recipes.js#BASE_RECIPES', 'open'), home('src/data/drinks.js#DRINK_RECIPES', 'keys'), home('src/data/drinks.js#DRINK_ITEMS', 'keys'), home('src/data/stonecraft.js#STONECRAFT_RECIPES', 'open'), home('src/data/stonecraft.js#BIND', 'keys'), home('src/data/stonecraft.js#RUNE_VALUE', 'count'), home('src/data/shields.js#SHIELD_RECIPES', 'open'), home('src/data/style-gear.js#STYLE_GEAR_RECIPES', 'open'), home('src/data/slot-ladders.js#SLOT_RECIPES', 'open'), home('src/data/jewelry.js#JEWEL_PIECES', 'open'), home('src/data/library2-items.js#SUPPLY_CHAINS', 'count'), home('src/core/artisan.js#BURN_PER_LEVEL_RELIEF', 'count'), home('src/core/artisan.js#BURN_XP_SHARE', 'count'), home('src/core/artisan.js#KITCHEN_NO_BURN', 'count'), home('src/core/pacing.js#actionIntervalMs', 'count'), home('src/core/tools.js#toolXpB', 'count'), home('src/core/tools.js#toolDouble', 'count'), home('src/core/farm.js#PLOT_TIER_PRICES', 'count'), home('src/core/farm.js#REGROW_LIMITS', 'count'), home('src/core/farm.js#WATER_WINDOW_MS', 'count'), home('src/core/artisan-sim.js#artisanIntervalMs', 'count'), home('src/core/skill-sim.js#gatherIntervalMs', 'count')]),
+    /* (the bench's and the gathering nodes' rows left with the cut, lane/bench-cut-data 2026-11-28: a job's time, XP and Level are the
+       trade levers', src/data/trades.js TRADE_LEVERS; the plots and the drinks' book stay here) */
+    rows: rows('ms, xp, req, qty on the farm plots, the drinks and the runes\' book', [home('src/data/gathering.js#CROPS', 'keys'), home('src/data/drinks.js#DRINK_ITEMS', 'keys'), home('src/data/stonecraft.js#RUNE_VALUE', 'count'), home('src/data/library2-items.js#SUPPLY_CHAINS', 'count'), home('src/core/artisan.js#BURN_PER_LEVEL_RELIEF', 'count'), home('src/core/artisan.js#BURN_XP_SHARE', 'count'), home('src/core/artisan.js#KITCHEN_NO_BURN', 'count'), home('src/core/pacing.js#actionIntervalMs', 'count'), home('src/core/tools.js#toolXpB', 'count'), home('src/core/tools.js#toolDouble', 'count'), home('src/core/farm.js#PLOT_TIER_PRICES', 'count'), home('src/core/farm.js#REGROW_LIMITS', 'count'), home('src/core/farm.js#WATER_WINDOW_MS', 'count'), home('src/core/artisan-sim.js#artisanIntervalMs', 'count'), home('src/core/skill-sim.js#gatherIntervalMs', 'count')]),
     def: 'every node\'s and recipe\'s time, XP, level and output; a speed bonus never past x0.7 time, never under 0.5 s; a burn chance 25% at the recipe\'s level, -1 point a level; tools +2% XP and double a tier; farm plots in milli-hours of wage(1), 510..100,000 gold',
     range: 'whole and permille',
     touches: 'materials and crafted supplies an hour, town skill Levels, the farm', out: [], f: ['P04', 'P05'],
@@ -724,10 +718,9 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('econ.jewelry-crafting', 'economy', 'content', 'Jewelry tiers, Hallmark and rolls', {
     at: [at('src/data/jewelry.js', 'export const JEWEL_TIERS'), at('src/data/jewelry.js', 'export const ROLL_ODDS'), at('src/data/jewelry.js', 'export const HALLMARK_DAY_LIMIT = 10')],
-    def: 'a Hallmark costs 25,000 gold at tier 2 and 100,000 at tier 3 (tiers 4 to 7 ruled 150k / 250k / 400k / 600k, not built); roll odds a 10,000 by Crafting level; ten a day',
+    def: 'DARK since the bench cut (2026-11-28: no bench rolls or Hallmarks a piece, the Trait craft replaces it): a Hallmark costs 25,000 gold at tier 2 and 100,000 at tier 3; roll odds a 10,000 by Crafting level; ten a day',
     range: 'whole',
     touches: 'a gold sink and the jewelry chase', out: [], f: ['E40', 'P18'],
-    tests: [['tests/jewelry-rolls.mjs', 'the roll odds']], testReads: ['ROLL_ODDS', 'JEWEL_TIERS'],
     perturb: NP('outside-hunt'),
     ev: 'CONFIRMED (read)' }),
   L('econ.tally', 'economy', 'content', 'Tally task rewards', {

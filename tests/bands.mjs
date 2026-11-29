@@ -44,7 +44,8 @@
 //         live lines moved onto the Level clock) first reached the old gate
 //         (1 / 15 / 30 / 45 / 60 / 75 / 88): Melee on the hammer, Ranged on the bow, Magic on the mage; a rune's item gate and its spell
 //         version read that row, and the store prices it at the made-at Level, never the gate. A RUNG OPENS BY ITS BAND (09 4.16): rung
-//         r's gate is capped at band r - 1's gear item Level (20 x (r - 1)), and each metal's whetstone sits on its metal's arrow's rung
+//         r's gate is capped at band r - 1's gear item Level (20 x (r - 1)), and each metal's whetstone sits on its metal's arrow's rung.
+//         Every Ranged shot in ITEMS opens with its own rung (09 4.18 call 5)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -108,6 +109,7 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'the curve counts the next Level\'s health', [['src/core/xp.js', 'BigInt(refHealthOf(n))', 'BigInt(refHealthOf(n + 1))']]],
   ['tests/bands.mjs', 'a supply gate drifts from the Level the career reached it', [['src/data/core-model.js', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 120]),', 'ranged: Object.freeze([1, 9, 19, 39, 60, 100, 120]),']]],
   ['tests/bands.mjs', 'a rung past its band\'s Level (the career\'s 142, not the band\'s 120)', [['src/data/core-model.js', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 120]),', 'ranged: Object.freeze([1, 9, 19, 39, 66, 100, 142]),']]],
+  ['tests/bands.mjs', 'the Iron Arrows keep rung 1\'s gate on rung 2\'s stats (09 4.18 call 5)', [['src/data/items.js', "rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1]", "rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[0]"]]],
   ['tests/bands.mjs', 'a rune\'s spell version reads its old skill gate', [['src/data/runes.js', '  return RUNE_TIERS[tier - 1] && Number.isInteger(gates[tier - 1]) ? gates[tier - 1] : Infinity;', '  return RUNE_TIERS[tier - 1] ? RUNE_TIERS[tier - 1].level : Infinity;']]],
   ['tests/bands.mjs', 'the bridge misses its reference point', [['src/core/bands.js', 'const [[a, A], [b, B]] = s <= p[1][0] ? [p[0], p[1]] : [p[1], p[2]];', 'const [[a, A], [b, B]] = [p[0], p[2]];']]],
   ['tests/sustain.mjs', 'a share starts outside its band', [['src/data/sustain.js', 'freePm: lever(150, [100, 250]),', 'freePm: lever(300, [100, 250]),']]],
@@ -295,9 +297,14 @@ for (const [id, pin] of Object.entries(PINS)) {
     });
   }
   /* THE STONE SITS ON ITS ARROW'S RUNG (09 4.16): a metal's whetstone is its metal's arrow's rung, gated by the Melee row there */
-  for (const [arrow, stone] of [['barbed_arrows', 'iron_whetstone'], ['steel_arrows', 'steel_whetstone'], ['mithril_arrows', 'mithril_whetstone'], ['rune_arrows', 'rune_whetstone'], ['emberhead_arrows', 'ember_whetstone'], ['dawnpoint_arrows', 'dawn_whetstone']]) {
+  for (const [arrow, stone] of [['iron_arrows', 'iron_whetstone'], ['steel_arrows', 'steel_whetstone'], ['mithril_arrows', 'mithril_whetstone'], ['rune_arrows', 'rune_whetstone'], ['emberhead_arrows', 'ember_whetstone'], ['dawnpoint_arrows', 'dawn_whetstone']]) {
     ok(ITEMS[stone] && ITEMS[stone].tier === ITEMS[arrow].tier && ITEMS[stone].reqLv === CM.SUPPLY_GATES.melee[ITEMS[stone].tier - 1], 'BD-10 ' + stone + ' is not on ' + arrow + '\'s rung (' + (ITEMS[stone] && ITEMS[stone].tier) + ' against ' + ITEMS[arrow].tier + ') at its Melee gate');
   }
+  /* EVERY RANGED SHOT OPENS WITH ITS RUNG (09 4.18 call 5: the Iron Arrows took rung 2's stats and kept rung 1's gate): read off the item rows, so a new
+     arrow or bolt is judged too */
+  const shots = Object.entries(ITEMS).filter(([, it]) => it && it.slot === 'ammo' && it.reqSkill === 'ranged');
+  ok(shots.length >= 8, 'BD-10 only ' + shots.length + ' ranged shots in ITEMS: nothing to judge');
+  for (const [id, it] of shots) ok(it.reqLv === CM.SUPPLY_GATES.ranged[it.tier - 1], 'BD-10 ' + id + ' is rung ' + it.tier + ' and opens at Ranged ' + it.reqLv + ', not the rung\'s ' + CM.SUPPLY_GATES.ranged[it.tier - 1]);
   for (let t = 1; t <= RN.RUNE_TIERS.length; t++) {
     ok(RN.versionLevel(t) === CM.SUPPLY_GATES.magic[t - 1] && RN.versionLevel(t, 'melee') === CM.SUPPLY_GATES.melee[t - 1], 'BD-10 a tier ' + t + ' spell version does not read its skill gate');
     ok(ITEMS[RN.runeId('fire', t)].reqLv === CM.SUPPLY_GATES.magic[t - 1] && ITEMS[RN.runeId('fire', t)].madeLv === RN.RUNE_TIERS[t - 1].level, 'BD-10 the tier ' + t + ' Fire Rune gate or made-at Level is off');

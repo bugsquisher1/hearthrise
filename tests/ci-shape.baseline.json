@@ -852,8 +852,6 @@
     "node tools/mutant-gate.mjs node tests/special-attributes.mjs --mutate": "client-guards-3",
     "node tools/gen-jewelry.mjs --check": "client-guards-3",
     "node tools/mutant-gate.mjs node tools/gen-jewelry.mjs --selftest": "client-guards-3",
-    "node tests/jewelry-rolls.mjs": "client-guards-3",
-    "node tools/mutant-gate.mjs node tests/jewelry-rolls.mjs --mutate": "client-guards-3",
     "node tests/jewelry-sources.mjs": "client-guards-3",
     "node tools/mutant-gate.mjs node tests/jewelry-sources.mjs --mutate": "client-guards-3",
     "node tools/world-art/jewelry-icons.mjs --check": "client-guards-3",

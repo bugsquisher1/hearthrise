@@ -1,35 +1,48 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/jewelry-sources.mjs — JEWELRY IS CRAFTED, NOT DROPPED (the designer's spec, PRIORITY_BOARD "2026-11-04 Crafted jewelry":
-//   "The cut is one guard, jewelry-sources"; Tyler 2026-11-04: "making jewelry crafted only so that people who are solely focused on
-//   crafting vs combat have something unique/special to them").
+// tests/jewelry-sources.mjs — JEWELRY HAS ITS DOORS, AND NO MONSTER IS ONE (the designer's spec, PRIORITY_BOARD "2026-11-04 Crafted
+//   jewelry": "The cut is one guard, jewelry-sources"). The jewelry bench left with every bench (09-crafting.md 4.13 and 4.17, 2026-11-28):
+//   a plain jewel is the Shop's, a crafted one comes back as Artificing's Trait craft. Re-aimed that day (lane/bench-cut-data-guards): JS2
+//   and JS4 looped over JEWEL_PIECES, empty since the cut, and passed on nothing. Each claim below names its subjects and their floor.
 //
 //   JS1  NO REACHABLE MONSTER DROPS A RING, A NECKLACE OR EARRINGS: a monster met on an open ground (its pockets, packs and spawns)
 //        names none in its drop rows, except the pieces PENDING still holds, each for the batch that converts it.
-//   JS2  A CRAFTED PIECE AND ITS GRADES DROP NOWHERE, ON OR OFF THE ROSTER: a crafter's work can't be found on the floor.
+//   JS2  A SHOP JEWEL DROPS NOWHERE, ON OR OFF THE ROSTER (src/data/jewelry.js JEWEL_SHOP_PRICE: the four plain pieces the bench made).
 //   JS3  PENDING ONLY SHRINKS: every row in it still drops from a monster met on an open ground (a converted piece leaves the list the
-//        day its reachable drop does), and none is crafted.
-//   JS4  EACH CRAFTED PIECE HAS ITS DOORS: a job ON ITS OWN BENCH (its row's skill: Tyler 2026-11-18, all jewelry is Smithing, cloaks
-//        Crafting) makes it, ROLLED once its slot has a perk the engine plays and plain until then; the Shop sells a plain JEWEL at its
-//        premium and never a graded row (a cloak is not jewelry: none); and each tier's gem has exactly one monster home on an open ground
-//        (the rule: one home a player can learn).
+//        day its reachable drop does), and none is a Shop jewel.
+//   JS4  EACH JEWEL'S DOOR AND EACH GEM'S HOME: the Shop sells each Shop jewel once, at its price; it sells no cloak of a tier (a cloak is
+//        not jewelry); and each tier's gem (JEWEL_TIERS) drops from exactly one monster on an open ground (one home a player can learn).
+//   JS5  THE SHOP'S JEWELRY HELPS ALL THREE STYLES (itemization plan §4, designer 2026-11-18; was jewelry-rolls J18): every ring, necklace
+//        and earrings the Shop lists carries Melee, Ranged and Magic attack, and none a crit chance.
+//   JS6  A JEWEL'S GEM IS NAMED APART (designer 2026-11-05; was jewelry-rolls J8): the Road Garnet beside the mined Heartgarnet, both red,
+//        read as one gem. No other item's name holds a tier gem's own word (a worn piece is never mistaken for a gem, so it may).
+//   JS7  NOTHING IS CRAFTED HERE: JEWEL_PIECES and JEWELRY_ITEMS stay empty. The bench, roll, grade and gem-job claims retired with the
+//        bench (jewelry-rolls J1 to J7, J9 to J17 and this file's old JS2 and JS4): the day a crafted piece comes back this is red until
+//        its claims do.
 //
 //   node tests/jewelry-sources.mjs            the guard
 //   node tests/jewelry-sources.mjs --mutate   each claim driven red by a defect planted on the live data
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { ITEMS, MONSTERS, ARTISAN_RECIPES, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS } from '../src/data/catalogue-coherence.js';
+import { ITEMS, MONSTERS, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS } from '../src/data/catalogue-coherence.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
-import { JEWEL_PIECES, JEWEL_SHOP_PRICE, JEWEL_SHOP_SLOTS, JEWEL_TIERS, JEWELRY_ITEMS, recipeOutcomes, perksFor } from '../src/data/jewelry.js';
+import { JEWEL_PIECES, JEWEL_SHOP_PRICE, JEWEL_SHOP_SLOTS, JEWEL_TIERS, JEWELRY_ITEMS } from '../src/data/jewelry.js';
 
 /** The jewelry rows still dropped until the batch that crafts them, each with why. A row leaves the day its drop does (JS3). Empty since
-    lane/d-jewelry-sample (2026-11-18): the Wolfbone Necklace and the Fang Studs are Smithing's now (Tyler 2026-11-18, the two dropped
-    Wickstead jewels become crafted), names kept. */
+    lane/d-jewelry-sample (2026-11-18). */
 export const PENDING = Object.freeze({});
+
+/* THE FLOORS: what each claim must have in front of it before it may pass. A count that falls below one is red, never a pass on nothing. */
+const FLOOR = Object.freeze({ met: 20, jewels: 4, gems: 2, shopJewelry: 7 });
+/* the Shop's first jewelry: the three pieces the Shop listed before any jewel had a price of its own (JEWEL_SHOP_PRICE) */
+const FIRST_JEWELRY = Object.freeze(['copper_studs', 'copper_ring', 'hunter_necklace']);
+
+const LIVE = Object.freeze({ pending: PENDING, pieces: JEWEL_PIECES, graded: JEWELRY_ITEMS, price: JEWEL_SHOP_PRICE, tiers: JEWEL_TIERS });
 
 const JEWEL_SLOTS = Object.freeze(['ring', 'necklace', 'earrings']);
 const isJewel = (id) => !!ITEMS[id] && (ITEMS[id].type === 'jewelry' || JEWEL_SLOTS.includes(ITEMS[id].slot));
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Every monster met on an open ground, the way catalogue-coherence.js reachableSources meets them. */
 function metMonsters() {
@@ -41,66 +54,100 @@ function metMonsters() {
   return met;
 }
 
-export function check(pending = PENDING) {
+export function check({ pending, pieces, graded, price, tiers } = LIVE) {
   const fails = [];
   const met = metMonsters();
-  const crafted = new Set(Object.keys(JEWEL_PIECES).concat(Object.keys(JEWELRY_ITEMS)));
+  if (met.size < FLOOR.met) fails.push(`JS1 only ${met.size} monsters met on open grounds (floor ${FLOOR.met}): nothing to judge`);
+  const jewels = Object.keys(price);
+  if (jewels.length < FLOOR.jewels) fails.push(`JS2 only ${jewels.length} Shop jewels (floor ${FLOOR.jewels}): nothing to judge`);
   const dropping = new Map();
   for (const [mid, m] of Object.entries(MONSTERS)) for (const d of (m && m.drops) || []) {
-    if (!d || !isJewel(d.id)) continue;
+    if (!d) continue;
     if (!dropping.has(d.id)) dropping.set(d.id, []);
     dropping.get(d.id).push(mid);
-    if (met.has(mid) && !pending[d.id]) fails.push(`JS1 ${mid} (met on an open ground) drops ${d.id}: jewelry is crafted`);
-    if (crafted.has(d.id)) fails.push(`JS2 ${mid} drops ${d.id}, a crafted piece`);
+    if (!isJewel(d.id)) continue;
+    if (met.has(mid) && !pending[d.id]) fails.push(`JS1 ${mid} (met on an open ground) drops ${d.id}: no monster drops jewelry`);
+    if (own(price, d.id)) fails.push(`JS2 ${mid} drops ${d.id}, a Shop jewel`);
   }
   for (const id of Object.keys(pending)) {
     if (!(dropping.get(id) || []).some((mid) => met.has(mid))) fails.push(`JS3 ${id} is PENDING but no monster on an open ground drops it any more: take it off the list`);
-    if (crafted.has(id)) fails.push(`JS3 ${id} is PENDING and crafted: take it off the list`);
+    if (own(price, id)) fails.push(`JS3 ${id} is PENDING and a Shop jewel: take it off the list`);
   }
-  for (const [plain, p] of Object.entries(JEWEL_PIECES)) {
-    const rolls = perksFor(plain).length > 0;
-    for (const [skill, rows] of Object.entries(ARTISAN_RECIPES)) {
-      const here = (rows || []).filter((r) => r && recipeOutcomes(r).includes(plain));
-      if (skill !== p.skill && here.length) fails.push(`JS4 ${plain}: ${skill} makes it, its bench is ${p.skill}`);
-      if (skill !== p.skill) continue;
-      if (!here.length) fails.push(`JS4 ${plain}: no job on its bench (${p.skill}) makes it`);
-      else if (rolls !== here.some((r) => r.roll === 'base')) fails.push(`JS4 ${plain}: its job ${rolls ? 'does not roll though its perks are played' : 'rolls though no perk of its slot is played'}`);
-    }
-    const shop = SHOP_OFFERS.filter((o) => o && SHOP_LISTED_OFFER_IDS.has(o.id) && (o.grant || []).some((g) => g && g.id === plain));
-    const price = shop.length ? (((shop[0].cost || []).find((c) => c && c.id === 'gold') || {}).amount) : null;
-    const jewel = JEWEL_SHOP_SLOTS.includes((ITEMS[plain] || {}).slot);
-    if (jewel && (shop.length !== 1 || price !== JEWEL_SHOP_PRICE[plain])) fails.push(`JS4 ${plain}: the Shop sells it ${shop.length} way(s) at ${price}, not once at ${JEWEL_SHOP_PRICE[plain]}`);
-    if (!jewel && shop.length) fails.push(`JS4 ${plain}: the Shop sells a crafted ${(ITEMS[plain] || {}).slot}, which is not jewelry`);
+  const listed = SHOP_OFFERS.filter((o) => o && SHOP_LISTED_OFFER_IDS.has(o.id));
+  for (const id of jewels) {
+    const shop = listed.filter((o) => (o.grant || []).some((g) => g && g.id === id));
+    const gold = shop.length ? (((shop[0].cost || []).find((c) => c && c.id === 'gold') || {}).amount) : null;
+    if (!JEWEL_SHOP_SLOTS.includes((ITEMS[id] || {}).slot)) fails.push(`JS4 ${id} is priced as a Shop jewel and is ${ITEMS[id] ? 'a ' + ITEMS[id].slot : 'no item'}`);
+    if (shop.length !== 1 || !(gold > 0) || gold !== price[id]) fails.push(`JS4 ${id}: the Shop sells it ${shop.length} way(s) at ${gold}, not once at ${price[id]}`);
   }
-  for (const o of SHOP_OFFERS) for (const g of (o && o.grant) || []) if (g && JEWELRY_ITEMS[g.id]) fails.push(`JS4 the Shop's ${o.id} sells ${g.id}, a rolled grade`);
-  const tiers = new Set(Object.values(JEWELRY_ITEMS).map((it) => it.tier));
-  for (const t of tiers) {
-    const gem = JEWEL_TIERS[t] && JEWEL_TIERS[t].gem;
-    const homes = (dropping.get(gem) || []).concat([...met].filter((mid) => ((MONSTERS[mid] || {}).drops || []).some((d) => d && d.id === gem)));
-    const open = [...new Set(homes)].filter((mid) => met.has(mid));
-    if (open.length !== 1) fails.push(`JS4 tier ${t}'s gem ${gem} has ${open.length} homes on open grounds (${open.join(', ') || 'none'}): one home a player can learn`);
+  const sold = new Set(listed.flatMap((o) => (o.grant || []).map((g) => g && g.id)).filter((id) => id && ITEMS[id]));
+  for (const id of sold) if (ITEMS[id].slot === 'cape' && ITEMS[id].tier) fails.push(`JS4 the Shop sells ${id}, a tier ${ITEMS[id].tier} cloak, which is not jewelry`);
+  const gems = Object.entries(tiers);
+  if (gems.length < FLOOR.gems) fails.push(`JS4 only ${gems.length} jewel tiers (floor ${FLOOR.gems}): no gem to judge`);
+  for (const [t, row] of gems) {
+    const open = [...new Set(dropping.get(row.gem) || [])].filter((mid) => met.has(mid));
+    if (open.length !== 1) fails.push(`JS4 tier ${t}'s gem ${row.gem} has ${open.length} homes on open grounds (${open.join(', ') || 'none'}): one home a player can learn`);
   }
+  const worn = [...new Set([...sold].filter((id) => JEWEL_SLOTS.includes(ITEMS[id].slot)).concat(jewels, FIRST_JEWELRY))];
+  if (worn.length < FLOOR.shopJewelry) fails.push(`JS5 only ${worn.length} pieces of Shop jewelry (floor ${FLOOR.shopJewelry}): nothing to judge`);
+  for (const id of worn) {
+    const it = ITEMS[id];
+    if (!sold.has(id)) fails.push(`JS5 ${id} is the Shop's jewelry and no listed row sells it`);
+    if (!it || !(it.atkB > 0 && it.rangeAtkB > 0 && it.magicAtkB > 0)) fails.push(`JS5 ${id} does not help all three styles: ${JSON.stringify(it && { atkB: it.atkB, rangeAtkB: it.rangeAtkB, magicAtkB: it.magicAtkB })}`);
+    if (it && it.critB) fails.push(`JS5 ${id} carries a crit chance (${it.critB})`);
+  }
+  for (const [t, row] of gems) {
+    const gem = ITEMS[row.gem];
+    if (!gem) { fails.push(`JS6 tier ${t}'s gem ${row.gem} is no item`); continue; }
+    const word = gem.n.split(' ').pop().toLowerCase();
+    const twin = Object.entries(ITEMS).find(([id, it]) => id !== row.gem && it && typeof it.n === 'string' && !it.slot && it.n.toLowerCase().includes(word));
+    if (twin) fails.push(`JS6 ${row.gem} (${gem.n}) shares "${word}" with ${twin[0]} (${twin[1].n})`);
+  }
+  const back = Object.keys(pieces).concat(Object.keys(graded), Object.keys(ITEMS).filter((id) => ITEMS[id].jewelGrade));
+  if (back.length) fails.push(`JS7 a crafted piece is back (${back.slice(0, 3).join(', ')}): its bench, roll, grade and gem claims come back with it (this header)`);
   return fails;
 }
 
-let plantPending = null;
 function mutate() {
+  const drop = (mid, row) => () => { const d = MONSTERS[mid].drops; d.push(row); return () => d.pop(); };
+  const item = (id, patch) => () => { const was = ITEMS[id]; ITEMS[id] = { ...was, ...patch }; return () => { ITEMS[id] = was; }; };
+  const offer = (id, gold) => () => {
+    SHOP_OFFERS.push({ id: 'supply.__mut', table: 'supply', cost: [{ kind: 'currency', id: 'gold', amount: gold }], grant: [{ kind: 'item', id, amount: 1 }] });
+    SHOP_LISTED_OFFER_IDS.add('supply.__mut');
+    return () => { SHOP_OFFERS.pop(); SHOP_LISTED_OFFER_IDS.delete('supply.__mut'); };
+  };
+  const unlist = (id) => () => { SHOP_LISTED_OFFER_IDS.delete(id); return () => SHOP_LISTED_OFFER_IDS.add(id); };
+  const with_ = (patch) => () => { planted = { ...LIVE, ...patch }; return () => { planted = LIVE; }; };
+  let planted = LIVE;
+  const other = Object.keys(MONSTERS).find((k) => k !== 'turncoat' && metMonsters().has(k));
   const cases = [
-    ['a reachable monster drops a crafted Fine ring', 'JS1', () => { const d = MONSTERS.turncoat.drops; d.push({ id: 'banded_signet_keen', ch: .001, band: 'rare' }); return () => d.pop(); }],
-    ['the Turncoat drops the Banded Signet again', 'JS2', () => { const d = MONSTERS.turncoat.drops; d.push({ id: 'banded_signet', ch: .003, band: 'rare' }); return () => d.pop(); }],
-    ['an off-roster monster drops a Hallmarked ring', 'JS2', () => { const d = MONSTERS.kobold.drops; d.push({ id: 'banded_signet_keen_follow', ch: .0001 }); return () => d.pop(); }],
-    ['a pending piece that no longer drops stays on the list', 'JS3', () => { plantPending = { spellstone_ring: 'planted' }; return () => { plantPending = null; }; }],
-    ['the tier 3 ring is made on the Crafting bench too', 'JS4', () => { const r = ARTISAN_RECIPES.smithing.find((x) => x.id === 'craft_seam_jasper_band'); ARTISAN_RECIPES.crafting.push(r); return () => ARTISAN_RECIPES.crafting.pop(); }],
-    ['the earrings lose their rolled job', 'JS4', () => { const rows = ARTISAN_RECIPES.smithing, i = rows.findIndex((x) => x.id === 'craft_fang_studs'); const was = rows[i]; rows[i] = Object.assign({}, was, { roll: undefined, outcomes: undefined }); return () => { rows[i] = was; }; }],
-    ['the Shop sells the crafted cloak', 'JS4', () => { SHOP_OFFERS.push({ id: 'supply.warband_bulwark', table: 'supply', cost: [{ kind: 'currency', id: 'gold', amount: 12000 }], grant: [{ kind: 'item', id: 'warband_bulwark', amount: 1 }] }); SHOP_LISTED_OFFER_IDS.add('supply.warband_bulwark'); return () => { SHOP_OFFERS.pop(); SHOP_LISTED_OFFER_IDS.delete('supply.warband_bulwark'); }; }],
-    ['the Shop sells a Fine ring', 'JS4', () => { SHOP_OFFERS.push({ id: 'supply.banded_signet_keen', table: 'supply', cost: [{ kind: 'currency', id: 'gold', amount: 3000 }], grant: [{ kind: 'item', id: 'banded_signet_keen', amount: 1 }] }); return () => SHOP_OFFERS.pop(); }],
-    ['the gem gains a second home', 'JS4', () => { const m = Object.keys(MONSTERS).find((k) => k !== 'turncoat' && metMonsters().has(k)); const d = MONSTERS[m].drops; d.push({ id: 'road_carnelian', ch: .001, band: 'rare' }); return () => d.pop(); }],
+    ['a reachable monster drops a ring', 'JS1 turncoat', drop('turncoat', { id: 'ruby_signet', ch: 0.001, band: 'rare' })],
+    ['the Turncoat drops the Banded Signet again', 'JS2 turncoat', drop('turncoat', { id: 'banded_signet', ch: 0.003, band: 'rare' })],
+    ['an off-roster monster drops the Seam Jasper Band', 'JS2 kobold', drop('kobold', { id: 'seam_jasper_band', ch: 0.0001 })],
+    ['a pending piece that no longer drops stays on the list', 'JS3 spellstone_ring', with_({ pending: { spellstone_ring: 'planted' } })],
+    ['a Shop jewel is pending', 'JS3 banded_signet is PENDING and', with_({ pending: { banded_signet: 'planted' } })],
+    ['no jewel is priced (the claims judge nothing)', 'JS2 only 0', with_({ price: {} })],
+    ['no jewel tier is left (no gem to judge)', 'JS4 only 0', with_({ tiers: {} })],
+    ['the Shop takes the Seam Jasper Band off its list', 'JS4 seam_jasper_band: the Shop sells it 0', unlist('supply.seam_jasper_band')],
+    ['the Shop sells the Fang Studs a second way', 'JS4 fang_studs: the Shop sells it 2', offer('fang_studs', 90)],
+    ['a Shop jewel sold off its price', 'JS4 wolfbone_torc', with_({ price: { ...JEWEL_SHOP_PRICE, wolfbone_torc: 1 } })],
+    ['a cloak priced as a Shop jewel', 'JS4 warband_bulwark is priced', with_({ price: { ...JEWEL_SHOP_PRICE, warband_bulwark: 12000 } })],
+    ['the Shop sells the Warband Bulwark', 'JS4 the Shop sells warband_bulwark', offer('warband_bulwark', 12000)],
+    ['the gem gains a second home', 'JS4 tier 2\'s gem', drop(other, { id: 'road_carnelian', ch: 0.001, band: 'rare' })],
+    ['the gem loses its one home', 'JS4 tier 3\'s gem', () => { const m = MONSTERS.goblin_digger, was = m.drops; m.drops = was.filter((d) => d.id !== 'seam_jasper'); return () => { m.drops = was; }; }],
+    ['Fang Studs crit again', 'JS5 fang_studs carries a crit', item('fang_studs', { critB: 0.01 })],
+    ['the Hunter Necklace helps Melee only', 'JS5 hunter_necklace does not help', item('hunter_necklace', { rangeAtkB: 0, magicAtkB: 0 })],
+    ['a new Shop ring helps one style', 'JS5 ruby_signet does not help', () => { const a = item('ruby_signet', { rangeAtkB: 0 })(), b = offer('ruby_signet', 5000)(); return () => { b(); a(); }; }],
+    ['the T2 gem named as another gem is (a Ruby)', 'JS6 road_carnelian', item('road_carnelian', { n: 'Road Ruby' })],
+    ['a new loot item named for the T3 gem', 'JS6 seam_jasper', () => { ITEMS.__mut_gem = { n: 'Jasper Dust', v: 1 }; return () => { delete ITEMS.__mut_gem; }; }],
+    ['a crafted piece comes back with no claims', 'JS7', with_({ pieces: { banded_signet: { skill: 'smithing' } } })],
+    ['a Fine grade comes back as an item', 'JS7', () => { ITEMS.__mut_fine = { n: 'Fine', v: 1, jewelGrade: 'fine' }; return () => { delete ITEMS.__mut_fine; }; }],
   ];
   let missed = 0;
   for (const [name, claim, plantIt] of cases) {
     const undo = plantIt();
     let fails;
-    try { fails = check(plantPending || PENDING); } finally { undo(); }
+    try { fails = check(planted); } finally { undo(); }
     if (fails.some((f) => f.startsWith(claim))) console.log('  CAUGHT  ' + name + ' -> ' + fails.find((f) => f.startsWith(claim)));
     else { console.error('  MISSED  ' + name + ' (' + claim + ')'); missed++; }
   }
@@ -115,6 +162,6 @@ if (isMain(import.meta.url)) {
   else {
     const fails = check();
     if (fails.length) { console.error('jewelry-sources: RED\n' + fails.map((f) => '  ✗ ' + f).join('\n')); process.exit(1); }
-    console.log(`jewelry-sources: OK — no reachable monster drops jewelry but the ${Object.keys(PENDING).length} pending pieces, no crafted piece drops anywhere, each crafted piece has its job and its Shop premium, each gem one home`);
+    console.log(`jewelry-sources: OK — no reachable monster drops jewelry but the ${Object.keys(PENDING).length} pending pieces, ${Object.keys(JEWEL_SHOP_PRICE).length} Shop jewels sold once at their price and dropped nowhere, ${Object.keys(JEWEL_TIERS).length} gems with one home and a name apart, every Shop jewel for all three styles`);
   }
 }

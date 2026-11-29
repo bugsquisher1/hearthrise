@@ -1170,6 +1170,73 @@ A test belongs to the layer of the thing it proves. The replay guards with a gat
 
 **Release note facts.** Every trade starts at Level 1, and nothing of the old Mining, Woodcutting, Fishing, Farming, Cooking, Smithing, Crafting or Runecrafting carries over. The public bench and its fee are gone; a job's fee is the only one. Gathering tools are gone. A hero who was gathering or at a bench when it lands is idle in town. Farming Levels come from harvests (every crop harvested pays the company), and planting and watering pay none. The Great Hearth's fuel runs stay until the company flame lights.
 
+### 4.18 The cut's open calls, ruled (2026-11-28, game designer, lane/bench-cut-rulings)
+
+**How it plays:** what a hunt drops is one of three things. It pays for something (a job, the house, Tempering, the flame, an imbuement), or it is worn, or it is Junk and one press sells it. A gem you find at Level 10 seals your Manor's deed at 30. A bow or a crossbow shoots free Bronze Arrows until Ranged 9, when iron opens. The first house, the first Kitchen, Forge and Workshop and the second house are built from what a band 0 company makes and hunts. Nothing in the game names a thing you can't find yet.
+
+| # | Call | Ruling | How it plays, and why |
+|---|---|---|---|
+| 1 | Twelve drops whose only use was a bench recipe, held as vendor trash | **Selling is a use for Junk only, and Junk has a rule** (`catalogue-coherence.js VENDOR_TRASH`): a Common or Uncommon drop (or a burnt cook) whose words promise no work, which nothing pays out as a prize, and which some ground drops. A Rare is never Junk, unless it is a named leader's own piece (the guard's `KEEPSAKES`, five, shrink-only). Guard: C18a to C18c | Junk is part of a ground's coin and goes in one press (Sell all junk, or a loot rule set once), so it asks for no decision twice. A Rare's reveal promises something, so "sells for 200" is a dead reward |
+| 1a | Slime Gel, Small Fang, Gold Ore | **Junk.** Their words no longer promise a craft (nor do the Gold Bar's and the Bat Wing's) | Wobbly ooze, a little fang, ore the shop buys by weight. Gold is coin in the hand, never a metal (one bar a band, 4.12) |
+| 1b | Raw Wolf Meat, Raw Bear Meat | **Junk until the camp pot ships** (3.2, after v0.3.0), and its ingredient from that day | A wolf drops meat and the shop buys it. No card says "cook it" before a pot can |
+| 1c | Road Carnelian, Seam Jasper, Bear Claw (Rares of Wickstead, the Warrens and the Glade) | **They pay for the house: a deed is sealed with a stone.** The Manor's deed takes 1 Road Carnelian, the Keep's 1 Seam Jasper and 1 Bear Claw over its gate. Each trades. Their hours stand | A Rare found early is kept (never bulk sold) and pays off two or three houses later. A hunter sells to a builder. The gems have no jewel to sit in (4.13: the part aims the Trait craft) |
+| 1d | Raw Panther Meat, Ancient Fragment, Cracked Spellstone, Void Core | **Cut from the game, with their twelve rows on creatures no ground spawns** | Nobody could get one and nothing took one, and two carry banned filler names. `UNREACHABLE_CEILING` falls 68 to 64, which C11d demands when four rows leave |
+| 1e | Tamsin's prizes | **A prize is never Junk.** The Cellar pays 4 Copper Ore (was Slime Gel), the Thicket 1 Wolf Pelt (Raw Wolf Meat), the Sewer 8 Copper Ore (Bat Wing), the Hold 6 Rune Ore (Gold Bar) | A pick between silk and ooze is no pick. Her prizes now feed the first two houses and the band's forge. Book values 20, 35, 40 and 300, against 20, 25, 48 and 320 |
+| 2 | The `jobFind` hold: three Hearthfind trophies nobody can find until a gathering job rolls | **Hidden whole: a player sees nothing.** Not only the three: the Emberheart's three bosses stand on no open ground, so no Hearthfind can be found in v0.3.0. No window, coach card, title, log line or help names a trophy, its title, the set, its plinth or the word. The rows stay under the hold. The roll is the trade engine's, after v0.3.0: one trophy a gathering trade, on a gathering job's set, its hours WORKED hours inside the same 100 to 400. Guard: C19 reads every player text and goes quiet the day one can be found | Half-built features stay hidden (CLAUDE.md 3.5). A chase nobody can win is worse than no chase |
+| 3 | Cut with no ruling | **Confirmed: Timber Beam, Iron Fitting, Herring, the 16 rods, hammers, needles and knives, the Bronze Axe and Pickaxe.** The beam and the fitting were second goods of their plank and bar, and every cost they paid asks for the plank and the bar. Herring is a second fish at band 0, and its one dropper (the Water Elemental) is on no ground, as were all the beam's and fitting's, so no open table lost a row. The tools sped nodes and benches that are gone. The `tool_*` kinds bring tools back as job tools (after v0.3.0) | One good of one kind at one band (4.9 rule 1), read onto refines and raw goods too |
+| 3a | The Klub's coach card | **Stays cut. Klappa's Klub is a Gray Wolf Pup's Scarce row** (2.5 authored hours, 1.2 played at the Thicket's floor), on the Thicket's drop list, put on by the Equip upgrades card. C15 holds it in the game. A spare one sells like any spare drop (`Sell spare gear`), since another drops | Levels 5 to 8 are 1.7 hunted hours (`hoursToLevel`), so most club heroes wear it before they leave. A card rings a control you press, and a drop has none |
+| 4 | The Graypelt coach step: removed, where 4.13 said to point it at the drop | **Stays removed. 4.13's line is re-ruled: the Path's Level 8 line points at the drop** ("The gray wolves drop it in the Thicket."), and its drop list names it. **Its hours fall from 40 to 30 authored (13.9 to 10.5 played at the floor, MEASURED)**, the fast edge of the Rare band (10 to 20 played, drop-tables rare-pace) | It is the cape ladder's first rung, so it should be the Rare you are likeliest to see first. A cape can't be Scarce (a ground's Scarce rows are the four armor slots and weapons), so it can't be an hour's drop |
+| 5a | Iron Arrows took rung 2's stats and kept rung 1's gate | **A rung's gate comes with its stats: Iron Arrows open at Ranged 9**, beside Iron Bolts, and carry no crit (the curve's first crit is rung 3's, R7). Under it every bow and crossbow shoots the free Bronze Arrows (`shootsItem`: any Ranged ammo). Guard: BD-10 holds every Ranged shot in ITEMS to its rung's gate | The store's shots cost a crossbow Ranger at the Sewer's floor 2,132 gold an hour, 125% of its coin (MEASURED, drop-tables), for a rung it did not need. A new hero pays for nothing it can have free |
+| 5b | Store meals and drinks stand at their job's Level | **Kept.** No list tag moves: every one is held by its floor (1.5 x its crafted partner's book), read on both trees. Only the step a tag stands at moves (Trout 15 to 11, Lobster 30 to 41, and so on), and a use is priced at the buyer's own step | One ladder, the jobs', prices a band's good |
+| 5c | The new drop rows | **Kept but for the cloak's (call 4).** Klappa's Klub 2.5 authored hours, Warband Bulwark 15 (Hask's Ford's banded pikemen), Steelgrate 30 (Chief Coppercap). MEASURED: every Scarce row of the Thicket 1.17 to 1.26 played hours, Hask's Rares 11.4 to 13.6, the Warrens' 12.9 to 15.8, all inside their bands | The Bulwark and Steelgrate are their tier's own pieces, so a Rare each |
+| 5d | The room, chest and deed re-points | **Kept, then re-cut by call 6** | |
+| 6 | The Farmstead asks for Oak Logs and the first Kitchen for iron, both a Mosslight record away | **A price asks only for what its own gate reaches.** A deed asks for goods of its step's band or under (bands are 20 steps: the Homestead and Farmstead band 0, the Manor 1, the Keep 2, the Castle 4). A room's or the chests' k-th rung asks for at most that band plus k - 1, or its own gate's band. And nothing asks for a band no open ground opens. Guards: C12d, and C12a through `reachableSources`, whose jobs now open only with a ground of their band (`deepestBandOf`) | The walk's two rows were the edge of a class. The same read found the first Forge and Workshop, the second Kitchen and Workshop, the Thicketwood Chest, the Manor's willow and the Keep's maple a band over their gates, and the **Castle and six fifth rungs asking for band 5's Emberforged Bars, Runewood, Swordfish and Cordial, which no open ground of v0.3.0 opens: nobody could ever have bought them** |
+| 7 | `src/data/bench-tax.js` and `step-tier-icons` | **Deleted, and re-pointed at `STEP_TRAIT_PIECES`** (71 icons, byte-identical). The lever `econ.bench-tax`, formula E33 and quantity `sink.bench` left the registers. `pixel-icons` is green again: 84 cut items' icons and one store icon deleted, and its pickaxe rule retired with the last pickaxe (a stray one is the orphan rule's catch) | |
+
+**What each price asks now** (gold unchanged everywhere; book value of the materials, was and now).
+
+| Price | Asks | Book |
+|---|---|---|
+| Fieldworth Farmstead | 10 Cooked Shrimp, 25 Copper Ore, **40 Normal Planks**, 4 Wolf Pelts | 695, 1,015 |
+| Stonecross Manor | 24 Iron Bars, 40 Iron Ore, **65 Oak Planks, 1 Road Carnelian**, 8 Silk Thread | 4,210, 3,710 |
+| Ironvale Keep | **1 Bear Claw**, 5 Bear Pelts, 20 Big Bones, 48 Iron Bars, 60 Oak Planks, **1 Seam Jasper**, 35 Steel Bars, **50 Willow Planks** | 12,225, 12,155 |
+| Hearthrise Castle | 10 Gatekeeper's Chains, 120 Iron Bars, 150 Oak Planks, **20 Rune Bars, 60 Yew Planks** | 35,100, 28,200 |
+| Kitchen 1, 2, 5 | **60 Bronze Bars, 50 Cooked Shrimp, 60 Normal Planks**; **50 Cooked Trout**, 100 Iron Bars, **60 Oak Planks**; **100 Cooked Lobster, 8 Rune Bars, 40 Yew Planks** | 4,000, 2,730; 6,450, 5,200; 16,200, 11,000 |
+| Forge 1, 2, 5 | **240 Bronze Bars, 60 Normal Planks**; 348 Iron Bars, **60 Oak Planks**; 160 Iron Bars, 20 Rake Tines, **30 Rune Bars** | 9,000, 7,080; 15,440, 12,240; unchanged |
+| Workshop 1, 2 | **20 Bronze Bars, 250 Normal Planks**; **160 Oak Planks** | 8,100, 5,000; 6,800, 4,800 |
+| Library 5, Garden 5, Trophy 5 (held) | Yew Planks for Runewood | 16,800, 12,200; 23,200, 18,600; 12,350, 8,900 |
+| Cellar 5 | 20 Barrow Nails, **20 Goldenroot Tea, 30 Yew Planks** | 14,380, 9,450 |
+| Thicketwood Chest | 10 Bronze Bars, **30 Normal Planks** | 1,150, 790 |
+
+The gold is each rung's hours of wage and none moved, so no sink changed size. The materials' book is a company's own work.
+
+**The first day, walked again, on real data** (read off `start-kit.js`, `jobRecipes`, `shops.js`, `monsters.js` by `bandOfGoods`, the work at Level 1's 0.75 yield). The kit: 3,200 gold, 8 Turnip Seed, 10 Shrimp once an account, and 20 Cooked Shrimp, 50 Bronze Arrows and 10 Coarse Whetstones a hero.
+
+| # | Step | Holds and can reach (steps before only, plus the kit) | Real source | Doable |
+|---|---|---|---|---|
+| 0 | Hunt the Mill Cellar | The kit | `hunts.js mill_cellar`: Giant Rat (`bones`, `wheat`, `small_fang`), Slime (`slime_gel`, `lamp_jelly`), Hive Wasp (`silk_thread`) | Yes |
+| 1 | Sell all junk | Slime Gel, Small Fang, rat tails | The Shop's Sell tab: each row's kind is Junk (`bag-model kindOf`: a drop nothing spends) | Yes |
+| 2 | Take Tamsin's pay | 25 Giant Rats from step 0 | `tally-tasks cellar_giant_rats`: 4 Copper Ore or 1 Silk Thread, both spent by a house | Yes |
+| 3 | Plant turnips | 8 Turnip Seed, the Camp's 2 plots | `gathering.js CROPS.turnip` at Farming 1 | Yes |
+| 4 | Cook Shrimp | 10 Shrimp, the fee 113 a meal from 3,200 gold | `meal_b0`, 1 `shrimp` | Yes once lit |
+| 5 | Catch Shrimp | Nothing needed, band 0 | `fish_b0` | Yes once lit |
+| 6 | Chop Normal Logs, Mine Copper Ore | Nothing needed | `log_b0`, `ore_b0` | Yes once lit |
+| 7 | Buy the Hearthside Homestead | 20 Copper Ore and 30 Normal Logs from step 6 (or Tamsin's ore), 400 gold of the kit's 3,200 | `property.homestead`: 4.7 work-hours of one hero, inside one free day (8 h) | Yes once lit |
+| 8 | Saw Normal Planks, Smelt Bronze Bars | Logs and ore from step 6 | `shaft_b0`, `bar_b0` | Yes once lit |
+| 9 | Forge Bronze Arrowheads, Fletch Bronze Arrows | Bars and planks from step 8 | `arrowhead_b0`, `arrow_b0` | Yes once lit |
+| 10 | Grind Coarse Whetstones | Bars from step 8 | `honing_stone_b0`, 2 `bronze_bar` | Yes once lit |
+| 11 | Mine Rune Essence, Cut Blank Runes, Cut Chalked runes | Bones from step 0 | `rune_stone_b0`, `cut_stone_b0`, `rune_<family>_b0` | Yes once lit |
+| 12 | Press Turnip Juice | Turnips from step 3, or Pull Turnips | `drink_b0`, `grain_b0` | Yes once lit |
+| 13 | Hunt the Thicket at Level 5 | 0.6 hunted hours in | `hunts.js meadowbrook_thicket`: Wolf Pelts (Briarcoat Wolf, Old Grayjaw), Klappa's Klub (Gray Wolf Pup), the Graypelt Cloak (Gray Wolf) | Yes |
+| 14 | Save for the Fieldworth Farmstead | 25 Copper Ore and 40 Normal Planks (steps 6 and 8, 11.2 work-hours with the meals), 4 Wolf Pelts (step 13), 10 Cooked Shrimp (the kit or step 4), 25,000 gold (1.9 hours of wage at step 10) | `property.farmstead`: no record asked | Yes, its gold past the first day |
+| 15 | The first Kitchen, the Thicketwood Chest, then the Workshop and Forge | Bronze, shrimp and normal wood (steps 4 to 8): 30.5 work-hours for the Kitchen, about a planned free day of a company of four | `room.kitchen.1`, `thicketwood_chest`, `room.workshop.1`, `room.forge.1`: band 0 goods whole | Yes, its gold past the first day |
+
+No step needs a depth record, a bench or a good only the store makes. The walk found one thing more, ruled in call 5a: a crossbow Ranger's first paid arrow.
+
+**Guards.** `catalogue-coherence` 86 mutants (was 69: C12d four, C12a two, C11 two through the jobs' bands, C18 six, C19 three), `bands` 29 (one new), `hunt-core/drop-tables` (ranger-floor re-aimed: free Bronze under the gate, bought bolts at and over it, one new mutant). No ceiling, floor or allow-list was raised: `UNREACHABLE_CEILING` fell 68 to 64, `KNOWN_TWINS` lost a pair, the filler-name pins fell 15 to 13.
+
+**Re-ruled here:** 4.12's "a second good ... the raw fish no batch picks and no monster drops" (3: no REACHABLE monster), 4.13's fate row for the Graypelt coach step (4), 4.16's Great Hearth, Deep Cellar and Cask Room re-points (6: the Great Hearth's Cooked Swordfish and the Deep Cellar's Emberfruit Cordial are band 5, so Cooked Lobster and Goldenroot Tea; the Cask Room's Pumpkin Cider stands).
+
 ---
 
 ## 5. The supply and demand lifecycle

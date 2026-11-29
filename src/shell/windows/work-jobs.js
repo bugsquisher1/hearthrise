@@ -37,8 +37,8 @@ const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 export function jobsPaneHtml() {
   return '<div class="hw-jobs" hidden>'
     + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span>'
-    + '<button type="button" class="hh-tool" data-hs-act="tjob-collect">' + esc(t('work.job_collect')) + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="tjob-stop">' + esc(t('work.job_stop')) + '</button></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out or at the Hearth, or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul></div>';
@@ -50,7 +50,7 @@ export function jobsPaneHtml() {
 function rowHtml(g, r) {
   return '<li class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
-    + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { level: r.rLevel })) + '</small></span>'
+    + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }

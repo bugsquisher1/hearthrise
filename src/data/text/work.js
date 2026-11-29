@@ -43,18 +43,21 @@ export const WORK_TEXT = Object.freeze({
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
   skill_more: '+{count} more',
-  /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it */
-  row_level: 'Lv {level}',
+  /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it, named, so it never reads as the hero's own Level (play pass 11-28) */
+  row_level: 'Needs {skill} {level}',
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
-  job_now: '{name}: {count} · {left} left',
+  job_now: '{name}: makes {count} · Collect in {left}',
   job_due: '{name}: done',
   job_collect: 'Collect',
   job_stop: 'Stop',
+  /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
+  job_collect_tip: 'Ready when the job ends',
+  job_stop_tip: 'End the job early',
   job_start: 'Start',
-  job_quote: '{count} for {fee} · {hours}',
-  job_quote_free: '{count} · {hours}',
+  job_quote: 'Makes {count} for {fee} · {hours}',
+  job_quote_free: 'Makes {count} · {hours}',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */

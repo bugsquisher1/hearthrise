@@ -74,7 +74,19 @@ function watchOutside(doc) {
       if (host) host.dispatchEvent(new CustomEvent('hs-menu-shut', { detail: { id: box.getAttribute('data-hs-group-box'), focusBack } }));
     }
   };
-  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shut(false); }, true);
+  /* Shutting redraws the whole row, so it waits for the press to finish: a row rebuilt under a press sends its click to the row
+     itself, and the icon pressed (Work, Hunts) never opened (play pass 11-28: "the first click is often ignored"). */
+  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);
+  function shutAfterPress() {
+    if (!doc.querySelector('.hs-launch-group.is-menu')) return;
+    const view = doc.defaultView;
+    let done = false;
+    const go = () => { if (done) return; done = true; doc.removeEventListener('click', go); doc.removeEventListener('pointerup', later, true); doc.removeEventListener('pointercancel', go, true); shut(false); };
+    const later = () => view.setTimeout(go, 0);
+    doc.addEventListener('click', go);
+    doc.addEventListener('pointerup', later, true);
+    doc.addEventListener('pointercancel', go, true);
+  }
   doc.addEventListener('keydown', (e) => {
     const esc = e.key === 'Escape';
     if (!esc || !doc.querySelector('.hs-launch-group.is-menu')) return;

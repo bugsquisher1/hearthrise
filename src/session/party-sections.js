@@ -15,8 +15,11 @@
 //             { id, colors } or null: 2026-11-04-party-outfits.sql, read by hunt-sections.js memberOf)
 //           hold_seat: who holds the pack (Tyler 2026-10-22): a tank's seat (One tank holds) or null (Take turns),
 //             hunt_parties.hold_seat, set only by the leader's hr_party_hold_set (lane/c-hunt-screens-server)
-//           leave_together: THIS hero's own "Leave if anyone leaves the hunt or dies" (Tyler 2026-10-22),
-//             player_state.party_leave_together, set only by its own hr_party_leave_together_set (2026-12-18)
+//           leave_together: the party's ONE rule "If one comes home" (1089-party-rule.sql): its leader's line, the same on every
+//             seat (true: all come home; false: the rest hunt on), written by the leader's hr_party_leave_together_set or the
+//             company's "If one comes home" line
+//           invited: the names of the heroes this party has asked, each invite inside its hour (1089-party-rule.sql)
+//           members[].ended: { why, at } for a seat in town while the party hunts on, how its own hunt ended (1089-party-rule.sql)
 //   (a solo hunt is a party of one with id null: no party membership here)
 // What this lane asks the server for (CONFLICTS.md 2026-10-18 party UI; the
 // fixture is tests/fixtures/party-envelope.json):
@@ -46,6 +49,8 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : 'Adventurer');
 const weapon = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(WEAPON_ROLES, v) ? v : null);
+/* A seat's own end as the server says it (1089-party-rule.sql): an end reason's word and its instant, else null. */
+const endedOf = (e) => (isObj(e) && typeof e.why === 'string' && /^[a-z_]{1,32}$/.test(e.why) ? { why: e.why, at: typeof e.at === 'string' ? e.at : null } : null);
 
 function read(cs, key) {
   const v = cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
@@ -64,6 +69,8 @@ function seatOf(s) {
     away: s.away === true, seatMs: s.away === true && num(s.seat_ms) !== null && s.seat_ms >= 0 ? s.seat_ms : null,
     /* 2027-02-18-party-truth.sql: a hunting seat's stamina once the server says it is low (15 min or under), else null. */
     staminaLowMs: num(s.stamina_low_ms) !== null && s.stamina_low_ms >= 0 ? s.stamina_low_ms : null,
+    /* 1089-party-rule.sql: while the party hunts on, how this seat's own hunt ended (the rest are told) */
+    ended: s.hunting === true ? null : endedOf(s.ended),
   };
 }
 
@@ -84,9 +91,11 @@ export function partyMembershipOf(cs) {
     leaderName: (seats.find((s) => s.seat === seatNo(p.leader_seat)) || {}).name || null,
     /* WHO HOLDS THE PACK: the seat the leader picked to hold every lap, or null (the tanks take turns). */
     holdSeat: seatNo(p.hold_seat),
-    /* LEAVE TOGETHER (Tyler 2026-10-22): THIS hero's own "Leave if anyone leaves the hunt or dies"
-       (player_state.party_leave_together); null when the server did not say (the box stays off). */
+    /* THE PARTY'S ONE RULE (1089-party-rule.sql): its leader's line "If one comes home", the same on every seat (true: all come
+       home; false: the rest hunt on); null when the server did not say (the switch stays off). */
     leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,
+    /* who this party has asked and not heard from (names, oldest first); null when the server did not say */
+    invited: Array.isArray(p.invited) ? p.invited.slice(0, 8).filter((n) => typeof n === 'string' && n.trim()).map(name) : null,
     anyHunting: seats.some((s) => s.hunting),
     full: max !== null && seats.length >= max,
   };

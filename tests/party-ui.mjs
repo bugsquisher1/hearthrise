@@ -35,10 +35,11 @@
 //         shown (and after a reload), a refusal in words; every other seat read-only
 //   PR-7  ONE TANK HOLDS ON THE ROWS: "Holds every lap" / "Guards the party", a pick made mid-lap waits for
 //         the lap, a weak pick warns by name; the lines go in town and come back
-//   PR-8  LEAVE TOGETHER (Tyler 2026-10-22): the own row's box "Leave if anyone leaves the hunt or dies" from the
-//         server (no other row; none when the section does not say), ONE hr_party_leave_together_set (slot, yes/no,
-//         key), off in flight, the re-read and a reload show it, a refusal in words; the came-home lines name the
-//         member; in hunt -> a member leaves -> this ticked hero comes home -> start again, the box as set
+//   PR-8  THE PARTY'S ONE RULE (1089-party-rule.sql): "If one comes home", the leader's switch from the server (read-only
+//         on every other seat, who picks it named; none when the section does not say), ONE hr_party_leave_together_set
+//         (slot, yes/no, key), off in flight, every own seat re-read, a reload shows it, a refusal in words; under The rest
+//         hunt on a member's own end leaves this hero hunting, its row says how and the rest are told once; under All come
+//         home this hero comes home naming the member; start again, the rule as set; invites out are waited for (R-27)
 //   UI-1  the strip shows one tab per character with its name, what it is doing and its alert
 //         badge; a tab press shows that character and asks only IT one settle (never a full read, never another)
 //   UI-2  the alert lines show each alert once, survive a re-read without repeating, and go
@@ -143,6 +144,8 @@ async function load(base, gen = 0) {
     PD: await import(u('src/data/party.js')),
     FR: await import(u('src/shell/windows/friends.js')),
     PW: await import(u('src/data/party-words.js')),
+    PL: await import(u('src/shell/widgets/party-leave.js')),
+    PT: await import(u('src/render/player-text.js')),
   };
 }
 
@@ -737,90 +740,114 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
-  /* PR-8 LEAVE TOGETHER (Tyler 2026-10-22): the viewer's OWN row carries its hero's box "Leave if anyone leaves the
-     hunt or dies", checked as the SERVER says (the party section's leave_together); no other row shows one, and a
-     section that does not say shows none. A change puts the server's value straight back, sends ONE
-     hr_party_leave_together_set naming only the slot, the yes/no and a key, keeps the box off while it is in flight,
-     and the re-read envelope replaces it (and a reload shows it); a refusal reads in words and changes nothing; a
-     change to what the server holds sends nothing. Another own hero's row shows ITS box. Then the transition: in a
-     hunt, a member leaves, this ticked hero's hunt ends party_member_left naming that member ("Mira left the hunt, so
-     Tyler came home too."; a death: "Mira fell, ..."; the summary says the same), and the party starts again
-     together with the box still as set. */
+  /* PR-8 THE PARTY'S ONE RULE (1089-party-rule.sql; audit 2026-11-29 R-03): "If one comes home", the leader's line, the same on
+     every seat. The leader's board carries the switch "The rest hunt on | All come home" as the SERVER says (the party section's
+     leave_together); every other seat sees the same switch read-only and who picks it; a section that does not say shows none. A
+     press puts the server's pick straight back, sends ONE hr_party_leave_together_set naming only the slot, the yes/no and a key,
+     keeps the switch off while it is in flight, and re-reads every own seat of the party (the other seat shows the new rule; a
+     reload shows it); a refusal reads in words and changes nothing; a press on what the server holds, or on a seat that does not
+     lead, sends nothing. Then the transitions, on the fixture's hunting party: under "The rest hunt on" a member's own end leaves
+     this hero hunting and says so ONCE (its row reads how, "Mira: Left the hunt · Tyler hunts on alone"); under "All come home" it
+     ends this hero's hunt party_member_left naming that member; the party starts again with the rule as set. R-27: a party of one
+     with invites out reads who it waits for. */
   await t('PR-8', async () => {
     const srv = fakeServer();
-    srv.env[0].party = Object.assign(andyParty({ hunting: false }), { leave_together: true });
+    srv.env[0].party = Object.assign(andyParty({ hunting: false }), { leave_together: false });
     srv.env[1].party = Object.assign(andyParty({ hunting: false, self: 3 }), { leave_together: false });
     const base = srv.rpc;
     srv.rpc = async (name, args) => {
       if (name !== 'hr_party_leave_together_set') return base(name, args);
       srv.calls.push([name, args]);
       if (srv.reply.ok === false) return { ok: true, status: 200, body: clone(srv.reply) };
-      srv.env[args.p_slot].party.leave_together = args.p_on;
+      /* the leader's line is the party's: every seat's section reads it */
+      if (args.p_slot === 0) for (const e of Object.values(srv.env)) e.party.leave_together = args.p_on;
       return { ok: true, status: 200, body: { ok: true, leave_together: args.p_on } };
     };
     const acc = account(M, srv);
     const cs = (await acc.open(0)).session;
     if (!cs) return 'the fixture character did not open';
-    const COPY = M.PD.PARTY_COPY.leaveTogether;
-    if (COPY !== 'Leave if anyone leaves the hunt or dies') return 'the box reads ' + JSON.stringify(COPY);
-    const boxesOf = (dom, ctx) => {
+    const LABEL = M.PT.t('away.line_falls');
+    if (LABEL !== 'If one comes home' || M.PT.t('away.line_hunt_on') !== 'The rest hunt on' || M.PT.t('away.line_all_home') !== 'All come home') return 'the switch reads ' + LABEL;
+    /* the switch as shown: hidden "-", else the label, then each pick on (+) or off (.) and enabled (e) or not (x) */
+    const ruleOf = (dom, ctx) => {
       panelShown(M, dom, ctx);
-      return dom.el.querySelector('.hp-members').kids.map((r) => {
-        const l = r.querySelector('.hp-together');
-        const b = l.querySelector('input');
-        return r.querySelector('.hp-name').textContent + ':' + (l.hidden ? '-' : (b.checked ? 'on' : 'off') + (b.disabled ? '/off' : '')
-          + (l.querySelector('.hp-together-text').textContent === COPY ? '' : '/words?'));
-      }).join('|');
+      if (dom.el.querySelector('.hp-rule').hidden) return '-';
+      const b = (act) => { const x = dom.el.querySelector('[data-hs-act="' + act + '"]'); return (x.getAttribute('aria-pressed') === 'true' ? '+' : '.') + (x.disabled ? 'x' : 'e'); };
+      return dom.el.querySelector('.hp-rule-label').textContent + ':' + b('rule-hunt-on') + b('rule-all-home');
     };
     const dom = fakeDom();
     const ctx = { character: cs, account: acc, doc: dom.doc, glyphs: {} };
-    const ownBox = () => dom.el.querySelector('.hp-members').kids[0].querySelector('.hp-together').querySelector('input');
-    const change = async (want) => {
-      const box = ownBox();
-      box.checked = want;
-      M.PP.renderPartyPanel.act(ctx, dom.el, 'together', { type: 'change' }, box);
-      const shownNow = (box.checked ? 'on' : 'off') + (box.disabled ? '/off' : '');
-      for (let i = 0; i < 40 && dom.el.querySelector('.hp-msg').textContent === 'Saving…'; i++) await new Promise((res) => setTimeout(res, 5));
-      return shownNow;
+    const press = async (act) => {
+      M.PP.renderPartyPanel.act(ctx, dom.el, act, { type: 'click' }, dom.el.querySelector('[data-hs-act="' + act + '"]'));
+      const during = ruleOf(dom, ctx);
+      for (let i = 0; i < 40 && dom.el.querySelector('.hp-msg').textContent === M.PT.t('heroes.sending'); i++) await new Promise((res) => setTimeout(res, 5));
+      return during;
     };
-    let v = boxesOf(dom, ctx);
-    if (v !== 'Eddie:on|Hank:-|Apollo:-|Fremulon:-') return 'the rows read ' + v + ' (want the own row ticked from the server, no other row)';
-    /* untick: the server's value goes straight back, off while in flight, ONE intent */
+    let v = ruleOf(dom, ctx);
+    if (v !== LABEL + ':+e.e') return 'the leader reads ' + v + ' (want the server\'s The rest hunt on, both picks open)';
+    /* no member row carries a box of its own any more: one rule a party */
+    if (dom.el.querySelector('.hp-members').kids.some((r) => r.subs.has('.hp-together'))) return 'a member row still carries its own box';
+    /* All come home: the server's pick stays until the answer, off while in flight, ONE intent, both own seats re-read */
     srv.calls.length = 0;
-    const during = await change(false);
-    if (during !== 'on/off') return 'while the untick was in flight the box read ' + during + ' (want the server’s on, and off)';
+    const during = await press('rule-all-home');
+    if (during !== LABEL + ':+x.x') return 'while the press was in flight the switch read ' + during + ' (want the server\'s pick, off)';
     const sent = srv.calls.filter((c) => c[0] === 'hr_party_leave_together_set');
-    if (sent.length !== 1 || Object.keys(sent[0][1]).sort().join() !== 'p_idem,p_on,p_slot' || sent[0][1].p_on !== false || sent[0][1].p_slot !== 0) return 'the untick sent ' + JSON.stringify(sent);
-    if (!srv.calls.some((c) => c[0] === 'hr_load')) return 'the answer was not re-read';
-    v = boxesOf(dom, ctx);
-    if (v !== 'Eddie:off|Hank:-|Apollo:-|Fremulon:-') return 'after the answer the rows read ' + v;
-    /* a reload: a new session over the same server shows the box as set */
+    if (sent.length !== 1 || Object.keys(sent[0][1]).sort().join() !== 'p_idem,p_on,p_slot' || sent[0][1].p_on !== true || sent[0][1].p_slot !== 0) return 'the press sent ' + JSON.stringify(sent);
+    const loads = srv.calls.filter((c) => c[0] === 'hr_load').map((c) => c[1].p_slot).sort().join();
+    if (loads !== '0') return 'the answer re-read slots [' + loads + '], want the leader (the other own seat is not open yet)';
+    v = ruleOf(dom, ctx);
+    if (v !== LABEL + ':.e+e') return 'after the answer the leader reads ' + v;
+    /* the other own seat (Fremulon, seat 3) reads the same rule, read-only, and who picks it */
+    const other = (await acc.open(1)).session;
+    const dom3 = fakeDom();
+    const ctx3 = { character: other, account: acc, doc: dom3.doc, glyphs: {} };
+    const seen = ruleOf(dom3, ctx3);
+    if (seen !== M.PT.t('party.rule_read', { name: 'Eddie' }) + ':.x+x') return 'seat 3 reads ' + seen;
+    /* a press on a seat that does not lead sends nothing */
+    srv.calls.length = 0;
+    M.PP.renderPartyPanel.act(ctx3, dom3.el, 'rule-hunt-on', { type: 'click' }, dom3.el.querySelector('[data-hs-act="rule-hunt-on"]'));
+    await new Promise((res) => setTimeout(res, 10));
+    if (srv.calls.some((c) => c[0] === 'hr_party_leave_together_set')) return 'a seat that does not lead sent the rule';
+    /* with both seats open, the leader's press re-reads both */
+    srv.calls.length = 0;
+    await press('rule-hunt-on');
+    const both = srv.calls.filter((c) => c[0] === 'hr_load').map((c) => c[1].p_slot).sort().join();
+    if (both !== '0,1' || ruleOf(dom3, ctx3) !== M.PT.t('party.rule_read', { name: 'Eddie' }) + ':+x.x') return 'the press re-read [' + both + '] and seat 3 reads ' + ruleOf(dom3, ctx3);
+    /* a reload: a new session over the same server shows the rule as set */
     const acc2 = account(M, srv);
     const dom2 = fakeDom();
-    const reloaded = boxesOf(dom2, { character: (await acc2.open(0)).session, account: acc2, doc: dom2.doc, glyphs: {} });
-    if (reloaded !== 'Eddie:off|Hank:-|Apollo:-|Fremulon:-') return 'after a reload the rows read ' + reloaded;
+    const reloaded = ruleOf(dom2, { character: (await acc2.open(0)).session, account: acc2, doc: dom2.doc, glyphs: {} });
+    if (reloaded !== LABEL + ':+e.e') return 'after a reload the leader reads ' + reloaded;
     /* a refusal reads in words and changes nothing */
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'rate_limited' };
-    await change(true);
+    await press('rule-all-home');
     if (dom.el.querySelector('.hp-msg').textContent !== 'Too many changes, try again') return 'the refusal reads ' + JSON.stringify(dom.el.querySelector('.hp-msg').textContent);
-    v = boxesOf(dom, ctx);
-    if (srv.calls.some((c) => c[0] === 'hr_load') || v !== 'Eddie:off|Hank:-|Apollo:-|Fremulon:-') return 'a refusal changed the box: ' + v;
+    v = ruleOf(dom, ctx);
+    if (srv.calls.some((c) => c[0] === 'hr_load') || v !== LABEL + ':+e.e') return 'a refusal changed the switch: ' + v;
     srv.reply = { ok: true };
-    /* a change to what the server already holds sends nothing */
+    /* a press on what the server already holds sends nothing */
     srv.calls.length = 0;
-    await change(false);
-    if (srv.calls.length) return 'a change to the server’s own value sent ' + JSON.stringify(srv.calls.map((c) => c[0]));
-    /* another own hero (seat 3) sees ITS box on ITS row, and nobody else's */
-    const other = (await acc.open(1)).session;
-    const dom3 = fakeDom();
-    const seen = boxesOf(dom3, { character: other, account: acc, doc: dom3.doc, glyphs: {} });
-    if (seen !== 'Eddie:-|Hank:-|Apollo:-|Fremulon:off') return 'seat 3’s own character reads ' + seen;
-    /* a section that does not carry the box shows none (never a default of the client's) */
+    await press('rule-hunt-on');
+    if (srv.calls.length) return 'a press on the server\'s own pick sent ' + JSON.stringify(srv.calls.map((c) => c[0]));
+    /* a section that does not carry the rule shows no switch (never a default of the client's) */
     const silent = andyParty({ hunting: false });
     const dom4 = fakeDom();
-    const quiet = boxesOf(dom4, { character: { read: (k) => (k === 'party' ? silent : undefined) }, account: null, doc: dom4.doc, glyphs: {} });
-    if (quiet !== 'Eddie:-|Hank:-|Apollo:-|Fremulon:-') return 'a section with no box reads ' + quiet;
+    const quiet = ruleOf(dom4, { character: { read: (k) => (k === 'party' ? silent : undefined) }, account: null, doc: dom4.doc, glyphs: {} });
+    if (quiet !== '-') return 'a section with no rule reads ' + quiet;
+    /* R-27: a party of one with invites out waits for them, by name; a party of two names them after the leader's step */
+    const one = Object.assign(andyParty({ hunting: false }), { invited: ['Corin', 'Dalla', 'Edrin'] });
+    one.members = one.members.slice(0, 1);
+    const pOne = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? one : undefined) });
+    const stepOne = M.PRO.nextStep(pOne, { anyHunting: false, isLeader: true, members: pOne.seats, leaderSeat: 0 });
+    if (stepOne !== 'Invited: Corin, Dalla and Edrin · Waiting for an answer') return 'a party of one with invites out reads ' + JSON.stringify(stepOne);
+    const two = Object.assign(andyParty({ hunting: false }), { invited: ['Edrin'] });
+    const pTwo = M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? two : undefined) });
+    const stepTwo = M.PRO.nextStep(pTwo, { anyHunting: false, isLeader: true, members: pTwo.seats, leaderSeat: 0 });
+    if (stepTwo !== 'Leader: pick a hunt, then Enter with party · Invited: Edrin') return 'a party with an invite out reads ' + JSON.stringify(stepTwo);
+    const none = M.PRO.nextStep(M.PS.partyMembershipOf({ read: (k) => (k === 'party' ? Object.assign(andyParty({ hunting: false }), { invited: [] }) : undefined) }),
+      { anyHunting: false, isLeader: true, members: [{ seat: 0 }], leaderSeat: 0 });
+    if (none !== 'Party of one: invite a player or pick a hunt') return 'a party of one with no invite out reads ' + JSON.stringify(none);
     /* the came-home words */
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');
@@ -830,30 +857,48 @@ async function pureRules(M, base) {
     }
     const sum = [M.SM.endWords('party_member_left', false, 'Mira', 'Tyler'), M.SM.endWords('party_member_died', false, 'Mira', 'Tyler')];
     if (sum[0] !== left || sum[1] !== fell) return 'the summary says ' + JSON.stringify(sum);
-    /* THE TRANSITION, on the fixture's hunting party (Tyler seat 0, Mira seat 1), the box ticked again */
+    /* THE TRANSITION, THE REST HUNT ON, on the fixture's hunting party (Tyler seat 0 leads, Mira seat 1) */
     const tsrv = fakeServer();
-    tsrv.env[0].party.leave_together = true;
+    tsrv.env[0].party.leave_together = false;
     const tacc = account(M, tsrv);
     const centre = M.AL.createAlertCenter(tacc);
     const tcs = (await tacc.open(0)).session;
     const tdom = fakeDom();
     const tctx = { character: tcs, account: tacc, doc: tdom.doc, glyphs: {} };
-    const tboxes = () => { M.PP.renderPartyPanel.patch(tdom.el, tctx); const k = tdom.el.querySelector('.hp-members').kids; return k.map((r) => r.querySelector('.hp-together').hidden ? '-' : (r.querySelector('.hp-together').querySelector('input').checked ? 'on' : 'off')).join(); };
-    if (tboxes() !== 'on,-') return 'in the hunt the rows read ' + tboxes();
-    /* Mira leaves: the server ends Tyler's hunt party_member_left, naming her */
+    const states = () => { M.PP.renderPartyPanel.patch(tdom.el, tctx); return tdom.el.querySelector('.hp-members').kids.map((r) => r.querySelector('.hp-name').textContent + ':' + r.querySelector('.hp-state').textContent).join('|'); };
+    const partyLines = () => centre.list().filter((a) => a.kind === 'party').map((a) => a.text);
+    if (ruleOf(tdom, tctx) !== LABEL + ':+e.e' || partyLines().length) return 'in the hunt the leader reads ' + ruleOf(tdom, tctx) + ' with lines ' + JSON.stringify(partyLines());
+    /* Mira leaves: the server keeps Tyler hunting and says how her own hunt ended */
+    const AT = '2026-10-17T12:30:00Z';
+    const ended = (why) => tsrv.env[0].party.members.map((m) => (m.seat === 1 ? Object.assign({}, m, { hunting: false, unit: null, ended: { why, at: AT } }) : m));
+    tsrv.env[0].party.members = ended('left');
+    await tcs.load();
+    if (M.HS.huntOf(tcs).ended) return 'CONTROL: under The rest hunt on the fixture ended Tyler\'s hunt';
+    if (!states().endsWith('|Mira:Left the hunt')) return 'the board reads ' + states() + ' (want Mira: Left the hunt)';
+    if (JSON.stringify(partyLines()) !== JSON.stringify(['Mira: Left the hunt · Tyler hunts on alone'])) return 'the rest were told ' + JSON.stringify(partyLines());
+    await tcs.load();
+    if (partyLines().length !== 1) return 'a re-read told the rest again: ' + JSON.stringify(partyLines());
+    /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Out of supplies') {
+      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
+    }
+    /* THE TRANSITION, ALL COME HOME: Mira leaves, the server ends Tyler's hunt party_member_left, naming her */
+    tsrv.env[0].party.leave_together = true;
+    tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members);
+    await tcs.load();
     tsrv.env[0].hunt.ended = true;
-    tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Mira', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' });
+    tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Mira', ended_at: AT, phase: 'ended' });
     tsrv.env[0].party.members = tsrv.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
     await tcs.load();
     const line = centre.list().find((a) => a.session === tsrv.env[0].hunt.session_id && a.kind === 'ended');
     if (!line || line.text !== 'Party ended · Mira left the hunt') return 'the way home reads ' + JSON.stringify(centre.list().map((a) => [a.kind, a.text]));
-    if (M.SM.endedSessionOf(tcs) === null || M.SM.endedSessionOf(tcs).by !== 'Mira') return 'the summary’s session names ' + JSON.stringify(M.SM.endedSessionOf(tcs) && M.SM.endedSessionOf(tcs).by);
-    if (tboxes() !== 'on,-') return 'back in town the rows read ' + tboxes() + ' (the party stays, the box as set)';
-    /* the party starts again together: a new hunt, every seat hunting, the box still as set */
+    if (M.SM.endedSessionOf(tcs) === null || M.SM.endedSessionOf(tcs).by !== 'Mira') return 'the summary\'s session names ' + JSON.stringify(M.SM.endedSessionOf(tcs) && M.SM.endedSessionOf(tcs).by);
+    if (ruleOf(tdom, tctx) !== LABEL + ':.e+e' || !/Mira:In town$/.test(states())) return 'back in town the board reads ' + ruleOf(tdom, tctx) + ' / ' + states();
+    /* the party starts again together: a new hunt, every seat hunting, the rule still as set */
     tsrv.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa' });
     tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members);
     await tcs.load();
-    return tboxes() === 'on,-' || 'after starting again the rows read ' + tboxes();
+    return ruleOf(tdom, tctx) === LABEL + ':.e+e' || 'after starting again the leader reads ' + ruleOf(tdom, tctx);
   });
 
   /* PR-CLASS (Tyler 2026-10-31; designer's words 2026-11-02, re-said in Tyler's voice 2026-11-11): the Your party tab's line states the measured answer
@@ -1270,19 +1315,20 @@ async function pageRules(overrides, shots) {
       if (reads.length > 2 || reads.some((c) => c.name !== 'hr-accrue' || (c.body.p_slot ?? c.body.slot) !== 0))
         fails.push('UI-1 [' + tag + '] a switch re-read ' + reads.map((c) => c.name + ':' + (c.body.p_slot ?? c.body.slot)).join(', '));
       if (!(await page.evaluate((uid) => !!window.__hub.channels['hr:' + uid + ':1'], UID))) fails.push('UI-1 [' + tag + '] the switch left character 1’s channel');
-      /* PR-8 [page]: on the party panel the viewer's own row carries the server's ticked box in words of at least
-         12 px, inside its row (the phone board too); the partner's row shows none. */
+      /* PR-8 [page]: the party panel carries the party's ONE rule under the roster, as the server says (the fixture: All come
+         home), for the leader to change, in words of at least 12 px inside the panel (the phone board too); no row carries a box. */
       await wait(page, () => document.querySelectorAll('.hp-party .hp-m').length === 2, null, 3000);
-      const together = await page.evaluate(() => Array.from(document.querySelectorAll('.hp-party .hp-m')).map((r) => {
-        const l = r.querySelector('.hp-together'); const box = l && l.querySelector('input');
-        const lr = l && l.getBoundingClientRect(); const rr = r.getBoundingClientRect();
-        return { name: r.querySelector('.hp-name').textContent, shown: !!l && !l.hidden && lr.width > 0 && lr.height > 0, checked: !!box && box.checked,
-          off: !!box && box.disabled, text: l ? l.textContent : '', px: l ? parseFloat(getComputedStyle(l).fontSize) : 0,
-          inside: !!lr && lr.left >= rr.left - 0.5 && lr.right <= rr.right + 0.5 };
-      }));
-      const own = together.find((x) => x.name === 'Tyler'); const mate = together.find((x) => x.name === 'Mira');
-      if (!own || !own.shown || !own.checked || own.off || own.text !== 'Leave if anyone leaves the hunt or dies' || !(own.px >= 12) || !own.inside || !mate || mate.shown) {
-        fails.push('PR-8 [' + tag + '] the party panel’s boxes read ' + JSON.stringify(together));
+      const rule = await page.evaluate(() => {
+        const box = document.querySelector('.hp-party .hp-rule'); const panel = document.querySelector('.hp-party');
+        const br = box && box.getBoundingClientRect(); const pr = panel.getBoundingClientRect();
+        const pick = (act) => { const b = box && box.querySelector('[data-hs-act="' + act + '"]'); return b ? (b.getAttribute('aria-pressed') === 'true' ? 'on' : 'off') + (b.disabled ? '/x' : '') : '?'; };
+        return { shown: !!box && !box.hidden && br.width > 0 && br.height > 0, label: box ? box.querySelector('.hp-rule-label').textContent : '',
+          px: box ? Math.min(...Array.from(box.querySelectorAll('p, button')).map((x) => parseFloat(getComputedStyle(x).fontSize))) : 0,
+          inside: !!br && br.left >= pr.left - 0.5 && br.right <= pr.right + 0.5, picks: pick('rule-hunt-on') + ',' + pick('rule-all-home'),
+          rowBoxes: document.querySelectorAll('.hp-party .hp-m .hp-together').length };
+      });
+      if (!rule.shown || rule.label !== 'If one comes home' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
+        fails.push('PR-8 [' + tag + '] the party panel’s rule reads ' + JSON.stringify(rule));
       }
       await shot('party-panel');
       /* UI-2: each alert once; a re-read does not repeat them; dismiss removes one. */
@@ -1573,13 +1619,18 @@ const PURE_MUTANTS = [
   ['a pick made mid-lap reads as in force', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: runs + lap }'],
   ['a weak pick raises no warning', 'src/shell/widgets/party-hold.js', '    if (own && underHoldFloor(own, known)) warn =', '    if (false) warn ='],
   ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', !r.anyHunting);", "  prop(expand, 'hidden', false);"],
-  /* PR-8 LEAVE TOGETHER (Tyler 2026-10-22) */
-  ['the box shows on every row (Tyler 2026-10-22)', 'src/shell/widgets/party-leave.js', "  const own = r.inParty && m.seat === r.selfSeat && typeof r.together === 'boolean';", "  const own = r.inParty && typeof r.together === 'boolean';"],
-  ['the box stays on while in flight', 'src/shell/widgets/party-leave.js', "  prop(box, 'disabled', !own || pending);", "  prop(box, 'disabled', !own);"],
-  ['a change to what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === r.together || sc.pending) return true;', ' || sc.pending) return true;'],
-  ['the box set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
-  ['the box set re-reads nobody', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), []));'],
-  ['a section with no box reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
+  /* PR-8 THE PARTY'S ONE RULE (1089-party-rule.sql) */
+  ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
+  ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
+  ['a press on what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === v.together || sc.pending) return true;', ' || sc.pending) return true;'],
+  ['a seat that does not lead reads the switch as its own', 'src/shell/widgets/party-leave.js', "  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });", "  const label = t('away.line_falls');"],
+  ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
+  ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
+  ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
+  ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why);\n', ''],
+  ['the rest are never told a seat came home', 'src/shell/alerts.js', '      if (s.seat === p.me || !s.ended) continue;', '      if (true) continue;'],
+  ['the last hero hunting is told the rest hunt on', 'src/shell/alerts.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });", "text: t('party.seat_end_rest', vars) });"],
+  ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', 'return cameHomeWords(reason, by, why, hero);', 'return cameHomeWords(reason, by, null, hero);'],

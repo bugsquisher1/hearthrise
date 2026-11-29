@@ -26,4 +26,19 @@ export const PARTY_TEXT = Object.freeze({
   /* An invite by name refused `already_in_party`: the server says it of the hero invited, never of the one inviting
      (hr_party_seat_own; audit 2026-11-15 F16 read "You are already in a party" to a hero in none). A label (Tyler 2026-11-14). */
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
+  /* THE PARTY'S ONE RULE (1089-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
+     and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
+  rule_read: 'If one comes home, {name} picks',
+  rule_tip: 'When a hero leaves, dies or runs out of stamina or supplies',
+  /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
+  seat_left: 'Left the hunt',
+  seat_died: 'Died',
+  seat_stamina: 'Out of stamina',
+  seat_supplies: 'Out of supplies',
+  seat_home: 'Back in town',
+  seat_end_rest: '{member}: {why} · The rest hunt on',
+  seat_end_alone: '{member}: {why} · {name} hunts on alone',
+  /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
+  invited_wait: 'Invited: {names} · Waiting for an answer',
+  invited_more: 'Leader: pick a hunt, then Enter with party · Invited: {names}',
 });

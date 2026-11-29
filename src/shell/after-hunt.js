@@ -53,8 +53,8 @@ const SAME_MS = 1000;
 /* An idle pointer is stamped when the settle ends the hunt; one stamped later than this means the player moved it since. */
 const MOVED_AFTER_MS = 10 * 60 * 1000;
 
-/* The one next thing per end reason. A PARTY END the hero's own box chose (Leave if anyone leaves the hunt or dies, Tyler 2026-10-22,
-   on by default) names that box: the gathering tip under it was stale advice (post-140 audit C1). Every other automatic end (a death, a
+/* The one next thing per end reason. A PARTY END the party's rule chose (1089-party-rule.sql: the leader's "If one comes home") names
+   that switch: the gathering tip under it was stale advice (post-140 audit C1). Every other automatic end (a death, a
    stop rule ...) points at the hunt page's When the hunt ends, which picks the job or the yard the server goes on to (Tyler 2026-11-15). */
 const NEXT = Object.freeze({ hours: 'away.next_longer', heals_out: 'away.next_food', ammo_out: 'away.next_ammo', runes_out: 'away.next_runes', gold_out: 'away.next_gold',
   stamina: 'away.next_stamina', party_member_left: 'away.next_party', party_member_died: 'away.next_party',

@@ -170,6 +170,10 @@ const RATS_WORDS = Object.freeze({ label: RATS.label, count: RATS.count, ground:
 const UNDER_THICKET = { kind: 'level_at', at: 1, below: HUNT_INDEX[THICKET].band[0] };
 /* "Out to the brook" as a hero who never took her rats reads it (played 2026-11-10: Level 5 at 15 min 45 s of one unbroken first hunt). */
 const BROOK = t('coach.brook', RATS_WORDS);
+/* THE CELLAR'S REAL END (hunt-grounds.js endsAtLevel, audit 2026-11-29 R-01): the second trip says when the hunt ends, never that a night away is
+   safe, since the Cellar ends itself minutes after that close. A Cellar with no end says the first trip's words, which hold either way. */
+const CELLAR_END = (Object.values(HUNT_GROUNDS).find((g) => g.hunt === CELLAR) || {}).endsAtLevel;
+const ENDS = Number.isInteger(CELLAR_END) ? t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[THICKET].name }) : BROOK;
 /* A second hero skips the knowledge cards once another hero on the account is past this Level (the designer's rule:
    it has lived through the first hour; the cards that set THIS hero's own state still show). */
 export const KNOWN_LEVEL = 5;
@@ -377,7 +381,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     t('coach.plant_land'),
     'farm', orGotIt({ kind: 'planted', crop: 'turnip' }), { gotIt: true, when: [IN_TOWN, LESSON], ring: { crop: 'turnip' }, inWindow: t('coach.plant_land_in') }),
   /* PAID, AND BACK DOWN: after "Wear what you found" and the Hearth (reactive, above), and ahead of the hunt's own lessons, which wait for the hunt.
-     The invitation to close the game, at the minute the designer would have quit. */
+     The second trip, at the minute the designer would have quit. */
   step('back_down', t('coach.back_down_title', RATS_WORDS), t('coach.back_down', RATS_WORDS),
     'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }],
       inWindow: t('coach.back_down_in', RATS_WORDS) }),
@@ -945,7 +949,7 @@ export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a M
    A builder fills its coach.js row from the facts (the slot, the item, the rune), rings what it names, and answers null when it cannot be stated truly. */
 const SAY = Object.freeze({
   /* THE SECOND TRIP (back from Tamsin's pay): the invitation leads. */
-  earn_the_thicket: (f) => ({ text: FACTS.tally_paid_for({ task: RATS.id }, f) === true ? t('coach.keep_hunting', RATS_WORDS) : BROOK }),
+  earn_the_thicket: (f) => ({ text: FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK }),
   /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" stood beside a tally reading 200/200): once her
      task's row says done, the card says what is left to do. Read from each envelope's tally, like her rats' card (tamsin_owes). */
   tamsin_pays: (f) => ({ text: FACTS.tally_counted({ task: WOLVES.id }, f) === true ? t(f.huntId ? 'coach.count_done' : 'coach.count_done_town', { gold: WOLVES.gold }) : WOLVES_WAIT }),

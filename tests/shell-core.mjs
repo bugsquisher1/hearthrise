@@ -82,7 +82,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, PARTY_COPY, SHELL_CSS } = mods;
+  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -1192,12 +1192,13 @@ async function runTests(mods) {
       PT.t('away.next_gather'), 'a death keeps the When the hunt ends line');
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
-  /* R3p (post-140 audit C1): a party end the hero's own box chose (Leave if anyone leaves the hunt or dies, Tyler 2026-10-22, on by default)
-     fell to the gathering tip, stale advice under a party end. It names the box, on the end card and the away card alike. */
-  t('R3p a party end names the Leave box, never the gathering tip', () => {
+  /* R3p (post-140 audit C1): a party end the party's rule chose (1089-party-rule.sql: the leader's "If one comes home") fell to the
+     gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
+     the away card alike. */
+  t('R3p a party end names the party rule, never the gathering tip', () => {
     const BOX = PT.t('away.next_party');
-    /* the box by the party panel's own label, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
-    ok(BOX.includes(PARTY_COPY.leaveTogether), 'the line names the box as the party panel labels it: ' + BOX);
+    /* the switch by its own label and pick, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
+    ok(BOX.includes(PT.t('away.line_falls')) && BOX.includes(PT.t('away.line_hunt_on')), 'the line names the switch as the party board labels it: ' + BOX);
     for (const reason of ['party_member_left', 'party_member_died']) {
       eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason), 's-1'), BOX, 'the end card after ' + reason);
       const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason)) || {}).text || '';
@@ -1769,7 +1770,6 @@ async function load(base) {
     SW: (await import(u('src/data/shell-windows.js'))).SHELL_WINDOWS,
     /* the words themselves are the text home's (src/data/text/), read here, never pasted; the party panel's own label for R3p */
     PT: await import(u('src/render/player-text.js')),
-    PARTY_COPY: (await import(u('src/data/party.js'))).PARTY_COPY,
   };
 }
 
@@ -1914,7 +1914,7 @@ const MUTANTS = [
   /* R3m (post-140 audit C9): the reserve line claims no cause */
   { test: 'R3m', file: 'src/data/text/summary.js', from: "· Supplies {spent} · Coins {coins}'", to: "· Supplies {spent} · Coins {coins}, so your gold fell to your {floor} reserve'" },
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
-  { test: 'R3p', file: 'src/data/text/away.js', from: "uncheck Leave if anyone leaves the hunt or dies'", to: "uncheck Leave if anyone leaves'" },
+  { test: 'R3p', file: 'src/data/text/away.js', from: "Party → If one comes home → The rest hunt on'", to: "Party → Leave if anyone leaves'" },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'Tip: set When the hunt ends", to: "next_gather: 'Tip: set After the hunt" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',

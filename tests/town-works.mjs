@@ -259,10 +259,10 @@ const ARMS = {
       if (r.stage_at.map(Number).join() !== d.stages.map((s) => s.at).join()) out.push(`${r.project_id}: stages ${r.stage_at}`);
       if (JSON.stringify(r.stage_lines) !== JSON.stringify(d.stages.map((s) => s.line))) out.push(`${r.project_id}: lines ${r.stage_lines}`);
     }
-    /* the numbers Tyler approved, read from the row: 100 to 25,000 a day (2026-11-04), and the goal sized to the server, 20,000 a weekly
+    /* the numbers Tyler approved, read from the row: 100 to 78,000 a day (the designer, lane/a29-sinks 2026-11-29: 6 hours of wage, about 40% of a four-hero account's Level 10-20 net day), and the goal sized to the server, 20,000 a weekly
        active account and 250,000 at least (2026-11-20, balance call 24-7) */
     const w = X.TWD.TOWN_WORKS.weighhouse;
-    if (w.perDay !== 25000 || w.minGift !== 100 || w.stages.at(-1).at !== 250000 || w.perActive !== 20000) out.push('the Weighhouse no longer asks 100 to 25,000 a day of 20,000 a weekly active account, 250,000 at least');
+    if (w.perDay !== 78000 || w.minGift !== 100 || w.stages.at(-1).at !== 250000 || w.perActive !== 20000) out.push('the Weighhouse no longer asks 100 to 78,000 a day of 20,000 a weekly active account, 250,000 at least');
     /* EVERY STAGE IS ONE FRAME: the swap must not jump, and it must block the same tiles */
     for (const [id, d] of Object.entries(X.TWD.TOWN_WORKS)) {
       const base = X.book.sprites[d.stages[0].art];

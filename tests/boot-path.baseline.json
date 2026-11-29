@@ -212,6 +212,12 @@
         "gzipBytes": 138091,
         "on": "2026-11-29",
         "why": "audit 2026-11-29 fixes on the boot path: coach job cards (R-02), Hunts window Rejoin/party words (R-09/R-12), shop seed needs (R-14), away card (R-01); ~0.1-0.4 KB gzip"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138092,
+        "on": "2026-11-29",
+        "why": "merge of lane/a29-econ: Party panel's depth-bonus line replaces the class line; sign-in under 0.1 KB"
       }
     ],
     "town": [

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "2e2d3f5174552ea1",
+ "authored": "93100b10317b7e6a",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 740,
-  "typed": 16905,
-  "files": 259,
-  "lever": 306,
-  "notLever": 434,
+  "bindings": 717,
+  "typed": 16846,
+  "files": 254,
+  "lever": 300,
+  "notLever": 417,
   "unclaimed": 0
  },
  "problems": [],
@@ -5323,14 +5323,13 @@
      }
     ],
     "mentions": [
-     "tests/goal-counters.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5395,14 +5394,13 @@
      }
     ],
     "mentions": [
-     "tests/goal-counters.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5462,14 +5460,13 @@
      }
     ],
     "mentions": [
-     "tests/goal-counters.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5535,14 +5532,13 @@
      }
     ],
     "mentions": [
-     "tests/goal-counters.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6257,10 +6253,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6643,10 +6639,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7884,15 +7880,15 @@
     ],
     "mentions": [
      "tests/accrual-engine.mjs",
-     "tests/activity-intent.mjs",
      "tests/activity-seam.mjs",
-     "tests/artisan-accrual.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call.mjs",
      "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/cadence-recovery-floor.mjs",
+     "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 25,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7952,15 +7948,15 @@
     ],
     "mentions": [
      "tests/accrual-engine.mjs",
-     "tests/activity-intent.mjs",
      "tests/activity-seam.mjs",
-     "tests/artisan-accrual.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call.mjs",
      "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/cadence-recovery-floor.mjs",
+     "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 25,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8406,15 +8402,15 @@
     ],
     "mentions": [
      "tests/accrual-engine.mjs",
-     "tests/activity-intent.mjs",
      "tests/activity-seam.mjs",
-     "tests/artisan-accrual.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call.mjs",
      "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/cadence-recovery-floor.mjs",
+     "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 25,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9312,15 +9308,15 @@
     ],
     "mentions": [
      "tests/accrual-engine.mjs",
-     "tests/activity-intent.mjs",
      "tests/activity-seam.mjs",
-     "tests/artisan-accrual.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call.mjs",
      "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/cadence-recovery-floor.mjs",
+     "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 25,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9770,10 +9766,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9840,10 +9836,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9954,10 +9950,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10073,10 +10069,10 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/art-palette.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/balance-calibration.mjs"
+     "tests/balance-calibration.mjs",
+     "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 110,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10884,10 +10880,9 @@
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-core/talents.mjs",
-     "tests/special-attributes.mjs",
-     "tests/world-tick-parity.mjs"
+     "tests/special-attributes.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 6,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11040,7 +11035,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11138,7 +11133,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12735,15 +12730,15 @@
     ],
     "mentions": [
      "tests/account-wallet.mjs",
-     "tests/accrual-engine.mjs",
-     "tests/activity-intent.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/artisan-accrual.mjs",
      "tests/carry-on.mjs",
-     "tests/client-intent-surface.mjs"
+     "tests/client-intent-surface.mjs",
+     "tests/client-state-retired-fields.mjs",
+     "tests/core-purity.mjs",
+     "tests/gear-steps.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13304,7 +13299,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13885,13 +13880,13 @@
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 308,
+     "line": 276,
      "text": "export const VENDOR_RAW_RATE = 0.20;",
      "binding": "VENDOR_RAW_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 325,
+     "line": 293,
      "text": "export const SHOP_BUYBACK_RATE = 0.5;",
      "binding": "SHOP_BUYBACK_RATE"
     }
@@ -15747,16 +15742,16 @@
      }
     ],
     "mentions": [
+     "tests/_mutant-verdict.mjs",
      "tests/artisan-progress-model.mjs",
      "tests/buff-queue.mjs",
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
      "tests/perk-channel.mjs",
      "tests/room-identity-perks.mjs",
-     "tests/room-purpose.mjs",
-     "tests/wage-prices.mjs"
+     "tests/room-purpose.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16041,15 +16036,9 @@
      "line": 40,
      "text": "export const MIN_ACTION_MS = 500;",
      "binding": "MIN_ACTION_MS"
-    },
-    {
-     "file": "src/core/artisan.js",
-     "line": 36,
-     "text": "export const BURN_BASE = 0.25;              // burn chance at the recipe's req level",
-     "binding": "BURN_BASE"
     }
    ],
-   "definition": "every node's and recipe's time, XP, level and output; a speed bonus never past x0.7 time, never under 0.5 s; a burn chance 25% at the recipe's level, -1 point a level; tools +2% XP and double a tier; farm plots in milli-hours of wage(1), 510..100,000 gold",
+   "definition": "every node's and recipe's time, XP, level and output; a speed bonus never past x0.7 time, never under 0.5 s; a Hearth fuel action 3 s unless its row says otherwise; tools +2% XP and double a tier; farm plots in milli-hours of wage(1), 510..100,000 gold",
    "range": "whole and permille",
    "touches": "materials and crafted supplies an hour, town skill Levels, the farm",
    "outcomes": [],
@@ -16066,14 +16055,11 @@
    "tests": {
     "asserts": [],
     "mentions": [
-     "tests/artisan-accrual.mjs",
-     "tests/artisan-progress-model.mjs",
      "tests/core-purity.mjs",
      "tests/delta-transport.mjs",
-     "tests/goal-counters.mjs",
-     "tests/perk-channel.mjs"
+     "tests/goal-counters.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16089,17 +16075,13 @@
      "src/data/drinks.js#DRINK_ITEMS",
      "src/data/stonecraft.js#RUNE_VALUE",
      "src/data/library2-items.js#SUPPLY_CHAINS",
-     "src/core/artisan.js#BURN_PER_LEVEL_RELIEF",
-     "src/core/artisan.js#BURN_XP_SHARE",
-     "src/core/artisan.js#KITCHEN_NO_BURN",
      "src/core/pacing.js#actionIntervalMs",
      "src/core/tools.js#toolXpB",
      "src/core/tools.js#toolDouble",
      "src/core/farm.js#PLOT_TIER_PRICES",
      "src/core/farm.js#REGROW_LIMITS",
      "src/core/farm.js#WATER_WINDOW_MS",
-     "src/core/artisan-sim.js#artisanIntervalMs",
-     "src/core/skill-sim.js#gatherIntervalMs"
+     "src/core/artisan-sim.js#fuelIntervalMs"
     ]
    },
    "flags": [],
@@ -16118,13 +16100,7 @@
     },
     {
      "file": "src/data/jewelry.js",
-     "line": 101,
-     "text": "export const ROLL_ODDS = Object.freeze({",
-     "binding": "ROLL_ODDS"
-    },
-    {
-     "file": "src/data/jewelry.js",
-     "line": 139,
+     "line": 100,
      "text": "export const HALLMARK_DAY_LIMIT = 10;",
      "binding": "HALLMARK_DAY_LIMIT"
     }
@@ -16301,13 +16277,15 @@
     "asserts": [],
     "mentions": [
      "tests/activity-intent.mjs",
+     "tests/activity-seam.mjs",
+     "tests/artisan-accrual.mjs",
      "tests/flame-rules.mjs",
      "tests/flame-settle-db.mjs",
      "tests/ground-pack.mjs",
      "tests/hearth-fuel-rate.mjs",
      "tests/inner-flame.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 8,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16784,10 +16762,6 @@
    "why": "a percent formatter"
   },
   {
-   "at": "src/data/jewelry.js#ODDS_SCALE",
-   "why": "the odds unit (a 10,000)"
-  },
-  {
    "at": "src/data/armour-weights.js#pct",
    "why": "a percent formatter"
   },
@@ -17124,10 +17098,6 @@
    "why": "float epsilon"
   },
   {
-   "at": "src/core/tools.js#advanceToolCarry",
-   "why": "float epsilon"
-  },
-  {
    "at": "src/core/progression.js#XP_FRAC_SCALE",
    "why": "XP carry precision"
   },
@@ -17164,10 +17134,6 @@
    "why": "the capped table's top (99): its shape"
   },
   {
-   "at": "src/core/hearthfind.js#actionsPerHour",
-   "why": "an hour in ms"
-  },
-  {
    "at": "src/core/farm.js#growthHours",
    "why": "an hour in ms"
   },
@@ -17184,20 +17150,16 @@
    "why": "base ten: a list price is the wage price to two significant figures"
   },
   {
-   "at": "src/core/skill-sim.js#MAX_SLICES",
-   "why": "a simulation budget"
-  },
-  {
-   "at": "src/core/skill-sim.js#emptySummary",
-   "why": "a summary shape"
-  },
-  {
    "at": "src/core/artisan-sim.js#emptySummary",
    "why": "a summary shape"
   },
   {
-   "at": "src/core/artisan-sim.js#simulateArtisanSpan",
-   "why": "a simulation budget"
+   "at": "src/core/artisan-sim.js#simulateFuelSpan",
+   "why": "an hour in ms"
+  },
+  {
+   "at": "src/core/artisan-sim.js#MAX_SLICES",
+   "why": "a simulation budget (slice splitting cap, never a rate)"
   },
   {
    "at": "supabase/functions/hr-accrue/**",
@@ -18125,30 +18087,6 @@
    "typed": 1,
    "bindings": 1
   },
-  "src/core/artisan.js#BURN_PER_LEVEL_RELIEF": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 1,
-   "bindings": 1
-  },
-  "src/core/artisan.js#BURN_XP_SHARE": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 1,
-   "bindings": 1
-  },
-  "src/core/artisan.js#KITCHEN_NO_BURN": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 5,
-   "bindings": 1
-  },
   "src/core/pacing.js#actionIntervalMs": {
    "pin": "count",
    "keys": [
@@ -18202,15 +18140,7 @@
    "typed": 1,
    "bindings": 1
   },
-  "src/core/artisan-sim.js#artisanIntervalMs": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 1,
-   "bindings": 1
-  },
-  "src/core/skill-sim.js#gatherIntervalMs": {
+  "src/core/artisan-sim.js#fuelIntervalMs": {
    "pin": "count",
    "keys": [
     "·"
@@ -20256,14 +20186,6 @@
    "typed": 1,
    "bindings": 1
   },
-  "src/core/artisan.js#BURN_BASE": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 1,
-   "bindings": 1
-  },
   "src/data/jewelry.js#JEWEL_TIERS": {
    "pin": "count",
    "keys": [
@@ -20275,16 +20197,6 @@
     "level"
    ],
    "typed": 10,
-   "bindings": 1
-  },
-  "src/data/jewelry.js#ROLL_ODDS": {
-   "pin": "count",
-   "keys": [
-    "at",
-    "fine",
-    "hallmarked"
-   ],
-   "typed": 26,
    "bindings": 1
   },
   "src/data/jewelry.js#HALLMARK_DAY_LIMIT": {

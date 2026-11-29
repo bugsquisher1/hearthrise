@@ -531,7 +531,7 @@ const MUTANTS = [
   ['a monster\'s max hit gains a point the words never mention', 'src/core/combat.js', '  return Math.max(1, Math.floor(((monster && monster.atk) || 1) * scale));', '  return Math.max(1, Math.floor(((monster && monster.atk) || 1) * scale) + 1);'],
   ['a death takes more than its stated share', 'src/core/action-rules.js', '  const share = Math.min(Math.floor(x * f), x);', '  const share = Math.min(Math.floor(x * f * 1.1), x);'],
   ['the Level curve\'s step grows faster than its data rows say', 'src/core/xp.js', '+ r.rise * sumK(m) + r.bend * sumK2(m);', '+ r.rise * sumK(m) + r.bend * sumK2(m + 1);'],
-  ['a combat skill Level costs a point more than its data rows say', 'src/core/xp.js', '(N + BigInt(H.half)) * (N + BigInt(H.early))));', '(N + BigInt(H.half)) * (N + BigInt(H.early)))) + 1;'],
+  ['a combat skill Level costs a point more than its data rows say', 'src/core/xp.js', 'const growTime = walkOf(timeStepOf(LEVEL_HOURS), S.top);', 'const growTime = walkOf(((s) => (n) => s(n) + 1)(timeStepOf(LEVEL_HOURS)), S.top);'],
   ['an XP table\'s Total is the next Level\'s', 'src/shell/wiki-model.js', 'const total = xpAt(level), next = xpAt(level + 1) - total;', 'const total = xpAt(level + 1), next = xpAt(level + 1) - xpAt(level);'],
   ['the hero\'s Level is never put among the rows', 'src/shell/wiki-model.js', 'const levels = me === null || LEVEL_TABLE.includes(me) ? LEVEL_TABLE : [...LEVEL_TABLE, me].sort((a, b) => a - b);', 'const levels = LEVEL_TABLE;'],
   ['the gold row is drawn once and never follows the server', 'src/shell/windows/wiki.js', "if (!table || table.getAttribute('data-wk-me') === meKey(level)) return;", "if (!table || table.hasAttribute('data-wk-me')) return;"],

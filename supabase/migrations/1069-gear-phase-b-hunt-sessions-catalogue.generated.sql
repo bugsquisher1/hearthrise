@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 065e635593433d5a47836e618ac380c513dd7964093707ac92e906a6e2ed3226
+--   digest: 0fd0d53703ed534e47378c6a77d672ad01f1412d3b0eb84dc0d068947a4e691c
 --   60 supplies, 168 hunts (named + training), 48 limits, 18 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
@@ -2303,7 +2303,7 @@ alter table public.hr_boss_calls add constraint hr_boss_calls_wins_ck
 delete from public.hr_training_grounds;
 delete from public.hr_training_rules;
 insert into public.hr_training_rules (id, fee_base, fee_per_level, hp_floor_pm, max_hours, house_tier, house_tier_id, xp_per_hour, min_level, boost_pm, buy_per_day) values
-  (true, 50, 6, 500, 12, 1, 'homestead', 30000, 10, 2000, 10);
+  (true, 300, 100, 500, 12, 1, 'homestead', 30000, 10, 2000, 10);
 alter table public.hr_training_rules
   alter column xp_per_hour set not null, alter column min_level set not null, alter column boost_pm set not null, alter column buy_per_day set not null;
 insert into public.hr_training_grounds (hunt_id, place, skill, ord, fee) values

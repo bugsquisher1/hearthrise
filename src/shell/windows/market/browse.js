@@ -214,7 +214,7 @@ function patchPage(root, v) {
  * it will be, the fund (the Works' own read, total and goal), and the way there. Closed otherwise: the listings are safe. Said only
  * once the server has answered (forSale read, or the closed flag), never over a search. Pure over the window's scratch.
  * BEING BUILT says what it takes, plainly (audit 2026-11-29 R-08): the goal is every player's gold together, and the Works takes at most
- * its daily cap from each player; both numbers the Works read's (hr_town_works_view goal, per_day: one purse per account).
+ * its daily cap from each player; both numbers are the Works read's own (state.js readBuilding: goal, perDay; one purse per account).
  */
 export function emptyOf(sc) {
   if (sc.query) return null;

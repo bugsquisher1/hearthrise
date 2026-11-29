@@ -10,10 +10,10 @@
 // ci-run: node tests/shop-seed-gate.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-seed-gate.mjs --mutate
 //
-// mutant-anchors: supabase/functions/hr-accrue/shop-buy.js supabase/functions/hr-accrue/spend.js (planted into a temp copy of the edge and
-//   src, tests/_pure-guard.mjs planted); every SQL mutant is planted in the live hr_shop_view read from the replayed chain
-//   (pg_get_functiondef) and put back after its arm
-// mutant-writes-tree: no
+// mutant-anchors: supabase/functions/hr-accrue/shop-buy.js supabase/functions/hr-accrue/spend.js
+//   (the edge mutants plant into a temp copy of the edge and src, tests/_pure-guard.mjs planted; every SQL mutant is planted in the
+//   live hr_shop_view read from the replayed chain, pg_get_functiondef, and put back after its arm)
+// mutant-writes-tree: no — the edge mutants go to a temp copy (tests/_pure-guard.mjs planted), the SQL ones to the booted replay
 //
 // THE MEASURE: the replayed chain (PGlite), the REAL edge verb shop_buy (supabase/functions/hr-accrue/shop-buy.js through spend.js, as
 // hr_engine), a new company on tier 1 land, and the probe crop: the cheapest seed on sale whose crop needs more than Farming 1 AND more

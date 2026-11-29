@@ -418,7 +418,8 @@
 }
 .hw-primary:hover:not(:disabled), .hh-tool.is-primary:hover:not(:disabled) { background: none; color: var(--bg-0); filter: brightness(1.08); }
 .hw-primary:active:not(:disabled), .hh-tool.is-primary:active:not(:disabled) { border-image-source: url('../../assets/ui/gold-plate-down.png'); }
-.hw-primary:disabled, .hh-tool.is-primary:disabled { opacity: .5; cursor: default; filter: none; }
+/* Off reads off (play pass 11-28): no gold plate at all, a flat steel slab with a dim word, so a blocked Enter never looks pressable. */
+.hw-primary:disabled, .hh-tool.is-primary:disabled { border-image: none; border-color: var(--bg-3); background: var(--bg-2); color: var(--ink-3); opacity: 1; cursor: default; filter: none; }
 /* THE CONTROLS (moved from hunt.css, where the HUD first used them; one home for every control's look, tests/button-system.mjs).
    Outside a window a control carries no box of its own (containment is earned, §9):
    · .hh-tool is a text command. Quiet ink, a panel wash on hover, and when it

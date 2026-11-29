@@ -196,6 +196,16 @@ async function checks(overrides, shots, firstRed = false) {
         else await page.mouse.click(bare[0], bare[1]);
         await page.waitForTimeout(150);
         if (bare && (await menu()) !== null) fails.push('TB-4 a press on the World left the menu open');
+        /* a real mouse press on another icon with the menu open opens that icon's window (play pass 11-28: the row was rebuilt under
+           the press, so its click went to the row and the first press after the menu was ignored) */
+        await tryPress(page, '[data-hs-group="town"]');
+        const work = await page.evaluate(() => { const b = document.querySelector('.hs-launchers > [data-hs-open="skills-trade"]'); const r = b && b.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; });
+        if (!work) fails.push('TB-4 CONTROL: no Work icon in the row');
+        else {
+          await page.mouse.click(work[0], work[1]);
+          if (!(await opened(page, 'skills-trade')) || (await menu()) !== null) fails.push('TB-4 a press on Work with the Town menu open: windows ' + (await openWins(page)).join(',') + ', menu ' + (await menu()) + ', want Work open and the menu shut');
+          await closeAll(page);
+        }
         await tryPress(page, '[data-hs-group="town"]');
         await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
         await page.keyboard.press('m');
@@ -466,7 +476,8 @@ const MUTANTS = [
   ['a pick leaves the menu open', 'src/shell/launcher-menu.js', "if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }", "if (ev.type === 'click') { if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }"],
   ['a window opened by key leaves the menu open', 'src/shell/launcher-menu.js', '  if (m && m.seen !== openKey(ctx.wm)) { MENU.delete(ctx.wm); return null; }', ''],
   ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
-  ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shut(false); }, true);", ''],
+  ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
+  ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
   ['the ticks are the browser\'s blue again (TB-9, UI audit 2026-11-18)', 'src/styles/app.css', ':where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); }\n', ''],
   ['the arrows do not walk the menu', 'src/shell/launcher-menu.js', '      items[to].focus();', '      void to;'],

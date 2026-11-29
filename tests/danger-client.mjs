@@ -62,7 +62,7 @@ check('DC-4', !no.ok && no.error === 'not_leader' && loaded === 'resync', 'a ref
 
 // DC-5
 const mark = depthMark(csOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 460, step: band.topStep, cool: 0 } }), M);
-check('DC-5', mark === 'Steady, Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now and the depth: "' + mark + '"');
+check('DC-5', mark === 'Risk Steady · Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now and the depth: "' + mark + '"');
 check('DC-5', depthMark(csOf({ risk: 'steady', held: {}, playing: null }), M) === '' && depthMark(csOf(undefined), M) === '', 'nothing without a scale hunt');
 
 // DC-6

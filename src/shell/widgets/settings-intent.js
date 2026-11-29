@@ -82,10 +82,10 @@ export function patchControls(root, cs) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
     text(out, v === null ? '–' : v);
   }
-  /* "Follow the leader" names the leader when there is one (HS-02). */
+  /* "Follow the leader" names the leader when there is one (HS-02), never on the leader's own bar (play pass 11-28). */
   const follow = root.querySelector('select[data-opt="target_mode"] option[value="follow"]');
   const lead = party && party.members.find((m) => m.seat === party.leaderSeat);
-  if (follow) text(follow, lead && party.members.length > 1 ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
+  if (follow) text(follow, lead && party.members.length > 1 && party.selfSeat !== party.leaderSeat ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
   cls(root, 'is-pending', pending);
 }
 

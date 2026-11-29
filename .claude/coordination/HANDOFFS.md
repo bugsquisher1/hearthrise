@@ -1,5 +1,8 @@
 # Handoffs
 
+### 2026-11-28 · QA (lane/page-flakes-1128, resumed) → COORDINATOR · step 1 built; character-window --mutate NOT JUDGED (running at stop)
+Every wait in tests/_page-steps.mjs and CW-9 hold().arrived has a 200-beat (20 s) Node-clock bound, StepBound named "STEP BOUND: <step>". Plain: session-core 0, character-window 0, boss-call-window 0, guard-hygiene 0, mutant-anchors 0. ANS-1 bites: removing the ask timer turns session-core exit 1. Not run: guards-for --run, boss-call --mutate, the 8 s stop re-check, GitHub. Live v0.2.143 has the same lost-answer bug (origin/main src/session/server.js:118 fetch with no signal; :126-145 post awaits token, send and json with no deadline).
+
 ### 2026-11-28 · RELIABILITY (lane/page-flakes-1128) → the next agent on this branch, COORDINATOR · NOT DONE, DO NOT MERGE YET: one regression of this lane's own (step 1) is open
 | Item | State | Evidence |
 |---|---|---|

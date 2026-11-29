@@ -595,9 +595,25 @@ async function checks(overrides, shots, opts) {
           const first = box.querySelector('.hs-pointer');
           placeCoach(box, card(19));
           placeCoach(box, card(6));
-          return { same: box.querySelector('.hs-pointer') === first, one: box.children.length === 1, words: first.querySelector('.hs-coach-text').textContent };
+          /* ...and its TITLE follows, open and folded, with the labels that name it (play-fix-state 2026-11-28: the Depth card read
+             "Depth 1 of 20" beside the top bar's "Depth 5 of 20" for a whole party hunt; a reload drew it at 5) */
+          const open = (n) => '<p class="hs-pointer" data-coach="depth"><button class="hs-coach-min" aria-label="Minimize Depth ' + n + ' of 20"></button><b>Depth ' + n + ' of 20</b> <span class="hs-coach-text">Depth climbs by itself</span></p>';
+          const shut = (n) => '<p class="hs-pointer is-min" data-coach="depth:new"><button class="hs-coach-tab" aria-label="Show Depth ' + n + ' of 20">Depth ' + n + ' of 20<i class="hs-coach-new"></i></button></p>';
+          const boxOpen = document.createElement('div'), boxShut = document.createElement('div');
+          placeCoach(boxOpen, open(1));
+          const was = boxOpen.querySelector('.hs-pointer');
+          placeCoach(boxOpen, open(5));
+          placeCoach(boxShut, shut(1));
+          const wasShut = boxShut.querySelector('.hs-pointer'), tab = wasShut.querySelector('.hs-coach-tab');
+          placeCoach(boxShut, shut(5));
+          return { same: box.querySelector('.hs-pointer') === first, one: box.children.length === 1, words: first.querySelector('.hs-coach-text').textContent,
+            title: boxOpen.querySelector('.hs-pointer') === was ? was.querySelector('b').textContent + ' | ' + was.querySelector('.hs-coach-min').getAttribute('aria-label') : 'redrawn',
+            tab: boxShut.querySelector('.hs-pointer') === wasShut ? tab.textContent + ' | ' + tab.getAttribute('aria-label') + ' | ' + !!tab.querySelector('.hs-coach-new') : 'redrawn' };
         });
         if (!coachNow.same || !coachNow.one || coachNow.words !== 'You have 6 left.') fails.push('AW-71 the same card over a new number reads ' + JSON.stringify(coachNow));
+        if (coachNow.title !== 'Depth 5 of 20 | Minimize Depth 5 of 20' || coachNow.tab !== 'Depth 5 of 20 | Show Depth 5 of 20 | true') {
+          fails.push('AW-71 the same card over a new title reads ' + JSON.stringify(coachNow));
+        }
         /* AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services: the next Bless behind "Blessing I is yours."). */
         const clear = await page.evaluate(async () => {
           const { revealInWindow } = await import(location.origin + '/src/shell/widgets/bits.js');
@@ -633,6 +649,8 @@ const MUTANTS = [
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
   ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
+  ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
+  ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
   ['AW-67 the stack on the fire is refused in words', 'src/shell/windows/inventory/grid.js', "(buryingOf(st.cs) === buryRecipeOf(cur) ? '' : buryBlock(st.cs, buryRecipeOf(cur)))", 'buryBlock(st.cs, buryRecipeOf(cur))'],
   ['AW-67 the card reads as a purse', 'src/data/text/heroes.js', "  bag_worth: 'Bag worth {gold}',", "  bag_worth: 'Bag {gold}',"],
   ['AW-67 the press in hand stays under the answer', 'src/shell/windows/inventory/index.js', '  if (over > 0) col.scrollTop += over + 4;\n', ''],

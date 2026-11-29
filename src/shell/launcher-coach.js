@@ -358,16 +358,27 @@ export function placeCoach(el, html) {
 }
 
 /* The same card on screen keeps its box, and its words follow the server's numbers: "You have 19 left" stood over a bar
-   reading 6 for the whole hunt (door panel 2026-11-04). Only a changed card is read, so a display tick does no work. */
+   reading 6 for the whole hunt (door panel 2026-11-04). Only a changed card is read, so a display tick does no work.
+   ITS TITLE FOLLOWS TOO, open or folded, with every label that names it (play-fix-state 2026-11-28: the Depth card's title
+   read "Depth 1 of 20" beside the top bar's "Depth 5 of 20" for the whole party hunt; a reload drew it again at 5). */
 const SAID = new WeakMap();
+const firstText = (el) => (el ? Array.from(el.childNodes).find((n) => n.nodeType === 3) || null : null);
 function sameCardWords(have, html) {
   if (SAID.get(have) === html) return;
   SAID.set(have, html);
-  const was = have.querySelector(':scope > .hs-coach-text');
-  if (!was) return;   // folded to its title: no words to follow
   const tpl = have.ownerDocument.createElement('template');
   tpl.innerHTML = html;
-  const now = tpl.content.querySelector('.hs-pointer > .hs-coach-text');
+  const p = tpl.content.querySelector('.hs-pointer');
+  if (!p) return;
+  const head = have.querySelector(':scope > b'), headNow = p.querySelector(':scope > b');
+  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;
+  const tab = firstText(have.querySelector(':scope > .hs-coach-tab')), tabNow = firstText(p.querySelector(':scope > .hs-coach-tab'));
+  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;
+  const named = have.querySelectorAll('[aria-label]'), namedNow = p.querySelectorAll('[aria-label]');
+  if (named.length === namedNow.length) namedNow.forEach((n, i) => { const v = n.getAttribute('aria-label'); if (named[i].getAttribute('aria-label') !== v) named[i].setAttribute('aria-label', v); });
+  const was = have.querySelector(':scope > .hs-coach-text');
+  if (!was) return;   // folded to its title: no words to follow
+  const now = p.querySelector(':scope > .hs-coach-text');
   if (now && was.textContent !== now.textContent) was.textContent = now.textContent;
   /* the goals behind More follow the same numbers, open or shut */
   const said = have.querySelectorAll(':scope > .hs-coach-also > .hs-coach-goal'), goals = tpl.content.querySelectorAll('.hs-pointer > .hs-coach-also > .hs-coach-goal');

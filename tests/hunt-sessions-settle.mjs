@@ -3395,8 +3395,8 @@ const DB_ARMS = {
   }),
   /* A FORFEIT RUNS THE HERO'S PLAN (2027-05-29-forfeit-plan.sql; Andy 2026-11-19: "Finishing tower didn't restart the crafting I was doing").
      A forfeit ends the seat `server`, an automatic end (hr_hunt_end_reasons.resumes), so the hunt's frozen plan runs as after any other:
-     here the default, back to the town job the hero had at Enter (the hearth's fuel run, the one the cut keeps). Andy's four ended that way and three "back to the job" seats stayed
-     idle (after_done null). BOTH DOORS: the browser closed (the tick) and the hunt viewed (the player's settle). */
+     here the default, back to the town job the hero had at Enter (the hearth's fuel run, the one the cut keeps). Andy's four ended that
+     way and three "back to the job" seats stayed idle (after_done null). BOTH DOORS: the browser closed (the tick) and the hunt viewed (the player's settle). */
   'FORFEIT-PLAN': async (db, M) => inTx(db, async () => {
     const problems = [];
     const exec = makeExec(db);
@@ -3474,8 +3474,8 @@ const DB_ARMS = {
     const stock = async () => Number(await one(db, `select (coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)
                                                         + coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0))::text`, [UID, IN]));
     /* `count`: the run's own ("All" = none sent: the server counts it at the start); `bag` / `storage`: actions of stock
-       from the start; `loot`: actions landed in the bag during the hunt; `spent`: the stock is gone by the end; `enter`: the count Enter must remember; `want`: the count the
-       end must resume with (none: idle, with `why`). */
+       from the start; `loot`: actions landed in the bag during the hunt; `spent`: the stock is gone by the end; `enter`: the
+       count Enter must remember; `want`: the count the end must resume with (none: idle, with `why`). */
     const CASES = [
       { tag: 'a counted run, stocked', count: 7, bag: 20, enter: 7, want: 7, swap: true },
       { tag: 'All, and the hunt looted more', count: null, bag: 3, storage: 2, loot: 50, enter: 5, want: 5 },
@@ -3795,8 +3795,8 @@ const DB_ARMS = {
     return problems;
   }),
   /* EACH PARTY SEAT'S OWN CHOICE FOR ITS OWN HERO: two seats on one hunt, one picked "wait in town", the other never picked
-     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the box, on by default). Each hunt froze its own
-     hero's choice, and each end ran its own. */
+     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the box, on by default). Each hunt
+     froze its own hero's choice, and each end ran its own. */
   'ITINERARY-PARTY': async (db, M) => inTx(db, async () => {
     const problems = [];
     const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
@@ -6023,11 +6023,11 @@ const DB_MUTANTS = [
     find: '\n       + coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = f.fuel), 0)', replace: '' },
   { arm: 'RESUME', name: '[bench-resume] the stock at Enter leaves the bag out', fn: BM,
     find: 'coalesce((select v.qty from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and v.item_id = f.fuel), 0)', replace: '0::bigint' },
-  /* (re-aimed: 2027-04-25-hunt-itinerary.sql restated the trigger; the CASE's last branch is the stopped bench's now) */
   /* (skills-from-storage.mjs resume_bag_only, re-aimed at the chain end's body when the bench left: the end's own Storage read) */
   { arm: 'RESUME', name: '[bench-resume] the resume at the end leaves Storage out', fn: 'public.hr_resume_has_inputs(uuid,integer,text,text)',
     find: 'coalesce(public.hr_bench_makes(p_user, p_slot, p_id), 1) >= 1',
     replace: 'coalesce((select v.qty from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and v.item_id = public.hr_hearth_fuel_of(p_id)), 0) >= 1' },
+  /* (re-aimed: 2027-04-25-hunt-itinerary.sql restated the trigger; the CASE's last branch is the stopped bench's now) */
   { arm: 'RESUME', name: '[bench-resume] a bench that was not running at Enter keeps an old count', fn: LN,
     find: '      then public.hr_activity_left(old.user_id, old.slot, old.last_activity_kind, old.last_activity_id, old.last_activity_left) end;\n',
     replace: '      then public.hr_activity_left(old.user_id, old.slot, old.last_activity_kind, old.last_activity_id, old.last_activity_left) else old.last_activity_left end;\n' },
@@ -6060,7 +6060,7 @@ const DB_MUTANTS = [
     find: "        or coalesce((select ps.active_kind from public.player_state ps where ps.user_id = v_s.user_id and ps.slot = v_s.slot), 'gone') <> 'idle' then\n",
     replace: '        or false then\n' },
   /* (1080-job-busy-truth.sql §1: the hero idle at a trade job is refused at the yard's door by name; without it the start raises HRJ01
-     under the sweep and the plan stays pending, to send the hero to the yard once the job is done) */
+     under the sweep, which runs nothing and leaves the plan pending) */
   { arm: 'ITINERARY', name: '[itinerary] the yard\'s door does not see the trade job the player took', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
     find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then\n',
     replace: '  if false then\n' },

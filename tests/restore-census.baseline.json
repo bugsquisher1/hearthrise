@@ -1587,7 +1587,7 @@
   },
   "hr_hallmark_offers": {
    "class": "seeded",
-   "replay": 14,
+   "replay": 0,
    "note": "Generated catalogue (2027-03-14-jewelry-catalogue.generated.sql, tools/gen-jewelry.mjs --check from src/data/jewelry.js): the Hallmark step, each Fine piece to the Hallmarked row it makes, its gem, gold and the level in the piece's own bench (2027-05-09-jewelry-sample-catalogue: Smithing for jewelry). Empty, hr_hallmark refuses unknown_hallmark and charges nothing. Rebuilt from repo, never restored."
   },
   "hr_hallmark_rule": {
@@ -1859,7 +1859,7 @@
   },
   "hr_jewel_reforge_offers": {
    "class": "seeded",
-   "replay": 3,
+   "replay": 0,
    "note": "Generated catalogue (2027-05-09-jewelry-sample-catalogue.generated.sql, tools/gen-jewelry.mjs --check from src/data/jewelry.js REFORGE_OFFERS): the jewel reforge, each Hallmarked piece to the next tier's Hallmarked row with the same perks, its metal and bars, gem, the fee difference and the bench level. Empty, hr_jewel_reforge refuses unknown_reforge and charges nothing. Rebuilt from repo, never restored."
   },
   "hr_kill_credit_log": {
@@ -1921,7 +1921,7 @@
   },
   "hr_market_ceilings": {
    "class": "seeded",
-   "replay": 15,
+   "replay": 0,
    "note": "Generated catalogue (2027-03-14-jewelry-catalogue.generated.sql from src/data/jewelry.js JEWEL_CEILINGS): a graded jewelry row's own Weighhouse ceiling, read by hr_market_items above 100x book. Empty, a Fine or Hallmarked piece lists only to 100x book. Rebuilt from repo, never restored."
   },
   "hr_market_config": {
@@ -2099,7 +2099,7 @@
   },
   "hr_shop_supply_offers": {
    "class": "seeded",
-   "replay": 70,
+   "replay": 67,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
   "hr_sink_rules": {

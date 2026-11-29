@@ -13,23 +13,7 @@
 // PURE ESM. No DOM, no window, no timers, no Math.random.
 // ============================================================
 
-/** Highest-tier owned tool for a skill; checks the bag and (in case a tool
-    is ever equipped) the equipment slots. */
-export function bestTool(skill, inventory, equipment, items) {
-  const cat = items || {};
-  let best = null;
-  const consider = (id) => {
-    const it = cat[id];
-    if (!it || it.type !== 'tool' || it.toolSkill !== skill) return;
-    if (!best || (it.toolTier || 0) > (best.toolTier || 0)) best = Object.assign({ id }, it);
-  };
-  const inv = inventory || {};
-  Object.keys(inv).forEach((id) => { if ((inv[id] || 0) > 0) consider(id); });
-  const eq = equipment || {};
-  Object.keys(eq).forEach((slot) => { if (eq[slot]) consider(eq[slot]); });
-  return best;
-}
-
+/* (bestTool, the best owned tool for a skill, left with the bench cut: no tool item and no gathering skill is left in src/data) */
 export function toolSpeed(tool) { return tool ? (tool.toolSpeed || 0) : 0; }
 
 /* Wave 3: a tool does THREE things. XP and double-yield are DERIVED from

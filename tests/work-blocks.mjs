@@ -11,8 +11,8 @@
 //
 // mutant-anchors: src/core/work-day.js supabase/migrations/1075-work-blocks-midnight.sql
 //   (the JS mutant patches a temporary copy of src/core, src/data and the edge; every SQL mutant is planted in a live function body
-//   read from the replayed chain (pg_get_functiondef), inside the arm's rolled-back transaction; the §6 clock mutant plants into the
-//   text WB-MIDNIGHT-CHECK reads, in memory; no tracked file is patched)
+//   read from the replayed chain (pg_get_functiondef), inside the arm's rolled-back transaction; §6 text mutants (none since the bench cut
+//   retired the clock one) plant into the text WB-MIDNIGHT-CHECK reads, in memory; no tracked file is patched)
 //
 // ci-step: db-replay-17 | Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
 // ci-run: node tests/work-blocks.mjs
@@ -562,14 +562,11 @@ const JS_MUTANTS = [
 const townDoors = async (dir) => ({ tick: await import(pathToFileURL(join(dir, FN, 'tick.js')).href),
   sa: await import(pathToFileURL(join(dir, FN, 'set-activity.js')).href) });
 
-/* A CLOCK MUTANT of 1075's §6 text (WB-MIDNIGHT-CHECK reads the file): the window's end taken as a fixed minute past midnight, not the
-   server's now, so in a day's first minute the probe proposes an instant past now and the check refuses its own apply at that hour. */
+/* §6 TEXT MUTANTS (planted into the text WB-MIDNIGHT-CHECK reads). The clock mutant (v_end past now in a day's first minute) is RETIRED:
+   since the bench cut (5179db3554) 1075's §6 exits HRW75 before (d) when no gathering node exists, so no line that reads v_end runs and no
+   hour can refuse the apply through it. The arm still proves the check completes at every hour; re-add a mutant if §6 regains a clock read. */
 let S6_PLANT = null;
-const S6_MUTANTS = [
-  { arm: 'WB-MIDNIGHT-CHECK', name: 'the self-check\'s window ends past now in a day\'s first minute (an hour that refuses the apply)',
-    file: 'supabase/migrations/1075-work-blocks-midnight.sql',
-    from: "    v_end := least(now(), v_t + interval '1 minute');", to: "    v_end := v_t + interval '1 minute';" },
-];
+const S6_MUTANTS = [];
 
 async function main() {
   let db;

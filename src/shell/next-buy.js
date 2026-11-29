@@ -16,7 +16,7 @@
 //            bench's room also ends its tax, bench-tax.js BENCH_TAX_ROOMS)
 //   deed     the House's next property rung, and the rooms it opens       chest  the account Storage's next chest
 //   bag      the bag's next rung (bought in Storage)                       dummy  the account's training dummy's next skill, a house owned
-//   tool     a better Shop tool for a skill the hero trains (no hero slot: all four are the account's from the start, 1036)
+//   (no tool shelf: the bench cut left no tool item; no hero slot: all four are the account's from the start, 1036)
 //   refill   a bought hunting block (2 h of stamina), only after a hunt that ran out of stamina
 // Its words are labels (Tyler 2026-11-14: "Recommended: 4+ players"), never sentences: "Next buy: Bronze-Rimmed Shield (140 gp)", "+1 Defense vs Practice Shield".
 // PURE (nextBuy) over the server's sections; nextBuyOf reads them from a CharacterSession. Every price, rung, gate and count
@@ -28,8 +28,7 @@ import { ROOM_PERKS } from '../data/perks.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
-import { bestTool } from '../core/tools.js';
-import { wherePlaces, toolEffect } from './item-lore.js';
+import { wherePlaces } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
 import { gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -162,22 +161,6 @@ function dummyRows(o) {
   return [{ kind: 'dummy', gold: d.nextPrice, title: t('summary.buy_dummy', { price: gold(d.nextPrice) }), words: t('summary.buy_dummy_words'), icon: null, glyph: 'navHouse', place: { kind: 'house' } }];
 }
 
-/* A Shop tool a better tier than the best the bag holds for its skill (core/tools.js bestTool, the engine's own read), for a skill this hero
-   has trained (a hunter is never sent to the rocks by a pickaxe), cheapest first. */
-function toolRows(o) {
-  const offers = o.shop && o.shop.offers ? o.shop.offers : [];
-  const held = Object.fromEntries((o.bag || []).map((r) => [r.id, r.qty]));
-  return offers.filter((x) => {
-    const it = x.kind === 'tool' ? ITEMS[x.item] : null;
-    const sk = it && it.toolSkill && o.skills ? o.skills[it.toolSkill] : null;
-    if (!sk || !(sk.xp > 0)) return false;
-    const best = bestTool(it.toolSkill, held, o.equipment, ITEMS);
-    return (it.toolTier || 0) > ((best && best.toolTier) || 0);
-  }).sort((a, b) => (a.price - b.price) || (a.item < b.item ? -1 : 1))
-    .map((x) => ({ kind: 'tool', gold: x.price, title: t('summary.buy_gear', { item: itemName(x.item), price: gold(x.price) }), words: toolEffect(x.item),
-      icon: x.item, place: { kind: 'shop', item: x.item } }));
-}
-
 /* A bought hunting block, only after a hunt that ran out of stamina (the caller passes the server's quote then, item-sections.js huntBlockOf). */
 function refillRows(o) {
   const q = o.refill;
@@ -186,7 +169,7 @@ function refillRows(o) {
 }
 
 /* Every shelf, in the order a tie of one price goes. */
-const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, toolRows, refillRows]);
+const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):

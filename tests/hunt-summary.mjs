@@ -57,7 +57,7 @@
 //       Sell on each (one hr_loot_rule_set an item, twelve a press), done when the server's re-read plan says Sell; PLAYED on a session: the
 //       purse and the bag after the sale are the server's, and the next hunt's junk is the plan's sale
 //   T9  NEXT BUY WALKS THE WHOLE SHELF (L03): after the Shop's gear, each shelf's next rung (rooms, the deed, a chest, the bag, the
-//       dummy, a hero slot, a trained skill's tool, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
+//       dummy, a hero slot, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
 //       "Need N more"; every price the server's; Show opens where it is bought
 // No ?v= on imports here (tests/**).
 // ════════════════════════════════════════════════════════════════════════
@@ -574,10 +574,10 @@ async function runTests(M) {
 
   /* ── Back in town (src/shell/back-in-town.js): a Level 5 sword hero home from the Cellar with the alpha fixture's bag, plans and bids ── */
   const { TN, UP } = M;
-  const bag = [{ id: 'rat_tail', qty: 31 }, { id: 'slime_gel', qty: 12 }, { id: 'sticky_core', qty: 1 }, { id: 'bones', qty: 8 }, { id: 'wolf_pelt', qty: 3 },
+  const bag = [{ id: 'rat_tail', qty: 31 }, { id: 'iron_ore', qty: 12 }, { id: 'sticky_core', qty: 1 }, { id: 'bones', qty: 8 }, { id: 'wolf_pelt', qty: 3 },
     { id: 'leather_gloves', qty: 1 }, { id: 'bronze_belt', qty: 1 }, { id: 'shrimp', qty: 4 }];
-  const rules = { locked: new Set(['sticky_core']), loot: { rat_tail: 'sell', slime_gel: 'sell', sticky_core: 'sell', bones: 'sell', wolf_pelt: 'deposit', shrimp: 'sell' } };
-  const bids = new Map([['rat_tail', 6], ['slime_gel', 5], ['sticky_core', 35], ['wolf_pelt', 7], ['shrimp', 2]]);
+  const rules = { locked: new Set(['sticky_core']), loot: { rat_tail: 'sell', iron_ore: 'sell', sticky_core: 'sell', bones: 'sell', wolf_pelt: 'deposit', shrimp: 'sell' } };
+  const bids = new Map([['rat_tail', 6], ['iron_ore', 5], ['sticky_core', 35], ['wolf_pelt', 7], ['shrimp', 2]]);
   const blessings = { tiers: [{ tier: 1, price: 0, held: false }, { tier: 2, price: 0, held: false }, { tier: 3, price: 0, held: false }], freeUntil: 30 };
   const plan = UP.upgradePlan({ equipment: { weapon: 'bronze_sword' }, bag, skills: { defense: { level: 1 }, melee: { level: 1 } }, level: 5 });
   const steps = (over) => TN.townSteps(Object.assign({ plan, bag, rules, bids, blessings, purse: 100, did: new Map() }, over || {}));
@@ -589,8 +589,8 @@ async function runTests(M) {
     eq(r.steps.map((s) => s.verb), ['Equip', 'Sell', 'Deposit', 'Bless'], 'the presses are the glossary\'s words');
     const sell = r.steps[1];
     /* the LOOT PLAN's rule, Dispatch loot's own (Coordinator 2026-11-11): never a locked stack (Sticky Core), the kit (Shrimp) or a stack with no bid (Bones) */
-    eq(sell.lines, [{ item: 'rat_tail', qty: 31 }, { item: 'slime_gel', qty: 12 }], 'the sale names the plan\'s Sell stacks whole, and nothing else');
-    eq(sell.words, 'Marked Sell: Rat Tail and Slime Gel', 'the sale says whose rule it is');
+    eq(sell.lines, [{ item: 'rat_tail', qty: 31 }, { item: 'iron_ore', qty: 12 }], 'the sale names the plan\'s Sell stacks whole, and nothing else');
+    eq(sell.words, 'Marked Sell: Rat Tail and Iron Ore', 'the sale says whose rule it is');
     eq(r.steps[0].ops, { gloves: 'leather_gloves', belt: 'bronze_belt' }, 'Equip is the plan\'s ONE delta');
     /* the gloves' numbers are the gear formula's (src/data/gear-stats.generated.js: leather is Defense, Ranged and 0.2% critical chance), so a
        sword hero's first gain is the Defense */
@@ -638,7 +638,7 @@ async function runTests(M) {
 
   await t('T3 a pressed step with nothing left reads Done with the title it was pressed with, and stays', () => {
     const did = new Map([['sell', 'Sell 2 stacks for 246 gp']]);
-    const sold = steps({ bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'slime_gel'), did });
+    const sold = steps({ bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'iron_ore'), did });
     const row = sold.steps.find((s) => s.id === 'sell');
     eq([row.done, row.title, row.words], [true, 'Sell 2 stacks for 246 gp', ''], 'Done, saying what it did');
     /* pressed, but a refusal left stacks behind: open again with what is left */
@@ -821,9 +821,9 @@ async function runTests(M) {
   /* ── THE END CARD SELLS (balance program L03, 30-plan.md; economy dive change 1: hunt one paid 130 gold in coin and left 501 unsold, and one real
      new player sold nothing in 12 hours) ── a hero home with junk no plan holds, beside a Material, a locked junk stack, a planned Deposit, the Hall
      Key, a gear piece and a junk the House's next step names */
-  const jbag = [{ id: 'rat_tail', qty: 31 }, { id: 'goblin_ear', qty: 5 }, { id: 'slime_gel', qty: 12 }, { id: 'bat_wing', qty: 2 }, { id: 'troll_hide', qty: 1 },
+  const jbag = [{ id: 'rat_tail', qty: 31 }, { id: 'goblin_ear', qty: 5 }, { id: 'iron_ore', qty: 12 }, { id: 'bat_wing', qty: 2 }, { id: 'troll_hide', qty: 1 },
     { id: 'hall_key', qty: 1 }, { id: 'leather_gloves', qty: 1 }, { id: 'venom_sac', qty: 4 }];
-  const jbids = new Map([['rat_tail', 6], ['goblin_ear', 3], ['slime_gel', 5], ['bat_wing', 4], ['troll_hide', 9], ['hall_key', 400], ['leather_gloves', 20], ['venom_sac', 7]]);
+  const jbids = new Map([['rat_tail', 6], ['goblin_ear', 3], ['iron_ore', 5], ['bat_wing', 4], ['troll_hide', 9], ['hall_key', 400], ['leather_gloves', 20], ['venom_sac', 7]]);
   const jrules = (loot) => ({ locked: new Set(['bat_wing']), loot: Object.assign({ troll_hide: 'deposit' }, loot || {}) });
   const jsteps = (over) => TN.townSteps(Object.assign({ plan: null, bag: jbag, rules: jrules(), bids: jbids, blessings: null, purse: 100, did: new Map(), needs: new Set(['venom_sac']) }, over || {}));
   const row = (r, id) => r.steps.find((s) => s.id === id) || null;
@@ -832,7 +832,7 @@ async function runTests(M) {
     const { kindOf, lootSale } = await import(pathToFileURL(join(M.ROOT, 'src/shell/bag-model.js')).href);
     const r = jsteps();
     const sell = row(r, 'sell');
-    /* 31 Rat Tail at 6 and 5 Goblin Ear at 3: never the Material (Slime Gel), the locked junk (Bat Wing), the planned Deposit (Troll Hide), the Hall Key,
+    /* 31 Rat Tail at 6 and 5 Goblin Ear at 3: never the Material (Iron Ore), the locked junk (Bat Wing), the planned Deposit (Troll Hide), the Hall Key,
        the gear, or the junk the House's next step names (Venom Sac) */
     eq(sell && [sell.title, sell.words, sell.lines, sell.fresh, sell.verb], ['Sell junk for 201 gp', 'Rat Tail and Goblin Ear', [{ item: 'rat_tail', qty: 31 }, { item: 'goblin_ear', qty: 5 }],
       ['rat_tail', 'goblin_ear'], 'Sell'], 'the junk, its value at the shop\'s bids, and what no plan holds yet');
@@ -883,7 +883,7 @@ async function runTests(M) {
 
     /* PLAYED ON A SESSION (the server's sections in, the server's answers out): a hunt ends with junk in the bag, Sell junk is ONE vendor_sell_many,
        the purse and the bag are then the server's; Always sell these sets the plans, the re-read says Sell, and the next hunt's junk is the plan's sale */
-    const srv = { v: 20, gold: 1200, inv: { rat_tail: 31, goblin_ear: 5, slime_gel: 12 }, loot: {}, bids: { rat_tail: 6, goblin_ear: 3, slime_gel: 5 } };
+    const srv = { v: 20, gold: 1200, inv: { rat_tail: 31, goblin_ear: 5, iron_ore: 12 }, loot: {}, bids: { rat_tail: 6, goblin_ear: 3, iron_ore: 5 } };
     const env = () => {
       const e = endedEnv(srv.v);
       e.hunt = Object.assign({}, FIX.hunt, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left', ended_at: '2026-10-18T10:01:00Z' } });
@@ -963,13 +963,7 @@ async function runTests(M) {
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
     eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden · Need 100 gp more', 'short of all of them: the nearest');
-    /* A TOOL, only for a skill this hero trains, and only a better tier than the bag's */
-    const tools = { offers: [{ offer: 'shop.bronze_pickaxe', item: 'bronze_pickaxe', kind: 'tool', price: 120 }, { offer: 'shop.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }], bids: new Map() };
-    eq(shelf({ shop: tools }), null, 'a hunter is never sent to the rocks');
-    const miner = { ...sk, mining: { level: 3, xp: 200 } };
-    const pick = shelf({ shop: tools, skills: miner });
-    eq(pick && [pick.kind, pick.title, pick.place, /^Mining \d+% faster/.test(pick.words)], ['tool', 'Next buy: Bronze Pickaxe (120 gp)', { kind: 'shop', item: 'bronze_pickaxe' }, true], 'a miner\'s pickaxe');
-    eq(shelf({ shop: tools, skills: miner, bag: [{ id: 'bronze_pickaxe', qty: 1 }] }), null, 'one in the bag already: nothing');
+    /* (no tool shelf since the bench cut: no tool item and no gathering skill is left in src/data) */
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
     const refill = { available: true, why: null, price: 1600, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
@@ -979,7 +973,7 @@ async function runTests(M) {
     /* POWER FIRST: a Shop piece Equip upgrades would put on stays ahead of the whole shelf (the designer's order) */
     const bare = { ...tank }; delete bare.belt;
     eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.bronze_belt', item: 'bronze_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
-    const said = [shelf(all), bagRow, pick, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
+    const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
     eq(said, [], 'every line a label, no full stop, semicolon or dash');
 
     /* FROM A SESSION: a refill only after a hunt out of stamina, and never a hero slot */
@@ -1109,13 +1103,11 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "const front = c.find((x) => x.gold <= o.purse) || c[0];", to: 'const front = c.find((x) => x.gold <= o.purse);' },
   /* none covered: nothing named (the nearest and its shortfall gone) */
   { test: 'T5', file: NEXT, from: "  if (!fronts.length) return null;\n  const near = fronts[0].row", to: "  if (fronts.length) return null;\n  const near = fronts[0].row" },
-  /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates; a tool only for a trained skill and
-     a better tier; the hero slot from the account section; a refill only after a hunt out of stamina */
+  /* T9 the whole shelf: across shelves the cheapest the purse covers, never the shelf order; the deed's gates;
+     the hero slot from the account section; a refill only after a hunt out of stamina */
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
-  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, toolRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, toolRows, refillRows]);" },
+  { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
-  { test: 'T9', file: NEXT, from: "if (!sk || !(sk.xp > 0)) return false;", to: 'if (!it) return false;' },
-  { test: 'T9', file: NEXT, from: "return (it.toolTier || 0) > ((best && best.toolTier) || 0);", to: 'return true;' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });", to: 'refill: huntBlockOf(cs) });' },
   { test: 'T9', file: NEXT, from: "words: opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "words: ''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },

@@ -368,10 +368,7 @@ export async function coreAnchorGuard() {
       rune_axe: { type: 'tool', toolSkill: 'woodcutting', toolTier: 5, toolSpeed: 0.25 },
       rune_pick: { type: 'tool', toolSkill: 'mining', toolTier: 5, toolSpeed: 0.25 },
     };
-    const best = toolsMod.bestTool('woodcutting', { bronze_axe: 1, rune_axe: 1, rune_pick: 1 }, {}, toolItems);
-    if (!best || best.id !== 'rune_axe') problems.push('bestTool no longer picks the highest tier');
-    if (toolsMod.bestTool('woodcutting', { rune_axe: 0 }, {}, toolItems)) problems.push('a zero-quantity tool must not count');
-    if (Math.abs(toolsMod.toolXpB(best) - 0.10) > 1e-9) problems.push('tool XP bonus drifted from tier x 2%');
+    if (Math.abs(toolsMod.toolXpB(toolItems.rune_axe) - 0.10) > 1e-9) problems.push('tool XP bonus drifted from tier x 2%');
   } catch (err) {
     problems.push('anchor guard failed to run — ' + err.message);
   }

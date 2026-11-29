@@ -245,7 +245,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('styles', 'Weapon sets the style',
     'Equip another weapon in town to switch style',
     'inventory', { kind: 'any', of: [READ, { kind: 'weapon_changed' }] },
-    { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }], hooks: ['[data-hs-win="inventory"] .hw-slot[data-slot="weapon"]'] }),
+    /* no hook: the worn weapon's slot is the one control that changes nothing (audit 2026-11-29 R-13), so the bag's icon is the way in */
+    { knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'kills', atLeast: 1 }] }),
   /* ── A. Before the first pull ───────────────────────────────────────── */
   /* Before the first hunt only: a hero who has hunted meets her at the Thicket's card (tamsins_task), as before. */
   step('tamsins_rats', t('coach.tamsins_rats_title'), t('coach.tamsins_rats', RATS_WORDS),
@@ -275,7 +276,8 @@ export const HUNT_TUTORIAL = Object.freeze([
      over a bar that read Lv 1). */
   step('first_level', 'Level up',
     'Kill monsters to fill the ring around your Level',
-    'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true, hooks: ['[data-coach-hook="level"]'] }),
+    /* no ring: the Level circle is no control (audit 2026-11-29 R-13, the gold ring sat on an empty XP ring as if to press it) */
+    'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true }),
   /* THE COUNT IS DONE: ahead of every lesson of the first hunt, so a hero who pressed nothing still hears it. The hunt bar's Leave is ringed. */
   step('tamsin_owes', t('coach.tamsin_owes_title'), t('coach.tamsin_owes', RATS_WORDS),
     'hunt_topbar', IN_TOWN, { holdOpen: true, when: [HUNTING, UNDER_THICKET, { kind: 'tally_counted', task: RATS.id }] }),
@@ -338,6 +340,11 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,
       when: [IN_TOWN, { kind: 'level_at', at: RECRUITS.atLevel }, { kind: 'scale_ground' }],
       hooks: ['[data-hs-win="hunts"] [data-hs-act="stance"][data-risk="steady"]'] }),
+  /* A FINISHED JOB HOLDS ITS HERO (audit 2026-11-29 R-02: an uncollected Cook Shrimp kept a hero out of every hunt and no card said Collect). In town
+     while the server says the hero's job is done: the Work window's Collect. Collecting it (no job left) finishes the card. */
+  step('job_due', t('coach.job_due_title'), t('coach.job_due'),
+    'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
+      inWindow: t('coach.job_due_in') }),
   step('equip_upgrades', 'Better gear found',
     'Bag → Equip upgrades',
     'inventory', { kind: 'upgrades_none' }, { reactive: true, when: [IN_TOWN, { kind: 'upgrades' }],
@@ -454,7 +461,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list, one raw shrimp a set */
   step('cook_catch', 'Cook your catch',
     'Work → Jobs → Cook Shrimp',
-    'crafting', orGotIt({ kind: 'trade_xp', trade: 'cooking' }), { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
+    /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
+    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
       inWindow: 'Press Jobs, then Start on Cook Shrimp' }),
   /* A PARTY GOES BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): the Sewer opens at the Thicket's floor and a four there earns
      about 1.6x the same heroes alone in the Thicket, so a hero in a party at 5 meets this card where a hero alone meets Tamsin's wolves (a party card is never on a
@@ -692,6 +700,11 @@ const FACTS = Object.freeze({
   },
   skill_xp: (p, f) => known(xpIn(f, p.skill), (xp) => xp > 0),
   trade_xp: (p, f) => known(tradeXpIn(f, p.trade), (xp) => xp > 0),
+  /* the hero's trade job as the server's `trade_jobs` section states it (f.job: false = none, null = not sent): one runs, one is done, none */
+  /* a job unseen is no job: false, so a card that also finishes on it is judged on its other facts */
+  job_open: (p, f) => !!f.job,
+  job_due: (p, f) => !!f.job && f.job.due === true,
+  job_idle: (p, f) => known(f.job, (j) => j === false),
   turnips: (p, f) => (f.land == null && f.bag == null ? null : !!(f.land && f.land.ready && f.land.ready.turnip > 0) || !!(f.bag && f.bag.turnip > 0)),
   juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || FACTS.drink_slot({ item: 'turnip_juice' }, f) === true),
   home_unowned: (p, f) => known(f.home, (h) => !h.owned && !!h.next),

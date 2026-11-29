@@ -10,6 +10,11 @@
 // once-per-hero  two Keen rings play exactly one: a perk counts once however many pieces carry it.
 // plain-draws-nothing  a hero in plain rings carries no perk on its unit, so its hunt is the hunt its stats make.
 //
+// THE GRADED PIECES ARE FIXTURES WHERE THE CATALOGUE HOLDS NONE (lane/bench-cut-edge, 09-crafting.md 4.17): the bench that made them
+// is cut, and no item carries `jewelPerks` until a later lane makes one, but the five perks' engine code still ships, so its claims
+// stay. A fixture is the plain piece with the perks at the data's own size (src/data/jewelry.js perkPm); while the catalogue does hold
+// the piece, the fixture must carry exactly its perks, so it can never drift from what it stands for.
+//
 // mutant-anchors: src/core/combat.js src/core/combat-sim.js src/core/member.js src/core/hunt/damage.js src/core/hunt/abilities.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -36,6 +41,25 @@ const EARS = Object.freeze({ both: { earrings: 'fang_studs_steady_focus' }, stea
   plain: { earrings: 'fang_studs' } });
 const ringsFor = (set) => (role) => (typeof set === 'function' ? set(role) : set);
 const PERKED = (role) => Object.assign({}, role === 'healer' || role === 'mage' ? RINGS.casts : RINGS.blows, EARS.both);
+
+/* The graded pieces the cases wear: each its plain piece and the perks it carries. */
+const GRADED = Object.freeze({
+  banded_signet_keen_follow: ['banded_signet', ['keen', 'follow']], banded_signet_surge_follow: ['banded_signet', ['surge', 'follow']],
+  banded_signet_keen_surge: ['banded_signet', ['keen', 'surge']], banded_signet_keen: ['banded_signet', ['keen']],
+  fang_studs_steady_focus: ['fang_studs', ['steady', 'focus']], fang_studs_steady: ['fang_studs', ['steady']], fang_studs_focus: ['fang_studs', ['focus']],
+});
+function addGraded(ITEMS, J) {
+  for (const [id, [plain, perks]] of Object.entries(GRADED)) {
+    const base = ITEMS[plain];
+    if (!base) throw new Error('HARNESS: ' + plain + ' is not in the catalogue');
+    const jewelPerks = Object.fromEntries(perks.map((p) => [p, J.perkPm(p, base.tier)]));
+    if (Object.values(jewelPerks).some((pm) => !(pm > 0))) throw new Error('HARNESS: ' + id + ' has a perk of no size: ' + JSON.stringify(jewelPerks));
+    if (!ITEMS[id]) ITEMS[id] = Object.assign({}, base, { n: base.n + ' (fixture)', jewelBase: plain, jewelPerks });
+    else if (JSON.stringify(sorted(ITEMS[id].jewelPerks)) !== JSON.stringify(sorted(jewelPerks))) {
+      throw new Error('HARNESS: ' + id + ' carries ' + JSON.stringify(ITEMS[id].jewelPerks) + ', the fixture ' + JSON.stringify(jewelPerks));
+    }
+  }
+}
 
 /* A whole result in one string: keys sorted, since a credit map's order is the order of its first credit in a cut. */
 const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
@@ -149,7 +173,11 @@ const mutants = [
 const R = makeReport('hunt-core/jewelry-play');
 const load = async (root) => {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
-  return { P: await loadPlay(root), X: { C: await imp('src/core/combat.js'), ITEMS: (await imp('src/data/items.js')).ITEMS } };
+  const P = await loadPlay(root);
+  const J = await imp('src/data/jewelry.js');
+  const ITEMS = (await imp('src/data/items.js')).ITEMS;
+  for (const rows of new Set([P.ITEMS, ITEMS])) addGraded(rows, J);
+  return { P, X: { C: await imp('src/core/combat.js'), ITEMS } };
 };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const home = await load(ROOT);

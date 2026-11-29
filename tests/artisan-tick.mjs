@@ -8,7 +8,7 @@
 //   node tests/artisan-tick.mjs            the guard (the whole replayed chain, the shipped runTick)
 //   node tests/artisan-tick.mjs --mutate   every planted defect (edge copy or SQL) must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-10-artisan-tick.sql, supabase/migrations/2027-02-11-bag-over-cap.sql, supabase/migrations/2027-02-20-tick-fuse-load.sql, supabase/functions/hr-accrue/tick-artisan.js, supabase/functions/hr-accrue/tick.js, supabase/functions/hr-accrue/tick-shadow.js
+// mutant-anchors: supabase/migrations/2027-02-10-artisan-tick.sql, supabase/migrations/2027-02-11-bag-over-cap.sql, supabase/migrations/2027-02-20-tick-fuse-load.sql, supabase/functions/hr-accrue/tick-artisan.js, supabase/functions/hr-accrue/tick.js, supabase/functions/hr-accrue/tick-shadow.js, supabase/functions/hr-accrue/accrue-artisan.js
 //
 // Every hero here is created through hr_create_hero and then put on a bench the
 // way the settle writes it (the pointer, the bag); NONE has a heartbeat, a
@@ -26,13 +26,15 @@
 //              (a twin hero settled by set_activity idle: the collect path): XP and bones.
 //   A-RUNNING  a run with 1,000 bones is settled one flush (90 s) a fire: the bag and
 //              the XP move, the run is NOT ended, one row per window.
+//   A-COUNT    "Burn" (a count of one, kept as active_left: bench_run stays, 09-crafting.md 4.17) started through the
+//              verb burns ONE of fifty bones and goes idle, on the tick's door and on the owner's own stop.
 //   A-ONCE     a second fire over the spent hero pays nothing and journals nothing.
 //   A-OVERCAP  a bag one stack over its cap (a hunt came home) still burns bones, on the tick's door and the
 //              owner's own stop (2027-02-11-bag-over-cap.sql; live bf18bd7f:0 wedged 9.7 h on 10-30).
 //   A-FUSE     600 heroes who worked a bench and left, and who gathered and left, each still holding an owned row:
 //              a new bench hero is enrolled and paid by the tick (2027-02-20-tick-fuse-load.sql; the fuse counted
 //              rows nothing ever released).
-//   A-FUSE-GATHER  the same for a new gatherer of an account outside the old 10 % bucket, past the old fuse of 20.
+//   (A-FUSE-GATHER, the same for a new gatherer, retired with the gather channel: the one-town-work cut.)
 //   A-FUSE-HOLDS   the fuse still bites on real load: with the channel at max_owned, the next fresh hero waits.
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -48,7 +50,6 @@ const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
 const FN = 'supabase/functions/hr-accrue';
 const MIG = '2027-02-10-artisan-tick.sql';
 const RECIPE = 'fuel_bones';
-const GATHER = 'normal_tree';
 const FUSE = '2027-02-20-tick-fuse-load.sql';
 const FUSE_LOCK = ["     <> '7cd2e9f8f1635fbb08e536714a77aa38' then", '     is null then'];
 const COLORS = '{"head": 13, "body": 5, "legs": 3, "feet": 0}';
@@ -198,6 +199,26 @@ async function arms(db, tick, setActivity) {
     `a long run is settled one window a fire and keeps running (${1000 - ra.bones} bones, watermark +${movedMs} ms, one row)`,
     `a running bench was not settled as a window: ${js({ rb, ra, rows: rr.length, movedMs })}`);
 
+  /* ── A-COUNT: "Burn" started by the verb, then settled with the browser closed, and by the owner's own stop. ── */
+  const burnt = [];
+  for (const door of ['tick', 'stop']) {
+    const h = await hearthHero(db, 50, 0);
+    await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [h]);
+    const st = await setActivity({ exec: engineExec(db), user: h, slot: 0, intentId: idem(), activity: { kind: 'artisan', id: RECIPE, count: 1 } });
+    const kept = await one(db, 'select active_left from public.player_state where user_id = $1 and slot = 0', [h]);
+    await db.query('select public.hr_tick_enrol(200)');
+    await db.query(`update public.player_state set active_since = active_since - interval '10 minutes', accrued_to = accrued_to - interval '10 minutes'
+                     where user_id = $1 and slot = 0`, [h]);
+    await db.query("update public.hr_return_anchor set real_return_at = real_return_at - interval '10 minutes' where user_id = $1 and slot = 0", [h]);
+    if (door === 'tick') await fire(db, tick, [h]);
+    else await setActivity({ exec: engineExec(db), user: h, slot: 0, intentId: idem(), activity: { kind: 'idle', id: null } });
+    const s = await stateOf(db, h);
+    burnt.push({ door, start: st && st.status, kept: Number(kept), bones: s.bones, kind: s.active_kind });
+  }
+  arm('A-COUNT', burnt.every((x) => x.start === 200 && x.kept === 1 && x.bones === 49 && x.kind === 'idle'),
+    '"Burn" burns one of fifty bones and goes idle, with the browser closed and by the owner\'s own stop',
+    `a count of one did not hold: ${js(burnt)}`);
+
   /* ── A-OVERCAP (2027-02-11-bag-over-cap.sql, live bf18bd7f:0 10-30): a hunt's bag came home over the cap, then the
         hero resumed the Hearth. A bench that only burns bones is paid on BOTH doors; a new stack is still refused. ── */
   const overBag = async () => {
@@ -250,29 +271,6 @@ async function arms(db, tick, setActivity) {
     `600 owned rows of heroes who left hold no slot: a new bench hero is enrolled and paid (${fbb.bones - fba.bones} bones, one row)`,
     `a new bench hero went unticked past the rows nothing releases: ${js({ fbb, fba, rows: fbRows.length, fire: fbFire }).slice(0, 500)}`);
 
-  /* The gatherer: an account outside the old 10 % bucket, browser closed, fresh. */
-  let gu = nextUid();
-  while (await one(db, 'select public.hr_tick_cohort_bucket($1::uuid) < 100', [gu])) gu = nextUid();
-  await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [gu]);
-  await db.query("insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name", [gu, 'Woodsman ' + seq]);
-  const gh = await as(db, gu, 'select public.hr_create_hero(0, $1, $2::jsonb, $3::uuid)',
-    ['Woodsman' + String.fromCharCode(97 + (seq % 26)) + String.fromCharCode(97 + Math.floor(seq / 26) % 26), COLORS, idem()]);
-  if (!gh || gh.ok !== true) throw Object.assign(new Error('gatherer hr_create_hero refused: ' + js(gh)), { harness: true });
-  await db.query(`update public.player_state set active_kind = 'gather', active_id = $2, active_since = now(), accrued_to = now(), last_seen_at = null
-                   where user_id = $1 and slot = 0`, [gu, GATHER]);
-  await db.query('select public.hr_tick_enrol(200)');
-  await db.query(`update public.player_state set active_since = active_since - interval '10 minutes', accrued_to = accrued_to - interval '10 minutes'
-                   where user_id = $1 and slot = 0`, [gu]);
-  await db.query(`update public.hr_return_anchor set real_return_at = real_return_at - interval '10 minutes' where user_id = $1 and slot = 0`, [gu]);
-  const gOwned = await one(db, "select count(*)::int from public.hr_tick_ownership where user_id = $1 and slot = 0 and channel = 'gather' and owned", [gu]);
-  const gMark = await one(db, 'select accrued_to from public.player_state where user_id = $1 and slot = 0', [gu]);
-  const gFire = await fire(db, tick, [gu]);
-  const gMark2 = await one(db, 'select accrued_to from public.player_state where user_id = $1 and slot = 0', [gu]);
-  const gRows = (await db.query("select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'gather' order by id", [gu])).rows.map((r) => r.meta);
-  arm('A-FUSE-GATHER', gOwned === 1 && gRows.length === 1 && gRows[0].src === 'tick' && Date.parse(gMark2) > Date.parse(gMark),
-    `a gatherer outside the old 10 % bucket, past the old fuse of 20, is enrolled and settled by the tick (one row, watermark +${Date.parse(gMark2) - Date.parse(gMark)} ms)`,
-    `an absent gatherer went unticked: ${js({ gOwned, gRows, gMark, gMark2, fire: gFire }).slice(0, 500)}`);
-
   /* ── A-FUSE-HOLDS: the dial is still a fuse: at max_owned heroes on the channel the next fresh hero waits. ── */
   const coh0 = (await db.query("select max_owned from public.hr_tick_cohort where channel = 'artisan'")).rows[0].max_owned;
   const load = await one(db, `select count(*)::int from public.hr_tick_ownership o join public.player_state ps using (user_id, slot)
@@ -297,8 +295,6 @@ async function prepare(db) {
   await db.query("insert into public.hr_flags (key, enabled, note) values ('town_presence', true, 'artisan-tick') on conflict (key) do update set enabled = true");
   /* the replay lands the tick DISABLED (production runs it); the channels and arm are the migration's */
   await db.query('update public.hr_tick_config set enabled = true where id');
-  /* gather is armed on production by its own excluded file; a rebuilt database comes back with it disarmed */
-  await db.query("update public.hr_tick_config set armed_channels = (select array_agg(distinct x) from unnest(armed_channels || 'gather'::text) x) where id");
 }
 
 const JS_MUTANTS = [
@@ -308,6 +304,10 @@ const JS_MUTANTS = [
     from: '    ...(catalogues.recipes ? { recipes: catalogues.recipes } : {}),', to: '' },
   { id: 'short_window', arm: 'A-PARITY', file: `${FN}/tick-artisan.js`, why: 'the window pays a different span than the accrue path (half the window)',
     from: '  const res = artisanTick(char, watermarkMs, toMs, o);', to: '  const res = artisanTick(char, watermarkMs, watermarkMs + Math.floor((toMs - watermarkMs) / 8), o);' },
+  { id: 'count_unread', arm: 'A-COUNT', file: `${FN}/accrue-artisan.js`, why: 'the run\'s count is not read: "Burn" burns the stack',
+    from: '    maxActions: runCap(inp.actionBudget, left0),', to: '    maxActions: inp.actionBudget,' },
+  { id: 'count_not_forwarded', arm: 'A-COUNT', file: `${FN}/tick-shadow.js`, why: 'the tick forwards no count: "Burn" with the browser closed burns a whole window',
+    from: '    ...(Number.isInteger(char.activeLeft) ? { activeLeft: char.activeLeft } : {}),', to: '' },
   { id: 'no_marker', arm: 'A-SPENT', file: `${FN}/tick-artisan.js`, why: 'the journal row is indistinguishable from an accrue (no src tick)',
     from: "  d.journal = { ...j, meta: { ...(j.meta || {}), src: 'tick' } };", to: '  d.journal = { ...j };' },
 ];
@@ -340,9 +340,6 @@ const SQL_MUTANTS = [
       `      from public.hr_tick_ownership o
      where o.channel = v_c.channel and o.owned;`], FUSE_LOCK,
       ["        raise exception 'tick-fuse-load §4 k3 (%)", "        raise notice 'tick-fuse-load §4 k3 (%)"]] },
-  { id: 'gather_dial_left', arm: 'A-FUSE-GATHER', file: FUSE, why: 'gather stays at stage 1: 10 % of accounts, fused at 20',
-    edits: [[" where channel = 'gather' and permille = 100 and max_owned = 20;", ' where false;'],
-      ["  if exists (select 1 from public.hr_tick_cohort where channel = 'gather' and permille = 100 and max_owned = 20)\n     or exists", '  if exists']] },
   { id: 'no_fuse', arm: 'A-FUSE-HOLDS', file: FUSE, why: 'the fuse stops biting at all',
     edits: [['      v_room := least(v_c.max_owned - v_have, v_limit);', '      v_room := v_limit;'], FUSE_LOCK,
       ["        raise exception 'tick-fuse-load §4 k4 (%)", "        raise notice 'tick-fuse-load §4 k4 (%)"]] },

@@ -785,23 +785,36 @@ async function run(mutate) {
   // must come with a receipt, never without one.
   {
     await clearGate();
+    /* A Hearth fuel run (the one town work the engine pays since the one-town-work cut, 09-crafting.md 4.17), with
+       bones for more than the 3 h window (640 ms a burn at Inner Flame 1), so the run is still going after its settle.
+       This slice's catalogue (2026-08-11) predates the Inner Flame skill, so its row is added from src/data/skills.js,
+       as the full chain's generated catalogue holds it, and so is the hero's skill row (this slice's hr_apply adds XP
+       to an existing row only); without them hr_apply refuses the run's XP as unknown_skill. */
+    const { SKILLS_DEF } = await import('../src/data/skills.js');
+    const fuel = (await import('../supabase/functions/hr-accrue/catalogue.js')).FUEL_RUNS.fuel_bones;
+    await db.query('insert into public.hr_skills (skill_id, name, cat) values ($1, $2, $3) on conflict (skill_id) do nothing',
+      [fuel.skill, SKILLS_DEF[fuel.skill].name, SKILLS_DEF[fuel.skill].cat]);
+    await db.query('insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, $2, 0) on conflict do nothing',
+      [UID, fuel.skill]);
+    await db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [UID]);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 20000)", [UID]);
     await db.query(
       `update public.player_state
-          set active_kind = 'gather', active_id = 'copper_rock', hp = 900,
+          set active_kind = 'artisan', active_id = 'fuel_bones', hp = 900,
               accrued_to = now() - interval '3 hours', active_since = now() - interval '3 hours'
         where user_id = $1 and slot = 0`, [UID]);
     const before = await state(db, UID);
 
     const r = await doBuy({ intentId: uuid(), offer: OFFER, qty: 1 });
-    ok(r.body.ok === true, `G4-CONTROL: the purchase failed: ${JSON.stringify(r.body).slice(0, 200)}`);
+    ok(r.body.ok === true, `G4-CONTROL: the purchase failed: ${r.status} ${r.body.error || r.body.reason || ""} ${JSON.stringify(r.body).slice(0, 200)}`);
     const after = await state(db, UID);
     const moved = new Date(after.accrued_to).getTime() - new Date(before.accrued_to).getTime();
-    /* Lane C2: a combat pointer with no session prices nothing (hunt_required),
-       so the night here is a MINING night (copper, so G9's log count is untouched) — the settle-before-mutate rule is the
-       same, and a night that paid no XP would be the vacuous case. */
+    /* Lane C2: a combat pointer with no session prices nothing (hunt_required), and a gather pointer prices nothing
+       since the one-town-work cut, so the night here is a HEARTH night (bones, so G9's log count is untouched) — the
+       settle-before-mutate rule is the same, and a night that paid no XP would be the vacuous case. */
     const paidXp = Object.values((r.body.collected && r.body.collected.xp) || {}).reduce((a, n) => a + Number(n || 0), 0);
     ok(r.body.collected && paidXp > 0 && moved > 2.9 * 3600e3,
-      `G4: a purchase over a 3 h gather window moved accrued_to by ${moved} ms with `
+      `G4: a purchase over a 3 h fuel-run window moved accrued_to by ${moved} ms with `
       + `collected=${JSON.stringify(r.body.collected).slice(0, 160)}. The night must be SETTLED at the `
       + 'pre-purchase state and receipted — a watermark that moves without a receipt is the '
       + 'confiscation this group exists for, and one that does not move leaves the night to be '

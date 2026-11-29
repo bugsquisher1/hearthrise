@@ -473,10 +473,14 @@ async function run(mutation) {
 
   // ══ E5 · SETTLE FIRST ON THE BAG PATH ONLY ═════════════════════════════
   await leg(async () => {
-    const stale = () => q(`update public.player_state set active_kind = 'gather', active_id = 'normal_tree',
+    /* The town worker is on a Hearth fuel run (the one town work the engine pays since the one-town-work cut,
+       09-crafting.md 4.17), with bones in the bag for more than its 10 minutes. */
+    const stale = () => q(`update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones',
                              accrued_to = now() - interval '10 minutes', active_since = now() - interval '10 minutes'
                             where user_id = $1 and slot = 0`, [A]);
     const acc = async () => (await one('select accrued_to::text t from public.player_state where user_id = $1 and slot = 0', [A])).t;
+    await q("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [A]);
+    await q("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 2000)", [A]);
     await stale();
     const ver = (await one('select version::text v from public.player_state where user_id = $1 and slot = 0', [A])).v;
     await db.exec('set role hr_engine');

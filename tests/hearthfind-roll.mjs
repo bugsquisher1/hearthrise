@@ -44,7 +44,7 @@ import { readFile } from 'node:fs/promises';
 import {
   HEARTHFIND_TABLE, HEARTHFIND_ITEMS, HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX,
 } from '../src/data/hearthfind.js';
-import { indexHearthfind, rollHearthfind, deriveOneIn } from '../src/core/hearthfind.js';
+import { indexHearthfind, rollHearthfind, deriveOneIn, HEARTHFIND_INDEX, HEARTHFIND_ROLLED_KINDS } from '../src/core/hearthfind.js';
 import { huntSpan } from './hunt-fixture.mjs';
 import { mulberry32, rngFrom } from '../src/core/rng.js';
 import { ITEMS } from '../src/data/items.js';
@@ -118,6 +118,11 @@ const MUTATIONS = {
        + 'hearthfind farm in the game (the cut goblin row)',
     table: () => HEARTHFIND_TABLE.map((r, i) => (i === 0 ? { ...r, oneIn: 500 } : r)),
   },
+  unrolled_kind: {
+    why: 'a row names a gathering node again — no engine rolls one since the one-town-work cut, so the '
+       + 'catalogue promises a trophy nobody can ever find',
+    table: () => [...HEARTHFIND_TABLE, { kind: 'node', id: 'yew_tree', item: HEARTHFIND_ITEMS[1], hours: 250 }],
+  },
   non_boss_combat_source: {
     why: 'a non-boss monster is added as a combat source — the ruling is BOSSES ONLY, because a '
        + 'starter mob is killed an order of magnitude faster than a boss and would become the '
@@ -167,6 +172,16 @@ const PROBE = (row) => ({ kind: row.kind, id: row.id, item: row.item,
 
 async function runAll(mut) {
   const V = view(mut);
+  /* EVERY ROW HAS A ROLL SITE. The engine indexes only what it rolls, so a row of any other kind is a source the catalogue
+     promises and nothing pays (the b341 class). A gathering node's rows left with the one-town-work cut (09-crafting.md 4.17). */
+  for (const r of V.table) {
+    ok(HEARTHFIND_ROLLED_KINDS.includes(r.kind),
+      `${r.kind}:${r.id} is in the table and the engine rolls only [${HEARTHFIND_ROLLED_KINDS}] — a find nobody can ever make`);
+  }
+  if (!mut) {
+    ok(Object.keys(HEARTHFIND_INDEX).length === V.table.length && V.table.every((r) => HEARTHFIND_INDEX[`${r.kind}:${r.id}`]),
+      `the shipped index holds ${Object.keys(HEARTHFIND_INDEX).length} of the table's ${V.table.length} rows`);
+  }
   const idx = indexHearthfind(V.table);
   const rows = V.table.slice();
   const monsterRow = rows.find((r) => r.kind === 'monster');
@@ -180,9 +195,8 @@ async function runAll(mut) {
   //    ⚠ THIS ASSERTION IS ONLY HONEST BESIDE tests/hearthfind-boss-rate.mjs.
   //      The derived hours are a function of the authored hours, so on their own
   //      they are self-consistent by construction. What makes them MEAN
-  //      something is that the per-source rate is independently checked: nodes
-  //      against src/data/gathering.js `ms`, and bosses against a live
-  //      simulateSpan measurement. A killsPerHour that drifts from the engine
+  //      something is that the per-source rate is independently checked: bosses
+  //      against a live simulateSpan measurement. A killsPerHour that drifts from the engine
   //      turns the boss-rate guard red, not this one.
   for (const r of rows) {
     ok(r.oneIn === undefined,
@@ -209,14 +223,6 @@ async function runAll(mut) {
     ok(Number.isFinite(r.killsPerHour) && r.killsPerHour > 0,
       `${r.id} carries no measured killsPerHour — its odds cannot be derived`);
   }
-  for (const r of rows) {
-    if (r.kind === 'node') {
-      ok(r.killsPerHour === undefined,
-        `node ${r.id} carries killsPerHour — a node's rate comes from its own \`ms\`, and a second `
-        + 'source for it is a number that can drift');
-    }
-  }
-
   // ── ROLL-1  DETERMINISM. ────────────────────────────────────────────────
   {
     /* The odds are deliberately shortened for the SPAN tests only — a 1-in-22,750
@@ -309,12 +315,25 @@ async function runAll(mut) {
       + 'boostable — least of all by anything a player can pay for.');
   }
 
-  // ── ROLL-5  ONE ROLL SITE PER ENGINE, NONE OUTSIDE src/core. ────────────
+  // ── ROLL-5  ONE ROLL SITE, THE COMBAT ENGINE'S; NONE ELSEWHERE IN src/core OR THE CLIENT. ──
   {
     const read = (rel) => readFile(new URL(rel, import.meta.url), 'utf8').catch(() => '');
     /* The combat engine is the loop (combat-sim.js), its swing (hunt/world-step.js) and its payer (hunt-rewards.js, lane S1). */
     const combat = (await read('../src/core/combat-sim.js')) + (await read('../src/core/hunt/world-step.js')) + (await read('../src/core/hunt-rewards.js'));
-    const skill = await read('../src/core/skill-sim.js');
+    /* The rest of src/core, which rolls none since the gathering engine left with the one-town-work cut (its node roll
+       site went with src/core/skill-sim.js): a second site anywhere is a second engine. */
+    const { readdirSync: listCore } = await import('node:fs');
+    const ENGINE_FILES = ['combat-sim.js', 'hunt/world-step.js', 'hunt-rewards.js', 'hearthfind.js'];
+    let rest = '';
+    let restFiles = 0;
+    const walkCore = async (dir, rel) => {
+      for (const e of listCore(new URL(dir, import.meta.url), { withFileTypes: true })) {
+        const r = rel ? rel + '/' + e.name : e.name;
+        if (e.isDirectory()) await walkCore(dir + '/' + e.name, r);
+        else if (e.name.endsWith('.js') && !ENGINE_FILES.includes(r)) { rest += await read(dir + '/' + e.name); restFiles++; }
+      }
+    };
+    await walkCore('../src/core', '');
     /* The client's own modules (the rebuilt client, 2026-10-17): none may roll. */
     const { readdirSync } = await import('node:fs');
     const clientDirs = ['../src/app', '../src/session', '../src/shell', '../src/world', '../src/net'];
@@ -333,8 +352,9 @@ async function runAll(mut) {
     const count = (s, re) => (s.match(re) || []).length;
     ok(count(combat, /resolveHearthfind\s*\(/g) === 1,
       `the combat engine has ${count(combat, /resolveHearthfind\s*\(/g)} hearthfind roll sites — exactly one`);
-    ok(count(skill, /resolveHearthfind\s*\(/g) === 1,
-      `skill-sim.js has ${count(skill, /resolveHearthfind\s*\(/g)} hearthfind roll sites — exactly one`);
+    ok(restFiles >= 20, `CONTROL: only ${restFiles} other src/core modules were read — the scan below is vacuous`);
+    ok(count(rest, /resolveHearthfind\s*\(/g) === 0,
+      `the rest of src/core has ${count(rest, /resolveHearthfind\s*\(/g)} hearthfind roll sites — none (the combat engine is the one roller)`);
     ok(!/rollHearthfind|resolveHearthfind/.test(client),
       'a client module rolls a hearthfind — a client-side roll is a client-authored drop (CLAUDE.md §1) '
       + 'and a second engine (AWAY-12)');

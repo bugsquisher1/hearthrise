@@ -78,14 +78,17 @@ async function main() {
   // ── (2) THE JS MIRROR AGREES WITH THE SQL ON THE MATRIX ───────────────────
   const now = 1_000_000_000_000;
   const m = ACCRUE_MIN_MS;
+  /* The boundary rows use a fuel run, the town work the engine still pays (PAYABLE_KINDS): `gather` left it with the
+     one-town-work cut. hr_state_of's own list still names `gather`, which no pointer can hold once 1079 idles them
+     (it asserts none remain), so the two agree on every pointer a hero can hold; the SQL list is the server's to trim. */
   const matrix = [
     ['idle',        { activeKind: 'idle',    activeId: null,  accruedToMs: now - 3600000, activeSinceMs: now - 3600000 }, true],
     ['unknown',     { activeKind: 'farm',    activeId: 'x',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   true],
-    ['open',        { activeKind: 'artisan', activeId: 'f',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   false],
-    ['drained',     { activeKind: 'artisan', activeId: 'f',   accruedToMs: now,           activeSinceMs: now },          true],
+    ['open',        { activeKind: 'artisan', activeId: 'fuel_bones',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   false],
+    ['drained',     { activeKind: 'artisan', activeId: 'fuel_bones',   accruedToMs: now,           activeSinceMs: now },          true],
     ['no_since',    { activeKind: 'combat',  activeId: 'rat', accruedToMs: now,           activeSinceMs: null },         false],
-    ['under_thresh',{ activeKind: 'gather',  activeId: 't',   accruedToMs: now - (m - 1000), activeSinceMs: now - (m - 1000) }, true],
-    ['at_thresh',   { activeKind: 'gather',  activeId: 't',   accruedToMs: now - m,       activeSinceMs: now - m },      false],
+    ['under_thresh',{ activeKind: 'artisan', activeId: 'fuel_bones',   accruedToMs: now - (m - 1000), activeSinceMs: now - (m - 1000) }, true],
+    ['at_thresh',   { activeKind: 'artisan', activeId: 'fuel_bones',   accruedToMs: now - m,       activeSinceMs: now - m },      false],
     ['recent_since',{ activeKind: 'combat',  activeId: 'rat', accruedToMs: now - 3600000, activeSinceMs: now },          true],
   ];
   for (const [label, inp, expect] of matrix) {
@@ -115,18 +118,18 @@ async function main() {
     'DRIVEN: idle character → inventory_complete TRUE');
   // A payable pointer with a 2-minute open window → incomplete (the settle would
   // still pay grants the baseline does not yet hold — the deletion case).
-  ok(await flag(db, { kind: 'artisan', id: 'forge_dawn_axe', since: '2 minutes', accrued: '2 minutes' }) === false,
+  ok(await flag(db, { kind: 'artisan', id: 'fuel_bones', since: '2 minutes', accrued: '2 minutes' }) === false,
     'DRIVEN: artisan pointer, 2-min open window → inventory_complete FALSE (mid-settle)');
   // The SAME pointer, window drained to now (a settle just ran) → complete.
-  ok(await flag(db, { kind: 'artisan', id: 'forge_dawn_axe', since: '0 seconds', accrued: '0 seconds' }) === true,
+  ok(await flag(db, { kind: 'artisan', id: 'fuel_bones', since: '0 seconds', accrued: '0 seconds' }) === true,
     'DRIVEN: artisan pointer, window drained to now → inventory_complete TRUE');
   // Fail-closed: payable pointer, no active_since (inconsistent row) → incomplete.
   ok(await flag(db, { kind: 'combat', id: 'rat', since: null, accrued: '0 seconds' }) === false,
     'DRIVEN: payable pointer with no active_since → inventory_complete FALSE (fail-closed)');
   // Boundary: 59s open window → complete; 61s → incomplete (aligns with ACCRUE_MIN_MS).
-  ok(await flag(db, { kind: 'gather', id: 'oak', since: '59 seconds', accrued: '59 seconds' }) === true,
+  ok(await flag(db, { kind: 'artisan', id: 'fuel_bones', since: '59 seconds', accrued: '59 seconds' }) === true,
     'DRIVEN: 59s window → TRUE (below ACCRUE_MIN_MS)');
-  ok(await flag(db, { kind: 'gather', id: 'oak', since: '61 seconds', accrued: '61 seconds' }) === false,
+  ok(await flag(db, { kind: 'artisan', id: 'fuel_bones', since: '61 seconds', accrued: '61 seconds' }) === false,
     'DRIVEN: 61s window → FALSE (at/above ACCRUE_MIN_MS)');
 
   await db.close?.();

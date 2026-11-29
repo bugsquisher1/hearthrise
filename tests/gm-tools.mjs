@@ -60,6 +60,7 @@ const mod = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const { runGmStop } = await mod('supabase/functions/hr-accrue/gm-stop.js');
 const SA = await mod('supabase/functions/hr-accrue/set-activity.js');
 const { engineInputsFromEnvelope } = await mod('supabase/functions/hr-accrue/envelope.js');
+const { FUEL_RUNS } = await mod('supabase/functions/hr-accrue/catalogue.js');
 const { checkInputs, gmSql } = await mod('tools/gm-allow.mjs');
 
 const U = (n) => `000000c9-0000-4000-8000-0000000d${String(n).padStart(4, '0')}`;
@@ -135,13 +136,20 @@ async function world(db) {
   await hero(GM, 1, 'Wardenbo');
   for (const [u, base] of [[A, 'Marlow'], [B, 'Tamsel'], [C, 'Sorrel'], [D, 'Wrenna']]) { await hero(u, 0, base); await hero(u, 1, base + 'bo'); }
   const hunt = await k.one(`select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id order by coalesce(h.band_min, 0), g.hunt_id limit 1`);
-  const node = await k.one(`select activity_id from public.hr_activities where kind = 'gather' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1`);
+  /* A real town job is a Hearth fuel run (the one the engine pays since the one-town-work cut, 09-crafting.md 4.17): the
+     first run a Level 1 hero may burn, by its catalogue, and `job` starts it with the fuel for more than the arms' hour. */
+  const run = Object.keys(FUEL_RUNS).filter((id) => Number(FUEL_RUNS[id].recipe.req || 1) <= 1).sort()[0];
+  const job = async (u, slot) => {
+    const fuelItem = FUEL_RUNS[run].recipe.input;
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, 20000) on conflict (user_id, slot, item_id) do update set qty = 20000', [u, slot, fuelItem]);
+    return SA.runSetActivity({ exec: k.engine, user: u, slot, intentId: key(), activity: { kind: 'artisan', id: run } });
+  };
   const item = await k.one(`select m.item_id from public.hr_market_items m where m.listable and m.floor_each > 1 and m.ceiling_each < 1000000000 and m.item_id not in (select item_id from public.hr_item_slots) order by m.item_id limit 1`);
   const fuel = await k.one(`select item_id from public.hr_hearth_named order by req_lv, item_id limit 1`);
-  if (!hunt || !node || !item || !fuel) throw harness('no ground, node, listable item or named fuel');
+  if (!hunt || !run || !item || !fuel) throw harness('no ground, fuel run, listable item or named fuel');
   for (const u of [GM, A, B, C, D]) await k.call(u, 'select public.hr_load(0)', []);
   await k.fresh();
-  return { k, hunt, node, item, fuel };
+  return { k, hunt, job, item, fuel };
 }
 
 /* ── THE ARMS ──────────────────────────────────────────────────────────── */
@@ -248,9 +256,9 @@ const ARMS = {
     await k.fresh();
   },
   'GM-STOP-JOB': async (W, say) => {
-    const { k, node } = W;
-    const started = await SA.runSetActivity({ exec: k.engine, user: B, slot: 0, intentId: key(), activity: { kind: 'gather', id: node, count: 100000 } });
-    if (started.status !== 200) throw harness('a real gather refused: ' + js(started.body).slice(0, 200));
+    const { k, job } = W;
+    const started = await job(B, 0);
+    if (started.status !== 200) throw harness('a real fuel run refused: ' + js(started.body).slice(0, 200));
     await k.db.query(`update public.player_state set active_since = now() - interval '1 hour', accrued_to = now() - interval '1 hour' where user_id = $1 and slot = 0`, [B]);
     const before = await k.one(`select count(*)::int from public.player_ledger where user_id = $1 and slot = 0`, [B]);
     const noWhy = await stopOf(k, GM, B, 0, 'x');
@@ -295,12 +303,12 @@ const ARMS = {
     await k.fresh();
   },
   'GM-CAP': async (W, say) => {
-    const { k, node } = W;
-    const go = (u, slot) => SA.runSetActivity({ exec: k.engine, user: u, slot, intentId: key(), activity: { kind: 'gather', id: node, count: 100000 } });
+    const { k, job } = W;
+    const go = (u, slot) => job(u, slot);
     /* Four real heroes on one network fill it. The walled hero still starts; a fifth real one doesn't. */
     for (const [u, s] of [[A, 0], [A, 1], [D, 0], [D, 1]]) {
       const r = await go(u, s);
-      if (r.status !== 200) throw harness('a real gather refused: ' + js(r.body).slice(0, 200));
+      if (r.status !== 200) throw harness('a real fuel run refused: ' + js(r.body).slice(0, 200));
     }
     const g = await go(GM, 0);
     if (g.status !== 200) say('the walled hero was refused by a full network: ' + js(g.body).slice(0, 200));
@@ -373,11 +381,11 @@ const ARMS = {
     await k.fresh();
   },
   'GM-BAN': async (W, say) => {
-    const { k, hunt, node } = W;
+    const { k, hunt, job } = W;
     const e = await k.call(D, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid)`, [hunt, key()]);
     if (!e || e.ok !== true) throw harness('a real hunt refused: ' + js(e));
-    const j = await SA.runSetActivity({ exec: k.engine, user: D, slot: 1, intentId: key(), activity: { kind: 'gather', id: node, count: 100000 } });
-    if (j.status !== 200) throw harness('a real gather refused: ' + js(j.body).slice(0, 200));
+    const j = await job(D, 1);
+    if (j.status !== 200) throw harness('a real fuel run refused: ' + js(j.body).slice(0, 200));
     const noWhy = await k.call(GM, 'select public.hr_gm_ban($1::uuid, $2, $3::uuid)', [D, '', key()]);
     if (!noWhy || noWhy.error !== 'needs_reason') say('a ban with no reason answered ' + js(noWhy));
     const b = await k.call(GM, 'select public.hr_gm_ban($1::uuid, $2, $3::uuid)', [D, 'rmt spam', key()]);
@@ -440,7 +448,7 @@ const ARMS = {
     await k.fresh();
   },
   'GM-GRANT': async (W, say) => {
-    const { k, item, node } = W;
+    const { k, item, job } = W;
     const real = { g: await gold(k, A), q: await qty(k, A, 0, item), lx: await k.one(`select level_xp from public.player_state where user_id = $1 and slot = 0`, [A]) };
     const g0 = await gold(k, GM);
     const k1 = key();
@@ -479,8 +487,8 @@ const ARMS = {
     if ((await k.call(GM, 'select public.hr_gm_grant_level(0, 20, $1, $2::uuid)', ['lowering it', key()])).error !== 'already_there') say('a Level grant lowered a hero');
     if ((await k.call(GM, 'select public.hr_gm_grant_level(0, 501, $1, $2::uuid)', ['over the top', key()])).error !== 'bad_level') say('a Level over the clamp');
     /* A hero at work is refused: a grant never races a settle. */
-    const busy = await SA.runSetActivity({ exec: k.engine, user: GM, slot: 0, intentId: key(), activity: { kind: 'gather', id: node, count: 100000 } });
-    if (busy.status !== 200) throw harness('a walled gather refused: ' + js(busy.body).slice(0, 200));
+    const busy = await job(GM, 0);
+    if (busy.status !== 200) throw harness('a walled fuel run refused: ' + js(busy.body).slice(0, 200));
     if ((await k.call(GM, 'select public.hr_gm_grant_gold(0, 5::bigint, $1, $2::uuid)', ['while it works', key()])).error !== 'hero_busy') say('a working hero took a grant');
     await k.fresh();
     await SA.runSetActivity({ exec: k.engine, user: GM, slot: 0, intentId: key(), activity: { kind: 'idle' } });

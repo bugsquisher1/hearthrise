@@ -24,7 +24,6 @@ import { autoEatAuthorityGuard } from './auto-eat-authority.mjs';
 import { perkChannelGuard } from './perk-channel.mjs';
 import { companionPerkGuard } from './companion-perk.mjs';
 import { companionXpGuard } from './companion-xp.mjs';
-import { artisanProgressGuard } from './artisan-progress-model.mjs';
 import { goalCountersGuard } from './goal-counters.mjs';
 import { inventoryCompleteGuard } from './inventory-complete-probe.mjs';
 import { unlockBuyGuard } from './unlock-buy.mjs';
@@ -968,32 +967,9 @@ const run = async () => {
       console.log('\nCompanion XP guard — the per-action rule is pinned; the engine writes no companion XP '
         + '(deleted in lane C2) on a hunt, gather or bench night, attended or away.');
     }
-    /* ── The artisan progress model guard (b352) ────────────────────────
-       The two shapes that block a server-paid artisan night, end to end on a
-       real PostgreSQL with the WHOLE migration chain applied — so both new
-       migrations' own self-verifying blocks execute here on every run, not
-       only when somebody applies them.
-
-       The load-bearing half is the DELETIONS: a recipe unlock row is written
-       through hr_apply, the recipe cooks, the row is deleted, and the same
-       seeded span must LOCK at tick 0; a Kitchen rung makes a 400-cook span
-       burn NOTHING, and deleting it must restore the catalogue's 25% byte for
-       byte. A gate that opens when its state is missing hands out eight
-       recipes. `--mutate` plants twelve real defects; the two that would
-       silently zero the whole channel are planted TWICE, once with the
-       migration's own self-check silenced, so this guard is proven to catch
-       them alone. */
-    const artisanProblems = await artisanProgressGuard();
-    if (artisanProblems.length) {
-      console.log('\nArtisan progress model guard (unlockedRecipes + noBurn) — FAILED:');
-      for (const p of artisanProblems) console.log(`  ✗ ${p}`);
-      exitCode = 1;
-    } else {
-      console.log('\nArtisan progress model guard — a recipe row opens the gate and its deletion '
-        + 'closes it; a Kitchen rung cooks a span with 0 burns and its deletion restores the '
-        + 'catalogue rate.');
-    }
-
+    /* The artisan progress model guard (b352) left with the bench cut (2026-11-28): no recipe is learned and no Kitchen
+       rung stops a burn, so neither gate it proved exists. The hearth's fuel run is held by tests/alpha-windows-work.mjs
+       (the client) and tests/artisan-accrual.mjs (the engine). */
     /* ── The daily/quest counter guard (b353, Designer Ruling 3.1) ──────
        "An away night that pays XP and items but leaves 'Slay 10 monsters' at
        0/10 reads as 'my night didn't count'." The two fx handlers core has

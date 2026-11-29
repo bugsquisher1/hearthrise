@@ -99,22 +99,22 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
 
   /* V8 DEPOSIT ALL MATERIALS AND THE QUEUE (audit 2026-11-18 A8): the bag's unlocked Material stacks, a kind Storage holds always (it merges), new kinds
      only while Storage has room; a press while another is out merges with one on the same stack; whole stacks of one direction go together */
-  const bag8 = [{ id: 'copper_bar', qty: 5 }, { id: 'shrimp', qty: 3 }, { id: 'oak_plank', qty: 2 }, { id: 'rune_blank', qty: 7 }, { id: 'turnip_seed', qty: 4 }, { id: 'bronze_helm', qty: 1 }];
+  const bag8 = [{ id: 'copper_ore', qty: 5 }, { id: 'shrimp', qty: 3 }, { id: 'oak_plank', qty: 2 }, { id: 'rune_blank', qty: 7 }, { id: 'turnip_seed', qty: 4 }, { id: 'bronze_helm', qty: 1 }];
   const plan = (bank, depot, locked) => S.materialsToStore(bag8, bank, depot, locked ? new Set(locked) : null);
-  ok('V8', JSON.stringify(plan([], null, null)) === '{"ids":["copper_bar","oak_plank","rune_blank","turnip_seed"],"left":0}', 'every material, no room said: ' + JSON.stringify(plan([], null, null)));
-  ok('V8', plan([], null, ['oak_plank']).ids.join() === 'copper_bar,rune_blank,turnip_seed', 'a locked material is named: ' + plan([], null, ['oak_plank']).ids.join());
+  ok('V8', JSON.stringify(plan([], null, null)) === '{"ids":["copper_ore","oak_plank","rune_blank","turnip_seed"],"left":0}', 'every material, no room said: ' + JSON.stringify(plan([], null, null)));
+  ok('V8', plan([], null, ['oak_plank']).ids.join() === 'copper_ore,rune_blank,turnip_seed', 'a locked material is named: ' + plan([], null, ['oak_plank']).ids.join());
   const room1 = plan([{ id: 'rune_blank', qty: 1 }], { used: 9, cap: 11, reserved: 1 }, null);
-  ok('V8', room1.ids.join() === 'copper_bar,rune_blank' && room1.left === 2, 'one free stack and rune blanks already stored: ' + JSON.stringify(room1));
+  ok('V8', room1.ids.join() === 'copper_ore,rune_blank' && room1.left === 2, 'one free stack and rune blanks already stored: ' + JSON.stringify(room1));
   let q = S.queuePress([], { id: 'rat_tail', dir: 'deposit', qty: 1 });
   q = S.queuePress(q, { id: 'rat_tail', dir: 'deposit', qty: 1 });
   q = S.queuePress(q, { id: 'oak_plank', dir: 'deposit', qty: 'all' });
-  q = S.queuePress(q, { id: 'copper_bar', dir: 'withdraw', qty: 'all' });
+  q = S.queuePress(q, { id: 'copper_ore', dir: 'withdraw', qty: 'all' });
   q = S.queuePress(q, { id: 'shrimp', dir: 'deposit', qty: 'all' });
   q = S.queuePress(q, { id: 'oak_plank', dir: 'deposit', qty: 3 });
-  ok('V8', JSON.stringify(q) === JSON.stringify([{ id: 'rat_tail', dir: 'deposit', qty: 2 }, { id: 'oak_plank', dir: 'deposit', qty: 'all' }, { id: 'copper_bar', dir: 'withdraw', qty: 'all' }, { id: 'shrimp', dir: 'deposit', qty: 'all' }]),
+  ok('V8', JSON.stringify(q) === JSON.stringify([{ id: 'rat_tail', dir: 'deposit', qty: 2 }, { id: 'oak_plank', dir: 'deposit', qty: 'all' }, { id: 'copper_ore', dir: 'withdraw', qty: 'all' }, { id: 'shrimp', dir: 'deposit', qty: 'all' }]),
     'the queue merges to ' + JSON.stringify(q));
   const b1 = S.nextBatch(q), b2 = S.nextBatch(b1.rest);
-  ok('V8', b1.take.map((p) => p.id).join() === 'rat_tail' && b2.take.map((p) => p.id).join() === 'oak_plank,shrimp' && S.nextBatch(b2.rest).take.map((p) => p.id).join() === 'copper_bar',
+  ok('V8', b1.take.map((p) => p.id).join() === 'rat_tail' && b2.take.map((p) => p.id).join() === 'oak_plank,shrimp' && S.nextBatch(b2.rest).take.map((p) => p.id).join() === 'copper_ore',
     'the batches go ' + JSON.stringify([b1.take, b2.take, S.nextBatch(b2.rest).take]));
 
   /* V1 — the chips, and the rows that file into them */
@@ -122,20 +122,20 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
   for (const c of ['all', 'food', 'drink', 'ammo', 'gear', 'material', 'junk', 'rare']) ok('V1', cats.has(c), 'no "' + c + '" chip in BAG_CATS');
   ok('V1', !cats.has('loot') && (B.BAG_CATS.find(([id]) => id === 'junk') || [])[1] === 'Junk', 'the bag still has a Loot chip, or Junk is not named Junk');
   const want = { shrimp: 'food', carrot_juice: 'drink', bronze_arrows: 'ammo', bronze_helm: 'gear', rat_tail: 'junk',
-    copper_bar: 'material', oak_plank: 'material', rune_blank: 'material', turnip_seed: 'material', emberheart: 'rare', dragon_relic: 'rare' };
+    copper_ore: 'material', oak_plank: 'material', rune_blank: 'material', turnip_seed: 'material', emberheart: 'rare', dragon_relic: 'rare' };
   for (const [id, k] of Object.entries(want)) ok('V1', B.kindOf(id) === k, id + ' files under ' + B.kindOf(id) + ', not ' + k);
   /* a non-gear row at an epic rung that nothing drops, makes or spends (no shipped row is one today): Rare by its rung alone */
   ITM.ITEMS.v1_star_shard = { name: 'Star Shard', rarity: 'epic', v: 10 };
   ok('V1', B.kindOf('v1_star_shard') === 'rare', 'an epic keepsake files under ' + B.kindOf('v1_star_shard') + ', not rare');
 
   const items = [
-    { id: 'shrimp', qty: 5 }, { id: 'copper_bar', qty: 40 }, { id: 'bronze_helm', qty: 1 },
+    { id: 'shrimp', qty: 5 }, { id: 'copper_ore', qty: 40 }, { id: 'bronze_helm', qty: 1 },
     { id: 'emberheart', qty: 1 }, { id: 'oak_plank', qty: 12 }, { id: 'rat_tail', qty: 11 },
   ];
   const v = (o) => B.view(items.map((r) => ({ ...r })), o);
 
   /* V2 — filter */
-  ok('V2', ids(v({ cat: 'material', sort: 'name' })) === 'copper_bar,oak_plank', 'the Materials chip shows ' + ids(v({ cat: 'material', sort: 'name' })));
+  ok('V2', ids(v({ cat: 'material', sort: 'name' })) === 'copper_ore,oak_plank', 'the Materials chip shows ' + ids(v({ cat: 'material', sort: 'name' })));
   ok('V2', ids(v({ cat: 'rare' })) === 'emberheart', 'the Rare chip shows ' + ids(v({ cat: 'rare' })));
   ok('V2', ids(v({ query: 'shr' })) === 'shrimp', 'the search "shr" finds ' + ids(v({ query: 'shr' })));
   ok('V2', ids(v({ cat: 'material', query: 'oak' })) === 'oak_plank', 'Materials + "oak" shows ' + ids(v({ cat: 'material', query: 'oak' })));
@@ -144,31 +144,31 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
 
   /* V3 — sorts */
   const count = ids(v({ sort: 'count' }));
-  ok('V3', count === 'copper_bar,oak_plank,rat_tail,shrimp,bronze_helm,emberheart', 'Count (most first, then by name) reads ' + count);
+  ok('V3', count === 'copper_ore,oak_plank,rat_tail,shrimp,bronze_helm,emberheart', 'Count (most first, then by name) reads ' + count);
   const byName = v({ sort: 'name' }).map((r) => r.id);
   ok('V3', byName[0] === 'bronze_helm' && byName[byName.length - 1] === 'shrimp', 'Name reads ' + byName.join(','));
-  const bids = new Map([['shrimp', 100], ['copper_bar', 1], ['bronze_helm', 30]]);
+  const bids = new Map([['shrimp', 100], ['copper_ore', 1], ['bronze_helm', 30]]);
   const val = ids(v({ sort: 'value', bids }));
-  ok('V3', val.startsWith('shrimp,copper_bar,bronze_helm'), 'Value (the stack at the server\'s bid, most first; no bid last) reads ' + val);
+  ok('V3', val.startsWith('shrimp,copper_ore,bronze_helm'), 'Value (the stack at the server\'s bid, most first; no bid last) reads ' + val);
   const type = v({ sort: 'type' }).map((r) => B.kindOf(r.id));
   ok('V3', type.join() === 'gear,food,junk,material,material,rare', 'Type groups by the chip order: ' + type.join());
-  const seen = { shrimp: [5, 3], copper_bar: [40, 1], bronze_helm: [1, 0], emberheart: [1, 0], oak_plank: [12, 2] };
+  const seen = { shrimp: [5, 3], copper_ore: [40, 1], bronze_helm: [1, 0], emberheart: [1, 0], oak_plank: [12, 2] };
   const newest = ids(v({ sort: 'newest', seen }));
-  ok('V3', newest.startsWith('rat_tail,shrimp,oak_plank,copper_bar'), 'Newest (unmarked first, then the latest mark) reads ' + newest);
+  ok('V3', newest.startsWith('rat_tail,shrimp,oak_plank,copper_ore'), 'Newest (unmarked first, then the latest mark) reads ' + newest);
 
   /* V4 — the "recently added" marks */
   const MAX = 10;
-  const a = S.markStored(null, [{ id: 'shrimp', qty: 5 }, { id: 'copper_bar', qty: 40 }], MAX);
-  ok('V4', a && a.shrimp[1] === 0 && a.copper_bar[1] === 0, 'the first look does not mark everything as new: ' + JSON.stringify(a));
-  ok('V4', S.markStored(a, [{ id: 'shrimp', qty: 5 }, { id: 'copper_bar', qty: 40 }], MAX) === null, 'an unchanged storage writes the marks again');
-  const b = S.markStored(a, [{ id: 'shrimp', qty: 5 }, { id: 'copper_bar', qty: 40 }, { id: 'oak_plank', qty: 3 }], MAX);
+  const a = S.markStored(null, [{ id: 'shrimp', qty: 5 }, { id: 'copper_ore', qty: 40 }], MAX);
+  ok('V4', a && a.shrimp[1] === 0 && a.copper_ore[1] === 0, 'the first look does not mark everything as new: ' + JSON.stringify(a));
+  ok('V4', S.markStored(a, [{ id: 'shrimp', qty: 5 }, { id: 'copper_ore', qty: 40 }], MAX) === null, 'an unchanged storage writes the marks again');
+  const b = S.markStored(a, [{ id: 'shrimp', qty: 5 }, { id: 'copper_ore', qty: 40 }, { id: 'oak_plank', qty: 3 }], MAX);
   ok('V4', b && b.oak_plank[1] === 1 && b.shrimp[1] === 0, 'a stack put in is not the newest: ' + JSON.stringify(b));
-  const c = S.markStored(b, [{ id: 'shrimp', qty: 9 }, { id: 'copper_bar', qty: 20 }, { id: 'oak_plank', qty: 3 }], MAX);
-  ok('V4', c && c.shrimp[1] === 2 && c.copper_bar[1] === 0 && c.copper_bar[0] === 20, 'a grown stack is not the newest, or a shrunk one moved: ' + JSON.stringify(c));
+  const c = S.markStored(b, [{ id: 'shrimp', qty: 9 }, { id: 'copper_ore', qty: 20 }, { id: 'oak_plank', qty: 3 }], MAX);
+  ok('V4', c && c.shrimp[1] === 2 && c.copper_ore[1] === 0 && c.copper_ore[0] === 20, 'a grown stack is not the newest, or a shrunk one moved: ' + JSON.stringify(c));
   const d = S.markStored(c, [{ id: 'shrimp', qty: 9 }, { id: 'oak_plank', qty: 3 }], MAX);
-  ok('V4', d && !('copper_bar' in d), 'a stack taken out keeps its mark: ' + JSON.stringify(d));
-  const e = S.markStored(d, [{ id: 'shrimp', qty: 9 }, { id: 'oak_plank', qty: 3 }, { id: 'copper_bar', qty: 1 }], MAX);
-  ok('V4', e && e.copper_bar[1] === 3, 'a stack stored again after it was taken out is not the newest: ' + JSON.stringify(e));
+  ok('V4', d && !('copper_ore' in d), 'a stack taken out keeps its mark: ' + JSON.stringify(d));
+  const e = S.markStored(d, [{ id: 'shrimp', qty: 9 }, { id: 'oak_plank', qty: 3 }, { id: 'copper_ore', qty: 1 }], MAX);
+  ok('V4', e && e.copper_ore[1] === 3, 'a stack stored again after it was taken out is not the newest: ' + JSON.stringify(e));
   const many = Array.from({ length: MAX + 1 }, (_, i) => ({ id: 'x' + i, qty: 1 }));
   ok('V4', S.markStored(null, many, MAX) === null, 'a storage over the cap writes marks it would lose (a write on every paint)');
 

@@ -35,9 +35,7 @@
 //                must land inside `TIER_BANDS` in monster-classes.js, which
 //                is the MEASURED curve of the 31 originals. New content bends
 //                to the curve; the curve does not bend to new content.
-//   drops        `{id, ch}` — `id` MUST exist in ITEMS. Every drop id used
-//                here already shipped; this wave invents no items (that is a
-//                separate change), so no drop can dangle.
+//   drops        `{id, ch}` — `id` MUST exist in ITEMS.
 //   lucky        `{id, ch, lucky:true}` — a LUCKY FIND (content pack 1, old
 //                roster): a very-rare named gear drop, 4-30 h, the LAST row,
 //                revealed only by the server. tests/lucky-finds.mjs.
@@ -399,7 +397,6 @@ export const MONSTERS = {
     drops: [{ id: 'big_bones', ch: 1 }, { id: 'bear_claw', ch: .4 }, { id: 'iron_bar', ch: .35 }, { id: 'warlord_badge', ch: .08 },
       { id: 'mithril_boots', ch: .0028, salvage: true }] },
   adept: { name: 'Adept', icon: '📿', tier: 4, cls: 'human', family: 'Human',
-    /* the `magic_essence` faucet at the tier Runecrafting actually needs it. */
     hp: 106, atk: 37, aim: 44, evasion: 10, def: 13, xp: 318, gp: [56, 122],
     drops: [{ id: 'magic_essence', ch: .9 }, { id: 'rune_frag', ch: .5 },
       { id: 'maple_wand', ch: .0015 }, { id: 'warlock_gloves', ch: .003, salvage: true }] },

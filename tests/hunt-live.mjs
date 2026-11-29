@@ -529,33 +529,9 @@ function rules(M) {
     ok('LV-STEADY', got.r.verdicts.length >= 5 && bad.length === 0, `the viewer's browser did not predict a caped peer: ${bad.length} of ${got.r.verdicts.length} commits diverged`);
   }
 
-  { // LV-JEWEL: CRAFTED JEWELRY'S PERKS, BOTH PATHS (src/data/jewelry.js): a viewer in two Hallmarked Keen + Follow-through rings and a peer tank in
-    // Surge + Follow-through and Keen + Surge, at the Sewer. BROWSER CLOSED: the server's commits land the extra crits and the second numbers. VIEWED:
-    // the viewer's browser, which holds the peer only as frozen numbers (its followPm and surgePm ride the snapshot), predicts every commit.
-    const mk = (rings) => {
-      const mis = [memberOf(M, 'a', 0, 'melee_dps', 20), memberOf(M, 'b', 1, 'tank', 20)];
-      mis[0].equipment = { weapon: 'iron_sword', body: 'iron_platebody', ...(rings ? { ring1: 'banded_signet_keen_follow', ring2: 'banded_signet_keen_follow' } : {}) };
-      mis[1].equipment = { weapon: 'iron_sword', shield: 'practice_shield', body: 'iron_platebody', helmet: 'iron_helm',
-        ...(rings ? { ring1: 'banded_signet_surge_follow', ring2: 'banded_signet_keen_surge' } : {}) };
-      for (const m of mis) m.huntId = 'millrace_sewer';
-      return mis;
-    };
-    const fought = (rings) => {
-      const mis = mk(rings), seen = [];
-      let follows = 0;
-      const r = run(M, mis, 240000, { server: { hunt: 'millrace_sewer' }, onCommit: ({ c }) => {
-        for (const e of c.tl.hunt_events) { if (e.type === 'dmg' || e.type === 'heal') seen.push(e.type + e.u + e.t + e.amount); if (e.type === 'dmg' && e.follow === true) follows++; }
-      } });
-      return { r, seen: seen.join(), follows };
-    };
-    const plain = fought(false), worn = fought(true);
-    console.log('  LV-JEWEL server: ' + plain.seen.split(',').length + ' numbers plain, ' + worn.seen.split(',').length + ' in the rings, ' + worn.follows + ' follow-throughs; '
-      + worn.r.verdicts.filter((x) => x.v === 'match').length + ' of ' + worn.r.verdicts.length + ' commits matched the prediction');
-    ok('LV-JEWEL', plain.seen.length > 0 && plain.follows === 0, 'the fixture has no fight, or plain rings followed through (' + plain.follows + ')');
-    ok('LV-JEWEL', worn.seen !== plain.seen && worn.follows > 0, 'the rings changed nothing on the server (' + worn.follows + ' follow-throughs)');
-    const bad = worn.r.verdicts.filter((x) => x.v !== 'match');
-    ok('LV-JEWEL', worn.r.verdicts.length >= 5 && bad.length === 0, `the viewer's browser did not predict a party in Hallmarked rings: ${bad.length} of ${worn.r.verdicts.length} commits diverged`);
-  }
+  /* LV-JEWEL left with the bench cut (2026-11-28, src/data/jewelry.js JEWEL_PIECES is empty): no shipped piece carries Keen, Follow-through or
+     Surge, so the engine reads no jewel perk to prove. Its two mutants (member.js jewelSnap, combat-sim.js followPm) went with it; those
+     engine halves retire with the jewelry lane. */
 
   { // LV-U: THE LEVEL SHARE, BOTH PATHS (lane/c-risk-ladder; hunt-grounds.js underFloorSharePm): a Level 12 viewer behind a Level 40 peer whose browser row holds only frozen numbers: the
     // low seat's cut share is what the server pays, viewed and browser closed, and what the browser predicts.
@@ -1600,13 +1576,13 @@ function rules(M) {
   { /* LV-4P ANDY'S OWN PARTY, EVERY HERO VIEWED IN TURN (#64/#65, live v0.2.45: "match 0, diverged 26"; since v0.2.42,
        5a6e449b6: spell versions and output grow with the caster's level). Four heroes of ONE account at Coppercap
        Warrens, Level 35, each on its role's default bar (the core spell naming the store rune, food and drink from the
-       store); the Ranger wears Barbed Arrows (a few carried, then the store's at its share) and its bar names Iron Arrows it
+       store); the Ranger wears Steel Arrows (a few carried, then the store's at its share) and its bar names Iron Arrows it
        carries a dozen of. A peer's Fireball and Mend must land as hard in the browser as on the server (frozen `lv`), and its
-       carried Iron and bought Barbed shots must hit as they do there (frozen `shots`), or the prediction leaves the server's world. */
+       carried Iron and bought Steel shots must hit as they do there (frozen `shots`), or the prediction leaves the server's world. */
     const party = () => {
       const roles = ['tank', 'ranger', 'mage', 'healer'];
       const kit = { tank: { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' },
-        ranger: { weapon: 'maple_bow', ammo: 'barbed_arrows', helmet: 'boarhide_helmet', body: 'boarhide_body', pants: 'boarhide_pants', boots: 'boarhide_boots' },
+        ranger: { weapon: 'maple_bow', ammo: 'steel_arrows', helmet: 'boarhide_helmet', body: 'boarhide_body', pants: 'boarhide_pants', boots: 'boarhide_boots' },
         mage: { weapon: 'willow_wand', shield: 'willow_spellbook', helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots' },
         healer: { weapon: 'willow_staff', helmet: 'scholar_helmet', body: 'scholar_body', pants: 'scholar_pants', boots: 'scholar_boots' } };
       const at = (metric, value) => [{ metric, op: 'lt', value }];
@@ -1617,7 +1593,7 @@ function rules(M) {
         mi.key = 'andy:' + i; mi.slot = i; mi.sessionId = 's-andy-' + i; mi.huntId = 'coppercap_warrens'; mi.gold = 50000; mi.hp = 1e9;
         mi.equipment = kit[role];
         mi.skills = { ...mi.skills, magic: M.XP.skillXpForLevel('magic', 35) };
-        mi.huntSession = Object.assign({}, mi.huntSession, { id: 's-andy-' + i, bag: role === 'ranger' ? { barbed_arrows: { loaded: 6, left: 6 }, iron_arrows: { loaded: 12, left: 12 } } : {} });
+        mi.huntSession = Object.assign({}, mi.huntSession, { id: 's-andy-' + i, bag: role === 'ranger' ? { steel_arrows: { loaded: 6, left: 6 }, iron_arrows: { loaded: 12, left: 12 } } : {} });
         mi.hero = M.SPAWN.heroSetup({ weaponType: M.HR.wornRoleKey(kit[role], M.ITEMS), options: role === 'healer' ? { role: 'healer' } : {},
           bar: role === 'ranger' ? rangerBar : [], partyRoles: roles, leaveTogether: true, lead: i === 0 });
         return mi;
@@ -1632,11 +1608,11 @@ function rules(M) {
     const closed = run(M, closedParty, SPAN, closedOpt);
     const evs = closed.verdicts.flatMap((x) => x.tl.hunt_events);
     const castsBy = (id) => evs.filter((e) => e.type === 'cast' && e.ability === id).length;
-    const ironShots = evs.filter((e) => e.type === 'shot' && e.item === 'iron_arrows').length, bought = closed.srv.buys.plain_barbed_arrows || 0;
+    const ironShots = evs.filter((e) => e.type === 'shot' && e.item === 'iron_arrows').length, bought = closed.srv.buys.plain_steel_arrows || 0;
     const scaled = castsBy('fireball') + castsBy('greater_mend') + castsBy('mend');
-    console.log(`  LV-4P closed (Andy's own party, Warrens L35, ${SPAN / 1000} s): ${closed.verdicts.length} commits; Fireball ${castsBy('fireball')}, Mend ${castsBy('greater_mend') + castsBy('mend')}, Precision Shot ${castsBy('precision_shot')}, carried Iron Arrow shots ${ironShots}, store Barbed shots ${bought}`);
+    console.log(`  LV-4P closed (Andy's own party, Warrens L35, ${SPAN / 1000} s): ${closed.verdicts.length} commits; Fireball ${castsBy('fireball')}, Mend ${castsBy('greater_mend') + castsBy('mend')}, Precision Shot ${castsBy('precision_shot')}, carried Iron Arrow shots ${ironShots}, store Steel shots ${bought}`);
     ok('LV-4P', closed.verdicts.length >= 9, `CONTROL: ${closed.verdicts.length} server commits in ${SPAN / 1000} s`);
-    ok('LV-4P', scaled >= 3 && ironShots >= 6 && bought >= 6, `CONTROL: in ${SPAN / 1000} s the party cast ${scaled} level-scaled spell(s), shot ${ironShots} carried Iron Arrow(s) and bought ${bought} Barbed shot(s)`);
+    ok('LV-4P', scaled >= 3 && ironShots >= 6 && bought >= 6, `CONTROL: in ${SPAN / 1000} s the party cast ${scaled} level-scaled spell(s), shot ${ironShots} carried Iron Arrow(s) and bought ${bought} Steel shot(s)`);
     for (let v = 0; v < 4; v++) {
       const [hashes, opt] = hashesOf({ viewer: { user: 'andy', slot: v } });
       const r = run(M, party(), SPAN, opt);
@@ -1648,7 +1624,7 @@ function rules(M) {
       ok('LV-4P', hashes.length === closedHashes.length && hashes.every((h, k) => h === closedHashes[k]), `viewing hero ${v} changed the server's commits`);
     }
     /* THE PEER'S FROZEN SHOTS, read straight (the Warrens joined the Danger scale, lane/scale-grounds-2: there a shot's power is the rating,
-       damage.js blow, so a carried Iron or a store Barbed shot differs from the worn rolls only in its to-hit, a tenth of a percent, and the
+       damage.js blow, so a carried Iron or a store Steel shot differs from the worn rolls only in its to-hit, a tenth of a percent, and the
        viewed runs above see a peer's shot table by luck): the ranger's frozen row prices every shot its lane spends as the server's own member
        does, against every kind the Warrens field, and at least one of them is not the worn rolls (else the table carries nothing to prove) */
     {
@@ -1660,7 +1636,7 @@ function rules(M) {
       const worn = Object.fromEntries(kinds.map((k) => [k, JSON.stringify(n(side.member.rollsVs(M.MONSTERS[k]), true))]));
       const off = [];
       let differs = 0;
-      for (const [ammo, share] of [['iron_arrows', undefined], ['barbed_arrows', Math.round(M.SB.BASIC_EFFECT_SHARE * 1000)]]) {
+      for (const [ammo, share] of [['iron_arrows', undefined], ['steel_arrows', Math.round(M.SB.BASIC_EFFECT_SHARE * 1000)]]) {
         const at = ammo + '|' + (share || 1000), live = (r, k) => n(side.member.shotRolls(r, ammo, share), !!r);
         const froze = (r, k) => (typeof peer.shotRolls === 'function' ? n(peer.shotRolls(r, ammo, share, k), !!r) : null);
         if (JSON.stringify(live(null)) !== JSON.stringify(froze(null))) off.push(at + ' max hit ' + JSON.stringify(live(null)) + ' / ' + JSON.stringify(froze(null)));
@@ -1671,7 +1647,7 @@ function rules(M) {
           if (a !== worn[k]) differs++;
         }
       }
-      ok('LV-4P', differs > 0, 'CONTROL: the ranger\'s carried Iron and store Barbed shots price as its worn rolls against every Warrens kind (re-aim the fixture)');
+      ok('LV-4P', differs > 0, 'CONTROL: the ranger\'s carried Iron and store Steel shots price as its worn rolls against every Warrens kind (re-aim the fixture)');
       ok('LV-4P', off.length === 0, 'viewing a peer: its frozen shots price as the server\'s member (' + off.slice(0, 3).join('; ') + ')');
     }
   }
@@ -2279,8 +2255,6 @@ const MUTANTS = [
   ["a spawn ignores the step's health (LV-ROWS)", 'src/core/hunt/pull-cycle.js', 'const hp = Math.max(1, atTier(row, inst.tier).hp || 1);', 'const hp = Math.max(1, row.hp || 1);', /^LV-ROWS: \d+ monster/],
   ["a peer's frozen numbers drop its steady cut (LV-STEADY)", 'src/core/member.js', '...(snap.armorPm ? { armorPm: snap.armorPm } : {}), ', '', /^LV-STEADY/],
   ['the settle never puts the steady cut on the hero (LV-STEADY)', 'src/core/combat-sim.js', '  if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;\n', '', /^LV-STEADY/],
-  ["a peer's frozen numbers drop its jewelry perks (LV-JEWEL)", 'src/core/member.js', '...jewelSnap(snap), ', '', /^LV-JEWEL/],
-  ['the settle never puts Follow-through on the hero (LV-JEWEL)', 'src/core/combat-sim.js', '  if (snap.followPm) u.followPm = snap.followPm; else if (u.followPm) delete u.followPm;\n', '', /^LV-JEWEL/],
   ["a peer's frozen numbers drop its armour (LV-A)", 'src/core/member.js', 'def: snap.def, armour: snap.armour || null, level: snap.level }, vs,', 'def: snap.def, level: snap.level }, vs,', /^LV-A/],
   ['the settle never puts the armour on the hero (LV-A)', 'src/core/combat-sim.js', '  u.armour = snap.armour || null;', '  u.armour = null;', /^LV-A/],
   ['the pull leader is back to role order (LV-PULL, bug #61)', 'src/core/hunt/pull-cycle.js', '  return holderTank(inst).id;\n', '  return byRole;\n', /^LV-PULL/],

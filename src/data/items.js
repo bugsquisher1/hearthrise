@@ -71,16 +71,6 @@ export const ITEMS={
   /* The call-only pieces (src/data/boss-calls.js, Tyler 2026-11-14): a called boss's win drops them, nothing else. New ids only. */
   ...CALL_ITEMS,
 
-  /* ── Gathering tools (b201, SYS-3) — OSRS-style tool ladder. ──
-     type:'tool' + toolSkill + toolTier + toolSpeed. The best owned tool
-     auto-applies to its skill (Melvor-style, no equip juggling):
-     see src/features/tools.js bestToolSpeed(). DEMOLITION (2026-10-14, designer
-     ruling): tools stay as optional boosts; only the axe/pickaxe ladder keeps
-     its smithing recipes. Rods, hammers, needles and knives have no source for
-     now (catalogue-coherence AWAITING_ROSTER). */
-  /* Wave 3: ARTISAN tools — the counterpart to gathering tools, so tools improve
-     crafting/smithing/cooking too (Tyler). Best owned auto-applies (tools.js);
-     each grants speed + tier-derived XP + a double-craft chance. */
   bones:{n:'Bones',icon:'🦴',v:1},big_bones:{n:'Big Bones',icon:'🦴',v:3},
   dragon_bones:{n:'Dragon Bones',icon:'🦴',v:10},
   /* THE GREAT HEARTH'S FUELS (src/data/hearth.js; Tyler 2026-10-25). The family fuels are a boneless
@@ -258,10 +248,6 @@ export const ITEMS={
          potion. Auto-eat must never burn one.
      Cooking's two sub-tabs (Provisions / Feasts & Draughts) are derived from
      this field — see foodClassOf() at the bottom of this file. */
-  /* Wave 2 (audit fix): the FIRST crop a new player grows (Turnip) had no cooking
-     recipe at all — every other crop feeds cooking, turnip was the lone dead end.
-     Turnip Mash is the starter cook (Cooking 1), so a brand-new farmer/cook can
-     actually cook their first harvest. */
   /* ── THE ROWS THE LOCAL SHOP SELLS (Designer ruling 2026-09-08; pack 9) ─
      Cooked Shrimp, Trout and Lobster are the only cooked food an NPC counter
      stocks (`SEED_SHOP`, src/legacy.js — the "Supplies" tab). Measured live on
@@ -441,14 +427,8 @@ export const ITEMS={
   emberfruit_seed: {n:'Emberfruit Seed', icon:'🌱', v:160, seed:'emberfruit'},
   moonbloom:       {n:'Moonbloom', icon:'🌸', v:850, heals:240},
   moonbloom_seed:  {n:'Moonbloom Seed', icon:'🌱', v:280, seed:'moonbloom'},
-  /* Late-game cooking — gives the new crops a real sink */
 
-  /* Tool ladder, tiers 6-7 — the best owned tool auto-applies, so these are
-     the final gather-speed upgrades (+30% / +35%). */
 
-  /* ── Cooked crops (farm → cooking) — extension hooks for upcoming
-     pumpkin pie / carrot stew recipes. Defined with placeholder buffs
-     so that even a partial cooking unlock has working buff foods. */
 
   /* ══════════════════════════════════════════════════════════════════
      b225 — BURNT FOOD, the open fire's failure state.
@@ -480,33 +460,12 @@ export const ITEMS={
     note:'You burned this one. Nobody\'s going to eat it, so sell it and keep cooking until you get better.',
   },
 
-  /* ── Farmer's Deed (b136 — Batch C) ────────────────────────────
-     Drops from Tier-2+ kills (0.1%) and bounty completions (0.5%).
-     Spent at House → Farm tab to enrich the Soil (the plot tier) and unlock crops.
-     Explicitly NOT bind-on-pickup — tradable on the player market.
-     Drop hooks live in src/features/farm-progression.js. Keep this in sync
-     with the inline ITEMS const in src/legacy.js. */
 
-  /* ── Phase A.1 items mirrored from legacy.js (b139 — QA sweep §1.1)
-     These were defined in legacy.js's NEW_ITEMS block but missing from
-     this ESM module. Because main.js does `Object.assign(window, {ITEMS})`
-     AFTER legacy.js runs, the ESM ITEMS overwrote the legacy version and
-     these were silently undefined at runtime — breaking every recipe that
-     produced one of them (smelt_bronze, smelt_steel, smelt_rune, all
-     cooked meats, all buff foods, all gated recipe scrolls). The
-     data-integrity check (src/utils/data-integrity.js) flagged this on
-     every boot once the b137 fix made the check actually work. Now in
-     sync. Keep both this file and legacy.js's NEW_ITEMS aligned until
-     legacy.js's block is deleted. */
   raw_wolf_meat:    {n:'Raw Wolf Meat',    icon:'🍖', v:5,  cookedFrom:null},
   raw_bear_meat:    {n:'Raw Bear Meat',    icon:'🍖', v:15, cookedFrom:null},
-  // Tier 2 buff foods
-  // Tier 3 buff foods
-  // New bars (Phase A.1 progression — required by smelt_* and forge_* recipes below)
   bronze_bar: {n:'Bronze Bar', icon:'🟫', v:25},
   steel_bar:  {n:'Steel Bar',  icon:'⬜', v:125},
   rune_bar:   {n:'Rune Bar',   icon:'🔷', v:500},
-  // The three cookbook scrolls (and their feasts) were cut 2026-11-18: a pattern teaches the hero who reads it a worn recipe (designer)
 
 
   /* ── Bind-on-Pickup high-tier rewards ──────────────────────────

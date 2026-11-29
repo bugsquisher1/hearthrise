@@ -56,12 +56,14 @@ const SECTIONS = {
     { offer: 'property.farmstead', name: 'Fieldworth Farmstead', tier: 2, gold: 2500, items: { oak_log: 40, copper_ore: 5 }, need: 1, owned: false },
     { offer: 'property.manor', name: 'Stonecross Manor', tier: 3, gold: 10000, items: { iron_ore: 40 }, need: 2, owned: false }],
   rooms: [
-    { room: 'kitchen', name: 'Kitchen', level: 1, rungs: 5, opens: 1, rung_name: 'Hearthstone',
-      next: { offer: 'room.kitchen.2', name: 'Iron Stove', rung: 2, gold: 2000, items: { normal_log: 20 }, need: 1, item: null } },
-    { room: 'garden', name: 'Garden', level: 0, rungs: 5, opens: 1, rung_name: null,
-      next: { offer: 'room.garden.1', name: 'Kitchen Garden', rung: 1, gold: 600, items: { normal_log: 60 }, need: 1, item: null } },
+    /* the Garden is the one room the Homestead opens that the bench cut keeps (homestead-tiers.js HELD_HOME_ROOMS holds the Kitchen) */
+    { room: 'garden', name: 'Garden', level: 1, rungs: 5, opens: 1, rung_name: 'Kitchen Garden',
+      next: { offer: 'room.garden.2', name: 'Herb Rows', rung: 2, gold: 600, items: { normal_log: 60 }, need: 1, item: null } },
     { room: 'cellar', name: 'Cellar', level: 0, rungs: 5, opens: 2, rung_name: null,
       next: { offer: 'room.cellar.1', name: 'Root Cellar', rung: 1, gold: 1200, items: { normal_log: 60 }, need: 2, item: null } },
+    /* HW-3: held by the cut, built before it. Its rung and perk row are the server's, the window sells neither. */
+    { room: 'kitchen', name: 'Kitchen', level: 1, rungs: 5, opens: 1, rung_name: 'Hearthstone',
+      next: { offer: 'room.kitchen.2', name: 'Iron Stove', rung: 2, gold: 2000, items: { normal_log: 20 }, need: 1, item: null } },
     /* HW-9: held. Open at this home's tier and in the purse's reach here, so only the hold keeps it off sale. */
     { room: 'trophy', name: 'Trophy Room', level: 1, rungs: 5, opens: 1, rung_name: 'Trophy Wall',
       next: { offer: 'room.trophy.2', name: 'The Hall', rung: 2, gold: 2000, items: { normal_log: 10 }, need: 1, item: null } }] },
@@ -84,7 +86,8 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr-accrue' && body.verb === 'unlock_buy' && body.offer === 'room.garden.1') {
+    /* HW-5's press is the first rung ask and the server refuses it on the home; HW-8's, the second, on the logs */
+    if (name === 'hr-accrue' && body.verb === 'unlock_buy' && s.calls.filter((c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy').length > 1) {
       return json({ ok: false, verb: 'unlock_buy', error: 'insufficient_item', stage: 'buy',
         detail: { ok: false, error: 'insufficient_item', item_id: 'normal_log', have: 59, need: 60, bag: 40, storage: 19 } }, 409);
     }
@@ -157,11 +160,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         // HW-3
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
-        if (!/Hearthstone, 1 of 5: cooking 2% faster/.test(by('Kitchen').t) || by('Kitchen').btn !== 'on' || !/2,000 gp/.test(by('Kitchen').t)) fails.push('HW-3 the Kitchen reads ' + JSON.stringify(by('Kitchen')));
+        if (!/Hearthstone, 1 of 5 · Nothing to build yet/.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
         if (!/Opens with the Fieldworth Farmstead/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
-        if (!/Not built yet · Next: Kitchen Garden, 1 more shared farm bed/.test(by('Garden').t) || by('Garden').btn === 'none') fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
+        if (!/Kitchen Garden, 1 of 5: 1 more shared farm bed · Next: Herb Rows, 2 more shared farm beds/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
         /* HW-7 60 logs: 40 in the bag alone is short, 40 + 25 in Storage is not. */
         if (!/Normal Log 60 \(40 in bag \+ 25 in Storage\)/.test(by('Garden').t) || by('Garden').btn !== 'on' || by('Garden').short.length)
           fails.push('HW-7 the Garden (bag + Storage) reads ' + JSON.stringify(by('Garden')));
@@ -188,10 +191,10 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-5');
         await idle(page);
         const ub = sent(s, (c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy');
-        if (ub.length !== 1 || ub[0].body.offer !== 'room.kitchen.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
+        if (ub.length !== 1 || ub[0].body.offer !== 'room.garden.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
         if (!/^Requires the next home/.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
-        await press(page, W + '.hw-rooms > li:nth-child(2) [data-hs-act="house-ask"]', 'HW-7');
+        await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';
         if (!/^Costs 600 gp and 60 Normal Log from Tyler's bag/.test(note)) fails.push('HW-7 the confirmation reads ' + JSON.stringify(note));
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-8');

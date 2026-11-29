@@ -84,8 +84,6 @@ const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envel
 const clone = (o) => JSON.parse(JSON.stringify(o));
 /* UI-5: each ground's party note, read off ITS catalogue row (the pocket with forParty and the boss in it): a warning, never a gate (Tyler 2026-11-08). */
 const { HUNT_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href);
-/* the Party window's measured lines (the page's class line reads the data's figure, never a pinned one: lane/d-party-ui-class) */
-const { PARTY_VS_ALONE } = await import(pathToFileURL(join(ROOT, 'src/data/party-class-xp.js')).href);
 const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href);
 /* the note is a label, its size a digit (Tyler 2026-11-14: "Recommended: 4+ players" ... "Perfect") */
 const PARTY_NOTES = Object.fromEntries(Object.values(HUNT_GROUNDS).map((g) => {
@@ -905,87 +903,29 @@ async function pureRules(M, base) {
      against hunting alone for that party on that ground, on every row and cell (PARTY_VS_ALONE; first-week-bands vs-alone plays it). Since one pack on
      Normal for every group (Tyler 2026-11-11) a one-class party loses a lot there, so its line says how to get more (lane/d-party-xp-cells). */
   await t('PR-CLASS', async () => {
+    /* ON THE DANGER SCALE (the designer, lane/a29-econ 2026-11-29; the audit's R-05): no class table pays there (xp-share.js depthSplit), so the
+       old measured class line ("-80% vs solo", "Mix Melee, Ranger, Mage and Healer") was false on every open ground. Every party of two or more,
+       any roles, on every scale ground, reads the depth line; the tab shows it before a hunt, never once anyone hunts, never alone. */
     const L = M.PRO.classXpLine;
-    const head = (k) => 'Classes: ' + k + ' of 4 · ';
-    /* THE FIGURE IS THE MEASURED TABLE'S, read here on its own (lane/d-party-ui-class, 2026-11-19: the pinned numbers went stale twice in a day as
-       party-class-xp-line --mixed --write re-measured the lines, while the window read the table right). Each case states the RULE: how many classes
-       the seats hold (a seat with no weapon fights bare-handed, a Melee: hunt-roles.js ROLE_KEYS.neutral), which cell of PARTY_VS_ALONE that is,
-       and which words its sign takes. The class map and the cell are worked out from the raw rows, never through the window's reader. */
-    const classOf = (role) => Object.keys(M.PCX.PARTY_CLASSES).find((c) => M.PCX.PARTY_CLASSES[c].roles.includes(role));
-    const BARE = M.ROLES.roleForWeapon('neutral');
-    const ground = (g) => Object.values(HUNT_GROUNDS).find((x) => x.id === g);
-    const cellOf = (roles, g) => {
-      const seats = roles.map((r) => r || BARE), k = new Set(seats.map(classOf)).size;
-      const row = M.PCX.PARTY_VS_ALONE[g].normal[Math.min(seats.length, 4)];
-      return { k, vs: row[Math.min(k, row.length) - 1], seats };
-    };
-    const words = (k, vs, place, canMix) => head(k) + (vs === 0 ? 'Level XP each: about the same as solo in ' + place
-      : vs > 0 ? 'Level XP each: about +' + vs + '% vs solo in ' + place
-        : 'Level XP each: about -' + -vs + '% vs solo in ' + place + (canMix ? ' · Mix Melee, Ranger, Mage and Healer for more' : ''));
-    const seen = new Set();
-    for (const [roles, g, oneRole] of [
-      /* the one table (Tyler 2026-11-16): a mixed pair on the first grounds earns under its heroes alone, and the number stands (no label hides it) */
-      [['tank', 'ranger'], 'meadowbrook_thicket'],
-      /* one class: with one pack for every group a one-class party loses a lot on Normal, measured, and is told to mix */
-      [['tank', 'melee_dps'], 'meadowbrook_thicket'],
-      [['tank', 'melee_dps'], 'millrace_sewer'],
-      [['tank', 'mage', 'healer'], 'coppercap_warrens'],
-      [['tank', 'ranger'], 'millrace_sewer'],
-      [['tank', 'ranger', 'mage', 'healer'], 'millrace_sewer'],
-      /* a seat with no weapon fights bare-handed, a Melee: it holds the Melee class */
-      [[null, 'ranger'], 'wickstead'],
-      [[null, 'tank'], 'wickstead'],
-      /* A Thicket four who all share one role reads its own measured line (ONE_ROLE_VS_ALONE, CLAUDE.md §6): `oneRole` */
-      [['mage', 'mage', 'mage', 'mage'], 'meadowbrook_thicket', true],
-      [['tank', 'tank', 'tank', 'tank'], 'meadowbrook_thicket', true],
-      [['melee_dps', 'melee_dps', 'melee_dps', 'melee_dps'], 'meadowbrook_thicket', true],
-      [['ranger', 'ranger', 'ranger', 'ranger'], 'meadowbrook_thicket', true],
-      [['healer', 'healer', 'healer', 'healer'], 'meadowbrook_thicket', true],
-      /* one class of two roles reads the ground's row, and another ground's wands keep theirs */
-      [['tank', 'melee_dps', 'tank', 'melee_dps'], 'meadowbrook_thicket'],
-      [['mage', 'mage', 'mage', 'mage'], 'wickstead'],
-      /* a party that already holds every class it can at its size is never told to mix (lane/a-party-xp-tier) */
-      [['tank', 'ranger'], 'hasks_ford'],
-      [['tank', 'ranger'], 'pyre_field'],
-      [['tank', 'melee_dps'], 'pyre_field'],
-    ]) {
-      const hunt = ground(g).hunt, place = M.PS.huntName(hunt), c = cellOf(roles, g);
-      /* the one-role line is data the table's rows don't carry: read through the data module's own reader, and proved in force below */
-      const vs = oneRole ? M.PCX.partyVsAlone(g, c.seats) : c.vs;
-      if (oneRole && vs !== c.vs) seen.add('one-role');
-      const canMix = c.k < Math.min(c.seats.length, 4);
-      seen.add(vs === 0 ? 'same' : vs > 0 ? 'more' : canMix ? 'less' : 'full');
-      const want = words(c.k, vs, place, canMix);
-      if (L(roles, hunt) !== want) return JSON.stringify(roles) + ' on ' + g + ' reads ' + JSON.stringify(L(roles, hunt)) + ', the measured line is ' + JSON.stringify(want);
+    const { DANGER_GROUNDS } = await import('../src/data/danger.js');
+    const scale = Object.values(HUNT_GROUNDS).filter((x) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, x.id));
+    if (scale.length < 5) return 'CONTROL: only ' + scale.length + ' scale grounds found';
+    for (const g of scale) for (const roles of [['tank', 'melee_dps'], ['tank', 'ranger', 'mage', 'healer'], ['mage', 'mage', 'mage', 'mage'], [null, 'ranger']]) {
+      const said = L(roles, g.hunt), want = 'Party bonus: a deeper hold in ' + M.PS.huntName(g.hunt);
+      if (said !== want) return JSON.stringify(roles) + ' on ' + g.id + ' reads ' + JSON.stringify(said) + ', want ' + JSON.stringify(want);
+      if (/Classes|vs solo|Mix /.test(said)) return g.id + ' still reads the class line';
     }
-    /* THE CASES STILL TEST EVERY WORDING (a re-measure can move a sign): over, even, under with a class to add, under with none, and the one-role line */
-    const missing = ['more', 'same', 'less', 'full', 'one-role'].filter((k) => !seen.has(k));
-    if (missing.length) return 'CONTROL: the measured lines leave no case reading ' + missing.join(', ') + ' (pick a party or ground whose line does)';
-    const all = ['tank', 'ranger', 'mage', 'healer'];
-    /* EVERY GROUND'S PLAIN LINE, EVERY CELL (the leader's tier, which once picked a line of its own, left with the tiers: lane/retire-tier-chain
-       2026-11-26; the window reads each ground's plain line, party-class-xp.js PLAIN_LINE, and names no tier) */
-    for (const [g, byLine] of Object.entries(M.PCX.PARTY_VS_ALONE)) for (const [n, cells] of Object.entries(byLine.normal)) for (const [i, vs] of cells.entries()) {
-      /* the row's one-class cell is read by one class of two roles: a four of one role may read its own line (pinned above) */
-      const roles = Array.from({ length: Number(n) }, (_, s) => (i === 0 && s % 2 ? 'melee_dps' : all[Math.min(s, i)]));
-      const pay = vs > 0 ? 'about +' + vs + '% vs solo in ' : vs < 0 ? 'about -' + -vs + '% vs solo in ' : 'about the same as solo in ';
-      const hunt = Object.values(HUNT_GROUNDS).find((x) => x.id === g).hunt;
-      const said = L(roles, hunt), name = M.PS.huntName(hunt);
-      if (!said.endsWith((i + 1) + ' of 4 · Level XP each: ' + pay + name) && !said.includes((i + 1) + ' of 4 · Level XP each: ' + pay + name + ' · ')) return g + ' ' + roles + ' reads ' + said + ', the cell is ' + vs;
-    }
-    /* On the tab: shown before a hunt starts, gone once anyone hunts, none alone. */
     const seat = (s, weapon, hunting) => ({ seat: s, unit: null, name: 'H' + s, level: 6, weapon, hunting: hunting === true, hp: 100, hp_max: 100 });
     const tab = (members, hunt) => {
       const cs = { read: (k) => (k === 'party' ? { id: '11111111-0000-4000-8000-00000000000a', hunt, max: 4, open: true, self_seat: 0, leader_seat: 0, members } : undefined) };
       return M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs));
     };
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
-    const cellar = cellOf(['tank', 'ranger'], 'mill_cellar');
-    const cellarSaid = words(cellar.k, cellar.vs, M.PS.huntName(ground('mill_cellar').hunt), cellar.k < Math.min(cellar.seats.length, 4));
-    if (shown !== cellarSaid) return 'in town the tab reads ' + JSON.stringify(shown) + ', the measured line is ' + JSON.stringify(cellarSaid);
+    if (shown !== 'Party bonus: a deeper hold in ' + M.PS.huntName('mill_cellar')) return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
-    if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a class line';
+    if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);
-    return (fresh && /Classes: 2 of 4 · Level XP each: about ([+-]\d+% vs solo|the same as solo) /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
+    return (fresh && /^Party bonus: a deeper hold in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
   });
 
   /* PR-TRUTH (blind panel 2026-11-01): what the server knows, said. A swapped weapon changes the role, the class line and the panel; a friend's
@@ -996,10 +936,8 @@ async function pureRules(M, base) {
       members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: w1, hunting: false }, { seat: 1, name: 'Wrenna', level: 6, weapon: w2, hunting: false }] });
     const look = (p) => { const cs = { read: (k) => (k === 'party' ? p : undefined) }; return [M.PP.rosterOf(cs).members.map((m) => m.role).join(), M.PS.partyMembershipOf(cs).seats.map((s) => s.role).join(), M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs))]; };
     const before = look(party('shield', 'shield')), after = look(party('shield', 'ranged'));
-    if (before[0] !== 'tank,tank' || !/^Classes: 1 of 4 ·/.test(before[2])) return 'two shields read ' + JSON.stringify(before);
-    /* the Thicket's two-of-two cell, the measured figure (lane/d-party-ui-class: never a pinned number) */
-    const thicket2 = PARTY_VS_ALONE.meadowbrook_thicket.normal[2][1];
-    const thicketSaid = 'Classes: 2 of 4 · Level XP each: ' + (thicket2 === 0 ? 'about the same as solo in Meadowbrook Thicket' : 'about ' + (thicket2 > 0 ? '+' : '-') + Math.abs(thicket2) + '% vs solo in Meadowbrook Thicket');
+    if (before[0] !== 'tank,tank' || before[2] !== 'Party bonus: a deeper hold in Meadowbrook Thicket') return 'two shields read ' + JSON.stringify(before);
+    const thicketSaid = 'Party bonus: a deeper hold in Meadowbrook Thicket';
     if (after[0] !== 'tank,ranger' || after[1] !== 'tank,ranger' || after[2] !== thicketSaid) return 'a swap to a bow reads ' + JSON.stringify(after) + ', the measured line is ' + JSON.stringify(thicketSaid);
     /* (2) WHY A FRIEND CAME HOME, on both surfaces. */
     const why = (r, by, w) => M.AL.cameHomeLine({ endReason: r, endBy: by, endWhy: w }, 'Wrenna');
@@ -1531,9 +1469,7 @@ async function pageRules(overrides, shots) {
             || v.next !== 'Waiting for Tyler to pick a hunt.') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
-            /* the Sewer row's two-of-two cell, in its words (the measured figure, whichever sign it has) */
-            const vs = PARTY_VS_ALONE.millrace_sewer.normal[2][1];
-            const said = 'Classes: 2 of 4 · Level XP each: ' + (vs === 0 ? 'about the same as solo in The Sewer' : 'about ' + (vs > 0 ? '+' : '-') + Math.abs(vs) + '% vs solo in The Sewer');
+            const said = 'Party bonus: a deeper hold in The Sewer';
             if (v.classLine !== said) fails.push('UI-9 [' + tag + '] the class line reads ' + JSON.stringify(v.classLine) + ', the measured line is ' + JSON.stringify(said));
           }
           await shot('party-town');
@@ -1557,8 +1493,7 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
-  ['the class line promises the bonus whatever the table says (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (vs === null) return have + t('party.class_none', { place });", "if (classes.length > 1) return have + t('party.class_more', { pct: 20, place });\n  if (vs === null) return have + t('party.class_none', { place });"],
-  ['a seat with no weapon holds no class on the class line (PR-CLASS)', 'src/shell/windows/party-roster.js', "roles.map((r) => r || roleForWeapon('neutral'))", 'roles'],
+  ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],
   ['a seen end stays in the lines (AL-3, party panel 2026-11-03)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],

@@ -216,7 +216,7 @@ const cases = {
       .map((r) => [r.slot.action.id, r.slot.conditions.map((c) => c.metric + ' ' + c.op + ' ' + c.value).join()].join(' '));
     const want = ['cooked_shrimp self_hp_pct lt 60', 'salted_shrimp self_hp_pct lt 60', 'thin_turnip_juice self_mana_pct lt 30'];
     if (JSON.stringify(bar) !== JSON.stringify(want)) return 'a new hero\'s food and drink are ' + JSON.stringify(bar);
-    if (M.kit.START_INVENTORY.cooked_shrimp !== 20) return 'the kit carries ' + M.kit.START_INVENTORY.cooked_shrimp + ' Cooked Shrimp, not the 20 slot 1 eats';
+    if (M.kit.START_INVENTORY.cooked_shrimp !== M.kit.HERO_KIT.cooked_shrimp || !(M.kit.HERO_KIT.cooked_shrimp >= 60)) return 'the kit carries ' + M.kit.START_INVENTORY.cooked_shrimp + ' Cooked Shrimp, not the 60 slot 1 eats (lane/a29-econ, the audit R-11)';
     const stored = M.conditions.heroSlots([{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }], 'tank');
     return stored.some((r) => r.slot.action.type === 'consume') ? 'a hero with a stored bar was given a food it never chose' : null;
   },

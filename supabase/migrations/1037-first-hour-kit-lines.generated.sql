@@ -5,7 +5,7 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: e089c48c106ba11ad5edf6a9d5619a05e7978ca6a87e079854d684592cbf58f1
+--   catalogue digest: 09dac0997c35dd5871e51bf3a48ab404a82910104ca4d78810802cd6ad64a6d3
 --   14 lines · sets: club, dual_axes, healer, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
@@ -42,7 +42,7 @@ insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, wo
   ('turnip_seed','account',8,null,null,false,false,null),
   ('bronze_arrows','hero',50,null,null,false,false,null),
   ('coarse_whetstone','hero',10,null,null,false,false,null),
-  ('cooked_shrimp','hero',20,null,null,false,false,null),
+  ('cooked_shrimp','hero',60,null,null,false,false,null),
   ('practice_club','practice',1,'club','weapon',true,false,null),
   ('practice_hatchets','practice',1,'dual_axes','weapon',true,false,null),
   ('practice_staff','practice',1,'healer','weapon',true,false,null),
@@ -88,5 +88,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 14 lines, digest e089c48c106ba11ad5edf6a9d5619a05e7978ca6a87e079854d684592cbf58f1';
+  raise notice 'hr_start_kit_lines OK — 14 lines, digest 09dac0997c35dd5871e51bf3a48ab404a82910104ca4d78810802cd6ad64a6d3';
 end $$;

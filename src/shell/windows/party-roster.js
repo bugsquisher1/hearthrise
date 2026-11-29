@@ -25,7 +25,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ROLES, roleForWeapon } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
-import { PARTY_CLASSES, partyClassXp, partyVsAlone } from '../../data/party-class-xp.js';
+import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, leaveOrDisband, disbandWord } from '../widgets/party-panel.js';
@@ -83,31 +83,15 @@ export function nextStep(p, r) {
   return 'Waiting for ' + (lead ? lead.name : 'the leader') + ' to pick a hunt.';
 }
 
-const CLASS_NAMES = Object.values(PARTY_CLASSES).map((c) => c.label);
-const CLASS_WORDS = CLASS_NAMES.slice(0, -1).join(', ') + ' and ' + CLASS_NAMES[CLASS_NAMES.length - 1];
-
 /**
- * THE CLASS LINE (Tyler 2026-10-31; designer's words), the classes read off the ONE table the engine pays by and the answer off its measured row (src/data/party-class-xp.js
- * over the seats' server roles; a seat with no weapon fights as the engine's bare-handed Melee). It names the ground, since this
- * window holds no ground of its own: the ground's plain measured line (party-class-xp.js partyVsAlone). Exported for tests/party-ui.mjs.
+ * THE PARTY LINE (the designer, lane/a29-econ 2026-11-29; the audit's R-05). On the Danger scale (every open ground) no class table pays: a
+ * kill pays each hero a share of its own Level and the party's edge is the depth it holds (xp-share.js depthSplit; 12-targets C-6). The old
+ * class line read a retired measure ("-80% vs solo", and four class names the game does not have), so the line says what is true, and off
+ * the scale it says nothing. `roles` is kept for the callers' shape. Exported for tests/party-ui.mjs.
  */
 export function classXpLine(roles, hunt) {
   const ground = Object.values(HUNT_GROUNDS).find((g) => g.hunt === hunt);
-  const seats = roles.map((r) => r || roleForWeapon('neutral'));
-  const { classes } = partyClassXp(seats);
-  /* The measured answer against hunting alone (designer 2026-11-02), never the table's factor on a share: see PARTY_VS_ALONE. */
-  /* Tyler's voice (2026-11-09): a sentence each, no colon joins. Since one pack on Normal for every group (Tyler 2026-11-11) a one-class party loses a lot
-     there, so its line says how to fix it (lane/d-party-xp-cells). */
-  const vs = partyVsAlone(ground ? ground.id : null, seats);
-  const place = huntName(hunt);
-  const have = t('party.class_have', { have: classes.length, of: CLASS_NAMES.length }) + ' · ';
-  if (vs === null) return have + t('party.class_none', { place });
-  if (vs === 0) return have + t('party.class_same', { place });
-  if (vs > 0) return have + t('party.class_more', { pct: vs, place });
-  /* "Mix ... to get more" only where another class can still be held at this size: since the flat party cut (Tyler 2026-11-16) a full mix may
-     earn under alone on Normal, and telling it to mix is false. */
-  if (classes.length >= Math.min(seats.length, CLASS_NAMES.length)) return have + t('party.class_less_full', { pct: -vs, place });
-  return have + t('party.class_less', { pct: -vs, place, classes: CLASS_WORDS });
+  return ground && Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, ground.id) ? t('party.depth_pay', { place: huntName(hunt) }) : '';
 }
 
 /** The line before a hunt starts, on the party's last ground or the one the Hunts window opens on; '' for no line. */

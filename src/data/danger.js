@@ -110,7 +110,13 @@ export const DANGER = Object.freeze({
 //               with Muster Barrows' monster formula, POWER and the Bold line below, on the amount pipeline): Careful over Steady read 0.54 at
 //               floor 0.5 (C-5 0.55 to 0.70), 0.62 at 0.575; the Steady four's hour (coin and loot at the store's price, the wage's definition)
 //               read 1.08 of wage(60) at coinPm 6400 on the formula, so 6100. Evidence tools/balance-program/redesign/tuning (r2, final)
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004 });
+//   coinBelow 1.2%, coinFloor 0.4  A FOUR'S DEPTH PAYS IN GOLD (the designer, lane/a29-econ, 2026-11-29; 12-targets C-6 and C-7, the audit's
+//               R-05 "a four earns about 0.7x a head vs solo"): UNDER the reference an hour's coin falls coinBelow a step (src/core/hunt/danger.js
+//               coinDepthRatio), never past coinFloor of the reference hour. At and over the reference the coin ratio is the wage's, untouched.
+//               A lone hero kills as many a head as a four's seat, so the four's only edge is the depth it holds; at the wage's 0.4% a lone
+//               hero's gold read 0.85 to 1.10 of the four's head; at 1.2% alone reads 0.46 to 0.81 on 15 of 16 grounds (0.8% left Krell's Hold
+//               at 0.85). Careful over Steady in gold reads 0.51 to 0.75 (C-5 0.55 to 0.70). Evidence: tests/party-pay.mjs (header).
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's

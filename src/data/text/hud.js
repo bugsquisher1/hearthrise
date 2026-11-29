@@ -48,6 +48,23 @@ export const HUD_TEXT = Object.freeze({
   stam_go_plus: 'Buy +{hours} for {price}',
   stam_buying: 'Buying stamina…',
   stam_done: 'Stamina added',
+  /* THE PARTY'S BLOCK (1090-party-hunting-blocks.sql): one press buys {hours} for every hero of the account seated in the party that can
+     take one, each at its own price, {price} the total. {list} "Wren 55,356 gp, Bryn 83,034 gp and Tess 55,356 gp" or "Wren and Bryn".
+     stam_cost: what a block is priced at, {hours} "4 h" (a block's hours of hunting pay at the hero's Level, src/data/time-blocks.js). */
+  stam_ask_for: 'Buy {hours} of stamina for {names} for {price}?',
+  stam_ask_party: 'Buy {hours} of stamina each for {names} for {price}?',
+  stam_quote_party: 'Party block: +{hours} each for {price}',
+  stam_go_each: 'Buy +{hours} each for {price}',
+  stam_for: 'For {list}',
+  stam_for_each: 'For {list} · {price} each',
+  stam_skip: 'Not covered: {list}',
+  stam_skip_other: '{name} (another player)',
+  stam_skip_limit: '{name} ({max} of {max} today)',
+  stam_skip_full: '{name} (stamina full)',
+  stam_hero: 'Hero',
+  stam_cost: 'Price: {hours} of hunting pay at Level {level}',
+  stam_cost_party: 'Price: {hours} of hunting pay at each hero\'s Level',
+  stam_cost_mixed: 'Price: hunting pay at each hero\'s Level',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18). The server's total, every hero
      playing in a browser or still active with the game closed; on hover or focus, its lines by what they are doing. {n} a whole

@@ -13,7 +13,7 @@
 //
 //   import { playCells, tableRate } from './held-four.mjs';
 //   const out = await playCells(ROOT, [{ id, ground, L, styles, risk, start, hours, seeds }], { workers });
-//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH }
+//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, incomeHeadH, storeHeadH }
 // PURE ESM; Node only (it forks the simulator's worker).
 // ════════════════════════════════════════════════════════════════════════
 import { fork } from 'node:child_process';
@@ -86,6 +86,10 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     res[c.id] = {
       xpHeadH: mean(xs), xpHeadHSeeds: xs.map(Math.round),
       killsH: mean(seeds.map((r) => r.party.killsPerH)),
+      /* gold a head an hour: coin and sold loot in, the store out (cell.mjs incomePerH, storePerH), over the seats */
+      incomeHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.incomePerH, 0) / r.heroes.length)),
+      coinHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.coinPerH, 0) / r.heroes.length)),
+      storeHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.storePerH, 0) / r.heroes.length)),
       deaths: seeds.reduce((a, r) => a + r.heroes.reduce((b, h) => b + h.deaths, 0), 0),
       held: mean(seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; })),
     };

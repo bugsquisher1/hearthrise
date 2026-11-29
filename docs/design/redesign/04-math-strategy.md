@@ -437,6 +437,8 @@ Net cost is the price less what the block's 2 hours earn back (1.5 for hunting, 
 
 **The server shape.** One rule and one call for both, paid in gold. The client sends one intent, "buy a block of hunting (or work) for this hero". The server reads the hero's Level and that kind's count from its own rows, prices the block on its own clock, refuses past the clamp, debits the gold, adds the time and writes a ledger row. A plan may hold a standing limit for each kind, in blocks and in price, and the same call honors it, so nobody buys by hand every day. Crowns reach it only through gold bought from players, the same channel as the flame's bought fuel. It is one money surface, flagged once for the pre-launch Security review.
 
+**A hunting block is the party's** (audit R-06, 2026-11-29; `1090-party-hunting-blocks.sql`; ruled in CONFLICTS.md). One press on a hero seated in a party buys a block for every hero of the account seated there that can take one, each at its own Level and its own count that day, and the plan's rule buys it the same way, all or none, one reserve check on the whole price. The cap and ceiling stay a hero's own, so the 14 h (16 h with Premium) bound is unchanged. Another account's hero is never covered and is named on the panel. A block bought for one hero of a party sent the other three home and left it hunting alone.
+
 **Proves it wrong:** any block, the first included, that returns more coin than it costs for any company the Lab finds, at any Level. Or a purchase pattern most players reach that moves the labor ratio on the mix by more than 0.1 either way.
 
 **Talent resets.** The rule of `02-architecture.md` section 1b, in the same units. A hero drafts changes for free and pays once when the draft or a saved build is applied.

@@ -29,7 +29,8 @@
 //   hunt_presets  [{ preset, name, action_set, gear: { slot: item }, pieces?: { slot: piece id }, gone?: [slot] }]
 //   role          { id, weapon }      the hunt role the worn weapon gives
 // The Services window's (lane S2, 2026-10-25-blessings.sql; 1058-hunting-blocks.sql):
-//   time_blocks    { hunt: { available, why, block_ms, price, n, bought, per_day } }  the next bought hunting block, priced
+//   time_blocks    { hunt: { available, why, block_ms, price, n, bought, per_day, level, party?, heroes?, skipped? } }  the hunting
+//                  block one press buys, priced (a hero seated with others of its account: every one of them, 1090-party-hunting-blocks.sql)
 //   blessings      { held: [tier], permille, free_until, tiers: [{ tier, permille, price, held }] }
 // The Characters window's (2026-12-04-hero-rename.sql):
 //   rename         { price, level, per_day, today, available, why }  what a new name costs, and whether it may
@@ -366,18 +367,30 @@ export function imbuesOf(cs) {
 }
 
 const WHY = Object.freeze(['stamina_full', 'block_limit']);
+const SKIP_WHY = Object.freeze(['other_player', 'stamina_full', 'block_limit']);
+const MAX_SEATS = 5;
 
-/** `time_blocks.hunt`: the next bought hunting block as the server prices it (1058-hunting-blocks.sql), or null (control off).
-    `blockMs` is what one block adds; `boughtToday` of `perDay` is the server's count of this UTC day. */
+/** `time_blocks.hunt`: the hunting block ONE press buys, as the server prices it (1058-hunting-blocks.sql; the party's since
+    1090-party-hunting-blocks.sql), or null (control off). `blockMs` is what it adds to each hero it covers; `boughtToday` of `perDay`
+    and `n` are THIS hero's count of the server's UTC day, `level` its Level. `party`: the hero sits with others, and the press buys for
+    `heroes` ({ slot, name, level, price, n }: each covered hero, `price` their sum) and names `skipped` ({ name, why }: each other seat,
+    `why` other_player, block_limit or stamina_full). A hero alone has heroes and skipped empty. */
 export function huntBlockOf(cs) {
   const all = read(cs, 'time_blocks');
   const q = isObj(all) ? all.hunt : null;
   if (!isObj(q) || typeof q.available !== 'boolean' || count(q.bought) === null || count(q.per_day) === null || !count(q.block_ms)) return null;
   if (q.available && !count(q.price)) return null;
+  const party = q.party === true;
+  const heroes = party && Array.isArray(q.heroes) ? q.heroes.slice(0, MAX_SEATS).filter((h) => isObj(h) && Number.isInteger(h.slot) && count(h.price))
+    .map((h) => ({ slot: h.slot, name: str(h.name), level: count(h.level), price: h.price, n: count(h.n) })) : [];
+  const skipped = party && Array.isArray(q.skipped) ? q.skipped.slice(0, MAX_SEATS).filter(isObj)
+    .map((s) => ({ name: str(s.name), why: SKIP_WHY.includes(s.why) ? s.why : 'block_limit' })) : [];
+  /* a party block the server says it can sell names who it is for, or there is nothing to press */
+  if (party && q.available && !heroes.length) return null;
   return {
     available: q.available, why: q.available ? null : (WHY.includes(q.why) ? q.why : 'unavailable'),
     price: q.available ? q.price : null, blockMs: q.block_ms,
-    perDay: q.per_day, boughtToday: q.bought,
+    perDay: q.per_day, boughtToday: q.bought, level: count(q.level), party, heroes, skipped,
   };
 }
 

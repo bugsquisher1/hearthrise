@@ -412,8 +412,10 @@ begin
     -- C's hunt is open, so its pointer is the session's (hr_hunt_pointer_guard): only its clocks go back a week and a day
     update public.hunt_sessions set entered_at = now() - interval '8 days' where user_id = c_u[3];
     update public.player_state set active_since = now() - interval '8 days' where user_id = c_u[3] and active_since is not null;
-    update public.player_state set active_kind = 'gather',
-           active_id = (select a.activity_id from public.hr_activities a where a.kind = 'gather' order by a.activity_id limit 1),
+    -- B's job: a gathering node while the chain has one, else (after 1079-one-town-work-cut.sql took every node) a Great Hearth fuel run
+    update public.player_state set (active_kind, active_id) = (select a.kind, a.activity_id from public.hr_activities a
+            where a.kind = 'gather' or (a.kind = 'artisan' and a.activity_id like 'fuel\_%')
+            order by (a.kind = 'gather') desc, a.activity_id limit 1),
            active_left = null, active_since = now(), accrued_to = now() where user_id = c_u[2];
     v_n := public.hr_weekly_actives_count(c_u);
     if v_n is distinct from 2 then raise exception 'works-goal §5(b): the four probes count %, want 2 (a hunt now, a job now; not 8 days ago, not nothing)', v_n; end if;

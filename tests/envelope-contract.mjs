@@ -166,11 +166,12 @@ function contract(R, cs, body, tl) {
   const sk = R.IS.skillsOf(cs);
   need('skills', !!sk && Object.keys(sk).length >= 4 && !!sk.melee, 'skillsOf yields ' + JSON.stringify(sk).slice(0, 160) + ' from ' + JSON.stringify(body.skills).slice(0, 160));
   /* A SKILL'S BAR IS THE SERVER'S SECTION (lane/c-skills-from-server): every skill the ledgers draw, whole, its level the one
-     `skills` states, its two marks holding its XP (the settled hunt has moved Melee off zero) */
+     `skills` states, its two marks holding its XP (the settled hunt has moved Melee off zero); the skills are the data's own (src/data/skills.js,
+     the catalogue hr_skills is generated from it), never a count written here */
   const sl = R.IS.skillLevelsOf(cs);
   const slBad = sl ? Object.keys(sk || {}).filter((id) => !sl[id] || sl[id].level !== sk[id].level || sl[id].xp !== sk[id].xp
     || !(sl[id].need === 0 || sl[id].into < sl[id].need)) : ['(no section)'];
-  need('skill_levels', !!sl && Object.keys(sl).length >= 13 && !slBad.length && !!sl.melee && sl.melee.xp > 0 && sl.melee.need > 0,
+  need('skill_levels', !!sl && JSON.stringify(Object.keys(sl).sort()) === JSON.stringify(Object.keys(R.SK.SKILLS_DEF).sort()) && !slBad.length && !!sl.melee && sl.melee.xp > 0 && sl.melee.need > 0,
     'skillLevelsOf yields ' + JSON.stringify(sl && sl.melee) + ' (cells off `skills`: ' + slBad.join(',') + ') from ' + JSON.stringify(body.skill_levels).slice(0, 200));
   need('state', R.IS.goldOf(cs) !== null, 'goldOf reads no state.gold');
   const v = R.PS.vitalsOf(cs);
@@ -498,6 +499,7 @@ async function readers(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return {
     HS: await import(u('src/session/hunt-sections.js')), IS: await import(u('src/session/item-sections.js')),
+    SK: await import(u('src/data/skills.js')),
     PS: await import(u('src/session/party-sections.js')), ACC: await import(u('src/session/account-session.js')),
     CS: await import(u('src/session/character-sections.js')), FS: await import(u('src/session/farm-sections.js')), FT: await import(u('src/session/farm-tend.js')), HO: await import(u('src/session/home-sections.js')),
     TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), LE: await import(u('src/session/live-event-sections.js')),

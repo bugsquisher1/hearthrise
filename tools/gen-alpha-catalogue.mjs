@@ -105,7 +105,7 @@ export function supplyRows(offers = SUPPLY_SHOP_OFFERS, { items = ITEMS, supplie
       /* PLAIN CRAFTED JEWELRY STAYS IN THE SHOP (Tyler 2026-11-05, call 5), at the store's one ceiling over its book (K-3, its own price
          JEWEL_SHOP_PRICE), so the Shop never undercuts the crafter and buy-then-sell always loses. The one door past tier 1. */
       const it = items[o.item];
-      if (!JEWEL_PIECES[o.item] || it.jewelGrade || o.basic !== null) throw new Error(`gear offer ${o.item} is not a plain crafted jewelry piece with no basic`);
+      if (!own(JEWEL_SHOP_PRICE, o.item) || it.jewelGrade || o.basic !== null) throw new Error(`gear offer ${o.item} is not a plain Shop jewel (JEWEL_SHOP_PRICE) with no basic`);
       /* jewelry only (the ruling's words): a crafted cloak has no Shop premium, so the Shop sells none past the Traveler Cape */
       if (!JEWEL_SHOP_SLOTS.includes(it.slot)) throw new Error(`gear offer ${o.item} is a crafted ${it.slot}, not jewelry: no Shop premium`);
       if (o.price !== JEWEL_SHOP_PRICE[o.item] || o.price !== storeAsk(it.v)) throw new Error(`gear offer ${o.item} at ${o.price} g is not its shop price (${JEWEL_SHOP_PRICE[o.item]} g, the store's ask ${storeAsk(it.v)} over its book ${it.v})`);

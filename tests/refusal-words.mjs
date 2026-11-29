@@ -102,9 +102,9 @@ const CLAIMS = {
       csWith({}, 5, M.XP.charXpForLevel(5)));
     if (served !== 'Scholar Hat requires Level 30, now 28.') out.push('RW3 the server\'s own Level reads ' + JSON.stringify(served));
     /* A supply keeps its skill ("Supplies/runes stick to skill level"). */
-    const arrows = M.IW.refusalText({ ok: false, error: 'requirement_not_met', item: 'barbed_arrows' }, csWith({ ranged: { xp: 0, level: 3 } }, 1));
-    /* (the gate read off the row: core-model.js SUPPLY_GATES, Ranged 9 since the designer's ruling 29 section 7 item 10) */
-    if (arrows !== 'Barbed Arrows requires Ranged ' + M.ITEMS.barbed_arrows.reqLv + ', now 3.') out.push('RW3 the Barbed Arrows refusal reads ' + JSON.stringify(arrows));
+    const arrows = M.IW.refusalText({ ok: false, error: 'requirement_not_met', item: 'iron_arrows' }, csWith({ ranged: { xp: 0, level: 3 } }, 1));
+    /* (the gate read off the row: core-model.js SUPPLY_GATES, Ranged 9; Iron Arrows hold the second rung since the bench cut took Barbed Arrows) */
+    if (arrows !== 'Iron Arrows requires Ranged ' + M.ITEMS.iron_arrows.reqLv + ', now 3.') out.push('RW3 the Iron Arrows refusal reads ' + JSON.stringify(arrows));
     /* whatever the requirement names (Tyler 2026-10-24: gear moves to Level gates, supplies and runes keep skills) */
     const words = [M.IL.needWords('level', 30, 28), M.IL.needWords('magic', 20, 14), M.IL.needWords('level', 30, null)].join('|');
     if (words !== 'Requires Level 30, now 28|Requires Magic 20, now 14|Requires Level 30') out.push('RW3 the requirement words read ' + JSON.stringify(words));

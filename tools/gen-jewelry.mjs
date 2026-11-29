@@ -30,8 +30,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a new number moves OUT_FILE to a forward file, like every generated catalogue.
    THE PHASE 2 SAMPLE (lane/d-jewelry-sample, 2026-11-18): 2027-03-14-jewelry-catalogue is APPLIED history. Every Hallmark offer names the
    piece's own bench (Smithing for every jewel: Tyler 2026-11-18), the Seam Jasper Band and the Fang Studs bring their offers and ceilings,
-   and the jewel reforge's table is new: the same full delete + insert of each table. */
-export const OUT_FILE = '2027-05-09-jewelry-sample-catalogue.generated.sql';
+   and the jewel reforge's table is new: the same full delete + insert of each table.
+   THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09-crafting.md 4.17): 2027-05-09-jewelry-sample-catalogue is APPLIED history, and
+   no bench crafts a piece (src/data/jewelry.js JEWEL_PIECES is empty), so the forward file writes the Hallmark offers, the reforges and the
+   graded ceilings EMPTY (their verbs refuse every call and charge nothing) and keeps the day limit. */
+export const OUT_FILE = '1088-bench-cut-jewelry-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 const ID = /^[a-z0-9_]{1,48}$/;
 
@@ -92,7 +95,9 @@ const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 export function build(offers = HALLMARK_OFFERS, limit = HALLMARK_DAY_LIMIT, ceilings = JEWEL_CEILINGS, reforges = REFORGE_OFFERS) {
   const problems = problemsOf(offers, limit, ceilings, ITEMS, reforges);
   if (problems.length) throw new Error('gen-jewelry: ' + problems.join('; '));
-  if (!reforges.length) throw new Error('gen-jewelry: no reforge offer (the table would be empty)');
+  /* AN EMPTY TABLE IS A STATE, NOT A MISTAKE since the bench cut: no piece is crafted, so no offer, reforge or ceiling may exist (problemsOf
+     refuses any row whose piece no bench makes). A table with no rows is emptied and gets no insert. */
+  const insert = (head, list) => (list.length ? head + '\n' + list.join(',\n') + ';\n' : '-- (no rows: no bench crafts a piece)\n');
   const rows = [...offers].sort((a, b) => (a.from + a.to < b.from + b.to ? -1 : 1))
     .map((o) => `  (${lit(o.from)}, ${lit(o.to)}, ${lit(o.perk)}, ${lit(o.gem)}, ${o.gold}, ${lit(o.skill)}, ${o.level}, ${o.tier})`);
   const ref = [...reforges].sort((a, b) => (a.from < b.from ? -1 : 1))
@@ -107,13 +112,14 @@ export function build(offers = HALLMARK_OFFERS, limit = HALLMARK_DAY_LIMIT, ceil
 --                           tier's metal and bars, its gem, the fee difference, the new tier's Hallmark level in the new piece's bench.
 --   hr_hallmark_rule        the most of EACH step one account takes in a UTC day (a blast-radius bound, not a pace).
 --   hr_market_ceilings      a graded row's own ceiling, which hr_market_items reads above 100x book (2027-03-14-jewelry-hallmark.sql).
--- NEW IN THIS FILE (lane/d-jewelry-sample, systems-engineer, 2026-11-18; itemization plan phase 2): it carries 2027-03-14-jewelry-catalogue
--- (applied) whole. The Banded Signet's six offers move from Crafting to Smithing at the same level 30; the Seam Jasper Band's six (Smithing
--- 45, 100,000 g, a Seam Jasper) and the Fang Studs' two (Smithing 30, 25,000 g, a Road Carnelian) are new; hr_jewel_reforge_offers is new.
--- A row moves no value: each verb re-quotes from it under the hero's lock and answers quote_changed if the gold moved.
+-- NEW IN THIS FILE (lane/bench-cut-assembled, backend-architect, 2026-11-29; 09-crafting.md 4.17, the bench cut): a forward file carrying
+-- 2027-05-09-jewelry-sample-catalogue (applied) whole. No bench crafts a piece any more (src/data/jewelry.js JEWEL_PIECES is empty: the
+-- graded rows left hr_items in 1085-bench-cut-items-catalogue), so the Hallmark offers, the reforges and the graded rows' ceilings are
+-- EMPTY, and hr_hallmark and hr_jewel_reforge refuse every call (unknown_hallmark, unknown_reforge) and charge nothing. The day limit stands.
+-- They retire with the Trait craft's lane. A row moves no value: each verb re-quotes from it under the hero's lock.
 -- RLS on, no policy, no client grant. No begin/commit. ON THE EA SECURITY LIST (a money surface).
--- APPLY ORDER: after 2027-05-09-jewelry-sample-items-catalogue.generated.sql (hr_items holds the rows); before 2027-05-09-jewel-reforge.sql.
--- REVERSIBLE: drop the tables with the verbs and the view's join that read them.
+-- APPLY ORDER: after 1085-bench-cut-items-catalogue.generated.sql (the graded rows leave hr_items there).
+-- REVERSIBLE: re-apply 2027-05-09-jewelry-sample-catalogue.generated.sql after an items catalogue that holds the graded rows.
 -- ════════════════════════════════════════════════════════════════════════
 create table if not exists public.hr_hallmark_offers (
   from_item text not null check (from_item ~ '^[a-z0-9_]{1,48}$'),
@@ -164,20 +170,14 @@ alter table public.hr_market_ceilings enable row level security;
 revoke all on table public.hr_market_ceilings from public, anon, authenticated, service_role;
 
 delete from public.hr_hallmark_offers;
-insert into public.hr_hallmark_offers (from_item, to_item, perk, gem, gold, skill, level, tier) values
-${rows.join(',\n')};
-
+${insert('insert into public.hr_hallmark_offers (from_item, to_item, perk, gem, gold, skill, level, tier) values', rows)}
 delete from public.hr_jewel_reforge_offers;
-insert into public.hr_jewel_reforge_offers (from_item, to_item, metal, bars, gem, gold, skill, level, tier) values
-${ref.join(',\n')};
-
+${insert('insert into public.hr_jewel_reforge_offers (from_item, to_item, metal, bars, gem, gold, skill, level, tier) values', ref)}
 delete from public.hr_hallmark_rule;
 insert into public.hr_hallmark_rule (id, day_limit) values (true, ${limit});
 
 delete from public.hr_market_ceilings;
-insert into public.hr_market_ceilings (item_id, ceiling) values
-${cel.join(',\n')};
-
+${insert('insert into public.hr_market_ceilings (item_id, ceiling) values', cel)}
 -- §4 SELF-CHECK: every id is a catalogue item, the skill a skill, the counts the generator's, a reforge keeps its perks, and no client can
 -- read or write a table.
 do $$
@@ -214,9 +214,41 @@ end $$;
 `;
 }
 
+/* WITH NO CRAFTED PIECE (the bench cut): the generator must refuse ANY row, since nothing a bench makes can be Hallmarked, reforged or
+   priced over 100x book. Each case plants one row shaped like the applied 2027-05-09 sample's on the empty tables, and each must be refused
+   against today's items AND against an items table that still holds the graded rows (as hr_items did before 1085). */
+function emptySelftest() {
+  const L = HALLMARK_DAY_LIMIT;
+  const t2 = JEWEL_TIERS[2], t3 = JEWEL_TIERS[3];
+  const offer = { from: 'banded_signet_keen', to: 'banded_signet_keen_follow', perk: 'follow', gem: t2.gem, gold: t2.hallmark.gold, skill: 'smithing', level: t2.hallmark.level, tier: 2 };
+  const reforge = { from: 'banded_signet_keen_follow', to: 'seam_jasper_band_keen_follow', metal: t3.metal, bars: t3.reforge.bars, gem: t3.gem,
+    gold: t3.hallmark.gold - t2.hallmark.gold, skill: 'smithing', level: t3.hallmark.level, tier: 3 };
+  const graded = (id, base, tier, grade, perks) => [id, Object.assign({}, ITEMS[base] || {}, { tier, jewelGrade: grade, jewelBase: base,
+    jewelPerks: Object.fromEntries(perks.map((k) => [k, 1])) })];
+  const oldItems = Object.assign({}, ITEMS, Object.fromEntries([
+    graded('banded_signet_keen', 'banded_signet', 2, 'fine', ['keen']), graded('banded_signet_keen_follow', 'banded_signet', 2, 'hallmarked', ['keen', 'follow']),
+    graded('seam_jasper_band_keen_follow', 'seam_jasper_band', 3, 'hallmarked', ['keen', 'follow'])]));
+  const cases = [
+    ['a Hallmark offer on a piece no bench crafts', [offer], L, {}, []],
+    ['a reforge on a piece no bench crafts', [], L, {}, [reforge]],
+    ['a ceiling for a plain Shop jewel', [], L, { banded_signet: 100000 }, []],
+    ['a day limit of zero', [], 0, {}, []],
+  ];
+  let bad = 0;
+  for (const [why, offers, limit, ceilings, reforges] of cases) {
+    const a = problemsOf(offers, limit, ceilings, ITEMS, reforges).length, b = problemsOf(offers, limit, ceilings, oldItems, reforges).length;
+    if (a && b) console.log('  ✓ ' + why + ': refused');
+    else { console.error('  ✗ ' + why + ': NOT refused' + (a ? ' (on the old items)' : '')); bad++; }
+  }
+  try { build(); console.log('  ✓ the shipped (empty) tables render'); } catch (e) { console.error('  ✗ the shipped tables are refused: ' + e.message); bad++; }
+  if (bad) { console.error('gen-jewelry --selftest: ' + bad + ' refusal(s) did not bite'); process.exit(1); }
+  console.log('gen-jewelry --selftest: every refusal bites (' + (cases.length + 1) + ', no crafted piece)');
+}
+
 function selftest() {
   const clean = problemsOf(HALLMARK_OFFERS, HALLMARK_DAY_LIMIT, JEWEL_CEILINGS);
   if (clean.length) { console.error('gen-jewelry --selftest: the tree is not clean: ' + clean.join('; ')); process.exit(2); }
+  if (!HALLMARK_OFFERS.length || !REFORGE_OFFERS.length) return emptySelftest();
   const o0 = HALLMARK_OFFERS[0], r0 = REFORGE_OFFERS[0];
   const one = (patch) => HALLMARK_OFFERS.map((o, i) => (i === 0 ? Object.assign({}, o, patch) : o));
   const oneR = (patch) => REFORGE_OFFERS.map((r, i) => (i === 0 ? Object.assign({}, r, patch) : r));

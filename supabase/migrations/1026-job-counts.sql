@@ -372,6 +372,10 @@ begin
      order by a.activity_id limit 1;
     select a.activity_id into v_fuel from public.hr_activities a where a.kind = 'artisan' and a.req_skill = 'inner_flame'
        and coalesce(a.req_lv, 1) <= 1 and a.activity_id = 'fuel_bones';
+    -- THE BENCH CUT (1079-one-town-work-cut.sql) takes every gathering node, so a retry of this file after it has no gathering job to
+    -- judge: the arms below run only on a chain that still has a node (the cut's own self-check holds that no gather pointer can be set).
+    if v_node is null and not exists (select 1 from public.hr_activities a where a.kind = 'gather') then
+      raise exception using errcode = 'HR109', message = 'job-counts §8: no gathering node on this chain (the bench cut) - rolling back'; end if;
     if v_node is null or v_fuel is null then raise exception 'job-counts §8-harness: no level-1 node (%) or fuel_bones (%)', v_node, v_fuel; end if;
 
     -- (a) a gathering job of 5, then wait: stored, and the envelope says it.

@@ -19,12 +19,18 @@
 // A hero without premium (the server's `premium` section) also reads "Premium: +2 h
 // stamina cap" (the 2 is STAMINA_MAX_MS's premium cap less the free one). Nothing here
 // prices or adds stamina.
+// THE PARTY'S BLOCK (audit R-06, 1090-party-hunting-blocks.sql): a hero seated with others of its
+// account buys for every one of them that can take one. The panel says exactly that: who it is
+// for and at what price each (the server's), who it does not cover and why (another player's
+// hero, a hero with its two bought, a full bank), and what a block is priced at (its hours of
+// hunting pay at the hero's Level, src/data/time-blocks.js, the rule the server prices by).
 // ════════════════════════════════════════════════════════════════════════
 import { STAMINA_MAX_MS } from '../../data/hunt-sessions.js';
+import { TIME_BLOCKS } from '../../data/time-blocks.js';
 import { staminaOf, isPremium } from '../../session/hunt-sections.js';
 import { huntBlockOf, goldOf } from '../../session/item-sections.js';
 import { text, cls, attr, prop } from '../../render/paint.js';
-import { whole, gold, hoursWords } from '../../render/format.js';
+import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { refusalWords } from '../intent-words.js';
 import { answerWithin } from '../bar-draft.js';
 import { t } from '../../render/player-text.js';
@@ -33,8 +39,45 @@ const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) 
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
 const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = { open: false, pending: false, msg: '', off: null, asking: false }; STATE.set(el, s); } return s; };
 
-/** "Buy 2 h of stamina for 1,750 gp?": the one question before a hunting block, here and in the Shop's Services tab. */
-export const staminaAskWords = (q) => t('hud.stam_ask', { hours: hoursWords(q.blockMs), price: gold(q.price) });
+/* A block's price in hours of hunting pay at its hero's Level for the day's block n: the rule the server prices by (time-blocks.js).
+   Words only, the gold is always the server's. */
+const HUNT = TIME_BLOCKS.hunt, SEATS = 5;
+const payMs = (n) => Math.round((HUNT.blockMin / 60) * (HUNT.priceHourPm / 1000) * Math.pow(HUNT.growthNum / HUNT.growthDen, Math.max(0, n - 1)) * 3600000);
+const heroName = (h) => h.name || t('hud.stam_hero');
+const covers = (q) => (q && q.party ? q.heroes : []);
+const SKIP_KEY = Object.freeze({ other_player: 'hud.stam_skip_other', stamina_full: 'hud.stam_skip_full', block_limit: 'hud.stam_skip_limit' });
+
+/** "Buy 2 h of stamina for 1,750 gp?" (a hero alone), "Buy 2 h of stamina each for Wren and Bryn for 3,500 gp?" (the party's block):
+    the one question before a hunting block, here and in the Shop's Services tab. */
+export function staminaAskWords(q) {
+  const hours = hoursWords(q.blockMs), price = gold(q.price);
+  if (!q.party) return t('hud.stam_ask', { hours, price });
+  return t(covers(q).length > 1 ? 'hud.stam_ask_party' : 'hud.stam_ask_for', { hours, price, names: listWords(covers(q).map(heroName), SEATS) });
+}
+
+/* Who the press buys for: "For Wren and Bryn · 55,356 gp each", or each with its own price when they differ. */
+function forWords(q) {
+  const hs = covers(q);
+  if (!hs.length) return '';
+  if (hs.length > 1 && hs.every((h) => h.price === hs[0].price)) return t('hud.stam_for_each', { list: listWords(hs.map(heroName), SEATS), price: gold(hs[0].price) });
+  return t('hud.stam_for', { list: listWords(hs.map((h) => (hs.length > 1 ? heroName(h) + ' ' + gold(h.price) : heroName(h))), SEATS) });
+}
+
+/* Who it does not cover, and why: another player's hero, a hero with its blocks bought today, a full bank. */
+function skipWords(q) {
+  const sk = q && q.party ? q.skipped : [];
+  return sk.length ? t('hud.stam_skip', { list: listWords(sk.map((x) => t(SKIP_KEY[x.why], { name: heroName(x), max: whole(q.perDay) })), SEATS) }) : '';
+}
+
+/* What a block is priced at: "Price: 4 h of hunting pay at Level 18" (the day's second 6 h); heroes of two Levels, or at two counts, say so. */
+function costWords(q) {
+  if (!q || !q.available) return '';
+  const hs = q.party ? covers(q) : [{ n: q.boughtToday + 1, level: q.level }];
+  const ns = new Set(hs.map((h) => h.n)), lvs = new Set(hs.map((h) => h.level));
+  const n = ns.size === 1 ? [...ns][0] : null, lv = lvs.size === 1 ? [...lvs][0] : null;
+  if (!n) return t('hud.stam_cost_mixed');
+  return lv ? t('hud.stam_cost', { hours: hoursWords(payMs(n)), level: whole(lv) }) : t('hud.stam_cost_party', { hours: hoursWords(payMs(n)) });
+}
 
 /** The "+" after the stamina timer (inside the hub's stamina line). */
 export function staminaPlusHtml() {
@@ -45,7 +88,8 @@ export function staminaPlusHtml() {
 export function staminaBuyHtml() {
   return '<div class="hb-buy" role="dialog" aria-label="' + t('hud.stam_buy') + '">'
     + '<div class="hb-buy-head"><b>' + t('hud.stam_head') + '</b><span class="hb-buy-now"></span><button type="button" class="hh-tool" data-hs-act="stam-close" aria-label="' + t('controls.close') + '">×</button></div>'
-    + '<p class="hb-buy-quote"></p><p class="hb-buy-day"></p><p class="hb-buy-why"></p>'
+    + '<p class="hb-buy-quote"></p><p class="hb-buy-for"></p><p class="hb-buy-cost"></p><p class="hb-buy-day"></p><p class="hb-buy-why"></p>'
+    + '<p class="hb-buy-why hb-buy-skip"></p>'
     + '<p class="hb-buy-premium">' + t('hud.stam_premium', { hours: PREMIUM_HOURS }) + '</p>'
     + '<div class="hb-buy-do"><button type="button" class="hh-tool is-primary hb-buy-go" data-hs-act="stam-go"></button>'
     + '<button type="button" class="hh-tool hb-buy-no" data-hs-act="stam-no" hidden>' + t('controls.cancel') + '</button></div>'
@@ -72,12 +116,18 @@ export function patchStaminaBuy(el, ctx) {
   const why = whyNot(q, purse);
   text(box.querySelector('.hb-buy-now'), st ? t('hud.stam_now', { left: hoursWords(st.msLeft), cap: hoursWords(st.capMs) }) : '');
   if (why) s.asking = false;
-  text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? staminaAskWords(q) : t('hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
+  const each = covers(q).length > 1;
+  text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? staminaAskWords(q)
+    : t(each ? 'hud.stam_quote_party' : 'hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
+  text(box.querySelector('.hb-buy-for'), q && q.available && !s.asking ? forWords(q) : '');
+  text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(q));
   text(box.querySelector('.hb-buy-day'), q ? t('hud.stam_day', { n: whole(q.boughtToday), max: whole(q.perDay) }) : '');
   text(box.querySelector('.hb-buy-why'), why || '');
+  text(box.querySelector('.hb-buy-skip'), skipWords(q));
   cls(box.querySelector('.hb-buy-premium'), 'is-on', !isPremium(cs));
   const go = box.querySelector('.hb-buy-go');
-  text(go, !(q && q.available) ? t('hud.stam_go') : s.asking ? t('hud.stam_go_for', { price: gold(q.price) }) : t('hud.stam_go_plus', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
+  text(go, !(q && q.available) ? t('hud.stam_go') : s.asking ? t('hud.stam_go_for', { price: gold(q.price) })
+    : t(each ? 'hud.stam_go_each' : 'hud.stam_go_plus', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
   prop(box.querySelector('.hb-buy-no'), 'hidden', !s.asking);
   prop(go, 'disabled', !!why || s.pending);
   attr(go, 'title', why);

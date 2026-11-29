@@ -41,6 +41,8 @@ import { isMain } from './_is-main.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { TOWN_WORKS as TOWN_WORKS_DATA } from '../src/data/town-works.js';
+/* THE WEIGHHOUSE'S DAY, read from the row (78,000 since lane/a29-sinks): every cap the DB arms walk is this, never a typed number */
+const CAP = TOWN_WORKS_DATA.weighhouse.perDay;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-0000901d8a01';
@@ -284,7 +286,7 @@ const ARMS = {
     const lv0 = Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [A]));
     const key = idem();
     const r = await give(db, A, 0, 1000, key);
-    if (!r || r.ok !== true || Number(r.amount) !== 1000 || Number(r.total) !== 1000 || r.stage !== 0 || Number(r.left_today) !== 24000) out.push('a gift answered ' + JSON.stringify(r));
+    if (!r || r.ok !== true || Number(r.amount) !== 1000 || Number(r.total) !== 1000 || r.stage !== 0 || Number(r.left_today) !== CAP - 1000) out.push('a gift answered ' + JSON.stringify(r));
     if ((await purse(db, A)) !== 9999000) out.push('the purse reads ' + (await purse(db, A)));
     const rows = await shopRows(db, A);
     if (rows.length !== 1 || rows[0].intent !== 'town_works:weighhouse:1000') out.push('the journal reads ' + JSON.stringify(rows));
@@ -357,7 +359,7 @@ const ARMS = {
     };
     await refused(99, 'works_small', 'min', 100);
     await refused(1, 'works_small', 'min', 100);
-    await refused(25001, 'works_over', 'left', 25000);
+    await refused(CAP + 1, 'works_over', 'left', CAP);
     for (const bad of [0, -5000, 2000000000]) await refused(bad, 'bad_amount');
     /* BEFORE ANY CHARGE: the rule answers first, so an empty purse still hears why the gift itself is wrong, not that it can't pay */
     await rich(db, A, 0);
@@ -398,22 +400,22 @@ const ARMS = {
     await hero(db, B, 0, 'Tamsel');
     await rich(db, A);
     await rich(db, B);
-    const r0 = await give(db, A, 0, 20000);
+    const r0 = await give(db, A, 0, CAP - 5000);
     if (!r0 || r0.ok !== true) out.push('the first hero answered ' + JSON.stringify(r0));
     /* THE OTHER HERO SHARES THE ACCOUNT'S DAY */
     const over = await give(db, A, 1, 5001);
     if (!over || over.error !== 'works_over' || Number(over.left) !== 5000) out.push('the second hero over the cap answered ' + JSON.stringify(over));
-    if ((await purse(db, A)) !== 9980000) out.push('the refusal charged: ' + (await purse(db, A)));
+    if ((await purse(db, A)) !== 10000000 - (CAP - 5000)) out.push('the refusal charged: ' + (await purse(db, A)));
     const r1 = await give(db, A, 1, 5000);
     if (!r1 || r1.ok !== true || Number(r1.left_today) !== 0) out.push('the second hero to the cap answered ' + JSON.stringify(r1));
     const limit = await give(db, A, 0, 100);
-    if (!limit || limit.error !== 'works_limit' || Number(limit.per_day) !== 25000) out.push('past the cap answered ' + JSON.stringify(limit));
+    if (!limit || limit.error !== 'works_limit' || Number(limit.per_day) !== CAP) out.push('past the cap answered ' + JSON.stringify(limit));
     /* ANOTHER ACCOUNT HAS ITS OWN */
-    const b = await give(db, B, 0, 25000);
+    const b = await give(db, B, 0, CAP);
     if (!b || b.ok !== true) out.push('another account answered ' + JSON.stringify(b));
     /* A DAY NOT ENOUGH FOR THE SMALLEST GIFT IS A FINISHED DAY, not a loop of two refusals */
     await calm(db);
-    await db.query(`update public.town_works_gifts set day_gold = 24950 where user_id = $1`, [A]);
+    await db.query(`update public.town_works_gifts set day_gold = $2 where user_id = $1`, [A, CAP - 50]);
     for (const n of [100, 50]) {
       const r = await give(db, A, 0, n);
       if (!r || r.error !== 'works_limit') out.push(`50 gp left today, ${n} gp answered ` + JSON.stringify(r));
@@ -421,10 +423,10 @@ const ARMS = {
     /* THE NEXT UTC DAY IT COMES BACK, and starts its own count */
     await calm(db);
     await db.query(`update public.town_works_gifts set day = day - 1 where user_id = $1`, [A]);
-    const next = await give(db, A, 0, 25000);
+    const next = await give(db, A, 0, CAP);
     if (!next || next.ok !== true || Number(next.left_today) !== 0) out.push('the next day answered ' + JSON.stringify(next));
-    if (Number(await one(db, 'select day_gold from public.town_works_gifts where user_id = $1', [A])) !== 25000) out.push('a new day kept counting yesterday');
-    if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 50000) out.push('the account\'s total lost a day');
+    if (Number(await one(db, 'select day_gold from public.town_works_gifts where user_id = $1', [A])) !== CAP) out.push('a new day kept counting yesterday');
+    if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 2 * CAP) out.push('the account\'s total lost a day');
     /* THE LOCK ORDER: hero, the sink key, the count, the charge, the project's key */
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [GIVE]));
     const at = (s) => def.indexOf(s);
@@ -610,20 +612,20 @@ const ARMS = {
     const read = (u, s = 0) => as(db, u, 'select public.hr_town_works_view($1::int)', [s]);
     const fresh = await read(A);
     if (!fresh || fresh.ok !== true) return ['the read answered ' + JSON.stringify(fresh)];
-    if (Number(fresh.total) !== 0 || Number(fresh.goal) !== GOAL || fresh.stage !== 0 || Number(fresh.left_today) !== 25000 || Number(fresh.max_gift) !== 25000 || Number(fresh.min_gift) !== 100
+    if (Number(fresh.total) !== 0 || Number(fresh.goal) !== GOAL || fresh.stage !== 0 || Number(fresh.left_today) !== CAP || Number(fresh.max_gift) !== CAP || Number(fresh.min_gift) !== 100
       || fresh.last_gift !== null || fresh.place !== null || Number(fresh.gold) !== 0 || fresh.plaque.length !== 0) out.push('a fresh read answers ' + JSON.stringify(fresh));
     await give(db, B, 0, 9000);
     await give(db, A, 0, 2000);
     await give(db, A, 1, 3000);
     const seen = await read(A);
-    if (Number(seen.total) !== 14000 || Number(seen.given_today) !== 5000 || Number(seen.left_today) !== 20000 || Number(seen.max_gift) !== 20000) out.push('after three gifts the read answers ' + JSON.stringify(seen));
+    if (Number(seen.total) !== 14000 || Number(seen.given_today) !== 5000 || Number(seen.left_today) !== CAP - 5000 || Number(seen.max_gift) !== CAP - 5000) out.push('after three gifts the read answers ' + JSON.stringify(seen));
     /* THE WINDOW OPENS ON THE LAST GIFT */
     if (Number(seen.last_gift) !== 3000) out.push('the last gift reads ' + seen.last_gift);
     /* ITS OWN PLACE AND TOTAL */
     if (seen.place !== 2 || Number(seen.gold) !== 5000) out.push('own place and total read ' + JSON.stringify({ place: seen.place, gold: seen.gold }));
     /* ANOTHER HERO OF THE ACCOUNT READS THE SAME DAY */
     const other = await read(A, 1);
-    if (Number(other.left_today) !== 20000 || other.place !== 2) out.push('the other hero reads ' + JSON.stringify(other));
+    if (Number(other.left_today) !== CAP - 5000 || other.place !== 2) out.push('the other hero reads ' + JSON.stringify(other));
     /* A HIDDEN ACCOUNT AHEAD DOESN'T PUSH A PLACE DOWN; A HIDDEN ACCOUNT HOLDS NONE ITSELF */
     await db.query("insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, null, 'test', 'town-works guard')", [B]);
     const clear = await read(A);
@@ -909,7 +911,7 @@ const ARMS = {
        The patch itself, on the elements it reads: the walk measures them in a browser */
     if (/hv-works-today|hv-works-msg/.test(X.WK.worksHtml())) out.push('the pane draws its own day\'s line or answer, in the flow');
     const footed = await footOf(X, await as(db, A, 'select public.hr_town_works_view(0)'));
-    if (footed.day !== 'Left today: 25,000 gp, resets at midnight UTC') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
+    if (footed.day !== 'Left today: ' + (CAP).toLocaleString('en-US') + ' gp, resets at midnight UTC') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
     if (footed.said !== 'Minimum gift: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
     /* A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (v0.2.97 gate: a 500 gp purse saw "Give 1,000 gp", "Give 5,000 gp" and "Give the 25,000 gp left
        today" live, and "Not enough gold." only after the press). The purse is the envelope's; the room is the server's; the last button gives the smaller. */
@@ -922,10 +924,10 @@ const ARMS = {
     const near = await giftsOf(X, { ...room, left: 800, max_gift: 800 }, 900);
     if (near.gifts[0].off !== true || near.max.words !== 'Give the 800 gp it still needs' || near.why !== 'Max gift: 900 gp') out.push('near the finish with 900 gp the window reads ' + JSON.stringify(near));
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
-    const flush = await giftsOf(X, room, 30000);
-    if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the 25,000 gp left today' || flush.why || flush.sent.join() !== '25000') out.push('with 30,000 gp the window reads ' + JSON.stringify(flush));
+    const flush = await giftsOf(X, room, CAP + 5000);
+    if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the ' + CAP.toLocaleString('en-US') + ' gp left today' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));
     const unsaid = await giftsOf(X, room, null);
-    if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Give the 25,000 gp left today' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
+    if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Give the ' + (CAP).toLocaleString('en-US') + ' gp left today' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
     const empty = await giftsOf(X, room, 0), crumbs = await giftsOf(X, room, 50);
     if (empty.gifts.some((g) => !g.off) || !empty.max.hidden || !empty.typed || empty.why !== 'Not enough gold' || empty.sent.length) out.push('an empty purse reads ' + JSON.stringify(empty));
     if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum gift: 100 gp, have 50 gp') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
@@ -933,15 +935,15 @@ const ARMS = {
     await give(db, A, 0, 2000);
     const view = await as(db, A, 'select public.hr_town_works_view(0)');
     const w = X.TI.parseWorks(view);
-    if (!w || w.total !== 2000 || w.goal !== GOAL || w.stage !== 0 || w.leftToday !== 23000 || w.maxGift !== 23000 || w.lastGift !== 2000 || w.place !== 1 || w.gold !== 2000 || w.plaque[0].name !== 'Marlow' || !w.plaque[0].mine) out.push('the window parses ' + JSON.stringify(w));
+    if (!w || w.total !== 2000 || w.goal !== GOAL || w.stage !== 0 || w.leftToday !== CAP - 2000 || w.maxGift !== CAP - 2000 || w.lastGift !== 2000 || w.place !== 1 || w.gold !== 2000 || w.plaque[0].name !== 'Marlow' || !w.plaque[0].mine) out.push('the window parses ' + JSON.stringify(w));
     if (X.TI.parseWorks({ ok: true }) !== null || X.TI.parseWorks({ ok: false }) !== null || X.TI.parseWorks(null) !== null) out.push('a broken answer parsed');
     if (w && X.TI.parseWorks({ ...view, stage_at: ['x'] }) !== null) out.push('a broken stage list parsed');
     const row = X.TWD.TOWN_WORKS.weighhouse;
     if (w) {
-      if (X.WK.maxWords(w) !== 'Give the 23,000 gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
+      if (X.WK.maxWords(w) !== 'Give the ' + (CAP - 2000).toLocaleString('en-US') + ' gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
       if (X.WK.stageWords(w, row) !== `Staked out: 2,000 of ${gp(GOAL)} gp`) out.push('the stage line reads ' + X.WK.stageWords(w, row));
       if (X.WK.nextWords(w, row) !== `${gp(ST[1] - 2000)} gp more and it has its footings.`) out.push('the next line reads ' + X.WK.nextWords(w, row));
-      if (X.WK.todayWords(w) !== 'Left today: 23,000 gp, resets at midnight UTC') out.push('today\'s line reads ' + X.WK.todayWords(w));
+      if (X.WK.todayWords(w) !== 'Left today: ' + (CAP - 2000).toLocaleString('en-US') + ' gp, resets at midnight UTC') out.push('today\'s line reads ' + X.WK.todayWords(w));
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));

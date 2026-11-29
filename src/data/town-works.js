@@ -48,7 +48,7 @@ export const TOWN_WORKS = Object.freeze({
     /* AN ACCOUNT'S DAY (the designer, lane/a29-sinks 2026-11-29, audit R-08): 6 hours of wage (78,000), about 40% of what a four-hero account
        nets in a Level 10-20 hunting day (tools/balance-sim/sink-band.mjs: about 4,500 a hero-hour, 10 h, four heroes). At 25,000 a rich account
        could not spend into the one project that opens trade, and a small server waited ten days for its Market. The goal is unchanged. */
-    gifts: Object.freeze([5000, 25000]), plaqueTop: 10,
+    gifts: Object.freeze([1000, 5000]), plaqueTop: 10,
     /* 1.547 hours of wage a weekly active account (20,000), 19.333 at least (250,000; was a fixed 1,000,000, which only a server of
        hundreds ever finished). */
     perActive: gold(1547),

@@ -1907,7 +1907,10 @@ const run = async () => {
        in the SAME commit. */
     const REQUIRED_GUARD_MARKERS = [
       'Core guard', 'Accrual guard', 'Auto-eat authority guard', 'Perk channel guard',
-      'Artisan progress model guard', 'Goal counters guard', 'Artisan accrual guard',
+      'Goal counters guard', 'Artisan accrual guard',
+      /* 'Artisan progress model guard' — REMOVED 2026-11-29: lane/bc-reds-client retired tests/artisan-progress-model.mjs from
+         this file (the recipe gate and the cooking burn were cut; the fuel run is held by alpha-windows-work and artisan-accrual)
+         and left its marker here (lane/bc-reds-server). */
       'Live settlement Phase 0', 'Equip intent (Phase 2)', 'Skill-row upsert',
       'Unlock purchase guard', 'Market guard',
       /* 'Market intent guard' — REMOVED 2026-10-20: tests/market-intent.mjs retired with the market edge verbs

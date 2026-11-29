@@ -190,7 +190,7 @@ const MUTANTS = [
   ['a drop is said every time', 'src/shell/piece-words.js', ".filter((p) => !told('piece:' + p.id))", '.filter(() => true)'],
   ['the sale sends its own price', 'src/session/piece-intents.js', 'p_gold: piece.sell,', 'p_gold: piece.sell + 1,'],
   ['an ok answer is read again', 'src/session/piece-intents.js', 'await cs.load(b);', 'await cs.load();'],
-  ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: hunt && cs && a.session ? piecesFoundIn(cs, a.session) : [],', 'pieces: [],'],
+  ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.session) : [],', 'pieces: [],'],
   ['the share card stands the base', 'src/shell/share-card.js', "standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item)", 'standing: standingOf(a.item)'],
   ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (piece && !(plainStepsPm(slot, id) > pieceAt)) continue;', 'if (false) continue;'],
   ['a Trait is worth no steps', 'src/core/upgrade-pick.js', 'steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];', 'steps += 0;'],

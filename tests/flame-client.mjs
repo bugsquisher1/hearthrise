@@ -64,7 +64,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['the card drops the flame', 'src/shell/windows/away.js', "flame: hunt && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',", "flame: '',"],
+  ['the card drops the flame', 'src/shell/windows/away.js', "flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',", "flame: '',"],
   ['the chance is the permille', 'src/shell/windows/away.js', 'const pct = Math.round(h.luckPm / 10);', 'const pct = h.luckPm;'],
   ['a burn with no chance says nothing', 'src/shell/windows/away.js', "  if (h.units > 0) return t('away.card_flame_burned', { n: whole(h.units) });\n", ''],
   ['any hunt reads the first one', 'src/session/flame-sections.js', 'const h = f.hunts.find((x) => x.session === sid);', 'const h = f.hunts[0];'],

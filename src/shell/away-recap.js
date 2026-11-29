@@ -67,6 +67,15 @@
 //     answer for that one session, read once by the alert centre (src/session/past-hunt.js, post-patch audit B4); until it comes, none is said.
 //   A SKILL THE ABSENCE TRAINED says its levels: the stamp keeps the server's level of the skill a training session (or the yard a hunt
 //     goes on to) trains, and the return says "Melee 28 to 34" from two server answers.
+//
+// THE NIGHT AFTER A HUNT THAT ENDED ITSELF (audit 2026-11-29 R-01, lane L2; 02-architecture.md section 9: "one return card ... then Carry on").
+// The Mill Cellar ends itself at Level 5 (hunt-grounds.js endsAtLevel), often in view; the player closed the game, came back ten hours later
+// and nothing at all was said, so the night read as lost and nothing pointed at the next press. A hunt that ended ON ITS OWN in view
+// (hunt-sessions.js RESUME_AFTER_END, never a Leave by hand) keeps its stamp past its end, renewed like a running hunt's (every
+// STAMP_EVERY_MS in view, at the leave), so the absence counts from the leave. Back at least IDLE_AWAY_MIN_MS later, ONE idle line: the
+// hero waited in town, how long ago the hunt ended and why, the stamina now; the card's press is that end's own (the next ground after a
+// ground outgrown, Hunt again after stamina). No figure: nothing was earned. Once told, the stamp goes `idle` (IDLE_STAMP), which never
+// speaks, so it is said once a hunt, never on every return (audit 2026-11-18 A23's nine days of one old card).
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { huntOf, analyzerOf, serverNowOf, staminaOf, goldFloorOf, watchedOf } from '../session/hunt-sections.js';
@@ -76,7 +85,7 @@ import { pastHuntOf } from '../session/past-hunt.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
-import { END_REASON_COPY } from '../data/hunt-sessions.js';
+import { END_REASON_COPY, RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
@@ -103,6 +112,13 @@ const RETURN_SETTLE_MS = 2 * 60 * 1000;
 const endedOnReturn = (h, a) => Number.isFinite(h.endedAtMs) && Number.isFinite(a.cameAt) && h.endedAtMs <= a.cameAt + RETURN_SETTLE_MS;
 /* The most often leaving writes (one residue put per character): a page that flickers in and out of view is no absence. */
 export const LEAVE_EVERY_MS = 60 * 1000;
+/* THE IDLE LINE (see the header): the shortest idle absence it speaks of. Longer than a hunt's AWAY_MIN_MS: a hunt's line has numbers
+   to tell after ten minutes, an idle one only the next press, which is worth a card when hunting time was missed, not after a short break. */
+export const IDLE_AWAY_MIN_MS = 60 * 60 * 1000;
+/* The stamp of a hero whose last end has been told, or whose job stopped in view: it never raises a line. */
+export const IDLE_STAMP = 'idle';
+/* A hunt that ended on its own (hunt-sessions.js RESUME_AFTER_END): a Leave by hand, or a change, is the player's own stop and says nothing after. */
+const endedItself = (h) => !!h && h.ended === true && RESUME_AFTER_END.includes(h.endReason);
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const stampOf = (cs) => {
@@ -208,6 +224,33 @@ function diedWords(cs, session, card = false) {
 }
 
 /**
+ * THE IDLE LINE (the header, R-01): the hero waited in town after a hunt that ended on its own before the player left (`h`, the stamp's own
+ * session, ended at or before the stamp). Null for a Leave by hand, an absence under IDLE_AWAY_MIN_MS, or a stamp already idle. No figure:
+ * the facts carry the hunt (its press) and `idle`, and the card reads what the hunt does now from the record (awayNowOf). Pure.
+ */
+function idleLineOf(cs, was, h, now) {
+  const gone = now - was.at;
+  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;
+  const name = nameOf(cs) || t('away.your_hero');
+  const said = t('away.card_head', { time: awayWords(gone), who: t('away.card_idle', { name }) });
+  /* the id is the stamp's, as a hunt line's is (told once whichever session it follows) */
+  return { id: `away:${was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64)}:${was.at}`, kind: 'away', session: h.sessionId, said, ended: true,
+    at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: 0,
+    facts: { name, hunt: h.huntId, place: t('away.card_in_town'), gone, lvFrom: null, lvTo: null, xp: 0, gold: null, looted: null, paid: null, yard: null,
+      kills: null, best: null, train: null, died: '', after: '', tookOver: false, ask: null, deathSession: null, idle: true },
+    stamp: was, text: (said + idleNowWords(cs, h, now)).trim() };
+}
+
+/* The idle line's now: how long ago the hunt ended (always said: the wait is the line's own head), why, and the stamina now. */
+function idleNowWords(cs, h, now) {
+  const f = nowFacts(cs, h, now);
+  const ago = Number.isFinite(h.endedAtMs) && now - h.endedAtMs >= AWAY_MIN_MS ? awayWords(now - h.endedAtMs) : '';
+  if (f.training) return SEP + (ago ? t('training.away_ended_ago', { why: f.why, time: ago }) : f.why);
+  return SEP + (ago ? t('away.card_ended_ago', { time: ago }) : t('away.card_ended')) + (f.why ? SEP + f.why : '')
+    + (f.stamina ? SEP + t('away.card_stamina', { time: f.stamina }) : '');
+}
+
+/**
  * The away line for this character against its stamp, or null. Pure (reads the sections and the residue).
  * @returns {{id: string, kind: 'away', session: string, text: string, said?: string, ended?: boolean, at?: number, cameAt?: number, minutes?: number, levels?: number, facts?: object}|null}
  */
@@ -232,8 +275,9 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   if (over && !yardTookOver(cs, was, h)) return null;
   const gone = now - was.at;
   if (gone < awayMinMsOf(cs, was)) return null;
-  /* A hunt that was over when the player left is no part of the absence (crafter's panel 2026-11-01). */
-  if (!over && h.ended && Number.isFinite(h.endedAtMs) && h.endedAtMs <= was.at) return null;
+  /* A hunt that was over when the player left is no part of the absence (crafter's panel 2026-11-01): its figures are never said. One that
+     ended on its own says the night after it once (the header, R-01): the idle line, with no figure. */
+  if (!over && h.ended && Number.isFinite(h.endedAtMs) && h.endedAtMs <= was.at) return idleLineOf(cs, was, h, now);
   const name = nameOf(cs) || 'Hero';
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): "Wren trained Ranged at the Training Yard", never "hunted Training Yard". */
   const yard = over ? null : trainingPhrase(h.huntId);
@@ -353,6 +397,8 @@ export function awayLineNow(cs, a) {
   if (a.work) { const w = workStampOf(cs); return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text; }
   if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;
   const now = serverNowOf(cs);
+  /* the idle line keeps its own now: the hunt's end and the stamina, never "Still hunting" (another hunt open has taken the card above) */
+  if (a.facts && a.facts.idle === true) return Number.isFinite(now) ? (a.said + idleNowWords(cs, h, now)).trim() : a.text;
   return Number.isFinite(now) ? (a.said + nowWords(cs, h, now)).trim() : a.text;
 }
 
@@ -400,16 +446,21 @@ export function stampAway(cs, leaving = false, told = null) {
   }
   const h = huntOf(cs);
   /* A job that stopped in view, with no hunt running: the next return has nothing of it to tell. */
-  if (isWorkStamp(was) && (!h || h.ended)) { const now = serverNowOf(cs); return Number.isFinite(now) ? cs.setResidue('awaySeen', { s: 'idle', at: Math.floor(now) }) : false; }
+  if (isWorkStamp(was) && (!h || h.ended)) { const now = serverNowOf(cs); return Number.isFinite(now) ? cs.setResidue('awaySeen', { s: IDLE_STAMP, at: Math.floor(now) }) : false; }
   const next = awayStampOf(cs, h);
   if (!next) return false;
   if (h.ended) {
     const due = awayRecapOf(cs);
-    /* a line read is retired: the stamp lands past the end, where no line is due (its own write re-runs this and finds none) */
-    if (due && typeof told === 'function' && told(due.id) && next.at >= h.endedAtMs) return cs.setResidue('awaySeen', next);
-    /* only the hunt this stamp is for, once (this stamp lands past the end, the last one before it: a write re-runs this through its
-       listeners, so a clock short of the end must not stamp at all), and never over a line still due: a new stamp would be a new line about the same hunt */
-    if (!was || was.s !== next.s || !(was.at < h.endedAtMs && next.at >= h.endedAtMs) || due) return false;
+    /* a line read is retired: the stamp goes idle past the end, where no line is due, neither the hunt's nor its night's (R-01), and its own
+       write re-runs this and finds none */
+    if (due && typeof told === 'function' && told(due.id) && next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });
+    /* only the hunt this stamp is for (an idle stamp stays idle), and never over a line still due: a new stamp would be a new line about the same hunt */
+    if (due || !was || was.s !== next.s) return false;
+    /* the one last stamp before the end lands past it (a write re-runs this through its listeners, so a clock short of the end must not stamp at all) */
+    if (was.at < h.endedAtMs) return next.at >= h.endedAtMs ? cs.setResidue('awaySeen', next) : false;
+    /* THE NIGHT AFTER (R-01, the header): past the end, a hunt that ended on its own is renewed as a running one is, so its idle line counts
+       from the leave; one the player left by hand never writes again */
+    if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;
   } else if (was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;
   return cs.setResidue('awaySeen', next);
 }

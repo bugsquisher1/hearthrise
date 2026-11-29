@@ -458,7 +458,7 @@ export const WORLD = [
     at: [at(DZ, 'coinBelow: 0.012, coinFloor: 0.4 });')],
     def: 'one-sided: under a ground\'s reference step a kill\'s coin ratio is (1 + coinBelow)(1 + powerStep) a step, floored at coinFloor of the reference hour (src/core/hunt/danger.js coinDepthRatio); at and over it the wage\'s one coin ratio (COIN_STEP)',
     range: 'coinBelow over the wage\'s payStepCoin (else it is the old rule) and coinFloor under PAY.floor. 12-targets C-6 and C-7: the same heroes alone earn 0.5 to 0.8 of a four\'s head in gold, kept 0.4 to 0.85; C-5: Careful 0.55 to 0.70 of Steady',
-    touches: 'a lone hero\'s gold and a Careful company\'s gold (both hold under the reference); nothing at or over the reference, so the wage anchor and the server\'s coin ceiling a kill only fall', out: GOLD, f: ['E10'],
+    touches: 'a lone hero\'s gold and a Careful company\'s gold (both hold under the reference); nothing at or over the reference, so the wage anchor and the server\'s coin ceiling a kill only fall', out: GOLD, f: ['E10', 'P22'],
     tests: [['tests/party-pay.mjs', 'PP-1 gold alone / the four\'s head, PP-3 the rule'], ['tests/hunt-core/danger.mjs', 'floor: far under the reference coin pays coinFloor']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by tests/party-pay.mjs on the held-four reader'),
     ev: 'MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)' }),

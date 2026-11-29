@@ -356,8 +356,8 @@ async function jobWordRules(base) {
   want('a Stop that burned two', await said(run, { inventory: { bones: 3 } }), 'Marlow: 2 Bones burned in the Great Hearth · Inner Flame 3');
   want('a Stop of a training session', await said({ state: { active_kind: 'training', active_id: 'x' } }, {}), 'Stopped');
   /* THE JOB NO LONGER SOLD BY A BENCH: no item's card guarantees a piece of a bench job (item 5) */
-  const { JEWEL_GUARANTEES } = await imp('src/data/jewelry.js');
-  const claims = Object.keys(JEWEL_GUARANTEES || {}).filter((id) => LORE.usesOf(id, ['jewel_guarantees']).some((x) => /^Guarantees/.test(x)));
+  const claims = ['crown_shard', 'rat_kings_crown'].filter(   // the two guarantee gems the bench cut retired
+    (id) => LORE.usesOf(id, ['jewel_guarantees']).some((x) => /^Guarantees/.test(x)));
   if (claims.length) fails.push('AW-J2 the card still guarantees a bench job\'s piece: ' + claims.join(', '));
   /* ONE PIECE IS NEVER "1 Bones" (TK-8b, TK-8c, live v0.2.135): a count beside a name goes through itemNameFor in every Work and bag source, and every
      stack named in the plural has its one-form */

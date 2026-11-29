@@ -41,8 +41,7 @@ const madeBy = new Map();
 const usedBy = new Map();
 for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const r of list || []) {
   const ins = CC.recipeInputs(r);
-  let outs = [];
-  try { outs = (await imp('jewelry.js')).recipeOutcomes(r); } catch { outs = [r.output]; }
+  const outs = [r.output];
   for (const o of outs) if (o) { if (!madeBy.has(o)) madeBy.set(o, []); madeBy.get(o).push({ skill, req: r.req, ins, xp: r.xp, ms: r.ms, gated: r.gated, id: r.id }); }
   for (const i of Object.keys(ins)) { if (!usedBy.has(i)) usedBy.set(i, []); usedBy.get(i).push({ skill, req: r.req, out: r.output || r.id }); }
 }

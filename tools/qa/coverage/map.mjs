@@ -22,7 +22,7 @@ import { tiersOf } from '../../balance-sim/tier-axis.mjs';
 import { MONSTERS } from '../../../src/data/monsters.js';
 import { SHOP_OFFERS } from '../../../src/data/shops.js';
 import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
-import { HALLMARK_OFFERS, recipeOutcomes } from '../../../src/data/jewelry.js';
+import { HALLMARK_OFFERS } from '../../../src/data/jewelry.js';
 import { SINK_RULES } from '../../../src/data/gold-sinks.js';
 import { STORAGE_CHESTS } from '../../../src/data/homestead-tiers.js';
 import { BLESSING } from '../../../src/data/blessings.js';
@@ -69,7 +69,7 @@ export function coverageMap() {
   for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) {
     for (const r of list || []) {
       if (!r || !r.id) continue;
-      recipes.push({ skill, id: r.id, name: r.name || r.id, req: r.req || 1, inputs: recipeInputs(r), outputs: r.output ? recipeOutcomes(r) : [], gated: r.gated || null, ms: r.ms || 0 });
+      recipes.push({ skill, id: r.id, name: r.name || r.id, req: r.req || 1, inputs: recipeInputs(r), outputs: r.output ? [r.output] : [], gated: r.gated || null, ms: r.ms || 0 });
     }
   }
 

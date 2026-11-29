@@ -23,7 +23,6 @@
     "src/core/xp.js skillCapOf",
     "src/core/xp.js totalLevel",
     "src/data/catalogue-coherence.js AWAITING_ROSTER",
-    "src/data/catalogue-coherence.js UNREACHABLE",
     "src/data/catalogue-coherence.js UNREACHABLE_CEILING",
     "src/data/catalogue-coherence.js deadEffectKinds",
     "src/data/catalogue-coherence.js obtainableItemIds",

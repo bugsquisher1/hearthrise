@@ -18,17 +18,16 @@ const TRADE_TYPES = new Set(['weapon', 'armor', 'offhand', 'jewelry', 'ammo', un
 
 export function townSources(D, T) {
   const out = [];
-  /* BENCH JOBS. A rolled job (jewelry) is a source of every outcome at its chance a job; a plain job of its output. */
+  /* BENCH JOBS: a job is a source of its output (no job rolls since the bench cut, 1088). */
   for (const x of T.recipes) {
     const fee = 0; /* (the public bench and its tax left with the bench: 09-crafting 4.17; a job's fee is its trade's, src/core/trades.js) */
-    const sys = x.roll ? 'jewelry' : SKILL_SYSTEM[x.skill] || x.skill;
+    const sys = SKILL_SYSTEM[x.skill] || x.skill;
     const outs = x.outcomes || (x.output ? [x.output] : []);
     for (const item of outs) {
-      const p = x.roll ? rolledChance(D, x, item) : 1;
-      if (!(p > 0)) continue;
-      out.push({ sid: 'recipe:' + x.id + ':' + item, kind: 'recipe', system: sys, item, qty: x.roll ? 1 : x.outQty, state: 'OPEN', opens: 1,
-        where: x.skill + ' ' + x.req + ': ' + x.r.name, chance: x.roll ? true : false, label: 'READ FROM DATA (paced bench time, no room perk)',
-        job: { recipe: x.id, skill: x.skill, req: x.req, benchSec: x.benchSec, outQty: x.roll ? 1 : x.outQty, inputs: x.inputs, fee, p, roll: x.roll || null } });
+      const p = 1;
+      out.push({ sid: 'recipe:' + x.id + ':' + item, kind: 'recipe', system: sys, item, qty: x.outQty, state: 'OPEN', opens: 1,
+        where: x.skill + ' ' + x.req + ': ' + x.r.name, chance: false, label: 'READ FROM DATA (paced bench time, no room perk)',
+        job: { recipe: x.id, skill: x.skill, req: x.req, benchSec: x.benchSec, outQty: x.outQty, inputs: x.inputs, fee, p } });
     }
   }
   /* GATHERING NODES (no tool) */
@@ -82,15 +81,6 @@ export function townSources(D, T) {
       label: 'a floor (the Shop\'s bid) and a ceiling (the maker\'s own time): no market price exists', market: { floor: D.vendorPriceOf(id) } });
   }
   return out;
-}
-
-/* the chance one job of rolled recipe x makes exactly `item`: its grade's odds at the job's own level row, split evenly over that grade's outcomes */
-export function rolledChance(D, x, item, level = x.req) {
-  const it = D.ITEMS[item] || D.JEWELRY_ITEMS[item] || {};
-  const odds = D.rollOdds(x.roll, level);
-  const grade = it.jewelGrade || 'plain';
-  const same = (x.outcomes || []).filter((o) => ((D.ITEMS[o] || D.JEWELRY_ITEMS[o] || {}).jewelGrade || 'plain') === grade).length || 1;
-  return (odds[grade] || 0) / D.ODDS_SCALE / same;
 }
 
 /* the Level a gear tier is worn at (gear-tiers.js MATERIAL_TIERS) */

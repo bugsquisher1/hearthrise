@@ -34,7 +34,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
-import { JEWEL_SWITCH } from '../src/data/jewelry.js';
+/* the switch row the applied chain holds (2027-05-16-jewel-guarantees.sql); its data half left with the bench cut */
+const JEWEL_SWITCH = 'jewel_guarantees';
 
 const MUTATE = process.argv.includes('--mutate');
 const CONTROL = !!process.env.HR_MUTANT_CONTROL;

@@ -13,7 +13,7 @@
 //
 // THE ROLL is the bench's own seeded stream (src/core/artisan.js rollJewel), drawn only on a recipe with `roll`: the
 // browser never rolls, and a job without a roll draws exactly what it drew before. ONE draw picks the grade from
-// ROLL_ODDS at the hero's server-held level in the recipe's skill; one more picks each perk, uniformly from the perks the
+// the odds table (cut with the bench, 1088) at the hero's server-held level in the recipe's skill; one more picks each perk, uniformly from the perks the
 // piece's slot can carry AND the engine plays (PERKS_PLAYED). So a perk the engine can't play is never rolled.
 //
 // THE SAMPLE (CLAUDE.md §10, no mass generation): only the pieces in JEWEL_PIECES are crafted, and only the perks in
@@ -95,45 +95,6 @@ export const JEWEL_SHOP_PRICE = Object.freeze(Object.fromEntries(['banded_signet
 /** The slots the Shop's premium covers: jewelry (the ruling's words), never a cloak. */
 export const JEWEL_SHOP_SLOTS = Object.freeze(['ring', 'necklace', 'earrings']);
 
-/* ── THE ODDS, per 10,000, at each Crafting level named (straight lines between, flat past the ends). The designer's
-   table: a base recipe (metal only) rolls Fine, and Hallmarked at the extra-rare band; a gem roll (a plain piece and a
-   gem) is never plain: Hallmarked at `hallmarked`, else Fine. ── */
-export const ROLL_ODDS = Object.freeze({
-  base: Object.freeze({ at: Object.freeze([15, 30, 60, 99]), fine: Object.freeze([500, 650, 950, 1200]), hallmarked: Object.freeze([0, 4, 7, 10]) }),
-  gem: Object.freeze({ at: Object.freeze([15, 30, 60, 99]), hallmarked: Object.freeze([1000, 1300, 1900, 2500]) }),
-  /* A MINIMUM QUALITY (the board's "Master's Seal", PRIORITY_BOARD 2026-11-15 (d)): always Hallmarked, at every level. Its perks still roll. */
-  seal: Object.freeze({ at: Object.freeze([15, 30, 60, 99]), hallmarked: Object.freeze([10000, 10000, 10000, 10000]) }),
-});
-export const ODDS_SCALE = 10000;
-
-/* ── THE GUARANTEE LAYER (Tyler 2026-11-14: "with some items that can guarantee some things"; the designer's board section
-   "2026-11-15 Special-attribute gear" (d), "Boss gems: the guarantee layer on crafted jewelry"). A boss drop set in a plain piece IN
-   PLACE of its tier's gem fixes ONE thing about the roll and leaves the rest to the same shown odds:
-     perk    the piece ALWAYS carries that perk; the grade rolls at the gem roll's odds and, on a Hallmarked roll, the second perk
-             rolls from the others the piece can carry.
-     grade   the roll is ALWAYS Hallmarked (a minimum quality); its perks roll, or only the second when a perk gem is set with it.
-   Both are found, never bought, and neither moves a price: no gold on the roll. Each row names the pieces it sets in; its jobs sit on
-   each piece's own bench (JEWEL_PIECES `skill`: the Banded Signet is Smithing). A piece whose slot has no played perk ships plain and
-   takes no guarantee, and a perk gem names a perk its piece can roll (a named piece, a perk its slot lacks, is a later phase's): the
-   module throws on either. The sample is the Rat King's: his Crown Shard (Rare) fixes Follow-through, and his Crown (his Trophy, the
-   board's "Master's Seal" role) fixes Hallmarked. The Crown Shard KEEPS both its uses (designer 2026-11-18): the itemization plan's cut
-   into its tier's gem (§4 "Old Rare prizes", built with the gem chips) and this guarantee, which takes the shard IN PLACE of that gem with
-   the gem job's own time, XP and level, so it costs exactly what cutting it would make. No job reads these since the bench cut. Its card names the
-   guarantee as a label where the switch is on (src/shell/item-lore.js usesOf, J17). ── */
-/** @typedef {{ perk?: string, grade?: string, words: string, pieces: readonly string[] }} JewelGuarantee */
-/** @type {Readonly<Record<string, JewelGuarantee>>} */
-export const JEWEL_GUARANTEES = Object.freeze({
-  /* `words` is how a job's name says the item: its article and its catalogue name (the jobs left with the bench cut). */
-  crown_shard: Object.freeze({ perk: 'follow', words: 'a Crown Shard', pieces: Object.freeze(['banded_signet']) }),
-  rat_kings_crown: Object.freeze({ grade: 'hallmarked', words: 'the Rat King\'s Crown', pieces: Object.freeze(['banded_signet']) }),
-});
-
-/** THE SWITCH the guarantee jobs sit behind until they are played (hr_feature_switches, 2027-03-21-feature-switches.sql: off, accounts,
-    testers, everyone). A job row naming it is in no catalogue a client reads without asking the server (src/data/recipes.js
-    ARTISAN_RECIPES leaves it out), hr-accrue's set_activity refuses it for an account the switch is off for, and the server's
-    `jewel_jobs` section leaves it out there, so the bench never shows it. */
-export const JEWEL_SWITCH = 'jewel_guarantees';
-
 /** The most Hallmark steps one ACCOUNT takes in a UTC day: a blast-radius bound on a money surface, not a pace (a gem is
     about 11 hours of hunting). hr_hallmark reads its generated copy. */
 export const HALLMARK_DAY_LIMIT = 10;
@@ -208,38 +169,6 @@ export const JEWELRY_ITEMS = Object.freeze(Object.assign({}, ...Object.keys(JEWE
 /** The rows of one grade of one piece, by id, in name order. */
 export function gradeRows(plain, grade) {
   return Object.keys(JEWELRY_ITEMS).filter((id) => JEWELRY_ITEMS[id].jewelBase === plain && JEWELRY_ITEMS[id].jewelGrade === grade);
-}
-
-/** The perks a job's roll may still draw (its guarantee left out), in the order the bench names them. */
-export function jobRolls(r) {
-  return r && r.roll ? perksFor(r.output).filter((k) => k !== r.perk) : [];
-}
-
-/** Every id a recipe row can make: its rolled outcomes, else its one output. */
-export function recipeOutcomes(r) {
-  if (!r) return [];
-  if (r.roll && Array.isArray(r.outcomes)) return r.outcomes.slice();
-  return r.output ? [r.output] : [];
-}
-
-/** A level's odds for a roll kind, per ODDS_SCALE: { fine, hallmarked, plain }. Straight lines between the table's levels. */
-export function rollOdds(kind, level) {
-  const t = ROLL_ODDS[kind];
-  if (!t) return { fine: 0, hallmarked: 0, plain: ODDS_SCALE };
-  const lv = Number.isFinite(level) ? level : 1;
-  const at = (col) => {
-    const xs = t.at, ys = t[col];
-    if (!ys) return 0;
-    if (lv <= xs[0]) return ys[0];
-    for (let i = 1; i < xs.length; i++) {
-      if (lv <= xs[i]) return Math.floor(ys[i - 1] + ((ys[i] - ys[i - 1]) * (lv - xs[i - 1])) / (xs[i] - xs[i - 1]));
-    }
-    return ys[ys.length - 1];
-  };
-  const hallmarked = at('hallmarked');
-  /* a kind with no Fine column (a gem roll, a minimum quality) is never plain: what isn't Hallmarked is Fine */
-  const fine = !t.fine ? ODDS_SCALE - hallmarked : at('fine');
-  return { fine, hallmarked, plain: ODDS_SCALE - fine - hallmarked };
 }
 
 /* ── THE HALLMARK STEP: one row per (Fine piece, second perk). The server's copy is hr_hallmark_offers. ── */

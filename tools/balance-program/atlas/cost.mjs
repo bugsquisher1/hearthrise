@@ -14,7 +14,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rateOf, gridScale } from './rates.mjs';
 import { luckAt } from './sources-hunt.mjs';
-import { rolledChance } from './sources-town.mjs';
 import { SUPPLY } from '../standards.mjs';
 
 const Q = Object.freeze({ p10: -Math.log(0.9), p50: Math.log(2), p90: Math.log(10) });
@@ -184,17 +183,14 @@ export function makePricer({ D, sources, rates, grid, supply = SUPPLY }) {
     }
     if (src.job) {
       const j = src.job;
-      const lv = Math.max(j.req, ctx.skill ?? j.req);
-      const p = j.roll ? rolledChanceAt(src, lv) : 1;
-      if (!(p > 0)) return BLANK('the roll cannot land it at level ' + lv);
       let hunted = 0, rested = j.benchSec / 3600, gold = j.fee;
       for (const [id, q] of Object.entries(j.inputs)) {
         const b = best(id, ctx, { exclude: src.sid, seen });
         if (!b.best) return BLANK('input ' + id + ' has no priced route');
         hunted += b.best.hunted * q; rested += b.best.rested * q; gold += b.best.gold * q;
       }
-      const per = j.outQty * p;
-      return finish({ hunted: hunted / per, rested: rested / per, gold: gold / per, chance: !!j.roll }, ctx, { skillReq: { [j.skill]: j.req } });
+      const per = j.outQty;
+      return finish({ hunted: hunted / per, rested: rested / per, gold: gold / per, chance: false }, ctx, { skillReq: { [j.skill]: j.req } });
     }
     if (src.upgrade || src.step) {
       const u = src.upgrade || src.step;
@@ -216,12 +212,6 @@ export function makePricer({ D, sources, rates, grid, supply = SUPPLY }) {
     if (typeof src.gold === 'number') return finish({ hunted: 0, rested: 0, gold: src.gold / (src.qty || 1), limitDays: src.limit ? 1 / (src.limit.n * ctx.party) : 0 }, ctx);
     return BLANK('no cost rule for kind ' + src.kind);
   }
-  function rolledChanceAt(src, lv) {
-    const x = { roll: src.job.roll, req: src.job.req, outcomes: (byRecipe.get(src.job.recipe) || []).map((s) => s.item) };
-    return rolledChance(D, x, src.item, lv);
-  }
-  const byRecipe = new Map();
-  for (const s of sources) if (s.job) { if (!byRecipe.has(s.job.recipe)) byRecipe.set(s.job.recipe, []); byRecipe.get(s.job.recipe).push(s); }
 
   /** the cheapest route to one unit of `item` (by days), and the runner-up. opts: { exclude (a sid), noMarket, kinds (a set), systems (a set to leave out) } */
   function best(item, ctx, opts = {}) {

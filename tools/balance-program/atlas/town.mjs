@@ -30,7 +30,7 @@ export function townModel(D) {
     if (r.switch) continue;   // a dark job (a guarantee behind a switch): no player can start it
     const s = sec(r.ms);
     recipes.push({ skill, r, id: r.id, req: r.req || 1, output: r.output || null, outQty: r.outputQty || 1, benchSec: s,
-      inputs: D.recipeInputs(r), xpPerHour: D.pacedXp(skill, r.xp) * 3600 / s, roll: r.roll || null, outcomes: r.roll ? D.recipeOutcomes(r) : null });
+      inputs: D.recipeInputs(r), xpPerHour: D.pacedXp(skill, r.xp) * 3600 / s, roll: null, outcomes: null });   // no job rolls since the bench cut (1088)
   }
   const crops = Object.entries(D.CROPS).map(([id, c]) => ({ id, ...c, meanYield: (c.yield[0] + c.yield[1]) / 2 }));
   const cropOf = new Map(crops.map((c) => [c.prod, c]));

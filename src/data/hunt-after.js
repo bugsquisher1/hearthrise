@@ -53,7 +53,6 @@ export const JOB_NEXTS = Object.freeze([
   Object.freeze({ id: 'wait', runs: 'nothing' }),
 ]);
 export const JOB_NEXT_DEFAULT = 'wait';
-export const JOB_NEXT_INDEX = Object.freeze(Object.fromEntries(JOB_NEXTS.map((c) => [c.id, c])));
 /** The largest count a job takes: player_state.active_left's CHECK (2026-12-01-bench-count.sql). */
 export const JOB_COUNT_MAX = 100000;
 /** The counts a gathering row offers (the Work window), before its own "X". */

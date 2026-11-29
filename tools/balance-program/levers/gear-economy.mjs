@@ -717,7 +717,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'town work (gathering and benches) is not simulated by the matrix'),
     ev: 'CONFIRMED (read)' }),
   L('econ.jewelry-crafting', 'economy', 'content', 'Jewelry tiers, Hallmark and rolls', {
-    at: [at('src/data/jewelry.js', 'export const JEWEL_TIERS'), at('src/data/jewelry.js', 'export const ROLL_ODDS'), at('src/data/jewelry.js', 'export const HALLMARK_DAY_LIMIT = 10')],
+    at: [at('src/data/jewelry.js', 'export const JEWEL_TIERS'), at('src/data/jewelry.js', 'export const HALLMARK_DAY_LIMIT = 10')],
     def: 'DARK since the bench cut (2026-11-28: no bench rolls or Hallmarks a piece, the Trait craft replaces it): a Hallmark costs 25,000 gold at tier 2 and 100,000 at tier 3; roll odds a 10,000 by Crafting level; ten a day',
     range: 'whole',
     touches: 'a gold sink and the jewelry chase', out: [], f: ['E40', 'P18'],

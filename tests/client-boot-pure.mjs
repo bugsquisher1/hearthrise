@@ -11,7 +11,7 @@
 // ci-run: node tests/client-boot-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
 //
-// mutant-anchors: src/app/slot-offer.js src/session/account-session.js src/session/server.js src/app/legal-reader.js
+// mutant-anchors: src/app/slot-offer.js src/session/account-session.js src/session/server.js src/app/legal-reader.js src/session/tab-bus.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8; lane/c-rules-in-node 2026-11-20). tests/client-boot.mjs was the second most expensive guard CI
@@ -46,7 +46,7 @@ const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).hr
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { A: await imp('src/session/account-session.js'), SO: await imp('src/app/slot-offer.js'), S: await imp('src/session/server.js'),
+  return { TB: await imp('src/session/tab-bus.js'), A: await imp('src/session/account-session.js'), SO: await imp('src/app/slot-offer.js'), S: await imp('src/session/server.js'),
     LR: await imp('src/app/legal-reader.js') };
 }
 
@@ -59,6 +59,7 @@ function accountOf(M, o) {
   const answer = (body) => ({ ok: true, status: 200, body, closed: false });
   const server = {
     rpc: async (name, args) => {
+      if (o.reads) o.reads.push(name);
       if (name !== 'hr_load') return answer({ ok: false, error: 'unknown' });
       const slot = args.p_slot, slots = o.slots;
       const next = Object.keys(o.ladder).map(Number).find((k) => !slots.includes(k));
@@ -70,7 +71,7 @@ function accountOf(M, o) {
     },
     accrue: async () => answer({ ok: false }),
   };
-  return new M.A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server, tab: null, channel: null });
+  return new M.A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server, tab: null, channel: null, ...(o.more || {}) });
 }
 
 /* mutant-rules-start */
@@ -78,6 +79,30 @@ function accountOf(M, o) {
 async function pure(base) {
   const M = await modulesOf(base);
   const fails = [];
+
+  { // B-22 (audit 2026-11-29 R-22) A SECOND TAB HEARS THE SERVER MOVE: a tab tells its login's other tabs each new envelope version; a tab
+    // holding an older one reads the server ONCE after its own push has had its time, and one not behind (or a forged shape) reads nothing
+    const reads = [], posted = [], timers = [];
+    let hear = null;
+    const tabBus = { post: (m) => posted.push(m), listen: (fn) => { hear = fn; }, close: () => {} };
+    const acct = accountOf(M, { heroes: { 0: 'Tester' }, slots: [0], purse: 10, goldV: 1, ladder: {}, reads,
+      more: { tabBus, timers: { setTimer: (fn) => { timers.push(fn); return timers.length; }, clearTimer: () => {} } } });
+    await acct.roster();
+    const opened = await acct.open(0);
+    const run = async () => { while (timers.length) timers.shift()(); await new Promise((r) => setTimeout(r, 20)); };
+    await run();
+    const loads = () => reads.filter((n) => n === 'hr_load').length;
+    if (!opened.ok || !hear || !posted.some((m) => m.slot === 0 && m.v === 1)) fails.push('B-22 the tab told no version: ' + JSON.stringify({ ok: opened.ok, posted }));
+    const before = loads();
+    hear({ slot: 0, v: 1, p: 1 }); hear({ slot: 'x', v: 9 }); hear(null);
+    await run();
+    if (loads() !== before) fails.push('B-22 news this tab already holds (or a forged one) read the server');
+    hear({ slot: 0, v: 5, p: 4 });
+    await run();
+    if (loads() !== before + 1) fails.push('B-22 a newer version heard read the server ' + (loads() - before) + ' times, want once');
+    const r = M.TB.heardNews({ slot: 1, v: 3, p: 7 }, { held: () => null, purseV: 2, anySlot: 0 });
+    if (!r || r.slot !== 0) fails.push('B-22 a newer wallet for a hero not open here reads nothing: ' + JSON.stringify(r));
+  }
 
   { // B-20 THE PRIVACY POLICY AND THE TERMS: the reader draws only what its rules allow; the server link reads only the listed pages
     const drawn = M.LR.legalHtml('# T\n\n<img src=x onerror=alert(1)> **b** [ok](https://a.example/x) [bad](javascript:alert(1))\n\n<!-- note -->\n\n* one\n* two', { dropTitle: true });
@@ -124,6 +149,16 @@ async function pure(base) {
       const rows = await acct.roster();
       return M.SO.rowsShown(rows.map((r) => (unnamed && unnamed.includes(r.slot) ? Object.assign({}, r, { unnamed: true }) : r))).map((r) => r.slot);
     };
+    /* B-9t (audit 2026-11-29 R-24): a return on a held session with no tab record plays the roster's named heroes, the first shown; a
+       reload keeps its own record; a typed sign-in, or an account with no named hero, stays on the list */
+    {
+      const acct = accountOf(M, { heroes: { 0: 'Tester', 2: 'Wren' }, slots: [0, 1, 2, 3], purse: 0, goldV: 0, ladder: {} });
+      const rows = await acct.roster();
+      const back = M.SO.returnTo(null, true, rows), was = { slots: [2], viewed: 2 };
+      if (JSON.stringify(back) !== '{"slots":[0,2],"viewed":0}') fails.push('B-9t a return lands on ' + JSON.stringify(back) + ', want the heroes playing');
+      if (M.SO.returnTo(was, true, rows) !== was || M.SO.returnTo(null, false, rows) !== null) fails.push('B-9t a reload or a typed sign-in lands elsewhere');
+      if (M.SO.returnTo(null, true, rows.map((r) => Object.assign({}, r, { name: null }))) !== null) fails.push('B-9t an unnamed hero is played on a return');
+    }
     const one = await shown({ 0: 'Tester' });
     if (JSON.stringify(one) !== '[0]') fails.push('B-9r one hero lists slots ' + JSON.stringify(one) + ', want the hero alone');
     const none = await shown({});
@@ -158,6 +193,12 @@ const MUTANTS = [
   /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero, the first one alone before any */
   ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  return held.length ? held : all.slice(0, 1);', '  return all;'],
   ['an account with no hero sees no slot to make one in (B-9r)', 'src/app/slot-offer.js', '  return held.length ? held : all.slice(0, 1);', '  return held;'],
+  /* a second tab hears the server move (B-22, audit 2026-11-29 R-22) */
+  ['a tab tells its other tabs nothing (B-22)', 'src/session/account-session.js', '    this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });', '    void v;'],
+  ['a tab behind reads nothing on the news (B-22)', 'src/session/account-session.js', '    set(() => { const news = behind(); if (news) this._nudged(news.slot); },', '    set(() => {},'],
+  ['a tab not behind reads anyway (B-22)', 'src/session/tab-bus.js', '    if (mine !== null && mine < msg.v) return { slot: msg.slot };', '    if (mine !== null) return { slot: msg.slot };'],
+  /* a return plays the heroes (B-9t, audit 2026-11-29 R-24) */
+  ['a return lands on the list again (B-9t)', 'src/app/slot-offer.js', '  return slots.length ? { slots, viewed: slots[0] } : null;', '  return null;'],
   /* the closed notice's Check again: a failed read is not a no (B-7) */
   ['a failed read reads as a no (B-7)', 'src/session/account-session.js', "return ans.closed ? 'closed' : ans.ok ? 'in' : 'unanswered';", "return ans.ok ? 'in' : 'closed';"],
   /* the away stamp outlives the page (B-17) */

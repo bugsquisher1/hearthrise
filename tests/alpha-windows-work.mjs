@@ -288,6 +288,10 @@ async function jobWordRules(base) {
   const ground = JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 }, { band: 2 }));
   if (!/^Hunt [A-Z].* first$/.test(ground) || /metal/.test(ground)) fails.push('AW-J2 band_locked row reads ' + JSON.stringify(ground) + ', want the ground to hunt');
   want('a band no ground opens', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 99 }, { band: 99 })), 'No ground open for it yet');
+  /* AW-J2b (audit 2026-11-29 R-21): a shut Artificing row names the ground of its band its part drops on, the place its material line names,
+     never another ground of that band (a Fire Ward said "Hunt Coppercap Warrens first" while its Ford Weed dropped at Hask's Ford) */
+  want('a shut imbuement names its part\'s ground', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 },
+    { id: 'imbuement_fire_ward', trade: 'artificing', band: 2, inputs: { ford_weed: 5, bones: 4 } })), 'Hunt Hask\'s Ford first');
   const short = JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 1 });
   if (!short || short.head !== 'Needs 2 Copper Ore, have 1' || short.places.length !== 1 || !/Mining/.test(short.places[0].words) || !short.places[0].place) fails.push('AW-J2 a short row reads ' + JSON.stringify(short));
   if (JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 2 }) || JW.shortOf(row({ ok: true, count: 1, fee: 0 }), {})) fails.push('AW-J2 a row that is not short names a material');
@@ -742,7 +746,8 @@ const MUTANTS = [
   ['jobs: a locked row forgets the Level now', 'src/shell/job-words.js', '(Number.isInteger(have) ? ', '(false ? '],
   ['jobs: insufficient_gold prints only a price', 'src/shell/job-words.js', "  return purse !== null && fee > purse ? ", '  return false ? '],
   ['jobs: a day used up says not open', 'src/shell/job-words.js', "  if (q.error === 'work_cap') return t('work.job_day_used');\n", ''],
-  ['jobs: a band names the wrong ground', 'src/shell/job-words.js', 'BANDS.find((x) => x.band >= band)', 'BANDS.find((x) => x.band < band)'],
+  ['jobs: a band names the wrong ground', 'src/shell/job-words.js', 'const first = BANDS.find((x) => x.band >= band);', 'const first = BANDS.find((x) => x.band < band);'],
+  ['jobs: a shut band ignores where its part drops (R-21)', 'src/shell/job-words.js', 'const g = open.find((x) => at.includes(x.hunt));', 'const g = null;'],
   ['jobs: a short row names a material it holds', 'src/shell/job-words.js', '    if (have < n) return', '    if (true) return'],
   ['jobs: a short row says no place', 'src/shell/job-words.js', 'places: wherePlaces(id).slice(0, 1)', 'places: []'],
   ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],

@@ -238,7 +238,7 @@ function startApp(win) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth),
+    account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
@@ -256,12 +256,13 @@ function startApp(win) {
        window's link and quiet switch), never a second dynamic import(), whose own chunk split the sign-in stage's (SITE-10) */
     if (friendBack) G.arriveByLink(win, account);
     if (!resume) account.forgetOpen();
-    await showCharacters(null, resume ? account.lastOpen() : null);
+    await showCharacters(null, resume ? account.lastOpen() : null, resume);
   }
 
   /* `was`: what this tab had open before a reload ({ slots, viewed }): once the roster is read, those heroes reopen and
-     the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list. */
-  async function showCharacters(note, was) {
+     the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list.
+     `resume`: the page opened on a held session, so a return with no such record plays the roster's heroes (slot-offer.js returnTo, R-24). */
+  async function showCharacters(note, was, resume = false) {
     clear();
     obs.screen('characters');
     root.className = 'app is-auth';
@@ -278,7 +279,8 @@ function startApp(win) {
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
     /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
     if (roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
-    if (was && await play(was.viewed, was.slots)) return;
+    const back = G.returnTo(was, resume, roster);
+    if (back && await play(back.viewed, back.slots)) return;
     if (a !== account || a.closedGame) return;
     const open = new Set(a.characters().map((c) => c.slot));
     /* Each hero by name and Level (the server's); the whole row is the press. ONE HERO FIRST (Tyler RD-Q6 a): an empty slot shows only

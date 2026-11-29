@@ -162,6 +162,11 @@ export function dropPlaceOf(item) {
   return standing.length ? { kind: 'hunt', hunt: pageOf(standing[0].g) } : best ? { kind: 'monster', id: best.id } : null;
 }
 
+/** The hunts whose open grounds `item` drops on from a standing creature, lowest floor first (dropWhereWords' grounds, as hunt ids). */
+export function dropHuntsOf(item) {
+  return dropsAt(item).standing.map((x) => x.g.hunt);
+}
+
 /* A Rare row, and the items that are Rares somewhere or everywhere: bag-model.js's (the bag files a Rare as Rare, never Junk: audit 2026-11-18
    A16), the one test this page and the bag share. */
 const isRare = isRareRow;

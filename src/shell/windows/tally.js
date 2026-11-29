@@ -30,7 +30,7 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
-import { whole, gold, sepHtml, SEP_PART } from '../../render/format.js';
+import { whole, gold, sepHtml, SEP_PART, hoursWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -72,6 +72,21 @@ export function sharedPieces(board) {
     seen.add(r.pick.item);
   }
   return both;
+}
+
+/** A board row's small line after its ground: its Level, a party ground, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
+    beside 200 wolves read as random sizes; each count is about the row's hours at its ground's floor, tally-tasks.js hoursPm). Pure. */
+export function rowLevelWords(r) {
+  const row = tallyTask(r.task);
+  const lvl = r.bandMin ? t(row && row.party ? 'tally.board_level_party' : 'tally.board_level', { level: r.bandMin }) : row && row.party ? t('tally.board_party') : '';
+  const time = row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords(row.hoursPm * 3600) }) : '';
+  return [lvl, time].filter(Boolean).join(' · ');
+}
+
+/** The once note under her board, naming the pieces two tasks share (R-28: "Shared piece" named none). '' when none. Pure. */
+export function onceWords(shared) {
+  const names = [...(shared || [])].map((id) => itemName(id));
+  return names.length ? t('tally.once', { items: names.join(', ') }) : '';
 }
 
 /** How many of her ten strokes are cut for a count: a tenth each, all ten once done. Pure. */
@@ -202,10 +217,9 @@ function patchEntry(li, h, st) {
 }
 
 function patchRow(li, r, st) {
-  const row = tallyTask(r.task);
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
-  const lvl = r.bandMin ? t(row && row.party ? 'tally.board_level_party' : 'tally.board_level', { level: r.bandMin }) : row && row.party ? t('tally.board_party') : '';
+  const lvl = rowLevelWords(r);
   text(li.querySelector('.ht-row-lvl'), lvl);
   prop(li.querySelector('.ht-row-sep'), 'hidden', !lvl);
   /* With no weight asked yet her answer names a material she never pays a first task in (the weight comes first): no pick until it is asked. */
@@ -301,7 +315,7 @@ renderTally.patch = function patchTally(body, ctx) {
   prop(toWeight, 'hidden', !why || hunting || !tally || !!tally.weight);
   rows(root.querySelector('.ht-list'), board.filter((r) => !r.held), { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st) });
   /* she gives a piece once: said ONCE under her board when two tasks show the same piece (the gate 11-13: it sat under 5 of 6 rows) */
-  text(root.querySelector('.ht-board-once'), st.shared.size ? t('tally.once') : '');
+  text(root.querySelector('.ht-board-once'), onceWords(st.shared));
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);
   text(root.querySelector('.ht-wait'), sc.board ? '' : t('tally.board_loading'));
   patchPick(root, st);

@@ -333,11 +333,13 @@
 .hs-win.is-modal.is-entering, .hs-win.is-modal.is-leaving { animation: none; }
 /* Motion: a 120 ms slide and fade from the dock edge, and back out; never a bounce. */
 @keyframes hs-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes hs-sheet-in { from { transform: translateX(calc(100% + 16px)); } to { transform: none; } }
+@keyframes hs-sheet-out { from { transform: none; } to { transform: translateX(calc(100% + 16px)); } }
 @keyframes hs-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
 .hs-win.is-entering { animation: hs-in 120ms ease-out both; }
 .hs-win.is-leaving { animation: hs-out 120ms ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .hs-win.is-entering, .hs-win.is-leaving, .hs-widget, .hs-launch::before, .hs-launch-menu { animation: none; transition: none; }
+  .hs-win.is-entering, .hs-win.is-leaving, :root .hs-win:not(.is-modal):is(.is-entering, .is-leaving), .hs-widget, .hs-launch::before, .hs-launch-menu { animation: none; transition: none; }
 }
 /* The title band: darker than the floor, ruled off in dim gold; the window's glyph and name in gold. */
 .hs-win-head {
@@ -680,6 +682,10 @@
     border-width: 0 0 0 var(--art-6);
     border-image: url('../../assets/ui/steel-frame.png') 6 / 0 0 0 var(--art-6) stretch;
   }
+  /* A SHEET SLIDES IN FROM THE SCREEN'S EDGE AND BACK OUT (phone audit 2026-11-29 PH1: the desktop's 16 px nudge read as a panel popping in,
+     not a sheet): the same 120 ms the window manager waits for (MOTION_MS); reduced motion has none (above). */
+  .hs-win:not(.is-modal).is-entering { animation: hs-sheet-in 120ms ease-out both; }
+  .hs-win:not(.is-modal).is-leaving { animation: hs-sheet-out 120ms ease-in both; }
   /* A sheet is full height in town as in a hunt: the place's row it once rose over is in the top bar now (UI audit #10). */
   .hs-win.is-modal {
     top: 50%; bottom: auto; left: 50%; right: auto;

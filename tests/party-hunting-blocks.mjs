@@ -306,6 +306,15 @@ const ARMS = {
     if (!t || t.ok !== true || t.envelopes || await purse(db, B) !== mPurse || await pool(db, 0, B) !== mPool || (await blockRows(db, B)).length) {
       p.push('Tess\'s press beside Marlow answered ' + JSON.stringify(t).slice(0, 200) + ' (Marlow\'s purse ' + mPurse + ' -> ' + await purse(db, B) + ')');
     }
+    /* A PARTY THAT MOVED UNDER THE PRESS: Tess pressed seated, and reads as alone once the party row is hers (Marlow gone). The party path
+       buys her own block at her own price, never an "ok" that bought nothing */
+    await db.query('delete from public.hunt_party_members where user_id = $1 and slot = 2', [A]);
+    const gT = await purse(db), tPool = await pool(db, 2), tRows = (await blockRows(db)).length;
+    const moved = await as(db, A, 'select public.hr_time_party_buy($1::uuid, 2, $2::bigint, $3::uuid, $4)', [A, p2, idem(), 'time_buy:hunt:' + p2]);
+    if (!moved || moved.ok !== true || (moved.heroes || []).length !== 1 || await purse(db) !== gT - p2 || await pool(db, 2) !== tPool + BLOCK
+        || (await blockRows(db)).length !== tRows + 1) {
+      p.push('Tess\'s press after her party moved answered ' + JSON.stringify(moved).slice(0, 200) + ' (purse ' + gT + ' -> ' + await purse(db) + ', pool ' + tPool + ' -> ' + await pool(db, 2) + ')');
+    }
     return p;
   },
 
@@ -478,6 +487,8 @@ const MUTANTS = [
   { arm: 'PB-BOTH', want: /ended/, name: 'the party press charges and never writes the pools', fn: 'public.hr_time_party_buy(uuid,integer,bigint,uuid,text)',
     find: '      update public.player_state set stamina_ms = (h->>\'ms\')::bigint + v_block, stamina_at = v_at where user_id = p_user and slot = v_s;',
     replace: '      update public.player_state set stamina_ms = (h->>\'ms\')::bigint + v_block, stamina_at = v_at where false;' },
+  { arm: 'PB-PRESS', want: /party moved/, name: 'a hero whose party moved under the press is answered ok and bought nothing', fn: 'public.hr_time_block_heroes(uuid,integer,jsonb)',
+    find: "  if not coalesce((p_q->>'available')::boolean, false) then return '[]'::jsonb; end if;\n", replace: "  return '[]'::jsonb;\n" },
   { arm: 'PB-PRESS', want: /quote_changed/, name: 'the party press charges a total it never showed', fn: 'public.hr_time_party_buy(uuid,integer,bigint,uuid,text)',
     find: "  if (v_q->>'price')::bigint is distinct from p_price then", replace: '  if false then' },
   { arm: 'PB-KEY', want: /bought twice|receipt/, name: 'the party press reads its key only before the locks', fn: 'public.hr_time_party_buy(uuid,integer,bigint,uuid,text)',

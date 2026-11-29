@@ -50,7 +50,9 @@
 --      the purse is taken last, inside hr_apply. The key is read again under them. A hero that left the party before its row was held
 --      is quote_changed (the party moved).
 --      THE QUOTE under the locks (hr_time_hunt_block); refuses its why, quote_changed when p_price is not its total (carrying the new
---      quote), insufficient_gold when the purse cannot pay the total. Then, for each covered hero in slot order, ONE hr_apply
+--      quote), insufficient_gold when the purse cannot pay the total. The heroes it covers are hr_time_block_heroes (INTERNAL): the
+--      quote's `heroes`, or the hero itself when its party moved under the press and it reads as alone (its own block, at its own
+--      price, which the total then has to be). Then, for each covered hero in slot order, ONE hr_apply
 --      {gold: -its price} journalled kind shop, intent time_buy:hunt:<its price> (the day's count of THAT hero reads it), meta { reason
 --      time_buy, kind hunt, n, block_ms, from_ms, level, at, press (the key), by_slot, party, total, heroes }, under the key
 --      md5(<key>:party_block:<slot>), and its pool written at its own instant (ms + block_ms). Any refusal rolls every hero back.
@@ -95,7 +97,8 @@
 --
 -- ── REVERSIBILITY ───────────────────────────────────────────────────────────
 --   Restate hr_time_buy and hr_time_blocks_view from 1071-work-blocks.sql and hr_time_auto_buy from 1073-k1-job-slice.sql (their
---   images, §0's pins); drop hr_time_auto_party, hr_time_party_buy, hr_time_hunt_block and hr_time_party_slots. Bought blocks stay bought
+--   images, §0's pins); drop hr_time_auto_party, hr_time_party_buy, hr_time_block_heroes, hr_time_hunt_block and hr_time_party_slots.
+--   Bought blocks stay bought
 --   (the ledger is history; each hero's row counts as its own block either way).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -178,6 +181,19 @@ begin
            'heroes', v_heroes, 'skipped', v_skip);
 end $fn$;
 
+-- the heroes one press's block covers: the party's list, or a hero alone itself (the writers read this, never `heroes` directly)
+create or replace function public.hr_time_block_heroes(p_user uuid, p_slot integer, p_q jsonb)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
+  -- PARTY-BLOCKS (1090-party-hunting-blocks.sql): a hero alone has no `heroes` in its quote (hr_time_hunt_block answers its own quote byte
+  -- for byte), and a hero whose party moved under a press may read as alone: its block is then its own, when it can take one.
+  if p_q is null then return '[]'::jsonb; end if;
+  if p_q ? 'heroes' then return coalesce(p_q->'heroes', '[]'::jsonb); end if;
+  if not coalesce((p_q->>'available')::boolean, false) then return '[]'::jsonb; end if;
+  return jsonb_build_array(jsonb_build_object('slot', p_slot, 'name', public.hr_character_name(p_user, p_slot), 'level', (p_q->>'level')::int,
+           'price', (p_q->>'price')::bigint, 'n', (p_q->>'bought')::int + 1, 'ms', (p_q->>'ms')::bigint, 'at', p_q->'at'));
+end $fn$;
+
 create or replace function public.hr_time_blocks_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare v jsonb := '{}'::jsonb; k text; q jsonb;
@@ -226,6 +242,7 @@ begin
     return public.hr_note_rejection('time_buy', p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'time_blocks', jsonb_build_object('hunt', v_q))); end if;
   if public.hr_purse_of(p_user) < p_price then
     return public.hr_note_rejection('time_buy', p_slot, jsonb_build_object('ok', false, 'error', 'insufficient_gold', 'time_blocks', jsonb_build_object('hunt', v_q))); end if;
+  v_q := v_q || jsonb_build_object('heroes', public.hr_time_block_heroes(p_user, p_slot, v_q));
   v_block := (v_q->>'block_ms')::bigint;
   -- EVERY COVERED HERO OR NONE: each one's own block (its price, its journal row, its pool at its own instant) under a key of this press
   begin
@@ -387,6 +404,7 @@ begin
   -- the seats under the locks are the seats locked (membership moves only under the party row, held above)
   if public.hr_time_party_slots(p_user, p_slot) is distinct from v_slots then return jsonb_build_object('ok', false, 'why', 'busy'); end if;
   -- (3) EACH COVERED HERO'S OWN BLOCK, under the key that hero's own sweep derives for its block n (no block n is ever bought twice)
+  v_q := v_q || jsonb_build_object('heroes', public.hr_time_block_heroes(p_user, p_slot, v_q));
   v_block := (v_q->>'block_ms')::bigint;
   begin
     for h in select e from jsonb_array_elements(v_q->'heroes') e order by (e->>'slot')::int loop
@@ -501,6 +519,7 @@ do $mig$
 declare v_sig text; v_role text;
 begin
   foreach v_sig in array array['public.hr_time_party_slots(uuid,integer)', 'public.hr_time_hunt_block(uuid,integer)',
+                               'public.hr_time_block_heroes(uuid,integer,jsonb)',
                                'public.hr_time_party_buy(uuid,integer,bigint,uuid,text)', 'public.hr_time_auto_party(uuid,integer)',
                                'public.hr_time_blocks_view(uuid,integer)', 'public.hr_time_auto_buy(uuid,integer,text)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
@@ -713,6 +732,7 @@ begin
   if exists (select 1 from public.player_state where user_id in (v_a, v_b, v_c)) then raise exception 'VERIFY(f): §6 LEAKED a probe row'; end if;
   -- (f) the surface
   foreach v_sig in array array['public.hr_time_party_slots(uuid,integer)', 'public.hr_time_hunt_block(uuid,integer)',
+                               'public.hr_time_block_heroes(uuid,integer,jsonb)',
                                'public.hr_time_party_buy(uuid,integer,bigint,uuid,text)', 'public.hr_time_auto_party(uuid,integer)',
                                'public.hr_time_blocks_view(uuid,integer)', 'public.hr_time_auto_buy(uuid,integer,text)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop

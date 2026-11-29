@@ -112,6 +112,8 @@ export const HUNTS_TEXT = Object.freeze({
   lead_leaving: 'Leaving {ground}',
   lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
   rejoin: 'Rejoin',
+  /* R-12: own heroes in no party that Enter alone would leave behind */
+  alone_left: 'Staying in town: {names} · Bring them to hunt together',
   /* Bold at the ground's floor Level: a death takes a Level, under the floor */
   bold_floor: 'Bold: a death drops {who} under Level {level}',
   bold_floor_you: 'Bold: a death drops you under Level {level}',

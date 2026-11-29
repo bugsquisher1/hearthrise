@@ -1116,6 +1116,8 @@ async function panelLeftovers(base) {
     if (rj !== 'mill_cellar' || HW.enterOffWords(left, rj, 'mill_cellar') !== '' || HW.enterOffWords(left, rj, 'meadowbrook_thicket') === '') fails.push('AW-63b a member who left the party hunt has no Rejoin: ' + rj);
     if (HW.rejoinOf({ ...left, seats: left.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.rejoinOf(left, { huntId: 'mill_cellar' }) !== null || HW.rejoinOf({ ...left, isLeader: true }, null) !== null) fails.push('AW-63b Rejoin offered with nobody out, while hunting, or to the leader');
     if (!/^Leaving Mill Cellar$/.test(HW.leadWords({ now: { huntId: 'mill_cellar' }, leaving: true })) || !/Rejoin/.test(HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: left }))) fails.push('AW-63b the lead line reads ' + HW.leadWords({ now: { huntId: 'mill_cellar' }, leaving: true }));
+    const free = [{ slot: 1, name: 'Kett' }, { slot: 2, name: 'Mott' }];
+    if (!/Kett, Mott/.test(HW.aloneWords(null, free)) || HW.aloneWords(left, free) !== '' || HW.aloneWords(null, []) !== '') fails.push('AW-63b Enter alone beside idle recruits reads ' + HW.aloneWords(null, free));
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };
     if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death drops Brenna, Dalla under Level 5' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== '') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));

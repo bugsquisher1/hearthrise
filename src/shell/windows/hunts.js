@@ -135,6 +135,15 @@ export function boldFloorWords(r, risk, party, level) {
   return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => s.name).join(', ') });
 }
 
+/**
+ * THE HEROES ENTER WOULD LEAVE IN TOWN (party audit 2026-11-29 R-12: a hero with three recruits idle pressed Enter on the Sewer and went in
+ * alone, the page never offering Bring): a hero in no party (the server's) beside this account's open heroes in no party; '' otherwise. Pure.
+ */
+export function aloneWords(party, free) {
+  if (party || !Array.isArray(free) || !free.length) return '';
+  return t('hunts.alone_left', { names: free.map((f) => f.name).join(', ') });
+}
+
 /* The Risk the hero plays on a scale ground, the server's (danger section; no pick = the default), or null off the scale or before it comes. */
 const riskOn = (cs, hunt) => { if (!onScale(hunt)) return null; const d = dangerOf(cs); return d ? d.risk || DEFAULT_RISK : null; };
 
@@ -316,7 +325,7 @@ function patchPage(det, ctx, sc, v) {
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
     before,
-    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader)) ? {
+    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, freeHeroes(cs, ctx.peers()))) ? {
       why: party ? t('hunts.party_lead', { n: party.seats.length }) : heroWords(r),
       invite: t('hunts.party_invite'),
       bring: freeHeroes(cs, ctx.peers()), away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
@@ -332,7 +341,7 @@ function patchPage(det, ctx, sc, v) {
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
-  const armed = sc.warned === warnKey(r.hunt, under) && (under.length > 0 || !!rangeWords(r, level));
+  const armed = (sc.warned === warnKey(r.hunt, under) && (under.length > 0 || !!rangeWords(r, level))) || sc.warned === r.hunt + ':alone';
   const back = !!rejoin && rejoin === r.hunt;
   text(enter, back ? t('hunts.rejoin') : party && !follower ? (armed ? t('controls.enter_anyway') : t('controls.enter_with_party')) : armed ? t('controls.enter_anyway') : t('controls.enter'));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
@@ -439,9 +448,17 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   }
   if (action === 'enter') {
     sc.pick = hunt;
+    /* Heroes of this account left idle in town are named first: the first press says so beside Bring, the second goes alone (R-12). */
+    const alone = aloneWords(partyMembershipOf(cs), freeHeroes(cs, ctx.peers()));
+    if (alone && !rejoining && sc.warned !== hunt + ':alone' && sc.warned !== warnKey(hunt, [])) {
+      sc.warned = hunt + ':alone';
+      sc.msg = alone + ' · ' + t('hunts.enter_anyway_hint');
+      repaint();
+      return true;
+    }
     /* A ground above this hero asks once: the first press arms "Enter anyway" under the words that say what it risks, the second goes. */
     const above = huntRows().find((x) => x.hunt === hunt);
-    if (above && rangeWords(above, levelOf(cs)) && sc.warned !== warnKey(hunt, [])) {
+    if (above && rangeWords(above, levelOf(cs)) && sc.warned !== warnKey(hunt, []) && sc.warned !== hunt + ':alone') {
       sc.warned = warnKey(hunt, []);
       sc.msg = t('hunts.enter_anyway_hint');
       repaint();

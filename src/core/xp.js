@@ -67,8 +67,7 @@ export function xpPct(xp) {
    THE LEVEL CLOCK (Melee, Ranged, Magic, Defense; src/data/core-model.js SKILL_CURVE): the step from n to n + 1 is
      floor(pacePm x xpPerHealthHour x ceiling x n^2 x refHealth(n) / (1000 x (n + half) x (n + early)))
    (LEVEL_HOURS' levers: levelHoursOf(n) = ceiling x n^2 / ((n + half) x (n + early))), to SKILL_CURVE.top; through Level RAMP_TOP the
-   smaller of that and floor(pacePm x xpPerHealthHour x firstS x 2^(n-1) x refHealth(n) / 3,600,000), the first Levels' doubling ramp, the
-   power n-2 from LEVEL_HOURS.pauseAt on (the company's Level takes what the one before it took).
+   smaller of that and floor(pacePm x xpPerHealthHour x firstS x 2^(n-1) x refHealth(n) / 3,600,000), the first Levels' ramp (n-2 from pauseAt).
    INNER FLAME (FLAME_SKILL_CURVE): floor(base x s^2 x r^(s-1)), r = (1000 + g) / 1000, the power held as a fraction, to 2^53. */
 function walkOf(next, top) {
   const total = [0];
@@ -80,15 +79,15 @@ function walkOf(next, top) {
   };
 }
 const S = SKILL_CURVE;
-/** The Level clock's step from skill level n to n + 1 on the levers `k` (LEVEL_HOURS-shaped; no firstS: the formula alone, no pauseAt: no pause). */
-function timeStepOf(k) {
+/** The Level clock's step n -> n + 1 on the levers `k` (LEVEL_HOURS-shaped; no firstS: the formula alone). Also read by tools/balance-sim/skill-lines.mjs. */
+export function timeStepOf(k) {
   const TIME_NUM = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(k.ceiling);
   const ramp = Number.isInteger(k.firstS), pause = ramp && Number.isInteger(k.pauseAt) ? k.pauseAt : Infinity;
   const RAMP_NUM = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(ramp ? k.firstS : 0);
   return (n) => {
     const N = BigInt(n);
     const f = (TIME_NUM * N * N * BigInt(refHealthOf(n))) / (1000n * (N + BigInt(k.half)) * (N + BigInt(k.early)));
-    /* the first Levels double (LEVEL_HOURS.firstS): floor is monotone, so the smaller floor is the floor of the smaller hours */
+    /* floor is monotone, so the smaller floor is the floor of the smaller hours */
     if (!ramp || n > RAMP_TOP) return Number(f);
     const r = (RAMP_NUM * (1n << BigInt(n >= pause ? n - 2 : n - 1)) * BigInt(refHealthOf(n))) / 3600000n;
     return Number(r < f ? r : f);
@@ -105,15 +104,6 @@ const growFlame = walkOf((s) => {
   return step;
 }, Infinity);
 const totalsOf = (skillId, lv) => (skillId === FLAME_SKILL_CURVE.skill ? growFlame(lv) : growTime(lv));
-/* the level `x` makes on the walk `grow`: grown in doubling spans until it passes x (or stops), then the highest level whose total x reaches,
-   by halving (a skill on the Level clock is as high as its Level, so a far hero's read stays a few dozen comparisons, never a walk from 1) */
-function levelOnWalk(grow, x) {
-  let n = 64, t = grow(n);
-  while (t.length >= n && t[n - 1] <= x) { n *= 2; t = grow(n); }
-  let lo = 0, hi = t.length - 1;
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (t[mid] <= x) lo = mid; else hi = mid - 1; }
-  return lo + 1;
-}
 
 /** Is `skillId` capped at MAX_LEVEL (gathering / crafting)? An unknown id is capped. */
 export function isCapped(skillId) {
@@ -134,22 +124,14 @@ export function skillXpForLevel(skillId, lv) {
 /** The level `xp` makes in `skillId`. */
 export function skillLevelFromXp(skillId, xp) {
   if (isCapped(skillId)) return levelFromXp(xp);
-  return levelOnWalk(skillId === FLAME_SKILL_CURVE.skill ? growFlame : growTime, Math.max(0, Math.floor(Number(xp) || 0)));
-}
-
-/** The combat skills' Level clock on the levers `k` (LEVEL_HOURS-shaped), for a reader of skill levels measured on another clock
-    (tools/balance-sim/skill-lines.mjs: a career snapshot read on the clock it was measured on). Inner Flame and the capped skills read as here. */
-export function skillClockOn(k) {
-  const grow = walkOf(timeStepOf(k), S.top);
-  const own = (skillId) => isCapped(skillId) || skillId === FLAME_SKILL_CURVE.skill;
-  return Object.freeze({
-    skillXpForLevel: (skillId, lv) => {
-      if (own(skillId)) return skillXpForLevel(skillId, lv);
-      const n = Math.max(1, Math.floor(Number(lv) || 1)), t = grow(n);
-      return t[Math.min(n, t.length) - 1];
-    },
-    skillLevelFromXp: (skillId, xp) => (own(skillId) ? skillLevelFromXp(skillId, xp) : levelOnWalk(grow, Math.max(0, Math.floor(Number(xp) || 0)))),
-  });
+  const x = Math.max(0, Math.floor(Number(xp) || 0));
+  /* grow the walk in doubling spans until it passes x (or stops), then the highest level whose total x reaches, by halving: a skill on the
+     Level clock is as high as its Level, so a far hero's read stays a few dozen comparisons, never a walk from level 1 */
+  let n = 64, t = totalsOf(skillId, n);
+  while (t.length >= n && t[n - 1] <= x) { n *= 2; t = totalsOf(skillId, n); }
+  let lo = 0, hi = t.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (t[mid] <= x) lo = mid; else hi = mid - 1; }
+  return lo + 1;
 }
 
 // ── The Level curve (the character, from kills only) ────────────────────

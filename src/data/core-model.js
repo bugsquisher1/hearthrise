@@ -108,26 +108,18 @@ export const LEVEL_CURVE = Object.freeze({
      · 200 1,683 h (about five and a half months: Level 200 is a big deal) · 400 4,600 h (fifteen months) · 1,000 14,930 h
    tests/hunt-core/danger.mjs pins the engine to this function; tests/level-curve.mjs C7 holds a Steady four at its held
    depth to it on the real engine. */
-/* THE FIRST LEVELS DOUBLE (lane/early-pace, the designer, 2026-11-29; LEVEL_PACE.early, 02 package 8 "the first hour"). Levels 1 to 4
-   are only ever played alone, on the Mill Cellar, before the company arrives at Level 5, and a lone hero earns about half the table (12-targets
-   C-7: 0.5x to 0.8x of a four's head; the new hero also opens at step 0, under the Cellar's reference). On the formula alone Levels 1-4 took
-   0.63 table hours, so a new player met Level 5 after 0.8 to 1.3 hunted hours (MEASURED, tests/early-pace.mjs on the scale). Two levers:
+/* THE FIRST LEVELS DOUBLE (lane/early-pace, 2026-11-29; LEVEL_PACE.early, 02 package 8). Levels 1-4 are played alone on the Mill Cellar,
+   before the company arrives at Level 5; on the formula alone a new player met Level 5 after 0.8-1.3 hunted hours. Two levers:
      firstS   36  the seconds Level 1 takes at the table's rate; each Level after takes twice the one before, until the formula is quicker
-                  (from Level 9 on). Level 5 in 0.15 table hours, so the start-kit hero meets it in about a third of an hour.
-     pauseAt  5   THE HAND-OFF (lane/early-pace, the same day): the Level the company arrives at (LEVEL_PACE.early.level, the Cellar's end)
-                  takes what the Level before it took, and the doubling goes on from there. That Level is the first played on the
-                  Thicket, which opens a hero who never held it at step 0, under its reference 110 (the Cellar's is 60), so it pays a lone
-                  hero a third of the table where the Cellar paid half. Doubling through it played Level 5 3.2x Level 4 (0.42 h against
-                  0.13); paused, 2.2x, every later Level at most twice the one before (MEASURED, tests/early-pace.mjs EP-2).
-   Doubling is level-curve C8d's own most (no Level over twice the one before) and the pause its least (none takes less), so the climb out of
-   the ramp is never a wall. It is a ramp, not the curve: Level 10 moves 4.2 -> 2.3 h (C8a), every Level from 9 on is the formula's. The combat
-   skills follow it (SKILL_CURVE).
-   hours(L) = min(ceiling x L^2 / ((L + half) x (L + early)), firstS x 2^(L-1) / 3600), the power L-2 from pauseAt on; past Level 40 the ramp
-   is never the smaller. */
+     pauseAt  5   the company's Level (early.level, the Cellar's end) takes what the Level before it took, then the doubling goes on. It is
+                  the first Level on the Thicket, which opens a fresh hero at step 0 under its reference: doubled, it played 3.2x Level 4
+   MEASURED (tests/early-pace.mjs): Level 5 at 0.31 h, no Level cheaper than the one before, from Level 6 none over twice. Level 10 moves
+   4.2 -> 2.3 table hours (C8a); from Level 9 on, the formula's. The combat skills follow it (SKILL_CURVE).
+   hours(L) = min(formula, firstS x 2^(L-1) / 3600), the power L-2 from pauseAt on; past Level 40 the ramp is never the smaller. */
 export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 36, pauseAt: 5 });
-/** The ramp's reach: past this Level firstS x 2^(L-2) is far over any ceiling, so the formula alone answers (every runtime agrees). */
+/** The ramp's reach: past it the ramp is far over any ceiling, so the formula alone answers (every runtime agrees). */
 export const RAMP_TOP = 40;
-/** The hunted hours Level `level` takes (to `level` + 1), on the levers `k` (no firstS: the formula alone; no pauseAt: no pause). */
+/** The hunted hours Level `level` takes (to `level` + 1), on the levers `k` (no firstS: the formula alone). */
 export function levelHoursOf(level, k = LEVEL_HOURS) {
   const L = Number.isInteger(level) && level >= 1 ? level : 1;
   const f = (k.ceiling * L * L) / ((L + k.half) * (L + k.early));
@@ -140,8 +132,7 @@ export function hoursToLevel(level, k = LEVEL_HOURS) {
   for (let L = 1; L < level; L++) s += levelHoursOf(L, k);
   return s;
 }
-/** LEVEL_PACE.targets on the levers `k`: [Level, the hunted hours to it, to a tenth] at the pace's checkpoints (a snapshot measured on another
-    clock reads its own: tools/balance-sim/skill-lines.mjs). */
+/** LEVEL_PACE.targets on the levers `k` (a career snapshot measured on another clock reads its own: tools/balance-sim/skill-lines.mjs). */
 export function paceTargetsOf(k = LEVEL_HOURS) {
   return Object.freeze([10, 25, 50, 100, 200, 300, 500, 750, 1000].map((L) => Object.freeze([L, Math.round(hoursToLevel(L, k) * 10) / 10])));
 }

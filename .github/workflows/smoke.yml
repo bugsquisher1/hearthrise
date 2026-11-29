@@ -951,7 +951,7 @@ jobs:
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/early-pace.mjs
-      - name: Early pace - a new player meets Level 5 in the first quarter hour, on the scale (LEVEL_PACE.early)
+      - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
         run: |
           node tests/early-pace.mjs

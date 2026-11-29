@@ -135,6 +135,12 @@ const OWN_SQL = '2026-10-09-xp-frac-carry.sql';
    --write: aim 14 -> 13, evasion 12 -> 11), so which blows land moved: n 4478 -> 4498, 1f6b022c -> 885aab90, kills 687 -> 692; the levelling run
    2410 -> 2427, 189fbb92 -> 9473b4b0. Proof it is ONLY that line: --measure-draws on a copy of this tree with the Slime's 14 / 12 put back reads
    4478 / 1f6b022c and 2410 / 189fbb92 again. */
+/* RE-MEASURED lane/early-pace (2026-11-29, LEVEL_PACE.early): the combat skills follow the first Levels' ramp, paused at level 5
+   (core-model.js LEVEL_HOURS firstS 36, pauseAt 5), so skill 5 -> 6 costs 288 table seconds where the formula asked 1,558 and the levelling
+   hero (every combat skill at 5) reaches skill 6 inside its 30 minutes: n 2427 -> 2432, 9473b4b0 -> a070112b, kills 161 -> 162. The slime hunt
+   at the start-kit hero holds (n 4498, 885aab90, 692 kills). Proof it is ONLY the curve: --measure-draws on a copy of this tree with the base's
+   src/core/xp.js and src/data/core-model.js laid back reads 2427 / 9473b4b0 again (and the ramp at firstS 30 unpaused, whose skill 5 -> 6 was
+   480 s, read 2427 too: the hero did not reach skill 6). */
 const PRE_CHANGE_DRAWS = { n: 4498, hash: '885aab90', kills: 692,
   items: '{"lamp_jelly":182,"slime_gel":390,"sticky_core":76}' };   // re-measured lane S1 (instance engine; n = events)
 /* AND A LEVELLING HERO (every combat skill at 5, 30 minutes): the DRAW STREAM is
@@ -143,7 +149,7 @@ const PRE_CHANGE_DRAWS = { n: 4498, hash: '885aab90', kills: 692,
    floor used to eat, a level arrives at a different swing, and the same number
    rolled against a different accuracy is a different hit. That is XP moving a
    level, never XP moving a draw. */
-const PRE_CHANGE_DRAWS_L5 = { n: 2427, hash: '9473b4b0' };   // re-measured the clock's REF_HERO 2026-11-27 (was 2410, 189fbb92), the skill clock 2026-11-23 (was 2518, 49dbd79c; above)   // re-measured the hunt report's blow readings 2026-11-22 (was fa2c33c2; above)   // re-measured the to-hit ratio 2026-11-20 (was 2374, a848df5e; above)   // re-measured XP a kill x0.88 2026-11-19 (was e8f2bfca; above)   // re-measured monsters a little harder 2026-11-19 (was 2108297a; above)   // re-measured solo +15% 2026-11-12 (was 935dd946; above)   // re-measured one difficulty 2026-11-10 (was a20e1e5f; above)   // re-measured the formula's Slime row 2026-11-07 (was 9aabde49; above)   // re-measured loot bands phase C (no rare_drop events from the Slime)   // re-measured v0.2.29 loot loop (+4 rare_drop events; minus them the old 2374 / 9aabde49)   // re-measured option B 2026-10-19 (anchor steps; draws unchanged)   // re-measured core rebuild 2026-10-19 (Melee/Defense at 5 on the uncapped curve)   // re-measured lane S1 on the instance engine (was 2840 / 7a2d23c4 on the single-foe span)
+const PRE_CHANGE_DRAWS_L5 = { n: 2432, hash: 'a070112b' };   // re-measured the first Levels' ramp 2026-11-29 (was 2427, 9473b4b0; above)   // re-measured the clock's REF_HERO 2026-11-27 (was 2410, 189fbb92), the skill clock 2026-11-23 (was 2518, 49dbd79c; above)   // re-measured the hunt report's blow readings 2026-11-22 (was fa2c33c2; above)   // re-measured the to-hit ratio 2026-11-20 (was 2374, a848df5e; above)   // re-measured XP a kill x0.88 2026-11-19 (was e8f2bfca; above)   // re-measured monsters a little harder 2026-11-19 (was 2108297a; above)   // re-measured solo +15% 2026-11-12 (was 935dd946; above)   // re-measured one difficulty 2026-11-10 (was a20e1e5f; above)   // re-measured the formula's Slime row 2026-11-07 (was 9aabde49; above)   // re-measured loot bands phase C (no rare_drop events from the Slime)   // re-measured v0.2.29 loot loop (+4 rare_drop events; minus them the old 2374 / 9aabde49)   // re-measured option B 2026-10-19 (anchor steps; draws unchanged)   // re-measured core rebuild 2026-10-19 (Melee/Defense at 5 on the uncapped curve)   // re-measured lane S1 on the instance engine (was 2840 / 7a2d23c4 on the single-foe span)
 
 const JS_MUTANTS = [
   { name: 'floor before multiplier', arm: 'X1', file: 'src/core/progression.js',

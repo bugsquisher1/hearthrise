@@ -25,14 +25,14 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import { isMain } from '../../tests/_is-main.mjs';
-import { skillXpForLevel, skillLevelFromXp, skillClockOn } from '../../src/core/xp.js';
-import { LEVEL_PACE, LEVEL_HOURS, FLAME_SKILL_CURVE, SKILL_CURVE, paceTargetsOf } from '../../src/data/core-model.js';
+import { skillXpForLevel, skillLevelFromXp, timeStepOf } from '../../src/core/xp.js';
+import { LEVEL_PACE, LEVEL_HOURS, FLAME_SKILL_CURVE, SKILL_CURVE, COMBAT_XP_SKILLS, paceTargetsOf } from '../../src/data/core-model.js';
 
 /* what a projection past a line's top reads (skillsAt): this tree's skill curve and its pace of record. The two curve functions by NAME,
    never `import * as` handed on whole: this file is reached from tools/gen-ref-hero.mjs (a catalogue generator, tests/dead-exports.mjs
    ENTRY_TOOLS), and a namespace passed whole blinds the dead-export census to every export of src/core/xp.js (next run 44891464929: its
    two pinned dead exports read STALE). */
-const CTX = Object.freeze({ XP: Object.freeze({ skillXpForLevel, skillLevelFromXp, skillClockOn }), targets: LEVEL_PACE.targets });
+const CTX = Object.freeze({ XP: Object.freeze({ skillXpForLevel, skillLevelFromXp, timeStepOf }), targets: LEVEL_PACE.targets });
 /* THE SNAPSHOT AS MEASURED (stage 7, lane/skills-time-parity): the levels as the careers held them, on the curve they were measured on. Read
    by what was written against those levels (tools/gen-ref-hero.mjs: REF_HERO, which every monster's aim and evasion are authored on) and by
    what compares them with heroes recorded on the same curve (tests/balance-calibration.mjs BC-6). Every other reader plays the hero this
@@ -52,15 +52,33 @@ export const madeOn = (o) => (o && (o.curve === 'time' || o.skillCurve === 'time
    itself never loses: a ramp makes low levels cheaper, never fewer. Re-measuring the careers (--run, --write) stamps this tree's clock. */
 const LEVERS = Object.freeze(['ceiling', 'half', 'early', 'firstS', 'pauseAt']);
 export const clockOf = (snap) => (snap && snap.levelHours) || Object.freeze({ ceiling: LEVEL_HOURS.ceiling, half: LEVEL_HOURS.half, early: LEVEL_HOURS.early });
+/** The combat skills' Level clock on the levers `k`, from `XP` (src/core/xp.js: its timeStepOf, the one step formula, walked here; Inner
+    Flame and the capped skills read as `XP` reads them). Pure. */
+export function clockOn(XP, k) {
+  const step = XP.timeStepOf(k), total = [0];
+  const grow = (n) => { while (total.length < n && total.length < SKILL_CURVE.top) total.push(total[total.length - 1] + step(total.length)); return total; };
+  const own = (sk) => !COMBAT_XP_SKILLS.includes(sk);
+  const xpFor = (sk, lv) => { if (own(sk)) return XP.skillXpForLevel(sk, lv); const n = Math.max(1, Math.floor(Number(lv) || 1)), t = grow(n); return t[Math.min(n, t.length) - 1]; };
+  const levelOf = (sk, xp) => {
+    if (own(sk)) return XP.skillLevelFromXp(sk, xp);
+    const x = Math.max(0, Math.floor(Number(xp) || 0));
+    let n = 64, t = grow(n);
+    while (t.length >= n && t[n - 1] <= x) { n *= 2; t = grow(n); }
+    let lo = 0, hi = t.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (t[mid] <= x) lo = mid; else hi = mid - 1; }
+    return lo + 1;
+  };
+  return Object.freeze({ skillXpForLevel: xpFor, skillLevelFromXp: levelOf });
+}
 const CLOCKS = new WeakMap();
-/* ctx on the clock `snap` was measured on: its skill curve (xp.js skillClockOn) and its pace targets; ctx itself when that is this tree's clock */
+/* ctx on the clock `snap` was measured on: its skill curve (clockOn) and its pace targets; ctx itself when that is this tree's clock */
 function measuredClock(ctx, snap) {
   const k = clockOf(snap);
-  if (!ctx.XP || typeof ctx.XP.skillClockOn !== 'function' || LEVERS.every((x) => k[x] === LEVEL_HOURS[x])) return ctx;
+  if (!ctx.XP || typeof ctx.XP.timeStepOf !== 'function' || LEVERS.every((x) => k[x] === LEVEL_HOURS[x])) return ctx;
   let byXp = CLOCKS.get(ctx.XP);
   if (!byXp) CLOCKS.set(ctx.XP, (byXp = new Map()));
   const key = JSON.stringify(LEVERS.map((x) => k[x]));
-  if (!byXp.has(key)) byXp.set(key, Object.freeze({ XP: ctx.XP.skillClockOn(k), targets: paceTargetsOf(k) }));
+  if (!byXp.has(key)) byXp.set(key, Object.freeze({ XP: clockOn(ctx.XP, k), targets: paceTargetsOf(k) }));
   return { ...ctx, ...byXp.get(key) };
 }
 /* the main skill each way trains (the one the Level clock puts at its Level) */

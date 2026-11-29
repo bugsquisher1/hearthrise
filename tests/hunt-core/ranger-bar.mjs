@@ -8,8 +8,10 @@
 //                   spent (a bow loosed them, one a shot, from slot 6); his 2,600 Bronze Arrows never touched.
 //                   One hour of that exact setup on the real settle (play-ground.mjs: the hr-accrue accrueHunt the
 //                   world tick runs, ten-minute windows, nobody watching): no whetstone is ever shot, his arrows are,
-//                   and Precision Shot, Hunter's Mark and Flame Volley all cast on their lane.
-//   client-words    the bar and Configure action say why such a slot never fires (the engine's rule, in words).
+//                   and Precision Shot, Hunter's Mark and Flame Volley all cast on their lane. The bench cut (09-crafting
+//                   4.17) took the Copper Whetstone and the Barbed Arrows out of the game: the setup plays their kept
+//                   peers, the Coarse Whetstone (the start kit's) and Iron Arrows (the next arrow rung), same slots.
+//   client-words   the bar and Configure action say why such a slot never fires (the engine's rule, in words).
 //   shot-spell-words a shot spell the engine never casts is struck on the bar with its reason (Andy #62, v0.2.34:
 //                   Precision Shot and Flame Volley read ready and never fired): eleven Ranger setups on the real settle,
 //                   the bar's reason (action-facts.js reasonOf) strikes Precision Shot exactly when the engine casts it 0 times.
@@ -34,8 +36,8 @@ const eat = (id, below) => ({ action: { type: 'consume', id }, conditions: [{ op
 const FREMULON = Object.freeze({
   equipment: { belt: 'bronze_belt', weapon: 'shortbow', cape: 'traveler_cape', ring1: 'copper_ring', gloves: 'leather_gloves', earrings: 'copper_studs',
     necklace: 'hunter_necklace', boots: 'boarhide_boots', body: 'leather_body', pants: 'studded_pants', helmet: 'leather_helmet', ring2: 'copper_ring' },
-  bag: { bronze_arrows: { loaded: 2600 }, cooked_shrimp: { loaded: 25 }, copper_whetstone: { loaded: 2350 }, steel_whetstone: { loaded: 1340 } },
-  bar: [ab('hunters_mark'), ab('flame_volley', 'plain_fire_rune'), ab('precision_shot'), null, null, atk('copper_whetstone'), atk('barbed_arrows'),
+  bag: { bronze_arrows: { loaded: 2600 }, cooked_shrimp: { loaded: 25 }, coarse_whetstone: { loaded: 2350 }, steel_whetstone: { loaded: 1340 } },
+  bar: [ab('hunters_mark'), ab('flame_volley', 'plain_fire_rune'), ab('precision_shot'), null, null, atk('coarse_whetstone'), atk('iron_arrows'),
     atk('bronze_arrows'), null, atk('iron_bolts'), null, null, ab('turning_cut'), ab('power_strike'), ab('flame_strike', 'plain_fire_rune'),
     eat('salted_shark', 30), eat('salted_swordfish', 40), eat('salted_lobster', 50), null, null],
   options: { chase: true, stance: 'offensive', distance: 3, target_mode: 'follow' },
@@ -162,17 +164,17 @@ async function clientWords(root) {
   const F = await imp('src/shell/action-facts.js'), T = await imp('src/shell/action-table.js'), B = await imp('src/shell/bar-assign.js');
   /* The bag's "Put on the bar" (bar-assign.js barKind, the same attackItem the server's hr_hunt_action_ids pins): Andy a41,
      a whetstone is not ammo for the bar; a rune neither; arrows and bolts are. */
-  const kinds = ['copper_whetstone', 'steel_whetstone', 'chalked_fire_rune', 'iron_arrows', 'iron_bolts'].map((id) => B.barKind(id));
+  const kinds = ['coarse_whetstone', 'steel_whetstone', 'chalked_fire_rune', 'iron_arrows', 'iron_bolts'].map((id) => B.barKind(id));
   if (JSON.stringify(kinds) !== JSON.stringify([null, null, null, 'ammo', 'ammo'])) return 'the bag puts on the bar (whetstones, rune, arrows, bolts): ' + JSON.stringify(kinds);
   const set = { role: 'ranger', supplySource: 'mine', onEmpty: 'switch', store: [] };
   const slot = (id) => ({ action: { type: 'attack_with_item', id }, conditions: [], join: 'and', usable: true, count: 5 });
-  const stone = F.reasonOf(slot('copper_whetstone'), set, [{ id: 'copper_whetstone', qty: 5 }], null);
-  if (!stone || !stone.strike || stone.text !== 'Whetstone, never fires') return 'a bow\'s Copper Whetstone slot reads ' + JSON.stringify(stone);
+  const stone = F.reasonOf(slot('coarse_whetstone'), set, [{ id: 'coarse_whetstone', qty: 5 }], null);
+  if (!stone || !stone.strike || stone.text !== 'Whetstone, never fires') return 'a bow\'s Coarse Whetstone slot reads ' + JSON.stringify(stone);
   const rune = F.reasonOf(slot('chalked_fire_rune'), set, [{ id: 'chalked_fire_rune', qty: 5 }], null);
   if (!rune || !rune.strike || rune.text !== 'Rune, never fires') return 'a bow\'s Chalked Fire Rune slot reads ' + JSON.stringify(rune);
   const arrows = F.reasonOf(slot('iron_arrows'), set, [{ id: 'iron_arrows', qty: 5 }], null);
   if (arrows) return 'a bow\'s Iron Arrows slot (5 carried) reads ' + JSON.stringify(arrows);
-  if (!F.weaponWarning({ type: 'attack_with_item', id: 'copper_whetstone' }, null, 'ranger')) return 'Configure action says nothing about a whetstone attack slot';
+  if (!F.weaponWarning({ type: 'attack_with_item', id: 'coarse_whetstone' }, null, 'ranger')) return 'Configure action says nothing about a whetstone attack slot';
   /* A SHOT UNDER ITS SKILL (the bag reads the server's skills section): struck with both numbers, a word in Configure action, kept on a
      bar, quiet at the level, and never a guess before the server has said (SAY WHY, Tyler 2026-10-25). */
   const at = (n) => ({ ranged: { xp: 1, level: n } });
@@ -210,11 +212,11 @@ async function shotSpellWords(root) {
     ['no arrows anywhere', null, {}, [], {}],
     ['Bronze worn and carried', 'bronze_arrows', { bronze_arrows: { loaded: 50 } }, [], {}],
     ['Bronze worn, none carried', 'bronze_arrows', {}, [], {}],
-    ['Barbed worn, none carried, store on', 'barbed_arrows', {}, [], {}],
-    ['Barbed worn, none carried, store off', 'barbed_arrows', {}, [], off],
-    ['a Barbed slot, none carried, store on', null, {}, [atk('barbed_arrows')], {}],
-    ['a Barbed slot, none carried, store off', null, {}, [atk('barbed_arrows')], off],
-    ['a whetstone slot, carried', null, { copper_whetstone: { loaded: 50 } }, [atk('copper_whetstone')], {}],
+    ['Iron worn, none carried, store on', 'iron_arrows', {}, [], {}],
+    ['Iron worn, none carried, store off', 'iron_arrows', {}, [], off],
+    ['a Iron slot, none carried, store on', null, {}, [atk('iron_arrows')], {}],
+    ['a Iron slot, none carried, store off', null, {}, [atk('iron_arrows')], off],
+    ['a whetstone slot, carried', null, { coarse_whetstone: { loaded: 50 } }, [atk('coarse_whetstone')], {}],
     ['Iron Arrows carried, neither worn nor on the bar', null, { iron_arrows: { loaded: 50 } }, [], {}],
     ['an Iron Bolts slot, carried', null, { iron_bolts: { loaded: 50 } }, [atk('iron_bolts')], {}],
     ['a Mithril slot, carried, under its Ranged', null, { mithril_arrows: { loaded: 50 } }, [atk('mithril_arrows')], {}],

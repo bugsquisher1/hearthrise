@@ -76,6 +76,7 @@ export async function loadGear(root) {
   const { STARTER_SETS, START_EQUIPMENT } = await import(u('src/data/start-kit.js') + v);
   const CC = await import(u('src/data/catalogue-coherence.js') + v);
   const { OPEN_GROUNDS, OPEN_HALL_GROUNDS, HUNT_GROUNDS, HALL_GROUNDS } = await import(u('src/data/hunt-grounds.js') + v);
+  const { GEAR_STEPS } = await import(u('src/data/danger.js') + v);
   const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
   const reach = CC.reachableSources();
   /* the grounds a player can enter with `ids` opened: the open grounds and open halls, each opened ground, and its pack's hall */
@@ -88,12 +89,21 @@ export async function loadGear(root) {
     return out;
   };
   const openIds = (also) => [...new Set(also || [])].filter((g) => !own(OPEN_GROUNDS, g)).sort();
-  /* the reachable set with `also` grounds opened (one per distinct list, built once) */
+  /* the reachable set with `also` grounds opened (one per distinct list, built once). doors.traitCraft: Artificing's Trait craft is open
+     too, over the bases of a band the opened grounds reach (catalogue-coherence UNREACHABLE_FATES traitBase: the craft's row of a band
+     exists only where an open ground of that band does, 09-crafting 4.13; a base past the deepest opened band stays shut) */
   const reaches = new Map();
-  const reachWith = (also) => {
+  const reachWith = (also, doors = null) => {
     const ids = openIds(also);
-    if (!ids.length) return reach;
-    const key = ids.join(',');
+    const trait = !!(doors && doors.traitCraft);
+    if (!ids.length && !trait) return reach;
+    const key = ids.join(',') + (trait ? '|traitCraft' : '');
+    if (!reaches.has(key) && trait) {
+      const grounds = groundsWith(ids), deepest = CC.deepestBandOf(grounds);
+      const m = CC.reachableSources({ grounds, traitCraft: true });
+      for (const [id, door] of [...m]) if (door === CC.TRAIT_CRAFT_DOOR && !(Math.floor((Number(ITEMS[id] && ITEMS[id].iL) || 0) / GEAR_STEPS.tierSteps) <= deepest)) m.delete(id);
+      reaches.set(key, m);
+    }
     if (!reaches.has(key)) {
       for (const g of ids) if (!own(HUNT_GROUNDS, g)) throw new Error('balance-sim gear: openAlso names no ground ' + g);
       /* the open keyed halls too (reachableSources' own default: an open pack's hall pays like its ground), and each opened pack's own hall.

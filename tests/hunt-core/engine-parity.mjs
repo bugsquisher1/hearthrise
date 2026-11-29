@@ -242,6 +242,13 @@ const SEED = '-4611686018427387904';
    is one field longer and world-state.js SHAPE moves. Imbuements are dark here (no scenario hands wornImbues), so nothing writes it and
    no blow, heal or conversion moves. Proof: this tree with the base's src/core/hunt/world-state.js laid back alone (its MODULES without
    imbue-leech.js) holds all five old pins (exit 0, 11 mutants caught), the fire size over the room and the conversion included. */
+/* RE-PINNED 2026-11-29 (lane/bc-reds-econ, the bench cut, 09-crafting 4.18), DATA ONLY, warrens-4's TALLY only (from settle 2; every world
+   and timeline hash and every kill count held, 245 / 520 / 148 / 108 / 171; the other four scenarios hold). Two rulings of the cut, each
+   proved alone on a git archive of this tree: (1) call 5c, Chief Coppercap's new Rare row (src/data/monsters.js `steelgrate`, 30 authored
+   hours): with that one row taken out every per-settle tally hash holds and only the run totals move; (2) call 1a, Gold Ore is Junk
+   (src/data/items.js gold_ore loses `raw`): the run totals diffed field by field against set/v0.2.144 58d9d9acc4 move in totals.commons
+   alone, 677 -> 713 (the run's 3 Gold Ore), items, XP, coin, rares, store and kills equal. The combat engine's diff against the set is
+   empty (src/core/combat-sim.js, src/core/hunt/**): the cut moved the town half of the edge and src/core only. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -22,7 +22,8 @@
 //   W11 a graded jewelry piece's Suggested is what it cost in fixed gold (Fine 3,000, Hallmarked 28,200), never the book every grade shares
 //   W12 the Sell sheet keeps the picked name on screen: its head holds the top of the scroller, and a long name wraps
 //   W13 trading off while Havora's Works still raises the Weighhouse: the window tells the Works' story with its numbers (audit F19), else the plain closed line
-//   W14 the empty Browse page says what goes here: open and empty, how to list; being built, the Works' fund and the way there (UI audit 2026-11-18)
+//   W14 the empty Browse page says what goes here: open and empty, how to list; being built, the Works' fund and the way there (UI audit 2026-11-18),
+//       and what it takes, plainly: the goal from all players together and the daily cap per player, the Works read's numbers (audit 2026-11-29 R-08)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
 // named test to fail. No ?v= on imports here (tests/**).
@@ -207,6 +208,14 @@ async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
   const unbuilt = e({ closed: true, works: built });
   ok('W14', !!unbuilt && unbuilt.kind === 'unbuilt' && unbuilt.fund && unbuilt.fund.total === 125000 && unbuilt.fund.goal === 1000000 && /Havora > Works/.test(unbuilt.body),
     'the Weighhouse being built reads ' + JSON.stringify(unbuilt));
+  /* W14 WHAT IT TAKES, PLAINLY (audit 2026-11-29 R-08: "250k shared, 25k per player a day" was nowhere on the page): the goal is every
+     player's gold together and the Works' daily cap is per player, both the Works read's numbers; with no cap read, the goal alone */
+  const capped = e({ closed: true, works: { ...built, goal: 250000, perDay: 25000 } });
+  ok('W14', !!capped && capped.body === 'Opens at 250,000 gp, given by all players together · Up to 25,000 gp per player a day · Give at Havora > Works',
+    'the Weighhouse being built says what it takes as ' + JSON.stringify(capped && capped.body));
+  const uncapped = e({ closed: true, works: { ...built, goal: 250000, perDay: null } });
+  ok('W14', !!uncapped && uncapped.body === 'Opens at 250,000 gp, given by all players together · Give at Havora > Works',
+    'with no daily cap read the Weighhouse says ' + JSON.stringify(uncapped && uncapped.body));
   const open = e({ forSale: [] });
   ok('W14', !!open && open.kind === 'open' && !open.fund && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
   ok('W14', (e({ closed: true, works: { ...built, finished: true } }) || {}).kind === 'closed', 'a closed, standing Weighhouse is not the plain closed page');
@@ -239,7 +248,8 @@ const MUTANTS = [
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },
   { test: 'W13', file: 'src/shell/windows/market/index.js', from: '  if (sc.closed && buildingWorks(sc.works)) return', to: '  if (false) return', why: 'the Market says an outage while the Works says it is being built' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "  return sc.forSale !== null && !sc.forSale.length ? {", to: '  return false ? {', why: 'an open market with nothing for sale shows an empty list' },
-  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: 'fund: { total: sc.works.total, goal: sc.works.goal } }', to: 'fund: null }', why: 'the Weighhouse being built hides how far the fund is' },
+  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: 'fund: { total: w.total, goal: w.goal } }', to: 'fund: null }', why: 'the Weighhouse being built hides how far the fund is' },
+  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "t('shop.market_unbuilt_body', { goal: whole(w.goal), per_day: whole(w.perDay) })", to: "t('shop.market_unbuilt_body_nocap', { goal: whole(w.goal) })", why: 'the Weighhouse being built never says the daily cap per player (audit R-08)' },
   { test: 'W10', file: 'src/session/residue.js', from: "  if (v.deliver === 'storage' || v.deliver === 'bag') out.deliver = v.deliver;", to: '  if (v.deliver) out.deliver = v.deliver;', why: 'a junk delivery survives' },
 ];
 

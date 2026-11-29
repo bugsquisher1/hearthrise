@@ -160,7 +160,7 @@ export function patchStage(stage, m) {
       attr(el, 'data-who', h.who);
       style(el, 'top', h.y + 'px');
       text(el.querySelector('b'), h.name);
-      text(el.querySelector('.tt-mk-who span'), whole(h.floor));
+      text(el.querySelector('.tt-mk-who span'), h.floor > 0 ? t('tower.mark_floor', { floor: whole(h.floor) }) : '');
       style(el.querySelector('.tt-head'), '--tr-hi', String(headIndex(h.sprite)));
     },
   });

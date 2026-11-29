@@ -761,7 +761,7 @@ const MUTANTS = [
   ['jobs: the done line never has its result', 'src/shell/alerts.js', 'const line = jobDoneOf(cs, saw, last);', 'const line = jobDoneOf(cs, saw, null);'],
   ['jobs: the done line is told twice', 'src/shell/town-news.js', "return { id: 'job:' + saw.id, kind: 'work',", "return { id: 'job:' + saw.id + ':' + Math.random(), kind: 'work',"],
   ['jobs: the away card never reads the job\'s result', 'src/shell/alerts.js', "{ askPast(cs, a); askJob(cs, a); }", "{ askPast(cs, a); }"],
-  ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { tradeLevelOf }", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { tradeLevelOf }"],
+  ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { shopOf, bagOf,", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { shopOf, bagOf,"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
   ['jobs: a counted fuel run says the stock', 'src/session/hearth-sections.js', '  return isObj(b) && Number.isInteger(b.left) && b.left > 0 ? b.left : null;', '  return null;'],

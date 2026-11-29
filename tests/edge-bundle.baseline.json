@@ -755,9 +755,14 @@
         "why": "cut locked in (11640 bytes)"
       },
       {
-        "bytes": 3767073,
+        "bytes": 3766133,
         "on": "2026-11-29",
-        "why": "lane/early-pace 2026-11-29: the first Levels' ramp the engine pays and walks by (core-model.js LEVEL_HOURS firstS + pauseAt, levelHoursOf, paceTargetsOf; xp.js timeStepOf), with its lever notes"
+        "why": "shop_buy refuses a seed the field would refuse (1089-shop-seed-gate.sql, audit 2026-11-29 R-14): offerGate in shop-buy.js and the gate hook in spend.js, comments cut to a pointer at 1089's header"
+      },
+      {
+        "bytes": 3768668,
+        "on": "2026-11-29",
+        "why": "merge of lane/a29-shop-market onto the set: the shop seed gate (offerGate, plan.gate, 1089) on top of early-pace's LEVEL_HOURS ramp; each lane raised alone, the merged tree carries both"
       }
     ]
   }

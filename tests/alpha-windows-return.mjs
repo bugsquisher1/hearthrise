@@ -22,9 +22,9 @@
 // purchase, the clean return (the summary as the one notice, the card's next step, the sale in view, Services in the Shop),
 // top loot in sight, the summary's answer line, and nothing lying on the press in hand.
 //
-//   AW-74 A SEED SAYS WHAT PLANTING IT NEEDS (coverage bot 2026-11-07: carrot and wheat seeds bought on tier 1 land, every plant refused
-//         plot_tier_locked): on the server's tier 1 land a hero at the carrot's Farming level has its seed reads "Needs plot tier 2 to plant" before the
-//         purchase; the turnip seed (tier 1, Farming 1) names no need
+//   AW-74 A SEED SAYS WHAT THE SERVER STILL NEEDS (coverage bot 2026-11-07; audit 2026-11-29 R-14: the Shop sold seeds no plot would take):
+//         the server's `needs` on a row (1089-shop-seed-gate.sql) reads "Requires plot tier 2" and holds its Buy off with that why; a seed
+//         the server sends no need for (the turnip, and a wheat on the same tier 1 land) names none and can be bought
 //   AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5, #6; Tyler 2026-10-25 Services in the Shop): a hero leaving the
 //         Cellar gets the summary as the one notice (no analyzer, party panel, hunt bar or "has ended" toast); its main press is
 //         the tutorial card's next step ("Next: Sell what only pays coin", Hunt again second), which opens the Shop with
@@ -288,11 +288,13 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-74 a seed says what planting it needs, before the purchase (the server's Farming and the account's plot tier)
+    { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
       const seeds = (e) => {
+        /* the server's own `needs`: the carrot at its Farming, short of the plot tier; the wheat sent with none (the server sells it) on the
+           same tier 1 land, so the row reads the SERVER's gate and never a sum of its own over the client's data */
         e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 },
-          { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) });
-        /* the company's Farming (1079): no hero holds the old skill. The carrot's own level from the data, so a retune keeps the rule's point: Farming met, the plot tier not */
+          { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10, needs: { plot_tier: { need: 2, have: 1 } } },
+          { offer: 'supply.wheat_seed', item: 'wheat_seed', kind: 'seed', price: 12 }]) });
         e.trade_jobs = tradeJobsFixture(e.now, { farming: CROPS.carrot.req });
         delete e.skills.farming;
         e.farm_land = { cap: 2, plot_level: 1, deeds: 0, upgrade: { level: 2, gold: 500, deeds: 1, farming: 5 }, plots: [] };
@@ -301,9 +303,13 @@ async function checks(overrides, shots, opts) {
       if (up && await openWin(page, 'v', 'shop')) {
         await page.waitForTimeout(150);
         const said = await page.evaluate(() => Object.fromEntries(Array.from(document.querySelectorAll('.hw-shop [data-pane="buy"] .hw-line'))
-          .map((l) => [l.getAttribute('data-item'), l.querySelector('small').textContent])));
-        if (!/, Needs plot tier 2 to plant/.test(said.carrot_seed || '') || /Farming/.test(said.carrot_seed || '')) fails.push('AW-74 the carrot seed on tier 1 land reads ' + JSON.stringify(said.carrot_seed));
-        if (!said.turnip_seed || /Needs/.test(said.turnip_seed)) fails.push('AW-74 the turnip seed reads ' + JSON.stringify(said.turnip_seed));
+          .map((l) => { const b = l.querySelector('[data-hs-act="buy"]'); return [l.getAttribute('data-item'), { row: l.querySelector('small').textContent, off: b.disabled, why: b.getAttribute('data-off-why') }]; })));
+        const c = said.carrot_seed || {};
+        if (!/, Requires plot tier 2$/.test(c.row || '') || /Farming/.test(c.row || '') || c.off !== true || c.why !== 'Requires plot tier 2') fails.push('AW-74 the carrot seed the server holds shut reads ' + JSON.stringify(c));
+        for (const id of ['turnip_seed', 'wheat_seed']) {
+          const s = said[id] || {};
+          if (!s.row || /Requires/.test(s.row) || s.off !== false) fails.push('AW-74 the ' + id + ' the server sells reads ' + JSON.stringify(s));
+        }
       } else fails.push('AW-74 the Shop did not open');
       await ctx.close();
     }
@@ -646,7 +652,7 @@ const MUTANTS = [
   ['AW-66 the numbers read on under the summary\'s presses', 'src/styles/summary.css', 'position: sticky; bottom: -12px;', 'position: sticky; bottom: 0;'],
   ['AW-67 the Shop\'s last row reads on above its tabs', 'src/styles/windows.css', 'position: sticky; top: -10px; margin-top: -10px; padding-top: 10px;', 'position: sticky; top: 0;'],
   ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
-  ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "  const tier = requiredPlotLevel(crop) > (field ? field.plotLevel : 1) ? requiredPlotLevel(crop) : 0;\n", '  const tier = 0;\n'],
+  ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "+ (need ? ', ' + need : '')", "+ ''"],
   ['AW-72 a ring lands under the answer line', 'src/shell/widgets/bits.js', 'if (r.bottom > floor) { p.scrollTop += r.bottom - floor + 8; return true; }', 'if (r.bottom > b.bottom) { p.scrollTop += r.bottom - b.bottom + 8; return true; }'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],

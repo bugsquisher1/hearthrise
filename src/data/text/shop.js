@@ -15,7 +15,11 @@ export const SHOP_TEXT = Object.freeze({
      empty state, which says what the place is for and where it is built (UI audit 2026-11-18: one long sentence, and nothing under it). */
   market_fund: 'Being built: {total} / {goal} gp',
   market_unbuilt_head: 'Not open yet',
-  market_unbuilt_body: 'Market not built yet · Everyone builds it at Havora > Works',
+  /* What it takes, plainly (audit 2026-11-29 R-08: "250k shared, 25k per player a day" was nowhere on the page): the goal is every
+     player's gold together, and the Works' own daily cap is per player (one purse per account). Both numbers the Works read's. */
+  market_unbuilt_body: 'Opens at {goal} gp, given by all players together · Up to {per_day} gp per player a day · Give at Havora > Works',
+  /* the same with no daily cap read (an older Works answer) */
+  market_unbuilt_body_nocap: 'Opens at {goal} gp, given by all players together · Give at Havora > Works',
   market_fund_given: '{total} / {goal} gp given',
   market_to_works: 'Go to Works',
   market_closed_head: 'Closed for now',
@@ -23,10 +27,14 @@ export const SHOP_TEXT = Object.freeze({
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',
-  /* What a seed still needs before it can be planted: the company's Farming and the account's plot tier, from the server. */
-  seed_needs_farming: 'Needs Farming {level} to plant',
-  seed_needs_tier: 'Needs plot tier {tier} to plant',
+  /* What a seed still needs before the Shop sells it (1089-shop-seed-gate.sql: its planting gates, the company's Farming and the
+     account's plot tier, the server's `needs`): on its row, as its Buy button's why, and as the server's offer_locked refusal. */
+  seed_needs_farming: 'Requires Farming {level}',
+  seed_needs_tier: 'Requires plot tier {tier}',
   seed_needs_both: 'Requires Farming {level} and plot tier {tier}',
+  /* an offer the server holds shut on a gate this client has no word for; one it does not sell at all */
+  offer_locked: 'Not for sale yet',
+  offer_not_served: 'Not sold here',
   /* The Sell tab's one bulk sale: the Junk only, never a Material (Tyler 2026-11-08). */
   sell_junk: 'Sell all junk',
   sell_junk_for: 'Sell all junk for {total}',

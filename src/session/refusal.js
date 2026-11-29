@@ -27,7 +27,11 @@ function figuresOf(b, d) {
   return Object.keys(out).length ? out : null;
 }
 
-/** { ok:false, error, verb, slot, condition, field, item, counts, reason, figures } from a refused answer { ok, body, error };
+/* What a Shop offer still needs, as the server sent it with offer_locked (1089-shop-seed-gate.sql: { farming?, plot_tier? }, each
+   { need, have }); null when the answer sent none. The words are src/shell/intent-words.js offerNeedWords'. */
+const needsOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+
+/** { ok:false, error, verb, slot, condition, field, item, counts, reason, figures, needs } from a refused answer { ok, body, error };
  *  `verb` is the engine's echo of the intent refused (its words may differ by verb: refusal-words.js REFUSAL_VERB_WORDS). */
 export function refusalOf(ans) {
   const b = ans.body && typeof ans.body === 'object' ? ans.body : {};
@@ -40,6 +44,7 @@ export function refusalOf(ans) {
     field: typeof b.field === 'string' ? b.field.slice(0, 32) : null, item,
     counts: countsOf(named),
     figures: figuresOf(b, d),
+    needs: needsOf(b.needs),
     reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };
 }
 

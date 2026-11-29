@@ -226,8 +226,16 @@ const ARMS = {
     if (!r.body || r.body.ok === true || r.body.reason !== 'supplies_not_sold') p.push('shop_buy of a supply answered ' + JSON.stringify(r.body).slice(0, 200));
     if (await gold(H, db, uid) !== g0 || await qty(H, db, uid, food.item) !== 0) p.push('a refused supply purchase moved the purse or the bag');
     /* THE SEED COUNTER (designer 2026-10-22, lane/b-orphan-sources): a seed no ground grows is bought at its row's
-       price, per seed, into the bag (wheat: no kit, no quest ever paid it before). */
+       price, per seed, into the bag (wheat: no kit, no quest ever paid it before), by a hero the field would let plant it
+       (1089-shop-seed-gate.sql: the company at the crop's Farming, the account's land at its plot tier, the server's own rows;
+       tests/shop-seed-gate.mjs holds the shut side). */
     const wheat = X.SUP.SUPPLY_SHOP_OFFERS.find((o) => o.item === 'wheat_seed' && o.kind === 'seed');
+    await db.query(`insert into public.company_trade_xp (user_id, trade_id, xp)
+      select $1, 'farming', (select min(x.xp) from public.hr_trade_xp x where x.level = c.req_lv) from public.hr_crops c where c.seed_item = 'wheat_seed'
+      on conflict (user_id, trade_id) do update set xp = excluded.xp`, [uid]);
+    await db.query(`insert into public.account_farm (user_id, plot_level)
+      select $1, t.plot_tier from public.hr_crops c join public.hr_crop_plot_tier t on t.crop_id = c.crop_id where c.seed_item = 'wheat_seed'
+      on conflict (user_id) do update set plot_level = excluded.plot_level`, [uid]);
     const g1 = await gold(H, db, uid);
     const w = wheat && await X.SB.runShopBuy({ exec, user: uid, slot: 0, intentId: idem(), offer: wheat.offer, qty: 4 });
     if (!w || !w.body || w.body.ok !== true || await gold(H, db, uid) !== g1 - 4 * wheat.price || await qty(H, db, uid, 'wheat_seed') !== 4) {
@@ -485,10 +493,10 @@ const MUTANTS = [
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   { arm: 'A-LOOT-AWAY', file: '2027-01-23-loot-dispatch.sql', why: 'the pickup filter ignores a lock',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule = 'ignore'" },
-  /* hr_shop_view is RESTATED last by 2026-11-25-shop-seeds.sql: its mutants are planted in the body that runs. */
-  { arm: 'A-NO-SUPPLY', file: '2026-11-25-shop-seeds.sql', why: 'the shop section lists the supplies again',
+  /* hr_shop_view is RESTATED last by 1089-shop-seed-gate.sql: its mutants are planted in the body that runs. */
+  { arm: 'A-NO-SUPPLY', file: '1089-shop-seed-gate.sql', why: 'the shop section lists the supplies again',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o), '[]'::jsonb)," },
-  { arm: 'A-OUTFITTER', file: '2026-11-25-shop-seeds.sql', why: 'the shop section hides the outfitter again (tools and seeds only)',
+  { arm: 'A-OUTFITTER', file: '1089-shop-seed-gate.sql', why: 'the shop section hides the outfitter again (tools and seeds only)',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'seed')), '[]'::jsonb)," },
   /* The refill survives WITH its baseline row: the defect grant hygiene cannot see (a door kept but
      unlisted is hygiene's catch — every later self-check that asserts hygiene refuses that chain). */
@@ -500,7 +508,7 @@ const MUTANTS = [
      older catalogue is rewritten by the newer one and never runs (the 2027-01-13 spell release's file did that to 11-22) */
   { arm: 'A-DATA', file: ALPHA_CATALOGUE, why: 'the SQL catalogue drifts from the edge price',
     find: shrimpRow(SHRIMP.price), repl: shrimpRow(SHRIMP.price > 1 ? SHRIMP.price - 1 : SHRIMP.price + 1) },
-  { arm: 'A-DATA', file: '2026-11-25-shop-seeds.sql', why: 'shop_buy sells offers the shop section never serves (the seeds hidden)',
+  { arm: 'A-DATA', file: '1089-shop-seed-gate.sql', why: 'shop_buy sells offers the shop section never serves (the seeds hidden)',
     find: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear', 'seed')), '[]'::jsonb),", repl: "from public.hr_shop_supply_offers o where o.kind in ('tool', 'gear')), '[]'::jsonb)," },
   /* (A gear row under twice its book value is refused at APPLY, by this catalogue's own §4 and by
      2026-11-24-shop-outfitter.sql §2 (d): measured 2026-10-22, the planted chain does not boot. No arm mutant. The

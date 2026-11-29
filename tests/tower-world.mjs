@@ -154,7 +154,7 @@ try {
     use: document.querySelector('[data-hs-win="tower"] .tc-use')?.disabled }));
   const sec = (await sql('select public.hr_tower_section($1, 0)->\'chest\'->\'keys\'->0 as k', [uid]))[0].k;
   const want = 'Chance: ' + Number((sec.chance_ppm / 10000).toPrecision(2)) + '%';
-  step('TOW-4 the chest shows the minted key and the server\'s chance', chest.have === 'x' + Number(keyRow[0].qty) && chest.chance === want && chest.use === false, JSON.stringify({ chest, want }));
+  step('TOW-4 the chest shows the minted key and the server\'s chance', chest.have === 'Held: ' + Number(keyRow[0].qty) && chest.chance === want && chest.use === false, JSON.stringify({ chest, want }));
   await p.shot('tower-chest-1440x900');
   const cinders0 = await sql(`select coalesce(sum(qty), 0)::int as n from public.player_inventory where user_id = $1 and item_id = 'tower_cinders'`, [uid]);
   await p.page.click('[data-hs-win="tower"] .tc-use');

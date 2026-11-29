@@ -162,7 +162,7 @@ function patchKeys(host, tw, keys, picked, pending) {
       prop(b, 'disabled', pending || !held);
       cls(b, 'is-none', !held);
       text(b.querySelector('.tc-pick-name'), metalWord(k));
-      text(b.querySelector('.tc-pick-n'), t('tower.count', { count: whole(k.heldAll) }));
+      text(b.querySelector('.tc-pick-n'), t('tower.key_held', { count: whole(k.heldAll) }));
       /* a Catacomb key finds armor (2027-05-08-catacombs.sql), a Tower key a weapon: the same base chance, named for what it finds */
       const pct = k.basePm !== null ? ppmWords(k.basePm * 1000) : null;
       /* an armor key whose pieces are not in the chest yet (chest_not_ready: a later tier or wing until its pieces ship) says so on its slot */

@@ -37,6 +37,7 @@
 import { INTENT_ERRORS, intentNameOf, catalogueGet } from './intents.js';
 import { GOLD_OFFERS, OFFER_REFUSALS } from './catalogue.js';
 import { runValueIntent, shapeRefusal } from './spend.js';
+import { CROPS } from '../../../src/data/gathering.js';
 
 /** The verb's own name, used to build `journal.intent` and returned in every
     body so one client dispatcher can route a response without remembering what
@@ -73,6 +74,26 @@ export function resolveOffer(offerId) {
     };
   }
   return { ok: false, status: 409, error: INTENT_ERRORS.UNKNOWN_OFFER, detail: { offer: offerId } };
+}
+
+/* THE SHOP'S GATES (1089-shop-seed-gate.sql, its header for why no lock is needed): hr_shop_view's `needs` on a row, read off
+   the state this call read; a seed the section does not list fails closed. This verb computes no gate. */
+const SEED_ITEMS = new Set(Object.values(CROPS).map((c) => c && c.seed).filter((s) => typeof s === 'string'));
+export const OFFER_LOCKED = 'offer_locked';
+export const OFFER_NOT_SERVED = 'offer_not_served';
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Null to sell, else the refusal ({ error, offer, needs? }). Pure. */
+export function offerGate(env, offer) {
+  const rows = env && isObj(env.shop) && Array.isArray(env.shop.offers) ? env.shop.offers : null;
+  const row = rows ? rows.find((r) => isObj(r) && r.offer === offer.id) : null;
+  /* absent or {} needs nothing; any other value shuts the row */
+  const needs = row ? row.needs : undefined;
+  if (needs !== undefined && needs !== null && !(isObj(needs) && Object.keys(needs).length === 0)) {
+    return { error: OFFER_LOCKED, offer: offer.id, needs };
+  }
+  if (!row && offer.grant.some((g) => SEED_ITEMS.has(g.id))) return { error: OFFER_NOT_SERVED, offer: offer.id };
+  return null;
 }
 
 /**
@@ -150,6 +171,7 @@ export async function runShopBuy(o) {
     exec, user, slot, verb: VERB, intentId,
     plan: {
       delta,
+      gate: (env) => offerGate(env, offer),
       /* THE RECEIPT, STATED BY THE SERVER. The client RENDERS this; it does not
          recompute it, and it has no copy of the price to recompute it from.
          `gold` is negative — the same sign the delta carried — so a renderer

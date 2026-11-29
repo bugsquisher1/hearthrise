@@ -75,6 +75,21 @@ export function skillShortWords(skill, need, have, doing) {
   return 'Requires ' + name + ' ' + need + (Number.isInteger(have) ? ', now ' + have : '');
 }
 
+/**
+ * What a Shop offer still needs before the server sells it, as one label ("Requires Farming 11 and plot tier 2"), from the server's
+ * `needs` (1089-shop-seed-gate.sql: the shop section's row, or an offer_locked refusal), '' when it needs nothing. A gate this client has
+ * no word for still reads as shut. The Shop's row, its Buy button's why and the refusal say this one label. Pure.
+ */
+export function offerNeedWords(needs) {
+  if (!needs || typeof needs !== 'object' || !Object.keys(needs).length) return '';
+  const at = (k) => (needs[k] && Number.isInteger(needs[k].need) ? needs[k].need : null);
+  const level = at('farming'), tier = at('plot_tier');
+  if (level !== null && tier !== null) return t('shop.seed_needs_both', { level, tier });
+  if (level !== null) return t('shop.seed_needs_farming', { level });
+  if (tier !== null) return t('shop.seed_needs_tier', { tier });
+  return t('shop.offer_locked');
+}
+
 /* Why one seat held the party's start back, after its name. */
 const SEAT_WORDS = Object.freeze({
   away: 'is away', no_stamina: 'has no stamina left', hunt_open: 'is still hunting', activity_running: 'is busy in town',
@@ -107,6 +122,9 @@ export function refusalText(r, cs) {
   /* A job: what stopped its press, or the press it stopped (job-words.js). */
   const job = jobRefusal(r, cs);
   if (job) return job;
+  /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
+  if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
+  if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');
   const seats = r && Array.isArray(r.seats) ? r.seats : [];
   if (r && r.error === 'not_ready' && seats.length) {
     /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */
@@ -204,6 +222,22 @@ export async function runIntent(sc, repaint, send, busy, done, cs) {
   repaint();
   answerAges(sc, repaint);
   return r;
+}
+
+/**
+ * A press on a control that is OFF (the Shop's Buy short of gold or held by the server's gates; breaker BR3 2026-11-29: the last
+ * "Paid 1,500 gp." still stood after a press that bought nothing): its why replaces the window's line, a success included, and ages
+ * like an answer. Nothing is sent. False (and nothing said) while a press is in flight or with no words.
+ * @param {{pending:boolean, msg:string}} sc
+ * @param {() => void} repaint
+ * @param {string|null} words  the control's data-off-why
+ */
+export function sayOff(sc, repaint, words) {
+  if (sc.pending || !words) return false;
+  sc.msg = words;
+  repaint();
+  answerAges(sc, repaint);
+  return true;
 }
 
 /* AN ANSWER IS NEWS, NOT A FACT (QA 2026-11-04: "Put on 3 pieces." and "You stopped mining the Copper Rock." still stood when

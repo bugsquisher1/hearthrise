@@ -2,8 +2,8 @@
 // tools/balance-program/atlas/sources-town.mjs — EVERY WAY A RESTED HOUR OR A GOLD PIECE TURNS INTO AN ITEM, read from the rows.
 //
 //   townSources(D, T) -> [row...]   T is atlas/town.mjs townModel(D). The row shape is sources-hunt.mjs's, with:
-//     job      { skill, req, benchSec, outQty, inputs { id: qty }, fee (gold a job), p (a rolled outcome's chance a job) }   a bench job
-//     node     { skill, req, perHour }                                                                                  a gathering node
+//     job      { skill, req, benchSec, outQty, inputs { id: qty }, fee (gold a set), p (1: no job rolls) }   a job (the job slice), or a fuel run
+//     node     { skill, req, perHour }                                                                       a gathering job
 //     crop     { req, hours (wall clock), yield, seed, seedGold }                                                        a farm plot
 //     gold     gold a unit                                                                                               the Shop, the store
 //     upgrade  { track, tier, rung, gold, inputs }   a Tempering rung (an `item` of the form temper:<track>:<tier>:<rung>)
@@ -18,22 +18,23 @@ const TRADE_TYPES = new Set(['weapon', 'armor', 'offhand', 'jewelry', 'ammo', un
 
 export function townSources(D, T) {
   const out = [];
-  /* BENCH JOBS: a job is a source of its output (no job rolls since the bench cut, 1088). */
+  /* JOBS: a job is a source of its output (no job rolls since the bench cut, 1088). Its fee is the job slice's, burned at the start
+     (src/core/trades.js jobFee: finished goods only; the public bench and its tax left with the bench, 09-crafting 4.17) */
   for (const x of T.recipes) {
-    const fee = 0; /* (the public bench and its tax left with the bench: 09-crafting 4.17; a job's fee is its trade's, src/core/trades.js) */
+    const fee = x.fee || 0;
     const sys = SKILL_SYSTEM[x.skill] || x.skill;
     const outs = x.outcomes || (x.output ? [x.output] : []);
     for (const item of outs) {
       const p = 1;
       out.push({ sid: 'recipe:' + x.id + ':' + item, kind: 'recipe', system: sys, item, qty: x.outQty, state: 'OPEN', opens: 1,
-        where: x.skill + ' ' + x.req + ': ' + x.r.name, chance: false, label: 'READ FROM DATA (paced bench time, no room perk)',
+        where: x.skill + ' ' + x.req + ': ' + x.r.name, chance: false, label: 'READ FROM DATA (the job at the Level its rung opens, no tool, no room perk)',
         job: { recipe: x.id, skill: x.skill, req: x.req, benchSec: x.benchSec, outQty: x.outQty, inputs: x.inputs, fee, p } });
     }
   }
-  /* GATHERING NODES (no tool) */
+  /* GATHERING JOBS (no tool) */
   for (const n of T.nodes) {
     out.push({ sid: 'gather:' + n.id + ':' + n.prod, kind: 'gather', system: 'gathering', item: n.prod, qty: 1, state: 'OPEN', opens: 1, where: n.skill + ' ' + n.req + ': ' + n.id,
-      chance: false, label: 'READ FROM DATA (paced, no tool: a tool is up to 35% faster)', node: { skill: n.skill, req: n.req, perHour: n.perHour } });
+      chance: false, label: 'READ FROM DATA (the job at the Level its rung opens, no tool)', node: { skill: n.skill, req: n.req, perHour: n.perHour } });
   }
   /* FARM PLOTS (wall clock; a plant and a harvest are presses, not rested hours) */
   for (const c of T.crops) {

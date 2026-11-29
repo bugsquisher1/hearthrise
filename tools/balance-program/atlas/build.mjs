@@ -16,7 +16,7 @@
 // }
 // The reference seat of every list is a lone MID hero on Normal with 12 rested hours (A3, A6), and the four on its hardest tier beside it.
 // ════════════════════════════════════════════════════════════════════════
-import { townModel, TOWN_LEVELS, GATHER } from './town.mjs';
+import { townModel, TOWN_LEVELS } from './town.mjs';
 import { huntSources } from './sources-hunt.mjs';
 import { townSources } from './sources-town.mjs';
 import { makePricer } from './cost.mjs';
@@ -180,17 +180,17 @@ export function buildAtlas({ D, rates, grid, kits, checkpoints, styles }) {
   }
 
   /* ── the town on the 12 hour day (10.2), T1 ── */
-  const townSkills = [...Object.keys(GATHER), ...Object.keys(D.RECIPES)];
+  const townSkills = T.townSkills;
   const town = {};
   for (const skill of townSkills) {
     let bench = null, chain = null;
-    try { bench = T.hoursTo99(skill); chain = GATHER[skill] ? null : T.hoursTo99(skill, { chain: true }); } catch { /* a skill the XP table does not know (a selftest's planted bench) */ }
+    try { bench = T.hoursTo99(skill); chain = T.gathers(skill) ? null : T.hoursTo99(skill, { chain: true }); } catch { /* a skill the XP table does not know (a selftest's planted bench) */ }
     town[skill] = { hoursTo: bench ? Object.fromEntries(Object.entries(bench.to).map(([k, v]) => [k, r3(v)])) : null,
       chainHoursTo: chain ? Object.fromEntries(Object.entries(chain.to).map(([k, v]) => [k, r3(v)])) : null,
       daysTo99: { at12: bench ? r3(bench.to[99] / 12) : null, at4: bench ? r3(bench.to[99] / 4) : null },
       chainDaysTo99: { at12: chain ? r3(chain.to[99] / 12) : null, at4: chain ? r3(chain.to[99] / 4) : null },
       atLevels: TOWN_LEVELS.map((lv) => {
-        const n = GATHER[skill] ? T.nodes.filter((x) => x.skill === skill && x.req <= lv).sort((a, b) => b.xpPerHour - a.xpPerHour)[0] : T.recipes.filter((x) => x.skill === skill && x.req <= lv).sort((a, b) => b.xpPerHour - a.xpPerHour)[0];
+        const n = T.gathers(skill) ? T.nodes.filter((x) => x.skill === skill && x.req <= lv).sort((a, b) => b.xpPerHour - a.xpPerHour)[0] : T.recipes.filter((x) => x.skill === skill && x.req <= lv).sort((a, b) => b.xpPerHour - a.xpPerHour)[0];
         return n ? { level: lv, row: n.id, xpPerHour: r3(n.xpPerHour), unitsPerHour: r3(n.perHour || (3600 / n.benchSec) * (n.outQty || 1)), inputs: n.inputs || null } : { level: lv, row: null };
       }) };
   }

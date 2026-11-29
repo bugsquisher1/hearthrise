@@ -26,7 +26,11 @@
 // section is held to hr_skill_level / hr_skill_xp_for_level and to this build's
 // skill curves at 0, one XP under and on every level boundary (every capped level,
 // the combat curve to 120) and past the cap and deep, beside `skills`' own level
-// (readEnvelopeSkills); its keys are SKILLS_DEF's.
+// (readEnvelopeSkills); its keys are SKILLS_DEF's, beside one PLANTED capped row (below).
+//
+// NO SKILL IS CAPPED SINCE THE BENCH CUT (09-crafting 4.17: the trades left SKILLS_DEF for the job slice's own table), but both twins
+// keep the capped 99 curve for any skill the catalogue does not call combat (src/core/xp.js isCapped; hr_skill_level's first branch). So
+// the probe plants ONE capped catalogue row, PLANTED_CAPPED: the capped curve is compared on it, and its last level must read "Mastered".
 //
 // AND CURVE-HOLD (2026-11-19; raise-only 2026-11-20): the newest Level curve file (tools/gen-level-curve.mjs)
 // takes no live hero's Level; a hero who would read lower refuses it, one a lowered gap lifts applies and
@@ -47,7 +51,9 @@ const LEVELS = [...Array.from({ length: 120 }, (_, i) => i + 1), 150, 199, 200, 
 /* the character's Level curve also past them: its late brackets' edges and deep into the last one (it runs forever) */
 const CHAR_LEVELS = [...LEVELS, 299, 301, 500, 750, 1000, 2500, 10000];
 const COMBAT = Object.keys(SKILLS_DEF).filter((k) => SKILLS_DEF[k].cat === 'combat');
-const CAPPED = Object.keys(SKILLS_DEF).filter((k) => SKILLS_DEF[k].cat !== 'combat').slice(0, 2);
+/* the capped skills compared: the catalogue's own (none since the bench cut), else the planted row the probe hero holds (below) */
+const PLANTED_CAPPED = 'zz_capped_probe';
+const CAPPED = (() => { const own = Object.keys(SKILLS_DEF).filter((k) => SKILLS_DEF[k].cat !== 'combat').slice(0, 2); return own.length ? own : [PLANTED_CAPPED]; })();
 
 /* A CALLED ROW HAS NO SERVER LEVEL (src/data/boss-calls.js): tools/catalogue-rows.mjs gives it no hr_activities row, so no
    combat pointer, fight clamp or renown `is_boss` join names it (live-settlement SETTLE-1c), and hr_monster_level reads 0. The
@@ -136,7 +142,8 @@ async function readEnvelopeLevels(db) {
    The ledgers draw a skill's level, its fill and "N XP to L+1" / "Mastered" from hr_state_of's `skill_levels` section and work
    none of it out (src/session/item-sections.js skillLevelsOf). The same probe hero holds a row for every skill; probe i sets each
    skill to the i-th XP of its own list (its last once the list is spent) and reads the envelope back. */
-const SKILL_IDS = Object.keys(SKILLS_DEF);
+/* every catalogue skill, and the planted capped row when the catalogue holds no capped skill (a cell "Mastered" can be read on) */
+const SKILL_IDS = [...Object.keys(SKILLS_DEF), ...CAPPED.filter((s) => !Object.prototype.hasOwnProperty.call(SKILLS_DEF, s))];
 const SKILL_XP = Object.fromEntries(SKILL_IDS.map((s) => {
   const at = new Set([0, 1]);
   const top = XP.isCapped(s) ? XP.MAX_LEVEL : 120;
@@ -150,9 +157,13 @@ const SKILL_PROBES = Math.max(...Object.values(SKILL_XP).map((a) => a.length));
 /** One row per (probe, skill): the section's cell, `skills`' level, and the server's curve functions' own answers for that XP. */
 async function readEnvelopeSkills(db) {
   const xs = [];
+  /* the planted capped row joins the catalogue (hr_skills holds no capped skill since the bench cut) */
+  const PLANT_SQL = SKILL_IDS.filter((s) => !Object.prototype.hasOwnProperty.call(SKILLS_DEF, s))
+    .map((s) => `insert into public.hr_skills (skill_id, name, cat) values ('${s}', 'Planted capped skill', 'gathering') on conflict do nothing;`).join(' ');
   for (const s of SKILL_IDS) for (let i = 0; i < SKILL_PROBES; i++) xs.push(`('${s}', ${i}, ${SKILL_XP[s][Math.min(i, SKILL_XP[s].length - 1)]})`);
   await db.exec(`insert into auth.users (id) values ('${ENV_HERO}') on conflict do nothing;
     insert into public.player_state (user_id, slot, version) values ('${ENV_HERO}', 0, 1) on conflict (user_id, slot) do nothing;
+    ${PLANT_SQL}
     insert into public.player_skills (user_id, slot, skill_id, xp) select '${ENV_HERO}', 0, s, 0 from unnest(array[${SKILL_IDS.map((s) => `'${s}'`).join(', ')}]) s
       on conflict (user_id, slot, skill_id) do nothing;
     create temp table if not exists hr_env_skill_xp (s text, i int, x bigint, primary key (s, i));

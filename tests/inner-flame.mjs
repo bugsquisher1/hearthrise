@@ -32,11 +32,13 @@
 //                 errand.sql) throws its fuel ONCE when the visit reaches the fire, though the pointer
 //                 moved on; a work stand throws on the beat; "Burn" sends a count of one and "Burn all" none, and
 //                 neither press says "You stopped" or arms a timer (windows/inventory/bury.js).
-//   IF-5 ERRAND   a fisher feeds ONE bone, the owner's browser open (its own town reads and settle):
-//                 the body visits the Hearth, the bone burns once (one bone's XP, one craft row), the
-//                 pointer goes back to the same fishing spot, which pays again; the body walks back when
-//                 the visit ends; nothing burns twice; the player's own Stop mid-errand stops the hero.
-//   IF-6 CLOSED   the same with the browser shut: the world tick ends the run and pays the fishing after,
+//   IF-5 ERRAND   a hero burning a run of Lamp Jelly feeds ONE bone, the owner's browser open (its own town
+//                 reads and settle): the body goes on a visit to the Hearth, the bone burns once (one bone's XP,
+//                 one craft row), the pointer goes back to the same jelly run with its count, which burns again;
+//                 the body works the fire again when the visit ends; nothing burns twice; the player's own Stop
+//                 mid-errand stops the hero. (Re-aimed from a fisher by the bench cut, 09-crafting 4.17: no
+//                 gathering pointer is left, and the hearth's fuel runs are the one job an errand can interrupt.)
+//   IF-6 CLOSED   the same with the browser shut: the world tick ends the run and burns the jelly after,
 //                 and another player's town reads move the body.
 // The death loss Inner Flame keeps (both paths) is tests/hunt-sessions-settle.mjs DEATHXP-FLAME;
 // the bench's XP rate is tests/hearth-fuel-rate.mjs. TRUE CONCURRENCY is unverified (PGlite is one
@@ -78,13 +80,13 @@ export const MUTANTS = {
   fuel_not_at_hearth: { arm: 'IF-1', why: 'the Hearth hosts no skill: a fuelling hero stands on the square, not at the fire',
     ddl: "delete from public.hr_town_station_hosts where skill = 'inner_flame'" },
   bag_no_fuel_all: { arm: 'IF-4', why: 'a stack of bones offers no "Burn all N"',
-    js: ['src/shell/windows/inventory/bury.js', [["  if (e.skill !== 'cooking') return qty > e.need ? 'Burn all ' + whole(qty) : 'Burn';\n", '']]] },
+    js: ['src/shell/windows/inventory/bury.js', [["  return qty > e.need ? 'Burn all ' + whole(qty) : 'Burn';", "  return 'Burn';"]]] },
   throw_before_arrival: { arm: 'IF-4', why: 'the World throws the fuel before the hero stands at the fire (a prediction)',
     js: ['src/world/hearth-burn.js', [['      const there = me && arrivedAt !== null && atStand(e.place, me);', '      const there = !!me;']]] },
   flame_merged: { arm: 'IF-4', why: 'an answer with no flame keeps the last one (merged upward, not replaced)',
     js: ['src/session/town-presence.js', [['    this._hearth = hearthOf(b.hearth, this._now());', '    this._hearth = hearthOf(b.hearth, this._now()) || this._hearth;']]] },
   /* THE ERRAND (2027-04-27-hearth-errand.sql): each half of the fix, undone */
-  errand_no_way_back: { arm: 'IF-5', why: 'the run of one ends and the hero stays idle (fishing stopped for good: the report)',
+  errand_no_way_back: { arm: 'IF-5', why: 'the run of one ends and the hero stays idle (the job stopped for good: the report)',
     db: [ERRAND, "  if new.active_kind = 'idle'\n     and not exists", "  if false\n     and not exists"] },
   errand_no_way_back_tick: { arm: 'IF-6', why: 'the same, the run ended by the world tick with the browser closed',
     db: [ERRAND, "  if new.active_kind = 'idle'\n     and not exists", "  if false\n     and not exists"] },
@@ -325,19 +327,21 @@ const ARMS = {
 };
 
 /* ── THE ERRAND, BOTH PATHS (2027-04-27-hearth-errand.sql; Tyler 2026-11-16: fed the Hearth while fishing, no walk, no throw,
-   fishing stopped for good). A fisher at the shore presses "Burn" on one of three Bones: the player's own set_activity
-   (artisan fuel_bones, count 1). Then the body walks to the Hearth on a VISIT, the one bone burns ONCE (one bone's Inner Flame
-   XP, one craft row), the pointer goes back to the same fishing spot (which pays again), and the body walks back to the shore when
-   the visit ends. `closed`: the owner's browser is shut, so the world tick settles the run and another player's town reads move
-   the body; else the owner's own reads and settle (the shell's settle of a spent bench: the accrue verb's collect). ── */
-const SPOT = 'shrimp_s';
+   fishing stopped for good). THE BENCH CUT (09-crafting 4.17) left no gathering pointer: the one job an errand can interrupt is a
+   hearth fuel run, so the hero here burns a run of Lamp Jelly (JOB, JOB_COUNT of them) and presses "Burn" on one of three Bones:
+   the player's own set_activity (artisan fuel_bones, count 1). Then the body goes on a VISIT to the Hearth (not work), the one bone
+   burns ONCE (one bone's Inner Flame XP, one craft row), the pointer goes back to the same jelly run with its count (which burns
+   again), and the body works the fire again when the visit ends. `closed`: the owner's browser is shut, so the world tick settles the
+   run and another player's town reads move the body; else the owner's own reads and settle (the accrue verb's collect). ── */
+const JOB = 'fuel_lamp_jelly', JOB_ITEM = 'lamp_jelly', JOB_COUNT = 1000;
 async function errandArm(db, M, closed) {
   const out = [];
   await hero(db, U1);
   await hero(db, U2);
   await put(db, U1, 'bones', 3);
+  await put(db, U1, JOB_ITEM, JOB_COUNT);
   const map = await one(db, 'select map_id from public.hr_town_maps where main');
-  const shore = await one(db, "select public.hr_town_station_for($1, 'gather', $2)", [map, SPOT]);
+  const stand = await one(db, "select public.hr_town_station_for($1, 'artisan', $2)", [map, JOB]);
   const fire = (await q(db, "select x, y from public.hr_town_stands where map_id = $1 and station_id = 'hearth' order by stand_no limit 1", [map]))[0];
   const exec = makeExec(db);
   const clear = () => db.query('delete from public.hr_rate_counters');
@@ -358,7 +362,7 @@ async function errandArm(db, M, closed) {
     await clear();
     if (closed) {
       /* the replay lands the tick disabled and gather disarmed (production runs both: tests/artisan-tick.mjs prepare) */
-      await db.query("update public.hr_tick_config set enabled = true, armed_channels = (select array_agg(distinct x) from unnest(armed_channels || '{gather,artisan}'::text[]) x) where id");
+      await db.query("update public.hr_tick_config set enabled = true, armed_channels = (select array_agg(distinct x) from unnest(armed_channels || '{artisan}'::text[]) x) where id");
       await db.query('select public.hr_tick_enrol(200)');
       const holder = await one(db, "select left('cron:' || coalesce(current_database(), 'db'), 64)");
       await db.query('select count(*) from public.hr_tick_roster((select channels from public.hr_tick_config where id), 0, 200, $1, 30000, null, null, null)', [holder]);
@@ -370,17 +374,19 @@ async function errandArm(db, M, closed) {
   };
   const crafts = async () => (await q(db, "select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'craft' and meta->>'recipe' = 'fuel_bones' order by id", [U1])).map((r) => r.meta);
 
-  /* FISHING at the shore, the body at its station */
-  const fish = await call({ kind: 'gather', id: SPOT, count: 100000 });
-  if (fish.status !== 200 || !fish.body || fish.body.ok !== true) return ['the fishing was refused: ' + JSON.stringify(fish).slice(0, 300)];
+  const jellies = async () => (await q(db, "select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'craft' and meta->>'recipe' = $2 order by id", [U1, JOB])).map((r) => r.meta);
+  /* THE JOB: a run of Lamp Jelly at the fire, the body working its stand */
+  const job = await call({ kind: 'artisan', id: JOB, count: JOB_COUNT });
+  if (job.status !== 200 || !job.body || job.body.ok !== true) return ['the jelly run was refused: ' + JSON.stringify(job).slice(0, 300)];
   if (closed) await db.query("update public.player_state set last_seen_at = null where user_id = $1 and slot = 0", [U1]);
-  if ((await read()).station_id !== shore) out.push('the fisher stands at ' + JSON.stringify(await body()) + ', not the ' + shore);
+  const b0 = await read();
+  if (stand !== 'hearth' || b0.station_id !== stand || b0.why !== 'work') out.push('the jelly run stands the hero at ' + JSON.stringify(b0) + ', not working the ' + stand);
   const x0 = await xp(db, U1);
-  /* "FUEL THE HEARTH": one bone, while fishing */
+  /* "FUEL THE HEARTH": one bone, while the jelly burns */
   const go = await call({ kind: 'artisan', id: 'fuel_bones', count: 1 });
   if (go.status !== 200 || !go.body || go.body.ok !== true) return out.concat(['"Burn" was refused: ' + JSON.stringify(go).slice(0, 300)]);
   const s1 = await st();
-  if (s1.errand_kind !== 'gather' || s1.errand_id !== SPOT) out.push('the errand did not remember the fishing: ' + JSON.stringify(s1));
+  if (s1.errand_kind !== 'artisan' || s1.errand_id !== JOB) out.push('the errand did not remember the jelly run: ' + JSON.stringify(s1));
   /* THE WALK: the body goes to the Hearth on a visit (the World walks it there, and throws on arrival: IF-4) */
   const b1 = await read();
   if (b1.station_id !== 'hearth' || b1.why !== 'visit') out.push('the errand set the body at ' + JSON.stringify(b1) + ', not on a visit to the Hearth');
@@ -394,22 +400,24 @@ async function errandArm(db, M, closed) {
   if ((await qty(db, U1, 'bones')) !== 2) out.push(`the errand left ${await qty(db, U1, 'bones')} of 3 Bones (want 2): ${JSON.stringify(paid).slice(0, 300)}`);
   if (!(gained >= Math.floor(M.CM.FLAME_FUEL.xpPerBone) && gained <= Math.ceil(M.CM.FLAME_FUEL.xpPerBone))) out.push(`one bone paid ${gained} Inner Flame XP, not ~${M.CM.FLAME_FUEL.xpPerBone}`);
   if (rows.length !== 1 || Number((d(rows[0]).i || {}).bones) !== -1 || Number((d(rows[0]).x || {}).inner_flame) !== gained) out.push('the burn is not ONE craft row of one bone and its XP: ' + JSON.stringify(rows).slice(0, 300));
-  /* BACK TO FISHING, the same spot */
+  if ((await jellies()).length) out.push('the jelly burnt while the errand held the pointer: ' + JSON.stringify(await jellies()).slice(0, 300));
+  /* BACK TO THE JELLY RUN, with its count */
   const s2 = await st();
-  if (s2.active_kind !== 'gather' || s2.active_id !== SPOT || !(s2.active_left > 0 && s2.active_left <= 100000) || s2.errand_kind !== null) out.push('after the errand the hero is ' + JSON.stringify(s2) + ', not fishing again');
-  /* the body stays at the fire while the visit holds (the walk and the throw), then walks back to the shore */
-  if ((await read()).station_id !== 'hearth') out.push('the fishing took the body off the Hearth before its visit ended: ' + JSON.stringify(await body()));
+  if (s2.active_kind !== 'artisan' || s2.active_id !== JOB || s2.active_left !== JOB_COUNT || s2.errand_kind !== null) out.push('after the errand the hero is ' + JSON.stringify(s2) + ', not back on its ' + JOB_COUNT + ' Lamp Jelly');
+  /* the body stays on its visit while it holds (the walk and the throw), then works the fire again */
+  const b2 = await read();
+  if (b2.station_id !== 'hearth' || b2.why !== 'visit') out.push('the jelly run ended the visit before it was over: ' + JSON.stringify(b2));
   await db.query('update public.town_bodies set visit_until = now() - interval \'1 second\' where user_id = $1 and slot = 0', [U1]);
   const b3 = await read();
-  if (b3.station_id !== shore || b3.why !== 'work') out.push('the ended visit left the body at ' + JSON.stringify(b3) + ', not working at the ' + shore);
-  /* the fishing pays again, and nothing burns twice */
-  const f0 = Number((await one(db, "select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'fishing'", [U1])) || 0);
+  if (b3.station_id !== stand || b3.why !== 'work') out.push('the ended visit left the body at ' + JSON.stringify(b3) + ', not working the ' + stand);
+  /* the jelly run burns again (and is still going: JOB_COUNT outlasts the window), and nothing burns twice */
+  const f0 = await qty(db, U1, JOB_ITEM);
   if (closed) await db.query('select public.hr_tick_enrol(200)');
   await back(120);
   await settle();
-  const f1 = Number((await one(db, "select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'fishing'", [U1])) || 0);
-  if (!(f1 > f0)) out.push(`the fishing paid nothing after the errand (${f0} -> ${f1})`);
-  if ((await qty(db, U1, 'bones')) !== 2 || (await crafts()).length !== 1 || (await xp(db, U1)) - x0 !== gained) out.push('a later settle burnt or paid the errand again');
+  const f1 = await qty(db, U1, JOB_ITEM);
+  if (!(f1 < f0) || !(f1 > 0) || !(await jellies()).length) out.push(`the jelly run burnt nothing after the errand (${f0} -> ${f1} Lamp Jelly, ${(await jellies()).length} rows)`);
+  if ((await qty(db, U1, 'bones')) !== 2 || (await crafts()).length !== 1) out.push('a later settle burnt or paid the errand again');
   if (closed) return out;
   /* THE PLAYER'S OWN STOP mid-errand stops the hero (as every Stop does) */
   const again = await call({ kind: 'artisan', id: 'fuel_bones', count: 1 });

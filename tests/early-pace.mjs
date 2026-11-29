@@ -3,7 +3,7 @@
 // ci-run: node tests/early-pace.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
-// tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 IN THE FIRST QUARTER HOUR, AND THE CLIMB TO LEVEL 10 HAS NO WALL, PLAYED ON THE REAL ENGINE.
+// tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 INSIDE ITS BAND, AND THE CLIMB TO LEVEL 10 HAS NO WALL, PLAYED ON THE REAL ENGINE.
 //
 // The redesign's first hour (docs/design/redesign/02 package 8; src/data/core-model.js LEVEL_PACE.early): one hero, the Mill Cellar,
 // the company arriving at Level 5, and Level 5 inside early.hours hunted hours. The hero is the new player (LEVEL_PACE.newPlayer: its
@@ -37,7 +37,7 @@ import { playLife } from '../tools/balance-sim/life.mjs';
 
 const E = LEVEL_PACE.early, NP = LEVEL_PACE.newPlayer, SMOOTH = LEVEL_PACE.smooth;
 /* EP-2c's most (lane/early-pace, MEASURED 2026-11-29): the hours table pauses at the company's Level (it takes what Level 4 took), and the
-   played step is still 2.2x Level 4's because the Thicket opens a hero who never held it at step 0, under its reference 110 (the Cellar's is
+   played step is still 2.25x Level 4's because the Thicket opens a hero who never held it at step 0, under its reference 110 (the Cellar's is
    60), so the first Thicket Level pays a lone hero a third of the table where the Cellar paid half. That rest is the Danger scale's start
    rule (src/data/danger.js DANGER.startMargin, the ground's floorStep), which no hours lever moves while Level 5 stays inside early.hours and
    no table Level is cheaper than the one before (level-curve C8d). Doubling through the hand-off read 3.2x. */

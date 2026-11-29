@@ -39,8 +39,10 @@ const WINGS = Object.freeze([
     theme: 'The Keepers stacked the old bones down here to make room. Now the walls get up.',
     /* in down the Night Carters' tunnel, as the whole ground starts */
     start: Object.freeze([[3, 1], [2, 1], [4, 1], [3, 2]]) }),
-  /* the Flooded Wing opens first (12-targets 8.4 row 3): Levels 150-170, reference 160, where Wolfram is worn and the Roost hands over */
-  Object.freeze({ id: 'catacomb_flooded_wing', name: 'Flooded Wing', pockets: Object.freeze([5, 4, 3]), valueToday: 14496, band: Object.freeze([150, 170]),
+  /* the Flooded Wing opens first (12-targets 8.4 row 3): Levels 150-170, reference 160, where Wolfram is worn and the Roost hands over.
+     It walks the Bone Room too (lane/a29-grounds): on three rooms a lone hero out-earned the four's head
+     (tests/party-pay.mjs gold 1.06, XP 1.00); on four, 0.80 and 0.76 */
+  Object.freeze({ id: 'catacomb_flooded_wing', name: 'Flooded Wing', pockets: Object.freeze([5, 4, 3, 2]), valueToday: 14496, band: Object.freeze([150, 170]),
     theme: 'The river seeps into the lowest vaults. Keeper Dunn still reads the names out down there.',
     /* down the hoist shaft into the Carters' yard */
     start: Object.freeze([[4, 17], [3, 17], [5, 17], [4, 18]]) }),

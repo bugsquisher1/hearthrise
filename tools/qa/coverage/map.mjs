@@ -2,10 +2,11 @@
 // tools/qa/coverage/map.mjs — EVERYTHING THE COVERAGE BOT MUST REACH, READ FROM THE DATA.
 //
 // PURE. No world, no clock. One call, coverageMap(), lists every skill, hunting ground and tier,
-// gathering node and crop, recipe, item (with its doors and uses on paper), bestiary entry and
-// gold sink or purchase the game's data modules hold today. Nothing here is typed by hand: a new
-// ground in src/data/hunt-grounds.js, a recipe in recipes.js or an offer in shops.js is a new
-// row in this map with no edit (the ground pack lane's next ground is picked up as it lands).
+// crop, recipe, company job (src/data/trades.js), item (with its doors and uses on paper), bestiary
+// entry and gold sink or purchase the game's data modules hold today, and whether the client has
+// the job press (jobPressOf). Nothing here is typed by hand: a new ground in
+// src/data/hunt-grounds.js, a recipe in recipes.js, a job in trades.js or an offer in shops.js is a
+// new row in this map with no edit (the ground pack lane's next ground is picked up as it lands).
 //
 // What "on paper" means: src/data/catalogue-coherence.js already proves every item has a door and
 // a use in the DATA. The bot proves it in PLAY; this map carries the paper verdict beside each row
@@ -32,6 +33,19 @@ import { TOWN_WORKS } from '../../../src/data/town-works.js';
 import { TROPHY_STAGES } from '../../../src/data/bestiary.js';
 import { NAMED_FUELS } from '../../../src/data/hearth.js';
 import { itemSources, itemUses, reachableSources, recipeInputs, UNREACHABLE } from '../../../src/data/catalogue-coherence.js';
+import { KIT_RECIPES, IMBUE_JOBS, jobFaces, recipeLevel } from '../../../src/data/trades.js';
+/* the client's own job press, read as a namespace so the job rule goes dark by itself when it leaves (jobPressOf below) */
+import * as TRADE_INTENTS from '../../../src/session/trade-intents.js';
+
+/**
+ * THE CLIENT'S OWN JOB PRESS (the designer's ruling (c), 2026-11-29): the Work window's Start and Collect / Stop, startTradeJob and
+ * endTradeJob of src/session/trade-intents.js (hr_trade_job_start, hr_trade_job_end). The job rule asks only while the client has them, so
+ * it lights by itself when a press lands and goes dark if it leaves. The ruling looked for the verb in src/session/edge-intents.js; the
+ * company's jobs are an RPC press there instead (CONFLICTS 2026-11-29, lane/bc-rulings). Answers where the press lives, or null.
+ */
+export function jobPressOf(intents = TRADE_INTENTS) {
+  return intents && typeof intents.startTradeJob === 'function' && typeof intents.endTradeJob === 'function' ? 'src/session/trade-intents.js startTradeJob' : null;
+}
 
 /** The cap of a skill (the gather and artisan rows stop at 99; combat skills run on, Tyler 2026-10-14). */
 export const capOf = (skillId) => (SKILLS_DEF[skillId] && SKILLS_DEF[skillId].cat === 'combat' ? null : 99);
@@ -69,6 +83,14 @@ export function coverageMap() {
       recipes.push({ skill, id: r.id, name: r.name || r.id, req: r.req || 1, inputs: recipeInputs(r), outputs: r.output ? [r.output] : [], gated: r.gated || null, ms: r.ms || 0 });
     }
   }
+
+  /* THE COMPANY'S JOBS (09-crafting 4.17: town work is a company's jobs): every job of src/data/trades.js, a kit recipe or an imbuement,
+     with its trade, band, the trade Level that opens it (recipeLevel), what it makes and what a set takes. Whether a hero may start one is
+     the server's quote (the Work window's read), never this list */
+  const rowOf = new Map([...KIT_RECIPES, ...IMBUE_JOBS].map((r) => [r.id, r]));
+  const jobs = jobFaces().map((f) => { const r = rowOf.get(f.id) || {}; return { id: f.id, name: r.name || f.id, trade: f.trade, band: f.band,
+    req: r.kind ? recipeLevel(r.kind, f.band) : 1, output: f.output, inputs: f.inputs.filter(Boolean) }; })
+    .sort((a, b) => a.req - b.req || (a.id < b.id ? -1 : 1));
 
   const grounds = Object.entries(OPEN_GROUNDS).map(([id, g]) => {
     const h = HUNT_INDEX[g.hunt] || {};
@@ -108,9 +130,10 @@ export function coverageMap() {
   for (const s of TROPHY_STAGES) sinks.push({ id: 'bestiary.' + s.id, table: 'bestiary', name: 'Bestiary stage ' + s.stage + ' (' + s.at + ' kills)', gold: null, items: [], verb: 'hr_bestiary_activate', kills: s.at });
   for (const id of Object.keys(NAMED_FUELS)) sinks.push({ id: 'hearth.' + id, table: 'hearth', name: 'Burn ' + id, gold: 0, items: [{ id, qty: 1 }], verb: 'hr_hearth_burn' });
 
-  const map = { skills, nodes, recipes, grounds, monsters, items, sinks };
+  const map = { skills, nodes, recipes, jobs, grounds, monsters, items, sinks };
   map.counts = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.length]));
   /* lookups the brain reads (not part of the report's JSON) */
+  Object.defineProperty(map, 'jobPress', { value: jobPressOf() });
   Object.defineProperty(map, 'itemIndex', { value: new Map(items.map((i) => [i.id, i])) });
   Object.defineProperty(map, 'cropOfSeed', { value: new Map(nodes.filter((n) => n.kind === 'crop').map((n) => [n.seed, n])) });
   return map;

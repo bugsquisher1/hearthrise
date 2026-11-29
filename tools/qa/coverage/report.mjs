@@ -9,6 +9,7 @@
 import { execSync } from 'node:child_process';
 import { LEVEL_PACE } from '../../../src/data/core-model.js';
 import { contractXpPerH, BALANCE_SHEET } from '../../../src/data/balance-sheet.js';
+import { TOWN_NOT_WIRED } from './brain.mjs';
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const commit = () => { try { return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim(); } catch { return null; } };
@@ -75,6 +76,8 @@ export function verdicts({ map, run, kills = {}, finals = {} }) {
   });
 
   const recipes = map.recipes.map((r) => { const c = j.crafted[r.id]; return { id: r.id, skill: r.skill, req: r.req, made: !!c, firstHour: c ? c.first : null, times: c ? c.times : 0 }; });
+  /* THE COMPANY'S JOBS (src/data/trades.js): run when a job of it landed its goods */
+  const jobs = map.jobs.map((r) => { const c = j.crafted[r.id]; return { id: r.id, trade: r.trade, band: r.band, req: r.req, made: !!c, firstHour: c ? c.first : null, times: c ? c.times : 0 }; });
   const nodes = map.nodes.map((n) => {
     const g = j.gathered[n.id];
     const grown = n.kind === 'crop' && j.obtained[n.prod] && j.obtained[n.prod].via.includes('harvested');
@@ -104,8 +107,13 @@ export function verdicts({ map, run, kills = {}, finals = {} }) {
   }
   const chains = [...links.entries()].map(([k, ids]) => ({ link: k, via: ids }));
 
+  /* THE ONE GAP (the designer's ruling (c), 2026-11-29): a stall with hunting spent and no company jobs to press is town work not wired,
+     said once with its count, never one stall each and never a content dead end */
+  const notWired = j.stalls.filter((s) => String(s.why).startsWith(TOWN_NOT_WIRED));
+  const townWork = { press: map.jobPress || null, stalls: notWired.length, first: notWired.length ? notWired[0].hour : null,
+    heroes: [...new Set(notWired.map((s) => s.hero))], why: [...new Set(notWired.map((s) => s.why))] };
   /* STALLS: the brain's own (nothing sensible to do), plus every skill whose every try the server refused (a dead end) */
-  const stalls = j.stalls.map((s) => ({ kind: 'nothing to do', ...s }));
+  const stalls = j.stalls.filter((s) => !String(s.why).startsWith(TOWN_NOT_WIRED)).map((s) => ({ kind: 'nothing to do', ...s }));
   for (const sk of skills) {
     if (sk.trained) continue;
     const keys = trainingKeys(map, sk.id);
@@ -127,9 +135,9 @@ export function verdicts({ map, run, kills = {}, finals = {} }) {
       skills: counts(skills, (s) => s.trained), grounds: counts(grounds.flatMap((g) => g.tiers), (t) => t.reached),
       items: counts(items.filter((i) => i.paperDoor), (i) => i.status === 'reached and used'),
       itemsReached: counts(items.filter((i) => i.paperDoor), (i) => i.status !== 'never reached'),
-      recipes: counts(recipes, (r) => r.made), nodes: counts(nodes, (n) => n.worked), monsters: counts(monsters, (m) => m.kills > 0), sinks: counts(sinks, (s) => s.bought),
+      recipes: counts(recipes, (r) => r.made), jobs: counts(jobs, (r) => r.made), nodes: counts(nodes, (n) => n.worked), monsters: counts(monsters, (m) => m.kills > 0), sinks: counts(sinks, (s) => s.bought),
     },
-    skills, grounds, items, recipes, nodes, monsters, sinks, pace, stalls, chains,
+    skills, grounds, items, recipes, jobs, nodes, monsters, sinks, pace, stalls, townWork, chains,
     refusals: groupRefusals(j.refusals), pages: j.notes, actions: j.actions.length, route: j.actions,
     targets: { levelPace: LEVEL_PACE.targets.slice(0, 3), early: LEVEL_PACE.early, xpVsContract: BALANCE_SHEET.normal.xpVsContract },
   };
@@ -179,7 +187,7 @@ export function reportText(R) {
   L.push('## 1. Coverage');
   const S = R.summary;
   L.push('Skills trained ' + pct(S.skills) + '. Grounds and tiers reached ' + pct(S.grounds) + '. Items reached ' + pct(S.itemsReached) + ', reached and used ' + pct(S.items) + ' (of the items the data gives a door).');
-  L.push('Recipes made ' + pct(S.recipes) + '. Gathering nodes and crops worked ' + pct(S.nodes) + '. Bestiary entries met ' + pct(S.monsters) + '. Sinks and purchases bought ' + pct(S.sinks) + '.');
+  L.push('Recipes made ' + pct(S.recipes) + '. Company jobs run ' + pct(S.jobs) + '. Crops worked ' + pct(S.nodes) + '. Bestiary entries met ' + pct(S.monsters) + '. Sinks and purchases bought ' + pct(S.sinks) + '.');
   L.push('');
   L.push('### Skills');
   for (const s of R.skills) L.push('- ' + s.name + ': level ' + s.level + (s.cap ? ' of ' + s.cap : '') + (s.marks.length ? ' (' + s.marks.map((m) => m.level + ' at ' + m.hour + ' h').join(', ') + ')' : '') + (s.trained ? '' : '. NEVER TRAINED'));
@@ -200,6 +208,7 @@ export function reportText(R) {
   L.push('');
   L.push('### Recipes, nodes, bestiary, sinks');
   L.push('Made: ' + (R.recipes.filter((r) => r.made).map((r) => r.id).join(', ') || 'none'));
+  L.push('Jobs run: ' + (R.jobs.filter((r) => r.made).map((r) => r.id + ' x' + r.times).join(', ') || 'none'));
   L.push('Worked: ' + (R.nodes.filter((n) => n.worked).map((n) => n.id).join(', ') || 'none'));
   L.push('Met: ' + (R.monsters.filter((m) => m.kills).map((m) => m.id + ' ' + m.kills).join(', ') || 'none'));
   L.push('Bought: ' + (R.sinks.filter((s) => s.bought).map((s) => s.id).join(', ') || 'none'));
@@ -209,7 +218,10 @@ export function reportText(R) {
   if (!R.chains.length) L.push('No item made by one skill was spent by another.');
   L.push('');
   L.push('## 2. Stalls and refusals');
-  if (!R.stalls.length) L.push('No stall: the brain always had a sensible next step.');
+  /* the one line for the one gap (townWork): company jobs, however many heroes it held up */
+  const tw = R.townWork;
+  if (tw && tw.stalls) L.push('- TOWN WORK NOT WIRED (company jobs, one gap): ' + tw.stalls + ' rest(s) from ' + tw.first + ' h by ' + tw.heroes.join(', ') + ' with hunting spent and no job to press (' + tw.why.map((w) => w.slice(TOWN_NOT_WIRED.length + 2)).join('; ') + '). Not a content dead end.');
+  if (!R.stalls.length && !(tw && tw.stalls)) L.push('No stall: the brain always had a sensible next step.');
   for (const s of R.stalls.slice(0, 20)) L.push('- ' + (s.kind === 'blocked' ? 'BLOCKED ' : '') + s.hour + ' h, ' + s.hero + ': ' + s.why + (s.state ? ' (Level ' + s.state.level + ', ' + s.state.gold + ' gold, ' + s.state.staminaMin + ' min stamina)' : ''));
   for (const r of R.refusals.slice(0, 25)) L.push('- refused ' + r.times + 'x, first at ' + r.first + ' h: ' + r.what + ': "' + r.error + '"');
   for (const h of R.heroes) for (const n of (h.next || []).slice(0, 8)) L.push('- next for ' + h.name + ': ' + n.what + ' costs ' + n.cost + (n.can === false ? ' (not yet: ' + (n.why || 'short') + ')' : ''));

@@ -7,14 +7,47 @@
 //                        edgeBody (so a verb or field the client may not send is refused HERE, loud)
 //   rpc(name, args)      POST /rest/v1/rpc/<name>, as src/session/*-intents.js and character-session.js
 //                        send it (each wrapper below names the file it mirrors)
+//   jobHands             the company's jobs through the client's OWN functions (trade-intents.js, job-quotes.js),
+//                        only while the client has the press
 // Every answer is recorded: { at, kind, name, args, status, ok, error, body }. A refusal is DATA for
 // the report, never an exception. No SQL here writes anything; `read` is read-only (the report's).
 // ════════════════════════════════════════════════════════════════════════
 import { randomUUID } from 'node:crypto';
 import { edgeBody } from '../../../src/session/edge-intents.js';
+import * as TRADE_INTENTS from '../../../src/session/trade-intents.js';
+import * as JOB_QUOTES from '../../../src/session/job-quotes.js';
+import { jobPressOf } from './map.mjs';
 
 const PASSWORD = 'local-world-password';   // local-world's own throwaway: these accounts die with the process
 const idem = () => randomUUID();
+
+/**
+ * THE COMPANY'S JOBS (the designer's ruling (c), 2026-11-29): the Work window's own calls, run as the client runs them. Start and
+ * Collect / Stop are src/session/trade-intents.js startTradeJob and endTradeJob, the quotes src/session/job-quotes.js askJobQuotes and
+ * jobListOf, each on a stand-in session that holds the hero's slot and its last envelope, so every RPC name, argument and parse is the
+ * shipped client's and none is copied here. Only while the client has the press (map.mjs jobPressOf): with none, no job hands at all.
+ * `rpc(name, args)` answers the hands' entry; jobStart / jobEnd answer that entry (a press the client refused before sending: bad_intent).
+ */
+export function jobHands(rpc, slot, intents = TRADE_INTENTS, quotes = JOB_QUOTES) {
+  if (!jobPressOf(intents)) return {};
+  const account = (sink) => ({ server: { rpc: async (fn, args) => (sink.entry = await rpc(fn, args)) } });
+  const session = (env) => ({ status: 'open', slot, read: (k) => (env && typeof env === 'object' ? env[k] : undefined) });
+  const via = async (press) => {
+    const sink = {};
+    const said = await press(account(sink));
+    return sink.entry || { kind: 'rpc', name: 'client', args: {}, status: 0, ok: false, error: (said && said.error) || 'bad_intent', body: null };
+  };
+  return {
+    jobStart: (recipe, count, fee) => via((acct) => intents.startTradeJob(acct, session(null), recipe, count, fee)),
+    jobEnd: (early) => via((acct) => intents.endTradeJob(acct, session(null), early)),
+    /* the Jobs list as the window reads it: { loading, off, why, rows: [{ id, trade, rLevel, inputs, quote }], ... } (a fresh session each
+       read, so it is always owed and always asked) */
+    jobQuotes: (env) => new Promise((done) => {
+      const cs = session(env);
+      if (!quotes.askJobQuotes(account({}), cs, true, () => done(quotes.jobListOf(cs)))) done(quotes.jobListOf(cs));
+    }),
+  };
+}
 
 /** The answer's verdict as the client reads it: ok only when HTTP is ok and the body does not say otherwise. */
 export function verdictOf(status, body) {
@@ -99,6 +132,8 @@ export async function openAccount(world, name, onAnswer = () => {}) {
     unlock: (offer) => edge(slot, 'unlock_buy', { offer }),
     activity: (activity) => edge(slot, 'set_activity', { activity }),
     eat: (item) => edge(slot, 'eat', { item }),
+    /* src/session/trade-intents.js, job-quotes.js (the Work window's Jobs list), while the client has them */
+    ...jobHands(rpc, slot),
   });
 
   return { name, email, uid, rpc, edge, hero, buySlot: (slotId, paySlot) => rpc('hr_buy_hero_slot', { p_slot_id: slotId, p_slot: paySlot, p_idem: idem() }) };

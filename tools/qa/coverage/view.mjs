@@ -2,7 +2,7 @@
 // tools/qa/coverage/view.mjs — ONE HERO AS THE SERVER STATES IT, IN THE SHAPE THE BRAIN READS.
 //
 // PURE. viewOf(hr_load's envelope) -> { level, levelXp, skills, bag, storage, worn, gold, staminaMin,
-// staminaCapMin, hunting, activity, farm }. Every number is the envelope's (CLAUDE.md §6: the server's
+// staminaCapMin, hunting, activity, farm, jobs }. Every number is the envelope's (CLAUDE.md §6: the server's
 // projection is the truth; the bot never keeps a number of its own). The fields read are the ones the
 // client reads (src/session/hunt-sections.js staminaOf, farm-sections.js, account-session.js huntOpenIn).
 // ════════════════════════════════════════════════════════════════════════
@@ -10,6 +10,7 @@ import { ITEMS } from '../../../src/data/items.js';
 import { SUPPLIES } from '../../../src/data/supplies.js';
 import { packFor } from '../../../src/shell/hunt-list.js';
 import { roleForWeapon, roleKeyOf, roleWeaponOf } from '../../../src/data/hunt-roles.js';
+import { tradeJobsOf } from '../../../src/session/trade-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));
@@ -65,6 +66,9 @@ export function viewOf(env, clockMin = 0) {
     heroSlot: isObj(env.account) && isObj(env.account.hero_slot_offer) ? { slotId: env.account.hero_slot_offer.slot_id, gold: num(env.account.hero_slot_offer.cost_gold) } : null,
     farmUpgrade: isObj(land.upgrade) ? { level: num(land.upgrade.level), gold: num(land.upgrade.gold), deeds: num(land.upgrade.deeds), farming: num(land.upgrade.farming) } : null,
     deeds: num(land.deeds),
+    /* the company's jobs as the server holds them ({ trades, job }: the `trade_jobs` section, read by the client's own reader), or null while
+       the server sends none (the Work window hides its Jobs list then). The quotes are the runner's read (hands.mjs jobQuotes) */
+    jobs: tradeJobsOf({ read: (k) => env[k] }),
   };
 }
 

@@ -19,9 +19,13 @@
 //                    (the one artisan row the bench cut kept, src/data/recipes.js)
 //   8  hunt          stamina left: the game's own advice for this Level (src/shell/hunt-list.js), a ground
 //                    in band not yet visited first, a harder tier once Normal is held twice
-//   (the bench cut, 2026-11-28, took the nodes and the tools: the 'stock' and 'gather' rules left with them;
-//    town work is a company's jobs now, which this brain does not yet ask)
-//   -  nothing       the runner logs a STALL with the hero's state and lets half an hour pass
+//   9  job           (the designer's ruling (c), 2026-11-29) a free hero in town starts a company job of the trade data
+//                    (src/data/trades.js, map.mjs `jobs`) at the server's own quote (the Work window's read), the least-worked
+//                    trade first. Only while the client has the job press (map.mjs jobPressOf): it lights by itself when it lands
+//   (the bench cut, 2026-11-28, took the nodes and the tools: the 'stock' and 'gather' rules left with them)
+//   -  nothing       the runner logs a STALL with the hero's state and lets half an hour pass. A hero whose hunting is spent
+//                    (or who never hunts) with no job press, or no jobs from the server, is TOWN_NOT_WIRED (stallWhy): the
+//                    one gap, said once by the report, never a content dead end
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../src/data/items.js';
 import { wornByRole } from '../../../src/data/hunt-tutorial.js';
@@ -218,7 +222,44 @@ const RULES = [
     return pickGround({ levels: [v.level], size: 1, map, mem, staminaMin: v.staminaMin });
   } },
 
+  { id: 'job', pick: ({ v, map, mem }) => {
+    if (!wantsJobQuotes(v, map, mem) || !Array.isArray(v.jobQuotes)) return null;
+    /* the server's quote is the whole say: a row it quotes ok, sent back as it is (count and fee). A hunter keeps keepGold for its next
+       hunt's store food; a crafter never hunts, so the quote's own purse cap is its only floor */
+    const quote = new Map(v.jobQuotes.filter((r) => r && r.quote && r.quote.ok === true).map((r) => [r.id, r.quote]));
+    const lv = (t) => (v.jobs.trades[t] && v.jobs.trades[t].level) || 1;
+    const floor = mem.focus === 'crafter' ? 0 : PACE.keepGold;
+    const open = map.jobs.filter((r) => quote.has(r.id) && !tried(mem, 'job:' + r.id) && v.gold - quote.get(r.id).fee >= floor)
+      .sort((a, b) => lv(a.trade) - lv(b.trade) || b.req - a.req || (a.id < b.id ? -1 : 1));
+    const r = open[0];
+    if (!r) return null;
+    const q = quote.get(r.id);
+    /* the job runs the server's whole day at most; the bot looks again after a town stretch and stops it there (the server lands what is done) */
+    const minutes = Math.min(PACE.workStretchMin, Math.max(1, Math.ceil((Number(q.lenMs) || 0) / 60000)));
+    return { type: 'job', id: r.id, trade: r.trade, count: q.count, fee: q.fee, minutes, key: 'job:' + r.id,
+      why: 'free in town: ' + r.name + ', ' + q.count + ' sets for ' + q.fee + ' gold as the server quotes it' };
+  } },
+
 ];
+
+/**
+ * Could the job rule ask for this hero now? The client has the press (map.mjs jobPressOf), the server sends the company's jobs
+ * (the `trade_jobs` section), and the hero is free: no hunt, no job, no fuel run, not waiting on its party. The runner reads the
+ * server's quotes (the Work window's read) only then, and only when no earlier rule answered.
+ */
+export function wantsJobQuotes(v, map, mem) {
+  return !!map.jobPress && !!v.jobs && !v.jobs.job && !v.hunting && !v.activity && mem.focus !== 'party';
+}
+
+/** The stall's words when nothing answered: the one gap the report says once (town work not wired), or a real "nothing to do". */
+export const TOWN_NOT_WIRED = 'town work not wired';
+export function stallWhy({ v, map, mem }) {
+  const spent = mem.focus === 'crafter' || v.staminaMin < PACE.minStaminaToHuntMin;
+  if (!spent || v.hunting) return 'the brain found nothing sensible to do';
+  if (!map.jobPress) return TOWN_NOT_WIRED + ': the client has no company-jobs press';
+  if (!v.jobs) return TOWN_NOT_WIRED + ': the server sends no trade_jobs section';
+  return 'the brain found nothing sensible to do';
+}
 
 /**
  * The next action, or null (a stall: the runner logs the hero's state with it).
@@ -248,7 +289,8 @@ export function keepHunting({ v, map, levels = null, size = 1 }, action) {
 export const RULE_IDS = Object.freeze(RULES.map((r) => r.id));
 
 /** A fresh memory for one hero. `way`: { id, role, keepsWeapon(id) } (one per way to fight, run.mjs); `focus`: 'combat' (hunts, and
-    turns its loot into goods between hunts) or 'crafter' (never hunts: gathers and works the benches, as a player's second hero does). */
+    turns its loot into goods between hunts) or 'crafter' (never hunts: works the company's jobs and fuels the Hearth, as a player's second
+    hero does); 'party' is a member, who waits in town for its party's next hunt. */
 export function newMemory(way = null, focus = 'combat') {
   return { hour: 0, visitMin: 0, way, focus, refused: new Set(), cooldown: new Map(), visited: new Set(), held: new Map(), bought: new Set(), locked: new Set(), wanted: new Set() };
 }

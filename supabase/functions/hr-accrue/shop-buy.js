@@ -37,6 +37,7 @@
 import { INTENT_ERRORS, intentNameOf, catalogueGet } from './intents.js';
 import { GOLD_OFFERS, OFFER_REFUSALS } from './catalogue.js';
 import { runValueIntent, shapeRefusal } from './spend.js';
+import { CROPS } from '../../../src/data/gathering.js';
 
 /** The verb's own name, used to build `journal.intent` and returned in every
     body so one client dispatcher can route a response without remembering what
@@ -73,6 +74,46 @@ export function resolveOffer(offerId) {
     };
   }
   return { ok: false, status: 409, error: INTENT_ERRORS.UNKNOWN_OFFER, detail: { offer: offerId } };
+}
+
+/* ── THE SHOP'S OWN GATES (1089-shop-seed-gate.sql; audit 2026-11-29 R-14) ──
+   A seed the field would refuse is not sold. The decision is the SERVER'S, made
+   in SQL: hr_shop_view puts `needs` on a row (the planting gates the hero still
+   misses, from hr_crops / hr_crop_plot_tier against hr_trade_level_of and
+   hr_farm_plot_level, hr_farm_plant's own readers). This verb reads it off the
+   state it already read and refuses BEFORE the apply. It never computes a gate.
+
+   WHY HERE AND NOT UNDER hr_apply's LOCK: both levels a gate reads only RISE
+   (company_trade_xp is `xp = xp + n`; a plot tier is only ever upgraded), and the
+   apply happens at the version this read saw. A race can only open a gate that
+   was read shut, never shut one read open, so the read's answer still holds at
+   the apply. The price itself is this verb's catalogue for the same reason.
+
+   FAILS CLOSED FOR A SEED: an offer that grants a crop's seed must be on the
+   section the server sent (a seed it does not list is `offer_not_served`). A tool
+   or a piece of gear keeps today's door; a `needs` on ANY row is honoured, so
+   the next gated kind is a SQL row, not an edge change. */
+const SEED_ITEMS = new Set(Object.values(CROPS).map((c) => c && c.seed).filter((s) => typeof s === 'string'));
+export const OFFER_LOCKED = 'offer_locked';
+export const OFFER_NOT_SERVED = 'offer_not_served';
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * The server's answer to "may this hero buy this offer now", read off the
+ * envelope's `shop` section. Null to sell, else the refusal's fields. Pure.
+ * @param env    hr_state_of, as gateAndRead returned it
+ * @param offer  the resolved GOLD_OFFERS row
+ */
+export function offerGate(env, offer) {
+  const rows = env && isObj(env.shop) && Array.isArray(env.shop.offers) ? env.shop.offers : null;
+  const row = rows ? rows.find((r) => isObj(r) && r.offer === offer.id) : null;
+  /* `needs` is absent (or an empty object) when the row needs nothing; any other value shuts it, a malformed one included */
+  const needs = row ? row.needs : undefined;
+  if (needs !== undefined && needs !== null && !(isObj(needs) && Object.keys(needs).length === 0)) {
+    return { error: OFFER_LOCKED, offer: offer.id, needs };
+  }
+  if (!row && offer.grant.some((g) => SEED_ITEMS.has(g.id))) return { error: OFFER_NOT_SERVED, offer: offer.id };
+  return null;
 }
 
 /**
@@ -150,6 +191,8 @@ export async function runShopBuy(o) {
     exec, user, slot, verb: VERB, intentId,
     plan: {
       delta,
+      /* the shop's own gates, on the state this call read (offerGate, above) */
+      gate: (env) => offerGate(env, offer),
       /* THE RECEIPT, STATED BY THE SERVER. The client RENDERS this; it does not
          recompute it, and it has no copy of the price to recompute it from.
          `gold` is negative — the same sign the delta carried — so a renderer

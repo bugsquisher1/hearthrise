@@ -19,9 +19,12 @@
 //           Services moved into the Shop as its third tab). R opens the Shop on it
 //           (src/data/shell-windows.js tabKeys; window-manager.js openTab).
 // Every control is off while an intent is in flight; counts and gold change
-// only from the re-read envelope.
+// only from the re-read envelope. A Buy the server holds shut (a seed's planting
+// gates, the section's `needs`, 1089-shop-seed-gate.sql) or the purse cannot pay
+// is off with its why on the row; a press on it says that why on the Shop's line,
+// in place of the last answer (breaker BR3 2026-11-29: "Paid 1,500 gp." stood
+// over a press that bought nothing).
 // ════════════════════════════════════════════════════════════════════════
-import { tradeLevelOf } from '../../session/trade-sections.js';
 import { shopOf, bagOf, rulesOf, goldOf, equipmentOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -31,15 +34,12 @@ import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds,
 import { isRareOnly } from '../hunt-ground-facts.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
 import { gearLockWhy } from '../gear-gate.js';
 import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
-import { CROPS } from '../../data/gathering.js';
-import { requiredPlotLevel } from '../../core/farm.js';
-import { farmFieldOf } from '../../session/farm-sections.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 
@@ -50,29 +50,32 @@ const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
 const BUY_GROUPS = Object.freeze([
   ['gear', 'Gear', 'Armor and accessories · Trains Defense when worn'],
   ['tool', 'Tools', ''],
-  /* The seed counter (designer 2026-10-22): one seed grows one crop on a farm plot; the crop's Farming level and the
-     land's plot tier gate the planting, not the purchase. */
+  /* The seed counter (designer 2026-10-22): one seed grows one crop on a farm plot. The Shop sells a seed only to a hero
+     the field would let plant it (1089-shop-seed-gate.sql, audit 2026-11-29 R-14: a Farming 1 hero paid for a Carrot Seed
+     no plot would take). */
   ['seed', 'Seeds', 'One seed, one crop on a farm plot'],
 ]);
-/* Each seed's crop, from the data (gathering.js CROPS). */
-const CROP_OF_SEED = new Map(Object.entries(CROPS).map(([id, c]) => [c.seed, id]));
-/* What a seed still needs before it can be planted ('Needs Farming 10 and plot tier 2 to plant'), or ''. The server
-   refuses a plant short of either (hr_farm_plant: level_too_low, plot_tier_locked), so the row says it before the
-   purchase (coverage bot 2026-11-07: carrot and wheat seeds bought on tier 1 land). Both from the server: the company's
-   Farming (`trade_jobs.trades`, what hr_trade_level_of answers) and the account's plot tier (farm_land); one it did not send counts as the lowest (CLAUDE.md §6, fail safe). */
-function seedNeedWords(cs, item) {
-  const crop = CROP_OF_SEED.get(item);
-  if (!crop) return '';
-  const field = farmFieldOf(cs);
-  const level = (CROPS[crop].req || 1) > (tradeLevelOf(cs, 'farming') || 1) ? CROPS[crop].req : 0;
-  const tier = requiredPlotLevel(crop) > (field ? field.plotLevel : 1) ? requiredPlotLevel(crop) : 0;
-  return level && tier ? t('shop.seed_needs_both', { level, tier })
-    : level ? t('shop.seed_needs_farming', { level }) : tier ? t('shop.seed_needs_tier', { tier }) : '';
+
+/**
+ * One Buy row's facts, every one the server's: what the row says after the price, whether Buy is off and the why a press on it says.
+ * A row the server holds shut says its `needs` (the planting gates, 1089-shop-seed-gate.sql) and is off whatever the purse holds; one
+ * the purse cannot pay is off and says how much more (say-why). The client computes no gate: an offer the server sent no `needs` for
+ * is sold, and the server judges the press again. Pure.
+ * @param {{ price: number, needs: object|null }} o   a shopOf offer
+ * @param {number} n                                   the count picked
+ * @param {number|null} purse                          the server's gold, null while unread
+ * @returns {{ need: string, short: number, off: boolean, why: string|null }}
+ */
+export function buyFacts(o, n, purse) {
+  const need = offerNeedWords(o.needs);
+  const short = purse !== null && purse < o.price * n ? o.price * n - purse : 0;
+  return { need, short, off: !!need || short > 0, why: need || (short ? 'Need ' + gold(short) + ' more' : null) };
 }
 /* A piece of gear is bought one or two at a time (two rings); tools by the stack. */
 const QTYS_BY_KIND = Object.freeze({ gear: Object.freeze([1, 2]) });
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { tab: 'buy', qty: {}, confirm: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }; SCRATCH.set(cs, s); } return s; };
+/** The window's display scratch per CharacterSession (its tab, counts picked, the confirmation, the press out, the line). */
+export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { tab: 'buy', qty: {}, confirm: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }; SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton (built once per opening). */
 export function renderShop() {
@@ -115,20 +118,19 @@ function patchBuy(root, st, ctx) {
       build: (o) => offerRow(ctx, o),
       patch: (li, o) => {
         const n = st.sc.qty[o.offer] || 1;
-        /* Short of the server's gold: Buy is off and the row says by how much (say-why). */
-        const short = st.gold !== null && st.gold < o.price * n ? o.price * n - st.gold : 0;
+        /* Held shut by the server (its `needs`) or short of the server's gold: Buy is off and the row says why (say-why, buyFacts). */
+        const { need, short, why } = buyFacts(o, n, st.gold);
         /* A tool says what it buys (panel 2026-11-01: the Shop listed them with no benefit). */
         const does = toolEffect(o.item);
-        const plant = o.kind === 'seed' ? seedNeedWords(st.cs, o.item) : '';
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
-        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (plant ? ', ' + plant : '')
+        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need ? ', ' + need : '')
           + (short ? ', need ' + gold(short) + ' more' : ''));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
         text(b, 'Buy ' + n + ' for ' + gold(o.price * n));
-        prop(b, 'disabled', st.sc.pending || short > 0);
-        attr(b, 'data-off-why', short ? 'Need ' + gold(short) + ' more' : null);
+        prop(b, 'disabled', st.sc.pending || !!need || short > 0);
+        attr(b, 'data-off-why', why);
       },
     });
   }
@@ -224,7 +226,8 @@ renderShop.patch = function patchShop(body, ctx) {
   cls(root, 'is-pending', st.sc.pending);
 };
 
-renderShop.events = Object.freeze(['mouseover', 'mouseout']);
+/* pointerdown: a browser sends no click from a disabled button, but its pointerdown still reaches it (Chromium, probed 2026-11-29) */
+renderShop.events = Object.freeze(['mouseover', 'mouseout', 'pointerdown']);
 
 renderShop.act = function actShop(ctx, body, action, ev, el) {
   const cs = ctx.character;
@@ -239,6 +242,13 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     return false;
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
+  /* A PRESS ON A BUY THAT IS OFF (breaker BR3 2026-11-29: the last "Paid 1,500 gp." stood over a press that bought nothing): its why,
+     the row's own ("Need 187 gp more", "Requires Farming 11"), replaces the Shop's line. Nothing is sent. */
+  if (ev.type === 'pointerdown') {
+    const why = action === 'buy' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
+    if (why) { sc.msgAt = null; sayOff(sc, repaint, why); }
+    return false;
+  }
   if (ev.type === 'change') {
     if (action === 'qty') { sc.qty[el.getAttribute('data-offer')] = Number(el.value) || 1; repaint(); }
     return false;

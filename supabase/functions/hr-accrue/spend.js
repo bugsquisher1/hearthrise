@@ -182,6 +182,15 @@ export async function runValueIntent(o) {
   if (read.refusal) return read.refusal;
   let env = read.env;
 
+  /* (1b) THE VERB'S OWN GATE, judged on the server's state this call just read
+          (shop_buy: the `shop` section's `needs`, shop-buy.js offerGate). A
+          refusal here reached no apply and claimed no key; its envelope is the
+          read that decided it, so it costs no second statement. */
+  const shut = typeof plan.gate === 'function' ? plan.gate(env) : null;
+  if (shut) {
+    return { status: 409, body: { ...env, ok: false, verb, stage: 'gate', ...shut } };
+  }
+
   /* (2) ⚠ RULE 3, BOTH HALVES.
          (b) FIRST, because it is free: the delta itself must not carry a key
              that closes the accrual window. This is the check that survives a

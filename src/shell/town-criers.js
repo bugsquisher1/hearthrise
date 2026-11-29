@@ -24,6 +24,7 @@ import { huntOf } from '../session/hunt-sections.js';
 import { switchOn } from '../session/player-switch.js';
 import { npcLine } from '../social/chat-lines.js';
 import { t } from '../render/player-text.js';
+import { BLESSING } from '../data/blessings.js';
 
 /** The goto target of a line: its `at` station (else the crier's stand), on its tab (`tab`, or the fact's `tabOf` field). */
 export function crierTarget(crier, line, fact) {
@@ -64,8 +65,9 @@ export function pickCry(criers, facts, clock, now) {
 }
 
 /** The chat line for a pick: the words from the text home, the link to the place. `at`: the player's clock (ms). */
-function cryLine(pick, at, n, o = {}) {
-  const vars = pick.fact && typeof pick.fact === 'object' ? pick.fact : undefined;
+export function cryLine(pick, at, n, o = {}) {
+  /* {cut}: the Blessing's cut from its data row, so the crier and the Shop never say two numbers. */
+  const vars = { ...(pick.fact && typeof pick.fact === 'object' ? pick.fact : {}), cut: Math.round(BLESSING.cutPm / 10) };
   /** @type {{ text: string, goto?: any }[]} */
   const parts = [{ text: t('criers.say_' + pick.line.id, vars) }];
   const target = crierTarget(pick.crier, pick.line, pick.fact);

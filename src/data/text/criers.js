@@ -5,14 +5,14 @@
 // `say_` is one person talking to the hero in Local chat about something the
 // hero hasn't done yet; `go_` is the short link under it that opens the place
 // (src/shell/goto.js). {label}, {count} and {ground} are Tamsin's own task as
-// the server counts it.
+// the server counts it; {cut} is a Blessing's cut (blessings.js BLESSING.cutPm).
 // ════════════════════════════════════════════════════════════════════════
 
 export const CRIERS_TEXT = Object.freeze({
   /* the Town Crier at the gate */
   say_gate: 'Hunts are at the gate. Pick one and your hero walks out and fights on its own. You don\'t have to watch.',
   go_gate: 'Open Hunts',
-  say_blessing: 'Dying costs you XP. Each Blessing cuts that loss by a quarter. The Shop sells them under Services.',
+  say_blessing: 'Dying costs you XP. Each Blessing cuts that loss by {cut}%. The Shop sells them under Services.',
   go_blessing: 'Open Services',
   say_storage: 'Bag getting full? Storage holds the rest, and every hero on your account can take from it.',
   go_storage: 'Open Storage',

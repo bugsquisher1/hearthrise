@@ -42,7 +42,7 @@ const MODULES = {
   shell: 'src/shell/town-criers.js', data: 'src/data/town-criers.js', facts: 'src/session/crier-facts.js', store: 'src/social/chat-store.js',
   stations: 'src/data/world/stations.js', windows: 'src/data/shell-windows.js', text: 'src/render/player-text.js', launcher: 'src/shell/launcher-coach.js', accountCoach: 'src/session/account-coach.js',
   settings: 'src/data/settings.js', model: 'src/shell/settings-model.js', tips: 'src/data/tips.js', residue: 'src/session/residue.js',
-  items: 'src/data/items.js',
+  items: 'src/data/items.js', bless: 'src/data/blessings.js',
 };
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
@@ -135,6 +135,14 @@ async function pureRules(M) {
     const bad = validateCriers(TOWN_CRIERS, stations);
     if (bad.length) fail('TC-1 ' + bad[0]);
     if (TOWN_CRIERS.length < 3) fail('TC-1 three criers to start (Tyler): ' + TOWN_CRIERS.length);
+    /* TC-1b the Blessing line names the data's cut (blessings.js), never its own literal: the Shop reads the same row (play pass 11-28) */
+    {
+      const { BLESSING } = M.bless;
+      const c = TOWN_CRIERS.find((x) => x.lines.some((l) => l.id === 'blessing'));
+      const l = c && c.lines.find((x) => x.id === 'blessing');
+      const words = l ? SH.cryLine({ crier: c, line: l, fact: true }, 0, 0).parts.map((x) => x.text).join('') : '';
+      if (!words.includes(Math.round(BLESSING.cutPm / 10) + '%') || /quarter|half|{cut}/.test(words)) fail('TC-1b the Blessing line does not say the data cut ' + BLESSING.cutPm + 'pm: ' + JSON.stringify(words));
+    }
     /* every fact a line may key on is one the projection reader answers, and nothing else */
     const read = Object.keys(M.facts.crierFactsOf(hero(M)) || {}).sort().join(','), named = M.data.CRIER_FACTS.slice().sort().join(',');
     if (read !== named) fail('TC-1 CRIER_FACTS [' + named + '] and crierFactsOf [' + read + '] disagree');

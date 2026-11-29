@@ -33,7 +33,7 @@
 //     entry per rung; every template lints with everything placed at once;
 //     trophy mounts follow the server's claims and the Trophy Room
 //   H THE HATCH ONLY NAVIGATES: tapping the mill hatch (or its tile) is ONE
-//     navigation to Adventures with mill_cellar; the anvil opens Smithing, a
+//     navigation to Adventures with mill_cellar; the anvil opens the Work window, a
 //     piece its room, a signpost the House screen (and the pane opens it,
 //     the Garden's its Farm: world-pane.js tapWindowOf), open ground a walk; the
 //     world's navigation table names nothing that could send an intent
@@ -282,8 +282,8 @@ function check(M) {
     const tileOnly = M.steer.tapAction(town, { tile: [hatch.x, hatch.y], hits: [] }, o);
     ok('H', tileOnly.kind === 'hunt' && tileOnly.hunt === 'mill_cellar', 'the hatch\'s tile alone opens it too');
     const anvil = town.objects.find((x) => x.id === 'anvil');
-    ok('H', M.steer.tapAction(town, { tile: [0, 0], hits: [{ id: 'oak', tx: 9, ty: 3, ref: null }, { id: 'anvil', tx: anvil.x, ty: anvil.y, ref: null }] }, o).skill === 'smithing',
-      'the anvil under a tree canopy opens Smithing');
+    ok('H', M.steer.tapAction(town, { tile: [0, 0], hits: [{ id: 'oak', tx: 9, ty: 3, ref: null }, { id: 'anvil', tx: anvil.x, ty: anvil.y, ref: null }] }, o).window === 'skills-trade',
+      'the anvil under a tree canopy opens the Work window (the bench cut: no Smithing screen)');
     ok('H', M.steer.tapAction(cottage, { tile: [7, 2], hits: [{ id: 'hearth', tx: 7, ty: 2, ref: { room: 'kitchen' } }] }, o).room === 'kitchen', 'a piece opens its room');
     ok('H', M.steer.tapAction(cottage, { tile: [7, 2], hits: [{ id: 'signpost', tx: 7, ty: 2, ref: { sign: 'kitchen' } }] }, o).kind === 'house', 'a signpost opens the House screen');
     /* ...and THE PANE OPENS IT (audit 2026-11-18 A4: the Garden signpost showed a hand and opened nothing, since the pane answered neither
@@ -316,7 +316,7 @@ function check(M) {
     let f = null;
     for (let t = 0; t <= 2500; t += 50) f = ws.frame(ENV({ kind: 'gather' }), t);
     const c = ws.cell();
-    ok('S', act.kind === 'skill' && !(c[0] === anv.x && c[1] === anv.y) && dist2(c, [anv.x, anv.y]) <= 2 && f.mark === null,
+    ok('S', act.kind === 'window' && !(c[0] === anv.x && c[1] === anv.y) && dist2(c, [anv.x, anv.y]) <= 2 && f.mark === null,
       'a tap on the anvil opens it and walks the hero next to it, the mark clearing on arrival: ' + act.kind + ' at ' + c.join());
     const at3 = ws.cell().join();
     for (let t = 2500; t <= 20000; t += 50) f = ws.frame(ENV({ kind: 'gather' }), t);

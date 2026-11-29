@@ -124,7 +124,7 @@ async function checks(overrides, shots, opts) {
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
         e.bank = { oak_logs: 12, iron_bar: 3 };
         /* a stale restock target BELOW the bag's 14 bread is ignored: the hunt carries the whole stack */
-        e.bag_rules = Object.assign({}, e.bag_rules, { restock: { wheat_bread: 10, goldenroot_tea: 10 } });
+        e.bag_rules = Object.assign({}, e.bag_rules, { restock: { cooked_trout: 10, goldenroot_tea: 10 } });
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       if (!up || !(await wait(page, () => window.__world && window.__world.stats().walk))) fails.push('AW-12 the town did not mount');
@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
           const b = enter[0] && enter[0].body;
           if (enter.length !== 1 || b.p_hunt !== 'meadowbrook_thicket' || b.p_slot !== 0 || !Array.isArray(b.p_bag) || Object.keys(b).some((k) => /price|gold|total|cost/.test(k)))
             fails.push('AW-14 Enter sent ' + JSON.stringify(enter.map((c) => c.body)));
-          const bread = b && b.p_bag.find((l) => l.item === 'wheat_bread');
+          const bread = b && b.p_bag.find((l) => l.item === 'cooked_trout');
           if (!bread || bread.qty !== 14) fails.push('AW-14 the hunt did not carry the whole bread stack: ' + JSON.stringify(b && b.p_bag));
         }
         /* AW-16b Storage from town: a Shift-press moves a whole stack, ONE hr_bank_move (the amounts are AW-18). */

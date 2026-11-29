@@ -13,7 +13,7 @@
 //                   row, a hunt), so a line can link each piece to its window (src/shell/goto.js)
 //   usePlaces(id)   what spends it, by place: a job row per trade, the House, Tempering, the Farm
 //   usesOf(id)      ["Used in Cooking: Wheat Bread", "Eat to heal 18 health"]
-//   saleWords(id)   who won't buy it: "" or "For your own use. ..."; toolWords(id) what a tool does and where it counts
+//   saleWords(id)   who won't buy it: "" or "For your own use. ..."
 //   needOf(id, sk, lv)  "Needs Melee 30 — you have 20" / "Needs Level 30 — you're 28", against the server's numbers
 //   flavourOf(id)   the item's one-line description, or ''
 //   groundEdgeWords(id, hunt)  what the piece does on ONE ground, from the monsters there: its bane and its element resistance against
@@ -198,11 +198,6 @@ export function toolEffect(id) {
   return t('item.tool_effect', { skill: skillName(it.toolSkill), speed: pc(toolSpeed(it)), xp: pc(toolXpB(it)), extra: pc(toolDouble(it)) });
 }
 
-/** What a tool does and where it must be (panel 2026-11-01: "Used for: Sell it at the shop", and no word on Storage). */
-export function toolWords(id) {
-  const e = toolEffect(id);
-  return e ? t('item.tool_words', { effect: e }) : '';
-}
 
 /**
  * Who won't buy what the bench makes, said before it is made (panel 2026-11-01: 12,000 runes and 2,400 arrows with no buyer and no
@@ -294,8 +289,6 @@ export function usesOf(id) {
   /* Raw food that cooks (playtest 10-22: Raw Wolf Meat read as 1 gp loot): its Cooking job, the bag's Cook opens it. */
   const cook = cookOf(id);
   if (cook) out.push(t('item.cook_it', { skill: skillName(cook.trade), level: cook.R }));
-  const tool = toolWords(id);
-  if (tool) out.push(tool);
   if (it.seed) out.push(t('item.plant_it'));
   /* A training item (src/data/training.js): opened in the Training window into the hero's hours for its skill, never "sell it" */
   if (it.type === 'training' && it.training) out.push(t('item.train_open', { hours: it.training.hours, skill: skillName(it.training.skill) }));

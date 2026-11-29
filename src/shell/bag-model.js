@@ -162,14 +162,11 @@ export function kindOf(id) {
   if (it.opens) return 'other';
   /* a monster's drop is junk when nothing spends it and a material when something does (a recipe, the House, a Tempering
      rung: Big Bones, Silk Thread, pelts, raw meat) or will (an imbuement's ingredient), unless a hero can make or gather it
-     too; a tool is a tool however it is made */
-  const made = it.type !== 'tool' && madeSet().has(id);
+     too (the bench cut, 09-crafting 4.17, left no tools) */
+  if (madeSet().has(id)) return 'material';
   /* A RARE IS NEVER JUNK (audit 2026-11-18 A16: "Sell all junk" sold the Alpha Fang the away card had just called the Best find): a drop that is a
      Rare somewhere (isRareItem, the Best find's own test) files under Rare, so no bulk sale sweeps it unasked */
-  if (dropSet().has(id) && !made) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
-  if (made) return 'material';
-  /* the raw flag on a tool is only the shop's bid (BULK_GOODS, src/data/items.js), never its kind */
-  if (it.type === 'tool') return 'other';
+  if (dropSet().has(id)) return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';
   if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';
   if (RARE_RUNGS.has(it.rarity)) return 'rare';
   return 'other';

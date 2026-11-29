@@ -456,7 +456,7 @@ async function checks(overrides, shots, opts) {
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
       const jobRow = () => page.evaluate((w) => { const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'); const b = li && li.querySelector('[data-hs-act="work-go"]');
-        return li ? { name: li.querySelector('.hw-job-name').textContent, inputs: li.querySelector('.hw-job-inputs').textContent, quote: li.querySelector('.hw-job-quote').textContent, off: !!b && b.disabled } : null; }, W);
+        return li ? { name: li.querySelector('.hw-job-name').textContent, inputs: li.querySelector('.hw-job-inputs').textContent, quote: li.querySelector('.hw-job-quote').textContent, off: !!b && b.disabled, lv: li.querySelector('.hw-work-lv').textContent } : null; }, W);
       const jobLine = () => page.evaluate((w) => { const l = document.querySelector(w + ' .hw-jobs-now'); return l ? { on: l.classList.contains('is-on'), text: l.querySelector('.hw-burying-q').textContent,
         collect: l.querySelector('[data-hs-act="tjob-collect"]').disabled, stop: l.querySelector('[data-hs-act="tjob-stop"]').disabled } : null; }, W);
       if (!up) fails.push('AW-22 the town did not mount');
@@ -494,7 +494,7 @@ async function checks(overrides, shots, opts) {
         if (trades.length !== 9 || !trades.includes('cooking:3') || !trades.includes('smithing:5')) fails.push('AW-22 the trades read ' + JSON.stringify(trades));
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'Uses 1 Raw Shrimp each' || !/^10 · \d+ h/.test(row.quote) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'Uses 1 Raw Shrimp each' || !/^Makes 10 · \d+ h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
         const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
         if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
         if (shots) await shot(page, 'work-1440x900-jobs');
@@ -541,14 +541,14 @@ async function checks(overrides, shots, opts) {
         if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp: 10 · \d+ h( \d+ m)? left$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp: makes 10 · Collect in \d+ h( \d+ m)?$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
         if (!(await reloadAndPlay(page))) fails.push('AW-22 the reload did not come back');
         else {
           await openWin(page, 'g', 'skills-trade');
           await page.waitForTimeout(300);
           const back = await jobLine();
-          if (!back || !back.on || !/^Cook Shrimp: 10 · /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          if (!back || !back.on || !/^Cook Shrimp: makes 10 · /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
           /* Stop: ONE hr_trade_job_end, early; the server lands what is done and the line says the last job */
           await page.click(W + ' [data-hs-act="tjob-stop"]');
           await page.waitForTimeout(900);

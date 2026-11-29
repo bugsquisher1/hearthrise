@@ -195,6 +195,10 @@ export function check(files) {
     fails.push('BS-3 ' + HOME + ' draws no text link (.hh-tool.is-link: no frame, no fill, --gold-2): ' + JSON.stringify(link.trim().slice(0, 160)));
   const plate = decl('.hh-tool.is-primary');
   if (!/gold-plate\.png/.test(plate)) fails.push('BS-3 ' + HOME + ' draws no gold plate (.hh-tool.is-primary)');
+  /* an off plate is no plate (play pass 11-28: a blocked Enter still drew bright gold) */
+  const off = decl('.hw-primary:disabled');
+  if (!/border-image:\s*none/.test(off) || !/color:\s*var\(--ink-3\)/.test(off))
+    fails.push('BS-3 a disabled gold plate (.hw-primary:disabled) still draws gold: ' + JSON.stringify(off.trim().slice(0, 160)));
   const second = decl('.hs-win :is(.hw-primary, .hh-tool.is-primary).is-second');
   if (!FRAME(second) || !/border-image:\s*none/.test(second))
     fails.push('BS-3 a demoted plate (.is-second) is not the framed secondary: ' + JSON.stringify(second.trim().slice(0, 160)));
@@ -222,6 +226,7 @@ export function pressesOf(files) {
 
 // ── the proof ─────────────────────────────────────────────────────────────
 const MUTANTS = [
+  ['a disabled plate stays gold (BS-3)', HOME, (s) => s.replace('.hh-tool.is-primary:disabled { border-image: none;', '.hh-tool.is-primary:disabled {')],
   ['a window paints its own button (BS-1)', 'src/styles/windows.css', (s) => s + '\n.hw-shop-x .hh-tool { background: var(--bg-0); box-shadow: var(--hw-well); }\n'],
   ['a window recolours the gold plate (BS-1)', 'src/styles/market.css', (s) => s + '\n.hw-mk-x .hw-primary { color: var(--ink); }\n'],
   ['a window frames a bare button inside @media (BS-1)', 'src/styles/tower.css', (s) => s + '\n@media (max-width: 540px) { .tt-x button { border: 2px solid var(--steel-btn); } }\n'],

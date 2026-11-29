@@ -231,7 +231,7 @@ function diedWords(cs, session, card = false) {
 function idleLineOf(cs, was, h, now) {
   const gone = now - was.at;
   if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;
-  const name = nameOf(cs) || 'Hero';
+  const name = nameOf(cs) || t('away.your_hero');
   const said = t('away.card_head', { time: awayWords(gone), who: t('away.card_idle', { name }) });
   /* the id is the stamp's, as a hunt line's is (told once whichever session it follows) */
   return { id: `away:${was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64)}:${was.at}`, kind: 'away', session: h.sessionId, said, ended: true,

@@ -198,8 +198,9 @@ const MUTATIONS = {
     repl: "  if (c && c.source === 'own') return { why: 'none' };",
   },
   stamina_never_ends: {
-    /* Lane S1: a fresh character's night now ends on stamina (its eight hours), so LOOP-4 goes red first. */
-    file: '../../../src/core/action-rules.js', by: 'LOOP-4 step 2',
+    /* The Cellar night ends outgrown at Level 5 (endsAtLevel), never on stamina, so LOOP-4 cannot see this: LOOP-5's
+       stamina day is its subject (lane/bc-loop-reds, 2026-11-29; was LOOP-4 step 2 when the night ran out its stamina). */
+    file: '../../../src/core/action-rules.js', by: 'LOOP-5 step 2',
     why: 'an empty stamina pool ends nothing: a hunt runs forever and the day never turns',
     find: "  stamina: (hs) => hs.staminaMs !== null && hs.staminaMs !== undefined && !(Number(hs.staminaMs) > 0),",
     repl: '  stamina: () => false,',
@@ -605,6 +606,10 @@ async function loop1(S, M, tag, rows) {
   const p = makePlayer(S, `00000000-0000-4000-a100-${tag}00000001`);
   const HUNT = 'mill_cellar';
   const HUNT_MIN = 30;
+  /* the first hunt runs until the Cellar ends itself at Level 5 (endsAtLevel). On the hours table (core-model.js LEVEL_HOURS) Levels 1-5 take
+     the reference four 0.63 h, and a lone first hero at the floor earns about half its Level XP an hour, so it lands near 1.3 h (designer,
+     2026-11-29, lane/bc-loop-reds: the step's old 30 minutes was a retired ruling, not the target). Two hours is the bound. */
+  const CELLAR_MAX_MIN = 120;
   let hunt1 = null;
   let bought = null;
 
@@ -664,8 +669,8 @@ async function loop1(S, M, tag, rows) {
   });
 
   await step(6, 'kills pay XP and loot', async (t) => {
-    hunt1 = await p.hunt(t, HUNT_MIN);
-    t.ok(hunt1.kills > 0, `${HUNT_MIN} min of ${HUNT} killed ${hunt1.kills}`);
+    hunt1 = await p.hunt(t, CELLAR_MAX_MIN);
+    t.ok(hunt1.kills > 0, `${CELLAR_MAX_MIN} min of ${HUNT} killed ${hunt1.kills}`);
     t.ok(hunt1.xp > 0, `${hunt1.kills} kills credited ${hunt1.xp} combat XP`);
     t.ok(Object.keys(hunt1.loot).length > 0, `${hunt1.kills} kills dropped no loot server-side (bag delta ${brief(hunt1.d)})`);
     t.note(huntNote(hunt1));
@@ -706,11 +711,11 @@ async function loop1(S, M, tag, rows) {
   });
 
   await step(11, 'hunt again, better', async (t) => {
-    /* THE CELLAR ENDS AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): a fresh hero
-       outgrows it inside its first half hour, the door refuses it there again, and the second hunt is where the Hunts window sends it now,
+    /* THE CELLAR ENDS AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel): a fresh hero
+       outgrows it on its first hunt (step 6, under two hours), the door refuses it there again, and the second hunt is where the Hunts window sends it now,
        which with the new kit pays more combat XP for each hunted minute than the Cellar did. */
     const next = recommendedHunt(combatOf(p.env), 1).hunt;
-    t.ok(hunt1.ended === 'outgrown' && next !== HUNT, `the first hunt ended ${hunt1.ended} at Level ${combatOf(p.env)}, and the advice is ${next}`);
+    t.ok(hunt1.ended === 'outgrown' && next !== HUNT, `the first hunt ended ${hunt1.ended} at Level ${combatOf(p.env)} (${num(p.env.state.level_xp)} Level XP), and the advice is ${next}`);
     await p.enter(t, next, { cooked_shrimp: inv(p.env, 'cooked_shrimp') });
     const h2 = await p.hunt(t, HUNT_MIN);
     const rate = (h) => { const ms = num(h.session && h.session.tally && h.session.tally.paid_ms); return ms > 0 ? h.xp / ms : 0; };
@@ -838,8 +843,10 @@ async function loop2(S, M, tag, rows) {
        other rolls (a cold replay's, a mutant play's), so the step still rode the dice. */
     /* …and at 98% (lane/b-ground-formula-fix): on the formula's rows (Wickstead is a gentle ground: no blow passes a tenth of its
        floor hero's HP) an iron-kitted Level 15 never fell under 95% in an hour (569 kills, no meal). Measured on the pinned dice:
-       97% 12 meals, 98% 65 (910 g, the hour nets +1,967), 99% 130, 100% 194 (+161, at the break-even edge). */
-    const bar = [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 98 }], join: 'and' }];
+       97% 12 meals, 98% 65 (910 g, the hour nets +1,967), 99% 130, 100% 194 (+161, at the break-even edge).
+       …and back to 80% (lane/bc-loop-reds, 2026-11-29): on today's rows 98% bought ~970 heals an hour and netted -23 to +900 by the dice,
+       a coin flip; 80% buys 263 (1,654 g) and nets +5,292, so the step judges the shop's price, not the roll. */
+    const bar = [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 80 }], join: 'and' }];
     const pick = await S.rpc(p.uid, `select public.hr_action_set_options(0, 0, $2::jsonb, $1::uuid) r`, [uuid(), JSON.stringify({ supply_source: 'store', slots: bar })]);
     t.ok(pick && pick.ok === true && pick.options && pick.options.supply_source === 'store', `the supplies choice was refused: ${brief(pick)}`);
     food = { item: '*heal_shop' };
@@ -1154,7 +1161,7 @@ async function main() {
       console.log(`  caught   ${id.padEnd(26)} by ${first.id}: ${first.note.slice(0, 150)}`);
     } else {
       slipped++;
-      console.error(`  SLIPPED  ${id.padEnd(26)} wanted ${by} red first, got ${first ? first.id : 'all green'}`);
+      console.error(`  SLIPPED  ${id.padEnd(26)} wanted ${by} red first, got ${first ? first.id + ': ' + first.note.slice(0, 200) : 'all green'}`);
     }
   }
   console.log(slipped ? `\n${slipped} of ${ids.length} dead end(s) SLIPPED` : `\nall ${ids.length} planted dead ends caught by their named step`);

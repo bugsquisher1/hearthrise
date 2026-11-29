@@ -249,8 +249,8 @@ const END_CHECKS = Object.freeze({
   /* CALL OUT (src/data/boss-calls.js): the called boss fell this span (combat-sim.js); a flag of the span, never stored. Ahead of the party ends: a kill and a death in one swing is
      still a kill, for everyone the death didn't take. */
   boss_felled: (hs) => hs.bossFelled === true,
-  /* LEAVE TOGETHER (Tyler 2026-10-22): another member's hunt ended and this hero's box "Leave if anyone leaves
-     the hunt or dies" is ticked (combat-sim.js cascadeFrom); a flag of the span, never stored. */
+  /* THE PARTY'S ONE RULE (1089-party-rule.sql): another member's hunt ended and the party says All come home
+     (combat-sim.js cascadeFrom); a flag of the span, never stored. */
   party_member_died: (hs) => hs.partyEnd === 'died' && hs.died !== true,
   party_member_left: (hs) => hs.partyEnd === 'left' && hs.died !== true,
   /* OUTGROWN: the hero's Level at this boundary stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of

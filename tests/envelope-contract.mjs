@@ -138,9 +138,11 @@ function contract(R, cs, body, tl) {
     need('party', !m.length && p.self !== null && p.leader !== null, 'partyOf misses ' + m.join(', ') + ' self ' + p.self + ' leader ' + p.leader);
   }
   const pm = R.PS.partyMembershipOf(cs);
-  /* LEAVE TOGETHER (2026-12-18-party-leave-together.sql): the viewer's own box, on by default beside another account's hero (1025-own-heroes-apart.sql hr_party_leave_together_of) */
-  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true,
-    'partyMembershipOf yields ' + JSON.stringify(pm && { seats: pm.seats.length, me: pm.me, leader: pm.leader, tiers: pm.tiers, leaveTogether: pm.leaveTogether }));
+  /* THE PARTY'S ONE RULE (1089-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid the rest hunt on; and the invites out, none */
+  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === false
+    && Array.isArray(pm.invited) && pm.invited.length === 0 && pm.seats.every((s) => s.ended === null),
+    'partyMembershipOf yields ' + JSON.stringify(pm && { seats: pm.seats.length, me: pm.me, leader: pm.leader, tiers: pm.tiers, leaveTogether: pm.leaveTogether, invited: pm.invited,
+      ended: pm.seats.map((s) => s.ended) }));
   // party_people: the player menu's targets, one per seat of the real party, with the server's account ids (2026-10-25-social.sql)
   const pp = R.PS.partyPeopleOf(cs);
   need('party_people', Array.isArray(body.party_people) && pp.size === body.party_people.length && !!pm && pp.size === pm.seats.length

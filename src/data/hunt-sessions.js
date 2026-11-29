@@ -186,11 +186,10 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    Stamina sits where Vigour stood (Vigour ends no hunt — designer ruling,
    2026-10-14 loop check). `died` (Tyler 2026-10-19): the hero was killed; the
    hunt ends at the next boundary and the hero is back in town with full HP and
-   mana. `party_member_died` / `party_member_left` (LEAVE TOGETHER, Tyler
-   2026-10-22): another member's party hunt ended (it died / it ended for any other
-   reason) and this hero's box "Leave if anyone leaves the hunt or dies" is ticked
-   (player_state.party_leave_together, default on): it is paid up to that boundary
-   and goes home; an unticked hero hunts on.
+   mana. `party_member_died` / `party_member_left` (THE PARTY'S ONE RULE,
+   1089-party-rule.sql): another member's party hunt ended (it died / it ended for
+   any other reason) and the party says All come home (its leader's line): this hero
+   is paid up to that boundary and goes home; under The rest hunt on it hunts on.
    `runes_out` (Tyler 2026-11-08, RUNE SUPPLY PER SLOT): a spell's slot set to "Leave the hunt" came to cast
    with none of the runes the player ticked on it left (src/core/hunt/abilities.js runeFor).
    `gold_out` (Tyler, 2026-10-14): an NPC basic supply

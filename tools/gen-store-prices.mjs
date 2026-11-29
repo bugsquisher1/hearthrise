@@ -33,7 +33,11 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1061-store-step-catalogue.generated.sql';
+/* 1081-bench-cut-store-terms-catalogue (lane/bench-cut-assembled, 2026-11-29; 09 4.17): a FORWARD FILE carrying 1061 (STAGED, frozen at the
+   server half's bytes) whole. 1069's hunt-sessions catalogue drops plain_barbed_arrows from hr_hunt_basic_supplies, and §3 VERIFY(a)
+   matches the two, so the cut's terms are written after 1069, never back at 1061 (which replays before it). */
+export const OUT_NAME = '1081-bench-cut-store-terms-catalogue.generated.sql';
+export const CARRIES = '1061-store-step-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* The steps every row's twin is pinned at: the bottom, the Levels the econ lane measured (46, 60, 63, 70), Muster's held band in the
    wage's unit (1 to 180), every power of two the wage's squaring walks past and the step either side, the last step and past it. */
@@ -105,8 +109,9 @@ export function buildSql(r) {
 --                      fraction of a half or more; pinned at ${r.pins.length} prices (every row at ${PIN_STEPS.length} steps, §3).
 -- READERS: 1062-store-step.sql (hr_store_step, the member read, the settle's bill and its gold_out proof, the call series' plan, the
 -- settings view's store list). The client reads only the settings view.
--- ORDER: 1061 in its name, after 1055 (hr_danger_grounds, whose rows §3 matches) and 1058's catalogues (hr_wage, hr_hunt_basic_supplies),
--- before 1062-store-step.sql. Idempotent: the tables are made if missing and their rows rewritten whole, the function restated, so a
+-- ORDER: ${OUT_NAME.slice(0, 4)} in its name. A FORWARD FILE carrying ${CARRIES} whole: after 1055 (hr_danger_grounds, whose rows §3
+-- matches), 1058's catalogues (hr_wage), 1062-store-step.sql and 1069-gear-phase-b-hunt-sessions-catalogue.generated.sql (the
+-- hr_hunt_basic_supplies §3 matches, without the cut's barbed arrows). Idempotent: the tables are made if missing and their rows rewritten whole, the function restated, so a
 -- second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Two catalogue tables, RLS on, no policy, no grant to any client role; one internal function revoked
 -- from every client role. No value moves in this file.

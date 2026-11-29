@@ -14,7 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../src/data/skills.js';
 import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
-import { TREES, ROCKS, FISH_SPOTS, CROPS } from '../../../src/data/gathering.js';
+import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../../src/data/hunts.js';
@@ -60,9 +60,6 @@ export function coverageMap() {
   const skills = Object.entries(SKILLS_DEF).map(([id, s]) => ({ id, name: s.name, cat: s.cat, cap: capOf(id) }));
 
   const nodes = [];
-  for (const [skill, list] of [['woodcutting', TREES], ['mining', ROCKS], ['fishing', FISH_SPOTS]]) {
-    for (const n of list) nodes.push({ kind: 'gather', skill, id: n.id, name: n.name, req: n.req, prod: n.prod });
-  }
   for (const [id, c] of Object.entries(CROPS)) nodes.push({ kind: 'crop', skill: 'farming', id, name: c.name, req: c.req || 1, prod: c.prod, seed: c.seed, hours: c.hours });
 
   const recipes = [];

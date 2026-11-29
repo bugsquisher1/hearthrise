@@ -237,7 +237,7 @@ let RITES = null;
 export function riteOf(id) {
   if (!RITES) {
     RITES = new Map();
-    for (const [skill, rows] of Object.entries(ARTISAN_RECIPES)) for (const r of rows || []) if (r && r.input && !r.output && !RITES.has(r.input)) RITES.set(r.input, { skill, recipe: r, input: r.input, need: r.inputQty || 1 });
+    for (const [skill, rows] of Object.entries(ARTISAN_RECIPES)) for (const r of rows || []) if (r && r.input && !r.output && !RITES.has(r.input)) RITES.set(r.input, { skill, recipe: r, input: r.input, need: 1 });
   }
   return RITES.get(id) || null;
 }

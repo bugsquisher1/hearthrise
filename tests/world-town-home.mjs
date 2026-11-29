@@ -575,7 +575,7 @@ const MUTANTS = [
   ['H', 'the hatch starts the hunt', 'src/world/world-boot.js', [["    hunt: (id) => emit('entrance', { hunt: id }),", "    hunt: (id) => { win.startHunt(id); return emit('entrance', { hunt: id }); },"]]],
   ['S', 'a corner-cutting walk', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
   ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['      const at = steer.step(now);', '      if (steer.restMs(now) >= 3000) steer.walkTo(map.stations.combat || map.start, now, false);\n      const at = steer.step(now);']]],
-  ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'skill') steer.walkTo(pick.tile, now, true);", '']]],
+  ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(pick.tile, now, true);", '']]],   // every station opens a window since the bench cut
   ['S', 'a hunt ends where the hero stood before it', 'src/world/world-boot.js', [['walk = null; lastWalk = null; keys.clear(); forgetPos(G);', 'walk = null; lastWalk = null; keys.clear();']]],
   ['S', 'forgetPos forgets nothing', 'src/world/store.js', [['  delete worldOf(G).pos;', '  void worldOf(G);']]],
   ['K', 'a held key takes one step and stops', 'src/world/steer-local.js', [['const next = legs.shift() || heldStep(fx, fy);', 'const next = legs.shift() || (leg ? null : heldStep(fx, fy));']]],

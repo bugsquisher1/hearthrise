@@ -80,8 +80,6 @@ export function record(j, { hour, hero, action, answer, before, after, wornAfter
     }
   }
   if (action.type === 'work' && action.kind === 'artisan' && j.crafted[action.id]) j.crafted[action.id].times++;
-  /* a tool held through a gathering job of its skill was used by it (items.js toolSkill; the engine's speed boost reads it) */
-  if (action.type === 'work' && action.kind === 'gather') for (const id of Object.keys(before || {})) if (ITEMS[id] && ITEMS[id].toolSkill === action.skill) first(j.used, id, round(hour), hero, action.skill + ' tool');
   /* an inner_flame bench burns its input with no output: the input fell, the skill rose (the journal sees the fall) */
   for (const id of Object.values(wornAfter || {})) if (id) first(j.used, id, round(hour), hero, 'worn');
   if (['buy', 'unlock', 'chest', 'slot', 'land'].includes(action.type) && action.offer && !j.sinks[action.offer]) j.sinks[action.offer] = { first: round(hour), hero };

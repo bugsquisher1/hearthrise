@@ -31,7 +31,8 @@
 //         Start (the Work window's Jobs list, 09-crafting 4.17) and a hunt Enter refused by the cap open one centered popup with the plain words, nothing at the
 //         window's foot, OK closes it; a party's Start names the seat; another refusal stays on the window's line
 //   IP-7  THE ANSWER IS IN VIEW (Tyler 2026-11-01: "it was hard to see"): a refused Shop Buy and a refused job Start,
-//         pressed high in a window that scrolls, say why on screen, and the pressed control stays there, uncovered
+//         pressed in a window that scrolls, say why on screen, and the pressed control stays there, uncovered: the Buy is
+//         pressed at the body's foot, where the answer lands (press-ack.js clearOfAnswer), the Start high in its list
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -161,6 +162,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   /* a tap: its pointerdown holds the scroll region it lands in (window-fit.js), as a finger does; a bare click() left the body to be re-trimmed under the answer */
   const press = (page, q) => page.evaluate((x) => { const b = document.querySelector(x); if (!b || b.disabled) return false; b.scrollIntoView({ block: 'nearest' }); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true; }, q);
   const answered = (page, q) => wait(page, (x) => { const m = document.querySelector(x); return m && m.textContent && !/…$/.test(m.textContent); }, q, 4000);
+  /* IP-7: scroll the body until the control sits at its foot, where the window's answer stands, then press it there */
+  const pressAtFoot = (page, q) => page.evaluate((x) => {
+    const b = document.querySelector(x); if (!b || b.disabled) return false;
+    const body = b.closest('[data-hs-body]');
+    body.scrollTop += b.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - 4);
+    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
+  }, q);
   const JOB_START = '[data-hs-win="skills-trade"] .hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]';
   const openJobs = async (page) => {
     await page.keyboard.press('g');
@@ -345,12 +353,12 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       s.edgeNo = { shop_buy: 'quote_changed' };
       s.rpcNo = { hr_trade_job_start: { ok: false, error: 'work_cap' } };
       await page.keyboard.press('v');
-      const buy = '[data-hs-win="shop"] [data-pane="buy"] [data-hs-act="buy"]:not([disabled])';
-      await wait(page, (q) => document.querySelector(q), buy, 4000);
-      await press(page, buy);
+      const buy = '[data-hs-win="shop"] [data-pane="buy"] [data-hs-act="buy"][data-offer="tool.' + Object.keys(ITEMS)[1] + '"]';
+      await wait(page, (q) => document.querySelector(q + ':not([disabled])'), buy, 4000);
+      if (!(await pressAtFoot(page, buy))) fails.push('IP-7 [' + tag + '] HARNESS: no Buy to press at the foot');
       await answered(page, '.hw-shop > .hh-intent-msg');
       await sleep(50);
-      inViewRule(tag, 'a refused Buy', await readInView(page, 'shop', '.hw-shop > .hh-intent-msg', '[data-pane="buy"] [data-hs-act="buy"]'));
+      inViewRule(tag, 'a refused Buy', await readInView(page, 'shop', '.hw-shop > .hh-intent-msg', buy));
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-buy-' + tag + '.png') });
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="play-cap"]'))) fails.push('IP-7 [' + tag + '] a refused Buy opened the play-cap popup');
       await openJobs(page);

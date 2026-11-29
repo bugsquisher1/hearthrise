@@ -7,14 +7,14 @@
 //     new row with no edit), and every open ground and its tiers are listed
 // C2  every brain rule answers on its own fixture, and an impossible hero gets null (the runner's stall)
 // C3  the journal: a count that rose is "obtained" by the action's label, one that fell is "used", a worn piece
-//     is used "worn", a held tool is used by its gathering job, a refusal is quoted and changes nothing
+//     is used "worn", a refusal is quoted and changes nothing (the held-tool check left with the tools, the bench cut 2026-11-28)
 // C4  the report's verdicts: a door on paper never walked through is "never reached"; a skill whose every try
 //     was refused is a STALL (blocked), quoting the server's word; a bought offer is "bought"
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../src/data/skills.js';
 import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
-import { TREES, ROCKS, FISH_SPOTS, CROPS } from '../../../src/data/gathering.js';
+import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
 import { coverageMap } from './map.mjs';
@@ -31,7 +31,7 @@ export function selftest() {
   const lens = (m) => ({ skills: m.skills.length, grounds: m.grounds.length, recipes: m.recipes.length, nodes: m.nodes.length, items: m.items.length });
   const want = { skills: Object.keys(SKILLS_DEF).length, grounds: Object.keys(OPEN_GROUNDS).length,
     recipes: Object.values(ARTISAN_RECIPES).reduce((s, l) => s + (l || []).filter((r) => r && r.id).length, 0),
-    nodes: TREES.length + ROCKS.length + FISH_SPOTS.length + Object.keys(CROPS).length, items: Object.keys(ITEMS).length };
+    nodes: Object.keys(CROPS).length, items: Object.keys(ITEMS).length };
   check('C1 every list is the data\'s length', JSON.stringify(lens(map)) === JSON.stringify(want), { map: lens(map), data: want });
   check('C1 every open ground is a row with its tiers', Object.keys(OPEN_GROUNDS).every((id) => map.grounds.some((g) => g.id === id && g.tiers.includes('normal'))));
   /* the twin: a map missing one recipe must fail the length check */
@@ -43,10 +43,9 @@ export function selftest() {
     staminaMin: 720, staminaCapMin: 720, hunting: null, activity: null, farm: [], tally: null });
   const firstCrop = map.nodes.find((n) => n.kind === 'crop' && n.req === 1);
   const sellable = map.items.find((i) => i.uses.length && i.uses.every((u) => u === 'vendor trash') && ITEMS[i.id].v > 0);
-  const tool = map.sinks.find((s) => s.verb === 'shop_buy' && s.listed && ITEMS[s.grants[0]] && ITEMS[s.grants[0]].toolSkill);
   const home = map.sinks.filter((s) => s.table === 'property').sort((a, b) => a.gold - b.gold)[0];
-  const r1 = map.recipes.find((r) => r.req === 1 && Object.keys(r.inputs).length === 1 && r.outputs.length);
-  const node1 = map.nodes.find((n) => n.kind === 'gather' && n.req === 1);
+  /* the Great Hearth's first fuel run: the one artisan row the bench cut kept (it makes nothing) */
+  const r1 = map.recipes.find((r) => r.req === 1 && Object.keys(r.inputs).length === 1);
   const fixtures = {
     harvest: (v) => { v.farm = [{ idx: 0, crop: firstCrop.id, ready: true }]; },
     plant: (v) => { v.farm = [{ idx: 0, crop: null }]; v.bag[firstCrop.seed] = 3; },
@@ -57,7 +56,6 @@ export function selftest() {
     craft: (v) => { for (const [id, n] of Object.entries(r1.inputs)) v.bag[id] = n * 10; v.skills[r1.skill] = 1; },
     stock: (v, mem) => { v.gold = 5000; for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id); },
     hunt: () => {},
-    gather: (v) => { v.staminaMin = 10; },
   };
   for (const id of RULE_IDS) {
     const v = base();
@@ -80,15 +78,13 @@ export function selftest() {
 
   // ── C3 the journal ──
   const j = newJournal();
-  const v0 = base(); v0.bag = { shrimp: 10, bronze_axe: 1 };
-  const v1 = base(); v1.bag = { shrimp: 2, cooked_shrimp: 8, bronze_axe: 1 };
-  record(j, { hour: 1, hero: 'A', action: { type: 'work', kind: 'artisan', id: 'cook_shrimp', skill: 'cooking' }, answer: { ok: true }, before: holdingsOf(v0), after: holdingsOf(v1) });
-  check('C3 a rise is obtained by its craft', j.obtained.cooked_shrimp && j.obtained.cooked_shrimp.via[0] === 'made by cooking (cook_shrimp)', j.obtained.cooked_shrimp);
-  check('C3 a fall is used as its input', j.used.shrimp && j.used.shrimp.via[0] === 'cooking input (cook_shrimp)', j.used.shrimp);
-  check('C3 the recipe is crafted', j.crafted.cook_shrimp && j.crafted.cook_shrimp.made.cooked_shrimp === 8);
-  check('C3 (twin) an unchanged count is neither', !j.obtained.bronze_axe && !j.used.bronze_axe);
-  record(j, { hour: 2, hero: 'A', action: { type: 'work', kind: 'gather', id: 'normal_tree', skill: 'woodcutting' }, answer: { ok: true }, before: holdingsOf(v1), after: { ...holdingsOf(v1), normal_log: 30 } });
-  check('C3 a held tool is used by its gathering job', j.used.bronze_axe && j.used.bronze_axe.via.includes('woodcutting tool'), j.used.bronze_axe);
+  const v0 = base(); v0.bag = { bones: 10, oak_plank: 1 };
+  const v1 = base(); v1.bag = { bones: 2, oak_plank: 1, rat_tail: 8 };
+  record(j, { hour: 1, hero: 'A', action: { type: 'hunt', ground: 'mill_cellar' }, answer: { ok: true }, before: holdingsOf(v0), after: { ...holdingsOf(v0), rat_tail: 8 } });
+  check('C3 a rise is obtained by its action', j.obtained.rat_tail && j.obtained.rat_tail.via[0] === 'drop on mill_cellar', j.obtained.rat_tail);
+  record(j, { hour: 2, hero: 'A', action: { type: 'work', kind: 'artisan', id: r1.id, skill: r1.skill }, answer: { ok: true }, before: { ...holdingsOf(v0), rat_tail: 8 }, after: holdingsOf(v1) });
+  check('C3 a fall is used as its input', j.used.bones && j.used.bones.via[0] === r1.skill + ' input (' + r1.id + ')', j.used.bones);
+  check('C3 (twin) an unchanged count is neither', !j.obtained.oak_plank && !j.used.oak_plank);
   const before = holdingsOf(v1);
   record(j, { hour: 3, hero: 'A', action: { type: 'buy', offer: 'supply.x', key: 'buy:supply.x' }, answer: { ok: false, error: 'not_listed', body: { ok: false, error: 'not_listed' } }, before, after: { ...before, junk: 5 } });
   check('C3 a refusal is quoted', j.refusals.some((r) => r.error === 'not_listed' && r.action === 'buy buy:supply.x'), j.refusals);
@@ -98,15 +94,16 @@ export function selftest() {
 
   // ── C4 the report's verdicts ──
   const run = { journal: j, crew: [{ name: 'A', way: 'tank', uid: 'x' }], gameHours: 4, wallMs: 1 };
-  j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: { cooking: 5, woodcutting: 3 }, gold: 1, staminaMin: 1 });
-  j.refusals.push({ hour: 4, hero: 'A', action: 'work work:shrimp_s', error: 'unknown_activity' });
+  j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: {}, gold: 1, staminaMin: 1 });
+  j.refusals.push({ hour: 4, hero: 'A', action: 'work work:' + r1.id, error: 'unknown_activity' });
   const R = verdicts({ map, run, kills: {} });
   const doored = R.items.find((i) => i.paperDoor && !j.obtained[i.id] && !j.used[i.id]);
   check('C4 a door on paper never walked through is "never reached"', doored && doored.status === 'never reached', doored);
-  check('C4 a made item is reached', R.items.find((i) => i.id === 'cooked_shrimp').status !== 'never reached');
-  const blocked = R.stalls.find((s) => s.kind === 'blocked' && s.skill === 'fishing');
+  check('C4 a dropped item is reached', R.items.find((i) => i.id === 'rat_tail').status !== 'never reached');
+  const blocked = R.stalls.find((s) => s.kind === 'blocked' && s.skill === r1.skill);
   check('C4 a skill whose every try was refused is a stall, with the server\'s word', blocked && /unknown_activity/.test(blocked.why), R.stalls);
-  check('C4 (twin) a trained skill is no blocked stall', !R.stalls.some((s) => s.kind === 'blocked' && s.skill === 'cooking'));
+  j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: { [r1.skill]: 5 }, gold: 1, staminaMin: 1 });
+  check('C4 (twin) a trained skill is no blocked stall', !verdicts({ map, run, kills: {} }).stalls.some((s) => s.kind === 'blocked' && s.skill === r1.skill));
 
   return fails;
 }

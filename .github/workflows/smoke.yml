@@ -7849,7 +7849,7 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # tests/alpha-windows-work.mjs plain, then --mutate shard 1 of 1: 47 mutants, 5.3 min booked (see in-page-10).
-      - name: Alpha windows — Gathering and crafting, shard 1 of 1 (play.html)
+      - name: Alpha windows — Work window, shard 1 of 1 (play.html)
         if: ${{ !cancelled() }}
         run: |
           node tests/alpha-windows-work.mjs

@@ -5,7 +5,6 @@
 // Bronze Pickaxe (mining tool)" (Tyler 10-18: "and 1 more" hid that the unlock
 // was a tool, not a weapon). Everything is derived from the item's own row in
 // src/data/items.js, so a new item is labelled the day it is added:
-//   tool       its toolSkill:              "woodcutting tool"
 //   ammo       the last word of its name and the weapon that shoots it
 //                                          "arrows for bows", "bolts for crossbows"
 //   weapon     its weapon family:          "sword", "bow", "wand", "staff" (a magic
@@ -37,7 +36,6 @@ const NODE_WORD = Object.freeze({ woodcutting: 'tree to chop', mining: 'rock to 
 export function itemUse(id) {
   const it = ITEMS[id];
   if (!it) return '';
-  if (it.type === 'tool' && it.toolSkill) return it.toolSkill + ' tool';
   if (it.type === 'ammo' || it.slot === 'ammo') {
     const noun = String(it.n || '').trim().split(/\s+/).pop().toLowerCase();
     return AMMO_FOR[noun] ? noun + ' for ' + AMMO_FOR[noun] : 'ammo';

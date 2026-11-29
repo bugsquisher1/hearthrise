@@ -584,7 +584,10 @@ async function checks(overrides, shots, opts) {
           if (!hearth || !hearth.on || !/^Fueling the Great Hearth with Bones · 5 left/.test(hearth.text) || hearth.off) fails.push('AW-22 the hearth line reads ' + JSON.stringify(hearth));
           if (shots) await shot(page, 'work-1440x900-hearth');
           /* WATCHED TOWN WORK IS READ AGAIN (town-poll.js watchTown): with the Work window open and a run of fuel on, one settle in townPollMs */
+          /* fuel for longer than the watch, so the spent-run settle (settleSpentBench) cannot be the read this counts */
           s.env.state.active_since = s.env.state.accrued_to = s.clock();
+          s.env.inventory = Object.assign({}, s.env.inventory, { bones: 5000 });
+          await pushEnvelope(page, s);
           const hellos = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length;
           await page.waitForTimeout(18500);
           const more = s.calls.filter((c) => c.name === 'hr-accrue' && !c.body.verb).length - hellos;

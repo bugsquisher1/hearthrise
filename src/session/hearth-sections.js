@@ -26,7 +26,7 @@ const FLAME = 'inner_flame';
 const FUELS = new Map();
 for (const r of ARTISAN_RECIPES[FLAME] || []) {
   if (!r || r.output || typeof r.input !== 'string' || typeof r.id !== 'string') continue;
-  FUELS.set(r.id, Object.freeze({ id: r.id, item: r.input, need: Math.max(1, Number(r.inputQty) || 1), ms: Number(r.ms) || 0, req: Math.max(1, Number(r.req) || 1), xp: Number(r.xp) || 0 }));
+  FUELS.set(r.id, Object.freeze({ id: r.id, item: r.input, need: 1, ms: Number(r.ms) || 0, req: Math.max(1, Number(r.req) || 1), xp: Number(r.xp) || 0 }));
 }
 
 /** A fuel row by its recipe id, or null. */

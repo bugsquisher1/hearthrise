@@ -33,7 +33,7 @@ import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verd
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = ['src/app/new-version.js', 'src/app/boot.js', 'src/build-info.js', 'src/session/server.js',
-  'src/session/intent-ledger.js', 'src/net/supabase-bootstrap.js', 'src/net/auth-lock.js'];
+  'src/session/intent-ledger.js', 'src/net/supabase-bootstrap.js', 'src/net/auth-lock.js', 'src/session/refusal.js'];   // refusal.js: server.js reads JOB_OPEN_CODE (the bench cut's jobs)
 let seq = 0;
 
 async function load(base) {

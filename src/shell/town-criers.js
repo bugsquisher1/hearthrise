@@ -32,7 +32,6 @@ export function crierTarget(crier, line, fact) {
   const opens = st && st.opens;
   if (!opens) return null;
   const tab = line.tab || (line.tabOf && fact && typeof fact === 'object' ? fact[line.tabOf] || null : null);
-  if (opens.open === 'skill') return { win: 'skills-trade', tab: opens.skill, find: null };
   return opens.open === 'window' ? { win: opens.window, tab, find: null } : null;
 }
 

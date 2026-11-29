@@ -13,13 +13,14 @@
 //   2  plant         an empty plot and a seed this hero's Farming can grow
 //   3  wear          a better piece for a slot, that this hero's way of fighting wears and its Level allows
 //   4  sell          loot the hero has no use for (trash, worse gear, a pile past what its crafts need)
-//   5  buy           a listed Shop row that opens something (a tool for a skill, gear for an empty slot)
+//   5  buy           a listed Shop row that opens something (gear for an empty slot, a seed for an empty plot)
 //   6  build         a house tier, a room rung, a plot or a chest the purse and the bag can pay
-//   7  craft         back in town with stock for a bench (a visit's budget at most): the least-trained
-//                    artisan skill's best recipe, so loot becomes what another skill uses
+//   7  craft         back in town with fuel in the bag (a visit's budget at most): a run into the Great Hearth
+//                    (the one artisan row the bench cut kept, src/data/recipes.js)
 //   8  hunt          stamina left: the game's own advice for this Level (src/shell/hunt-list.js), a ground
 //                    in band not yet visited first, a harder tier once Normal is held twice
-//   9  gather        no hunt (stamina out): the least-trained gathering skill's best node, until rested
+//   (the bench cut, 2026-11-28, took the nodes and the tools: the 'stock' and 'gather' rules left with them;
+//    town work is a company's jobs now, which this brain does not yet ask)
 //   -  nothing       the runner logs a STALL with the hero's state and lets half an hour pass
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../src/data/items.js';
@@ -156,11 +157,10 @@ const RULES = [
       const item = s.grants && s.grants[0];
       const it = item && ITEMS[item];
       if (!it || owned(v, item) > 0 || Object.values(v.worn).includes(item)) continue;
-      const tool = it.type === 'tool' && it.toolSkill;
       const seed = !!it.seed;
       const gear = it.slot && wornByRole(item, role) && (Number(it.reqLv) || 0) <= v.level && !v.worn[it.slot === 'ring' ? 'ring1' : it.slot];
-      if (tool || gear || (seed && (map.cropOfSeed.get(item) || {}).req <= (v.skills.farming || 1) && v.farm.some((p) => !p.crop))) {
-        return { type: 'buy', offer: s.id, qty: 1, key: 'buy:' + s.id, why: tool ? 'a ' + it.n + ' for ' + it.toolSkill : gear ? 'nothing on ' + it.slot + ' yet' : 'a seed for an empty plot' };
+      if (gear || (seed && (map.cropOfSeed.get(item) || {}).req <= (v.skills.farming || 1) && v.farm.some((p) => !p.crop))) {
+        return { type: 'buy', offer: s.id, qty: 1, key: 'buy:' + s.id, why: gear ? 'nothing on ' + it.slot + ' yet' : 'a seed for an empty plot' };
       }
     }
     return null;
@@ -213,46 +213,11 @@ const RULES = [
       why: 'back in town, the bag holds ' + batches + ' batches for ' + r.name };
   } },
 
-  { id: 'stock', pick: ({ v, map, mem }) => {
-    if (v.hunting || mem.focus === 'party' || (mem.focus !== 'crafter' && mem.visitMin >= PACE.visitMin)) return null;
-    const lv = (s) => v.skills[s] || 1;
-    /* a wanted build (the next house tier, the next chest) waits on something a node this hero can work makes: go and get it */
-    const want = wantedItems(v, map, mem);
-    if (mem.focus !== 'crafter' && v.gold < want.gold + PACE.keepGold) return null;
-    for (const [id, need] of want) {
-      const short = need - owned(v, id);
-      if (short <= 0) continue;
-      const n = map.nodes.find((x) => x.kind === 'gather' && x.prod === id && x.req <= lv(x.skill) && !tried(mem, 'work:' + x.id));
-      if (!n) continue;
-      const budget = mem.focus === 'crafter' ? PACE.workStretchMin : PACE.visitMin - mem.visitMin;
-      return { type: 'work', kind: 'gather', id: n.id, skill: n.skill, minutes: Math.max(10, Math.min(budget, PACE.workStretchMin)), key: 'work:' + n.id,
-        why: short + ' ' + id + ' short for a wanted build' };
-    }
-    return null;
-  } },
-
   { id: 'hunt', pick: ({ v, map, mem }) => {
     if (v.hunting || v.staminaMin < PACE.minStaminaToHuntMin || mem.focus !== 'combat') return null;
     return pickGround({ levels: [v.level], size: 1, map, mem, staminaMin: v.staminaMin });
   } },
 
-  { id: 'gather', pick: ({ v, map, mem }) => {
-    if (v.hunting || mem.focus === 'party') return null;
-    const lv = (s) => v.skills[s] || 1;
-    /* a bench skill still at 1 whose first recipe waits on something a node makes (Runecrafting on essence): feed it first */
-    for (const r of map.recipes.filter((x) => x.req === 1 && lv(x.skill) === 1).sort((a, b) => (a.skill < b.skill ? -1 : 1))) {
-      const n = map.nodes.find((x) => x.kind === 'gather' && x.req <= lv(x.skill) && r.inputs[x.prod] && owned(v, x.prod) < r.inputs[x.prod] * PACE.minBatches && !tried(mem, 'work:' + x.id));
-      if (n) return { type: 'work', kind: 'gather', id: n.id, skill: n.skill, minutes: PACE.workStretchMin, key: 'work:' + n.id, why: r.skill + ' is untrained and its first recipe (' + r.name + ') needs ' + n.prod };
-    }
-    /* the least-trained gathering skill, its best node (a hunt was not possible, or the stamina is out) */
-    const nodes = map.nodes.filter((n) => n.kind === 'gather' && n.req <= lv(n.skill) && !tried(mem, 'work:' + n.id));
-    nodes.sort((a, b) => lv(a.skill) - lv(b.skill) || b.req - a.req);
-    if (!nodes.length) return null;
-    const n = nodes[0];
-    const minutes = v.staminaMin < PACE.minStaminaToHuntMin ? Math.max(PACE.workStretchMin, v.staminaCapMin - v.staminaMin) : PACE.workStretchMin;
-    return { type: 'work', kind: 'gather', id: n.id, skill: n.skill, minutes: Math.min(minutes, 240), key: 'work:' + n.id,
-      why: (v.staminaMin < PACE.minStaminaToHuntMin ? 'stamina is low; ' : '') + n.skill + ' is the least trained gathering skill' };
-  } },
 ];
 
 /**

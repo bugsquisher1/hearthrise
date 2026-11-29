@@ -18,9 +18,11 @@
 //        the town >= 545 (>= 1.25 x 240 bodies' worst case, rounded up by the plan)
 //   ST-5 the chain: every fallback names a station and none loops; every station's
 //        props are placed on the map
-//   ST-6 activity → station: every gathering node, every artisan skill, training,
-//        every hunt and arrival resolves to a station of the right kind and skill;
-//        a hunt with a way in from town leaves from beside it
+//   ST-6 activity → station: the Great Hearth fuel run, training, every hunt and
+//        arrival resolve to a station of the right kind and skill; a cut trade or a
+//        gathering pointer stands on the square, and no station or host names a skill
+//        that is gone (the bench cut, 09-crafting 4.17); a hunt with a way in from
+//        town leaves from beside it
 //   ST-7 taps: every opened window is a shell window, every opened skill a skill
 //   ST-9 one town to walk (Tyler 2026-10-26: "some areas we can't walk between"): every open tile is
 //        reachable from the gatehouse arrival (each pocket that is not is listed with its size), and every
@@ -137,12 +139,13 @@ function check(S, editRow = null) {
     ok('ST-6', !!st && (kind === null || st.kind === kind) && (skill === undefined || st.skill === skill), JSON.stringify(a) + ' stands at ' + id + ', not a ' + kind + ' station' + (skill ? ' of ' + skill : ''));
     return st;
   };
-  const G = M.gathering;
-  for (const [skill, nodes] of [['woodcutting', G.TREES], ['mining', G.ROCKS], ['fishing', G.FISH_SPOTS], ['farming', Object.keys(G.CROPS).map((id) => ({ id }))]]) {
-    for (const n of nodes) want({ kind: 'gather', skill, node: n.id }, 'gather', skill);
-  }
-  for (const [id, def] of Object.entries(M.skills.SKILLS_DEF)) if (def.cat === 'artisan') want({ kind: 'artisan', skill: id }, 'artisan', id);
+  /* THE BENCH CUT (09-crafting 4.17): a trade is a job with no body at a station, so the one town run is the Great Hearth's fuel run;
+     a gathering pointer (none can be set) and a cut trade stand on the square, and no station names a skill that is gone */
   want({ kind: 'artisan', skill: 'inner_flame' }, 'artisan', 'inner_flame');
+  for (const crop of Object.keys(M.gathering.CROPS)) want({ kind: 'gather', skill: 'farming', node: crop }, 'idle');
+  for (const skill of ['smithing', 'crafting', 'cooking', 'runecrafting', 'woodcutting', 'mining', 'fishing']) want({ kind: 'artisan', skill }, 'idle');
+  for (const s of S.STATIONS) ok('ST-6', s.skill === null || !!M.skills.SKILLS_DEF[s.skill], s.id + ' names ' + s.skill + ', which is no skill');
+  for (const skill of Object.keys(S.ACTIVITY_STATIONS.artisan || {})) ok('ST-6', !!M.skills.SKILLS_DEF[skill], 'ACTIVITY_STATIONS hosts ' + skill + ', which is no skill');
   want({ kind: 'training' }, 'training');
   want({ kind: 'arrival' }, 'arrival');
   want({ kind: 'idle' }, 'idle');
@@ -255,7 +258,7 @@ function check(S, editRow = null) {
   /* ST-11 a cook works AT A COOK FIRE (playtest 2026-10-29 #13: the first cook stood at the bread oven's foot on the
      yard's path): the kitchen's first stands, one per hero of an account (the server hands out the lowest free), each
      touch a spit fire's or a cauldron's footprint */
-  const kitchen = S.STATION_BY_ID[S.ACTIVITY_STATIONS.artisan.cooking];
+  const kitchen = S.STATION_BY_ID.tavern_kitchen;
   const fires = map.objects.filter((o) => COOK_FIRES.includes(o.id));
   ok('ST-11', !!kitchen && fires.length > 0, 'no cook fire (' + COOK_FIRES.join(', ') + ') on the town map');
   if (kitchen) {
@@ -311,7 +314,9 @@ if (process.argv.includes('--selftest')) {
     ['ST-4', 'the gatehouse below the plan', (c) => { by(c, 'gatehouse').stands.length = 30; }],
     ['ST-4', 'Hearth Square below 130', (c) => { by(c, 'hearth_square').stands.length = 40; }],
     ['ST-5', 'a fallback loop', (c) => { by(c, 'square_benches').fallback = 'hearth'; }],
-    ['ST-6', 'cooking stands at the forge', (c) => { c.stationFor = (a) => (a && a.skill === 'cooking' ? 'smithy_forges' : M.stations.stationFor(a)); }],
+    ['ST-6', 'the Great Hearth fuel run stands at the forge', (c) => { c.stationFor = (a) => (a && a.skill === 'inner_flame' ? 'smithy_forges' : M.stations.stationFor(a)); }],
+    ['ST-6', 'a cut trade hosted again (cooking at the kitchen)', (c) => { c.stationFor = (a) => (a && a.skill === 'cooking' ? 'tavern_kitchen' : M.stations.stationFor(a)); }],
+    ['ST-6', 'a station names a cut skill', (c) => { c.STATIONS[c.STATIONS.findIndex((s) => s.id === 'mine')] = Object.assign({}, by(c, 'mine'), { skill: 'mining' }); }],
     ['ST-6', 'the sewer leaves from the gatehouse', (c) => { c.stationFor = (a) => (a && a.kind === 'hunt' ? 'gatehouse' : M.stations.stationFor(a)); }],
     ['ST-7', 'a tap opening a window that does not exist', (c) => { c.SITE_OPENS[Object.keys(c.SITE_OPENS)[0]] = { open: 'window', window: 'no_such_window' }; }],
     ['ST-1', 'a stand right behind a tree', (c) => { by(c, 'westwood').stands[0] = behindTree(); }],

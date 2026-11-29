@@ -99,7 +99,7 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * share;
   /** @type {Record<string, any>} */
   const dial = { id: 'danger', step: s, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each, aimPm: 1000, lvPm: 1000,
-    xpPm: 1000, coinPm: share * depthRatio(ground, s, COIN_STEP) * PAY.coinPm };
+    xpPm: 1000, coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };
   /* a ground with its own coin level (coinLevelOf) pays that over PAY.coinPm; every other ground's dial is untouched to the bit */
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
@@ -154,6 +154,18 @@ const refOf = (ground) => { const row = groundRow(ground); return row ? stepOn(g
    pays the step's length back too, so an hour a step deeper pays payStepCoin more: one coin ratio a step, per hour, across grounds (the
    wage) and inside one. At the reference step it is 1: the reference hour is unchanged. One multiplication, exactly rounded everywhere. */
 const COIN_STEP = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
+/* UNDER THE REFERENCE, COIN FALLS AS A HELD DEPTH'S PAY (the designer, lane/a29-econ 2026-11-29; 12-targets C-6, C-7; the audit's R-05). One
+   coin ratio a step at and over the reference (the wage's), and under it an hour's coin falls PAY.coinBelow a step, never past PAY.coinFloor:
+   the one-sided shape of POWER.weightGearBelowPm. MEASURED (held-four.mjs, the mixed four from its held start against each style alone from
+   the floor): a lone hero kills as many a head as a four's seat (the Thicket 122 to 124 an hour) and fights no support seat, so at the
+   wage's 0.4% a step its coin read 0.85 to 1.10 of the four's head while its Level XP read 0.5. The four's edge is its depth, and gold now
+   pays it. Over the reference nothing moves: the reference hour, the wage anchor and the server's coin ceiling a kill are unchanged. */
+const COIN_BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep) - 1;
+/** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, coinBelow under it (floored at coinFloor). */
+export function coinDepthRatio(ground, step) {
+  const g = Math.trunc(gapOf(ground, step));
+  return g >= 0 ? powStep(1 + COIN_STEP, g) : Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
+}
 /* THE LOOT RATIO A PULL (lane/foundations-block, 04 section 7 payStepLoot, 26 rank 6 "loot follows depth"): the same hour-neutral shape as
    COIN_STEP, so an hour a step deeper drops PAY.payStepLoot more of the kill's own table. */
 const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;

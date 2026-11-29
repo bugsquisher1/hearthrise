@@ -447,13 +447,21 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe (the skill cell, --skill-delta; candidate skill-weight-off pairs the weight away)'),
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four 10 skill under its line, paired against the tree and against skill-weight-off)' }),
   L('danger.loot-step', 'monster-rewards', 'global', 'Loot follows depth', {
-    at: [at(DZ, 'payStepLoot: 0.004 });')],
+    at: [at(DZ, 'payStepLoot: 0.004, coinBelow')],
     def: 'on the scale a kill\'s own table rolls each row at its chance x dropPm / 1000 (a certainty untouched, never past one roll a kill): the pull\'s share over the reference pull\'s x (1 + LOOT_STEP)^gap, LOOT_STEP = (1 + payStepLoot)(1 + powerStep) - 1, PAY.floor under the reference, held at PAY.gapMax; so at the reference the table is as written and an hour a step deeper drops payStepLoot more (04 section 7 payStepLoot)',
     range: '0.2% to 0.5% (04 section 11, the coin\'s range: loot is sold for gold). STATED 0.4%, the coin\'s',
     touches: 'loot an hour by depth, so the wage\'s income and the stances\' gold against each other; the server\'s item bound (one roll a row a kill) holds by construction', out: GOLD, f: ['E10', 'P22'],
     tests: [['tests/hunt-core/danger.mjs', 'loot: 1000 at the reference, an hour a step deeper payStepLoot more, the floor under, the kill\'s rolls read it']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by the V1 probe (candidate loot-depth-off pairs it away)'),
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four on three stances, paired against loot-depth-off)' }),
+  L('danger.coin-below', 'monster-rewards', 'global', 'Coin under the reference depth', {
+    at: [at(DZ, 'coinBelow: 0.012, coinFloor: 0.4 });')],
+    def: 'one-sided: under a ground\'s reference step a kill\'s coin ratio is (1 + coinBelow)(1 + powerStep) a step, floored at coinFloor of the reference hour (src/core/hunt/danger.js coinDepthRatio); at and over it the wage\'s one coin ratio (COIN_STEP)',
+    range: 'coinBelow over the wage\'s payStepCoin (else it is the old rule) and coinFloor under PAY.floor. 12-targets C-6 and C-7: the same heroes alone earn 0.5 to 0.8 of a four\'s head in gold, kept 0.4 to 0.85; C-5: Careful 0.55 to 0.70 of Steady',
+    touches: 'a lone hero\'s gold and a Careful company\'s gold (both hold under the reference); nothing at or over the reference, so the wage anchor and the server\'s coin ceiling a kill only fall', out: GOLD, f: ['E10'],
+    tests: [['tests/party-pay.mjs', 'PP-1 gold alone / the four\'s head, PP-3 the rule'], ['tests/hunt-core/danger.mjs', 'floor: far under the reference coin pays coinFloor']], testReads: ['PAY'],
+    perturb: NP('not-in-runs', 'played by tests/party-pay.mjs on the held-four reader'),
+    ev: 'MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)' }),
   L('bands.absolute', 'monster-rewards', 'global', 'A ground\'s band in absolute steps', {
     at: [at('src/data/bands.js', 'export const BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });')],
     def: 'a ground\'s band is the rating (04 section 1: L + wGear x (gear - L) + wSkill x (skillLevel - L), the power step\'s own weights) of three companies: a fresh four freshTiersBack tiers under the base at the entry Level (depth 1), the reference at refLevel (the pay anchor), a strong four topTiersAhead tiers over it at the top Level (depth 20); depths are cut evenly in absolute steps; floorStep / refStep / topStep are the measured bridge to the ground\'s own steps (src/core/bands.js)',

@@ -121,7 +121,7 @@ export const START_SKILL_XP = Object.freeze({});
    store's rune its default slot names (src/data/rule-subjects.js). The Air Rune
    it carried is gone with the old rune ladder. */
 /* THE STARTER BAR (Tyler 2026-10-21, designer-confirmed): the game never picks a food or
-   drink, so a NEW hero's bar names its items. Slot 1 eats the kit's own 20 Cooked Shrimp;
+   drink, so a NEW hero's bar names its items. Slot 1 eats the kit's own 60 Cooked Shrimp;
    once they are gone slot 2 buys Salted Shrimp from the store; slot 3 buys Thin Turnip
    Juice. The fallback is the slot ORDER, which the player can see and change. The engine
    (src/core/hunt/conditions.js heroSlots) and the server (hr_hunt_settings_view,
@@ -149,8 +149,11 @@ export const ACCOUNT_KIT = Object.freeze({
   shrimp: 10,
 });
 
+/* 60 COOKED SHRIMP (the designer, lane/a29-econ 2026-11-29; the audit's R-11, "starting food gone in 4 to 30 minutes"): 20 fed a lone
+   new hero about 30 minutes and a four's tank about 4, so the store took over before the first Level 5. 60 is about the lone hero's first
+   hour and a half (the Cellar and its first Thicket Level), worth about 360 gold at the store's Salted Shrimp: a slot's kit, paid once. */
 export const HERO_KIT = Object.freeze({
-  cooked_shrimp: 20,
+  cooked_shrimp: 60,
   bronze_arrows: 50,
   coarse_whetstone: 10,
 });

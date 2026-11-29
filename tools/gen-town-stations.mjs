@@ -42,9 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Havora's first stands, APPLIED 10-26; 2027-01-30: the work yards, quarry, Westwood and farm laid out organically,
    lane/b-havora-polish, APPLIED 10-26; 2027-01-31: the Hearth's fuel stands host Inner Flame, which replaced Prayer,
    lane/b-inner-flame, APPLIED 10-27; 2027-02-09: the kitchen's stands at its cook fires first, lane/a-first-hour-leftovers;
-   2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1080-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
+   2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1083-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
    STAGED: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept). */
-export const OUT_FILE = '1080-bench-cut-town-stations.generated.sql';
+export const OUT_FILE = '1083-bench-cut-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);

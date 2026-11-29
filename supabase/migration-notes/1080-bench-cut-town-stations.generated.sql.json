@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (lane/bench-cut-assembled, backend-architect, 2026-11-28; 09-crafting.md 4.17, 4.18). The town's station hosts without the bench cut's trades: no gathering node, no trade skill (smithing, crafting, cooking, runecrafting, woodcutting, mining, fishing, farming) stands a hero anywhere; the Great Hearth's fuel run (artisan inner_flame), training and every hunt keep their stations. Stations and stands are unchanged (every prop and tap stays), so no body is released. No value moves, no function body changes (hr_town_station_for is restated byte-identical by its generator). ORDER: 1080 in its name, after 1079 (which idles every gather and bench pointer). EDGE: none."
-}

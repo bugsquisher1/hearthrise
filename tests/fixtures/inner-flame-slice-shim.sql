@@ -1,7 +1,7 @@
 -- tests/fixtures/inner-flame-slice-shim.sql — NOT A MIGRATION.
 --
--- A chain CUT BEFORE 2027-01-31 (the 2026-08 slice of tests/activity-intent.mjs,
--- the replay up to its own file in tests/skills-from-storage.mjs) runs TODAY's
+-- A chain CUT BEFORE 2027-01-31 (the 2026-08 slice of tests/activity-intent.mjs)
+-- runs TODAY's
 -- hr-accrue modules and client against an older catalogue. Since Inner Flame
 -- replaced Prayer (2027-01-31-inner-flame.sql §1) the engine credits 'inner_flame',
 -- the client reads that key from the envelope, and the Great Hearth's bench rows are

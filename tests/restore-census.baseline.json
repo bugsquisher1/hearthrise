@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-11-28",
+ "generated": "2026-11-29",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1190,7 +1190,7 @@
   },
   "hr_activities": {
    "class": "seeded",
-   "replay": 369,
+   "replay": 182,
    "note": "Generated from src/data/*.js by tools/gen-catalogues.mjs; content guarded by --check as a smoke preflight. 344 rows on 2026-08-15, 508 now. Rebuilt from repo, never restored."
   },
   "hr_bans": {
@@ -1460,7 +1460,7 @@
   },
   "hr_feast_foods": {
    "class": "seeded",
-   "replay": 31,
+   "replay": 9,
    "note": "Hand-seeded by 2026-08-27-clan-economy-sinks.sql: which foods a clan feast accepts and what each contributes. It prices a clan-wide sink, so a rebuild with a different set changes what a feast costs a clan. Content drift is separately guarded by tests/clan-feast-catalogue-drift.mjs. Rebuilt from repo, never restored."
   },
   "hr_feature_switches": {
@@ -1637,7 +1637,7 @@
   },
   "hr_hearthfind_sources": {
    "class": "seeded",
-   "replay": 12,
+   "replay": 3,
    "note": "CATALOGUE (seeded). Which activity channels can roll each Hearthfind find (12 rows) from 2026-09-08-hearthfind-catalogue.generated.sql. Repo-authored; a restore rebuilds it."
   },
   "hr_hearthrise_lit": {
@@ -1662,7 +1662,7 @@
   },
   "hr_hunt_action_ids": {
    "class": "seeded",
-   "replay": 46,
+   "replay": 35,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the consume and attack_with_item ids a slot may name (condition-metrics.js CONSUME_KINDS, consumables.js own rows, supplies.js ammo). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_after_choices": {
@@ -1677,7 +1677,7 @@
   },
   "hr_hunt_basic_supplies": {
    "class": "seeded",
-   "replay": 49,
+   "replay": 48,
    "note": "Generated catalogue (2026-10-22-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check): the store's per-use supplies (src/data/supply-basics.js). Rebuilt from repo, never restored."
   },
   "hr_hunt_condition_limits": {
@@ -1784,7 +1784,7 @@
   },
   "hr_hunt_supplies": {
    "class": "seeded",
-   "replay": 80,
+   "replay": 60,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the 52 supplies a hunt bag may hold (kind, essential flag, heal amount, combat buff type), from src/data/supplies.js. hr_hunt_enter / hr_hunt_restock refuse anything else; an EMPTY rebuild would refuse every bag (fail closed). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_target_modes": {
@@ -1799,7 +1799,7 @@
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 728,
+   "replay": 644,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -1839,22 +1839,22 @@
   },
   "hr_item_buffs": {
    "class": "seeded",
-   "replay": 27,
-   "note": "Generated catalogue (2026-09-13-item-buffs-catalogue.generated.sql, tools/gen-catalogues.mjs --check) holding item_id -> {type, magnitude, duration_ms} for every consumable buff food in src/data/items.js. It is the PRICE LIST hr_apply's buff_apply block resolves a buff from under the character lock, so it is an ALLOWLIST: a rebuild with a smaller set refuses real foods as bad_buff_item, and one with different numbers pays a buff nobody authored. Holds nothing per player (player_state.buffs does) and is rebuilt from the repo, never restored."
+   "replay": 9,
+   "note": "Generated catalogue (2026-09-13-item-buffs-catalogue.generated.sql, its forward file now 1082-bench-cut-item-buffs-catalogue.generated.sql; tools/gen-catalogues.mjs --check) holding item_id -> {type, magnitude, duration_ms} for every consumable buff food in src/data/items.js. It is the PRICE LIST hr_apply's buff_apply block resolves a buff from under the character lock, so it is an ALLOWLIST: a rebuild with a smaller set refuses real foods as bad_buff_item, and one with different numbers pays a buff nobody authored. Holds nothing per player (player_state.buffs does) and is rebuilt from the repo, never restored."
   },
   "hr_item_levels": {
    "class": "seeded",
-   "replay": 395,
+   "replay": 380,
    "note": "Generated catalogue (1063-flame-temper-catalogue.generated.sql, tools/gen-flame-temper.mjs from src/data/items.js): each gear row's item Level (a scale drop's iL, else its Level requirement), which prices Temper and imbuement fees and seats Temper. Empty, every piece reads as no piece (no_piece); rebuilt from repo, never restored."
   },
   "hr_item_slots": {
    "class": "seeded",
-   "replay": 465,
+   "replay": 436,
    "note": "Generated catalogue — which items may occupy which equipment slot. 222 rows on 2026-08-15, 275 now. Rebuilt from repo, never restored."
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 771,
+   "replay": 687,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2114,7 +2114,7 @@
   },
   "hr_skills": {
    "class": "seeded",
-   "replay": 13,
+   "replay": 5,
    "note": "Generated catalogue — the skill list every XP write is validated against. 15 rows on 2026-08-15, 17 now. Rebuilt from repo, never restored."
   },
   "hr_stamina_refill_rule": {
@@ -2160,12 +2160,12 @@
   "hr_store_grounds": {
    "class": "seeded",
    "replay": 16,
-   "note": "Generated catalogue (1061-store-step-catalogue.generated.sql, tools/gen-store-prices.mjs from src/data/danger.js DANGER_GROUNDS): each Danger scale ground's reference depth in the wage's unit (its gearLevel). Empty, hr_store_step prices a scale hunt's store at the hero's Level instead of its depth (never a refusal, no gold minted). Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1081-bench-cut-store-terms-catalogue.generated.sql, carrying 1061-store-step-catalogue whole; tools/gen-store-prices.mjs from src/data/danger.js DANGER_GROUNDS): each Danger scale ground's reference depth in the wage's unit (its gearLevel). Empty, hr_store_step prices a scale hunt's store at the hero's Level instead of its depth (never a refusal, no gold minted). Rebuilt from repo, never restored."
   },
   "hr_store_terms": {
    "class": "seeded",
-   "replay": 49,
-   "note": "Generated catalogue (1061-store-step-catalogue.generated.sql, tools/gen-store-prices.mjs from src/data/supply-basics.js STORE_TERMS): a store use's price terms, one row per hr_hunt_basic_supplies row. Empty, hr_store_price answers null and every store use is refused not_for_sale (a hunt on store supplies ends on its empty line): nothing is sold, no gold moves. Rebuilt from repo, never restored."
+   "replay": 48,
+   "note": "Generated catalogue (1081-bench-cut-store-terms-catalogue.generated.sql, carrying 1061-store-step-catalogue whole; tools/gen-store-prices.mjs from src/data/supply-basics.js STORE_TERMS): a store use's price terms, one row per hr_hunt_basic_supplies row. Empty, hr_store_price answers null and every store use is refused not_for_sale (a hunt on store supplies ends on its empty line): nothing is sold, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_disciplines": {
    "class": "seeded",
@@ -2364,7 +2364,7 @@
   },
   "hr_town_station_hosts": {
    "class": "seeded",
-   "replay": 13,
+   "replay": 3,
    "note": "Generated catalogue (tools/gen-town-stations.mjs; today 2027-01-30-havora-yards.generated.sql, Havora 192x116): which activity stands at which station ((kind, skill|*, id|*) -> station), read by hr_town_station_for. Rebuilt from repo, never restored."
   },
   "hr_town_stations": {

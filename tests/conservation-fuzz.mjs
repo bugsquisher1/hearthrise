@@ -431,10 +431,11 @@ const INJECTIONS = {
        gate that quietly downgrades a catch to a harness error — budget_kind_scoped
        says so below, and this is that note applied to itself. */
     /* 2026-12-15: the credit lands in the ACCOUNT purse (2026-12-15-account-gold.sql §5's gold block).
-       2027-02-19: the same line now carries the bench tax's floor (2027-02-19-bench-tax.sql §4b). */
+       2027-02-19: the same line now carries the bench tax's floor (2027-02-19-bench-tax.sql §4b).
+       1079-one-town-work-cut.sql: the bench tax left hr_apply, so the credit is the purse move alone again. */
     patches: [[
-      `        v_new_gold := public.hr_purse_move(v_uid, v_n, coalesce(v_tax_keep, 0));`,
-      `        v_new_gold := public.hr_purse_move(v_uid, v_n + greatest(v_n, 0), coalesce(v_tax_keep, 0));  -- INJECTED gold_double`,
+      `        v_new_gold := public.hr_purse_move(v_uid, v_n);`,
+      `        v_new_gold := public.hr_purse_move(v_uid, v_n + greatest(v_n, 0));  -- INJECTED gold_double`,
     ]],
   },
 
@@ -1756,7 +1757,7 @@ async function runFuzz({ seed, ops, injection }) {
         const intentId = uuidOf(rng);
         const delta = {
           gold, items: { [id]: n },
-          xp: { woodcutting: rng.range(1, 500) },
+          xp: { inner_flame: rng.range(1, 500) },   // the town skill the bench cut keeps (woodcutting left hr_skills, 1085)
           accrued_to: 'now',
           journal: { kind: 'accrue', intent: 'accrue' },
         };
@@ -2778,7 +2779,7 @@ async function budgetPhase(db, books, keys, rng, applyAs, rpc, asUser, q, ITEMS,
     for (let k = 0; k < 20; k++) {
       const u = await used();
       if (u.xp + perCall > limXp) break;
-      const r = await apply({ xp: { woodcutting: perCall }, journal: jr('accrue', 'budget_xp') });
+      const r = await apply({ xp: { inner_flame: perCall }, journal: jr('accrue', 'budget_xp') });
       if (r.ok !== true) fail(`a ${perCall} XP grant was refused at usage ${u.xp}`, JSON.stringify(r));
       n++;
     }
@@ -2795,7 +2796,7 @@ async function budgetPhase(db, books, keys, rng, applyAs, rpc, asUser, q, ITEMS,
         JSON.stringify(await used()));
     }
     const u = await used();
-    last = await apply({ xp: { woodcutting: limXp - u.xp + 1 }, journal: jr('accrue', 'budget_xp_over') });
+    last = await apply({ xp: { inner_flame: limXp - u.xp + 1 }, journal: jr('accrue', 'budget_xp_over') });
     if (last.error !== 'daily_budget') {
       fail(`crossing the XP ceiling answered "${last.error ?? `ok:${last.ok}`}" — it must be daily_budget`,
         JSON.stringify(last));

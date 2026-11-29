@@ -1073,11 +1073,12 @@ begin
     delete from public.hr_rate_counters where user_id = v_u;
     if public.hr_trade_job_start(0, 'meal_b99', 1, 0, gen_random_uuid())->>'error' is distinct from 'bad_recipe' then
       raise exception 'VERIFY(c): no such recipe answered otherwise'; end if;
-    update public.player_state set active_kind = 'gather', active_id = (select activity_id from public.hr_activities where kind = 'gather' order by 1 limit 1)
+    -- a hero already doing something is busy: a fight's pointer, which the bench cut (1079, 1085) leaves as it was
+    update public.player_state set active_kind = 'combat', active_id = 'rat'
      where user_id = v_u and slot = 0;
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', 1);
     v := public.hr_trade_job_start(0, 'meal_b0', 1, (q->>'fee')::bigint, gen_random_uuid());
-    if v->>'error' is distinct from 'busy' or v->>'doing' is distinct from 'gather' then raise exception 'VERIFY(c): a gathering hero answered %', v; end if;
+    if v->>'error' is distinct from 'busy' or v->>'doing' is distinct from 'combat' then raise exception 'VERIFY(c): a fighting hero answered %', v; end if;
     update public.player_state set active_kind = 'idle', active_id = null where user_id = v_u and slot = 0;
     v := public.hr_trade_job_start(0, 'temper_kit_b1', 1, 1, gen_random_uuid());
     if v->>'error' is distinct from 'rung_locked' or (v->>'need')::int <> (select r_level from public.hr_trade_recipes where recipe = 'temper_kit_b1') then

@@ -202,9 +202,9 @@ async function rules(db) {
   const fw = fresh && (fresh.walkers || []).find((w) => w.id === V && w.slot === 0);
   if (!cw || cw.name !== 'Stand 6' || !fw || fw.name !== 'Renamed Six')
     fail('TS-2 a walker\'s look is not the minute-old one, then the new one: ' + JSON.stringify(cw && cw.name) + ' then ' + JSON.stringify(fw && fw.name));
-  await work(db, V, 0, 'artisan', 'cook_shrimp');
+  await work(db, V, 0, 'artisan', 'fuel_bones');   // the Great Hearth's fuel run: the one hosted town work the bench cut keeps
   const moved = await view(db, V, 0, W.x, W.y);      // its own pending change first: `me` is its new stand at once
-  const cook = await one(db, "select public.hr_town_station_for('town_common', 'artisan', 'cook_shrimp')");
+  const cook = await one(db, "select public.hr_town_station_for('town_common', 'artisan', 'fuel_bones')");
   const vb = await standOf(db, V, 0);
   if (!moved.me || moved.me.station !== cook || moved.me.work !== true || !vb || vb.from_x !== SX || vb.from_y !== SY)
     fail('TS-2 a new activity did not move the viewer\'s stand to ' + cook + ' walking from where it stood: ' + JSON.stringify(moved.me) + ' ' + JSON.stringify(vb));

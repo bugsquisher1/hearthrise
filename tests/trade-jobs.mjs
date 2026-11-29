@@ -357,8 +357,9 @@ const ARMS = {
     const ledger0 = Number(await one(db, 'select count(*)::text from public.player_ledger where user_id = $1', [u]));
     const want = (got, code, w) => { if (!got || got.error !== code) p.push(w + ' answered ' + js(got) + ', want ' + code); };
     want(await start(db, u, 'meal_b77', 1, 0), 'bad_recipe', 'no such recipe');
-    await db.query("update public.player_state set active_kind = 'gather', active_id = (select activity_id from public.hr_activities where kind = 'gather' order by 1 limit 1) where user_id = $1 and slot = 0", [u]);
-    want(await start(db, u, 'meal_b0', 1, 0), 'busy', 'a gathering hero');
+    /* busy: a hero at the Great Hearth's fuel run, the one town work the bench cut keeps (gather left hr_activities at 1085) */
+    await db.query("update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones' where user_id = $1 and slot = 0", [u]);
+    want(await start(db, u, 'meal_b0', 1, 0), 'busy', 'a hero at the fuel run');
     await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [u]);
     want(await start(db, u, 'temper_kit_b1', 1, 1), 'rung_locked', 'Smithing 1 on the Iron salts');
     await db.query("insert into public.company_trade_xp (user_id, trade_id, xp) values ($1, 'smithing', (select xp from public.hr_trade_xp where level = 21))", [u]);

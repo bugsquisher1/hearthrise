@@ -28,7 +28,9 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_FILE = '2026-11-28-storage-chests-catalogue.generated.sql';
+/* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09-crafting.md 4.17): 2026-11-28-storage-chests-catalogue is APPLIED history; the
+   chests' build costs leave the cut's materials (copper_bar among them, gone from hr_items at 1085), ONE forward file after 1085. */
+export const OUT_FILE = '1087-bench-cut-storage-chests-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";

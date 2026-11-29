@@ -363,6 +363,7 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
 | `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.power-step` Danger power step | 15 | 19 | 77 | NOT PLAYABLE (not-in-runs) | global |
+| `level.hours` Hours a Level takes | 15 | 2 | 77 | NOT PLAYABLE (not-in-runs) | global |
 | `mon.rows` A monster row's stats (formula rows and hand rows) | 13 | 19 | 77 | patch | content |
 | `mon.hp-line` Monster HP line | 13 | 9 | 76 | knob `monsterHp` | global |
 | `blow.gear-term` Gear term of the largest blow | 13 | 8 | 77 | knob `playerAttack` | global |
@@ -384,7 +385,6 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
 | `mf.mend` A Warder's mend | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
 | `danger.pay-floor` Pay floor under the reference step | 10 | 6 | 76 | NOT PLAYABLE (not-in-runs) | global |
-| `armor.weights` Armor weights: points, HP and mana | 9 | 11 | 77 | patch | archetype |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

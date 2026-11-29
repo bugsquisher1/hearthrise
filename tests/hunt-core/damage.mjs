@@ -6,18 +6,18 @@ const D = 'src/core/hunt/damage.js';
 const fight = (M, units) => inst2(M, world(M, units, { phase: 'fight', leader: 1 }));
 const src = (M, o) => H(M, 90, 1, 1, 'ranger', o);
 /* A hero of `role` (a Ranger unless named) next to one sturdy def-0 monster, a session with `bag` (the store's
-   Plain Barbed Arrows behind Barbed Arrows, 1,000 gold) and a member whose rolls depend only on the ammo they are
-   priced with and its share (shotRolls: Barbed 40, Bronze 20, none 5, x the store share; the loaded ammo's
+   Plain Steel Arrows behind Steel Arrows, 1,000 gold) and a member whose rolls depend only on the ammo they are
+   priced with and its share (shotRolls: Steel 40, Bronze 20, none 5, x the store share; the loaded ammo's
    snapshot max hit is 20). Every blow lands at its max hit (the dice). */
 function shotFixture(M, bag, ammo, stored, o) {
   const x = o || {};
   const id = Object.keys(M.MONSTERS).find((k) => M.C.defenceReduction(M.MONSTERS[k]) === 0 && Object.values(M.MONSTERS[k].elements).every((p) => p < 0));
   const inst = fight(M, [H(M, 1, 12, 3, x.role || 'ranger', Object.assign({ target: 2, maxHit: 20 }, x.unit || {})), E(M, 2, 0, 13, 3, 1, { kind: id, hp: 100000, maxHp: 100000 })]);
   const hs = M.AR.newHuntSession({ id: 'dm', huntFromMs: 0, bag, purse: x.purse ?? 1000, goldFloor: 0,
-    basics: { plain_barbed_arrows: { kind: 'ammo', price: 2, heals: 0, mana: 0, partner: 'barbed_arrows' },
+    basics: { plain_steel_arrows: { kind: 'ammo', price: 2, heals: 0, mana: 0, partner: 'steel_arrows' },
       plain_fire_rune: { kind: 'ammo', price: 2, heals: 0, mana: 0, partner: 'chalked_fire_rune' } } });
   const rolls = (a, share) => ({ accuracy: 1, critChance: 0, weak: { damageMult: 1 },
-    maxHit: Math.floor(((({ barbed_arrows: 40, bronze_arrows: 20 })[a] || 5) * (Number.isInteger(share) ? share : 1000)) / 1000) });
+    maxHit: Math.floor(((({ steel_arrows: 40, bronze_arrows: 20 })[a] || 5) * (Number.isInteger(share) ? share : 1000)) / 1000) });
   inst.heroes = { 1: { hs, slots: M.conditions.heroSlots(stored, null), actionSet: 'hunt', range: 7, ammo, items: M.ITEMS,
     rollsVs: () => rolls(ammo), shotRolls: (row, a, share) => rolls(a, share) } };
   const sc = sc2(M, 1);
@@ -275,30 +275,30 @@ const cases = {
   /* THE ITEM A SHOT SPENDS PRICES ITS BLOW (lane a-rune-spend). A slot naming one ammo while another is loaded
      spent the named one and hit at the loaded one's strength: the blow read the loaded ammo's rolls. Every blow
      lands at its max hit here, so the dmg is the max hit the blow was priced with (the member's shotRolls stub:
-     40 Barbed, 20 Bronze, 5 bare). */
+     40 Steel, 20 Bronze, 5 bare). */
   'blow-priced-by-the-item-spent': (M) => {
     const one = (slots, ammo) => {
-      const r = shotFixture(M, { barbed_arrows: { loaded: 3 }, bronze_arrows: { loaded: 1 } }, ammo, slots);
+      const r = shotFixture(M, { steel_arrows: { loaded: 3 }, bronze_arrows: { loaded: 1 } }, ammo, slots);
       M.movement.occupancy(r.inst);
       M.damage.resolveAttacks(r.inst, r.sc);
-      return { dmg: r.sc.events.filter((e) => e.type === 'dmg' && e.u === 1).map((e) => e.amount), barbed: r.hs.bag.barbed_arrows.left };
+      return { dmg: r.sc.events.filter((e) => e.type === 'dmg' && e.u === 1).map((e) => e.amount), steel: r.hs.bag.steel_arrows.left };
     };
     /* (a slot with a condition is a rule: it fires ahead of the worn ammo, conditions.js attackOrder) */
-    const named = one([{ action: { type: 'attack_with_item', id: 'barbed_arrows' }, conditions: [{ metric: 'self_hp_pct', op: 'lte', value: 100 }], join: 'and' }], 'bronze_arrows');
-    const loaded = one([], 'barbed_arrows'), bronze = one([], 'bronze_arrows');
+    const named = one([{ action: { type: 'attack_with_item', id: 'steel_arrows' }, conditions: [{ metric: 'self_hp_pct', op: 'lte', value: 100 }], join: 'and' }], 'bronze_arrows');
+    const loaded = one([], 'steel_arrows'), bronze = one([], 'bronze_arrows');
     if (JSON.stringify(bronze.dmg) !== '[20]' || JSON.stringify(loaded.dmg) !== '[20]') return 'CONTROL: a loaded-ammo basic did not hit at the snapshot (20): ' + JSON.stringify([bronze, loaded]);
-    if (named.barbed !== 2) return 'the Barbed slot did not spend a Barbed Arrow: ' + named.barbed + ' left of 3';
-    return JSON.stringify(named.dmg) === '[40]' ? null : 'a Barbed Arrow shot with Bronze loaded hit for ' + JSON.stringify(named.dmg) + ', want Barbed\'s 40';
+    if (named.steel !== 2) return 'the Steel slot did not spend a Steel Arrow: ' + named.steel + ' left of 3';
+    return JSON.stringify(named.dmg) === '[40]' ? null : 'a Steel Arrow shot with Bronze loaded hit for ' + JSON.stringify(named.dmg) + ', want Steel\'s 40';
   },
   /* A STORE SHOT IS ITS PARTNER'S BASIC VERSION (supply-basics.js BASIC_EFFECT_SHARE; Tyler 10-23: arrows are
-     bought from the store like anything else). With its own Barbed Arrows gone the Ranger buys Plain Barbed
-     Arrows per shot and the blow is priced at the store's share of Barbed's (the stub: 40 x 750 = 30). */
+     bought from the store like anything else). With its own Steel Arrows gone the Ranger buys Plain Steel
+     Arrows per shot and the blow is priced at the store's share of Steel's (the stub: 40 x 750 = 30). */
   'store-shot-is-the-basic-version': (M) => {
-    const r = shotFixture(M, { barbed_arrows: { loaded: 0 } }, 'barbed_arrows', []);
+    const r = shotFixture(M, { steel_arrows: { loaded: 0 } }, 'steel_arrows', []);
     M.movement.occupancy(r.inst);
     M.damage.resolveAttacks(r.inst, r.sc);
     const dmg = r.sc.events.filter((e) => e.type === 'dmg' && e.u === 1).map((e) => e.amount);
-    if (r.hs.tally.bought.plain_barbed_arrows !== 1 || r.hs.purse !== 998) return 'the empty quiver did not buy one Plain Barbed Arrow: ' + JSON.stringify([r.hs.tally.bought, r.hs.purse]);
+    if (r.hs.tally.bought.plain_steel_arrows !== 1 || r.hs.purse !== 998) return 'the empty quiver did not buy one Plain Steel Arrow: ' + JSON.stringify([r.hs.tally.bought, r.hs.purse]);
     const want = Math.floor((40 * Math.round(M.SB.BASIC_EFFECT_SHARE * 1000)) / 1000);
     return JSON.stringify(dmg) === '[' + want + ']' ? null : 'a store arrow hit for ' + JSON.stringify(dmg) + ', want the basic version\'s ' + want;
   },
@@ -350,10 +350,10 @@ const cases = {
       return { shots: sc.events.filter((e) => e.type === 'shot').map((e) => e.item), swings: sc.events.filter((e) => e.u === 1 && (e.type === 'dmg' || e.type === 'miss')).length,
         left: Object.fromEntries(Object.entries(hs.bag).map(([k, l]) => [k, l.left])) };
     };
-    const bow = one('ranger', [atk('copper_whetstone'), atk('iron_arrows')], null, { copper_whetstone: { loaded: 5 }, iron_arrows: { loaded: 5 } });
-    if (JSON.stringify(bow) !== JSON.stringify({ shots: ['iron_arrows'], swings: 1, left: { copper_whetstone: 5, iron_arrows: 4 } })) return 'a bow with a whetstone slot ahead of its arrows: ' + JSON.stringify(bow);
-    const worn = one('ranger', [], 'copper_whetstone', { copper_whetstone: { loaded: 5 } });
-    if (worn.swings !== 0 || worn.left.copper_whetstone !== 5) return 'a bow wearing a whetstone shot it: ' + JSON.stringify(worn);
+    const bow = one('ranger', [atk('coarse_whetstone'), atk('iron_arrows')], null, { coarse_whetstone: { loaded: 5 }, iron_arrows: { loaded: 5 } });
+    if (JSON.stringify(bow) !== JSON.stringify({ shots: ['iron_arrows'], swings: 1, left: { coarse_whetstone: 5, iron_arrows: 4 } })) return 'a bow with a whetstone slot ahead of its arrows: ' + JSON.stringify(bow);
+    const worn = one('ranger', [], 'coarse_whetstone', { coarse_whetstone: { loaded: 5 } });
+    if (worn.swings !== 0 || worn.left.coarse_whetstone !== 5) return 'a bow wearing a whetstone shot it: ' + JSON.stringify(worn);
     const staff = one('mage', [atk('iron_arrows')], 'chalked_fire_rune', { iron_arrows: { loaded: 5 }, chalked_fire_rune: { loaded: 5 } }, { mana: 50, maxMana: 100 });
     return staff.swings === 1 && staff.left.iron_arrows === 5 && staff.left.chalked_fire_rune === 5 ? null : 'a staff with an arrow slot: ' + JSON.stringify(staff);
   },
@@ -369,7 +369,7 @@ const cases = {
     const play = (worn, bar, bag, n) => {
       const inst = fight(M, [H(M, 1, 12, 3, 'ranger', { target: 2, maxHit: 20 }), E(M, 2, 0, 15, 3, 1, { kind: id, hp: 1e6, maxHp: 1e6 })]);
       const hs = M.AR.newHuntSession({ id: 'dm', huntFromMs: 0, bag, purse: 1000, goldFloor: 0,
-        basics: { ...store('plain_barbed_arrows', 'barbed_arrows'), ...store('plain_iron_arrows', 'iron_arrows') } });
+        basics: { ...store('plain_steel_arrows', 'steel_arrows'), ...store('plain_iron_arrows', 'iron_arrows') } });
       inst.heroes = { 1: { hs, slots: M.conditions.heroSlots(bar, null), actionSet: 'hunt', range: 7, ammo: worn, items: M.ITEMS } };
       const sc = sc2(M, 1);
       M.movement.occupancy(inst);
@@ -385,15 +385,15 @@ const cases = {
       }
       return { swings, steps };
     };
-    /* his case: Bronze worn (the free rung, carried), Barbed on the bar with none carried: Bronze every shot, nothing bought */
-    const andy = play('bronze_arrows', [atk('barbed_arrows')], { bronze_arrows: { loaded: 5 } }, 3);
-    if (andy.swings !== 3 || andy.steps.some((x) => /bought/.test(x))) return 'Bronze worn, Barbed on the bar (none carried): ' + JSON.stringify(andy);
-    /* the order: the worn Iron until it runs out, then the bar's carried Barbed, then the store's Plain Iron (the worn ammo's partner) */
-    const order = play('iron_arrows', [atk('barbed_arrows')], { iron_arrows: { loaded: 2 }, barbed_arrows: { loaded: 1 } }, 5);
-    const want = ['iron_arrows:1,barbed_arrows:1', 'iron_arrows:0,barbed_arrows:1', 'iron_arrows:0,barbed_arrows:0',
-      'iron_arrows:0,barbed_arrows:0,plain_iron_arrows bought 1', 'iron_arrows:0,barbed_arrows:0,plain_iron_arrows bought 2'];
+    /* his case: Bronze worn (the free rung, carried), Steel on the bar with none carried: Bronze every shot, nothing bought */
+    const andy = play('bronze_arrows', [atk('steel_arrows')], { bronze_arrows: { loaded: 5 } }, 3);
+    if (andy.swings !== 3 || andy.steps.some((x) => /bought/.test(x))) return 'Bronze worn, Steel on the bar (none carried): ' + JSON.stringify(andy);
+    /* the order: the worn Iron until it runs out, then the bar's carried Steel, then the store's Plain Iron (the worn ammo's partner) */
+    const order = play('iron_arrows', [atk('steel_arrows')], { iron_arrows: { loaded: 2 }, steel_arrows: { loaded: 1 } }, 5);
+    const want = ['iron_arrows:1,steel_arrows:1', 'iron_arrows:0,steel_arrows:1', 'iron_arrows:0,steel_arrows:0',
+      'iron_arrows:0,steel_arrows:0,plain_iron_arrows bought 1', 'iron_arrows:0,steel_arrows:0,plain_iron_arrows bought 2'];
     return order.swings === 5 && JSON.stringify(order.steps) === JSON.stringify(want) ? null
-      : 'Iron worn (2), Barbed on the bar (1), 5 swings: ' + JSON.stringify(order) + ', want ' + JSON.stringify(want);
+      : 'Iron worn (2), Steel on the bar (1), 5 swings: ' + JSON.stringify(order) + ', want ' + JSON.stringify(want);
   },
   /* DM-13: one swing per COMBAT_BALANCE.tickMs (the one basic-attack interval), the first as soon as the target is in reach. */
   'swing-every-interval': (M) => {

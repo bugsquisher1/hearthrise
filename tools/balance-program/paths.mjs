@@ -41,7 +41,6 @@ import { VERDICT_RULES, PARTIES, CHECKPOINTS } from './standards.mjs';
 import { SYSTEMS } from './systems.mjs';
 import { styleOf } from './atlas/rates.mjs';
 import { loadData, ROOT } from './atlas/data.mjs';
-import { GATHER } from './atlas/town.mjs';
 import { recommendedHunt } from '../../src/shell/hunt-list.js';
 
 export const PATHS_FILE = join(ROOT, 'tools', 'balance-program', 'paths.json');
@@ -137,7 +136,7 @@ export function pathBands(runs, ctx) {
   /* A7: a town skill's 15-level stretches with no product on any path */
   const used = new Set(runs.flatMap((r) => (r.bands || []).flatMap((b) => b.used || [])));
   const a7 = [];
-  for (const skill of [...Object.keys(GATHER), ...Object.keys(ctx.D.RECIPES)]) {
+  for (const skill of ctx.T.townSkills) {
     const reqs = [...used].map((sid) => ctx.atlas.sources[sid]).filter((s) => s && ((s.kind === 'recipe' && s.where.startsWith(skill + ' ')) || (s.kind === 'gather' && s.where.startsWith(skill + ' '))))
       .map((s) => Number(s.where.split(' ')[1].replace(':', '')));
     for (let lo = 1; lo <= 99; lo += 15) { const hi = Math.min(99, lo + 14); if (!reqs.some((q) => q >= lo && q <= hi)) a7.push(skill + ' ' + lo + '-' + hi); }

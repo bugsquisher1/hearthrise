@@ -719,11 +719,11 @@ const cases = {
     const a = oneHero(M, { mana: 2 });
     if (!M.abilities.payBasic(a.inst, a.h, { mana: 2 }, a.sc) || a.h.mana !== 0) return 'a 2-mana basic did not spend its mana';
     if (M.abilities.payBasic(a.inst, a.h, { mana: 2 }, a.sc)) return 'a basic swung with no mana';
-    const hs = supplySession(M, { bag: { barbed_arrows: { loaded: 1 } }, shot: 'plain_barbed_arrows', ammo: 'barbed_arrows', purse: 3 });
-    const b = oneHero(M, {}, { hs, ammo: 'barbed_arrows' });
+    const hs = supplySession(M, { bag: { iron_arrows: { loaded: 1 } }, shot: 'plain_iron_arrows', ammo: 'iron_arrows', purse: 3 });
+    const b = oneHero(M, {}, { hs, ammo: 'iron_arrows' });
     const shots = [0, 1, 2].map(() => M.abilities.payBasic(b.inst, b.h, { ammo: 1 }, b.sc));
     if (JSON.stringify(shots.map(Boolean)) !== '[true,true,false]' || shots[0].source !== 'own' || shots[1].source !== 'store') return 'own, store, then a dry purse shot ' + JSON.stringify(shots);
-    return hs.tally.supplies.barbed_arrows === 1 && hs.tally.bought.plain_barbed_arrows === 1 && hs.goldOut === true
+    return hs.tally.supplies.iron_arrows === 1 && hs.tally.bought.plain_iron_arrows === 1 && hs.goldOut === true
       ? null : 'the shots were not split own/store, or the dry purse ended nothing: ' + JSON.stringify(hs.tally);
   },
   /* A BASIC SHOT NEVER BUYS A RUNE (lane a-rune-spend; designer 2026-10-21, Bible §18: a store rune is bought
@@ -740,9 +740,9 @@ const cases = {
     const line = M.abilities.shotLine(b.inst.heroes[1], 'chalked_fire_rune');
     if (line.id) return 'a Fire Rune line answers a basic shot ' + JSON.stringify(line);
     /* the spell slot that NAMES the store rune still buys it (rune-own-then-store), the arrow its partner */
-    const arrows = supplySession(M, { bag: { barbed_arrows: { loaded: 0 } }, shot: 'plain_barbed_arrows', ammo: 'barbed_arrows' });
-    const a = M.abilities.shotLine({ hs: arrows }, 'barbed_arrows');
-    return a.id === 'plain_barbed_arrows' && a.source === 'store' ? null : 'a spent arrow line no longer falls to its plain partner: ' + JSON.stringify(a);
+    const arrows = supplySession(M, { bag: { iron_arrows: { loaded: 0 } }, shot: 'plain_iron_arrows', ammo: 'iron_arrows' });
+    const a = M.abilities.shotLine({ hs: arrows }, 'iron_arrows');
+    return a.id === 'plain_iron_arrows' && a.source === 'store' ? null : 'a spent arrow line no longer falls to its plain partner: ' + JSON.stringify(a);
   },
   /* THE CLIENT SAYS WHAT THE ENGINE DOES (lane a-rune-spend; CLAUDE.md §6; Tyler 2026-10-23: runes fuel spells
      only): the Configure action's Ammo run offers no rune at all (no attack slot may name one) and the bar's store
@@ -756,7 +756,7 @@ const cases = {
     if (runes.length) return 'the Ammo run offers runes as basic ammo: ' + runes;
     const refused = M.conditions.slotProblem({ action: { type: 'attack_with_item', id: 'chalked_fire_rune' }, conditions: [], join: 'and' });
     if (!refused || refused.error !== 'bad_action') return 'the engine accepts a Fire Rune attack slot: ' + JSON.stringify(refused);
-    if (!row('barbed_arrows') || row('barbed_arrows').price !== M.SB.BASIC_INDEX.plain_barbed_arrows.price) return 'the Ammo run lost the Barbed Arrows\' store price: ' + JSON.stringify(row('barbed_arrows'));
+    if (!row('iron_arrows') || row('iron_arrows').price !== M.SB.BASIC_INDEX.plain_iron_arrows.price) return 'the Ammo run lost the Iron Arrows\' store price: ' + JSON.stringify(row('iron_arrows'));
     const slot = SHELL.draft.storeOf({ type: 'attack_with_item', id: 'chalked_fire_rune' }, store);
     if (slot !== null) return 'the bar says a Fire Rune attack slot buys ' + JSON.stringify(slot);
     const spell = SHELL.draft.storeOf({ type: 'ability', id: 'flame_strike', store: 'plain_fire_rune' }, store);
@@ -810,15 +810,15 @@ const cases = {
   'shot-ability-looses-the-bar-arrows': (M) => {
     const atk = (id) => ({ action: { type: 'attack_with_item', id }, conditions: [], join: 'and' });
     const play = (bar) => {
-      const hs = supplySession(M, { bag: { iron_arrows: { loaded: 2 }, copper_whetstone: { loaded: 5 } } });
+      const hs = supplySession(M, { bag: { iron_arrows: { loaded: 2 }, coarse_whetstone: { loaded: 5 } } });
       const x = oneHero(M, { role: 'ranger' }, { hs, bar, range: 7, ammo: null }, [{ x: 15, y: 3, hp: 500, maxHp: 500 }]);
       x.sc.rng = rngOf(M, 3);
       M.abilities.castAbilities(x.inst, x.sc);
-      return { casts: casts(x.sc), arrows: hs.bag.iron_arrows.left, stones: hs.bag.copper_whetstone.left };
+      return { casts: casts(x.sc), arrows: hs.bag.iron_arrows.left, stones: hs.bag.coarse_whetstone.left };
     };
-    const got = play(['precision_shot', atk('copper_whetstone'), atk('iron_arrows')]);
+    const got = play(['precision_shot', atk('coarse_whetstone'), atk('iron_arrows')]);
     if (JSON.stringify(got) !== JSON.stringify({ casts: ['precision_shot'], arrows: 1, stones: 5 })) return 'with arrows on the bar and none worn: ' + JSON.stringify(got) + ', want one Precision Shot on one Iron Arrow, no whetstone';
-    const none = play(['precision_shot', atk('copper_whetstone')]);
+    const none = play(['precision_shot', atk('coarse_whetstone')]);
     return none.casts.length === 0 && none.stones === 5 ? null : 'with only a whetstone on the bar Precision Shot cast on ' + JSON.stringify(none);
   },
   /* AB-09: a heal is capped at the missing HP (food no longer waits on it: consumables.js ALWAYS FIRES). */

@@ -334,7 +334,7 @@ const cases = {
       [slot('attack_with_item', 'chalked_fire_rune'), 'bad_action'],
       /* A whetstone sharpens a Melee weapon worn in the ammo slot and is no one's shot (Andy a41: a bow loosed 1,012 Copper
          Whetstones from an attack slot): no attack slot names one (attackItem, the server's hr_hunt_action_ids). */
-      [slot('attack_with_item', 'copper_whetstone'), 'bad_action'], [slot('attack_with_item', 'steel_whetstone'), 'bad_action'],
+      [slot('attack_with_item', 'coarse_whetstone'), 'bad_action'], [slot('attack_with_item', 'steel_whetstone'), 'bad_action'],
       [slot('attack_with_item', 'iron_bolts'), null],
       /* ON / OFF and the IGNORED MONSTERS (Tyler 2026-10-19; the server's hr_hunt_slot_check, the same refusals). */
       [Object.assign(ab('power_strike'), { enabled: false }), null], [Object.assign(ab('power_strike'), { enabled: 'no' }), 'bad_enabled'],

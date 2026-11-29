@@ -4,12 +4,12 @@
   "pins.cutRows: rows a cut or dark lever carries (G14: a count over its pin is red). cost: a reference account's day (G16: 5% over is red). values: every line's numbers when written (the report prints what moved)."
  ],
  "schema": "hearthrise.balance-guard/1",
- "commit": "221c8b67e",
- "at": "2026-11-26",
- "why": "G16 cost re-read after lane/scale-grounds-sweep's accepted per-player-cost raise (2026-11-26: the Sewer on the Danger scale, party4_L20_millrace_sewer ledger rows 45 -> 59.3 a hero-hour, its reason in tests/per-player-cost.baseline.json); every reference account's day reads that fixture, so G16 read 1.25-1.32 and the selftest's cost plant had no clean row (GitHub 45879403066). Re-written on set/v0.2.144 b6f8409d2 by lane/ci-reds-1126b",
+ "commit": "f050891540",
+ "at": "2026-11-29",
+ "why": "the bench cut (09-crafting 4.17, lane/bc-reds-econ): G14 food-xp-buffs 11 -> 4 rows (the feasts left with the bench), so a new XP food is over its pin again; the staged kits wear the Trait craft's bases (CONFLICTS 2026-11-29), so G1 on the staged grounds reads the set's kits; G16 re-read on per-player-cost's own baseline (refhero-recut step 2 dc0eadf855, its cause in that file), 1.00-1.01",
  "pins": {
   "cutRows": {
-   "food-xp-buffs": 11,
+   "food-xp-buffs": 4,
    "charms": 5,
    "trophy-multipliers": 3,
    "band-boost": 1,
@@ -27,151 +27,137 @@
   },
   "ownfour": {
    "statementsADay": 5460,
-   "rowWritesADay": 121496,
-   "ledgerRowsADay": 2846,
+   "rowWritesADay": 118765,
+   "ledgerRowsADay": 2880,
    "dbSADay": 605,
    "journalRowsADay": 11482
   },
   "heavy": {
    "statementsADay": 5460,
-   "rowWritesADay": 121496,
-   "ledgerRowsADay": 2846,
+   "rowWritesADay": 118765,
+   "ledgerRowsADay": 2880,
    "dbSADay": 608,
    "journalRowsADay": 11634
   },
   "premium": {
    "statementsADay": 5460,
-   "rowWritesADay": 121496,
-   "ledgerRowsADay": 2846,
+   "rowWritesADay": 118765,
+   "ledgerRowsADay": 2880,
    "dbSADay": 605,
    "journalRowsADay": 11482
   },
   "ceiling": {
    "statementsADay": 10921,
-   "rowWritesADay": 242991,
-   "ledgerRowsADay": 5693,
+   "rowWritesADay": 237531,
+   "ledgerRowsADay": 5760,
    "dbSADay": 1181,
    "journalRowsADay": 21445
   },
   "whale": {
    "statementsADay": 5460,
-   "rowWritesADay": 121496,
-   "ledgerRowsADay": 2846,
+   "rowWritesADay": 118765,
+   "ledgerRowsADay": 2880,
    "dbSADay": 591,
    "journalRowsADay": 10722
   },
   "friends": {
    "statementsADay": 1365,
-   "rowWritesADay": 30374,
-   "ledgerRowsADay": 712,
+   "rowWritesADay": 29691,
+   "ledgerRowsADay": 720,
    "dbSADay": 193,
    "journalRowsADay": 2795
   }
  },
  "values": {
   "G1": {
-   "muster_barrows hammer": 0.498,
-   "muster_barrows mage": 0.604,
-   "hasks_ford hammer": 0.802,
-   "hasks_ford mage": 0.854,
-   "catacomb_bone_wing hammer": 0.672,
-   "catacomb_bone_wing mage": 0.87,
-   "meadowbrook_thicket hammer": 0.521,
-   "meadowbrook_thicket mage": 0.757,
-   "wickstead hammer": 0.62,
-   "wickstead mage": 0.897,
-   "millrace_sewer hammer": 0.704,
-   "millrace_sewer mage": 0.82,
-   "mill_cellar hammer": 0.9,
-   "mill_cellar mage": 0.972,
-   "mosslight_glade hammer": 0.635,
-   "mosslight_glade mage": 0.933,
-   "coppercap_warrens hammer": 0.481,
-   "coppercap_warrens mage": 0.584,
-   "the_slake hammer": 0.772,
-   "the_slake mage": 1.009,
-   "pyre_field hammer": 0.586,
-   "pyre_field mage": 0.863,
-   "krells_hold hammer": 0.818,
-   "krells_hold mage": 1.152,
-   "carters_rest hammer": 0.737,
-   "carters_rest mage": 1.068,
-   "ox_road hammer": 0.67,
-   "ox_road mage": 0.784,
-   "wyvern_roost hammer": 0.609,
-   "wyvern_roost mage": 0.711,
-   "catacomb_flooded_wing hammer": 0.75,
-   "catacomb_flooded_wing mage": 0.951
+   "muster_barrows hammer": 0.512,
+   "muster_barrows mage": 0.61,
+   "hasks_ford hammer": 0.765,
+   "hasks_ford mage": 0.858,
+   "catacomb_bone_wing hammer": 0.66,
+   "catacomb_bone_wing mage": 0.797,
+   "meadowbrook_thicket hammer": 0.536,
+   "meadowbrook_thicket mage": 0.655,
+   "wickstead hammer": 0.581,
+   "wickstead mage": 0.687,
+   "millrace_sewer hammer": 0.485,
+   "millrace_sewer mage": 0.532,
+   "mill_cellar hammer": 0.801,
+   "mill_cellar mage": 0.822,
+   "mosslight_glade hammer": 0.562,
+   "mosslight_glade mage": 0.74,
+   "coppercap_warrens hammer": 0.489,
+   "coppercap_warrens mage": 0.59,
+   "the_slake hammer": 0.771,
+   "the_slake mage": 0.976,
+   "pyre_field hammer": 0.697,
+   "pyre_field mage": 0.85,
+   "krells_hold hammer": 0.736,
+   "krells_hold mage": 0.903,
+   "carters_rest hammer": 0.786,
+   "carters_rest mage": 1.099,
+   "ox_road hammer": 0.617,
+   "ox_road mage": 0.782,
+   "wyvern_roost hammer": 0.571,
+   "wyvern_roost mage": 0.776,
+   "catacomb_flooded_wing hammer": 0.758,
+   "catacomb_flooded_wing mage": 1.018
   },
   "G2": {
-   "thicket": 1.109,
-   "glade": 1.136,
-   "ford": 1.169,
-   "slake": 1.204,
-   "pyre": 1.274,
-   "hold": 1.158,
-   "rest*": 1.138,
-   "catacombs*": 1.137
+   "thicket": 1.124,
+   "glade": 1.222,
+   "ford": 1.244,
+   "slake": 1.269,
+   "pyre": 1.314,
+   "hold": 1.234,
+   "rest*": 1.201,
+   "catacombs*": 1.172
   },
   "G6": {
-   "Level 10": 6.61,
-   "longest under 10": 1.98
+   "Level 10": 6.51,
+   "longest under 10": 1.92
   },
   "G7": {
-   "millrace_sewer -> mosslight_glade": 0.617,
-   "mosslight_glade -> coppercap_warrens": 0.645,
-   "mosslight_glade -> hasks_ford": 0.671,
-   "mosslight_glade -> the_slake": 0.645,
-   "hasks_ford -> muster_barrows": 0.645,
-   "muster_barrows -> krells_hold": 0.684,
-   "muster_barrows -> pyre_field": 0.619,
+   "millrace_sewer -> mosslight_glade": 0.629,
+   "mosslight_glade -> coppercap_warrens": 0.658,
+   "mosslight_glade -> hasks_ford": 0.658,
+   "mosslight_glade -> the_slake": 0.658,
+   "coppercap_warrens -> muster_barrows": 0.572,
+   "muster_barrows -> krells_hold": 0.619,
+   "muster_barrows -> pyre_field": 0.595,
    "krells_hold -> carters_rest": 0.595,
-   "carters_rest -> ox_road": 0.698,
-   "ox_road -> wyvern_roost": 0.487,
-   "wyvern_roost -> catacomb_bone_wing": 0.658,
-   "wyvern_roost -> catacomb_flooded_wing": 0.741
+   "carters_rest -> ox_road": 0.619,
+   "ox_road -> wyvern_roost": 0.507,
+   "wyvern_roost -> catacomb_bone_wing": 0.528,
+   "wyvern_roost -> catacomb_flooded_wing": 0.658
   },
   "G8": {
-   "ford": 16065.5,
-   "pyre": 22207.5,
-   "hold": 23473
-  },
-  "G10": {
-   "glade lone xp": 1.073,
-   "glade lone dmg": 11.953,
-   "glade four xp": 1.036,
-   "glade four dmg": 2.318,
-   "slake lone xp": 1.055,
-   "slake lone dmg": 36.93,
-   "slake four xp": 1.043,
-   "slake four dmg": 0.496,
-   "hold lone xp": 1.03,
-   "hold four xp": 1.01,
-   "hold four dmg": 1.157
+   "ford": 4520.75,
+   "pyre": 9850,
+   "hold": 8861.25
   },
   "G11": {
-   "glade xp": 1.018,
-   "glade dmg": 0.089,
-   "slake xp": 1.017,
-   "slake dmg": 0.1,
-   "hold xp": 1.025,
-   "hold dmg": 0.06
+   "glade xp": 1.014,
+   "glade dmg": 0.164,
+   "slake xp": 1.041,
+   "slake dmg": 0.211,
+   "hold xp": 1.03,
+   "hold dmg": 0.14
   },
   "G12": {
-   "glade Tempering rung 1": 1.478,
-   "glade yard +10": 1.177,
-   "glade item 12 h": 67.282,
-   "slake yard +10": 2.39,
-   "slake item 12 h": 83.954,
-   "hold yard +10": 4.625,
-   "hold item 12 h": 105.133
+   "glade yard +10": 0.271,
+   "glade item 12 h": 19.96,
+   "slake yard +10": 0.909,
+   "slake item 12 h": 44.892,
+   "hold yard +10": 1.775,
+   "hold item 12 h": 58.339
   },
   "G13": {
    "staged top": 104
   },
   "G14": {
    "strangers": 0,
-   "food-xp-buffs": 11,
+   "food-xp-buffs": 4,
    "charms": 5,
    "trophy-multipliers": 3,
    "band-boost": 1,
@@ -181,8 +167,8 @@
   "G15": {},
   "G16": {},
   "G17": {
-   "krell": 45.611,
-   "tower": 115.497
+   "krell": 37.667,
+   "tower": 78.889
   },
   "G18": {
    "new": 12,
@@ -194,27 +180,21 @@
    "friends": 12
   },
   "K1": {
-   "Level XP": 0.855,
-   "kills": 0.857,
-   "net gold": 0.879,
-   "last seat dmg share": 1.051,
-   "party dmg": 0.639
-  },
-  "G19": {
-   "glade pair": 2.335,
-   "glade three": 2.276,
-   "ford pair": 4.26,
-   "ford three": 4.08
+   "Level XP": 0.863,
+   "kills": 0.864,
+   "net gold": 0.875,
+   "last seat dmg share": 0.157,
+   "party dmg": 0.037
   },
   "G21": {},
   "G22": {
-   "thicket 2nd": 0.304,
-   "glade 2nd": 0.289,
-   "ford 2nd": 0.343,
-   "slake 2nd": 0.368,
-   "pyre 2nd": 0.246,
-   "hold 2nd": 0.326,
-   "pyre all 6 (four)": 0.532
+   "thicket 2nd": 0.289,
+   "glade 2nd": 0.306,
+   "ford 2nd": 0.376,
+   "slake 2nd": 0.398,
+   "pyre 2nd": 0.257,
+   "hold 2nd": 0.366,
+   "pyre all 6 (four)": 1.199
   },
   "G23": {
    "shield": 0.972,
@@ -224,16 +204,6 @@
    "ranged": 0.922,
    "destruction": 0.922,
    "restoration": 1
-  },
-  "G24": {
-   "coppercap_warrens@pyre hammer": 1.028,
-   "coppercap_warrens@pyre mage": 1.271,
-   "coppercap_warrens@hold hammer": 1.02,
-   "coppercap_warrens@hold mage": 1.283,
-   "mosslight_glade@ford hammer": 0.995,
-   "mosslight_glade@ford mage": 1.223,
-   "meadowbrook_thicket@hold hammer": 0.806,
-   "meadowbrook_thicket@hold mage": 0.923
   },
   "D1": {},
   "D2": {}
@@ -278,6 +248,11 @@
    "at": "2026-11-26",
    "commit": "221c8b67e",
    "why": "G16 cost re-read after lane/scale-grounds-sweep's accepted per-player-cost raise (2026-11-26: the Sewer on the Danger scale, party4_L20_millrace_sewer ledger rows 45 -> 59.3 a hero-hour, its reason in tests/per-player-cost.baseline.json); every reference account's day reads that fixture, so G16 read 1.25-1.32 and the selftest's cost plant had no clean row (GitHub 45879403066). Re-written on set/v0.2.144 b6f8409d2 by lane/ci-reds-1126b"
+  },
+  {
+   "at": "2026-11-29",
+   "commit": "f050891540",
+   "why": "the bench cut (09-crafting 4.17, lane/bc-reds-econ): G14 food-xp-buffs 11 -> 4 rows (the feasts left with the bench), so a new XP food is over its pin again; the staged kits wear the Trait craft's bases (CONFLICTS 2026-11-29), so G1 on the staged grounds reads the set's kits; G16 re-read on per-player-cost's own baseline (refhero-recut step 2 dc0eadf855, its cause in that file), 1.00-1.01"
   }
  ]
 }

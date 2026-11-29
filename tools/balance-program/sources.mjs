@@ -125,10 +125,11 @@ async function selftest() {
   const { atlas: a1 } = await atlasOf({ D: D1, rates, grid: null, kits: false, checkpoints: cps });
   const hit1 = a1.lists.noSource.find((x) => x.id === 'zz_atlas_plant');
   check('M1 an item with no source is listed, undeclared', !!hit1 && !hit1.declared, hit1 ? JSON.stringify(hit1) : 'missing');
-  /* M2: a recipe whose output nothing uses -> noUse + sourcesUnused */
+  /* M2: a job whose output nothing uses -> noUse + sourcesUnused (the town is the job slice since the bench cut: atlas/data.mjs JOBS) */
   const D2 = await loadData();
   D2.ITEMS.zz_atlas_widget = { n: 'Planted Widget', v: 5 };
-  D2.RECIPES.smithing.push({ id: 'zz_make_widget', name: 'Make Widget', input: 'copper_ore', inputQty: 1, output: 'zz_atlas_widget', xp: 1, req: 1, ms: 3000 });
+  const bar = D2.JOBS.find((j) => j.trade === 'smithing' && j.stage === 'refine' && j.req === 1);
+  D2.JOBS.push({ ...bar, id: 'zz_make_widget', name: 'Make Widget', stage: 'make', output: 'zz_atlas_widget', fee: 0 });
   const { atlas: a2 } = await atlasOf({ D: D2, rates, grid: null, kits: false, checkpoints: cps });
   check('M2 a recipe whose output nothing uses is listed', a2.lists.noUse.some((x) => x.id === 'zz_atlas_widget') && a2.lists.sourcesUnused.includes('recipe:zz_make_widget:zz_atlas_widget'));
   /* M3: a drop moved to a ground nobody can enter -> its only item leaves OPEN */

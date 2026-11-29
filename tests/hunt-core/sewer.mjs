@@ -1692,8 +1692,11 @@ const cases = {
     /* the hunt bar (built once) redraws the coach when the fold or the card changes, and only then */
     let node = null, inserts = 0;
     const attrOf = (h, a) => (new RegExp(a + '="([^"]+)"').exec(h) || [])[1] || null;
+    /* the same card again keeps its box and re-reads its words (launcher-coach.js sameCardWords, through ownerDocument's template):
+       this stub's template finds no card in it, so the words are left as they are; what is counted here is the box's draws */
+    const ownerDocument = { createElement: () => ({ innerHTML: '', content: { querySelector: () => null } }) };
     const bar = { querySelector: () => node, insertAdjacentHTML: (pos, h) => { inserts++;
-      node = { key: attrOf(h, 'data-coach'), getAttribute: (a) => attrOf(h, a), querySelector: () => null, remove: () => { node = null; } }; } };
+      node = { key: attrOf(h, 'data-coach'), getAttribute: (a) => attrOf(h, a), querySelector: () => null, ownerDocument, remove: () => { node = null; } }; } };
     placeCoach(bar, before); placeCoach(bar, before);
     placeCoach(bar, marked);
     if (inserts !== 2 || !node || !/:new$/.test(node.key)) return 'the hunt bar did not redraw the coach on a new card (' + inserts + ' draws, ' + (node && node.key) + ')';

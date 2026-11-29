@@ -1,31 +1,35 @@
 // ════════════════════════════════════════════════════════════════════════
-// tools/balance-program/atlas/town.mjs — WHAT A RESTED HOUR MAKES: gathering nodes, bench jobs and crops, read from the data rows.
+// tools/balance-program/atlas/town.mjs — WHAT A RESTED HOUR MAKES: gathering jobs, the other jobs and crops, read from the data rows.
 //
-// The town side of the 12 hour day (50-standards 10.2, call 13). READ FROM DATA: no engine plays the town. Every number is the job's paced
-// time (src/core/pacing.js, the same dial the server reads) over what it makes, with no tool and no room perk (a tool is up to 35% faster
-// on the gathering half; printed as a note, never folded in).
+// The town side of the 12 hour day (50-standards 10.2, call 13). READ FROM DATA: no engine plays the town. THE TOWN IS THE JOB SLICE (the
+// bench cut, 09-crafting.md 4.17): a gathering job is a NODE (its trade's goods an hour, no inputs), every other job a RECIPE (a set's inputs,
+// an attempt's seconds, the goods a set makes), each read at its rung's own Level with the server's own bound (src/core/trades.js jobBound:
+// speed and yield at that Level, no tool, no Mastery, no hall bench; atlas/data.mjs jobSec, jobUnits). The hearth's fuel runs (src/data/
+// recipes.js, the one artisan row left) keep their paced time (src/core/pacing.js) and make no item.
 //
-//   townModel(D)              { nodes, recipes, crops, bestNodeAt(prod, level), madeBy(id), hoursTo99(skill, opts), skillLevelsTable() }
+//   townModel(D)              { nodes, recipes, crops, townSkills, bestNodeAt(prod, level), madeBy(id), hoursTo99(skill, opts) }
 //   unitCost(T, id, ctx)      { rested, gold, flags, hunted } for one unit of `id` made by the account at skill levels `ctx.skills`,
 //                             walking every input back to a node, a crop, the store or a drop (ctx.dropHours(id) prices a drop)
 //
 // PURE. Imports nothing; the data rows come in through `D` (atlas/data.mjs), so a selftest can plant a recipe.
 // ════════════════════════════════════════════════════════════════════════
 
-const meanQty = (n) => (Array.isArray(n.qty) ? (n.qty[0] + n.qty[1]) / 2 : (n.qty || 1));
-export const GATHER = Object.freeze({ woodcutting: 'TREES', mining: 'ROCKS', fishing: 'FISH_SPOTS' });
 /* The levels 50-standards 10.2 prints every town skill at. */
 export const TOWN_LEVELS = Object.freeze([1, 15, 30, 45, 60, 75, 88, 99]);
 
 export function townModel(D) {
   const sec = (ms) => D.pacedActionMs(ms) / 1000;
   const nodes = [];
-  for (const [skill, key] of Object.entries(GATHER)) for (const n of D[key]) {
-    if (!n.prod) continue;
-    const s = sec(n.ms);
-    nodes.push({ skill, id: n.id, req: n.req || 1, prod: n.prod, perHour: meanQty(n) * 3600 / s, xpPerHour: D.pacedXp(skill, n.xp) * 3600 / s });
-  }
   const recipes = [];
+  /* THE JOBS (atlas/data.mjs JOBS): a gathering job is a node, any other a recipe with its fee a set */
+  for (const j of D.JOBS || []) {
+    const L = j.req, s = D.jobSec(j, L), units = D.jobUnits(j, L), xpPerHour = D.jobXpPerHour(j, L);
+    if (!j.output || !(s > 0) || !(units > 0)) continue;
+    if (j.stage === 'gather') { nodes.push({ skill: j.trade, id: j.id, req: L, prod: j.output, perHour: units * 3600 / s, xpPerHour }); continue; }
+    recipes.push({ skill: j.trade, r: { id: j.id, name: j.name }, id: j.id, req: L, output: j.output, outQty: units, benchSec: s, inputs: { ...j.inputs },
+      xpPerHour, fee: j.fee || 0, roll: null, outcomes: null });
+  }
+  /* THE ARTISAN ROWS (D.RECIPES): the hearth's fuel runs, paced, and any row a selftest plants */
   for (const [skill, list] of Object.entries(D.RECIPES)) for (const r of list) {
     if (r.switch) continue;   // a dark job (a guarantee behind a switch): no player can start it
     const s = sec(r.ms);
@@ -44,11 +48,14 @@ export function townModel(D) {
   /** the best node for `prod` a gatherer at `level` may work (most pieces an hour), or null */
   const bestNodeAt = (prod, level = 99) => nodes.filter((n) => n.prod === prod && n.req <= level).sort((a, b) => b.perHour - a.perHour)[0] || null;
   const anyNode = (prod) => nodes.filter((n) => n.prod === prod).sort((a, b) => a.req - b.req)[0] || null;
+  /* every town skill with a row, gathering trades first (a gathering skill has nodes, never a chain) */
+  const gathers = (skill) => nodes.some((n) => n.skill === skill);
+  const townSkills = [...new Set([...nodes.map((n) => n.skill), ...recipes.map((x) => x.skill)])];
   /** hours of one hero to take `skill` from 1 to 99 on its best XP row at each level. opts.chain: bench XP a CHAIN hour (inputs gathered
       by the same hero, rows fed by a drop or a crop left out). Answers { to: { level: hours }, rows } or null for a skill with no row. */
   function hoursTo99(skill, opts = {}) {
     let rows;
-    if (GATHER[skill]) rows = nodes.filter((n) => n.skill === skill).map((n) => ({ req: n.req, name: n.id, xph: n.xpPerHour }));
+    if (gathers(skill)) rows = nodes.filter((n) => n.skill === skill).map((n) => ({ req: n.req, name: n.id, xph: n.xpPerHour }));
     else {
       rows = recipes.filter((x) => x.skill === skill).map((x) => {
         if (!opts.chain) return { req: x.req, name: x.id, xph: x.xpPerHour };
@@ -66,9 +73,9 @@ export function townModel(D) {
     }
     return { to, rows: rows.length };
   }
-  /* the rested hours, flags and store gold of one JOB of recipe x, every input walked back (no drop priced: flag D) */
+  /* the rested hours, flags and gold (its job fee, the store's inputs) of one JOB of recipe x, every input walked back (no drop priced: flag D) */
   function jobChain(x, level, seen = new Set()) {
-    let rested = x.benchSec / 3600, gold = 0;
+    let rested = x.benchSec / 3600, gold = x.fee || 0;
     const flags = new Set();
     for (const [id, q] of Object.entries(x.inputs)) {
       const c = unitWalk(id, level, seen);
@@ -97,7 +104,7 @@ export function townModel(D) {
     if (store > 0) return { rested: 0, gold: store, flags: new Set(['S']) };
     return { rested: 0, gold: 0, flags: new Set(['D']) };
   }
-  return { nodes, recipes, crops, cropOf, madeBy: (id) => madeByList.get(id) || [], bestNodeAt, anyNode, hoursTo99, jobChain, unitWalk };
+  return { nodes, recipes, crops, cropOf, townSkills, gathers, madeBy: (id) => madeByList.get(id) || [], bestNodeAt, anyNode, hoursTo99, jobChain, unitWalk };
 }
 
 /**
@@ -116,7 +123,7 @@ export function unitCost(T, id, ctx, seen = new Set()) {
   const jobs = T.madeBy(id).filter((x) => !x.roll);
   let best = null;
   for (const x of jobs) {
-    let rested = x.benchSec / 3600, gold = ctx.fee ? ctx.fee(x) : 0, hunted = 0;
+    let rested = x.benchSec / 3600, gold = ctx.fee ? ctx.fee(x) : (x.fee || 0), hunted = 0;
     const flags = new Set();
     for (const [inp, q] of Object.entries(x.inputs)) {
       const c = unitCost(T, inp, ctx, s2);

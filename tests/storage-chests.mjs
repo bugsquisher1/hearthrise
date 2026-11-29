@@ -10,6 +10,10 @@
 //
 // Ships with: supabase/migrations/2026-11-28-storage-chests.sql and its generated
 // catalogue (tools/gen-storage-chests.mjs from src/data/homestead-tiers.js).
+// THE CATALOGUE IS THE GENERATOR'S NEWEST FILE (gen-storage-chests OUT_FILE): the chain replays
+// to the verbs' own file (MIG, so its mutants bite) and then lays that file over it, because the
+// APPLIED catalogue beside MIG is not the data any more (the bench cut's 1087 re-priced the chests
+// in goods a band 0 company makes: 09-crafting 4.18 call 6).
 //
 // Real RPCs on a fully replayed PGlite chain (production untouched):
 //   S1  THE DATA IS THE SERVER'S. hr_depot_config.base_stacks and every
@@ -36,6 +40,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 import { DEPOT_BASE_STACKS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
+import { OUT_FILE as CATALOGUE } from '../tools/gen-storage-chests.mjs';
 
 const MIG = '2026-11-28-storage-chests.sql';
 
@@ -102,6 +107,8 @@ const patchList = (mutate) => {
 async function run(mutate) {
   problems.length = 0;
   const { db } = await bootReplay({ patches: mutate ? new Map([[MIG, patchList(mutate)]]) : undefined, upTo: MIG });
+  /* the catalogue the data generates now, over the verbs (its own self-check runs: every material an item, no client grant) */
+  if (CATALOGUE !== MIG.replace(/\.sql$/, '-catalogue.generated.sql')) await db.exec((await readFile(join(ROOT, 'supabase', 'migrations', CATALOGUE), 'utf8')).replace(/\r\n/g, '\n'));
   const q = async (sql, p) => (await db.query(sql, p)).rows;
   const as = (uid) => q("select set_config('request.jwt.claim.sub',$1,false)", [uid]);
   const gate = () => q('delete from public.hr_rate_counters');

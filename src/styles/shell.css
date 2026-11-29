@@ -547,6 +547,10 @@
 .hs-foot .hh-tool { min-height: 40px; padding: 0 14px; }
 
 .ht-why { display: none; }
+/* While a leave counts down, what the wait is for, one line under the hunt bar on every screen (audit 2026-11-29 R-18: the desktop showed
+   "Leaving in 32s" with no reason), the card aside. */
+.ht-why:not([hidden]) { display: block; position: absolute; top: 100%; right: 0; width: max-content; max-width: 100%; margin: 4px 0 0; padding: 2px 8px; background: var(--bg-2); font-size: var(--t-micro); color: var(--ink-2); }
+.hs-widget.is-hunt-topbar:has(.ht-why:not([hidden])) > .hs-pointer { display: none; }
 /* ── Phone, landscape: a scaled desktop with ONE full-height side sheet ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* The row gives 60 px back at the left for the strip's one word (app.css): at 667 px each icon gives up its last 4 px,
@@ -583,8 +587,6 @@
   .hs-widget.is-short-room > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }
   .hs-widget.is-no-room > .hs-pointer { display: none; }
   /* While a leave counts down: what the wait is for, in one line under the hunt bar (hunt-topbar.js), the card aside. */
-  .ht-why:not([hidden]) { display: block; position: absolute; top: 100%; right: 0; width: max-content; max-width: 100%; margin: 4px 0 0; padding: 2px 8px; background: var(--bg-2); font-size: var(--t-micro); color: var(--ink-2); }
-  .hs-widget.is-hunt-topbar:has(.ht-why:not([hidden])) > .hs-pointer { display: none; }
   .hs-coach-close { width: var(--tap); height: var(--tap); }
   .hs-coach-tab { min-height: var(--tap); padding: 0 14px; }
   /* The phone folds a widget but never drags one (widget-move.js): its title is just a title, its fold thumb-sized. */

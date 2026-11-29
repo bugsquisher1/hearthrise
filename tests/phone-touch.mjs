@@ -1923,12 +1923,13 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(t.page, 'town-card-' + tag);
       await done(t, tag);
     }
-    for (const vp of run('waits') ? [{ width: 667, height: 375 }] : []) { // PH-16
+    for (const vp of run('waits') ? [{ width: 667, height: 375 }, { width: 1280, height: 720 }] : []) { // PH-16 (and the desktop's why, audit 2026-11-29 R-18)
       const tag = tagOf(vp);
-      await waitWords(browser, base, tag, vp, fails);
-      const o = await open(vp, HUNT);
+      const desk = vp.width > 1024;
+      if (!desk) await waitWords(browser, base, tag, vp, fails);
+      const o = desk ? { up: true, ctx: { close: async () => {} } } : await open(vp, HUNT);
       if (!o.up) { fails.push('PH-16 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
-      await leaveWords(o.page, o.s, o.ctx, tag, fails);
+      if (!desk) await leaveWords(o.page, o.s, o.ctx, tag, fails);
       await o.ctx.close();
       const c = await open(vp, HUNT, (env) => { env.hunt.session = Object.assign({}, env.hunt.session, { id: env.hunt.session_id, leave_at: new Date(env.hunt_server_now_ms + 90000).toISOString(), phase: 'leaving' }); });
       if (!c.up) { fails.push('PH-16 [' + tag + '] the leaving hunt did not mount'); await c.ctx.close(); continue; }

@@ -568,9 +568,15 @@ export async function openWorld(o = {}) {
      goes nowhere: an unroutable value replaces it, and no config row in this database names production. */
   await db.exec('alter table public.hr_tick_config drop constraint hr_tick_config_edge_url_ck');
   await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000, shards = 1, frame_push = true, edge_url = 'https://local-world.invalid/functions/v1/hr-accrue' where id`);
-  let ticking = null;
+  let ticking = null, hearthAt = 0;
   async function fireTick() {
     await db.query('select public.hr_tick_cron_run()');
+    /* THE GREAT HEARTH'S MINUTE (1043 hr-hearthrise, pg_cron each minute in production): the shim runs no cron, so a burn never reached the
+       fire here (played 2026-11-28: 461 Bones burned, the Hearth still read 0 / 5). Once a real minute, as production runs it. */
+    if (Date.now() - hearthAt >= 60000 && (await db.query(`select to_regprocedure('public.hr_hearthrise_tick()') is not null as on`)).rows[0].on) {
+      hearthAt = Date.now();
+      await db.query('select public.hr_hearthrise_tick()');
+    }
     const { rows } = await db.query(`delete from net.http_request_queue returning headers, convert_from(body, 'UTF8') as body`);
     const answers = [];
     for (const r of rows) {

@@ -15,8 +15,9 @@
 --   the reset, at most the rule's max_days). hr_hearth_fire_day: one account's counted fuel in one UTC day (the day cap).
 -- THE FOLD (hr_hearth_fire_fold): the journal's fuel rows (player_ledger kind 'craft': an artisan settle on a fuel_<item> recipe of
 --   inner_flame counts the items it burnt, 1 each; a named burn, intent hearth_burn:<item>, counts the rule's named_fuel) in
---   (folded_to, upto], each account's UTC day capped at day_cap_shares x per_active_day. At most once an hour, by one statement under a
---   try-lock (hr_hearthrise_tick, pg_cron each minute). NEVER on the settle path. Gold never moves it (only fuel rows are read).
+--   (folded_to, upto], each account's UTC day capped at day_cap_shares x per_active_day. Every tick, under a try-lock (hr_hearthrise_tick,
+--   pg_cron each minute), so a burn shows on the Great Hearth within a minute (played 2026-11-28: 461 Bones burned and the fire still
+--   read 0 / 5 for up to an hour). NEVER on the settle path. Gold never moves it (only fuel rows are read).
 -- THE LIGHTING (hr_hearthrise_light): a fire-sized window (hr_live_events.sized_by = 'fire') is lit once, by the first tick at or after a
 --   minute before its start: the fold runs to that instant, the size is read (fuel marks = floor(marks x fuel / goal), at most `marks`;
 --   marks = the smaller of `marks` and fuel marks + boss marks; pm = floor_pm + step_pm x marks) and written to hr_hearthrise_lit, then the
@@ -50,8 +51,9 @@
 --   the day cap and gives the buyer no edge (everyone gets the same weekend). Known and accepted by the designer (D-7 section 1.3).
 --
 -- ── COST (100x players) ──────────────────────────────────────────────────────
--- Each minute: one try-lock, one PK read of the fire, one window read. Each hour: one range scan of player_ledger's (at, id) primary key
---   over the hour (craft rows filtered), one upsert per account that burned fuel that day; the weekly actives count once a UTC day.
+-- Each minute: one try-lock, one PK read of the fire, one window read, and the fold: one range scan of player_ledger's (at, id) primary key
+--   over that minute (craft rows filtered; the same rows an hourly fold read, in sixty slices), one upsert per account that burned fuel
+--   that day; the weekly actives count once a UTC day; the day rows pruned once an hour (minute 0).
 --   Rows: hr_hearth_fire_day one per account per day it burned (pruned past 35 days by the tick); hr_hearthrise_lit 13 a year;
 --   hr_hearth_fire_boss 13 a year. The settle reads one PK row a lit window.
 --
@@ -288,17 +290,18 @@ begin
   return true;
 end $fn$;
 
--- THE TICK (pg_cron, each minute): light what is due; fold the journal when the last fold is an hour old; prune old day rows.
+-- THE TICK (pg_cron, each minute): light what is due; fold the journal to now; prune old day rows once an hour (minute 0).
 create or replace function public.hr_hearthrise_tick()
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_lit int := 0; v_added bigint := null; v_last timestamptz;
+declare v_lit int := 0; v_added bigint := null;
 begin
   -- HEARTHRISE (1043-hearthrise.sql): one tick at a time; a busy tick skips, the next minute catches up.
   if not pg_try_advisory_xact_lock(hashtext('hr_hearthrise_tick')) then return jsonb_build_object('ok', false, 'busy', true); end if;
   v_lit := public.hr_hearthrise_light(now());
-  select folded_at into v_last from public.hr_hearth_fire where id;
-  if v_last is null or v_last <= now() - interval '1 hour' then
-    v_added := public.hr_hearth_fire_fold(now());
+  -- PLAY-FIX-STATE (2026-11-28): the fold every tick, so the fire a player reads is at most a minute behind the journal (it was hourly:
+  -- 461 Bones burned and the Great Hearth still said 0 / 5). The same journal rows in sixty slices; the prune stays hourly.
+  v_added := public.hr_hearth_fire_fold(now());
+  if date_part('minute', now()) = 0 then
     delete from public.hr_hearth_fire_day where day < (now() at time zone 'UTC')::date - 35;
   end if;
   return jsonb_build_object('ok', true, 'lit', v_lit, 'added', v_added);
@@ -575,6 +578,16 @@ begin
       raise exception 'hearthrise §6(f): the view reads % for a window lit at %', v, r.floor_pm + r.step_pm * 3; end if;
     if public.hr_hearth_fire_view(c_b, 0) is not null or (public.hr_hearth_fire_view(c_a, 0)->>'fuel')::bigint <> 7 then
       raise exception 'hearthrise §6(f): the section reads % and %', public.hr_hearth_fire_view(c_b, 0), public.hr_hearth_fire_view(c_a, 0); end if;
+    -- (b2) THE TICK FOLDS EVERY MINUTE (play-fix-state 2026-11-28): a burn ten seconds old is in the fire after the next tick, though the last
+    --      fold was two minutes ago. Nothing lights: the probe moves the window a fortnight out, last of all.
+    update public.hr_live_events set first_at = now() + interval '14 days' where event_id = 'hearthrise';
+    update public.hr_hearth_fire set fuel = 0, folded_to = now() - interval '30 seconds', folded_at = now() - interval '2 minutes' where id;
+    insert into public.player_ledger (user_id, slot, kind, intent, at, meta) values
+      (c_a, 0, 'craft', 'accrue', now() - interval '10 seconds', jsonb_build_object('delta', jsonb_build_object('i', jsonb_build_object('bones', -11)), 'recipe', 'fuel_bones', 'skill', 'inner_flame'));
+    perform public.hr_hearthrise_tick();
+    if (select d.fuel from public.hr_hearth_fire_day d where d.user_id = c_a and d.day = (now() at time zone 'UTC')::date) is distinct from 11
+       or (select fuel from public.hr_hearth_fire where id) < 11 then
+      raise exception 'hearthrise §6(b2): a burn two minutes after the last fold is not in the fire after the tick'; end if;
     raise exception using errcode = 'HR924', message = 'hearthrise §6 complete - rolling back';
   exception when sqlstate 'HR924' then null;
   end;

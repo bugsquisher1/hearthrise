@@ -23,7 +23,7 @@
 // top loot in sight, the summary's answer line, and nothing lying on the press in hand.
 //
 //   AW-74 A SEED SAYS WHAT PLANTING IT NEEDS (coverage bot 2026-11-07: carrot and wheat seeds bought on tier 1 land, every plant refused
-//         plot_tier_locked): on the server's tier 1 land a Farming 10 hero's carrot seed reads "Needs plot tier 2 to plant" before the
+//         plot_tier_locked): on the server's tier 1 land a hero at the carrot's Farming level has its seed reads "Needs plot tier 2 to plant" before the
 //         purchase; the turnip seed (tier 1, Farming 1) names no need
 //   AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5, #6; Tyler 2026-10-25 Services in the Shop): a hero leaving the
 //         Cellar gets the summary as the one notice (no analyzer, party panel, hunt bar or "has ended" toast); its main press is
@@ -288,10 +288,12 @@ async function checks(overrides, shots, opts) {
     }
 
     { // AW-74 a seed says what planting it needs, before the purchase (the server's Farming and the account's plot tier)
+      /* the company's Farming sits exactly at the carrot's own requirement (gathering.js CROPS, a lever), so only the tier is short */
+      const CARROT_REQ = (await import(pathToFileURL(join(ROOT, 'src/data/gathering.js')).href)).CROPS.carrot.req;
       const seeds = (e) => {
         e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 },
           { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) });
-        e.trade_jobs = tradeJobsFixture(e.now, { farming: 10 });   // the company's Farming (1079): no hero holds the old skill
+        e.trade_jobs = tradeJobsFixture(e.now, { farming: CARROT_REQ });   // the company's Farming (1079): no hero holds the old skill
         delete e.skills.farming;
         e.farm_land = { cap: 2, plot_level: 1, deeds: 0, upgrade: { level: 2, gold: 500, deeds: 1, farming: 5 }, plots: [] };
       };
@@ -410,7 +412,7 @@ async function checks(overrides, shots, opts) {
     { // AW-95 TOP LOOT IN SIGHT (first-30 play 2026-11-12): the loot list sat under the sticky foot, so a first gear drop went unseen
       const card = { id: '11111111-0000-4000-8000-000000000095', hunt: 'mill_cellar', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 910000, kills: 111, xp: 2327, gold: 111,
         lootValue: 325, balance: 426, balanceH: 1685, rawXpH: 8153, died: 0, loot: [['rat_tail', 29], ['bones', 13], ['slime_gel', 9], ['sticky_core', 4]],
-        supplies: [['wheat_bread', 'own', 2]], preset: 0, hoursLimit: null, bag: [], deaths: [] };
+        supplies: [['cooked_trout', 'own', 2]], preset: 0, hoursLimit: null, bag: [], deaths: [] };
       const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, mutateEnv: (e) => {
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
         for (const k of ['hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];

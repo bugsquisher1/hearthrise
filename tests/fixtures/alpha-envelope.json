@@ -169,7 +169,7 @@
     "bones": 8,
     "sticky_core": 1,
     "wolf_pelt": 3,
-    "wheat_bread": 14,
+    "cooked_trout": 14,
     "cooked_shrimp": 5,
     "goldenroot_tea": 6,
     "chalked_fire_rune": 40,
@@ -335,7 +335,7 @@
       {
         "action": {
           "type": "consume",
-          "id": "wheat_bread"
+          "id": "cooked_trout"
         },
         "conditions": [
           {
@@ -456,13 +456,13 @@
       },
       "supplies": [
         {
-          "item": "wheat_bread",
+          "item": "cooked_trout",
           "source": "own",
           "count": 12,
           "gold": 0
         },
         {
-          "item": "wheat_bread",
+          "item": "cooked_trout",
           "source": "store",
           "count": 4,
           "gold": 480
@@ -521,7 +521,7 @@
       },
       "supplies": [
         {
-          "item": "wheat_bread",
+          "item": "cooked_trout",
           "source": "own",
           "count": 20,
           "gold": 0
@@ -589,7 +589,7 @@
       "type": "eat",
       "atMs": 1760702399500,
       "u": 1,
-      "item": "wheat_bread",
+      "item": "cooked_trout",
       "source": "own"
     },
     {
@@ -627,15 +627,15 @@
       "bones": "keep"
     },
     "restock": {
-      "wheat_bread": 20,
+      "cooked_trout": 20,
       "goldenroot_tea": 10
     }
   },
   "shop": {
     "offers": [
       {
-        "offer": "supply.wheat_bread",
-        "item": "wheat_bread",
+        "offer": "supply.cooked_trout",
+        "item": "cooked_trout",
         "kind": "food",
         "price": 130
       },
@@ -670,7 +670,7 @@
       "bones": 1,
       "sticky_core": 35,
       "wolf_pelt": 7,
-      "wheat_bread": 24,
+      "cooked_trout": 24,
       "cooked_shrimp": 3,
       "goldenroot_tea": 17,
       "chalked_fire_rune": 0,
@@ -685,8 +685,8 @@
     "refill": {
       "lines": [
         {
-          "item": "wheat_bread",
-          "offer": "supply.wheat_bread",
+          "item": "cooked_trout",
+          "offer": "supply.cooked_trout",
           "have": 14,
           "target": 20,
           "buy": 6,
@@ -714,7 +714,7 @@
         "boots": "leather_boots"
       },
       "restock": {
-        "wheat_bread": 20,
+        "cooked_trout": 20,
         "goldenroot_tea": 10
       }
     }

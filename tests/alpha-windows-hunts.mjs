@@ -445,7 +445,7 @@ async function prepBuilderRules(base) {
     calls.length = 0;
     const cs = fakeCs(fx), ctx = { character: cs, account: {} }, sc = scratch();
     sc.draft = D.draftFrom(set); sc.base = D.draftKey(sc.draft); sc.draftFor = 0;
-    /* the fixture's bar: power_strike, flame_strike (moves), wheat_bread, goldenroot_tea (food and drink); put the bread first by hand */
+    /* the fixture's bar: power_strike, flame_strike (moves), cooked_trout, goldenroot_tea (food and drink); put the bread first by hand */
     sc.draft.slots = D.dropPlan(sc.draft.slots, 2, 7) || sc.draft.slots;
     sc.draft.slots = D.dropPlan(sc.draft.slots, 7, 0) || sc.draft.slots;   /* (a drop that cannot apply is AW-86's to judge) */
     /* now bread (slot 1), flame_strike (2), tea (4), power_strike (8): every one ruled, so Sort keeps each lane's order: the moves, then the food and drink */
@@ -453,7 +453,7 @@ async function prepBuilderRules(base) {
     B.actBuilder(ctx, {}, sc, noop, 'sort', click, el({}));
     const ids = sc.draft.slots.map((s) => (s ? s.action.id : '-')).join(' ');
     const { sortBar } = await imp('src/shell/bar-sort.js');
-    if (!/^flame_strike power_strike wheat_bread goldenroot_tea( -){16}$/.test(ids) || !sc.sorted) fails.push('AW-91 Sort reads ' + ids + (sc.sorted ? '' : ' and the line is not shown'));
+    if (!/^flame_strike power_strike cooked_trout goldenroot_tea( -){16}$/.test(ids) || !sc.sorted) fails.push('AW-91 Sort reads ' + ids + (sc.sorted ? '' : ' and the line is not shown'));
     if (JSON.stringify(sc.draft.slots) !== JSON.stringify(sortBar(pre))) fails.push('AW-91 Sort is not bar-sort.js over the copy');
     B.actBuilder(ctx, {}, sc, noop, 'clear', click, el({}));
     if (sc.draft.slots.length !== 20 || sc.draft.slots.some(Boolean) || !sc.cleared) fails.push('AW-91 Clear left ' + sc.draft.slots.filter(Boolean).length + ' slots');
@@ -567,7 +567,7 @@ async function checks(overrides, shots, opts) {
       // counts change only from the server's re-read; a settle_first refusal runs the hunter's settle, then ONE more ask
       // under a NEW key. A stateful stub: the server's answer moves its own counts.
       const hunting = (e) => {
-        e.hunt = Object.assign({}, e.hunt, { ended: false, session: { bag: [{ item: 'wheat_bread', left: 9, loaded: 14, essential: false }] } });
+        e.hunt = Object.assign({}, e.hunt, { ended: false, session: { bag: [{ item: 'cooked_trout', left: 9, loaded: 14, essential: false }] } });
         e.inventory = Object.assign({}, e.inventory, { cooked_shrimp: 40 });
       };
       const { ctx, page, s, errors, up } = await open({ mutateEnv: hunting });
@@ -763,7 +763,7 @@ async function checks(overrides, shots, opts) {
         /* Flame Strike's slot names its store rune: carried runes first, then the store's a cast, and the gold pays it. */
         const b0 = await before();
         if (await emptyShown()) fails.push('AW-27 the Hunts window draws an empty Before you go row');
-        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 14 Wheat Bread. Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
+        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 14 Cooked Trout. Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | Gold: 5,200 gp')
           fails.push('AW-27 Before you go reads ' + JSON.stringify(b0));
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"] .hw-ready, [data-hs-win="hunts"] .hw-checks'))) fails.push('AW-27 the Hunts window still carries the readiness checklist');
         /* The next envelope REPLACES every number (CLAUDE.md §6): fewer runes, less bread, no gold (that line now stops the hunt). */
@@ -773,7 +773,7 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { gold: 0 });
         await pushEnvelope(page, s);
         const b1 = await before();
-        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 2 Wheat Bread. Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none (hunt ends when supplies run out)')
+        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 2 Cooked Trout. Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none (hunt ends when supplies run out)')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
         /* The page's own modules (a planted defect in them is what is served): a fresh hero's starter bar (the designer's
            walk-through row 4) and Bring your heroes (this account's other open heroes in no party). */

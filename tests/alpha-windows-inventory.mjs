@@ -560,7 +560,7 @@ async function checks(overrides, shots, opts) {
           await page.hover('.hw-pocket[data-item="steel_sword"]');
           await page.waitForTimeout(200);
           await shot(page, 'alpha-1440x900-bag-tooltip');
-          await page.click('.hw-pocket[data-item="wheat_bread"]', { button: 'right' });
+          await page.click('.hw-pocket[data-item="cooked_trout"]', { button: 'right' });
           await page.waitForTimeout(200);
           await shot(page, 'alpha-1440x900-bag-menu');
         }

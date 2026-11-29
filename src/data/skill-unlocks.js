@@ -37,10 +37,8 @@ function unlocks() {
   if (UNLOCKS) return UNLOCKS;
   UNLOCKS = new Map();
   const add = (skill, lv, what, use, id) => { if (!(lv > 1) || !what) return; if (!UNLOCKS.has(skill)) UNLOCKS.set(skill, []); UNLOCKS.get(skill).push([lv, what, use || '', id || null]); };
-  /* A recipe for what a lower one already makes opens the recipe, not the item ("Next at level 12: Blank Rune" read wrong to a hero
-     making Blank Runes since level 1, panel 2026-11-01). */
-  const firstAt = (skill, out) => Math.min(...(ARTISAN_RECIPES[skill] || []).filter((x) => x && x.output === out).map((x) => x.req));
-  for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const r of list || []) add(skill, r.req, r.output && r.req <= firstAt(skill, r.output) ? nameOf(r.output) : r.name, r.output ? itemUse(r.output) : '');
+  /* the bench rows left are Hearth fuels (09-crafting 4.17): each opens under its own name and makes nothing */
+  for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const r of list || []) add(skill, r.req, r.name, '');
   for (const c of Object.values(CROPS)) if (c) add('farming', c.req || c.lv, c.prod ? nameOf(c.prod) : c.name, nodeUse('farming'));
   /* (a call-only piece, src/data/boss-calls.js CALL_ITEMS, is a 1% chase off a called boss's win, never the next step up) */
   const reach = new Map([...reachableSources()].filter(([, door]) => !/_called$/.test(door)));

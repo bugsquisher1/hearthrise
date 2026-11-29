@@ -533,14 +533,14 @@ const INJECTIONS = {
   equip_dupe: {
     what: 'unequip credits the bank without clearing the equipment row — the item is worn AND held',
     final: 'apply-final',
+    /* re-anchored 2026-11-28: 1072-piece-verbs put a worn piece on its own path (tests/piece-verbs-db.mjs holds that one), and this plant
+       matched nothing from then on. A push skips this proof, so only a full sweep said so. */
     patches: [[
-      `            delete from public.player_equipment
-             where user_id = v_uid and slot = v_slot and equip_slot = k;
-            insert into public.player_inventory as pi (user_id, slot, item_id, qty)
-              values (v_uid, v_slot, v_cur, 1)`,
-      `            -- INJECTED equip_dupe: the equipment row survives the unequip
-            insert into public.player_inventory as pi (user_id, slot, item_id, qty)
-              values (v_uid, v_slot, v_cur, 1)`,
+      `              delete from public.player_equipment
+               where user_id = v_uid and slot = v_slot and equip_slot = k;
+              if v_was.id is null or v_was.base is distinct from v_cur then`,
+      `              -- INJECTED equip_dupe: the equipment row survives the unequip
+              if v_was.id is null or v_was.base is distinct from v_cur then`,
     ]],
   },
 

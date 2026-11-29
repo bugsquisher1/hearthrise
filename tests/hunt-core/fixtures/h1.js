@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../../_mutant-verdict.mjs';
+import { judgeMutants, inMutantBatch } from '../../_mutant-batch.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const V = sourceQuery(ROOT);
@@ -47,6 +48,11 @@ export async function loadCore(root) {
   M.root = root;
   return M;
 }
+
+/* ONE MODULE GRAPH A BATCH (lane/nightly-red-1128, tests/_mutant-batch.mjs): the h1, h2, h4 and h35 suites and the largest
+   hand-written loops judge their mutants through judgeMutants, a batch a child process, since a planted copy of src is a module graph
+   that never unloads. The smaller loops still load every copy in one process; run-all.mjs's heap budget is what turns one red. */
+export { judgeMutants, inMutantBatch };
 
 /**
  * Copy src/core and src/data to a temp root and apply each [file, from, to]
@@ -206,21 +212,21 @@ export function makeReport(name) {
  */
 export async function suite(name, cases, mutants) {
   const R = makeReport(name);
-  const M = await loadCore(ROOT);
-  for (const [cn, fn] of Object.entries(cases)) {
-    let why = null;
-    try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
-    R.ok(!why, cn + ': ' + why);
-  }
-  for (const mu of mutants || []) {
-    if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
-    const p = plant(mu.edits);
-    try {
+  if (!inMutantBatch()) {
+    const M = await loadCore(ROOT);
+    for (const [cn, fn] of Object.entries(cases)) {
       let why = null;
-      try { why = cases[mu.case](await loadCore(p.root)); } catch (e) { why = 'threw ' + e.message; }
-      R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
-    } finally { p.done(); }
+      try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+      R.ok(!why, cn + ': ' + why);
+    }
   }
+  for (const mu of mutants || []) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
+  const named = (mutants || []).filter((mu) => cases[mu.case]);
+  const whys = await judgeMutants(named, async (mu) => {
+    const p = plant(mu.edits);
+    try { return cases[mu.case](await loadCore(p.root)); } finally { p.done(); }
+  });
+  named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
   if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + (mutants || []).length + ' mutants caught');
   R.finish();
 }

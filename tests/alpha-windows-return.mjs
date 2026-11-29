@@ -46,6 +46,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
+import { CROPS } from '../src/data/gathering.js';
 import { barWindows } from './_bar.mjs';
 import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
 
@@ -291,7 +292,8 @@ async function checks(overrides, shots, opts) {
       const seeds = (e) => {
         e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 },
           { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) });
-        e.trade_jobs = tradeJobsFixture(e.now, { farming: 10 });   // the company's Farming (1079): no hero holds the old skill
+        /* the company's Farming (1079): no hero holds the old skill. The carrot's own level from the data, so a retune keeps the rule's point: Farming met, the plot tier not */
+        e.trade_jobs = tradeJobsFixture(e.now, { farming: CROPS.carrot.req });
         delete e.skills.farming;
         e.farm_land = { cap: 2, plot_level: 1, deeds: 0, upgrade: { level: 2, gold: 500, deeds: 1, farming: 5 }, plots: [] };
       };

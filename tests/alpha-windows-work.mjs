@@ -304,6 +304,8 @@ async function jobWordRules(base) {
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
   want('the done line', (TN.jobDoneOf(gone, saw, last) || {}).text, 'Marlow: Catch Shrimp done · 120 Raw Shrimp · +35,964 Fishing XP');
   want('the done line with no result read', (TN.jobDoneOf(gone, saw, null) || {}).text, 'Marlow: Catch Shrimp done');
+  /* the alert centre tells a line once by its id: the same job's line keeps one id on every read */
+  want('the done line id, read twice', [(TN.jobDoneOf(gone, saw, last) || {}).id, (TN.jobDoneOf(gone, saw, null) || {}).id].join(' '), 'job:' + saw.id + ' job:' + saw.id);
   want('a job stopped early', TN.jobDoneOf(hero({ trade_jobs: { trades: {}, job: null } }, t0 + 3600000), saw, last), null);
   want('a job still running', TN.jobDoneOf(busy, saw, last), null);
   /* ...and THE ALERT CENTRE tells it once, with the result it reads (one ask), and nothing for a Stop; the away card's line takes its result the same way */
@@ -331,12 +333,15 @@ async function jobWordRules(base) {
   /* THE AWAY LINE for a job: still running, and done with the server's result */
   const stamp = AW.workStampOf(busy);
   want('the stamp', JSON.stringify(stamp), JSON.stringify({ s: 'town:job:' + job().id, at: t0, h: 'fish_b0' }));
+  /* a running job that leaves no stamp is a red here, not a throw (the caller, away-recap.js, reads no line without one) */
+  if (!stamp) fails.push('AW-J2 a running job leaves no away stamp'); else {
   const span = (ms) => Math.round(ms / 3600000) + ' h';
   const back = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 3600000), over = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 6 * 3600000);
   want('the away line, running', (AW.awayWorkLineOf(back, stamp, span) || {}).text, 'Away 1 h · Marlow at work: Catch Shrimp · 3 h left');
   want('the away line, done', (AW.awayWorkLineOf(over, stamp, span, last) || {}).text, 'Away 6 h · Marlow at work: Catch Shrimp · Job done · 120 Raw Shrimp, +35,964 Fishing XP');
   want('the away line, its result not read', (AW.awayWorkLineOf(over, stamp, span) || {}).askJob, job().id);
   if (AW.awayWorkSettled(hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 6 * 3600000), stamp, 600000) || !AW.awayWorkSettled(over, stamp, 600000)) fails.push('AW-J2 the away line is judged before the server collected the job');
+  }
   /* THE FUEL RUN'S END (QA 7: selling bones read as "burned"): the count is the server's or is not said */
   const ran = { key: 'fuel_bones:' + t0, id: 'fuel_bones', item: 'bones', since: t0 };
   const idle = (more) => at(null, { skills: { inner_flame: { xp: 0, level: 3 } }, ...more });

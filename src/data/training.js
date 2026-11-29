@@ -43,6 +43,9 @@ import { wageListPrice } from './wage.js';
 /** The skills a hero can train, in the order the Training panel lists them. */
 export const TRAINING_SKILLS = Object.freeze(['melee', 'ranged', 'magic', 'defense']);
 
+/* The yard's hour in milli-hours of wage at step 1 (TRAINING_RULES' fee says why). */
+const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });
+
 export const TRAINING_RULES = Object.freeze({
   /* THE RATE: skill XP an hour of settled training, the same for every skill, skill level and Level, at the yard and the house dummy
      (Tyler 2026-11-14). No XP perk, buff or pace dial moves it. The gate: tools/balance-sim/yard-table.mjs (one settled hour on the
@@ -52,9 +55,15 @@ export const TRAINING_RULES = Object.freeze({
   minLevel: 10,
   /* A dummy's blow never takes a hero under this share (permille) of its max HP: nobody dies in the yard. */
   hpFloorPm: 500,
-  /* The yard's fee for one hour: feeBase + feePerLevel x the trained skill's level at the hour's first instant. */
-  feeBase: 50,
-  feePerLevel: 6,
+  /* The yard's fee for one hour: feeBase + feePerLevel x the trained skill's level at the hour's first instant. PRICED IN HOURS OF WAGE
+     (the designer, lane/a29-sinks 2026-11-29, audit R-08: a min-maxer held 577k gold at Level 20 and the yard asked 146 an hour). The band:
+     a yard hour costs 0.25 to 0.50 of what a hunted hour nets the same hero (tools/balance-sim/sink-band.mjs, one hero on the Level 10-20
+     grounds: 3,000 to 7,500 net an hour, about 4,500 typical), so a night in the yard (12 h) is a real call against the gold it eats, and the
+     house dummy's one-time price (gold-sinks.js house_dummy) pays itself back in about 80 yard hours. feeHoursPm is milli-hours of wage at
+     step 1 (the list price, wage.js wageListPrice); the two gold numbers are derived from it, never typed. */
+  feeHoursPm: FEE_HOURS_PM,
+  feeBase: wageListPrice(FEE_HOURS_PM.base, 1),
+  feePerLevel: wageListPrice(FEE_HOURS_PM.perLevel, 1),
   /* The longest one session runs; it ends `hours` there. */
   maxHours: 12,
   hourMs: 3600000,

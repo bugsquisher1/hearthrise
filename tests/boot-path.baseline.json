@@ -832,6 +832,12 @@
         "gzipBytes": 859735,
         "on": "2026-11-29",
         "why": "party hunting block panel (stamina-buy, a29-bought-hours) on the town HUD"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 859758,
+        "on": "2026-11-29",
+        "why": "a29-sinks: yard and weighhouse price rows in town data"
       }
     ]
   }

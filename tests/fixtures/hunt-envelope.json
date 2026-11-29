@@ -239,7 +239,7 @@
       {
         "action": {
           "type": "consume",
-          "id": "wheat_bread"
+          "id": "cooked_trout"
         },
         "conditions": [
           {
@@ -382,10 +382,10 @@
       },
       "supplies": {
         "own": {
-          "wheat_bread": 12
+          "cooked_trout": 12
         },
         "store": {
-          "wheat_bread": 4,
+          "cooked_trout": 4,
           "goldenroot_tea": 3
         },
         "store_gold": 738
@@ -458,7 +458,7 @@
       },
       "supplies": {
         "own": {
-          "wheat_bread": 20
+          "cooked_trout": 20
         },
         "store": {},
         "store_gold": 0
@@ -533,7 +533,7 @@
       "type": "eat",
       "atMs": 1760702399500,
       "u": 1,
-      "item": "wheat_bread",
+      "item": "cooked_trout",
       "source": "own"
     },
     {

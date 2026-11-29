@@ -305,7 +305,7 @@ async function pure(base) {
     const want = [
       [0, 'mana', /^Needs 6 mana, have 2$/, false],
       [1, 'rune', /^No Fire rune: pick the store rune/, true],
-      [2, 'none left', /^Out of Wheat Bread: next food or drink slot takes over$/, true],
+      [2, 'none left', /^Out of Cooked Trout: next food or drink slot takes over$/, true],
       [5, 'store off', /^When out: leaves the hunt$/, true],
       [7, 'server', /^Can't use now$/, true],
     ];

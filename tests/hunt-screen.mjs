@@ -1343,7 +1343,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           });
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
           if (!/^Slot 3, tried after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
-          if (picks.picked !== 'Wheat Bread' || picks.tab !== 'Food & drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
+          if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
           /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
           const tabsOf = async () => page.evaluate(() => ({ tabs: Array.from(document.querySelectorAll('.ca-tab')).map((b) => b.textContent),
@@ -1404,7 +1404,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.click('.hb-slot[data-slot="2"]');
         await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank'), null);
         const warn = () => page.evaluate(() => { const w = document.querySelector('.ca-warn'); return w && w.getClientRects().length ? w.textContent : ''; });
-        /* Wheat Bread at HP 50% or below of 220 = 110 HP: above the ground's biggest blow, nothing to say. */
+        /* Cooked Trout at HP 50% or below of 220 = 110 HP: above the ground's biggest blow, nothing to say. */
         const safe = await warn();
         if (HS23_HARNESS) fails.push(HS23_HARNESS);
         await page.fill('.ca-cond[data-cond="0"] [data-f="value"]', String(HS23_PCT));
@@ -1481,7 +1481,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await drag(0, 2);
         const menu = await page.evaluate(() => ({ on: document.querySelector('.hb-drop').classList.contains('is-on'), title: document.querySelector('.hb-drop-t').textContent,
           swap: document.querySelector('.hb-drop [data-x="swap"]').textContent, insert: document.querySelector('.hb-drop [data-x="insert"]').textContent }));
-        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Wheat Bread' || menu.insert !== 'Insert here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
+        if (!menu.on || menu.title !== 'Power Strike' || menu.swap !== 'Swap with Cooked Trout' || menu.insert !== 'Insert here') fails.push('HS-19 the drop menu reads ' + JSON.stringify(menu));
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
         if (await menuOn() || sent().length !== 1) fails.push('HS-19 Escape did not cancel the drop (menu or an intent left)');
@@ -1579,7 +1579,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const want = [
           [0, 'mana', /^Needs 6 mana, have 2$/, false],
           [1, 'rune', /^No Fire rune: pick the store rune/, true],
-          [2, 'none left', /^Out of Wheat Bread: next food or drink slot takes over$/, true],
+          [2, 'none left', /^Out of Cooked Trout: next food or drink slot takes over$/, true],
           [5, 'store off', /^When out: leaves the hunt$/, true],
           [7, 'server', /^Can't use now$/, true],
         ];

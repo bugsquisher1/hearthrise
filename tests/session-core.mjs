@@ -1393,6 +1393,12 @@ async function rules(M) {
     const ph = Object.fromEntries(seen.map(([t2, c]) => [t2, c.phase === 'counting' ? c.s : c.phase]));
     const want = { 1001: 6, 5999: 2, 6001: 1, 6999: 1, 7000: 'now', 7001: 'now', 9000: 'now', 22999: 'now', 23000: 'late', 40000: 'late' };
     for (const k of Object.keys(want)) if (ph[k] !== want[k]) return 'the countdown at ' + k + ' ms reads ' + JSON.stringify(ph[k]) + ' (want ' + JSON.stringify(want[k]) + ')';
+    /* TR-9 (run 46209092797: the window read "Leaving in 6s" beside the bar's "7s"): one paint's instant is the count's clock, so two
+       components drawn in one pass read one number even when the live clock crosses a second between them */
+    clientT = 5999;
+    const pass = cs.leaveCountdown(1001);
+    if (!pass || pass.s !== 6) return 'the countdown ignored the paint instant it was given (want 6 s at 1001 ms): ' + JSON.stringify(pass);
+    clientT = 40000;
     /* LATE: the settle answers, the hunt is still open; the close goes on being asked */
     release();
     await pending;

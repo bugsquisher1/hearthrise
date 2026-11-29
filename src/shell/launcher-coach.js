@@ -101,6 +101,10 @@ const HELD = new WeakMap();
 const ORDER = new Map(HUNT_TUTORIAL.map((r, i) => [r.id, i]));
 const auto = (r) => !!r && !!r.done && AUTO_KINDS.includes(r.done.kind);
 
+/* A card held on after the server finished it (its reading time, or a passed one): its words stay, its ring goes (ringPlan, rowRing), since
+   the control it named has nothing left to do. A frozen copy per card, so the box sees the same card each paint. */
+const SPENT = new Map();
+const spent = (c) => { if (!SPENT.has(c.id) || SPENT.get(c.id).src !== c) SPENT.set(c.id, { src: c, card: Object.freeze({ ...c, spent: true }) }); return SPENT.get(c.id).card; };
 /** How long a card stays up before a later one replaces it: about 4 words a second, 4 to 9 s. */
 export function readMs(card) {
   const words = String(card.title + ' ' + card.text).split(/\s+/).filter(Boolean).length;
@@ -259,9 +263,10 @@ export function heldCard(ctx) {
   const from = rankOf(had.card), to = rankOf(card);
   /* back, or a goal line after a goal line: the server's at once */
   if (to <= from) return show(card, now);
-  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return had.card;
+  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);
+  /* A CARD SHOWN AFTER ITS FACT IS SPENT (audit 2026-11-29 R-13: "Level up" rang the Level after it had landed): its words, no ring */
   const passed = HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));
-  return passed ? show(passed, now) : show(card, now);
+  return passed ? spent(show(passed, now)) : show(card, now);
 }
 
 /* GOT IT GIVES THE SHEET BACK (panel 2026-11-01: the Shop's next card landed at once, 40 px of list left): on a phone, after a
@@ -437,7 +442,11 @@ export function actCoach(ctx, el, action, ev) {
 /** The icon the coach rings in the icon row (coachIcon of the held card), once a card rested in a window that has shut lets go. */
 export function rowRing(ctx, open) {
   if (ctx.character && RESTED.has(ctx.character) && !open.has(RESTED.get(ctx.character))) RESTED.delete(ctx.character);
-  return ctx.character && !offerOwnsCoach(ctx) ? coachIcon(heldCard(ctx), (id) => open.has(id)) : null;
+  /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04): a window over the coach's box hides the card, so the icon it would ring says nothing */
+  const wm = ctx.wm;
+  if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;
+  const card = heldCard(ctx);
+  return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
 }
 
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
@@ -457,7 +466,7 @@ const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
  * armor weight Tamsin pays in is chosen (the server's), or null when unknown }. Pure. [] = nothing to ring.
  */
 export function ringPlan(card, at) {
-  if (!card) return [];
+  if (!card || card.spent) return [];
   const g = card.ring || {};
   const open = (id) => !!at && typeof at.open === 'function' && at.open(id);
   const icon = coachIcon(card, open);
@@ -498,6 +507,8 @@ export function ringPlan(card, at) {
     case 'crafting':
       /* A JOB (09-crafting 4.17: the Work window's Jobs list is the town work): the card's job's Start while the server's quote opens it
          (once it runs, nothing: the card moves on), else its row, else the Jobs tab. `ring.job` names the job (src/data/trades.js). */
+      /* a finished job: its Collect (job_due) */
+      if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
       return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),
         inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
     case 'tally':
@@ -537,7 +548,11 @@ export function ringCoach(ctx, card, roots) {
   const tl = cs && tallyOf(cs);
   const bar = barEditOf(cs);
   /* the offer in the coach's box rings nothing (offerOwnsCoach): every ring the held tip set goes */
-  const plan = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
+  /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04: Leave hunt rang under an open Tally window that hid the card, so a new player left a
+     first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
+     screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
+  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
+  const plan = !all.length || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }

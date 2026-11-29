@@ -28,7 +28,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { currentCard, cardFor, nextGoal, ROLE_SKILL } from '../data/hunt-tutorial.js';
 import { levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
-import { huntOf, settingsOf, huntBestsOf, analyzerOf, staminaOf, groundsSeenOf, sessionModeOfHunt } from './hunt-sections.js';
+import { huntOf, serverNowOf, settingsOf, huntBestsOf, analyzerOf, staminaOf, groundsSeenOf, sessionModeOfHunt } from './hunt-sections.js';
 import { skillsOf, carriedOf, bagOf, bagCapOf, bankOf, rulesOf, equipmentOf, blessingsOf, presetsOf, nameOf, goldOf, huntBlockOf } from './item-sections.js';
 import { farmFieldOf } from './farm-sections.js';
 import { homeOf, chestsOf } from './home-sections.js';
@@ -152,6 +152,13 @@ function chestFact(cs) {
  * The facts currentCard judges, or null until the server has told the Level XP. `sh`: the shell's facts (above).
  * Exported for the walk-through tests, which build the facts from a real envelope.
  */
+function jobFact(cs) {
+  const s = tradeJobsOf(cs);
+  if (!s) return null;
+  if (!s.job) return false;
+  const now = serverNowOf(cs);
+  return { recipe: s.job.recipe, due: s.job.due || (Number.isFinite(now) && now >= s.job.endsAt) };
+}
 export function tutorialFactsOf(cs, sh) {
   const lv = levelOf(cs);
   if (!lv) return null;
@@ -179,6 +186,8 @@ export function tutorialFactsOf(cs, sh) {
     skillLevel: sk ? Math.max(1, ...Object.values(sk).map((r) => r.level)) : 1,
     benchLevel: benchLevelOf(cs),
     tradeXp: tradeXpOf(cs),
+    /* the hero's trade job: false when none, { recipe, due } when one is held (due: the server's word, or its own end passed on its clock), null unsent */
+    job: jobFact(cs),
     skillXp: sk ? Object.fromEntries(Object.entries(sk).map(([k, r]) => [k, r.xp])) : null,
     huntId: open ? open.huntId : null, sessionId: open ? open.sessionId : null,
     endReason: h && h.ended ? h.endReason : null,

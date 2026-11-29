@@ -9,6 +9,7 @@
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
+//   shortfallWords(r)        why a settled job made fewer than its count, from the server's result: '2 failed', '2 not started', or ''
 // Pure: reads the sections and the rows; decides and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
@@ -27,6 +28,18 @@ import { wherePlaces } from './item-lore.js';
 import { busyWords } from './training-words.js';
 
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
+
+/** WHY A JOB MADE FEWER THAN ITS COUNT (played 2026-11-28: 'Turnip Juice 16 for 1,808 gp' gave 14 and said nothing). The quote's count is the
+    sets the job works; under 1000 yield a miss loses its set (1063 hr_trade_roll, 09 section 6), and a stop or the day's end leaves sets
+    unstarted, which the server hands back with their fee (1073 hr_trade_job_close). Both from the server's result (job-quotes.js lastOf):
+    failed = attempts less every good made, not started = its refunded sets. '' when the job made its count. */
+export function shortfallWords(r) {
+  if (!r) return '';
+  const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+  const failed = Math.max(0, n(r.attempts) - n(r.plain) - n(r.fine) - n(r.master)), unstarted = n(r.refunded);
+  return [failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
+    .filter(Boolean).join(' · ');
+}
 
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
 export function jobBlock(cs) {

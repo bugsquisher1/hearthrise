@@ -11,8 +11,8 @@
 --   from. Any hand edit is reverted by the next generation and FAILS
 --   `node tools/gen-hearthfind.mjs --check`.
 --
---   hearthfind digest: 7f792caddc42e6a16527c2f037e32b0f28b495144b4d1ff956b55f97ab7346d0
---   4 trophies · 12 sources · odds 1 in 21060 … 1 in 420000
+--   hearthfind digest: e5c9ec0c6bcebafda94c8d3a2a9a5b89894d8e40013ebe7f81ba955cbc6d181a
+--   4 trophies · 3 sources · odds 1 in 21060 … 1 in 37400
 --   band: EXPECTED HOURS 100–400 at the source
 --
 -- Read by hr_apply's hearthfind arm to re-derive the trophy, the source, the
@@ -99,16 +99,7 @@ insert into public.hr_hearthfind_meta (key, value) values
 insert into public.hr_hearthfind_sources (source_kind, source_id, item_id, one_in, expected_hours) values
   ('monster', 'dragon', 'emberheart', 21060, 180),
   ('monster', 'elk_king', 'emberheart', 35500, 250),
-  ('monster', 'grim_reaper', 'emberheart', 37400, 220),
-  ('node', 'copper_rock', 'deepvein_lodestar', 420000, 350),
-  ('node', 'dawnstone_rock', 'deepvein_lodestar', 54000, 180),
-  ('node', 'duskwood_tree', 'worldroot_seed', 49846, 179.9994),
-  ('node', 'mithril_rock', 'deepvein_lodestar', 112500, 250),
-  ('node', 'moonfish_s', 'tidecallers_pearl', 46286, 180.0011),
-  ('node', 'normal_tree', 'worldroot_seed', 420000, 350),
-  ('node', 'shark_s', 'tidecallers_pearl', 69231, 250.0008),
-  ('node', 'shrimp_s', 'tidecallers_pearl', 360000, 350),
-  ('node', 'yew_tree', 'worldroot_seed', 90000, 250);
+  ('monster', 'grim_reaper', 'emberheart', 37400, 220);
 
 -- ── Self-verification ──────────────────────────────────────────────────────
 do $$
@@ -117,7 +108,7 @@ begin
   select count(*) into v_i from public.hr_hearthfind_items;
   if v_i <> 4 then raise exception 'hr_hearthfind_items has % rows, expected 4', v_i; end if;
   select count(*) into v_s from public.hr_hearthfind_sources;
-  if v_s <> 12 then raise exception 'hr_hearthfind_sources has % rows, expected 12', v_s; end if;
+  if v_s <> 3 then raise exception 'hr_hearthfind_sources has % rows, expected 3', v_s; end if;
   if (select count(*) from public.hr_hearthfind_meta) <> 4 then
     raise exception 'hr_hearthfind_meta has the wrong row count';
   end if;
@@ -152,10 +143,21 @@ begin
     select title_code from public.hr_hearthfind_items group by title_code having count(*) > 1) x;
   if v_bad > 0 then raise exception 'two hearthfind trophies share a title code'; end if;
 
-  -- (c) Every trophy is actually reachable, and every source pays a real one.
-  select count(*) into v_bad from public.hr_hearthfind_items h
-   where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id);
-  if v_bad > 0 then raise exception '% hearthfind trophies have no source — the allowlist would accept an unfindable item', v_bad; end if;
+  -- (c) A trophy no source pays is exactly a HELD one (the bench cut, 09-crafting.md 4.18 call 2: deepvein_lodestar, tidecallers_pearl, worldroot_seed). It stays in
+  --     hr_hearthfind_items, where hr_apply counts the full set and walls the items delta; hr_apply pays only a pair of
+  --     hr_hearthfind_sources, so a held trophy is unpayable by its join, and a source lost by accident is refused here.
+  select count(*) into v_bad from (
+    (select h.item_id from public.hr_hearthfind_items h
+      where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id)
+     except select unnest(array['deepvein_lodestar', 'tidecallers_pearl', 'worldroot_seed']::text[]))
+    union all
+    (select unnest(array['deepvein_lodestar', 'tidecallers_pearl', 'worldroot_seed']::text[])
+     except select h.item_id from public.hr_hearthfind_items h
+      where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id))) x;
+  if v_bad > 0 then raise exception '% hearthfind trophies are sourceless and not held, or held and not sourceless', v_bad; end if;
+  -- (c2) The full set is every trophy, held ones included (the Wonderkeeper count is hr_hearthfind_items' own).
+  if (select count(*) from public.hr_hearthfind_items) <> 4 then
+    raise exception 'the full set counts % trophies, the data has 4', (select count(*) from public.hr_hearthfind_items); end if;
 
   -- (d) No client write policy, and no client grant of any kind — service_role
   --     INCLUDED (it bypasses RLS, so a leaked key is a retune of the odds).

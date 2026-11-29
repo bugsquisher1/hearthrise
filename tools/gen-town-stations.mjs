@@ -61,11 +61,10 @@ export function facingOf(x, y, face) {
   return dy > 0 ? 's' : 'n';
 }
 
-/** Every gather node id by skill, every bench recipe id by skill, every hunt id: what must land somewhere. */
+/** Every artisan row id by skill (the hearth's fuel runs) and every hunt id: what must land somewhere. No gather node: the trees,
+    rocks and fishing spots left src/data/gathering.js with the bench cut (09-crafting.md 4.17), so no gather activity exists to place. */
 function activities(D) {
-  const gather = { woodcutting: D.gathering.TREES, mining: D.gathering.ROCKS, fishing: D.gathering.FISH_SPOTS };
   const out = [];
-  for (const [skill, nodes] of Object.entries(gather)) for (const n of nodes) out.push({ kind: 'gather', skill, id: n.id });
   for (const [skill, list] of Object.entries(D.recipes.ARTISAN_RECIPES)) for (const r of list) out.push({ kind: 'artisan', skill, id: r.id });
   for (const h of D.hunts.HUNTS) out.push({ kind: 'combat', skill: null, id: h.id });
   return out;

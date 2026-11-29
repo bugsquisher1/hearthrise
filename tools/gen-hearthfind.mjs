@@ -40,10 +40,11 @@ import {
    exactly one place (src/core/hearthfind.js) — the function the ENGINE rolls
    from — so the catalogue the server clamps against and the odds the engine
    uses are one expression evaluated twice, never two numbers that can drift. */
-import { deriveOneIn, derivedHours } from '../src/core/hearthfind.js';
+import { deriveOneIn, derivedHours, HEARTHFIND_ROLLED_KINDS } from '../src/core/hearthfind.js';
 import { ITEMS } from '../src/data/items.js';
+/* THE HELD TROPHIES (the bench cut, 09-crafting.md 4.18 call 2): a trophy no rolled source pays, typed by the designer in ONE list. */
+import { UNREACHABLE } from '../src/data/catalogue-coherence.js';
 import { MONSTERS } from '../src/data/monsters.js';
-import { TREES, ROCKS, FISH_SPOTS } from '../src/data/gathering.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE FORWARD FILE. 2026-09-08-, 2026-10-22- and 2026-10-23-hearthfind-catalogue.generated.sql
@@ -86,20 +87,18 @@ function rows() {
   }
   items.sort((a, b) => a.item.localeCompare(b.item));
 
-  // ── The sources. Every id must be a real monster or a real gather node, or
-  //    the catalogue advertises a source the engine can never roll.
-  const nodeIds = new Set([...TREES, ...ROCKS, ...FISH_SPOTS].map((n) => n.id));
+  // ── The sources. Every id must be a real monster (the one kind the engine
+  //    rolls), or the catalogue advertises a source nothing can ever roll.
   const seen = new Set();
   const sources = HEARTHFIND_TABLE.map((r) => {
-    if (!HEARTHFIND_SOURCE_KINDS.includes(r.kind)) {
-      die(`source kind ${JSON.stringify(r.kind)} has no roll site in src/core — see HEARTHFIND_SOURCE_KINDS`);
+    if (!HEARTHFIND_SOURCE_KINDS.includes(r.kind) || !HEARTHFIND_ROLLED_KINDS.includes(r.kind)) {
+      die(`source kind ${JSON.stringify(r.kind)} has no roll site in src/core — see HEARTHFIND_ROLLED_KINDS`);
     }
     if (!ID_RE.test(r.id)) die(`source id ${r.id} is not [a-z0-9_]`);
     const key = `${r.kind}:${r.id}`;
     if (seen.has(key)) die(`source ${key} appears twice — (kind,id) is the primary key`);
     seen.add(key);
     if (r.kind === 'monster' && !MONSTERS[r.id]) die(`source ${key} is not in src/data/monsters.js`);
-    if (r.kind === 'node' && !nodeIds.has(r.id)) die(`source ${key} is not a TREES/ROCKS/FISH_SPOTS node`);
     if (!HEARTHFIND_ITEMS.includes(r.item)) die(`source ${key} pays ${r.item}, which is not a hearthfind trophy`);
     if (r.oneIn !== undefined) die(`source ${key} authors oneIn — author \`hours\` and let the generator derive it`);
     if (!Number.isFinite(r.hours) || r.hours < HEARTHFIND_HOURS_MIN || r.hours > HEARTHFIND_HOURS_MAX) {
@@ -121,12 +120,30 @@ function rows() {
     die('HEARTHFIND_TABLE is empty — hr_apply\'s allowlist would accept nothing and the feature would be inert');
   }
   sources.sort((a, b) => (a.kind + a.id).localeCompare(b.kind + b.id));
+  /* EVERY TROPHY STAYS IN hr_hearthfind_items, WITH A SOURCE OR HELD (backend, lane/bench-cut-assembled 2026-11-28). That table is the
+     trophy catalogue, not the allowlist: hr_apply pays only a (source, item) PAIR of hr_hearthfind_sources, counts the full set
+     (Wonderkeeper) against count(*) of the trophies, and refuses any trophy minted through the items delta. Dropping a sourceless trophy
+     would grant Wonderkeeper on fewer finds than the set has and lift its one-door wall; a sourceless trophy kept is unpayable by
+     construction. So a trophy with no source is legal only when the data HOLDS it (catalogue-coherence UNREACHABLE.jobFind), and the
+     held list and the sourceless list must be the same set: a source lost by accident fails here, and so does a held trophy that
+     gained one. */
+  const held = new Set(UNREACHABLE.jobFind || []);
+  for (const i of items) {
+    const sourced = sources.some((x) => x.item === i.item);
+    if (!sourced && !held.has(i.item)) die(`trophy ${i.item} has no source and is not held (catalogue-coherence UNREACHABLE.jobFind)`);
+    if (sourced && held.has(i.item)) die(`trophy ${i.item} is held (UNREACHABLE.jobFind) but a source pays it: release the hold`);
+    i.held = !sourced;
+  }
+  for (const id of held) if (!items.some((i) => i.item === id)) die(`held trophy ${id} is not a Hearthfind trophy`);
   return { items, sources };
 }
 
 export function render() {
   const { items, sources } = rows();
   const nI = items.length;
+  const heldIds = items.filter((i) => i.held).map((i) => i.item);
+  const heldSql = heldIds.length ? heldIds.join(', ') : 'none';
+  const heldArr = `array[${heldIds.map((id) => `'${id}'`).join(', ')}]::text[]`;
   const nS = sources.length;
   const meta = [
     ['set_name',       HEARTHFIND_SET_NAME],
@@ -281,10 +298,21 @@ begin
     select title_code from public.hr_hearthfind_items group by title_code having count(*) > 1) x;
   if v_bad > 0 then raise exception 'two hearthfind trophies share a title code'; end if;
 
-  -- (c) Every trophy is actually reachable, and every source pays a real one.
-  select count(*) into v_bad from public.hr_hearthfind_items h
-   where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id);
-  if v_bad > 0 then raise exception '% hearthfind trophies have no source — the allowlist would accept an unfindable item', v_bad; end if;
+  -- (c) A trophy no source pays is exactly a HELD one (the bench cut, 09-crafting.md 4.18 call 2: ${heldSql}). It stays in
+  --     hr_hearthfind_items, where hr_apply counts the full set and walls the items delta; hr_apply pays only a pair of
+  --     hr_hearthfind_sources, so a held trophy is unpayable by its join, and a source lost by accident is refused here.
+  select count(*) into v_bad from (
+    (select h.item_id from public.hr_hearthfind_items h
+      where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id)
+     except select unnest(${heldArr}))
+    union all
+    (select unnest(${heldArr})
+     except select h.item_id from public.hr_hearthfind_items h
+      where not exists (select 1 from public.hr_hearthfind_sources s where s.item_id = h.item_id))) x;
+  if v_bad > 0 then raise exception '% hearthfind trophies are sourceless and not held, or held and not sourceless', v_bad; end if;
+  -- (c2) The full set is every trophy, held ones included (the Wonderkeeper count is hr_hearthfind_items' own).
+  if (select count(*) from public.hr_hearthfind_items) <> ${nI} then
+    raise exception 'the full set counts % trophies, the data has ${nI}', (select count(*) from public.hr_hearthfind_items); end if;
 
   -- (d) No client write policy, and no client grant of any kind — service_role
   --     INCLUDED (it bypasses RLS, so a leaked key is a retune of the odds).

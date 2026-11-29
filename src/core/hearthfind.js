@@ -1,9 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/core/hearthfind.js — THE HEARTHFIND ROLL, in the ONE engine.
 //
-// The live tick and hr-accrue's away replay both reach this through
-// src/core/combat-sim.js `resolveKill` and src/core/skill-sim.js
-// `resolveGatherTick`, from the SAME seeded RNG, so a find that happens on the
+// The one hunt settle reaches this through src/core/hunt-rewards.js, watched or
+// with the browser closed, from the SAME seeded RNG, so a find that happens on the
 // server's replay of a night happens at the identical action index as the
 // attended replay of the same seed. That is the AWAY-1 parity property, and it
 // is what makes a find auditable: given (user, slot, accrued_to) the server can
@@ -13,7 +12,7 @@
 //   truth, because the paragraph above used to imply an equality that does not
 //   hold end to end:
 //
-//     · THE SPAN. simulateSpan / the gather loop run from `seed`, and an away
+//     · THE SPAN. simulateSpan runs from `seed`, and an away
 //       settle and an attended replay of the same window draw the same numbers
 //       in the same order. Here AWAY-1 holds exactly, and it is what
 //       tests/hearthfind-roll.mjs ROLL-3 measures.
@@ -52,7 +51,7 @@
 // ⚠ THE ODDS ARE DERIVED, NEVER AUTHORED. src/data/hearthfind.js authors
 //   EXPECTED HOURS at the source (100–400, the Designer's band); `deriveOneIn`
 //   below turns that into the per-roll denominator using the source's own
-//   action rate — the node's base `ms`, or the MEASURED kills/hour for a boss.
+//   action rate — the MEASURED kills/hour for a boss.
 //   `indexHearthfind` REFUSES a row that types its own `oneIn`.
 //
 // THIS FILE GRANTS NOTHING. It reports `{ item, kind, id, oneIn }` and the
@@ -67,7 +66,6 @@ import {
   HEARTHFIND_TABLE, HEARTHFIND_SOURCE_KINDS,
   HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX,
 } from '../data/hearthfind.js';
-import { TREES, ROCKS, FISH_SPOTS } from '../data/gathering.js';
 
 /* Re-exported so there is ONE path to the table for every reader — the
    engine, the generator and the in-page suite all read the same rows through
@@ -76,23 +74,16 @@ export { HEARTHFIND_TABLE, HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX, HEARTHFIN
 
 const key = (kind, id) => `${kind}:${id}`;
 
-/* THE NODE RATE TABLE, built once from the gathering data. `ms` is the node's
-   BASE action interval, which is what the ruling's formula names. */
-const NODE_MS = (() => {
-  const out = Object.create(null);
-  for (const n of [...TREES, ...ROCKS, ...FISH_SPOTS]) {
-    if (n && typeof n.id === 'string' && !(n.id in out)) out[n.id] = Number(n.ms);
-  }
-  return out;
-})();
+/* THE KINDS THIS ENGINE ROLLS: a kill, and nothing else. A gathering node had a
+   roll site until the one-town-work cut (09-crafting.md 4.17); a gathering job's
+   find is the trade engine's to build, and a kind named here before an engine
+   rolls it is a source the catalogue promises and nothing pays (the b341 class).
+   tests/hearthfind-roll.mjs holds every table row to this list. */
+export const HEARTHFIND_ROLLED_KINDS = Object.freeze(['monster']);
 
 /**
  * ACTIONS PER HOUR AT A SOURCE — the denominator of the whole feature.
  *
- *   node    3600000 / node.ms   (the BASE interval; a tool makes a player
- *                                FASTER, so a tooled player reaches the trophy
- *                                in FEWER hours than the authored target —
- *                                the authored number is their ceiling)
  *   monster row.killsPerHour    (MEASURED with simulateSpan — see the header of
  *                                src/data/hearthfind.js; measured on the ceiling
  *                                character, so a worse-geared player takes MORE
@@ -104,18 +95,14 @@ const NODE_MS = (() => {
  */
 export function actionsPerHour(row) {
   if (!row) return 0;
-  if (row.kind === 'monster') {
-    const k = Number(row.killsPerHour);
-    if (!isFinite(k) || k <= 0) {
-      throw new Error(`hearthfind: monster:${row.id} has no measured killsPerHour`);
-    }
-    return k;
+  if (!HEARTHFIND_ROLLED_KINDS.includes(row.kind)) {
+    throw new Error(`hearthfind: ${row.kind}:${row.id} has no roll site in the engine, so it has no action rate`);
   }
-  const ms = NODE_MS[row.id];
-  if (!isFinite(ms) || ms <= 0) {
-    throw new Error(`hearthfind: node:${row.id} is not a TREES/ROCKS/FISH_SPOTS node`);
+  const k = Number(row.killsPerHour);
+  if (!isFinite(k) || k <= 0) {
+    throw new Error(`hearthfind: ${row.kind}:${row.id} has no measured killsPerHour`);
   }
-  return 3600000 / ms;
+  return k;
 }
 
 /** oneIn = round(rate x hours). The ruling's formula, in one place. */
@@ -148,7 +135,7 @@ export function indexHearthfind(table) {
     if (!r || typeof r.id !== 'string' || typeof r.item !== 'string') {
       throw new Error('hearthfind: a row is missing id/item');
     }
-    if (!HEARTHFIND_SOURCE_KINDS.includes(r.kind)) {
+    if (!HEARTHFIND_ROLLED_KINDS.includes(r.kind)) {
       throw new Error(`hearthfind: source kind ${JSON.stringify(r.kind)} has no roll site in the engine`);
     }
     if (r.oneIn !== undefined) {
@@ -181,14 +168,14 @@ export function indexHearthfind(table) {
   return out;
 }
 
-/** The shipped index, built once. Callers that want a custom table pass one. */
-export const HEARTHFIND_INDEX = indexHearthfind(HEARTHFIND_TABLE);
+/** The shipped index, built once, of the rows this engine rolls. Callers that want a custom table pass one. */
+export const HEARTHFIND_INDEX = indexHearthfind(HEARTHFIND_TABLE.filter((r) => r && HEARTHFIND_ROLLED_KINDS.includes(r.kind)));
 
 /**
  * Roll one source.
  *
  * @param index  from `indexHearthfind` (or HEARTHFIND_INDEX)
- * @param kind   'monster' | 'node'
+ * @param kind   'monster'
  * @param id     the source id
  * @param rng    src/core/rng.js contract
  * @returns { item, kind, id, oneIn } on a find, otherwise null

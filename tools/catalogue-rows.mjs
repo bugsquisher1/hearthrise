@@ -32,7 +32,7 @@ const imp = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
 export async function deriveCatalogueRows() {
 const { ITEMS, isAutoEatable } = await imp('src/data/items.js');
 const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
-const { TREES, ROCKS, FISH_SPOTS, expandItemSlot } = await imp('src/data/gathering.js');
+const { expandItemSlot } = await imp('src/data/gathering.js');
 const { ARTISAN_RECIPES_EVERY: ARTISAN_RECIPES } = await imp('src/data/recipes.js');   // a dark (switched) job is an activity too: set_activity asks its switch
 const { MONSTERS, monsterLevelOf } = await imp('src/data/monsters.js');
 
@@ -86,15 +86,9 @@ const activities = [];
 // GENERATED from src/data/monsters.js, never retyped: a hand-copied HP table is
 // exactly the data double-copy this repo has been burned by, and here the copy
 // would be the CLAMP, so drift would silently widen or narrow it.
-const pushNodes = (arr, skill) => {
-  for (const n of arr) activities.push({
-    kind: 'gather', activity_id: n.id, req_skill: skill, req_lv: Math.trunc(n.req ?? 1),
-    max_hp: null, is_boss: false, level: null,
-  });
-};
-pushNodes(TREES, 'woodcutting');
-pushNodes(ROCKS, 'mining');
-pushNodes(FISH_SPOTS, 'fishing');
+/* NO GATHER ROWS (the bench cut, 09-crafting.md 4.17, lane/bench-cut-data 2026-11-28): the trees, rocks and fishing spots left
+   src/data/gathering.js, and every raw good is a job (src/data/trades.js, hr_trade_recipes), so no 'gather' activity is derived.
+   Reading the cut lists here threw on the undefined export and stopped every catalogue render. */
 for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) {
   for (const r of list) activities.push({
     kind: 'artisan', activity_id: r.id, req_skill: skill, req_lv: Math.trunc(r.req ?? 1),

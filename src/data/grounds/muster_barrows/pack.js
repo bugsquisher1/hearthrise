@@ -69,7 +69,7 @@
 // Commons feed the Hearth (Bones, Big Bones, Bone Chips, Grave Dust). Each body drops its own imbuement item, kept for the imbuer
 // (catalogue-coherence.js VENDOR_TRASH until imbuing is built): Sergeant's Spur and Hask's Coin have icons on the art lane, Coffin
 // Nail and Urn Shard need one each. The ground's named fuel waits on a pack field for NAMED_FUELS (src/data/hearth.js): no row.
-import { definePack, box, gather, addRows } from '../shape.js';
+import { definePack, box, addRows } from '../shape.js';
 import map from './map.js';
 
 const PK = 'barrow_pikeman', CW = 'cairn_wight', BK = 'muster_knight', HASK = 'captain_hask';
@@ -121,10 +121,6 @@ export default definePack({
     route: [0, 1, 2, 3, 4, 5, 6],
     respawnMs: 90000, pullDist: 1.5, groupFit: 'party',
     densityMax: [8, 8, 8, 8],
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands; tests/hunt-core/forest-cave.mjs gather-nodes): the field's few
-       standing willows, as the Slake's (refKillMs the Slake's 12000): hunt-grounds.js willow_tree, drawn as the March kit's own
-       riverbank tree (sprite alder). The oaks that stood in here are gone (lane/b-barrow-numbers 2026-11-14). */
-    gather: gather(12000, [['willow_tree', 4, 13, 0], ['willow_tree', 15, 14, 0], ['willow_tree', 22, 18, 3], ['willow_tree', 33, 24, 3]]),
   },
   monsters: {
     barrow_pikeman: {

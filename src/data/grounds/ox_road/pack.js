@@ -21,7 +21,7 @@
 // Shop sells a shield, the Hold's pattern). FITTED on the floor hour's kills (tests/hunt-core/drop-tables.mjs, a lone tank in its full set). No armor (Carter's Rest has the tier-7 boots, legs,
 // gloves and belts, Lord Krell the bodies and helms). The unique pieces (board section 9) wait on Carter's Rest's sample of five. Each body
 // drops one imbuement item.
-import { definePack, box, gather } from '../shape.js';
+import { definePack, box } from '../shape.js';
 import map from './map.js';
 
 const TM = 'dead_teamster', RN = 'coal_runner', OX = 'yoke_ox', DR = 'drover', WM = 'wagonmaster';
@@ -64,10 +64,6 @@ export default definePack({
     /* ONE DIFFICULTY FOR EVERY GROUP (Tyler 2026-11-08), ONE PACK ON NORMAL (Tyler 2026-11-11). */
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
     densityMax: [8, 8, 8, 8],
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands): two coal seams by the Coal Path, where Gault's runners fill their
-       tins. refKillMs the Hold's. Both in P4's room (the Coal Path: layout A put the path at pocket 4, the stand-in had it at 2), each on
-       the map's cw_coal_seam at its tile (the node kind's full sprite). */
-    gather: gather(12000, [['coal_rock', 29, 8, 4], ['coal_rock', 35, 14, 4]]),
   },
   monsters: {
     dead_teamster: {

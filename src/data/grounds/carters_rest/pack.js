@@ -16,7 +16,7 @@
 // so a ground drops those only as Rares, tests/hunt-core/forest-cave.mjs shop-outfits-defense, the Hold's pattern). Lord Krell has the bodies and helms. Worn from 88, so every
 // piece is wearable the hour it drops. Each body drops one imbuement item. FITTED on the floor hour's kills (tests/hunt-core/drop-tables.mjs, a lone
 // tank in its full set, lane/d-morrow-grounds 2026-11-14).
-import { definePack, box, gather } from '../shape.js';
+import { definePack, box } from '../shape.js';
 import map from './map.js';
 
 const PK = 'troll_picker', TH = 'slate_thrower', ST = 'stable_troll', BR = 'troll_brewer', LL = 'the_landlord';
@@ -57,9 +57,6 @@ export default definePack({
     /* ONE DIFFICULTY FOR EVERY GROUP (Tyler 2026-11-08), ONE PACK ON NORMAL (Tyler 2026-11-11). */
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
     densityMax: [8, 8, 8, 8],
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands): two coal seams in the Cellar, standing in for a Dawnstone Vein
-       (gathering.js dawnstone_rock, Mining 90, has no node kind or sprite yet; the Night Shift gets the first real one). refKillMs the Hold's. */
-    gather: gather(12000, [['coal_rock', 44, 27, 5], ['coal_rock', 37, 32, 5]]),
   },
   monsters: {
     troll_picker: {

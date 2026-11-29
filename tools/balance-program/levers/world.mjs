@@ -224,15 +224,6 @@ export const WORLD = [
     touches: 'kills an hour, regeneration between fights', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
     perturb: P(),
     ev: 'CONFIRMED (read)' }),
-  L('spawn.gather-nodes', 'spawn', 'content', 'Gather nodes on hunting grounds', {
-    at: [at('src/data/hunt-grounds.js', 'export const GROUND_NODE_KINDS')],
-    rows: rows('gather on grounds and packs', [GROUNDS, PACKS]),
-    def: 'trees and rocks on a ground: skill, level, XP, ms. The slider is inert until the hunt-gathering engine lands',
-    range: 'n/a',
-    touches: 'nothing today', out: [], f: [],
-    perturb: NP('not-built', 'the hunt-gathering engine is not built'),
-    flags: [flag('ineffective', 'Inert data (pack comments: "inert until the hunt-gathering engine lands")', 'CONFIRMED (read)')],
-    ev: 'CONFIRMED (read)' }),
 
   /* THE DANGER SCALE (lane/v1-climb: probe V1, V1.1 and wave 1; 02 package 3, 04 sections 1, 5, 7 to 9). One integer step in place of the
      three tiers, a climb and a fall back read off each pull's lowest HP, pulls on readiness, pay by depth from the hours table. It plays only

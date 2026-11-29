@@ -103,7 +103,6 @@ export const LEVER_MOVES = Object.freeze({
   // ── spawns ──
   'spawn.composition': ['~pull.rows'],
   'spawn.density': [['+pull.size', 'density is how many a pocket holds, which the pull rows are filled up to']],
-  'spawn.gather-nodes': [['~town.skill', 'gather nodes feed the town skills, outside a hunt']],
   'weapon.role-reach': ['~aggro', '~pull.gap'],
   'party.positioning': ['~aggro', '~pull.gap'],
   'party.tank-rules': ['~aggro'],

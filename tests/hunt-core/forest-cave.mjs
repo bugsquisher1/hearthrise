@@ -9,12 +9,7 @@
 //   density-full-box    every walked ground's slider tops out at 8; party size raises the cap
 //   spawn-mix           (all four walked hunts) weights are uneven and ARE the packs' head-count (at
 //                       density 4 with the slider), rarity labels never rank a rarer spawn above a commoner
-//   gather-nodes        each node is a GROUND_NODE_KINDS row of a gathering trade (src/data/trades.js TRADES, stage
-//                       gather), its tool a boost of that trade and never a gate, and stands on its map with its sprite.
-//                       THE BENCH CUT (09-crafting 4.17) deleted the town gathering rows (gathering.js TREES/ROCKS) a
-//                       node read its opening Level and its action time from, so the two claims built on them (opens
-//                       within 20 of the band top; a pocket's nodes cover the top gather share) have no source and are
-//                       retired with their mutant. The slider is inert data until a hunt-gathering engine lands.
+//   (gather-nodes retired 2026-11-29 with the nodes themselves: ruling (b), CONFLICTS.md; the node sprites stay on the maps as scenery)
 //   staged-until-art    (Mosslight Glade, lane c-ground-16-31) a ground is OPEN only on shipped style-1 art (its map
 //                       in WORLD_MAPS on a painted ground an atlas carries; walk-art below); a STAGED one (hunts.js
 //                       `staged`) is not in the Hunts window, its map only in STAGED_MAPS, and both generators leave it
@@ -72,7 +67,7 @@ async function load(root) {
     root,
     grounds: await imp('src/data/hunt-grounds.js'), hunts: await imp('src/data/hunts.js'), MONSTERS: (await imp('src/data/monsters.js')).MONSTERS,
     maps: await imp('src/data/world/maps/index.js'), terrain: await imp('src/data/world/terrain.js'), mapc: await imp('src/world/core/map-compile.js'),
-    sets: await imp('src/data/world/atlas-sets.js'), trades: await imp('src/data/trades.js'), budget: await imp('src/data/world/art-budget.js'),
+    sets: await imp('src/data/world/atlas-sets.js'), budget: await imp('src/data/world/art-budget.js'),
     kit: await imp('src/data/start-kit.js'), packs: (await imp('src/data/grounds/index.js')).GROUND_PACKS,
     art: await imp('src/data/monster-art.js'),
   };
@@ -237,23 +232,6 @@ const cases = {
       const rare = Math.min(...h.spawns.filter((s) => s.rarity === 'rare').map((s) => s.w));
       const common = Math.max(...h.spawns.map((s) => s.w));
       if (!(common >= 3 * rare)) return id + ': the mix is too even (commonest ' + common + ', rarest ' + rare + ')';
-    }
-    return null;
-  },
-  'gather-nodes': (M) => {
-    const gathers = new Set(Object.keys(M.trades.TRADES).filter((t) => M.trades.TRADES[t].stage === 'gather'));
-    const spr = sprites(M);
-    for (const id of walkedOf(M)) {
-      const g = M.grounds.HUNT_GROUNDS[id];
-      const m = maskOf(M, g.map);
-      const nodes = M.grounds.gatherNodesOf(g);
-      if (!nodes.length) return id + ': no gather nodes';
-      for (const nd of nodes) {
-        if (!M.grounds.GROUND_NODE_KINDS[nd.node]) return id + ': node ' + nd.id + ' is no GROUND_NODE_KINDS row (' + nd.node + ')';
-        if (!gathers.has(nd.skill) || nd.tool.skill !== nd.skill || nd.tool.required) return id + ': node ' + nd.id + ' skill or tool is wrong (' + nd.skill + ')';
-        if (!m.row.objects.some((o) => o.id === nd.sprite && o.x === nd.x && o.y === nd.y)) return id + ': node ' + nd.id + ' has no ' + nd.sprite + ' on the map at its tile';
-        if (!spr[nd.spent]) return id + ': node ' + nd.id + "'s spent sprite " + nd.spent + ' is in no loaded atlas';
-      }
     }
     return null;
   },
@@ -605,11 +583,6 @@ const mutants = [
     edits: [['src/data/hunts.js', "{ monster: 'gray_wolf', w: 10, rarity: 'common' }", "{ monster: 'gray_wolf', w: 5, rarity: 'common' }"]] },
   { name: 'a rare spawn as common as the commons', case: 'spawn-mix',
     edits: [['src/data/hunts.js', "{ monster: 'hobgoblin_foreman', w: 1, rarity: 'rare' }", "{ monster: 'hobgoblin_foreman', w: 1, rarity: 'common' }"]] },
-  { name: 'a node with no tree on the map', case: 'gather-nodes',
-    edits: [['src/data/hunt-grounds.js', "['oak_tree', 40, 3, 2]", "['oak_tree', 41, 3, 2]"]] },
-  /* (a pocket too bare for the top gather share: retired with its claim, whose action time was a town gathering row the bench cut deleted) */
-  { name: 'a node of no gathering trade (a rock worked by Smithing)', case: 'gather-nodes',
-    edits: [['src/data/hunt-grounds.js', "copper_rock: kind('mining', 1, 6,", "copper_rock: kind('smithing', 1, 6,"]] },
 ];
 
 function plant(edits) {

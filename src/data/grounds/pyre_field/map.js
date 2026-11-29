@@ -21,8 +21,8 @@
 //
 // ART: DRAWN (lane/b-barrow-art-import 2026-11-14, set `pyre`). The ground `pyre_field_ground` is painted from these rows on the Barrow
 // March kit's ash family (ash, scorched earth, burnt grass, charred wood, cinder pit, and the March's grass at the rim: six pairs), and
-// the burnt-out pyres along both pyre rows are in that paint (a blocked cell takes no object). Every object placed below is on a loaded set; the four coal seams stand in for the gather node the ground wants (an
-// emberstone vein: gathering.js emberstone_rock has no node kind or sprite yet, hunt-grounds.js GROUND_NODE_KINDS). Waiting on
+// the burnt-out pyres along both pyre rows are in that paint (a blocked cell takes no object). Every object placed below is on a loaded set; the four coal seams were gather nodes until
+// the nodes were cut (2026-11-29) and stand as scenery. Waiting on
 // their sets: the burnt-out pyres (signature 2, pf_burnt_pyre and its variants) along both pyre rows at least every 10 tiles and
 // round the cinder pits; the kit's hf_pyre_unlit and mu_bier_unburned in the Shroud Rows; mu_shields_leaning and hf_pikes_fallen at
 // the Gate Pyres; the Stokers' iron rakes and log stacks in the Stokers' Yard.
@@ -100,7 +100,7 @@ export default Object.freeze({
     { id: 'bone_pile', x: 42, y: 20 }, { id: 'skull', x: 49, y: 25 }, { id: 'bones', x: 55, y: 17 }, { id: 'coins_scattered', x: 45, y: 22 },
     /* P5 below the Great Pyre: the officers' stores, carried up with them */
     { id: 'barrel_broken', x: 24, y: 25 }, { id: 'bones', x: 34, y: 23 }, { id: 'skull', x: 26, y: 22 }, { id: 'sack_pile', x: 33, y: 26 },
-    /* the gather nodes (pack.js ground.gather): coal, the pyres' charcoal, until an emberstone vein node exists */
+    /* scenery, once the gather nodes (cut 2026-11-29): coal, the pyres' charcoal, until an emberstone vein node exists */
     { id: 'cw_coal_seam', x: 7, y: 4 }, { id: 'cw_coal_seam', x: 22, y: 8 }, { id: 'cw_coal_seam', x: 48, y: 16 }, { id: 'cw_coal_seam', x: 54, y: 20 },
     /* ash trees the fire took, at the field's edge: the Westwood ash charred (pyre/ma_burnt_ash, the same 2x2 footprint) */
     { id: 'ma_burnt_ash', x: 4, y: 10 }, { id: 'ma_burnt_ash', x: 54, y: 11 }, { id: 'ma_burnt_ash', x: 36, y: 33 },

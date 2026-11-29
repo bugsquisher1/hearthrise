@@ -20,8 +20,8 @@
 // (art/world/muster, by path from origin/lane/b-muster-barrows-art aac5732b1 and built here) and the kit's `march` are loaded sets
 // (src/data/world/region-kits.js barrow_march). `objects` places the brief's props at the brief's own tiles, every pull tile's 3x3
 // in ./pack.js clear of all of them. NOT PLACED: the brief's nine alder-wall trees and four reed clumps (they stand on thicket cells,
-// which the map lint keeps for the painted wood and reed bed), and its two `oak`. The four gather nodes are still `oak` stand-ins:
-// the alder kind is drawn (art/world/common alder, brief 20) and waits on its GROUND_NODE_KINDS row (the designer's).
+// which the map lint keeps for the painted wood and reed bed), and its two `oak`. The four oaks were gather nodes until the nodes
+// were cut (2026-11-29); they stand as scenery.
 //
 // `spawns` lists every pack tile at full density so the map lint proves each is open floor.
 export default Object.freeze({
@@ -100,7 +100,7 @@ export default Object.freeze({
     /* the Biers */
     { id: 'mu_bier_unburned', x: 30, y: 31 }, { id: 'mu_bier_unburned', x: 27, y: 34 }, { id: 'mu_bier_unburned', x: 24, y: 35 }, { id: 'hf_pyre_unlit', x: 31, y: 33 },
     { id: 'mu_coffin_lid', x: 26, y: 36 }, { id: 'mu_grave_open', x: 20, y: 33 }, { id: 'mu_dead_hawthorn', x: 19, y: 31 },
-    /* the gather nodes (pack.js ground.gather): standing oaks, to swap for a March tree kind */
+    /* scenery, once the gather nodes (cut 2026-11-29): standing oaks, to swap for a March tree kind */
     { id: 'alder', x: 4, y: 13 }, { id: 'alder', x: 15, y: 14 }, { id: 'alder', x: 22, y: 18 }, { id: 'alder', x: 33, y: 24 },
   ]),
   buildings: Object.freeze([]),

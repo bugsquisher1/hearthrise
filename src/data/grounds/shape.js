@@ -35,14 +35,6 @@ export const box = (room, pull, base, more) => {
     validateGround). On a ground they are monsters like any other and pay their kill; in a called room they are called rows. */
 export const addRows = (...rows) => Object.freeze(rows.map(([monster, x, y]) => Object.freeze({ monster, x, y })));
 
-/* THE GATHER SLIDER (Tyler 10-18): `shares` are the steps of the time between pulls a hero spends
-   on a node, in permille of the hunt (0 = None, the default: REVIEW amendment). `refKillMs` is the
-   reference hero's time to clear one pack here (spec §2): the engine sizes a gap from it, so a hero
-   who out-levels the ground gathers more. Each node is placed in a pocket's room, on its route. */
-const GATHER_SHARES = Object.freeze([0, 250, 500, 750]);
-export const gather = (refKillMs, nodes) => Object.freeze({ refKillMs, shares: GATHER_SHARES,
-  nodes: Object.freeze(nodes.map(([node, x, y, p]) => Object.freeze({ id: 'n' + x + '_' + y, node, x, y, pocket: p }))) });
-
 /* ── THE PACK ─────────────────────────────────────────────────────────────
    { id, status, sql, hunt, ground, map, monsters, roster, items, itemText, xpFit, gpFit }
      id        [a-z0-9_]: the hunt id AND the ground id (one ground a pack)

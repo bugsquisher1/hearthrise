@@ -9,10 +9,10 @@
 //   control          nothing planted: every probe below must read clean, or a plant proves nothing
 //   no-source        an item whose ONLY door is a listed Shop row loses the row (the engine refuses `not_listed`):
 //                    the report must say the item was NEVER REACHED
-//   blocked-skill    every gathering node needs Level 1000 in the server's own activity catalogue (hr_activities,
-//                    this world's memory only), so whichever node the crafter goes to first is refused: the report
-//                    must carry a BLOCKED stall for an untrained gathering skill, quoting the server's refusal
-//                    (one skill alone was a coin toss on the brain's order: the 'stock' rule went to copper first)
+//   blocked-skill    every crop needs Level 1000 in the server's own crop catalogue (hr_crops, this world's memory
+//                    only), so every plant is refused: the report must carry a BLOCKED stall for an untrained Farming,
+//                    quoting the server's refusal. (It planted gathering nodes until the nodes were cut, 2026-11-29:
+//                    the coverage map has no gather node left, so the plant had nothing to block.)
 //   refused-buy      a listed Shop row costs 1000x in the engine's catalogue: the report must quote the refusal
 // Every pick is read from data (the first row that fits), so the plants follow the content.
 // Exit 0: the control is clean and every plant shows; 1: a plant escaped (named); 2: harness.
@@ -27,15 +27,15 @@ import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
 
 const RUN = join(dirname(fileURLToPath(import.meta.url)), 'run.mjs');
 
-/** The rows each plant touches, picked from data (the brain's own first buys and first gathering skill). */
+/** The rows each plant touches, picked from data (the brain's own first buys and the skill its crops train). */
 export function picks(map) {
   const listed = map.sinks.filter((s) => s.verb === 'shop_buy' && s.listed && s.grants[0] && ITEMS[s.grants[0]]);
   /* a piece to wear whose ONLY door is the Shop; and the first tool on the list (every hero's first buy, brain.mjs `buy`) */
   const onlyShop = listed.find((s) => { const it = map.itemIndex.get(s.grants[0]); return ITEMS[s.grants[0]].slot && it && it.sources.length === 1 && it.sources[0] === 'shop'; });
   const priced = listed.find((s) => ITEMS[s.grants[0]].toolSkill);
-  /* every gathering skill (a crafter's first job is always one, whichever the brain picks first) */
-  const gathering = [...new Set(map.nodes.filter((n) => n.kind === 'gather').map((n) => n.skill))];
-  return { noSource: onlyShop, refusedBuy: priced, blockedSkills: gathering };
+  /* the skill every crop trains (Farming): the brain's plant rule is its one way in, so blocking every crop blocks the skill */
+  const crops = map.nodes.filter((n) => n.kind === 'crop');
+  return { noSource: onlyShop, refusedBuy: priced, blockedSkills: [...new Set(crops.map((n) => n.skill))], blockedCrops: crops.map((n) => n.id) };
 }
 
 /** The plant, in THIS process. `phase` 'data' runs before the world opens; 'world' after (it gets the world). */
@@ -48,7 +48,7 @@ export async function plant(name, map, phase, world) {
     SHOP_OFFERS[i] = { ...o, cost: o.cost.map((c, k) => (k === 0 ? { ...c, amount: c.amount * 1000 } : c)) };
   }
   if (name === 'blocked-skill' && phase === 'world') {
-    await world.db.query(`update public.hr_activities set req_lv = 1000 where kind = 'gather' and req_skill = any($1)`, [p.blockedSkills]);
+    await world.db.query(`update public.hr_crops set req_lv = 1000 where crop_id = any($1)`, [p.blockedCrops]);
   }
   return p;
 }
@@ -73,7 +73,7 @@ export async function mutate({ out, opt }) {
   }
   /* the three probes, read the same way on every report */
   const item = (R, id) => R.items.find((i) => i.id === id) || {};
-  /* a gathering skill the server refused every try at and that never trained: the stall the report must carry */
+  /* a skill the server refused every try at and that never trained: the stall the report must carry */
   const blocked = (R) => R.stalls.find((s) => s.kind === 'blocked' && p.blockedSkills.includes(s.skill) && (R.skills.find((k) => k.id === s.skill) || {}).level === 1);
   const refusedBuy = (R) => R.refusals.find((x) => x.what === 'buy buy:' + p.refusedBuy.id);
   const C = reports.control;

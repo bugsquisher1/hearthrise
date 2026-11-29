@@ -94,7 +94,7 @@ function missingClips(sprite) {
 
 /**
  * The ground's art, piece by piece.
- * d { gid, ground, hunt, map, monsters, kits, sprites: id -> { set, class, anims }, terrains: id -> set, artAlias, nodeKinds,
+ * d { gid, ground, hunt, map, monsters, kits, sprites: id -> { set, class, anims }, terrains: id -> set, artAlias,
  *     spells, hitFx: element -> fx id, hasItemIcon(id), hasHeadIcon(id) }
  * -> { gid, name, band, region, family, signature, rows: [{ part, id, state, recipe?, note }] }
  */
@@ -123,15 +123,14 @@ export function artList(d) {
   }
   if ((map.buildings || []).length) add('tiles', 'buildings', 'part', (map.buildings || []).length + ' building(s) on the map: walls are fitted by the Asset Director', 'building');
 
-  /* PROPS: every piece the map places, its gather nodes' two states, and the signature pieces it declares */
-  const placed = new Set((map.objects || []).map((o) => o.id)), nodes = new Set();
-  for (const n of ((d.ground.gather || {}).nodes || [])) { const k = d.nodeKinds[n.node]; if (k) for (const id of [k.sprite, k.spent]) if (id) { placed.add(id); nodes.add(id); } }
+  /* PROPS: every piece the map places and the signature pieces it declares */
+  const placed = new Set((map.objects || []).map((o) => o.id));
   const sig = mine ? mine.signature : [];
   for (const s of sig) if (![...placed].some((p) => ofPiece(p, s))) placed.add(s);
   for (const id of [...placed].sort()) {
     const isSig = sig.some((s) => ofPiece(id, s));
-    const inKit = !!kit && (kit.props.includes(id) || isSig || nodes.has(id));
-    const tag = (isSig ? 'signature' : kit && kit.props.includes(id) ? 'kit prop' : 'gather node') + (kit && kit.pending.includes(id) ? ', pending: a brief exists in art/briefs/' : '');
+    const inKit = !!kit && (kit.props.includes(id) || isSig);
+    const tag = (isSig ? 'signature' : 'kit prop') + (kit && kit.pending.includes(id) ? ', pending: a brief exists in art/briefs/' : '');
     if (own(d.sprites, id)) add('props', id, 'have', (inKit ? tag : 'NOT in the region kit (rule [kit] place): add it to the kit or swap it') + ', set ' + d.sprites[id].set);
     else add('props', id, 'owed', inKit ? tag : 'not in the region kit either: a kit prop (shared by the region) or one of this ground\'s ' + (sig.length ? 'signature pieces' : 'two signature slots'), isSig ? 'signature' : 'prop_sheet');
   }
@@ -259,7 +258,7 @@ export async function loadArtData(root = ROOT) {
   }
   const files = (dir) => new Set(existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : []);
   const items = files(PIXEL_DIR), heads = files(PIXEL_DIR.replace(/items\/$/, 'heads/'));
-  return { G, HUNT_INDEX, MONSTERS, mapRowOf, kits: REGION_KITS, sprites, terrains, artAlias: HUNT_ART_ALIAS, nodeKinds: G.GROUND_NODE_KINDS,
+  return { G, HUNT_INDEX, MONSTERS, mapRowOf, kits: REGION_KITS, sprites, terrains, artAlias: HUNT_ART_ALIAS,
     spells: MONSTER_SPELLS, hitFx: HIT_FX.element, hasItemIcon: (id) => items.has(id + '.png'), /* a body that wears another's sprite wears its head too (monster-art.js headPathFor) */
     hasHeadIcon: (id) => heads.has((Object.prototype.hasOwnProperty.call(HUNT_ART_ALIAS, id) ? HUNT_ART_ALIAS[id] : id) + '.png'),
     palette: { id: P.PALETTE_ID, colours: P.PALETTE } };
@@ -272,7 +271,7 @@ export function inputOf(gid, D, over = {}) {
   /* the ground's keyed hall, when its pack carries one: its boss and adds are drawn like any body (Krell's Hall) */
   const hall = Object.values(D.G.HALL_GROUNDS || {}).find((h) => h.hall === gid) || null;
   return { gid, ground, hall, hunt: D.HUNT_INDEX[ground.hunt], map: D.mapRowOf(ground.map), monsters: D.MONSTERS, kits: D.kits, sprites: D.sprites, terrains: D.terrains,
-    artAlias: D.artAlias, nodeKinds: D.nodeKinds, spells: D.spells, hitFx: D.hitFx, hasItemIcon: D.hasItemIcon, hasHeadIcon: D.hasHeadIcon, ...over };
+    artAlias: D.artAlias, spells: D.spells, hitFx: D.hitFx, hasItemIcon: D.hasItemIcon, hasHeadIcon: D.hasHeadIcon, ...over };
 }
 
 /* --selftest: answers the list of failures (empty = green) and prints each case. */

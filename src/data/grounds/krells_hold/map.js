@@ -83,7 +83,7 @@ export default Object.freeze({
     '###########################:::::############################',
   ]),
   faces: Object.freeze([]),
-  /* the gather nodes (pack.js ground.gather): two coal seams in the Crypt's north wall, standing in for the Emberstone Vein the cellar
+  /* scenery, once the gather nodes (cut 2026-11-29): two coal seams in the Crypt's north wall, standing in for the Emberstone Vein the cellar
      rock should hold (gathering.js emberstone_rock has no node kind or sprite yet, the Pyre Field's flag) */
   objects: Object.freeze([{ id: 'cw_coal_seam', x: 28, y: 4 }, { id: 'cw_coal_seam', x: 35, y: 4 },
     /* Krell's Hall, off the route: the Hall Fire along the north wall behind his seat, his red on one side of it and the Banded

@@ -15,7 +15,7 @@
 //   actors   what walks or plays over it (actorIds): every hero outfit (yours
 //            and everyone else's) but a worn set's (src/data/world/atlas-sets.js
 //            WORN_SETS: fetched when a hero in view wears one, src/world/worn-sets.js); on a hunt map every monster its grounds and
-//            hunts spawn, their gather nodes and every hunt effect; at home
+//            hunts spawn and every hunt effect; at home
 //            every piece of furniture, its signposts and the trophy mounts; in
 //            the Common the sandbox's entry sign and its townsfolk (town/folk.js).
 // tests/world-core.mjs (family A) proves it covers what each shipped scene draws, and no more.
@@ -24,7 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { groundOf, groundOfSliced, composeFrame, sliced } from './core/compose.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { HUNT_GROUNDS, HALL_GROUNDS, gatherNodesOf } from '../data/hunt-grounds.js';
+import { HUNT_GROUNDS, HALL_GROUNDS } from '../data/hunt-grounds.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { OUTFITS } from '../data/hunt-outfits.js';
 import { wornSetOf } from '../data/world/atlas-sets.js';
@@ -50,7 +50,7 @@ function fetchOrder(sets, groundTiles, book) {
   return Array.from(sets).sort((a, b) => rank(a) - rank(b) || book.area(a) - book.area(b) || (a < b ? -1 : a > b ? 1 : 0));
 }
 
-/** The monsters (and gather-node art) of every ground drawn on map `row` and every hunt it renders: the hunting grounds, and the boss halls
+/** The monsters of every ground drawn on map `row` and every hunt it renders: the hunting grounds, and the boss halls
     that stand on the same map (Krell's Hall: its boss and the wave he calls, `adds`), so a hall's bodies are in the scene's sets. */
 function groundIds(row, ids) {
   const hunts = new Set(row.hunts || []);
@@ -58,7 +58,6 @@ function groundIds(row, ids) {
   for (const g of [...Object.values(HUNT_GROUNDS), ...Object.values(HALL_GROUNDS)]) {
     if (g.map !== row.id && !hunts.has(g.hunt)) continue;
     for (const p of g.pockets) for (const s of [...p.spawns, ...(p.pack || []), ...(p.adds || [])]) ids.add(HUNT_ART_ALIAS[s.monster] || s.monster);
-    for (const n of gatherNodesOf(g)) { if (n.sprite) ids.add(n.sprite); if (n.spent) ids.add(n.spent); }
   }
 }
 

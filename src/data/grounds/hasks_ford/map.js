@@ -12,9 +12,8 @@
 // this ground's two signature pieces (hf_toll_stone, hf_ford_marker) are the set `ford`; the 14 hf_ kit props and the four bodies
 // are the set `march` (src/data/world/region-kits.js barrow_march). The hf_ props stand on the tiles the art lane's grid gave
 // them, so the mask hash is the old lane's 0ebf56a5 again (the fixtures block a step; pull tiles and pack rings were checked
-// clear of them on 10-29). STILL A STAND-IN: the six gather oaks. The March kit keeps oak out, but a gather node draws its
-// node kind's sprite (tests/hunt-core/forest-cave.mjs gather-nodes: an oak_tree node needs an `oak` on its tile), so they swap
-// the day a March tree node kind exists (the designer's row in src/data/gathering.js), not before.
+// clear of them on 10-29). The six oaks were gather nodes until the nodes were cut (2026-11-29);
+// they stand as scenery.
 //
 // The pockets, packs, pull tiles and route are in ./pack.js `ground`. `spawns` here lists every pack tile at full density so
 // the map lint proves each is open floor.
@@ -97,7 +96,7 @@ export default Object.freeze({
     { id: 'hf_standing_stone', x: 8, y: 5 }, { id: 'hf_standing_stone', x: 19, y: 6 }, { id: 'hf_standing_stone_leaning', x: 15, y: 5 }, { id: 'hf_kerb_ring', x: 10, y: 9 },
     { id: 'hf_standing_stone', x: 45, y: 27 }, { id: 'hf_standing_stone_leaning', x: 51, y: 29 }, { id: 'hf_kerb_ring', x: 49, y: 33 }, { id: 'hf_palisade_stake', x: 42, y: 28 },
     { id: 'hf_banded_shield', x: 53, y: 25 },
-    /* the gather nodes (pack.js ground.gather): six oaks at the clearings' edges, two a clearing */
+    /* scenery, once the gather nodes (cut 2026-11-29): six oaks at the clearings' edges, two a clearing */
     { id: 'alder', x: 17, y: 36 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 54, y: 6 }, { id: 'alder', x: 7, y: 8 }, { id: 'alder', x: 42, y: 5 }, { id: 'alder', x: 6, y: 5 },
   ]),
   buildings: Object.freeze([]),

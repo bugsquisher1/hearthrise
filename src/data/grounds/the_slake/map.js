@@ -22,7 +22,7 @@
 //
 // ART (2026-11-10): the ground the_slake_ground is painted from these rows (art/briefs/the-slake-grid-2026-11-10.txt, set slake) on the copper
 // silt pairs; the Mudlark, the barge, the Stake Nets run, the barge's spill and the river kit's wear decals are in set slake. Still waiting:
-// the Greened Pikeman, the Bargeman and the Color Sergeant (no art yet) and the four gather oaks (a March tree node).
+// the Greened Pikeman, the Bargeman and the Color Sergeant (no art yet). The four bank oaks are scenery (the gather nodes were cut 2026-11-29).
 //
 // The pockets, packs, pull tiles and route are in ./pack.js `ground`; `spawns` here lists every pack tile at full density so
 // the map lint proves each is open floor.
@@ -120,7 +120,7 @@ export default Object.freeze({
     { id: 'mb_fallen_log', x: 5, y: 31 }, { id: 'bone_pile', x: 12, y: 36 }, { id: 'westwood_ash', x: 20, y: 36 },
     /* P5 the Grounded Barge: the stores that came off the hull when its back broke */
     { id: 'barrels', x: 24, y: 17 }, { id: 'barrel_broken', x: 25, y: 21 }, { id: 'sack_pile', x: 16, y: 22 },
-    /* the gather nodes (pack.js ground.gather): bank oaks, to swap for a March tree kind */
+    /* scenery, once the gather nodes (cut 2026-11-29): bank oaks, to swap for a March tree kind */
     { id: 'alder', x: 9, y: 4 }, { id: 'alder', x: 21, y: 8 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 18, y: 32 },
     /* reeds where the silt meets deep water */
     { id: 'mb_reeds', x: 13, y: 10 }, { id: 'mb_reeds', x: 30, y: 10 }, { id: 'mb_reeds', x: 50, y: 10 }, { id: 'mb_reeds', x: 23, y: 14 },

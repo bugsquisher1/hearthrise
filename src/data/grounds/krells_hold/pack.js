@@ -35,7 +35,7 @@
 // tank in its tier-6 set, 2026-11-10): Scarce 0.88-1.17 h a piece, Rare 14.6-15.0 h, the Hall Key about every 2.0 h (19 Gatekeepers an hour).
 // GOLD IS PRINTED, NEVER A TARGET (NO PROFIT MOLDS, Tyler 2026-11-13): the Lookout's 0.45 to-hit and the Dangerous dmgPm 1300 that
 // chased a food share are reverted. His 0.17 blow stays as a danger fix (close calls at the floor) and Deadly brings six, also danger.
-import { definePack, box, gather } from '../shape.js';
+import { definePack, box } from '../shape.js';
 import map from './map.js';
 import { SPECIAL_SAMPLE } from '../../special-attributes.js';
 
@@ -84,10 +84,6 @@ export default definePack({
     densityMax: [8, 8, 8, 8],
     /* ONE PACK ON NORMAL FOR EVERY GROUP (Tyler 2026-11-11, "if they want bigger pulls they need to up the difficulty"; lane/d-packs-retune): a party
        meets the room as built, the same as a hero alone. A bigger pull is Dangerous or Deadly (the tier row), never a party's own. */
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands; tests/hunt-core/forest-cave.mjs gather-nodes): two coal seams in the
-       Crypt standing in for an Emberstone Vein (gathering.js emberstone_rock, Mining 75, has no node kind or sprite yet). refKillMs the
-       Pyre Field's 12000. */
-    gather: gather(12000, [['coal_rock', 28, 4, 3], ['coal_rock', 35, 4, 3]]),
   },
   /* THE BODIES. All five are new drawings (the art brief, the board's section 7); none has art yet, so the pack stays staged for that too. */
   monsters: {

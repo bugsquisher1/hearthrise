@@ -204,7 +204,7 @@ const REQUIRED = {
     /* Wickstead's Turncoat */
     ['turncoat', 'stead', 'character']]
     .map(([id, set, cls]) => [id, { set, class: cls, anims: ['idle', 'walk', 'attack'], dirs: FACINGS, also: { death: UNIT } }])),
-  // their gather nodes (hunt-grounds.js GROUND_NODE_KINDS): a full and a spent sprite each
+  // the ground scenery once drawn as gather nodes (cut with the nodes, 2026-11-29; the sprites stay as map props): a full and a spent sprite each
   ...Object.fromEntries([['mb_hollow_oak', 'sapling'], ['mb_hollow_oak_stump', 'wreck'], ['mb_oak_stump', 'wreck'], ['mb_pine_stump', 'decal'],
     ['cw_copper_vein', 'bulky'], ['cw_iron_vein', 'bulky'], ['cw_coal_seam', 'bulky'], ['cw_gold_seam', 'bulky'], ['cw_copper_vein_spent', 'decal'],
     ['cw_iron_vein_spent', 'clutter'], ['cw_coal_seam_spent', 'clutter'], ['cw_gold_seam_spent', 'clutter']]

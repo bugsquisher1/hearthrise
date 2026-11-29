@@ -35,14 +35,6 @@
 //     pull, pack  (optional, a `box` pocket) `pull` is the tank's tile (3x3 clear of walls and props), `pack` 8 rows in join
 //                 order on the ring round it, so every pull fits a full box: all 8 tiles round the tank (Tyler 10-18). `spawns` =
 //                 the head of `pack` is the pocket as built. A bigger pull (the Danger scale's step) reads them through pullRows. Party size still scales pack HP.
-//     gather      (optional) THE GATHER SLIDER (Tyler 10-18): { refKillMs, shares, nodes }.
-//                 INERT DATA until the hunt-gathering engine lands (HUNT_GATHERING_SPEC).
-//                 shares: the slider's steps, permille of the hunt spent on a node between
-//                 pulls (0 = None, the default). nodes: [{ id, node, x, y, pocket }], `node`
-//                 a src/data/gathering.js TREES/ROCKS id, standing on (x, y) inside pocket
-//                 p's room; GROUND_NODE_KINDS gives its skill, tier, tool (a boost, never a
-//                 gate), charges, respawnMs and its full / spent sprite. The map row places
-//                 the full sprite on the same tile, so a node blocks a step like a prop.
 //
 // THE GROUNDS (week plan item 17, 2026-10-18). Two, played in this order by a
 // new character (src/data/hunt-tutorial.js):
@@ -143,8 +135,8 @@ import { HUNT_TUNING } from './hunt-tuning.js';
 import { HUNT_INDEX } from './hunts.js';
 import { MONSTERS } from './monsters.js';
 import { PARTY } from './party.js';
-/* the shape helpers (pocket, box, gather) live with the ground packs, which build their grounds with the same ones */
-import { pocket, box, gather, addRows, FULL_BOX, foldRows } from './grounds/shape.js';
+/* the shape helpers (pocket, box) live with the ground packs, which build their grounds with the same ones */
+import { pocket, box, addRows, FULL_BOX, foldRows } from './grounds/shape.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js';
 import { sessionModeOf } from './session-modes.js';
@@ -154,30 +146,6 @@ import { BASE_DROPS } from './base-drops.js';
 import { ITEMS } from './items.js';
 import { LOOT_BANDS } from './loot-bands.js';
 export { FULL_BOX };
-
-/* THE GATHER NODE KINDS (HUNT_GATHERING_SPEC §3, REVIEW §3 and §5): what a placed node is. `node` is a
-   src/data/gathering.js TREES/ROCKS id (its req, xp, ms and product are read from there, never copied);
-   `tier` is the spec's tier-map rung; a tool is a boost, never a gate (REVIEW §3); `charges` actions
-   empty it, then it shows `spent` for `respawnMs`. `sprite` / `spent` are art ids (the ground's set). */
-const kind = (skill, tier, charges, respawnMs, sprite, spent) => Object.freeze({ skill, tier,
-  tool: Object.freeze({ skill, required: false }), charges, respawnMs, sprite, spent });
-export const GROUND_NODE_KINDS = Object.freeze({
-  normal_tree: kind('woodcutting', 1, 6, 45000, 'pine', 'mb_pine_stump'),
-  oak_tree: kind('woodcutting', 1, 8, 60000, 'oak', 'mb_oak_stump'),
-  hollow_oak_tree: kind('woodcutting', 1, 10, 90000, 'mb_hollow_oak', 'mb_hollow_oak_stump'),
-  /* THE BARROW MARCH'S TREE (lane/b-barrow-numbers, designer 2026-11-14): the riverbank tree the art lane drew for the March (sprites
-     `alder` and `alder_stump`, brief 20) works as a WILLOW (gathering.js willow_tree, Woodcutting 30, willow logs; the spec's tier-2 wood).
-     A node kind is a gathering.js row, and no row is an alder: a tree named for a wood the game doesn't have would hand out another
-     tree's logs, and a new wood is a whole content batch (log, plank, recipes) nothing asks for. So the sprite is the March's, the
-     tree is a Willow. It replaces the Greenhaven oaks that stood in on the Ford, the Slake and the Muster Barrows. */
-  willow_tree: kind('woodcutting', 2, 8, 75000, 'alder', 'alder_stump'),
-  copper_rock: kind('mining', 1, 6, 45000, 'cw_copper_vein', 'cw_copper_vein_spent'),
-  iron_rock: kind('mining', 1, 6, 60000, 'cw_iron_vein', 'cw_iron_vein_spent'),
-  coal_rock: kind('mining', 1, 8, 75000, 'cw_coal_seam', 'cw_coal_seam_spent'),
-  gold_rock: kind('mining', 3, 4, 120000, 'cw_gold_seam', 'cw_gold_seam_spent'),
-});
-
-/* THE GATHER SLIDER (Tyler 10-18): grounds/shape.js gather(). */
 
 const BASE_GROUNDS = Object.freeze({
   mill_cellar: Object.freeze({
@@ -240,20 +208,6 @@ const BASE_GROUNDS = Object.freeze({
        5.4 h against 2.0-2.7 h alone. Advice only; a pair and a four go on to the Sewer at 8. */
     groupFit: 'both',
     densityMax: Object.freeze([8, 8, 8, 8]),
-    gather: gather(9000, [
-      /* P0 the woodcutters' clearing: the first logs, by the trailhead */
-      ['normal_tree', 6, 16, 0], ['normal_tree', 17, 14, 0], ['normal_tree', 18, 23, 0], ['normal_tree', 8, 22, 0],
-      /* P1 Birch Glade */
-      ['normal_tree', 2, 6, 1], ['normal_tree', 22, 2, 1], ['normal_tree', 6, 7, 1],
-      /* P2 Briar Hollow: the first oaks across the bridge */
-      ['oak_tree', 40, 3, 2], ['oak_tree', 56, 6, 2],
-      /* P3 Oak Stand */
-      ['oak_tree', 37, 17, 3], ['oak_tree', 56, 17, 3], ['oak_tree', 39, 23, 3], ['oak_tree', 54, 23, 3],
-      /* P4 Grayjaw's Den: the hollow oaks she dens under */
-      ['hollow_oak_tree', 55, 36, 4], ['hollow_oak_tree', 39, 30, 4],
-      /* P5 Fern Hollow */
-      ['normal_tree', 4, 31, 5], ['normal_tree', 4, 36, 5], ['oak_tree', 19, 36, 5],
-    ]),
   }),
   coppercap_warrens: Object.freeze({
     id: 'coppercap_warrens', hunt: 'coppercap_warrens', map: 'coppercap_warrens',
@@ -279,20 +233,6 @@ const BASE_GROUNDS = Object.freeze({
        against Tyler's 168. At 45 Hask's Ford is the advice. Advice only. */
     soloFrom: 45,
     densityMax: Object.freeze([8, 8, 8, 8]),
-    gather: gather(12000, [
-      /* P0 the Spoil Heap: what the scavengers missed */
-      ['copper_rock', 4, 9, 0], ['copper_rock', 16, 13, 0], ['copper_rock', 3, 11, 0],
-      /* P1 the Copper Face, the warren's namesake */
-      ['copper_rock', 27, 7, 1], ['copper_rock', 41, 5, 1], ['copper_rock', 30, 12, 1], ['copper_rock', 39, 12, 1],
-      /* P2 the Tool Store */
-      ['iron_rock', 56, 9, 2], ['iron_rock', 48, 11, 2],
-      /* P3 the Coal Gallery, below the Drop (coal is open to every level: Tyler 10-14) */
-      ['coal_rock', 45, 28, 3], ['coal_rock', 57, 27, 3], ['coal_rock', 44, 35, 3], ['coal_rock', 57, 30, 3],
-      /* P4 the Foreman's Cut */
-      ['iron_rock', 22, 30, 4], ['iron_rock', 35, 29, 4],
-      /* P5 the Chief's Hall: the seam his hoard came out of */
-      ['gold_rock', 2, 30, 5], ['gold_rock', 2, 34, 5],
-    ]),
   }),
   mosslight_glade: Object.freeze({
     id: 'mosslight_glade', hunt: 'mosslight_glade', map: 'mosslight_glade',
@@ -317,18 +257,6 @@ const BASE_GROUNDS = Object.freeze({
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
     densityMax: Object.freeze([8, 8, 8, 8]),
-    gather: gather(9000, [
-      /* P0 the Crow Field: pines by the trail */
-      ['normal_tree', 6, 26, 0], ['normal_tree', 19, 34, 0], ['normal_tree', 8, 35, 0],
-      /* P1 the Poachers' Camp: the oaks they cut for the fire */
-      ['oak_tree', 32, 28, 1], ['oak_tree', 46, 35, 1],
-      /* P2 the Sluice: the copper the goblins missed */
-      ['copper_rock', 41, 12, 2], ['copper_rock', 50, 16, 2], ['copper_rock', 52, 12, 2],
-      /* P4 Rook's Hide */
-      ['oak_tree', 24, 2, 4], ['oak_tree', 33, 10, 4],
-      /* P5 Vine Hollow */
-      ['normal_tree', 5, 4, 5], ['normal_tree', 15, 12, 5], ['oak_tree', 4, 10, 5],
-    ]),
   }),
   wickstead: Object.freeze({
     id: 'wickstead', hunt: 'wickstead', map: 'wickstead',
@@ -351,16 +279,6 @@ const BASE_GROUNDS = Object.freeze({
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
     densityMax: Object.freeze([8, 8, 8, 8]),
-    gather: gather(9000, [
-      /* P0 the Rick Yard: the hedge pines */
-      ['normal_tree', 7, 14, 0], ['normal_tree', 20, 14, 0], ['normal_tree', 7, 25, 0],
-      /* P1 the Granary */
-      ['normal_tree', 5, 3, 1], ['normal_tree', 21, 3, 1], ['normal_tree', 5, 9, 1],
-      /* P3 the Orchard: the farm's old oaks */
-      ['oak_tree', 39, 17, 3], ['oak_tree', 56, 17, 3], ['oak_tree', 39, 24, 3], ['oak_tree', 56, 24, 3],
-      /* P5 the Cart Shed */
-      ['normal_tree', 5, 35, 5], ['normal_tree', 21, 35, 5], ['normal_tree', 12, 37, 5],
-    ]),
   }),
 });
 
@@ -570,12 +488,6 @@ export function pullRows(ground, p, size) {
   return out;
 }
 
-/** A ground's gather nodes, each with its kind resolved (empty for a ground with none). INERT until the gather engine lands. */
-export function gatherNodesOf(ground) {
-  const g = ground && ground.gather;
-  return g ? g.nodes.map((n) => Object.assign({}, n, GROUND_NODE_KINDS[n.node])) : [];
-}
-
 const ID = /^[a-z0-9_]{1,40}$/;
 const MAX_SEATS = 5;
 const isTile = (t) => Array.isArray(t) && t.length === 2 && Number.isInteger(t[0]) && Number.isInteger(t[1]) && t[0] >= 0 && t[1] >= 0;
@@ -679,21 +591,6 @@ export function validateGround(row, refs) {
      known items, each a chance in (0, 1) and a loot band. A ground with none rolls only its monsters' rows. */
   if (row.drops !== undefined && !(Array.isArray(row.drops) && row.drops.length && row.drops.every((d) => !!d && !!ITEMS[d.id]
     && typeof d.ch === 'number' && d.ch > 0 && d.ch < 1 && LOOT_BANDS.includes(d.band)))) bad('drops must list known items, each a chance in (0, 1) and a loot band');
-  const g = row.gather;
-  if (g !== undefined) {
-    if (!(Number.isInteger(g.refKillMs) && g.refKillMs > 0)) bad('gather.refKillMs must be a positive integer');
-    if (!Array.isArray(g.shares) || g.shares[0] !== 0 || g.shares.some((s, i) => !Number.isInteger(s) || s < 0 || s >= 1000 || (i && s <= g.shares[i - 1]))) {
-      bad('gather.shares must rise from 0 in permille below 1000');
-    }
-    const ids = new Set();
-    for (const nd of g.nodes || []) {
-      if (ids.has(nd.id)) bad('gather node ' + nd.id + ' is listed twice');
-      ids.add(nd.id);
-      if (!GROUND_NODE_KINDS[nd.node]) bad('gather node ' + nd.id + ' is unknown kind ' + nd.node);
-      const r = row.pockets[nd.pocket] && row.pockets[nd.pocket].room;
-      if (!r || !isTile([nd.x, nd.y]) || !inRect(r, nd.x, nd.y)) bad('gather node ' + nd.id + ' is not inside pocket ' + nd.pocket + "'s room");
-    }
-  }
   return out;
 }
 

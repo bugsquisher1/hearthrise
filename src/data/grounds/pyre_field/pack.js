@@ -50,7 +50,7 @@
 // Each body drops its own imbuement item, one of each of the five kinds, a Material that only sells until linings are built (its
 // book value is twice its dropper's Level). The ground's named fuel, Pyre Ash (the board's), waits on a pack field for NAMED_FUELS
 // (src/data/hearth.js): no row.
-import { definePack, box, gather } from '../shape.js';
+import { definePack, box } from '../shape.js';
 import map from './map.js';
 
 const CP = 'charred_pikeman', ST = 'stoker', LU = 'lurcher', PW = 'pyre_wraith', PV = 'provost';
@@ -104,10 +104,6 @@ export default definePack({
     densityMax: [8, 8, 8, 8],
     /* ONE PACK ON NORMAL FOR EVERY GROUP (Tyler 2026-11-11, "if they want bigger pulls they need to up the difficulty"; lane/d-packs-retune): a party
        meets the room as built, the same as a hero alone. A bigger pull is Dangerous or Deadly (the tier row), never a party's own. */
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands; tests/hunt-core/forest-cave.mjs gather-nodes): coal in the
-       Stokers' Yard and the Ash Heaps, the pyres' charcoal (refKillMs the Slake's 12000). The ground wants an Emberstone Vein
-       (gathering.js emberstone_rock, Mining 75: the tier-6 ore the Stokers forged with), which has no node kind or sprite yet. */
-    gather: gather(12000, [['coal_rock', 7, 4, 2], ['coal_rock', 22, 8, 2], ['coal_rock', 48, 16, 4], ['coal_rock', 54, 20, 4]]),
   },
   /* THE BODIES. New drawings: the Charred Pikeman, the Stoker and the Lurcher. Re-pours: the Pyre Wraith (the March's wight, smoke
      grey) and the Provost (the Muster's barrow knight, burnt black). Each differs from its cousin in its weakness or resistance.

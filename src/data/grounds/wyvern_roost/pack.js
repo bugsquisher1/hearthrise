@@ -18,7 +18,7 @@
 // The bow's unique pieces and the Roost Mother's boss pieces (board section 9) wait on Carter's Rest's sample of five. Until then the Roost
 // pays in coin, Dragon Bones (Hearth fuel, Inner Flame 35) and Dragon Scales (Hearth fuel, Inner Flame 79, their only use now), two rows
 // that had no source in the game. Each body drops one imbuement item. The odds are the band's (no gear to fit).
-import { definePack, box, gather } from '../shape.js';
+import { definePack, box } from '../shape.js';
 import map from './map.js';
 
 const FL = 'wyvern_fledgling', LW = 'ledge_wyvern', BW = 'bull_wyvern', CW = 'crag_wyvern', BR = 'brood_wyvern';
@@ -59,8 +59,6 @@ export default definePack({
     /* ONE DIFFICULTY FOR EVERY GROUP (Tyler 2026-11-08), ONE PACK ON NORMAL (Tyler 2026-11-11). */
     respawnMs: 60000, pullDist: 1.5, groupFit: 'both',
     densityMax: [8, 8, 8, 8],
-    /* THE GATHER SLIDER (inert until the hunt-gathering engine lands): two gold seams in the crag under the Nests. refKillMs the Hold's. */
-    gather: gather(12000, [['gold_rock', 5, 31, 5], ['gold_rock', 6, 36, 5]]),
   },
   monsters: {
     wyvern_fledgling: {

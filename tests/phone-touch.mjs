@@ -132,6 +132,9 @@
 //         action bar held two lines, the top one cut): the lines are set tight, so at rest the list shows 3 whole ground lines at 922x423, 2 at
 //         844x390 and 1 at 667x375 (a hero who has hunted: three-line grounds), none cut at its top; a scroll or a wheel that stops part-way
 //         into a line comes to rest on a line's top
+//   PH-35 THE BAG'S FOOT IN REACH (667x375, 844x390, 922x423, in town; phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px
+//         screen): as the bag's sheet opens its foot (the gold, Dispatch loot) is wholly on screen and takes a press, and stays so with the
+//         sheet scrolled to its end
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1077,6 +1080,15 @@ async function barBesideSheet(page, tag, fails) {
       if (b.dead || b.bar > b.sheet + 0.5) fails.push('PH-33 [' + tag + '] after the page press ' + b.dead + ' slots on screen take no press'); }
   }
   if (seen.size !== 20) fails.push('PH-33 [' + tag + '] beside the sheet only ' + seen.size + ' of 20 slots can be reached');
+  /* PH-35: the bag's foot is in reach as the sheet opens and at its end */
+  const foot = () => page.evaluate(() => { const f = document.querySelector('[data-hs-win="inventory"] .hw-inv-foot'), g = f && f.querySelector('.hw-gold');
+    return { on: !!f && window.__onScreen(window.__r(f)), hits: !!g && window.__hits(g), r: f ? JSON.stringify(window.__r(f)) : null }; });
+  const top = await foot();
+  if (!top.on || !top.hits) fails.push('PH-35 [' + tag + '] as the bag opens its foot is not in reach: ' + JSON.stringify(top));
+  await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hs-win-body'); b.scrollTop = b.scrollHeight; });
+  await page.waitForTimeout(100);
+  const end = await foot();
+  if (!end.on || !end.hits) fails.push('PH-35 [' + tag + '] at the end of the bag its foot is not in reach: ' + JSON.stringify(end));
   await page.click('[data-hs-win="inventory"] .hs-close', { timeout: 2500 }).catch(() => null);
   const whole = await wait(page, () => !document.querySelector('[data-hs-win="inventory"]') && document.querySelector('.hb-hub').getClientRects().length > 0 && document.querySelector('.hb-plaque').getClientRects().length > 0, null, 4000);
   if (!whole) fails.push('PH-33 [' + tag + '] with the sheet closed the hub and fight panel did not come back');
@@ -1911,12 +1923,13 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(t.page, 'town-card-' + tag);
       await done(t, tag);
     }
-    for (const vp of run('waits') ? [{ width: 667, height: 375 }] : []) { // PH-16
+    for (const vp of run('waits') ? [{ width: 667, height: 375 }, { width: 1280, height: 720 }] : []) { // PH-16 (and the desktop's why, audit 2026-11-29 R-18)
       const tag = tagOf(vp);
-      await waitWords(browser, base, tag, vp, fails);
-      const o = await open(vp, HUNT);
+      const desk = vp.width > 1024;
+      if (!desk) await waitWords(browser, base, tag, vp, fails);
+      const o = desk ? { up: true, ctx: { close: async () => {} } } : await open(vp, HUNT);
       if (!o.up) { fails.push('PH-16 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
-      await leaveWords(o.page, o.s, o.ctx, tag, fails);
+      if (!desk) await leaveWords(o.page, o.s, o.ctx, tag, fails);
       await o.ctx.close();
       const c = await open(vp, HUNT, (env) => { env.hunt.session = Object.assign({}, env.hunt.session, { id: env.hunt.session_id, leave_at: new Date(env.hunt_server_now_ms + 90000).toISOString(), phase: 'leaving' }); });
       if (!c.up) { fails.push('PH-16 [' + tag + '] the leaving hunt did not mount'); await c.ctx.close(); continue; }
@@ -2146,7 +2159,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-1 the configure sheet\'s list does not scroll', 'src/styles/hunt.css', '  .hs-win[data-hs-win="configure-action"] .ca-mid {', '  .hs-win[data-hs-win="configure-action"] .ca-mid-x {'],
@@ -2315,6 +2328,7 @@ const MUTANTS = [
   ['PH-33 the hub and the fight panel stay beside a town sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n', ''],
   ['PH-34 the phone list rests part-way into a line', 'src/styles/windows.css', '  .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }', '  .hw-hunt-list { flex: 1 1 auto; }'],
   ['PH-34 the phone lines keep the desktop\'s height', 'src/styles/windows.css', '  .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }\n', ''],
+  ['PH-35 the foot of the bag runs under the fold of a phone', 'src/styles/windows.css', '  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }\n', ''],
   ['PH-33 the widget keeps its 320 px floor beside a sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }\n', ''],
 ];
 

@@ -106,7 +106,7 @@ async function guard(X) {
   }
   if (G.validate().length) bad.push('CT-ROW the ground table: ' + G.validate().slice(0, 2).join('; '));
   for (const g of Object.values(G.HUNT_GROUNDS)) if (g.pockets.some((p) => (p.pack || []).concat(p.spawns).some((s) => s.monster === dId))) bad.push('CT-ROW the hunting ground ' + g.id + ' fields the dummy');
-  const fees = [[1, 56], [20, 170], [37, 272], [56, 386], [99, 644]].filter(([lv, f]) => T.trainingFee(lv) !== f);
+  const fees = [[1, 400], [20, 2300], [37, 4000], [56, 5900], [99, 10200]].filter(([lv, f]) => T.trainingFee(lv) !== f);
   if (fees.length) bad.push('CT-ROW the fee table moved: ' + fees.map(([lv, f]) => 'skill ' + lv + ' ' + T.trainingFee(lv) + ' (want ' + f + ')').join(', '));
   if (rate !== 30000 || item !== 60000 || T.TRAINING_RULES.minLevel !== 10) bad.push('CT-ROW the rate is ' + rate + ' an hour, the item\'s ' + item + ', from Level ' + T.TRAINING_RULES.minLevel + ' (Tyler 2026-11-14: 30,000, 60,000, Level 10)');
 
@@ -287,7 +287,7 @@ const MUTANTS = [
   { name: 'the yard stops past its last hour', edits: [['src/core/hunt/training.js', ' || hours >= TRAINING_RULES.maxHours', '']], want: /CT-STOP/ },
   { name: 'the yard never stops', edits: [['src/core/hunt/training.js', '  return stop > Math.floor(Number(fromMs)) ? stop : Infinity;', '  return Infinity;']], want: /CT-STOP/ },
   { name: 'coin planted on the dummy', edits: [['src/data/monsters.js', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [0, 0], drops: [] },', 'hp: 1000, atk: 2, aim: 22, evasion: 21, def: 0, xp: 0, gp: [1, 5], drops: [] },']], want: /CT-ROW/ },
-  { name: 'the fee table moves', edits: [['src/data/training.js', '  feePerLevel: 6,', '  feePerLevel: 5,']], want: /CT-ROW/ },
+  { name: 'the fee table moves', edits: [['src/data/training.js', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });', 'const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 7 });']], want: /CT-ROW/ },
 ];
 
 async function main() {

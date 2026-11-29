@@ -768,6 +768,11 @@
         "bytes": 3771216,
         "on": "2026-11-29",
         "why": "merge of lane/a29-econ: the coin-below-reference rule (PAY.coinBelow/coinFloor, coinDepthRatio in src/core/hunt/danger.js) and the regenerated danger rows"
+      },
+      {
+        "bytes": 3772161,
+        "on": "2026-11-29",
+        "why": "a29-sinks: yard-hour wage pricing in src/data/training.js reached by the engine"
       }
     ]
   }

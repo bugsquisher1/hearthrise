@@ -182,10 +182,7 @@ export async function runValueIntent(o) {
   if (read.refusal) return read.refusal;
   let env = read.env;
 
-  /* (1b) THE VERB'S OWN GATE, judged on the server's state this call just read
-          (shop_buy: the `shop` section's `needs`, shop-buy.js offerGate). A
-          refusal here reached no apply and claimed no key; its envelope is the
-          read that decided it, so it costs no second statement. */
+  /* (1b) the verb's own gate on this read (shop-buy.js offerGate); no apply, no key, no second statement */
   const shut = typeof plan.gate === 'function' ? plan.gate(env) : null;
   if (shut) {
     return { status: 409, body: { ...env, ok: false, verb, stage: 'gate', ...shut } };

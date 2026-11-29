@@ -753,6 +753,11 @@
         "bytes": 3764538,
         "on": "2026-11-29",
         "why": "cut locked in (11640 bytes)"
+      },
+      {
+        "bytes": 3766133,
+        "on": "2026-11-29",
+        "why": "shop_buy refuses a seed the field would refuse (1089-shop-seed-gate.sql, audit 2026-11-29 R-14): offerGate in shop-buy.js and the gate hook in spend.js, comments cut to a pointer at 1089's header"
       }
     ]
   }

@@ -974,6 +974,25 @@ begin
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;
+
+-- ── NOTHING STRANDED (1032-approved-cuts.sql's rule, where the cut is: the review of lane/bench-cut-assembled, 2026-11-28) ──
+-- This file's replace is what removes an item, so this is where a held good of a removed item is seen: 1079-one-town-work-cut.sql's
+-- §0 runs before it and sees only what was gone already. An id hr_items no longer has, held in any of the seven places a good is held,
+-- is refused here, in this file's own transaction: nothing rules what a held good of a removed item becomes, so nothing deletes a
+-- player's item or listing. The whole file rolls back (the catalogue before it stands) and a human decides.
+do $$
+declare v_t text; v_n bigint; v_ids text;
+begin
+  for v_t in select x.t from unnest(array['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock',
+                                          'market_listings', 'clan_stores']) as x(t) loop
+    if to_regclass('public.' || v_t) is not null then
+      execute format('select count(*), string_agg(distinct h.item_id, '', '') from public.%I h
+                       where h.item_id is not null and not exists (select 1 from public.hr_items i where i.item_id = h.item_id)', v_t)
+         into v_n, v_ids;
+      if v_n <> 0 then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes (%): a human decides', v_n, v_t, left(v_ids, 300); end if;
+    end if;
+  end loop;
+end $$;
 ${witherProbe()}`;
 
 /* ONE VINE PLAYED TO ITS WITHER (2026-10-26, CLAUDE.md §4): the regrowing crop with the smallest limit is harvested

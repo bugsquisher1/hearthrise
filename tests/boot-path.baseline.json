@@ -194,6 +194,12 @@
         "gzipBytes": 138022,
         "on": "2026-11-28",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138014,
+        "on": "2026-11-29",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -784,6 +790,12 @@
         "gzipBytes": 868778,
         "on": "2026-11-28",
         "why": "the Jobs list's quotes are asked for by the client (src/session/job-quotes.js), where the envelope carried them; the town stage stays under the set's own ceiling"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 858017,
+        "on": "2026-11-29",
+        "why": "a cut locked in"
       }
     ]
   }

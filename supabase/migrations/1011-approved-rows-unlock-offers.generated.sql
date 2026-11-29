@@ -8,8 +8,8 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: 1c0aef97196e6e364962b6c7755d757e88867a9b15f83c04967391f660640fa1
---   45 authored unlock offers · 35 sellable (property=5 · room=30) · refused: held=10
+--   offer digest: e8a56fd7c8c48fabb4adff6a6715e2c7a419141234f018966b75bf4316843761
+--   45 authored unlock offers · 15 sellable (property=5 · room=10) · refused: held=30
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
 -- THE PRICE AND THE PREREQUISITE OF A PERMANENT UNLOCK, so that
@@ -152,26 +152,26 @@ values
   ('room.cellar.3', 'room', 'Cellar — The Vault', 'room:cellar', 3, 12000, '{"willow_log":50}'::jsonb, 2, null, null, 'gen-unlock-offers'),
   ('room.cellar.4', 'room', 'Cellar — The Cask Room', 'room:cellar', 4, 70000, '{"maple_plank":30,"oak_plank":60,"pumpkin_cider":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.cellar.5', 'room', 'Cellar — The Deep Cellar', 'room:cellar', 5, 700000, '{"barrow_nail":20,"goldenroot_tea":20,"yew_plank":30}'::jsonb, 5, null, null, 'gen-unlock-offers'),
-  ('room.forge.1', 'room', 'Forge — Field Forge', 'room:forge', 1, 75000, '{"bronze_bar":240,"normal_plank":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.forge.2', 'room', 'Forge — Stone Forge', 'room:forge', 2, 110000, '{"iron_bar":348,"oak_plank":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.forge.3', 'room', 'Forge — Double Bellows', 'room:forge', 3, 160000, '{"iron_bar":60,"oak_plank":50,"steel_bar":100}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.forge.4', 'room', 'Forge — The Great Bellows', 'room:forge', 4, 240000, '{"coal":200,"iron_bar":100,"steel_bar":150}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.forge.5', 'room', 'Forge — The Deep Forge', 'room:forge', 5, 900000, '{"iron_bar":160,"rake_tine":20,"rune_bar":30}'::jsonb, 4, null, null, 'gen-unlock-offers'),
+  ('room.forge.1', 'room', 'Forge — Field Forge', 'room:forge', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.forge.2', 'room', 'Forge — Stone Forge', 'room:forge', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.forge.3', 'room', 'Forge — Double Bellows', 'room:forge', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.forge.4', 'room', 'Forge — The Great Bellows', 'room:forge', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.forge.5', 'room', 'Forge — The Deep Forge', 'room:forge', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 600, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 2500, '{"wheat":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 9000, '{"pumpkin":5}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 60000, '{"goldenroot":15,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.garden.5', 'room', 'Garden — The Orchard', 'room:garden', 5, 600000, '{"ford_weed":30,"moonbloom":12,"yew_plank":40}'::jsonb, 4, null, null, 'gen-unlock-offers'),
-  ('room.kitchen.1', 'room', 'Kitchen — Hearthstone', 'room:kitchen', 1, 40000, '{"bronze_bar":60,"cooked_shrimp":50,"normal_plank":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.kitchen.2', 'room', 'Kitchen — Iron Stove', 'room:kitchen', 2, 70000, '{"cooked_trout":50,"iron_bar":100,"oak_plank":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.kitchen.3', 'room', 'Kitchen — Cast-Iron Range', 'room:kitchen', 3, 110000, '{"steel_bar":30,"tomato_juice":40,"willow_plank":100}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.kitchen.4', 'room', 'Kitchen — Twin Range', 'room:kitchen', 4, 180000, '{"cooked_goldgill":25,"oak_plank":100,"willow_plank":100}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.kitchen.5', 'room', 'Kitchen — The Great Hearth', 'room:kitchen', 5, 800000, '{"cooked_lobster":100,"rune_bar":8,"yew_plank":40}'::jsonb, 5, null, null, 'gen-unlock-offers'),
-  ('room.library.1', 'room', 'Library — Shelf', 'room:library', 1, 60000, '{"oak_plank":120,"silk_thread":15}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.library.2', 'room', 'Library — Reading Room', 'room:library', 2, 90000, '{"oak_plank":60,"silk_thread":25,"willow_plank":60}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.library.3', 'room', 'Library — The Library', 'room:library', 3, 130000, '{"maple_plank":60,"oak_plank":75,"silk_thread":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.library.4', 'room', 'Library — The Scriptorium', 'room:library', 4, 200000, '{"magic_essence":10,"oak_plank":100,"silk_thread":40}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.library.5', 'room', 'Library — The Great Library', 'room:library', 5, 850000, '{"magic_essence":60,"priests_cord":20,"yew_plank":40}'::jsonb, 5, null, null, 'gen-unlock-offers'),
+  ('room.kitchen.1', 'room', 'Kitchen — Hearthstone', 'room:kitchen', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.kitchen.2', 'room', 'Kitchen — Iron Stove', 'room:kitchen', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.kitchen.3', 'room', 'Kitchen — Cast-Iron Range', 'room:kitchen', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.kitchen.4', 'room', 'Kitchen — Twin Range', 'room:kitchen', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.kitchen.5', 'room', 'Kitchen — The Great Hearth', 'room:kitchen', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.library.1', 'room', 'Library — Shelf', 'room:library', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.library.2', 'room', 'Library — Reading Room', 'room:library', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.library.3', 'room', 'Library — The Library', 'room:library', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.library.4', 'room', 'Library — The Scriptorium', 'room:library', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.library.5', 'room', 'Library — The Great Library', 'room:library', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.shrine.1', 'room', 'Shrine — Wayside Shrine', 'room:shrine', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.shrine.2', 'room', 'Shrine — Stone Altar', 'room:shrine', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.shrine.3', 'room', 'Shrine — The Chapel', 'room:shrine', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
@@ -182,11 +182,11 @@ values
   ('room.trophy.3', 'room', 'Trophy Room — Hall of Heads', 'room:trophy', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.trophy.4', 'room', 'Trophy Room — Hall of Banners', 'room:trophy', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.trophy.5', 'room', 'Trophy Room — The Long Gallery', 'room:trophy', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
-  ('room.workshop.1', 'room', 'Workshop — Work Bench', 'room:workshop', 1, 75000, '{"bronze_bar":20,"normal_plank":250}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.workshop.2', 'room', 'Workshop — Joiner''s Bench', 'room:workshop', 2, 110000, '{"oak_plank":160}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.workshop.3', 'room', 'Workshop — The Sawpit', 'room:workshop', 3, 160000, '{"iron_bar":40,"oak_plank":100,"willow_plank":200}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.workshop.4', 'room', 'Workshop — The Lathe', 'room:workshop', 4, 240000, '{"iron_bar":100,"maple_plank":100,"silk_thread":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('room.workshop.5', 'room', 'Workshop — The Master''s Shop', 'room:workshop', 5, 900000, '{"oak_plank":150,"rune_bar":6,"yew_plank":25}'::jsonb, 4, null, null, 'gen-unlock-offers');
+  ('room.workshop.1', 'room', 'Workshop — Work Bench', 'room:workshop', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.workshop.2', 'room', 'Workshop — Joiner''s Bench', 'room:workshop', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.workshop.3', 'room', 'Workshop — The Sawpit', 'room:workshop', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.workshop.4', 'room', 'Workshop — The Lathe', 'room:workshop', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
+  ('room.workshop.5', 'room', 'Workshop — The Master''s Shop', 'room:workshop', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers');
 
 -- ── SELF-CHECK ───────────────────────────────────────────────────────────
 do $$
@@ -202,8 +202,8 @@ begin
   select count(*) into v_n from public.hr_unlock_offers
    where source = 'gen-unlock-offers' and refusal is null
      and table_name <> all (array['companion']::text[]);
-  if v_n <> 35 then
-    raise exception 'hr_unlock_offers holds % sellable gen-unlock-offers rows, expected 35', v_n;
+  if v_n <> 15 then
+    raise exception 'hr_unlock_offers holds % sellable gen-unlock-offers rows, expected 15', v_n;
   end if;
   -- ⚠ THE INTERLOCK. A refill that deleted a family this file does not own is
   --   the production incident this scoping exists to prevent, and an assertion
@@ -281,17 +281,15 @@ begin
     raise exception 'a room''s next rung costs less gold than: %', v_bad;
   end if;
 
-  -- THE KITCHEN IS SELLABLE. Everything downstream of this file exists so that
-  -- a server-owned Kitchen rung can make 'artisan' payable; a table that lost
-  -- it would still pass every check above.
-  select count(*) into v_n from public.hr_unlock_offers
-   where refusal is null and unlock_id = 'room:kitchen';
-  if v_n < 1 then
-    raise exception 'no sellable room:kitchen rung — noBurn has no server-owned writer and '
-                    '''artisan'' cannot become payable';
+  -- THE BENCH ROOMS SELL NOTHING (the bench cut, 09-crafting.md 4.17). The Kitchen was the rung noBurn lived on; with the bench gone
+  -- the Kitchen, Forge, Library and Workshop speed nothing, so a sellable rung of one is gold for a perk no body reads.
+  select string_agg(o.offer_id, ', ') into v_bad from public.hr_unlock_offers o
+   where o.refusal is null and o.unlock_id in ('room:kitchen', 'room:forge', 'room:library', 'room:workshop');
+  if v_bad is not null then
+    raise exception 'a bench room''s rung is sellable after the bench cut: %', v_bad;
   end if;
 
-  raise notice 'hr_unlock_offers OK — % rows, % sellable (property=5 · room=30)', 45, 35;
+  raise notice 'hr_unlock_offers OK — % rows, % sellable (property=5 · room=10)', 45, 15;
 end $$;
 
 -- ── ROOMS HELD WHOLE, AS THE PURCHASE SEES THEM (src/data/homestead-tiers.js HELD_HOME_ROOMS) ──
@@ -303,7 +301,7 @@ end $$;
 do $$
 declare
   c_u    uuid := gen_random_uuid();
-  c_held text[] := array['room:trophy', 'room:shrine']::text[];
+  c_held text[] := array['room:trophy', 'room:shrine', 'room:kitchen', 'room:forge', 'room:library', 'room:workshop']::text[];
   v      jsonb;
   v_r    record;
   v_tier int;
@@ -354,7 +352,7 @@ begin
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'a room that is not held refused its first rung %: %', v_r.offer_id, v; end if;
       v_n := v_n + 1;
     end loop;
-    if v_n <> 6 then raise exception 'held rooms probe: % rooms sold their first rung, want 6', v_n; end if;
+    if v_n <> 2 then raise exception 'held rooms probe: % rooms sold their first rung, want 2', v_n; end if;
     raise exception using errcode = 'HRH01', message = 'held rooms probe: rolled back';
   exception when sqlstate 'HRH01' then null;
   end;
@@ -363,7 +361,7 @@ begin
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.player_state where user_id = c_u) then
     raise exception 'held rooms probe: LEAKED a probe row';
   end if;
-  raise notice 'held rooms OK: % held, 6 other rooms sell their first rung', cardinality(c_held);
+  raise notice 'held rooms OK: % held, 2 other rooms sell their first rung', cardinality(c_held);
 end $$;
 
 -- ── THE DEED LADDER, AS THE PURCHASE SEES IT (src/data/shops.js property.*; Tyler 2026-11-20, balance call 26-3) ──

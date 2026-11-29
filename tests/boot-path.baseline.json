@@ -826,6 +826,12 @@
         "gzipBytes": 858951,
         "on": "2026-11-29",
         "why": "audit 2026-11-29 fixes on the boot path: coach job cards (R-02), Hunts window Rejoin/party words (R-09/R-12), shop seed needs (R-14), away card (R-01); ~0.1-0.4 KB gzip"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 859735,
+        "on": "2026-11-29",
+        "why": "party hunting block panel (stamina-buy, a29-bought-hours) on the town HUD"
       }
     ]
   }

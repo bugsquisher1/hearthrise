@@ -572,6 +572,30 @@ function makePlayer(S, uid) {
   };
   return p;
 }
+/* ONE TOWN TRADE JOB TO ITS END (the bench cut, 09-crafting.md 4.17: town gathering and the bench left hr_activities at 1079/1085; the
+   town work kept is the kit trades' job, src/data/trades.js, pressed by src/session/trade-intents.js startTradeJob). The server quotes it,
+   the one hr_trade_job_start starts it at that fee, the job's clock is walked past its end, and hr_trade_job_end (early false) collects.
+   Goods land in Storage (account_bank) or the bag; XP is the company's (company_trade_xp, 1059). Returns the deltas the steps read. */
+const heldOf = async (S, uid, id) => num(((await S.q('select qty from public.account_bank where user_id = $1 and item_id = $2', [uid, id]))[0] || {}).qty)
+  + num(((await S.q('select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [uid, id]))[0] || {}).qty);
+async function tradeJob(S, p, t, recipe, count, trade) {
+  const held = async (id) => num(((await S.q('select qty from public.account_bank where user_id = $1 and item_id = $2', [p.uid, id]))[0] || {}).qty)
+    + num(((await S.q('select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [p.uid, id]))[0] || {}).qty);
+  const tradeXp = async () => num(((await S.q('select xp from public.company_trade_xp where user_id = $1 and trade_id = $2', [p.uid, trade]))[0] || {}).xp);
+  const quote = await S.rpc(p.uid, 'select public.hr_trade_job_quote($1::uuid, 0, $2, $3) r', [p.uid, recipe, count]);
+  t.ok(quote && quote.ok === true, `the server quotes no ${recipe} x${count}: ${brief(quote)}`);
+  const xp0 = await tradeXp();
+  const go = await S.rpc(p.uid, 'select public.hr_trade_job_start(0, $1, $2, $3::bigint, $4::uuid) r', [recipe, count, num(quote && quote.fee), uuid()]);
+  t.ok(go && go.ok === true, `hr_trade_job_start ${recipe} refused: ${brief(go)}`);
+  await S.q(`update public.trade_jobs set started_at = started_at - (ends_at - started_at) - interval '1 minute', ends_at = now() - interval '1 minute'
+              where user_id = $1 and slot = 0 and settled_at is null`, [p.uid]);
+  const end = await S.rpc(p.uid, 'select public.hr_trade_job_end(0, false, $1::uuid) r', [uuid()]);
+  t.ok(end && end.ok === true && end.end === 'done', `hr_trade_job_end refused the finished ${recipe}: ${brief(end)}`);
+  p.env = p.seen = await readBack(S, p.uid, t, `collect ${recipe}`, null);
+  const xp = (await tradeXp()) - xp0;
+  t.ok(xp > 0 && xp === num(end && end.xp), `the company's ${trade} gained ${xp} XP, the collect said ${end && end.xp}`);
+  return { end, xp, held };
+}
 const huntNote = (h, food) => `${h.kills} kills, +${h.xp} combat XP, ${h.ate} ${food || 'supplies'} used, +${h.gold} gold, loot ${brief(h.loot)}`
   + (h.deaths ? `, ${h.deaths} fall(s)` : '') + (h.ended ? `, ended ${h.ended}` : '');
 
@@ -596,23 +620,29 @@ async function loop1(S, M, tag, rows) {
   });
 
   await step(2, 'gather (fish)', async (t) => {
-    await p.act(t, 'set_activity gather:shrimp_s', { verb: 'set_activity', activity: { kind: 'gather', id: 'shrimp_s', count: 100000 } });
-    const before = await p.settleAfter(t, 'fishing', 10);
-    const got = inv(p.env, 'shrimp') - inv(before, 'shrimp');
-    t.ok(got > 0, `ten minutes at the shrimp spot banked ${got} shrimp`);
-    t.ok(xpOf(p.env, 'fishing') > xpOf(before, 'fishing'), 'fishing paid no XP');
-    t.note(`+${got} shrimp, fishing L${lvOf(p.env, 'fishing')}`);
+    /* town fishing is the kit's Catch Shrimp job (trades.js kitRow('fish', 0)); twenty catches, so the 0.75 yield lands some */
+    const shrimp0 = await heldOf(S, p.uid, 'shrimp');
+    const j = await tradeJob(S, p, t, 'fish_b0', 20, 'fishing');
+    const got = (await j.held('shrimp')) - shrimp0;
+    t.ok(got > 0, `a finished 20-catch fish_b0 banked ${got} shrimp: ${brief(j.end)}`);
+    t.note(`+${got} shrimp, +${j.xp} company Fishing XP`);
   });
 
   await step(3, 'cook a heal', async (t) => {
-    await p.act(t, 'set_activity artisan:cook_shrimp', { verb: 'set_activity', activity: { kind: 'artisan', id: 'cook_shrimp' } });
-    const before = await p.settleAfter(t, 'cooking', 10);
-    const cooked = inv(p.env, 'cooked_shrimp') - inv(before, 'cooked_shrimp');
-    const used = inv(before, 'shrimp') - inv(p.env, 'shrimp');
+    /* the cook is the kit's first meal job (meal_b0, Cook Shrimp), fed the shrimp step 2 caught */
+    const raw0 = await heldOf(S, p.uid, 'shrimp'), cooked0 = await heldOf(S, p.uid, 'cooked_shrimp');
+    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(raw0, 10), 'cooking');
+    const used = raw0 - (await j.held('shrimp')), cooked = (await j.held('cooked_shrimp')) - cooked0;
     t.ok(used > 0, 'the cook used no raw shrimp');
     t.ok(cooked > 0, `cooking ${used} raw shrimp made ${cooked} cooked shrimp`);
-    t.ok(xpOf(p.env, 'cooking') > xpOf(before, 'cooking'), 'cooking paid no XP');
-    t.note(`${used} raw -> +${cooked} cooked, +${inv(p.env, 'burnt_food') - inv(before, 'burnt_food')} burnt, cooking L${lvOf(p.env, 'cooking')}`);
+    /* the meals land in Storage (1073): the player takes them to the bag for the hunt (hr_bank_move withdraw, the Storage window's move) */
+    const inBank = num(((await S.q("select qty from public.account_bank where user_id = $1 and item_id = 'cooked_shrimp'", [p.uid]))[0] || {}).qty);
+    if (inBank > 0) {
+      const mv = await S.rpc(p.uid, "select public.hr_bank_move(0, 'cooked_shrimp', $1::bigint, 'withdraw', $2::uuid) r", [inBank, uuid()]);
+      t.ok(mv && mv.ok === true, `taking ${inBank} cooked shrimp from Storage was refused: ${brief(mv)}`);
+      p.env = p.seen = await readBack(S, p.uid, t, 'take the meals', null);
+    }
+    t.note(`${used} raw -> +${cooked} cooked, +${j.xp} company Cooking XP, ${inv(p.env, 'cooked_shrimp')} in the bag`);
   });
 
   await step(4, 'the NPC prices food per use', async (t) => {
@@ -872,16 +902,16 @@ async function loop3(S, M, tag, rows) {
   });
 
   await step(2, 'fish', async (t) => {
-    await p.act(t, 'set_activity gather:shrimp_s', { verb: 'set_activity', activity: { kind: 'gather', id: 'shrimp_s', count: 100000 } });
-    const before = await p.settleAfter(t, 'fishing', 20);
-    t.ok(inv(p.env, 'shrimp') > inv(before, 'shrimp'), 'twenty minutes of fishing banked no shrimp');
+    const s0 = await heldOf(S, p.uid, 'shrimp');
+    const j = await tradeJob(S, p, t, 'fish_b0', 20, 'fishing');
+    t.ok((await j.held('shrimp')) > s0, 'a finished fishing job banked no shrimp');
   });
 
   await step(3, 'cook', async (t) => {
-    await p.act(t, 'set_activity artisan:cook_shrimp', { verb: 'set_activity', activity: { kind: 'artisan', id: 'cook_shrimp' } });
-    const before = await p.settleAfter(t, 'cooking', 10);
-    t.ok(inv(p.env, 'cooked_shrimp') > inv(before, 'cooked_shrimp'), 'cooking made no cooked shrimp');
-    t.note(`${inv(p.env, 'cooked_shrimp')} cooked shrimp in the bag`);
+    const c0 = await heldOf(S, p.uid, 'cooked_shrimp');
+    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(await heldOf(S, p.uid, 'shrimp'), 10), 'cooking');
+    t.ok((await j.held('cooked_shrimp')) > c0, 'cooking made no cooked shrimp');
+    t.note(`${await j.held('cooked_shrimp')} cooked shrimp held`);
   });
 
   await step(4, 'the crafted heal is better than its basic', async (t) => {
@@ -957,9 +987,9 @@ async function loop4(S, M, tag, rows) {
 
   await step(4, 'never stranded: fishing pays, food can be bought', async (t) => {
     /* The player picks fishing itself (nothing resumes behind it). */
-    await p.act(t, 'set_activity gather:shrimp_s', { verb: 'set_activity', activity: { kind: 'gather', id: 'shrimp_s', count: 100000 } });
-    const before = await p.settleAfter(t, 'fishing after the hunt', 20);
-    t.ok(inv(p.env, 'shrimp') > inv(before, 'shrimp'), 'fishing after the hunt paid nothing');
+    const s0 = await heldOf(S, p.uid, 'shrimp');
+    const j = await tradeJob(S, p, t, 'fish_b0', 20, 'fishing');
+    t.ok((await j.held('shrimp')) > s0, 'fishing after the hunt paid nothing');
     const o = cheapestFood(M);
     if (o) {
       t.ok(num(p.env.state.gold) >= o.gold, `the player has ${p.env.state.gold} gold and the cheapest food costs ${o.gold}`);
@@ -1005,8 +1035,11 @@ async function loop5(S, M, tag, rows) {
                  on conflict (user_id, slot, item_id) do update set qty = player_inventory.qty + 1`, [p.uid, id]);
     }
     if (Object.keys(kit).length) await p.act(t, 'equip the kit', { verb: 'equip', equip: kit });
-    /* The activity the day resumes: a gather set before the hunt. */
-    await p.act(t, 'set_activity gather:shrimp_s', { verb: 'set_activity', activity: { kind: 'gather', id: 'shrimp_s', count: 100000 } });
+    /* The activity the day resumes: the Great Hearth's fuel run, set before the hunt (the one set_activity town work the bench cut keeps,
+       1079/1085: gather left hr_activities), its pithwood in the bag. */
+    await S.q(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1,0,'pithwood',5000)
+               on conflict (user_id, slot, item_id) do update set qty = 5000`, [p.uid]);
+    await p.act(t, 'set_activity artisan:fuel_pithwood', { verb: 'set_activity', activity: { kind: 'artisan', id: 'fuel_pithwood', count: 5000 } });
     t.note(`combat ${combatOf(p.env)}, ${p.env.state.gold} gold, 1500 sharks, kit ${Object.values(kit).join(',')}`);
   });
 
@@ -1024,8 +1057,8 @@ async function loop5(S, M, tag, rows) {
 
   await step(3, 'the day resumes, with a fresh presence anchor', async (t) => {
     const now = await S.load(p.uid);
-    t.ok(now.state.active_kind === 'gather' && now.state.active_id === 'shrimp_s',
-      `after the stamina end the pointer is ${now.state.active_kind}:${now.state.active_id}, not gather:shrimp_s`);
+    t.ok(now.state.active_kind === 'artisan' && now.state.active_id === 'fuel_pithwood',
+      `after the stamina end the pointer is ${now.state.active_kind}:${now.state.active_id}, not artisan:fuel_pithwood`);
     const a = (await S.q('select real_return_at from public.hr_return_anchor where user_id = $1 and slot = 0', [p.uid]))[0];
     t.ok(a && new Date(a.real_return_at).getTime() >= new Date(now.state.active_since).getTime(),
       `the automatic end stamped no presence anchor at the walk home (anchor ${a && a.real_return_at}, resumed from ${now.state.active_since})`);
@@ -1033,11 +1066,11 @@ async function loop5(S, M, tag, rows) {
   });
 
   await step(4, 'twelve hours of rest pay, and the pool is full again', async (t) => {
-    const before = await p.settleAfter(t, 'twelve hours of fishing', 12 * 60);
-    t.ok(inv(p.env, 'shrimp') > inv(before, 'shrimp'), 'twelve hours of resumed fishing paid nothing');
+    const before = await p.settleAfter(t, 'twelve hours at the hearth', 12 * 60);
+    t.ok(inv(p.env, 'pithwood') < inv(before, 'pithwood'), 'twelve hours of the resumed hearth run burned no pithwood');
     const st = p.env.stamina || {};
     t.ok(num(st.ms) >= STAMINA_MAX_MS, `after twelve hours of rest the pool is ${st.ms} of ${STAMINA_MAX_MS}`);
-    t.note(`+${inv(p.env, 'shrimp') - inv(before, 'shrimp')} shrimp, stamina ${(num(st.ms) / 3600000).toFixed(2)} h`);
+    t.note(`${inv(before, 'pithwood') - inv(p.env, 'pithwood')} pithwood burned, stamina ${(num(st.ms) / 3600000).toFixed(2)} h`);
   });
 }
 

@@ -112,7 +112,9 @@ export function problems(d) {
       if (t - f < d.depths - 1) reds.push(at + 'band ' + f + '..' + t + ' is under one step a depth');
     }
     if (!Number.isInteger(row.gearLevel) || row.gearLevel % d.tierSteps !== 0) reds.push(at + 'gearLevel ' + row.gearLevel + ' is not a tier (tierLevel)');
-    const homes = (Number.isInteger(row.ladderTier) ? 1 : 0) + (row.named ? 1 : 0);
+    /* `named` as a string ('catacomb') is a drop home; as an object it is the ground's ruled named Scarce pieces (designer 2026-11-29,
+       CONFLICTS Klub: a rung that keeps its own iL, held by hunt-core/danger.mjs), which ride beside the ladder home and are no second home */
+    const homes = (Number.isInteger(row.ladderTier) ? 1 : 0) + (typeof row.named === 'string' ? 1 : 0);
     if (homes !== 1) reds.push(at + (homes ? 'two drop homes (ladderTier and named)' : 'no drop home (ladderTier or named)'));
     if (!Array.isArray(row.traits)) reds.push(at + 'no Trait pool');
     /* A GROUND THAT ROLLS NO RANK (lane/scale-early-grounds; gear-steps.js maxRankAt: rank 1 rolls from entry Level 40, 19-power-ledger
@@ -204,6 +206,7 @@ export const MUTANTS = [
   ['CC-1 a top past the pay cap', (d) => { const r = d.danger[first(d)]; r.topStep = r.refStep + d.pay.gapMax + 5; }],
   ['CC-1 a gear base off the tier grid', (d) => { d.danger[first(d)].gearLevel += 3; }],
   ['CC-1 no drop home', (d) => { const r = d.danger[first(d)]; delete r.ladderTier; delete r.named; }],
+  ['CC-1 a named-piece map is no drop home', (d) => { const r = d.danger[first(d)]; delete r.ladderTier; r.named = { klappas_club: 5 }; }],
   ['CC-1 two drop homes', (d) => { const r = d.danger[first(d)]; r.ladderTier = 3; r.named = 'catacomb'; }],
   ['CC-1 no Trait pool at all', (d) => { delete d.danger[first(d)].traits; }],
   ['CC-1 an empty pool', (d) => { d.danger[first(d)].traits = []; }],

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// ci-step: Early pace (Level 5 in the first quarter hour, on the scale)
-// ci-run: node tests/early-pace.mjs && node tests/early-pace.mjs --mutate
+// ci-step: db-replay-8 | Early pace - a new player meets Level 5 in the first quarter hour, on the scale (LEVEL_PACE.early)
+// ci-run: node tests/early-pace.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 // tests/early-pace.mjs — A NEW PLAYER MEETS LEVEL 5 IN THE FIRST QUARTER HOUR, PLAYED ON THE REAL ENGINE.
 //

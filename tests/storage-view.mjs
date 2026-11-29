@@ -67,6 +67,9 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
   const dropIds = new Set(Object.values(MON.MONSTERS).flatMap((m) => ((m && m.drops) || []).map((d) => d && d.id).filter(Boolean)));
   const spent = [...new Set(REC.ARTISAN_RECIPES.inner_flame.map((r) => r.input).concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))].filter((id) => ITM.ITEMS[id] && !own(id));
   ok('V6', spent.length >= 40 && spent.filter((id) => dropIds.has(id)).length >= 5 && spent.every((id) => B.kindOf(id) === 'material'), 'a drop a fuel or a job spends files under ' + spent.filter((id) => B.kindOf(id) !== 'material').join(',') + ' (' + spent.length + ' spent drops)');
+  /* every input a job or a Hearth fuel takes is a spent material by isSpentMaterial itself (each is raw today, so kindOf alone never shows a row lost) */
+  const takes = [...new Set(REC.ARTISAN_RECIPES.inner_flame.filter((r) => r && r.input && !r.output).map((r) => r.input).concat(T.jobRecipes().flatMap((j) => Object.keys(j.inputs))))];
+  ok('V6', takes.length >= 40 && takes.every((id) => B.isSpentMaterial(id)), 'an input no spend reads: ' + takes.filter((id) => !B.isSpentMaterial(id)).join(','));
   for (const [id, k] of Object.entries({ big_bones: 'material', bone_chips: 'material', bat_wing: 'junk', silk_thread: 'material', raw_wolf_meat: 'junk', raw_bear_meat: 'junk', gold_bar: 'junk', rat_tail: 'junk', rat_kings_crown: 'rare' }))
     ok('V6', B.kindOf(id) === k, id + ' files under ' + B.kindOf(id) + ', not ' + k);
   /* a quest keepsake nothing drops (the boss's crown is a Rare drop too, so it alone no longer proves the tag's rule) */
@@ -77,6 +80,8 @@ async function runTests({ B, S, R, H, REC, MON, ITM, T, DRK, HTH }) {
   const wards = ['pike_ferrule', 'urn_shard'], loose = ['briar_burr', 'coffin_nail'];
   ok('V6', wards.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'material'), 'an imbuement\'s part files under ' + wards.map((id) => B.kindOf(id)).join(',') + ', not material');
   ok('V6', loose.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'junk'), 'a part no imbuement names files under ' + loose.map((id) => B.kindOf(id)).join(',') + ', not junk');
+  const planned = Object.keys(ITM.ITEMS).filter((id) => B.plannedUse(id));
+  ok('V6', planned.length >= 2 && planned.every((id) => B.isSpentMaterial(id)), 'a planned part no job spends (put the plannedUse mutant back): ' + planned.filter((id) => !B.isSpentMaterial(id)).join(','));
   ok('V6', B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join() === 'rat_tail', 'Sell all junk takes ' + B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join());
   const drops = new Set(Object.values(MON.MONSTERS).flatMap((m) => ((m && m.drops) || []).map((d) => d && d.id).filter(Boolean)));
   const wrong = [...drops].filter((id) => B.kindOf(id) === 'junk' && (B.isSpentMaterial(id) || B.plannedUse(id)));
@@ -192,7 +197,8 @@ const MUTANTS = [
   { test: 'V6', file: BAG, from: "  if (it.type === 'trophy' || RARE_TAGS.has(it.tag)) return 'rare';\n", to: '' },
   { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isRareItem(id) ? 'rare' : 'junk';" },
   { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return 'material';" },
-  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';" },
+  /* `|| plannedUse` dropped from the drop line is not planted: every imbuement row's part is its own Artificing job's input (src/core/trades.js
+     jobRecipes, `face = j.part`), so that mutant is equivalent; V6 pins the equivalence instead (every planned part is a spent input) */
   { test: 'V7', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : 'junk';" },
   { test: 'V8', file: STORE, from: "if (kindOf(r.id) !== 'material' || (locked && locked.has(r.id))) continue;", to: "if (kindOf(r.id) !== 'material') continue;" },
   { test: 'V8', file: STORE, from: '    else if (room > 0) { ids.push(r.id); room--; } else left++;', to: '    else ids.push(r.id);' },

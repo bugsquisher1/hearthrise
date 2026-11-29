@@ -304,6 +304,10 @@ async function jobWordRules(base) {
   const gone = hero({ trade_jobs: { trades: {}, job: null } }, t0 + 5 * 3600000), saw = { id: job().id, name: 'Catch Shrimp', endsAt: t0 + 4 * 3600000 };
   want('the done line', (TN.jobDoneOf(gone, saw, last) || {}).text, 'Marlow: Catch Shrimp done · 120 Raw Shrimp · +35,964 Fishing XP');
   want('the done line with no result read', (TN.jobDoneOf(gone, saw, null) || {}).text, 'Marlow: Catch Shrimp done');
+  /* FEWER THAN THE COUNT SAYS WHY (played 2026-11-28: a Turnip Juice job quoted 16 and gave 14 with no reason): the server's misses
+     (attempts less goods) and its unstarted sets (refunded with their fee) */
+  want('the done line short of its count', (TN.jobDoneOf(gone, saw, { ...last, attempts: 122, refunded: 3 }) || {}).text,
+    'Marlow: Catch Shrimp done · 120 Raw Shrimp · +35,964 Fishing XP · 2 failed · 3 not started');
   /* the alert centre tells a line once by its id: the same job's line keeps one id on every read */
   want('the done line id, read twice', [(TN.jobDoneOf(gone, saw, last) || {}).id, (TN.jobDoneOf(gone, saw, null) || {}).id].join(' '), 'job:' + saw.id + ' job:' + saw.id);
   want('a job stopped early', TN.jobDoneOf(hero({ trade_jobs: { trades: {}, job: null } }, t0 + 3600000), saw, last), null);

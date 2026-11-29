@@ -200,6 +200,12 @@
         "gzipBytes": 138014,
         "on": "2026-11-29",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138030,
+        "on": "2026-11-29",
+        "why": "merge of play-fix-ui and play-fix-state onto the bench cut (menu shuts on press, job rows name the skill, coach title follows depth, away peek): town +499 B, sign-in +16 B gzip"
       }
     ],
     "town": [
@@ -796,6 +802,12 @@
         "gzipBytes": 858017,
         "on": "2026-11-29",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 858516,
+        "on": "2026-11-29",
+        "why": "merge of play-fix-ui and play-fix-state onto the bench cut (menu shuts on press, job rows name the skill, coach title follows depth, away peek): town +499 B, sign-in +16 B gzip"
       }
     ]
   }

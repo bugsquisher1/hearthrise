@@ -6061,9 +6061,16 @@ const SQL_MUTANTS = [
   /* lane/watched-stamp (1060-watched-stamp.sql): the file's §4 refuses a section that names a hero being watched, and a return's ask
      that drops the absence's mark. */
   { file: '1060-watched-stamp.sql', name: '[watched stamp] the section names the fresh mark of a hero being watched',
-    find: '  if w.at <= now() - public.hr_hunt_watch_gap() then return w.mark; end if;', replace: '  return w.mark;' },
+    find: '  if w.at <= now() - public.hr_hunt_watch_gap() then\n    return case', replace: '  if true then\n    return case' },
   { file: '1060-watched-stamp.sql', name: '[watched stamp] the return\'s ask drops the absence\'s mark',
-    find: '     set away = case when w.at <= now() - public.hr_hunt_watch_gap() then w.mark else w.away end,', replace: '     set away = w.away,' },
+    find: '     set away = case when w.at <= now() - public.hr_hunt_watch_gap()\n', replace: '     set away = case when false\n' },
+  /* play-fix-state 2026-11-28 (§4 g): a one-ask peek must end no absence, in the note and in the section */
+  { file: '1060-watched-stamp.sql', name: '[watched stamp] a peek ends the absence (the note)',
+    find: '                     then case when w.away is not null and w.back is not null and w.at - w.back < public.hr_hunt_watch_gap() then w.away else w.mark end',
+    replace: '                     then w.mark' },
+  { file: '1060-watched-stamp.sql', name: '[watched stamp] a peek ends the absence (the section)',
+    find: '    return case when w.away is not null and w.back is not null and w.at - w.back < public.hr_hunt_watch_gap() then w.away else w.mark end;',
+    replace: '    return w.mark;' },
   /* lane/c-hunt-report FB-7 (1053-hunt-report.sql): the file's §5 refuses a shape check that lets an unnamed key (or the database's own
      `dry`) through from the edge, a fold that forgets a window's close calls, and a fold that keeps the later of two equal falls. */
   { file: '1053-hunt-report.sql', name: '[hunt report] the edge may propose any key', find: '      else return false;\n    end case;', replace: '      else null;\n    end case;' },

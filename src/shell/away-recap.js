@@ -29,6 +29,9 @@
 // numbers at each viewed ask (hunt-settle.js, the `watched` section: the mark before this return, else null), so a return is
 // judged from the LATER of the page's own stamp and that mark (judgedStampOf): a lost goodbye overstates by at most one ask
 // (16 s), a landed one is later and wins. The page's own stamp still renews as above; only the judgment reads the mark.
+// A PEEK ENDS NO ABSENCE (play-fix-state 2026-11-28, played): a visit the server saw for under a minute (a reload closed two seconds
+// into the card) leaves the server's absence where it was, as this page holds its own stamp over an unread card; the mark had moved,
+// and the return said "Away 2 h, Level 8 to 9" for four hours away while every unviewed hero still said Level 6.
 //
 // THE RETURN (panel 2026-11-01, played): the line says what to do next: the stamina left, or how long ago a hunt ended and
 // the stamina rested since. And markBack records the hunt the player came back to (residue `coach.back`), so the coach's

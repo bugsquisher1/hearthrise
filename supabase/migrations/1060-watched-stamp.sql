@@ -37,7 +37,11 @@
 --   from, or null. A mark at least the gap old (no viewed ask since the absence began: this read is the return's first) is the
 --   mark; a mark fresher than that whose `back` is too (the return's first ask already marked) is `away`; anything else is a hero
 --   being watched: null, and the page's own stamp decides as before.
--- hr_hunt_watch_gap() -> interval                  NEW. 1 minute, the one constant both read: above the live view's longest ask
+-- A VISIT UNDER THE GAP ENDS NO ABSENCE (play-fix-state 2026-11-28, played: a reload closed two seconds into the card, then two
+--   hours more away; the return said "Away 2 h, Level 8 to 9" while the page held its own stamp at Level 6 over the unread card,
+--   as away-recap.js and alerts.js keep it, and so did every unviewed hero): a visit whose asks span less than the gap (back to at)
+--   leaves `away` as it was, so the next return closes the absence that visit interrupted, and the section names that mark.
+-- hr_hunt_watch_gap() -> interval                  NEW. 1 minute, the one constant both read (and the shortest visit that ends an absence): above the live view's longest ask
 --   (huntPollMs 16 s, src/session/config.js) with room for a held ask, below the shortest absence the card speaks of (3 min).
 -- THE CLIENT (src/shell/away-recap.js judgedStampOf, src/session/hunt-sections.js watchedOf): the return compares with the LATER of
 --   its own stamp and this mark (same shape, both the server's numbers). A lost goodbye leaves the mark at the last viewed ask, so
@@ -147,9 +151,14 @@ begin
               then jsonb_build_object('gold', v_t.coins + v_t.cover_gold, 'sp', v_t.supply_gold, 'kills', v_t.kills) else '{}'::jsonb end
       || case when v_sx is not null
               then jsonb_build_object('k', v_k, 'sx', v_sx, 'sl', public.hr_skill_level(v_k, v_sx)) else '{}'::jsonb end;
+  -- A VISIT UNDER THE GAP ENDS NO ABSENCE (play-fix-state 2026-11-28, played: a reload closed two seconds into the card moved the
+  -- mark, and the return said "Away 2 h, Level 8 to 9" for four hours away, while the page's own stamp, held over the unread card,
+  -- and the unviewed partner both said Level 6): the absence that visit closed (`away`) stays the one the next return closes.
   insert into public.hunt_watch as w (user_id, slot, mark, at) values (p_user, p_slot, v_m, now())
   on conflict (user_id, slot) do update
-     set away = case when w.at <= now() - public.hr_hunt_watch_gap() then w.mark else w.away end,
+     set away = case when w.at <= now() - public.hr_hunt_watch_gap()
+                     then case when w.away is not null and w.back is not null and w.at - w.back < public.hr_hunt_watch_gap() then w.away else w.mark end
+                     else w.away end,
          back = case when w.at <= now() - public.hr_hunt_watch_gap() then now() else w.back end,
          mark = excluded.mark,
          at   = excluded.at;
@@ -164,7 +173,10 @@ declare w public.hunt_watch%rowtype;
 begin
   select * into w from public.hunt_watch x where x.user_id = p_user and x.slot = p_slot;
   if not found then return null; end if;
-  if w.at <= now() - public.hr_hunt_watch_gap() then return w.mark; end if;
+  -- (a last visit under the gap ended no absence: the one it closed is still the return's, as the note keeps it)
+  if w.at <= now() - public.hr_hunt_watch_gap() then
+    return case when w.away is not null and w.back is not null and w.at - w.back < public.hr_hunt_watch_gap() then w.away else w.mark end;
+  end if;
   if w.back is not null and w.back > now() - public.hr_hunt_watch_gap() then return w.away; end if;
   return null;
 end $fn$;
@@ -196,6 +208,8 @@ insert into public.hr_state_sections (key, fn, note) values
 -- (d) THE RETURN'S FIRST ASK: the old mark moves to `away`, the section still names it; a second ask inside the gap moves neither
 -- (e) A YARD SESSION: the trained skill, its XP and its Level ride the mark
 -- (f) NO HUNT: false and nothing written; the detector passes with the new grant
+-- (g) A VISIT UNDER THE GAP ENDS NO ABSENCE: after a one-ask peek the return reads the mark of the close before it, and its first ask
+--     keeps that mark as the absence it closes
 do $chk$
 declare
   u    constant uuid := '000000c0-0000-4000-a000-00000a7c1060';
@@ -269,6 +283,27 @@ begin
     update public.hunt_watch set back = back - interval '2 minutes' where user_id = u and slot = 0;
     if public.hr_state_of(u, 0)->'watched' <> 'null'::jsonb then
       raise exception 'watched-stamp §4(d): a hero watched since a return two minutes ago has a section %', public.hr_state_of(u, 0)->'watched'; end if;
+
+    -- (g) A VISIT UNDER THE GAP ENDS NO ABSENCE (play-fix-state 2026-11-28, played: a reload closed two seconds into the card cut the
+    --     return to "Away 2 h, Level 8 to 9" for four hours away). The player watched thirty minutes and closed the browser an hour ago
+    --     (mark M0); thirty minutes ago one viewed ask came and went (a peek); the closed hunt settled on through both. The return
+    --     reads M0, and its first ask keeps M0 as the absence it closes.
+    update public.hunt_watch set at = now() - interval '60 minutes', back = now() - interval '90 minutes', away = null,
+           mark = jsonb_set(mark, '{at}', to_jsonb(floor(extract(epoch from now() - interval '60 minutes') * 1000)::bigint)) where user_id = u and slot = 0;
+    v_m := (select mark from public.hunt_watch where user_id = u and slot = 0);
+    update public.player_state set level_xp = level_xp + 7000 where user_id = u and slot = 0;
+    perform public.hr_hunt_watch_note(u, 0);
+    if (select away from public.hunt_watch where user_id = u and slot = 0) is distinct from v_m then
+      raise exception 'watched-stamp §4(g): a visit after thirty watched minutes closed no absence'; end if;
+    update public.hunt_watch set at = at - interval '30 minutes', back = back - interval '30 minutes',
+           mark = jsonb_set(mark, '{at}', to_jsonb((mark->>'at')::bigint - 1800000)) where user_id = u and slot = 0;
+    update public.player_state set level_xp = level_xp + 9000 where user_id = u and slot = 0;
+    if public.hr_state_of(u, 0)->'watched' is distinct from v_m then
+      raise exception 'watched-stamp §4(g): after a one-ask peek the return reads % (want the mark of the close an hour ago)', public.hr_state_of(u, 0)->'watched'; end if;
+    perform public.hr_hunt_watch_note(u, 0);
+    if (select away from public.hunt_watch where user_id = u and slot = 0) is distinct from v_m
+       or public.hr_state_of(u, 0)->'watched' is distinct from v_m then
+      raise exception 'watched-stamp §4(g): the return''s first ask after a peek closed %', (select away from public.hunt_watch where user_id = u and slot = 0); end if;
 
     -- (e) a yard session (the account's second hero): the trained skill rides the mark
     select g.hunt_id, g.skill into v_yard, v_skill from public.hr_training_grounds g order by g.ord, g.hunt_id limit 1;

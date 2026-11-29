@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 31601768c8ba765ecb265e108bc248e8fd4273079a20ae4b903f86e52717c367
+--   catalogue digest: 40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6
 --   rows: 687 items (27 untradeable) ·
 --         436 item-slot pairs · 14 equip slots ·
 --         5 skills · 9 crops · 182 activities ·
@@ -1755,7 +1755,7 @@ insert into public.hr_start_kit (only_row, gold, gems, hp, bank_cap, farm_plots)
 insert into public.hr_start_inventory (item_id, qty) values
   ('bronze_arrows',50),
   ('coarse_whetstone',10),
-  ('cooked_shrimp',20),
+  ('cooked_shrimp',60),
   ('practice_bow',1),
   ('practice_club',1),
   ('practice_crossbow',1),
@@ -1785,7 +1785,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('cooked_trout',168);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '31601768c8ba765ecb265e108bc248e8fd4273079a20ae4b903f86e52717c367', now())
+  values (true, '40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -2013,7 +2013,7 @@ begin
    where c.regrow_limit is distinct from v.lim;
   if v_bad > 0 then raise exception '% crop(s) land a regrow_limit the generator did not emit', v_bad; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 31601768c8ba765ecb265e108bc248e8fd4273079a20ae4b903f86e52717c367',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

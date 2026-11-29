@@ -6,7 +6,7 @@
 // whose engine a fixture loads FOR it was picked by nothing below that fixture. tests/hunt-core/engine-parity.mjs loads
 // tests/hunt-core/fixtures/play-ground.mjs by join(ROOT, …); play-ground names supabase/functions/hr-accrue/accrual.js,
 // and accrual.js reaches src/core/combat-sim.js, src/core/hunt/danger.js and src/data/danger.js only by imports.
-// lane/a29-econ changed danger.js, src/data/danger.js and start-kit.js: guards-for listed 67 tests, not engine-parity,
+// lane/a29-econ changed danger.js, src/data/danger.js and start-kit.js: guards-for listed 81 tests, not engine-parity,
 // and its pins went red first on next (run 46316557986).
 //
 // THE RULE (a fixture is a harness: what it runs, the test that loads it runs):
@@ -16,12 +16,12 @@
 //            u('src/data/monsters.js'), h1.js's '../../_mutant-batch.mjs').
 //   HIT      a fixture is hit when its closure (what it loads, what those import, and on down) holds a changed file
 //            or a tests/tools helper guard-deps already picked (`seeds`). A changed fixture is hit itself.
-//   PICK     every tests/tools source that names a hit fixture (namesPath: an import, or a path string such as
-//            engine-parity's join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')), then every importer of a picked
-//            helper (guard-deps importsOf, the IMPORTS rule); a picked helper a fixture loads hits that fixture, until
-//            nothing new is hit.
+//   PICK     every tests/tools source that imports a hit fixture by its resolved path (`from './fixtures/h1.js'`: h1 is
+//            too short a stem for namesPath) or names it in a string (namesPath: engine-parity's join(ROOT,
+//            'tests/hunt-core/fixtures/play-ground.mjs')), then every importer of a picked helper (guard-deps importsOf,
+//            the IMPORTS rule); a picked helper a fixture loads hits that fixture, until nothing new is hit.
 //   LEAN     the closure is followed BELOW A FIXTURE only. A test's own named file stays the one file it names (the
-//            LOADS rule): following every test's imports picks 200 to 330 of 530 tests for any edit to src/core or
+//            LOADS rule): following every test's imports picks 280 to 370 of 530 tests for any edit to src/core or
 //            src/data (measured 2026-11-29), where a unit test names the module it tests. A fixture is the shared
 //            machinery its tests never name; what it runs is what they run.
 //
@@ -42,8 +42,8 @@ const MODULE = /\.(m?js|ts)$/;
 const NAME_TOKEN = /[\w.@-]+\.(?:m?js|ts)(?![\w.])/g;
 const plain = (n) => n.replace(/\.generated(?=\.(?:m?js|ts)$)/, '');
 
-/** A string of `src` names `path` (namesPath), checked only when the file name appears at all. */
-const named = (src, path) => src.includes(plain(basename(path)).replace(/\.(?:m?js|ts)$/, '')) && namesPath(src, path);
+/** A string of `src` names `path` (namesPath), checked only when its stem (refPattern's: `.generated` and the extension off) appears. */
+const named = (src, path) => src.includes(basename(path).replace(/\.(generated\.)?(js|mjs|ts|sql|css|html|json|sh)$/, '')) && namesPath(src, path);
 
 /**
  * THE GRAPH. `files`: module path -> raw text (src/, supabase/functions/, fixtures); `sources`: guard-deps guardSources.

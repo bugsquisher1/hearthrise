@@ -17,7 +17,7 @@
 // THROUGH A FIXTURE (2026-11-29, lane/guards-for-engine): a test that loads a fixture runs what the fixture runs, down its
 // imports (tools/lib/harness-deps.mjs): lane/a29-econ's danger.js reached tests/hunt-core/engine-parity.mjs only through
 // fixtures/play-ground.mjs > accrual.js > … > danger.js, so it went red first on next. Below a fixture only: a test's
-// own named file is not followed down its imports (that picks 200 to 330 of 530 tests for any core edit).
+// own named file is not followed down its imports (that picks 280 to 370 of 530 tests for any core or data edit).
 // Not a substitute for the GitHub run; a shortlist so a lane doesn't run all 240 files to check a 3-file fix.
 //
 // THE PROOFS (lane r-green-first, 2026-11-07): a lane whose change moved a mutant's anchor is the one that should find it, so
@@ -368,7 +368,7 @@ function selftest() {
     ['a fixture imported by its resolved path is not found (h1.js: no name under four letters)', { ...real, harness: (c, o) => harnessPicks(c, { ...o, graph: { ...o.graph, loaders: new Map() } }) }],
     ['a picked tool\'s importers are not picked', { ...real, harness: (c, o) => harnessPicks(c, { ...o, graph: { ...o.graph, importers: new Map() } }) }],
     ['a data file a fixture reads is not followed', { ...real, harness: (c, o) => harnessPicks(c.filter(isModule), o) }],
-    ['NOT LEAN: every test\'s named file is followed down its imports (200 to 330 of 530 tests for a core edit)', { ...real,
+    ['NOT LEAN: every test\'s named file is followed down its imports (280 to 370 of 530 tests for a core edit)', { ...real,
       graphOf: (f, s) => harnessGraph(f, s, { harness: (p) => isFixture(p) || p.startsWith('tests/') }) }],
   ]) {
     const missed = checks(impl).every(([c]) => c);

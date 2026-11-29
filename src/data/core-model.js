@@ -108,11 +108,23 @@ export const LEVEL_CURVE = Object.freeze({
      · 200 1,683 h (about five and a half months: Level 200 is a big deal) · 400 4,600 h (fifteen months) · 1,000 14,930 h
    tests/hunt-core/danger.mjs pins the engine to this function; tests/level-curve.mjs C7 holds a Steady four at its held
    depth to it on the real engine. */
-export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6 });
+/* THE FIRST LEVELS DOUBLE (lane/early-pace, the designer, 2026-11-29; LEVEL_PACE.early, 02 package 8 "the first hour"). Levels 1 to 4
+   are only ever played alone, on the Mill Cellar, before the company arrives at Level 5, and a lone hero earns about half the table (12-targets
+   C-7: 0.5x to 0.8x of a four's head; the new hero also opens at step 0, under the Cellar's reference). On the formula alone Levels 1-4 took
+   0.63 table hours, so a new player met Level 5 after 0.8 to 1.3 hunted hours (MEASURED, tests/early-pace.mjs on the scale). A fourth lever:
+     firstS  30   the seconds Level 1 takes at the table's rate; each Level after takes twice the one before, until the formula is quicker
+                  (from Level 8 on). Level 5 in 0.125 table hours, so the start-kit hero meets it in about a quarter of an hour. Doubling is
+                  level-curve C8d's own most (no Level over twice the one before), so the climb out of the ramp is never a wall.
+   It is a ramp, not the curve: Level 10 moves 4.2 -> 3.0 h (C8a), every Level from 8 on is the formula's. The combat skills follow it (SKILL_CURVE).
+   hours(L) = min(ceiling x L^2 / ((L + half) x (L + early)), firstS x 2^(L-1) / 3600); past Level 40 the ramp is never the smaller. */
+export const LEVEL_HOURS = Object.freeze({ ceiling: 20, half: 100, early: 6, firstS: 30 });
+/** The ramp's reach: past this Level firstS x 2^(L-1) is far over any ceiling, so the formula alone answers (every runtime agrees). */
+export const RAMP_TOP = 40;
 /** The hunted hours Level `level` takes (to `level` + 1), on the levers `k`. */
 export function levelHoursOf(level, k = LEVEL_HOURS) {
   const L = Number.isInteger(level) && level >= 1 ? level : 1;
-  return (k.ceiling * L * L) / ((L + k.half) * (L + k.early));
+  const f = (k.ceiling * L * L) / ((L + k.half) * (L + k.early));
+  return Number.isInteger(k.firstS) && L <= RAMP_TOP ? Math.min(f, (k.firstS * 2 ** (L - 1)) / 3600) : f;
 }
 /** The hunted hours from Level 1 to REACH Level `level`. */
 export function hoursToLevel(level, k = LEVEL_HOURS) {

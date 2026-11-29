@@ -15,7 +15,7 @@
 // PURE ESM. No DOM, no window, no timers, no Math.random.
 // ============================================================
 
-import { LEVEL_CURVE, LEVEL_HOURS, SKILL_CURVE, FLAME_SKILL_CURVE, refHealthOf } from '../data/core-model.js';
+import { LEVEL_CURVE, LEVEL_HOURS, RAMP_TOP, SKILL_CURVE, FLAME_SKILL_CURVE, refHealthOf } from '../data/core-model.js';
 import { SKILLS_DEF } from '../data/skills.js';
 
 /* Threshold XP for level i+1. b215: the level-98 threshold (11,805,606)
@@ -66,7 +66,8 @@ export function xpPct(xp) {
    whole numbers held in BigInt and floored once, so every runtime and Postgres floor the same value.
    THE LEVEL CLOCK (Melee, Ranged, Magic, Defense; src/data/core-model.js SKILL_CURVE): the step from n to n + 1 is
      floor(pacePm x xpPerHealthHour x ceiling x n^2 x refHealth(n) / (1000 x (n + half) x (n + early)))
-   (LEVEL_HOURS' levers: levelHoursOf(n) = ceiling x n^2 / ((n + half) x (n + early))), to SKILL_CURVE.top.
+   (LEVEL_HOURS' levers: levelHoursOf(n) = ceiling x n^2 / ((n + half) x (n + early))), to SKILL_CURVE.top; through Level RAMP_TOP the
+   smaller of that and floor(pacePm x xpPerHealthHour x firstS x 2^(n-1) x refHealth(n) / 3,600,000), the first Levels' doubling ramp.
    INNER FLAME (FLAME_SKILL_CURVE): floor(base x s^2 x r^(s-1)), r = (1000 + g) / 1000, the power held as a fraction, to 2^53. */
 function walkOf(next, top) {
   const total = [0];
@@ -79,9 +80,14 @@ function walkOf(next, top) {
 }
 const H = LEVEL_HOURS, S = SKILL_CURVE;
 const TIME_NUM = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.ceiling);
+const RAMP_NUM = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(Number.isInteger(H.firstS) ? H.firstS : 0);
 const growTime = walkOf((n) => {
   const N = BigInt(n);
-  return Number((TIME_NUM * N * N * BigInt(refHealthOf(n))) / (1000n * (N + BigInt(H.half)) * (N + BigInt(H.early))));
+  const f = (TIME_NUM * N * N * BigInt(refHealthOf(n))) / (1000n * (N + BigInt(H.half)) * (N + BigInt(H.early)));
+  /* the first Levels double (LEVEL_HOURS.firstS): floor is monotone, so the smaller floor is the floor of the smaller hours */
+  if (!Number.isInteger(H.firstS) || n > RAMP_TOP) return Number(f);
+  const r = (RAMP_NUM * (1n << BigInt(n - 1)) * BigInt(refHealthOf(n))) / 3600000n;
+  return Number(r < f ? r : f);
 }, S.top);
 let powNum = 1n;
 let powDen = 1n;

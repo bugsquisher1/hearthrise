@@ -23,22 +23,39 @@
 //                 byte, nothing dropped is back and nothing names it
 //   OTW-DARK      THE SWITCH IS 1079'S TO LIGHT: on the replay of every file before it, a first apply with trade_jobs dark lands and lights it,
 //                 and with it lit (a file between 1073 and 1079, or a hand) is refused by name with nothing landed; after its own success a
-//                 retry passes with the switch on, and passes with it turned off by hand
-//   OTW-STRANDED  §0 refuses the apply, naming the table, for an unknown item in each of the seven places one is held, and deletes none
+//                 retry passes with the switch on, and passes with it turned off by hand AND LEAVES IT OFF (a retry relights nothing)
+//   OTW-STRANDED  1079's §0 and 1085's NOTHING STRANDED block each refuse, naming the table, for an unknown item in each of the seven places
+//                 one is held, and delete none; neither file's work deletes a held good
+//   OTW-IN-ORDER-STRANDED  the chain IN ORDER, a Storage stack of an item 1085 removes seeded before 1079: 1085 refuses it, STRANDED, by
+//                 table and item (1079's §0 runs before the cut and cannot see it; review of lane/bench-cut-assembled, 2026-11-28)
 //   OTW-SKILLS    §6: the old trades' rows leave with one ledger row an account holding every XP; combat rows stay; a second run writes
 //                 nothing; an hr_skills missing a combat skill refuses instead of reading as "every skill left"
+//   OTW-IN-ORDER-SKILLS  the chain IN ORDER, a hero holding Mining and Smithing seeded before 1079 (hr_skills still holds both there): at
+//                 the chain end both rows are gone, Melee is kept, and one one_town_work_cut row journals the XP removed
 //   OTW-POINTERS  a gather or bench pointer, errand and last activity are cleared; a hearth run's are kept
 //   OTW-LIT       the chain end has trade_jobs lit, and lighting it is the file's last statement
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
+import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 
 const FILE = '1079-one-town-work-cut.sql';
 const TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').replace(/\r/g, '');
+/* The catalogue that removes the cut's items (tools/gen-catalogues.mjs): where a held good of a removed item is seen. */
+const F85 = '1085-bench-cut-items-catalogue.generated.sql';
+const TEXT85 = readFileSync(join(ROOT, 'supabase', 'migrations', F85), 'utf8').replace(/\r/g, '');
+const strandedOf85 = (text) => {
+  const s = text.indexOf('-- ── NOTHING STRANDED'), a = text.indexOf('do $$', s), z = text.indexOf('end $$;', a);
+  if (s < 0 || a < 0 || z < 0) throw Object.assign(new Error('no NOTHING STRANDED block in ' + F85), { harness: true });
+  return text.slice(a, z + 'end $$;'.length);
+};
+/* An in-order arm's planted defect (--mutate only): file -> [[find, replace]], handed to its own bootReplay. */
+let PATCH = null;
+const inOrder = (seed) => bootReplay({ seedBefore: new Map([[FILE, seed]]),
+  ...(PATCH ? { patches: PATCH, fullChain: 'the in-order arm judges the chain END: 1085, after 1079, is where the cut is seen' } : {}) });
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 260);
 const U = '000000c0-0000-4000-a000-0000c0107955';
 const OLD = ['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting'];
@@ -257,14 +274,16 @@ const ARMS = {
     if (c.threw || !c.same) p.push('a retry after its own success answered ' + js(c.threw) + (c.same ? '' : ', and moved something'));
     const d = await apply(db, OFF);
     if (d.threw || d.is.bodies !== d.was.bodies) p.push('a retry with the switch turned off by hand answered ' + js(d.threw));
+    if (d.was.lit !== false || d.is.lit !== false) p.push('a retry relit the switch an operator turned off: ' + js({ was: d.was.lit, is: d.is.lit }));
     return p;
   },
 
-  async 'OTW-STRANDED'(db, text, t) {
+  async 'OTW-STRANDED'(db, text, t, files) {
     const p = [];
-    const run = async () => { await db.query('savepoint s'); try { await db.exec(blockOf(text, '§0')); await db.query('release savepoint s'); return null; } catch (e) { await db.query('rollback to savepoint s'); return String(e.message); } };
-    const clean = await run();
-    if (clean) return ['CONTROL: §0 refuses a clean chain: ' + clean.slice(0, 200)];
+    const t85 = (files && files[F85]) || TEXT85;
+    const blocks = [['1079 §0', blockOf(text, '§0')], ['1085', strandedOf85(t85)]];
+    const once = async (sql) => { await db.query('savepoint s'); try { await db.exec(sql); await db.query('release savepoint s'); return null; } catch (e) { await db.query('rollback to savepoint s'); return String(e.message); } };
+    for (const [who, sql] of blocks) { const clean = await once(sql); if (clean) return ['CONTROL: ' + who + ' refuses a clean chain: ' + clean.slice(0, 200)]; }
     for (const tab of ['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores']) {
       await db.query('savepoint place');
       await db.exec('set session_replication_role = replica');
@@ -272,16 +291,41 @@ const ARMS = {
       const need = cols.filter((x) => x.c === 'item_id' || (x.n === 'NO' && x.f === null));
       const val = (x) => (x.c === 'item_id' ? "'otw_gone'" : x.d === 'uuid' ? `'${U}'` : /timestamp/.test(x.d) ? 'now()' : x.c === 'source' ? "'bag'" : x.d === 'boolean' ? 'false' : /char|text/.test(x.d) ? "'weapon'" : '1');
       await db.exec(`alter table public.${tab} disable trigger user; insert into public.${tab} (${need.map((x) => x.c).join(', ')}) values (${need.map(val).join(', ')})`);
-      const got = await run();
-      const left = await t.one(`select count(*)::int from public.${tab} where item_id = 'otw_gone'`);
-      if (!got || !got.includes('STRANDED') || !got.includes('public.' + tab + ' ') || !got.includes('otw_gone')) p.push(tab + ': §0 answered ' + js(got));
-      if (left !== 1) p.push(tab + ': the stranded row was touched');
+      for (const [who, sql] of blocks) {
+        const got = await once(sql);
+        const left = await t.one(`select count(*)::int from public.${tab} where item_id = 'otw_gone'`);
+        if (!got || !got.includes('STRANDED') || !got.includes('public.' + tab + ' ') || !got.includes('otw_gone')) p.push(tab + ': ' + who + ' answered ' + js(got));
+        if (left !== 1) p.push(tab + ': ' + who + ' touched the stranded row');
+      }
       await db.query('rollback to savepoint place');
     }
     /* and nothing in the file's work deletes a held good (the §8 probe's own rows aside) */
     const work = text.slice(0, text.indexOf('-- ── §8')).replace(/CREATE OR REPLACE FUNCTION[\s\S]*?\$function\$;/g, '');
     const del = /delete from public\.(player_inventory|account_bank|player_equipment|hunt_bag|company_stock|market_listings|clan_stores)\b/.exec(work);
     if (del) p.push('1079 deletes a held good: ' + del[0]);
+    const del85 = /delete from public\.(player_inventory|account_bank|player_equipment|hunt_bag|company_stock|market_listings|clan_stores)\b/.exec(t85);
+    if (del85) p.push('1085 deletes a held good: ' + del85[0]);
+    return p;
+  },
+
+  async 'OTW-IN-ORDER-STRANDED'(db, text, t) {
+    const p = [];
+    const pre = await beforeTheCut();
+    const end = new Set((await db.query('select item_id from public.hr_items')).rows.map((r) => r.item_id));
+    const gone = (await pre.query('select item_id from public.hr_items order by 1')).rows.map((r) => r.item_id).filter((id) => !end.has(id));
+    if (!gone.length) return ['CONTROL: no item leaves hr_items after 1079, so nothing can be held across the cut'];
+    const item = gone[0], V = '000000c0-0000-4000-a000-0000c0107958';
+    let msg = null;
+    try {
+      const r = await inOrder(`insert into auth.users (id) values ('${V}') on conflict do nothing;
+insert into public.account_bank (user_id, item_id, qty) values ('${V}', '${item}', 3);`);
+      const held = await r.db.query('select qty::int q, exists (select 1 from public.hr_items i where i.item_id = b.item_id) c from public.account_bank b where b.user_id = $1', [V]);
+      await r.db.close();
+      p.push('a Storage stack of ' + item + ', held before 1079 and removed by 1085, reached the chain end unrefused: ' + js(held.rows));
+    } catch (e) { if (e.harness && !e.replay) throw e; msg = String(e.message); }
+    if (msg && !(msg.includes(F85 + ' failed to apply: STRANDED: 1 row(s) of public.account_bank') && msg.includes(item))) {
+      p.push('the in-order replay refused, but not at 1085 by name: ' + msg.split('\n').slice(0, 2).join(' ').slice(0, 300));
+    }
     return p;
   },
 
@@ -308,6 +352,34 @@ const ARMS = {
     return p;
   },
 
+  async 'OTW-IN-ORDER-SKILLS'(db, text, t) {
+    const p = [];
+    const V = '000000c0-0000-4000-a000-0000c0107959';
+    let r;
+    try {
+      r = await inOrder(`insert into auth.users (id) values ('${V}') on conflict do nothing;
+select set_config('request.jwt.claim.sub', '${V}', false);
+insert into public.hr_access_allowlist (user_id, note) values ('${V}', 'one-town-work-cut in order') on conflict (user_id) do nothing;
+select public.hr_create_character(0);
+insert into public.player_skills (user_id, slot, skill_id, xp) values ('${V}', 0, 'mining', 13034431), ('${V}', 0, 'smithing', 5000000), ('${V}', 0, 'melee', 777)
+  on conflict (user_id, slot, skill_id) do update set xp = excluded.xp;
+select set_config('request.jwt.claim.sub', '', false);`);
+    } catch (e) { if (e.harness && !e.replay) throw e; return ['the in-order replay with an old trade held refused: ' + String(e.message).split('\n').slice(0, 2).join(' ').slice(0, 300)]; }
+    try {
+      const q = async (sql) => (await r.db.query(sql, [V])).rows;
+      const rows = await q('select skill_id, xp::bigint::text xp from public.player_skills where user_id = $1 order by 1');
+      const left = rows.filter((x) => OLD.includes(x.skill_id)).map((x) => x.skill_id);
+      const melee = rows.find((x) => x.skill_id === 'melee');
+      if (left.length) p.push('at the chain end the hero still holds ' + js(left) + ' (hr_skills had them when §6 ran, so it took none)');
+      if (!melee || melee.xp !== '777') p.push('Melee is ' + js(melee) + ', not the 777 seeded');
+      const led = await q("select meta from public.player_ledger where user_id = $1 and intent = 'one_town_work_cut'");
+      if (led.length !== 1 || Number(led[0].meta?.skills?.['0:mining']) !== 13034431 || Number(led[0].meta?.skills?.['0:smithing']) !== 5000000) {
+        p.push('the removal is journalled as ' + js(led.map((x) => x.meta)) + ' in ' + led.length + ' row(s), not one row with the XP removed');
+      }
+    } finally { await r.db.close(); }
+    return p;
+  },
+
   async 'OTW-POINTERS'(db, text, t) {
     const p = [];
     const run = async (kind, id) => {
@@ -331,11 +403,12 @@ const ARMS = {
     const p = [];
     if (await t.one("select enabled from public.hr_flags where key = 'trade_jobs'") !== true) p.push('the chain end leaves trade_jobs dark');
     const last = text.replace(/^--.*$/gm, '').trim().split('\n').pop().trim();
-    if (last !== "update public.hr_flags set enabled = true where key = 'trade_jobs';") p.push('the last statement is ' + js(last));
+    if (last !== LIGHT) p.push('the last statement is ' + js(last));
     return p;
   },
 };
 
+const LIGHT = "update public.hr_flags set enabled = true where key = 'trade_jobs' and current_setting('hr.f79_first', true) = 'true';";
 const MUTANTS = [
   { arm: 'OTW-TAKE', name: 'the take serves every spent line', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find: 'and t.k = public.hr_hearth_fuel_of(v_st.active_id);', repl: 'and true;' },
   { arm: 'OTW-TAKE', name: 'the take serves no hearth run', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find: 'and t.k = public.hr_hearth_fuel_of(v_st.active_id);', repl: 'and false;' },
@@ -360,15 +433,22 @@ const MUTANTS = [
   { arm: 'OTW-DARK', name: 'a retry finding its own switch lit is refused too', text: ["if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled", 'if (select f.enabled'] },
   { arm: 'OTW-DARK', name: 'a dark switch is refused', text: ["is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then", "is null and (select f.key = 'trade_jobs' from public.hr_flags f where f.key = 'trade_jobs') then"] },
   { arm: 'OTW-DARK', name: 'a retry with the switch off is refused', text: ["if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then", "if (to_regprocedure('public.hr_hearth_fuel_of(text)') is null) = (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then"] },
-  { arm: 'OTW-DARK', name: 'the first apply does not light it', text: ["update public.hr_flags set enabled = true where key = 'trade_jobs';", ''] },
+  { arm: 'OTW-DARK', name: 'the first apply does not light it', text: [LIGHT, ''] },
+  { arm: 'OTW-DARK', name: 'a retry relights the switch (the first-apply gate is gone)', text: [LIGHT, "update public.hr_flags set enabled = true where key = 'trade_jobs';"] },
+  { arm: 'OTW-DARK', name: 'every apply reads as the first', text: ["perform set_config('hr.f79_first', (to_regprocedure('public.hr_hearth_fuel_of(text)') is null)::text, true);", "perform set_config('hr.f79_first', 'true', true);"] },
+  { arm: 'OTW-DARK', name: 'no apply reads as the first', text: ["perform set_config('hr.f79_first', (to_regprocedure('public.hr_hearth_fuel_of(text)') is null)::text, true);", "perform set_config('hr.f79_first', 'false', true);"] },
   { arm: 'OTW-STRANDED', name: 'the file deletes a held stack', text: ['-- THE POINTERS.', 'delete from public.account_bank b where not exists (select 1 from public.hr_items t where t.item_id = b.item_id);\n-- THE POINTERS.'] },
   { arm: 'OTW-SKILLS', name: 'the removal is journalled under no name of its own', text: ["'admin', 'one_town_work_cut', jsonb_build_object", "'admin', 'one_town_work_x', jsonb_build_object"] },
   { arm: 'OTW-SKILLS', name: 'the journal loses a row of the removal', text: ["returning s.slot, s.skill_id, s.xp)", "returning s.slot, 'mining'::text as skill_id, s.xp)"] },
   { arm: 'OTW-SKILLS', name: 'a broken hr_skills reads as every skill left', text: ["'inner_flame')) <> 5 then", "'inner_flame')) < 0 then"] },
-  { arm: 'OTW-SKILLS', name: 'the removal reaches a combat skill', text: ["and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id)\n               returning", "or s.skill_id = 'melee'\n               returning"] },
+  { arm: 'OTW-SKILLS', name: 'the removal reaches a combat skill', text: ["'smithing', 'runecrafting')\n               returning", "'smithing', 'runecrafting') or s.skill_id = 'melee'\n               returning"] },
   { arm: 'OTW-POINTERS', name: 'a bench pointer survives', text: ["where active_kind = 'gather' or (active_kind = 'artisan' and public.hr_hearth_fuel_of(active_id) is null)", "where active_kind = 'gather'"] },
   { arm: 'OTW-POINTERS', name: 'a hearth run is cleared too', text: ["(last_activity_kind = 'artisan' and public.hr_hearth_fuel_of(last_activity_id) is null)", "last_activity_kind = 'artisan'"] },
-  { arm: 'OTW-LIT', name: 'the switch is not the last statement', text: ["update public.hr_flags set enabled = true where key = 'trade_jobs';", "update public.hr_flags set enabled = true where key = 'trade_jobs';\nselect 1;"] },
+  { arm: 'OTW-LIT', name: 'the switch is not the last statement', text: [LIGHT, LIGHT + '\nselect 1;'] },
+  ...['market_listings', 'hunt_bag', 'clan_stores'].map((x) => ({ arm: 'OTW-STRANDED', name: '1085: no refusal for ' + x, file: F85, find: `'${x}'`, repl: "'player_inventory'" })),
+  { arm: 'OTW-STRANDED', name: '1085 deletes a held stack', file: F85, find: '-- ── NOTHING STRANDED', repl: 'delete from public.account_bank b where not exists (select 1 from public.hr_items t where t.item_id = b.item_id);\n-- ── NOTHING STRANDED' },
+  { arm: 'OTW-IN-ORDER-STRANDED', name: '1085 carries no NOTHING STRANDED refusal (only 1079 checks, before the cut)', patch: [F85, "      if v_n <> 0 then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes", "      if false then raise exception 'STRANDED: % row(s) of public.% hold an item this catalogue removes"] },
+  { arm: 'OTW-IN-ORDER-SKILLS', name: '§6 keys on "hr_skills no longer has it" again (the review\'s P2)', patch: [FILE, "'smithing', 'runecrafting') loop", "'smithing', 'runecrafting')\n              and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id) loop"] },
 ];
 
 /* 1079's OWN §8, PROVEN: the defect planted in the file's text (its pins judge only what stands before it) and the apply must refuse it */
@@ -428,6 +508,9 @@ async function main() {
         await db.exec(def.replace(m.find, () => m.repl));
         after = await play(db, m.arm, TEXT);
         await db.exec(def);
+      } else if (m.patch) {
+        PATCH = new Map([[m.patch[0], [[m.patch[1], m.patch[2]]]]]);
+        try { after = await play(db, m.arm, TEXT); } finally { PATCH = null; }
       } else if (m.file) {
         const src = readFileSync(join(ROOT, 'supabase', 'migrations', m.file), 'utf8').replace(/\r/g, '');
         if (src.split(m.find).length !== 2) { bad++; console.log('✗ anchor not found once in ' + m.file + ': ' + m.name); continue; }

@@ -92,6 +92,10 @@
 //       prize (Tamsin's picks); C18c a Rare that only sells is a named leader's own piece (KEEPSAKES, shrink-only).
 //   C19 THE HEARTHFINDS ARE HIDDEN WHOLE (09-crafting 4.18 call 2): while no player can find one, nothing a player reads names a trophy, its
 //       title, the set, its plinth or the word (src/shell, src/session, src/data/text and the coach, the Path, help and titles).
+//   C20 EVERY SOLD RUNG'S PERK HAS A LIVE READER (the review of lane/bench-cut-assembled, 2026-11-28: the Kitchen, Forge, Library and
+//       Workshop sold rungs 1-5 for 40,000-900,000 gold each whose cookSpeed, noBurn, smithSpeed, runeSpeed, craftSpeed and craftSave
+//       nothing read once their skills left): each key a rung of a room HELD_HOME_ROOMS does not name pays is read by a live skill's
+//       action (a speed key, src/core/pacing.js speedKeyFor over SKILLS_DEF) or by the reader PERK_READERS names, live by its own test.
 //   C16 A DROP NEVER TEACHES (designer 2026-11-19: a pattern is learned per hero through hr_recipe_learn; the hr-accrue "b352"
 //       arms that turned any item carrying `recipe` into an instant unlock for whoever got it were cut 2026-11-18, dead since
 //       the cookbook cut): C16a no ITEMS row carries `recipe` (a pattern says `teaches`); C16b no engine source the edge
@@ -127,7 +131,9 @@ import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
 import { START_CURRENCY, START_INVENTORY } from '../src/data/start-kit.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { CROPS } from '../src/data/gathering.js';
-import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, HELD_HOME_OFFERS } from '../src/data/homestead-tiers.js';
+import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS, HELD_HOME_OFFERS, HELD_HOME_ROOMS } from '../src/data/homestead-tiers.js';
+import { ROOM_PERKS } from '../src/data/perks.js';
+import { SPEED_KEYS, speedKeyFor } from '../src/core/pacing.js';
 import { GEAR_STEPS } from '../src/data/danger.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
 import { TALLY_TASKS } from '../src/data/tally-tasks.js';
@@ -153,6 +159,9 @@ let DESC_PLANT = null;
 let TALLY_PLANT = null;
 let KEEP_PLANT = null;
 let READ_PLANT = null;
+/* C20's held rooms and rung perks: the shipped ones, or planted ones (mutate() only; the data is frozen). */
+let ROOMS_HELD_PLANT = null;
+let PERKS_PLANT = null;
 /* C13's reached server bodies and debt list: the repo's, or planted ones (mutate() only). */
 let BODIES_PLANT = null;
 let DEBT_PLANT = null;
@@ -189,6 +198,33 @@ export function serverItemFails({ bodies = BODIES_PLANT || reached(), debt = DEB
   for (const id of Object.keys(debt)) {
     if (!named.has(id)) out.push(`C13b stale SERVER_ITEM_DEBT row ${id}: no server function the game reaches names it now, delete the row`);
     else if (ITEMS[id]) out.push(`C13b stale SERVER_ITEM_DEBT row ${id}: it is an item again, delete the row`);
+  }
+  return out;
+}
+
+/* C20. EVERY SOLD RUNG'S PERK HAS A LIVE READER. A room HELD_HOME_ROOMS does not name sells every rung ROOM_RUNGS lists, and the rung
+   pays ROOM_PERKS[room][rung - 1]. A speed key is live while a live skill acts at it (SKILLS_DEF through speedKeyFor); any other key
+   is live by its reader's own test below. A key with no row here is red: a new perk names its reader before a rung may sell it. */
+export const PERK_READERS = Object.freeze({
+  buffDuration: { reader: 'hr_apply lengthens a food buff (the Cellar)', live: () => Object.values(ITEMS).some((i) => i && i.buff) },
+  farmPlots: { reader: 'hr_farm_plot_cap adds farm beds (the Garden)', live: () => Object.keys(CROPS).length > 0 },
+  trophyMounts: { reader: 'the home wall, which hangs nothing (world-boot.js trophies: null)', live: () => false },
+  noBurn: { reader: 'the cooking burn', live: (skills) => !!skills.cooking },
+  craftSave: { reader: 'the crafting save roll', live: (skills) => !!skills.crafting },
+});
+export function soldPerkFails({ held = ROOMS_HELD_PLANT || HELD_HOME_ROOMS, perks = PERKS_PLANT || ROOM_PERKS, rungs = ROOM_RUNGS, skills = SKILLS_DEF } = {}) {
+  const out = [];
+  const acted = new Set(Object.keys(skills).map((k) => speedKeyFor(k)));
+  for (const room of Object.keys(rungs)) {
+    if (held.includes(room)) continue;
+    (rungs[room] || []).forEach((_, i) => {
+      for (const key of Object.keys((perks[room] || [])[i] || {})) {
+        const r = PERK_READERS[key];
+        if (SPEED_KEYS[key]) { if (!acted.has(key)) out.push(`C20 ${room} rung ${i + 1} is sold and pays ${key}, a speed no live skill acts at: hold the room (HELD_HOME_ROOMS)`); }
+        else if (!r) out.push(`C20 ${room} rung ${i + 1} pays ${key}, and no reader is named for it (PERK_READERS)`);
+        else if (!r.live(skills)) out.push(`C20 ${room} rung ${i + 1} is sold and pays ${key}, whose reader (${r.reader}) is not live: hold the room (HELD_HOME_ROOMS)`);
+      }
+    });
   }
   return out;
 }
@@ -430,6 +466,8 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   fails.push(...serverItemFails());
   // C14 — nothing sells a cut capability.
   fails.push(...cutCapabilityFails());
+  // C20 — every sold rung's perk has a live reader.
+  fails.push(...soldPerkFails());
   // C15 — a protected piece stays, under its name, with its way in.
   fails.push(...protectedFails());
   // C16 — a drop never teaches.
@@ -951,6 +989,24 @@ async function mutate() {
   run('the farm-land ladder sells a rung again', 'C14b', () => {
     LADDER_PLANT = [...GOLD_LADDER_OFFERS, { offer_id: 'farm_land.1', table_name: 'plot', unlock_id: 'plot:farm_land', value: 1, gold: 100 }];
     return { restore: () => { LADDER_PLANT = null; } };
+  });
+
+  /* C20 — a sold rung pays only what something live reads (the bench cut review, 2026-11-28). */
+  run('the Kitchen sells its rungs again', 'C20', () => {
+    ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'kitchen');
+    return { restore: () => { ROOMS_HELD_PLANT = null; } };
+  });
+  run('a sold Cellar rung pays a bench speed', 'C20', () => {
+    PERKS_PLANT = { ...ROOM_PERKS, cellar: ROOM_PERKS.cellar.map((r, i) => (i ? r : { ...r, smithSpeed: 0.02 })) };
+    return { restore: () => { PERKS_PLANT = null; } };
+  });
+  run('a sold Garden rung pays a key no reader is named for', 'C20', () => {
+    PERKS_PLANT = { ...ROOM_PERKS, garden: ROOM_PERKS.garden.map((r, i) => (i ? r : { ...r, hearthGlow: 1 })) };
+    return { restore: () => { PERKS_PLANT = null; } };
+  });
+  run('the Trophy Room sells its rungs again (its wall hangs nothing)', 'C20', () => {
+    ROOMS_HELD_PLANT = HELD_HOME_ROOMS.filter((r) => r !== 'trophy');
+    return { restore: () => { ROOMS_HELD_PLANT = null; } };
   });
 
   /* C15: each way Klappa's Klub could leave (Tyler 2026-11-18: it CANNOT be removed from the game) */

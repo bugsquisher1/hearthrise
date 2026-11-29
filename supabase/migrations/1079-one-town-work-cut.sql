@@ -113,9 +113,12 @@ begin
     raise exception 'PRECONDITION: a helper or table this file reads is missing (1059-company-trades.sql, 2027-03-13-gm-tools.sql first)'; end if;
   -- THE SWITCH IS THIS FILE'S TO LIGHT (§9, its last statement; lane/bench-cut-guards). On a FIRST apply (this file's own helper does not
   -- stand yet) a lit trade_jobs is another file's or a hand's: the jobs would have run beside the bench, two town works for one hero's hours.
-  -- Refused whole. A retry after this file's own success finds the helper and passes, the switch on or turned off by hand.
+  -- Refused whole. A retry after this file's own success finds the helper and passes, the switch on or turned off by hand, and
+  -- LIGHTS NOTHING: whether this apply is the first is recorded here, for this transaction only, and §9 lights the switch only then, so
+  -- a retry never turns back on a switch an operator turned off.
   if to_regprocedure('public.hr_hearth_fuel_of(text)') is null and (select f.enabled from public.hr_flags f where f.key = 'trade_jobs') then
     raise exception 'PRECONDITION: trade_jobs is lit before the cut, and lighting it is this file''s last statement: something lit it early (a file between 1073 and this one, or a hand). Turn it off and find what'; end if;
+  perform set_config('hr.f79_first', (to_regprocedure('public.hr_hearth_fuel_of(text)') is null)::text, true);
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
   if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '15912166fac631181fa84c2de79e98a5' then
@@ -3602,21 +3605,21 @@ revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, 
 
 
 -- ── §6 THE OLD TRADES' SKILL ROWS, JOURNALLED, AND THE POINTERS (nothing converts: 09 4.11 row 1, 4.12 server row) ─────────────
--- Every player_skills row whose skill hr_skills no longer has leaves, one `admin` ledger row an account (intent one_town_work_cut, the
--- XP removed by skill). Refused while ANY catalogue skill a hero still needs is missing: the combat skills and Inner Flame must be there,
--- so an empty or broken hr_skills can never read as "every skill left". A retried apply finds nothing and writes nothing.
+-- Every player_skills row of the eight old trades leaves, one `admin` ledger row an account (intent one_town_work_cut, the XP removed by
+-- skill). KEYED ON THE EIGHT IDS, never on "hr_skills no longer has it": hr_skills still holds all eight when this file runs (the
+-- catalogue loses them only at 1085-bench-cut-items-catalogue.generated.sql, after it), so that test removed nothing and journalled nothing.
+-- Refused while ANY catalogue skill a hero still needs is missing: the combat skills and Inner Flame must be there, so an empty or
+-- broken hr_skills can never read as "every skill left". A retried apply finds nothing and writes nothing.
 do $mig$
 declare r record; v_skills jsonb; v_slot int; v_accts int := 0;
 begin
   if (select count(*) from public.hr_skills k where k.skill_id in ('melee', 'ranged', 'magic', 'defense', 'inner_flame')) <> 5 then
     raise exception 'PRECONDITION: hr_skills lacks a combat skill or Inner Flame; refusing to read it as the list of skills that left'; end if;
   for r in select distinct s.user_id from public.player_skills s
-            where s.skill_id in ('mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting')
-              and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id) loop
+            where s.skill_id in ('mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting') loop
     with gone as (delete from public.player_skills s
                    where s.user_id = r.user_id
                      and s.skill_id in ('mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting')
-                     and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id)
                returning s.slot, s.skill_id, s.xp)
     select jsonb_object_agg(g.slot::text || ':' || g.skill_id, g.xp), min(g.slot) into v_skills, v_slot from gone g;
     insert into public.player_ledger (user_id, slot, kind, intent, meta)
@@ -3854,4 +3857,5 @@ begin
 end $$;
 
 -- ── §9 THE SWITCH: the job slice is the town work from this instant (09 4.11 row 1). THE LAST STATEMENT ─────────────────────
-update public.hr_flags set enabled = true where key = 'trade_jobs';
+-- Lit by the FIRST apply only (§0 records it): a retry leaves the switch as it finds it, on, or off by an operator's hand.
+update public.hr_flags set enabled = true where key = 'trade_jobs' and current_setting('hr.f79_first', true) = 'true';

@@ -277,10 +277,13 @@ const foreignSql = FOREIGN_TABLES.map((t) => `'${t}'`).join(', ');
 
 const sellableRows = rows.filter((r) => r.refusal === null);
 if (!sellableRows.length) die('no sellable unlock offer survived the predicate — the verb would ship inert');
-if (!sellableRows.some((r) => r.unlock_id === 'room:kitchen')) {
-  die('no Kitchen rung is sellable. That is the rung `noBurn` lives on and the whole reason this '
-    + "verb exists (§9(3) of 2026-08-16-artisan-progress-model.sql). Do not ship the table without it.");
-}
+/* THE BENCH ROOMS ARE HELD (the bench cut, 09-crafting.md 4.17; the review of lane/bench-cut-assembled, 2026-11-28). The Kitchen was the
+   rung `noBurn` lived on and the reason this verb was built (§9(3) of 2026-08-16-artisan-progress-model.sql); with Cooking, Smithing,
+   Runecrafting and Crafting gone, the Kitchen, Forge, Library and Workshop speed nothing, so none of their rungs may sell
+   (tests/catalogue-coherence.mjs C20: every key a sold rung pays has a live reader). Refused here and in the self-check below. */
+const BENCH_ROOMS = ['room:kitchen', 'room:forge', 'room:library', 'room:workshop'];
+const benchSold = sellableRows.filter((r) => BENCH_ROOMS.includes(r.unlock_id)).map((r) => r.offer_id);
+if (benchSold.length) die(`a bench room's rung is sellable after the bench cut (its perk speeds a bench that is gone): ${benchSold.join(', ')}`);
 
 /* ══════════════════════════════════════════════════════════════════════════
    3 · EMIT
@@ -548,14 +551,12 @@ begin
     raise exception 'a room''s next rung costs less gold than: %', v_bad;
   end if;
 
-  -- THE KITCHEN IS SELLABLE. Everything downstream of this file exists so that
-  -- a server-owned Kitchen rung can make 'artisan' payable; a table that lost
-  -- it would still pass every check above.
-  select count(*) into v_n from public.hr_unlock_offers
-   where refusal is null and unlock_id = 'room:kitchen';
-  if v_n < 1 then
-    raise exception 'no sellable room:kitchen rung — noBurn has no server-owned writer and '
-                    '''artisan'' cannot become payable';
+  -- THE BENCH ROOMS SELL NOTHING (the bench cut, 09-crafting.md 4.17). The Kitchen was the rung noBurn lived on; with the bench gone
+  -- the Kitchen, Forge, Library and Workshop speed nothing, so a sellable rung of one is gold for a perk no body reads.
+  select string_agg(o.offer_id, ', ') into v_bad from public.hr_unlock_offers o
+   where o.refusal is null and o.unlock_id in (${BENCH_ROOMS.map(q).join(', ')});
+  if v_bad is not null then
+    raise exception 'a bench room''s rung is sellable after the bench cut: %', v_bad;
   end if;
 
   raise notice 'hr_unlock_offers OK — % rows, % sellable (${tableSummary})', ${rows.length}, ${sellableRows.length};

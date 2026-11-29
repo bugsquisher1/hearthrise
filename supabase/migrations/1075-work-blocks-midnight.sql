@@ -2925,6 +2925,10 @@ begin
     v_end := least(now(), v_t + interval '1 minute');
     select a.activity_id into v_node from public.hr_activities a where a.kind = 'gather' and a.req_skill = 'mining' and coalesce(a.req_lv, 1) <= 1
      order by a.activity_id limit 1;
+    -- THE BENCH CUT (1079-one-town-work-cut.sql, then 1085's catalogue) takes every gathering node, so a retry of this file after it has
+    -- no gathering job to judge (1026-job-counts.sql's exit, HR109): the probe rolls back here and (e) and the keep block (§7) still run.
+    if v_node is null and not exists (select 1 from public.hr_activities a where a.kind = 'gather') then
+      raise exception using errcode = 'HRW75', message = 'work-blocks-midnight §6: no gathering node on this chain (the bench cut) - rolling back'; end if;
     if v_node is null then raise exception 'VERIFY-harness: no level-1 mining node'; end if;
     select version into v_ver from public.player_state where user_id = c_u and slot = 0;
     v := public.hr_apply(c_u, 0, v_ver, '000000c0-0000-4000-a000-0000c1075001'::uuid, jsonb_build_object('activity',

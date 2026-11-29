@@ -3,11 +3,14 @@
 // tests/unlock-buy.mjs — INTENT #5, END TO END, THROUGH THE REAL DRIVER.
 //
 // THE CLAIM UNDER TEST, in one line:
-//   a player who BUYS a Kitchen rung through the real Edge module ends up with
+//   a player who BUYS a Garden rung through the real Edge module ends up with
 //   a server row that hr_perks_of reports and the real perk stack reads, and no
 //   second call, replay or forged request can climb that ladder or move gold
-//   twice. (The cooking span that measured the rung's `noBurn` against a burn
-//   roll retired with the bench, the one-town-work cut, 09-crafting.md 4.17.)
+//   twice. (The Kitchen was this file's room until the bench cut held it whole,
+//   09-crafting.md 4.17: its `noBurn` has no reader with Cooking gone, so no
+//   rung of it sells (src/data/homestead-tiers.js HELD_HOME_ROOMS). The Garden
+//   sits at the same property tier and its `farmPlots` is read by
+//   hr_farm_plot_cap.)
 //
 // Everything runs for real: a real PostgreSQL (PGlite/WASM, in process) with
 // THE WHOLE MIGRATION CHAIN applied verbatim from tests/schema-apply-order.json
@@ -20,7 +23,7 @@
 //     → public.hr_unlock_buy       (real SECURITY DEFINER RPC, real catalogue)
 //     → player_progress row        (real table, real guard trigger)
 //     → public.hr_perks_of         (real seam)
-//     → makeBonus('noBurn')        (real src/core/perks.js)
+//     → makeBonus('farmPlots')     (real src/core/perks.js)
 //
 // ── WHAT THIS FILE DOES NOT PROVE ───────────────────────────────────────
 //   · TRUE CONCURRENCY. PGlite is one backend; the advisory lock in
@@ -547,9 +550,9 @@ async function run(mutate) {
   // exercised the same way and for the same reason.
   try {
     const base = {
-      id: 'room.kitchen.9', table: 'room', name: 'probe',
+      id: 'room.garden.9', table: 'room', name: 'probe',
       cost: [{ kind: 'currency', id: 'gold', amount: 100 }],
-      grant: [{ kind: 'unlock', id: 'room:kitchen', amount: 1 }],
+      grant: [{ kind: 'unlock', id: 'room:garden', amount: 1 }],
     };
     ok(cat.unlockOfferIneligibility(base) === null,
       `U1b CONTROL: a plain room offer was refused as ${cat.unlockOfferIneligibility(base)} — every `
@@ -566,8 +569,8 @@ async function run(mutate) {
       [{ ...base, cost: [{ kind: 'currency', id: 'gold', amount: 0 }] }, 'non_positive_price',
         'a 0-gold offer is a FREE permanent capability'],
       [{ ...base, cost: [] }, 'no_cost', 'an offer with no cost line at all'],
-      [{ ...base, grant: [{ kind: 'unlock', id: 'room:kitchen', amount: 1 },
-        { kind: 'unlock', id: 'room:forge', amount: 1 }] }, 'multi_line_grant',
+      [{ ...base, grant: [{ kind: 'unlock', id: 'room:garden', amount: 1 },
+        { kind: 'unlock', id: 'room:cellar', amount: 1 }] }, 'multi_line_grant',
         'two ladders and one price, written to one row'],
       [{ ...base, grant: [{ kind: 'unlock', id: 'plot:any_building', amount: 1 }] },
         'namespace_unsupported:plot',
@@ -587,16 +590,16 @@ async function run(mutate) {
   let k1;
   try {
     k1 = (await db.query(
-      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:kitchen' "
+      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:garden' "
       + 'and value = 1')).rows[0];
-    ok(k1, 'U2: room:kitchen rung 1 is not sellable — the rung noBurn lives on');
+    ok(k1, 'U2: room:garden rung 1 is not sellable — the rung farmPlots lives on');
 
-    /* The homestead first: the Kitchen is gated on it, and buying it THROUGH THE
+    /* The homestead first: the Garden is gated on it, and buying it THROUGH THE
        VERB is what proves the property spine is server-owned too. */
     const home = (await db.query(
       "select offer_id from public.hr_unlock_offers where unlock_id='property:homestead' "
       + 'and refusal is null')).rows[0];
-    ok(home, 'U2: property:homestead is not sellable — the Kitchen gate could not be satisfied '
+    ok(home, 'U2: property:homestead is not sellable — the Garden gate could not be satisfied '
       + 'through the verb, only by writing a row behind it');
     const g0 = await gold();
     const rHome = await doBuy({ intentId: uuid(), offer: home.offer_id });
@@ -608,11 +611,11 @@ async function run(mutate) {
     for (const itemId of Object.keys(k1.items)) invBefore[itemId] = await invOf(db, UID, itemId);
     const r = await doBuy({ intentId: uuid(), offer: k1.offer_id });
     ok(r.status === 200 && r.body.ok === true,
-      `U2: the Kitchen purchase was refused: ${JSON.stringify(r.body)}`);
+      `U2: the Garden purchase was refused: ${JSON.stringify(r.body)}`);
     ok(await gold() === gBefore - Number(k1.gold),
       `U2: gold moved ${gBefore} -> ${await gold()} for a ${k1.gold} gold rung`);
-    ok(await rungOf(db, UID, 'room:kitchen') === 1,
-      'U2: the purchase did not write room:kitchen = 1');
+    ok(await rungOf(db, UID, 'room:garden') === 1,
+      'U2: the purchase did not write room:garden = 1');
     /* THE MATERIALS TOO. A room rung costs gold AND logs; a server that took
        only the gold would sell every room in the game at a discount the client
        never offered. */
@@ -633,14 +636,14 @@ async function run(mutate) {
     const [{ perks: envPerks }] = (await db.query(
       'select public.hr_perks_of($1::uuid, 0) as perks', [UID])).rows;
     ok(envPerks && envPerks.ok === true, `U3: hr_perks_of refused: ${JSON.stringify(envPerks)}`);
-    ok(Number(envPerks.rooms.kitchen) === 1,
-      `U3: hr_perks_of reports kitchen = ${JSON.stringify(envPerks.rooms)} after a purchase of `
-      + 'rung 1 — the rung does not reach the engine and noBurn stays 0');
+    ok(Number(envPerks.rooms.garden) === 1,
+      `U3: hr_perks_of reports garden = ${JSON.stringify(envPerks.rooms)} after a purchase of `
+      + 'rung 1 — the rung does not reach the engine and farmPlots stays 0');
     ok(Number(envPerks.propertyTier) === 1,
       `U3: the homestead purchase did not reach propertyTier (${envPerks.propertyTier})`);
-    ok(perks.makeBonus(envPerks)('noBurn') > 0,
-      'U3: a Kitchen 1 read out of the SERVER envelope produces noBurn 0 — a cooked night would '
-      + "destroy input the player's Hearthstone says it keeps");
+    ok(perks.makeBonus(envPerks)('farmPlots') > 0,
+      'U3: a Garden 1 read out of the SERVER envelope produces farmPlots 0 — the bed the player '
+      + 'paid for would never be planted');
     /* slice 4 → companion pet-model (b418). The OWNERSHIP half is server-owned
        (seam:companion.buy → hr_unlock_buy writes a companion:<id> unlock row), and
        the pet-perk PASSIVE-BONUS EFFECT is NOW server-owned too: hr_perks_of prices
@@ -665,19 +668,19 @@ async function run(mutate) {
   try {
     await db.query(
       "update public.player_progress set value = 1 where user_id=$1 and kind='unlock' "
-      + "and key='room:kitchen'", [UID]);
+      + "and key='room:garden'", [UID]);
     await clearGate();
     const g = await gold();
-    const before = await rungOf(db, UID, 'room:kitchen');
+    const before = await rungOf(db, UID, 'room:garden');
     const r = await doBuy({ intentId: uuid(), offer: k1.offer_id });
     ok(r.body.ok === false, `U4: the same rung was sold twice: ${JSON.stringify(r.body)}`);
     ok(r.body.error === 'already_owned',
       `U4: expected already_owned, got ${r.body.error} — refused for the wrong reason means the `
       + 'protection is accidental');
     ok(await gold() === g, `U4: a REFUSED purchase moved gold ${g} -> ${await gold()}`);
-    ok(await rungOf(db, UID, 'room:kitchen') === before,
-      `U4: THE MERGE IS ADDITIVE — room:kitchen went ${before} -> `
-      + `${await rungOf(db, UID, 'room:kitchen')} on a second purchase of the SAME rung. `
+    ok(await rungOf(db, UID, 'room:garden') === before,
+      `U4: THE MERGE IS ADDITIVE — room:garden went ${before} -> `
+      + `${await rungOf(db, UID, 'room:garden')} on a second purchase of the SAME rung. `
       + 'GREATEST(existing, granted) is the contract; `+=` sells the rung above for the rung '
       + "below's price.");
     ok(r.body.version !== undefined || r.body.state !== undefined,
@@ -689,21 +692,21 @@ async function run(mutate) {
   try {
     await clearGate();
     const k3 = (await db.query(
-      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:kitchen' "
+      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:garden' "
       + 'and value = 3')).rows[0];
     const g = await gold();
     const r = await doBuy({ intentId: uuid(), offer: k3.offer_id });
     ok(r.body.ok === false && r.body.error === 'rung_skipped',
       `U5: rung 3 was sold to a character holding rung 1: ${JSON.stringify(r.body)}`);
     ok(await gold() === g, 'U5: a refused skip moved gold');
-    ok(await rungOf(db, UID, 'room:kitchen') === 1, 'U5: a refused skip granted the rung');
+    ok(await rungOf(db, UID, 'room:garden') === 1, 'U5: a refused skip granted the rung');
   } catch (e) { if (!(e instanceof Red)) throw e; }
 
   // ── U6 · REPLAY IS EXACTLY ONCE, AND THE RECEIPT SAYS SO ───────────────
   try {
     await clearGate();
     const k2 = (await db.query(
-      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:kitchen' "
+      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:garden' "
       + 'and value = 2')).rows[0];
     const key = uuid();
     const first = await doBuy({ intentId: key, offer: k2.offer_id });
@@ -717,7 +720,7 @@ async function run(mutate) {
     ok(await gold() === gAfter,
       `U6: THE REPLAY CHARGED AGAIN — gold ${gAfter} -> ${await gold()}. Exactly-once is the whole `
       + 'contract of an idempotency key.');
-    ok(await rungOf(db, UID, 'room:kitchen') === 2, 'U6: the replay climbed the ladder');
+    ok(await rungOf(db, UID, 'room:garden') === 2, 'U6: the replay climbed the ladder');
     if (bpAfter !== null) {
       ok(await invOf(db, UID, k2.req_item) === bpAfter, 'U6: the replay consumed a second blueprint');
     }
@@ -728,7 +731,7 @@ async function run(mutate) {
     await clearGate();
     const k3 = (await db.query(
       "select offer_id from public.hr_unlock_offers where refusal is null "
-      + "and unlock_id='room:kitchen' and value = 3")).rows[0];
+      + "and unlock_id='room:garden' and value = 3")).rows[0];
     const mism = await doBuy({ intentId: key, offer: k3.offer_id });
     ok(mism.body.ok === false && mism.body.error === 'intent_mismatch',
       `U6: one key reused for a DIFFERENT rung answered ${JSON.stringify(mism.body)} — a silent `
@@ -740,7 +743,7 @@ async function run(mutate) {
     await clearGate();
     const k3 = (await db.query(
       "select offer_id from public.hr_unlock_offers where refusal is null "
-      + "and unlock_id='room:kitchen' and value = 3")).rows[0];
+      + "and unlock_id='room:garden' and value = 3")).rows[0];
     const key = uuid();
     const [row] = await exec(
       'select public.hr_unlock_buy($1::uuid, 0, $2::bigint, $3::uuid, $4::text) as res',
@@ -778,7 +781,7 @@ async function run(mutate) {
 
     const r = await doBuy2({ intentId: uuid(), offer: k1.offer_id });
     ok(r.body.ok === false && r.body.error === 'prereq_property_tier',
-      `U8: a Kitchen was sold at property tier 0: ${JSON.stringify(r.body)} — the homestead gate is `
+      `U8: a Garden was sold at property tier 0: ${JSON.stringify(r.body)} — the homestead gate is `
       + 'the only thing between a rich player and every room in the game');
 
     /* The blueprint arm (prereq_item) left with the room blueprints in the
@@ -805,13 +808,13 @@ async function run(mutate) {
     await setGold((sql, p) => db.query(sql, p).then((r) => r.rows), UID, 0, 1);
     const k3 = (await db.query(
       "select offer_id, items from public.hr_unlock_offers where refusal is null "
-      + "and unlock_id='room:kitchen' and value = 3")).rows[0];
+      + "and unlock_id='room:garden' and value = 3")).rows[0];
     const bagBefore = {};
     for (const itemId of Object.keys(k3.items || {})) bagBefore[itemId] = await invOf(db, UID, itemId);
     const r = await doBuy({ intentId: uuid(), offer: k3.offer_id });
     ok(r.body.ok === false && r.body.error === 'insufficient_gold',
       `U9: expected insufficient_gold, got ${JSON.stringify(r.body)}`);
-    ok(await rungOf(db, UID, 'room:kitchen') === 2, 'U9: a refused purchase granted the rung anyway');
+    ok(await rungOf(db, UID, 'room:garden') === 2, 'U9: a refused purchase granted the rung anyway');
     /* The materials are taken before the purse (2027-01-10-house-from-storage.sql), so a purse
        refusal must hand them back: the whole block rolls back, not just the gold. */
     for (const [itemId, n] of Object.entries(bagBefore)) {
@@ -828,9 +831,9 @@ async function run(mutate) {
     const hostile = [
       null, undefined, '', 42, {}, [], true,
       'constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty',
-      'room.kitchen.1 ', ' room.kitchen.1', 'ROOM.KITCHEN.1',
-      "room.kitchen.1'; drop table player_state; --",
-      'room.kitchen.99', 'room.not_a_room.1', 'x'.repeat(500),
+      'room.garden.1 ', ' room.garden.1', 'ROOM.GARDEN.1',
+      "room.garden.1'; drop table player_state; --",
+      'room.garden.99', 'room.not_a_room.1', 'x'.repeat(500),
       'equip.bronze_sword', 'plot.scarecrow',
       /* the cut ladders (2026-11-07): sold for gold until then, bought nothing; now no offer at all */
       'worker_hire.1', 'farm_land.1', 'worker.1',
@@ -862,23 +865,23 @@ async function run(mutate) {
   // ── U9b · A BOUGHT TOP RUNG REACHES THE SERVER'S PERK STACK ────────────
   // Rung 3 is BOUGHT here, through the verb, and read back through the SERVER's
   // own envelope and the real perk stack — not from a row. (Its burn measurement,
-  // a real cooking span burning nothing, retired with the cooking bench: the
-  // one-town-work cut, 09-crafting.md 4.17. Whether the Kitchen's `noBurn` keeps a
-  // consumer is the data lane's.)
+  // a real cooking span burning nothing, retired with the cooking bench and the
+  // Kitchen with it: the one-town-work cut, 09-crafting.md 4.17. The Garden's third
+  // rung pays three farm beds.)
   try {
     await clearGate();
     const k3 = (await db.query(
       "select offer_id from public.hr_unlock_offers where refusal is null "
-      + "and unlock_id='room:kitchen' and value = 3")).rows[0];
+      + "and unlock_id='room:garden' and value = 3")).rows[0];
     const r = await doBuy({ intentId: uuid(), offer: k3.offer_id });
     ok(r.body.ok === true, `U9b: rung 3 was refused: ${JSON.stringify(r.body)}`);
 
     const [{ perks: envPerks }] = (await db.query(
       'select public.hr_perks_of($1::uuid, 0) as perks', [UID])).rows;
-    ok(Number(envPerks.rooms.kitchen) === 3,
-      `U9b: hr_perks_of reports kitchen = ${JSON.stringify(envPerks.rooms)} after buying rung 3`);
-    ok(perks.makeBonus(envPerks)('noBurn') >= 0.25,
-      `U9b: Kitchen 3 is the burn-proof rung and noBurn reads ${perks.makeBonus(envPerks)('noBurn')}`);
+    ok(Number(envPerks.rooms.garden) === 3,
+      `U9b: hr_perks_of reports garden = ${JSON.stringify(envPerks.rooms)} after buying rung 3`);
+    ok(perks.makeBonus(envPerks)('farmPlots') >= 3,
+      `U9b: Garden 3 pays three farm beds and farmPlots reads ${perks.makeBonus(envPerks)('farmPlots')}`);
 
   } catch (e) { if (!(e instanceof Red)) throw e; }
 
@@ -955,8 +958,8 @@ async function run(mutate) {
     ok(it.collectsFirst('unlock_buy') === true && it.closesWindow('unlock_buy') === false,
       'U12: unlock_buy does not settle first — a rung bought at return would price the whole '
       + 'absence at the new perk');
-    const parsed = req.parseIntent({ verb: 'unlock_buy', slot: 0, intentId: uuid(), offer: 'room.kitchen.1' });
-    ok(parsed && parsed.verb === 'unlock_buy' && parsed.offer === 'room.kitchen.1',
+    const parsed = req.parseIntent({ verb: 'unlock_buy', slot: 0, intentId: uuid(), offer: 'room.garden.1' });
+    ok(parsed && parsed.verb === 'unlock_buy' && parsed.offer === 'room.garden.1',
       `U12: the parser did not carry the verb and offer through: ${JSON.stringify(parsed)}`);
     ok(parsed.qty === null || parsed.qty === undefined || Number.isSafeInteger(parsed.qty),
       'U12: qty escaped its shape');
@@ -1145,15 +1148,15 @@ async function run(mutate) {
   try {
     const UID2 = '00000000-0000-4000-b354-000000000002';
     const multi = (await db.query(
-      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:kitchen' "
+      "select * from public.hr_unlock_offers where refusal is null and unlock_id='room:garden' "
       + 'and jsonb_array_length(to_jsonb(array(select jsonb_object_keys(items)))) >= 3 '
       + 'and value >= 2 order by value limit 1')).rows[0];  // a rung with a rung below it to stand on
-    ok(multi, 'U16: no kitchen rung costs three item lines — the arm cannot run');
+    ok(multi, 'U16: no garden rung costs three item lines — the arm cannot run');
 
     // Put UID2 one rung below it, with the blueprint if one is needed.
     await db.query(
       "insert into public.player_progress (user_id, slot, kind, key, period_key, value) "
-      + "values ($1, 0, 'unlock', 'room:kitchen', '', $2) "
+      + "values ($1, 0, 'unlock', 'room:garden', '', $2) "
       + 'on conflict (user_id, slot, kind, key, period_key) do update set value = excluded.value',
       [UID2, Number(multi.value) - 1]);
     await setGold((sql, p) => db.query(sql, p).then((r) => r.rows), UID2, 0, 5000000);
@@ -1200,7 +1203,7 @@ async function run(mutate) {
       ok(await invOf(db, UID2, multi.req_item) === bpBefore,
         'U16: the blueprint was consumed by a refused purchase');
     }
-    ok(await rungOf(db, UID2, 'room:kitchen') === Number(multi.value) - 1,
+    ok(await rungOf(db, UID2, 'room:garden') === Number(multi.value) - 1,
       'U16: a refused purchase granted the rung anyway');
   } catch (e) { if (!(e instanceof Red)) throw e; }
 

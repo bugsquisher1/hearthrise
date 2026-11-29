@@ -35,8 +35,9 @@
 // NIGHTLY ONLY (Tyler 2026-11-19, architecture audit row 6; HR_RELEASE_PROOFS in smoke.yml). A release or next push
 // proves only the guards whose own side moved (tests/, tools/, .github/); everything else is proved by the nightly
 // sweep. So the sweep must have seen the code the release builds on: a sweep whose commit does not cover the release's
-// base (sweepCovers) or that cannot be read BLOCKS the release (tools/mutant-gate.mjs --nightly-gate) instead of
-// putting every job in full, and the 48 h staleness no longer applies. A job the sweep left red, or never ran, still
+// base (sweepCovers) or that cannot be read BLOCKS the release (tools/mutant-gate.mjs --nightly-gate). One that cannot be
+// read, or none, still puts every job in full (2026-11-28: a failed read is never good news); only the 48 h staleness
+// no longer puts jobs in full. A job the sweep left red, or never ran, still
 // runs every proof it holds on the push, so the release that carries the fix is red until the fix holds.
 //
 // GitHub is read through one child process so the gate can stay synchronous, the token
@@ -206,7 +207,9 @@ export function fullSince(nightly, job) {
  * The newest finished result of this job on a release or next push created after `since`, if green:
  * { id, sha, at, branch }, or null. A red there means no proof, whatever came before it; a cancelled run
  * says nothing either way. Main's push is no proof: it may have skipped its proofs on a release
- * run's say-so. `get` is GitHub's answer, injectable for the selftest.
+ * run's say-so. `get` is GitHub's answer, injectable for the selftest. It counts a green as a sweep only because historyPolicy puts
+ * the job in full on every push from `since` until one is green in full, under every HR_RELEASE_PROOFS value (an unreadable or
+ * missing sweep included): a policy that leaves such a job scoped breaks it.
  */
 export function lastFullGreen({ job, since, own, repo, get }) {
   if (!since) return null;
@@ -264,10 +267,12 @@ export function readHistory(env, get = githubReader(env)) {
 /** { full, why } | { proved } | { sweptBy } | {} — what the history does to this job's plan. Pure. */
 export function historyPolicy(history, { job, event, ref, now, nightlyOnly = false }) {
   if (event === 'push' && ref === 'main' && history.proved) return { proved: history.proved };
-  /* nightly-only: an unreadable, missing or stale sweep blocks the release in its own step (--nightly-gate), never by full jobs */
-  if (history.nightlyError) return nightlyOnly ? {} : { full: true, why: `the last nightly could not be read (${history.nightlyError}) — fail safe` };
+  /* A failed read never counts as good news, under EVERY HR_RELEASE_PROOFS value: an unreadable or missing sweep puts the job in full
+     (and --nightly-gate blocks a nightly-only release too). A job left scoped here would go green scoped, and lastFullGreen would read
+     that green back as a sweep of the job. Only nightly-only's 48 h staleness is the gate step's alone. */
+  if (history.nightlyError) return { full: true, why: `the last nightly could not be read (${history.nightlyError}) — fail safe` };
   const n = history.nightly;
-  if (!n) return nightlyOnly ? {} : { full: true, why: 'no nightly sweep on record — fail safe' };
+  if (!n) return { full: true, why: 'no nightly sweep on record — fail safe' };
   const seen = n.jobs?.[job];
   const stale = !nightlyOnly && !(now - Date.parse(n.at) <= STALE_MS);
   if (!stale && seen === 'success') return {};

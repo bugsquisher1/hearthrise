@@ -101,6 +101,8 @@ export function arms(M, { root, tmp }) {
   const out = [];
   const arm = (id, label, fn) => out.push([id, label, fn]);
   const d = (head, job = 'x', base = BASE) => W.workflowDelta(base, head, job);
+  /* what a push at `head` LOST since the release's base `base` */
+  const L = (head, base = BASE) => W.lostSteps(W.workflowShape(base), W.workflowShape(head));
   const JOBS = ['x', 'y', 'z'];
   const back = (head, base = BASE) => head !== base && JOBS.every((j) => d(head, j, base).full);
   const only = (r, names) => !r.full && r.steps.map((s) => s.step).join('|') === names.join('|');
@@ -280,21 +282,29 @@ export function arms(M, { root, tmp }) {
   F('DEL-8', 'a step of a name another job keeps, deleted', WFT([x(A, B), y(CC, DD), z(), night()]), WFT([x(A, B, STEP('Probe C', ['node tests/c.mjs', gated('c', '--mutate --for=x')])), y(CC, DD), z(), night()]));
 
   // ── a job a push does not run ─────────────────────────────────────────────
-  arm('OFF-1', 'a step moved into a job a push does not run: the full sweep, and the step is lost', () => { const t = WFT([x(A), y(CC, DD), z(), night(B)]); return back(t) && d(t, 'z').lost.join('|') === 'node tests/b.mjs|node tests/b.mjs --mutate'; });
-  arm('OFF-2', 'it is lost beside a frame change too', () => d(rep(WFT([x(A), y(CC, DD), z(), night(B)]), 'contents: read', 'contents: write')).lost.length === 2);
-  arm('OFF-3', 'a step deleted is the full sweep and nothing lost', () => { const r = d(WFT([x(A), y(CC, DD), z(), night()])); return r.full && !r.lost.length; });
-  arm('OFF-4', 'a job that stops running on a push loses every step it alone ran', () => d(rep(BASE, PUSH, NIGHT)).lost.includes('node tests/a.mjs --mutate'));
-  arm('OFF-5', 'a frame step that moves there is lost', () => d(WFT([x(A, B), y(CC, DD), JOB('z', []), night(GATE)])).lost.includes('node tools/mutant-gate.mjs --nightly-gate'));
-  arm('OFF-6', 'a one-line frame step that moves there is lost', () => { const S = ONE('Sh', 'npm run check'); return d(WFT([x(A, B), y(CC, DD), z(), night(S)]), 'x', WFT([x(A, B, S), y(CC, DD), z(), night()])).lost.includes('npm run check'); });
-  arm('OFF-6b', 'a line of a frame step\'s other keys that only a nightly job keeps is no command lost', () => { const U = '      - name: Up\n        if: failure()\n        uses: actions/upload-artifact@v4\n        with:\n          path: x.json\n'; return !d(WFT([x(A, B), y(CC, DD), z(), night(U)]), 'x', WFT([x(A, B, U), y(CC, DD), z(), night(U)])).lost.length; });
-  arm('OFF-6c', 'a script\'s lines are lost, its comments and blank lines are not, and a key after it is no line of it', () => { const S = '      - name: Sh\n        run: |\n          # note\n          one --a\n\n          two --b\n        shell: bash\n'; const r = d(WFT([x(A, B), y(CC, DD), z(), night(S)]), 'x', WFT([x(A, B, S), y(CC, DD), z(), night()])); return r.lost.join('|') === 'one --a|two --b'; });
-  arm('OFF-6d', 'a `- run: |` step\'s lines are lost too', () => d(WFT([x(A, B), y(CC, DD), z(), night('      - run: |\n          one --a\n')]), 'x', WFT([x(A, B, '      - run: |\n          one --a\n'), y(CC, DD), z(), night()])).lost.join() === 'one --a');
-  arm('OFF-7', 'a step that moves there but still runs in a push job is not lost', () => !d(WFT([x(A, B), y(CC, DD), z(), night(B)])).lost.length);
+  arm('OFF-1', 'a step moved into a job a push does not run: the full sweep, and the step is lost', () => { const t = WFT([x(A), y(CC, DD), z(), night(B)]); return back(t) && L(t).join('|') === 'node tests/b.mjs|node tests/b.mjs --mutate'; });
+  arm('OFF-2', 'it is lost beside a frame change too', () => L(rep(WFT([x(A), y(CC, DD), z(), night(B)]), 'contents: read', 'contents: write')).length === 2);
+  arm('OFF-3', 'a step deleted is the full sweep and nothing lost', () => { const t = WFT([x(A), y(CC, DD), z(), night()]); return d(t).full && !L(t).length; });
+  arm('OFF-4', 'a job that stops running on a push loses every step it alone ran', () => L(rep(BASE, PUSH, NIGHT)).includes('node tests/a.mjs --mutate'));
+  arm('OFF-5', 'a frame step that moves there is lost', () => L(WFT([x(A, B), y(CC, DD), JOB('z', []), night(GATE)])).includes('node tools/mutant-gate.mjs --nightly-gate'));
+  arm('OFF-6', 'a one-line frame step that moves there is lost', () => { const S = ONE('Sh', 'npm run check'); return L(WFT([x(A, B), y(CC, DD), z(), night(S)]), WFT([x(A, B, S), y(CC, DD), z(), night()])).includes('npm run check'); });
+  arm('OFF-6b', 'a line of a frame step\'s other keys that only a nightly job keeps is no command lost', () => { const U = '      - name: Up\n        if: failure()\n        uses: actions/upload-artifact@v4\n        with:\n          path: x.json\n'; return !L(WFT([x(A, B), y(CC, DD), z(), night(U)]), WFT([x(A, B, U), y(CC, DD), z(), night()])).length; });
+  arm('OFF-6c', 'a script\'s lines are lost, its comments and blank lines are not, and a key after it is no line of it', () => { const S = '      - name: Sh\n        run: |\n          # note\n          one --a\n\n          two --b\n        shell: bash\n'; return L(WFT([x(A, B), y(CC, DD), z(), night(S)]), WFT([x(A, B, S), y(CC, DD), z(), night()])).join('|') === 'one --a|two --b'; });
+  arm('OFF-6d', 'a `- run: |` step\'s lines are lost too', () => L(WFT([x(A, B), y(CC, DD), z(), night('      - run: |\n          one --a\n')]), WFT([x(A, B, '      - run: |\n          one --a\n'), y(CC, DD), z(), night()])).join() === 'one --a');
+  arm('OFF-7', 'a step that moves there but still runs in a push job is not lost', () => !L(WFT([x(A, B), y(CC, DD), z(), night(B)])).length);
+  /* item 4 (review 2026-11-28): a command an off-push job already ran is no loss */
+  arm('LOST-ci', 'npm install changed to npm ci on the push jobs only: nothing lost (the nightly job ran npm install already)', () => { const ci = (id, s, o = {}) => JOB(id, s, { ...o, setup: rep(SETUP, 'npm install', 'npm ci') }); const t = WFT([ci('x', [A, B], { head: PUSH }), ci('y', [CC, DD]), ci('z', [GATE]), night()]); return back(t) && !L(t).length && L(WFT([ci('x', [A, B], { head: PUSH }), ci('y', [CC, DD]), ci('z', [GATE]), JOB('night', [ONE('Old', 'npm install')], { head: NIGHT, setup: rep(SETUP, 'npm install', 'npm ci') })]), WFT([x(A, B), y(CC, DD), z(), JOB('night', [], { head: NIGHT, setup: rep(SETUP, 'npm install', 'npm ci') })])).join() === 'npm install'; });
   F('OFF-8', 'a new step in a job a push does not run', WFT([x(A, B), y(CC, DD), z(), night(N)]));
   arm('OFF-9', 'runsOnPush: no if: and no needs:, or smoke.yml\'s own pair; nothing else', () => {
     const [p, n] = [PUSH, NIGHT].map((h) => /needs: (.*)\n.*if: (.*)\n/.exec(h).slice(1));
     const r = (needs, i) => W.runsOnPush({ needs, if: i });
     return r(undefined, undefined) && r(p[0], p[1]) && !r(n[0], n[1]) && !r(undefined, p[1]) && !r(p[0], undefined) && !r('perf', p[1]) && !r(p[0], `${p[1]} `);
+  });
+  /* item 5 (review 2026-11-28): needs: as a list of release-proven alone */
+  arm('OFF-list', 'needs: [release-proven] (bare, quoted, spaced) runs on a push like the bare id; a list with another job, or another job, does not', () => {
+    const i = /if: (.*)\n/.exec(PUSH)[1]; const r = (needs) => W.runsOnPush({ needs, if: i });
+    const shape = W.workflowShape(WFT([JOB('x', [A], { head: rep(PUSH, 'needs: release-proven', 'needs: [release-proven]') }), y(CC), z(), night()]));
+    return ['release-proven', '[release-proven]', "['release-proven']", '[ release-proven ]'].every(r) && !['[release-proven, perf]', '[perf]', '[]', 'release-proven-2', '[release-proven]x', "['release-proven]"].some(r) && W.runsOnPush(shape.jobs.get('x'));
   });
   arm('OFF-10', 'the job\'s own if: and needs: are the ones read, not a step\'s', () => { const j = W.workflowShape(BASE).jobs; return W.runsOnPush(j.get('x')) && W.runsOnPush(j.get('y')) && !W.runsOnPush(j.get('night')); });
 
@@ -314,17 +324,16 @@ export function arms(M, { root, tmp }) {
   arm('PV-1', 'a diff that leaves smoke.yml alone re-proves nothing', () => only(verdict(['src/a.js']), []));
   arm('PV-2', 'a step-only smoke.yml change re-proves its moved step', () => only(verdict([WF, 'src/a.js']), ['Probe C']));
   arm('PV-3', 'a frame file is the full sweep, with or without smoke.yml', () => verdict([WF, G]).full && verdict([G]).full && verdict(['src/a.js', 'package.json']).full);
-  arm('PV-4', 'a step lost beside a frame file is still lost', () => verdict([WF, 'package.json'], { head: WFT([x(A), y(CC, DD), z(), night(B)]) }).lost.length === 2);
   const ACT = (t) => rep(t, '      - uses: actions/checkout@v4\n', "      - uses: './tools/act/'\n");
   arm('PV-5', 'a local action smoke.yml names at the base alone, or at HEAD alone, is read', () => verdict(['tools/act/run.sh'], { base: ACT(BASE), head: BASE }).full && verdict(['tools/act/run.sh'], { base: BASE, head: ACT(BASE) }).full && !verdict(['tools/act/run.sh']).full);
   arm('PV-6', 'a local path is read bare or quoted, its last slash off; another value is none', () => ['./a/b', "'./a/b'", './a/b/', "'./a/b/'"].every((u) => W.workflowShape(rep(BASE, 'uses: actions/checkout@v4', `uses: ${u}`)).uses.join() === 'a/b') && !W.workflowShape(rep(BASE, 'uses: actions/checkout@v4', 'uses: x/./y')).uses.length);
   arm('PV-9', 'a frame file beside a moved step is the full sweep, and lists no step to re-prove', () => { const r = verdict([WF, 'package.json']); return r.full && !r.steps.length && !r.moved.length; });
   arm('PV-7', 'a smoke.yml that cannot be read takes its frame file\'s answer', () => verdict(['tools/act/run.sh', WF], { head: 'bad' }).full);
   arm('PV-8', 'smoke.yml changed and unreadable, nothing else: the full sweep', () => verdict([WF], { head: 'bad' }).full);
-  const V = (o) => ({ full: false, why: 'w', steps: [], moved: [], lost: [], ...o });
+  const V = (o) => ({ full: false, why: 'w', steps: [], moved: [], ...o });
   const st = (step, job = 'x') => ({ job, step, why: 'w', cmds: [`node tests/${step}.mjs`], proofs: [] });
-  arm('MG-1', 'several verdicts: any full is full, and every lost step counts', () => { const r = W.mergeVerdicts([V({ lost: ['l'] }), V({ full: true, why: 'f', lost: ['m', 'l'] })]); return r.full && r.why === 'f' && r.lost.join() === 'l,m'; });
-  arm('MG-2', 'several verdicts: the steps add up, each once', () => { const r = { steps: [], moved: [], lost: [], ...W.mergeVerdicts([V({ steps: [st('a')], moved: [st('a'), st('a', 'y')] }), V({ steps: [st('a'), st('b')], moved: [st('b')], lost: ['l'] })]) }; return !r.full && r.steps.map((s) => s.step).join() === 'a,b' && r.moved.map((s) => s.job + s.step).join() === 'xa,ya,xb' && r.lost.join() === 'l'; });
+  arm('MG-1', 'several verdicts: any full is full', () => { const r = W.mergeVerdicts([V(), V({ full: true, why: 'f' })]); return r.full && r.why === 'f'; });
+  arm('MG-2', 'several verdicts: the steps add up, each once', () => { const r = { steps: [], moved: [], ...W.mergeVerdicts([V({ steps: [st('a')], moved: [st('a'), st('a', 'y')] }), V({ steps: [st('a'), st('b')], moved: [st('b')] })]) }; return !r.full && r.steps.map((s) => s.step).join() === 'a,b' && r.moved.map((s) => s.job + s.step).join() === 'xa,ya,xb'; });
 
   // ── the plan's pieces ─────────────────────────────────────────────────────
   const planOfMove = () => ({ full: false, selected: { 'tests/c.mjs': 'changed' }, reprove: W.reproveOf(d(MOVE).steps) });
@@ -347,24 +356,26 @@ export function arms(M, { root, tmp }) {
 
   // ── the step the last nightly left red ────────────────────────────────────
   const swept = (o) => W.sweptRed({ sweepText: BASE, headText: MOVE, job: 'x', jobs: { x: 'success', y: 'failure', z: 'success', night: 'success' }, id: 5, ...o });
-  arm('SR-1', 'a step the sweep held in a job it left red, in another job now: re-proved, its plain run named too', () => { const r = swept(); return r.map((s) => s.step).join('|') === 'node tests/c.mjs|node tests/c.mjs --mutate' && r[1].proofs.length === 1 && !r[0].proofs.length && r[1].cmds.join() === 'node tests/c.mjs --mutate' && /job y, which the last nightly \(5\)/.test(r[0].why); });
+  arm('SR-1', 'a step the sweep held in a job it left red, in another job now: re-proved, its plain run named too', () => { const r = swept(); return r.map((s) => s.step).join('|') === 'node tests/c.mjs|node tests/c.mjs --mutate' && r[1].proofs.length === 1 && !r[0].proofs.length && r[1].cmds.join() === 'node tests/c.mjs --mutate' && r.every((s) => s.job === 'x') && /job y, which the last nightly \(5\)/.test(r[0].why); });
   arm('SR-2', 'one it held in a job it proved green is not', () => !swept({ jobs: { x: 'success', y: 'success', z: 'success', night: 'success' } }).length);
-  arm('SR-3', 'one still in its own job is that job\'s own rule', () => !swept({ headText: BASE, job: 'y' }).length);
+  arm('SR-3', 'a run still in its own job is re-proved when that job is one the sweep left red (a re-deal can bring a red mutant back to it), and not when it proved it', () => swept({ headText: BASE, job: 'y' }).map((s) => s.step).join('|') === 'node tests/c.mjs|node tests/c.mjs --mutate|node tests/d.mjs|node tests/d.mjs --mutate' && !swept({ headText: BASE, job: 'x' }).length);
   arm('SR-4', 'a job the sweep cancelled, skipped or never ran is not green', () => ['cancelled', 'skipped', undefined].every((c) => swept({ jobs: { x: 'success', y: c, z: 'success', night: 'success' } }).length === 2));
   arm('SR-5b', 'a command the sweep\'s file does not hold is judged by every job that ran the same proof of its guard', () => {
     const head = WFT([x(A, B, probe('c', '--mutate --shard=1/2')), y(DD), z(), night()]);
     return swept({ headText: head }).map((s) => s.step).join('|') === 'node tests/c.mjs|node tests/c.mjs --mutate --shard=1/2';
   });
-  arm('SR-5', 'a shard that came from a red job is re-proved, though its new job held another shard of the same guard', () => {
+  arm('SR-5', 'a shard that came from a red job is re-proved, and so is the shard of its guard its new job held', () => {
     const s = (n, h) => STEP(`S${n}`, [gated('s', `--mutate --shard=${h}/2`)]);
-    return swept({ sweepText: WFT([x(s(1, 1)), y(s(2, 2)), z(), night()]), headText: WFT([x(s(1, 1), s(2, 2)), y(CC), z(), night()]) }).map((q) => q.step).join('|') === 'node tests/s.mjs --mutate --shard=2/2';
+    return swept({ sweepText: WFT([x(s(1, 1)), y(s(2, 2)), z(), night()]), headText: WFT([x(s(1, 1), s(2, 2)), y(CC), z(), night()]) }).map((q) => q.step).join('|') === 'node tests/s.mjs --mutate --shard=1/2|node tests/s.mjs --mutate --shard=2/2';
   });
   arm('SR-10', 'a shell line the sweep left in a red job is no step of this one', () => { const S = STEP('Sh', ['echo one'], { pre: '        shell: bash\n' }); return !swept({ sweepText: WFT([x(A, B), y(CC, DD, S), z(), night()]), headText: WFT([x(A, B, S), y(CC, DD), z(), night()]) }).length; });
   arm('SR-6', 'but not one that ran another kind of it, nor a new guard', () => !swept({ headText: WFT([x(A, B, STEP('New', [gated('c', '--selftest'), gated('n')])), y(CC, DD), z(), night()]) }).length);
-  arm('SR-7', 'a shard that stayed in its own job is not re-proved for another shard\'s red job', () => {
+  arm('SR-7', 'a shard that stayed in a job the sweep proved is re-proved when another shard of its guard sat in a red job (a re-deal can move a red mutant into it)', () => {
     const t = WFT([x(STEP('S1', [gated('s', '--mutate --shard=1/2')])), y(STEP('S2', [gated('s', '--mutate --shard=2/2')])), z(), night()]);
-    return !swept({ sweepText: t, headText: t }).length;
+    const r = swept({ sweepText: t, headText: t });
+    return r.map((q) => q.step).join('|') === 'node tests/s.mjs --mutate --shard=1/2' && /a run of tests\/s\.mjs --mutate sat in job y/.test(r[0].why);
   });
+  arm('SR-all', 'with no job asked, every job\'s runs the sweep left red, each with its own job', () => swept({ job: undefined }).map((s) => `${s.job} ${s.step}`).join('|') === 'x node tests/c.mjs|x node tests/c.mjs --mutate|y node tests/d.mjs|y node tests/d.mjs --mutate');
   arm('SR-8', 'a frame step the sweep left red is found by its command too', () => {
     const f = STEP('Frame', [gated('f')], { pre: '        env:\n          HR_A: b\n' });
     return swept({ sweepText: WFT([x(A, B), y(CC, DD, f), z(), night()]), headText: WFT([x(A, B, f), y(CC, DD), z(), night()]) }).map((s) => s.step).join('|') === 'node tests/f.mjs --mutate';
@@ -447,6 +458,11 @@ export function arms(M, { root, tmp }) {
   arm('P-proved', 'main skips what a release run of this very commit proved', () => { const r = world(); const p = push(r, moved(r), { env: { GITHUB_REF_NAME: 'main' }, history: { nightly: NIGHTLY(r), proved: { id: 7, branch: REF } } }); return !p.full && (p.proved || {}).id === 7 && runs(p, 'c') === 'SKIP'; });
   arm('P-proved-touched', 'nor what the diff touches', () => !GT.decide(gated('a'), { full: false, proved: { id: 7, branch: REF }, selected: { 'tests/a.mjs': 'x' } }).run);
   arm('P-lost', 'a push that loses a step is the full sweep and says what is lost, in every job, a nightly-red one too', () => { const r = world(); const s = r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }); return JOBS.every((job) => [ALLOK, { ...ALLOK, [job]: 'failure' }].every((jobs) => { const p = push(r, s, { job, runs: [green(1, r.p0)], nightly: NIGHTLY(r, jobs) }); return p.full && (p.lost || []).length === 2; })); });
+  arm('LOST-base', 'a step moved into a push job, then main\'s file restored: nothing lost (measured from the release\'s base, not from the green)', () => { const M0 = WFT([x(A), y(CC, DD), z(), night(B)]); const r = world(M0); const p1 = r.commit(r.p0, { [WF]: WFT([x(A, B), y(CC, DD), z(), night()]) }); const p2 = r.commit(p1, { [WF]: M0 }); const p = push(r, p2, { runs: [green(2, p1), green(1, r.p0)] }); const q = push(r, p2, { job: 'y', runs: [green(2, p1), green(1, r.p0)] }); const s = push(r, p2, { runs: [green(2, p1, { x: 'failure' }), green(1, r.p0)] }); return [p, q, s].every((o) => o.full === true && Array.isArray(o.lost) && !o.lost.length); });
+  arm('LOST-green', 'a step lost since the release\'s base is lost on a push whose green had already lost it: the full sweep, and red', () => { const r = world(); const p1 = r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }); const p2 = r.commit(p1, { 'src/x.js': '9' }); const p = push(r, p2, { runs: [green(2, p1), green(1, r.p0)] }); return p.full === true && (p.lost || []).length === 2 && /release's base/.test(p.why); });
+  arm('SR-every', 'mutant-control controls the guard of a run swept red in ANY job, and this job re-proves only its own', () => { const r = world(); const p1 = r.commit(r.p0, { [WF]: MOVE }); const p2 = r.commit(p1, { 'src/x.js': '9' }); const p = push(r, p2, { job: 'z', runs: [green(2, p1), green(1, r.p0)], nightly: NIGHTLY(r, { ...ALLOK, y: 'failure' }) }); return !p.full && p.reprove.guards.includes('tests/c.mjs') && !p.reprove.steps.length && !Object.keys(p.reprove.commands).length; });
+  arm('P-night-err', 'a nightly that cannot be read, or none, is the full sweep of a nightly-only push, and the log says why', () => { const r = world(); const s = r.commit(r.p0, { 'src/x.js': '3' }); const a = push(r, s, { runs: [green(1, r.p0)], history: { nightlyError: 'HTTP 502' } }); const b = push(r, s, { runs: [green(1, r.p0)], history: { nightly: null } }); return a.full === true && /could not be read \(HTTP 502\)/.test(a.said) && b.full === true && /no nightly sweep on record/.test(b.said); });
+  arm('HP-1', 'historyPolicy: a sweep that cannot be read, or none, is full under every HR_RELEASE_PROOFS value, and says why', () => [true, false].every((nightlyOnly) => { const o = { job: 'x', event: 'push', ref: REF, now: Date.now(), nightlyOnly }; const e = HI.historyPolicy({ nightlyError: 'HTTP 502' }, o); const n = HI.historyPolicy({ nightly: null }, o); return e.full === true && /could not be read \(HTTP 502\)/.test(e.why) && n.full === true && /no nightly/.test(n.why); }));
   arm('P-lost-cache', 'and the job\'s second gate command reads it off the plan\'s cache', () => { const r = world(); const s = r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }); return (push(r, s, { runs: [green(1, r.p0)], times: 2 }).lost || []).length === 2; });
   arm('P-reg', 'a command this job does not register runs in full on a real push', () => { const r = world(); const p = push(r, r.commit(r.p0, { 'src/x.js': '3' }), { runs: [green(1, r.p0)] }); return runs(p, 'a') === 'SKIP' && runs(p, 'zz') === 'FULL' && GT.decide('node tests/./a.mjs --mutate', p).run && GT.decide('node tests/a.mjs', p).run; });
   arm('P-map', 'a guard map that cannot be built is the full sweep', () => { const r = world(); r.head = moved(r); const io = { ...r.io(), select: () => { throw new Error('map'); } }; const log = console.log; console.log = () => {}; try { return GT.planFor({ GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: REF, GITHUB_SHA: r.head, GITHUB_JOB: 'x', GITHUB_RUN_ID: '900', GITHUB_REPOSITORY: REPO, RUNNER_TEMP: tmp, HR_RELEASE_PROOFS: 'nightly-only' }, { io, stand: { history: { nightly: NIGHTLY(r) }, get: github([]), turn: ++turn } }).full === true; } finally { console.log = log; } });
@@ -566,7 +582,7 @@ export function arms(M, { root, tmp }) {
   const CSTEP = STEP('Mutant control', [`node ${C}`, `node tools/mutant-gate.mjs node ${C} --selftest`]);
   arm('CT-7', 'a release red on its control, then the control step alone moved: every guard is controlled (x was green, y was red)', () => { const r = world(WFT([x(A, B), y(CC, DD, CSTEP), z(), night()])); const p0 = r.commit(r.root, { 'tests/c.mjs': 'vacuous' }); const p1 = r.commit(p0, { [WF]: WFT([x(A, B, CSTEP), y(CC, DD), z(), night()]) }); return ctl(push(r, p1, { runs: [green(1, p0, { y: 'failure' })] })) === 'tests/c.mjs,tests/d.mjs'; });
   arm('CT-8', 'a guard\'s step moved between two other jobs: the job that holds the control controls it', () => { const r = world(); return ctl(push(r, moved(r), { job: 'z', runs: [green(1, r.p0)] })) === 'tests/c.mjs'; });
-  arm('CT-9', 'a step the nightly left red beside the control is controlled where it lives now', () => { const r = world(); const p1 = moved(r); return ctl(push(r, r.commit(p1, { 'src/x.js': '3' }), { runs: [green(2, p1)], nightly: NIGHTLY(r, { ...ALLOK, y: 'failure' }) })) === 'tests/c.mjs'; });
+  arm('CT-9', 'a step the nightly left red beside the control is controlled where it lives now, and so is every run still in the red job', () => { const r = world(); const p1 = moved(r); return ctl(push(r, r.commit(p1, { 'src/x.js': '3' }), { runs: [green(2, p1)], nightly: NIGHTLY(r, { ...ALLOK, y: 'failure' }) })) === 'tests/c.mjs,tests/d.mjs'; });
 
   // ── the gate's own answer ─────────────────────────────────────────────────
   const probeFile = join(tmp, 'probe.mjs');
@@ -600,7 +616,7 @@ export function arms(M, { root, tmp }) {
   arm('NG-9', 'the nightly gate off git and GitHub: open on a sweep of the base or of a commit on it, BLOCKED on one under it, and on none', () => { const at = (f) => { const r = world(); r.main = r.p0; const s = r.commit(r.p0, { 'src/x.js': '5' }); const n = f(r); return ngIo(r, s, n).ok; }; return at((r) => r.p0) === true && at((r) => r.commit(r.p0, { 'src/x.js': 'on' })) === true && at((r) => r.root) === false && at(() => null) === false; });
   arm('NG-10', 'the nightly gate off git: only docs between the sweep and the base is covered', () => { const r = world(); r.main = r.commit(r.root, { 'docs/a.md': '1' }); return ngIo(r, r.commit(r.main, { 'src/x.js': '5' }), r.root).ok === true; });
   arm('NG-11', 'the nightly gate fetches a sweep the checkout lacks, 400 deep, and asks for none it holds', () => { const go = (gone) => { const r = world(); r.shallow = true; r.main = r.p0; const n = r.commit(r.p0, { 'src/x.js': 'on' }); const s = r.commit(r.p0, { 'src/x.js': '5' }); if (gone) r.gone.add(n); return [ngIo(r, s, n).ok, r.fetched.filter((f) => f.some((q) => /hr-gate\/nightly/.test(q)))]; }; const [a, fa] = go(true); const [b, fb] = go(false); return a === true && fa.length === 1 && fa[0].includes('--depth=400') && b === true && !fb.length; });
-  arm('NG-12', 'the nightly gate off git: a step deleted by one push and put in a nightly job by the next is lost', () => { const r = world(); r.main = r.root; const p1 = r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night()]) }); const p2 = r.commit(p1, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }); const g = ngIo(r, p2, r.root); const p = push(r, p2, { runs: [green(2, p1), green(1, r.p0)] }); return g.ok === false && /no longer runs 2 command/.test(g.why) && p.full === true && !(p.lost || []).length; });
+  arm('NG-12', 'the nightly gate off git: a step deleted by one push and put in a nightly job by the next is lost', () => { const r = world(); r.main = r.root; const p1 = r.commit(r.p0, { [WF]: WFT([x(A), y(CC, DD), z(), night()]) }); const p2 = r.commit(p1, { [WF]: WFT([x(A), y(CC, DD), z(), night(B)]) }); const g = ngIo(r, p2, r.root); const p = push(r, p2, { runs: [green(2, p1), green(1, r.p0)] }); return g.ok === false && /no longer runs 2 command/.test(g.why) && p.full === true && (p.lost || []).length === 2; });
   arm('NG-5', 'the nightly gate: open on a sweep that covers the base, naming the jobs it left red', () => { const r = ngOf({ history: SWEPT }); return r.ok === true && /left red re-prove in full in their own jobs: x \(failure\)$/.test(r.why); });
   arm('NG-6', 'the nightly gate: BLOCKED on a sweep that cannot be read, none, or one that names no commit', () => ngOf({ history: { nightlyError: 'HTTP 502', nightly: SWEPT.nightly } }).ok === false && ngOf({ history: { nightly: null } }).ok === false && ngOf({ history: { nightly: { ...SWEPT.nightly, sha: undefined } } }).ok === false);
   arm('NG-7', 'the nightly gate: BLOCKED when the base cannot be found, the sweep never saw it, or git cannot say', () => ngOf({ history: SWEPT, base: () => { throw new Error('no base'); } }).ok === false && ngOf({ history: SWEPT, git: { isAncestor: () => false, filesBetween: () => [] } }).ok === false && ngOf({ history: SWEPT, git: { isAncestor: () => { throw new Error('git'); } } }).ok === false);
@@ -629,7 +645,7 @@ export function arms(M, { root, tmp }) {
   arm('REAL-1', 'the real smoke.yml is read step by step, and every gated proof of it is registered in its job', () => { const t = real(); const s = W.workflowShape(t); const n = [...s.jobs.keys()].reduce((k, j) => k + W.registeredIn(t, j).length, 0); return s.jobs.size > 80 && n === GT.registeredProofs(t).filter((p) => p.cmd.startsWith('node tools/mutant-gate.mjs ')).length && n > 500; });
   arm('REAL-2', 'the real smoke.yml, one proof step moved: its new job re-proves that step alone, the others nothing', () => { const m = realMove(); const r = d(m.head, m.to, m.t); return only(r, [m.step]) && r.steps[0].why === `moved here from job ${m.from}` && m.jobs.filter((j, i) => j !== m.to && (j === m.from || i % 9 === 0)).every((j) => only(d(m.head, j, m.t), [])); });
   arm('REAL-3', 'the real smoke.yml, the same move and that job\'s timeout raised: the full sweep', () => { const m = realMove(); const t = m.head.replace(new RegExp(`(\\n  ${m.to}:\\n(?: {4}.*\\n)*? {4}timeout-minutes: )(\\d+)`), (_, p, n) => `${p}${Number(n) + 1}`); return t !== m.head && [m.from, m.to].every((j) => d(t, j, m.t).full); });
-  arm('REAL-4', 'the real smoke.yml, that step moved into a job a push does not run: the full sweep, and it is lost', () => { const m = realMove(); const r = d(m.off, m.from, m.t); return r.full && r.lost.length > 0; });
+  arm('REAL-4', 'the real smoke.yml, that step moved into a job a push does not run: the full sweep, and it is lost', () => { const m = realMove(); return d(m.off, m.from, m.t).full && L(m.off, m.t).length > 0; });
   return out;
 }
 
@@ -743,8 +759,11 @@ mut('V-steps-elsewhere', 'steps: is found outside the jobs', D, R`else if (inJob
 mut('V-steps-elsewhere', 'an id is found outside the jobs', D, R`else if (inJobs && indent === 2) {`, R`else if (indent === 2) {`);
 mut('OFF-4', 'a job\'s if: is not read', D, R`if (key === 'if' || key === 'needs') {`, R`if (key === 'needs') {`);
 mut('OFF-10', 'a job\'s needs: is not read', D, R`if (key === 'if' || key === 'needs') {`, R`if (key === 'if') {`);
-mut('OFF-9', 'a job\'s needs: does not matter', D, R`(job.if === PUSH_IF && job.needs === PUSH_NEEDS)`, R`(job.if === PUSH_IF)`);
-mut('OFF-9', 'any if: runs on a push', D, R`(job.if === PUSH_IF && job.needs === PUSH_NEEDS)`, R`(job.needs === PUSH_NEEDS)`);
+mut('OFF-9', 'a job\'s needs: does not matter', D, R`(job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)))`, R`(job.if === PUSH_IF)`);
+mut('OFF-9', 'any if: runs on a push', D, R`(job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)))`, R`(PUSH_NEEDS.test(String(job.needs)))`);
+mut('OFF-list', 'needs: is read only as the bare id', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^release-proven$/;`);
+mut('OFF-list', 'any list is a list of release-proven', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^(?:release-proven|\[.*\])$/;`);
+mut('OFF-list', 'needs: is not anchored at its end', D, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;`, R`const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])/;`);
 mut('OFF-9', 'a job with no if: runs on a push, whatever it needs', D, R`(job.if === undefined && job.needs === undefined)`, R`(job.if === undefined)`);
 mut('OFF-9', 'a job with no needs: runs on a push, whatever its if:', D, R`(job.if === undefined && job.needs === undefined)`, R`(job.needs === undefined)`);
 mut('V-twice-if', 'two if: keys on one job: the second wins', D, 'if (job[key] !== undefined) no(`two ${key}: keys on one job`); job[key] = value;', 'job[key] = value;');
@@ -795,7 +814,7 @@ mut('SM-11', 'only the first proof of a moved step is re-proved', D, R`proofs: s
 mut('SM-11', 'only --mutate is re-proved', D, R`proofs: s.cmds.filter(isProofCommand) });`, R`proofs: s.cmds.filter((c) => /--mutate/.test(c)) });`);
 mut('SM-11', 'only the first moved step of a job is re-proved', D, R`      moved.push({ job: id, step: name`, R`      if (!moved.length) moved.push({ job: id, step: name`);
 mut('SM-17', 'a moved step\'s plain runs are not named', D, R`cmds: s.cmds, proofs:`, R`cmds: s.cmds.filter(isProofCommand), proofs:`);
-mut('SM-17', 'only the asked job\'s moved steps are known', D, R`steps: moved.filter((m) => m.job === job), moved, lost };`, R`steps: moved.filter((m) => m.job === job), moved: moved.filter((m) => m.job === job), lost };`);
+mut('SM-17', 'only the asked job\'s moved steps are known', D, R`steps: moved.filter((m) => m.job === job), moved };`, R`steps: moved.filter((m) => m.job === job), moved: moved.filter((m) => m.job === job) };`);
 mut('SM-2', 'every job re-proves the moved step', D, R`steps: moved.filter((m) => m.job === job), moved`, R`steps: moved, moved`);
 const GONE = R`if (!moved.some((m) => m.step === s.name) && !s.cmds.every((c) => nowRun.includes(c))) return`;
 mut('DEL-5', 'a deleted step is no change', D, GONE, R`if (false) return`);
@@ -808,10 +827,10 @@ mut('DEL-2', 'a guard\'s last proof may go', D, CUT, R`const cut = s.cmds.find((
 mut('DEL-3', 'a guard\'s last plain run may go', D, CUT, R`const cut = s.cmds.find((c) => isProofCommand(c) && !nowRun.some((n) => coverOf(n) === coverOf(c)));`);
 mut('DEL-4', 'any proof of a guard stands for every proof of it', D, R`.find((w) => ['--mutate', '--selftest'].includes(w)) || ''}`, R`.find((w) => ['--mutate', '--selftest'].includes(w)) ? 'x' : ''}`);
 mut('DEL-2', 'a guard\'s file does not matter', D, 'const coverOf = (cmd) => `${guardFileOf(cmd)} ', 'const coverOf = (cmd) => `${\'\'} ');
-mut('OFF-1', 'nothing is ever lost', D, R`return [...at(a, true)].filter((l) => !now.has(l) && off.has(l));`, R`return [];`);
-mut('OFF-7', 'a step that also runs where a push skips it is lost', D, R`.filter((l) => !now.has(l) && off.has(l))`, R`.filter((l) => off.has(l))`);
-mut('OFF-3', 'a deleted step is lost', D, R`.filter((l) => !now.has(l) && off.has(l))`, R`.filter((l) => !now.has(l))`);
-mut('OFF-2', 'nothing is lost beside a frame change', D, R`const full = (why) => ({ full: true, why, steps: [], moved: [], lost });`, R`const full = (why) => ({ full: true, why, steps: [], moved: [], lost: /more than guard/.test(why) ? [] : lost });`);
+mut('OFF-1', 'nothing is ever lost', D, R`return [...at(a, true)].filter((l) => !now.has(l) && off.has(l) && !was.has(l));`, R`return [];`);
+mut('OFF-7', 'a step that also runs where a push skips it is lost', D, R`.filter((l) => !now.has(l) && off.has(l) && !was.has(l))`, R`.filter((l) => off.has(l) && !was.has(l))`);
+mut('OFF-3', 'a deleted step is lost', D, R`.filter((l) => !now.has(l) && off.has(l) && !was.has(l))`, R`.filter((l) => !now.has(l) && !was.has(l))`);
+mut('LOST-ci', 'a command an off-push job already ran is lost when the push jobs stop running it', D, R`&& off.has(l) && !was.has(l))`, R`&& off.has(l))`);
 mut('OFF-6', 'a one-line frame step is not read for what is lost', D, R`if (cmd) out.push(cmd);`, R``);
 mut('OFF-6b', 'a frame step\'s other keys are commands', D, R`if (cmd) out.push(cmd);`, R`out.push(cmd || l.trim());`);
 mut('OFF-6c', 'a frame step\'s script is not read for what is lost', D, R`if (block && (!l || l.startsWith('         '))) { out.push(l.trim()); continue; }`, R``);
@@ -859,12 +878,9 @@ mut('PV-2', 'the base and the head are swapped', D, R`workflowDelta(base, head, 
 mut('PV-5', 'what HEAD names is not read', D, R`[base, head].flatMap((t)`, R`[base].flatMap((t)`);
 mut('PV-5', 'what the base named is not read', D, R`[base, head].flatMap((t)`, R`[head].flatMap((t)`);
 mut('PV-3', 'a frame file is no change', D, R`return why ? { ...d, full: true, why, steps: [], moved: [] } : d;`, R`return d;`);
-mut('PV-4', 'nothing is lost beside a frame file', D, R`return why ? { ...d, full: true, why,`, R`return why ? { ...d, lost: [], full: true, why,`);
 mut('PV-9', 'a frame file\'s verdict re-proves its steps too', D, R`return why ? { ...d, full: true, why, steps: [], moved: [] } : d;`, R`return why ? { ...d, full: true, why } : d;`);
 mut('PV-3', 'a frame file counts only when smoke.yml changed too', D, R`const why = files.map((f) => frameFile(f, uses)).find(Boolean);`, R`const why = files.includes(WORKFLOW) && files.map((f) => frameFile(f, uses)).find(Boolean);`);
-mut('MG-1', 'a full verdict among several is not full', D, R`if (full) return { ...full, lost };`, R``);
-mut('MG-1', 'only the full verdict\'s lost steps count', D, R`if (full) return { ...full, lost };`, R`if (full) return full;`);
-mut('MG-1', 'only the first verdict\'s lost steps count', D, R`const lost = [...new Set(list.flatMap((v) => v.lost))];`, R`const lost = list[0].lost;`);
+mut('MG-1', 'a full verdict among several is not full', D, R`if (full) return full;`, R``);
 mut('MG-2', 'only the first verdict\'s steps count', D, R`steps: once(list.flatMap((v) => v.steps))`, R`steps: once(list[0].steps)`);
 mut('MG-2', 'only the first verdict\'s moved steps count', D, R`moved: once(list.flatMap((v) => v.moved))`, R`moved: once(list[0].moved)`);
 mut('MG-2', 'a step two verdicts name is there twice', D, R`const once = (rows) => rows.filter(`, R`const once = (rows) => rows || rows.filter(`);
@@ -887,11 +903,14 @@ mut('RG-2', 'a gated plain run is registered', D, R`.filter((l) => isGated(l) &&
 mut('RG-2', 'every job\'s proofs are this one\'s', D, R`const j = workflowShape(text).jobs.get(job);`, R`const all = workflowShape(text).jobs; const j = { steps: new Map([...all.values()].flatMap((q) => [...q.steps])), body: [...all.values()].flatMap((q) => q.body) };`);
 
 // the step the nightly left red
-mut('SR-1', 'a step the nightly left red is forgotten once it moves', D, R`if (red) out.push(`, R`if (false) out.push(`);
+mut('SR-1', 'a step the nightly left red is forgotten once it moves', D, R`if (!red) continue;`, R`continue;`);
 mut('SR-2', 'a step the nightly proved is re-proved too', D, R`coverOf(h.c) === coverOf(c) && jobs[h.k] !== 'success');`, R`coverOf(h.c) === coverOf(c));`);
-mut('SR-3', 'a step still in its own job is re-proved by this rule', D, R`if (held.some((h) => h.k === job && h.c === c)) continue;`, R``);
-mut('SR-5', 'a step whose job held another shard of its guard stayed', D, R`if (held.some((h) => h.k === job && h.c === c)) continue;`, R`if (held.some((h) => h.k === job && coverOf(h.c) === coverOf(c))) continue;`);
-mut('SR-1', 'a step any job held stayed', D, R`if (held.some((h) => h.k === job && h.c === c)) continue;`, R`if (held.some((h) => h.c === c)) continue;`);
+mut('SR-3', 'a run still in its own job is that job\'s own rule (before 2026-11-28)', D, R`      const red = held.find(`, R`      if (held.some((h) => h.k === k && h.c === c)) continue; const red = held.find(`);
+mut('SR-5', 'a run whose job held another shard of its guard stayed', D, R`      const red = held.find(`, R`      if (held.some((h) => h.k === k && coverOf(h.c) === coverOf(c))) continue; const red = held.find(`);
+mut('SR-7', 'a run a proved job still holds is that job\'s own rule', D, R`      const red = held.find(`, R`      if (jobs[k] === 'success' && held.some((h) => h.k === k && h.c === c)) continue; const red = held.find(`);
+mut('SR-1', 'a step any job held stayed', D, R`      const red = held.find(`, R`      if (held.some((h) => h.c === c)) continue; const red = held.find(`);
+mut('SR-all', 'with no job asked, no job is read', D, R`job === undefined ? head : [[job, head.get(job)]]`, R`job === undefined ? [] : [[job, head.get(job)]]`);
+mut('SR-all', 'every run is filed under the job asked', D, R`out.push({ job: k, step: c,`, R`out.push({ job, step: c,`);
 mut('SR-4', 'only a failed job is red', D, R`jobs[h.k] !== 'success'`, R`jobs[h.k] === 'failure'`);
 mut('SR-5b', 'a command the sweep does not hold is not looked for', D, R`coverOf(h.c) === coverOf(c) && jobs`, R`h.c === c && jobs`);
 mut('SR-6', 'any run of the guard stands for this one', D, R`coverOf(h.c) === coverOf(c) && jobs`, R`guardFileOf(h.c) === guardFileOf(c) && jobs`);
@@ -910,7 +929,7 @@ mut('HOOK-HR_MUTANT_GATE_FILES-', 'an empty hook is not a hook', G, R`TEST_HOOKS
 mut('HOOK-HR_GATE_HISTORY-x', 'no hook is refused', G, R`if (hook) return { full: true,`, R`if (false) return { full: true,`);
 mut('P-main', 'main\'s before is not read', G, R`try { before = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')).before || null; }`, R`try { before = null; }`);
 mut('P-main-none', 'a zero before is a commit', G, R`if (before && ZERO.test(before)) before = null;`, R``);
-mut('P-pr', 'a pull request asks for a branch\'s history', G, R`if (ev === 'pull_request') return { ...b, later: [] };`, R``);
+mut('P-pr', 'a pull request asks for a branch\'s history', G, R`if (ev === 'pull_request') return { ...b, later: [], release: b.sha };`, R``);
 mut('P-1', 'no green is a base', G, 'if (green) return { sha: green.sha,', 'if (false) return { sha: green.sha,');
 mut('P-anc', 'a green that is not an ancestor is a base', G, R`return io.ok(['merge-base', '--is-ancestor', sha, 'HEAD']);
   };
@@ -927,7 +946,7 @@ mut('P-window', 'a list that does not reach the branch\'s start is whole', G, R`
 mut('P-back-none', 'with no green, what was pushed since is not asked about', G, R`return { ...b, later };`, R`return { ...b, later: [] };`);
 mut('P-back', 'what was pushed since the green is not asked about', G, 'was green here in run ${green.id}`, later };', 'was green here in run ${green.id}`, later: [] };');
 mut('P-back', 'the base alone is asked about', G, R`[base, ...pushedSince(io, base, later)].map(`, R`[base].map(`);
-mut('P-head1', 'the delta is measured from HEAD^', G, R`read: () => ({ base: workflowAt(io, from), head }) })));`, R`read: () => ({ base: workflowAt(io, 'HEAD^'), head }) })));`);
+mut('P-head1', 'the delta is measured from HEAD^', G, R`read: () => ({ base: workflowAt(io, from), head }) }))), lost };`, R`read: () => ({ base: workflowAt(io, 'HEAD^'), head }) }))), lost };`);
 mut('P-head1', 'the changed files are read from HEAD^', G, R`pushVerdict({ files: pathsBetween(io, from, tip), job,`, R`pushVerdict({ files: pathsBetween(io, 'HEAD^', tip), job,`);
 mut('P-2', 'the verdict is asked for another job', G, R`pushVerdict({ files: pathsBetween(io, from, tip), job,`, R`pushVerdict({ files: pathsBetween(io, from, tip), job: 'x',`);
 mut('P-back-forced', 'a commit the checkout lacks is passed over', G, R`const list = [...new Set(later)];`, R`const list = [...new Set(later)].filter((s) => holds(io, s));`);
@@ -940,17 +959,26 @@ mut('P-frame-gate', 'a frame file is the full sweep of no job but this one\'s mo
 mut('P-lost', 'a push that loses a step does not say so', G, "or a commit pushed here after it`, lost: v.lost };", "or a commit pushed here after it` };");
 mut('P-lost-cache', 'the lost steps are not kept in the plan\'s cache', G, R`try { writeFileSync(cache, JSON.stringify(plan)); } catch`, R`try { writeFileSync(cache, JSON.stringify({ ...plan, lost: undefined })); } catch`);
 mut('P-3', 'the plan\'s reprove is not kept in the cache', G, R`try { writeFileSync(cache, JSON.stringify(plan)); } catch`, R`try { writeFileSync(cache, JSON.stringify({ ...plan, reprove: undefined })); } catch`);
-mut('P-1', 'the moved steps never reach the plan', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = [...d.swept];`);
-mut('P-night-since', 'what the nightly left red never reaches the plan', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = [...d.v.steps];`);
+mut('P-1', 'the moved steps never reach the plan', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = [...d.swept.filter((s) => s.job === job)];`);
+mut('P-night-since', 'what the nightly left red never reaches the plan', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = [...d.v.steps];`);
 mut('CT-8', 'the other jobs\' moved steps never reach the plan', G, R`reprove: reproveOf(steps, [...d.v.moved, ...d.swept])`, R`reprove: reproveOf(steps)`);
-mut('P-plain', 'under plain-only the moved steps wait for the nightly', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = only === 'plain' ? [] : [...d.v.steps, ...d.swept];`);
-mut('P-off', 'with no HR_RELEASE_PROOFS the moved steps are dropped', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = only ? [...d.v.steps, ...d.swept] : [];`);
-mut('P-1', 'under nightly-only the moved steps are dropped', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = only === 'guard-side' ? [] : [...d.v.steps, ...d.swept];`);
+mut('P-plain', 'under plain-only the moved steps wait for the nightly', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = only === 'plain' ? [] : [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`);
+mut('P-off', 'with no HR_RELEASE_PROOFS the moved steps are dropped', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = only ? [...d.v.steps, ...d.swept.filter((s) => s.job === job)] : [];`);
+mut('P-1', 'under nightly-only the moved steps are dropped', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = only === 'guard-side' ? [] : [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`);
 mut('P-plain-frame', 'under plain-only a frame change is no sweep', G, R`if (v.full) return { full: true, why:`, R`if (v.full && only !== 'plain') return { full: true, why:`);
 mut('P-reg', 'the job\'s commands never reach the plan', G, R`, registered: d.registered };`, R` };`);
 mut('P-rehearse-tip', 'a rehearsal registers the range\'s commands', G, R`registered: registeredIn(workflowAt(io, 'HEAD'), job) };`, R`registered: registeredIn(workflowAt(io, tip || 'HEAD'), job) };`);
-mut('P-rehearse-tip', 'a rehearsal reads the checkout', G, R`const v = movedSince({ base, later, tip: tip || 'HEAD', job }, io);`, R`const v = movedSince({ base, later, tip: 'HEAD', job }, io);`);
-mut('P-rehearse', 'a rehearsal re-proves no moved step', G, R`const steps = [...d.v.steps, ...d.swept];`, R`const steps = mode.rehearsal ? [] : [...d.v.steps, ...d.swept];`);
+mut('P-rehearse-tip', 'a rehearsal reads the checkout', G, R`const v = movedSince({ base, release, later, tip: tip || 'HEAD', job }, io);`, R`const v = movedSince({ base, release, later, tip: 'HEAD', job }, io);`);
+mut('LOST-base', 'what a push lost is read from the job\'s green', G, R`const v = movedSince({ base, release, later,`, R`const v = movedSince({ base, release: base, later,`);
+mut('LOST-base', 'a release or next push carries no release base', G, R`return { ...greenBase(env, io, get, b), release: b.sha };`, R`return greenBase(env, io, get, b);`);
+mut('LOST-base', 'what a push lost is read from every commit pushed since too', G, R`const lost = was === head ? [] : lostSteps(workflowShape(was), workflowShape(head));`, R`const lost = [release, ...pushedSince(io, base, later)].flatMap((from) => { const w = workflowAt(io, from); return w === head ? [] : lostSteps(workflowShape(w), workflowShape(head)); });`);
+mut('LOST-green', 'a step lost since the release base is no full sweep when the green lost it too', G, R`if (v.lost.length) return { full: true,`, R`if (false) return { full: true,`);
+mut('SR-every', 'mutant-control controls only this job\'s swept guards', G, R`reprove: reproveOf(steps, [...d.v.moved, ...d.swept])`, R`reprove: reproveOf(steps, [...d.v.moved, ...d.swept.filter((s) => s.job === job)])`);
+mut('SR-every', 'every job\'s swept runs re-prove in this job', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = [...d.v.steps, ...d.swept];`);
+mut('HP-1', 'an unreadable sweep leaves a nightly-only job scoped', H, R`if (history.nightlyError) return { full: true,`, R`if (history.nightlyError) return nightlyOnly ? {} : { full: true,`);
+mut('HP-1', 'no sweep leaves a nightly-only job scoped', H, R`if (!n) return { full: true,`, R`if (!n) return nightlyOnly ? {} : { full: true,`);
+mut('P-night-err', 'an unreadable sweep is good news under nightly-only', H, R`if (history.nightlyError) return { full: true,`, R`if (history.nightlyError) return nightlyOnly ? {} : { full: true,`);
+mut('P-rehearse', 'a rehearsal re-proves no moved step', G, R`const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`, R`const steps = mode.rehearsal ? [] : [...d.v.steps, ...d.swept.filter((s) => s.job === job)];`);
 mut('P-rehearse-frame', 'a rehearsal of a frame change is no sweep', G, R`if (v.full) return { full: true, why:`, R`if (v.full && !mode.rehearsal) return { full: true, why:`);
 mut('P-rehearse-bad', 'any range is a range', G, R`if (!m) throw new Error(`, R`if (!m) return { base: gitOut(io, ['rev-parse', 'HEAD^']), tip: gitOut(io, ['rev-parse', 'HEAD']) }; if (!m) throw new Error(`);
 mut('P-night', 'a job the nightly left red is judged by its diff', G, R`if (policy.full) return { full: true, why: policy.why };`, R`if (false) return { full: true, why: policy.why };`);

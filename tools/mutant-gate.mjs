@@ -46,12 +46,18 @@
 //           HR_RELEASE_PROOFS value, and tests/mutant-control.mjs controls its guard (every guard, when its own step moved).
 //   frame   any other change of smoke.yml, of what GitHub reads to run it (.github/**), of what decides a step's tools (package.json,
 //           package-lock.json, the Node version), or of the gate and the files it loads: THE FULL SWEEP, every proof of every job.
-//   lost    a step that ran on a push and now sits only in a job a push does not run: the full sweep, and every gated proof and the
-//           "Nightly gate" step are red.
-//   a step the last nightly left in a job it did not prove green, and which lives in another job now, re-proves in full here too.
+//   lost    a command that ran on a push at the RELEASE'S BASE (main's side, the base --nightly-gate reads; never a job's green or a
+//           commit pushed since) and now sits only in a job a push does not run, which did not run it there: the full sweep, and
+//           every gated proof and the "Nightly gate" step are red. By design a move OFF the push matrix stays red on every push
+//           until main has it (main's merge base then holds the move, and nothing is lost): taking a step out of what a release
+//           proves is an explicit decision on main, never a side effect of a release.
+//   swept   a run of a guard (that guard and kind, any shard) the last nightly held in a job it did not prove green re-proves in full
+//           in every job that runs one now, its own included, until a sweep proves it: adding a mutant or editing its
+//           *.mutant-times.json re-deals mutants between shards. mutant-control controls its guard, whichever job runs it.
 // A rehearsal of A..B is planned as a push measured from A. A branch history that cannot be read, or a commit of it that cannot be
-// fetched, is the full sweep. The gate skips only a command smoke.yml registers word for word in that job: one spelled another way, or
-// run through a wrapper, always runs, in full.
+// fetched, is the full sweep; so is a job with no green in its last 6 pushes on a branch that lists 50 runs or more (next), and a
+// release or next started by hand there (THE BASE, below). The gate skips only a command smoke.yml registers word for word in that
+// job: one spelled another way, or run through a wrapper, always runs, in full.
 //
 // NIGHTLY ONLY (Tyler 2026-11-19, architecture audit row 6). One line in smoke.yml's `env:`,
 // HR_RELEASE_PROOFS, chooses what a release or next push proves:
@@ -59,7 +65,8 @@
 //                   its harness, its mutant list, the gate); a change under src/, supabase/ or anywhere else is
 //                   proved by the nightly sweep. The sweep must have seen the release's base: --nightly-gate (one
 //                   step, client-guards) is RED when the last sweep cannot be read or its commit does not cover
-//                   that base (ci-history.mjs sweepCovers), and the 48 h staleness no longer puts jobs in full.
+//                   that base (ci-history.mjs sweepCovers), and the 48 h staleness no longer puts jobs in full. A
+//                   sweep that cannot be read, or none, still does (a failed read is never good news).
 //                   A job the sweep left red or never ran still runs every proof it holds, so the release that
 //                   carries the fix stays red until the fix holds.
 //   plain-only      the same, but no proof at all for the guard side either: a release runs its plain suites (and the jobs the
@@ -80,6 +87,9 @@
 // release, the previous release on main). When main already holds the commit (a release
 // pushed with main, or re-run after a main-first fix), that merge base is HEAD itself, so
 // the base is the previous release by its green run (ci-history.mjs previousRelease).
+// A push of release/** or next is measured from its job's newest green in the branch's last 6 pushes instead, when there is one;
+// with none, from that merge base only when the branch lists fewer than 50 runs, and otherwise (next) it is the full sweep. A
+// release or next started by hand looks for no green: the merge base on a short branch, the full sweep on next.
 // main: the push's `before` (the previous tip of main). The diff is committed files only — a mutant that dirties the tree cannot
 // widen or narrow a later decision. The plan is computed once per job and cached in
 // $RUNNER_TEMP.
@@ -136,9 +146,10 @@ export function decideMode(env) {
   if (hook) return { full: true, why: `${hook} is set, and nothing may stand in for a push's diff or its history` };
   const ev = env.GITHUB_EVENT_NAME || '';
   if (ev === 'push' || ev === 'pull_request') return { full: false, event: ev };
-  /* A release or next started by hand because its push started no run (an existing SHA on a new ref): the
-     gate its push would have had. v0.2.101-103 were dispatched and ran as full sweeps, 76-78 min each against
-     35-53 for a push. `-f rehearse_range=full` still asks for the sweep. */
+  /* A release or next started by hand because its push started no run (an existing SHA on a new ref): gated, not the
+     sweep (v0.2.101-103 were dispatched and ran as full sweeps, 76-78 min each against 35-53 for a push), but NOT the gate its
+     push would have had: no earlier green is its base (greenBase), so it proves the release's whole diff from its merge base
+     with main, and on a branch that lists 50 runs or more (next) it is the full sweep. `-f rehearse_range=full` asks for it. */
   const shipRef = /^release\//.test(env.GITHUB_REF_NAME || '') || env.GITHUB_REF_NAME === 'next';
   if (ev === 'workflow_dispatch' && env.HR_MUTANT_GATE_RANGE === 'full') return { full: true, why: 'the dispatch asked for the full sweep' };
   if (ev === 'workflow_dispatch' && shipRef && !env.HR_MUTANT_GATE_RANGE) return { full: false, event: ev, asPush: true };
@@ -211,8 +222,10 @@ function fetchHistory(io, refspecs, depth) {
 const holds = (io, sha) => io.ok(['cat-file', '-e', `${sha}^{commit}`]);
 
 /**
- * { sha, how, later } — the commit this push is measured against, and the commits pushed to its branch since (`later`): a
- * step moved at one of them and moved back by now was red there for all we know. Throws when it cannot be found.
+ * { sha, how, later, release } — the commit this push is measured against; the commits pushed to its branch since (`later`): a
+ * step moved at one of them and moved back by now was red there for all we know; and the release's base (`release`: main's side,
+ * the base --nightly-gate reads, whatever green the job is measured from), which alone says what a push LOST. Throws when it cannot
+ * be found.
  */
 export function ciBase(env, io = REAL, get = io.reader(env)) {
   const ev = env.GITHUB_EVENT_NAME;
@@ -222,12 +235,13 @@ export function ciBase(env, io = REAL, get = io.reader(env)) {
     try { before = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')).before || null; } catch { /* no event file */ }
     if (before && ZERO.test(before)) before = null;
     fetchHistory(io, [`+${head}:refs/hr-gate/head`, ...(before ? [`+${before}:refs/hr-gate/before`] : [])], 2);
-    if (before) return { sha: gitOut(io, ['rev-parse', '--verify', `${before}^{commit}`]), how: 'the previous tip of main (the push\'s before)', later: [] };
-    return { sha: gitOut(io, ['rev-parse', '--verify', 'HEAD^']), how: 'HEAD^ (the push carried no before)', later: [] };
+    const main = (sha, how) => ({ sha, how, later: [], release: sha });
+    if (before) return main(gitOut(io, ['rev-parse', '--verify', `${before}^{commit}`]), 'the previous tip of main (the push\'s before)');
+    return main(gitOut(io, ['rev-parse', '--verify', 'HEAD^']), 'HEAD^ (the push carried no before)');
   }
   const b = releaseBase(env, io, get, head);
-  if (ev === 'pull_request') return { ...b, later: [] };
-  return greenBase(env, io, get, b);
+  if (ev === 'pull_request') return { ...b, later: [], release: b.sha };
+  return { ...greenBase(env, io, get, b), release: b.sha };
 }
 
 /** { sha, how } — the main side of a release, next or PR push: the merge base, or the previous release when main holds HEAD. */
@@ -294,19 +308,24 @@ const workflowAt = (io, rev) => io.git(['show', `${rev}:${WORKFLOW_PATH}`]);
 /* Every path two commits differ in, the cache-buster's too: `?v=` in an action's URL is no bump. */
 const pathsBetween = (io, a, b) => io.git(['diff', '--name-only', '-z', '--no-renames', a, b]).split('\0');
 
-/** STEPS MOVED for job `job` measured from `base` (and from each commit of `later`) to `tip`: workflow-delta's one answer. */
-export function movedSince({ base, later = [], tip = 'HEAD', job }, io = REAL) {
+/**
+ * STEPS MOVED for job `job` measured from `base` (and from each commit of `later`) to `tip`: workflow-delta's one answer, and `lost`,
+ * what a push no longer runs, from the release's base `release` alone (lostSteps). A text the reader refuses throws: the full sweep.
+ */
+export function movedSince({ base, release = base, later = [], tip = 'HEAD', job }, io = REAL) {
   const head = workflowAt(io, tip);
-  return mergeVerdicts([base, ...pushedSince(io, base, later)].map((from) => pushVerdict({ files: pathsBetween(io, from, tip), job, read: () => ({ base: workflowAt(io, from), head }) })));
+  const was = workflowAt(io, release);
+  const lost = was === head ? [] : lostSteps(workflowShape(was), workflowShape(head));
+  return { ...mergeVerdicts([base, ...pushedSince(io, base, later)].map((from) => pushVerdict({ files: pathsBetween(io, from, tip), job, read: () => ({ base: workflowAt(io, from), head }) }))), lost };
 }
 
-/* The steps the last nightly held in a job it did not prove green that live in job `job` now (workflow-delta sweptRed). */
-function sweptRedHere(io, nightly, job, tip) {
+/* The runs the last nightly left in a job it did not prove green, as they sit in EVERY job now (workflow-delta sweptRed). */
+function sweptRedHere(io, nightly, tip) {
   const red = nightly && Object.values(nightly.jobs).some((c) => c !== 'success');
   if (!nightly || (!red && nightly.sha === undefined)) return [];
   if (!SHA.test(nightly.sha)) throw new Error(`the last nightly (${nightly.id}) names no commit`);
   if (!holds(io, nightly.sha)) fetchHistory(io, [`+${nightly.sha}:refs/hr-gate/sweep`], 1);
-  return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), job, jobs: nightly.jobs, id: nightly.id });
+  return sweptRed({ sweepText: workflowAt(io, nightly.sha), headText: workflowAt(io, tip), jobs: nightly.jobs, id: nightly.id });
 }
 
 /* Main already holds this commit (a release and main pushed together: run 41327717372 went
@@ -389,12 +408,13 @@ function makePlan(env, mode, io, stand) {
   try {
     if (stand?.files) d = { base: null, tip: null, how: 'a stand-in diff', files: stand.files, regions: null, v: { full: false, steps: [], moved: [], lost: [] }, swept: [] };
     else {
-      let base; let tip = null; let how; let later = [];
-      if (mode.rehearsal) { ({ base, tip } = rehearsalRange(io, env.HR_MUTANT_GATE_RANGE)); how = `a rehearsal of ${env.HR_MUTANT_GATE_RANGE}`; } else ({ sha: base, how, later } = ciBase(env, io, get));
-      /* asked whatever the nightly says, so a push that loses a step is red in every job */
-      const v = movedSince({ base, later, tip: tip || 'HEAD', job }, io);
+      let base; let tip = null; let how; let later = []; let release;
+      if (mode.rehearsal) { ({ base, tip } = rehearsalRange(io, env.HR_MUTANT_GATE_RANGE)); release = base; how = `a rehearsal of ${env.HR_MUTANT_GATE_RANGE}`; } else ({ sha: base, how, later, release } = ciBase(env, io, get));
+      /* asked whatever the nightly says, so a push that loses a step is red in every job; what it lost is the release base's word */
+      const v = movedSince({ base, release, later, tip: tip || 'HEAD', job }, io);
       if (v.full) return { full: true, why: `${v.why} since ${base.slice(0, 9)} (${how}) or a commit pushed here after it`, lost: v.lost };
-      d = { base, tip, how, v, ...io.diff(`${base}..${tip || 'HEAD'}`), swept: sweptRedHere(io, history && history.nightly, job, 'HEAD'), registered: registeredIn(workflowAt(io, 'HEAD'), job) };
+      if (v.lost.length) return { full: true, why: `a push no longer runs what it ran at the release's base ${release.slice(0, 9)}`, lost: v.lost };
+      d = { base, tip, how, v, ...io.diff(`${base}..${tip || 'HEAD'}`), swept: sweptRedHere(io, history && history.nightly, 'HEAD'), registered: registeredIn(workflowAt(io, 'HEAD'), job) };
     }
   } catch (e) {
     return { full: true, why: policy.full ? policy.why : `the diff could not be computed (${e.message.split('\n')[0]}) — fail safe` };
@@ -402,7 +422,8 @@ function makePlan(env, mode, io, stand) {
   if (policy.full) return { full: true, why: policy.why };
   /* NIGHTLY ONLY: the rest of the diff is the nightly sweep's to prove; the moved steps never wait for it */
   const scope = releaseScope(d.files, only);
-  const steps = [...d.v.steps, ...d.swept];
+  /* this job's own runs re-prove in full; mutant-control controls the guard of a run swept red in ANY job (reprove.guards) */
+  const steps = [...d.v.steps, ...d.swept.filter((s) => s.job === job)];
   const plan = { full: false, base: d.base, tip: d.tip, how: `${d.how}${d.v.steps.length ? `; ${d.v.steps.length} step(s) of this job moved in smoke.yml since` : ''}`,
     changed: scope.changed, deferred: scope.deferred, selected: {}, reprove: reproveOf(steps, [...d.v.moved, ...d.swept]), registered: d.registered };
   try {
@@ -553,7 +574,7 @@ function explain(argv) {
   const paths = base ? pathsBetween(REAL, base, tip) : [];
   const verdicts = new Map();
   const verdictOf = (job) => {
-    if (!verdicts.has(job)) verdicts.set(job, texts ? pushVerdict({ files: paths, job, read: () => texts }) : { full: false, steps: [], moved: [], lost: [] });
+    if (!verdicts.has(job)) verdicts.set(job, texts ? pushVerdict({ files: paths, job, read: () => texts }) : { full: false, steps: [], moved: [] });
     return verdicts.get(job);
   };
   /* --nightly-only: the plan a release gets under HR_RELEASE_PROOFS=nightly-only (its guard side only) */
@@ -571,7 +592,9 @@ function explain(argv) {
   }
   const sweep = [...verdicts.values()].find((v) => v.full);
   if (sweep) console.log(`\nthe FULL SWEEP of every job on a push measured from ${String(base).slice(0, 9)}: ${sweep.why}`);
-  const red = lostLine([...new Set([...verdicts.values()].flatMap((v) => v.lost))]);
+  /* what it LOSES, from `base` (the release's, as a push measured from it) */
+  let red = '';
+  try { if (texts && texts.base !== texts.head) red = lostLine(lostSteps(workflowShape(texts.base), workflowShape(texts.head))); } catch { /* the delta above is the full sweep, and says why */ }
   if (red) console.log(red);
   console.log(`\n${changed.length} changed file(s) → ${n} of ${proofs.length} registered proof command(s) run.`);
   return 0;
@@ -1216,7 +1239,8 @@ async function selftest() {
           'nightly-only governs release/** and next pushes with the switch on, never main, a PR, the schedule or the switch off'],
           [!pol(night(old, { j: 'success' }), { nightlyOnly: true }).full && pol(night(old, { j: 'success' })).full,
           'a sweep over 48 h old puts no job in full under nightly-only (the gate step judges it); before, it did'],
-          [!pol({ nightlyError: 'x' }, { nightlyOnly: true }).full && pol({ nightlyError: 'x' }).full, 'an unreadable sweep puts no job in full under nightly-only'],
+          [[true, false].every((nightlyOnly) => [{ nightlyError: 'HTTP 502' }, { nightly: null }].every((h) => { const r = pol(h, { nightlyOnly }); return r.full === true && /fail safe/.test(r.why) && (!h.nightlyError || r.why.includes('HTTP 502')); })),
+          'an unreadable sweep, or none, puts every job in full under every value, and says why (a failed read is never good news)'],
           [!!pol(night(fresh, { j: 'failure' }), { nightlyOnly: true }).full && !!pol(night(fresh, {}), { nightlyOnly: true }).full,
           'a job the sweep left red, or never ran, still runs in full under nightly-only (the release carrying the fix proves it)'],
           [covers({ base: BASE, sweepSha: SWEEP, ...realGit }) && covers({ base: BASE, sweepSha: BASE, ...realGit }) && covers({ base: BASE, sweepSha: DOCS, ...realGit }) === false
@@ -1239,6 +1263,7 @@ async function selftest() {
         ['main is governed too', { ...realN, only: (env) => nightlyOnly({ ...env, GITHUB_REF_NAME: env.GITHUB_REF_NAME === 'main' ? 'next' : env.GITHUB_REF_NAME }) }],
         ['a stale sweep still puts every job in full', { ...realN, policy: (h, o) => historyPolicy(h, { ...o, nightlyOnly: false }) }],
         ['a red job is trusted under nightly-only (the fix is never proved)', { ...realN, policy: (h, o) => (o.nightlyOnly ? {} : historyPolicy(h, o)) }],
+        ['an unreadable sweep, or none, leaves a job scoped under nightly-only (its green read back as a sweep)', { ...realN, policy: (h, o) => (o.nightlyOnly && (h.nightlyError || !h.nightly) ? {} : historyPolicy(h, o)) }],
         ['any sweep covers any base', { ...realN, covers: () => true }],
         ['code between the sweep and the base is ignored', { ...realN, covers: (o) => sweepCovers({ ...o, filesBetween: () => [] }) }],
         ['a docs-only commit after the sweep blocks every release', { ...realN, covers: (o) => sweepCovers({ ...o, filesBetween: (a, b) => o.filesBetween(a, b).concat('src/x.js') }) }],

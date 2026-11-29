@@ -12,7 +12,8 @@
 //            step. Any difference in it is the full sweep.
 //   FRAME    files (frameFile): the gate and every file it loads (GATE_OWN), what GitHub reads to run the workflow (.github/**), and
 //            what decides the tools a step gets (package.json, package-lock.json, the Node version files, .gitattributes).
-//   LOST     a step that ran on a push and now sits only in a job a push does not run. The full sweep, and the push is red.
+//   LOST     a step that ran on a push at the release's base and now sits only in a job a push does not run (which did not run it
+//            there). The full sweep, and the push is red. Measured from the release's base alone, never from a job's green.
 //
 // THE READER IS NARROW ON PURPOSE. smoke.yml is read line by line, and GitHub reads it as YAML. It reads the forms the file is written
 // in (a key, a list item, a comment, a plain or single-quoted value or a short list that ends on its line, a `|` block) and refuses
@@ -75,9 +76,10 @@ const REFUSED = /(?![ \n])[\p{Z}\p{C}\uFFFD]/u;
 const VALUE = /^(?:'[^']*'|\[(?:[\w, /-]|'[\w*/-]*')*\]|[\w$./](?:(?!: | #).)*(?<!:))$/;
 /* What a job that a push to release/** or next runs carries: this if: and this needs: (smoke.yml's own words), or neither key. */
 const PUSH_IF = "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}";
-const PUSH_NEEDS = 'release-proven';
-/** Does a push to release/** or next run this job? An if: or needs: nobody taught this reader is no. */
-export const runsOnPush = (job) => (job.if === undefined && job.needs === undefined) || (job.if === PUSH_IF && job.needs === PUSH_NEEDS);
+const PUSH_NEEDS = /^(?:release-proven|\[ *(?:release-proven|'release-proven') *\])$/;
+/** Does a push to release/** or next run this job? An if: or needs: nobody taught this reader is no. needs: names that one job, bare
+    or as a list of it alone (`[release-proven]`, `[ 'release-proven' ]`). */
+export const runsOnPush = (job) => (job.if === undefined && job.needs === undefined) || (job.if === PUSH_IF && PUSH_NEEDS.test(String(job.needs)));
 
 /**
  * smoke.yml in parts: { frame, jobs: Map(id -> { steps: Map(name -> step), order, body, if, needs }), uses }. `steps` are the guard
@@ -161,23 +163,28 @@ function runLines(body) {
 /* Every command a job runs: its guard steps' and its frame steps'. */
 const linesOf = (j) => [...[...j.steps.values()].flatMap((s) => s.cmds), ...runLines(j.body)].map(runKey);
 
-/** What ran on a push at `a` and at `b` sits only in jobs a push does not run: the commands lost. Shapes in. Pure. */
+/**
+ * What ran on a push at `a` and at `b` sits only in jobs a push does not run, which did not run it at `a`: the commands lost. `a` is
+ * the release's base (tools/mutant-gate.mjs, the same base as its --nightly-gate), never a job's green or a later commit: a step moved
+ * into a push job and moved back to where main has it lost nothing. A command an off-push job already ran is no loss either (npm
+ * install changed to npm ci on the push jobs only). Shapes in. Pure.
+ */
 export function lostSteps(a, b) {
   const at = (shape, push) => new Set([...shape.jobs.values()].filter((j) => runsOnPush(j) === push).flatMap(linesOf));
-  const now = at(b, true); const off = at(b, false);
-  return [...at(a, true)].filter((l) => !now.has(l) && off.has(l));
+  const now = at(b, true); const off = at(b, false); const was = at(a, false);
+  return [...at(a, true)].filter((l) => !now.has(l) && off.has(l) && !was.has(l));
 }
 
 /**
- * What smoke.yml's change from `baseText` to `headText` re-proves of job `job`: { full, why, steps, moved, lost }. full: something
+ * What smoke.yml's change from `baseText` to `headText` re-proves of job `job`: { full, why, steps, moved }. full: something
  * other than guard steps changed (whichever job it is in), and every proof of every job runs. Otherwise `moved` is every job's steps
- * that are new to it or run other commands now, and `steps` job `job`'s own, to re-prove in full. `lost`: see lostSteps. Pure.
+ * that are new to it or run other commands now, and `steps` job `job`'s own, to re-prove in full. What a push LOST is lostSteps', from
+ * the release's base alone. Pure.
  */
 export function workflowDelta(baseText, headText, job) {
   let a; let b;
-  try { a = workflowShape(baseText); b = workflowShape(headText); } catch (e) { return { full: true, why: `smoke.yml could not be read step by step (${e.message})`, steps: [], moved: [], lost: [] }; }
-  const lost = lostSteps(a, b);
-  const full = (why) => ({ full: true, why, steps: [], moved: [], lost });
+  try { a = workflowShape(baseText); b = workflowShape(headText); } catch (e) { return { full: true, why: `smoke.yml could not be read step by step (${e.message})`, steps: [], moved: [] }; }
+  const full = (why) => ({ full: true, why, steps: [], moved: [] });
   const was = a.frame; const now = b.frame;
   const at = [...now, ...was].findIndex((_, i) => was[i] !== now[i]);
   if (at >= 0) return full(`more than guard steps changed in smoke.yml ("${now[at]}", where it had "${was[at]}")`);
@@ -205,7 +212,7 @@ export function workflowDelta(baseText, headText, job) {
     const cut = s.cmds.find((c) => !nowRun.some((n) => coverOf(n) === coverOf(c)));
     if (cut) return full(`${cut} was deleted from the step "${s.name}"`);
   }
-  return { full: false, why: 'only guard steps changed in smoke.yml', steps: moved.filter((m) => m.job === job), moved, lost };
+  return { full: false, why: 'only guard steps changed in smoke.yml', steps: moved.filter((m) => m.job === job), moved };
 }
 
 /**
@@ -214,7 +221,7 @@ export function workflowDelta(baseText, headText, job) {
  */
 export function pushVerdict({ files, job, read }) {
   const { base, head } = read();
-  const d = files.includes(WORKFLOW) ? workflowDelta(base, head, job) : { full: false, why: 'smoke.yml did not change', steps: [], moved: [], lost: [] };
+  const d = files.includes(WORKFLOW) ? workflowDelta(base, head, job) : { full: false, why: 'smoke.yml did not change', steps: [], moved: [] };
   const uses = [base, head].flatMap((t) => { try { return workflowShape(t).uses; } catch { return []; } });
   const why = files.map((f) => frameFile(f, uses)).find(Boolean);
   return why ? { ...d, full: true, why, steps: [], moved: [] } : d;
@@ -222,33 +229,38 @@ export function pushVerdict({ files, job, read }) {
 
 /** Several verdicts of one job (its base's, and one for each commit pushed since) as one: any full is full, the steps add up. Pure. */
 export function mergeVerdicts(list) {
-  const lost = [...new Set(list.flatMap((v) => v.lost))];
   const full = list.find((v) => v.full);
-  if (full) return { ...full, lost };
+  if (full) return full;
   const once = (rows) => rows.filter((s, i) => rows.findIndex((q) => q.job === s.job && q.step === s.step) === i);
-  return { ...list[0], steps: once(list.flatMap((v) => v.steps)), moved: once(list.flatMap((v) => v.moved)), lost };
+  return { ...list[0], steps: once(list.flatMap((v) => v.steps)), moved: once(list.flatMap((v) => v.moved)) };
 }
 
 /**
- * A STEP THE LAST SWEEP LEFT IN A JOB IT DID NOT PROVE GREEN, AND WHICH LIVES IN JOB `job` NOW: re-proved on every push until a sweep
- * proves it, as it would be had it stayed. `jobs` is the sweep's own list (job -> conclusion), `sweepText` smoke.yml at its commit. A
- * command is judged by every job of the sweep that held the same run of the same guard (another shard's too). Throws when a text
- * cannot be read. Pure.
+ * A RUN OF A GUARD THE LAST SWEEP LEFT IN A JOB IT DID NOT PROVE GREEN: re-proved in full in job `job` (every job, when `job` is
+ * not given) on every push until a sweep proves it. `jobs` is the sweep's own list (job -> conclusion), `sweepText` smoke.yml at its
+ * commit. A command is judged by every job of the sweep that held a run of the same guard and kind (coverOf: another shard's too),
+ * wherever it sits now, its own job included: a mutant list or its *.mutant-times.json re-deals mutants between shards, so a mutant
+ * red in one shard's job can land in a shard whose job the sweep proved, under the same command. Throws when a text cannot be read.
+ * Pure.
  */
 export function sweptRed({ sweepText, headText, job, jobs, id }) {
   const runsOf = (j) => linesOf(j).filter(guardFileOf);
   const held = [...workflowShape(sweepText).jobs].flatMap(([k, j]) => runsOf(j).map((c) => ({ c, k })));
+  const head = workflowShape(headText).jobs;
   const out = [];
-  for (const c of runsOf(workflowShape(headText).jobs.get(job))) {
-    if (held.some((h) => h.k === job && h.c === c)) continue;
-    const red = held.find((h) => coverOf(h.c) === coverOf(c) && jobs[h.k] !== 'success');
-    if (red) out.push({ job, step: c, why: `sat in job ${red.k}, which the last nightly (${id}) did not prove green`, cmds: [c], proofs: [c].filter(isProofCommand) });
+  for (const [k, j] of job === undefined ? head : [[job, head.get(job)]]) {
+    for (const c of runsOf(j)) {
+      const red = held.find((h) => coverOf(h.c) === coverOf(c) && jobs[h.k] !== 'success');
+      /* no job the sweep left unproved held a run of this guard and kind: this job's own rule (ci-history historyPolicy) */
+      if (!red) continue;
+      out.push({ job: k, step: c, why: `a run of ${coverOf(c).trim()} sat in job ${red.k}, which the last nightly (${id}) did not prove green`, cmds: [c], proofs: [c].filter(isProofCommand) });
+    }
   }
   return out;
 }
 
-/** A plan's `reprove`: this job's steps' proof commands, each with why; and `guards`, every guard file a step moved in ANY job runs
-    (tests/mutant-control.mjs controls them, whichever job its own step is in). Pure. */
+/** A plan's `reprove`: this job's steps' proof commands, each with why; and `guards`, every guard file a step moved, or swept red
+    (sweptRed), in ANY job runs (tests/mutant-control.mjs controls them, whichever job its own step is in). Pure. */
 export function reproveOf(steps, moved = steps) {
   const commands = {};
   for (const s of steps) for (const c of s.proofs) commands[runKey(c)] = `smoke.yml's step "${s.step}" ${s.why}`;

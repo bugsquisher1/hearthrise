@@ -382,7 +382,10 @@ const ARMS = {
       /* Sold back out of the bag: the given record alone must keep it from coming again. */
       if (item && /helmet|body|pants|boots/.test(item)) await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [U, item]);
     }
-    const want = ['leather_helmet', 'leather_body', 'leather_pants', 'leather_boots', 'raw_wolf_meat', 'bones'];
+    /* the pieces, then the task's own materials in turn, read from the data (the bench cut moved the Thicket's first material off raw_wolf_meat) */
+    const mats = X.T.TALLY_TASKS.find((t) => t.id === THICKET).materials.map((m) => m.item);
+    if (mats.length < 2) return ['CONTROL: the Thicket task has ' + mats.length + ' material(s), the arm reads two'];
+    const want = ['leather_helmet', 'leather_body', 'leather_pants', 'leather_boots', mats[0], mats[1]];
     if (JSON.stringify(got) !== JSON.stringify(want)) problems.push('her picks at the Thicket (medium) were ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
     if (new Set(got.filter((x) => /leather/.test(String(x)))).size !== 4) problems.push('a piece came twice: ' + JSON.stringify(got));
     /* Her slot order is the hero's to set; a piece found on the ground does not move what she pays. */

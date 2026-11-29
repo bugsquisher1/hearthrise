@@ -257,18 +257,19 @@ const ARMS = {
       await db.query('rollback to savepoint hp_self');
       if (!err || !err.includes(want)) problems.push(`${what}: the self-check answered ${err ? err.slice(0, 160) : 'nothing (it applied)'}, want "${want}"`);
     };
-    await refuses(OFFERS, [[`'{"bear_pelt":4}'::jsonb`, `'{"dragon_scale":2}'::jsonb`]], 'cost an item no player can reach', 'a visible rung on a dead item');
-    await refuses(OFFERS, [[`('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, null, null, null, null, 'held:its_materials_have_no_source_yet', 'gen-unlock-offers')`,
-      `('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, 150000, '{"mithril_bar":40}'::jsonb, 4, null, null, 'gen-unlock-offers')`],
-    ['if v_n <> 36 then', 'if v_n <> 37 then']], 'held house rows are sellable', 'the Castle sold');
-    /* THE BOUNDS FILE IS READ WHERE IT STANDS (AGAIN_UP_TO, the second apply's rule below): it is a whole-table catalogue, and at the
-       chain's end a later file has moved rows its old text names (the tier 7 item ids, renamed 2026-11-14), so its first check would
+    /* BOTH FILES ARE READ WHERE THEY STAND (AGAIN_UP_TO, the second apply's rule below): each is a whole-table catalogue, and at the
+       chain's end a later file has moved rows its old text names (the tier 7 item ids, renamed 2026-11-14; the bench cut's timber_beam,
+       iron_fitting and field_ration, gone from hr_items at 1085, which 1011's re-rendered offers no longer cost), so its first check would
        answer for that row instead of the edited one. */
     const { bootReplay } = await import('./schema-replay.mjs');
     const here = db;
     db = (await bootReplay({ upTo: AGAIN_UP_TO })).db;
     try {
       await db.query('begin');   // refuses() rolls back to a savepoint, as in the arm's own transaction
+      await refuses(OFFERS, [[`'{"bear_pelt":4}'::jsonb`, `'{"dragon_scale":2}'::jsonb`]], 'cost an item no player can reach', 'a visible rung on a dead item');
+      await refuses(OFFERS, [[`('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, null, null, null, null, 'held:its_materials_have_no_source_yet', 'gen-unlock-offers')`,
+        `('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, 150000, '{"mithril_bar":40}'::jsonb, 4, null, null, 'gen-unlock-offers')`],
+      ['if v_n <> 36 then', 'if v_n <> 37 then']], 'held house rows are sellable', 'the Castle sold');
       await refuses(BOUNDS, [[`'{"raw_bear_meat":1,"bear_pelt":1,"brook_bear_tooth":1,"bear_claw":1}'::jsonb`, `'{"raw_bear_meat":1,"brook_bear_tooth":1,"bear_claw":1}'::jsonb`]],
         'item bound is under', 'the bear\'s bound forgets the pelt');
     } finally { await db.close().catch(() => {}); db = here; }

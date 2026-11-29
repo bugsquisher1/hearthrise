@@ -59,6 +59,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { CROPS } from '../src/data/gathering.js';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -93,11 +94,13 @@ const REGROW = {
       { i: 1, crop: 'tomato', ready: true, ready_in_s: 0, waterable: false, regrows_left: 3, by: 0, by_name: 'Alda', extra: false },
       { i: 2, crop: 'tomato', ready: true, ready_in_s: 0, waterable: false, regrows_left: 0, by: 0, by_name: 'Alda', extra: false }] },
 };
-/* FW-9: room for 4 at tier 2, Farming 10, plot 1 growing; 2 carrot seeds and no turnip seed, so the third plant is refused. */
+/* the carrot's own Farming (gathering.js CROPS, a lever: 10 -> 11 in the bench cut), so a retune keeps each arm's point */
+const CARROT_REQ = CROPS.carrot.req;
+/* FW-9: room for 4 at tier 2, Farming at the carrot's, plot 1 growing; 2 carrot seeds and no turnip seed, so the third plant is refused. */
 const SOW = {
   farm_land: { cap: 4, plot_level: 2, upgrade: null,
     plots: [{ i: 1, crop: 'turnip', ready: false, ready_in_s: 7200, waterable: false, regrows_left: null, by: 0, by_name: 'Alda', extra: false }] },
-  trade_jobs: tradesAt(10),
+  trade_jobs: tradesAt(CARROT_REQ),
   inventory: Object.assign(clone(BASE_ENV.inventory), { carrot_seed: 2, turnip_seed: 0 }),
 };
 /* The stub server's plant: a seed from the bag into the plot, or the server's refusal when none is left. */
@@ -108,10 +111,10 @@ function sowOn(body, s) {
   s.env.farm_land.plots.push({ i: body.p_plot_idx, crop: body.p_crop, ready: false, ready_in_s: 21600, waterable: true, regrows_left: null, by: 0, by_name: 'Alda', extra: false });
   return { ok: true, plot: body.p_plot_idx, crop: body.p_crop };
 }
-/* FW-10: Farming 10 on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers) */
+/* FW-10: Farming at the carrot's on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers) */
 const SEEDLESS = {
   farm_land: { cap: 2, plot_level: 2, upgrade: null, plots: [] },
-  trade_jobs: tradesAt(10),
+  trade_jobs: tradesAt(CARROT_REQ),
   inventory: Object.assign(clone(BASE_ENV.inventory), { turnip_seed: 4 }),
   shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat([
     { offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) }),
@@ -218,11 +221,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await wait(page, () => document.querySelector('[data-hs-win="farm"] .hw-sow.is-on'), null, 2000);
         const turnip = await txt(page, W + '.hw-seeds li[data-crop="turnip"] small');
         const carrot = await txt(page, W + '.hw-seeds li[data-crop="carrot"] small');
-        if (!/8 seeds in bag/.test(turnip || '') || !/Needs Farming 10/.test(carrot || '')) fails.push('FW-2 the picker reads turnip ' + JSON.stringify(turnip) + ', carrot ' + JSON.stringify(carrot));
+        if (!/8 seeds in bag/.test(turnip || '') || !new RegExp('Needs Farming ' + CARROT_REQ + '\\b').test(carrot || '')) fails.push('FW-2 the picker reads turnip ' + JSON.stringify(turnip) + ', carrot ' + JSON.stringify(carrot));
         if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] button').disabled))) fails.push('FW-2 carrot can be planted at Farming 1');
-        /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself 10 */
+        /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself its own (CARROT_REQ) */
         const tier = await txt(page, W + '.hw-tier');
-        if (!/^Tier 1: Turnip · Next: Tier 2 \(\+Carrot \(Farming 10\)[^·]*\) · .+ · Requires Farming 5$/.test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming 10"');
+        if (!new RegExp('^Tier 1: Turnip · Next: Tier 2 \\(\\+Carrot \\(Farming ' + CARROT_REQ + '\\)[^·]*\\) · .+ · Requires Farming 5$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
         /* the tier is priced in gold only: the Farmer's Deed left the catalogue with its sources (2026-10-23) and its server
            payment with lane/c-dead-plot-deed (2026-11-07), so the line never offers one */
         if (/Deed/.test(tier || '')) fails.push('FW-2 the tier line offers a Farmer\'s Deed, which no player can get: ' + JSON.stringify(tier));

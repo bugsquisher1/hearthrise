@@ -55,7 +55,9 @@ const { OPEN_GROUNDS } = await src('src/data/hunt-grounds.js');
 const { HUNT_INDEX } = await src('src/data/hunts.js');
 const { whole } = await src('src/render/format.js');
 const { LEVEL_CURVE, SKILL_CURVE, LEVEL_HOURS, VITALS } = await src('src/data/core-model.js');
-const { MAX_LEVEL } = await src('src/core/xp.js');
+const { MAX_LEVEL, isCapped } = await src('src/core/xp.js');
+/* a capped skill (gathering or crafting) in the data: the bench cut left none (src/data/skills.js), so no page may name a cap */
+const CAP = Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null;
 
 const FORMULAS = ['hit', 'max', 'mon_hit', 'mon_max', 'level_curve', 'skill_xp', 'death'];
 const EXAMPLES = ['hit', 'max', 'mon_hit', 'mon_max', 'death'];
@@ -297,7 +299,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     const { levelXpRows } = await src('src/shell/wiki-model.js');
     if (typeof levelXpRows !== 'function') fails.push('WK-1 the model has no Level XP table (levelXpRows)');
     else for (const me of [7, 13, 400, null]) fails.push(...checkTable('WK-1 (hero ' + me + ')', 'level_curve', levelXpRows(me), me));
-    if ((formulas.find((f) => f.id === 'skill_xp') || {}).cap !== MAX_LEVEL) fails.push('WK-1 the combat skill page names no cap for gathering and crafting');
+    const capRead = (formulas.find((f) => f.id === 'skill_xp') || {}).cap;
+    if (capRead !== CAP) fails.push('WK-1 the combat skill page names cap ' + capRead + ', want ' + CAP + ' (' + (CAP === null ? 'no skill is capped' : 'gathering and crafting') + ')');
     /* No ground is gated by Level ("Enter anyway"), so no line may say one "opens" at a Level (audit 2026-11-13): the wiki's Level
        page, the coach's keep-hunting card and the tutorial's brook card say the Level a ground is suited to instead. */
     const GATE_WORDS = /\bground opens at\b|\bopens new grounds\b|\bit opens \{next\}|\bLevel ' \+ [^;]{0,60}' opens ' \+ HUNT_INDEX/;
@@ -387,7 +390,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           fails.push(...checkTable('WK-3', id, tb.rows, hero));
         }
         const skillWords = tables.skill_xp ? tables.skill_xp.text : '';
-        for (const want of ['Combat skills: no max Level', 'Gathering and crafting: max Level ' + MAX_LEVEL]) if (!skillWords.includes(want)) fails.push('WK-3 the combat skill page does not say "' + want + '"');
+        if (!skillWords.includes('Combat skills: no max Level')) fails.push('WK-3 the combat skill page does not say "Combat skills: no max Level"');
+        if (CAP !== null && !skillWords.includes('Gathering and crafting: max Level ' + CAP)) fails.push('WK-3 the combat skill page does not say "Gathering and crafting: max Level ' + CAP + '"');
+        if (CAP === null && /Gathering and crafting/.test(skillWords)) fails.push('WK-3 the combat skill page names a cap for gathering and crafting, which no skill has');
         const death = await page.evaluate((w) => (document.querySelector(w + ' .wk-page[data-wk-id="death"]') || {}).textContent || '', W);
         if (!death || /Never below/i.test(death)) fails.push('WK-3 the death page reads ' + JSON.stringify(death.slice(0, 160)));
         /* the server moves the hero to a Level no row lists: its row comes in, in order, and is the only gold one */
@@ -528,7 +533,8 @@ const MUTANTS = [
   ['the hero\'s Level is never put among the rows', 'src/shell/wiki-model.js', 'const levels = me === null || LEVEL_TABLE.includes(me) ? LEVEL_TABLE : [...LEVEL_TABLE, me].sort((a, b) => a - b);', 'const levels = LEVEL_TABLE;'],
   ['the gold row is drawn once and never follows the server', 'src/shell/windows/wiki.js', "if (!table || table.getAttribute('data-wk-me') === meKey(level)) return;", "if (!table || table.hasAttribute('data-wk-me')) return;"],
   ['the XP tables head a column with a bracket term', 'src/data/text/wiki.js', "xp_total: 'Total XP',", "xp_total: 'Curve',"],
-  ['the combat skill page names no cap for gathering and crafting', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: null }'],
+  /* the data has no capped skill since the bench cut, so the mutant names one the page must not: a mutant to `null` would change nothing */
+  ['the combat skill page names a cap no skill has', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: MAX_LEVEL }'],
   ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress\\nBlessings: {cuts}',", "combat skill progress\\nNever below Level 1\\nBlessings: {cuts}',"],
   ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
   ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],

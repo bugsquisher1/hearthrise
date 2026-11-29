@@ -628,8 +628,8 @@
     min-height: 0; max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh); overflow-y: auto; overscroll-behavior: contain;
     pointer-events: auto;
     /* A cut line alone read as cut off, with "no way to read the rest": a gold tip in the box's corner, in the gutter its padding
-       keeps, says the words go on. It is the box's own background, so it stays put as they scroll; ::after, one line tall and
-       drawn back over the last line (under its words), covers it once that line is in view, so it shows only while more waits. */
+       keeps, says the words go on. It is the box's own background, so it stays put as they scroll; ::after, half a line tall and
+       drawn back over the last half-line (under its words), covers it once that line is in view, so it shows only while more waits. */
     background:
       linear-gradient(to bottom left, var(--gold-2) 50%, transparent 50%) no-repeat right 7px bottom 2px / 5px 6px,
       linear-gradient(to bottom right, var(--gold-2) 50%, transparent 50%) no-repeat right 2px bottom 2px / 5px 6px;

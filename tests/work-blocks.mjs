@@ -28,7 +28,7 @@
 //              the work day's cap reads 8 h more
 //   WB-DAY-END A BLOCK IS TODAY'S: at 21:00 UTC a spent day buys one block (2 h fit in the 3 h left) and the next is day_ending, quoted
 //              and refused; at 23:00 the first is day_ending
-//   WB-RULE-WORK THE DONE LINE (rule), BOTH DOORS: a mining hero with "up to 1 a day" and 8 minutes of its day left is bought ONE work
+//   WB-RULE-WORK THE DONE LINE (rule), BOTH DOORS: a hero on the hearth's fuel run (the one town run the bench cut keeps) with "up to 1 a day" and 8 minutes of its day left is bought ONE work
 //              block by the server's sweep (no press: meta.auto), never while the purse would fall under the reserve; the job then works
 //              past the free day without a work_cap end, on the world tick (browser closed) and the viewed settle alike; a second sweep
 //              buys nothing (rule_limit)
@@ -141,7 +141,11 @@ function viewedClient(db, uid, slot = 0) {
   return { cs, calls, account: { server } };
 }
 
-/* THE TOWN DOORS (tests/company-trades.mjs's). */
+/* THE TOWN DOORS (tests/company-trades.mjs's). The run is the hearth's fuel run, the one town run the bench cut keeps (1079 cut every
+   gather node); more fuel than any day burns, so what ends a run here is the day. */
+const RUN = Object.freeze({ kind: 'artisan', id: 'fuel_bones', count: 100000 });
+const fuelled = (db, uid) => db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 500000)
+  on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [uid]);
 async function startJob(db, edge, uid, slot, activity) {
   await clear(db);
   return edge.sa.runSetActivity({ exec: engineExec(db), user: uid, slot, intentId: idem(), activity });
@@ -278,14 +282,14 @@ const ARMS = {
   'WB-RULE-WORK': async (db, M, edge) => {
     const p = [];
     await pin(db, at('10:00'));
-    const node = await one(db, "select activity_id from public.hr_activities where kind = 'gather' and req_skill = 'mining' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
     const seen = {};
     for (const door of ['fire', 'viewed']) {
       const u = await makeHero(db);
       await setPurse(db, u, 1000000000);
       const set = await as(db, u, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
       if (!set || set.ok !== true) { p.push(door + ': the rule set answered ' + js(set)); continue; }
-      const st = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 100000, next: 'wait' });
+      await fuelled(db, u);
+      const st = await startJob(db, edge, u, 0, RUN);
       if (st.status !== 200) throw Object.assign(new Error('the job start refused: ' + js(st.body)), { harness: true });
       /* the tick owns a hero it enrolled while its watermark was fresh (hr_tick_enrol), as company-trades.mjs CT-CLOSED does */
       if (door === 'fire') {
@@ -314,7 +318,7 @@ const ARMS = {
         for (let i = 0; i < 12; i++) {
           await fire(db, edge, [[u, 0]]);
           const s = await stateOf(db, u, 0);
-          if (s.active_kind !== 'gather' || Number(s.wm) >= now - 100000) break;
+          if (s.active_kind !== RUN.kind || Number(s.wm) >= now - 100000) break;
         }
       }
       else await viewedSettle(db, edge, u, 0);
@@ -328,7 +332,7 @@ const ARMS = {
       if (bought.length !== 1 || bought[0].intent !== 'time_buy:work:' + price || bought[0].meta.auto !== true || !(s1 && s1.bought >= 1)) {
         p.push(door + ': with 8 minutes left the sweep (' + js(s1) + ') bought ' + js(bought) + ', want ONE block at ' + price + ', meta.auto');
       }
-      if (end.active_kind !== 'gather' || !(Number(end.work_ms) > base) || (end.job_end && end.job_end.end === 'work_cap')) {
+      if (end.active_kind !== RUN.kind || !(Number(end.work_ms) > base) || (end.job_end && end.job_end.end === 'work_cap')) {
         p.push(door + ': after the window the hero reads ' + js(end) + ' (free day ' + base + '), want the job running past the free day');
       }
       if (after.length !== 1) p.push(door + ': a second sweep (' + js(s2) + ') bought past a rule of 1: ' + js(after));
@@ -344,7 +348,6 @@ const ARMS = {
      yesterday's cap as the free day: the engine stopped the job at its watermark (work_cap) and hr_apply refused the window. */
   'WB-MIDNIGHT': async (db, M, edge) => {
     const p = [];
-    const node = await one(db, "select activity_id from public.hr_activities where kind = 'gather' and req_skill = 'mining' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
     const next = new Date(Date.parse(DAY + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
     const midMs = Date.parse(next + 'T00:00:00Z');
     const seen = {};
@@ -361,7 +364,8 @@ const ARMS = {
       /* 90 minutes of the block worked (its job ended), a new job at 23:50 with the last 30 minutes of it */
       await db.query('update public.player_state set work_ms = $2 where user_id = $1 and slot = 0', [u, base + 90 * MIN]);
       await pin(db, at('23:50'));
-      const st = await startJob(db, edge, u, 0, { kind: 'gather', id: node, count: 100000, next: 'wait' });
+      await fuelled(db, u);
+      const st = await startJob(db, edge, u, 0, RUN);
       if (st.status !== 200) throw Object.assign(new Error('the job start at 23:50 refused: ' + js(st.body)), { harness: true });
       await db.query('update public.hr_return_anchor set real_return_at = now() where user_id = $1 and slot = 0', [u]);
       if (door === 'fire') {
@@ -375,13 +379,13 @@ const ARMS = {
         for (let i = 0; i < 20; i++) {
           await fire(db, edge, [[u, 0]]);
           const s = await stateOf(db, u, 0);
-          if (s.active_kind !== 'gather' || Number(s.wm) >= now - 100000) break;
+          if (s.active_kind !== RUN.kind || Number(s.wm) >= now - 100000) break;
         }
       } else await viewedSettle(db, edge, u, 0);
       const end = await stateOf(db, u, 0);
-      const rows = await q(db, "select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'gather' and intent = 'accrue' order by id", [u]);
+      const rows = await q(db, "select meta from public.player_ledger where user_id = $1 and slot = 0 and kind = 'craft' and intent = 'accrue' order by id", [u]);
       seen[door] = end.work_day;
-      if (end.active_kind !== 'gather' || (end.job_end && end.job_end.end === 'work_cap') || end.work_day !== next
+      if (end.active_kind !== RUN.kind || (end.job_end && end.job_end.end === 'work_cap') || end.work_day !== next
           || !(Number(end.work_ms) > 0 && Number(end.work_ms) <= 4 * MIN) || !(Number(end.wm) > midMs) || !rows.length
           || (door === 'fire' && rows.some((r) => !r.meta || r.meta.src !== 'tick'))) {
         p.push(door + ': inside yesterday\'s block at midnight the hero reads ' + js(end) + ' after ' + rows.length + ' journalled window(s) '
@@ -577,7 +581,7 @@ async function main() {
   await db.query("insert into public.hr_flags (key, enabled, note) values ('town_presence', true, 'work-blocks') on conflict (key) do update set enabled = true");
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   await db.query('update public.hr_tick_config set enabled = true where id');
-  await db.query("update public.hr_tick_config set armed_channels = (select array_agg(distinct x) from unnest(armed_channels || 'gather'::text) x) where id");
+  await db.query("update public.hr_tick_config set armed_channels = (select array_agg(distinct x) from unnest(armed_channels || 'artisan'::text) x) where id");
   if (MUTATE) {
     let bad = 0;
     const clean = await runArms(db, M, edge);

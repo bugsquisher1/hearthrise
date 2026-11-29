@@ -43,6 +43,9 @@ export const TOWER_TEXT = Object.freeze({
   metal_platinum: 'Platinum',
   stage_start: 'Start {floor}',
   stage_next: 'Next key',
+  /* a hero's marker on the tower: the floor it stands on (its climb's, else its best), labelled (audit 2026-11-29 R-26: a bare "0" under
+     each name); a hero with no floor yet stands on the ledge and says nothing */
+  mark_floor: 'Floor {floor}',
 
   /* The story (LOCKED, Tyler 2026-11-14). Keeper Rowe, not Holly, greets you on the ledge (Tyler 2026-11-16 "Keeper Rowe is cool"; the exact
      words are lane/d-coherence-fixes E row, C8: Holly leads the First Flame and Havora's Hearth is neutral). */
@@ -82,6 +85,8 @@ export const TOWER_TEXT = Object.freeze({
   keys_head: 'Keys',
   no_keys: 'Keys: 0',
   count: 'x{count}',
+  /* a key slot's count, labelled (audit 2026-11-29 R-26: a bare "x0" under the metal named nothing) */
+  key_held: 'Held: {count}',
   opens_left: 'Opens left',
   held_head: 'Keys held',
   of: '{count} / {max}',

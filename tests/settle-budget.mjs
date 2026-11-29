@@ -41,12 +41,12 @@ import { ROOT } from './schema-replay.mjs';
 const WINDOWS = 3;
 export const BUDGET = Object.freeze({ stateOf: 12, frames: 9, asks: 4 });
 /* The SQL helpers a watched settle may still call, each with its why (tools/gen-plan-cache.mjs's exclusions). A full-chain
-   mutant patches each in its own file (tests/settle-hooks.mjs H-COVER in 2027-04-23-training-gear.sql; tests/alpha-server.mjs's
-   shop arms in 2026-11-25-shop-seeds.sql), and a later restatement's pin would refuse the mutated pre-image before the
-   guard's arm could name the defect. Nothing else may sit here without a why. */
+   mutant patches each in its own file (tests/settle-hooks.mjs H-COVER in 2027-04-23-training-gear.sql), and a later
+   restatement's pin would refuse the mutated pre-image before the guard's arm could name the defect. Nothing else may sit
+   here without a why. (hr_shop_view left the list with 1089-shop-seed-gate.sql, which restates it as plpgsql; tests/
+   alpha-server.mjs's shop arms patch that file.) */
 export const ALLOW = Object.freeze({
   hr_hunt_member_read: 'one plan per instance read (row pattern); a full-chain mutant patches it in its own file',
-  hr_shop_view: 'once an envelope; tests/alpha-server.mjs\'s full-chain shop mutants patch it in 2026-11-25-shop-seeds.sql',
 });
 /* Where a SQL copy comes back from, when a generator writes it (SB-3 names it). */
 const SB3_HINT = Object.freeze({

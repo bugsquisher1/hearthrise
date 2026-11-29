@@ -160,14 +160,29 @@ export function rulesOf(cs) {
    counter, designer 2026-10-22). One list, the data's (supply-basics.js SHOP_SOLD_KINDS). Another kind is dropped. */
 const KINDS = SHOP_SOLD_KINDS;
 
-/** `shop`: the server's offers and prices and its bid for each bag item. Null = no prices yet. */
+/* What an offer still needs before the server sells it (1089-shop-seed-gate.sql: a seed's planting gates, the company's Farming and
+   the account's plot tier), each { need, have } as the server sent it; null when it needs nothing. A gate this client has no word for
+   still shuts the row (its name is kept): the server refuses it whatever the screen says, so the screen never says otherwise. */
+const NEED = /^[a-z_]{1,24}$/;
+function needsOf(n) {
+  if (n === undefined || n === null || (isObj(n) && Object.keys(n).length === 0)) return null;
+  if (!isObj(n)) return Object.freeze({ unread: Object.freeze({ need: null, have: null }) });
+  const out = {};
+  for (const [k, v] of Object.entries(n).slice(0, 8)) {
+    if (!NEED.test(k)) continue;
+    out[k] = Object.freeze({ need: isObj(v) && count(v.need) ? v.need : null, have: isObj(v) && count(v.have) !== null ? v.have : null });
+  }
+  return Object.keys(out).length ? Object.freeze(out) : Object.freeze({ unread: Object.freeze({ need: null, have: null }) });
+}
+
+/** `shop`: the server's offers and prices (each with what it still needs, or null) and its bid for each bag item. Null = no prices yet. */
 export function shopOf(cs) {
   const s = read(cs, 'shop');
   if (!isObj(s)) return null;
   const offers = [];
   for (const o of Array.isArray(s.offers) ? s.offers.slice(0, 200) : []) {
     if (!isObj(o) || !OFFER.test(String(o.offer)) || !ID.test(String(o.item)) || !KINDS.includes(o.kind) || !count(o.price)) continue;
-    offers.push({ offer: o.offer, item: o.item, kind: o.kind, price: o.price });
+    offers.push({ offer: o.offer, item: o.item, kind: o.kind, price: o.price, needs: needsOf(o.needs) });
   }
   const bids = new Map();
   if (isObj(s.bids)) for (const [id, g] of Object.entries(s.bids)) if (ID.test(id) && count(g) !== null) bids.set(id, g);

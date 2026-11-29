@@ -60,6 +60,7 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
+import { partyJobBlock } from '../job-words.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
 
 const SCRATCH = new WeakMap();
@@ -109,7 +110,8 @@ function chosenOf(sc, setups, pointer) {
  * when the chosen setup is not the one on, ONE hr_hunt_preset_apply puts it on (the server wears its gear
  * and switches the bar) and a refusal stops there, in words; then `go()` (hr_hunt_enter, or the leader's start).
  */
-async function asChosen(cs, sc, go) {
+async function asChosen(cs, sc, peers, go) {
+  if (partyJobBlock(cs, peers)) return { ok: false, error: 'trade_job_open' };
   await settleTownActivity(cs);
   const s = settingsOf(cs);
   const want = chosenOf(sc, setupsOf(cs), goAsOf(cs, sc.pick));
@@ -278,8 +280,9 @@ function patchPage(det, ctx, sc, v) {
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending });
-  patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending });
-  patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending, other: !!other });
+  const working = !!partyJobBlock(cs, ctx.peers());
+  patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
+  patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = sc.warned === warnKey(r.hunt, under) && (under.length > 0 || !!rangeWords(r, level));
@@ -290,7 +293,9 @@ function patchPage(det, ctx, sc, v) {
   /* ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */
   const grown = follower ? [] : seatsOutgrown(r, party, level);
-  const off = now ? '' : enterOffWords(party) || outgrownWords(r, grown, party);
+  /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
+  const job = now ? '' : partyJobBlock(cs, ctx.peers());
+  const off = now ? '' : enterOffWords(party) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower);
@@ -342,7 +347,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const inView = () => { const w = action === 'call-warn' || action === 'hall-warn' ? el.closest('.hw-hd-call').querySelector('.hw-call-warn.is-on') : null; if (w) revealInWindow(w); return true; };
   /* Call out: its section's presses, run as the setup Go as chose; its refusals read the designer's words. */
   const called = callFromGround(sc.pick);
-  if (actCall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, send), busy, done, cs).then((r) => {
+  if (actCall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
     const said = r && !r.ok && called ? callRefusal(r, called) : null;
     if (said) { sc.msg = said; repaint(); }
     thenClose(r);
@@ -350,7 +355,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   }), el)) return inView();
   /* A keyed hall: its section's presses, the same way; its refusals read its own words, with the key's name. */
   const hall = hallFromGround(sc.pick);
-  if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, send), busy, done, cs).then((r) => {
+  if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
     const said = r && !r.ok && hall ? hallRefusal(r, hall) : null;
     if (said) { sc.msg = said; repaint(); }
     thenClose(r);
@@ -377,7 +382,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
       return true;
     }
     sc.warned = null;
-    runIntent(sc, repaint, () => asChosen(cs, sc, () => startPartyHunt(ctx.account, cs, hunt)), t('hunts.gathering', { ground: huntName(hunt) }),
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => startPartyHunt(ctx.account, cs, hunt)), t('hunts.gathering', { ground: huntName(hunt) }),
       () => t('hunts.party_on_way', { ground: huntName(hunt) }), cs).then(thenClose);
     return true;
   }
@@ -393,7 +398,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     }
     sc.warned = null;
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */
-    runIntent(sc, repaint, () => asChosen(cs, sc, (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange ? '. ' + ABOVE_LEVEL_WORDS : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange ? '. ' + ABOVE_LEVEL_WORDS : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

@@ -43,6 +43,10 @@ export function refusalOf(ans) {
     reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };
 }
 
+/* A HERO AT A JOB DOES NOTHING ELSE (1073-k1-job-slice.sql hr_trade_job_busy): any verb that would move its pointer (a hunt, a party's
+   start, a fuel run) is raised, so the answer is an HTTP 400 carrying the SQLSTATE, or the engine's error naming the raise. One word for it. */
+export const JOB_OPEN_CODE = 'HRJ01';
+
 /**
  * True when the server was reached and said no to the press: a Postgres verb's { ok:false } (HTTP 200) or the engine's (HTTP
  * 409). The screen that sent it was behind the server (another tab, another hero, the server's clock), so the hero is re-read.
@@ -50,22 +54,9 @@ export function refusalOf(ans) {
  * the last envelope still stands; a re-read would feed the storm it guards). Pure.
  */
 export function refusedByServer(ans) {
-  if (!ans || ans.closed || !ans.body || typeof ans.body !== 'object' || ans.body.ok !== false) return false;
+  if (!ans || ans.closed || !ans.body || typeof ans.body !== 'object') return false;
+  if (ans.body.code === JOB_OPEN_CODE) return true;
+  if (ans.body.ok !== false) return false;
   return (ans.ok === true || ans.status === 409) && ans.body.error !== 'rate_limited';
 }
 
-/* A settle that paid nothing is NOT a refusal when it says why it waits: the window is under the town floor
-   (below_min_span), under one action (nothing_accrued), already paid (replayed), nothing runs (idle), or a viewed hunt's
-   confirm answered its check and saves at the flush (confirmed: hunt-settle.js flushDue). */
-const SETTLE_WAITS = Object.freeze(['below_min_span', 'nothing_accrued', 'replayed', 'idle', 'confirmed']);
-
-/**
- * The engine's word that it would not settle this character's activity (hr-accrue's {accrued:false} with any other
- * reason: an unknown node or recipe, a bench it may not pay, a clamp): { reason, version } (the version it answered at,
- * null when unstated), else null. The town ticker (src/shell/town-ticker.js) predicts nothing while one stands.
- */
-export function settleRefusalOf(ans) {
-  const b = ans && ans.ok && ans.body && typeof ans.body === 'object' ? ans.body : null;
-  if (!b || b.ok === false || b.accrued !== false || typeof b.reason !== 'string' || SETTLE_WAITS.includes(b.reason)) return null;
-  return { reason: b.reason.slice(0, 32), version: Number.isSafeInteger(b.version) ? b.version : null };
-}

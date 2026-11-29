@@ -21,6 +21,6 @@ export const WINDOWS_TEXT = Object.freeze({
   help_storage: 'Press a stack: move to bag or back',
   help_wiki: 'Chronicle · Search skills, grounds and formulas',
   help_shop: 'Tools, gear and loot · Blessings under Services',
-  help_skills: 'Select a skill: gather or craft',
+  help_skills: 'Start a job, see the trades',
   help_prep: 'Pick a setup · Press Use before a hunt',
 });

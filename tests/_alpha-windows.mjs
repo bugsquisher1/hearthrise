@@ -44,7 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -67,6 +67,8 @@ function scripted() {
   /* Like the real server, its clock moves between answers: the first read is a roster answer aged forward (account-session.js
      agedBy), and a later read stamped at the fixture's fixed `now` looks older, so _noteStorage drops every Storage change after it. */
   const said = s.env.now, born = Date.now();
+  /** The stub server's clock now, for a case that dates something against it. */
+  s.clock = (ms = 0) => new Date(Date.parse(said) + Date.now() - born + ms).toISOString();
   /* (A case that sets its own clock, AW-24's, keeps it.) */
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => {
@@ -78,7 +80,8 @@ function scripted() {
 
 async function stub(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
-  await pinFonts(page);
+  /* `o.shippedFonts` (a layout rule about the game as a player draws it): the self-hosted faces themselves, not the pinned stand-ins */
+  if (!s.shippedFonts) await pinFonts(page);
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
     const body = JSON.parse(r.request().postData() || '{}');
@@ -104,6 +107,9 @@ async function stub(page, s) {
       return json(Object.assign({ accrued: true }, s.next()));
     }
     if (ITEM_RPCS.includes(name)) { await new Promise((ok) => setTimeout(ok, s.delayMs)); return json(s.reply); }
+    /* the Jobs list's read: held back while `s.quotesGate` is pending, then as `s.quotesNo` refuses or the section's fixture answers */
+    if (name === 'hr_trade_job_quotes' && s.quotesGate) await s.quotesGate;
+    if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(s.quotesNo || quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): what was read and taught, a union of card ids, as the server keeps it */
     if (name === 'hr_account_coach') {
@@ -198,6 +204,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false } = {}, pu
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = scripted();
+    if (o.shippedFonts) s.shippedFonts = true;
     if (o.mutateEnv) o.mutateEnv(s.env);
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }
     if (o.residue) Object.assign(s.residue, o.residue);

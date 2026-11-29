@@ -33,6 +33,7 @@ import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
+import { partyJobBlock } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords } from '../tower-words.js';
@@ -74,9 +75,12 @@ export function landingPicked(sc, tw) {
 }
 
 /** Why Enter is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the server's record. */
-export function enterBlock(cs, tw, landing) {
+export function enterBlock(cs, tw, landing, peers) {
   const h = huntOf(cs);
   if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));
+  /* a hero at a job goes nowhere (1073): its own, or an own hero's in its party */
+  const job = partyJobBlock(cs, peers);
+  if (job) return job;
   /* a party climbs together on its leader's press (hr_tower_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
   if (party && !party.isLeader) return t('tower.off_leader');
@@ -190,7 +194,7 @@ function patchNext(root, tw) {
 }
 
 /* THE CLIMB TAB, every line from the section. */
-function patchClimb(root, cs, tw, sc) {
+function patchClimb(root, cs, tw, sc, peers) {
   const name = nameOf(cs) || t('away.your_hero');
   const run = tw.run;
   const now = root.querySelector('.tt-now');
@@ -221,7 +225,7 @@ function patchClimb(root, cs, tw, sc) {
     build: () => { const li = root.ownerDocument.createElement('li'); li.className = 'hw-before-line'; return li; },
     patch: (li, l) => { text(li, l.text); cls(li, 'is-short', l.short); },
   });
-  const block = enterBlock(cs, tw, landing);
+  const block = enterBlock(cs, tw, landing, peers);
   const go = root.querySelector('.tt-go');
   prop(go, 'disabled', sc.pending || !!block);
   attr(go, 'data-off-why', block || null);
@@ -263,8 +267,8 @@ renderTower.patch = function patchTower(body, ctx) {
   prop(root.querySelector('.tt-story'), 'hidden', !sc.story);
   attr(root.querySelector('.tt-story-link'), 'aria-expanded', String(sc.story));
   text(root.querySelector('.tt-story-link'), t(sc.story ? 'tower.story_hide' : 'tower.story_link'));
-  if (sc.tab === 'climb') patchClimb(root, cs, tw, sc);
-  else if (sc.tab === 'catacomb' && cat) patchCatacombs(root.querySelector('[data-pane="catacomb"]'), cs, cat, sc, towerBeforeLines);
+  if (sc.tab === 'climb') patchClimb(root, cs, tw, sc, ctx.peers());
+  else if (sc.tab === 'catacomb' && cat) patchCatacombs(root.querySelector('[data-pane="catacomb"]'), cs, cat, sc, towerBeforeLines, ctx.peers());
   else patchChest(root.querySelector('[data-pane="chest"]'), cs, tw, sc);
   /* WHEN THE HUNT ENDS at both doors (a climb's end and a descent's run the hero's plan as a hunt's does): the server's choice and fee,
      off while a press is out; while a run or hunt goes, that run's own plan (frozen at Enter) */
@@ -314,7 +318,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (sc.pending || !ctx.account) return false;
   if (action === 'tower-enter') {
     const landing = landingPicked(sc, tw);
-    if (enterBlock(cs, tw, landing)) { repaint(); return true; }
+    if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
     runIntent(sc, repaint, () => startClimb(ctx.account, cs, landing), t('tower.busy_start'),
       () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs);
     return true;

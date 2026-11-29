@@ -1,34 +1,15 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/work.js — THE GATHERING AND CRAFTING WINDOW'S WORDS (src/shell/windows/work.js).
+// src/data/text/work.js — THE WORK WINDOW'S WORDS (src/shell/windows/work.js).
 //
-// One row per sentence or label, read by t('work.<key>'). The rest of the
-// window's words still sit in its code (tests/text-home.mjs ratchets them down);
-// what is here moved first: the Sort menu over a crafting station's recipes
-// (src/shell/station-sort.js; Andy, Discord 2026-11-11).
+// One row per sentence or label, read by t('work.<key>'): the Jobs list and what a job stops (src/shell/job-words.js), the work day and
+// its bought blocks, the trades' ledger, and the Great Hearth's fuel runs (windows/inventory/bury.js).
 // ════════════════════════════════════════════════════════════════════════
 
 export const WORK_TEXT = Object.freeze({
-  /* The menu's label, and its three orders: what the bag can make first (the default), the required level low to high, the name A to Z. */
-  sort_can: 'Can make',
-  sort_level: 'Level',
-  sort_name: 'Name',
-  /* The bag's line for a counted bench run (src/shell/town-work.js runParts byRun): what the run has to go, never the stock behind it
+  /* The bag's line for a run of fuel (windows/inventory/bury.js buryLine): a counted run says what it has to go, never the stock behind it
      ("Fueling the Great Hearth with Bones: 1 to go" for one Bone fed, live v0.2.135 read "2,529 Bones left"). */
   run_to_go: '{n} to go',
-  /* THE WORK LINE OVER THE ROWS (src/shell/town-work.js nowParts): a counted run says its own count, never the stock behind it (Andy
-     2026-11-18: a run of 300 read "8,300 Blank Rune left. Stops when materials run out"). The server's count left, of the run's whole
-     count when the server sends its tally; the stop sentence only where the bag and Storage stop it, or the job runs until stopped. */
-  now_left_of: '{n} of {count} left',
   now_left: '{n} left',
-  now_stops_out: 'Stops when materials run out',
-  now_gather: 'Runs offline until a hunt starts',
-  /* A JOB'S COUNT AND ITS "THEN" (1026-job-counts.sql, plan L08): the line's end for a counted job, the how line over a gathering
-     skill's rows, and the control that picks what the hero does when the count is done (one pick for the window, Wait by default). */
-  now_then_wait: 'Then waits in town',
-  use_gather: 'Runs offline until done',
-  count_label: 'How many',
-  then_label: 'When it is done',
-  then_wait: 'Wait in town',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels shared by all heroes',
@@ -53,49 +34,17 @@ export const WORK_TEXT = Object.freeze({
   rule_setting: 'Saving…',
   rule_on: 'Buys up to {n} a day',
   rule_off_done: 'Daily buying off',
-  /* THE LINE WHEN A BENCH RUN FINISHES IN VIEW (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word): what it
-     made or burned, the server's count, then the skill's level as a label. */
-  done_made: '{name}: made {count} {item}',
-  /* ...a run whose crafts can burn or roll grades (Cooking, jewelry): the run's tally counts crafts, so no number is said */
-  done_run: '{name}: {item} done',
+  /* A RUN OF FUEL THAT ENDED IN VIEW (src/shell/town-news.js): a counted run's burned count, the server's, then the skill's level as a label */
   done_fuel: '{name}: {count} {item} burned in the Great Hearth',
+  /* ...a run until the stack was gone: the server keeps no count of it */
+  done_fuel_out: '{name}: {item} burned up in the Great Hearth',
   done_level: '{skill} {level}',
   /* A skill ledger's unlock line (src/shell/windows/skills.js unlockLine, the Character sheet's combat skills too): the first thing
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
   skill_more: '+{count} more',
-  /* A recipe or node row (src/shell/windows/work.js): the Level it needs by Start, one line of numbers, and how many the bag and Storage
-     cover. Who won't buy what it makes is a short tag on the numbers line, its sentence (text/item.js) on the pointer. */
+  /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it */
   row_level: 'Lv {level}',
-  row_time_xp: '{secs} s · {xp} XP',
-  row_per_hour: 'about {n} an hour',
-  row_burn: 'burns up to {pct}%',
-  row_makes: 'Makes up to {n}',
-  row_makes_of: 'Makes {n} of up to {max}',
-  sale_shop: 'Shop only',
-  sale_none: 'Can\'t be sold',
-  /* What a row makes against what the hero wears (src/shell/bench-output.js; itemization audit 2026-11-18 #1): its stats, each with its
-     change against the piece in its slot, then which piece that is, or that it changes nothing, the slot is bare, or it is worn now. */
-  is_vs: 'vs {worn}',
-  is_same: 'Same as {worn}',
-  is_worn: 'Worn now',
-  is_empty: 'Empty {slot} slot',
-  /* The station's whole ladder past the rows in full: one rung a Level, what it opens. */
-  ladder_head: 'Unlocks',
-  /* A rolled job's odds before the roll (src/shell/windows/work.js oddsWords; src/data/jewelry.js): the grade at the hero's server level
-     in the job's own skill, the perks it may roll, and what a boss drop set in place of the gem always gives. */
-  odds_at: 'Odds at {skill} {level}: {grade} · {perks} · No bench fee',
-  odds_plain: 'Fine {fine}, Hallmarked {hallmarked}, otherwise plain',
-  odds_fine: 'Hallmarked {hallmarked}, otherwise Fine',
-  odds_sealed: 'always Hallmarked',
-  odds_perks: 'Perks: {perks}',
-  odds_second: 'Second perk: {perks}',
-  odds_or: '{list} or {last}',
-  odds_always: 'Always {perk} · {rest}',
-  /* The bench fee the picked count takes before Start (src/shell/bench-fee.js feeLineWords), with its share of the purse from 10% up. */
-  fee_all: '{gold} gold for all {n}',
-  fee_n: '{gold} gold for {n}',
-  fee_share: '({pct}% of your gold)',
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
@@ -107,8 +56,15 @@ export const WORK_TEXT = Object.freeze({
   job_quote: '{count} for {fee} · {hours}',
   job_quote_free: '{count} · {hours}',
   job_needs: 'Requires {trade} {level}',
-  job_band: 'Hunt a ground of this metal first',
+  job_needs_have: 'Requires {trade} {level}, now {have}',
+  /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
+  job_band_at: 'Hunt {ground} first',
+  job_band: 'No ground open for it yet',
   job_short: 'Not enough materials',
+  job_short_of: 'Needs {need} {item}, have {have}',
+  job_short_item: 'Not enough {item}',
+  job_fee: 'Fee {fee}',
+  job_fee_short: 'Fee {fee} · Need {short} more',
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
@@ -120,5 +76,28 @@ export const WORK_TEXT = Object.freeze({
   job_collecting: 'Collecting…',
   job_collected: 'Collected',
   job_stopping: 'Stopping…',
-  job_stopped: 'Stopped, materials returned',
+  job_stopped: 'Stopped',
+  job_gone: 'Already collected',
+  /* the list's own lines over the rows, while its last read was refused or lost (every Start is off until the next one) */
+  jobs_fast: 'Too fast, job prices update shortly',
+  jobs_lost: 'Job prices not loaded, trying again',
+  /* A HERO AT A JOB DOES NOTHING ELSE, AND A HUNTING HERO STARTS NONE (src/shell/job-words.js): what the press says while it is off, and the
+     hero's line in the strip and the roster */
+  doing: 'Working: {name}',
+  doing_due: 'Job done: {name}',
+  block_job: 'Working: {name} · Stop the job first',
+  block_job_on: 'Already at a job',
+  block_job_any: 'A hero is at a job · Stop the job first',
+  block_member: '{who} is working: {name} · Stop the job first',
+  block_hunt: 'Leave the hunt first',
+  block_fuel: 'Stop fueling the Great Hearth first',
+  block_busy: 'Stop the town work first',
+  /* A JOB THAT ENDED ON ITS OWN, told once (src/shell/town-news.js, the server's result), and the away card's line (src/shell/away-work.js) */
+  done_job: '{who}: {name} done · {made} {item} · +{xp} {trade} XP',
+  done_job_plain: '{who}: {name} done',
+  away_job: '{who} at work: {name}',
+  away_job_made: '{made} {item}, +{xp} {trade} XP',
+  away_job_left: '{left} left',
+  away_job_done: 'Job done',
+  job_show: 'Show job',
 });

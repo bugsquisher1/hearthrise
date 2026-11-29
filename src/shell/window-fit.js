@@ -28,7 +28,12 @@ const watched = new WeakSet();
 function watch(frame, view) {
   if (watched.has(frame)) return;
   watched.add(frame);
-  const take = (ev) => { for (let a = ev.target; a && a !== frame; a = a.parentElement) if (a.hasAttribute && scrolls(a, view)) held.add(a); };
+  /* A TAB GIVES THE REGION BACK: what it holds next is another pane's, so the height the player kept for this one is measured afresh (the Work
+     window's Skills, opened from a Jobs list trimmed to a whole row, kept that list's height and cut its last row 21 px short at 922x423) */
+  const take = (ev) => {
+    const tab = !!ev.target.closest && !!ev.target.closest('[role="tab"]');
+    for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) held.delete(a); else if (a.hasAttribute && scrolls(a, view)) held.add(a); }
+  };
   for (const type of HOLD) frame.addEventListener(type, take, { passive: true, capture: true });
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */

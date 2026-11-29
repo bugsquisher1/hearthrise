@@ -21,16 +21,16 @@
 // Every control is off while an intent is in flight; counts and gold change
 // only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
-import { shopOf, bagOf, rulesOf, goldOf, skillsOf, equipmentOf } from '../../session/item-sections.js';
+import { tradeLevelOf } from '../../session/trade-sections.js';
+import { shopOf, bagOf, rulesOf, goldOf, equipmentOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
-import { kindOf, sellPlan, lootSale, lootKept, spareSale, madeFromKit, sellQty, upgradeNeeds, upgradeWanted } from '../bag-model.js';
+import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds, upgradeWanted } from '../bag-model.js';
 import { isRareOnly } from '../hunt-ground-facts.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
-import { toolLossWords } from '../town-work.js';
 import { runIntent } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
@@ -58,13 +58,13 @@ const BUY_GROUPS = Object.freeze([
 const CROP_OF_SEED = new Map(Object.entries(CROPS).map(([id, c]) => [c.seed, id]));
 /* What a seed still needs before it can be planted ('Needs Farming 10 and plot tier 2 to plant'), or ''. The server
    refuses a plant short of either (hr_farm_plant: level_too_low, plot_tier_locked), so the row says it before the
-   purchase (coverage bot 2026-11-07: carrot and wheat seeds bought on tier 1 land). Both from the server: the hero's
-   Farming and the account's plot tier (farm_land); one it did not send counts as the lowest (CLAUDE.md §6, fail safe). */
+   purchase (coverage bot 2026-11-07: carrot and wheat seeds bought on tier 1 land). Both from the server: the company's
+   Farming (`trade_jobs.trades`, what hr_trade_level_of answers) and the account's plot tier (farm_land); one it did not send counts as the lowest (CLAUDE.md §6, fail safe). */
 function seedNeedWords(cs, item) {
   const crop = CROP_OF_SEED.get(item);
   if (!crop) return '';
-  const sk = /** @type {Record<string, { level: number }> | null} */ (skillsOf(cs)), field = farmFieldOf(cs);
-  const level = (CROPS[crop].req || 1) > (sk && sk.farming ? sk.farming.level : 1) ? CROPS[crop].req : 0;
+  const field = farmFieldOf(cs);
+  const level = (CROPS[crop].req || 1) > (tradeLevelOf(cs, 'farming') || 1) ? CROPS[crop].req : 0;
   const tier = requiredPlotLevel(crop) > (field ? field.plotLevel : 1) ? requiredPlotLevel(crop) : 0;
   return level && tier ? t('shop.seed_needs_both', { level, tier })
     : level ? t('shop.seed_needs_farming', { level }) : tier ? t('shop.seed_needs_tier', { tier }) : '';
@@ -170,7 +170,7 @@ function patchSell(root, st, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="sell" data-item="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
       const isLocked = locked.has(r.id);
-      text(li.querySelector('small'), '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : madeFromKit(r.id) ? ' · Kept by Sell spare gear' : ''));
+      text(li.querySelector('small'), '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : ''));
       const b = li.querySelector('button');
       /* One sale takes up to the server's limit of a stack: a bigger stack's button says how many, so its price adds up. */
       const take = sellQty(r.qty);
@@ -195,9 +195,7 @@ function patchSell(root, st, ctx) {
   if (sc.confirm) {
     const p = sc.confirm;
     text(cf.querySelector('.hw-confirm-q'), p.lines.length === 1 ? 'Sell ' + itemName(p.lines[0].item) + ' ×' + whole(p.lines[0].qty) + '?' : 'Sell ' + p.lines.length + ' stacks?');
-    /* Selling a tool away slows the skill: said before the press, as the sale's one warning. */
-    const slower = p.lines.map((l) => toolLossWords(st.cs, l.item, l.qty)).filter(Boolean).join(' ');
-    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', slower, p.more ? t('bag.confirm_remaining', { count: p.more }) : ''].filter(Boolean).join(' '));
+    text(cf.querySelector('.hw-confirm-note'), [p.spare ? '' : rareSaleWords(p.lines), p.kept.length ? p.kept.length + (p.kept.length === 1 ? ' locked stack is' : ' locked stacks are') + ' kept.' : '', p.more ? t('bag.confirm_remaining', { count: p.more }) : ''].filter(Boolean).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, 'Sell for ' + gold(p.total));
     prop(yes, 'disabled', sc.pending);

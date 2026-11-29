@@ -20,7 +20,8 @@
 //                         attribute (a resistance, a bane: the engine's readers, so a new unique needs no code)
 //   baneKindName(cls)     a bane's monster kind as the Bestiary names it
 //   equipSlotFor(id, eq)  the slot an item would go into
-//   riteOf / cookOf       the bench recipe that spends a whole stack (Burn all, Cook all)
+//   riteOf(id)            the Hearth fuel row that burns a whole stack (Burn all)
+//   cookOf(id)            the Cooking job that cooks a raw food (the bag's Cook: a link to its row in the Work window's Jobs list)
 //   namedFuelOf(id)       a named Hearth fuel's row (src/data/hearth.js): burnt alone, never sold in bulk
 //   upgradeNeeds(h, c)    what the House's next steps need, and what those are made from: Sell all loot keeps it
 //   isSpentMaterial(id)   does any recipe, House price or Tempering rung spend this?
@@ -33,13 +34,13 @@ import { ARTISAN_RECIPES } from '../data/recipes.js';
 import { NAMED_FUELS } from '../data/hearth.js';
 import { CHEST_OUTFITS } from '../data/chests.js';
 import { roleForWeapon, wornRoleKey, shootsItem } from '../data/hunt-roles.js';
-import { expandItemSlot, TREES, ROCKS, FISH_SPOTS, CROPS } from '../data/gathering.js';
+import { expandItemSlot, CROPS } from '../data/gathering.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { HELD_HOME_OFFERS, HELD_HOME_ROOMS, STORAGE_CHESTS } from '../data/homestead-tiers.js';
 import { START_INVENTORY, START_EQUIPMENT } from '../data/start-kit.js';
 import { TEMPER_KITS } from '../data/temper.js';
 import { imbuePartUses } from '../data/imbue-rules.js';
-import { recipeInputs } from '../core/artisan.js';
+import { jobRecipes } from '../core/trades.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -72,22 +73,26 @@ function dropSet() {
 }
 
 let INPUTS = null;
-/* Every item some recipe spends (bars, planks, blanks...), built once from the recipe rows. */
+/* The one bench row left is a Hearth fuel (09-crafting 4.17, the bridge): what it burns, and nothing made. */
+const FUEL_ROWS = (ARTISAN_RECIPES.inner_flame || []).filter((r) => r && r.input && !r.output);
+/* Every item some job or Hearth fuel spends (bars, planks, blanks...), built once from the job recipes (src/core/trades.js jobRecipes,
+   the rows hr_trade_job_start sells) and the fuel rows. */
 function inputSet() {
   if (INPUTS) return INPUTS;
   INPUTS = new Set();
-  for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r) for (const id of Object.keys(recipeInputs(r) || {})) INPUTS.add(id);
+  for (const r of FUEL_ROWS) INPUTS.add(r.input);
+  for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);
   return INPUTS;
 }
 
 let MADE = null;
-/* Every item a hero can make or gather (recipe outputs, gathering nodes, crops), built once. A monster may drop some too:
+/* Every item a hero can make or gather (a job's good, a crop), built once. A monster may drop some too:
    that does not make Copper Ore or a Timber Beam "loot" (panel 2026-11-01: Sell all loot sold beams the Manor asks for). */
 function madeSet() {
   if (MADE) return MADE;
   MADE = new Set();
-  for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r && r.output) MADE.add(r.output);
-  for (const nodes of [TREES, ROCKS, FISH_SPOTS, Object.values(CROPS)]) for (const n of nodes) if (n && n.prod) MADE.add(n.prod);
+  for (const j of jobRecipes()) MADE.add(j.face);
+  for (const n of Object.values(CROPS)) if (n && n.prod) MADE.add(n.prod);
   return MADE;
 }
 
@@ -95,11 +100,6 @@ function madeSet() {
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
 /** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
-/* A kit piece reforged at the bench into its own slot (Klappa's Club, style-gear.js): the kit holds one and nothing sells another, so a sale is the end of it. */
-const KIT_MADE = new Map();
-for (const rows of Object.values(ARTISAN_RECIPES)) for (const r of rows || []) if (r && ITEMS[r.output]) for (const id of Object.keys(recipeInputs(r) || {})) if (KIT.has(id) && ITEMS[id] && ITEMS[id].slot && ITEMS[id].slot === ITEMS[r.output].slot) KIT_MADE.set(r.output, id);
-/** The kit piece this one was made from, or null. */
-export const madeFromKit = (id) => KIT_MADE.get(id) || null;
 
 let HOME_SPENDS = null;
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
@@ -250,21 +250,17 @@ export const isSuperRare = (id) => CHEST_OUTFITS.some((o) => o.item === id);
 
 let COOKS = null;
 /**
- * The Cooking recipe that turns this one item into FOOD, or null: { skill:'cooking', recipe, input, need } (need = how many
- * go into one dish). From the recipe rows: a cooking row with exactly one input whose output the bag files as food,
- * not behind a recipe scroll. No id list, so a new raw meat or fish is cookable from the bag the day its row lands
- * (playtest 10-22: Raw Wolf Meat sold for 1 gp because nothing said it cooks). The lowest-level row wins.
+ * THE COOKING JOB that turns this one raw item into FOOD (09-crafting 4.17: no bench, a job cooks it), or null: the job recipe
+ * (src/core/trades.js jobRecipes: { id, trade, R, face, inputs }) whose inputs take it and whose good the bag files as food. From the
+ * job rows, so a new raw meat or fish is cookable from the bag the day its row lands (playtest 10-22: Raw Wolf Meat sold for 1 gp
+ * because nothing said it cooks). The lowest-Level job wins. The bag's Cook opens it in the Work window; the server quotes it there.
  */
 export function cookOf(id) {
   if (!COOKS) {
     COOKS = new Map();
-    for (const r of ARTISAN_RECIPES.cooking || []) {
-      if (!r || !r.output || r.gated || kindOf(r.output) !== 'food') continue;
-      const ins = Object.entries(recipeInputs(r));
-      if (ins.length !== 1) continue;
-      const [input, need] = ins[0];
-      const had = COOKS.get(input);
-      if (!had || (r.req || 1) < (had.recipe.req || 1)) COOKS.set(input, { skill: 'cooking', recipe: r, input, need: Math.max(1, Number(need) || 1) });
+    for (const j of jobRecipes()) {
+      if (j.trade !== 'cooking' || kindOf(j.face) !== 'food') continue;
+      for (const input of Object.keys(j.inputs)) { const had = COOKS.get(input); if (!had || j.R < had.R) COOKS.set(input, j); }
     }
   }
   return COOKS.get(id) || null;
@@ -318,7 +314,7 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).map((p
 
 /**
  * GEAR THE HERO HAS OUTGROWN, of any weight or weapon family: never what Equip upgrades would put on (`o.wanted`: upgradeWanted), an empty slot's
- * piece, a higher tier than the piece worn in that slot, the start kit or what the bench made from it, or a stack the player gave a plan to Keep or
+ * piece, a higher tier than the piece worn in that slot, the start kit, or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
  * bag (the server's inventory). `worn`: equipmentOf. Ids, in the bag's order. Pure.
@@ -327,7 +323,7 @@ export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !madeFromKit(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 

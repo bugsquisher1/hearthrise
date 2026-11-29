@@ -387,15 +387,16 @@ async function wordsFails(root, fill = false) {
   }
   const shortSilk = costLines({ gold: 1, items: [{ id: 'silk_thread', qty: 8 }] }, 9, [], []).lines.find((l) => l.key === 'silk_thread');
   if (!/Dropped by .* at Mill Cellar/.test(shortSilk.where)) out.push('the House\'s short Silk Thread names no source: ' + shortSilk.where);
-  const shortBeam = costLines({ gold: 1, items: [{ id: 'timber_beam', qty: 6 }] }, 9, [], []).lines.find((l) => l.key === 'timber_beam');
-  if (!/Made with Crafting \d+/.test(shortBeam.where) || /Treant/.test(shortBeam.where)) out.push('the House\'s short Timber Beam reads: ' + shortBeam.where);
+  /* a made good names the job that makes it and the trade Level that opens it (09-crafting 4.17), never a creature no ground spawns */
+  const shortPlank = costLines({ gold: 1, items: [{ id: 'oak_plank', qty: 6 }] }, 9, [], []).lines.find((l) => l.key === 'oak_plank');
+  if (!/^Made with Woodcrafting \d+$/.test(shortPlank.where)) out.push('the House\'s short Oak Plank reads: ' + shortPlank.where);
   /* The Drops list names materials, with the engine's own chance. */
   const thicket = F.materialsOf('meadowbrook_thicket');
   const wolfRow = thicket.find((x) => x.id === 'wolf_pelt');
   if (!wolfRow || !wolfRow.carriers.includes('Briarcoat Wolf') || !(wolfRow.chance > 0 && wolfRow.chance < 1)) out.push('the Thicket\'s Materials miss the Wolf Pelt: ' + JSON.stringify(thicket));
   if (thicket.some((x) => x.id === 'gray_dewclaw')) out.push('a pure sell item is called a material');
   /* (the Kobolds' Bone Chips: the Bat Wing turned Junk when its only recipes, the spellbook and Adept cloth, were cut, lane/d-drop-homes 2026-11-18) */
-  if (!F.materialsOf('millrace_sewer').some((x) => x.id === 'bone_chips') || !F.materialsOf('mill_cellar').some((x) => x.id === 'slime_gel')) out.push('Bone Chips or Slime Gel is on no ground\'s Materials');
+  if (!F.materialsOf('millrace_sewer').some((x) => x.id === 'bone_chips') || !F.materialsOf('mill_cellar').some((x) => x.id === 'silk_thread')) out.push('Bone Chips or Silk Thread is on no ground\'s Materials');
   if (F.bigPullLine('mill_cellar') !== '') out.push('a ground with no such creature says: ' + F.bigPullLine('mill_cellar'));
   return out;
 }

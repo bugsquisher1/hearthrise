@@ -1,0 +1,116 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/job-words.js — WHAT A JOB STOPS, AND WHAT STOPS A JOB, IN WORDS (docs/design/redesign/09-crafting.md 4.17).
+//
+// The server lets a hero at a job do nothing else (1073 hr_trade_job_busy: a hunt, a party's start and a fuel run are raised HRJ01), and
+// starts no job for a hero that hunts or works in town (hr_trade_job_start `busy`). Every press either refusal would meet is off BEFORE
+// it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
+//   jobBlock(cs)             why this hero can't go anywhere: its job, or ''
+//   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
+//   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
+//   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
+//   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
+// Pure: reads the sections and the rows; decides and sends nothing.
+// ════════════════════════════════════════════════════════════════════════
+import { openJobOf } from '../session/trade-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { nameOf, goldOf } from '../session/item-sections.js';
+import { fuelRunOf } from '../session/hearth-sections.js';
+import { partyMembershipOf } from '../session/party-sections.js';
+import { TRADES } from '../data/trades.js';
+import { DANGER_GROUNDS } from '../data/danger.js';
+import { GEAR_STEPS } from '../data/gear-steps.js';
+import { HUNT_INDEX } from '../data/hunts.js';
+import { whole, gold } from '../render/format.js';
+import { t } from '../render/player-text.js';
+import { itemName, itemNameFor } from './widgets/bits.js';
+import { wherePlaces } from './item-lore.js';
+import { busyWords } from './training-words.js';
+
+const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
+
+/** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
+export function jobBlock(cs) {
+  const job = openJobOf(cs);
+  return job ? t('work.block_job', { name: job.name }) : '';
+}
+
+/** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say). */
+export function partyJobBlock(cs, peers) {
+  const own = jobBlock(cs);
+  const mine = partyMembershipOf(cs);
+  if (own || !mine) return own;
+  for (const p of peers || []) {
+    const job = p !== cs ? openJobOf(p) : null;
+    const m = job ? partyMembershipOf(p) : null;
+    if (m && m.id === mine.id) return t('work.block_member', { who: nameOf(p) || t('away.your_hero'), name: job.name });
+  }
+  return '';
+}
+
+/** Why this hero can start no job now, or ''. */
+export function startJobBlock(cs) {
+  const h = huntOf(cs);
+  if (h && !h.ended) return busyWords(cs, t('work.block_hunt'));
+  if (fuelRunOf(cs)) return t('work.block_fuel');
+  const st = cs && typeof cs.read === 'function' ? cs.read('state') : null;
+  return st && typeof st.active_kind === 'string' && st.active_kind !== 'idle' ? t('work.block_busy') : '';
+}
+
+/* band -> the first ground a depth record opens it on: the Danger scale grounds of that band or deeper this build has, by band, then by Level */
+const BANDS = Object.entries(DANGER_GROUNDS).filter(([id]) => Object.hasOwn(HUNT_INDEX, id))
+  .map(([id, g]) => ({ name: HUNT_INDEX[id].name, band: Math.floor(g.gearLevel / GEAR_STEPS.tierSteps), level: HUNT_INDEX[id].band[0] }))
+  .sort((a, b) => a.band - b.band || a.level - b.level);
+function bandWords(band) {
+  const g = band === null || band === undefined ? null : BANDS.find((x) => x.band >= band);
+  return g ? t('work.job_band_at', { ground: g.name }) : t('work.job_band');
+}
+
+const needsWords = (trade, need, have) => (Number.isInteger(have) ? t('work.job_needs_have', { trade: tradeName(trade), level: whole(need), have: whole(have) })
+  : t('work.job_needs', { trade: tradeName(trade), level: whole(need) }));
+
+/**
+ * The first input a short row lacks, as the server's bag and Storage count it (`held`: heldOf, one read for every row), and the first place
+ * more comes from, a link: { head: 'Needs 1 Copper Ore, have 0', places: [...] }. Null for a row that is not short, or short of nothing seen here.
+ */
+export function shortOf(r, held) {
+  if (!r.quote || r.quote.ok || r.quote.error !== 'short_inputs') return null;
+  for (const [id, n] of Object.entries(r.inputs)) {
+    const have = held[id] || 0;
+    if (have < n) return { head: t('work.job_short_of', { need: whole(n), item: itemNameFor(id, n), have: whole(have) }), places: wherePlaces(id).slice(0, 1) };
+  }
+  return null;
+}
+
+/** Why a row is shut, in the server's own words and numbers ('' when its quote is open and the purse pays it). */
+export function shutWords(cs, r) {
+  const q = r.quote;
+  if (!q || q.ok) return '';
+  if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
+  if (q.error === 'band_locked') return bandWords(r.band);
+  if (q.error === 'short_inputs') return t('work.job_short');
+  if (q.error === 'work_cap') return t('work.job_day_used');
+  if (q.error === 'insufficient_gold' && q.fee !== null) return feeShort(cs, q.fee);
+  return t('work.job_shut');
+}
+
+/** A fee the purse does not hold: "Fee 113 gp · Need 77 gp more". */
+export function feeShort(cs, fee) {
+  const purse = goldOf(cs);
+  return purse !== null && fee > purse ? t('work.job_fee_short', { fee: gold(fee), short: gold(fee - purse) }) : t('work.job_fee', { fee: gold(fee) });
+}
+
+const DOING = Object.freeze({ hunt: 'work.block_hunt', artisan: 'work.block_fuel', trade_job: 'work.block_job_on' });
+
+/** A refused job press, or any press a job refused, as a label; null when the shared table says it. */
+export function jobRefusal(r, cs) {
+  if (!r) return null;
+  if (r.error === 'trade_job_open') return jobBlock(cs) || t('work.block_job_any');
+  if (r.verb === 'trade_job_end') return r.error === 'no_job' ? t('work.job_gone') : null;
+  if (r.verb !== 'trade_job') return null;
+  const b = r.body || {};
+  if (r.error === 'busy') return t(Object.hasOwn(DOING, b.doing) ? DOING[b.doing] : 'work.block_busy');
+  if (r.error === 'rung_locked' && Number.isInteger(b.need)) return needsWords(b.trade, b.need, b.level);
+  if (r.error === 'band_locked') return bandWords(b.band);
+  if (r.error === 'short_inputs' && typeof r.item === 'string') return t('work.job_short_item', { item: itemName(r.item) });
+  return null;
+}

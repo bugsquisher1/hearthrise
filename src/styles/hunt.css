@@ -742,7 +742,8 @@ label.st-line { cursor: pointer; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */
   .hb-medal-in { padding-bottom: 0; }
-  .hb-lv { font-size: var(--t-lead); }
+  /* Level 999 in Cinzel at --t-lead ran 1.5 px past the 72 px ring's disc (phone-touch PH-7, the shipped faces): one step down keeps three digits inside. */
+  .hb-lv { font-size: var(--t-body); }
   .hb-xp { font-size-adjust: var(--f-ui-aspect); }
   .hb-read { flex-direction: row; align-items: baseline; gap: 4px; line-height: 1.15; }
   .hb-read.is-hp, .hb-read.is-mana { align-items: baseline; justify-self: start; align-self: auto; }
@@ -907,6 +908,8 @@ label.st-line { cursor: pointer; }
   /* the plan shares that row: it is said only while the hunt runs, the other two only before and after */
   .ha-analyzer .ha-then { grid-area: 3 / 1 / 4 / -1; margin: 0; text-align: left; }
   .ha-scroll { grid-area: 4 / 1 / 5 / -1; align-self: stretch; }
+  /* One-line rows set on a number, not the face's own "normal": Alegreya's 18 px lines cost the 844x390 list a whole row (80 px, PH-26). */
+  .ha-analyzer :is(.ha-clocks, .ha-scroll) { line-height: round(var(--t-micro) * 1.1, 1px); }
   .ha-more { grid-area: 5 / 1 / 6 / -1; margin: 4px 0 0; }
   /* The session clock is the hunt bar's own; a premium hero keeps Next level in, on one line. */
   .ha-clocks > span:first-child { display: none; }

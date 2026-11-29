@@ -38,6 +38,7 @@
 
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
 import { createIntentLedger } from './intent-ledger.js';
+import { JOB_OPEN_CODE } from './refusal.js';
 
 export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
@@ -53,6 +54,7 @@ const WALL_CODE = 'hr_gm_walled';
 function raisedCode(body) {
   if (!body || typeof body !== 'object') return null;
   if (body.code === WALL_CODE) return 'gm_walled';
+  if (body.code === JOB_OPEN_CODE) return 'trade_job_open';
   return body.code === 'HR000' && typeof body.message === 'string' && /^[a-z_]{1,40}$/.test(body.message) ? body.message : null;
 }
 

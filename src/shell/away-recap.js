@@ -214,11 +214,11 @@ export function awayRecapOf(cs) {
 
 /** awayRecapOf against a given stamp `was` (the line keeps its own, `stamp`: the alert centre judges it again once the hunt the yard took
     over has been read, src/session/past-hunt.js, whether or not the residue has moved on since). Pure. */
-export function awayRecapFrom(cs, was) {
+export function awayRecapFrom(cs, was, lastJob = null) {
   /* A hero working in town when the player left: what the job did (./away-work.js). */
   if (isWorkStamp(was)) {
     const now = serverNowOf(cs);
-    return Number.isFinite(now) && now - was.at >= AWAY_MIN_MS && awayWorkSettled(cs, was, AWAY_MIN_MS) ? awayWorkLineOf(cs, was, awayWords) : null;
+    return Number.isFinite(now) && now - was.at >= AWAY_MIN_MS && awayWorkSettled(cs, was, AWAY_MIN_MS) ? awayWorkLineOf(cs, was, awayWords, lastJob) : null;
   }
   const h = huntOf(cs);
   const lv = levelOf(cs);

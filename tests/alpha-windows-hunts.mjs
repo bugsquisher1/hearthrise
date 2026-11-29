@@ -815,10 +815,10 @@ async function checks(overrides, shots, opts) {
         if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
           || offered.value !== 'wait' || !/^Waits in town \(no job to resume\)$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
-        s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: { kind: 'gather', id: 'copper_rock' }, now: null, last: null };
+        s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: { kind: 'artisan', id: 'fuel_bones' }, now: null, last: null };   // the one job a pointer still runs: a fuel run (09-crafting 4.17)
         await pushEnvelope(page, s);
         const picked = await afterOf();
-        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Go back to mining the Copper Rock'
+        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Go back to fueling the Great Hearth with Bones'
           || picked.note !== '122 gp/h, paid hourly in advance · up to 12 h · Out of gold: waits in town') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
         if (shots) { await page.evaluate((w) => document.querySelector(w + '.hw-after').scrollIntoView({ block: 'center' }), W); await page.waitForTimeout(150); await shot(page, 'alpha-1440x900-hunt-after'); }
         /* a change sends ONE ask: the choice and the skill, nothing else */

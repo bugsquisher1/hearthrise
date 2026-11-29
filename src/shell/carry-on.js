@@ -25,11 +25,13 @@ import { rows, text, cls, prop, attr, element } from '../render/paint.js';
 import { whole, gold } from '../render/format.js';
 import { t, hasText } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
-import { refusalWords, runIntent } from './intent-words.js';
+import { refusalWords, refusalText, runIntent } from './intent-words.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { carryOnPlan, carryOn, setCompanyLine } from '../session/carry-on-intents.js';
 import { companyPlanOf } from '../session/company-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
+import { nameOf } from '../session/item-sections.js';
 import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 
@@ -90,11 +92,19 @@ const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state 
 const STATE = new WeakMap();
 function stateOf(ctx) {
   let s = STATE.get(ctx);
-  if (!s) { s = { plan: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }; STATE.set(ctx, s); }
+  if (!s) { s = { plan: null, scope: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }; STATE.set(ctx, s); }
   return s;
 }
 /* Each hero's hunt as the envelope says it: a hunt that starts or ends changes what one press would do. */
-const keyOf = (ctx) => ctx.peers().map((p) => { const h = huntOf(p); return p.slot + ':' + (h ? h.sessionId + (h.ended ? '.' : '') : ''); }).join('|');
+const keyOf = (ctx) => ctx.peers().map((p) => { const h = huntOf(p), j = openJobOf(p); return p.slot + ':' + (h ? h.sessionId + (h.ended ? '.' : '') : '') + (j ? '@' + j.id : ''); }).join('|');
+/* A HERO AT A JOB STAYS AT IT (1073: the server raises HRJ01 for any start, and one hero's would refuse the whole press): the open heroes it
+   works are left out of the plan and the press, and said. Null: every hero. An account whose every hero works has nothing to carry on. */
+const workersOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []).filter((o) => openJobOf(o));
+function scopeFor(ctx) {
+  const busy = new Set(workersOf(ctx).map((o) => o.slot));
+  const owned = typeof ctx.account.lastRoster === 'function' ? (ctx.account.lastRoster() || []).filter((r) => r.exists).map((r) => r.slot) : [];
+  return busy.size ? (owned.length ? owned : ctx.account.characters().map((o) => o.slot)).filter((x) => !busy.has(x)) : null;
+}
 const pressFrom = (ctx) => ctx.character || ctx.peers()[0] || null;
 
 /* THE COMPANY'S PLAN LINES: each a pair of presses, the server's value pressed (companyPlanOf, the section), both off while one is out. */
@@ -127,7 +137,8 @@ export function patchCarry(el, ctx) {
     const d = c ? dangerOf(c) : null;
     return d ? d.risk : null;
   };
-  const list = plan ? carryLinesOf(plan, riskOf) : [];
+  const list = plan ? carryLinesOf(plan, riskOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
+    .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
   const shown = live || (!!s.msg && list.length > 0) || s.pending;
   prop(el, 'hidden', !shown);
@@ -161,12 +172,14 @@ export function patchCarry(el, ctx) {
 async function readPlan(ctx, refresh) {
   const s = stateOf(ctx), cs = pressFrom(ctx);
   if (!ctx.account || !cs || s.asking) return;
-  const key = s.key;
+  const key = s.key, scope = scopeFor(ctx);
+  if (scope && !scope.length) { s.plan = null; refresh(); return; }
   s.asking = true;
   let r;
-  try { r = await carryOnPlan(ctx.account, cs, null); } catch (e) { r = { ok: false }; }
+  try { r = await carryOnPlan(ctx.account, cs, scope); } catch (e) { r = { ok: false }; }
   s.asking = false;
   s.plan = r && r.ok ? r.plan : null;
+  s.scope = scope;
   /* a hero's hunt moved while this read was out: read once more for the newer key */
   if (s.key !== key && !s.pending) { readPlan(ctx, refresh); return; }
   refresh();
@@ -192,10 +205,10 @@ export async function pressCarry(ctx, refresh, dismissSlots) {
   s.pending = true; s.msg = ''; s.said = null;
   refresh();
   let r;
-  try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
+  try { r = await carryOn(ctx.account, cs, plan.gold, s.scope, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
   s.pending = false;
   /* a refusal says why (quote_changed / nothing_to_carry_on bring the server's plan as it stands now); an answer says who went */
-  s.msg = !(r && r.ok) ? refusalWords(r && r.error) : r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none');
+  s.msg = !(r && r.ok) ? refusalText(r, cs) : r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none');
   if (r && r.ok) {
     s.said = Object.assign(withWore(r.plan, r.wore), { wearOn: plan.wearOn });   // the line as it stood for this press
     dismissSlots(r.plan.heroes.filter((h) => h.state === 'went').map((h) => h.slot));

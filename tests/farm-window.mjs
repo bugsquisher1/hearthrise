@@ -63,6 +63,12 @@ import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED }
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
+/* WHAT THE SERVER SENDS SINCE THE BENCH CUT (1079-one-town-work-cut.sql): no hero holds an old trade's skill, and every farm gate reads the
+   COMPANY's Farming, `trade_jobs.trades.farming` (hr_trade_level_of). A window reading the hero's `skills.farming` stands at Level 1 here. */
+for (const k of ['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'crafting', 'smithing', 'runecrafting']) delete BASE_ENV.skills[k];
+const tradesAt = (farming) => ({ trades: Object.fromEntries(['mining', 'woodcutting', 'fishing', 'farming', 'cooking', 'smithing', 'woodcrafting', 'runecutting', 'artificing']
+  .map((k) => [k, { xp: 0, level: k === 'farming' ? farming : 1 }])), job: null });
+BASE_ENV.trade_jobs = tradesAt(1);
 const FARM = {
   farm_land: { cap: 3, plot_level: 1, upgrade: { level: 2, gold: 500, farming: 5 },
     plots: [{ i: 0, crop: 'turnip', ready: false, ready_in_s: 5400, waterable: true, regrows_left: null, by: 0, by_name: 'Alda', extra: false },
@@ -91,7 +97,7 @@ const REGROW = {
 const SOW = {
   farm_land: { cap: 4, plot_level: 2, upgrade: null,
     plots: [{ i: 1, crop: 'turnip', ready: false, ready_in_s: 7200, waterable: false, regrows_left: null, by: 0, by_name: 'Alda', extra: false }] },
-  skills: Object.assign(clone(BASE_ENV.skills), { farming: { xp: 9000, level: 10, frac: 0 } }),
+  trade_jobs: tradesAt(10),
   inventory: Object.assign(clone(BASE_ENV.inventory), { carrot_seed: 2, turnip_seed: 0 }),
 };
 /* The stub server's plant: a seed from the bag into the plot, or the server's refusal when none is left. */
@@ -105,7 +111,7 @@ function sowOn(body, s) {
 /* FW-10: Farming 10 on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers) */
 const SEEDLESS = {
   farm_land: { cap: 2, plot_level: 2, upgrade: null, plots: [] },
-  skills: Object.assign(clone(BASE_ENV.skills), { farming: { xp: 9000, level: 10, frac: 0 } }),
+  trade_jobs: tradesAt(10),
   inventory: Object.assign(clone(BASE_ENV.inventory), { turnip_seed: 4 }),
   shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat([
     { offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) }),
@@ -457,6 +463,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 const MUTANTS = [
   ['Harvest opens on the client clock, not the server', 'src/shell/windows/farm.js', "cls(harvest, 'is-on', !!p && p.ready);", "cls(harvest, 'is-on', !!p);"],
   ['Harvest leaves the plot empty', 'src/shell/windows/farm.js', "harvestPlot(ctx.account, cs, plot, action === 'harvest')", "harvestPlot(ctx.account, cs, plot, false)"],
+  ['the Farm reads the hero\'s old Farming skill (1079 deletes it)', 'src/shell/windows/farm.js', "    farming: tradeLevelOf(cs, 'farming'),", "    farming: cs.read('skills').farming ? cs.read('skills').farming.level : 1,"],
   ['the picker ignores the Farming level', 'src/shell/windows/farm.js', "st.farming < c.req ? t('farm.why_farming', { level: c.req })", "false ? t('farm.why_farming', { level: c.req })"],
   ['the reader invents room', 'src/session/farm-sections.js', 'cap: Math.min(cap, MAX_PLOTS)', 'cap: Math.max(cap, 4)'],
   ['the reader invents a field', 'src/session/farm-sections.js', "  const raw = read(cs, 'farm_land');\n", "  const raw = read(cs, 'farm_land') || { cap: 2, plot_level: 1, plots: [] };\n"],

@@ -185,20 +185,11 @@ function contract(R, cs, body, tl) {
   // where a town skill's inputs come from (2027-01-24-skills-from-storage.sql): the bag, then the account's Storage
   need('skill_inputs', R.IS.drawsOnStorage(cs) === true && typeof R.IS.heldOf(cs) === 'object',
     'drawsOnStorage reads ' + JSON.stringify(body.skill_inputs) + ' (want {from: ["bag", "storage"]})');
-  // the work bench tax (2027-02-19-bench-tax.sql): what a public bench takes, the words before Start
-  // This hero is hunting: the section sends no rooms and no fees to a hunter (settle cost), only the carry; a town hero's rooms: tests/bench-tax.mjs T-HOUSE.
-  need('bench_tax', R.BT.benchTaxOf(cs) !== null && Number.isInteger(body.bench_tax && body.bench_tax.carry_mg) && R.BT.benchTaxOf(cs).carry === body.bench_tax.carry_mg,
-    'benchTaxOf reads ' + JSON.stringify(body.bench_tax).slice(0, 160));
-  // the hero's work day and the company's trades (1059-company-trades.sql): the Work window's two lines
-  const wd = R.BT.workDayOf(cs);
-  need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs && wd.trades.includes('mining'),
+  // (the bench tax, the bench run and the learned recipes have no client reader since the bench cut, 09-crafting 4.17, lane/bench-cut-client)
+  // the hero's work day (1059-company-trades.sql): the Work window's line
+  const wd = R.TJ.workDayOf(cs);
+  need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs,
     'workDayOf yields ' + JSON.stringify(wd) + ' from ' + JSON.stringify(body.work_day).slice(0, 200));
-  // the recipes this hero has learned from a pattern (2026-09-14-recipe-learn.sql hr_recipes_of; src/data/patterns.js): the gated bench reads
-  // it, so a hero that read none is an EMPTY object (closed), never a missing key (null, read as closed too, but no longer the server's word)
-  const learned = R.BT.learnedRecipesOf(cs);
-  need('unlocked_recipes', !!learned && !!body.unlocked_recipes && typeof body.unlocked_recipes === 'object' && !Array.isArray(body.unlocked_recipes)
-    && JSON.stringify(learned) === JSON.stringify(body.unlocked_recipes),
-    'learnedRecipesOf reads ' + JSON.stringify(learned) + ' from ' + JSON.stringify(body.unlocked_recipes));
   // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run
   const tr = R.TR.trainingOf(cs);
   need('training', !!tr && tr.skills.length === 4 && tr.maxHours > 0 && tr.run === null && tr.quotes.length === 4
@@ -335,11 +326,11 @@ function contract(R, cs, body, tl) {
     'huntBlockOf yields ' + JSON.stringify(tb) + ' from ' + JSON.stringify(body.time_blocks));
   /* The Game Master's section (2027-03-13-gm-tools.sql): the key stands on every envelope, and a real hero reads false. */
   need('gm', 'gm' in body && body.gm === null && R.CS.gmOf(cs) === false, 'gmOf yields ' + JSON.stringify(R.CS.gmOf(cs)) + ' from ' + JSON.stringify(body.gm));
-  /* The server switches on for this account (2027-03-21-feature-switches.sql): a list of ids, read by featureOn (the bench's dark jobs,
-     src/session/jewelry-sections.js jobShown). The chain as applied holds jewel_guarantees off, so no hero reads it on. */
+  /* The server switches on for this account (2027-03-21-feature-switches.sql): a list of ids. The client reads none since the bench cut took
+     the one use a switch hid (an item's guarantee line); the chain as applied holds jewel_guarantees off, so no hero is sent it on. */
   const sw = body.features;
-  need('features', Array.isArray(sw) && sw.length > 0 && sw.every((x) => typeof x === 'string' && R.CS.featureOn(cs, x)) && !R.CS.featureOn(cs, 'jewel_guarantees'),
-    'featureOn reads ' + JSON.stringify((Array.isArray(sw) ? sw : []).map((x) => [x, R.CS.featureOn(cs, x)])) + ' from ' + JSON.stringify(sw));
+  need('features', Array.isArray(sw) && sw.length > 0 && sw.every((x) => typeof x === 'string') && !sw.includes('jewel_guarantees'),
+    'the features section is ' + JSON.stringify(sw));
   /* the Characters window's Rename (2026-12-04-hero-rename.sql): what a new name costs this hero now */
   const rn = R.IS.renameOf(cs);
   need('rename', !!rn && isNum(rn.price) && rn.price > 0 && isNum(rn.level) && typeof rn.available === 'boolean',
@@ -409,13 +400,13 @@ function contract(R, cs, body, tl) {
   need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
     'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
   /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
-     trades, each the server's own XP and Level, and a hunter reads no job and no result; tests/trade-jobs.mjs reads a job through the same
-     reader (TJ-BOTH) */
+     trades, each the server's own XP and Level, and a hunter reads no job. Its quotes, last job and stock are hr_trade_job_quotes' (jobsContract). */
   const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
-  need('trade_jobs', !!jobsSec && jobsSec.job === null && (jobsSec.last ?? null) === null && Object.keys(jobsSec.trades).length >= 9
+  need('trade_jobs', !!jobsSec && jobsSec.job === null && Object.keys(jobsSec.trades).length >= 9
     && JSON.stringify(Object.keys(jobsSec.trades).sort()) === JSON.stringify(Object.keys(jobsRaw).sort())
-    && Object.entries(jobsSec.trades).every(([k, t]) => t.level >= 1 && t.level === jobsRaw[k].level && t.xp === jobsRaw[k].xp),
-    'tradeJobsOf yields ' + String(JSON.stringify(jobsSec && { trades: jobsSec.trades, job: jobsSec.job, last: jobsSec.last })).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
+    && Object.entries(jobsSec.trades).every(([k, t]) => t.level >= 1 && t.level === jobsRaw[k].level && t.xp === jobsRaw[k].xp)
+    && R.TJ.tradeLevelOf(cs, 'farming') === jobsRaw.farming.level && !('recipes' in body.trade_jobs),
+    'tradeJobsOf yields ' + String(JSON.stringify(jobsSec)).slice(0, 300) + ' from ' + String(JSON.stringify(body.trade_jobs)).slice(0, 300));
   return out;
 }
 
@@ -450,8 +441,8 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'party', 'party_people', 'stamina', 'premium', 'account', 'inventory', 'equipment', 'skills', 'state', 'bank', 'buffs', 'hero_slots',
   'name', 'bag_rules', 'shop', 'hunt_presets', 'role', 'party_invites', 'party_notices', 'time_blocks', 'blessings',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
-  'skill_inputs', 'bench_tax', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
-  'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'unlocked_recipes', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
+  'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
+  'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
@@ -509,8 +500,7 @@ async function readers(root) {
     HS: await import(u('src/session/hunt-sections.js')), IS: await import(u('src/session/item-sections.js')),
     PS: await import(u('src/session/party-sections.js')), ACC: await import(u('src/session/account-session.js')),
     CS: await import(u('src/session/character-sections.js')), FS: await import(u('src/session/farm-sections.js')), FT: await import(u('src/session/farm-tend.js')), HO: await import(u('src/session/home-sections.js')),
-    TS: await import(u('src/session/tally-sections.js')), BT: await import(u('src/session/bench-sections.js')),
-    JW: await import(u('src/session/jewelry-sections.js')), LE: await import(u('src/session/live-event-sections.js')),
+    TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), LE: await import(u('src/session/live-event-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
     HA: await import(u('src/session/hunt-after-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
@@ -519,7 +509,7 @@ async function readers(root) {
     TL: await import(u('src/session/talent-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
-    TJ: await import(u('src/session/trade-sections.js')),
+    TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),
     GT: await import(u('src/session/gate-sections.js')), BC: await import(u('src/data/boss-calls.js')),
     CFG: await import(u('src/session/config.js')), CSN: await import(u('src/session/character-session.js')),
@@ -599,6 +589,8 @@ async function check(db, M, H, R, SH) {
     /* Across the run, some pose holds a monster, named by kind, read by huntOf as a monster. */
     const mons = poses.flatMap((hs) => { const u = R.HS.huntOf({ read: (k) => (k === 'hunt' ? hs : undefined) }); return u ? Array.from(u.units.values()).filter((x) => x.side === 'monster') : []; });
     if (!mons.length || !mons.every((x) => x.kind && R.M.MONSTERS[x.kind])) problems.push({ sec: 'hunt', msg: 'no pose over six minutes shows a monster huntOf can name: ' + JSON.stringify(mons.slice(0, 3)) });
+    /* last, in the same transaction: a mutant's body is in it */
+    problems.push(...await jobsContract(db, M, R, H));
     for (const k of Object.keys(PENDING)) if (body[k] !== undefined) problems.push({ sec: 'PENDING', msg: k + ' is now projected by the server: move it to CONTRACT' });
   });
   const reads = clientReadKeys(H.ROOT);
@@ -607,6 +599,50 @@ async function check(db, M, H, R, SH) {
   }
   if (reads.size < 10) problems.push({ sec: 'COVERAGE', msg: 'only ' + reads.size + ' reader keys were found in src/ — the scan is blind' });
   return problems;
+}
+
+/* THE JOBS LIST AND A JOB, READ BY THE CLIENT'S OWN READERS (1073 section 4b, 1079 lights it): a hero in town asks hr_trade_job_quotes and the
+   rows job-quotes.js draws are the server's, refusal and all; it starts the list's own quote, the next envelope's job is the one openJobOf reads;
+   the sweep collects it and the next read's last job is its result. */
+async function jobsContract(db, M, R, H) {
+  const out = [];
+  const need = (cond, msg) => { if (!cond) out.push({ sec: 'trade_jobs', msg }); };
+  const uid = H.UIDS[3];
+  if (!(await H.one(db, "select to_regprocedure('public.hr_trade_job_quotes(integer)') is not null"))) return [{ sec: 'trade_jobs', msg: 'the chain has no hr_trade_job_quotes: the Jobs list reads nothing' }];
+  await H.character(db, M, uid, { inv: { shrimp: 30 } });
+  const as = async (q, p) => { await db.query('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]); return H.one(db, q, p || []); };
+  await as("select public.hr_character_name_set(0, 'Jobber', gen_random_uuid())");
+  const calls = [];
+  const server = { rpc: async (name, args) => { calls.push(name); const k = Object.keys(args);
+    const r = await as('select public.' + name + '(' + k.map((x, i) => x + ' => $' + (i + 1)).join(', ') + ')', k.map((x) => args[x])); return { ok: true, status: 200, body: r }; } };
+  let clock = 1e6;
+  const cs = new R.CSN.CharacterSession({ slot: 0, uid, server, now: () => (clock += 6000) });
+  const take = async () => cs._take(await as('select public.hr_load(0)'), 'load');
+  const read = async () => { R.JQ.askJobQuotes({ server }, cs, true); for (let i = 0; i < 40; i++) await new Promise((ok) => setTimeout(ok, 5)); return R.JQ.jobListOf(cs); };
+  if (!(await take())) { need(false, 'the client refused the town hero: ' + cs.lastVerdict); return out; }
+  const raw = await as('select public.hr_trade_job_quotes(0)');
+  const list = await read();
+  need(raw && raw.ok === true && raw.recipes.length >= 100, 'hr_trade_job_quotes answered ' + JSON.stringify(raw).slice(0, 200));
+  need(!list.loading && !list.off && list.rows.length === raw.recipes.length, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
+  const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || (!x.inputs || typeof x.inputs !== 'object' || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs).sort()))
+    || !r.quote || r.quote.ok !== x.quote.ok || (x.quote.ok ? r.quote.count !== x.quote.count || r.quote.fee !== x.quote.fee || !(r.quote.lenMs > 0) : r.quote.error !== x.quote.error); });
+  need(!bad.length, bad.length + ' rows are not the server\'s, first ' + JSON.stringify([bad[0], bad[0] && raw.recipes.find((y) => y.id === bad[0].id)]).slice(0, 400));
+  const kinds = new Set(list.rows.filter((r) => r.quote && !r.quote.ok).map((r) => r.quote.error));
+  need(list.rows.some((r) => r.quote.ok) && ['rung_locked', 'band_locked', 'short_inputs'].every((k) => kinds.has(k)), 'the list holds no open job, or not every way one is shut: ' + [...kinds].join());
+  const meal = list.rows.find((r) => r.id === 'meal_b0');
+  need(meal && meal.quote.ok && meal.quote.fee > 0, 'Cook Shrimp reads ' + JSON.stringify(meal));
+  if (out.length) return out;
+  const went = await R.TI.startTradeJob({ server }, cs, meal.id, meal.quote.count, meal.quote.fee);
+  const job = R.TJ.openJobOf(cs);
+  need(went.ok && job && job.recipe === 'meal_b0' && job.count === meal.quote.count && job.fee === meal.quote.fee && job.endsAt > job.startedAt && typeof job.name === 'string', 'a started job reads ' + JSON.stringify([went.ok, went.error, job]));
+  if (!job) return out;
+  await db.query("update public.trade_jobs set started_at = started_at - interval '9 hours', ends_at = now() - interval '1 second' where user_id = $1", [uid]);
+  await as('select public.hr_trade_jobs_sweep(10, $1::uuid)', [uid]);
+  await take();
+  need(R.TJ.openJobOf(cs) === null, 'the swept job still reads open');
+  const after = R.JQ.askLastJob({ server }, cs, job.id) || (await read()).last;
+  need(after && after.id === job.id && after.trade === 'cooking' && after.face === 'cooked_shrimp' && after.plain + after.fine + after.master > 0 && after.xp > 0, 'the last job reads ' + JSON.stringify(after));
+  return out;
 }
 
 /* Each mutant renames ONE server field; the named section must go red. */
@@ -665,13 +701,15 @@ const DB_MUTANTS = [
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
-  ['bench_tax', 'public.hr_bench_tax_view(uuid,integer)', "'carry_mg', v_st.carry,", "'carry', v_st.carry,"],
   /* lane/r12-company-trades: the Work window's work-day line reads cap_ms and left_ms (src/session/bench-sections.js workDayOf) */
+  ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
+  ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'ends_at', v_end,", "'end_at', v_end,"],
+  ['trade_jobs', 'public.hr_trade_quotes_of(uuid,integer,text)', "'inputs', r.inputs, 'quote',", "'input', r.inputs, 'quote',"],
+  ['trade_jobs', 'public.hr_trade_job_quotes(integer)', "'last', (select jsonb_build_object(", "'newest', (select jsonb_build_object("],
   ['work_day', 'public.hr_work_day_view(uuid,integer)', "'left_ms', greatest(0, v_cap - v_t),", "'left', greatest(0, v_cap - v_t),"],
   /* lane/gold-per-hour: the Hunts window's gold line reads grounds (src/session/gold-estimate-sections.js goldEstimateOf) */
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('level', v_lv, 'grounds', v_out)", "jsonb_build_object('level', v_lv, 'ground', v_out)"],
   /* lane/d-rivets-learn: a gated bench opens off this key (src/session/bench-sections.js learnedRecipesOf) */
-  ['unlocked_recipes', 'public.hr_state_of(uuid,integer)', "'unlocked_recipes', public.hr_recipes_of(p_user, v_st.slot),", "'unlockedRecipes', public.hr_recipes_of(p_user, v_st.slot),"],
   ['hallmark', 'public.hr_hallmark_view(uuid,integer)', "'per_day', v_limit);", "'perday', v_limit);"],
   ['features', 'public.hr_features_view(uuid,integer)', 'jsonb_agg(f.switch_id order by f.switch_id)', "jsonb_agg(jsonb_build_object('id', f.switch_id) order by f.switch_id)"],
   /* lane/c-level-from-server: the client reads the Level from the server's block and nowhere else, so each of its fields is contract */

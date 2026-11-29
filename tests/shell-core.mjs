@@ -983,7 +983,7 @@ async function runTests(mods) {
     eq(CS.sanitizeResidueField('coach', { backAt: 5 }), {}, 'never without its return');
     eq(CS.sanitizeResidueField('coach', { back: 's-1', backAt: -1 }), { back: 's-1' }, 'and bounded');
   });
-  t('R3b the away line for a hero working in town: what the job did, from two server answers', () => {
+  t('R3b the away line for a hero fueling the Great Hearth: what the run burned, from two server answers (09-crafting 4.17: no bench, no node)', () => {
     const T0 = 1_800_000_000_000, H8 = 8 * 3600 * 1000, MIN = 60 * 1000;
     const iso = (ms) => new Date(ms).toISOString();
     const hero = (now, state, skills, inventory, stamp, hunt = null) => ({
@@ -992,46 +992,47 @@ async function runTests(mods) {
       serverNow: () => now,
       read: (k) => ({ name: 'Tess', state, skills, inventory, hunt })[k],
     });
-    /* `sl` is the skill level the server said with `sx`; the XP is what this build's curve calls Mining 30, so a level worked
-       out in the browser says "Mining 30 to 47" (lane/c-level-from-server) */
-    const rock = { s: 'town:gather:copper_rock', at: T0, sx: XP.skillXpForLevel('mining', 30), sl: 26, n: 10 };
-    const mining = (accrued) => ({ active_kind: 'gather', active_id: 'copper_rock', active_since: iso(T0 - H8), accrued_to: iso(accrued) });
-    const paid = { mining: { xp: XP.skillXpForLevel('mining', 47), level: 47 } };
+    /* `sl` is the skill level the server said with `sx`; the XP is what this build's curve calls Inner Flame 30, so a level worked
+       out in the browser says "Inner Flame 30 to 47" (lane/c-level-from-server) */
+    const run = { s: 'town:artisan:fuel_bones', at: T0, sx: XP.skillXpForLevel('inner_flame', 30), sl: 26, n: 4313 };
+    const fueling = (accrued) => ({ active_kind: 'artisan', active_id: 'fuel_bones', active_since: iso(T0 - H8), accrued_to: iso(accrued) });
+    const paid = { inner_flame: { xp: XP.skillXpForLevel('inner_flame', 47), level: 47 } };
     /* a hero who has never hunted: no hunt section at all */
-    const back = AR.awayRecapOf(hero(T0 + H8, mining(T0 + H8), paid, { copper_ore: 4313 }, rock));
-    /* STILL RUNNING SAYS HOW IT ENDS, AND ITS PRESS STOPS OR CHANGES IT (retention dive 2026-11-20: 6,001 Copper Ore for a 20-ore errand, "Still mining" and no way back) */
-    ok(back && back.text === 'Away 8 h 0 min · Tess mined the Copper Rock · +4,303 Copper Ore, Mining 26 to 47 · Still mining · Runs until stopped (Gathering and crafting)', 'the gathering line: ' + JSON.stringify(back && back.text));
-    ok(back && back.action === 'work' && back.button === 'Stop or change it' && back.session === null && back.id === 'away:town:gather:copper_rock:' + T0, 'it opens Gathering and crafting and is shown once: ' + JSON.stringify(back));
+    const back = AR.awayRecapOf(hero(T0 + H8, fueling(T0 + H8), paid, { bones: 10 }, run));
+    ok(back && back.text === 'Away 8 h 0 min · Tess fed the Great Hearth with Bones · 4,303 burned, Inner Flame 26 to 47 · Runs until out of materials', 'the fuel line: ' + JSON.stringify(back && back.text));
+    ok(back && back.action === 'work' && back.button === 'Stop or change it' && back.session === null && back.id === 'away:town:artisan:fuel_bones:' + T0, 'it opens the Work window and is shown once: ' + JSON.stringify(back));
     /* the first read back is from before the sign-in's settle: the line waits for the numbers */
-    const unpaid = hero(T0 + H8, mining(T0), { mining: { xp: rock.sx, level: 26 } }, { copper_ore: 10 }, rock);
+    const unpaid = hero(T0 + H8, fueling(T0), { inner_flame: { xp: run.sx, level: 26 } }, { bones: 4313 }, run);
     ok(AR.awayRecapOf(unpaid) === null && AR.awaySettled(unpaid) === false, 'nothing is judged before the settle that pays it');
     ok(AR.stampAway(unpaid) === false, 'and the stamp is not renewed over the numbers it must compare with');
-    ok(AR.awaySettled(hero(T0 + 5 * MIN, mining(T0), {}, {}, rock)) === true, 'a look under ten minutes is no absence: nothing is waited for');
-    const ended = hero(T0 + H8, mining(T0 + H8), paid, { copper_ore: 4313 }, rock, { session_id: 's-old', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left', ended_at: iso(T0 - MIN) }, hero: {}, pose: { units: [] } });
-    ok(/mined the Copper Rock/.test((AR.awayRecapOf(ended) || {}).text || '') && !/hunt/i.test(AR.awayRecapOf(ended).text), 'the job, never the hunt that ended before it: ' + JSON.stringify(AR.awayRecapOf(ended)));
-    /* a bench that ran out: what it made, the level, when and why it stopped */
-    const saw = { s: 'town:artisan:saw_normal', at: T0, sx: XP.skillXpForLevel('crafting', 10), sl: 10, n: 0 };
+    ok(AR.awaySettled(hero(T0 + 5 * MIN, fueling(T0), {}, {}, run)) === true, 'a look under ten minutes is no absence: nothing is waited for');
+    const ended = hero(T0 + H8, fueling(T0 + H8), paid, { bones: 10 }, run, { session_id: 's-old', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left', ended_at: iso(T0 - MIN) }, hero: {}, pose: { units: [] } });
+    ok(/fed the Great Hearth/.test((AR.awayRecapOf(ended) || {}).text || '') && !/hunt/i.test(AR.awayRecapOf(ended).text), 'the run, never the hunt that ended before it: ' + JSON.stringify(AR.awayRecapOf(ended)));
+    /* a run that burned out: what it burned, the level, when and why it stopped */
     const idle = { active_kind: 'idle', active_id: null, accrued_to: iso(T0 + 50 * MIN) };
-    const benched = AR.awayRecapOf(hero(T0 + 50 * MIN, idle, { crafting: { xp: XP.skillXpForLevel('crafting', 29), level: 29 } }, { normal_plank: 392 }, saw));
-    ok(benched && /^Away 50 min · Tess made Normal Plank · \+392 Normal Plank, Crafting 10 to 29 · Stopped about \d+ min in, out of Normal Log$/.test(benched.text), 'the bench line: ' + JSON.stringify(benched && benched.text));
+    const out = { s: 'town:artisan:fuel_bones', at: T0, sx: XP.skillXpForLevel('inner_flame', 10), sl: 10, n: 392 };
+    const burned = AR.awayRecapOf(hero(T0 + 50 * MIN, idle, { inner_flame: { xp: XP.skillXpForLevel('inner_flame', 29), level: 29 } }, {}, out));
+    ok(burned && /^Away 50 min · Tess fed the Great Hearth with Bones · 392 burned, Inner Flame 10 to 29 · Stopped( about \d+ min in)?, out of Bones$/.test(burned.text), 'the burned-out line: ' + JSON.stringify(burned && burned.text));
     /* nothing came of it: no line */
-    ok(AR.awayRecapOf(hero(T0 + H8, idle, { crafting: { xp: saw.sx, level: 10 } }, {}, saw)) === null, 'a job that made nothing raises no line');
+    ok(AR.awayRecapOf(hero(T0 + H8, idle, { inner_flame: { xp: out.sx, level: 10 } }, { bones: 392 }, out)) === null, 'a run that burned nothing raises no line');
     /* the stamp: at the server's watermark, with the server's skill and bag */
-    const going = hero(T0 + 11 * MIN, mining(T0 + 11 * MIN), paid, { copper_ore: 50 }, rock);
-    ok(AR.stampAway(going) === true && going.writes[0][1].s === rock.s && going.writes[0][1].at === T0 + 11 * MIN && going.writes[0][1].sx === paid.mining.xp && going.writes[0][1].sl === 47 && going.writes[0][1].n === 50, 'a job is stamped as of its watermark, with the server\'s skill level: ' + JSON.stringify(going.writes));
+    const going = hero(T0 + 11 * MIN, fueling(T0 + 11 * MIN), paid, { bones: 50 }, run);
+    ok(AR.stampAway(going) === true && going.writes[0][1].s === run.s && going.writes[0][1].at === T0 + 11 * MIN && going.writes[0][1].sx === paid.inner_flame.xp && going.writes[0][1].sl === 47 && going.writes[0][1].n === 50, 'a run is stamped as of its watermark, with the server\'s skill level: ' + JSON.stringify(going.writes));
     /* a stamp from a build that kept no level says the XP gained, never a level worked out from the stamped XP */
-    const oldRock = AR.awayRecapOf(hero(T0 + H8, mining(T0 + H8), paid, { copper_ore: 4313 }, { s: rock.s, at: T0, sx: rock.sx, n: 10 }));
-    ok(oldRock && !/Mining \d+ to \d+/.test(oldRock.text) && /Mining XP/.test(oldRock.text), 'a job stamp with no level names none: ' + JSON.stringify(oldRock && oldRock.text));
-    const young = hero(T0 + 9 * MIN, mining(T0 + 9 * MIN), paid, { copper_ore: 50 }, rock);
+    const oldRun = AR.awayRecapOf(hero(T0 + H8, fueling(T0 + H8), paid, { bones: 10 }, { s: run.s, at: T0, sx: run.sx, n: 4313 }));
+    ok(oldRun && !/Inner Flame \d+ to \d+/.test(oldRun.text) && /Inner Flame XP/.test(oldRun.text), 'a run stamp with no level names none: ' + JSON.stringify(oldRun && oldRun.text));
+    const young = hero(T0 + 9 * MIN, fueling(T0 + 9 * MIN), paid, { bones: 50 }, run);
     ok(AR.stampAway(young) === false, 'and renewed no oftener than a hunt');
-    const stopped = hero(T0 + 3 * MIN, idle, paid, { copper_ore: 50 }, rock);
-    ok(AR.stampAway(stopped) === true && stopped.writes[0][1].s === 'idle', 'a job stopped in view leaves nothing for the next return: ' + JSON.stringify(stopped.writes));
-    /* the card: "Still mining" goes when the record says otherwise; a stopped job's line is history */
-    ok(AR.awayLineNow(hero(T0 + H8, mining(T0 + H8), paid, {}, rock), back) === back.text, 'a job still running keeps its card');
-    ok(AR.awayLineNow(hero(T0 + H8, idle, paid, {}, rock), back) === null, 'stopped since: the card goes');
-    ok(typeof AR.awayLineNow(hero(T0 + 50 * MIN, idle, {}, {}, saw), benched) === 'string', 'a card about a job that stopped while away stays');
-    eq(CS.sanitizeResidueField('awaySeen', { s: 'town:gather:copper_rock', at: 5, sx: 9, sl: 3, n: 1, extra: 1 }), { s: 'town:gather:copper_rock', at: 5, sx: 9, sl: 3, n: 1 }, 'a job\'s stamp survives the residue');
-    eq(CS.sanitizeResidueField('awaySeen', { s: 'town:gather:x', at: 5, sx: -1, n: 1.5 }), { s: 'town:gather:x', at: 5 }, 'and is bounded');
+    const stopped = hero(T0 + 3 * MIN, idle, paid, { bones: 50 }, run);
+    ok(AR.stampAway(stopped) === true && stopped.writes[0][1].s === 'idle', 'a run stopped in view leaves nothing for the next return: ' + JSON.stringify(stopped.writes));
+    /* the card: a run still burning goes when the record says otherwise; a stopped run's line is history */
+    ok(AR.awayLineNow(hero(T0 + H8, fueling(T0 + H8), paid, {}, run), back) === back.text, 'a run still burning keeps its card');
+    ok(AR.awayLineNow(hero(T0 + H8, idle, paid, {}, run), back) === null, 'stopped since: the card goes');
+    ok(typeof AR.awayLineNow(hero(T0 + 50 * MIN, idle, {}, {}, out), burned) === 'string', 'a card about a run that stopped while away stays');
+    /* a gathering stamp from before the cut is no town work any more: no line */
+    ok(AR.awayRecapOf(hero(T0 + H8, idle, paid, { copper_ore: 4313 }, { s: 'town:gather:copper_rock', at: T0, sx: 1, sl: 1, n: 10 })) === null, 'a gathering stamp raised a line after the bench cut');
+    eq(CS.sanitizeResidueField('awaySeen', { s: 'town:artisan:fuel_bones', at: 5, sx: 9, sl: 3, n: 1, extra: 1 }), { s: 'town:artisan:fuel_bones', at: 5, sx: 9, sl: 3, n: 1 }, 'a run\'s stamp survives the residue');
+    eq(CS.sanitizeResidueField('awaySeen', { s: 'town:artisan:x', at: 5, sx: -1, n: 1.5 }), { s: 'town:artisan:x', at: 5 }, 'and is bounded');
   });
 
   /* THE HOOK, COUNTED (designer 2026-11-10: the funnel's three missing steps), sent from the alert centre, which sees the page go and the line come up */
@@ -1117,7 +1118,7 @@ async function runTests(mods) {
   const iso = (ms) => new Date(ms).toISOString();
   const END = T0 + 3 * H + 14 * MIN;                                   // the hunt ran 3 h 14 min on the server
   const idleSince = (ms) => ({ active_kind: 'idle', active_id: null, active_since: iso(ms) });
-  const mining = (ms) => ({ active_kind: 'gather', active_id: 'copper_rock', active_since: iso(ms) });
+  const mining = (ms) => ({ active_kind: 'artisan', active_id: 'fuel_bones', active_since: iso(ms) });   // a fuel run (09 4.17: no gathering node is town work)
   const wrenna = (now, state, reason = 'stamina', o = {}) => Object.assign({
     slot: 0, writes: [], record: { residue: { awaySeen: { s: 's-1', at: T0, xp: XP.charXpForLevel(10), lv: 10, gold: 0, kills: 0 } } },
     setResidue(f, v) { this.writes.push([f, v]); return true; },
@@ -1130,7 +1131,7 @@ async function runTests(mods) {
   }, o);
   const NOW = T0 + 9 * H;                                              // the player reopens 9 h after leaving: 5 h 46 min idle
   /* out of stamina, the next line names what uses none and this hero has open (R3n; Wrenna's record sends no yard rate and no field) */
-  const STAMINA_NEXT = 'While stamina refills: gather or craft';
+  const STAMINA_NEXT = 'While stamina refills: work a job';
   t('R3c the browser closed: the away card says the hero waited in town, and the one thing that would have filled it', () => {
     const night = AR.awayRecapOf(wrenna(NOW, idleSince(END + 8000)));
     ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town: 5 h 46 min · '
@@ -1140,7 +1141,7 @@ async function runTests(mods) {
     ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town: 5 h 56 min'), 'the wait is the record\'s now');
     /* the server put the hero back on its gathering job at the walk home's end (active_since = ended_at + travel): it says so, no wait, no advice */
     const went = AR.awayRecapOf(wrenna(NOW, mining(END)));
-    ok(went && went.text.includes('Out of stamina · Then: back to mining the Copper Rock') && !/Waited|Start mining/.test(went.text),
+    ok(went && went.text.includes('Out of stamina · Then: back to fueling the Great Hearth with Bones') && !/Waited|Start mining/.test(went.text),
       'a resumed job: ' + JSON.stringify(went && went.text));
     /* one next thing per end reason, by the rules (hunt-sessions.js RESUME_AFTER_END) */
     const nextOf = (reason) => (AR.awayRecapOf(wrenna(NOW, idleSince(END), reason)) || {}).text || '';
@@ -1162,13 +1163,13 @@ async function runTests(mods) {
     eq(atEnd, STAMINA_NEXT, 'watched as it ends: the one next thing, no wait yet');
     const leftOpen = AH.endCardAfter(wrenna(END + 2 * H, idleSince(END + 8000)), 's-1');
     eq(leftOpen, 'Waited in town: 2 h 0 min · ' + STAMINA_NEXT, 'a page left open on the card');
-    eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Then: back to mining the Copper Rock', 'a resumed job');
+    eq(AH.endCardAfter(wrenna(END + MIN, mining(END)), 's-1'), 'Then: back to fueling the Great Hearth with Bones', 'a resumed job');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { session: 's-2' }), 's-1'), '', 'an older summary says nothing of today');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END), 'stamina', { open: true }), 's-1'), '', 'a hunt still open: nothing came after');
   });
   /* R3n (the designer's coherence pass 2026-11-15, walk row 6): out of stamina the card named gathering only, the first day's dead moment,
      with the yard and the benches using none. Every other automatic end keeps the gathering line. */
-  t('R3n out of stamina, the next line names the yard and a bench as well as gathering', () => {
+  t('R3n out of stamina, the next line names the yard and the jobs', () => {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1'), STAMINA_NEXT, 'the stamina end');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'died'), 's-1'),
       PT.t('away.next_gather'), 'a death keeps the When the hunt ends line');
@@ -1192,7 +1193,7 @@ async function runTests(mods) {
     const yard = (reason) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), reason, { hunt: 'training_yard_melee' }), 's-1');
     eq(yard('hours'), 'Tip: start training again', 'the 12-hour cap');
     eq([yard('gold_out'), yard('server')], ['', ''], 'the purse or the server: the reason says it all');
-    eq(AH.endCardAfter(wrenna(END + MIN, mining(END), 'hours', { hunt: 'training_yard_melee' }), 's-1'), 'Then: back to mining the Copper Rock', 'a resumed job is still said');
+    eq(AH.endCardAfter(wrenna(END + MIN, mining(END), 'hours', { hunt: 'training_yard_melee' }), 's-1'), 'Then: back to fueling the Great Hearth with Bones', 'a resumed job is still said');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'hours'), 's-1'), 'Tip: longer hunt (up to stamina left)', 'a hunt\'s own limit keeps its line');
   });
   /* R3e (Barrow March play-through 2026-11-14): each card's next line fits its end. A boss room is one fight: the Krell win card
@@ -1206,10 +1207,10 @@ async function runTests(mods) {
        rows say how it ended, so no hunt advice under any end */
     eq(['died', 'party_member_left', 'gold_out', 'stamina'].map((r) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), r, { hunt: 'the_burning_tower' }), 's-1')),
       ['', '', '', ''], 'a climb\'s end gives no hunt advice');
-    const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'wheat_bread' } }] };
+    const bar = { preset: 1, supply_source: 'mine', on_empty: 'switch', slots: [{ action: { type: 'consume', id: 'cooked_shrimp' } }] };
     const goldOut = (inventory) => AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'gold_out', { settings: bar, inventory }), 's-1');
     eq(goldOut({ cooked_trout: 12, copper_ore: 3 }), 'Tip: put Cooked Trout on the bar', 'food in the bag, off the bar (the label, lane/d-labels-sweep)');
-    eq(goldOut({ wheat_bread: 4, copper_ore: 3 }), 'Tip: lower the gold reserve or pack supplies', 'only what the bar names: the old line');
+    eq(goldOut({ cooked_shrimp: 4, copper_ore: 3 }), 'Tip: lower the gold reserve or pack supplies', 'only what the bar names: the old line');
     eq(goldOut({}), 'Tip: lower the gold reserve or pack supplies', 'nothing in the bag: the old line');
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
     ok(away.includes('Waited in town: 5 h 46 min · Tip: put Cooked Trout on the bar'), 'the away card says it too: ' + away);
@@ -1222,14 +1223,14 @@ async function runTests(mods) {
     const TR = { skills: ['melee', 'ranged'], max_hours: 12, quotes: [{ skill: 'melee', level: 12, fee_h: 122 }, { skill: 'ranged', level: 3, fee_h: 68 }],
       rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } };
     const hero = (after, training = TR) => ({ read: (k) => ({ hunt_after: after, training })[k] });
-    const ROCK = { kind: 'gather', id: 'copper_rock' };
+    const ROCK = { kind: 'artisan', id: 'fuel_bones' };
     /* a hero with a job, on the default: the job is offered and picked, beside waiting and each yard skill */
     const a = HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }));
     eq(JSON.stringify(a.options.map((o) => o.value)), '["job","wait","train:melee","train:ranged"]', 'the choices, in the data\'s order');
-    eq(a.options[0].label, 'Go back to mining the Copper Rock', 'the job, in the server\'s words');
+    eq(a.options[0].label, 'Go back to fueling the Great Hearth with Bones', 'the job, in the server\'s words');
     eq(a.picked, 'job', 'the server\'s choice is the picked one');
     /* a bench says what it still has to make: the server's count */
-    const b = HA.afterChoices(hero({ choice: 'job', skill: null, job: { kind: 'artisan', id: 'cook_shrimp', left: 7 } }));
+    const b = HA.afterChoices(hero({ choice: 'job', skill: null, job: { kind: 'artisan', id: 'fuel_bones', left: 7 } }));
     eq(b.note, 'Makes the last 7', 'a bench\'s count');
     /* no job to go back to: the job is not offered, and the default reads as what will happen */
     const c = HA.afterChoices(hero({ choice: 'job', skill: null, job: null }));
@@ -1248,8 +1249,8 @@ async function runTests(mods) {
       '[{"choice":"train","skill":"melee"},{"choice":"wait","skill":null},null,null,null]', 'afterPick');
     /* the running hunt's own plan */
     const run = (choice, skill, job) => HA.thenWords(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
-    eq(run('job', null, ROCK), 'Then: back to mining the Copper Rock', 'then: the job');
-    ok(/\(7 left\)$/.test(run('job', null, { kind: 'artisan', id: 'cook_shrimp', left: 7 })), 'then: a bench and its count');
+    eq(run('job', null, ROCK), 'Then: back to fueling the Great Hearth with Bones', 'then: the job');
+    ok(/\(7 left\)$/.test(run('job', null, { kind: 'artisan', id: 'fuel_bones', left: 7 })), 'then: a bench and its count');
     eq(run('job', null, null), 'Then: wait in town', 'then: no job is waiting');
     eq(run('train', 'melee', ROCK), 'Then: train Melee at the yard', 'then: the yard');
     eq(HA.thenWords(hero({ choice: 'job', skill: null, job: ROCK })), '', 'no hunt running: no plan line');
@@ -1268,7 +1269,7 @@ async function runTests(mods) {
     eq(came({ state: 'waited', why: 'insufficient_gold', skill: 'melee', fee: 122, purse: null }), 'Wrenna waited in town · Yard: 122 gp/h', 'a purse the server did not send is not said');
     eq(came({ state: 'waited', why: 'low_level', skill: 'melee', need: 10 }), 'Wrenna waited in town · Yard requires Level 10', 'under the Level');
     eq(came({ state: 'waited', why: 'chose_wait' }), 'Wrenna waited in town', 'chose to wait');
-    eq(came({ state: 'resumed', kind: 'gather', id: 'copper_rock' }), '', 'back on the job: the pointer\'s own line says it');
+    eq(came({ state: 'resumed', kind: 'artisan', id: 'fuel_bones' }), '', 'back on the job: the pointer\'s own line says it');
     eq(came({ state: 'started', skill: 'melee' }, 's-0'), '', 'another hunt\'s summary says nothing of this one');
   });
 
@@ -1401,46 +1402,44 @@ async function runTests(mods) {
       } finally { Date.now = real; }
     });
 
-    t('R7 a bench run watched to its end says what it did, once; a run never watched says nothing (audit 2026-11-18 A17)', () => {
+    t('R7 a fuel run watched to its end says what it burned, once; a run stopped or never watched says nothing (audit 2026-11-18 A17)', () => {
       const SINCE = iso(T0);
-      const env = (e, active) => ({ name: 'Ashwick',
+      const env = (bones, active) => ({ name: 'Ashwick', inventory: { bones },
         state: active ? { active_kind: 'artisan', active_id: 'fuel_bones', active_since: SINCE, accrued_to: iso(T0 + MIN) } : { active_kind: 'idle', active_id: null },
-        skills: { inner_flame: { xp: 900, level: 3 } },
-        bench_tax: { rooms: {}, fees: {}, carry_mg: 0, keep: 0, run: Object.assign({ r: 'fuel_bones', s: SINCE, c: 14, g: 0, at: iso(T0 + 6 * MIN) }, e ? { e } : {}) } });
-      const cs = heroOf(env(null, true), null, T0 + 6 * MIN);
+        skills: { inner_flame: { xp: 900, level: 3 } } });
+      const cs = heroOf(env(14, true), null, T0 + 6 * MIN);
       const centre = centreOf(cs);
       ok(!centre.list().some((a) => a.kind === 'work'), 'a run still burning raised a line');
-      /* the bones ran out: the server's stop and its count */
-      cs.env = env('supplies', false);
+      /* a settle part way: 6 burned, the run goes on */
+      cs.env = env(8, true);
+      for (const fn of cs.subs) fn(cs, 'changed');
+      ok(!centre.list().some((a) => a.kind === 'work'), 'a settle part way raised a line');
+      /* the last bone is on the fire: the bag reads empty and the server still runs it, so nothing is done yet */
+      cs.env = env(0, true);
+      for (const fn of cs.subs) fn(cs, 'changed');
+      ok(!centre.list().some((x) => x.kind === 'work'), 'a run the server still holds was called done');
+      /* the bones ran out: the server's pointer is idle and its bag holds none, what burned is the server's to count, and an
+         uncounted run has no count of it */
+      cs.env = env(0, false);
       for (const fn of cs.subs) fn(cs, 'changed');
       const line = centre.list().find((a) => a.kind === 'work');
-      ok(line && line.text === 'Ashwick: 14 Bones burned in the Great Hearth · Inner Flame 3', 'the Fuel all watched to its end: ' + JSON.stringify(line && line.text));
+      ok(line && line.text === 'Ashwick: Bones burned up in the Great Hearth · Inner Flame 3', 'the Burn all watched to its end: ' + JSON.stringify(line && line.text));
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(centre.list().filter((a) => a.kind === 'work').length === 1, 'told once: ' + JSON.stringify(centre.list().map((a) => a.text)));
       centre.destroy();
-      /* the player's own Stop is no news, and a page that never saw the run (a load after it ended) leaves it to the away card */
-      const stopped = heroOf(env(null, true), null, T0 + 6 * MIN);
+      /* the player's own Stop leaves fuel in the bag: no news (its Stop said it) */
+      const stopped = heroOf(env(14, true), null, T0 + 6 * MIN);
       const sc = centreOf(stopped);
-      stopped.env = env('idle', false);
+      stopped.env = env(6, false);
       for (const fn of stopped.subs) fn(stopped, 'changed');
       ok(!sc.list().some((a) => a.kind === 'work'), 'a run the player stopped raised a line');
+      /* ...and the bones it kept, SOLD later, are no run burned up (QA 2026-11-28: the run was never forgotten) */
+      stopped.env = env(0, false);
+      for (const fn of stopped.subs) fn(stopped, 'changed');
+      ok(!sc.list().some((a) => a.kind === 'work'), 'bones sold after a Stop read as burned: ' + JSON.stringify(sc.list().map((a) => a.text)));
       sc.destroy();
-      /* a short run paid whole by its first settle: its tally was never read running, only the activity pointer was (played on the local
-         world: Fuel all of 14 Bones, the first envelope back already said 14 burned and out of Bones) */
-      const quick = heroOf(Object.assign(env(null, true), { bench_tax: { rooms: {}, fees: {}, carry_mg: 0, keep: 0 } }), null, T0 + MIN);
-      const qc = centreOf(quick);
-      quick.env = env('supplies', false);
-      for (const fn of quick.subs) fn(quick, 'changed');
-      ok(qc.list().some((a) => a.kind === 'work'), 'a run paid whole by its first settle raised no line: ' + JSON.stringify(qc.list().map((a) => a.text)));
-      qc.destroy();
-      /* the run's tally counts crafts: a bar is a craft each, but a dish can burn, so a Cooking run says no number the bag could disagree with */
-      const bench = (id, skill, e) => ({ name: 'Ashwick', state: e ? { active_kind: 'idle', active_id: null } : { active_kind: 'artisan', active_id: id, active_since: SINCE },
-        skills: { [skill]: { xp: 900, level: 7 } }, bench_tax: { rooms: {}, fees: {}, carry_mg: 0, keep: 0, run: Object.assign({ r: id, s: SINCE, c: 20, g: 0, at: iso(T0 + 6 * MIN) }, e ? { e } : {}) } });
-      const said = (id, skill) => { const h = heroOf(bench(id, skill, null), null, T0 + MIN), c = centreOf(h); h.env = bench(id, skill, 'supplies');
-        for (const fn of h.subs) fn(h, 'changed'); const l = c.list().find((a) => a.kind === 'work'); c.destroy(); return l ? l.text : null; };
-      eq([said('smelt_bronze', 'smithing'), said('cook_shrimp', 'cooking')],
-        ['Ashwick: made 20 Bronze Bar · Smithing 7', 'Ashwick: Cooked Shrimp done · Cooking 7'], 'a bar run says its count, a dish run never does');
-      const late = centreOf(heroOf(env('supplies', false), null, T0 + 6 * MIN));
+      /* a page that never saw the run (a load after it ended) leaves it to the away card */
+      const late = centreOf(heroOf(env(0, false), null, T0 + 6 * MIN));
       ok(!late.list().some((a) => a.kind === 'work'), 'a run never watched raised a line');
       late.destroy();
     });
@@ -1608,18 +1607,20 @@ async function runTests(mods) {
       };
       const loops = (b) => (b.rest ? b.rest.loops.map((l) => l.go + ':' + l.label) : null);
       const all = card({});
-      eq([all.go, loops(all), all.rest && all.rest.head], ['again', ['train:Training Yard', 'work:Gathering and crafting', 'farm:Farm'], ''],
-        'Level 12, solo, a field: the yard, gathering and crafting, the farm; the stamina end already said them, so no second line');
-      ok(all.when.includes('While stamina refills: train at the yard, gather, craft or farm'), 'the end line names the same loops: ' + all.when);
+      /* the label is the text table's own (src/data/text/away.js free_go_work) */
+      const WORK = 'work:' + PT.t('away.free_go_work');
+      eq([all.go, loops(all), all.rest && all.rest.head], ['again', ['train:Training Yard', WORK, 'farm:Farm'], ''],
+        'Level 12, solo, a field: the yard, the Jobs list, the farm; the stamina end already said them, so no second line');
+      ok(all.when.includes('While stamina refills: train at the yard, work a job or farm'), 'the end line names the same loops: ' + all.when);
       /* the yard only from the SERVER's Level and solo; the farm only with a field */
-      eq(loops(card({ lv: 7 })), ['work:Gathering and crafting', 'farm:Farm'], 'under the yard\'s Level: no yard');
-      eq(loops(card({ env: { training: null, farm_land: null } })), ['work:Gathering and crafting'], 'no yard rate, no field sent: neither (fail safe)');
+      eq(loops(card({ lv: 7 })), [WORK, 'farm:Farm'], 'under the yard\'s Level: no yard');
+      eq(loops(card({ env: { training: null, farm_land: null } })), [WORK], 'no yard rate, no field sent: neither (fail safe)');
       eq(loops(card({ env: { party: { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
         members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } })),
-      ['work:Gathering and crafting', 'farm:Farm'], 'in a party: no yard (training is solo)');
+      [WORK, 'farm:Farm'], 'in a party: no yard (training is solo)');
       /* another end with stamina short: the line of its own heads the presses */
       const hours = card({ reason: 'hours' });
-      eq([hours.rest && hours.rest.head, loops(hours)], ['No stamina needed', ['train:Training Yard', 'work:Gathering and crafting', 'farm:Farm']], 'a time limit with stamina short');
+      eq([hours.rest && hours.rest.head, loops(hours)], ['No stamina needed', ['train:Training Yard', WORK, 'farm:Farm']], 'a time limit with stamina short');
       /* CONTROL: stamina enough for a real hunt (5 h of 12) offers nothing more */
       eq(card({ env: { stamina: { ms: 5 * H, max_ms: 12 * H, at: iso(T0 + 13 * H), hunting: false } } }).rest, null, 'stamina for a hunt: no loops row');
     });
@@ -1725,7 +1726,7 @@ const MUTANTS = [
   /* `also`: the narrow window with a long name the rule is for (v0.2.124's "Gathering and crafting", whose band says "Skills" since v0.2.138):
      with none in the tree the rule has nothing to hold, so the plant brings its case back with its defect */
   { test: 'W22', file: 'src/styles/shell.css', from: '> .hs-win-title { letter-spacing: .04em; }', to: '> .hs-win-title { }',
-    also: [{ file: 'src/data/shell-windows.js', from: "label: 'Gathering and crafting', title: 'Skills',", to: "label: 'Gathering and crafting'," }] },
+    also: [{ file: 'src/data/shell-windows.js', from: "key: 'g', glyph: 'uiPickaxe', width: 380,", to: "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380," }] },
   { test: 'W17', file: WH_FILE, from: "    + '<button type=\"button\" class=\"hs-back\" data-hs-back=\"' + id + '\" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'\n", to: '' },
   { test: 'W17', file: WH_FILE, from: "    + (help ? '<button type=\"button\" class=\"hs-help\"", to: "    + (false ? '<button type=\"button\" class=\"hs-help\"" },
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },
@@ -1823,10 +1824,9 @@ const MUTANTS = [
   { test: 'R3j', file: 'src/shell/alerts.js', from: 'stampNow(cs, leaving, (id) => wasSeen(cs, id))', to: 'stampNow(cs, leaving)' },
   /* R7, R8: town news said once (audit 2026-11-18 A17 A24; src/shell/town-news.js) */
   { test: 'R7', file: 'src/shell/alerts.js', from: '    const done = workDoneOf(cs, benchSeen.get(cs.slot));', to: '    const done = null;' },
-  { test: 'R7', file: 'src/shell/town-news.js', from: ' || runKey(run) !== sawKey || ', to: ' || ' },
-  { test: 'R7', file: 'src/shell/town-news.js', from: "const FINISHED = new Set(['supplies', 'count']);", to: "const FINISHED = new Set(['supplies', 'count', 'idle']);" },
-  { test: 'R7', file: 'src/shell/town-news.js', from: "  return st && st.active_kind === 'artisan' && typeof st.active_id === 'string'", to: "  return st && benchRunOf(cs) && benchRunOf(cs).end === null && st.active_kind === 'artisan' && typeof st.active_id === 'string'" },
-  { test: 'R7', file: 'src/shell/town-news.js', from: "    const exact = w.skill !== 'cooking' && !w.row.roll;", to: '    const exact = true;' },
+  { test: 'R7', file: 'src/shell/town-news.js', from: '  if (!row || (now && now.key === saw.key)) return null;', to: '  if (!row) return null;' },
+  { test: 'R7', file: 'src/shell/town-news.js', from: '  if (!counted && ((heldOf(cs) || {})[row.item] || 0) >= row.need) return null;\n', to: '' },
+  { test: 'R7', file: 'src/shell/alerts.js', from: 'if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);', to: 'if (running) benchSeen.set(cs.slot, running);' },
   { test: 'R8', file: 'src/shell/alerts.js', from: '    const titled = titleNewsOf(cs, (id) => wasSeen(cs, id));', to: '    const titled = null;' },
   /* R3k-R3m: the post-patch audit's return findings (2026-11-18 v0.2.139 B4 B5 B3) */
   { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);', to: '  const a = over ? null : analyzerOf(cs);' },
@@ -1839,7 +1839,7 @@ const MUTANTS = [
   /* R3p / R3n (the v0.2.141 read): the tips name the controls by the words on screen */
   { test: 'R3p', file: 'src/data/text/away.js', from: "uncheck Leave if anyone leaves the hunt or dies'", to: "uncheck Leave if anyone leaves'" },
   { test: 'R3n', file: 'src/data/text/away.js', from: "next_gather: 'Tip: set When the hunt ends", to: "next_gather: 'Tip: set After the hunt" },
-  { test: 'R3k', file: 'src/shell/alerts.js', from: "      if (a.kind === 'away') askPast(cs, a);\n", to: '' },
+  { test: 'R3k', file: 'src/shell/alerts.js', from: "if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }", to: "if (a.kind === 'away') askJob(cs, a);" },
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },
@@ -1868,8 +1868,8 @@ const MUTANTS = [
   { test: 'R3b', file: 'src/shell/away-work.js', from: 'return paid > was.at && now - paid < SETTLED_WITHIN_MS;', to: 'return true;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: "const still = !!goes && keyOf(goes) === was.s;", to: 'const still = true;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: "if (!parts.length) return null;", to: '' },
-  { test: 'R3b', file: 'src/shell/away-work.js', from: "if (gained > 0) parts.push('+' + whole(gained) + ' ' + itemNameFor(made, gained));", to: '' },
-  { test: 'R3b', file: 'src/shell/away-work.js', from: "return { s: keyOf(w), at: Math.floor(at),", to: "return { s: keyOf(w), at: Math.floor(serverNowOf(cs)) + 1,"},
+  { test: 'R3b', file: 'src/shell/away-work.js', from: "  if (burned > 0) parts.push(whole(burned) + ' burned');", to: '' },
+  { test: 'R3b', file: 'src/shell/away-work.js', from: "return { s: keyOf(row), at: Math.floor(at),", to: "return { s: keyOf(row), at: Math.floor(serverNowOf(cs)) + 1,"},
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'if (isWorkStamp(was) && (!h || h.ended)) {', to: 'if (false) {' },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
   { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },

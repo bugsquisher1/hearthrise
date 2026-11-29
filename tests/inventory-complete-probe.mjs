@@ -79,9 +79,10 @@ async function main() {
   const now = 1_000_000_000_000;
   const m = ACCRUE_MIN_MS;
   /* The boundary rows use a fuel run, the town work the engine still pays (PAYABLE_KINDS): `gather` left it with the
-     one-town-work cut. hr_state_of's own list still names `gather`, which no pointer can hold once 1079 idles them
-     (it asserts none remain), so the two agree on every pointer a hero can hold; the SQL list is the server's to trim. */
+     one-town-work cut, and hr_state_of's own list with 1084-payable-without-gather.sql, so a gather pointer with an open
+     window is complete in both (`cut_gather`, here and DRIVEN below). */
   const matrix = [
+    ['cut_gather',  { activeKind: 'gather',  activeId: 'x',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   true],
     ['idle',        { activeKind: 'idle',    activeId: null,  accruedToMs: now - 3600000, activeSinceMs: now - 3600000 }, true],
     ['unknown',     { activeKind: 'farm',    activeId: 'x',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   true],
     ['open',        { activeKind: 'artisan', activeId: 'fuel_bones',   accruedToMs: now - m * 2,   activeSinceMs: now - m * 2 },   false],
@@ -131,6 +132,10 @@ async function main() {
     'DRIVEN: 59s window → TRUE (below ACCRUE_MIN_MS)');
   ok(await flag(db, { kind: 'artisan', id: 'fuel_bones', since: '61 seconds', accrued: '61 seconds' }) === false,
     'DRIVEN: 61s window → FALSE (at/above ACCRUE_MIN_MS)');
+  // The bench cut's kind: the engine pays no gather window (PAYABLE_KINDS), so the server's mirror calls it complete
+  // (1084-payable-without-gather.sql), as the JS mirror's `cut_gather` row does.
+  ok(await flag(db, { kind: 'gather', id: 'x', since: '2 minutes', accrued: '2 minutes' }) === true,
+    'DRIVEN: gather pointer (cut, unpayable), 2-min open window → inventory_complete TRUE (the engine pays no gather window)');
 
   await db.close?.();
 }

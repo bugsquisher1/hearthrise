@@ -104,7 +104,8 @@ begin
     raise exception 'PRECONDITION: apply 2027-01-18-dead-surfaces-cut.sql, 2027-03-14-jewelry-hallmark.sql and 1004-tick-pack-heroes.sql first'; end if;
   -- THE PINS. Any other body is a concurrent restatement: refuse, never silently revert it (re-derive this file from it).
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_state_of(uuid,integer)'::regprocedure;
-  if v_md5 not in ('e0a71bfea1bf596df13f9cbfc59f5cf3', '4d4deea9ef47e58083ccbde727dbad20') then
+  -- 4cdbd594…: this file's own image with 1084-payable-without-gather.sql's one splice (a retry restates this body; 1084 splices again).
+  if v_md5 not in ('e0a71bfea1bf596df13f9cbfc59f5cf3', '4d4deea9ef47e58083ccbde727dbad20', '4cdbd5943648878fc92fc3c0fb418481') then
     raise exception 'PIN: hr_state_of moved (md5 %): re-derive this restatement from the new body', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_server_now()'::regprocedure;
   if v_md5 not in ('da61e5f17e005006466464900f8100ac', 'c2f9a557ce4b6f3eb51a110d5167bdd8') then

@@ -196,7 +196,12 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    (STAGED) is the file before this one and this one carries it whole. hr_items loses the 29 cut named pieces (sourceless, or dropped only on
    grounds that never opened; no player can hold one) and two rows are renamed (Spidersilk Cape, Banishing Censer); hr_item_slots loses their
    slot rows. ORDER: after 1033 and every staged file that reads hr_items. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1065-named-pieces-items-catalogue.generated.sql');
+/* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09-crafting.md 4.17): 1065-named-pieces-items-catalogue (STAGED, frozen at the
+   server half's bytes) is the file before this one and this one carries it whole. hr_items loses the cut's gathered goods, cooked foods,
+   feasts and trade tools (no row added), hr_activities the cut trades' rows, hr_skills the cut skills. Its grant-source check reads the kill
+   bounds, which lose the cut's drops only at 1069-gear-phase-b-hunt-sessions-catalogue, and 1069 needs 1065's pieces first: so the cut is a
+   forward file AFTER 1069, never 1065 re-rendered. ORDER: after 1069, 1079 and 1082 (hr_item_buffs without the cut foods). */
+const OUT = join(ROOT, 'supabase', 'migrations', '1085-bench-cut-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -206,8 +211,8 @@ const OUT = join(ROOT, 'supabase', 'migrations', '1065-named-pieces-items-catalo
    Both files are covered by the same `--check`. */
 const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
   /* THE COOKBOOK CUT (lane/d-kingsgrate-rivets, 2026-11-18): 2026-09-13 is APPLIED history; the three cut feasts' buff rows leave, ONE forward file, the same wholesale replace. */
-  /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09 4.17): 2027-05-22 is APPLIED history; the cut's cooked foods, pies and feasts leave with their
-     items (1065), ONE forward file after 1065, the same wholesale replace. */
+  /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09 4.17): 2027-05-22 is APPLIED history; the cut's cooked foods, pies and feasts' buff rows
+     leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
   '1082-bench-cut-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two

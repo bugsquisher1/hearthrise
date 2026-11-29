@@ -34,8 +34,8 @@
 //  S1  A SECOND APPLY IS A NO-OP — both files re-apply at chain end and every
 //      body they touch is byte-identical.
 //  S2  ONE THRESHOLD, ONE PAYABLE SET — the SQL's c_settle_first_ms equals
-//      COMBAT_XP_SETTLE_FIRST_MS and its c_payable is accrual.js PAYABLE_KINDS (plus the cut's one inert
-//      kind, gather, by name: it leaves with the cut's F1 pass).
+//      COMBAT_XP_SETTLE_FIRST_MS and its c_payable, as the chain leaves it (1084-payable-without-gather.sql's
+//      splice, else 2026-09-28's own line), is accrual.js PAYABLE_KINDS exactly: no kind missing, none extra.
 //
 // NO CREDENTIALS. NO NETWORK. NO `?v=` on the imports (tests/**, b332).
 // Exit: 0 green · 1 a violation · 2 a harness problem.
@@ -54,6 +54,8 @@ import { isMain } from './_is-main.mjs';
 
 const MIG_SBM = '2026-09-28-settle-before-mutate.sql';
 const MIG_FROM = '2026-09-28-buff-segment-from.sql';
+/* The chain's last word on hr_settle_first_of's c_payable: ONE splice of MIG_SBM's line (the bench cut took gather out). */
+const MIG_PAYABLE = '1084-payable-without-gather.sql';
 const UID = '00000000-0000-4000-8000-00000000f25b';
 const STALE = '7 hours 15 minutes';
 /* The item a non-stamping hr_apply grants (R5, R6): any catalogued item; bones, which the cut keeps (the Hearth's fuel).
@@ -256,15 +258,15 @@ async function s2() {
   const t = sql.match(/c_settle_first_ms constant bigint := (\d+);/);
   ok(!!t && Number(t[1]) === COMBAT_XP_SETTLE_FIRST_MS,
     `S2 c_settle_first_ms ${t && t[1]} != COMBAT_XP_SETTLE_FIRST_MS ${COMBAT_XP_SETTLE_FIRST_MS}`);
-  const p = sql.match(/c_payable constant text\[\] := array\[([^\]]*)\]/);
+  /* The set the chain ends with: the splice's new line (the LAST c_payable literal in MIG_PAYABLE), else MIG_SBM's own. */
+  const spliced = await readFile(join(ROOT, 'supabase', 'migrations', MIG_PAYABLE), 'utf8').catch(() => '');
+  const last = (text) => [...text.matchAll(/c_payable constant text\[\] := array\[([^\]]*)\]/g)].pop() || null;
+  const p = last(spliced) || last(sql);
   const kinds = p ? p[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).sort() : null;
   /* EVERY KIND THE ENGINE PAYS IS SETTLED FIRST: a payable kind missing here is F2's hole (a claim prices the absence
-     at the state it creates). The SQL's set may carry ONE extra, `gather`, by name: the one-town-work cut took it out
-     of PAYABLE_KINDS and its cut file idles every gather pointer, so the branch is inert, and it leaves with the
-     other inert gather branches in the cut's F1 pass (09-crafting.md 4.17, the bridge). Any other difference is red. */
-  const INERT_SQL_KINDS = ['gather'];
+     at the state it creates). An extra kind is a stale mirror (gather was one until 1084): any difference is red. */
   const missingSql = [...PAYABLE_KINDS].filter((k) => !(kinds || []).includes(k));
-  const extraSql = (kinds || []).filter((k) => !PAYABLE_KINDS.includes(k) && !INERT_SQL_KINDS.includes(k));
+  const extraSql = (kinds || []).filter((k) => !PAYABLE_KINDS.includes(k));
   ok(!!kinds && missingSql.length === 0 && extraSql.length === 0,
     `S2 c_payable ${JSON.stringify(kinds)} vs accrual.js PAYABLE_KINDS ${JSON.stringify(PAYABLE_KINDS)}: `
     + `missing [${missingSql}], unexplained extra [${extraSql}]`);

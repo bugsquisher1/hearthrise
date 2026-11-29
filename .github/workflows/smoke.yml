@@ -5670,6 +5670,12 @@ jobs:
         run: |
           node tests/recruits.mjs
           node tools/mutant-gate.mjs node tests/recruits.mjs --mutate
+      # tests/shop-seed-gate.mjs
+      - name: Shop seed gate - a seed the field refuses is not sold (1089), the edge refuses offer_locked with the server's needs
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shop-seed-gate.mjs
+          node tools/mutant-gate.mjs node tests/shop-seed-gate.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
@@ -7535,6 +7541,12 @@ jobs:
         run: |
           node tests/piece-client.mjs
           node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
+      # tests/shop-window-pure.mjs
+      - name: Shop window rules that need no browser (the server's seed gates on a Buy row, a refused press clears Paid)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shop-window-pure.mjs
+          node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
       # tests/tally-window-pure.mjs
       - name: Tally window rules that need no browser (the tally's pure half)
         if: ${{ !cancelled() }}

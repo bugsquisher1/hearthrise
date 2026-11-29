@@ -73,6 +73,12 @@ const bad = (id, msg) => { problems.push(`${id}: ${msg}`); console.log(`  ✗ ${
 const good = (id, msg) => console.log(`  ✓ ${id} — ${msg}`);
 const judge = (id, ok, okMsg, badMsg) => ok ? good(id, okMsg) : bad(id, badMsg);
 
+/* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, and the town channel the
+   tick still settles (armed at the chain end) is `artisan`, whose one run is a Great Hearth fuel run. The probe sits on one that
+   does not burn bones, so the bones marker below is never the run's own fuel line. A mutant's replay stops at CHAIN_END (2026-10),
+   before the hearth had a fuel run: there the probe sits on that chain's first artisan run, which the fence settles the same way. */
+const HEARTH_RUN_SQL = "select activity_id from public.hr_activities where kind = 'artisan' and activity_id <> 'fuel_bones' "
+  + "order by (activity_id like 'fuel\\_%') desc, activity_id limit 1";
 let ACT = null;
 
 async function makeChar(db, u) {
@@ -81,14 +87,16 @@ async function makeChar(db, u) {
     insert into public.player_state (user_id, slot, hp, version, accrued_to,
                                      active_kind, active_id, active_since)
     values ('${u}', 0, 10, 1, now() - interval '30 minutes',
-            'gather', '${ACT}', now() - interval '2 hours')
+            'artisan', '${ACT}', now() - interval '2 hours')
     on conflict (user_id, slot) do update
       set version = 1, accrued_to = now() - interval '30 minutes',
-          active_kind = 'gather', active_id = '${ACT}';`);
+          active_kind = 'artisan', active_id = '${ACT}';`);
   await db.exec(`delete from public.hr_tick_ownership where user_id = '${u}';`);
   await db.exec(`
     insert into public.hr_tick_ownership (user_id, slot, channel, owned, lease_holder, lease_until)
-    values ('${u}', 0, 'gather', true, 'cron:postgres', now() + interval '10 minutes');`);
+    values ('${u}', 0, 'artisan', true, 'cron:postgres', now() + interval '10 minutes');`);
+  /* the tick owns the town channel (the chain end lists it; a mutant's 2026-10 replay need not) */
+  await db.exec("update public.hr_tick_config set channels = array_append(array_remove(channels, 'artisan'), 'artisan') where id;");
 }
 
 /* ONE DRIVER FIRE, projected EXACTLY as hr_tick_cron_run §2 step (3) does.
@@ -98,7 +106,7 @@ async function fire(db, u, keys) {
   const proj = keys.map((k) => `'${k}', r.${k}`).join(', ');
   const { rows } = await db.query(`
     select jsonb_agg(jsonb_build_object(${proj}) order by r.accrued_to, r.user_id, r.slot) as batch
-      from public.hr_tick_roster(array['gather']::text[], 0, 200, 'cron:postgres', 30000,
+      from public.hr_tick_roster(array['artisan']::text[], 0, 200, 'cron:postgres', 30000,
                                  null::timestamptz, null::uuid, null::int) r
      where r.user_id = '${u}'`);
   return rows[0].batch?.[0] ?? null;
@@ -112,12 +120,12 @@ const bonesOf = async (db, u) => Number((await db.query("select coalesce((select
 /* The edge's half: it chains from whatever watermark the payload gave it. */
 async function settleFrom(db, u, mark, n) {
   const { rows } = await db.query(`
-    select public.hr_tick_settle('cron:postgres', '${u}'::uuid, 0, 'gather', 1::bigint,
+    select public.hr_tick_settle('cron:postgres', '${u}'::uuid, 0, 'artisan', 1::bigint,
              '${mark}'::timestamptz, '${mark}'::timestamptz + interval '90 seconds',
              '${KEY(n)}'::uuid,
              jsonb_build_object('items', jsonb_build_object('bones', 100),
                'accrued_to', to_jsonb('${mark}'::timestamptz + interval '90 seconds'),
-               'journal', jsonb_build_object('kind','gather','intent','accrue',
+               'journal', jsonb_build_object('kind','craft','intent','accrue',
                  'meta', jsonb_build_object('src','tick','qty',7,'ticks',3)))) as r`);
   return rows[0].r;
 }
@@ -183,9 +191,8 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
   }
 
   try {
-    ACT = (await db.query("select activity_id from public.hr_activities where kind = 'gather' limit 1"))
-      .rows[0]?.activity_id;
-    if (!ACT) { console.error('no gather activity in hr_activities'); process.exit(2); }
+    ACT = (await db.query(HEARTH_RUN_SQL)).rows[0]?.activity_id;
+    if (!ACT) { console.error('no Great Hearth fuel run in hr_activities'); process.exit(2); }
 
     // ── SC-1 STRUCTURAL. The driver's payload must carry the watermark the tick
     //        chains on while shadowed, or the edge cannot chain at all.
@@ -255,10 +262,10 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     await db.exec('update public.hr_tick_config set enabled = true, armed_channels = array[]::text[] where id;');
 
     const settle = async (mark, toIso, key, state) => (await db.query(`
-      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'gather', 1::bigint,
+      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'artisan', 1::bigint,
                $2::timestamptz, $3::timestamptz, $4::uuid,
                jsonb_build_object('items', jsonb_build_object('bones', 100), 'accrued_to', to_jsonb($3::timestamptz),
-                 'journal', jsonb_build_object('kind','gather','intent','accrue',
+                 'journal', jsonb_build_object('kind','craft','intent','accrue',
                    'meta', jsonb_build_object('src','tick','qty',7,'ticks',3))),
                $5::jsonb) as r`,
       [U4, mark, toIso, key, state == null ? null : JSON.stringify(state)])).rows[0].r;
@@ -267,14 +274,14 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
        starts at the epoch, which is already settled for every character that
        exists, and reads the mark off the refusal. */
     const probe = async () => (await db.query(`
-      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'gather', null::bigint,
+      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'artisan', null::bigint,
                '1970-01-01T00:00:00Z'::timestamptz, now(),
                '00000000-0000-0000-0000-000000000000'::uuid,
                jsonb_build_object('accrued_to', to_jsonb(now()))) as r`, [U4])).rows[0].r;
 
     const ownRow = async () => (await db.query(
       'select shadow_accrued_to, shadow_state from public.hr_tick_ownership'
-      + " where user_id = $1 and slot = 0 and channel = 'gather'", [U4])).rows[0];
+      + " where user_id = $1 and slot = 0 and channel = 'artisan'", [U4])).rows[0];
 
     const mark0 = (await db.query(
       'select accrued_to from public.player_state where user_id = $1 and slot = 0', [U4]))
@@ -399,10 +406,10 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
       'select accrued_to from public.player_state where user_id = $1 and slot = 0', [U5]))
       .rows[0].accrued_to;
     const armedMarker = (await db.query(`
-      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'gather', 1::bigint,
+      select public.hr_tick_settle('cron:postgres', $1::uuid, 0, 'artisan', 1::bigint,
                $2::timestamptz, $3::timestamptz, $4::uuid,
                jsonb_build_object('items', jsonb_build_object('bones', 100), 'accrued_to', to_jsonb($3::timestamptz),
-                 'journal', jsonb_build_object('kind','gather','intent','accrue',
+                 'journal', jsonb_build_object('kind','craft','intent','accrue',
                    'meta', jsonb_build_object('src','tick','qty',7,'ticks',3))),
                $5::jsonb) as r`,
       [U5, new Date(m0).toISOString(), plus(m0, 90), KEY(51), JSON.stringify(MARKER)])).rows[0].r;

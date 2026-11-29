@@ -660,16 +660,18 @@ const ARMS = {
     return p;
   },
 
-  /* LIVE v0.2.11 "busy in town": a gathering member does not hold the start back; its activity yields. */
+  /* LIVE v0.2.11 "busy in town": a member at town work does not hold the start back; its activity yields. The town run the bench cut
+     keeps is the Great Hearth's fuel run (09-crafting.md 4.17: no gather activity survives). */
   'PF-TOWN': async (db) => {
     const { hunt } = await world(db);
     const p = [];
     await invite(db, A, 'Flow B');
     await accept(db, B);
-    const g = await one(db, "select activity_id from public.hr_activities where kind = 'gather' order by req_lv nulls first, activity_id limit 1");
-    await db.query("update public.player_state set active_kind = 'gather', active_id = $2, active_since = now() where user_id = $1 and slot = 0", [B, g]);
+    const g = await one(db, "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by req_lv nulls first, activity_id limit 1");
+    if (!g) return ['HARNESS: no Great Hearth fuel run in hr_activities'];
+    await db.query("update public.player_state set active_kind = 'artisan', active_id = $2, active_since = now() where user_id = $1 and slot = 0", [B, g]);
     const st = await start(db, A, hunt);
-    if (err(st) !== 'ok' || st.entered !== 2) p.push('a gathering member held the start back: ' + JSON.stringify(st));
+    if (err(st) !== 'ok' || st.entered !== 2) p.push('a member at the hearth held the start back: ' + JSON.stringify(st));
     if (!(await one(db, "select count(*)::int from public.player_ledger where user_id = $1 and intent = 'activity_yield'", [B]))) p.push('the yield was not journalled');
     return p;
   },
@@ -1060,7 +1062,7 @@ const MUTANTS = [
 
 /* Security's reopen must-fixes (2026-10-29-party-security.sql). */
 MUTANTS.push(
-  { arm: 'PF-TOWN', fn: 'hr_hunt_enter_check', why: 'a gathering member refuses the start',
+  { arm: 'PF-TOWN', fn: 'hr_hunt_enter_check', why: 'a member at town work refuses the start',
     find: "  if v_st.active_kind not in ('gather', 'artisan', 'training') and v_st.active_kind <> 'idle' then",
     repl: "  if v_st.active_kind <> 'idle' then" },
   /* hr_party_join_for is restated last by 1059-no-party-finder.sql (no listing argument): planted there. */

@@ -94,19 +94,20 @@ async function apply(seed, patch) {
 
 /* Arm the config and lease one synthetic character, so a fire has something to
    roster. Without this the driver answers `empty` and every outcome arm below
-   would be measuring nothing. */
+   would be measuring nothing. The probe is a Great Hearth fuel run on the tick's town channel, `artisan` (no gather activity survives
+   the bench cut, 09-crafting.md 4.17). */
 async function plantProbe(db) {
   const [{ activity_id }] = (await db.query(
-    "select activity_id from public.hr_activities where kind = 'gather' limit 1")).rows;
+    "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by activity_id limit 1")).rows;
   await db.exec(`
     insert into auth.users (id) values (${lit(PROBE)}) on conflict do nothing;
     insert into public.player_state (user_id, slot, hp, version,
                                      accrued_to, active_kind, active_id, active_since)
-    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', 'gather',
+    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', 'artisan',
             ${lit(activity_id)}, now() - interval '1 hour')
     on conflict (user_id, slot) do nothing;
     insert into public.hr_tick_ownership (user_id, slot, channel, owned)
-    values (${lit(PROBE)}, 0, 'gather', true) on conflict do nothing;
+    values (${lit(PROBE)}, 0, 'artisan', true) on conflict do nothing;
     update public.hr_tick_config set enabled = true,
       edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/'
             || 'hr-accrue-failclosed-probe-does-not-exist' where id;`);

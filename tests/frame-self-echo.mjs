@@ -139,7 +139,7 @@ async function executed(db) {
     const { version } = await one('select version from public.player_state where user_id = $1 and slot = 0', [u]);
     await db.exec('set local role hr_engine');
     const r = (await one(`select public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid,
-        jsonb_build_object('gold', 13, 'journal', jsonb_build_object('kind', 'gather', 'intent', 'accrue',
+        jsonb_build_object('gold', 13, 'journal', jsonb_build_object('kind', 'craft', 'intent', 'accrue',
           'meta', jsonb_build_object('src', 'guard-http', 'qty', 1)))) as r`, [u, version, id])).r;
     await db.exec('reset role');
     if (!r || r.ok !== true) throw new Error('harness: probe hr_apply refused: ' + JSON.stringify(r));
@@ -155,11 +155,14 @@ async function executed(db) {
         create function realtime.send(jsonb, text, text, boolean default true) returns void language sql as
           'insert into realtime.messages (topic, event, payload, private) values ($3, $2, $1, $4)';`);
     }
-    const act = (await one("select activity_id from public.hr_activities where kind = 'gather' order by activity_id limit 1")).activity_id;
+    /* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, so the requester sits on
+       a Great Hearth fuel run on the tick's `artisan` channel. The negative control's older chain had no fuel run yet: there it sits on
+       that chain's first artisan run, which the fence and the frame gate treat the same way. */
+    const act = (await one("select activity_id from public.hr_activities where kind = 'artisan' order by (activity_id like 'fuel\\_%') desc, activity_id limit 1")).activity_id;
     await db.query('insert into auth.users (id) values ($1), ($2) on conflict do nothing', [U, O]);
     await db.query(`insert into public.player_state (user_id, slot, hp, version, accrued_to,
         active_kind, active_id, active_since)
-      values ($1, 0, 10, 1, date_trunc('second', now()) - interval '20 minutes', 'gather', $3,
+      values ($1, 0, 10, 1, date_trunc('second', now()) - interval '20 minutes', 'artisan', $3,
               date_trunc('second', now()) - interval '80 minutes'),
              ($2, 0, 10, 1, date_trunc('second', now()) - interval '20 minutes', 'idle', null, null)`,
     [U, O, act]);
@@ -173,11 +176,11 @@ async function executed(db) {
       else await db.query('delete from public.character_presence where user_id = $1', [u]); };
     await open(U, true); await open(O, true);
     await db.query(`insert into public.hr_tick_ownership (user_id, slot, channel, owned, lease_holder, lease_until)
-      values ($1, 0, 'gather', true, 'guard-selfecho', now() + interval '5 minutes')`, [U]);
+      values ($1, 0, 'artisan', true, 'guard-selfecho', now() + interval '5 minutes')`, [U]);
     await db.exec(`update public.hr_tick_config set enabled = true,
-        channels = (select array_agg(distinct c order by c) from unnest(channels || array['gather']) c),
+        channels = (select array_agg(distinct c order by c) from unnest(channels || array['artisan']) c),
         frame_push = true where id;
-      update public.hr_tick_config set armed_channels = array['gather'] where id;`);
+      update public.hr_tick_config set armed_channels = array['artisan'] where id;`);
 
     /* Every count is a DELTA across one step, so one regression reads as one finding. */
     const step = async (u, fn) => { const a = await frames(u); await fn(); return (await frames(u)) - a; };
@@ -194,10 +197,10 @@ async function executed(db) {
     const tick = async (from, to, id) => {
       const { version } = await one('select version from public.player_state where user_id = $1 and slot = 0', [U]);
       await db.exec('set local role hr_engine');
-      const r = (await one(`select public.hr_tick_settle('guard-selfecho', $1::uuid, 0, 'gather', $2::bigint,
+      const r = (await one(`select public.hr_tick_settle('guard-selfecho', $1::uuid, 0, 'artisan', $2::bigint,
           date_trunc('second', now()) - $3::interval, date_trunc('second', now()) - $4::interval, $5::uuid,
           jsonb_build_object('items', jsonb_build_object('bones', 13), 'accrued_to', to_jsonb(date_trunc('second', now()) - $4::interval),
-            'journal', jsonb_build_object('kind', 'gather', 'intent', 'accrue',
+            'journal', jsonb_build_object('kind', 'craft', 'intent', 'accrue',
               'meta', jsonb_build_object('src', 'tick', 'qty', 1, 'ticks', 1)))) as r`,
       [U, version, from, to, id])).r;
       await db.exec('reset role');

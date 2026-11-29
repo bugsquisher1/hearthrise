@@ -16,21 +16,21 @@
 //              owned slot (one to start since 2027-03-25-hero-slots-one.sql) and the cap; the real roster reads one empty slot and plays the cap at once
 //   (Four heroes an account since 2027-03-22-four-slots.sql: the account-cap arms own every slot sold and lower the cap to
 //   one under it in their rolled-back fixture, so the last owned hero is the one too many.)
-//   PC-CLOSED  THE BROWSER CLOSED (no client at all): half the cap hunts (hr_hunt_enter), the rest gathers through the REAL
+//   PC-CLOSED  THE BROWSER CLOSED (no client at all): half the cap hunts (hr_hunt_enter), the rest stokes the Great Hearth through the REAL
 //              edge verb (supabase/functions/hr-accrue/set-activity.js runSetActivity); the hero past the cap is refused
 //              too_many_playing by the hunt door and by the town door (409), and nothing of it moved
 //   PC-VIEWED  THE HUNT VIEWED: a real CharacterSession for the hero past the cap, viewed, presses Enter: refused, its hunt
 //              section stays empty and the screen's words say why (src/shell/intent-words.js); one hunter leaves, the
 //              same press goes in and the section shows the hunt
-//   PC-AGAIN   NEVER COUNTED TWICE (the cap lowered under what plays, so a recount would refuse): a gathering hero goes
+//   PC-AGAIN   NEVER COUNTED TWICE (the cap lowered under what plays, so a recount would refuse): a hero at town work goes
 //              hunting (the activity yields), a hunt changes ground (hr_hunt_swap), the settle ends a hunt and resumes the
 //              last activity in one transaction; a hero that never played is still refused
 //   PC-NET     THE NETWORK: four heroes of two accounts behind one address; the fifth, a third account's, is refused
 //              too_many_playing_here, by the hunt door and (its stored network) by the engine's town door; another
 //              address plays; an IPv6 /64 is one network; the stored value is a 32-byte salted hash
-//   PC-PARTY   THE PARTY VIEW SAYS WHAT START DOES: the cap's worth of own heroes seated, the last owned one gathering: the
+//   PC-PARTY   THE PARTY VIEW SAYS WHAT START DOES: the cap's worth of own heroes seated, the last owned one at town work: the
 //              view's `ready` of the last seat is too_many_playing (the seats before it walk in first), Start refuses that
-//              seat by name and enters nobody; the gatherer stops and Start enters them all
+//              seat by name and enters nobody; the worker stops and Start enters them all
 //   PC-WORDS   the refusal words name SESSION_CONFIG.maxConcurrentCharacters (four, a fifth)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
@@ -74,7 +74,7 @@ const engineExec = (db) => async (text, params) => {
   try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); }
 };
 const enter = (db, uid, slot, hunt, ip = IP_X) => as(db, uid, ip, 'select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)', [slot, hunt, '[]', idem()]);
-const gather = (db, uid, slot, node) => SA.runSetActivity({ exec: engineExec(db), user: uid, slot, intentId: idem(), activity: { kind: 'gather', id: node, count: 100000 } });
+const town = (db, uid, slot, run) => SA.runSetActivity({ exec: engineExec(db), user: uid, slot, intentId: idem(), activity: { kind: 'artisan', id: run, count: 100000 } });
 const playing = (db, uid, slot) => one(db, 'select public.hr_playing($1, $2)', [uid, slot]);
 const err = (r) => (r && r.ok === true ? 'ok' : r && r.error);
 
@@ -91,8 +91,9 @@ async function world(db, accounts) {
   const hunt = await one(db, `select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
                               order by coalesce(h.band_min, 0), g.hunt_id limit 1`);
   const other = await one(db, 'select hunt_id from public.hr_hunt_grounds where hunt_id <> $1 order by hunt_id limit 1', [hunt]);
-  const node = await one(db, "select activity_id from public.hr_activities where kind = 'gather' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
-  if (!hunt || !other || !node) throw Object.assign(new Error('HARNESS: no ground, no second ground or no level-1 node'), { harness: true });
+  /* the town door's run: a Great Hearth fuel run at Inner Flame 1 (the bench cut keeps no gather activity, 09-crafting.md 4.17) */
+  const run = await one(db, "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
+  if (!hunt || !other || !run) throw Object.assign(new Error('HARNESS: no ground, no second ground or no level-1 town run'), { harness: true });
   for (const [i, [uid, n]] of accounts.entries()) {
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
     await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'play-cap') on conflict (user_id) do nothing", [uid]);
@@ -107,7 +108,7 @@ async function world(db, accounts) {
     await db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now()) on conflict (user_id) do update set seen_at = now()', [uid]);
   }
   await db.query('delete from public.hr_rate_counters');
-  return { hunt, other, node };
+  return { hunt, other, run };
 }
 
 const ARMS = {
@@ -135,15 +136,15 @@ const ARMS = {
   'PC-CLOSED': async (db) => {
     const p = []; const A = U(1);
     const top = await slotsTop(db), cap = top - 1, extra = top - 1;
-    const { hunt, node } = await world(db, [[A, top]]);
+    const { hunt, run } = await world(db, [[A, top]]);
     await capAt(db, cap);
     const half = Math.ceil(cap / 2);
     for (let s = 0; s < half; s++) if (err(await enter(db, A, s, hunt)) !== 'ok') p.push(`hero ${s} could not go hunting`);
-    for (let s = half; s < cap; s++) { const r = await gather(db, A, s, node); if (r.status !== 200) p.push(`hero ${s} could not gather: ${JSON.stringify(r.body).slice(0, 160)}`); }
+    for (let s = half; s < cap; s++) { const r = await town(db, A, s, run); if (r.status !== 200) p.push(`hero ${s} could not start town work: ${JSON.stringify(r.body).slice(0, 160)}`); }
     const r5 = await enter(db, A, extra, hunt);
     if (err(r5) !== 'too_many_playing' || r5.max !== cap || r5.playing !== cap) p.push(`the hunt start past the cap was not refused too_many_playing {max ${cap}, playing ${cap}}: ` + JSON.stringify(r5).slice(0, 160));
-    const g5 = await gather(db, A, extra, node);
-    if (g5.status !== 409 || g5.body.error !== 'too_many_playing') p.push('the engine town door let a hero past the cap gather: ' + JSON.stringify(g5.body).slice(0, 160));
+    const g5 = await town(db, A, extra, run);
+    if (g5.status !== 409 || g5.body.error !== 'too_many_playing') p.push('the engine town door let a hero past the cap start town work: ' + JSON.stringify(g5.body).slice(0, 160));
     if (await playing(db, A, extra)) p.push('the refused hero is playing');
     if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and slot = $2', [A, extra])) p.push('the refused start opened a hunt session');
     /* THE LOCK ORDER, read from the installed bodies: the play locks come after the character's and before the count. */
@@ -197,17 +198,17 @@ const ARMS = {
 
   'PC-AGAIN': async (db) => {
     const p = []; const A = U(3);
-    /* every hero but the last plays (two hunt, the rest gather; the last gatherer is `g`), then the cap drops below what plays, so a recount refuses */
+    /* every hero but the last plays (two hunt, the rest work in town; the last worker is `g`), then the cap drops below what plays, so a recount refuses */
     const top = await slotsTop(db), g = top - 2, never = top - 1;
-    const { hunt, other, node } = await world(db, [[A, top]]);
-    /* the cap one under the account first, so the gatherer FILLS it: a count that takes the hero itself refuses that start */
+    const { hunt, other, run } = await world(db, [[A, top]]);
+    /* the cap one under the account first, so the worker FILLS it: a count that takes the hero itself refuses that start */
     await capAt(db, top - 1);
     for (let s = 0; s < g; s++) if (err(await enter(db, A, s, hunt)) !== 'ok') p.push(`hero ${s} could not go hunting`);
-    if ((await gather(db, A, g, node)).status !== 200) p.push(`hero ${g} could not gather`);
+    if ((await town(db, A, g, run)).status !== 200) p.push(`hero ${g} could not start town work`);
     await capAt(db, g);
-    /* a gathering hero goes hunting: the town activity yields; not a new player */
+    /* a hero at town work goes hunting: the town activity yields; not a new player */
     const y = await enter(db, A, g, hunt);
-    if (err(y) !== 'ok') p.push('a gathering hero going hunting was counted as a start: ' + JSON.stringify(y).slice(0, 160));
+    if (err(y) !== 'ok') p.push('a hero at town work going hunting was counted as a start: ' + JSON.stringify(y).slice(0, 160));
     /* a hunt changes ground: the old session closes, the new one opens, one hero throughout */
     const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]);
     await db.query('update public.hunt_sessions set change_to = $2, change_at = now() where id = $1', [sid, other]);
@@ -217,11 +218,11 @@ const ARMS = {
     const s0 = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [A]);
     try {
       await db.query("select public.hr_hunt_close($1, 'stamina', now(), true)", [s0]);
-      await db.query("update public.player_state set active_kind = 'gather', active_id = $2 where user_id = $1 and slot = 0", [A, node]);
+      await db.query("update public.player_state set active_kind = 'artisan', active_id = $2 where user_id = $1 and slot = 0", [A, run]);
     } catch (e) { p.push('the settle\'s resume was refused as a start: ' + String(e.message).slice(0, 120)); }
     /* a hero that never played this transaction is a start, and refused */
     let refused = false;
-    try { await db.query('savepoint s'); await db.query("update public.player_state set active_kind = 'gather', active_id = $2 where user_id = $1 and slot = $3", [A, node, never]); await db.query('release savepoint s'); }
+    try { await db.query('savepoint s'); await db.query("update public.player_state set active_kind = 'artisan', active_id = $2 where user_id = $1 and slot = $3", [A, run, never]); await db.query('release savepoint s'); }
     catch (e) { await db.query('rollback to savepoint s'); refused = /too_many_playing/.test(String(e.message)); }
     if (!refused) p.push('a hero that never played started beside the cap');
     return p;
@@ -229,14 +230,14 @@ const ARMS = {
 
   'PC-NET': async (db) => {
     const p = []; const [A, B, C, D] = [U(4), U(5), U(6), U(7)];
-    const { hunt, node } = await world(db, [[A, 3], [B, 2], [C, 2], [D, 1]]);
+    const { hunt, run } = await world(db, [[A, 3], [B, 2], [C, 2], [D, 1]]);
     for (const s of [0, 1, 2]) if (err(await enter(db, A, s, hunt)) !== 'ok') p.push(`A hero ${s} could not go hunting`);
     if (err(await enter(db, B, 0, hunt)) !== 'ok') p.push('B\'s first hero (the fourth on the network) could not go hunting');
     const r = await enter(db, C, 0, hunt);
     if (err(r) !== 'too_many_playing_here' || r.max !== 4 || 'playing' in r) p.push('a fifth hero on one network was not refused too_many_playing_here {max}: ' + JSON.stringify(r).slice(0, 160));
     /* the engine has no address: it uses the account's stored network (C's hr_load from X stored it) */
     await as(db, C, IP_X, 'select public.hr_load(1)', []);
-    const g = await gather(db, C, 1, node);
+    const g = await town(db, C, 1, run);
     if (g.status !== 409 || g.body.error !== 'too_many_playing_here') p.push('the engine town door ignored the stored network: ' + JSON.stringify(g.body).slice(0, 160));
     if (err(await enter(db, D, 0, hunt, IP_Y)) !== 'ok') p.push('a hero behind another address was refused');
     if (err(await enter(db, C, 0, hunt, IP_Y)) !== 'ok') p.push('C, now behind another address, was refused');
@@ -254,15 +255,15 @@ const ARMS = {
 
   'PC-PARTY': async (db) => {
     const p = []; const A = U(8);
-    /* the cap's worth of own heroes seated, the last owned hero gathering: the last seat would be one too many */
-    const top = await slotsTop(db), cap = top - 1, gatherer = top - 1, last = cap - 1;
-    const { hunt, node } = await world(db, [[A, top]]);
+    /* the cap's worth of own heroes seated, the last owned hero at town work: the last seat would be one too many */
+    const top = await slotsTop(db), cap = top - 1, worker = top - 1, last = cap - 1;
+    const { hunt, run } = await world(db, [[A, top]]);
     await capAt(db, cap);
     for (let s = 1; s < cap; s++) {
       const r = await as(db, A, IP_X, 'select public.hr_hunt_party_invite_own(0, $1, $2::uuid)', [s, idem()]);
       if (err(r) !== 'ok') p.push(`seating hero ${s} was refused: ` + JSON.stringify(r).slice(0, 120));
     }
-    if ((await gather(db, A, gatherer, node)).status !== 200) p.push('the last owned hero could not gather');
+    if ((await town(db, A, worker, run)).status !== 200) p.push('the last owned hero could not start town work');
     /* the leader's own envelope (hr_load, as the client reads it): the party section's seats and their readiness */
     const env = await as(db, A, IP_X, 'select public.hr_load(0)', []);
     const view = env && env.party;
@@ -275,10 +276,10 @@ const ARMS = {
     if (err(st) !== 'not_ready' || seats.length !== 1 || seats[0].seat !== last || seats[0].error !== 'too_many_playing') p.push(`Start did not refuse exactly seat ${last}: ` + JSON.stringify(st).slice(0, 200));
     if (!/would be a fifth hero playing on that account/.test(refusalText(st))) p.push(`Start's words are "${refusalText(st)}"`);
     if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [A])) p.push('a refused Start let somebody in');
-    const stop = await SA.runSetActivity({ exec: engineExec(db), user: A, slot: gatherer, intentId: idem(), activity: { kind: 'idle' } });
-    if (stop.status !== 200) p.push('the gatherer could not stop');
+    const stop = await SA.runSetActivity({ exec: engineExec(db), user: A, slot: worker, intentId: idem(), activity: { kind: 'idle' } });
+    if (stop.status !== 200) p.push('the worker could not stop');
     const st2 = await as(db, A, IP_X, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [hunt, idem()]);
-    if (err(st2) !== 'ok' || st2.entered !== cap) p.push(`with the gatherer stopped Start did not enter all ${cap}: ` + JSON.stringify(st2).slice(0, 200));
+    if (err(st2) !== 'ok' || st2.entered !== cap) p.push(`with the worker stopped Start did not enter all ${cap}: ` + JSON.stringify(st2).slice(0, 200));
     return p;
   },
 

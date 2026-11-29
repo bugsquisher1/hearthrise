@@ -722,8 +722,9 @@ async function run(mutate) {
   }
 
   // ── G3. NO CHARACTER, then the happy path ────────────────────────────────
+  /* A listed offer, so the refusal is the empty slot's and not the offer's (the bench cut sold its last tool, the Bronze Axe). */
   {
-    const r = await doBuy({ intentId: uuid(), offer: 'supply.bronze_axe', qty: 1 });
+    const r = await doBuy({ intentId: uuid(), offer: 'supply.hunter_necklace', qty: 1 });
     ok(r.status === 409 && r.body.error === 'no_character',
       `G3: an empty slot returned ${r.status} ${JSON.stringify(r.body)}`);
     ok(r.body.verb === 'shop_buy', 'G3: the refusal does not name its verb');
@@ -1153,8 +1154,8 @@ async function run(mutate) {
       grant: [{ kind: 'item', id: 'bronze_sword', amount: 1 }], repeatable: true };
     ok(cat.offerIneligibility(hidden) === null && cat.offerRefusal(hidden) === 'not_listed',
       'G-LISTED: a hidden offer of a sellable shape reads ' + cat.offerRefusal(hidden) + ' (want not_listed)');
-    ok(cat.offerRefusal({ ...hidden, id: 'supply.bronze_axe', grant: [{ kind: 'item', id: 'bronze_axe', amount: 1 }] }) === null,
-      'G-LISTED-CONTROL: a listed tool reads as refused, so the check above cannot tell listed from hidden');
+    ok(cat.offerRefusal({ ...hidden, id: 'supply.hunter_necklace', grant: [{ kind: 'item', id: 'hunter_necklace', amount: 1 }] }) === null,
+      'G-LISTED-CONTROL: a listed piece reads as refused, so the check above cannot tell listed from hidden');
     /* THE SEED COUNTER (lane/b-orphan-sources, 2026-10-22): every crop's seed is a listed, sellable row, and the
        legacy seed.* bundle it replaced is gone (one item, one price). */
     const { CROPS } = await import('../src/data/gathering.js');
@@ -1393,30 +1394,41 @@ async function run(mutate) {
       + 'gold_clamp — a diagnosis about an insane delta, applied to an ordinary purchase. Lower '
       + 'MAX_QTY or raise the clamp deliberately.');
 
-    /* THE SELL SIDE HAS NO SUCH HEADROOM, AND THAT IS STATED RATHER THAN HIDDEN.
-       1,000 x the dearest item is far above the clamp, so the pathological sale
-       must be refused BY NAME and apply nothing. Measured, not reasoned. */
+    /* THE SELL SIDE: THE SALE THAT CROSSES A GOLD FUSE IS REFUSED BY NAME AND APPLIES NOTHING. Measured, not reasoned.
+       Until the bench cut, 1,000 x the dearest item (the Dawnsteel Rod, 58,000 each) was above the per-call clamp, so one
+       press met the clamp. The cut sold its last tool, and the dearest stack now fits the clamp, so the fuse a seller of
+       it meets is the day's gross-inflow ceiling (hr_day_budget_limits, read, not restated). Either way it is met within
+       a bound the two numbers set: one press over the clamp, else one more than the ceiling's worth of stacks. A seller
+       who is never refused inside that bound has minted past the day's ceiling. The dearest item is one a hero can hold
+       (an hr_items row): an outfit's unlock bundle is priced in src/data but is never an inventory row. */
     const { ITEMS } = await import('../src/data/items.js');
-    const dear = Object.keys(ITEMS)
+    const holdable = new Set((await db.query('select item_id from public.hr_items')).rows.map((x) => x.item_id));
+    const dear = Object.keys(ITEMS).filter((id) => holdable.has(id))
       .sort((a, b) => cat.vendorPriceOf(ITEMS, b) - cat.vendorPriceOf(ITEMS, a))[0];
     const dearUnit = cat.vendorPriceOf(ITEMS, dear);
-    ok(dearUnit * req.MAX_QTY > clamp,
-      `G15-CONTROL: ${req.MAX_QTY} x ${dear} (${dearUnit}) is inside the clamp, so the refusal below `
-      + 'is not the one this assertion claims to measure');
+    const stack = dearUnit * req.MAX_QTY;
+    const dayGold = Number((await db.query("select (public.hr_day_budget_limits()->>'gold')::bigint as g")).rows[0].g);
+    ok(stack > 0 && dayGold > 0, `G15-CONTROL: the dearest stack (${stack}) or the day's gold ceiling (${dayGold}) reads zero`);
+    const presses = stack > clamp ? 1 : Math.ceil(dayGold / stack) + 1;
     await clearGate();
-    await grant({ items: { [dear]: 1000 }, journal: { kind: 'admin', intent: 'fixture:dear' } });
-    const before = await state(db, UID);
-    const r = await doSell({ intentId: uuid(), item: dear, qty: req.MAX_QTY });
+    await grant({ items: { [dear]: req.MAX_QTY * presses }, journal: { kind: 'admin', intent: 'fixture:dear' } });
+    let r = null; let before = null; let held = 0; let sold = 0;
+    for (let i = 0; i < presses; i++) {
+      before = await state(db, UID); held = await invOf(db, UID, dear);
+      r = await doSell({ intentId: uuid(), item: dear, qty: req.MAX_QTY });
+      if (r.body.ok !== true) break;
+      sold++;
+    }
     ok(r.body.ok !== true && typeof r.body.error === 'string',
-      `G15: a ${(dearUnit * req.MAX_QTY).toLocaleString()}-gold sale was ACCEPTED — it is above both `
-      + `the ${clamp.toLocaleString()} per-call clamp and the 25,000,000 daily ceiling`);
+      `G15: ${presses} sales of ${req.MAX_QTY} x ${dear} (${stack.toLocaleString()} gold each) were all ACCEPTED — past `
+      + `the ${clamp.toLocaleString()} per-call clamp or the ${dayGold.toLocaleString()} daily ceiling`);
     ok(['gold_clamp', 'daily_budget'].includes(r.body.error),
-      `G15: the oversized sale was refused as '${r.body.error}' — expected the clamp or the daily `
+      `G15: the sale after ${sold} accepted was refused as '${r.body.error}' — expected the clamp or the daily `
       + 'budget, both of which are named machine codes the client can act on');
     const after = await state(db, UID);
     ok(Number(after.gold) === Number(before.gold),
       `G15: the refused sale still minted ${Number(after.gold) - Number(before.gold)} gold`);
-    ok(await invOf(db, UID, dear) === 1000, 'G15: the refused sale still took the stock');
+    ok(await invOf(db, UID, dear) === held, 'G15: the refused sale still took the stock');
   }
 
   // ── G16. THE ITEM CATALOGUE THE SERVER VALIDATES AGAINST IS THE ONE THIS

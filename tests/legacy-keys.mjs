@@ -150,14 +150,17 @@ async function bootFire() {
   const { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET, PROBE, lit } = await import('./world-tick-token-shims.mjs');
   const { db } = await bootReplay({});
   await db.exec(SHIM_CRYPTO + SHIM_VAULT + SHIM_NET);
-  const [{ activity_id }] = (await db.query("select activity_id from public.hr_activities where kind = 'gather' limit 1")).rows;
+  /* The probe is a Great Hearth fuel run on the tick's town channel, `artisan` (no gather activity survives the bench cut,
+     09-crafting.md 4.17), so a fire has someone to roster. */
+  const [{ activity_id }] = (await db.query(
+    "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by activity_id limit 1")).rows;
   await db.exec(`
     insert into auth.users (id) values (${lit(PROBE)}) on conflict do nothing;
     insert into public.player_state (user_id, slot, hp, version, accrued_to, active_kind, active_id, active_since)
-    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', 'gather', ${lit(activity_id)}, now() - interval '1 hour')
+    values (${lit(PROBE)}, 0, 10, 1, now() - interval '10 minutes', 'artisan', ${lit(activity_id)}, now() - interval '1 hour')
     on conflict (user_id, slot) do nothing;
     insert into public.hr_tick_ownership (user_id, slot, channel, owned)
-    values (${lit(PROBE)}, 0, 'gather', true) on conflict do nothing;
+    values (${lit(PROBE)}, 0, 'artisan', true) on conflict do nothing;
     update public.hr_tick_config set enabled = true,
       edge_url = 'https://${REF}.supabase.co/functions/v1/hr-accrue' where id;`);
   return { db, PROBE };

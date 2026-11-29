@@ -74,20 +74,22 @@ async function arms(db, V, { log = true } = {}) {
   const q = async (sql, p) => (await db.query(sql, p)).rows;
   const one = async (sql, p) => (await q(sql, p))[0];
   const cfg = (set) => db.exec(`update public.hr_tick_config set ${set} where id;`);
-  const gact = (await one("select activity_id from public.hr_activities where kind = 'gather' order by activity_id limit 1"))?.activity_id;
-  if (!gact) throw harness('no gather activity in hr_activities');
-  await cfg("enabled = true, channels = array['combat','gather','artisan'], armed_channels = array['gather']");
+  /* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, and the town channel the
+     tick still judges is `artisan` (a Great Hearth fuel run), whose windows journal as `craft` (both judges map it). */
+  const gact = (await one("select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by activity_id limit 1"))?.activity_id;
+  if (!gact) throw harness('no Great Hearth fuel run in hr_activities');
+  await cfg("enabled = true, channels = array['combat','artisan'], armed_channels = array['artisan']");
 
-  /** A gatherer on slot 0: active since `since`, raw mark `acc` (default: 5 min before real now). */
-  const gatherer = async (u, { since = '2000-01-01 00:00:00+00', acc = null } = {}) => {
+  /** A hearth worker on slot 0: active since `since`, raw mark `acc` (default: 5 min before real now). */
+  const worker = async (u, { since = '2000-01-01 00:00:00+00', acc = null } = {}) => {
     await db.exec(`insert into auth.users (id) values ('${u}') on conflict do nothing;`);
     await q(`insert into public.player_state (user_id, slot, hp, version, accrued_to,
                                               active_kind, active_id, active_since)
-             values ($1, 0, 10, 1, coalesce($3::timestamptz, now() - interval '5 minutes'), 'gather', $2, $4::timestamptz)`,
+             values ($1, 0, 10, 1, coalesce($3::timestamptz, now() - interval '5 minutes'), 'artisan', $2, $4::timestamptz)`,
     [u, gact, acc, since]);
-    await q("insert into public.hr_tick_ownership (user_id, slot, channel, owned) values ($1, 0, 'gather', false)", [u]);
+    await q("insert into public.hr_tick_ownership (user_id, slot, channel, owned) values ($1, 0, 'artisan', false)", [u]);
   };
-  const onlyOwners = (us) => q("update public.hr_tick_ownership set owned = (user_id = any($1::uuid[])) where channel = 'gather'", [us]);
+  const onlyOwners = (us) => q("update public.hr_tick_ownership set owned = (user_id = any($1::uuid[])) where channel = 'artisan'", [us]);
   /* 719 posted fires, 10 s apart, over the 2 h before `at`; `skipHour0` leaves the newest hour unrostered. */
   const fires = (at, skipHour0 = false) => q(`insert into public.hr_tick_cron_log (at, outcome, ms, rostered, effective_cadence_seconds)
        select $1::timestamptz - make_interval(secs => g * 10), 'posted', 5, 2, 10
@@ -109,7 +111,7 @@ async function arms(db, V, { log = true } = {}) {
       return { dbS, rows };
     } finally { await db.exec('commit;'); }
   };
-  const fixture = async (id, what, at, want, ch = 'gather') => {
+  const fixture = async (id, what, at, want, ch = 'artisan') => {
     const { dbS, rows } = await judge(at);
     const d = (dbS.armed || []).find((x) => x.channel === ch) || { judged: false, stalled: false };
     const vr = rows.filter((r) => r.channel === ch).sort((x, y) => Number(x.i) - Number(y.i))
@@ -132,32 +134,32 @@ async function arms(db, V, { log = true } = {}) {
   // Each fixture owns its instant (tick rows are counted channel-wide, and the
   // ledger is immutable), and its own characters; ownership is set per fixture.
   const T = (y) => `${y}-07-01 12:00:00+00`;
-  for (let i = 1; i <= 12; i++) await gatherer(U(i));
-  await gatherer(U(20), { since: `${2008}-07-01 11:00:00+00` });                    // V7: restarted 1 h before
-  await gatherer(U(21), { acc: null });
+  for (let i = 1; i <= 12; i++) await worker(U(i));
+  await worker(U(20), { since: `${2008}-07-01 11:00:00+00` });                    // V7: restarted 1 h before
+  await worker(U(21), { acc: null });
   await q("update public.player_state set accrued_to = now() - interval '25 hours' where user_id = $1", [U(21)]);
 
   await fires(T(2001));
   await onlyOwners([U(1)]);
   await fixture('V1', 'offline sentinel, 2 h rostered, 0 tick windows', T(2001), STALL);
 
-  await fires(T(2002)); await ledger(T(2002), U(2), 'gather', false, 79);
+  await fires(T(2002)); await ledger(T(2002), U(2), 'craft', false, 79);
   await onlyOwners([U(2)]);
   await fixture('V2', 'F2b: the only sentinel is ONLINE (79 client accrue rows, 0 tick windows) -> online, not judged', T(2002), NOJ);
 
-  await fires(T(2003)); await ledger(T(2003), U(3), 'gather', false, 79);
+  await fires(T(2003)); await ledger(T(2003), U(3), 'craft', false, 79);
   await onlyOwners([U(3), U(4)]);
   await fixture('V3', 'one ONLINE + one OFFLINE sentinel, 0 tick windows', T(2003), STALL);
 
-  await fires(T(2004)); await ledger(T(2004), U(5), 'gather', true, 100, 70);
+  await fires(T(2004)); await ledger(T(2004), U(5), 'craft', true, 100, 70);
   await onlyOwners([U(5)]);
   await fixture('V4', 'offline sentinel, >= 30 tick windows every hour', T(2004), { judged: true, stalled: false });
 
-  await fires(T(2005)); await ledger(T(2005), U(6), 'craft', false, 79);
+  await fires(T(2005)); await ledger(T(2005), U(6), 'combat', false, 79);
   await onlyOwners([U(6)]);
-  await fixture('V5', 'client rows of ANOTHER kind (craft) do not unseat a gather sentinel', T(2005), STALL);
+  await fixture('V5', 'client rows of ANOTHER kind (combat) do not unseat a hearth sentinel', T(2005), STALL);
 
-  await fires(T(2006)); await ledger(T(2006), U(7), 'gather', false, 40, 90, 2 * H);
+  await fires(T(2006)); await ledger(T(2006), U(7), 'craft', false, 40, 90, 2 * H);
   await onlyOwners([U(7)]);
   await fixture('V6', 'client rows all older than the 2 h window: still a sentinel', T(2006), STALL);
 
@@ -167,7 +169,7 @@ async function arms(db, V, { log = true } = {}) {
 
   await fires(T(2009));
   await onlyOwners([]);
-  await fixture('V8', 'nobody owns the gather channel', T(2009), NOJ);
+  await fixture('V8', 'nobody owns the artisan channel', T(2009), NOJ);
 
   await fires(T(2010), true);
   await onlyOwners([U(8)]);
@@ -185,10 +187,10 @@ async function arms(db, V, { log = true } = {}) {
   await fixture('V11', 'raw mark 25 h old (fenced_24h): not a sentinel', null, NOJ);
   await onlyOwners([]);
 
-  // V16 (presence horizon, Security #1 on widen): a PARKED gatherer — refused
+  // V16 (presence horizon, Security #1 on widen): a PARKED hearth worker — refused
   // past_horizon for its CURRENT absence (hr_tick_horizon_log on its anchor) —
   // is not a sentinel: paid in full and waiting.
-  await gatherer(U(90));
+  await worker(U(90));
   /* Logged past_horizon with the horizon `shortS` s ahead of the mark: 0 = the
      mark reached it (PARKED); 3600 = still owed an hour (NOT parked). */
   const parkAt = async (u, shortS) => {
@@ -197,7 +199,7 @@ async function arms(db, V, { log = true } = {}) {
                from public.player_state ps
               where ps.user_id = a.user_id and ps.slot = a.slot and a.user_id = $1 and a.slot = 0`, [u, shortS]);
     await q(`insert into public.hr_tick_horizon_log (user_id, slot, anchor_at, channel, horizon_at, cap_ms, mark)
-             select a.user_id, a.slot, a.real_return_at, 'gather', a.real_return_at + interval '12 hours', 43200000, ps.accrued_to
+             select a.user_id, a.slot, a.real_return_at, 'artisan', a.real_return_at + interval '12 hours', 43200000, ps.accrued_to
                from public.hr_return_anchor a join public.player_state ps on ps.user_id = a.user_id and ps.slot = a.slot
               where a.user_id = $1 and a.slot = 0`, [u]);
   };
@@ -207,7 +209,7 @@ async function arms(db, V, { log = true } = {}) {
   await fixture('V16', 'PARKED (refused past_horizon for its current absence): not a sentinel', T(2007), NOJ);
   // V17 (Security, scale review): LOGGED past_horizon but still owed an hour
   // of windows — not parked, a sentinel, STALLED.
-  await gatherer(U(91));
+  await worker(U(91));
   await parkAt(U(91), 3600);
   await fires(T(2012));
   await onlyOwners([U(91)]);
@@ -219,7 +221,7 @@ async function arms(db, V, { log = true } = {}) {
   //    ended = solo again, so a sentinel.
   const cact = (await one("select activity_id from public.hr_activities where kind = 'combat' order by activity_id limit 1"))?.activity_id;
   if (!cact) throw harness('no combat activity in hr_activities');
-  await cfg("armed_channels = array['combat','gather']");
+  await cfg("armed_channels = array['combat','artisan']");
   const fighter = async (u, owned) => {
     await db.exec(`insert into auth.users (id) values ('${u}') on conflict do nothing;`);
     await q(`insert into public.player_state (user_id, slot, hp, version, accrued_to,
@@ -309,7 +311,7 @@ const MUTANTS = [
     find: "and not coalesce((select r.event <> 'rejoin'", repl: 'and not coalesce((select false' },
   { name: 'endedHuntPartied', why: 'an ENDED hunt still makes its members partied', expect: /^V14$/,
     find: ' and ph.ended_at is null', repl: '' },
-  { name: 'parkedIsSentinel', why: 'a PARKED gatherer still counts as a sentinel (reads STALLED while waiting)', expect: /^V16$/,
+  { name: 'parkedIsSentinel', why: 'a PARKED hearth worker still counts as a sentinel (reads STALLED while waiting)', expect: /^V16$/,
     find: '\n                      where hz.user_id = o.user_id and hz.slot = o.slot\n', repl: '\n                      where false\n' },
   { name: 'parkedNoMark', why: 'a LOGGED character still owed windows is excused as parked (silent stall)', expect: /^V17$/,
     find: '                        and ps.accrued_to + make_interval(secs => c.flush) > hz.horizon_at)\n',

@@ -96,15 +96,20 @@ function armOverlapMetric() {
 }
 
 // ── The database arms ───────────────────────────────────────────────────────
+/* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, and the town channel the
+   tick still settles (armed at the chain end) is `artisan`, whose one run is a Great Hearth fuel run. The probe sits on one that
+   does not burn bones, so the bones marker below is never the run's own fuel line. */
+const HEARTH_RUN_SQL = "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' "
+  + "and activity_id <> 'fuel_bones' order by activity_id limit 1";
 async function seed(db) {
   await db.exec(`insert into auth.users (id) values ('${U}') on conflict do nothing;`);
   await db.exec(`
     insert into public.player_state (user_id, slot, hp, version, accrued_to,
                                      active_kind, active_id, active_since)
     values ('${U}', 0, 10, 1, now() - interval '10 minutes',
-            'gather', (select activity_id from public.hr_activities where kind='gather' limit 1),
+            'artisan', (${HEARTH_RUN_SQL}),
             now() - interval '1 hour')
-    on conflict (user_id, slot) do update set version = 1, accrued_to = now() - interval '10 minutes', active_kind = 'gather';
+    on conflict (user_id, slot) do update set version = 1, accrued_to = now() - interval '10 minutes', active_kind = 'artisan';
   `);
 }
 
@@ -126,7 +131,7 @@ async function applyAs(db, role, ver, key, bones, accruedSql) {
     out = (await db.query(
       `select public.hr_apply('${U}'::uuid, 0, ${ver}::bigint, '${key}'::uuid,
           jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', ${accruedSql},
-            'journal', jsonb_build_object('kind','gather','intent','accrue',
+            'journal', jsonb_build_object('kind','craft','intent','accrue',
               'meta', jsonb_build_object('src','tick')))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
   await db.exec('commit');
@@ -140,7 +145,7 @@ async function arm(db, { holder = 'proofs', shadow = false } = {}) {
   await db.exec(`delete from public.hr_tick_ownership where user_id = '${U}';`);
   await db.exec(`
     insert into public.hr_tick_ownership (user_id, slot, channel, owned, lease_holder, lease_until)
-    values ('${U}', 0, 'gather', true, '${holder}', now() + interval '5 minutes');`);
+    values ('${U}', 0, 'artisan', true, '${holder}', now() + interval '5 minutes');`);
   await db.exec(`update public.hr_tick_config
                     set enabled = true, armed_channels = ${shadow ? 'array[]::text[]' : 'channels'} where id;`);
 }
@@ -154,10 +159,10 @@ async function settleAs(db, role, { holder = 'proofs', ver, key, bones = 100, fr
   let out;
   try {
     out = (await db.query(
-      `select public.hr_tick_settle('${holder}', '${U}'::uuid, 0, 'gather', ${ver}::bigint,
+      `select public.hr_tick_settle('${holder}', '${U}'::uuid, 0, 'artisan', ${ver}::bigint,
           ${fromSql}, ${toSql}, '${key}'::uuid,
           jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${toSql}),
-            'journal', jsonb_build_object('kind','gather','intent','accrue',
+            'journal', jsonb_build_object('kind','craft','intent','accrue',
               'meta', jsonb_build_object('src','tick')))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
   await db.exec('commit');
@@ -308,16 +313,16 @@ async function armReplayedWindow(db) {
 
 // S-4. The lease, and what one roster call touches.
 async function armLease(db) {
-  console.log('\nS-4  one GATHER roster call, on a character that also carries a COMBAT ownership row');
+  console.log('\nS-4  one ARTISAN roster call, on a character that also carries a COMBAT ownership row');
   await seed(db);
   await db.exec(`delete from public.hr_tick_ownership where user_id = '${U}';`);
   await db.exec(`
     insert into public.hr_tick_ownership (user_id, slot, channel, owned) values
-      ('${U}', 0, 'gather', true),
+      ('${U}', 0, 'artisan', true),
       ('${U}', 0, 'combat', false);
   `);
   const roster = await db.query(
-    `select user_id, slot from public.hr_tick_roster(array['gather'], 0, 200, 'proc-A', 30000)`);
+    `select user_id, slot from public.hr_tick_roster(array['artisan'], 0, 200, 'proc-A', 30000)`);
   const own = (await db.query(
     `select channel, lease_holder from public.hr_tick_ownership
       where user_id = '${U}' order by channel`)).rows;
@@ -333,7 +338,7 @@ async function armLease(db) {
   }
   const stomped = own.find((r) => r.channel === 'combat' && r.lease_holder !== null);
   if (stomped) {
-    bad('S-4b', `a gather-only roster call stamped lease_holder="${stomped.lease_holder}" on the `
+    bad('S-4b', `an artisan-only roster call stamped lease_holder="${stomped.lease_holder}" on the `
       + 'COMBAT row, which is neither owned nor the active kind, and which the `for update of o` '
       + 'in the claim CTE never locked. When the combat channel lands, the two channels\' tick '
       + 'processes will steal each other\'s leases and starve characters. Add `channel` to the '

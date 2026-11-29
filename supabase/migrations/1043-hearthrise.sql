@@ -579,13 +579,15 @@ begin
     if public.hr_hearth_fire_view(c_b, 0) is not null or (public.hr_hearth_fire_view(c_a, 0)->>'fuel')::bigint <> 7 then
       raise exception 'hearthrise §6(f): the section reads % and %', public.hr_hearth_fire_view(c_b, 0), public.hr_hearth_fire_view(c_a, 0); end if;
     -- (b2) THE TICK FOLDS EVERY MINUTE (play-fix-state 2026-11-28): a burn ten seconds old is in the fire after the next tick, though the last
-    --      fold was two minutes ago. Nothing lights: the probe moves the window a fortnight out, last of all.
+    --      fold was two minutes ago. Nothing lights: the probe moves the window a fortnight out, last of all. The burn's day row is the burn's
+    --      own UTC day (the fold keys it by l.at), so in the first ten seconds of a day it is yesterday's (tests/utc-midnight-replay).
     update public.hr_live_events set first_at = now() + interval '14 days' where event_id = 'hearthrise';
     update public.hr_hearth_fire set fuel = 0, folded_to = now() - interval '30 seconds', folded_at = now() - interval '2 minutes' where id;
+    v_at := now() - interval '10 seconds';
     insert into public.player_ledger (user_id, slot, kind, intent, at, meta) values
-      (c_a, 0, 'craft', 'accrue', now() - interval '10 seconds', jsonb_build_object('delta', jsonb_build_object('i', jsonb_build_object('bones', -11)), 'recipe', 'fuel_bones', 'skill', 'inner_flame'));
+      (c_a, 0, 'craft', 'accrue', v_at, jsonb_build_object('delta', jsonb_build_object('i', jsonb_build_object('bones', -11)), 'recipe', 'fuel_bones', 'skill', 'inner_flame'));
     perform public.hr_hearthrise_tick();
-    if (select d.fuel from public.hr_hearth_fire_day d where d.user_id = c_a and d.day = (now() at time zone 'UTC')::date) is distinct from 11
+    if (select d.fuel from public.hr_hearth_fire_day d where d.user_id = c_a and d.day = (v_at at time zone 'UTC')::date) is distinct from 11
        or (select fuel from public.hr_hearth_fire where id) < 11 then
       raise exception 'hearthrise §6(b2): a burn two minutes after the last fold is not in the fire after the tick'; end if;
     raise exception using errcode = 'HR924', message = 'hearthrise §6 complete - rolling back';

@@ -13,8 +13,10 @@
 // with envelope.js engineInputsFromEnvelope, and tick.js reads the pointer and the version off it. So for every shape a town
 // hero can be in, the engine's inputs from the narrow read must be the engine's inputs from the whole hero, key for key:
 //   BENCH   an artisan on a counted run ("make N": bench_run), the bag and the account's Storage (skill_inputs), a buff queue
-//           with a perk scale, the tool carry, a death today and before, skills with a carried remainder, worn gear
-//   GM      a gatherer on a Game Master account (gm: no Hearthfind), a fight carried on the row
+//           with a perk scale, a death today and before, skills with a carried remainder, worn gear
+//   GM      a Game Master account's hero at the Great Hearth (gm: no Hearthfind), a fight carried on the row
+// The bench cut (09-crafting.md 4.17) took the gathering tools, so the engine reads no tool carry: its mutant left with them, and the
+// GM hero, a gatherer until no gather activity survived, works the hearth's fuel run like BENCH.
 //   CAPPED  an idle hero whose stored HP is over its vitals' maximum (both reads cap it)
 // and every key tick.js reads (ok, version, state.active_kind / active_id / active_since / accrued_to) is the same.
 // ════════════════════════════════════════════════════════════════════════
@@ -34,8 +36,8 @@ const canon = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && 
 const HEROES = {
   BENCH: async (db, u) => {
     await db.query(`update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones', active_since = now() - interval '1 hour',
-                      accrued_to = now() - interval '10 minutes', bank_cap = 400, tool_carry = '{"axe": 3}'::jsonb,
-                      active_left = 40, active_count = 60, bench_tax_carry_mg = 734,
+                      accrued_to = now() - interval '10 minutes', bank_cap = 400,
+                      active_left = 40, active_count = 60,
                       buffs = jsonb_build_array(jsonb_build_object('type', 'xp', 'magnitude', 0.1, 'until', (now() + interval '20 minutes')::text,
                                                                    'from', (now() - interval '5 minutes')::text, 'scale', 1.2))
                     where user_id = $1 and slot = 0`, [u]);
@@ -54,7 +56,7 @@ const HEROES = {
     await db.query('alter table public.hr_gm_accounts disable trigger user');
     await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'town-read probe') on conflict do nothing`, [u]);
     await db.query('alter table public.hr_gm_accounts enable trigger user');
-    await db.query(`update public.player_state set active_kind = 'gather', active_id = 'oak_tree', active_since = now() - interval '2 hours',
+    await db.query(`update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones', active_since = now() - interval '2 hours',
                       accrued_to = now() - interval '3 minutes', fight = '{"m": "rat", "hp": 3}'::jsonb
                     where user_id = $1 and slot = 0`, [u]);
   },
@@ -97,8 +99,6 @@ const MUTANTS = [
     find: `    'bank', coalesce((`, repl: `    'bank_x', coalesce((` },
   { name: 'the read leaves out the counted run ("make N")', hero: /BENCH: the engine's (activeLeft|jobEnds)/,
     find: `    'bench_run', public.hr_bench_run_view(p_user, v_st.slot),`, repl: '' },
-  { name: 'the read leaves out the tool carry', hero: /BENCH: the engine's toolCarry/,
-    find: `'bank_cap', v_st.bank_cap, 'tool_carry', v_st.tool_carry, 'fight', v_st.fight),`, repl: `'bank_cap', v_st.bank_cap, 'fight', v_st.fight),` },
   { name: 'the read leaves out the carried fight', hero: /GM: the engine's fight/,
     find: `'bank_cap', v_st.bank_cap, 'tool_carry', v_st.tool_carry, 'fight', v_st.fight),`, repl: `'bank_cap', v_st.bank_cap, 'tool_carry', v_st.tool_carry),` },
   { name: 'the read leaves out the Game Master wall (a GM hero rolls finds)', hero: /GM: the engine's hearthfindReady/,

@@ -201,21 +201,25 @@ const GEN = '2026-08-11-catalogue.generated.sql';
 /* The chain-end owner of hr_items / hr_item_slots (the newest generated catalogue; was demolition, now sewer)
    regen: a literal moved in DEEP or GEN no longer reaches the chain end. */
 /* Found, not hard-coded: the LAST file in the apply order that seeds both arm
-   anchors. A hard-coded name went stale every time a new catalogue landed. */
+   anchors. A hard-coded name went stale every time a new catalogue landed. The
+   anchors are kept goods: the Iron Bar (band 1's bar) and the Dawnpoint Arrows'
+   ammo pair. They were the Verdite Bar until the bench cut took it (09-crafting.md
+   4.12, one bar a band): the last file seeding it then fell behind the chain end,
+   and arms (a) and (c) patched a file the cut's catalogue replaced. */
 const CHAIN_END = (() => {
   const order = loadApplyOrder();
   const list = order.order || order.files || Object.values(order).find(Array.isArray);
   for (const f of [...list].reverse()) {
     let t; try { t = readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8'); } catch { continue; }
-    if (/\('verdite_bar','Verdite Bar',true,null,\d+,/.test(t) && t.includes("('dawnpoint_arrows','ammo')")) return f;
+    if (/\('iron_bar','Iron Bar',true,null,\d+,/.test(t) && t.includes("('dawnpoint_arrows','ammo')")) return f;
   }
   throw new Error('no migration seeds both arm anchors: re-anchor the selftest');
 })();
 
-const VERDITE_ROW = (() => {
+const PRICE_ROW = (() => {
   const t = readFileSync(new URL('../supabase/migrations/' + CHAIN_END, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const m = t.match(/^  \('verdite_bar','Verdite Bar',true,null,\d+,[^\n]*\n/m);
-  if (!m) throw new Error('the verdite_bar row is gone from ' + CHAIN_END + ': re-anchor arm (a)');
+  const m = t.match(/^  \('iron_bar','Iron Bar',true,null,\d+,[^\n]*\n/m);
+  if (!m) throw new Error('the iron_bar row is gone from ' + CHAIN_END + ': re-anchor arm (a)');
   return m[0];
 })();
 
@@ -224,8 +228,8 @@ async function selftest() {
     ['control (unmutated chain)', {}, false],
 
     // (a) F2 VERBATIM: a price literal rots in the seeding migration only.
-    //     src/data and the generated catalogue still say 320; deep-seam runs
-    //     LAST and its `do update set value` overwrites the row with 260.
+    //     src/data still says the Iron Bar's price; the chain-end catalogue
+    //     runs LAST and its literal, 60 dearer, is what the database keeps.
     //
     //     BOTH of deep-seam's literals move, because the file states the price
     //     TWICE — once in `v_items` and once in its own GATE(a) `values` list.
@@ -235,19 +239,19 @@ async function selftest() {
     //     migration whose two internal copies agree with each other and
     //     disagree with src/data is the honest shape of the finding, and it is
     //     invisible to `gen-catalogues --check`.
-    ['(a) a price literal drifts in the deep-seam migration only', {
+    ['(a) a price literal drifts in the chain-end seeding migration only', {
       /* The row is READ off the chain-end file (its column list grows: the core rebuild added
          armour_weight), so the arm moves the price and nothing else. */
-      patches: new Map([[CHAIN_END, [[VERDITE_ROW, VERDITE_ROW.replace(/(true,null,)(\d+),/, (_, a, v) => a + (Number(v) + 60) + ',')]]]]),
+      patches: new Map([[CHAIN_END, [[PRICE_ROW, PRICE_ROW.replace(/(true,null,)(\d+),/, (_, a, v) => a + (Number(v) + 60) + ',')]]]]),
     }, true],
 
     // (b) the mirror image: src/data moves and no migration follows it.
     ['(b) ITEMS is re-valued in src/data with no matching migration', {
       dataMutate: (repo) => {
-        const it = repo.items.find((i) => i.item_id === 'verdite_bar');
-        if (!it) throw Object.assign(new Error('verdite_bar is gone from src/data — re-anchor arm (b)'),
+        const it = repo.items.find((i) => i.item_id === 'iron_bar');
+        if (!it) throw Object.assign(new Error('iron_bar is gone from src/data — re-anchor arm (b)'),
           { harness: true });
-        it.value = 260;
+        it.value = Number(it.value) + 60;
       },
     }, true],
 
@@ -276,8 +280,8 @@ async function selftest() {
     //     the row the server would refuse as a fake activity.
     ['(d) an activity row is added to src/data with no migration', {
       dataMutate: (repo) => {
-        repo.activities.push({ kind: 'gather', activity_id: 'phantom_seam',
-          req_skill: 'mining', req_lv: 1, max_hp: null, is_boss: false });
+        repo.activities.push({ kind: 'artisan', activity_id: 'fuel_phantom_seam',
+          req_skill: 'inner_flame', req_lv: 1, max_hp: null, is_boss: false });
       },
     }, true],
   ];

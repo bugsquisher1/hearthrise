@@ -85,6 +85,11 @@ function judge(id, ok, okMsg, badMsg) {
 }
 
 // ── fixtures ────────────────────────────────────────────────────────────────
+/* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, and the town channel the
+   tick still settles (armed at the chain end) is `artisan`, whose one run is a Great Hearth fuel run. The probe sits on one that
+   does not burn bones, so the bones marker below is never the run's own fuel line. */
+const HEARTH_RUN_SQL = "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' "
+  + "and activity_id <> 'fuel_bones' order by activity_id limit 1";
 let ACT = null;
 
 async function makeChar(db, u, { accruedMinutesAgo = 10 } = {}) {
@@ -93,17 +98,17 @@ async function makeChar(db, u, { accruedMinutesAgo = 10 } = {}) {
     insert into public.player_state (user_id, slot, hp, version, accrued_to,
                                      active_kind, active_id, active_since)
     values ('${u}', 0, 10, 1, now() - interval '${accruedMinutesAgo} minutes',
-            'gather', '${ACT}', now() - interval '2 hours')
+            'artisan', '${ACT}', now() - interval '2 hours')
     on conflict (user_id, slot) do update
       set version = 1, accrued_to = now() - interval '${accruedMinutesAgo} minutes',
-          active_kind = 'gather', active_id = '${ACT}';`);
+          active_kind = 'artisan', active_id = '${ACT}';`);
 }
 
 async function own(db, u, { holder = 'proofs', leaseMinutes = 5, owned = true } = {}) {
   await db.exec(`delete from public.hr_tick_ownership where user_id = '${u}';`);
   await db.exec(`
     insert into public.hr_tick_ownership (user_id, slot, channel, owned, lease_holder, lease_until)
-    values ('${u}', 0, 'gather', ${owned}, '${holder}', now() + interval '${leaseMinutes} minutes');`);
+    values ('${u}', 0, 'artisan', ${owned}, '${holder}', now() + interval '${leaseMinutes} minutes');`);
 }
 
 const config = (db, sets) => db.exec(`update public.hr_tick_config set ${sets} where id;`);
@@ -122,11 +127,11 @@ const shadowRows = async (db, u) => Number((await db.query(
    which is precisely the pre-fence path and precisely what must fail. */
 async function settle(db, u, { holder = 'proofs', ver, key, bones = 100, from, to }) {
   const delta = `jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${to}),
-      'journal', jsonb_build_object('kind','gather','intent','accrue',
+      'journal', jsonb_build_object('kind','craft','intent','accrue',
         'meta', jsonb_build_object('src','tick','qty',7,'ticks',3)))`;
   const sql = MUTATE
     ? `select public.hr_apply('${u}'::uuid, 0, ${ver}::bigint, '${key}'::uuid, ${delta}) as r`
-    : `select public.hr_tick_settle('${holder}', '${u}'::uuid, 0, 'gather', ${ver}::bigint,
+    : `select public.hr_tick_settle('${holder}', '${u}'::uuid, 0, 'artisan', ${ver}::bigint,
           ${from}, ${to}, '${key}'::uuid, ${delta}) as r`;
   await db.exec('begin');
   await db.exec('set local role hr_engine');
@@ -150,7 +155,7 @@ async function clientApply(db, u, { ver, key, bones = 100, toSql }) {
     out = (await db.query(
       `select public.hr_apply('${u}'::uuid, 0, ${ver}::bigint, '${key}'::uuid,
           jsonb_build_object('items', jsonb_build_object('bones', ${bones}), 'accrued_to', to_jsonb(${toSql}),
-            'journal', jsonb_build_object('kind','gather','intent','collect'))) as r`)).rows[0].r;
+            'journal', jsonb_build_object('kind','craft','intent','collect'))) as r`)).rows[0].r;
   } catch (e) { out = { ok: false, error: 'RAISED: ' + e.message }; }
   await db.exec('commit');
   return out;
@@ -316,7 +321,7 @@ async function d4(db) {
   await settle(db, v, { ver: 1, key: KEY(410), from: FROM, to: W1 });
   const mark = (await db.query(
     `select shadow_accrued_to from public.hr_tick_ownership
-      where user_id = '${v}' and slot = 0 and channel = 'gather'`)).rows[0]?.shadow_accrued_to;
+      where user_id = '${v}' and slot = 0 and channel = 'artisan'`)).rows[0]?.shadow_accrued_to;
   judge('D4e', !!mark,
     'a shadow settle stamped hr_tick_ownership.shadow_accrued_to, so the next window has '
     + 'somewhere to start',
@@ -361,8 +366,8 @@ async function d5(db) {
   let cursorAt = null; let cursorUser = null; let cursorSlot = null;
   for (let pass = 0; pass < 4; pass++) {
     const args = cursorAt
-      ? `array['gather'], 0, 2, 'cursor-proof', 0, '${cursorAt}'::timestamptz, '${cursorUser}'::uuid, ${cursorSlot}`
-      : "array['gather'], 0, 2, 'cursor-proof', 0, null, null, null";
+      ? `array['artisan'], 0, 2, 'cursor-proof', 0, '${cursorAt}'::timestamptz, '${cursorUser}'::uuid, ${cursorSlot}`
+      : "array['artisan'], 0, 2, 'cursor-proof', 0, null, null, null";
     const r = await db.query(`select user_id, slot, accrued_to
                                 from public.hr_tick_roster(${args})
                                order by accrued_to, user_id, slot`);
@@ -426,10 +431,9 @@ if (failures.length) {
   process.exit(2);
 }
 try {
-  ACT = (await db.query("select activity_id from public.hr_activities where kind = 'gather' limit 1"))
-    .rows[0]?.activity_id;
+  ACT = (await db.query(HEARTH_RUN_SQL)).rows[0]?.activity_id;
   if (!ACT) {
-    console.error('no gather activity in hr_activities — nothing to point a probe character at');
+    console.error('no Great Hearth fuel run in hr_activities — nothing to point a probe character at');
     process.exit(2);
   }
   await d1(db);

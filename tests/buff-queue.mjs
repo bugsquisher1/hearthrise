@@ -933,20 +933,27 @@ async function run(mutate, blind) {
   };
 
   /* THE FIXTURE FOOD, read from the CATALOGUE rather than named: a designer
-     retuning items.js must never be able to make this guard vacuous. */
+     retuning items.js must never be able to make this guard vacuous. It is a food
+     src/data/items.js still authors too, because [16]-[18] drive the real `eat` verb,
+     which resolves the food from src/data: a mutant's replay stops at an older
+     hr_apply, whose catalogue still held the foods the bench cut took (the Void
+     Banquet was its pick, and eat.js refused it as unknown_item). So all three
+     foods, and the type the pick holds alone, are read among the foods both carry. */
   const pick = (await db.query(
     /* the longest buff of a type no other buff food shares, so no other step's queue entry stands in its way (the cut Dragon Stew,
        2026-11-18, was the longest and alone in combat_xp; the next longest, Vegetable Stew, shares all_xp with the Moonbloom Elixir) */
     `select item_id, type, magnitude::float8 as magnitude, duration_ms::bigint as duration_ms
-       from public.hr_item_buffs b where (select count(*) from public.hr_item_buffs c where c.type = b.type) = 1
-      order by duration_ms desc, item_id limit 1`)).rows[0];
+       from public.hr_item_buffs b
+      where b.item_id = any($1::text[])
+        and (select count(*) from public.hr_item_buffs c where c.type = b.type and c.item_id = any($1::text[])) = 1
+      order by duration_ms desc, item_id limit 1`, [authored])).rows[0];
   const other = (await db.query(
-    `select item_id, type from public.hr_item_buffs where type <> $1 order by item_id limit 1`,
-    [pick && pick.type])).rows[0];
+    `select item_id, type from public.hr_item_buffs where type <> $1 and item_id = any($2::text[]) order by item_id limit 1`,
+    [pick && pick.type, authored])).rows[0];
   const stronger = (await db.query(
     `select item_id, magnitude::float8 as magnitude from public.hr_item_buffs
-      where type = $1 and magnitude > $2 order by magnitude desc, item_id limit 1`,
-    [pick && pick.type, pick && pick.magnitude])).rows[0];
+      where type = $1 and magnitude > $2 and item_id = any($3::text[]) order by magnitude desc, item_id limit 1`,
+    [pick && pick.type, pick && pick.magnitude, authored])).rows[0];
   if (!pick || !other) throw harness('the catalogue does not carry two distinct buff types — every '
     + 'stacking assertion below would be vacuous');
   /* 400 of each: the cap loop below eats until it is refused, and a bag that ran

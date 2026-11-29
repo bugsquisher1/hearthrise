@@ -191,6 +191,7 @@ export const LEVER_MOVES = Object.freeze({
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
   'gear.slot-weights': [['~gear.weapon', 'the weights split a kit\'s item Level between slots, summing to 1000 (GS-1): a raised slot takes share from the others'],
     ['~gear.armor', 'the same split, the armor slots\' side']],
+  'gear.named-piece': [['+gear.weapon', 'a named Scarce piece keeps its own item Level, up to 5 over the ground base, and the power step reads it as it is (danger.js named)']],
   'gear.trait-budget': [['+gear.special', 'a Trait of rank r adds traitSteps[r] to the gear part while its condition holds (gear-steps.js)']],
   'gear.trait-trade': [['+gear.special', 'a trade Trait adds tradeSteps to offense and takes traitSteps from defense while its condition holds (traits.js trade)']],
   'gear.traits': [['~gear.special','each Trait\'s condition and source decide when its steps count and on which ground it rolls']],

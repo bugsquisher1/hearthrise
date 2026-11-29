@@ -263,7 +263,7 @@ renderTraining.patch = function patchTraining(body, ctx) {
   /* A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): Stop off, and the words the hunt bar says
      (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at
      the press, 2027-05-20-yard-stop.sql), until the server's run is over. */
-  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown() : null;
+  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined) : null;
   const at = typeof ctx.now === 'function' ? ctx.now() : Date.now();
   if (cd === null) STOP_SINCE.delete(root);
   else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);

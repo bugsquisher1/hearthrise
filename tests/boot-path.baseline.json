@@ -188,6 +188,12 @@
         "gzipBytes": 138024,
         "on": "2026-11-28",
         "why": "signatures-batch-5 after its readings: data only, Thrower's Ring raised to twice as strong (its tip) and Night Carter's Boots sized on Pyre Field (best) in signatures.js, a few bytes; the sign-in stage moves only by the hashed chunk names it lists"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138025,
+        "on": "2026-11-29",
+        "why": "TR-9: shell ctx.passNow (one clock instant per paint, so the hunt bar and Training window agree) is in shell.js, which every boot loads; ~60 B gzip"
       }
     ],
     "town": [
@@ -766,6 +772,12 @@
         "gzipBytes": 881294,
         "on": "2026-11-28",
         "why": "signatures-batch-5 after its readings: data only, Thrower's Ring raised to twice as strong (its tip) and Night Carter's Boots sized on Pyre Field (best) in signatures.js, a few bytes; the sign-in stage moves only by the hashed chunk names it lists"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 881396,
+        "on": "2026-11-29",
+        "why": "TR-9: shell ctx.passNow (one clock instant per paint, so the hunt bar and Training window agree) is in shell.js, which every boot loads; ~60 B gzip"
       }
     ]
   }

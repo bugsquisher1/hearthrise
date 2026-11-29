@@ -46,7 +46,7 @@ import { fileURLToPath } from 'node:url';
 import { parseWorkflow, flatSteps, SKIP } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { PROOF_FLAG, unwrapGate, guardFileOf, committedDiff } from './lib/guard-deps.mjs';
-import { selectGuards, releaseScope, releaseProofsOf, RELEASE_PROOFS } from './mutant-gate.mjs';
+import { selectGuards, releaseScope, releaseProofsOf, RELEASE_PROOFS, movedSince } from './mutant-gate.mjs';
 import { catalogue, committedTexts } from './guard-anchors.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -197,6 +197,20 @@ function runOne(cmd, { cwd = ROOT, limitS = COMMAND_LIMIT_S, env = {} } = {}) {
     child.on('close', (code) => { clearTimeout(timer); done({ status: code === null ? 1 : code, seconds: (Date.now() - started) / 1000, out, killed }); });
   });
 }
+
+/**
+ * What GitHub runs of a push of this diff whatever the diff touches (tools/mutant-gate.mjs STEPS MOVED), and what is left of `skipped`
+ * once it does: { lines, skipped }. Said, never run here: the full sweep is 90 machines' work, and a moved step is proved in the job it
+ * moved to. `v` is the gate's own verdict (movedSince), or the reason there is none. Pure.
+ */
+export function pushSays(v, skipped = []) {
+  if (v.error) return { lines: [`what a push of this diff re-proves on GitHub could not be read (${v.error}): GitHub then runs the FULL SWEEP`], skipped: [] };
+  const lost = v.lost.length ? [`RED on GitHub: a push no longer runs ${v.lost.join(' | ')}`] : [];
+  if (v.full) return { lines: [`a push of this diff is the FULL SWEEP on GitHub, every proof of every job: ${v.why}`, ...lost], skipped: [] };
+  const again = new Set(v.moved.flatMap((m) => m.proofs.map(unwrapGate)));
+  return { lines: v.moved.map((m) => `GitHub re-proves in full, whatever the diff touches, the step "${m.step}" of job ${m.job} (it ${m.why}): ${m.proofs.length} proof(s)`), skipped: skipped.filter((r) => !again.has(r.cmd)) };
+}
+export const pushVerdictOf = (text, d) => { try { return movedSince({ base: d.sha, tip: d.head, job: parseWorkflow(text)[0].name }); } catch (e) { return { error: String(e.message).split('\n')[0] }; } };
 
 /** The pool. Everything still unstarted past the run limit is NOT JUDGED. Returns one result per command, in order. */
 export async function runAll(cmds, { jobs = 3, runLimitS = RUN_LIMIT_S, limitS = COMMAND_LIMIT_S, limits = new Map(), cwd = ROOT, one = runOne, env = {}, onDone = () => {} } = {}) {
@@ -511,6 +525,34 @@ async function selftest() {
     console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} --as-release mutant: ${label}`);
     if (missed) fails.push(`--as-release mutant missed: ${label}`);
   }
+  /* What a push of the diff runs on GitHub whatever it touches (STEPS MOVED, Tyler 2026-11-28): said here, and never called skipped. */
+  const V = (o) => ({ full: false, why: 'w', steps: [], moved: [], lost: [], ...o });
+  const rows = [{ cmd: 'node tests/plain-a.mjs --selftest' }, { cmd: 'node tests/census.mjs --mutate' }];
+  const pushChecks = (says) => {
+    const none = says(V(), rows); const sweep = says(V({ full: true, why: 'package.json changed' }), rows);
+    const moved = says(V({ moved: [{ job: 'db-replay-2', step: 'Census', why: 'moved here from job x', proofs: ['node tools/mutant-gate.mjs node tests/census.mjs --mutate'] }] }), rows);
+    const lost = says(V({ full: true, why: 'w', lost: ['node tests/x.mjs'] }), rows); const blind = says({ error: 'no base' }, rows);
+    return [
+      [!none.lines.length && none.skipped.length === 2, 'a diff that moves no step: nothing more is said, and the skipped are the nightly\'s'],
+      [/FULL SWEEP on GitHub.*package\.json changed/.test(sweep.lines[0]) && !sweep.skipped.length, 'a diff that is the full sweep says so, and calls nothing skipped'],
+      [moved.lines.length === 1 && /"Census" of job db-replay-2/.test(moved.lines[0]) && moved.skipped.map((r) => r.cmd).join() === 'node tests/plain-a.mjs --selftest', 'a moved step is named, and its proof is not called skipped'],
+      [lost.lines.length === 2 && /^RED on GitHub: a push no longer runs node tests\/x\.mjs/.test(lost.lines[1]), 'a step a push loses is said to be red'],
+      [/could not be read \(no base\): GitHub then runs the FULL SWEEP/.test(blind.lines[0]) && !blind.skipped.length, 'a verdict that cannot be read says the full sweep'],
+    ];
+  };
+  for (const [c, m] of pushChecks(pushSays)) ok(c, m);
+  for (const [label, impl] of [
+    ['the full sweep is not said', (v, s) => (v.full ? { lines: [], skipped: s } : pushSays(v, s))],
+    ['a moved step\'s proof is called skipped', (v, s) => ({ ...pushSays(v, s), skipped: v.error || v.full ? [] : s })],
+    ['a moved step is not named', (v, s) => ({ ...pushSays(v, s), lines: v.moved?.length ? [] : pushSays(v, s).lines })],
+    ['a lost step is not said', (v, s) => pushSays({ ...v, lost: [] }, s)],
+    ['an unreadable verdict is nothing to say', (v, s) => (v.error ? { lines: [], skipped: s } : pushSays(v, s))],
+    ['everything is the full sweep', (v, s) => pushSays(v.error ? v : { ...v, full: true }, s)],
+  ]) {
+    const missed = pushChecks(impl).every(([c]) => c);
+    console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} push mutant: ${label}`);
+    if (missed) fails.push(`push mutant missed: ${label}`);
+  }
   console.log(fails.length ? `\n  preflight --selftest: ${fails.length} failed` : '\n  preflight --selftest: the plan is read from smoke.yml, a red and a timeout are red, every mutant caught');
   return fails.length ? 1 : 0;
 }
@@ -524,10 +566,17 @@ async function deepProofs(text, d, allProofs, read, solo, argv) {
   const { sw, scoped, selected, plan, skipped } = proofsFor(text, d.files, pick, { asRelease: argv.includes('--as-release'), solo, pages, plant });
   const said = sw ? ` (--as-release, HR_RELEASE_PROOFS=${sw}: ${scoped.changed.length} on the guard side${scoped.deferred ? `, ${scoped.deferred} left to the nightly sweep` : ''})` : '';
   console.log(`preflight --proofs: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)}${said}; ${plan.run.length} proof(s) to run, ${plan.left.length} that plant into the tree stay on GitHub${plant ? ' (--plant: none)' : ''}`);
+  const says = pushSays(pushVerdictOf(text, d), skipped);
   const sayWhatWasSkipped = () => {
+    for (const l of says.lines) console.log(`preflight: ${l}`);
     if (!skipped.length) return;
-    console.log(`\npreflight --proofs --as-release: ${skipped.length} proof(s) this diff touches NOT run here; a release does not run them either (HR_RELEASE_PROOFS=${sw}), the nightly sweep on main proves them:`);
-    for (const r of skipped) console.log(`  skipped  ${r.cmd}`);
+    if (says.skipped.length) {
+      console.log(`\npreflight --proofs --as-release: ${says.skipped.length} proof(s) this diff touches NOT run here; a release does not run them either (HR_RELEASE_PROOFS=${sw}), the nightly sweep on main proves them:`);
+      for (const r of says.skipped) console.log(`  skipped  ${r.cmd}`);
+    }
+    const github = skipped.filter((r) => !says.skipped.includes(r));
+    if (github.length) console.log(`\npreflight --proofs --as-release: ${github.length} more proof(s) this diff touches NOT run here, which a push of it does run on GitHub (above):`);
+    for (const r of github) console.log(`  on GitHub  ${r.cmd}`);
   };
   if (argv.includes('--list')) { for (const r of plan.run) console.log(`  run   ${r.cmd}`); for (const l of plan.left) console.log(`  left  ${l.cmd}`); sayWhatWasSkipped(); return 0; }
   /* A plant interrupted mid-run stays in the tree (11-05: guard-anchors' plant in src/session/envelope.js). On a dirty tree it
@@ -565,6 +614,7 @@ async function main(argv) {
   if (argv.includes('--proofs')) return deepProofs(text, d, allProofs, read, solo, argv);
   console.log(`preflight: ${d.files.length} changed file(s) since ${d.sha.slice(0, 9)} (${base}); ${plan.run.length} command(s), ${plan.run.filter((r) => r.proof).length} of them proofs this diff touches; ${plan.left.length} left for GitHub`);
   if (d.dirty) console.log('preflight: UNCOMMITTED changes here; GitHub judges the commit, not this tree');
+  for (const l of pushSays(pushVerdictOf(text, d)).lines) console.log(`preflight: ${l}`);
   if (plan.errors.length) { for (const e of plan.errors) console.error(`  HARNESS  ${e}`); return 2; }
   if (argv.includes('--list')) {
     for (const r of plan.run) console.log(`  run   ${r.cmd}   (${r.why})`);

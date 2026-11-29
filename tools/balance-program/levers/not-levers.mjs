@@ -9,6 +9,9 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/imbue.js#leechPay', why: 'the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm' },
   /* targets */
   { at: 'src/data/balance-sheet.js#BALANCE_SHEET', why: 'balance TARGETS the guards judge against (close calls, typical low HP, XP against the contract, the fresh hero, harder-tier XP, blow shares): BL-3\'s target spec, not a gameplay number' },
+  { at: 'src/data/core-model.js#paceTargetsOf', why: 'LEVEL_PACE.targets\' benchmark Levels (the pace TARGET, below) on any levers: a career snapshot measured on another clock reads its own (tools/balance-sim/skill-lines.mjs)' },
+  { at: 'src/data/core-model.js#RAMP_TOP', why: 'the first Levels\' ramp\'s reach (Level 40): past it the ramp is far over any ceiling, so every runtime and the SQL twins stop comparing there (gen-danger refuses a reach under the ceiling); it moves no hour' },
+  { at: 'src/data/core-model.js#levelHoursOf', why: 'seconds in an hour (3600): the ramp lever firstS is in seconds, the table in hours' },
   { at: 'src/data/core-model.js#LEVEL_PACE', why: 'the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player\'s steps): read by judges and tools, never by the engine (planned knob paceContract, R12)' },
   { at: 'src/data/loot-bands.js#BAND_TARGETS', why: 'drop band TARGETS (hours a piece); the rows\' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)' },
   { at: 'src/data/loot-bands.js#hours', why: 'the band target table\'s row builder (oddsMax 0.05)' },

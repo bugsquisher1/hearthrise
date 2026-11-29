@@ -753,6 +753,11 @@
         "bytes": 3764538,
         "on": "2026-11-29",
         "why": "cut locked in (11640 bytes)"
+      },
+      {
+        "bytes": 3767073,
+        "on": "2026-11-29",
+        "why": "lane/early-pace 2026-11-29: the first Levels' ramp the engine pays and walks by (core-model.js LEVEL_HOURS firstS + pauseAt, levelHoursOf, paceTargetsOf; xp.js timeStepOf), with its lever notes"
       }
     ]
   }

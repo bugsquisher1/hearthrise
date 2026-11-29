@@ -433,8 +433,10 @@ const CASES = {
     /* lane/formula-overhaul: the hours a Level takes is core-model.js LEVEL_HOURS's formula, ceiling x L^2 / ((L + half) x (L + early)),
        rising without a jump and levelling off under its ceiling */
     const { LEVEL_HOURS } = M.coreModel;
-    for (const L of [1, 2, 9, 40, 60, 75, 300, 1000, 5000]) {
-      const want = (LEVEL_HOURS.ceiling * L * L) / ((L + LEVEL_HOURS.half) * (L + LEVEL_HOURS.early));
+    for (const L of [1, 2, 4, 5, 6, 7, 8, 9, 40, 60, 75, 300, 1000, 5000]) {
+      /* the formula, and through RAMP_TOP the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from pauseAt on (lane/early-pace) */
+      const f = (LEVEL_HOURS.ceiling * L * L) / ((L + LEVEL_HOURS.half) * (L + LEVEL_HOURS.early));
+      const want = L <= M.coreModel.RAMP_TOP ? Math.min(f, (LEVEL_HOURS.firstS * 2 ** (L >= LEVEL_HOURS.pauseAt ? L - 2 : L - 1)) / 3600) : f;
       if (M.danger.hoursForLevel(L) !== want) return 'Level ' + L + ' takes ' + M.danger.hoursForLevel(L) + ' h, the formula ' + want;
     }
     for (let L = 1; L < 1200; L++) {

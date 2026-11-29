@@ -949,6 +949,15 @@ jobs:
           node tests/envelope-contract.mjs
           node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/early-pace.mjs
+      - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/early-pace.mjs
+          node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── economy-selftests ── THE MUTATION HARNESSES. Twenty guards that each plant
   # 8-45 real defects in real migration text and demand every one turns the
   # guard red. Before the snapshot cache these replayed the whole chain per

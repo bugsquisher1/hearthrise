@@ -124,6 +124,8 @@
     "node tools/mutant-gate.mjs node tools/gen-hearth-catalogue.mjs --selftest": "db-replay-8",
     "node tests/envelope-contract.mjs": "db-replay-8",
     "node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate": "db-replay-8",
+    "node tests/early-pace.mjs": "db-replay-8",
+    "node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate": "db-replay-8",
     "node tools/balance-sim/sim.mjs --smoke": "economy-selftests",
     "node tests/balance-calibration.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/balance-calibration.mjs --mutate": "economy-selftests",

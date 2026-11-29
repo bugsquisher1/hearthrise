@@ -22,7 +22,7 @@
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null
 //   GE-HUNTS   the Hunts window draws "Est. 4,900 gold/hr (before supplies)" under the Risk pick at the plan's Risk (Steady when the
 //              plan names none, Bold's own number on Bold), and nothing before the section comes or under the floor
-//   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Gold/hr: 4,812 · Supplies/hr: 950
+//   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Coins and loot/hr: 4,812 · Supplies/hr: 950
 //              an hour. Supplies used 950 gold an hour." on a scale ground; the return card says the same, from the stored card or from the
 //              analyzer while it reads that session; none off the scale, none for an unrated hunt
 //   GE-WORDS   the player sees gold, never the word wage; genre labels (no semicolon or dash; a colon only as Label: value, never joining clauses, Tyler 2026-11-14)
@@ -58,7 +58,7 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
   entered_at: new Date(START).toISOString(), end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: REPORT } } });
 const HERO = Object.freeze({ kills: 50, xp: { level: 9000 }, coins: 7000, loot_value: 2624, waste: 1900, balance: 7724,
   per_hour: { xp: 4500, gold: 4812, waste: 950, balance: 3862 } });
-const EARNED = 'Gold/hr: 4,812 · Supplies/hr: 950';
+const EARNED = 'Coins and loot/hr: 4,812 · Supplies/hr: 950';
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,
@@ -128,7 +128,7 @@ const ARMS = {
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's9', hunt: M }, hero: HERO } }), 's8') !== null) out.push('another session\'s rates were read');
     const unrated = Object.assign({}, HERO); delete unrated.per_hour;
     if (X.REC.earnRatesOf(csOf({ hunt_analyzer: { tier: 'basic', session: { id: 's8', hunt: M }, hero: unrated } }), 's8') !== null) out.push('an unrated hunt has rates');
-    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Gold/hr: 4,812' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
+    if (X.REP.earnedLine({ goldH: 4812, wasteH: null }) !== 'Coins and loot/hr: 4,812' || X.REP.earnedLine(null) !== '') out.push('no supplies or no rates read wrong');
     const forged = X.HSUM.sanitizeSummary({ id: 's7', goldH: 'lots', wasteH: Infinity });
     if (forged.goldH !== null || forged.wasteH !== null) out.push('the residue kept a forged rate: ' + JSON.stringify(forged));
     return out;

@@ -73,6 +73,10 @@
 //              three, so the quotes, the start, the collect and the stop are refused hr_gm_walled by the pre-request hook and, with the
 //              hook lost, by each verb's own door, and nothing moves. CONTROL: past the door the same calls work
 //   TJ-KEY     the start pressed twice with one key is one job and one fee; the pointer cannot leave idle while a job is open (HRJ01)
+//   TJ-BUSY    (1080-job-busy-truth.sql) a hero at a job is busy at every hunt door, by name: Carry on's plan names it and leaves it
+//              out, the press answers nothing_to_carry_on and never raises, and a door blind to the job still turns HRJ01 into that
+//              hero's trade_job_open; another account's party member at a job reads not ready (ready_why trade_job_open) and the leader's
+//              Start answers not_ready naming it, entering nobody; Burn all (a fuel run declared with no count) is counted bag + Storage
 //   TJ-SURFACE anon reaches neither verb nor the read, no client reaches the settle, the sweep, the gates or the roller, and the seed
 //              never leaves the server
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
@@ -1204,6 +1208,91 @@ const ARMS = {
     return p;
   },
 
+  /* TJ-BUSY (1080-job-busy-truth.sql): a hero at a job is busy at every hunt door, by name, and Burn all has the server's count */
+  async 'TJ-BUSY'(db) {
+    const p = [];
+    await lit(db);
+    await db.query('update public.hr_hunt_config set enabled = true where id');
+    const ENTER = 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)';
+    const plantJob = (u, slot = 0) => db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee,
+        inputs, took, seed, started_at, ends_at)
+      select $1::uuid, $2::int, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 1, 1, 0, r.inputs, '{}'::jsonb, 1, now(), now() + interval '1 hour'
+        from public.hr_trade_recipes r order by r.recipe limit 1`, [u, slot]);
+    const ground = await one(db, "select g.hunt_id from public.hr_hunt_grounds g where g.hunt_id = 'mill_cellar'");
+    if (!ground) throw Object.assign(new Error('no mill_cellar ground'), { harness: true });
+    /* (b) CARRY ON: the plan names the hero at a job and leaves it out; the press answers by name and never raises */
+    const u = await makeHero(db);
+    await db.query('insert into public.hero_plans (user_id, slot, hunt_id) values ($1, 0, $2) on conflict (user_id, slot) do update set hunt_id = excluded.hunt_id, updated_at = now()', [u, ground]);
+    await plantJob(u);
+    await clear(db);
+    const plan = await as(db, u, 'select public.hr_carry_on_plan($1::int[]) as r', [null]);
+    const h = ((plan && plan.heroes) || [])[0] || {};
+    if (h.state !== 'no' || h.why !== 'trade_job_open' || !h.detail || !h.detail.job || plan.go !== 0) p.push('the Carry on plan of a hero at a job reads ' + js(plan));
+    await clear(db);
+    const press = await as(db, u, 'select public.hr_carry_on($1::int[], $2::bigint, $3::uuid) as r', [null, (plan && plan.gold) || 0, idem()]);
+    if (!press || press.thrown || press.error !== 'nothing_to_carry_on') p.push('Carry on with its one hero at a job answered ' + js(press));
+    /* ...and the second wall: a door blind to the job plans it `go`; its entry's HRJ01 is that hero's refusal by name, not the press's */
+    const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [ENTER])).split('\r').join('');
+    const a = def.indexOf('  -- JOB-BUSY-TRUTH (1080'), b = def.indexOf('end if;\n', def.indexOf("'error', 'trade_job_open'", Math.max(a, 0)));
+    if (a < 0 || b < 0) p.push('the hunt door has no JOB-BUSY-TRUTH lines');
+    else {
+      await db.exec(def.slice(0, a) + def.slice(b + 'end if;\n'.length));
+      try {
+        await clear(db);
+        const blind = await as(db, u, 'select public.hr_carry_on_plan($1::int[]) as r', [null]);
+        await clear(db);
+        const r = await as(db, u, 'select public.hr_carry_on($1::int[], $2::bigint, $3::uuid) as r', [null, (blind && blind.gold) || 0, idem()]);
+        const n = r && r.heroes && r.heroes[0];
+        if (!blind || blind.go !== 1 || !r || r.ok !== true || r.went !== 0 || !n || n.state !== 'no' || n.why !== 'trade_job_open') {
+          p.push('HRJ01 under a blind plan (go ' + (blind && blind.go) + ') answered ' + js(r));
+        }
+      } finally { await db.exec(def); }
+    }
+    if (Number(await one(db, 'select count(*)::text from public.hunt_sessions where user_id = $1', [u])) !== 0) p.push('a hero at a job was entered in a hunt');
+    /* (a) ANOTHER ACCOUNT'S MEMBER AT A JOB: its seat reads not ready by name, and the leader's Start names it, enters nobody, never raises */
+    const lead = await makeHero(db), mem = await makeHero(db);
+    const memName = await one(db, 'select public.hr_character_name($1::uuid, 0)', [mem]);
+    await clear(db);
+    let r = await as(db, lead, 'select public.hr_hunt_party_invite(0, $1, $2::uuid) as r', [memName, idem()]);
+    const inv = r && r.ok === true ? await one(db, 'select id::text from public.hunt_party_invites where to_user = $1 and to_slot = 0 order by created_at desc limit 1', [mem]) : null;
+    await clear(db);
+    r = inv ? await as(db, mem, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid) as r', [inv, idem()]) : r;
+    if (!r || r.ok !== true) throw Object.assign(new Error('the party would not form: ' + js(r)), { harness: true });
+    await plantJob(mem);
+    const view = await one(db, 'select public.hr_hunt_party_view($1::uuid, 0)', [lead]);
+    const seat = ((view && view.members) || []).find((m) => m.name === memName);
+    if (!seat || seat.ready !== false || seat.ready_why !== 'trade_job_open') p.push('the party view\'s seat of a member at a job reads ' + js(seat && { ready: seat.ready, why: seat.ready_why }));
+    await clear(db);
+    const s = await as(db, lead, 'select public.hr_hunt_party_start(0, $1, $2::uuid) as r', [ground, idem()]);
+    const entered = Number(await one(db, 'select count(*)::text from public.hunt_sessions where user_id = any ($1::uuid[]) and ended_at is null', [[lead, mem]]));
+    if (!s || s.thrown || s.ok !== false || s.error !== 'not_ready' || !js(s).includes('trade_job_open') || entered !== 0) p.push('the leader\'s Start with a member at a job answered ' + js(s) + ', ' + entered + ' entered');
+    /* (c) BURN ALL: a fuel run set with no count (the edge's own statement, set-activity.js activityDelta) is counted bag + Storage; Burn keeps 1 */
+    const run = await one(db, "select a.activity_id from public.hr_activities a where a.kind = 'artisan' and public.hr_hearth_fuel_of(a.activity_id) is not null and coalesce(a.req_lv, 1) <= 1 order by a.activity_id limit 1");
+    const fuel = run && await one(db, 'select public.hr_hearth_fuel_of($1)', [run]);
+    if (!fuel) throw Object.assign(new Error('no level-1 hearth fuel run'), { harness: true });
+    const burner = await makeHero(db);
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 2) on conflict (user_id, slot, item_id) do update set qty = 2', [burner, fuel]);
+    await setBank(db, burner, fuel, 5);
+    const declare = async (count) => {
+      await clear(db);
+      const v = await one(db, 'select version::text from public.player_state where user_id = $1 and slot = 0', [burner]);
+      const delta = { activity: { kind: 'artisan', id: run, restart: true, ...(count ? { count } : {}) }, journal: { kind: 'admin', intent: 'set_activity:artisan:' + run, meta: { from_kind: 'idle', from_id: null } } };
+      await db.exec('set role hr_engine');
+      try { return (await db.query('select public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid, $4::text::jsonb) as r', [burner, v, idem(), JSON.stringify(delta)])).rows[0].r; }
+      finally { await db.exec('reset role'); }
+    };
+    const idle = () => db.query("update public.player_state set active_kind = 'idle', active_id = null, active_left = null where user_id = $1 and slot = 0", [burner]);
+    let d = await declare(null);
+    let br = await one(db, 'select public.hr_bench_run_view($1::uuid, 0)', [burner]);
+    if (!d || d.ok === false || !br || br.left !== 7 || br.count !== 7) p.push('Burn all of 2 in the bag and 5 in Storage reads ' + js(br) + ' (' + js(d && d.error) + '): the server gave it no count of 7');
+    await idle();
+    d = await declare(1);
+    br = await one(db, 'select public.hr_bench_run_view($1::uuid, 0)', [burner]);
+    if (!d || d.ok === false || !br || br.left !== 1 || br.count !== 1) p.push('Burn (a count of 1) reads ' + js(br));
+    await idle();
+    return p;
+  },
+
   async 'TJ-SURFACE'(db) {
     const p = [];
     await lit(db);
@@ -1256,6 +1345,11 @@ async function darkBeforeTheCut(plant = false) {
 
 /* SQL MUTANTS, planted in the live body (each anchor found exactly once), and the arm that must go red. */
 const MUTANTS = [
+  { arm: 'TJ-BUSY', name: 'the hunt door does not see a trade job', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
+    find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then', repl: '  if false then' },
+  { arm: 'TJ-BUSY', name: 'Carry on lets HRJ01 stop the press for all', fn: 'public.hr_carry_on(integer[],bigint,uuid)',
+    find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", repl: "    exception when sqlstate 'HRC70' then" },
+  { arm: 'TJ-BUSY', name: 'Burn all runs with no server count', sql: 'alter table public.player_state disable trigger hr_work_run_count', undo: 'alter table public.player_state enable trigger hr_work_run_count' },
   { arm: 'TJ-TWIN', name: 'the draw ORs 63 where mulberry32 ORs 61', fn: 'public.hr_trade_mulberry(bigint)',
     find: 'x := t # (t >> 7); y := t | 61;', repl: 'x := t # (t >> 7); y := t | 63;' },
   { arm: 'TJ-TWIN', name: 'the cascade calls a Fine roll Plain', fn: 'public.hr_trade_roll(text,integer,integer,boolean,integer,integer,integer,bigint,bigint)',

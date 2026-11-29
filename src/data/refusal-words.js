@@ -471,6 +471,8 @@ export const REFUSAL_WORDS = Object.freeze({
   /* A ground whose hunt ends at a Level (2027-05-28-cellar-outgrown.sql; hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the hero is at it. */
   outgrown: 'Ground outgrown, pick a harder one',
   activity_running: 'Hero busy, stop it first',
+  /* A hero at a trade job does nothing else (1073 hr_trade_job_busy; 1080-job-busy-truth.sql: every hunt door says so by name). */
+  trade_job_open: 'Hero at a job, stop the job first',
   same_hunt: 'Already hunting there',
   training_only: 'Training spot: use the Training window',
   dummy_max: 'Every skill unlocked',

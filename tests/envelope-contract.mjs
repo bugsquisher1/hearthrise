@@ -303,9 +303,10 @@ function contract(R, cs, body, tl) {
   need('bag_rules', !!ru && ru.locked.has(SEED.lock) && ru.loot[SEED.loot] === 'sell',
     'rulesOf yields ' + JSON.stringify(ru && { locked: [...ru.locked], loot: ru.loot }) + ' from ' + JSON.stringify(body.bag_rules));
   const sh = R.IS.shopOf(cs);
-  /* The Shop sells tools, the outfitter's gear and the seed counter, never supplies (2026-11-02-shop-no-supplies.sql,
-     2026-11-24-shop-outfitter.sql, 2026-11-25-shop-seeds.sql), and quotes no refill. */
-  need('shop', !!sh && sh.offers.length > 0 && sh.offers.every((o) => o.kind === 'tool' || o.kind === 'gear' || o.kind === 'seed') && sh.offers.some((o) => o.item === SEED.tool)
+  /* The Shop sells the outfitter's gear and the seed counter, never supplies (2026-11-02-shop-no-supplies.sql,
+     2026-11-24-shop-outfitter.sql, 2026-11-25-shop-seeds.sql), and quotes no refill. Its gathering tools left with the nodes
+     (the bench cut, 09-crafting 4.17: the re-rendered Shop catalogue sells no axe or pickaxe), so no tool is wanted. */
+  need('shop', !!sh && sh.offers.length > 0 && sh.offers.every((o) => o.kind === 'tool' || o.kind === 'gear' || o.kind === 'seed')
     && sh.offers.some((o) => o.kind === 'gear') && sh.offers.some((o) => o.kind === 'seed')
     && sh.bids.size > 0 && !('refill' in body.shop),
     'shopOf yields ' + JSON.stringify(sh && { offers: sh.offers.length, bids: sh.bids.size }).slice(0, 300) + ' from ' + JSON.stringify(body.shop).slice(0, 200));
@@ -448,7 +449,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
-  tool: 'bronze_axe', preset: 0, presetName: 'Contract set' });   // number 0 is open at any free count (hr_setup_locked)
+  preset: 0, presetName: 'Contract set' });   // number 0 is open at any free count (hr_setup_locked)
 async function seedS2(db, M, H) {
   const ok = async (uid, sql, params) => {
     await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]);

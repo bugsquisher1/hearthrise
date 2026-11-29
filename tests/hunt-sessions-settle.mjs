@@ -1251,12 +1251,15 @@ const ENGINE_ARMS = {
 
   QUIVER: async (M) => {
     const problems = [];
-    /* The bar holds one ability that looses no shot, so every arrow is a basic's. */
+    /* The bar holds one ability that looses no shot, so every arrow is a basic's. A paid rung (ammoPerShot 1) on an iron-tier bow:
+       the cut's kept rows (Barbed Arrows left with the bench cut, Iron Arrows is its tier peer; the bow is a real item). */
+    const PAID = 'iron_arrows';
+    if (!M.ITEMS[PAID] || M.ITEMS[PAID].ammoPerShot !== 1 || !M.ITEMS.longbow) return [`CONTROL: ${PAID} is no paid rung or the longbow is gone`];
     const ranger = (ammo, n) => () => [memberIn(M, 'a', { role: 'ranger', bar: ['hunters_mark'], bag: { [ammo]: { loaded: n, left: n, essential: true } },
-      equipment: { weapon: 'oak_shortbow', ammo }, empty: 'end', level: 30 })];
-    const out = runCut(M, ranger('barbed_arrows', 40), 1800000, []);
+      equipment: { weapon: 'longbow', ammo }, empty: 'end', level: 30 })];
+    const out = runCut(M, ranger(PAID, 40), 1800000, []);
     const r = out.outs.flatMap((o) => o.members);
-    const used = r.reduce((a, x) => a + (x.hunt.uses.barbed_arrows || 0), 0);
+    const used = r.reduce((a, x) => a + (x.hunt.uses[PAID] || 0), 0);
     const end = r.find((x) => x.hunt.ended);
     if (used !== 40) problems.push(`a 40-arrow bag loosed ${used} arrows`);
     if (!end || end.hunt.ended.reason !== 'ammo_out') problems.push(`the dry quiver ended ${JSON.stringify(end && end.hunt.ended)}, not ammo_out`);
@@ -1674,8 +1677,13 @@ async function character(db, M, uid, o) {
     await db.query('update public.player_state set last_activity_kind = $2, last_activity_id = $3, last_activity_left = $4 where user_id = $1 and slot = 0',
       [uid, o.lastActivity.kind, o.lastActivity.id, o.lastActivity.left ?? null]);
   }
-  /* A town activity RUNNING when the hero presses Enter (burying, fishing): the enter must stop it. `left`: a bench run's
-     count ("Make N", player_state.active_left; none = "All"). */
+  /* `bank`: the account's Storage, in place before the run below starts (its "Burn all" is counted at its start, 1080 §3). */
+  for (const [item, qty] of Object.entries(o.bank || {})) {
+    await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict (user_id, item_id) do update set qty = excluded.qty', [uid, item, qty]);
+  }
+  /* A town activity RUNNING when the hero presses Enter (the hearth's fuel run): the enter must stop it. `left`: the run's
+     count ("Burn N", player_state.active_left); none = "Burn all", which the server counts at the start from the bag plus
+     Storage (1080-job-busy-truth.sql §3, hr_work_run_count). */
   if (o.running) {
     await db.query('update public.player_state set active_kind = $2, active_id = $3, active_left = $4, active_since = now(), accrued_to = now() where user_id = $1 and slot = 0',
       [uid, o.running.kind, o.running.id, o.running.left ?? null]);
@@ -1829,6 +1837,11 @@ const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
 const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { melee: 400, defense: 400 } };
+/* THE TOWN JOB A HUNT GOES BACK TO (1079-one-town-work-cut.sql): the gathering nodes and the bench are cut, a trade job keeps its
+   hero idle (and out of every hunt door, 1080), so the one run a hero can be ON at Enter is the Great Hearth's fuel run. `hearth(o, n)`:
+   the fixture `o` burning Pithwood, a run of `n` with the `n` it burns in the bag, so its resume has its count and its fuel. */
+const HEARTH = 'artisan:fuel_pithwood';
+const hearth = (o, n = 6) => ({ ...o, inv: { ...(o.inv || {}), pithwood: n }, running: { kind: 'artisan', id: 'fuel_pithwood', left: n } });
 
 const DB_ARMS = {
   'TICK-1': async (db, M) => {
@@ -3137,7 +3150,7 @@ const DB_ARMS = {
     /* The bar eats the carried Cooked Shrimp under 99% HP (the eat-at is a slot condition, Tyler 2026-10-19). */
     const eat99 = [{ action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }];
     const { sid, from } = await hunter(db, M, { ...WEAK, options: { on_empty: 'end', slots: eat99 }, inv: { cooked_shrimp: 3 },
-      bag: [{ item: 'cooked_shrimp', qty: 3, essential: true }], running: { kind: 'gather', id: 'shrimp_s', left: 100000 } });
+      bag: [{ item: 'cooked_shrimp', qty: 3, essential: true }] });
     await run(db, M, from, ticksOf(90000, SPAN_MS));
     const s = await snapshot(db, sid);
     if (!s.session.ended_at) return [`CONTROL: the hunt did not end (${JSON.stringify(s.session)})`];
@@ -3145,13 +3158,13 @@ const DB_ARMS = {
     if (s.bag.cooked_shrimp[1] !== 0) problems.push('heals_out ended a hunt with food left');
     /* With nothing essential to run out of, the first death ends it: `died`, home at full HP, resuming. */
     await db.query('rollback'); await db.query('begin');
-    const f = await hunter(db, M, { ...DOOMED, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } });
+    const f = await hunter(db, M, hearth(DOOMED));
     await run(db, M, f.from, ticksOf(90000, SPAN_MS));
     const sf = await snapshot(db, f.sid);
     const maxHp = Number(await one(db, `select (public.hr_vitals_of($1::uuid, 0)->>'max_hp')::int`, [UID]));
     if (sf.session.end_reason !== 'died' || (sf.deaths || []).length !== 1) problems.push(`a hero with no essential line ended ${sf.session.end_reason} after ${(sf.deaths || []).length} death(s)`);
     if (sf.hp !== maxHp) problems.push(`a dead hero is home at ${sf.hp} of ${maxHp} HP, not full`);
-    if (sf.active !== 'gather:shrimp_s') problems.push(`a death resumed ${sf.active}, not the last activity`);
+    if (sf.active !== HEARTH) problems.push(`a death resumed ${sf.active}, not the last activity (${HEARTH})`);
     /* A died end with no death journalled is refused. */
     await db.query('rollback'); await db.query('begin');
     const g = await hunter(db, M, STRONG);
@@ -3382,8 +3395,8 @@ const DB_ARMS = {
   }),
   /* A FORFEIT RUNS THE HERO'S PLAN (2027-05-29-forfeit-plan.sql; Andy 2026-11-19: "Finishing tower didn't restart the crafting I was doing").
      A forfeit ends the seat `server`, an automatic end (hr_hunt_end_reasons.resumes), so the hunt's frozen plan runs as after any other:
-     here the default, back to the gathering job the hero had at Enter. Andy's four ended that way and three "back to the job" seats stayed
-     idle (after_done null). BOTH DOORS: the browser closed (the tick) and the hunt viewed (the player's settle). */
+     here the default, back to the town job the hero had at Enter (the hearth's fuel run, the one the cut keeps). Andy's four ended that
+     way and three "back to the job" seats stayed idle (after_done null). BOTH DOORS: the browser closed (the tick) and the hunt viewed (the player's settle). */
   'FORFEIT-PLAN': async (db, M) => inTx(db, async () => {
     const problems = [];
     const exec = makeExec(db);
@@ -3392,7 +3405,7 @@ const DB_ARMS = {
       'the hunt viewed': { mode: 'settle', project: { user: UID, slot: 0 } },
     };
     for (const [path, door] of Object.entries(DOORS)) {
-      const h = await hunter(db, M, { ...WEAK, minutesAgo: 2, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } });
+      const h = await hunter(db, M, hearth({ ...WEAK, minutesAgo: 2 }));
       let r = null;
       for (let i = 0; i < 6 && !r?.forfeit; i++) {
         const plan = await M.HS.readHuntSettle({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + 30000 }, door.mode);
@@ -3406,8 +3419,8 @@ const DB_ARMS = {
           'resumes', (select count(*) from public.player_ledger l where l.session_id = h.id and l.intent = 'resume'))
         from public.hunt_sessions h join public.player_state ps on ps.user_id = h.user_id and ps.slot = h.slot where h.id = $1`, [h.sid]);
       if (!r?.forfeit || !s || s.end !== 'server' || s.forfeit !== true) problems.push(`${path}: CONTROL: six refusals did not forfeit the hunt server: ${JSON.stringify([r, s]).slice(0, 300)}`);
-      else if (!s.done || s.done.state !== 'resumed' || s.done.id !== 'shrimp_s' || s.active !== 'gather:shrimp_s' || Number(s.resumes) !== 1) {
-        problems.push(`${path}: a forfeited hunt's plan came to ${JSON.stringify(s.done)} with the hero ${s.active} (${s.resumes} resume rows), not back to gather:shrimp_s once`);
+      else if (!s.done || s.done.state !== 'resumed' || s.done.kind + ':' + s.done.id !== HEARTH || s.active !== HEARTH || Number(s.resumes) !== 1) {
+        problems.push(`${path}: a forfeited hunt's plan came to ${JSON.stringify(s.done)} with the hero ${s.active} (${s.resumes} resume rows), not back to ${HEARTH} once`);
       }
       await db.query('rollback'); await db.query('begin');
     }
@@ -3433,10 +3446,10 @@ const DB_ARMS = {
   }),
   RESUME: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { sid, from } = await hunter(db, M, { ...STRONG, stamina: 10 * 2000, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } });
+    const { sid, from } = await hunter(db, M, hearth({ ...STRONG, stamina: 10 * 2000 }));
     await run(db, M, from, ticksOf(90000, 120000));
     const s = await snapshot(db, sid);
-    if (s.session.end_reason !== 'stamina' || s.active !== 'gather:shrimp_s') problems.push(`an automatic end left the character ${s.active} after ${s.session.end_reason}`);
+    if (s.session.end_reason !== 'stamina' || s.active !== HEARTH) problems.push(`an automatic end left the character ${s.active} after ${s.session.end_reason}`);
     /* ENTER STOPS BURYING, like fishing (Andy live 10-21: "burying locks an action"): ONE hunt_enter intent with a
        bury running enters the hunt (hunter throws on a refusal), the bury yields, journalled with what it was. */
     await db.query('rollback'); await db.query('begin');
@@ -3448,8 +3461,9 @@ const DB_ARMS = {
     /* A BENCH RESUMES FOR THE COUNT IT HAD LEFT WHEN THE HUNT STARTED (Tyler 2026-11-15, "Yes, resume them";
        2027-04-24-bench-resume.sql). It replaces his 2026-10-31 "bench jobs dont" (2027-02-15-panel-truth.sql §2: no bench
        resumed, because a resume had no count and one "Burn all 15" before an 11 h hunt burned that hunt's 1,954 Bones).
-       Now Enter remembers the count: the smaller of the run's own ("Make N"; none on "All") and what the bag plus Storage
-       could make then. Only a bench that was RUNNING at Enter resumes, for exactly that count, so never the hunt's loot.
+       Now Enter remembers the count: the smaller of the run's own ("Burn N"; "Burn all" is the bag plus Storage at its start,
+       counted by the server, 1080-job-busy-truth.sql §3) and what the bag plus Storage could make then. Only a bench that
+       was RUNNING at Enter resumes, for exactly that count, so never the hunt's loot.
        Dry at Enter, emptied by the end, or not running at Enter (a stale count from an older hunt included): idle, and the
        journal says why. The engine then spends exactly the count (the stop settles the run first, set-activity.js).
        BOTH PATHS, the same rows: the browser closed (the tick's door) and the hunt viewed (the player's door). */
@@ -3459,13 +3473,15 @@ const DB_ARMS = {
     const BENCH = { kind: 'artisan', id: 'fuel_pithwood' };
     const stock = async () => Number(await one(db, `select (coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)
                                                         + coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0))::text`, [UID, IN]));
-    /* `count`: the run's own ("All" = none); `bag` / `storage`: actions of stock at Enter; `loot`: actions landed in the bag
-       during the hunt; `spent`: the stock is gone by the end; `enter`: the count Enter must remember; `want`: the count the
-       end must resume with (none: idle, with `why`). */
+    /* `count`: the run's own ("All" = none sent: the server counts it at the start); `bag` / `storage`: actions of stock
+       from the start; `loot`: actions landed in the bag during the hunt; `spent`: the stock is gone by the end; `enter`: the
+       count Enter must remember; `want`: the count the end must resume with (none: idle, with `why`). */
     const CASES = [
       { tag: 'a counted run, stocked', count: 7, bag: 20, enter: 7, want: 7, swap: true },
       { tag: 'All, and the hunt looted more', count: null, bag: 3, storage: 2, loot: 50, enter: 5, want: 5 },
       { tag: 'a count past the stock', count: 30, bag: 4, loot: 50, enter: 4, want: 4 },
+      /* (skills-from-storage.mjs SS-7's, moved here when the bench left) the fuel held in Storage alone: counted at Enter, resumed at the end */
+      { tag: 'the fuel in Storage only', count: 4, bag: 0, storage: 4, enter: 4, want: 4 },
       { tag: 'dry at Enter, the hunt looted some', count: null, bag: 0, loot: 50, enter: null, want: null, why: 'no_count' },
       { tag: 'stocked at Enter, gone by the end', count: 5, bag: 5, spent: true, enter: 5, want: null, why: 'dry' },
       { tag: 'not running at Enter, a full bag and an old count', idle: true, stale: 9, bag: 20, enter: null, want: null, why: 'no_count' },
@@ -3476,11 +3492,8 @@ const DB_ARMS = {
       for (const c of CASES) {
         await db.query('rollback'); await db.query('begin');
         const tag = `${path}, ${c.tag}`;
-        const h = await hunter(db, M, { ...DOOMED, inv: c.bag ? { [IN]: c.bag * NEED } : {},
-          ...(c.idle ? { lastActivity: { ...BENCH, left: c.stale } } : { running: { ...BENCH, left: c.count } }),
-          beforeEnter: async () => {
-            if (c.storage) await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3)', [UID, IN, c.storage * NEED]);
-          } });
+        const h = await hunter(db, M, { ...DOOMED, inv: c.bag ? { [IN]: c.bag * NEED } : {}, bank: c.storage ? { [IN]: c.storage * NEED } : {},
+          ...(c.idle ? { lastActivity: { ...BENCH, left: c.stale } } : { running: { ...BENCH, left: c.count } }) });
         const atEnter = await one(db, 'select last_activity_left from public.player_state where user_id = $1 and slot = 0', [UID]);
         if ((atEnter ?? null) !== c.enter) problems.push(`${tag}: Enter remembered ${atEnter} left, not ${c.enter}`);
         if (c.swap) {
@@ -3616,20 +3629,38 @@ const DB_ARMS = {
         want: { choice: 'job', state: 'resumed', active: 'artisan:fuel_pithwood', left: 7 } },
       { tag: 'never picked, the last collect finished the run', hero: { ...DOOMED, inv: { [IN]: 20 * NEED } }, stop: { count: 2, ago: 30 }, loot: 50,
         want: { choice: 'job', state: 'waited', why: 'no_count', active: 'idle:' }, once: true },
-      { tag: 'never picked, gathering', hero: { ...DOOMED, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } },
-        want: { choice: 'job', state: 'resumed', active: 'gather:shrimp_s' } },
-      { tag: 'wait in town', hero: { ...DOOMED, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } }, pick: ['wait', null],
+      { tag: 'never picked, the hearth burning at Enter', hero: hearth(DOOMED, 6),
+        want: { choice: 'job', state: 'resumed', active: HEARTH, left: 6 } },
+      { tag: 'wait in town', hero: hearth(DOOMED), pick: ['wait', null],
         want: { choice: 'wait', state: 'waited', why: 'chose_wait', active: 'idle:' } },
-      /* this hero has a gathering job too: the choice is the yard, so the job is not what it goes back to */
-      { tag: 'train, gold for the hour', hero: { ...TEN, gold: 5000, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } }, pick: ['train', 'melee'],
+      /* this hero has a town job too: the choice is the yard, so the job is not what it goes back to */
+      { tag: 'train, gold for the hour', hero: hearth({ ...TEN, gold: 5000 }), pick: ['train', 'melee'],
         want: { choice: 'train', skill: 'melee', state: 'started', active: 'combat:training_yard_melee' } },
       { tag: 'train, too little gold', hero: { ...TEN, gold: 0 }, pick: ['train', 'melee'],
         want: { choice: 'train', skill: 'melee', state: 'waited', why: 'insufficient_gold', active: 'idle:' } },
       { tag: 'train, under the yard\'s Level', hero: { ...DOOMED, gold: 5000 }, pick: ['train', 'melee'],
         want: { choice: 'train', skill: 'melee', state: 'waited', why: 'low_level', active: 'idle:' }, once: true },
-      { tag: 'train, but the player started a job first', hero: { ...TEN, gold: 5000 }, pick: ['train', 'melee'], moved: true,
-        want: { choice: 'train', skill: 'melee', state: 'waited', why: 'moved_on', active: 'gather:shrimp_s' }, once: true },
+      { tag: 'train, but the player started a job first', hero: { ...TEN, gold: 5000, inv: { [IN]: 6 * NEED } }, pick: ['train', 'melee'], moved: true,
+        want: { choice: 'train', skill: 'melee', state: 'waited', why: 'moved_on', active: HEARTH }, once: true },
+      /* the job the player took is a TRADE job (1073): its hero's pointer stays idle, so the yard's own door says why (1080's splice) */
+      { tag: 'train, but the player took a trade job first', hero: { ...TEN, gold: 5000 }, pick: ['train', 'melee'], moved: 'trade',
+        want: { choice: 'train', skill: 'melee', state: 'waited', why: 'trade_job_open', active: 'idle:' } },
     ];
+    /* the player's trade job: the first recipe the server quotes for one, its inputs in Storage, started through the real verb at the quote */
+    const tradeJob = async () => {
+      await db.query(`insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key)
+                      on conflict (user_id, item_id) do update set qty = 5000`, [UID]);
+      for (const { recipe } of await q(db, 'select recipe from public.hr_trade_recipes order by band, recipe')) {
+        const quote = await one(db, 'select public.hr_trade_job_quote($1, 0, $2, 1)', [UID, recipe]);
+        if (!quote || quote.ok !== true) continue;
+        await asUser(db, UID);
+        await db.query('delete from public.hr_rate_counters');
+        const r = await one(db, 'select public.hr_trade_job_start(0, $1, 1, $2::bigint, $3::uuid)', [recipe, quote.fee, idem()]);
+        await db.query("select set_config('request.jwt.claim.sub', '', true)");
+        if (r && r.ok === true) return recipe;
+      }
+      return null;
+    };
     const doors = { closed: (sid) => ({ mode: 'tick', session: sid }), viewed: () => ({ mode: 'settle', bucket: null, project: true, live: true }) };
     const wrote = {};
     for (const [path, door] of Object.entries(doors)) {
@@ -3668,9 +3699,12 @@ const DB_ARMS = {
         }
         const s0 = await snapshot(db, h.sid);
         if (s0.session.end_reason !== 'died') { problems.push(`${tag}: CONTROL: the doomed hero's hunt ended ${s0.session.end_reason}`); continue; }
-        const gold0 = Number(s0.gold);
+        let gold0 = Number(s0.gold);
         /* the player came back before the minute's sweep and put the hero on a job: that is their choice now */
-        if (c.moved) await db.query(`update public.player_state set active_kind = 'gather', active_id = 'shrimp_s', active_since = now(), accrued_to = now() where user_id = $1 and slot = 0`, [UID]);
+        if (c.moved === 'trade') {
+          if (!(await tradeJob())) { problems.push(`${tag}: CONTROL: no trade job would start`); continue; }
+          gold0 = Number((await snapshot(db, h.sid)).gold);   // the job's own fee is the job's, not the plan's
+        } else if (c.moved) await db.query(`update public.player_state set active_kind = 'artisan', active_id = 'fuel_pithwood', active_since = now(), accrued_to = now() where user_id = $1 and slot = 0`, [UID]);
         const ran = await sweep();
         const s = await snapshot(db, h.sid);
         const done = await one(db, 'select after_done from public.hunt_sessions where id = $1', [h.sid]);
@@ -3721,7 +3755,7 @@ const DB_ARMS = {
     /* A HUNT THE PLAYER LEAVES WAITS IN TOWN, whatever was picked: nothing is resumed, nothing is pending, no gold moves. */
     await db.query('rollback'); await db.query('begin');
     {
-      const h = await hunter(db, M, { ...STRONG, running: { kind: 'gather', id: 'shrimp_s', left: 100000 },
+      const h = await hunter(db, M, { ...hearth(STRONG),
         beforeEnter: async () => { const r = await pick(UID, 'train', 'melee'); if (!r || r.ok !== true) throw new Error('the pick answered ' + JSON.stringify(r)); } });
       await run(db, M, h.from, () => [h.from + 60000]);
       const g0 = Number((await snapshot(db, h.sid)).gold);
@@ -3761,13 +3795,13 @@ const DB_ARMS = {
     return problems;
   }),
   /* EACH PARTY SEAT'S OWN CHOICE FOR ITS OWN HERO: two seats on one hunt, one picked "wait in town", the other never picked
-     and has a gathering job. The frail seat dies; the other goes home with it (the box, on by default). Each hunt froze its own
-     hero's choice, and each end ran its own. */
+     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the box, on by default). Each hunt
+     froze its own hero's choice, and each end ran its own. */
   'ITINERARY-PARTY': async (db, M) => inTx(db, async () => {
     const problems = [];
     const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
-    const h = await hunter(db, M, { deadly: true, party: [{ ...FRAIL, keepKit: true, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } },
-      { ...STRONG, level: 60, keepKit: true, running: { kind: 'gather', id: 'shrimp_s', left: 100000 } }], beforeEnter: async () => {
+    const h = await hunter(db, M, { deadly: true, party: [hearth({ ...FRAIL, keepKit: true }),
+      hearth({ ...STRONG, level: 60, keepKit: true })], beforeEnter: async () => {
       for (const u of UIDS.slice(0, 2)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
       await asUser(db, UIDS[1]);
       const r = await one(db, 'select public.hr_hunt_after_set(0, $1, null, $2::uuid)', ['wait', idem()]);
@@ -3781,7 +3815,7 @@ const DB_ARMS = {
     if (a.session.end_reason !== 'died' || b.session.end_reason !== 'party_member_died') return [`CONTROL: the seats ended ${a.session.end_reason} / ${b.session.end_reason}`];
     const by = Object.fromEntries(await Promise.all(h.sids.map(async (sid) => [sid, await one(db, `select jsonb_build_object('choice', after_choice, 'state', after_done->>'state', 'why', after_done->>'why') from public.hunt_sessions where id = $1`, [sid])])));
     const p0 = by[h.sids[0]]; const p1 = by[h.sids[1]];
-    if (p0.choice !== 'job' || p0.state !== 'resumed' || a.active !== 'gather:shrimp_s') problems.push(`the seat that never picked: ${JSON.stringify(p0)}, hero ${a.active}`);
+    if (p0.choice !== 'job' || p0.state !== 'resumed' || a.active !== HEARTH) problems.push(`the seat that never picked: ${JSON.stringify(p0)}, hero ${a.active}`);
     if (p1.choice !== 'wait' || p1.state !== 'waited' || p1.why !== 'chose_wait' || b.active !== 'idle:') problems.push(`the seat that picked wait: ${JSON.stringify(p1)}, hero ${b.active}`);
     void plans;
     return problems;
@@ -5989,6 +6023,10 @@ const DB_MUTANTS = [
     find: '\n       + coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = f.fuel), 0)', replace: '' },
   { arm: 'RESUME', name: '[bench-resume] the stock at Enter leaves the bag out', fn: BM,
     find: 'coalesce((select v.qty from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and v.item_id = f.fuel), 0)', replace: '0::bigint' },
+  /* (skills-from-storage.mjs resume_bag_only, re-aimed at the chain end's body when the bench left: the end's own Storage read) */
+  { arm: 'RESUME', name: '[bench-resume] the resume at the end leaves Storage out', fn: 'public.hr_resume_has_inputs(uuid,integer,text,text)',
+    find: 'coalesce(public.hr_bench_makes(p_user, p_slot, p_id), 1) >= 1',
+    replace: 'coalesce((select v.qty from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and v.item_id = public.hr_hearth_fuel_of(p_id)), 0) >= 1' },
   /* (re-aimed: 2027-04-25-hunt-itinerary.sql restated the trigger; the CASE's last branch is the stopped bench's now) */
   { arm: 'RESUME', name: '[bench-resume] a bench that was not running at Enter keeps an old count', fn: LN,
     find: '      then public.hr_activity_left(old.user_id, old.slot, old.last_activity_kind, old.last_activity_id, old.last_activity_left) end;\n',
@@ -6021,6 +6059,11 @@ const DB_MUTANTS = [
   { arm: 'ITINERARY', name: '[itinerary] a hero who moved on is sent to the yard anyway', fn: AT,
     find: "        or coalesce((select ps.active_kind from public.player_state ps where ps.user_id = v_s.user_id and ps.slot = v_s.slot), 'gone') <> 'idle' then\n",
     replace: '        or false then\n' },
+  /* (1080-job-busy-truth.sql §1: the hero idle at a trade job is refused at the yard's door by name; without it the start raises HRJ01
+     under the sweep, which runs nothing and leaves the plan pending) */
+  { arm: 'ITINERARY', name: '[itinerary] the yard\'s door does not see the trade job the player took', fn: 'public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)',
+    find: '  if exists (select 1 from public.trade_jobs j where j.user_id = p_uid and j.slot = p_slot and j.settled_at is null) then\n',
+    replace: '  if false then\n' },
   { arm: 'ITINERARY', name: '[itinerary] the refusal does not say why', fn: AT,
     find: "    v_done := jsonb_build_object('state', 'waited', 'why', v_why, ", replace: "    v_done := jsonb_build_object('state', 'waited', 'why', 'no', " },
   { arm: 'ITINERARY', name: '[itinerary] a hunt the player left runs its choice', fn: HR,

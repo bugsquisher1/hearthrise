@@ -7,8 +7,9 @@
 //   node tests/hearth-storage.mjs            the guard (the whole replayed chain, the shipped edge verb set-activity.js as hr_engine)
 //   node tests/hearth-storage.mjs --mutate   the proof: each planted defect turns the guard red
 //
-// mutant-anchors: supabase/functions/hr-accrue/envelope.js
-//   (the JS mutant patches a temporary copy of the edge; the SQL mutants are planted in live bodies read from the replayed chain)
+// mutant-anchors: supabase/functions/hr-accrue/envelope.js src/session/item-sections.js src/shell/windows/inventory/bury.js
+//   (the JS mutants patch a temporary copy of the edge, and of the client for HS-COUNT's; the SQL mutants are planted in live bodies read
+//   from the replayed chain)
 //
 // ci-step: db-replay-17 | Hearth fuel from Storage - the race and its key, a full bag spends nothing, the depot before the purse
 // ci-run: node tests/hearth-storage.mjs
@@ -21,6 +22,10 @@
 //             a bag over its cap may still burn, and a window that frees a stack may fill it
 //   HS-ORDER  (SS-9's) the depot key before the purse, hero -> farm -> seed, hero -> farm -> plot -> day's sum -> company row, read from the
 //             installed bodies; (SS-5's) a harvest-and-replant with a Storage seed buys nothing
+//   HS-COUNT  (SS-4's bag half) the bag's Burn all counts the bag PLUS Storage, read by the real client readers off the server's own
+//             envelope: one fuel in the bag and five in Storage offer "Burn all 6", and nothing blocks it
+// (skills-from-storage.mjs is retired with the bench: its other cases are OTW-TAKE (any line), farm-company FC-PLANT (the seed) and
+//   hunt-sessions-settle RESUME (the resume, Storage only); its Work window and the engine's bag-full stop left with the bench.)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 harness.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -58,19 +63,26 @@ const SQL_MUTANTS = {
 const JS_MUTANTS = {
   engine_bag_only: { why: 'the engine prices the run against the bag only: it makes nothing from Storage', file: FN + '/envelope.js',
     find: "  return from && from.includes('storage') && bank && typeof bank === 'object' && !Array.isArray(bank) ? bank : null;", repl: '  return null;' },
+  /* the client's half (skills-from-storage.mjs SS-4's, moved here when the bench left): `client` copies the whole client tree */
+  client_bag_only: { why: 'the client counts the bag only: Burn all reads less than the server burns', file: 'src/session/item-sections.js', client: true,
+    find: '  if (drawsOnStorage(cs)) for (const r of bankOf(cs) || []) out[r.id] = (out[r.id] || 0) + r.qty;\n', repl: '' },
+  bury_bag_only: { why: 'Burn all counts the bag only (a stack in Storage reads "Burn")', file: 'src/shell/windows/inventory/bury.js', client: true,
+    find: 'export function buryQty(cs, id) { return heldOf(cs)[id] || 0; }', repl: "export function buryQty(cs, id) { return (cs.read('inventory') || {})[id] || 0; }" },
 };
 const ALL = [...Object.keys(SQL_MUTANTS), ...Object.keys(JS_MUTANTS)];
 /* the arm each mutant must turn red */
 const RULE = { key_kept: 'HS-RACE', key_freed_for_all: 'HS-RACE', bag_only: 'HS-RACE', double_debit: 'HS-RACE', engine_bag_only: 'HS-RACE',
-  no_bag_cap: 'HS-FULL', over_cap_stuck: 'HS-FULL', cap_counted_late: 'HS-FULL', after_purse: 'HS-ORDER', replant_buys: 'HS-ORDER' };
+  no_bag_cap: 'HS-FULL', over_cap_stuck: 'HS-FULL', cap_counted_late: 'HS-FULL', after_purse: 'HS-ORDER', replant_buys: 'HS-ORDER',
+  client_bag_only: 'HS-COUNT', bury_bag_only: 'HS-COUNT' };
 
 /* The edge, copied with the planted file: the working tree is never touched, and each copy is a fresh module graph. */
 const TEMP = [];
 function tempEdge(m) {
   const dir = mkdtempSync(join(tmpdir(), 'hr-hearth-'));
   TEMP.push(dir);
-  for (const d of ['src/core', 'src/data', FN]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
-  cpSync(join(ROOT, 'src/build-info.js'), join(dir, 'src/build-info.js'));
+  /* a client mutant's readers import the shell and the session: the whole client tree */
+  for (const d of m.client ? ['src', FN] : ['src/core', 'src/data', FN]) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+  if (!m.client) cpSync(join(ROOT, 'src/build-info.js'), join(dir, 'src/build-info.js'));
   const src = readFileSync(join(dir, m.file), 'utf8').replace(/\r\n/g, '\n');
   if (src.split(m.find).length !== 2) throw Object.assign(new Error('HARNESS: anchor not found once in ' + m.file), { harness: true });
   writeFileSync(join(dir, m.file), src.replace(m.find, () => m.repl));
@@ -238,6 +250,24 @@ async function play(mutant) {
       ok(h && h.ok === true && h.replant && h.replant.ok === true && Number(h.replant.bought) === 0 && await sto(A, crop.seed_item) === 0
         && Number(await one('select gold::text from public.account_wallet where user_id = $1', [A])) === 1000000, 'HS-ORDER harvest-and-replant with a Storage seed answered ' + String(JSON.stringify(h)).slice(0, 240));
     }
+
+    // ── HS-COUNT ── the bag's Burn all is the bag plus Storage: the real client readers over the server's own envelope
+    {
+      /* the client tree: the plant's own copy for a client mutant, the repo's for every other (an edge copy holds no client) */
+      const cbase = mutant && JS_MUTANTS[mutant] && JS_MUTANTS[mutant].client ? base : ROOT;
+      const IS = await import(pathToFileURL(join(cbase, 'src/session/item-sections.js')).href);
+      const BU = await import(pathToFileURL(join(cbase, 'src/shell/windows/inventory/bury.js')).href);
+      await put(A, IN, 1, 5); await pointer('idle', null);
+      const env = await one('select public.hr_state_of($1::uuid, 0)', [A]);
+      const cs = { read: (k) => (env ? env[k] : undefined) };
+      const e = BU.buryRecipeOf(IN);
+      if (!e) throw harness(IN + ' has no Hearth entry in the bag');
+      ok(IS.drawsOnStorage(cs) === true, 'HS-COUNT CONTROL: the envelope does not say a run draws on Storage: ' + JSON.stringify(env && env.skill_inputs));
+      const n = BU.buryQty(cs, IN);
+      ok(n === 6 && BU.buryLabel(e, n) === 'Burn all 6', `HS-COUNT Burn all counts ${n} ${IN} and reads ${JSON.stringify(BU.buryLabel(e, n))} (1 in the bag, 5 in Storage)`);
+      ok(BU.buryBlock(cs, e) === '', 'HS-COUNT Burn all is blocked with the fuel in the bag and Storage: ' + JSON.stringify(BU.buryBlock(cs, e)));
+      await put(A, IN, 0, 0);
+    }
   } finally { try { await db.close(); } catch { /* the replay owns its lifetime */ } }
   return problems;
 }
@@ -259,7 +289,7 @@ async function main() {
     if (!process.argv.includes('--mutate')) {
       const p = await play(null);
       for (const x of p) console.log('  ✗ ' + x);
-      console.log(p.length ? `hearth-storage: ${p.length} RED` : 'hearth-storage: green — HS-RACE, HS-FULL, HS-ORDER');
+      console.log(p.length ? `hearth-storage: ${p.length} RED` : 'hearth-storage: green — HS-RACE, HS-FULL, HS-ORDER, HS-COUNT');
       return p.length ? 1 : 0;
     }
     const clean = await play(null);

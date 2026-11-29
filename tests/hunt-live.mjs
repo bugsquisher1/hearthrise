@@ -1697,11 +1697,11 @@ function rules(M) {
     const mi = memberOf(M, 'a', 0, 'ranger', 10);
     /* Melee 15 meets the Copper Whetstone's own requirement. At Level 10's Melee the skill gate (abilities.js shotLocked) passes it over first, which hid whether a bow may shoot it: this rule is the weapon's (damage.js pickShot). */
     mi.skills = Object.assign({}, mi.skills, { melee: M.XP.skillXpForLevel('melee', 15) });
-    mi.huntSession = Object.assign({}, mi.huntSession, { bag: { iron_arrows: { loaded: 400, left: 400 }, copper_whetstone: { loaded: 50, left: 50 },
+    mi.huntSession = Object.assign({}, mi.huntSession, { bag: { iron_arrows: { loaded: 400, left: 400 }, coarse_whetstone: { loaded: 50, left: 50 },
       cooked_shrimp: { loaded: 30, left: 30, essential: true } } });
     const slot = (type, id) => ({ action: { type, id }, conditions: [], join: 'and' });
     mi.hero = M.SPAWN.heroSetup({ weaponType: 'ranged', options: {}, partyRoles: ['ranger'],
-      bar: [slot('ability', 'hunters_mark'), slot('ability', 'precision_shot'), slot('attack_with_item', 'copper_whetstone'), slot('attack_with_item', 'iron_arrows')] });
+      bar: [slot('ability', 'hunters_mark'), slot('ability', 'precision_shot'), slot('attack_with_item', 'coarse_whetstone'), slot('attack_with_item', 'iron_arrows')] });
     const r = run(M, [mi], 160000);
     const casts = (evs) => evs.filter((e) => e.type === 'cast').map((e) => e.ability);
     const shots = (evs) => evs.filter((e) => e.type === 'shot').map((e) => e.item);
@@ -1711,10 +1711,10 @@ function rules(M) {
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     const bag = mi.huntSession.bag;
     const n = (list, id) => list.filter((x) => x === id).length;
-    console.log(`  LV-RANGER: the server cast ${JSON.stringify(casts(closedEvs))}, shot ${shots(closedEvs).length} [${[...new Set(shots(closedEvs))].join(', ')}]; arrows ${bag.iron_arrows.left}/400, whetstones ${bag.copper_whetstone.left}/50; the browser cast ${casts(viewedEvs).length}, shot ${shots(viewedEvs).length}; ${bad.length} of ${r.verdicts.length} commits off`);
+    console.log(`  LV-RANGER: the server cast ${JSON.stringify(casts(closedEvs))}, shot ${shots(closedEvs).length} [${[...new Set(shots(closedEvs))].join(', ')}]; arrows ${bag.iron_arrows.left}/400, whetstones ${bag.coarse_whetstone.left}/50; the browser cast ${casts(viewedEvs).length}, shot ${shots(viewedEvs).length}; ${bad.length} of ${r.verdicts.length} commits off`);
     ok('LV-RANGER', shots(closedEvs).length >= 10, 'CONTROL: the Ranger shot ' + shots(closedEvs).length + ' time(s) in 160 s');
-    ok('LV-RANGER', shots(closedEvs).every((id) => id === 'iron_arrows') && bag.copper_whetstone.left === 50,
-      'browser closed: a bow shot a whetstone (slot 3, ahead of its arrows): shots ' + JSON.stringify([...new Set(shots(closedEvs))]) + ', ' + bag.copper_whetstone.left + ' of 50 whetstones left');
+    ok('LV-RANGER', shots(closedEvs).every((id) => id === 'iron_arrows') && bag.coarse_whetstone.left === 50,
+      'browser closed: a bow shot a whetstone (slot 3, ahead of its arrows): shots ' + JSON.stringify([...new Set(shots(closedEvs))]) + ', ' + bag.coarse_whetstone.left + ' of 50 whetstones left');
     ok('LV-RANGER', n(casts(closedEvs), 'precision_shot') >= 3 && n(casts(closedEvs), 'hunters_mark') >= 1,
       'browser closed: with no ammo worn the shot spells never cast on the bar\'s arrows: ' + JSON.stringify(casts(closedEvs)));
     ok('LV-RANGER', bag.iron_arrows.left === 400 - shots(closedEvs).length - n(casts(closedEvs), 'precision_shot'),

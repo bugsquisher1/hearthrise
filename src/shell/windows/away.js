@@ -78,8 +78,11 @@ export function awayBlockOf(cs, a) {
   const now = cs && !a.work ? awayNowOf(cs, a) : null;
   /* a hunt's result, also when the yard took over from it (the line keeps that hunt: ../away-recap.js); a training session's is its skill */
   const hunt = !a.work && (f.tookOver === true || !(now && now.training));
+  /* THE NIGHT AFTER A HUNT THAT ENDED ITSELF (../away-recap.js idle line, audit 2026-11-29 R-01): no tally, no finds, no report. That hunt's
+     numbers were seen when it ended; the card is the wait, why it ended and its next press */
+  const told = hunt && f.idle !== true;
   const tr = !a.work && f.train ? f.train : null;
-  const result = hunt ? {
+  const result = told ? {
     level: Number.isSafeInteger(f.lvTo) ? { name: t('summary.lv_name'), from: f.lvFrom, to: f.lvTo } : null,
     /* the skill the yard that took over trained, "Melee 28 to 34" (two server answers) */
     ups: tr && tr.to > tr.from ? [t('summary.skill_up', { skill: skillName(tr.skill), from: tr.from, to: tr.to })] : [],
@@ -117,15 +120,15 @@ export function awayBlockOf(cs, a) {
   /* THE CAUSE LINE (lane R5, ../hunt-report.js causeLine): on a Danger scale ground, where the hunt held and why it fell back, the hunt's
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
-  const depth = hunt && cs && a.session ? depthFactsOf(cs, a.session) : null, depthWords = causeLine(depth);
+  const depth = told && cs && a.session ? depthFactsOf(cs, a.session) : null, depthWords = causeLine(depth);
   const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session))].filter(Boolean).join(' · ') : '';
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];
-  return { name: f.name || '', place: a.work ? '' : f.place || '', result, best: hunt && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
+  return { name: f.name || '', place: a.work ? '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
     /* the Trait pieces this hunt found (the server's `pieces` section: the rows whose session is the line's hunt, found by this hero) */
-    pieces: hunt && cs && a.session ? piecesFoundIn(cs, a.session) : [],
+    pieces: told && cs && a.session ? piecesFoundIn(cs, a.session) : [],
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
-    flame: hunt && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',
+    flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
     summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };

@@ -27,6 +27,9 @@
 //   AR-11 THE CELLAR OUTGROWN (the board's 2026-11-19 complete balance look, change 1; hunt-grounds.js endsAtLevel): a fresh hero's Cellar ends
 //         at Level 5 with the page closed; the card says why ("Ground outgrown"), its press is Go to the next ground (audit 2026-11-19 L2), never
 //         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with "Go on alone to" the next ground beside it
+//   AR-12 THE NIGHT AFTER (audit 2026-11-29 R-01, lane L2): the same Cellar ends itself at Level 5 WITH THE HUNT VIEWED, the player closes the
+//         game for ten hours: one card says the hero waited in town and why the hunt ended, with no figure, and its press is the next ground
+//         (AR-11 is the other path, the browser closed). Before R-01 this return said nothing at all (the casual's day 3, the phone's night).
 // AR-6 and AR-9 hunt the Thicket at Level 6 (the Cellar's hunt ends at 5, so a fresh hero's Cellar can no longer run for hours).
 // The return is its own card (src/shell/windows/away.js): every check reads the card, never the alert lines.
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in shell-core.mjs and hud-reachable.mjs
@@ -360,6 +363,36 @@ try {
           && !!w.querySelector('.hsum-step[data-step="ground"] [data-hs-act="town"]'); }),
       summary);
     await q.close();
+  }
+  if (want('AR-12')) { // AR-12 the Cellar outgrown with the hunt viewed, then the game closed for the night
+    const p = await open('nightafter');
+    await p.createHero('Nightjar');
+    await p.enterHunt('mill_cellar');
+    const uid = (await world.db.query('select id from auth.users where email = $1', [p.email])).rows[0].id;
+    const ended = async () => (await world.db.query('select end_reason from public.hunt_sessions where user_id = $1 and ended_at is not null', [uid])).rows;
+    for (let i = 0; i < 24 && !(await ended()).length; i++) await world.skip(5);
+    const ran = await ended();
+    step('CONTROL AR-12 the Cellar ended outgrown, in view', ran.length === 1 && ran[0].end_reason === 'outgrown', JSON.stringify(ran));
+    /* the player sees it end (its card opens by itself), reads it, and closes the game */
+    const seen = await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 }).then(() => true, () => false);
+    step('CONTROL AR-12 the end card opened in view', seen, 'no summary');
+    await p.page.keyboard.press('Escape');
+    await leave(p, '%-%-%-%-%');
+    await world.wait(600, { away: true });
+    const q = await enter('nightafter');
+    const line = await cardOf(q, 30000);
+    const gold = await q.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="away"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
+    await q.shot('ar12-night-after');
+    step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
+      !!line && /^Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
+      && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]', JSON.stringify({ line, gold }));
+    /* said once: read (up past the alert centre's read time), the card leaves an idle stamp, and the next night away says nothing of the same hunt */
+    await q.page.waitForTimeout(9000);
+    await leave(q, 'idle');
+    await world.wait(480, { away: true });
+    const r = await enter('nightafter');
+    step('AR-12 a second night after the same hunt says nothing', (await noCard(r)) === null, 'a card came back');
+    await r.close();
   }
   step('AR-8 no page error', errors.length === 0, errors.join(' | '));
 } catch (e) {

@@ -5642,3 +5642,9 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *A data mutant that throws at load is HARNESS, not a catch.* Moving an open ground's gearLevel trips danger.js's two-item-Level refusal; the band line moved to fixtures instead.
 5. *A cut that other lanes' registries anchor on is not a data-only cut.* GROUND_NODE_KINDS is a lever site in tools/balance-program; probing the un-export (then reverting) gave the exact two reds to hand over, instead of a guess.
 6. *Handoffs:* CONFLICTS 2026-11-29 (bc-rulings: (b)'s needs and the placement call, (c)'s reading, mutate.mjs's stale plant).
+## 2026-11-29 · lane/a29-away-night (audit R-01: hunts end themselves and the night is wasted)
+1. *"Outgrown" is two different rules.* On a scale ground it is a Needs you row and the hunt holds depth 20 (12-targets 3.2); only the Mill Cellar ends (`endsAtLevel` 5), and that end is the F-1 brake: with it off a lone hero levels 1.7x faster in the Cellar than in the Thicket. Measure the rule's job before removing it (a `git archive` copy with the one line edited, v1-climb `--hold-level`).
+2. *A party that never climbs is a lineup until a probe says otherwise.* Four Clubs in the starting kit hold step 0 on the Thicket; the mixed four in its kit holds 110 (refHeld 105). Run the persona's exact composition and kit through v1-climb before suspecting the band or the server.
+3. *Read why a "no line" rule exists before replacing it.* AR-4's silence protected the hunt's figures, and R3j's protected against one card nagging nine days. The idle line keeps both: no figure, once a hunt (an idle stamp never speaks), and never after a Leave by hand.
+4. *A coach card can make the bug.* "Safe to close the game · Hunts on to Level 5" on the Cellar is the casual's "ended 2 min after close"; it is L1's file, handed in CONFLICTS.
+5. *Handoffs:* CONFLICTS 2026-11-29 (outgrown while away; the Thicket four).

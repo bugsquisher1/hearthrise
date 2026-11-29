@@ -33,6 +33,9 @@ export const AWAY_TEXT = Object.freeze({
   card_hunted: '{name} hunted {ground}',
   /* ...when the yard took over from a hunt whose ground neither the stamp nor a death row names (a stamp from an older build) */
   card_hunted_off: '{name} went hunting',
+  /* THE NIGHT AFTER A HUNT THAT ENDED ITSELF (src/shell/away-recap.js idle line, audit 2026-11-29 R-01): the hero, and the card's place for it */
+  card_idle: '{name} waited in town',
+  card_in_town: 'In town',
   /* how long ago the hunt ended ({time}), or that it has with no time said */
   card_ended_ago: 'Hunt ended {time} ago',
   card_ended: 'Hunt ended',

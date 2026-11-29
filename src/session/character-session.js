@@ -186,8 +186,8 @@ export class CharacterSession {
   /** A PENDING LEAVE's server instant (ms): leave_at, else the leave's own answer (hunt-leave.js), or null. */
   leaveAt() { return this._huntOpen() ? pendingLeaveAt(this.read('hunt'), this._leaveAsk) : null; }
 
-  /** The pending leave as the hunt bar shows it (hunt-leave.js leaveCountdown), or null when none pends. */
-  leaveCountdown() { const at = this.leaveAt(); return at === null ? null : leaveCountdown(at, this.serverNow(),
+  /** The pending leave as the hunt bar shows it (hunt-leave.js leaveCountdown), or null when none pends; `at` a client instant (one paint's). */
+  leaveCountdown(at0) { const at = this.leaveAt(); return at === null ? null : leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),
     heardOf(this.timeline, [this.receivedAt, this._answeredAt], this._asking ? this._askedAt : null)); }
 
   async _huntPoll() {

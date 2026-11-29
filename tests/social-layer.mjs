@@ -5,7 +5,9 @@
 //   node tests/social-layer.mjs            the arms
 //   node tests/social-layer.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: none — every arm reads the real replayed chain; the migrations' own §4/§5 self-checks run on the same replay
+// mutant-anchors: supabase/migrations/1091-social-nudge.sql
+// (SL-NUDGE's plants read hr_social_nudge's body from it; every other arm reads the real replayed chain, and the migrations' own §4/§5
+//  self-checks run on the same replay)
 //
 // Each arm runs in its own transaction, rolled back, as the request role where a player acts (set role authenticated, the JWT's sub):
 //   SL-RULES   the server's rules are tools/gen-social-catalogue.mjs catalogueOf(the data), row for row (the founding price 25-6, Global's
@@ -17,9 +19,13 @@
 //              table and is refused the clan channel
 //   SL-HIDDEN  THE CASTLE IS HIDDEN, NEVER DROPPED (X-04, T-12): every hidden call still exists, and the request role calling it is refused
 //   SL-STRIP   THE PRESENCE STRIP answers a ground nobody hunts with a total of 0 and no party, and refuses a malformed ground
+//   SL-NUDGE   A FRIEND'S ASK REACHES THE OTHER SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
+//              poll): an ask is one { t:'social' } on the asked account's inbox, never the asker's; the accept reaches the asker, never the
+//              account that answered; a removal reaches the removed friend; an account open in no client gets none
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
@@ -140,6 +146,35 @@ const ARMS = {
     return bad;
   },
 
+  'SL-NUDGE': async (db) => {
+    const bad = [];
+    await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Probe Asked', 24 * 30], [C, 'Probe Closed', 24 * 30]]);
+    /* the push transport as Supabase has it (the replay has none): realtime.send writes realtime.messages */
+    await db.exec(`create schema if not exists realtime;
+      create table if not exists realtime.messages (id uuid primary key default gen_random_uuid(), topic text not null, extension text not null default 'broadcast',
+        event text, payload jsonb, private boolean, inserted_at timestamptz not null default now());
+      create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as
+        'insert into realtime.messages (topic, extension, event, payload, private) values ($3, ''broadcast'', $2, $1, $4)';`);
+    await db.query(`insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now()), ($2, 0, now()), ($3, 0, now() - interval '5 minutes')
+                    on conflict (user_id) do update set seen_at = excluded.seen_at`, [A, B, C]);
+    const nudges = async (uid) => Number(await one(db, `select count(*) from realtime.messages where topic = 'chat:inbox:' || $1::text
+                                                          and event = 'social' and payload = '{"t":"social"}'::jsonb and private`, [uid]));
+    const ask = await as(db, A, 'select public.hr_friend_request($1)', [B]);
+    if (!ask || ask.state !== 'requested') return ['harness: A\'s ask answered ' + JSON.stringify(ask)];
+    if (await nudges(B) !== 1) bad.push('an ask reached the asked account\'s open screen ' + await nudges(B) + ' time(s), want once (P-09: it waited for the poll)');
+    if (await nudges(A) !== 0) bad.push('the asker was nudged for its own ask');
+    const yes = await as(db, B, 'select public.hr_friend_answer($1, true)', [A]);
+    if (!yes || yes.state !== 'friends') return bad.concat('harness: B\'s accept answered ' + JSON.stringify(yes));
+    if (await nudges(A) < 1) bad.push('the accept never reached the asker (its Sent requests read Waiting until its poll)');
+    if (await nudges(B) !== 1) bad.push('the account that answered was nudged for its own answer');
+    const gone = await as(db, A, 'select public.hr_friend_remove($1)', [B]);
+    if (!gone || gone.ok !== true) return bad.concat('harness: A\'s removal answered ' + JSON.stringify(gone));
+    if (await nudges(B) !== 2) bad.push('a removal did not reach the removed friend (' + (await nudges(B) - 1) + ' nudges)');
+    await as(db, A, 'select public.hr_friend_request($1)', [C]);
+    if (await nudges(C) !== 0) bad.push('an account open in no client was nudged');
+    return bad;
+  },
+
   'SL-STRIP': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Strip', 24 * 30]]);
@@ -159,9 +194,24 @@ const MUTANTS = [
   { arm: 'SL-CLAN', name: 'every signed-in player reads every clan\'s lines', sql: `drop policy if exists "clan channel readable by members" on public.chat_messages;
       create policy "clan channel readable by members" on public.chat_messages for select using (channel like 'clan:%')` },
   { arm: 'SL-HIDDEN', name: 'a castle call is granted to the client', sql: 'grant execute on function public.clan_contribute(uuid, bigint, integer) to authenticated' },
+  /* SL-NUDGE (1091-social-nudge.sql): the bug itself, then each rule of the sender, planted into its own body */
+  { arm: 'SL-NUDGE', name: 'an ask waits for the poll: no nudge on a request (P-09)', sql: 'drop trigger hr_social_nudge_request on public.friend_requests' },
+  { arm: 'SL-NUDGE', name: 'a removal reaches nobody: no nudge on a friendship', sql: 'drop trigger hr_social_nudge_link on public.friend_links' },
+  { arm: 'SL-NUDGE', name: 'the caller is nudged for its own move', sql: () => nudgeBody('    if auth.uid() is not distinct from p_user then return; end if;\n', '') },
+  { arm: 'SL-NUDGE', name: 'a game closed in every client is nudged', sql: () => nudgeBody("    if not exists (select 1 from public.social_presence sp\n"
+      + "                    where sp.user_id = p_user and sp.seen_at > now() - interval '75 seconds') then return; end if;\n", '') },
   { arm: 'SL-STRIP', name: 'the strip lists the caller\'s own party', sql: `create or replace function public.hr_ground_presence(p_slot int, p_hunt text) returns jsonb language sql as $f$
       select jsonb_build_object('ok', true, 'hunt', p_hunt, 'total', 1, 'parties', '[]'::jsonb) $f$` },
 ];
+
+/* hr_social_nudge as 1091-social-nudge.sql writes it, one line planted; a gone anchor plants a raise (a harness, never a catch). */
+function nudgeBody(find, repl) {
+  const src = readFileSync(join(ROOT, 'supabase/migrations/1091-social-nudge.sql'), 'utf8').replace(/\r\n/g, '\n');
+  const at = src.indexOf('create or replace function public.hr_social_nudge(p_user uuid, p_other uuid)');
+  const body = at < 0 ? '' : src.slice(at, src.indexOf('end $fn$;', at) + 'end $fn$;'.length);
+  if (!body || body.split(find).length !== 2) return "do $$ begin raise exception 'harness: the 1091 anchor is gone'; end $$";
+  return body.replace(find, repl);
+}
 
 async function runArm(db, name, plant) {
   let problems;
@@ -182,7 +232,7 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let bad = 0;
     for (const m of MUTANTS) {
-      const p = await runArm(db, m.arm, m.sql);
+      const p = await runArm(db, m.arm, typeof m.sql === 'function' ? m.sql() : m.sql);
       const caught = p.length && !/^(harness|threw)/.test(p[0]);
       if (!caught) bad++;
       console.log((caught ? '✓ ' + m.arm + ' goes red on: ' : '✗ ' + m.arm + ' stayed green (or threw) on: ') + m.name + (p[0] ? '  (' + p[0].slice(0, 110) + ')' : ''));

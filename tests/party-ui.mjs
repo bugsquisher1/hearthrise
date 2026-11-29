@@ -1523,6 +1523,9 @@ const PURE_MUTANTS = [
   /* Re-planted 10-22: `if (p && h)` became equivalent (partyOf now reads the same party section, so h is set whenever
      p is) and was "caught" only by PR-2's ENOENT crash. Same fault — a party in town is not listed — planted directly. */
   ['the roster is the hunt section only (a party in town is not listed)', 'src/shell/widgets/party-panel.js', '  if (p) {\n    const members = p.seats.map(', '  if (p) {\n    const members = p.seats.filter((s) => s.hunting).map('],
+  /* UI-SEAT (audit 2026-11-29 P-10): the bug itself, then the panel's old name-only target */
+  ['the Party window\'s seats name nobody (UI-SEAT, P-10)', 'src/shell/windows/party-roster.js', '      markPlayer(li, seatPlayer(people, m, r.selfSeat));\n', ''],
+  ['a seat names its player by name only (UI-SEAT)', 'src/shell/widgets/party-panel.js', '  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };', '  return { name: m.name };'],
   ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';\n", ''],
   ['the party panel names no holder (bug #59)', 'src/shell/widgets/party-panel.js', '  const all = turnsOf(cs);', '  const all = null;'],
   ['the holder ignores the laps run (bug #59)', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: lap, hold: world.holdNext }'],

@@ -443,7 +443,8 @@ export function actCoach(ctx, el, action, ev) {
 export function rowRing(ctx, open) {
   if (ctx.character && RESTED.has(ctx.character) && !open.has(RESTED.get(ctx.character))) RESTED.delete(ctx.character);
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04): a window over the coach's box hides the card, so the icon it would ring says nothing */
-  if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(ctx.wm)) return null;
+  const wm = ctx.wm;
+  if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;
   const card = heldCard(ctx);
   return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
 }
@@ -548,8 +549,10 @@ export function ringCoach(ctx, card, roots) {
   const bar = barEditOf(cs);
   /* the offer in the coach's box rings nothing (offerOwnsCoach): every ring the held tip set goes */
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04: Leave hunt rang under an open Tally window that hid the card, so a new player left a
-     first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control */
-  const plan = offerOwnsCoach(ctx) || !coachOnScreen(roots, card) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
+     first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
+     screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
+  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
+  const plan = !all.length || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }

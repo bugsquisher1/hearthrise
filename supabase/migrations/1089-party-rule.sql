@@ -224,11 +224,13 @@ begin
        or public.hr_party_leave_together_of(v_b, 0, v_party) then
       raise exception 'party-rule §4(b): an unsaid leader''s party reads on'; end if;
     -- a member's line, said, moves nothing
-    update public.player_state set party_leave_together = true where (user_id = v_a and slot = 1) or user_id = v_b;
+    update public.player_state set party_leave_together = true where user_id = v_a and slot = 1;
+    update public.player_state set party_leave_together = true where user_id = v_b;
     if public.hr_party_leave_together_of(v_a, 0, v_party) or public.hr_party_leave_together_of(v_b, 0, v_party) then
       raise exception 'party-rule §4(b): a member''s line sent the party home'; end if;
     -- the leader's line, through its own verb: every seat reads it
-    update public.player_state set party_leave_together = null where (user_id = v_a and slot = 1) or user_id = v_b;
+    update public.player_state set party_leave_together = null where user_id = v_a and slot = 1;
+    update public.player_state set party_leave_together = null where user_id = v_b;
     delete from public.hr_rate_counters where user_id = v_a;
     v := public.hr_party_leave_together_set(0, true, (k || '002')::uuid);
     if coalesce(v->>'ok', '') <> 'true' or not public.hr_party_leave_together_of(v_a, 0, v_party)

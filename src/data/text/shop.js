@@ -88,6 +88,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_out_none: 'No offers made',
   offer_in_more: 'Newest {shown} of {total} shown',
   offer_in_row: 'From {name} · {qty} at {each} each · {left}',
+  offer_in_row_short: 'From {name} · {qty} at {each} each · {left} · Need {need} gold',
   offer_out_row: 'To {name} · {qty} at {each} each · {left}',
   offer_item: 'Item',
   offer_qty: 'Quantity',
@@ -111,6 +112,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_gone: 'Offer gone',
   offer_too_many: 'Max offers to one player: {limit}',
   offer_sending: 'Making the offer…',
+  offer_lost: 'No answer, safe to press again',
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: '{what} declined, returned to storage',

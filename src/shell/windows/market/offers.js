@@ -77,11 +77,16 @@ function patchRows(v, list, sel, mine) {
           + '<button type="button" class="hh-tool" data-hs-act="of-decline" data-listing="' + esc(o.id) + '">' + esc(t('controls.decline')) + '</button>')
       + '</li>'),
     patch: (li, o) => {
-      text(li.querySelector('small'), t(mine ? 'shop.offer_out_row' : 'shop.offer_in_row',
-        { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) }));
-      if (mine) { prop(li.querySelector('[data-hs-act="of-cancel"]'), 'disabled', sc.pending); return; }
+      const words = { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) };
+      if (mine) {
+        text(li.querySelector('small'), t('shop.offer_out_row', words));
+        prop(li.querySelector('[data-hs-act="of-cancel"]'), 'disabled', sc.pending);
+        return;
+      }
       const take = li.querySelector('[data-hs-act="of-take"]');
+      /* a purse that cannot pay the offer: the offer's own line says how much it needs, and Take is off */
       const short = purse !== null && purse < o.qty * o.each ? t('shop.offer_take_short', { need: whole(o.qty * o.each) }) : '';
+      text(li.querySelector('small'), short ? t('shop.offer_in_row_short', { ...words, need: whole(o.qty * o.each) }) : t('shop.offer_in_row', words));
       prop(take, 'disabled', v.off || !!short);
       attr(take, 'data-off-why', v.offWhy || short || null);
       prop(li.querySelector('[data-hs-act="of-decline"]'), 'disabled', sc.pending);
@@ -156,13 +161,14 @@ async function runSend(o) {
   repaint();
   let r;
   try { r = await sendOffer(ctx.account, cs, { item: g.item, qty: g.qty, askEach: g.ask, to: g.to, key: g.key }); } catch (e) { r = { ok: false, error: 'network' }; }
+  const no = r.ok ? '' : said(r, cs);   // a refusal in the server's words (a lost answer says its own line below)
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = refusalText(r, cs); repaint(); return; }
+  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
   dropGesture(f);
   if (r.ok) {
     sc.msg = t('shop.offer_sent', { qty: whole(g.qty), item: itemNameFor(g.item, g.qty), name: typeof r.body.to === 'string' ? r.body.to : g.to });
     f.item = null; f.qty = ''; f.ask = ''; f.to = ''; f.filled = null;
-  } else sc.msg = said(r, cs);
+  } else sc.msg = no;
   repaint();
   await rereadAll(ctx, cs, sc);
 }
@@ -184,12 +190,13 @@ async function runRow(o, kind, id) {
       : kind === 'decline' ? await declineOffer(ctx.account, cs, id, key)
         : await marketCancel(ctx.account, cs, id, key);
   } catch (e) { r = { ok: false, error: 'network' }; }
+  const no = r.ok ? '' : said(r, cs);   // a refusal in the server's words (a lost answer says its own line below)
   sc.pending = false;
-  if (answerLost(r)) { sc.msg = refusalText(r, cs); repaint(); return; }
+  if (answerLost(r)) { sc.msg = t('shop.offer_lost'); repaint(); return; }
   f.keys.delete(kind + ':' + id);
   if (kind === 'cancel') sc.cancels.delete(id);
   const words = { qty: whole(row.qty), item: itemNameFor(row.item, row.qty), name: row.who };
-  sc.msg = !r.ok ? said(r, cs) : t(kind === 'take' ? 'shop.offer_taken' : kind === 'decline' ? 'shop.offer_declined' : 'shop.offer_cancelled', words);
+  sc.msg = !r.ok ? no : t(kind === 'take' ? 'shop.offer_taken' : kind === 'decline' ? 'shop.offer_declined' : 'shop.offer_cancelled', words);
   repaint();
   await rereadAll(ctx, cs, sc);
 }

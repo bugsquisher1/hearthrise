@@ -171,8 +171,7 @@ export async function bootWorld(panel, opts) {
   const worn = createWornSets({ book, sheets, manifest: (set) => loadAtlasManifest({ doc, version: BUILD.cache }, set), wake: () => { if (wakeWorn) wakeWorn(); } });
   /* HEROES IN THEIR COLORS: the masks load on the first dyed hero in view, and at most 24 looks stay in memory (hero-dye.js) */
   const dyes = heroDyeOf({ doc, version: BUILD.cache });
-  const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }),
-    /* GL-1 SAMPLE: the weapon glow on the hero you play, only with ?glow=ember|steel on a local host (no player sees it until GL-2 and GL-3) */
+  const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }), // GL-1 sample glow: ?glow=ember|steel on a local host only
     glow: (() => { const tier = devGlowTier(win.location.search, win.location.hostname); return tier ? Object.assign(createWeaponGlow({ doc, version: BUILD.cache }), { tier }) : null; })() });
   tokensChanged = () => backend.invalidate();
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });

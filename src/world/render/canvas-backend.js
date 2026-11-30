@@ -111,8 +111,7 @@ export function createCanvasBackend(o) {
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
     g.drawImage(s.img, s.sx, s.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
-    /* A WEAPON GLOW (weapon-glow.js, GL-1): its rings over the frame, around the weapon its key sheet paints */
-    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); }
+    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); } // weapon glow rings (GL-1)
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto

@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
-| Economy sources and sinks | 48 | 35 | 2 | 11 | 0 | 0 | 42 | 35 |
-| **All** | **241** | 134 | 29 | 51 | 27 | 27 | 132 | 136 |
+| Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
+| **All** | **243** | 136 | 29 | 51 | 27 | 27 | 134 | 138 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 722 (in 254 files, 16608 typed numbers) |
-| Claimed by a lever | 301 |
-| Claimed by a not-a-lever reason | 421 |
+| Top-level bindings in the rule code that hold a typed number | 728 (in 256 files, 16628 typed numbers) |
+| Claimed by a lever | 303 |
+| Claimed by a not-a-lever reason | 425 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -312,6 +312,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.faction-stock` The quartermasters' stock (the two sides' pieces) | Economy sources and sinks | a piece is claimed or bought in town, never by a cell |
 | outside-hunt | `econ.gold-estimate-risk` A Risk's gold an hour against Steady, as the Hunts window estimates it | Economy sources and sinks | a printed estimate, never read by a cell |
+| outside-hunt | `econ.hall-works` Hall Works price | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.hearth` The Hearth: fuels and burns | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.hero-slots` Hero slots | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.house` House: property, rooms, chests, room perks | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
@@ -335,6 +336,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.trade-work` Town work behind a kit-hour: the line and stage shares, the ladder, the durable goods | Economy sources and sinks | town work is not a hunt cell. Tools/balance-program/redesign/trades/measure.mjs plays the closed-form job |
 | outside-hunt | `econ.wage-base` The wage at step 0 | Economy sources and sinks | a price, never read by a cell. Tools/balance-program/redesign/w/fit.mjs reads it against the measured pay |
 | outside-hunt | `econ.wage-step` The wage's growth a step | Economy sources and sinks | a price, never read by a cell. Fit.mjs fits it |
+| outside-hunt | `econ.weapon-glow` Gold weapon glow prices | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.work-block` Bought town-work block price | Economy sources and sinks | a block is bought in town, never by a cell |
 | outside-hunt | `econ.work-day` A hero's daily town work | Economy sources and sinks | town work is not a hunt cell. 09 section 5.8 names the labor model the Lab must add |
 | outside-hunt | `econ.work-premium` Premium's extra town work | Economy sources and sinks | town work is not a hunt cell |

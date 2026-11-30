@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b78a54c78f752cce",
+ "authored": "59cade7244ed8aeb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 241,
+  "levers": 243,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -82,12 +82,12 @@
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
-   "economy": 48,
+   "economy": 50,
    "consumables": 9,
    "party": 6
   },
   "byClass": {
-   "global": 134,
+   "global": 136,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 77,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 38,
+   "not-playable:outside-hunt": 40,
    "not-playable:harness-fixed": 6,
    "not-playable:not-in-runs": 44,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 136,
+   "asserted": 138,
    "mentioned only": 84,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 722,
-  "typed": 16608,
-  "files": 254,
-  "lever": 301,
-  "notLever": 421,
+  "bindings": 728,
+  "typed": 16628,
+  "files": 256,
+  "lever": 303,
+  "notLever": 425,
   "unclaimed": 0
  },
  "problems": [],
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7567,7 +7567,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7636,7 +7636,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14657,6 +14657,117 @@
    "evidence": "ASSUMED (the designer's call, 12-targets 9.3)"
   },
   {
+   "id": "econ.hall-works",
+   "category": "economy",
+   "name": "Hall Works price",
+   "sites": [
+    {
+     "file": "src/data/hall-works.js",
+     "line": 26,
+     "text": "firstPm: 40000,",
+     "binding": "HALL_WORKS"
+    },
+    {
+     "file": "src/data/hall-works.js",
+     "line": 28,
+     "text": "growth: 1.25,",
+     "binding": "HALL_WORKS"
+    }
+   ],
+   "definition": "hall work n (HALL_WORKS.rows order) costs ceil(firstPm x growth^(n - 1) / 1000 x wage(the company's top hero Level)): 40 hours of that wage for the first, x1.25 each after",
+   "range": "10-premium section 4 (sink 1): a company goal of weeks, not days; firstPm 20 to 80 hours of wage, growth 1.1 to 1.5. SQL twin hr_hall_work_price (1098, generated)",
+   "touches": "a shared-company gold sink; the hall's look in the shared town",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hall-work-buy.mjs",
+      "what": "HW-TWIN: the server's catalogue and prices are the data's at every Level",
+      "reads": [
+       "HALL_WORKS"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hall-work-buy.mjs",
+     "tests/hall-works-window.mjs"
+    ],
+    "mentionCount": 2,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a purchase in town, never read by a cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "ASSUMED (10-premium section 4 starting value)"
+  },
+  {
+   "id": "econ.weapon-glow",
+   "category": "economy",
+   "name": "Gold weapon glow prices",
+   "sites": [
+    {
+     "file": "src/data/hall-works.js",
+     "line": 57,
+     "text": "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),",
+     "binding": "WEAPON_GLOW"
+    },
+    {
+     "file": "src/data/hall-works.js",
+     "line": 58,
+     "text": "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),",
+     "binding": "WEAPON_GLOW"
+    }
+   ],
+   "definition": "a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero's Level)): Ember 150 hours of the hero's wage, Steel 300, bought in order",
+   "range": "10-premium section 4 (sink 2): a long per-hero chase; Ember 100 to 200 hours of wage, Steel about twice Ember. The Crowns tiers above are never gold rows",
+   "touches": "a per-hero gold sink; a visible mark on the hero in the shared world",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/weapon-glow-buy.mjs",
+      "what": "WG-TWIN: the server's tiers and prices are the data's at every Level",
+      "reads": [
+       "WEAPON_GLOW"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hall-works-window.mjs",
+     "tests/weapon-glow-buy.mjs",
+     "tests/weapon-glow.mjs"
+    ],
+    "mentionCount": 3,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a purchase in town, never read by a cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "ASSUMED (10-premium section 4 starting value)"
+  },
+  {
    "id": "econ.wage-base",
    "category": "economy",
    "name": "The wage at step 0",
@@ -15895,12 +16006,13 @@
      }
     ],
     "mentions": [
+     "tests/hall-works-window.mjs",
      "tests/hero-colors.mjs",
      "tests/setup-slots.mjs",
      "tests/town-shows.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -20322,6 +20434,23 @@
     "work"
    ],
    "typed": 4,
+   "bindings": 1
+  },
+  "src/data/hall-works.js#HALL_WORKS": {
+   "pin": "count",
+   "keys": [
+    "firstPm",
+    "growth"
+   ],
+   "typed": 2,
+   "bindings": 1
+  },
+  "src/data/hall-works.js#WEAPON_GLOW": {
+   "pin": "count",
+   "keys": [
+    "hoursPm"
+   ],
+   "typed": 2,
    "bindings": 1
   },
   "src/data/wage.js#WAGE": {

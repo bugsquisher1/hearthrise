@@ -224,6 +224,9 @@ export const LEVER_MOVES = Object.freeze({
   'econ.work-block': [['+sink.other', 'a bought work block is town work sold for gold at priceHourPm hours of wage an hour (src/core/wage.js blockPrice, hr_time_buy)']],
   'econ.block-rule-reserve': [['-sink.other', 'the standing rule buys a block only while the purse keeps reserveHours of wage (hr_time_auto_buy), so a higher reserve buys fewer']],
   'econ.block-rule-offer': [['~sink.other', 'the card offers the standing rule once the purse holds offerDays of the company\'s pay (hr_time_offer_of): a later offer is a later first rule, whose buys are the player\'s pick']],
+  /* HALL WORKS AND THE GOLD WEAPON GLOW (src/data/hall-works.js; generated into 1098's hr_hall_works and the glow catalogue, read by no hunt cell) */
+  'econ.hall-works': [['+sink.other', 'a hall work is company gold spent at firstPm x growth^(n-1) hours of the top hero\'s wage (hr_hall_work_price, hr_hall_work_buy)']],
+  'econ.weapon-glow': [['+sink.other', 'a gold glow tier is the hero\'s gold spent at hoursPm hours of its wage (hr_weapon_glow_buy)']],
   'econ.wage-base': [['+refill.price', 'every block price is written in hours of wage (wage.js wage, read by blockPrice)'],
     ['+blessing.price', 'the Blessing is written in hours of wage at the hero\'s Level (wage.js blessingPrice, lane/level-costs)'],
     ['+reset.price', 'a Talent reset is written in hours of wage at the hero\'s Level (wage.js resetPrice, lane/level-costs)'],

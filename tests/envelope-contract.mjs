@@ -328,6 +328,11 @@ function contract(R, cs, body, tl) {
   const tb = R.IS.huntBlockOf(cs);
   need('time_blocks', !!tb && isNum(tb.boughtToday) && isNum(tb.perDay) && isNum(tb.blockMs) && (tb.available ? isNum(tb.price) : typeof tb.why === 'string'),
     'huntBlockOf yields ' + JSON.stringify(tb) + ' from ' + JSON.stringify(body.time_blocks));
+  /* hall_works (1099-hall-work-buy.sql, 1103-works-rule-switch.sql): every hero reads its account's works, none owned, the server's 20 rows,
+     the next one quoted (the House's Buy reads it through hallWorksOf, src/session/hall-works-sections.js) */
+  const hwk = R.HW.hallWorksOf(cs);
+  need('hall_works', !!hwk && hwk.owned === 0 && hwk.count === 20 && hwk.count === body.hall_works.count && !!hwk.next && hwk.next.work === 0 && hwk.next.price === body.hall_works.next.price,
+    'hallWorksOf yields ' + JSON.stringify(hwk) + ' from ' + JSON.stringify(body.hall_works));
   /* The Game Master's section (2027-03-13-gm-tools.sql): the key stands on every envelope, and a real hero reads false. */
   need('gm', 'gm' in body && body.gm === null && R.CS.gmOf(cs) === false, 'gmOf yields ' + JSON.stringify(R.CS.gmOf(cs)) + ' from ' + JSON.stringify(body.gm));
   /* The server switches on for this account (2027-03-21-feature-switches.sql): a list of ids. The client reads none since the bench cut took
@@ -447,7 +452,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame']);
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'hall_works']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -509,7 +514,7 @@ async function readers(root) {
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
     HA: await import(u('src/session/hunt-after-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
-    GE: await import(u('src/session/gold-estimate-sections.js')),
+    GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
@@ -716,6 +721,7 @@ const DB_MUTANTS = [
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('level', v_lv, 'grounds', v_out)", "jsonb_build_object('level', v_lv, 'ground', v_out)"],
   /* lane/d-rivets-learn: a gated bench opens off this key (src/session/bench-sections.js learnedRecipesOf) */
   ['hallmark', 'public.hr_hallmark_view(uuid,integer)', "'per_day', v_limit);", "'perday', v_limit);"],
+  ['hall_works', 'public.hr_hall_work_quote(uuid)', "'owned', v_owned, 'count', v_count,", "'have', v_owned, 'count', v_count,"],
   ['features', 'public.hr_features_view(uuid,integer)', 'jsonb_agg(f.switch_id order by f.switch_id)', "jsonb_agg(jsonb_build_object('id', f.switch_id) order by f.switch_id)"],
   /* lane/c-level-from-server: the client reads the Level from the server's block and nowhere else, so each of its fields is contract */
   ['level', 'public.hr_level_block(bigint)', "jsonb_build_object('xp', x, 'level', lv,", "jsonb_build_object('xp', x, 'lv', lv,"],

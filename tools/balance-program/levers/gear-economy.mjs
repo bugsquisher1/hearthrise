@@ -474,6 +474,22 @@ export const GEAR_ECONOMY = [
     tests: [['tests/work-blocks.mjs', 'WB-OFFER: none under 3 days of pay, one over it, answered once']], testReads: ['STANDING'],
     perturb: NP('outside-hunt', 'a coach card\'s trigger, never read by a cell'),
     ev: 'ASSUMED (the designer\'s call, 12-targets 9.3)' }),
+  L('econ.hall-works', 'economy', 'global', 'Hall Works price', {
+    at: [at('src/data/hall-works.js', '  firstPm: 40000,'), at('src/data/hall-works.js', '  growth: 1.25,')],
+    def: 'hall work n (HALL_WORKS.rows order) costs ceil(firstPm x growth^(n - 1) / 1000 x wage(the company\'s top hero Level)): 40 hours of that wage for the first, x1.25 each after',
+    range: '10-premium section 4 (sink 1): a company goal of weeks, not days; firstPm 20 to 80 hours of wage, growth 1.1 to 1.5. SQL twin hr_hall_work_price (1098, generated)',
+    touches: 'a shared-company gold sink; the hall\'s look in the shared town', out: [], f: [],
+    tests: [['tests/hall-work-buy.mjs', 'HW-TWIN: the server\'s catalogue and prices are the data\'s at every Level']], testReads: ['HALL_WORKS'],
+    perturb: NP('outside-hunt', 'a purchase in town, never read by a cell'),
+    ev: 'ASSUMED (10-premium section 4 starting value)' }),
+  L('econ.weapon-glow', 'economy', 'global', 'Gold weapon glow prices', {
+    at: [at('src/data/hall-works.js', "Object.freeze({ id: 'ember', name: 'Ember Glow', color: 'ember', hoursPm: 150000 }),"), at('src/data/hall-works.js', "Object.freeze({ id: 'steel', name: 'Steel Glow', color: 'steel', hoursPm: 300000 }),")],
+    def: 'a gold glow tier costs ceil(hoursPm / 1000 x wage(the hero\'s Level)): Ember 150 hours of the hero\'s wage, Steel 300, bought in order',
+    range: '10-premium section 4 (sink 2): a long per-hero chase; Ember 100 to 200 hours of wage, Steel about twice Ember. The Crowns tiers above are never gold rows',
+    touches: 'a per-hero gold sink; a visible mark on the hero in the shared world', out: [], f: [],
+    tests: [['tests/weapon-glow-buy.mjs', 'WG-TWIN: the server\'s tiers and prices are the data\'s at every Level']], testReads: ['WEAPON_GLOW'],
+    perturb: NP('outside-hunt', 'a purchase in town, never read by a cell'),
+    ev: 'ASSUMED (10-premium section 4 starting value)' }),
   L('econ.wage-base', 'economy', 'global', 'The wage at step 0', {
     at: [at('src/data/wage.js', 'wageBase: 12880,')],
     def: 'wage(step) = floor(wageBase x (1 + payStepCoin)^step) (src/core/wage.js): gold one reference hunted hero-hour pays (coin + loot at the store\'s price, no Rares)',

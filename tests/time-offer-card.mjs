@@ -158,7 +158,7 @@ const swap = (f, from, to) => { const s = src(f); if (s.split(from).length !== 2
 const CARD = 'src/shell/time-offer-card.js', COACH = 'src/shell/launcher-coach.js';
 const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the buttons stay on while the answer is out', over: () => swap(CARD, "const off = sc.pending ? ' disabled' : '';", "const off = '';") },
-  { arm: 'OC-PLAY', why: 'a card with no offer from the server', over: () => swap(CARD, "return o && o.kind === 'hunt' ? o : null;", "return o && o.kind === 'hunt' ? o : { kind: 'hunt', choices: [1, 2], threshold: null };") },
+  { arm: 'OC-PLAY', why: 'a card with no offer from the server', over: () => swap(CARD, "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;", "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : { kind: 'hunt', choices: [1, 2], threshold: null };") },
   { arm: 'OC-PLAY', why: 'a choice the server did not offer is sent', over: () => swap(CARD, 'if (!o || !(n === 0 || o.choices.includes(n)))', 'if (!o)') },
   { arm: 'OC-PLAY', why: 'a tip takes the offer\'s place', over: () => swap(COACH, '  if (offer) return offer;\n', '') },
   { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev)) return true;\n', '') },

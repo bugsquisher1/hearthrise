@@ -28,6 +28,7 @@
       "flame",
       "gm",
       "gold_estimate",
+      "hall_works",
       "hallmark",
       "hearth_fire",
       "hero_slots",
@@ -86,6 +87,7 @@
       "version",
       "vitals",
       "watched",
+      "weapon_glow",
       "work_day"
     ],
     "state": [
@@ -116,5 +118,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-11-28"
+  "generatedAt": "2026-11-30"
 }

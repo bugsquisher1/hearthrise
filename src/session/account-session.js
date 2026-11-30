@@ -160,6 +160,7 @@ export class AccountSession {
    * @param {object} [o.config]
    * @param {object} [o.timers]    { setTimer, clearTimer, setInterval, clearInterval } for tests
    * @param {(account: AccountSession) => object} [o.social]  makes this account's social side
+   * @param {ReturnType<typeof import('./tab-bus.js').createTabBus>} [o.tabBus]  this login's other tabs (tab-bus.js), or null
    */
   constructor(o) {
     this.auth = o.auth;

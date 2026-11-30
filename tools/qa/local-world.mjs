@@ -212,6 +212,13 @@ export async function moveClocks(tx, ms, how = {}) {
    window, the body budget). So once a day skip installs it, Date.now(), a bare `new Date()` and `Date()` run `aheadMs` ahead
    of the wall. performance.now() never moves: Playwright's timeouts and the engine's CPU budget are monotonic. */
 const DAY_MS = 86400000;
+/* THE SERVER'S ZONE. Production's database runs in UTC, so its current_date and date_trunc('day', now()) are the UTC day. PGlite takes the
+   MACHINE's zone unless told: 0.5.5 (the lockfile's, what `npm ci` installs) read Etc/GMT+6 on the dev PC, so a day on, current_date
+   lagged now()'s UTC day six hours of every day (the selftest at 04:43 UTC, 2026-11-30); 0.5.16 happens to start in UTC. Every database
+   this clock is read through is pinned by this one rule: the world's (bootDatabase; tests/schema-replay.mjs bootReplay pins its session
+   too) and --selftest's planted one, which proves it under a planted hostile zone. */
+const SERVER_ZONE = 'UTC';
+async function serverZone(db) { await db.exec(`set time zone '${SERVER_ZONE}'`); }
 const WALL = { Date: globalThis.Date, now: globalThis.Date.now };
 const clock = { aheadMs: 0, on: false };
 export const serverClock = {
@@ -286,7 +293,8 @@ async function bootDatabase({ liveCalendar = false } = {}) {
   const { bootReplay } = await import(pathToFileURL(join(ROOT, 'tests/schema-replay.mjs')).href);
   const { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET, K_SECRET } = await import(pathToFileURL(join(ROOT, 'tests/world-tick-token-shims.mjs')).href);
   const { db } = await bootReplay({ keepClosed: true, liveCalendar });
-  const open = (await readFile(join(ROOT, 'supabase/migrations', OPEN_FILE), 'utf8')).replace(/\r\n/g, '\n');
+  await serverZone(db);   // THE SERVER'S ZONE: every day key a day skip rolls over reads it
+  const open =(await readFile(join(ROOT, 'supabase/migrations', OPEN_FILE), 'utf8')).replace(/\r\n/g, '\n');
   await db.exec('begin;\n' + open + '\ncommit;');
   /* The betas play with every character premium (2026-12-17-beta-premium.sql); bootReplay turned it off for its guards. */
   await db.exec(`update public.hr_flags set enabled = true where key = 'beta_premium';`);
@@ -1042,13 +1050,34 @@ async function selftest() {
   try {
     const wall = () => performance.timeOrigin + performance.now();
     const read = async () => (await pc.query(`select (extract(epoch from now()) * 1000)::float8 as ms, current_date::text as day`)).rows[0];
+    const utcDay = (ms) => new RealDate(ms).toISOString().slice(0, 10);
     await read();
     serverClock.install();
     serverClock.forward(DAY_MS);
+    /* THE HOST'S ZONE, PLANTED (2026-11-30: red at 04:43 UTC on the dev PC, Etc/GMT+6, green on CI's UTC). A machine may sit in any
+       zone; UTC-12 and UTC+14 between them put current_date off the UTC day at every hour. Each is planted as a host's would be, then
+       the world's own serverZone, and the day must be the server's UTC day each time. */
+    /* the zone's own offset too, now and at midsummer, so a pin that only agrees with UTC at this hour or season is still red */
+    const offsets = async () => (await pc.query(`select extract(timezone from now())::int as now_s, extract(timezone from timestamptz '2026-07-01 00:00+00')::int as july_s`)).rows[0];
+    const zones = [];
+    for (const z of ['Etc/GMT+12', 'Etc/GMT-14']) {
+      await pc.exec(`set time zone '${z}'`);
+      const host = await read();
+      await serverZone(pc);
+      const pinned = await read();
+      zones.push({ z, host: host.day, day: pinned.day, want: utcDay(pinned.ms), ...await offsets() });
+    }
+    if (zones.some((x) => x.day !== x.want || x.now_s !== 0 || x.july_s !== 0)) {
+      fails.push('a day on, current_date is not the server\'s UTC day under a host\'s zone: ' + JSON.stringify(zones));
+    }
+    if (!zones.some((x) => x.host !== x.want)) fails.push('the planted host zones never moved the day: the zone arm proves nothing ' + JSON.stringify(zones));
     const db = await read(), w = wall() + DAY_MS;
     const off = { db: db.ms - w, now: Date.now() - w, made: new Date().getTime() - w, said: Date.parse(Date()) - w };
-    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== new RealDate(w).toISOString().slice(0, 10) || !(new Date() instanceof RealDate)) {
-      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day }));
+    /* the day is read off the database's own instant (db.ms, already held to the wall plus a day): against `w`, read a moment later, a
+       run that crossed a UTC midnight between the two reads went red with every clock in step (lane/b-econ2-skip) */
+    const want = utcDay(db.ms), made = new Date() instanceof RealDate;
+    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== want || !made) {
+      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day, want, made }));
     }
     let back = false;
     try { serverClock.forward(-1); } catch { back = true; }

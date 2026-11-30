@@ -78,6 +78,36 @@ export function basicOf(hs, id) {
 export function storeAllowed(hs) {
   return !!hs && (hs.supplySource === 'store' || hs.onEmpty === 'switch');
 }
+/* THE SHEAF (econ.charge-sheaf, game designer 2026-11-30; src/data/supply-basics.js CHARGE_SHEAF, the server's
+   hr_hunt_basic_supplies.sheaf handed in `hs.basics`): one whole-gold buy of a store row gives `sheaf` uses (a store arrow or
+   rune: two shots or casts; a meal or a drink one). The uses not yet spent ride the session in `hs.carry` (row -> uses in hand),
+   the server's hunt_session_tally.carry handed in by the member read and proposed back at the window's end (accrual huntProposal
+   `carry`), so where a settle window is cut never moves a buy (TICK-1). A carried use is spent before the next buy and costs
+   nothing; none outlives its hunt (a new session starts with none) and none can be sold. The tally's `bought` counts BUYS, the
+   gold-bearing ones the database re-prices (hr_hunt_apply_member proves the carry). */
+export function carriedOf(hs, id) {
+  const c = hs && hs.carry;
+  return c && typeof id === 'string' && Object.prototype.hasOwnProperty.call(c, id) ? Math.max(0, int(c[id], 0)) : 0;
+}
+/* the uses a buy of row `b` leaves in hand: its sheaf less the one taken now */
+const sheafLeft = (b) => Math.max(1, int(b.sheaf, 1)) - 1;
+function setCarried(hs, id, n) {
+  if (!hs.carry) hs.carry = {};
+  if (n > 0) hs.carry[id] = n; else delete hs.carry[id];
+}
+/** The gold each of the next `n` uses of store row `id` costs, in order: a carried use 0, a buy its price (and the rest of
+    its sheaf 0). Empty for no such row. Pure: it reads the carry, it never moves it. */
+export function usePrices(hs, id, n) {
+  const b = basicOf(hs, id);
+  const out = [];
+  if (!b) return out;
+  let held = carriedOf(hs, id);
+  for (let i = 0; i < Math.max(0, int(n, 0)); i++) {
+    if (held > 0) { held -= 1; out.push(0); } else { held = sheafLeft(b); out.push(b.price); }
+  }
+  return out;
+}
+
 /** The store row whose crafted partner is `itemId` (the store's version of THAT
     item: Salted Shrimp for Cooked Shrimp, Plain Fire Rune for a Fire Rune), or
     null when the store may not supply it. */
@@ -89,14 +119,16 @@ export function shopShotFor(hs, itemId) {
   }
   return null;
 }
-/** Buy `n` uses of store supply `id` from the purse, all or none of each use.
-    Returns the uses bought; a shortfall marks the session goldOut. */
+/** Take `n` uses of store supply `id`: a carried use first (THE SHEAF), else a buy from the purse, all or none of each, whose
+    sheaf's rest is carried. Returns the uses taken; a shortfall marks the session goldOut. The tally's `bought` counts the buys. */
 export function buyFromShop(hs, id, n) {
   const b = basicOf(hs, id);
   const want = Math.max(0, int(n, 0));
   if (!b || want <= 0) return 0;
-  let got = 0;
+  let got = 0, buys = 0;
   for (; got < want; got++) {
+    const held = carriedOf(hs, id);
+    if (held > 0) { setCarried(hs, id, held - 1); continue; }
     /* Loot is sold only when the sale lets THIS use be paid: a charge the purse
        and the sellable loot together cannot cover sells nothing and ends the
        hunt `gold_out` (hr_hunt_apply refuses loot sold for no purchase). */
@@ -104,10 +136,12 @@ export function buyFromShop(hs, id, n) {
     const purse = Math.max(0, int(hs.purse, 0));
     if (purse - b.price < floorOf(hs)) sellToCover(hs, floorOf(hs) + b.price - purse);
     hs.purse = Math.max(0, int(hs.purse, 0)) - b.price;
+    buys += 1;
+    setCarried(hs, id, sheafLeft(b));
   }
-  if (got > 0) {
+  if (buys > 0) {
     const bought = hs.tally.bought || (hs.tally.bought = {});
-    bought[id] = (bought[id] || 0) + got;
+    bought[id] = (bought[id] || 0) + buys;
   }
   return got;
 }
@@ -178,6 +212,8 @@ export function resolveLine(hs, want, store) {
     const b = basicOf(hs, want);
     if (!b) return { why: 'none' };
     if (!storeAllowed(hs)) return { why: 'store_off' };
+    /* a carried use (THE SHEAF) is free and needs no purse; with none in hand the next use is a buy at its price */
+    if (carriedOf(hs, want) > 0) return { id: want, source: 'store', price: 0 };
     return canAfford(hs, b.price) ? { id: want, source: 'store', price: b.price } : { why: 'gold_short', id: want };
   }
   if (leftOf(hs, want) > 0) return { id: want, source: 'own', price: 0 };
@@ -193,6 +229,8 @@ export function storeLine(hs, want, store) {
     ? (storeAllowed(hs) && basicOf(hs, store) && hs.basics[store].partner === want ? { id: store, price: hs.basics[store].price } : null)
     : shopShotFor(hs, want);
   if (!shot) return { why: 'none' };
+  /* a carried use (THE SHEAF) is free and needs no purse; with none in hand the next use is a buy at its price */
+  if (carriedOf(hs, shot.id) > 0) return { id: shot.id, source: 'store', price: 0 };
   return canAfford(hs, shot.price) ? { id: shot.id, source: 'store', price: shot.price } : { why: 'gold_short', id: shot.id };
 }
 /** Spend ONE use of a resolved line; true when it was paid for (own or store).
@@ -390,7 +428,23 @@ function shopTable(t) {
     const price = Number(b.price);
     if (!/^[a-z0-9_]{1,64}$/.test(id) || !['heal', 'mana', 'ammo'].includes(b.kind) || !Number.isInteger(price) || price <= 0) continue;
     out[id] = { kind: b.kind, price, heals: Math.max(0, int(b.heals, 0)), mana: Math.max(0, int(b.mana, 0)),
-      partner: typeof b.partner === 'string' ? b.partner : null };
+      partner: typeof b.partner === 'string' ? b.partner : null,
+      /* THE SHEAF: the uses one buy gives, the server's; absent (a database before 1096-charge-sheaf.sql) one, as that database bills */
+      sheaf: Math.min(SHEAF_MAX, Math.max(1, int(b.sheaf, 1))) };
+  }
+  return out;
+}
+/* The most uses one buy may give (the server's hr_hunt_basic_supplies.sheaf CHECK). */
+const SHEAF_MAX = 16;
+/* THE SHEAF's carried uses as the server handed them (hunt_session_tally.carry): row -> uses in hand, kept for a row of the
+   catalogue only (the database proves a carry against its own rows), a whole count of at least one. Every count is kept as it
+   stands, never trimmed to today's sheaf: the server's carry is truth, and a carried use is spent down before any buy. */
+function carryTable(t, basics) {
+  const out = {};
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return out;
+  for (const id of Object.keys(t)) {
+    const n = Number(t[id]);
+    if (Object.prototype.hasOwnProperty.call(basics, id) && Number.isInteger(n) && n >= 1 && n <= 1e9) out[id] = n;
   }
   return out;
 }
@@ -409,6 +463,7 @@ export function newHuntSession(o) {
     const loaded = Math.max(0, int(l && l.loaded, 0));
     bag[id] = { loaded, left: Math.max(0, int(l && l.left, loaded)), essential: isEssential(id, l) };
   }
+  const basics = shopTable(s.basics);
   return {
     id: String(s.id || ''),
     /* THE INSTANCE the session hunts in (hunt_instances; solo: the session's
@@ -434,7 +489,9 @@ export function newHuntSession(o) {
     hoursLimit: s.hoursLimit === null || s.hoursLimit === undefined ? null : int(s.hoursLimit, null),
     /* THE STORE: the server's catalogue (the bar's slots choose the row), the
        purse it is paid from, and "a buy failed". */
-    basics: shopTable(s.basics),
+    basics,
+    /* THE SHEAF's uses in hand at the window start (row -> count; the server's hunt_session_tally.carry), spent before any buy */
+    carry: carryTable(s.carry, basics),
     purse: Math.max(0, int(s.purse, 0)),
     goldOut: s.goldOut === true,
     /* The bag has no space left for a new kind (member.js addItem, src/data/hunt-sessions.js bag_full): a flag of the span, never stored. */

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "6d747eac86c1b657",
+ "authored": "747be8191980ec4e",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 238,
+  "levers": 239,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -82,12 +82,12 @@
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
-   "economy": 47,
+   "economy": 48,
    "consumables": 9,
    "party": 6
   },
   "byClass": {
-   "global": 131,
+   "global": 132,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -96,7 +96,7 @@
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 76,
+   "patch": 77,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 38,
    "not-playable:harness-fixed": 6,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 133,
+   "asserted": 134,
    "mentioned only": 84,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 719,
-  "typed": 16603,
+  "bindings": 721,
+  "typed": 16605,
   "files": 254,
   "lever": 300,
-  "notLever": 419,
+  "notLever": 421,
   "unclaimed": 0
  },
  "problems": [],
@@ -12915,12 +12915,12 @@
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/carry-on.mjs",
+     "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs",
      "tests/client-state-retired-fields.mjs",
-     "tests/core-purity.mjs",
-     "tests/gear-steps.mjs"
+     "tests/core-purity.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13055,13 +13055,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 105,
+     "line": 117,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 243,
+     "line": 255,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     }
@@ -13100,13 +13100,13 @@
      "tests/account-gold.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/boss-hall-advice.mjs",
+     "tests/charge-sheaf-db.mjs",
+     "tests/charge-sheaf.mjs",
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs",
-     "tests/hunt-core/abilities.mjs",
-     "tests/hunt-core/conditions.mjs",
-     "tests/hunt-core/fixtures/h4.js"
+     "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13239,7 +13239,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 98,
+     "line": 110,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -14919,6 +14919,72 @@
    },
    "flags": [],
    "evidence": "was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)"
+  },
+  {
+   "id": "econ.charge-sheaf",
+   "category": "economy",
+   "name": "Shots or casts one store charge buy gives",
+   "sites": [
+    {
+     "file": "src/data/supply-basics.js",
+     "line": 73,
+     "text": "export const CHARGE_SHEAF = 2;",
+     "binding": "BASIC_AMMO_PREMIUM"
+    }
+   ],
+   "definition": "one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row's price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)",
+   "range": "RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1096-charge-sheaf.sql hr_charge_carry",
+   "touches": "the Ranger's and the caster's store bill (their shots and casts bought), never a fight (gold does not bind)",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "E18"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 1
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/charge-sheaf.mjs",
+      "what": "CS-RULE, CS-HUNT: a buy gives the sheaf, the rest carried across every settle cut",
+      "reads": [
+       "CHARGE_SHEAF",
+       "sheafOf"
+      ]
+     },
+     {
+      "file": "tests/charge-sheaf-db.mjs",
+      "what": "CSDB-SHEAF: the server bills ceil(uses / sheaf) and stores the carry, both doors",
+      "reads": [
+       "sheafOf"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/charge-sheaf.mjs",
+     "tests/econ-levers.mjs",
+     "tests/hunt-core/drop-tables.mjs",
+     "tests/supplies-catalogue.mjs"
+    ],
+    "mentionCount": 4,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "the cells buy charges by the sheaf (buysPerH counts buys)",
+    "from": [
+     "src/data/supply-basics.js: export const CHARGE_SHEAF = 2;"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/charge-sheaf 2026-11-30, tools/balance-program/redesign/econ/supply-bands.mjs, MID, Steady, 2 seeds x 1 h, the engine buying by the sheaf): kit share at Levels 10 / 20 / 32 / 44, lone bow 0.12 / 0.31 / 0.35 / 0.32, lone mage 0.27 / 0.35 / 0.39 / 0.40, lone hammer 0.09 / 0.11 / 0.18 / 0.17, the four 0.15 / 0.22 / 0.22 / 0.21 (at 1: bow 0.13 / 0.48 / 0.52 / 0.48, the four 0.18 / 0.30 / 0.29 / 0.28)"
   },
   {
    "id": "econ.work-day",

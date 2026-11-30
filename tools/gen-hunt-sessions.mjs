@@ -138,7 +138,7 @@ import { BOSS_CALLS, BOSS_CALL_RULES } from '../src/data/boss-calls.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { SUPPLIES, COMBAT_BUFF_TYPES } from '../src/data/supplies.js';
-import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
+import { BASIC_SUPPLIES, sheafOf } from '../src/data/supply-basics.js';
 import { DRINK_ITEMS } from '../src/data/drinks.js';
 import { ACTION_SET_LIMITS, TARGET_MODES, DEFAULT_TARGET_MODE, HERO_DISTANCE } from '../src/data/rule-subjects.js';
 import { SESSION_LIMITS, END_ORDER, NO_FIGHT_END_MIN, STAMINA_LOW_MIN, SESSIONS_KEPT, DEATH_XP_LOSS, STAMINA_MAX_MS,
@@ -402,6 +402,8 @@ const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const sq = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const whole = (v) => Number.isInteger(v);
+/* the most uses one store buy may give (hr_hunt_basic_supplies.sheaf's CHECK; src/core/action-rules.js SHEAF_MAX) */
+const SHEAF_MAX = 16;
 
 /** The hr_hunt_grounds / hr_hunt_ground_spawns rows of a ground table (also what
     a test fixture ground is inserted as, so a fixture and a shipped ground are
@@ -499,7 +501,7 @@ export function catalogueRows(src = {}) {
     staminaLow: STAMINA_LOW_MIN, kept: SESSIONS_KEPT, deathXpLoss: DEATH_XP_LOSS, stamina: STAMINA_MAX_MS,
     floor: GOLD_FLOOR, supplySource: SUPPLY_SOURCE, onEmpty: ON_EMPTY, setOptions: ACTION_SET_OPTIONS,
     swingIntervalMs: COMBAT_BALANCE.tickMs, valueHeadroom: VALUE_HEADROOM, defaultResume: DEFAULT_RESUME, events: EVENT_COPY,
-    basics: BASIC_SUPPLIES, drinks: DRINK_ITEMS,
+    basics: BASIC_SUPPLIES, drinks: DRINK_ITEMS, sheafOf,
     targetModes: TARGET_MODES, defaultTarget: DEFAULT_TARGET_MODE,
     resumable: RESUMABLE_KINDS, resumeAfter: RESUME_AFTER_END,
     consumableLaneMs: CONSUMABLE_RULES.laneMs, abilityLanes: ABILITY_LANES, abilities: ABILITIES,
@@ -549,7 +551,12 @@ export function catalogueRows(src = {}) {
       throw new Error(`store shot ${b.id} names partner ${b.partner}, which is no packed ammo`);
     }
     if ('tiers' in b) throw new Error(`store supply ${b.id} names hunt tiers: the player's slot picks the store item, never the hunt`);
-    return { id: b.id, kind: b.kind, partner: b.partner, heals, mana, price: b.price };
+    /* THE SHEAF (supply-basics.js CHARGE_SHEAF, econ.charge-sheaf): the uses one buy gives, a charge's only (a meal or a drink is one a
+       use), whole and at most SHEAF_MAX (the column's CHECK; src/core/action-rules.js shopTable holds the engine to the same) */
+    const sheaf = S.sheafOf(b);
+    if (!(whole(sheaf) && sheaf >= 1 && sheaf <= SHEAF_MAX)) throw new Error(`store supply ${b.id} sheaf ${sheaf} is not a whole 1..${SHEAF_MAX}`);
+    if (b.kind !== 'ammo' && sheaf !== 1) throw new Error(`store ${b.kind} ${b.id} is sold in a sheaf of ${sheaf}: only a store charge (an arrow, a rune) sells a sheaf`);
+    return { id: b.id, kind: b.kind, partner: b.partner, heals, mana, price: b.price, sheaf };
   }).sort((a, b) => (a.id < b.id ? -1 : 1));
   const partners = new Map();
   for (const b of basics.filter((x) => x.kind === 'ammo')) {
@@ -1125,7 +1132,7 @@ export function render(src) {
   const actionIds = actionIdRows();
   const actionValues = actionIds.map(([t, i]) => `  (${sq(t)}, ${sq(i)})`).join(',\n');
   const supplyValues = r.supplies.map((s) => `  (${sq(s.id)}, ${sq(s.kind)}, ${s.essential}, ${s.heals}, ${s.bt ? sq(s.bt) : 'null'})`).join(',\n');
-  const basicValues = r.basics.map((b) => `  (${sq(b.id)}, ${sq(b.kind)}, ${sq(b.partner)}, ${b.heals}, ${b.mana}, ${b.price})`).join(',\n');
+  const basicValues = r.basics.map((b) => `  (${sq(b.id)}, ${sq(b.kind)}, ${sq(b.partner)}, ${b.heals}, ${b.mana}, ${b.price}, ${b.sheaf})`).join(',\n');
   const coverValues = r.cover.map((c) => `  (${sq(c.id)}, ${c.unit})`).join(',\n');
   const eventList = r.eventTypes.map(sq).join(', ');
   const boundValues = r.killBounds.map((b) => `  (${sq(b.id)}, ${b.gold}, ${b.xp}, ${sq(JSON.stringify(b.drops))}::jsonb)`).join(',\n');
@@ -1186,6 +1193,10 @@ export function render(src) {
 --   FOLDED IN (lane/b-bag-cap, backend-architect, 2026-11-29, while this file was STAGED; audit pass 2 B-05, 10-premium.md section 4: "a full
 --   bag can end a hunt"): END_ORDER's bag_full (a hunt's loot takes the bag's last space or finds none: an automatic end, it resumes) joins
 --   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, after gold_out. Read by 1094-bag-full-ends-hunt.sql (the settle's proof).
+--   FOLDED IN (lane/charge-sheaf, systems-engineer, 2026-11-30, while this file was STAGED; the designer's ruling "a store charge sells a
+--   sheaf of 2", CONFLICTS 2026-11-29 lane/lone-ranged): hr_hunt_basic_supplies gains \`sheaf\` (the uses one buy gives: supply-basics.js
+--   CHARGE_SHEAF on every arrow, bolt and rune row, 1 on a meal or a drink; CHECK 1..${SHEAF_MAX}). No price moves. Read only by
+--   1096-charge-sheaf.sql (the member read and the bill's carry proof); before that file applies nothing reads it and every buy is one use.
 -- CARRIED FROM 1054-danger-scale-hunt-sessions-catalogue (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 05 stage 6 wave 1: the Danger scale on the server). It carries
 --   1028-spell-rule-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_world_shape moves: the world carries the scale's six fields (risk, danger, climb,
 --   clean, low, cool) and every pack its down count (src/core/hunt/danger.js PERSISTED). No ground, spawn, kill bound, limit, bid or end reason moves (the
@@ -1624,6 +1635,8 @@ create table if not exists public.hr_hunt_basic_supplies (
 );
 alter table public.hr_hunt_basic_supplies add column if not exists tiers int[];
 alter table public.hr_hunt_basic_supplies alter column tiers set default '{}'::int[];
+-- THE SHEAF (supply-basics.js CHARGE_SHEAF): the uses one buy of the row gives; read by 1096-charge-sheaf.sql (the member read, the bill's carry proof)
+alter table public.hr_hunt_basic_supplies add column if not exists sheaf int not null default 1 check (sheaf between 1 and ${SHEAF_MAX});
 create table if not exists public.hr_hunt_cover_items (
   item_id text primary key check (item_id ~ '^[a-z0-9_]{1,64}$'),
   unit    bigint not null check (unit >= 1)
@@ -1864,7 +1877,7 @@ delete from public.hr_hunt_supplies;
 insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type) values
 ${supplyValues};
 delete from public.hr_hunt_basic_supplies;
-insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana, price) values
+insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana, price, sheaf) values
 ${basicValues};
 -- the bar's action ids (hr_hunt_slot_check): moved here from 2027-01-13-slot-truth.sql's block, the same rows from the same data
 delete from public.hr_hunt_action_ids;
@@ -1995,6 +2008,7 @@ begin
      or (select count(*) from public.hr_hunt_basic_supplies) <> ${r.basics.length}
      or (select count(*) from public.hr_hunt_cover_items) <> ${r.cover.length}
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
+     or exists (select 1 from public.hr_hunt_basic_supplies where kind <> 'ammo' and sheaf <> 1)
      or exists (select 1 from public.hr_hunt_travel where tier is not null)
      or (select count(*) from public.hr_hunt_target_modes) <> ${r.targets.length}
      or (select count(*) from public.hr_hunt_resumable_kinds) <> ${r.resumable.length}
@@ -2242,6 +2256,10 @@ function selftest() {
     'no stamina cap': () => ({ stamina: { free: 0, premium: 0 } }),
     'a store supply that is an item': () => ({ basics: [...BASIC_SUPPLIES, { ...BASIC_SUPPLIES[0], id: 'cooked_shrimp' }] }),
     'a store price that is not whole gold': () => ({ basics: BASIC_SUPPLIES.map((b, i) => (i ? b : { ...b, price: 2.5 })) }),
+    'a store meal sold in a sheaf (only a charge sells one)': () => ({ sheafOf: (b) => (b.kind === 'heal' ? 2 : sheafOf(b)) }),
+    'a sheaf that is not whole': () => ({ sheafOf: (b) => (b.kind === 'ammo' ? 1.5 : 1) }),
+    'a sheaf of none': () => ({ sheafOf: (b) => (b.kind === 'ammo' ? 0 : 1) }),
+    'a sheaf past the column CHECK': () => ({ sheafOf: (b) => (b.kind === 'ammo' ? SHEAF_MAX + 1 : 1) }),
     'a store row served by hunt tier': () => ({ basics: BASIC_SUPPLIES.map((b, i) => (i === 1 ? { ...b, tiers: [1] } : b)) }),
     'a store shot whose partner is no ammo': () => ({ basics: BASIC_SUPPLIES.map((b) => (b.kind === 'ammo' ? { ...b, partner: 'cooked_shrimp' } : b)) }),
     'a supply source with no mine': () => ({ supplySource: { modes: ['store'], default: 'store' } }),

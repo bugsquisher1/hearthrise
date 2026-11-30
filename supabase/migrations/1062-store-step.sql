@@ -82,7 +82,11 @@ begin
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     -- ...or, for hr_hunt_settle_session, 1094-bag-full-ends-hunt.sql's (this file's plus its bag_full proof), which carries this file's splice
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'a71d426808657646666b9fa14b682697') then
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'a71d426808657646666b9fa14b682697')
+       -- ...or, for the two bodies restated whole below, 1096-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
+       -- restates them whole again, and 1096 splices them again)
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = '8742f6e6b5e9fc87d5f2ccf4003b018e')
+       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 = '9875f5576784396fedfa4385144fb84d') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

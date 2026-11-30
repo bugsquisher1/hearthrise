@@ -64,6 +64,18 @@ export const BASIC_EFFECT_SHARE = 0.75;
    the store's list), so buying basics and selling crafted never prints gold, and a crafted charge still wins on strength. */
 export const BASIC_AMMO_PREMIUM = 0.5;
 
+/* LEVER (econ.charge-sheaf; game designer 2026-11-30, search 1 to 3): ONE whole-gold buy of a store CHARGE row (an arrow, a bolt, a rune:
+   kind 'ammo') gives this many shots or casts at the row's price. Every charge already sits on its whole-gold floor (an arrow 1, a scored
+   rune 2), so no price dial can halve it: a lone bow's arrows were 0.31 to 0.32 of its pay (CONFLICTS 2026-11-29 lane/lone-ranged). The
+   uses not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the
+   next buy; none outlives its hunt and none can be sold. A meal or a drink is sold one a use (`sheaf` 1). The server's copy is
+   hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
+export const CHARGE_SHEAF = 2;
+/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink (the server's hr_hunt_basic_supplies.sheaf). */
+export function sheafOf(b) {
+  return b && b.kind === 'ammo' ? CHARGE_SHEAF : 1;
+}
+
 /* THE PRICE OF A ROW (store-kit.js storePrice), from its crafted partner: the Level it is made at (a cooked food's Cooking recipe, a drink's
    press, an arrow's Ranged need, a rune's tier), its own heal or mana and its book. A meal's or a drink's is its Cooking job's Level (the
    bench cut, 09-crafting 4.17: src/data/trades.js madeAtLevel, the job ladder's rung). */

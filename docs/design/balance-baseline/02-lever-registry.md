@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
-| Economy sources and sinks | 47 | 34 | 2 | 11 | 0 | 0 | 42 | 34 |
-| **All** | **238** | 131 | 29 | 51 | 27 | 27 | 130 | 133 |
+| Economy sources and sinks | 48 | 35 | 2 | 11 | 0 | 0 | 42 | 35 |
+| **All** | **239** | 132 | 29 | 51 | 27 | 27 | 130 | 134 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 719 (in 254 files, 16603 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 721 (in 254 files, 16605 typed numbers) |
 | Claimed by a lever | 300 |
-| Claimed by a not-a-lever reason | 419 |
+| Claimed by a not-a-lever reason | 421 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |

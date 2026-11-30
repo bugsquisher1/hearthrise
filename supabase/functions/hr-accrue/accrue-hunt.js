@@ -392,6 +392,10 @@ export function huntProposal(hs, swingFrom, settledToMs, summary, tickMs) {
     ended: hs.endedReason ? { reason: hs.endedReason, at: huntIso(hs.endedAtMs),
       ...(hs.endedReason === 'runes_out' && typeof hs.runesOut === 'string' ? { ability: hs.runesOut } : {}) } : null,
     buys: pos(t.bought),
+    /* THE SHEAF (action-rules.js): the store uses still in hand at `to`, row -> count, said only when there is one (a database before
+       1096-charge-sheaf.sql hands no sheaf, so it never meets the key). The database proves it: each row's carry in, plus a sheaf a buy,
+       less this one is the window's store uses, and a window that bought carries less than a sheaf. */
+    ...(Object.keys(pos(hs.carry)).length ? { carry: pos(hs.carry) } : {}),
     cover: pos(t.covered),
     /* THE STAMINA POOL AT `to`, walked swing by swing from the database's own
        start value (hr_stamina_of); re-bounded there against this window's

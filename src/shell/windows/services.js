@@ -52,9 +52,9 @@ export function servicesPaneHtml() {
     + '<ul class="hw-ledger hw-bless"></ul>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="bless-all"></button></div>'
     + '<p class="hs-note hw-bless-all-why" hidden></p>'
-    + '<div class="hw-confirm hw-bless-confirm" role="alertdialog" aria-label="Confirm the Blessing"><p class="hw-confirm-q"></p>'
+    + '<div class="hw-confirm hw-bless-confirm" role="alertdialog" aria-label="' + esc(t('shop.bless_confirm_label')) + '"><p class="hw-confirm-q"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="bless-yes"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="bless-no">Cancel</button></div></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="bless-no">' + esc(t('controls.cancel')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
@@ -129,7 +129,7 @@ export function patchServicesPane(body, ctx) {
   if (sc.blessAsk !== null) {
     text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk === 'all' ? t('shop.bless_all_ask', { price: gold(askRow.price) })
       : t('shop.bless_ask', { name: blessName(b, askRow.tier), price: gold(askRow.price) }));
-    text(bcf.querySelector('[data-hs-act="bless-yes"]'), sc.blessAsk === 'all' ? t('shop.bless_all') : 'Bless for ' + gold(askRow.price));
+    text(bcf.querySelector('[data-hs-act="bless-yes"]'), sc.blessAsk === 'all' ? t('shop.bless_all') : t('shop.bless_for', { price: gold(askRow.price) }));
   }
   prop(bcf.querySelector('[data-hs-act="bless-yes"]'), 'disabled', sc.pending);
   /* THE HUNTING BLOCK'S "BUY DAILY" RULE (under the stamina block's controls) */

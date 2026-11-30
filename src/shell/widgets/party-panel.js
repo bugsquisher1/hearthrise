@@ -24,9 +24,9 @@
 // shows none. The leader's "Take turns | One tank holds" switch, the note under
 // the roster and the weak-pick warning are ./party-hold.js.
 //
-// LEAVE TOGETHER (Tyler 2026-10-22): the viewer's OWN row carries its hero's box
-// "Leave if anyone leaves the hunt or dies" from the server (./party-leave.js);
-// other rows show nothing of theirs.
+// THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's switch "If one comes
+// home" under the roster, read-only on every other seat, and a seat in town while
+// the party hunts on reads how its own hunt ended (./party-leave.js).
 //
 // Built once; each member is a keyed row (src/render/paint.js rows), patched in
 // place. The expand toggle and the intent scratch live on the panel element.
@@ -44,7 +44,7 @@ import { glyphSvg } from '../launcher.js';
 import { markPlayer } from '../context-menu.js';
 import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { togetherHtml, patchTogether, togetherAct } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { t } from '../../render/player-text.js';
 
@@ -58,7 +58,6 @@ function memberHtml(glyphs) {
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'
     + gaugeHtml('hp', 'Health') + gaugeHtml('mana', 'Mana')
-    + togetherHtml()
     + '<dl class="hp-stats"><dt>DPS</dt><dd class="hp-dps"></dd><dt>Total</dt><dd class="hp-dealt"></dd>'
     + '<dt>HPS</dt><dd class="hp-hps"></dd><dt>Total</dt><dd class="hp-healed"></dd></dl>'
     + '</div></li>';
@@ -91,7 +90,6 @@ function patchMember(el, m, party, glyphs) {
   text(el.querySelector('.hp-dealt'), short(m.dealt));
   text(el.querySelector('.hp-hps'), short(m.hps));
   text(el.querySelector('.hp-healed'), short(m.healed));
-  patchTogether(el, m, party.roster, party.pending);
 }
 
 /** A seat's player-menu target (src/shell/context-menu.js): the server's account id and hero slot (`party_people`), so Message, Add
@@ -105,6 +103,8 @@ export function seatPlayer(people, m, selfSeat) {
 
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
 export function stateWords(m) {
+  /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
+  if (m.ended) return seatEndWords(m.ended.why);
   if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
   if (Number.isFinite(m.staminaLowMs)) return 'Stamina ' + Math.max(1, Math.ceil(m.staminaLowMs / 60000)) + ' min';
@@ -125,7 +125,8 @@ const NO_HUNT = { mana: null, manaMax: null, dps: null, dealt: null, hps: null, 
 /**
  * The roster: the membership's seats overlaid with the hunt's member by seat, or (a solo hunt, no
  * membership) the hunt's party of one. { members, leaderSeat, selfSeat, isLeader, inParty, anyHunting, holdSeat,
- * pullSeat (the seat of the hunt's pull leader, hunt-sections.js partyOf `leader`; null in town) }.
+ * pullSeat (the seat of the hunt's pull leader, hunt-sections.js partyOf `leader`; null in town), together (the party's rule),
+ * invited (the names the party has asked) }.
  * Pure; exported for tests/party-ui.mjs.
  */
 export function rosterOf(cs) {
@@ -137,16 +138,16 @@ export function rosterOf(cs) {
     const members = p.seats.map((s) => {
       const live = s.hunting ? bySeat.get(s.seat) : null;
       return Object.assign({}, NO_HUNT, live || {}, {
-        seat: s.seat, name: s.name, level: s.level, role: s.role, hunting: s.hunting, away: s.away, seatMs: s.seatMs, staminaLowMs: s.staminaLowMs,
+        seat: s.seat, name: s.name, level: s.level, role: s.role, hunting: s.hunting, away: s.away, seatMs: s.seatMs, staminaLowMs: s.staminaLowMs, ended: s.ended,
         hp: live ? live.hp : s.hp, hpMax: live ? live.hpMax : s.hpMax,
       });
     });
     return { members, leaderSeat: p.leader, selfSeat: p.me, isLeader: p.isLeader, inParty: true, anyHunting: p.anyHunting, holdSeat: p.holdSeat, pullSeat,
-      together: p.leaveTogether };
+      together: p.leaveTogether, invited: p.invited };
   }
-  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null };
+  if (!h) return { members: [], leaderSeat: null, selfSeat: null, isLeader: false, inParty: false, anyHunting: false, holdSeat: null, pullSeat: null, together: null, invited: null };
   const members = h.members.map((m) => Object.assign({}, m, { hunting: true, away: false, seatMs: null }));
-  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null };
+  return { members, leaderSeat: h.leaderSeat, selfSeat: h.selfSeat, isLeader: false, inParty: false, anyHunting: true, holdSeat: null, pullSeat, together: null, invited: null };
 }
 
 /** The roster with each hunting member's HP as the live timeline plays it (hunt-sections.js liveHpOf: the
@@ -212,7 +213,7 @@ export function heroIsAlone(cs) {
 export function renderPartyPanel() {
   return panelHtml('hp-party', 'Party',
     '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>DPS and HPS</button>' + foldButtonHtml('Party'),
-    '<p class="hh-empty">Not in a party.</p><ol class="hp-members"></ol>' + holdHtml()
+    '<p class="hh-empty">Not in a party.</p><ol class="hp-members"></ol>' + holdHtml() + ruleHtml()
     + '<div class="hp-acts"><button type="button" class="hh-tool" data-hs-act="leave" hidden>' + t('controls.leave_party') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="disband" hidden>' + t('controls.disband') + '</button></div>'
     + '<p class="hh-intent-msg hp-msg" role="status"></p><p class="hp-foot" hidden>Supplies: each hero pays their own</p>');
@@ -243,14 +244,10 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   cls(el.querySelector('.hp-acts'), 'is-off', !r.inParty);
   text(el.querySelector('.hp-msg'), sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
+  patchRule(el, ruleView(r), sc.pending);
 };
 
 renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
-  /* the own row's "Leave if anyone leaves the hunt or dies" box answers its change (./party-leave.js) */
-  if (action === 'together' && ctx.character) {
-    togetherAct(ctx, ctx.character, scOf(el), () => renderPartyPanel.patch(el, ctx), action, ev, btn, rosterOf(ctx.character));
-    return;
-  }
   if (ev.type !== 'click') return;
   if (action === 'expand') {
     const on = btn.getAttribute('aria-pressed') !== 'true';
@@ -263,6 +260,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
+  if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'kick') {
     const seat = Number(btn.getAttribute('data-seat'));

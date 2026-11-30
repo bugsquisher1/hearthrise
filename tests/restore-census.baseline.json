@@ -2142,6 +2142,11 @@
    "replay": 14,
    "note": "Generated from src/data/start-kit.js (ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET) into 1037-first-hour-kit-lines.generated.sql: the starting kit by part and the picked set worn. Rebuilt from repo, never restored."
   },
+  "hr_start_body": {
+   "class": "seeded",
+   "replay": 6,
+   "note": "Generated from src/data/start-kit.js START_BODY into 1037-first-hour-kit-lines.generated.sql: the body piece each starter set wears, worn by hr_create_character__as on the first hero made in a slot (1097-start-body.sql, the designer's NK-1). Rebuilt from repo, never restored."
+  },
   "hr_start_skill_xp": {
    "class": "seeded",
    "replay": 0,

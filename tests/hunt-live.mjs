@@ -128,6 +128,9 @@
 //         the Warrens on their default bars (scaled spells, store runes, food, drink; a Ranger's carried and
 //         bought arrows): viewing each in turn, every commit matches the prediction; the server's commits
 //         are the same with the browser closed (a peer's frozen `lv` and `shots`, src/core/member.js).
+//   LV-4S THE SAME FOUR ON THE DANGER SCALE, EVERY HERO VIEWED (lane/viewed-caster-desync): on Steady the Warrens' swings read the ground's
+//         formula rows and a peer's frozen rolls are priced against them (combat-sim.js fightRows), never the catalogue's: viewing each in
+//         turn, every commit matches; the server's commits are the same with the browser closed, the casters' basic blows landing.
 //   LV-PULL THE HOLDER PULLS (bug #61, Andy's party): under Take turns the lap's holder, under "One tank
 //         holds" the pick, switched only when the lap ends; no tank yanks a pack, browser closed and viewed.
 //         Viewed for the closed half's 1,500 s: a peer's Level or skill gained mid-hunt (Eddie's Melee 42) is named
@@ -1655,6 +1658,32 @@ function rules(M) {
       ok('LV-4P', differs > 0, 'CONTROL: the ranger\'s carried Iron and store Steel shots price as its worn rolls against every Warrens kind (re-aim the fixture)');
       ok('LV-4P', off.length === 0, 'viewing a peer: its frozen shots price as the server\'s member (' + off.slice(0, 3).join('; ') + ')');
     }
+    /* LV-4S THE SAME FOUR ON THE DANGER SCALE (lane/viewed-caster-desync; CONFLICTS 2026-11-30 lane/nk2-heal-cap): the leader on Steady at
+       the scale's first step, so every swing reads the Warrens' formula rows (play-rows.js swingRows), never the catalogue's. The start
+       point prices a peer's frozen rolls against those rows (hunt-settle.js frozenAt, combat-sim.js fightRows); priced against the
+       catalogue's, a caster peer's basic magic shot hit or missed otherwise in the browser, and every viewer left the server's world
+       within the first commits, on every formula ground. */
+    const onScale = () => party().map((mi) => Object.assign(mi, { hero: { ...mi.hero, risk: 'steady', danger: 0 } }));
+    const [scaleHashes, scaleOpt] = hashesOf();
+    const scaleParty = onScale();
+    const closedScale = run(M, scaleParty, SPAN, scaleOpt);
+    const world = closedScale.srv.inst.world ? M.WS.decode(JSON.parse(closedScale.srv.inst.world)) : null;
+    /* the casters' (seats 2 and 3) basic blows that landed on the server's commits */
+    const casters = new Set(scaleParty.slice(2).map((mi) => mi.unitId).filter(Number.isInteger));
+    const magic = closedScale.verdicts.flatMap((x) => x.tl.hunt_events).filter((e) => e.type === 'dmg' && e.ability === 'basic' && casters.has(e.u)).length;
+    console.log(`  LV-4S closed (the four on Steady, Warrens L35, ${SPAN / 1000} s): ${closedScale.verdicts.length} commits; the casters' basic blows landed ${magic}`);
+    ok('LV-4S', closedScale.verdicts.length >= 9 && M.ENGINE_DANGER.dangerOn(world) && casters.size === 2 && magic >= 10,
+      `CONTROL: ${closedScale.verdicts.length} commits, the world ${M.ENGINE_DANGER.dangerOn(world) ? 'on' : 'off'} the scale, ${casters.size} caster unit(s) landed ${magic} basic blow(s)`);
+    for (let v = 0; v < 4; v++) {
+      const [hashes, opt] = hashesOf({ viewer: { user: 'andy', slot: v } });
+      const r = run(M, onScale(), SPAN, opt);
+      const n = { match: 0, diverged: 0, unknown: 0 };
+      for (const x of r.verdicts) n[x.v]++;
+      const first = r.verdicts.find((x) => x.v !== 'match');
+      console.log(`  LV-4S viewed hero ${v}: ${r.verdicts.length} commits, match ${n.match}, diverged ${n.diverged}, unknown ${n.unknown}${first ? ' (first off at ' + (first.t - T0) / 1000 + ' s)' : ''}`);
+      ok('LV-4S', n.match > 0 && n.match === r.verdicts.length, `viewing hero ${v}: ${n.match} of ${r.verdicts.length} commits matched the prediction (diverged ${n.diverged}, unknown ${n.unknown})`);
+      ok('LV-4S', hashes.length === scaleHashes.length && hashes.every((h, k) => h === scaleHashes[k]), `viewing hero ${v} changed the server's commits`);
+    }
   }
   { /* LV-$ the slot ORDER is the fallback, viewed and with the browser closed */
     const mi = memberOf(M, 'a', 0, 'tank', 6);
@@ -2361,6 +2390,9 @@ const MUTANTS = [
   ['a peer is frozen without its skill levels: its spells cast at level 1 (LV-4P)', 'src/core/member.js', '  for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);\n', '', /^LV-4P: viewing/],
   ['a frozen peer swings every shot on its worn rolls (LV-4P)', 'src/core/member.js', '    shotRolls: (m, ammo, sharePm, kind) => {', '    wornOnly: (m, ammo, sharePm, kind) => {', /^LV-4P: viewing/],
   ['a frozen peer\'s store shot hits as a carried one (LV-4P)', 'src/core/member.js', '      for (const pm of [1000, STORE_SHOT_PM]) {', '      for (const pm of [1000]) {', /^LV-4P: viewing/],
+  /* lane/viewed-caster-desync: on the Danger scale the start point priced a peer's frozen rolls against the catalogue, not the swings' formula rows */
+  ['the start point prices a peer against the catalogue on the scale (LV-4S)', 'supabase/functions/hr-accrue/hunt-settle.js',
+    ': fightRows(ground, members);', ': null;', /^LV-4S: viewing hero [0-3]: \d+ of/],
   ['a unit spawned in a catch-up\'s last swing has no kind (LV-N, Andy #65)', 'src/hunt-view/live-engine.js',
     'for (const s of track) { alive.add(s.u); if (!units[s.u] && !killed.has(s.u) && hp[s.u]) units[s.u] = rowAt(s.u); }', 'for (const s of track) alive.add(s.u);', /^LV-N: a restart played on/],
 ];

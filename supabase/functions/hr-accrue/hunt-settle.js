@@ -59,7 +59,7 @@ import { MONSTERS } from '../../../src/data/monsters.js';
 import { wornRoleKey } from '../../../src/data/hunt-roles.js';
 import { heroSetup } from '../../../src/core/hunt-spawn.js';
 import { charLevelFromXp } from '../../../src/core/xp.js';
-import { fightItems } from '../../../src/core/combat-sim.js';
+import { fightItems, fightRows } from '../../../src/core/combat-sim.js';
 import { memberSide, frozenOf, frozenKey } from '../../../src/core/member.js';
 import { WORLD_VERSION, SHAPE as WORLD_SHAPE } from '../../../src/core/hunt/world-state.js';
 import { seederFor } from './hunt-seed.js';
@@ -124,15 +124,17 @@ export function liveSeeds(inst, from) {
 function frozenAt(inst, members) {
   const world = typeof inst.world === 'string' ? inst.world : null;
   /* THE BURNING TOWER: the floor the server says stands (or stands next), the live engine's ctx.towerFloor; its table is the peers' rows */
-  const run = towerOf((huntGroundOf(String(inst.hunt)) || {}).ground);
+  const ground = (huntGroundOf(String(inst.hunt)) || {}).ground;
+  const run = towerOf(ground);
   const tower = run && Number.isInteger(inst.tower_floor) ? inst.tower_floor : null;
-  /* a peer's frozen rolls against the rows the instance plays (null: member.js reads the catalogue, as before) */
-  const rows = tower !== null ? towerMonsters(tower, run) : null;
+  /* a peer's frozen rolls against the rows the instance's swings play (combat-sim.js fightRows: on the Danger scale a formula ground's derived
+     rows, a keyed hall's table; null: member.js reads the catalogue). The catalogue's row there rolled a peer's to-hit otherwise than the server's. */
+  const rows = tower !== null ? towerMonsters(tower, run) : fightRows(ground, members);
   const atMs = Number(inst.next_swing_at_ms);
   /* the kinds, read once and only for a frozen row (a lone viewer's start point parses no world for them) */
   let kinds = null;
   /* the catalogue as the instance's fight reads it (combat-sim.js fightItems: on the Danger scale every piece sized at the ground's base) */
-  const items = fightItems(ITEMS, (huntGroundOf(String(inst.hunt)) || {}).ground, members);
+  const items = fightItems(ITEMS, ground, members);
   return { world, tower, row: (m) => frozenOf(memberSide(m, { items }), kinds || (kinds = kindsOf(inst, world, tower)), atMs, rows) };
 }
 export function huntLive(inst, members, user, slot) {

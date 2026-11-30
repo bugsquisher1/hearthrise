@@ -103,6 +103,7 @@ function planOf(ground, heroes) {
   const lead = heroes.find((h) => !!h && h.lead === true) || heroes[0];
   return riskOf(lead);
 }
+const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1)).map((m) => (m.frozen ? m.frozen.hero : m.hero) || {}));
 
 /**
  * THE ITEMS A FIGHT ON `ground` READS (lane/scale-early-grounds, 2026-11-23): the scale view (src/core/gear-stats.js scaleItems) only
@@ -110,13 +111,11 @@ function planOf(ground, heroes) {
  * `members`: input rows ({ key, hero }) or a start point's frozen peers ({ key, frozen: { hero } }), read in key order as the engine
  * reads them. The server freezes one stance an instance and overlays it on every member, so a standing world carries the same answer.
  * One door for every reader of a member's gear: the edge settle (accrue-hunt.js), the start point's frozen peers (hunt-settle.js) and
- * the browser's live view (live-engine.js).
+ * the browser's live view (live-engine.js). fightRows: THE MONSTER ROWS it reads by the same plan, every swing's (play-rows.js swingRows),
+ * what a start point's frozen peers are priced against (hunt-settle.js frozenAt; never the catalogue's row on a formula ground's scale).
  */
-export function fightItems(items, ground, members) {
-  if (!items || !ground) return items;
-  const heroes = (members || []).slice().sort((a, b) => (a.key < b.key ? -1 : 1)).map((m) => (m.frozen ? m.frozen.hero : m.hero) || {});
-  return planOf(ground, heroes) ? scaleItems(items, ground) : items;
-}
+export const fightItems = (items, ground, members) => (items && ground && onPlan(ground, members) ? scaleItems(items, ground) : items);
+export const fightRows = (ground, members) => (ground ? swingRows(ground.id, huntPlayOf(ground.id), onPlan(ground, members)) : null);
 
 /* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
    the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in

@@ -186,11 +186,10 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    Stamina sits where Vigour stood (Vigour ends no hunt — designer ruling,
    2026-10-14 loop check). `died` (Tyler 2026-10-19): the hero was killed; the
    hunt ends at the next boundary and the hero is back in town with full HP and
-   mana. `party_member_died` / `party_member_left` (LEAVE TOGETHER, Tyler
-   2026-10-22): another member's party hunt ended (it died / it ended for any other
-   reason) and this hero's box "Leave if anyone leaves the hunt or dies" is ticked
-   (player_state.party_leave_together, default on): it is paid up to that boundary
-   and goes home; an unticked hero hunts on.
+   mana. `party_member_died` / `party_member_left` (THE PARTY'S ONE RULE,
+   1093-party-rule.sql): another member's party hunt ended (it died / it ended for
+   any other reason) and the party says All come home (its leader's line): this hero
+   is paid up to that boundary and goes home; under The rest hunt on it hunts on.
    `runes_out` (Tyler 2026-11-08, RUNE SUPPLY PER SLOT): a spell's slot set to "Leave the hunt" came to cast
    with none of the runes the player ticked on it left (src/core/hunt/abilities.js runeFor).
    `gold_out` (Tyler, 2026-10-14): an NPC basic supply
@@ -206,7 +205,12 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    standing was not cleared in its time, and the climb ends for everyone in it. Beside `boss_time`, the other room's limit. */
 /* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over. Ahead of the supply and clock ends, so
    the end card names the next ground rather than "Out of stamina" on the same swing. Proven by 2027-05-28-cellar-outgrown.sql. */
-export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server']);
+/* `bag_full` (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05; the redesign's rule, docs/design/redesign/10-premium.md section 4: "a full
+   bag can end a hunt"): a hunt's loot never takes a hero's bag past its cap (player_state.bank_cap, counted in kinds). A drop of a kind
+   the bag holds always lands. A new kind lands while the bag has a free space, counting the hunt bag's supply lines that come home with
+   it. The drop that takes the last space, or finds none (left on the ground), ends that hero's hunt at its next boundary
+   (src/core/member.js addItem, a flag of the span like gold_out). An automatic end, so it resumes. Proven by 1094-bag-full-ends-hunt.sql. */
+export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,
    every ground at its floor, solo and as a party with a Healer (tests/hunt-core/no-fight.mjs quiet-gaps): the longest
@@ -226,7 +230,7 @@ export const NO_FIGHT_END_MIN = 10;
    2026-10-31 "bench jobs dont"): only a bench that was running at Enter, for
    the smaller of its own count and what the bag plus Storage could make then
    (player_state.last_activity_left), so never the hunt's loot. */
-export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'server']);
+export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'server']);
 
 /* The non-hunt activity kinds a character's "last activity" may name. `training`
    is RESERVED for the combat redesign (train a chosen combat skill in town while
@@ -268,6 +272,8 @@ export const END_REASON_COPY = Object.freeze({
   ammo_out: Object.freeze({ one: 'Out of {item}' }),
   runes_out: Object.freeze({ one: 'Out of runes' }),
   gold_out: Object.freeze({ one: 'Out of gold for supplies' }),
+  /* the bag's last space taken (src/core/member.js addItem): a label, like the others */
+  bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),
   stamina: Object.freeze({ one: 'Out of stamina' }),
   hours: Object.freeze({ one: 'Time limit reached: 1 h', other: 'Time limit reached: {n} h' }),

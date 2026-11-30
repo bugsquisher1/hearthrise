@@ -169,7 +169,12 @@ const MUTANTS = [
   ['Chat opens over the icon row (FO-2)', { 'src/styles/shell.css': (css) => css + '\n[data-hs-win="chat"] { left: auto !important; right: 0 !important; top: 0 !important; bottom: auto !important; }\n' }, 'FO-'],
   /* lane/roads-polish: the offer card at a tip's width again, and the tip's ring left on while the offer owns the box */
   ['the offer card at a tip\'s 260 px (FO-5)', { 'src/styles/shell.css': (css) => swapOnce(css, '.hs-pointer.is-offer:not(.is-min) { width: 400px; }', '.hs-pointer.is-offer:not(.is-min) { width: 260px; }') }, 'FO-5', OFFER_SIZES[0]],
-  ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(js, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return false;') }, 'FO-5', OFFER_SIZES[0]],
+  /* Two walls keep that ring off: the offer owns the box (offerOwnsCoach), and since audit R-04 ringCoach rings only a card on screen,
+     which the held tip is not while the offer stands in its place. Either wall alone holds (each alone planted: no ring), so the
+     mutant takes both down, and the Hunts icon rings */
+  ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(
+    swapOnce(js, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return false;'),
+    'const plan = !all.length || coachOnScreen(roots, card) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
 ];
 /* a mutant's one swap: its anchor must stand exactly once, or the mutant is a harness fault (never a silent no-op) */
 function swapOnce(text, from, to) {

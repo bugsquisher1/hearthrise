@@ -76,6 +76,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_action_set_copy:'copy one character\'s hunt settings onto another of the caller\'s characters; moves no value (CharacterSession.copyHuntSettingsTo)',
   hr_hunt_leave: 'leave the running hunt; the server settles and ends it (CharacterSession.leaveHunt)',
   hr_hunt_analyzer: 'a read: the server\'s analyzer of one of this hero\'s own sessions (the slot and a session id), once per page for the hunt a yard took over, so its away card keeps its Gold, Kills and Best find (past-hunt.js askPastHunt); rate-gated, nothing moves',
+  /* Trade between players (1092-market-reserved.sql, lane/a29-trade; 13-market.md 2.10): an offer is a Weighhouse listing reserved for one
+     player, so every rule is the market's; the take and the seller's cancel are the market's own engine verbs (market_buy, market_cancel). */
+  hr_offer_send: 'offer a Storage stack to one player: the slot, the item, a count, the seller\'s own price each (bounded between the shop\'s bid and the ceiling) and the name the player typed, which the SERVER resolves; a fresh key (offer-intents.js sendOffer)',
+  hr_offer_decline: 'send an offer made to this account back to its maker: the slot and the listing id, with a fresh key; nothing of the caller\'s moves (offer-intents.js declineOffer)',
+  hr_offer_view: 'a read: the offers made to this account and the ones it made, the other player named by the server (offer-intents.js readOffers); rate-gated, nothing moves',
   /* Combat training (the designer's 2026-11-13 spec; server half lane/c-combat-training). */
   hr_training_start: 'train one combat skill at the yard or on the house dummy: the slot, a skill id, the place and the hourly fee the player saw, with a fresh key; the server re-quotes on its clock and charges each hour (training-intents.js)',
   hr_house_dummy_unlock: 'unlock one skill on the account\'s house dummy at the price the player saw, with a fresh key; the server gates, prices and debits it (training-intents.js)',
@@ -136,7 +141,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_boss_hall_enter: 'a hero alone, or a party\'s leader with every member, spends one of the hall\'s keys and enters its room; the server names the key (boss-intents.js openHall)',
   hr_hunt_party_warn: 'the leader, before Start, tells the seats under a ground; a catalogue ground only, display notices, no value (party-intents.js warnPartyGround)',
   hr_party_hold_set: 'the leader picks who holds the pack, a seat or null for take turns; the server checks leader, seat and tank (party-intents.js setHoldSeat; 2026-12-08-party-hold.sql)',
-  hr_party_leave_together_set: 'this hero\'s own "Leave if anyone leaves the hunt or dies", a yes/no; no other hero is named (party-intents.js setLeaveTogether; 2026-12-18-party-leave-together.sql)',
+  hr_party_leave_together_set: 'this hero\'s own line "If one comes home", a yes/no, which is its party\'s one rule while it leads; no other hero is named (party-intents.js setLeaveTogether; 2026-12-18-party-leave-together.sql, 1093-party-rule.sql)',
   hr_hunt_restart: 'go back to the hunt that just ended on that session’s own setup (CharacterSession.restartHunt)',
   /* Lane S2's Services window: each sends the server’s own QUOTE (refused quote_changed otherwise), never a price of its own. */
   hr_time_buy: 'buy the next 2 h block of bought time at the quoted price: `hunt` (stamina, two a day) or `work` (town work today, four a day, refused day_ending); the server counts the day\'s blocks and prices x1.5 each (CharacterSession.buyTime; 1058-hunting-blocks.sql, 1071-work-blocks.sql)',

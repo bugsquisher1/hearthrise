@@ -8,8 +8,8 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 0fd0d53703ed534e47378c6a77d672ad01f1412d3b0eb84dc0d068947a4e691c
---   60 supplies, 168 hunts (named + training), 48 limits, 18 end reasons,
+--   digest: b6abe0ef04bb12d9e05f046410d94ad34e67620a657debbf1626ac0a06abd622
+--   60 supplies, 168 hunts (named + training), 48 limits, 19 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
@@ -22,6 +22,9 @@
 --   FOLDED IN (lane/moves-wave-3, systems-engineer, 2026-11-23, while this file was STAGED; docs/design/redesign/23-spell-audit.md wave 3):
 --   hr_hunt_abilities loses quarry_blow and gains stagger (the club's Earth rune strike, its rework), parry (the sword's) and gash (the axes'
 --   Rupture rune ring). No default bar names any of them. 1069-wave3-moves-rune-spells.generated.sql, after this file, carries their runes.
+--   FOLDED IN (lane/b-bag-cap, backend-architect, 2026-11-29, while this file was STAGED; audit pass 2 B-05, 10-premium.md section 4: "a full
+--   bag can end a hunt"): END_ORDER's bag_full (a hunt's loot takes the bag's last space or finds none: an automatic end, it resumes) joins
+--   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, after gold_out. Read by 1094-bag-full-ends-hunt.sql (the settle's proof).
 -- CARRIED FROM 1054-danger-scale-hunt-sessions-catalogue (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 05 stage 6 wave 1: the Danger scale on the server). It carries
 --   1028-spell-rule-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_world_shape moves: the world carries the scale's six fields (risk, danger, climb,
 --   clean, low, cool) and every pack its down count (src/core/hunt/danger.js PERSISTED). No ground, spawn, kill bound, limit, bid or end reason moves (the
@@ -797,17 +800,17 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 2),
   ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1),
   ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1),
-  ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 24),
-  ('salted_shark', 'heal', 'cooked_shark', 396, 0, 72),
-  ('salted_shrimp', 'heal', 'cooked_shrimp', 72, 0, 6),
-  ('salted_swordfish', 'heal', 'cooked_swordfish', 288, 0, 33),
-  ('salted_trout', 'heal', 'cooked_trout', 120, 0, 12),
-  ('thin_carrot_juice', 'mana', 'carrot_juice', 0, 120, 16),
-  ('thin_emberfruit_cordial', 'mana', 'emberfruit_cordial', 0, 480, 238),
-  ('thin_goldenroot_tea', 'mana', 'goldenroot_tea', 0, 396, 129),
-  ('thin_pumpkin_cider', 'mana', 'pumpkin_cider', 0, 288, 75),
-  ('thin_tomato_juice', 'mana', 'tomato_juice', 0, 216, 44),
-  ('thin_turnip_juice', 'mana', 'turnip_juice', 0, 72, 9);
+  ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 15),
+  ('salted_shark', 'heal', 'cooked_shark', 396, 0, 44),
+  ('salted_shrimp', 'heal', 'cooked_shrimp', 72, 0, 3),
+  ('salted_swordfish', 'heal', 'cooked_swordfish', 288, 0, 20),
+  ('salted_trout', 'heal', 'cooked_trout', 120, 0, 8),
+  ('thin_carrot_juice', 'mana', 'carrot_juice', 0, 120, 10),
+  ('thin_emberfruit_cordial', 'mana', 'emberfruit_cordial', 0, 480, 143),
+  ('thin_goldenroot_tea', 'mana', 'goldenroot_tea', 0, 396, 78),
+  ('thin_pumpkin_cider', 'mana', 'pumpkin_cider', 0, 288, 45),
+  ('thin_tomato_juice', 'mana', 'tomato_juice', 0, 216, 26),
+  ('thin_turnip_juice', 'mana', 'turnip_juice', 0, 72, 6);
 -- the bar's action ids (hr_hunt_slot_check): moved here from 2027-01-13-slot-truth.sql's block, the same rows from the same data
 delete from public.hr_hunt_action_ids;
 insert into public.hr_hunt_action_ids (type, id) values
@@ -1602,15 +1605,16 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('ammo_out', 7, true),
   ('runes_out', 8, true),
   ('gold_out', 9, true),
-  ('rule', 10, true),
-  ('stamina', 11, true),
-  ('hours', 12, true),
-  ('boss_time', 13, true),
-  ('floor_time', 14, true),
-  ('left', 15, false),
-  ('changed', 16, false),
-  ('no_fight', 17, true),
-  ('server', 18, true);
+  ('bag_full', 10, true),
+  ('rule', 11, true),
+  ('stamina', 12, true),
+  ('hours', 13, true),
+  ('boss_time', 14, true),
+  ('floor_time', 15, true),
+  ('left', 16, false),
+  ('changed', 17, false),
+  ('no_fight', 18, true),
+  ('server', 19, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -1619,7 +1623,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server'));
+  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -1706,7 +1710,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('burnt_food', 1),
   ('captain_medal', 700),
   ('carrot', 7),
-  ('carrot_juice', 11),
+  ('carrot_juice', 7),
   ('carrot_seed', 7),
   ('carved_earth_rune', 1),
   ('carved_fire_rune', 1),
@@ -1753,15 +1757,15 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('coffer_guards_helm', 234),
   ('coffin_nail', 15),
   ('color_cord', 16),
-  ('cooked_frostfin', 35),
-  ('cooked_goldgill', 16),
-  ('cooked_lobster', 16),
-  ('cooked_moonfish', 54),
-  ('cooked_pikeperch', 9),
-  ('cooked_shark', 48),
-  ('cooked_shrimp', 3),
-  ('cooked_swordfish', 22),
-  ('cooked_trout', 8),
+  ('cooked_frostfin', 21),
+  ('cooked_goldgill', 10),
+  ('cooked_lobster', 10),
+  ('cooked_moonfish', 32),
+  ('cooked_pikeperch', 5),
+  ('cooked_shark', 29),
+  ('cooked_shrimp', 2),
+  ('cooked_swordfish', 13),
+  ('cooked_trout', 5),
   ('copper_ore', 1),
   ('copper_ring', 60),
   ('copper_studs', 30),
@@ -1870,7 +1874,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('ember_warhammer', 214),
   ('ember_whetstone', 30),
   ('emberfruit', 96),
-  ('emberfruit_cordial', 160),
+  ('emberfruit_cordial', 96),
   ('emberfruit_seed', 120),
   ('emberhead_arrows', 2),
   ('emberstone_ore', 11),
@@ -1903,7 +1907,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('gold_ore', 17),
   ('goldenroot', 52),
   ('goldenroot_seed', 67),
-  ('goldenroot_tea', 86),
+  ('goldenroot_tea', 52),
   ('goldgill', 4),
   ('granary_whisker', 3),
   ('grave_dust', 13),
@@ -2042,7 +2046,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('pothunters_hood', 211),
   ('priests_cord', 26),
   ('pumpkin', 30),
-  ('pumpkin_cider', 50),
+  ('pumpkin_cider', 30),
   ('pumpkin_seed', 37),
   ('quarry_maul', 123),
   ('queens_comb', 60),
@@ -2184,7 +2188,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('toll_token', 15),
   ('tollkeepers_sword', 112),
   ('tomato', 18),
-  ('tomato_juice', 30),
+  ('tomato_juice', 18),
   ('tomato_seed', 22),
   ('torn_company_badge', 6),
   ('training_bow_12h', 2500),
@@ -2199,7 +2203,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('troll_hide', 16),
   ('trout', 3),
   ('turnip', 4),
-  ('turnip_juice', 6),
+  ('turnip_juice', 4),
   ('turnip_seed', 4),
   ('tusker_charm', 70),
   ('urn_shard', 16),
@@ -2349,7 +2353,7 @@ begin
      or (select count(*) from public.hr_hunt_supplies) <> 60
      or (select count(*) from public.hr_hunt_travel) <> 168
      or (select count(*) from public.hr_hunt_limits) <> 48
-     or (select count(*) from public.hr_hunt_end_reasons) <> 18
+     or (select count(*) from public.hr_hunt_end_reasons) <> 19
      or (select count(*) from public.hr_hunt_vendor_value) <> 644
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
@@ -2379,7 +2383,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 16 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 17 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1

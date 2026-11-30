@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: 40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6
+--   catalogue digest: d05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a
 --   rows: 687 items (27 untradeable) ·
 --         436 item-slot pairs · 14 equip slots ·
 --         5 skills · 9 crops · 182 activities ·
@@ -465,7 +465,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('burnt_food','Burnt Food',true,null,1,null,null,null,false,null,false),
   ('captain_medal','Captain Medal',true,null,700,null,null,null,false,null,false),
   ('carrot','Carrot',true,null,35,null,null,36,true,null,false),
-  ('carrot_juice','Carrot Juice',true,null,11,null,null,null,false,null,false),
+  ('carrot_juice','Carrot Juice',true,null,7,null,null,null,false,null,false),
   ('carrot_seed','Carrot Seed',true,null,10,null,null,null,false,null,false),
   ('carved_earth_rune','Carved Earth Rune',true,'ammo',6,'magic',39,null,false,null,false),
   ('carved_fire_rune','Carved Fire Rune',true,'ammo',6,'magic',39,null,false,null,false),
@@ -519,15 +519,15 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('coffer_guards_helm','Coffer-Guard''s Helm',true,'armor',15600,'level',90,null,false,'heavy',false),
   ('coffin_nail','Coffin Nail',true,null,114,null,null,null,false,null,false),
   ('color_cord','Color Cord',true,null,116,null,null,null,false,null,false),
-  ('cooked_frostfin','Frostfin Supper',true,null,35,null,null,456,true,null,false),
-  ('cooked_goldgill','Goldgill Steak',true,null,16,null,null,276,true,null,false),
-  ('cooked_lobster','Cooked Lobster',true,null,16,null,null,300,true,null,false),
-  ('cooked_moonfish','Moonfish Fillet',true,null,54,null,null,600,true,null,false),
-  ('cooked_pikeperch','Grilled Pikeperch',true,null,9,null,null,192,true,null,false),
-  ('cooked_shark','Cooked Shark',true,null,48,null,null,528,true,null,false),
-  ('cooked_shrimp','Cooked Shrimp',true,null,3,null,null,96,true,null,false),
-  ('cooked_swordfish','Swordfish Steak',true,null,22,null,null,384,true,null,false),
-  ('cooked_trout','Cooked Trout',true,null,8,null,null,168,true,null,false),
+  ('cooked_frostfin','Frostfin Supper',true,null,21,null,null,456,true,null,false),
+  ('cooked_goldgill','Goldgill Steak',true,null,10,null,null,276,true,null,false),
+  ('cooked_lobster','Cooked Lobster',true,null,10,null,null,300,true,null,false),
+  ('cooked_moonfish','Moonfish Fillet',true,null,32,null,null,600,true,null,false),
+  ('cooked_pikeperch','Grilled Pikeperch',true,null,5,null,null,192,true,null,false),
+  ('cooked_shark','Cooked Shark',true,null,29,null,null,528,true,null,false),
+  ('cooked_shrimp','Cooked Shrimp',true,null,2,null,null,96,true,null,false),
+  ('cooked_swordfish','Swordfish Steak',true,null,13,null,null,384,true,null,false),
+  ('cooked_trout','Cooked Trout',true,null,5,null,null,168,true,null,false),
   ('copper_ore','Copper Ore',true,null,5,null,null,null,false,null,false),
   ('copper_ring','Copper Ring',true,'jewelry',120,'level',1,null,false,null,false),
   ('copper_studs','Copper Studs',true,'jewelry',60,'level',1,null,false,null,false),
@@ -637,7 +637,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('ember_warhammer','Emberforged Warhammer',true,'weapon',14300,'level',90,null,false,null,true),
   ('ember_whetstone','Emberforged Whetstone',true,'ammo',30,'melee',100,null,false,null,false),
   ('emberfruit','Emberfruit',true,null,480,null,null,192,true,null,false),
-  ('emberfruit_cordial','Emberfruit Cordial',true,null,160,null,null,null,false,null,false),
+  ('emberfruit_cordial','Emberfruit Cordial',true,null,96,null,null,null,false,null,false),
   ('emberfruit_seed','Emberfruit Seed',true,null,160,null,null,null,false,null,false),
   ('emberhead_arrows','Emberhead Arrows',true,'ammo',9,'ranged',100,null,false,null,false),
   ('emberheart','Emberheart',false,'trophy',0,null,null,null,false,null,false),
@@ -671,7 +671,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('gold_ore','Gold Ore',true,null,25,null,null,null,false,null,false),
   ('goldenroot','Goldenroot',true,null,260,null,null,144,true,null,false),
   ('goldenroot_seed','Goldenroot Seed',true,null,90,null,null,null,false,null,false),
-  ('goldenroot_tea','Goldenroot Tea',true,null,86,null,null,null,false,null,false),
+  ('goldenroot_tea','Goldenroot Tea',true,null,52,null,null,null,false,null,false),
   ('goldgill','Raw Goldgill',true,null,20,null,null,132,true,null,false),
   ('granary_whisker','Granary Rat Whisker',true,null,18,null,null,null,false,null,false),
   ('grave_dust','Grave Dust',true,null,95,null,null,null,false,null,false),
@@ -820,7 +820,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('practice_wand','Practice Wand',true,'weapon',0,'level',1,null,false,null,false),
   ('priests_cord','Priest''s Cord',true,null,190,null,null,null,false,null,false),
   ('pumpkin','Pumpkin',true,null,150,null,null,96,true,null,false),
-  ('pumpkin_cider','Pumpkin Cider',true,null,50,null,null,null,false,null,false),
+  ('pumpkin_cider','Pumpkin Cider',true,null,30,null,null,null,false,null,false),
   ('pumpkin_seed','Pumpkin Seed',true,null,50,null,null,null,false,null,false),
   ('quarry_maul','Quarry Maul',true,'weapon',1650,'level',50,null,false,null,true),
   ('queens_comb','Queen''s Comb',true,null,60,null,null,null,false,null,false),
@@ -963,7 +963,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('toll_token','Toll Token',true,null,112,null,null,null,false,null,false),
   ('tollkeepers_sword','Toll-Keeper''s Sword',true,'weapon',1500,'level',50,null,false,null,false),
   ('tomato','Tomato',true,null,90,null,null,48,true,null,false),
-  ('tomato_juice','Tomato Juice',true,null,30,null,null,null,false,null,false),
+  ('tomato_juice','Tomato Juice',true,null,18,null,null,null,false,null,false),
   ('tomato_seed','Tomato Seed',true,null,30,null,null,null,false,null,false),
   ('torn_company_badge','Torn Company Badge',true,null,32,null,null,null,false,null,false),
   ('tower_cinders','Hearth Cinders',false,null,0,null,null,null,false,null,false),
@@ -991,7 +991,7 @@ insert into public.hr_items (item_id, name, tradeable, kind, value, req_skill, r
   ('troll_hide','Troll Hide',true,null,80,null,null,null,false,null,false),
   ('trout','Raw Trout',true,null,15,null,null,84,true,null,false),
   ('turnip','Turnip',true,null,20,null,null,24,true,null,false),
-  ('turnip_juice','Turnip Juice',true,null,6,null,null,null,false,null,false),
+  ('turnip_juice','Turnip Juice',true,null,4,null,null,null,false,null,false),
   ('turnip_seed','Turnip Seed',true,null,5,null,null,null,false,null,false),
   ('tusker_charm','Tusker''s Charm',true,'jewelry',140,'level',8,null,false,null,false),
   ('urn_shard','Urn Shard',true,null,120,null,null,null,false,null,false),
@@ -1755,7 +1755,7 @@ insert into public.hr_start_kit (only_row, gold, gems, hp, bank_cap, farm_plots)
 insert into public.hr_start_inventory (item_id, qty) values
   ('bronze_arrows',50),
   ('coarse_whetstone',10),
-  ('cooked_shrimp',60),
+  ('cooked_shrimp',150),
   ('practice_bow',1),
   ('practice_club',1),
   ('practice_crossbow',1),
@@ -1785,7 +1785,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('cooked_trout',168);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, '40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6', now())
+  values (true, 'd05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -2013,7 +2013,7 @@ begin
    where c.regrow_limit is distinct from v.lim;
   if v_bad > 0 then raise exception '% crop(s) land a regrow_limit the generator did not emit', v_bad; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 40a9ab4f22c844f6203ce2b9a435b490349ec59c3a2b383628885e1e3158d6c6',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest d05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

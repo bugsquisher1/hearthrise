@@ -249,8 +249,8 @@ const END_CHECKS = Object.freeze({
   /* CALL OUT (src/data/boss-calls.js): the called boss fell this span (combat-sim.js); a flag of the span, never stored. Ahead of the party ends: a kill and a death in one swing is
      still a kill, for everyone the death didn't take. */
   boss_felled: (hs) => hs.bossFelled === true,
-  /* LEAVE TOGETHER (Tyler 2026-10-22): another member's hunt ended and this hero's box "Leave if anyone leaves
-     the hunt or dies" is ticked (combat-sim.js cascadeFrom); a flag of the span, never stored. */
+  /* THE PARTY'S ONE RULE (1093-party-rule.sql): another member's hunt ended and the party says All come home
+     (combat-sim.js cascadeFrom); a flag of the span, never stored. */
   party_member_died: (hs) => hs.partyEnd === 'died' && hs.died !== true,
   party_member_left: (hs) => hs.partyEnd === 'left' && hs.died !== true,
   /* OUTGROWN: the hero's Level at this boundary stands at its ground's endsAtLevel (hunt-grounds.js) or over; both working values of
@@ -262,6 +262,9 @@ const END_CHECKS = Object.freeze({
      left (abilities.js firstUsable: `runesOut`, the spell's id); like goldOut, a flag of this span, never stored. */
   runes_out: (hs) => typeof hs.runesOut === 'string' && hs.runesOut.length > 0,
   gold_out: (hs) => hs.goldOut === true,
+  /* THE BAG'S LAST SPACE (src/data/hunt-sessions.js bag_full; member.js addItem): a drop took it or found none; like goldOut, a flag of
+     this span, never stored. */
+  bag_full: (hs) => hs.bagFull === true,
   /* A stop rule met (conditions.js checkStopRules); like goldOut, a flag of this span, never stored. */
   rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,
   stamina: (hs) => hs.staminaMs !== null && hs.staminaMs !== undefined && !(Number(hs.staminaMs) > 0),
@@ -434,6 +437,8 @@ export function newHuntSession(o) {
     basics: shopTable(s.basics),
     purse: Math.max(0, int(s.purse, 0)),
     goldOut: s.goldOut === true,
+    /* The bag has no space left for a new kind (member.js addItem, src/data/hunt-sessions.js bag_full): a flag of the span, never stored. */
+    bagFull: s.bagFull === true,
     /* The spell whose slot left the hunt when its ticked runes ran out (abilities.js firstUsable), or null: a flag of the span. */
     runesOut: typeof s.runesOut === 'string' && s.runesOut ? s.runesOut : null,
     /* THE GOLD FLOOR and the loot sell-to-cover may sell (row 3). */

@@ -8,7 +8,8 @@
 // brand-new account from the sign-in screen. Nothing is set by hand: the gold given is the start purse, the Level the Cellar's own.
 // Audit 2026-11-29b H-1: a skip moved rows back and never crossed a day key, so the auditor aged ledger rows by hand.
 //
-//   DS-1  days(1) moves the database's now() and current_date, the engine's Date.now() and the driven page's clock one day on together
+//   DS-1  days(1) moves the database's now() and current_date, the engine's Date.now() and the driven page's clock one day on together;
+//         current_date is the UTC day, the session in production's zone on any machine (local-world SERVER_ZONE)
 //   DS-2  A DAY CAP RESETS: the Weighhouse's daily gift (hr_town_works_view per_day) given into on day D reads given 100 there; after the
 //         day the server's own view reads given 0 and the whole per_day left, and the next gift counts on the new day alone
 //   DS-3  a hunt across the midnight is settled as it goes: every combat row journalled within two steps of its window's end, so the
@@ -53,7 +54,9 @@ try {
   const signIn = async () => (await post('/auth/v1/token?grant_type=password', { email: p.email, password: 'local-world-password' })).body.access_token;
   const works = async (token) => (await post('/rest/v1/rpc/hr_town_works_view', { p_slot: 0 }, token)).body;
   const give = async (token) => (await post('/rest/v1/rpc/hr_town_works_give', { p_slot: 0, p_project: 'weighhouse', p_amount: 100, p_idem: randomUUID() }, token)).body;
-  const dbNow = async () => (await sql(`select (extract(epoch from now()) * 1000)::float8 as ms, current_date::text as day`))[0];
+  /* the day as the server keys it: current_date in the session's zone, which must be production's UTC (local-world SERVER_ZONE), now and at midsummer */
+  const dbNow = async () => (await sql(`select (extract(epoch from now()) * 1000)::float8 as ms, current_date::text as day,
+    extract(timezone from now())::int as zone_s, extract(timezone from timestamptz '2026-07-01 00:00+00')::int as july_s`))[0];
   const pageNow = () => p.page.evaluate(() => Date.now());
 
   /* TEN MINUTES BEFORE THE NEXT UTC MIDNIGHT, on the server's clock, so the hunt below runs across it whatever the wall says */
@@ -91,8 +94,9 @@ try {
   console.log('       ' + JSON.stringify(moved));
   const wallMs = after.wall - before.wall;
   const dbMs = after.db.ms - before.db.ms;
-  step('DS-1 the database\'s now() moved one day on (plus the wall time the skip took), and current_date with it',
-    dbMs >= DAY && dbMs <= DAY + wallMs + 2000 && after.db.day === dayOf(Date.parse(before.db.day) + DAY), JSON.stringify({ before: before.db, after: after.db, wallMs }));
+  step('DS-1 the database\'s now() moved one day on (plus the wall time the skip took), and current_date with it, on the UTC day',
+    dbMs >= DAY && dbMs <= DAY + wallMs + 2000 && after.db.day === dayOf(Date.parse(before.db.day) + DAY) && after.db.day === dayOf(after.db.ms)
+    && after.db.zone_s === 0 && after.db.july_s === 0, JSON.stringify({ before: before.db, after: after.db, wallMs }));
   step('DS-1 the engine\'s Date.now() reads the database\'s clock', Math.abs(after.proc - after.db.ms) < 2000 && serverClock.aheadMs() >= DAY,
     JSON.stringify({ proc: after.proc, db: after.db.ms, aheadMs: serverClock.aheadMs() }));
   step('DS-1 the driven page\'s clock moved with it', Math.abs(after.page - after.db.ms) < 5000 && after.page - before.page >= DAY,

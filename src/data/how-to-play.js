@@ -42,6 +42,9 @@ const style = (id, role, weapons, name, does, uses) => Object.freeze({ id, role,
    START_EQUIPMENT). Every sentence ends: the line under it is the account's hero slots, the SERVER'S line (hero-create.js; QA audit
    2026-11-18 N8: "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran on, and its numbers were typed here). */
 export const HOW_YOU_FIGHT_LEAD = 'No classes. Every weapon is yours. The one in hand sets how this hero fights. Switch any time in town.';
+/* THE STARTING PURSE is every way's, so it is said once under the lead, never on one card (audit 2026-11-29 R-20: only the Wand's card said it).
+   The number is the kit's (start-kit.js START_CURRENCY), never typed here. */
+export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleString('en-US') + ' gold.';
 
 /* ── THE WEAPON PICK AT CREATION (GR-24; designer ruling D-1, review/05-designer-rulings.md sections 1.2 and 1.5) ──
    One card for each STARTER_SETS row (a new way to fight is one more row there and here). `does` and `uses` say what the way
@@ -57,13 +60,15 @@ const RUNE_STORE = 'Uses runes. Make them in town, or the store sells them as yo
 const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
 export const STARTER_PICKS = Object.freeze([
   pick('tank', 'Sword and shield', 'Holds monsters off the party', 'Uses food', { tag: SLOW_ALONE }),
-  pick('dual_axes', 'Hatchets', 'Hits hardest, up close', 'Uses food', { cost: RUNE_STORE }),
-  pick('club', 'Club', 'Hits hardest, up close', 'Uses food', { mark: 'Good first hero' }),
+  /* the two up-close ways read apart (audit 2026-11-29 R-20: both cards said "Hits hardest, up close", and the Hatchets card named runes, which
+     fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
+  pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', 'Uses food'),
+  pick('club', 'Club', 'Up close, heavy crushing blows', 'Uses food', { mark: 'Good first hero' }),
   pick('ranger', 'Bow and crossbow', 'Shoots from range', 'Free Bronze Arrows, uses food'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
   pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
-    cost: 'Each Fireball uses 1 rune and some mana. Make runes in town, or the store sells them as you cast. You start with ' + START_CURRENCY.gold + ' gold.' }),
+    cost: 'Each Fireball uses 1 rune and some mana. Make runes in town, or the store sells them as you cast.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', { tag: SLOW_ALONE, cost: RUNE_STORE }),
 ]);
 /* Heroes two to four are RECRUITS (Tyler RD-Q6 a, 2026-11-22): their jobs are src/data/recruits.js RECRUITS.jobs, the server's to pick. */
@@ -154,6 +159,17 @@ export function validate() {
   const picks = STARTER_PICKS.map((r) => r.set);
   if (picks.slice().sort().join() !== Object.keys(STARTER_SETS).sort().join()) out.push('the weapon pick cards are not the STARTER_SETS rows: ' + picks.join(', '));
   for (const r of STARTER_PICKS) if (!r.name || !r.does || !r.uses) out.push('pick ' + r.set + ': a card needs a name, what it does and what it uses');
+  /* audit 2026-11-29 R-20: each card reads as its own way (no two say the same), runes only on a card whose weapon casts (a rune fuels spells
+     only), and the starting gold on no card (it is every way's: START_GOLD_LINE, said once) */
+  const said = new Map();
+  for (const r of STARTER_PICKS) {
+    const line = r.does + ' · ' + r.uses;
+    if (said.has(line)) out.push('pick ' + r.set + ' reads the same as ' + said.get(line) + ': ' + line);
+    said.set(line, r.set);
+    const casts = (STARTER_SETS[r.set] || []).some((id) => ITEMS[id] && ITEMS[id].weaponType === 'magic');
+    if (!casts && /\brunes?\b/i.test([r.does, r.uses, r.tag, r.cost].join(' '))) out.push('pick ' + r.set + ' names runes, and its weapon casts no spell');
+    if (/\bgold\b/i.test([r.does, r.uses, r.tag, r.cost].join(' '))) out.push('pick ' + r.set + ' says the starting gold, which is every way\'s');
+  }
   const ids = new Set();
   for (const n of HELP_NOTES) {
     if (ids.has(n.id)) out.push('help note ' + n.id + ': duplicate');

@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export { AccountSession } from '../session/account-session.js';
+export { createTabBus } from '../session/tab-bus.js';
 export { FRAME_EVENT } from '../session/character-session.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';

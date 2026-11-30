@@ -20,13 +20,13 @@
 // A hero killed in a swing DIES (Tyler 2026-10-19): its death is priced at once
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
-// falls, no resume. LEAVE TOGETHER
-// (Tyler 2026-10-22): when a member's hunt ends for its OWN reason (left, died,
-// out of stamina or supplies ...), every other member standing in the world
-// whose hero has the box "Leave if anyone leaves the hunt or dies" ticked
-// (hero.leaveTogether, the server's player_state.party_leave_together) ends at
-// its own next boundary, `party_member_died` or `party_member_left`, paid for
-// every swing up to it and nothing for the end; an unticked hero hunts on.
+// falls, no resume. THE PARTY'S ONE RULE
+// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, died,
+// out of stamina or supplies ...) and the party says All come home (each
+// hero.leaveTogether, the server's one value a party: its leader's line), every
+// other member standing in the world ends at its own next boundary,
+// `party_member_died` or `party_member_left`, paid for every swing up to it and
+// nothing for the end; under The rest hunt on they hunt on.
 // Then ONE world swing (src/core/hunt/world-step.js stepSwing) moves every unit
 // of every member, and src/core/hunt-rewards.js pays what it did, member by
 // member, through each member's own `fx` sink. A member still walking in (its
@@ -225,11 +225,11 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* LEAVE TOGETHER (Tyler 2026-10-22): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another
    member's) is never a trigger, so two ticked heroes never send each other home in a loop; nor is any end of a
    member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked, the server's
    read). The cascade reaches each OTHER member standing in the world, or walking in and arriving by `at` (it
-   ends on arrival, before it joins), whose box is ticked, that has not died and has no end of its own at this
+   ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this
    instant (`own`), once (the first trigger names the reason). The flagged member ends at its own next
    boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
@@ -548,8 +548,8 @@ export function simulateHuntInstance(inst, ctx) {
 
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
-     cover, a stop rule met, a spell slot out of its runes that says leave (runesOut),
-     and a death on this window's last swing (none of
+     cover, a stop rule met, a spell slot out of its runes that says leave (runesOut), a bag with no space left
+     (bagFull, member.js addItem), and a death on this window's last swing (none of
      those flags is part of the stored session, and the database requires the
      `died` end in the SAME settle as the death row). The full end order is
      asked at that boundary, so an earlier reason that also holds there wins —
@@ -561,7 +561,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {
+    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

@@ -44,9 +44,10 @@
 --   window, which killed nothing, unpaid). The apply runs the files back to back, so that gap is minutes.
 -- CLIENT: the end card's label (src/data/text/summary.js end_no_kills, src/hunt-view/summary-model.js END_WORDS), a friend's end in a party
 --   (src/data/party-words.js). Until it ships an old client's card reads the plain "Hunt ended".
--- GUARDS: tests/hunt-core/no-kills.mjs (the engine, browser closed: the Careful four far under Krell's Hold, the party that kills, the late
---   joiner, a restarted world, every open ground's kill gaps at its floor in each stance), tests/hunt-live.mjs LV-NOKILLS (viewed and closed),
---   tests/hunt-sessions-settle.mjs VALUE (a no_kills end two minutes in, refused on the real settle; its mutant plants this proof as true).
+-- GUARDS: tests/hunt-core/no-kills.mjs (the engine, browser closed: two Careful Level 1 tanks far under Krell's Hold, the party that kills,
+--   the late joiner, a restarted world, the yard, every open ground's kill gaps at its floor in each stance), tests/hunt-live.mjs LV-NOKILLS
+--   (viewed and closed), tests/hunt-sessions-settle.mjs NO-KILLS (this proof's two refusals on the replayed chain; a mutant on each clause)
+--   and VALUE (a no_kills end two minutes in). The dial's evidence: tools/balance-program/redesign/kill-gaps.mjs.
 -- REVERSIBLE: take the NO-KILLS block out of hr_hunt_settle_session (§0's pre image is 1062's post); the end reason, its row and the world
 --   field are the catalogue's.
 -- WIPE: nothing new to wipe.

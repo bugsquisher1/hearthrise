@@ -10,7 +10,7 @@
 //                 NO_KILL_END_MIN, never no_fight, however the settles are cut (three cuts).
 //   party-kills   one kill by anyone keeps every member in: a tank that kills beside a bow with nothing to shoot (it lands nothing and
 //                 kills nothing itself) hunts on for twice the span, and neither goes home.
-//   late-joiner   a member who joins a quiet world gets its whole span, from its own hunt start.
+//   late-joiner   a member who joins a quiet world gets its whole span, from its own hunt start (a second pair, five minutes late).
 //   restart       a restarted world (a party change, a deploy) starts its own clock: a hunt older than the span walks on. And the check
 //                 itself: a full span ends it, a swing short does not, no clock never does.
 //   yard          a training session never ends no_kills (its dummy never dies): past the span at the yard, no end.
@@ -85,14 +85,17 @@ function partyKills(P, spanMin, CELLAR) {
 
 /* Two Careful Level 1 tanks in Krell's Hold, the second walking in five minutes later: the first goes at its span, the second at its own. */
 function lateJoiner(P, spanMin) {
+  /* two pairs, the second walking in five minutes later (a lone Level 1 tank there kills: the late pair keeps the world a pair's
+     after the first goes); every seat a Careful Level 1 tank */
   const late = 5 * 60000;
-  const r = play(P, 'krells_hold', 1, PAIR, { spanMs: (spanMin + 10) * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
-    session: (role, seat) => (seat === 1 ? { huntFromMs: T0 + late, nextSwingAtMs: T0 + late } : {}) });
-  const a = r.ends[P.memberKey('tank', 0)], b = r.ends[P.memberKey('tank', 1)];
-  if (r.kills) return 'CONTROL: the two Careful tanks killed ' + r.kills;
-  if (!a || !b || a.reason !== 'no_kills' || b.reason !== 'no_kills') return 'the two tanks ended ' + JSON.stringify(r.ends);
-  if (a.at !== T0 + spanMin * 60000) return 'the first ended at +' + (a.at - T0) + ' ms';
-  return b.at === T0 + late + spanMin * 60000 ? null : 'the late joiner ended at +' + (b.at - T0) + ' ms, not its own span after its +' + late + ' ms';
+  const r = play(P, 'krells_hold', 1, [...PAIR, ...PAIR], { spanMs: (spanMin + 10) * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
+    session: (role, seat) => (seat >= 2 ? { huntFromMs: T0 + late, nextSwingAtMs: T0 + late } : {}) });
+  const got = [0, 1, 2, 3].map((i) => r.ends[P.memberKey('tank', i)]);
+  if (r.kills) return 'CONTROL: the four Careful tanks killed ' + r.kills;
+  if (got.some((e) => !e || e.reason !== 'no_kills')) return 'the four tanks ended ' + JSON.stringify(r.ends);
+  if (got[0].at !== T0 + spanMin * 60000 || got[1].at !== got[0].at) return 'the first pair ended at ' + JSON.stringify(got.slice(0, 2).map((e) => e.at - T0)) + ' ms';
+  return got.slice(2).every((e) => e.at === T0 + late + spanMin * 60000) ? null
+    : 'the late pair ended at ' + JSON.stringify(got.slice(2).map((e) => e.at - T0)) + ' ms, not its own span after its +' + late + ' ms';
 }
 
 /* A hunt older than the span whose world restarted: the instance's stored world is gone, its clock is not. */

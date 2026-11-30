@@ -261,6 +261,10 @@ const SEED = '-4611686018427387904';
    the reference, and this four's Steady plan holds under Muster's. Field diff at settle 1: each member's delta.gold and summary.gold
    alone (704 -> 490), run totals coin 32009 -> 22266. Proof on git archives of 7546c78c9: the pre-econ src/core/hunt/danger.js laid
    back alone holds all five pins (exit 0, 11 mutants caught); the pre-econ start-kit.js (60 shrimp) alone stays red, so food moves none. */
+/* RE-PINNED 2026-11-30 (lane/nk2-heal-cap, the designer's NK-2: a pack's mends capped at MEND_CAP of its max HP a pull), THE WORLD HASHES
+   ONLY, all five scenarios: every timeline and tally hash and every kill count held, settle for settle. Cause: the stored world carries two
+   new pack fields, the pull's mend book (src/core/hunt/monster-spells.js PERSISTED pack mendCap, mended: null and 0 on these grounds). No
+   pinned hunt meets a mender (the Glade's Rally is a formula row, and glade-4 and glade-1-kite play off the scale), so nothing it plays moved. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

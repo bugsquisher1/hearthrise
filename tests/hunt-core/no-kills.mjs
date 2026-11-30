@@ -3,7 +3,7 @@
 // One engine, one end: the real settle the world tick runs (accrual.js accrueHunt, nobody watching). The viewed half (the browser's engine
 // reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOKILLS; the database's proof of the end is 1094-no-kills.sql's
 // own self-check (a no_kills end refused before its minutes and with a kill in its window, the honest one accepted) and
-// tests/hunt-sessions-settle.mjs VALUE (a no_kills end two minutes in, refused on the real settle).
+// tests/hunt-sessions-settle.mjs NO-KILLS (both clauses of the proof, refused on the real settle; a mutant on each).
 //
 //   far-under     the B-08 hunt: two Careful Level 1 tanks in Krell's Hold (its floor is Level 85) land blows, fall back before every
 //                 kill and never die (measured: no kill in 3 h with the end off); both end no_kills exactly at the hunt start +
@@ -16,7 +16,9 @@
 //   yard          a training session never ends no_kills (its dummy never dies): past the span at the yard, no end.
 //   quiet-gaps    the span is well clear of a killing hunt's longest gap between kills: every open ground at its floor Level, from the
 //                 start a company that held the floor gets, a lone hero and a four, each stance: no no_kills end, and the longest gap
-//                 stays under GAP_SHARE of the span. A gap over it raises NO_KILL_END_MIN (the designer's rule); no ground is tuned to fit.
+//                 stays under GAP_SHARE of the span, in hour-long hunts (the start-bar fixture: a lone tank and the four). A gap over it
+//                 raises NO_KILL_END_MIN (the designer's rule); no ground is tuned to fit. The dial's full reading, 3 h a hunt in the floor
+//                 company's kit and played bars with the end off, is tools/balance-program/redesign/kill-gaps.mjs.
 //   mutants       each half of the rule, planted back (tests/_mutant-batch.mjs, a batch a process).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

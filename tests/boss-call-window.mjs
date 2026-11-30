@@ -118,6 +118,9 @@ async function checks(overrides) {
     await signInAndPlay(page, 'http://127.0.0.1:' + port);
     await page.click('[data-hs-open="hunts"]');
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
+    /* the quote is a server round-trip: on a loaded CI runner it landed after a fixed 600 ms (run 46359274089, BW-1 read "Checking…"), so wait on the
+       line itself leaving "Checking…" when the stub serves a quote (8 s deadline; a quote that never lands still fails the rule that reads it) */
+    if (view !== null) await wait(page, () => { const e = document.querySelector('.hw-hd-call .hw-call-line'); return !!e && e.textContent !== 'Checking…'; });
     await page.waitForTimeout(600);
     return { ctx, page, errors, s };
   };

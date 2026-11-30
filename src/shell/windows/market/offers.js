@@ -19,7 +19,7 @@ import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { feeOf, leftWords } from '../../market-model.js';
 import { refusalText } from '../../intent-words.js';
-import { readNamed, rereadAll, cancelKey, holdGesture, dropGesture } from './state.js';
+import { readNamed, rereadAll, cancelKey, holdGesture, dropGesture, offersView } from './state.js';
 import { t } from '../../../render/player-text.js';
 
 const field = (id, label, input) => '<div class="hw-mk-field"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
@@ -98,7 +98,7 @@ function patchRows(v, list, sel, mine) {
 export function patchOffers(v) {
   const { cs, sc, root, ctx } = v;
   const f = sc.offers;
-  const view = f.view;
+  const view = offersView(ctx.account);
   const pane = root.querySelector('.hw-mk-offers');
   const forYou = view ? view.forYou : [], yours = view ? view.yours : [];
   patchRows(v, forYou, '.hw-mk-in', false);
@@ -177,7 +177,8 @@ async function runSend(o) {
 async function runRow(o, kind, id) {
   const { ctx, cs, sc, repaint } = o;
   const f = sc.offers;
-  const list = f.view ? (kind === 'cancel' ? f.view.yours : f.view.forYou) : [];
+  const view = offersView(ctx.account);
+  const list = view ? (kind === 'cancel' ? view.yours : view.forYou) : [];
   const row = list.find((x) => x.id === id);
   if (!row) return;
   if (!f.keys.has(kind + ':' + id)) f.keys.set(kind + ':' + id, kind === 'cancel' ? cancelKey(sc, id) : marketKey());

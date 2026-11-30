@@ -98,7 +98,8 @@ function countKill(m, kind, bestiary) {
 
 /* One dropped unit into member `m`'s bag (unit `unitId`), with the rare-drop moment when its band reveals. */
 function giveDrop(m, unitId, ev, ctx, atMs) {
-  call(m.fx, 'addItem', ev.id, 1);
+  /* A FULL BAG (member.js addItem: false): the drop is left on the ground, so no fire, moment or counter sees it; the hunt ends bag_full. */
+  if (call(m.fx, 'addItem', ev.id, 1) === false) return;
   /* THE INNER FLAME (1074-inner-flame-luck.sql): a Remains noted with its instant, in the engine's own order, when the server handed a note
      (hunt-settle.js flameDropsOf: { fuel, list, seq }, `fuel` the server's own hr_flame_fuel items). No die is drawn. */
   if (ctx.flameDrops && ctx.flameDrops.fuel.has(ev.id)) ctx.flameDrops.list.push({ at: Math.floor(atMs), seq: ctx.flameDrops.seq++, key: m.key, item: ev.id, qty: 1 });

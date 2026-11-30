@@ -6,6 +6,7 @@
 //   sendOffer(account, cs, { item, qty, askEach, to, key })   hr_offer_send: from the account's Storage, for the player `to` names
 //   declineOffer(account, cs, listing, key)                    hr_offer_decline: an offer made to this account goes back to its seller
 //   readOffers(account, cs)                                    hr_offer_view: the offers both ways (a read: nothing moves)
+//                                                              and its answer is the account's ONE view (offer-view.js)
 // The TAKE is the market's own buy (market-intents.js marketBuy, into Storage, at the offer's own price) and the seller's
 // cancel is the market's own cancel: the same verbs as the open book.
 //
@@ -22,6 +23,7 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { marketKey } from './market-gesture.js';
+import { readSent, readAnswered } from './offer-view.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ITEM = /^[a-z0-9_]{1,64}$/;
@@ -71,11 +73,14 @@ export function declineOffer(account, cs, listing, key) {
     await account.server.rpc('hr_offer_decline', { p_slot: cs.slot, p_idem: k, p_listing: listing })));
 }
 
-/** The offers made to this account and the ones it made, as the server holds them. A read: it changes nothing on screen. */
+/** The offers made to this account and the ones it made, as the server holds them. A read: nothing moves; the answer is the
+    account's one view (offer-view.js) unless a read sent after this one is already shown. */
 export async function readOffers(account, cs) {
   if (!usable(account, cs)) return { ok: false, error: 'bad_intent' };
+  const seq = readSent(account);
   const ans = await account.server.rpc('hr_offer_view', { p_slot: cs.slot });
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
-  if (ans && ans.ok && b.ok === true) return { ok: true, body: b };
-  return { ...refusalOf(ans || {}), verb: 'offer_view' };
+  if (!(ans && ans.ok && b.ok === true)) return { ...refusalOf(ans || {}), verb: 'offer_view' };
+  readAnswered(account, seq, b);
+  return { ok: true, body: b };
 }

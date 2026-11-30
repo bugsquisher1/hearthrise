@@ -234,6 +234,26 @@ export function memberSide(mi, ctx) {
     /* THE PURSE a store supply is paid from: the character's gold as the server
        projected it at the window start; kill coins join it as they drop. */
     purse: nat(mi.gold, 0) }));
+  /* THE BAG'S ROOM (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05: "122 of 100 spaces" and loot kept arriving; the redesign's rule,
+     docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). The bag is counted in kinds, as the database counts it
+     (hr_apply's stack fuse: player_inventory rows against player_state.bank_cap). `bagCap` is the server's own column through the
+     settle's read (hunt-settle.js memberInput); absent (the browser's prediction, a database before 1094-bag-full-ends-hunt.sql) the bag
+     has no cap here, as that database has none for a hunt. A kind takes a space while the bag holds some of it, as the database will
+     hold it at that instant: the bag at the window's start (`mi.inventory`, the same read) plus this window's loot less what it sold to
+     cover a store charge (action-rules.js sellToCover: a stack sold out frees its space, however the windows are cut), or while a
+     hunt-bag supply line still holds units (hr_hunt_close sends those home, so a full bag stays full after the walk home). An id the
+     catalogue does not hold never lands (accrual.js memberDelta drops it), so it takes no space. */
+  const bagCap = Number.isSafeInteger(mi.bagCap) && mi.bagCap >= 0 ? mi.bagCap : null;
+  const inv0 = (bagCap !== null && mi.inventory) || {};
+  const kinds = new Set(Object.keys(inv0));
+  const qtyOf = (id) => Math.floor(Number(inv0[id]) || 0) + (itemDelta[id] || 0) - Math.floor(Number(hs.tally.covered && hs.tally.covered[id]) || 0);
+  const lineHome = (id) => !!(hs.bag[id] && Math.floor(Number(hs.bag[id].left) || 0) > 0);
+  const roomLeft = () => {
+    let used = 0;
+    for (const id of kinds) if (qtyOf(id) > 0) used++;
+    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;
+    return bagCap - used;
+  };
   const fx = {
     /* SKILL XP through the SHARED grant (perks, the carried remainder). A
        Inner Flame level raises the regen rate from the next swing. */
@@ -270,14 +290,24 @@ export function memberSide(mi, ctx) {
       hs.tally.xp.level = (hs.tally.xp.level || 0) + n;
       if (charLevelFromXp(state.levelXp) > lv0) applyVitals(state, equipment, items);
     },
+    /* One drop into the bag. Answers false when it does not land. More of a kind the bag holds always lands. A new kind takes a free
+       space; the one that takes the last space lands and ends the hunt `bag_full` at the next boundary, and one that finds none is left
+       on the ground and ends it the same way (THE BAG'S ROOM above). */
     addItem(id, qty) {
       const n = Math.floor(Number(qty) || 0);
-      if (!id || n <= 0) return;
+      if (!id || n <= 0) return false;
+      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {
+        const room = roomLeft();
+        if (room <= 0) { hs.bagFull = true; return false; }
+        if (room === 1) hs.bagFull = true;
+        kinds.add(id);
+      }
       itemDelta[id] = (itemDelta[id] || 0) + n;
       hs.tally.loot[id] = (hs.tally.loot[id] || 0) + n;
       /* Loot the session may sell to cover a store charge joins the pool as it drops. */
       if (hs.cover[id]) hs.cover[id].avail += n;
       collection.record(id, n);
+      return true;
     },
     /* The coins a kill drops are in the purse at once: a store use later in the
        same window may spend them (the database credits them in the same settle,

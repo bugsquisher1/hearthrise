@@ -548,8 +548,8 @@ export function simulateHuntInstance(inst, ctx) {
 
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
-     cover, a stop rule met, a spell slot out of its runes that says leave (runesOut),
-     and a death on this window's last swing (none of
+     cover, a stop rule met, a spell slot out of its runes that says leave (runesOut), a bag with no space left
+     (bagFull, member.js addItem), and a death on this window's last swing (none of
      those flags is part of the stored session, and the database requires the
      `died` end in the SAME settle as the death row). The full end order is
      asked at that boundary, so an earlier reason that also holds there wins —
@@ -561,7 +561,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {
+    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

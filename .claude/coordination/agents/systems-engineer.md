@@ -5670,3 +5670,8 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *Find the fixed cost before reshaping a curve.* Level 5's played time barely moved with its table hours (0.37-0.47 h for 288-461 s): the Thicket's opening climb is a floor about 0.23 h. That bounds what any hours lever can do, so the guard holds the hand-off at its measured best and the rest went to the designer.
 5. *Comment bytes are edge bytes, again.* Moving the tools-only clock reader out of xp.js and tightening the lever note took the raise from 4,636 to 2,535 bytes.
 6. *Handoffs:* CONFLICTS 2026-11-29 (lane/early-pace: the Roost's healer-four coin flip, the Thicket opening's 2.25x).
+## 2026-11-29 · lane/fix-next-reds (run 46347200742's five reds on the set)
+1. *A mutant typed against a seeded number dies with the number.* market-wipe's bag plant (`where qty = 20`) matched only the start kit's food; b-econ2's 150 made it delete nothing. gen-town-works planted 30,000 under a cap priced in hours of wage. Plant against the shape (one row, cap + step), never a value another lane owns.
+2. *A second wall makes the first wall's mutant equivalent.* R-04 (ring only a card on screen) also covers the offer case, so FO-5's offerOwnsCoach plant rang nothing. Probe each wall alone and both before re-aiming; the plant takes down every wall the named defect needs.
+3. *Anchor a patch on the narrowest stable seam.* R13's whole-import anchor broke twice on an added binding; ` } from '../data/core-model.js';` survives any binding.
+4. *Name the real cause, not the suspect.* The brief's market suspect (1092-market-reserved) and FO-5's (a rename) were both wrong; a probe of the DB rows and of each layer found them in minutes.

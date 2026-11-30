@@ -7,7 +7,7 @@
 //                                          blocks of this kind a day" (0 = off, the default). The server buys them (its sweep), never this
 //   answerTimeOffer(account, cs, upTo, kind)  ONE hr_time_offer_answer(p_slot, p_up_to, p_idem, p_kind): the account's one answer to the
 //                                          coach card the server offered, named by its kind so a stale card never answers the one that
-//                                          replaced it (1100-hall-works-plan.sql): the block rule's (12-targets 9.3, a choice sets every
+//                                          replaced it (1102-hall-works-plan.sql): the block rule's (12-targets 9.3, a choice sets every
 //                                          hero's rule) or the hall's works (9.5, 1 saves for the next work); 0 is Not now
 // On ok the hero is taken from the answer's envelope (rule 11); a refusal re-reads once (A20).
 // ════════════════════════════════════════════════════════════════════════

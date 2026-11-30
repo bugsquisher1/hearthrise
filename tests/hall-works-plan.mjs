@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hall-works-plan.mjs — "SAVE FOR THE NEXT WORK": THE CARD ONCE, THE RULE THE ACCOUNT'S, THE SERVER BUYS AND KEEPS THE RESERVE
-//   (supabase/migrations/1100-hall-works-plan.sql over 1099-hall-work-buy.sql and 1071-work-blocks.sql; lane/sw4-works-plan,
+//   (supabase/migrations/1102-hall-works-plan.sql over 1099-hall-work-buy.sql and 1071-work-blocks.sql; lane/sw4-works-plan,
 //   backend-architect, 2026-11-30; docs/design/redesign/12-targets.md sections 9.3 and 9.5, 11-build-audit.md SW-3; CLAUDE.md §1, §6).
 //
 //   node tests/hall-works-plan.mjs            the guard (every arm)
@@ -11,7 +11,7 @@
 // mutant-anchors: src/shell/time-offer-card.js src/session/time-intents.js
 //   (every SQL mutant is planted in a live function body read from the booted replay (pg_get_functiondef); the client mutants patch a
 //   temporary copy of src; no tracked file is patched)
-// ci-step: db-replay-16 | Hall works plan - the works card once, the rule on buys while the reserve holds, the rule off never buys (1100)
+// ci-step: db-replay-16 | Hall works plan - the works card once, the rule on buys while the reserve holds, the rule off never buys (1102)
 // ci-run: node tests/hall-works-plan.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hall-works-plan.mjs --mutate
 //
@@ -40,7 +40,7 @@
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
 // TRUE CONCURRENCY: PGlite is one backend, so the sweep's try-locks and SKIP LOCKED never meet a busy hero, and a purse that falls between
-// the attempt's read and its debit (the purse floor's case) cannot be staged; the never-wait argument is 1100's header (CONCURRENCY). The
+// the attempt's read and its debit (the purse floor's case) cannot be staged; the never-wait argument is 1102's header (CONCURRENCY). The
 // cron itself is not run: the arms call hr_hall_works_sweep as the cron does. A new UTC day is not waited for.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';

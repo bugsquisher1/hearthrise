@@ -5292,7 +5292,7 @@ jobs:
           node tests/hall-work-buy.mjs
           node tools/mutant-gate.mjs node tests/hall-work-buy.mjs --mutate
       # tests/hall-works-plan.mjs
-      - name: Hall works plan - the works card once, the rule on buys while the reserve holds, the rule off never buys (1100)
+      - name: Hall works plan - the works card once, the rule on buys while the reserve holds, the rule off never buys (1102)
         if: ${{ !cancelled() }}
         run: |
           node tests/hall-works-plan.mjs

@@ -4,7 +4,7 @@
 // When the company's purse first holds 3 days of its pay, the server puts `time_blocks.offer` in the envelope (1071-work-blocks.sql
 // hr_time_offer_of; src/session/time-sections.js timeOfferOf). The coach shows ONE card in the coach's own box (src/shell/launcher-
 // coach.js pointerFor draws it before any tip): "Your purse is filling up", then [Up to 1 a day] [Up to 2 a day] [Not now]. A press sends
-// ONE hr_time_offer_answer naming the card's kind (src/session/time-intents.js answerTimeOffer; 1100-hall-works-plan.sql), so a stale
+// ONE hr_time_offer_answer naming the card's kind (src/session/time-intents.js answerTimeOffer; 1102-hall-works-plan.sql), so a stale
 // card never answers the one that replaced it: a choice sets every hero's standing "buy daily" rule (or, on the works card, the account's
 // works rule), Not now sets none, and either way the server never offers that card again (one answer an account, ever).
 //

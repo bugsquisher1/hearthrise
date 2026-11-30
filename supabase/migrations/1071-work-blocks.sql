@@ -778,7 +778,7 @@ begin
       raise exception 'VERIFY(d): % is not exactly the signed-in client''s', v_role; end if;
   end loop;
   -- each verb named with this file's own identity (AMENDED IN PLACE by lane/sw4-works-plan, still STAGED: a retry after
-  -- 1100-hall-works-plan.sql also finds that file's four-argument hr_time_offer_answer row; 1100's own retry then drops this file's verb again)
+  -- 1102-hall-works-plan.sql also finds that file's four-argument hr_time_offer_answer row; 1102's own retry then drops this file's verb again)
   if (select count(distinct b.proname) from public.hr_client_rpc_baseline b
        where b.grantee = 'authenticated' and (b.proname, b.identity_args) in (('hr_time_buy', 'p_kind text, p_slot integer, p_price bigint, p_idem uuid'),
              ('hr_time_auto_set', 'p_kind text, p_slot integer, p_up_to integer, p_max_price bigint, p_idem uuid'),

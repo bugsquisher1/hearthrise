@@ -534,7 +534,7 @@ const MUTANTS = [
     repl: '    update public.player_state set stamina_ms = (v_q->>\'ms\')::bigint + (v_q->>\'block_ms\')::bigint, stamina_at = v_at\n     where false;' },
   { arm: 'WB-RULE-HUNT', name: 'a hunting block bought at once, not when the pool runs low', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: "then (v_q->>'ms')::bigint < v_lead", repl: 'then true' },
-  /* the offer and its answer since 1100-hall-works-plan.sql (one card at a time; the answer names its card) */
+  /* the offer and its answer since 1102-hall-works-plan.sql (one card at a time; the answer names its card) */
   { arm: 'WB-OFFER', name: 'an answered offer is shown again', fn: 'public.hr_time_offer_of(uuid)',
     find: '  if not v_block then', repl: '  if true then' },
   { arm: 'WB-OFFER', name: 'the answer sets only the hero that saw the card', fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',

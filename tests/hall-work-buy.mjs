@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hall-work-buy.mjs — THE HALL'S WORKS ARE SOLD BY THE SERVER ONLY: ITS PRICE, ITS ORDER, ITS HALL, ITS DAY, ONE PURSE
-//   (1098-hall-works-catalogue.generated.sql, 1099-hall-work-buy.sql, its purchase hr_hall_work_take since 1100-hall-works-plan.sql;
+//   (1098-hall-works-catalogue.generated.sql, 1099-hall-work-buy.sql, its purchase hr_hall_work_take since 1102-hall-works-plan.sql;
 //   lane/sw2-hall-work-buy, backend-architect, 2026-11-30;
 //   docs/design/redesign/12-targets.md section 9.5, 11-build-audit.md SW-2; CLAUDE.md §1 and §6 rule 11).
 //
@@ -55,7 +55,7 @@ const UID = '000000c0-0000-4000-a000-00000000a299';
 const VERB = 'public.hr_hall_work_buy(integer,integer,bigint,uuid)';
 const QUOTE = 'public.hr_hall_work_quote(uuid)';
 const MISSING = 'public.hr_hall_missing(uuid)';
-/* the one purchase the press and the plan share (1100-hall-works-plan.sql): the quote under the locks, the key, the purse, the row, the journal */
+/* the one purchase the press and the plan share (1102-hall-works-plan.sql): the quote under the locks, the key, the purse, the row, the journal */
 const TAKE = 'public.hr_hall_work_take(uuid,integer,integer,bigint,uuid,bigint,boolean)';
 const idem = () => crypto.randomUUID();
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;

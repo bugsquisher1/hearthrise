@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1100-hall-works-plan.sql — THE HALL'S WORKS PLAN: "SAVE FOR THE NEXT WORK", OFFERED ONCE, BOUGHT BY THE SERVER
+-- supabase/migrations/1102-hall-works-plan.sql — THE HALL'S WORKS PLAN: "SAVE FOR THE NEXT WORK", OFFERED ONCE, BOUGHT BY THE SERVER
 --   (lane/sw4-works-plan, backend-architect, 2026-11-30; docs/design/redesign/12-targets.md sections 9.3 and 9.5, 11-build-audit.md SW-3
 --   server half; .claude/coordination/HANDOFFS.md 2026-11-30 sw3).
 --
--- STATUS: supabase/migration-notes/1100-hall-works-plan.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1102-hall-works-plan.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1099-hall-work-buy.sql (hr_hall_work_buy, hr_hall_work_quote,
 --   hr_hall_missing, account_hall_works, PINNED in §0), 1071-work-blocks.sql (hr_time_offer_of and the three-argument
 --   hr_time_offer_answer, PINNED) and 1072-work-blocks-catalogue.generated.sql (hr_time_standing: the reserve and the offer's days).
@@ -110,10 +110,10 @@ begin
     raise exception 'PRECONDITION: a table this file reads or writes is absent'; end if;
   -- THE PINS: each body this file restates is the image its file wrote, or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = 'public.hr_hall_work_buy(integer,integer,bigint,uuid)'::regprocedure;
-  if v_md5 <> '60e628270b3bd167023e50dd7770b1fb' and strpos(v_src, 'HALL-WORKS-PLAN (1100-hall-works-plan.sql') = 0 then
+  if v_md5 <> '60e628270b3bd167023e50dd7770b1fb' and strpos(v_src, 'HALL-WORKS-PLAN (1102-hall-works-plan.sql') = 0 then
     raise exception 'PIN: hr_hall_work_buy is neither 1099''s image nor this file''s (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = 'public.hr_time_offer_of(uuid)'::regprocedure;
-  if v_md5 <> 'f07eb2c0d40922860f79ed417d1a8c5d' and strpos(v_src, 'HALL-WORKS-PLAN (1100-hall-works-plan.sql') = 0 then
+  if v_md5 <> 'f07eb2c0d40922860f79ed417d1a8c5d' and strpos(v_src, 'HALL-WORKS-PLAN (1102-hall-works-plan.sql') = 0 then
     raise exception 'PIN: hr_time_offer_of is neither 1071''s image nor this file''s (md5 %): another file moved it; re-derive', v_md5; end if;
   if to_regprocedure('public.hr_time_offer_answer(integer,integer,uuid)') is not null then
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_time_offer_answer(integer,integer,uuid)'::regprocedure;
@@ -131,7 +131,7 @@ create or replace function public.hr_hall_work_take(p_user uuid, p_slot int, p_w
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_q jsonb; v_price bigint; v_level int; v_purse bigint; v_keep bigint := greatest(0, coalesce(p_floor, 0)); v_verb text;
 begin
-  -- HALL-WORKS-PLAN (1100-hall-works-plan.sql): THE ONE PURCHASE of a work, the press's (hr_hall_work_buy) and the plan's
+  -- HALL-WORKS-PLAN (1102-hall-works-plan.sql): THE ONE PURCHASE of a work, the press's (hr_hall_work_buy) and the plan's
   -- (hr_hall_works_auto_buy). The CALLER holds the hero's lock (p_slot) and the account sink key and has read its key; the purse's row
   -- lock is taken here, last. The quote is the server's, read under those locks; p_price, when sent, is only compared with it. The purse
   -- keeps p_floor after the debit. A refusal claims nothing and moves nothing. `quoted`: a refusal a reload would answer differently.
@@ -180,7 +180,7 @@ declare
   v_r     jsonb;
   v_t     jsonb;
 begin
-  -- HALL-WORK-BUY (1099-hall-work-buy.sql), restated by HALL-WORKS-PLAN (1100-hall-works-plan.sql): one press, one work, the next in
+  -- HALL-WORK-BUY (1099-hall-work-buy.sql), restated by HALL-WORKS-PLAN (1102-hall-works-plan.sql): one press, one work, the next in
   -- order, at the server's quote, from the account purse. The key, the gate and the locks are the press's; the purchase is
   -- hr_hall_work_take, the plan's own path.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
@@ -228,7 +228,7 @@ create or replace function public.hr_time_offer_of(p_user uuid)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare s public.hr_time_standing%rowtype; v_pay numeric; v_need bigint; v_purse bigint; v_block boolean; v_works boolean;
 begin
-  -- WORK-BLOCKS (1071-work-blocks.sql; 12-targets 9.3) and HALL-WORKS-PLAN (1100-hall-works-plan.sql; 9.5): THE ONE OFFER the coach card
+  -- WORK-BLOCKS (1071-work-blocks.sql; 12-targets 9.3) and HALL-WORKS-PLAN (1102-hall-works-plan.sql; 9.5): THE ONE OFFER the coach card
   -- reads. First the block rule's (hr_time_standing.offer_kind) while the account has not answered it; once it is answered, the hall's
   -- works (`works`, one choice: "Save for the next work") while unanswered, a work is left to build and the hall is whole. Either shows
   -- only while the purse holds offer_days of the company's pay: offer_days x the free hunting day (hr_hunt_limit stamina_free_min) x
@@ -271,7 +271,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; s public.hr_time_standing%rowtype; h record; v_n int := 0;
   v_kind text; v_choices int[];
 begin
-  -- WORK-BLOCKS (1071-work-blocks.sql) and HALL-WORKS-PLAN (1100-hall-works-plan.sql): THE ACCOUNT'S ONE ANSWER to the card p_kind names
+  -- WORK-BLOCKS (1071-work-blocks.sql) and HALL-WORKS-PLAN (1102-hall-works-plan.sql): THE ACCOUNT'S ONE ANSWER to the card p_kind names
   -- (null: the block rule's, 1071's card). The block rule's: [Up to 1 a day] [Up to 2 a day] set the offer kind's rule on every hero of
   -- the account; [Not now] (null or 0) sets nothing. The hall's works (`works`): [Save for the next work] (1) turns on the account's
   -- standing works rule, which is this answer's own row; [Not now] (0) leaves it off. Either way that card is never shown again.
@@ -329,7 +329,7 @@ create or replace function public.hr_hall_works_auto_buy(p_user uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_res_pm int; v_slot int; v_q jsonb; v_work int; v_price bigint; v_lv int; v_keep bigint; v_n int; v_t jsonb;
 begin
-  -- HALL-WORKS-PLAN (1100-hall-works-plan.sql): ONE ATTEMPT OF ONE ACCOUNT'S WORKS RULE (header §5). Read first without a lock; only a
+  -- HALL-WORKS-PLAN (1102-hall-works-plan.sql): ONE ATTEMPT OF ONE ACCOUNT'S WORKS RULE (header §5). Read first without a lock; only a
   -- due account is locked, by try-lock and SKIP LOCKED (never waited on), read again under the locks, and bought through the press's
   -- own purchase with the reserve as the purse's floor. Filed on the account's lowest hero.
   if exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user) then return jsonb_build_object('ok', false, 'why', 'walled'); end if;
@@ -381,7 +381,7 @@ create or replace function public.hr_hall_works_sweep(p_limit integer default 50
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c record; v jsonb; v_seen int := 0; v_bought int := 0; v_busy int := 0; v_err int := 0; v_msg text; v_res_pm int; v_count int;
 begin
-  -- HALL-WORKS-PLAN (1100-hall-works-plan.sql): THE WORKS RULE, EVERY 10 MINUTES (cron 'hr-hall-works'), the browser open or closed. One
+  -- HALL-WORKS-PLAN (1102-hall-works-plan.sql): THE WORKS RULE, EVERY 10 MINUTES (cron 'hr-hall-works'), the browser open or closed. One
   -- set-based read finds every account whose rule is on, a work is left and its purse holds the next work's price over the reserve (the
   -- prices the attempt reads again, under its locks); each gets one attempt in its own subtransaction (one fault never stops the rest).
   -- Past p_limit the order is a fresh permutation each run. p_user scopes the sweep to one account.
@@ -439,11 +439,11 @@ begin
 end $mig$;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_time_offer_answer', 'p_slot integer, p_up_to integer, p_idem uuid, p_kind text', 'authenticated',
-   'added 1071-work-blocks.sql (lane B1), its card named by p_kind 1100-hall-works-plan.sql (lane/sw4-works-plan): a SETTING - the account''s one answer to an offer card: the block rule''s (12-targets 9.3, a choice sets every hero''s rule) or the hall''s works (9.5, Save turns on the account''s works rule, which the plan''s sweep buys by); Not now sets none; offer_answered on a second; pre-EA Security list S-23 and S-43')
+   'added 1071-work-blocks.sql (lane B1), its card named by p_kind 1102-hall-works-plan.sql (lane/sw4-works-plan): a SETTING - the account''s one answer to an offer card: the block rule''s (12-targets 9.3, a choice sets every hero''s rule) or the hall''s works (9.5, Save turns on the account''s works rule, which the plan''s sweep buys by); Not now sets none; offer_answered on a second; pre-EA Security list S-23 and S-43')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 comment on table public.account_time_offers is
   '1071-work-blocks.sql: the account''s one answer to each offer card (12-targets 9.3), up_to 0 = Not now. For kind `works` '
-  '(1100-hall-works-plan.sql, 9.5) the row IS the account''s standing works rule: up_to 1 saves for the next work (hr_hall_works_sweep '
+  '(1102-hall-works-plan.sql, 9.5) the row IS the account''s standing works rule: up_to 1 saves for the next work (hr_hall_works_sweep '
   'buys it over the reserve). Written only by hr_time_offer_answer.';
 do $mig$ begin perform public.hr_cron_ensure('hr-hall-works', '4-54/10 * * * *', 'select public.hr_hall_works_sweep(500)'); end $mig$;
 
@@ -474,66 +474,66 @@ begin
   -- (a) THE SURFACE
   if to_regprocedure('public.hr_time_offer_answer(integer,integer,uuid)') is not null
      or exists (select 1 from public.hr_client_rpc_baseline b where b.proname = 'hr_time_offer_answer' and b.identity_args = 'p_slot integer, p_up_to integer, p_idem uuid') then
-    raise exception '1100 §7(a): the three-argument hr_time_offer_answer (or its baseline row) survived'; end if;
+    raise exception '1102 §7(a): the three-argument hr_time_offer_answer (or its baseline row) survived'; end if;
   foreach v_txt in array array['public.hr_time_offer_answer(integer,integer,uuid,text)', 'public.hr_hall_work_buy(integer,integer,bigint,uuid)'] loop
-    if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1100 §7(a): the signed-in client cannot call %', v_txt; end if;
+    if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1102 §7(a): the signed-in client cannot call %', v_txt; end if;
     foreach v_role in array array['anon', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_txt, 'execute') then
-        raise exception '1100 §7(a): % can execute %', v_role, v_txt; end if;
+        raise exception '1102 §7(a): % can execute %', v_role, v_txt; end if;
     end loop;
     if not exists (select 1 from public.hr_client_rpc_baseline b where b.grantee = 'authenticated' and b.proname = split_part(split_part(v_txt, '.', 2), '(', 1)
                     and b.identity_args = pg_get_function_identity_arguments(v_txt::regprocedure)) then
-      raise exception '1100 §7(a): % is not on the client baseline with its exact identity', v_txt; end if;
+      raise exception '1102 §7(a): % is not on the client baseline with its exact identity', v_txt; end if;
     if not (select p.prosecdef from pg_proc p where p.oid = v_txt::regprocedure)
        or not exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = v_txt::regprocedure and c like 'search_path=%') then
-      raise exception '1100 §7(a): % is not SECURITY DEFINER with a pinned search_path', v_txt; end if;
+      raise exception '1102 §7(a): % is not SECURITY DEFINER with a pinned search_path', v_txt; end if;
   end loop;
   foreach v_txt in array array['public.hr_hall_work_take(uuid,integer,integer,bigint,uuid,bigint,boolean)', 'public.hr_hall_works_auto_buy(uuid)',
                                'public.hr_hall_works_sweep(integer,uuid)', 'public.hr_time_offer_of(uuid)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_txt, 'execute') then
-        raise exception '1100 §7(a): % can execute %', v_role, v_txt; end if;
+        raise exception '1102 §7(a): % can execute %', v_role, v_txt; end if;
     end loop;
   end loop;
   if to_regclass('cron.job') is not null and not exists (select 1 from cron.job j where j.jobname = 'hr-hall-works' and j.command like '%hr_hall_works_sweep(%') then
-    raise exception '1100 §7(a): the cron hr-hall-works is not scheduled'; end if;
+    raise exception '1102 §7(a): the cron hr-hall-works is not scheduled'; end if;
   perform public.hr_assert_grant_hygiene(true);
   select * into s from public.hr_time_standing where id;
   select o.unlock_id into v_top from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
    where o.refusal is null and u.namespace = 'property' order by o.value desc limit 1;
   if s.id is null or v_top is null or (select count(*) from public.hr_hall_works) < 3 then
-    raise exception '1100 §7: no standing row, no sellable deed or too few works to probe with'; end if;
+    raise exception '1102 §7: no standing row, no sellable deed or too few works to probe with'; end if;
 
   begin
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1100 hall-works-plan probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1102 hall-works-plan probe') on conflict (user_id) do nothing;
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1100 §7: hr_create_character(0) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1102 §7: hr_create_character(0) refused: %', v; end if;
     v := public.hr_create_character(1);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1100 §7: hr_create_character(1) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1102 §7: hr_create_character(1) refused: %', v; end if;
 
     -- (b) ONE CARD AT A TIME
     update public.account_wallet set gold = 0 where user_id = c_u;
-    if public.hr_time_offer_of(c_u) is not null then raise exception '1100 §7(b): an empty purse is offered %', public.hr_time_offer_of(c_u); end if;
+    if public.hr_time_offer_of(c_u) is not null then raise exception '1102 §7(b): an empty purse is offered %', public.hr_time_offer_of(c_u); end if;
     update public.account_wallet set gold = 9000000000000000 where user_id = c_u;
-    if public.hr_time_offer_of(c_u)->>'kind' is distinct from s.offer_kind then raise exception '1100 §7(b): a full purse is offered %', public.hr_time_offer_of(c_u); end if;
+    if public.hr_time_offer_of(c_u)->>'kind' is distinct from s.offer_kind then raise exception '1102 §7(b): a full purse is offered %', public.hr_time_offer_of(c_u); end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 1, (k || '0001')::uuid, 'works');
     if v->>'error' is distinct from 'offer_closed' or exists (select 1 from public.account_time_offers where user_id = c_u) then
-      raise exception '1100 §7(b): a works answer before the block card answered %', v - 'envelope' - 'time_blocks'; end if;
+      raise exception '1102 §7(b): a works answer before the block card answered %', v - 'envelope' - 'time_blocks'; end if;
     v := public.hr_time_offer_answer(0, 1, (k || '0002')::uuid, 'rest');
-    if v->>'error' is distinct from 'bad_kind' then raise exception '1100 §7(b): a card no server offers answered %', v; end if;
+    if v->>'error' is distinct from 'bad_kind' then raise exception '1102 §7(b): a card no server offers answered %', v; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, s.offer_choices[1], (k || '0003')::uuid, null);
     if v->>'ok' is distinct from 'true' or v->>'kind' is distinct from s.offer_kind
        or (select count(*) from public.hero_time_rules r where r.user_id = c_u and r.kind = s.offer_kind) <> 2 then
-      raise exception '1100 §7(b): the block card answered with no kind named answered %', v - 'envelope' - 'time_blocks'; end if;
-    if public.hr_time_offer_of(c_u) is not null then raise exception '1100 §7(b): a hall short of whole is offered %', public.hr_time_offer_of(c_u); end if;
+      raise exception '1102 §7(b): the block card answered with no kind named answered %', v - 'envelope' - 'time_blocks'; end if;
+    if public.hr_time_offer_of(c_u) is not null then raise exception '1102 §7(b): a hall short of whole is offered %', public.hr_time_offer_of(c_u); end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 1, (k || '0004')::uuid, 'works');
-    if v->>'error' is distinct from 'offer_closed' then raise exception '1100 §7(b): a works answer before the hall is whole answered %', v - 'envelope' - 'time_blocks'; end if;
+    if v->>'error' is distinct from 'offer_closed' then raise exception '1102 §7(b): a works answer before the hall is whole answered %', v - 'envelope' - 'time_blocks'; end if;
     insert into public.player_progress (user_id, slot, kind, key, value, period_key)
     select c_u, 0, u.progress_kind, o.unlock_id, max(o.value), ''
       from public.hr_unlock_offers o join public.hr_unlocks u on u.unlock_id = o.unlock_id
@@ -542,22 +542,22 @@ begin
     on conflict (user_id, slot, kind, key, period_key) do update set value = greatest(player_progress.value, excluded.value);
     v_q := public.hr_time_offer_of(c_u);
     if v_q->>'kind' is distinct from 'works' or v_q->'choices' is distinct from '[1]'::jsonb or (v_q->>'threshold')::bigint < 1 then
-      raise exception '1100 §7(b): a whole hall is offered %', v_q; end if;
+      raise exception '1102 §7(b): a whole hall is offered %', v_q; end if;
     if (public.hr_state_of(c_u, 1) #>> '{time_blocks,offer,kind}') is distinct from 'works' then
-      raise exception '1100 §7(b): the envelope does not carry the works card'; end if;
+      raise exception '1102 §7(b): the envelope does not carry the works card'; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, s.offer_choices[1], (k || '0005')::uuid, s.offer_kind);
     if v->>'error' is distinct from 'offer_answered' or exists (select 1 from public.account_time_offers where user_id = c_u and kind = 'works') then
-      raise exception '1100 §7(b): a stale block-rule press answered % (and must leave the works card)', v - 'envelope' - 'time_blocks'; end if;
+      raise exception '1102 §7(b): a stale block-rule press answered % (and must leave the works card)', v - 'envelope' - 'time_blocks'; end if;
     v := public.hr_time_offer_answer(0, 2, (k || '0006')::uuid, 'works');
-    if v->>'error' is distinct from 'bad_intent' then raise exception '1100 §7(b): a works choice of 2 answered %', v; end if;
+    if v->>'error' is distinct from 'bad_intent' then raise exception '1102 §7(b): a works choice of 2 answered %', v; end if;
 
     -- (c) THE RULE OFF
     v := public.hr_hall_works_auto_buy(c_u);
-    if v->>'why' is distinct from 'no_rule' then raise exception '1100 §7(c): an attempt with no rule answered %', v; end if;
+    if v->>'why' is distinct from 'no_rule' then raise exception '1102 §7(c): an attempt with no rule answered %', v; end if;
     v := public.hr_hall_works_sweep(10, c_u);
     if (v->>'seen')::int <> 0 or exists (select 1 from public.account_hall_works where user_id = c_u) then
-      raise exception '1100 §7(c): the sweep with no rule answered % and bought', v; end if;
+      raise exception '1102 §7(c): the sweep with no rule answered % and bought', v; end if;
 
     -- (d) THE ANSWER
     delete from public.hr_rate_counters where user_id = c_u;
@@ -566,58 +566,58 @@ begin
        or (v #>> '{envelope,time_blocks,offer}') is not null or public.hr_time_offer_of(c_u) is not null
        or not exists (select 1 from public.account_time_offers where user_id = c_u and kind = 'works' and up_to = 1)
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.slot = 1 and l.intent = 'time_offer:works:1' and l.gold = 0) <> 1 then
-      raise exception '1100 §7(d): "Save for the next work" answered %', v - 'envelope' - 'time_blocks'; end if;
+      raise exception '1102 §7(d): "Save for the next work" answered %', v - 'envelope' - 'time_blocks'; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 0, (k || '0008')::uuid, 'works');
-    if v->>'error' is distinct from 'offer_answered' then raise exception '1100 §7(d): a second works answer answered %', v - 'envelope' - 'time_blocks'; end if;
+    if v->>'error' is distinct from 'offer_answered' then raise exception '1102 §7(d): a second works answer answered %', v - 'envelope' - 'time_blocks'; end if;
 
     -- (e) THE RULE ON, THE RESERVE
     v_q := public.hr_hall_work_quote(c_u);
     v_price := (v_q #>> '{next,price}')::bigint;
     v_lv := (v_q->>'level')::int;
     v_keep := ceil(s.reserve_hours_pm::numeric * public.hr_wage(v_lv) / 1000)::bigint;
-    if v_price is null or v_keep < 1 or (v_q #>> '{next,work}')::int <> 0 then raise exception '1100 §7(e): the quote reads %', v_q; end if;
+    if v_price is null or v_keep < 1 or (v_q #>> '{next,work}')::int <> 0 then raise exception '1102 §7(e): the quote reads %', v_q; end if;
     update public.account_wallet set gold = v_price + v_keep - 1 where user_id = c_u;
     v := public.hr_hall_works_auto_buy(c_u);
-    if v->>'why' is distinct from 'rule_reserve' or (v->>'reserve')::bigint <> v_keep then raise exception '1100 §7(e): one gold under the reserve answered %', v; end if;
+    if v->>'why' is distinct from 'rule_reserve' or (v->>'reserve')::bigint <> v_keep then raise exception '1102 §7(e): one gold under the reserve answered %', v; end if;
     v := public.hr_hall_works_sweep(10, c_u);
     if (v->>'seen')::int <> 0 or exists (select 1 from public.account_hall_works where user_id = c_u) or public.hr_purse_of(c_u) <> v_price + v_keep - 1 then
-      raise exception '1100 §7(e): the sweep one gold under the reserve answered % and moved something', v; end if;
+      raise exception '1102 §7(e): the sweep one gold under the reserve answered % and moved something', v; end if;
     update public.account_wallet set gold = v_price + v_keep where user_id = c_u;
     select version into v_ver from public.player_state where user_id = c_u and slot = 0;
     v := public.hr_hall_works_sweep(10, c_u);
     if (v->>'bought')::int <> 1 or (v->>'seen')::int <> 1 or public.hr_purse_of(c_u) <> v_keep
        or (select count(*) from public.account_hall_works w where w.user_id = c_u and w.ordinal = 0 and w.price = v_price and w.slot = 0) <> 1
        or (select version from public.player_state where user_id = c_u and slot = 0) <> v_ver + 1 then
-      raise exception '1100 §7(e): the sweep at exactly price + reserve answered %, purse %', v, public.hr_purse_of(c_u); end if;
+      raise exception '1102 §7(e): the sweep at exactly price + reserve answered %, purse %', v, public.hr_purse_of(c_u); end if;
     if (select count(*) from public.player_ledger l where l.user_id = c_u and l.slot = 0 and l.kind = 'shop' and l.intent = 'hall_work:0:' || v_price
           and l.gold = -v_price and l.purse = v_keep and l.gold_kind = 'house' and l.meta->>'reason' = 'hall_work' and l.meta->>'auto' = 'true') <> 1
        or not exists (select 1 from public.player_intents i where i.user_id = c_u and i.intent_id = md5('hall_work_auto:' || c_u::text || ':0')::uuid) then
-      raise exception '1100 §7(e): the plan''s buy is not the press''s journal row and key'; end if;
+      raise exception '1102 §7(e): the plan''s buy is not the press''s journal row and key'; end if;
     if (public.hr_state_of(c_u, 1) #>> '{hall_works,last,work}')::int is distinct from 0
        or (public.hr_state_of(c_u, 0) #>> '{hall_works,last,at}')::timestamptz is distinct from now() then
-      raise exception '1100 §7(e): the return card''s `last` is not stamped: %', public.hr_state_of(c_u, 1)->'hall_works'; end if;
+      raise exception '1102 §7(e): the return card''s `last` is not stamped: %', public.hr_state_of(c_u, 1)->'hall_works'; end if;
     v := public.hr_hall_works_sweep(10, c_u);
     if (v->>'seen')::int <> 0 or (select count(*) from public.account_hall_works where user_id = c_u) <> 1 then
-      raise exception '1100 §7(e): the next run at the reserve answered %', v; end if;
+      raise exception '1102 §7(e): the next run at the reserve answered %', v; end if;
 
     -- (f) THE PRESS, THROUGH THE SAME PURCHASE
     update public.account_wallet set gold = 9000000000000000 where user_id = c_u;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_hall_work_buy(0, 0, v_price, (k || '0009')::uuid);
-    if v->>'error' is distinct from 'work_out_of_order' or not (v ? 'state') then raise exception '1100 §7(f): the bought work pressed answered %', v - 'state'; end if;
+    if v->>'error' is distinct from 'work_out_of_order' or not (v ? 'state') then raise exception '1102 §7(f): the bought work pressed answered %', v - 'state'; end if;
     v_price := (public.hr_hall_work_quote(c_u) #>> '{next,price}')::bigint;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_hall_work_buy(0, 1, v_price + 1, (k || '000a')::uuid);
     if v->>'error' is distinct from 'quote_changed' or (v #>> '{detail,price}')::bigint <> v_price or not (v ? 'state') then
-      raise exception '1100 §7(f): a forged price answered %', v - 'state'; end if;
+      raise exception '1102 §7(f): a forged price answered %', v - 'state'; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_hall_work_buy(0, 1, v_price, (k || '000b')::uuid);
     if v->>'ok' <> 'true' or (v #>> '{charged,gold}')::bigint <> v_price or (v #>> '{hall_works,owned}')::int <> 2
        or public.hr_purse_of(c_u) <> 9000000000000000 - v_price
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'hall_work:1:' || v_price and l.gold_kind = 'house'
              and l.gold = -v_price and not (l.meta ? 'auto')) <> 1 then
-      raise exception '1100 §7(f): the press answered %', v - 'state'; end if;
+      raise exception '1102 §7(f): the press answered %', v - 'state'; end if;
 
     -- (g) THE TOP HERO prices the next work and the reserve
     update public.player_state set level_xp = public.hr_char_xp_for_level(public.hr_faction_top_level(c_u) + 40) where user_id = c_u and slot = 1;
@@ -626,16 +626,16 @@ begin
     v_price := (v_q #>> '{next,price}')::bigint;
     v_keep := ceil(s.reserve_hours_pm::numeric * public.hr_wage(v_lv) / 1000)::bigint;
     if (v_q->>'level')::int <> v_lv or v_price is distinct from public.hr_hall_work_price(2, v_lv) then
-      raise exception '1100 §7(g): the raised hero''s quote reads %', v_q; end if;
+      raise exception '1102 §7(g): the raised hero''s quote reads %', v_q; end if;
     update public.account_wallet set gold = v_price + v_keep - 1 where user_id = c_u;
     v := public.hr_hall_works_auto_buy(c_u);
     if v->>'why' is distinct from 'rule_reserve' or (v->>'reserve')::bigint <> v_keep then
-      raise exception '1100 §7(g): one gold under the top hero''s reserve answered %', v; end if;
+      raise exception '1102 §7(g): one gold under the top hero''s reserve answered %', v; end if;
     update public.account_wallet set gold = v_price + v_keep where user_id = c_u;
     v := public.hr_hall_works_auto_buy(c_u);
     if v->>'ok' <> 'true' or (v->>'work')::int <> 2 or public.hr_purse_of(c_u) <> v_keep then
-      raise exception '1100 §7(g): exactly the top hero''s price and reserve answered %', v; end if;
-    raise exception using errcode = 'HRW00', message = '1100 §7: probe rolled back';
+      raise exception '1102 §7(g): exactly the top hero''s price and reserve answered %', v; end if;
+    raise exception using errcode = 'HRW00', message = '1102 §7: probe rolled back';
   exception when sqlstate 'HRW00' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
@@ -643,5 +643,5 @@ begin
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.player_state where user_id = c_u)
      or exists (select 1 from public.account_hall_works where user_id = c_u) or exists (select 1 from public.account_time_offers where user_id = c_u)
      or exists (select 1 from public.player_ledger where user_id = c_u) then
-    raise exception '1100 §7: LEAKED a probe row'; end if;
+    raise exception '1102 §7: LEAKED a probe row'; end if;
 end $chk$;

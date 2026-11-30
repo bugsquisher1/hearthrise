@@ -64,7 +64,7 @@
 // now, and the Sewer's crossing is a kerbed walkway with no water under it (no case).
 //
 // A REGION-MASK SET (src/data/world/atlas-sets.js MASK_SETS, the dyes' masks) is never drawn: it is held to
-// validateMask (only exact region keys, binary alpha, <sprite>_mask names) instead of the scale budget and
+// validateMask (only exact region keys, binary alpha, <sprite>_mask or <sprite>_weapon names) instead of the scale budget and
 // palette, its manifest says palette MASK_PALETTE, and every mask names a sprite of the set it masks with the
 // same frame, anchor, clips and facings ([mask]). It counts as loaded only while that set is (style 1).
 // THE HERO SETS (src/data/world/atlas-sets.js HERO_SETS: `heroes`, and `factionwear` since `heroes` is full): every worn outfit's
@@ -105,7 +105,7 @@ import { restyle, restyleProblems, LINE } from '../tools/world-art/restyle.mjs';
 import { style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/world-art/style1.mjs';
 import { readSidecars, listSets, setGrid, framesOf } from '../tools/world-art/build.mjs';
 /* every set the renderer can load, on any art grid (the sandbox's hd64 set loads on its first entry) */
-import { LOADED_SETS as ATLAS_SETS, MASK_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
+import { LOADED_SETS as ATLAS_SETS, MASK_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
 import { WORLD_MAPS } from '../src/data/world/maps/index.js';
 import { ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../src/data/world/house-layouts.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
@@ -145,7 +145,7 @@ function style1Input(root = ROOT, over = {}) {
   const sidecars = {};
   for (const set of listSets(root)) sidecars[set] = readSidecars(root, set);
   return {
-    atlasSets, artSets: listSets(root), builtSets: built, sidecars, code: over.code || codeRefs(root), maskSets: over.maskSets || MASK_SETS,
+    atlasSets, artSets: listSets(root), builtSets: built, sidecars, code: over.code || codeRefs(root), maskSets: over.maskSets || KEY_SETS,
     scripts: existsSync(join(root, 'tools/world-art')) ? readdirSync(join(root, 'tools/world-art')).map((f) => 'tools/world-art/' + f) : [],
     refs: reachableRefs({ maps: over.maps || WORLD_MAPS, layouts: ROOM_LAYOUTS, trophySprites: TROPHY_MOUNT_SPRITES, peerLooks: Object.values(OUTFITS),
       crier: 'npc_crier', outfits: Object.values(OUTFITS), huntIndex: HUNT_INDEX, grounds: HUNT_GROUNDS, artAlias: HUNT_ART_ALIAS }),
@@ -367,17 +367,17 @@ function heroSetLinks(atlases, outfits = Object.values(OUTFITS), heroSets = HERO
 }
 
 /** [mask]: every sprite of a mask set names a sprite of the set it masks, in the same layout. Strings. */
-function maskLinks(atlases, maskSets = MASK_SETS) {
+function maskLinks(atlases, maskSets = KEY_SETS) {
   const out = [];
   for (const { manifest: m } of atlases) {
     const base = maskSets[m.set];
     if (!base) continue;
     const b = (atlases.find((a) => a.manifest.set === base) || {}).manifest;
     for (const [id, sp] of Object.entries(m.sprites)) {
-      const of = b && b.sprites[id.replace(/_mask$/, '')];
+      const of = b && b.sprites[id.replace(/_(mask|weapon)$/, '')];
       if (!of) { out.push(`mask: ${m.set}/${id} masks no sprite of set ${base}`); continue; }
       const shape = (x) => JSON.stringify([x.frame, x.anchor, Object.entries(x.anims).map(([n, a]) => [n, Object.entries(a.dirs).map(([d, l]) => [d, l.length])])]);
-      if (shape(sp) !== shape(of)) out.push(`mask: ${m.set}/${id} is not laid out like ${base}/${id.replace(/_mask$/, '')} (frame, anchor, clips or facings differ)`);
+      if (shape(sp) !== shape(of)) out.push(`mask: ${m.set}/${id} is not laid out like ${base}/${id.replace(/_(mask|weapon)$/, '')} (frame, anchor, clips or facings differ)`);
     }
   }
   return out;
@@ -386,7 +386,7 @@ function maskLinks(atlases, maskSets = MASK_SETS) {
 /** [kit]: the region kits against the shipped maps and the loaded sets (tools/world-art/region-kit.mjs). `over` swaps kits or maps. */
 function kitInput(atlases, over = {}) {
   const sprites = {};
-  for (const { manifest: m } of atlases) if (!MASK_SETS[m.set]) for (const [id, s] of Object.entries(m.sprites)) sprites[id] = { set: m.set, class: s.class };
+  for (const { manifest: m } of atlases) if (!KEY_SETS[m.set]) for (const [id, s] of Object.entries(m.sprites)) sprites[id] = { set: m.set, class: s.class };
   const groundSource = (tid) => {
     const a = atlases.find((x) => x.manifest.terrain[tid]);
     const f = a && join(ROOT, ART_DIR, a.manifest.set, tid + '.json');
@@ -450,7 +450,7 @@ function guard() {
   const seen = {};
   for (const { file, manifest: m, atlas } of atlases) {
     if (m.version !== MANIFEST_VERSION) fails.push(`${file}: manifest version ${m.version}, expected ${MANIFEST_VERSION}`);
-    const mask = !!MASK_SETS[m.set];
+    const mask = !!KEY_SETS[m.set];
     const wantPalette = mask ? MASK_PALETTE : PALETTE_ID;
     if (m.palette !== wantPalette) fails.push(`${file}: locked to palette ${m.palette}, ${mask ? 'a mask set is ' : 'the world palette is '}${wantPalette}`);
     if (atlas.width !== m.size[0] || atlas.height !== m.size[1]) fails.push(`${file}: size ${m.size} but the PNG is ${atlas.width}x${atlas.height}`);
@@ -562,7 +562,7 @@ function growTo(sp, target) {
 
 function selftest(atlases) {
   const find = (cls, only) => {
-    for (const { manifest: m, atlas } of atlases) if (!MASK_SETS[m.set]) for (const [id, s] of Object.entries(m.sprites)) if (s.class === cls && (!only || id === only)) return spriteFromAtlas(m, atlas, id);
+    for (const { manifest: m, atlas } of atlases) if (!KEY_SETS[m.set]) for (const [id, s] of Object.entries(m.sprites)) if (s.class === cls && (!only || id === only)) return spriteFromAtlas(m, atlas, id);
     return null;
   };
   const chest = find('box'), hero = find('character'), fx = find('vfx'), vermin = find('vermin', 'slime') || find('vermin');
@@ -701,7 +701,7 @@ function selftest(atlases) {
   const PRO_MUTANTS = 8, PRO_CONTROLS = 2;   // 7 planted above and the build's own refusal below; 2 controls
 
   // REGION MASKS: the shipped masks are clean; each planted mask defect is named by its own rule.
-  const maskAtlas = atlases.find((a) => MASK_SETS[a.manifest.set]);
+  const maskAtlas = atlases.find((a) => KEY_SETS[a.manifest.set]);
   if (!maskAtlas) { console.error('world-assets --selftest: harness — needs a shipped mask set (src/data/world/atlas-sets.js MASK_SETS)'); process.exit(2); }
   const mm = maskAtlas.manifest, mId = Object.keys(mm.sprites)[0];
   const cleanMask = spriteFromAtlas(mm, maskAtlas.atlas, mId);
@@ -831,7 +831,7 @@ function selftest(atlases) {
     if (refused === bad.length && !restyleProblems({ map: { [E[3]]: E[2] }, clamp: { stone: [1, 2] }, outline: { seams: 'ns' } }).length) console.log(`  ✓ ${bad.length} unreadable restyles refused (the line moved, an inverted clamp, an unknown op); a sound one read`);
     else { escaped++; console.log(`  ✗ restyle specs: ${refused} of ${bad.length} refused`); }
     let shippedN = 0, kept = 0, dropped = 0;
-    for (const set of listSets(ROOT).filter((x) => !MASK_SETS[x])) {
+    for (const set of listSets(ROOT).filter((x) => !KEY_SETS[x])) {
       const a = atlases.find((x) => x.manifest.set === set);
       for (const sc of readSidecars(ROOT, set).filter((x) => x.restyle && a && a.manifest.sprites[x.id])) {
         shippedN++;
@@ -871,13 +871,13 @@ function selftest(atlases) {
     edited.data[firstOpaque(edited)] ^= 1;
     writeFileSync(png, encodePNG(edited));
     /* [regrade] through the BUILD, not just the rule: a palette-drawn terrain of another set re-declared as a grading class */
-    const natives = listSets(tmp).filter((x) => x !== set && !MASK_SETS[x]).flatMap((x) => readSidecars(tmp, x).filter((sc) => sc.class === 'terrain' && sc.material === 'native' && !REGRADE_KEPT.includes(sc.id)));
+    const natives = listSets(tmp).filter((x) => x !== set && !KEY_SETS[x]).flatMap((x) => readSidecars(tmp, x).filter((sc) => sc.class === 'terrain' && sc.material === 'native' && !REGRADE_KEPT.includes(sc.id)));
     const victim = natives.find((sc) => paletteLocked(decodePNG(readFileSync(join(tmp, sc.file.replace(/[^/]+$/, sc.source))))));
     if (!victim) { console.error('world-assets --selftest: harness — needs a shipped native terrain drawn on the palette'); process.exit(2); }
     const { file: vFile, ...vSc } = victim;
     writeFileSync(join(tmp, vFile), JSON.stringify({ ...vSc, material: 'terrain' }, null, 2) + '\n');
     /* [restyle] through the BUILD: a shipped restyle rewritten to move the line (the shadow ramp) */
-    const styled = listSets(tmp).filter((x) => !MASK_SETS[x]).flatMap((x) => readSidecars(tmp, x)).find((sc) => sc.restyle);
+    const styled = listSets(tmp).filter((x) => !KEY_SETS[x]).flatMap((x) => readSidecars(tmp, x)).find((sc) => sc.restyle);
     if (!styled) { console.error('world-assets --selftest: harness — needs a shipped sidecar with a restyle'); process.exit(2); }
     { const { file: sFile, ...sSc } = styled; writeFileSync(join(tmp, sFile), JSON.stringify({ ...sSc, restyle: { step: { shadow: 1 } } }, null, 2) + '\n'); }
     const clean = checkAll(tmp);

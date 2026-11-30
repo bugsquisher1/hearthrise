@@ -158,7 +158,7 @@ export async function artFacts(root = ROOT) {
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),
     supply: png(art.SUPPLY_DIR, BASIC_SUPPLIES.map((b) => b.id).concat(art.SUPPLY_ART_AHEAD)),
     ability: png(art.ABILITY_DIR, art.ABILITY_ART),
-    atlas: sets.LOADED_SETS.concat(Object.keys(sets.MASK_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest]),
+    atlas: sets.LOADED_SETS.concat(Object.keys(sets.KEY_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest]),
   };
 }
 

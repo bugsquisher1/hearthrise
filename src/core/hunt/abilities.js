@@ -285,7 +285,7 @@ function suppliesFor(h, row, action, ammo) {
       /* (The store is asked only once the carried line is empty; a rune is never bought as a shot: shotLine.) */
       const shot = isRune(itemRow(h, ammo)) ? null : shopShotFor(h.hs, ammo);
       if (!shot) return { why: 'no_ammo' };
-      /* each store shot priced as it will be paid: a carried use free, a buy its price (action-rules.js THE SHEAF) */
+      /* (each priced as it will be paid: a carried use free, action-rules.js THE SHEAF) */
       for (const price of usePrices(h.hs, shot.id, row.ammo - own)) lines.push({ id: shot.id, source: 'store', price });
     }
   }

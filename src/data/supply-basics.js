@@ -64,14 +64,11 @@ export const BASIC_EFFECT_SHARE = 0.75;
    the store's list), so buying basics and selling crafted never prints gold, and a crafted charge still wins on strength. */
 export const BASIC_AMMO_PREMIUM = 0.5;
 
-/* LEVER (econ.charge-sheaf; game designer 2026-11-30, search 1 to 3): ONE whole-gold buy of a store CHARGE row (an arrow, a bolt, a rune:
-   kind 'ammo') gives this many shots or casts at the row's price. Every charge already sits on its whole-gold floor (an arrow 1, a scored
-   rune 2), so no price dial can halve it: a lone bow's arrows were 0.31 to 0.32 of its pay (CONFLICTS 2026-11-29 lane/lone-ranged). The
-   uses not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the
-   next buy; none outlives its hunt and none can be sold. A meal or a drink is sold one a use (`sheaf` 1). The server's copy is
-   hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
+/* LEVER (econ.charge-sheaf; designer 2026-11-30, search 1 to 3): one buy of a store charge (arrow, bolt, rune) gives this many shots or
+   casts at its price; a charge sits on its whole-gold floor, so no price dial halves it. The rest ride the hunt (action-rules.js THE SHEAF)
+   and none can be sold. Server copy: hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
 export const CHARGE_SHEAF = 2;
-/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink (the server's hr_hunt_basic_supplies.sheaf). */
+/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
 export function sheafOf(b) {
   return b && b.kind === 'ammo' ? CHARGE_SHEAF : 1;
 }

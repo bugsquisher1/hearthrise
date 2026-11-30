@@ -788,6 +788,11 @@
         "bytes": 3777671,
         "on": "2026-11-30",
         "why": "lane/lone-ranged: the close alone, src/data/monster-roles.js CLOSE.slipsAlone and src/core/hunt/monster-roles.js closeHolds (a Ranger hunting alone slips a pinning brute), read by roles.js rangedPos in every settle"
+      },
+      {
+        "bytes": 3780964,
+        "on": "2026-11-30",
+        "why": "lane/charge-sheaf: THE SHEAF (econ.charge-sheaf, designer 2026-11-30): action-rules.js carriedOf/usePrices/carryTable and the carry through buyFromShop, resolveLine and storeLine; supply-basics.js CHARGE_SHEAF and sheafOf; abilities.js prices a cast's shots through the carry; hunt-settle.js reads and accrue-hunt.js proposes the carry (1096-charge-sheaf.sql). Comments trimmed from +5,478 B"
       }
     ]
   }

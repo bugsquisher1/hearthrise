@@ -142,7 +142,7 @@ const MUTANTS = [
   { name: 'a buy gives one shot (no sheaf)', want: /^CS-(RULE|HUNT) /, file: 'src/core/action-rules.js',
     from: '    setCarried(hs, id, sheafLeft(b));\n', to: '    setCarried(hs, id, 0);\n' },
   { name: 'the engine reads every row as one a use', want: /^CS-(RULE|HUNT) /, file: 'src/core/action-rules.js',
-    from: '      sheaf: Math.min(SHEAF_MAX, Math.max(1, int(b.sheaf, 1))) };', to: '      sheaf: 1 };' },
+    from: '      sheaf: Math.max(1, int(b.sheaf, 1)) };', to: '      sheaf: 1 };' },
   { name: 'a carried shot needs gold like a buy', want: /^CS-RULE /, file: 'src/core/action-rules.js',
     from: "  if (carriedOf(hs, shot.id) > 0) return { id: shot.id, source: 'store', price: 0 };\n", to: '' },
   { name: 'the engine starts each window holding nothing (the server\'s carry ignored)', want: /^CS-HUNT /, file: 'src/core/action-rules.js',

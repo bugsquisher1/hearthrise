@@ -399,7 +399,7 @@ export function huntSessionFromRead(h, instanceId) {
     /* THE STORE (hr_hunt_basic_supplies) — catalogue rows; newHuntSession keeps
        well-formed ones. The hero's bar slots choose the row a use buys. */
     basics: (h.basics && typeof h.basics === 'object') ? h.basics : {},
-    /* THE SHEAF's uses in hand (1096-charge-sheaf.sql: hunt_session_tally.carry); absent from a database before that file, none */
+    /* THE SHEAF's uses in hand (1096-charge-sheaf.sql); none before it */
     carry: (h.carry && typeof h.carry === 'object') ? h.carry : {},
     /* THE HERO'S SUPPLY SETTING, gold floor and the loot sell-to-cover may sell. */
     goldFloor: num(h.gold_floor),

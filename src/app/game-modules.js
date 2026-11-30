@@ -110,7 +110,7 @@ export const GAME_MODULES = Object.freeze([
   'src/session/piece-sections.js', 'src/session/plan-share.js', 'src/session/preset-intents.js',
   'src/session/preset-read.js', 'src/session/quoted-ask.js', 'src/session/read-gate.js',
   'src/session/recruit-intents.js', 'src/session/recruit-sections.js', 'src/session/report-sections.js',
-  'src/session/residue.js', 'src/session/storage-intents.js', 'src/session/talent-intents.js',
+  'src/session/residue.js', 'src/session/storage-intents.js', 'src/session/tab-bus.js', 'src/session/talent-intents.js',
   'src/session/talent-sections.js', 'src/session/tally-intents.js', 'src/session/tally-sections.js',
   'src/session/target-intents.js', 'src/session/time-intents.js', 'src/session/time-sections.js',
   'src/session/title-intents.js', 'src/session/tower-intents.js', 'src/session/tower-sections.js',

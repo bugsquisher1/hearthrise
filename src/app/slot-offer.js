@@ -39,19 +39,3 @@ export function playLineOf(stated, limit, rows) {
   const empty = (Array.isArray(rows) ? rows : []).filter((r) => r && !r.exists).length;
   return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });
 }
-
-/**
- * WHERE A RETURN LANDS (audit 2026-11-29 R-24: a player coming back next day landed on the Characters list and pressed Play again). A
- * reload reopens what this tab had open (`was`, AccountSession.lastOpen); a page opened fresh on a session the device still holds
- * (`resume`) with no such record opens every named hero in the roster and shows the first, as Play would. A typed sign-in, or no named
- * hero, stays on the list. Display routing only: the roster is the server's, and an open the server refuses lands on the list. Pure.
- * @param was     { slots, viewed } or null
- * @param resume  true when the page opened on a held session (boot.js startAccount)
- * @param rows    AccountSession.roster() rows
- */
-export function returnTo(was, resume, rows) {
-  if (was) return was;
-  if (!resume) return null;
-  const slots = (Array.isArray(rows) ? rows : []).filter((r) => r && r.exists && r.name && Number.isInteger(r.slot)).map((r) => r.slot);
-  return slots.length ? { slots, viewed: slots[0] } : null;
-}

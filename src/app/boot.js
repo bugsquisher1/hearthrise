@@ -256,13 +256,12 @@ function startApp(win) {
        window's link and quiet switch), never a second dynamic import(), whose own chunk split the sign-in stage's (SITE-10) */
     if (friendBack) G.arriveByLink(win, account);
     if (!resume) account.forgetOpen();
-    await showCharacters(null, resume ? account.lastOpen() : null, resume);
+    await showCharacters(null, resume ? account.lastOpen() : null);
   }
 
   /* `was`: what this tab had open before a reload ({ slots, viewed }): once the roster is read, those heroes reopen and
-     the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list.
-     `resume`: the page opened on a held session, so a return with no such record plays the roster's heroes (slot-offer.js returnTo, R-24). */
-  async function showCharacters(note, was, resume = false) {
+     the shown one is shown, with no list drawn; if the shown one does not load (the server no longer holds it), the list. */
+  async function showCharacters(note, was) {
     clear();
     obs.screen('characters');
     root.className = 'app is-auth';
@@ -279,8 +278,7 @@ function startApp(win) {
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
     /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
     if (roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
-    const back = G.returnTo(was, resume, roster);
-    if (back && await play(back.viewed, back.slots)) return;
+    if (was && await play(was.viewed, was.slots)) return;
     if (a !== account || a.closedGame) return;
     const open = new Set(a.characters().map((c) => c.slot));
     /* Each hero by name and Level (the server's); the whole row is the press. ONE HERO FIRST (Tyler RD-Q6 a): an empty slot shows only

@@ -149,16 +149,6 @@ async function pure(base) {
       const rows = await acct.roster();
       return M.SO.rowsShown(rows.map((r) => (unnamed && unnamed.includes(r.slot) ? Object.assign({}, r, { unnamed: true }) : r))).map((r) => r.slot);
     };
-    /* B-9t (audit 2026-11-29 R-24): a return on a held session with no tab record plays the roster's named heroes, the first shown; a
-       reload keeps its own record; a typed sign-in, or an account with no named hero, stays on the list */
-    {
-      const acct = accountOf(M, { heroes: { 0: 'Tester', 2: 'Wren' }, slots: [0, 1, 2, 3], purse: 0, goldV: 0, ladder: {} });
-      const rows = await acct.roster();
-      const back = M.SO.returnTo(null, true, rows), was = { slots: [2], viewed: 2 };
-      if (JSON.stringify(back) !== '{"slots":[0,2],"viewed":0}') fails.push('B-9t a return lands on ' + JSON.stringify(back) + ', want the heroes playing');
-      if (M.SO.returnTo(was, true, rows) !== was || M.SO.returnTo(null, false, rows) !== null) fails.push('B-9t a reload or a typed sign-in lands elsewhere');
-      if (M.SO.returnTo(null, true, rows.map((r) => Object.assign({}, r, { name: null }))) !== null) fails.push('B-9t an unnamed hero is played on a return');
-    }
     const one = await shown({ 0: 'Tester' });
     if (JSON.stringify(one) !== '[0]') fails.push('B-9r one hero lists slots ' + JSON.stringify(one) + ', want the hero alone');
     const none = await shown({});
@@ -197,8 +187,6 @@ const MUTANTS = [
   ['a tab tells its other tabs nothing (B-22)', 'src/session/account-session.js', '    this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });', '    void v;'],
   ['a tab behind reads nothing on the news (B-22)', 'src/session/account-session.js', '    set(() => { const news = behind(); if (news) this._nudged(news.slot); },', '    set(() => {},'],
   ['a tab not behind reads anyway (B-22)', 'src/session/tab-bus.js', '    if (mine !== null && mine < msg.v) return { slot: msg.slot };', '    if (mine !== null) return { slot: msg.slot };'],
-  /* a return plays the heroes (B-9t, audit 2026-11-29 R-24) */
-  ['a return lands on the list again (B-9t)', 'src/app/slot-offer.js', '  return slots.length ? { slots, viewed: slots[0] } : null;', '  return null;'],
   /* the closed notice's Check again: a failed read is not a no (B-7) */
   ['a failed read reads as a no (B-7)', 'src/session/account-session.js', "return ans.closed ? 'closed' : ans.ok ? 'in' : 'unanswered';", "return ans.ok ? 'in' : 'closed';"],
   /* the away stamp outlives the page (B-17) */

@@ -19,6 +19,9 @@
 // front (ROLE_ORDER), worked out at every Start; "Lead" on a seat pins that hero (hr_party_lead_set) and "Let the front lead" unpins it, in
 // town only, off until the server answers. The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
 // hunt for the party."
+// THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's "If one comes home" switch, the board's own
+// (../widgets/party-leave.js), so it is set in town before the Start; read-only on every other seat. A party
+// of one with invites out says who it is waiting for (audit 2026-11-29 R-27), from the server's `invited`.
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ROLES, roleForWeapon } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
@@ -35,13 +38,14 @@ import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.j
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
 import { runIntent } from '../intent-words.js';
+import { ruleHtml, ruleView, patchRule, ruleAct } from '../widgets/party-leave.js';
 
 /** The tab's skeleton (built once with the window). */
 export function rosterHtml() {
   return '<ul class="hw-ledger hw-seats"></ul>'
     + '<p class="hs-note hw-party-next"></p>'
     + '<p class="hs-note hw-party-lead" hidden></p><button type="button" class="hh-tool hw-lead-unpin" data-hs-act="lead-unpin" hidden>' + t('party.lead_unpin') + '</button>'
-    + '<p class="hs-note hw-party-class" hidden></p>'
+    + '<p class="hs-note hw-party-class" hidden></p>' + ruleHtml()
     + '<div class="hw-add hw-party-acts">'
     + '<button type="button" class="hw-primary is-on" data-hs-act="party-hunts" hidden>' + t('controls.pick_hunt') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="leave">Leave party</button>'
@@ -66,9 +70,14 @@ function seatWhere(m) {
   return stateWords(m) || (m.hunting ? 'Hunting' : 'In town');
 }
 
-/** What the party does next, from the server's party (the leader picks the ground; a member waits). */
-function nextStep(p, r) {
+const listed = (names) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]);
+
+/** What the party does next, from the server's party (the leader picks the ground; a member waits; invites out are waited for).
+    Exported for tests/party-ui.mjs. */
+export function nextStep(p, r) {
   if (r.anyHunting) return p.hunt ? 'The party is hunting in ' + huntName(p.hunt) + '.' : 'Party hunting';
+  const asked = Array.isArray(p.invited) && p.invited.length ? listed(p.invited) : null;
+  if (r.isLeader && asked) return r.members.length > 1 ? t('party.invited_more', { names: asked }) : t('party.invited_wait', { names: asked });
   if (r.isLeader) return r.members.length > 1 ? 'Leader: pick a hunt, then Enter with party'
     : 'Party of one: invite a player or pick a hunt';
   const lead = r.members.find((m) => m.seat === r.leaderSeat);
@@ -143,11 +152,13 @@ export function patchRoster(root, ctx, sc, p) {
   prop(root.querySelector('[data-hs-act="disband"]'), 'hidden', !r.isLeader);
   text(root.querySelector('[data-hs-act="disband"]'), disbandWord(sc));
   for (const b of root.querySelectorAll('.hw-party-acts button')) prop(b, 'disabled', sc.pending);
+  patchRule(root, ruleView(r), sc.pending);
 }
 
 /** The tab's controls. True when the action was the tab's. */
 export function actRoster(ctx, action, repaint, sc, el) {
   if (action === 'party-hunts') { ctx.show('hunts'); return true; }
+  if (ruleAct(ctx, ctx.character, sc, repaint, action, ruleView(rosterOf(ctx.character)))) return true;
   if (action === 'lead-pin' || action === 'lead-unpin') {
     const slot = action === 'lead-pin' && el ? Number(el.getAttribute('data-slot')) : null;
     if (action === 'lead-pin' && !Number.isInteger(slot)) return true;

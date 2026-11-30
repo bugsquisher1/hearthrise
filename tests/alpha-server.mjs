@@ -47,8 +47,8 @@
 //             members with their OWN bags, and the instance settles them; a kicked
 //             hunter is ended `left` at its leave and the instance settles on
 //             without it (Security reopen #2, 2026-10-29-party-security.sql); the
-//             leader, its "Leave if anyone leaves" box on by default, is NOT sent
-//             home: a kick sends nobody home (Coordinator ruling 2026-10-23).
+//             leader, its line All come home (the party's rule, 1093-party-rule.sql), is NOT
+//             sent home: a kick sends nobody home (Coordinator ruling 2026-10-23).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -319,12 +319,11 @@ const ARMS = {
        clock, its session gets leave_at; the next settle ends it `left` there, and the instance settles on with the
        leader alone, so the kicked member is in no later split. */
     await db.query('delete from public.hr_rate_counters');
-    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the leader keeps its box "Leave if anyone leaves the hunt
-       or dies" at the server's default (on), and the kicked member's end does not send it home. */
-    /* the box as the server reads it (1025-own-heroes-apart.sql): unsaid, on beside another account's hero */
-    if (await H.one(db, 'select public.hr_party_leave_together_of($1, 0, $2::uuid)', [a, pid]) !== true) p.push('CONTROL: the leader’s box is not on by default');
-    /* ...and TICKED (said on): unsaid, the box reads off the moment the kick leaves the leader alone, so a kick could never send it home
-       and the kicked-flag mutant had nothing to move (A-PARTY MISSED, next run 44863151394). A ticked box is on whoever is left. */
+    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the party's one rule is its leader's line (1093-party-rule.sql),
+       unsaid the rest hunt on; said All come home, the kicked member's end still does not send the leader home. */
+    if (await H.one(db, 'select public.hr_party_leave_together_of($1, 0, $2::uuid)', [a, pid]) !== false) p.push('CONTROL: the leader’s unsaid line does not read The rest hunt on');
+    /* ...so it is SAID (All come home): unsaid, a kick could never send anyone home and the kicked-flag mutant had nothing to move
+       (A-PARTY MISSED, next run 44863151394). */
     await db.query('update public.player_state set party_leave_together = true where user_id = $1 and slot = 0', [a]);
     const sb = await H.one(db, 'select id from public.hunt_sessions where instance_id = $1 and user_id = $2 and ended_at is null', [pid, b]);
     const seatB = await H.one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [pid, b]);

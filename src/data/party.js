@@ -48,15 +48,6 @@ export const PERSONAL_LOOT = Object.freeze({
    about 1e-6) never rounds away. tools/gen-flame-temper.mjs refuses one under 1e9 and writes it into the SQL twins */
 export const PITY_UNIT = 1000000000;
 
-/* LEAVE TOGETHER (Tyler 2026-10-22): every hero's own box, default on, kept per hero on the server
-   (player_state.party_leave_together). When any other member's party hunt ends, a ticked hero is paid up to
-   that moment and goes home too (party_member_left / party_member_died); the party stays together. The words
-   on the party panel's own row (src/shell/widgets/party-leave.js). */
-export const PARTY_COPY = Object.freeze({
-  leaveTogether: 'Leave if anyone leaves the hunt or dies',
-  leaveTogetherTip: 'Rewards so far are kept',
-});
-
 /** Every problem with the table, as strings. Empty = valid. */
 export function validate() {
   const out = [];

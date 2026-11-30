@@ -898,6 +898,18 @@
         "gzipBytes": 865651,
         "on": "2026-11-30",
         "why": "b-confirms: price confirms (Blessing, Bless all, Market buy), paused-Market words, floor warning"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 866305,
+        "on": "2026-11-30",
+        "why": "a29-party-rules: party rule switch, invited line, leave alerts"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 866396,
+        "on": "2026-11-30",
+        "why": "b-econ2: price rows and the kit text"
       }
     ]
   }

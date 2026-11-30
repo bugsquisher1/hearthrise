@@ -773,7 +773,7 @@ At day 180 the reference burns, as shares of what it mints: bought blocks 70.6%,
 
 **The band.** Every company that buys its hall, at 2 h, 6 h or the full day, burns **0.85 to 0.97** of what it mints by day 180, castle 0. The floor is gate 7's: under 0.85 gold piles up faster than the market can price it. The top leaves at least about a week of minting in the purse, enough to save for a market buy, and everything above the kit and fees is the company's own choice, so a company near the top is spending on what it wants and can stop. The reference company with no hall keeps gate 7's 0.85 to 0.90 unchanged.
 
-**The rule.** `tools/balance-program/redesign/sinks/hall-works.mjs` (moves to `src/data/hall-works.js` with SW-1): work n (from 0) costs 50 h x 1.25^n of the wage at the company's top hero's Level (`wagePrice`). Works open when the hall holds every deed and rung. A work is visible to everyone in town, gives no power, and is bought by a standing plan rule offered once (the same card pattern as the block rule in 9.3).
+**The rule.** `tools/balance-program/redesign/sinks/hall-works.mjs` (moves to `src/data/hall-works.js` with SW-1): work n (from 0) costs 40 h x 1.25^n (50 h until 9.5a) of the wage at the company's top hero's Level (`wagePrice`). Works open when the hall holds every deed and rung. A work is visible to everyone in town, gives no power, and is bought by a standing plan rule offered once (the same card pattern as the block rule in 9.3).
 
 **Why the works pass the purpose test.** Problem solved: a light company's gold has nothing to buy. Decision added: which work next, and whether to spend on a work or save for a market buy. Plugs into: the hall, the shared town (visitors see it), and later the castle. Priced at the top hero's Level, so a work is the same weeks of saving at Level 30 and Level 200. The 1.25 climb leaves a purse that is a share of what was spent, so 2 h and 6 h companies land near each other without a second dial.
 
@@ -793,6 +793,34 @@ The reference (full day, no hall) reads 85.5% and is untouched. Day 30: 6 h 90.4
 **Guard.** `tests/econ-levers.mjs` EL-SINK now also holds the full day with its hall, 6 h and 2 h inside 0.85 to 0.97 (`COMPANY_BAND`). Its new proof prices the works at four times their price and goes red. A lane that moves the works, a hall price, the wage or a block price re-reads the ledger in the same pass. When the castle or the market ships, the ledger is read again and the works' `firstPm` is the dial that owns this band.
 
 **Build lanes:** SW-1 to SW-3 in `11-build-audit.md` section 4.
+
+**SW-1 built (2026-11-30, designer, lane/sw1-works-glow).** The rule and its 20 rows live in `src/data/hall-works.js` (`HALL_WORKS`), and the ledger reads them there. A sample of 5 was written and reviewed first (Gate Arch, Lamp Row, Training Ring, Hall Well, Banner Poles: a structure, a light, a place heroes use, a yard piece and a flag, no two alike), then the list grew to 20 in one batch. Repetition audit: an early "Banner Hall" sat too close to Banner Poles and became the Long Wing. Every row changes a different part of the hall (gate, path, yard, roof, walls, a wing, a tower). Each row's `shows` is its sprite brief. The list ends at 20. Work 19 costs about 2,800 h of wage, which no company reaches in a year.
+
+### 9.5a The weapon glow (2026-11-30, designer; Tyler: "add a 'glow' to weapons that can be seen in game, that costs a lot of gold")
+
+**Ruled (Tyler, 2026-11-30, verbatim):** "top glows for Crowns, base glow for gold".
+
+**How it plays.** Your hero's weapon can glow. You buy the glow once for that hero and it shows on whatever weapon the hero holds, in the hunt and in town, so a new weapon never asks for it again. Two glows are bought with gold, in order: Ember, then Steel. Each costs a lot (150 and 300 hours of that hero's wage, a few weeks of a light company's saving). The brighter colors and effects are Crowns looks. A glow gives no power.
+
+**The shape, decided.**
+- **Per hero, carried across every weapon.** Per weapon would make a player buy the same choice again on every upgrade (a repeated decision, the first principle) and would punish upgrading. Per account would be one buy for four heroes and too small a sink.
+- **Gold tiers are colors in order.** `WEAPON_GLOW.gold`: Ember Glow 150 h, Steel Glow 300 h of the hero's own Level wage (`wagePrice(hoursPm, heroLevel)`). Owned colors stay owned. The hero picks one or none on the Character window, a choice saved once.
+- **The top tiers are Crowns only** (Tyler 2026-11-30): more colors and effects (a trail of sparks, a pulse on a crit), bound to the account, never sold for gold, listed in `10-premium.md` section 4 sink 2 and shown in gold at the guide price. They are not on the gold ledger.
+- **Purpose test.** Problem: a rich hero has no way to show it in the hunt, where players spend their time watching, and a light company's gold wants a second long goal beside the hall. Decision: which hero glows first, which color, a work or a glow next. Plugs into: the hunt view, the town, the return card and the Crowns book (the Crowns glows give rich players a reason to bid).
+
+**Measured on the ledger (MEASURED by `ledger.mjs`, kept in `sinks/ledger.txt`. Behavior ASSUMED: the plan buys the cheapest next look, work or glow, over its reserve).** With the works at 50 h the glow overshot (full day with hall 99.0%), so the works' `firstPm` moves **50 h to 40 h**. At day 180, works and glow together:
+
+| Company | Sinks over minted | Works, glows a hero |
+|---|---|---|
+| Full day, buys its hall | 96.4% | 8, 1 |
+| 6 h a hero | 95.1% | 11, 2 |
+| 2 h a hero | 94.3% | 6, 1 |
+| Reference, no hall (gate 7) | 85.5%, untouched | none |
+| Server mix (09 5.1) | 90.3% | |
+
+All in 0.85 to 0.97. The full-day company reads 96 to 99% at every price tried, because it buys whenever the purse clears its 20 h reserve, so that reading belongs to the reserve and not the price. If a later sink pushes it out, the plan reserve is the dial.
+
+**Build lanes:** GL-1 to GL-3 in `11-build-audit.md` section 4.
 
 ## 10. The no-kill end and stalls (2026-11-30, designer, lane/no-kills-ruling)
 

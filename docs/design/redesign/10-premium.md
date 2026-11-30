@@ -82,7 +82,7 @@ The lessons: people pay most for what they meet every session, and a currency go
 | # | Sink | How often | Pay-to-win |
 |---|---|---|---|
 | 1 | Premium time, 30 days. The cheapest hours in the game | Every month | Section 3 |
-| 2 | Hero and hall looks: outfits, work animations, hall fire colors, clan banners, a season's line with a few new each week | Every week | None |
+| 2 | Hero and hall looks: outfits, work animations, hall fire colors, clan banners, the top weapon glows and their effects (Tyler 2026-11-30: "top glows for Crowns, base glow for gold"; the gold glows are `12-targets` 9.5a), a season's line with a few new each week | Every week | None |
 | 3 | Mounts, with their own sprite and riding animation. Mount looks are among the best sellers in MMO shops (UNVERIFIED) | Each season | None |
 | 4 | A tool that never breaks, with its own look and work animation (`09` section 3.7) | One a hero and trade, new looks each season | None. It works like a crafted tool at the job's band |
 | 5 | A saved Talent build slot for one hero (`02` section 1b) | As a company takes on more grounds | Mild |

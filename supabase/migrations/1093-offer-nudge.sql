@@ -7,7 +7,7 @@
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1091-social-nudge.sql (the sender it rides) and
 --   1092-market-reserved.sql (the column it reads). It restates no body: one owner-only trigger function and two AFTER triggers.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
--- ON THE PRE-EA SECURITY LIST: docs/design/redesign/13-security-list.md S-39 (a push between two accounts of a trade).
+-- ON THE PRE-EA SECURITY LIST: docs/design/redesign/13-security-list.md S-40 (a push between two accounts of a trade).
 -- EDGE: none. The client half (src/shell/offer-watch.js, src/social/social-session.js onNudge, src/session/offer-intents.js) rides
 --   the same release, either order safe: before this apply a client with the watch reads offers when a hero opens and on every
 --   friend nudge (so it is never worse than today); after it a client without the watch hears a nudge it already answers.

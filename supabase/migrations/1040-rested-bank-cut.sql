@@ -84,7 +84,8 @@ begin
   -- After 1075-work-blocks-midnight.sql it finds 1075's restatement (1072's plus the work fold's call), which 1075's retry restates.
   -- After 1079-one-town-work-cut.sql it finds 1079's restatement (1075's without the bench tax), which 1079's retry restates.
   if v_md5 not in ('993d484e09f51bc31a96f3a24330af32', 'dd5c083803e9a54ebe8b7765ab5c2983', '4c9289bb76e2f7eec7d862bb8a7ac9e1',
-                   '4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5') then
+                   '4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5',
+                   '45fa8d1ad37b678eb042484122bbf5de') then   -- ...or 1094-bag-full-ends-hunt.sql's (1079's plus its fuse splice), which 1094's retry splices again
     raise exception 'PIN: hr_apply is neither the chain end this file was derived from nor its own image (md5 %): re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_accrue_read(uuid,integer)'::regprocedure;
   if v_md5 not in ('a9e71b5b4ddaa4ba2deb73d664e43cc2', '3daa5466fbab524f384e405065002502') then

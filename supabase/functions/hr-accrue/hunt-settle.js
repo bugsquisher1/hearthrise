@@ -747,6 +747,10 @@ function memberInput(m, inst, perks) {
     huntSession: { ...huntSessionFromRead(m.session, inst.id), kicked: m.kicked === true },
     skills: e.skills, levelXp: e.levelXp, xpFrac: e.xpFrac, hp: e.hp, gold: e.gold,
     equipment: e.equipment, inventory: e.inventory, buffs: e.buffs,
+    /* THE BAG'S CAP (1094-bag-full-ends-hunt.sql: hr_hunt_member_state's `state.bank_cap`, hr_state_of's own column), in kinds: the engine
+       lands no new kind past it and ends the hunt bag_full (src/core/member.js THE BAG'S ROOM). A read without it (a database before that
+       file, whose hr_apply lets a hunt's loot past the cap) is no cap. Never a client value. */
+    bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,
     deathsLifetimeBefore: e.deathsLifetimeBefore,
     hearthfindReady: e.hearthfindReady, perks,
     /* THE ACCOUNT BESTIARY's relic multipliers, from this member's OWN hr_state_of
@@ -763,8 +767,8 @@ function memberInput(m, inst, perks) {
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the party's hold seat (hr_hunt_instance_read `hold_seat`, the server's
        hunt_parties.hold_seat, set by the leader's hr_party_hold_set); null = the tanks take turns. */
     _hold: Number.isInteger(inst.hold_seat) ? inst.hold_seat : null,
-    /* LEAVE TOGETHER (Tyler 2026-10-22): this member's own "Leave if anyone leaves the hunt or dies" (hr_hunt_instance_read
-       `leave_together`, the server's player_state.party_leave_together). A read without it (an older server) is off. */
+    /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
+       one value a party). A read without it (an older server) is off. */
     _leaveTogether: m.leave_together === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP
        windows [[fromMs, toMs, pm], ...] over the span, already switched per account, summed and capped by the server; none, null. */

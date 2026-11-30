@@ -2,6 +2,15 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-11-29 · lane/a29-party-rules (audit R-03, R-27, the away-night coach handoff)
+1. *A per-seat rule read through one helper becomes a party rule by changing only the helper.* hr_party_leave_together_of had three readers (the engine's input, the cascade proof, the panel); making it return the open party's leader's line left all three byte for byte and the engine untouched, the stance's precedent (1056) for "the leader's line is the party's".
+2. *An anchor kept inside its own replacement double-splices on a second apply.* Two of my view splices ended with their anchor; the 1025/1059 loop (`v_n = 0 and strpos(repl)`) would have spliced again. Ask "is the replacement already there" first.
+3. *A later splice of a staged body re-pins every earlier staged file that pins it.* 1025 and 1059 pin hr_hunt_party_view; the second apply of the staged tail runs them over my image, so each takes 1089's md5 (the established "A RETRY AFTER ..." note).
+4. *The tool's "\\'" is a trap in heredoc edit scripts.* Twice a template literal lost its backslash and broke a test file; use the Edit tool for any line holding an escaped quote.
+5. *Comment-only edits in src/core pull 160+ tests into guards-for.* Worth it for accuracy here, but plan the run time.
+6. *A party rule must still prove a boss room.* The engine forces All come home in a room (combat-sim.js roomOf); the per-hero default had masked that the cascade proof never knew it. With the default off, boss-call-db and boss-hall-db read end_not_proven until the helper answered true while a room is open.
+7. *Handed:* the board's state column truncates "Left the hunt" beside the leader's Remove (art-director, CSS).
+
 ## 2026-11-29 · lane/a29-social (audit R-17: P-09, P-10, MM-6, C-12)
 1. *Time the bug before naming its cause.* "The request never arrives" was 28.8 s: the other screen read at its 30 s poll. A two-account probe with a timer (local-world, `waitFor` in 250 ms steps) told cause from symptom in one run.
 2. *A pushed "read yourself" beats a faster poll.* The inbox every client already holds (chat:inbox:<uid>) took one more event; triggers on the two friend tables cover every verb and the purge, spare the caller and a blocked pair, and send only to an online account. No state in the push, so nothing in it can disagree with the server.
@@ -5661,3 +5670,8 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *Find the fixed cost before reshaping a curve.* Level 5's played time barely moved with its table hours (0.37-0.47 h for 288-461 s): the Thicket's opening climb is a floor about 0.23 h. That bounds what any hours lever can do, so the guard holds the hand-off at its measured best and the rest went to the designer.
 5. *Comment bytes are edge bytes, again.* Moving the tools-only clock reader out of xp.js and tightening the lever note took the raise from 4,636 to 2,535 bytes.
 6. *Handoffs:* CONFLICTS 2026-11-29 (lane/early-pace: the Roost's healer-four coin flip, the Thicket opening's 2.25x).
+## 2026-11-29 · lane/fix-next-reds (run 46347200742's five reds on the set)
+1. *A mutant typed against a seeded number dies with the number.* market-wipe's bag plant (`where qty = 20`) matched only the start kit's food; b-econ2's 150 made it delete nothing. gen-town-works planted 30,000 under a cap priced in hours of wage. Plant against the shape (one row, cap + step), never a value another lane owns.
+2. *A second wall makes the first wall's mutant equivalent.* R-04 (ring only a card on screen) also covers the offer case, so FO-5's offerOwnsCoach plant rang nothing. Probe each wall alone and both before re-aiming; the plant takes down every wall the named defect needs.
+3. *Anchor a patch on the narrowest stable seam.* R13's whole-import anchor broke twice on an added binding; ` } from '../data/core-model.js';` survives any binding.
+4. *Name the real cause, not the suspect.* The brief's market suspect (1092-market-reserved) and FO-5's (a rename) were both wrong; a probe of the DB rows and of each layer found them in minutes.

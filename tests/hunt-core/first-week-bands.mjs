@@ -123,7 +123,8 @@ cases['above-your-level-words'] = (R) => {
   const inFit = play(groundOf(fits.hunt), 'tank', L), inAbove = play(above.id, 'tank', L);
   if (!(inAbove.levelXpPerH > inFit.levelXpPerH)) return 'more XP: ' + inAbove.levelXpPerH + ' Level XP/h above the level, ' + inFit.levelXpPerH + ' on the ground that fits';
   if (!(inAbove.dmgPerMonsterSwing > inFit.dmgPerMonsterSwing)) return 'stronger: ' + inAbove.dmgPerMonsterSwing + ' a monster swing above the level, ' + inFit.dmgPerMonsterSwing + ' on the ground that fits';
-  if (!(inAbove.storePerH > 1000 && inAbove.storePerH > inFit.storePerH * 3)) return 'more on supplies: ' + inAbove.storePerH + ' g/h on the store above the level, ' + inFit.storePerH + ' on the ground that fits';
+  /* 500 g an hour (lane/b-econ2: meals about 0.6x put the Glade's bill at about 870; a store heal at 1 g reads about 110) */
+  if (!(inAbove.storePerH > 500 && inAbove.storePerH > inFit.storePerH * 3)) return 'more on supplies: ' + inAbove.storePerH + ' g/h on the store above the level, ' + inFit.storePerH + ' on the ground that fits';
   const dies = play(above.id, 'sword', 2, STARTER);
   if (!dies.deaths) return 'or to die: a Level 2 sword in the practice set lived an hour in the Glade';
   return null;

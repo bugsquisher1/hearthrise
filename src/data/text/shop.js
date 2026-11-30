@@ -25,6 +25,12 @@ export const SHOP_TEXT = Object.freeze({
   /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */
+  bless_confirm_label: 'Confirm the Blessing',
+  bless_for: 'Bless for {price}',
+  market_buy_confirm: 'Confirm: {count} for {price}',
+  market_buy_ask: 'Buy {count} {name} for {price}?',
+  market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
+  market_paused_line: 'Trading paused for security review, listings safe',
   bless_ask: 'Buy {name} for {price}? · Used up on death',
   bless_all_ask: 'Bless all? Next costs {price} · Each priced when bought · Used up on death',
   market_closed_head: 'Trading paused',

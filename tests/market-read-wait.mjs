@@ -5,7 +5,7 @@
 //   node tests/market-read-wait.mjs           the arms, on the real src/shell/windows/market/state.js
 //   node tests/market-read-wait.mjs --mutate  every planted defect must turn an arm red
 //
-// ci-step: unit | A refused market read waits instead of asking again on every repaint
+// ci-step: client-guards | A refused market read waits instead of asking again on every repaint
 // ci-run: node tests/market-read-wait.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
 //

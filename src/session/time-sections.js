@@ -6,6 +6,7 @@
 //   time_blocks.work   { available, why, block_ms, price, n, bought, per_day, cap_ms, used_ms, left_ms, room_ms, auto }
 //   time_blocks.<kind>.auto  { up_to, max_price, bought } or null: the hero's standing "buy up to N a day" rule (null = off, the default)
 //   time_blocks.offer  { kind, choices, threshold, purse } or null: the coach card's offer of the rule (12-targets 9.3), once per account
+//                      a kind; `works` is the hall's works rule (9.5), its one choice 1 = "Save for the next work"
 // Display only: every envelope replaces these, every press re-reads, and the server decides every purchase.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -15,6 +16,8 @@ const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : 
 
 const WORK_WHY = Object.freeze(['block_limit', 'day_ending']);
 const KINDS = Object.freeze(['hunt', 'work']);
+/* the kinds the one offer may name: a block kind, or `works`, the hall's works rule (12-targets 9.5; its server half is HANDOFFS SW-3) */
+const OFFER_KINDS = Object.freeze([...KINDS, 'works']);
 
 /** `time_blocks.work`: the next bought block of town work as the server prices it, or null (control off). */
 export function workBlockOf(cs) {
@@ -46,7 +49,7 @@ export function timeRuleOf(cs, kind) {
 export function timeOfferOf(cs) {
   const all = read(cs, 'time_blocks');
   const o = isObj(all) ? all.offer : null;
-  if (!isObj(o) || !KINDS.includes(o.kind) || !Array.isArray(o.choices)) return null;
+  if (!isObj(o) || !OFFER_KINDS.includes(o.kind) || !Array.isArray(o.choices)) return null;
   const choices = o.choices.filter((n) => Number.isSafeInteger(n) && n >= 1 && n <= 24);
   return choices.length ? { kind: o.kind, choices, threshold: count(o.threshold) } : null;
 }

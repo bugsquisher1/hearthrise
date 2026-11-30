@@ -54,6 +54,18 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
   offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),
+  /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
+  hall_work_buy: Object.freeze({
+    hall_incomplete: 'Finish every deed and room first',
+    works_complete: 'Every work built',
+    work_daily_cap: 'Daily limit reached · Resets 00:00 UTC',
+    work_out_of_order: 'Works are built in order',
+    bad_work: 'Not a hall work',
+    bad_quote: 'Price unknown, try again',
+    quote_changed: 'Price changed, check it again',
+    insufficient_gold: 'Not enough gold',
+    catalogue_missing: 'Not for sale yet',
+  }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite' }),
   party_join: Object.freeze({ hunt_open: 'Leave your hunt to join' }),

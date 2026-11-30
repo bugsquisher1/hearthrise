@@ -11,11 +11,13 @@
 // the answer's envelope (rule 11) no longer carries it, never on the press. While the answer is in flight every button is off. A refusal
 // says why and the buttons come back (a refused answer re-reads the hero first, so an offer already answered elsewhere just goes).
 // The card is a DECISION, not a tip: it shows with tips off too, and it has no Got it (Not now is its way out). Only the hunting offer
-// has words (the one 9.3 designs): an offer of another kind shows nothing. Display only: the answer is the server's.
+// has words (the one 9.3 designs) and the hall's works (9.5: "Save for the next work" or Not now, the next work's price from the server's
+// `hall_works` quote): an offer of another kind shows nothing. Display only: the answer is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
 import { huntBlockOf } from '../session/item-sections.js';
+import { nextWorkPrice } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
 import { hoursWords, gold } from '../render/format.js';
 import { runIntent } from './intent-words.js';
@@ -31,7 +33,7 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: fa
 /** The offer the card answers, or null: the server's hunting offer while the envelope carries it. */
 export function offerShown(cs) {
   const o = cs ? timeOfferOf(cs) : null;
-  return o && o.kind === 'hunt' ? o : null;
+  return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;
 }
 
 /** The card's markup in the coach's own box (.hs-pointer), or '' when the server offers nothing. Buttons off while an answer is out. */
@@ -40,16 +42,20 @@ export function offerCardHtml(cs) {
   if (!o) return '';
   const sc = scratchOf(cs);
   const off = sc.pending ? ' disabled' : '';
-  const q = huntBlockOf(cs);
-  const block = q ? t(q.available && q.price ? 'coach.offer_block_price' : 'coach.offer_block', { hours: hoursWords(q.blockMs), price: gold(q.price) }) : '';
+  const works = o.kind === 'works';
+  const q = works ? null : huntBlockOf(cs);
+  const wp = works ? nextWorkPrice(cs) : null;
+  const block = q ? t(q.available && q.price ? 'coach.offer_block_price' : 'coach.offer_block', { hours: hoursWords(q.blockMs), price: gold(q.price) })
+    : wp ? t('coach.offer_works_price', { price: gold(wp) }) : '';
+  const title = t(works ? 'coach.offer_works_title' : 'coach.offer_title');
   return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
-    + '<b>' + esc(t('coach.offer_title')) + '</b> <span class="hs-coach-text">' + esc(t('coach.offer'))
+    + '<b>' + esc(title) + '</b> <span class="hs-coach-text">' + esc(t(works ? 'coach.offer_works' : 'coach.offer'))
     + (block ? '<small class="hs-coach-sub">' + esc(block) + '</small>' : '')
-    + '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>'
+    + (works ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'
-    + '<span class="hs-coach-foot hs-coach-answers" role="group" aria-label="' + esc(t('coach.offer_title')) + '">'
+    + '<span class="hs-coach-foot hs-coach-answers" role="group" aria-label="' + esc(title) + '">'
     + o.choices.map((n) => '<button type="button" class="hs-coach-got" data-hs-act="time-offer" data-n="' + n + '"' + off + '>'
-      + esc(t('coach.offer_up_to', { n })) + '</button>').join('')
+      + esc(works ? t('coach.offer_works_save') : t('coach.offer_up_to', { n })) + '</button>').join('')
     + '<button type="button" class="hs-coach-off" data-hs-act="time-offer" data-n="0"' + off + '>' + esc(t('coach.offer_not_now')) + '</button>'
     + '</span></p>';
 }

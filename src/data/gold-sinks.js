@@ -33,7 +33,6 @@
 // PURE ESM DATA. Data and the wage's price function, no DOM. Node and Deno both.
 // ════════════════════════════════════════════════════════════════════════
 import { wageLadder } from './wage.js';
-import { HALL_WORKS, WEAPON_GLOW } from './hall-works.js';
 
 /* The step an account good with no property tier of its own reads the wage at: step 1, the base wage (the header's rule). */
 const ACCOUNT_STEP = 1;
@@ -96,7 +95,5 @@ export const SINK_RULES = Object.freeze({
 });
 
 /* THE LEVEL-PRICED LOOKS (src/data/hall-works.js): the hall's works and the weapon glow are priced at a Level, not on a ladder here, and are sold
-   by their own verbs (12-targets 9.5, lanes SW-2 and GL-2). Neither may also be a sink row here, or one look would have two prices. */
-for (const id of ['hall_works', 'weapon_glow', ...HALL_WORKS.rows.map((r) => r.id), ...WEAPON_GLOW.gold.map((g) => g.id)]) {
-  if (SINK_RULES[id]) throw new Error('gold-sinks: ' + id + ' is priced by hall-works.js');
-}
+   by their own verbs (12-targets 9.5, lanes SW-2 and GL-2). Neither may also be a sink row here, or one look would have two prices: held by
+   tests/hall-works-window.mjs HK-SINK, not an import here, so the works stay off the town's boot path (lane/sw3-works-client). */

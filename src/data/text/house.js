@@ -90,4 +90,14 @@ export const HOUSE_TEXT = Object.freeze({
   built: '{name} built',
   buying: 'Buying…',
   bought: 'Bought the {name}',
+
+  /* THE HALL'S WORKS (src/shell/windows/house-works.js, 12-targets 9.5): shown once the hall holds every deed and room. {name} a work
+     (src/data/hall-works.js), {price} the server's quote, {n} the server's daily limit. */
+  works_head: 'Hall Works',
+  works_lead: 'Changes how your hall looks in town · No stats',
+  works_count: '{owned} of {count}',
+  works_next: 'Next · {name} · {price}',
+  works_all: 'Every work built',
+  works_day_cap: 'Daily limit: {n} works · Resets 00:00 UTC',
+  works_short: 'Costs {price} · You have {purse}',
 });

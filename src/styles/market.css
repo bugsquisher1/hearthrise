@@ -59,6 +59,8 @@
 .hw-mk-foot.is-on { display: block; }
 .hw-mk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .hw-mk-chips .hh-num { width: 88px; }
+/* The Trade tab's player name (offers.js): a name, not a number, so it reads whole and left-aligned, desktop and phone. */
+.hw-mk-field .hh-num.hw-mk-to { width: 200px; text-align: left; }
 .hw-mk-chips .hh-seg[hidden] { display: none; }
 .hw-mk-goes { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-mk-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }

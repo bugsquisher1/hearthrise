@@ -594,8 +594,9 @@ const cases = {
     return null;
   },
   /* TAMSIN FIRST (designer 2026-11-10, the first ten minutes, played: the quit minute was 9). Her Cellar rats are taken before the first hunt, counted
-     inside it, paid with a helmet the hero wears at once, and the invitation to close the game comes on the second trip down. Every card is read
-     off the server's tally: the held row's own done, the day's pays. */
+     inside it, paid with a helmet the hero wears at once, and the second trip down says when the Cellar ends (its endsAtLevel, never "safe to
+     close": audit 2026-11-29 R-01, the casual's night ended minutes after that close). Every card is read off the server's tally: the held
+     row's own done, the day's pays. */
   'tamsin-first': async (M) => {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
     const { ringPlan } = await imp('src/shell/launcher-coach.js');
@@ -604,7 +605,7 @@ const cases = {
     const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves';
     const rats = M.tally.tallyTask(RATS);
     /* the count the designer measured inside the first hunt (24 to 29 rats at hunt minute 5 to 6); the gold is the scale-ground rule (lane/prices-wage-hours: 350 per mille of the task's wage hours), so it is read from the data, only required to be paid */
-    if (rats.count !== 25 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the first ten minutes need 25 rats paid';
+    if (rats.count !== 15 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the Cellar ends at Level 5 after about 29 kills, so 15 rats (audit 2026-11-29b B-02, tests/tally-first-task-fits.mjs)';
     /* "she pays you gold and a helmet": her Cellar pieces are a helmet in every weight, each worn at Level 1 */
     const cellar = Object.values(M.grounds.HUNT_GROUNDS).find((g) => g.hunt === rats.hunt);
     const kinds = new Set(cellar.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster)));
@@ -641,9 +642,13 @@ const cases = {
     if (!down || down.id !== 'back_down' || !/^Hunts → Mill Cellar → Enter$/.test(down.text)) return 'paid and dressed, the town card reads ' + JSON.stringify(down && [down.id, down.text]);
     if (!ringPlan(down, { open: (w) => w === 'hunts' }).some((q) => q.includes('data-hunt="mill_cellar"'))) return 'Back down rings ' + JSON.stringify(ringPlan(down, { open: (w) => w === 'hunts' }));
     if (id(at(5, { visited: new Set(['mill_cellar']), tally: paid, sellable: 0 })) === 'back_down') return 'a Level 5 hero is sent back down';
-    /* 5. the second trip: the invitation leads. A hero who never took her rats reads the first trip's words */
+    /* 5. the second trip: the Cellar's own end leads. A hero who never took her rats reads the first trip's words */
     const second = said(at(3, { ...inCellar, tally: paid }));
-    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('Safe to close the game · Hunts on to Level')) return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]);
+    const END = cellar.endsAtLevel;
+    if (!Number.isInteger(END)) return 'CONTROL: the Cellar has no endsAtLevel to name';
+    if (!second || second.id !== 'earn_the_thicket' || !second.text.startsWith('Ends at Level ' + END + ' · ') || /close the game/i.test(second.text)) {
+      return 'the second trip reads ' + JSON.stringify(second && [second.id, second.text]) + ', want the Cellar\'s own end at Level ' + END;
+    }
     const never = said(at(3, inCellar));
     if (!never || never.id !== 'earn_the_thicket' || !never.text.startsWith('Hunt here to Level')) return 'a hero without her rats reads ' + JSON.stringify(never && [never.id, never.text]);
     /* 6. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
@@ -2216,7 +2221,7 @@ const mutants = [
   { name: 'a hidden card passes by the cards after it too', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;\n', '    if (facts.hid instanceof Set && facts.hid.size && rows.indexOf(r) >= Math.min(...[...facts.hid].map((h) => rows.findIndex((x) => x.id === h)).filter((i) => i >= 0))) continue;\n']] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
-    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 25, gold: 25,", "label: 'Giant Rats', count: 120, gold: 100,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 15, gold: 25,", "label: 'Giant Rats', count: 120, gold: 100,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id }", 'when: [IN_TOWN], ring: { task: RATS.id }']] },
   { name: 'the count done says nothing (Tamsin owes you never shows)', case: 'tamsin-first',
@@ -2231,8 +2236,12 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR },", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET },"]] },
   { name: 'Back down sends a Level 5 hero to the Cellar', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_THICKET, { kind: 'tally_paid_for', task: RATS.id }]", "when: [IN_TOWN, { kind: 'tally_paid_for', task: RATS.id }]"]] },
-  { name: 'the second trip reads the first trip\'s words (no invitation to close the game)', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "FACTS.tally_paid_for({ task: RATS.id }, f) === true ? t('coach.keep_hunting', RATS_WORDS) : BROOK", 'BROOK']] },
+  { name: 'the second trip reads the first trip\'s words (not the Cellar\'s end)', case: 'tamsin-first',
+    edits: [['src/data/hunt-tutorial.js', 'FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK', 'BROOK']] },
+  { name: 'the second trip names a Level the Cellar does not end at', case: 'tamsin-first',
+    edits: [['src/data/hunt-tutorial.js', "t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[THICKET].name })", "t('coach.keep_hunting', { end: CELLAR_END + 1, next: HUNT_INDEX[THICKET].name })"]] },
+  { name: 'the second trip says the night away is safe again', case: 'tamsin-first',
+    edits: [['src/data/text/coach.js', "keep_hunting: 'Ends at Level {end} · Then out to {next}',", "keep_hunting: 'Safe to close the game · Ends at Level {end} · Then out to {next}',"]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
   { name: 'a pay for her rats ends the wait for the wolves\' pay', case: 'tamsin-first',

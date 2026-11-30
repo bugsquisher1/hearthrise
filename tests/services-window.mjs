@@ -28,6 +28,7 @@
 //         Shop's next repaint (the Shop writes only its own line)
 //   SV-7 to SV-10 (the smith's old Tempering rungs, their material, the phone answer, where a salt's input drops) retired with the rungs
 //         (lane/tp-im-steps, 2026-11-26): Temper on steps has its own verbs, and its tab is the client follow-up (HANDOFFS)
+//   SV-12 A PAID BLESSING ASKS FIRST (audit 2026-11-29b B-10): Bless and Bless all open a confirmation with the server's price; nothing is sent until it
 //   SV-11 BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): one press sends one hr_blessing_buy per
 //         missing tier, in order, each at the price the envelope its last purchase brought back quotes; no client total; the button goes
 //         once nothing is missing
@@ -137,6 +138,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const note = await txt(page, '.hw-bless-note');
         if (note !== 'Each Blessing: −32% death XP loss · Used up on death · Free until Level 30') fails.push('SV-3 the note reads ' + JSON.stringify(note));
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]', 'SV-3');
+        /* SV-12 (audit 2026-11-29b B-10): a paid Blessing asks first, at the server's price; nothing is sent until the confirmation */
+        await page.waitForTimeout(150);
+        if (sent(s, 'hr_blessing_buy').length) fails.push('SV-12 a paid Blessing was bought on one press');
+        if (!/165/.test(await txt(page, '.hw-bless-confirm .hw-confirm-q') || '')) fails.push('SV-12 the Blessing confirmation does not state the price');
+        await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-yes"]', 'SV-12');
         await wait(page, () => !document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-services.is-pending'), null, 4000);
         const bl = sent(s, 'hr_blessing_buy');
         if (bl.length !== 1 || bl[0].body.p_tier !== 2 || bl[0].body.p_price !== 165) fails.push('SV-3 the press sent ' + JSON.stringify(bl.map((c) => c.body)));
@@ -162,6 +168,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const before = await shown();
         if (!before || before.hidden || before.off || before.t !== 'Bless all') fails.push('SV-11 Bless all with two missing reads ' + JSON.stringify(before));
         await press(sv.page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-all"]', 'SV-11');
+        await sv.page.waitForTimeout(150);
+        if (sent(sv.s, 'hr_blessing_buy').length) fails.push('SV-12 Bless all bought on one press');
+        await press(sv.page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-yes"]', 'SV-12');
         await wait(sv.page, () => /All 3 Blessings on/.test(document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hh-intent-msg').textContent), null, 6000);
         const bought = sent(sv.s, 'hr_blessing_buy').map((c) => [c.body.p_tier, c.body.p_price]);
         if (JSON.stringify(bought) !== '[[2,165],[3,220]]') fails.push('SV-11 Bless all sent ' + JSON.stringify(bought));
@@ -197,6 +206,8 @@ const MUTANTS = [
     "if (q && q.available) { sc.confirm = true; sc.msg = ''; repaint(); } return true; }",
     "if (q && q.available) runIntent(sc, repaint, () => cs.buyTime('hunt', q.price), 'x'); return true; }"],
   ['any missing tier can be bought', 'src/shell/windows/services.js', "prop(btn, 'disabled', r.held || !next || next.tier !== r.tier || sc.pending", "prop(btn, 'disabled', r.held || sc.pending"],
+  ['a paid Blessing buys on one press (SV-12)', 'src/shell/windows/services.js', "if (action === 'bless' && row.price > 0)", "if (false)"],
+  ['Bless all buys on one press (SV-12)', 'src/shell/windows/services.js', "if (next && next.price > 0) { sc.blessAsk = 'all';", "if (false) { sc.blessAsk = 'all';"],
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',

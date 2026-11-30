@@ -936,8 +936,20 @@ async function run(mutate) {
     const pos = order.map((t) => at(b, t));
     ok(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1])), `M27: hr_market_buy's order is ${brief(pos)} (hero, Storage, listing, daily, purses, caps, move)`);
     ok(b.split('hr_hunt_lock(').length === 2, 'M27: hr_market_buy takes a second hero lock (the seller\'s)');
-    const l = await src('public.hr_market_list(uuid,integer,bigint,uuid,text,text,bigint,bigint)');
-    const lp = ['perform public.hr_hunt_lock(v_uid, v_slot);', "hashtextextended('hr:depot:' || v_uid::text, 0)", 'limit v_cfg.max_listings',
+    /* 1092-market-reserved.sql moved hr_market_list's body WHOLE into the owner-only hr_market_place (the one body a list and a
+       reserved offer share) and left hr_market_list the identity seam over it. The order is graded on the body that holds it:
+       the one body where the chain has it (with the seam proven lock-free and delegating), hr_market_list before it (a mutant's
+       replay stops at this file, where the body is still hr_market_list's own). */
+    const PLACE = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)';
+    const placed = (await one('select to_regprocedure($1) is not null as c', [PLACE])).c;
+    const l = await src(placed ? PLACE : 'public.hr_market_list(uuid,integer,bigint,uuid,text,text,bigint,bigint)');
+    if (placed) {
+      const seam = await src('public.hr_market_list(uuid,integer,bigint,uuid,text,text,bigint,bigint)');
+      ok(seam.includes('public.hr_market_place(v_uid, p_slot, p_version, p_intent_id, p_source, p_item_id, p_qty, p_ask_each, null)')
+         && !/hr_hunt_lock|pg_advisory_xact_lock|hr_purse_lock|hr_purse_move/.test(seam),
+        'M27: hr_market_list is not the lock-free identity seam over hr_market_place');
+    }
+    const lp =['perform public.hr_hunt_lock(v_uid, v_slot);', "hashtextextended('hr:depot:' || v_uid::text, 0)", 'limit v_cfg.max_listings',
       "intent like 'market\\_list:%'", 'public.hr_storage_room_fits(v_uid, p_item_id)', 'public.hr_purse_move(v_uid, -v_fee, 0)'].map((t) => at(l, t));
     ok(lp.every((p, i) => p > 0 && (i === 0 || p > lp[i - 1])), `M27: hr_market_list's order is ${brief(lp)}`);
     const x = await src('public.hr_market_expire(integer,uuid)');

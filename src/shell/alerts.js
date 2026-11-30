@@ -28,7 +28,9 @@
 //           when the server no longer lists it (answered anywhere, expired)
 //   party   what another player's move did to this hero (`party_notices`,
 //           2027-02-18-party-truth.sql), id = the server's notice id: said no,
-//           removed it, closed the party, left
+//           removed it, closed the party, left; and a seat of this hero's party
+//           whose own hunt ended while this hero hunts on (the party view's
+//           members[].ended, 1093-party-rule.sql), id = session + seat + its end
 //   partywarn  a warning first: the leader is about to take the party above this
 //           hero's level (a `party_notices` ground_warn, id = the notice's), or a
 //           friend's stamina is low (`stamina_low_ms`, id = session + seat)
@@ -57,6 +59,7 @@ import { carriedOf, nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { cameHomeWords, noticeWords, staminaLowWords } from '../data/party-words.js';
+import { seatEndWords } from './widgets/party-leave.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
 import { CONSUMABLES } from '../data/consumables.js';
@@ -213,6 +216,14 @@ function candidatesOf(cs, viewed) {
       if (s.seat !== p.me && s.hunting && s.staminaLowMs !== null) {
         out.push({ id: 'lowstam:' + h.sessionId + ':' + s.seat, kind: 'partywarn', session: h.sessionId, text: staminaLowWords(s.name, s.staminaLowMs, who(cs), p.leaveTogether === true) });
       }
+    }
+    /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1093-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
+    const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
+    for (const s of p ? p.seats : []) {
+      if (s.seat === p.me || !s.ended) continue;
+      const vars = { member: s.name, why: seatEndWords(s.ended.why), name: who(cs) };
+      out.push({ id: 'partyend:' + h.sessionId + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
+        text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });
     }
   }
   return out;

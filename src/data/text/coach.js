@@ -48,7 +48,8 @@ export const COACH_TEXT = Object.freeze({
   back_down_in: 'Press the {ground}, then Enter',
   /* THE FIRST DANGEROUS RUN (board 2026-11-15 F5: Normal costs no food to Level 15, Dangerous does and gives more XP); {ground} a ground in the
      hero's range with a Dangerous tier */
-  keep_hunting: 'Safe to close the game · Hunts on to Level {level}',
+  /* the second trip down (hunt-tutorial.js ENDS): {end} the Cellar's own end, the Level its hunt stops at (audit 2026-11-29 R-01) */
+  keep_hunting: 'Ends at Level {end} · Then out to {next}',
   brook: 'Hunt here to Level {level} for {next}',
   /* Tamsin's wolves */
   tamsins_task: 'Town → Tamsin\'s tally → Take {count} {label}',

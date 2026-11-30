@@ -229,16 +229,16 @@
 //              at its window's start: hunt_check.peers); an early answer reads the
 //              caller's once and carries it; the tick's early answer carries none.
 //   PARTY-RESTART  a restarted instance (no world, a kept swing counter) settles on from it.
-//   PARTY-LEAVE  LEAVE TOGETHER through the chain, BOTH PATHS (tick windows = browser closed,
-//              a player's instants = viewed, the same rows): the box on by default, set only
-//              on the caller's own hero, read into every hero; a forged cascade end for an
-//              unticked hero refused; the leaver `left`, the ticked `party_member_left` at its
-//              boundary, settled through it, named by end_by; the unticked hunts on; the party
-//              stays and starts again with every box as set.
-//   PARTY-LEAVE-DIED  a death through the chain, both paths: the ticked partner ends
-//              `party_member_died` at the same boundary, settled through it; the unticked does not.
-//   PARTY-LEAVE-KICK  a kick sends nobody home (Coordinator ruling 2026-10-23), both paths: the read flags only
-//              the removed seat; it ends `left`, the ticked leader and seat 1 hunt on.
+//   PARTY-LEAVE  ONE RULE A PARTY (1093-party-rule.sql) through the chain, BOTH PATHS (tick windows =
+//              browser closed, a player's instants = viewed, the same rows): the leader's line is every
+//              seat's (a member's own moves nothing), unsaid the rest hunt on; a forged cascade end
+//              refused; the leaver `left`, the rest hunt on and are told (members[].ended); under the
+//              leader's All come home the rest end `party_member_left` at its boundary, settled through
+//              it, named by end_by; the party stays and starts again with the line as set.
+//   PARTY-LEAVE-DIED  a death through the chain, both paths: unsaid the rest hunt on and are told it
+//              died; under All come home they end `party_member_died` at the same boundary, settled through it.
+//   PARTY-LEAVE-KICK  a kick sends nobody home (Coordinator ruling 2026-10-23), both paths, under the leader's
+//              All come home: the read flags only the removed seat; it ends `left`, the leader and seat 1 hunt on.
 //   PARTY-LEAVE-IDEM  a second apply of 2026-12-18-party-leave-together.sql is byte-identical (bodies,
 //              grants, the column, the baseline row): §0 accepts its own post-images.
 //   HOLD-SEAT  "One tank holds" (Tyler 2026-10-22): the read's instance.hold_seat reaches the LEADING
@@ -3816,14 +3816,15 @@ const DB_ARMS = {
     return problems;
   }),
   /* EACH PARTY SEAT'S OWN CHOICE FOR ITS OWN HERO: two seats on one hunt, one picked "wait in town", the other never picked
-     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the box, on by default). Each hunt
-     froze its own hero's choice, and each end ran its own. */
+     and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the leader's line All come home,
+     1093-party-rule.sql). Each hunt froze its own hero's choice, and each end ran its own. */
   'ITINERARY-PARTY': async (db, M) => inTx(db, async () => {
     const problems = [];
     const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
     const h = await hunter(db, M, { deadly: true, party: [hearth({ ...FRAIL, keepKit: true }),
       hearth({ ...STRONG, level: 60, keepKit: true })], beforeEnter: async () => {
       for (const u of UIDS.slice(0, 2)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
+      await db.query('update public.player_state set party_leave_together = true where user_id = $1 and slot = 0', [UIDS[0]]);
       await asUser(db, UIDS[1]);
       const r = await one(db, 'select public.hr_hunt_after_set(0, $1, null, $2::uuid)', ['wait', idem()]);
       await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
@@ -4313,14 +4314,14 @@ const DB_ARMS = {
     if (t.outcome !== 'nothing' || envs() !== 0 || (t.body && 'state' in t.body)) problems.push(`the tick door's early answer (${t.outcome}/${t.reason}) read ${envs()} envelope(s) or carries one`);
     return problems;
   }),
-  /* PARTY-LEAVE (Tyler 2026-10-22, "Leave if anyone leaves the hunt or dies"), through the replayed chain
-     (2026-12-18-party-leave-together.sql), BOTH PATHS: a party of four, seats 0-1 on the default box, seat 2 the
-     leaver, seat 3 unticks its OWN box in town (a stranger's set moves no other hero's). The read carries every
-     box to its hero; a forged cascade end for the unticked hero is refused; then the tick's 90 s windows (the
-     browser closed) and a player's instants around the leave (viewed) write the SAME rows: the leaver ends
-     `left`, seats 0-1 `party_member_left` at its boundary, each settled through it first (paid, kills folded, the
-     session settled to the end), seat 3 hunts on; each cascaded session names the leaver (end_by). Then
-     everyone comes home and the party starts again together, every box as it was set. */
+  /* PARTY-LEAVE (1093-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
+     PATHS: a party of four accounts, seat 3 (a member) says its OWN line on, which moves nothing. (a) The leader has said nothing:
+     every seat reads the rest hunt on (the helper, each party section, each engine hero); a forged cascade end for seat 3 is
+     refused; seat 2 leaves and the tick's 90 s windows (the browser closed) and a player's instants around the leave (viewed)
+     write the SAME rows: seat 2 ends `left`, seats 0, 1 and 3 hunt on, and each of them is told how seat 2's hunt ended (its
+     party view's members[].ended, both paths). (b) The leader says All come home: every seat reads it; the same leave sends seats
+     0, 1 and 3 home `party_member_left` at the leaver's boundary, each settled through it first and naming the leaver (end_by),
+     the same rows on both paths. Then the party starts again together, the leader's line as set. */
   'PARTY-LEAVE': async (db, M) => inTx(db, async () => {
     const problems = [];
     const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }, { ...STRONG }], beforeEnter: async () => {
@@ -4328,21 +4329,21 @@ const DB_ARMS = {
       const n = await one(db, 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle Leaver', idem()]);
       if (!n || n.ok !== true) throw new Error('the leaver\'s name answered ' + JSON.stringify(n));
       await asUser(db, UIDS[3]);
-      const r = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
-      if (!r || r.ok !== true || r.leave_together !== false) throw new Error('the untick answered ' + JSON.stringify(r));
+      const r = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
+      if (!r || r.ok !== true || r.leave_together !== true) throw new Error('the member\'s own line answered ' + JSON.stringify(r));
     } });
-    /* each hero's box as the server reads it (1025-own-heroes-apart.sql hr_party_leave_together_of): four accounts, so unsaid reads on */
-    const boxes = async () => (await q(db, 'select public.hr_party_leave_together_of(ps.user_id, 0, $2::uuid) b from public.player_state ps where ps.user_id = any($1::uuid[]) and ps.slot = 0 order by array_position($1::uuid[], ps.user_id)', [UIDS, h.party])).map((r) => r.b).join();
-    /* (g) on by default, (f) only the stranger's own box moved; each hero's party section reads its own */
-    if (await boxes() !== 'true,true,true,false') return [`the boxes read ${await boxes()}, not the default on with seat 3's own untick`];
-    const shown = [];
-    for (const u of UIDS) shown.push(await one(db, `select public.hr_state_of($1::uuid, 0)->'party'->'leave_together'`, [u]));
-    if (shown.join() !== 'true,true,true,false') problems.push(`the party sections read ${shown.join()}`);
+    /* the party's rule as the server reads it for each seat (hr_party_leave_together_of), each seat's party section and the engine's heroes */
+    const rules = async () => (await q(db, 'select public.hr_party_leave_together_of(ps.user_id, 0, $2::uuid) b from public.player_state ps where ps.user_id = any($1::uuid[]) and ps.slot = 0 order by array_position($1::uuid[], ps.user_id)', [UIDS, h.party])).map((r) => r.b).join();
+    const shownAll = async () => { const s = []; for (const u of UIDS) s.push(await one(db, `select public.hr_state_of($1::uuid, 0)->'party'->'leave_together'`, [u])); return s.join(); };
     const exec = makeExec(db);
-    const plan = await M.HS.readHuntSettle({ exec, user: UIDS[0], slot: 0, grounds: groundsOf(M), atMs: h.from + 60000 }, 'tick');
-    if (plan.answer) return [...problems, `CONTROL: the read answered ${JSON.stringify(plan.answer).slice(0, 200)}`];
-    const heroBoxes = UIDS.map((u) => (plan.members.find((m) => m.user === u) || { hero: {} }).hero.leaveTogether).join();
-    if (heroBoxes !== 'true,true,true,false') problems.push(`the settle's heroes carry the boxes ${heroBoxes}`);
+    const heroRules = async () => {
+      const plan = await M.HS.readHuntSettle({ exec, user: UIDS[0], slot: 0, grounds: groundsOf(M), atMs: h.from + 60000 }, 'tick');
+      if (plan.answer) return 'CONTROL: the read answered ' + JSON.stringify(plan.answer).slice(0, 200);
+      return UIDS.map((u) => (plan.members.find((m) => m.user === u) || { hero: {} }).hero.leaveTogether).join();
+    };
+    if (await rules() !== 'false,false,false,false') return [`the party's rule reads ${await rules()}, not the leader's unsaid line on every seat (a member's own line moved it?)`];
+    if (await shownAll() !== 'false,false,false,false') problems.push(`the party sections read ${await shownAll()}`);
+    if (await heroRules() !== 'false,false,false,false') problems.push(`the settle's heroes carry ${await heroRules()}`);
     /* the leaver presses Leave; its instant is fixed where the live horizon of an earlier settle would put it */
     await asUser(db, UIDS[2]);
     const lv = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
@@ -4351,44 +4352,62 @@ const DB_ARMS = {
     const LEAVE = h.from + 75000;
     const L = h.from + Math.ceil(75000 / M.C.COMBAT_BALANCE.tickMs) * M.C.COMBAT_BALANCE.tickMs;
     await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::double precision / 1000) where id = $1', [h.sids[2], LEAVE]);
-    /* a cascade end the unticked hero's box does not allow is refused, and moves nothing */
+    /* a cascade end the party's rule does not allow is refused, and moves nothing */
     const forged = await settleTo(db, M, h.from + 120000, { tamper: (c) => {
       const row = c.members.find((x) => String(x.user) === UIDS[3]);
       if (row) row.hunt.ended = { reason: 'party_member_left', at: new Date(L).toISOString() };
     } });
-    if (!forged.res || forged.res.error !== 'end_not_proven') problems.push(`a cascade end for the unticked hero answered ${JSON.stringify(forged.res).slice(0, 200)}`);
+    if (!forged.res || forged.res.error !== 'end_not_proven') problems.push(`a cascade end under The rest hunt on answered ${JSON.stringify(forged.res).slice(0, 200)}`);
     if (await one(db, 'select count(*)::int from public.hunt_sessions where id = any($1::uuid[]) and ended_at is not null', [h.sids]) !== 0) problems.push('the refused commit ended a hunt');
     const iso = (ms) => new Date(ms).toISOString();
     await db.query('savepoint party_leave');
-    /* the settle reads the instance through the hero that hunts on (a read through an ended one answers no_hunt) */
+    /* the settle reads the instance through a hero that hunts on (a read through an ended one answers no_hunt) */
     const go = async (cuts) => { await run(db, M, h.from, cuts, { user: UIDS[3] }); return Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i]))); };
+    const viewedCuts = (from) => [from + 7001, LEAVE - 1500, LEAVE + 1500, L + 1, from + 333333, from + SPAN_MS];
+    /* what each seat still hunting is told of seat 2 (its party view's members[].ended) */
+    const toldOf = async () => (await Promise.all([0, 1, 3].map((i) => one(db,
+      `select e->'ended' from jsonb_array_elements(public.hr_hunt_party_view($1::uuid, 0)->'members') e where (e->>'seat')::int = $2`, [UIDS[i], 2])))).map((x) => x && x.why + '@' + Date.parse(x.at));
+    /* (a) THE REST HUNT ON */
     const tick = await go(ticksOf(90000, SPAN_MS));
-    const names = await Promise.all(h.sids.map((sid) => one(db, `select public.hr_hunt_view($1::uuid)->>'end_by'`, [sid])));
+    const toldTick = await toldOf();
     await db.query('rollback to savepoint party_leave');
-    const viewed = await go((from) => [from + 7001, LEAVE - 1500, LEAVE + 1500, L + 1, from + 333333, from + SPAN_MS]);
-    const ends = tick.map((s) => (s.session.end_reason || 'open') + '@' + (s.session.ended_at || ''));
-    if (tick[2].session.end_reason !== 'left' || Date.parse(tick[2].session.ended_at) !== L) return [...problems, `CONTROL: the leaver ended ${ends[2]}, not left at ${iso(L)}`];
-    for (const i of [0, 1]) {
-      const s = tick[i];
-      if (s.session.end_reason !== 'party_member_left' || Date.parse(s.session.ended_at) !== L) problems.push(`ticked seat ${i} ended ${ends[i]}, not party_member_left at ${iso(L)}`);
-      /* (c) settled first: its session is settled through the end, and its kills of the stretch are folded */
-      else if (Date.parse(s.session.settled_to) !== L + 1 || !(s.tally && s.tally.kills > 0)) problems.push(`ticked seat ${i} was not settled through its end (settled_to ${s.session.settled_to}, kills ${s.tally && s.tally.kills})`);
-      if (names[i] !== 'Settle Leaver') problems.push(`ticked seat ${i}'s end names ${JSON.stringify(names[i])}, not the leaver`);
+    const viewed = await go(viewedCuts);
+    const toldViewed = await toldOf();
+    await db.query('rollback to savepoint party_leave');
+    const ends = (run) => run.map((s) => (s.session.end_reason || 'open') + '@' + (s.session.ended_at || ''));
+    if (tick[2].session.end_reason !== 'left' || Date.parse(tick[2].session.ended_at) !== L) return [...problems, `CONTROL: the leaver ended ${ends(tick)[2]}, not left at ${iso(L)}`];
+    for (const i of [0, 1, 3]) {
+      if (tick[i].session.ended_at !== null || !(tick[i].tally && tick[i].tally.kills > tick[2].tally.kills)) problems.push(`under The rest hunt on seat ${i} ended ${ends(tick)[i]} (kills ${tick[i].tally && tick[i].tally.kills})`);
     }
-    /* (d) the unticked hero hunts on */
-    if (tick[3].session.ended_at !== null || !(tick[3].tally.kills > tick[0].tally.kills)) problems.push(`the unticked seat ended ${ends[3]} (kills ${tick[3].tally.kills} vs ${tick[0].tally.kills})`);
-    if (names[2] !== null || names[3] !== null) problems.push(`an end of its own names ${JSON.stringify(names.slice(2))}`);
-    /* BOTH PATHS: the player's instants wrote what the tick's windows wrote */
-    if (canon(tick) !== canon(viewed)) problems.push(`viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
-    /* (e) no loop: the database ended exactly the three the leave named */
-    if (await one(db, 'select count(*)::int from public.hunt_sessions where id = any($1::uuid[]) and ended_at is not null', [h.sids]) !== 3) problems.push('the leave ended other than three hunts');
-    /* the transition: the last hunter comes home, the party starts again together, every box as it was set */
-    await asUser(db, UIDS[3]);
-    await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
+    for (const [path, told] of [['tick', toldTick], ['viewed', toldViewed]]) {
+      if (told.join() !== Array(3).fill('left@' + L).join()) problems.push(`${path}: the seats hunting on were told ${JSON.stringify(told)} of seat 2, want left at ${iso(L)}`);
+    }
+    if (canon(tick) !== canon(viewed)) problems.push(`The rest hunt on: viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
+    /* (b) ALL COME HOME, the leader's line (its own verb, in the hunt): every seat reads it */
+    await asUser(db, UIDS[0]);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [UIDS[0]]);
+    const set = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
-    await db.query('update public.hunt_sessions set leave_at = settled_to where id = $1', [h.sids[3]]);
-    await settleTo(db, M, Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint')), { user: UIDS[3] });
-    if (await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null', [h.inst]) !== 0) return [...problems, 'CONTROL: the last hunter did not come home'];
+    if (!set || set.ok !== true) return [...problems, 'the leader\'s line was refused: ' + JSON.stringify(set)];
+    if (await rules() !== 'true,true,true,true' || await heroRules() !== 'true,true,true,true') problems.push(`after the leader's All come home the rule reads ${await rules()} / the heroes ${await heroRules()}`);
+    await db.query('savepoint party_home');
+    const home = await go(ticksOf(90000, SPAN_MS));
+    const names = await Promise.all(h.sids.map((sid) => one(db, `select public.hr_hunt_view($1::uuid)->>'end_by'`, [sid])));
+    await db.query('rollback to savepoint party_home');
+    const homeViewed = await go(viewedCuts);
+    if (home[2].session.end_reason !== 'left' || Date.parse(home[2].session.ended_at) !== L) return [...problems, `CONTROL: under All come home the leaver ended ${ends(home)[2]}`];
+    for (const i of [0, 1, 3]) {
+      const s = home[i];
+      if (s.session.end_reason !== 'party_member_left' || Date.parse(s.session.ended_at) !== L) problems.push(`under All come home seat ${i} ended ${ends(home)[i]}, not party_member_left at ${iso(L)}`);
+      /* settled first: its session is settled through the end, and its kills of the stretch are folded */
+      else if (Date.parse(s.session.settled_to) !== L + 1 || !(s.tally && s.tally.kills > 0)) problems.push(`seat ${i} was not settled through its end (settled_to ${s.session.settled_to}, kills ${s.tally && s.tally.kills})`);
+      if (names[i] !== 'Settle Leaver') problems.push(`seat ${i}'s end names ${JSON.stringify(names[i])}, not the leaver`);
+    }
+    if (names[2] !== null) problems.push(`the leaver's own end names ${JSON.stringify(names[2])}`);
+    if (canon(home) !== canon(homeViewed)) problems.push(`All come home: viewed and tick wrote different rows ${firstDiff(canon(home), canon(homeViewed))}`);
+    /* no loop: the database ended exactly the four the leave named */
+    if (await one(db, 'select count(*)::int from public.hunt_sessions where id = any($1::uuid[]) and ended_at is not null', [h.sids]) !== 4) problems.push('the leave ended other than four hunts');
+    /* the transition: the party stays and starts again together, the leader's line as set */
     if (await one(db, 'select count(*)::int from public.hunt_party_members where party_id = $1', [h.party]) !== 4) problems.push('the party did not stay together');
     for (let i = 0; i < 4; i++) {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [UIDS[i]]);
@@ -4399,12 +4418,13 @@ const DB_ARMS = {
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     const [again] = await exec('select public.hr_hunt_instance_read($1::uuid, 0) as r', [UIDS[0]]);
     const read = again && again.r && Array.isArray(again.r.members) ? again.r.members : [];
-    const againBoxes = UIDS.map((u) => String((read.find((m) => m.user === u) || {}).leave_together)).join();
-    if (await boxes() !== 'true,true,true,false' || againBoxes !== 'true,true,true,false') problems.push(`after starting again the boxes read ${await boxes()} / the heroes ${againBoxes}`);
+    const againRules = UIDS.map((u) => String((read.find((m) => m.user === u) || {}).leave_together)).join();
+    if (await rules() !== 'true,true,true,true' || againRules !== 'true,true,true,true') problems.push(`after starting again the rule reads ${await rules()} / the heroes ${againRules}`);
     return problems;
   }),
-  /* PARTY-LEAVE-DIED: a death through the replayed chain, BOTH PATHS: the doomed seat 0 dies; seat 1 (default
-     box) ends `party_member_died` at the same boundary, settled through it; seat 2 (its own untick) does not. */
+  /* PARTY-LEAVE-DIED: a death through the replayed chain, BOTH PATHS: the doomed seat 0 (the leader) dies. (a) Its line unsaid,
+     the rest hunt on: seats 1 and 2 hunt past the death, each told seat 0 died. (b) Its line All come home: seats 1 and 2 end
+     `party_member_died` at the same boundary, settled through it, naming the fallen leader. Viewed and tick write the same rows. */
   'PARTY-LEAVE-DIED': async (db, M) => inTx(db, async () => {
     const problems = [];
     const STOUT = { ...STRONG, level: 60 };
@@ -4412,26 +4432,40 @@ const DB_ARMS = {
     /* every seat swings the practice club (Melee DPS): no tank holds the pack away from the frail hero */
     const h = await hunter(db, M, { deadly: true, party: [{ ...FRAIL, keepKit: true }, { ...STOUT, keepKit: true }, { ...STOUT, keepKit: true }], beforeEnter: async () => {
       for (const u of UIDS.slice(0, 3)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
-      await asUser(db, UIDS[2]);
-      const r = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
-      if (!r || r.ok !== true) throw new Error('the untick answered ' + JSON.stringify(r));
     } });
     const SPAN = 10 * 60000;
-    await db.query('savepoint party_died');
     const go = async (cuts) => { await run(db, M, h.from, cuts, { user: UIDS[2] }); return Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i]))); };
+    await db.query('savepoint party_died');
+    /* (a) THE REST HUNT ON */
     const tick = await go(ticksOf(90000, SPAN));
-    const by = await one(db, `select public.hr_hunt_view($1::uuid)->>'end_by'`, [h.sids[1]]);
+    const told = await Promise.all([1, 2].map((i) => one(db,
+      `select e->'ended'->>'why' from jsonb_array_elements(public.hr_hunt_party_view($1::uuid, 0)->'members') e where (e->>'seat')::int = 0`, [UIDS[i]])));
     await db.query('rollback to savepoint party_died');
     const deathAt = Date.parse(((tick[0].events || []).find((e) => e[0] === 'death') || [])[1]);
     if (tick[0].session.end_reason !== 'died' || !Number.isFinite(deathAt)) return [`CONTROL: the doomed seat ended ${tick[0].session.end_reason}`];
     const D = tick[0].session.ended_at;
-    const viewed = await go((from) => [from + 7001, deathAt - 1500, deathAt + 1500, from + SPAN].filter((t) => t > from));
-    if (tick[1].session.end_reason !== 'party_member_died' || tick[1].session.ended_at !== D) problems.push(`the ticked seat ended ${tick[1].session.end_reason} at ${tick[1].session.ended_at}, not party_member_died at ${D}`);
-    else if (Date.parse(tick[1].session.settled_to) !== Date.parse(D) + 1) problems.push(`the ticked seat was not settled through its end (${tick[1].session.settled_to})`);
-    if (by !== 'Adventurer') problems.push(`the ticked seat's end names ${JSON.stringify(by)}, not the fallen seat 0`);
-    if (tick[2].session.ended_at === D) problems.push(`the unticked seat went home with the death (${tick[2].session.end_reason})`);
+    const viewedCuts = (from) => [from + 7001, deathAt - 1500, deathAt + 1500, from + SPAN].filter((t) => t > from);
+    const viewed = await go(viewedCuts);
+    await db.query('rollback to savepoint party_died');
+    for (const i of [1, 2]) if (tick[i].session.ended_at === D) problems.push(`under The rest hunt on seat ${i} went home with the death (${tick[i].session.end_reason})`);
+    if (told.join() !== 'died,died') problems.push(`the seats hunting on were told ${JSON.stringify(told)} of the fallen seat 0, want died`);
     if ((tick[1].deaths || []).length || (tick[2].deaths || []).length) problems.push('a survivor paid for a death it did not have');
-    if (canon(tick) !== canon(viewed)) problems.push(`viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
+    if (canon(tick) !== canon(viewed)) problems.push(`The rest hunt on: viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
+    /* (b) ALL COME HOME, the fallen leader's own line */
+    await db.query("update public.player_state set party_leave_together = true where user_id = $1 and slot = 0", [UIDS[0]]);
+    await db.query('savepoint party_died_home');
+    const home = await go(ticksOf(90000, SPAN));
+    const by = await one(db, `select public.hr_hunt_view($1::uuid)->>'end_by'`, [h.sids[1]]);
+    await db.query('rollback to savepoint party_died_home');
+    const homeViewed = await go(viewedCuts);
+    if (home[0].session.end_reason !== 'died' || home[0].session.ended_at !== D) return [...problems, `CONTROL: under All come home the doomed seat ended ${home[0].session.end_reason} at ${home[0].session.ended_at}`];
+    for (const i of [1, 2]) {
+      if (home[i].session.end_reason !== 'party_member_died' || home[i].session.ended_at !== D) problems.push(`under All come home seat ${i} ended ${home[i].session.end_reason} at ${home[i].session.ended_at}, not party_member_died at ${D}`);
+      else if (Date.parse(home[i].session.settled_to) !== Date.parse(D) + 1) problems.push(`seat ${i} was not settled through its end (${home[i].session.settled_to})`);
+    }
+    if (by !== 'Adventurer') problems.push(`seat 1's end names ${JSON.stringify(by)}, not the fallen seat 0`);
+    if ((home[1].deaths || []).length || (home[2].deaths || []).length) problems.push('under All come home a survivor paid for a death it did not have');
+    if (canon(home) !== canon(homeViewed)) problems.push(`All come home: viewed and tick wrote different rows ${firstDiff(canon(home), canon(homeViewed))}`);
     return problems;
   }),
   /* PARTY-ROSTER (KNOWN-F1, found by tests/settle-properties.mjs 2026-11-18), through the replayed chain, BOTH PATHS: a Mage
@@ -4490,15 +4524,17 @@ const DB_ARMS = {
      own post-images, its §3 splices skip, its §4 runs again) is byte-identical: every body it writes, the column,
      the grants and the client baseline row. Rolled back. */
   /* PARTY-LEAVE-KICK (Coordinator ruling 2026-10-23: a kick sends nobody home), through the replayed chain, BOTH PATHS:
-     a party of three on the default box; the leader removes the hunting seat 2 (hr_hunt_party_kick). The read flags
-     only seat 2 kicked; the tick's windows and a player's instants write the same rows: seat 2 ends `left` at its
-     leave, the leader and seat 1 (both ticked) hunt on. */
+     a party of three whose leader says All come home (1093-party-rule.sql); the leader removes the hunting seat 2
+     (hr_hunt_party_kick). The read flags only seat 2 kicked; the tick's windows and a player's instants write the same
+     rows: seat 2 ends `left` at its leave, the leader and seat 1 hunt on. */
   'PARTY-LEAVE-KICK': async (db, M) => inTx(db, async () => {
     const problems = [];
     const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }] });
     const seat2 = await one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2 and slot = 0', [h.party, UIDS[2]]);
     await asUser(db, UIDS[0]);
     await db.query('delete from public.hr_rate_counters');
+    const home = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
+    if (!home || home.ok !== true) return [`CONTROL: the leader's All come home answered ${JSON.stringify(home)}`];
     const k = await one(db, 'select public.hr_hunt_party_kick(0, $1, $2::uuid)', [seat2, idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     if (!k || k.ok !== true || k.leaving !== true) return [`CONTROL: the kick answered ${JSON.stringify(k)}`];
@@ -5841,6 +5877,15 @@ const DB_MUTANTS = [
   { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;',
     replace: '  update public.player_state set party_leave_together = p_on where slot = p_slot;' },
+  /* ONE RULE A PARTY (1093-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
+  { arm: 'PARTY-LEAVE', name: '[party rule] each seat reads its own line (the per-hero box)', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
+  { arm: 'PARTY-LEAVE', name: '[party rule] a leader who said nothing sends everyone home', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'where p.id = p_party and p.closed_at is null), false)', replace: 'where p.id = p_party and p.closed_at is null), true)' },
+  { arm: 'PARTY-LEAVE', name: '[party rule] the seats hunting on are not told how a seat\'s hunt ended', fn: 'public.hr_hunt_party_view(uuid,integer)',
+    find: "        'ended', case when v_r.sid is null and v_r.since is not null then (", replace: "        'ended', case when false then (" },
+  { arm: 'PARTY-LEAVE-DIED', name: '[party rule] a seat that died is told as one that left', fn: 'public.hr_hunt_party_view(uuid,integer)',
+    find: "select jsonb_build_object('why', e.end_reason, 'at', e.ended_at)", replace: "select jsonb_build_object('why', 'left', 'at', e.ended_at)" },
   { arm: 'PARTY-LEAVE-IDEM', name: '[leave together] a second apply rewrites a body the file owns', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: "hr_rpc_gate('party')", replace: "hr_rpc_gate('chat')" },
   /* `asOf`: every spliced body now has a later author (hr_hunt_view 2027-02-10-settle-plan-cache.generated.sql,

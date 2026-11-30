@@ -360,12 +360,14 @@
   background: url('../../assets/ui/ground-shadow.png') 50% calc(100% - 8px) / calc(48 * var(--art-px)) calc(10 * var(--art-px)) no-repeat, var(--bg-2); box-shadow: var(--steel-well); }
 .hero-others { display: flex; justify-content: space-between; }
 .hero-other { display: block; width: 64px; height: 64px; image-rendering: pixelated; background: var(--bg-2); box-shadow: var(--steel-well); }
-.hero-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hero-note, .hero-purse { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hero-colors { display: flex; flex-direction: column; gap: 8px; }
 .hero-pick { display: none; }
 .hero-form { flex: none; min-width: 16rem; display: flex; flex-direction: column; gap: 8px; }
 .hero-region { margin: 0; padding: 0; border: 0; min-width: 0; }
 .hero-region legend { padding: 0 0 3px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-2); }
+/* the part a region dyes on the outfit shown (hero-create.js regionWords); a phone's narrow legend keeps the region's name alone */
+.hero-region-k { display: none; }
 /* A colour strip: the swatches sunk in one well (a slot row is sunk, never framed), the picked one ringed in gold. */
 .hero-dyes { display: grid; grid-template-columns: repeat(8, 18px); gap: 2px; width: max-content; padding: 4px; background: var(--bg-0); box-shadow: var(--steel-well); }
 .hero-dye { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 0; background: var(--hero-dye); cursor: pointer; }
@@ -396,6 +398,8 @@
   .hero-dye { width: 16px; height: 16px; }
   /* Each strip's word beside it, not over it: the card's foot (Enter town) ends on a 375 px screen (panel 2026-11-01: 9 px off). */
   .hero-region legend { float: left; width: 38px; padding: 3px 0 0; }
+  .hero-region-k { display: inline; }
+  .hero-region-says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* The phone shows How you fight too (playtest 2026-10-29: a phone player never met the five ways to fight). The step takes
      the screen's height, less the card's own 136 px and the page's 6, and scrolls as one: the name and the lead at the left, all
      five ways beside them (phone panel v0.2.83: cut after the bow, nothing said there was more). A screen still too short
@@ -422,7 +426,7 @@
   .auth-card.is-picking .hero-how { display: none; }
   .auth-card.is-picking .hero-look { display: flex; width: 128px; }
   .auth-card.is-picking .hero-preview { width: 128px; height: 128px; }
-  .auth-card.is-picking .hero-others, .auth-card.is-picking .hero-note { display: none; }
+  .auth-card.is-picking .hero-others, .auth-card.is-picking .hero-note, .auth-card.is-picking .hero-purse { display: none; }
   .auth-card.is-picking .hero-form { width: auto; }
   .auth-card.is-picking .hero-colors { display: flex; gap: 2px; }
 }

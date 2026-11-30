@@ -273,6 +273,12 @@ export const REASONS = Object.freeze({
     { cond: '!plan.qty', words: "'Need ' + goldWords(-left) + ' more'", where: 'Buy: the line under it says what the purse is short of, and data-off-why says it on a press; with nothing to buy the page says none are for sale' },
     { cond: 'v.off || !!g', words: "No answer, safe to press again", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
+  /* Trade between players (1092-market-reserved.sql): the Weighhouse's Trade tab */
+  'src/shell/windows/market/offers.js': [
+    { cond: 'v.off || !!short', words: "t('shop.offer_in_row_short'", where: 'Take: off while the window is off (its state line says why: closed, below the Level, a press in flight) or when the purse cannot pay the offer, which the offer\'s own line says ("Need 17,000 gold") and data-off-why says on a press' },
+    { cond: 'v.off || !!g', words: "t('shop.offer_lost')", where: 'the offer form: while a lost answer is out the fields hold the request that was sent, and the window\'s line says to press again' },
+    { cond: '!!why || !!short', words: "text(pane.querySelector('.hw-mk-of-why'), why || short || f.msg);", where: 'Offer: its own line says the reason (pick an item, how many, under the floor, over the most, a name, short of the fee)' },
+  ],
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
     { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
@@ -422,8 +428,9 @@ export const REASONS = Object.freeze({
     { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Waiting for the price"' },
   ],
   'src/shell/widgets/party-hold.js': [],
+  /* THE PARTY'S ONE RULE (1093-party-rule.sql): off on every seat but the leader's, and its label says who picks it */
   'src/shell/widgets/party-leave.js': [
-    { cond: '!own', words: "prop(label, 'hidden', !own)", where: 'hidden, not off, for anyone but its own seat' },
+    { cond: '!v.isLeader', words: "t('party.rule_read', { name: v.leader })", where: 'If one comes home on a seat that does not lead: the label reads "If one comes home, Brenna picks"' },
   ],
   'src/shell/widgets/hunt-topbar.js': [],
   'src/shell/context-menu.js': [

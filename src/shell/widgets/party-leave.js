@@ -1,52 +1,82 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/widgets/party-leave.js — "LEAVE IF ANYONE LEAVES THE HUNT OR DIES",
-// ON THE PARTY BOARD'S OWN ROW.
+// src/shell/widgets/party-leave.js — THE PARTY'S ONE RULE, "IF ONE COMES HOME",
+// ON THE PARTY BOARD AND IN THE PARTY WINDOW, AND EACH SEAT'S OWN END.
 //
-// Tyler 2026-10-22: every hero has ONE box, default on and kept per hero on the
-// server (player_state.party_leave_together). When any other member's party hunt
-// ends, a ticked hero is paid up to that moment and comes home too. The box sits
-// on the viewer's OWN row only (src/shell/widgets/party-panel.js composes it);
-// other rows show nothing of theirs. It shows the SERVER's value
-// (party-sections.js partyMembershipOf `leaveTogether`), never the press: a tick
-// repaints the server's value at once, the box goes off while the ONE intent is
-// in flight (party-intents.js setLeaveTogether), and the re-read envelope replaces
-// it; a refusal reads in words (refusal-words.js) and changes nothing.
+// One rule a party (supabase/migrations/1093-party-rule.sql; CONFLICTS.md
+// 2026-11-29): its leader's line, read the same for every seat. When one hero's
+// hunt ends (a Leave, a death, stamina, supplies), "The rest hunt on" keeps the
+// others hunting and "All come home" ends theirs too, paid to that moment. The
+// leader's two-way switch; every other seat sees the same switch read-only, with
+// who picks it. The company card's line (../carry-on.js) writes the same line for
+// every hero of the account, under the same words.
+//
+// The switch shows the SERVER's value (party-sections.js partyMembershipOf
+// `leaveTogether`), never the press: ONE intent per press (party-intents.js
+// setLeaveTogether), off while it is in flight; the re-read envelopes replace it;
+// a refusal reads in words (refusal-words.js) and changes nothing.
+//
+// A seat in town while its party hunts on reads how its own hunt ended (the
+// party view's members[].ended, the server's end reason): seatEndWords, for its
+// row here and the line the rest read once (../alerts.js).
 // ════════════════════════════════════════════════════════════════════════
-import { PARTY_COPY } from '../../data/party.js';
 import { setLeaveTogether } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
 import { text, attr, prop } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
 
-/** The box inside a member row (built once with the row; shown on the viewer's own row only). */
-export function togetherHtml() {
-  return '<label class="hp-together" hidden><input type="checkbox" data-hs-act="together"><span class="hp-together-text"></span></label>';
+const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out', 'gold_out']);
+/** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...). */
+export function seatEndWords(why) {
+  if (why === 'left') return t('party.seat_left');
+  if (why === 'died') return t('party.seat_died');
+  if (why === 'stamina') return t('party.seat_stamina');
+  return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');
 }
 
 /**
- * Patch one row's box: shown only on the viewer's own seat of a real party, checked as the server says, off while a
- * party intent is in flight. `r` the roster (party-panel.js rosterOf): `selfSeat`, `inParty`, `together`.
+ * The switch's part of a roster (party-panel.js rosterOf): { show, isLeader, together, leader }. `show` only in a real party whose
+ * section says the rule. Pure; exported for tests/party-ui.mjs.
  */
-export function patchTogether(row, m, r, pending) {
-  const label = row.querySelector('.hp-together');
-  const box = label.querySelector('input');
-  const own = r.inParty && m.seat === r.selfSeat && typeof r.together === 'boolean';
-  prop(label, 'hidden', !own);
-  text(label.querySelector('.hp-together-text'), PARTY_COPY.leaveTogether);
-  attr(label, 'title', PARTY_COPY.leaveTogetherTip);
-  prop(box, 'checked', own && r.together === true);
-  prop(box, 'disabled', !own || pending);
+export function ruleView(r) {
+  const lead = r.members.find((m) => m.seat === r.leaderSeat);
+  return { show: r.inParty === true && typeof r.together === 'boolean', isLeader: r.isLeader === true, together: r.together === true,
+    leader: lead ? lead.name : null };
+}
+
+/** The switch's skeleton (built once, inside the board or the Party window's tab). */
+export function ruleHtml() {
+  return '<div class="hp-rule" hidden><p class="hs-note hp-rule-label"></p>'
+    + '<span class="hh-segs hp-rule-picks" role="group">'
+    + '<button type="button" class="hh-seg" data-hs-act="rule-hunt-on" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
+    + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>';
+}
+
+/** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
+    intent is in flight. */
+export function patchRule(el, v, pending) {
+  const box = el.querySelector('.hp-rule');
+  prop(box, 'hidden', !v.show);
+  const label = v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader });
+  text(el.querySelector('.hp-rule-label'), label);
+  attr(box, 'title', t('party.rule_tip'));
+  attr(el.querySelector('.hp-rule-picks'), 'aria-label', t('away.line_falls'));
+  const off = !v.show || !v.isLeader || pending;
+  for (const [act, on] of [['rule-hunt-on', v.show && !v.together], ['rule-all-home', v.show && v.together]]) {
+    const b = el.querySelector('[data-hs-act="' + act + '"]');
+    attr(b, 'aria-pressed', String(on));
+    prop(b, 'disabled', off);
+  }
 }
 
 /**
- * A change on the box: ONE intent asks for the other value; its first repaint (runIntent) puts the server's value
- * back, off while in flight, and the re-read envelope replaces it.
- * Answers true when `action` was the box's.
+ * A press on the switch (the leader's): ONE intent asks for the other pick; its first repaint (runIntent) keeps the server's,
+ * off while in flight, and the re-read envelopes replace it. A press on what the server holds sends nothing.
+ * Answers true when `action` was the switch's.
  */
-export function togetherAct(ctx, cs, sc, repaint, action, ev, box, r) {
-  if (action !== 'together') return false;
-  if (ev.type !== 'change') return true;
-  const want = box.checked === true;
-  if (typeof r.together !== 'boolean' || !r.inParty || want === r.together || sc.pending) return true;
-  runIntent(sc, repaint, () => setLeaveTogether(ctx.account, cs, want), 'Saving…', () => '', cs);
+export function ruleAct(ctx, cs, sc, repaint, action, v) {
+  if (action !== 'rule-hunt-on' && action !== 'rule-all-home') return false;
+  const want = action === 'rule-all-home';
+  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;
+  runIntent(sc, repaint, () => setLeaveTogether(ctx.account, cs, want), t('heroes.sending'), () => '', cs);
   return true;
 }

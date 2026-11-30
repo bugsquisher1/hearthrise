@@ -18,8 +18,8 @@
 //                                       carries (a name may be the "Adventurer" fallback)
 //   setHoldSeat(account, cs, seat)      the leader picks who holds the pack: a
 //                                       tank's seat, or null (take turns)
-//   setLeaveTogether(account, cs, on)   this hero's own "Leave if anyone leaves the
-//                                       hunt or dies" (any seat, its own hero only)
+//   setLeaveTogether(account, cs, on)   this hero's line "If one comes home", the
+//                                       party's one rule while it leads (1089)
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
 //                                       the account's other partied characters
 //                                       re-read too
@@ -149,13 +149,15 @@ export async function setHoldSeat(account, cs, seat) {
 }
 
 /**
- * LEAVE TOGETHER (Tyler 2026-10-22): this character's OWN "Leave if anyone leaves the hunt or dies", on or
- * off. The server writes only the caller's own hero (no other hero is named); only this character is re-read
- * (no other member's record shows the box).
+ * THE PARTY'S ONE RULE (1093-party-rule.sql): this hero's line "If one comes home" (true: all come home; false: the rest
+ * hunt on), which is its party's rule while it leads. The server writes only the caller's own hero (no other hero is
+ * named); every seat's party section shows the leader's line, so the account's seated heroes are all re-read (another
+ * account's are nudged by the server).
  */
 export async function setLeaveTogether(account, cs, on) {
   if (!usable(account, cs) || typeof on !== 'boolean') return { ok: false, error: 'bad_intent', seats: [] };
-  return askVia(cs, 'party_leave_together', async () => settled(cs, await account.server.rpc('hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));
+  const peers = partyPeersOf(account, cs);
+  return askVia(cs, 'party_leave_together', async () => settled(cs, await account.server.rpc('hr_party_leave_together_set', { p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));
 }
 
 /**

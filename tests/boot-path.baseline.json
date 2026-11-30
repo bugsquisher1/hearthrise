@@ -230,6 +230,18 @@
         "gzipBytes": 138130,
         "on": "2026-11-30",
         "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138203,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138217,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
       }
     ],
     "town": [
@@ -865,7 +877,37 @@
       },
       {
         "modules": 18,
-        "gzipBytes": 860373,
+        "gzipBytes": 860833,
+        "on": "2026-11-30",
+        "why": "b-tally-work: work window counts down from the server settle (workDayLeftAt)"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 861851,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 865032,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 865651,
+        "on": "2026-11-30",
+        "why": "b-confirms: price confirms (Blessing, Bless all, Market buy), paused-Market words, floor warning"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 866305,
+        "on": "2026-11-30",
+        "why": "a29-party-rules: party rule switch, invited line, leave alerts"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 866679,
         "on": "2026-11-30",
         "why": "lane/b-bag-cap (audit B-05): a full bag ends the hunt. The engine's bag rule (src/core/member.js THE BAG'S ROOM, action-rules.js bag_full, hunt-sessions.js END_ORDER and its end-card label) ships in the core the live view loads"
       }

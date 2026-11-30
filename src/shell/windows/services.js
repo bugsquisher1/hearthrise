@@ -12,7 +12,8 @@
 //   Blessings  the three tiers (`blessings`): owned or not, each tier's price
 //              at this character's level ("free until 30"), and that a death
 //              uses them up. Only the next missing tier can be bought: ONE
-//              hr_blessing_buy (tier, quoted price).
+//              hr_blessing_buy (tier, quoted price). A paid Blessing (and Bless all) asks
+//              first with the server's price, as the stamina block does (audit 2026-11-29b B-10).
 // A hero's name is changed on the Characters window (characters.js, a paid
 // hr_hero_rename since 2026-12-04-hero-rename.sql), not here.
 // Every control is off while an intent is in flight; nothing changes on
@@ -33,7 +34,7 @@ const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII
 /* A Blessing's name: "Blessing" when the server sells one, "Blessing II" among several (lane/level-costs, 2026-11-22). */
 const blessName = (b, tier) => t('shop.bless_name', { count: b && b.tiers ? b.tiers.length : 0, n: ROMAN[tier] || String(tier) });
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { confirm: false, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { confirm: false, blessAsk: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
 
 /** The tab's skeleton (built once per opening of the Shop, inside its pane). */
 export function servicesPaneHtml() {
@@ -51,6 +52,9 @@ export function servicesPaneHtml() {
     + '<ul class="hw-ledger hw-bless"></ul>'
     + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="bless-all"></button></div>'
     + '<p class="hs-note hw-bless-all-why" hidden></p>'
+    + '<div class="hw-confirm hw-bless-confirm" role="alertdialog" aria-label="' + esc(t('shop.bless_confirm_label')) + '"><p class="hw-confirm-q"></p>'
+    + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="bless-yes"></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="bless-no">' + esc(t('controls.cancel')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
@@ -117,6 +121,17 @@ export function patchServicesPane(body, ctx) {
   const allWhy = !b || !b.tiers.length ? '' : !missing ? t('shop.bless_all_on', { count: b.tiers.length }) : missing < 2 ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short') : '';
   text(root.querySelector('.hw-bless-all-why'), allWhy);
   prop(root.querySelector('.hw-bless-all-why'), 'hidden', !allWhy);
+  /* THE BLESSING'S CONFIRMATION: the asked tier must still be the next one, priced by the server now; else the question goes */
+  const askRow = sc.blessAsk === null || !next ? null : sc.blessAsk === 'all' ? (missing >= 2 ? next : null) : (next.tier === sc.blessAsk ? next : null);
+  if (sc.blessAsk !== null && (!askRow || (!sc.pending && purse !== null && purse < askRow.price))) sc.blessAsk = null;
+  const bcf = root.querySelector('.hw-bless-confirm');
+  cls(bcf, 'is-on', sc.blessAsk !== null);
+  if (sc.blessAsk !== null) {
+    text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk === 'all' ? t('shop.bless_all_ask', { price: gold(askRow.price) })
+      : t('shop.bless_ask', { name: blessName(b, askRow.tier), price: gold(askRow.price) }));
+    text(bcf.querySelector('[data-hs-act="bless-yes"]'), sc.blessAsk === 'all' ? t('shop.bless_all') : t('shop.bless_for', { price: gold(askRow.price) }));
+  }
+  prop(bcf.querySelector('[data-hs-act="bless-yes"]'), 'disabled', sc.pending);
   /* THE HUNTING BLOCK'S "BUY DAILY" RULE (under the stamina block's controls) */
   patchTimeRule(root, cs, sc, 'hunt');
   text(root.querySelector('.hh-intent-msg'), sc.msg);
@@ -139,20 +154,32 @@ export function actServicesPane(ctx, body, action, ev, el) {
     runIntent(sc, repaint, () => cs.buyTime('hunt', q.price), t('hud.stam_buying'), () => t('hud.stam_done'));
     return true;
   }
-  if (action === 'bless') {
+  if (action === 'bless-no') { sc.blessAsk = null; repaint(); return true; }
+  if (action === 'bless' || action === 'bless-yes') {
     const b = blessingsOf(cs);
-    const tier = Number(el.getAttribute('data-tier'));
+    const tier = action === 'bless' ? Number(el.getAttribute('data-tier')) : sc.blessAsk;
+    if (action === 'bless-yes' && tier === 'all') { sc.blessAsk = null; return blessAllNow(sc, repaint, cs); }
     const row = b && b.tiers.find((x) => x.tier === tier);
-    if (!row || row.held) return true;
-    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) }));
+    if (!row || row.held) { sc.blessAsk = null; repaint(); return true; }
+    /* a paid tier asks first (audit B-10); a free one, or the confirmation's own press, buys */
+    if (action === 'bless' && row.price > 0) { sc.blessAsk = tier; sc.msg = ''; repaint(); return true; }
+    /* the question stays up while it is in flight and after a refusal (its button carries the pending and refused marks); a success closes it */
+    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => (sc.blessAsk = null, t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) })));
     return true;
   }
   if (action === 'bless-all') {
-    runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => {
-      const b = blessingsOf(cs);
-      return b ? t('shop.bless_all_done', { count: b.tiers.length }) : '';
-    });
-    return true;
+    const b = blessingsOf(cs);
+    const next = b ? b.tiers.find((x) => !x.held) : null;
+    if (next && next.price > 0) { sc.blessAsk = 'all'; sc.msg = ''; repaint(); return true; }
+    return blessAllNow(sc, repaint, cs);
   }
   return false;
+}
+
+function blessAllNow(sc, repaint, cs) {
+  runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => {
+    const b = blessingsOf(cs);
+    return b ? t('shop.bless_all_done', { count: b.tiers.length }) : '';
+  });
+  return true;
 }

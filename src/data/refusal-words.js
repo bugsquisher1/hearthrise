@@ -51,6 +51,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   market_browse: MARKET_WORDS,
   market_item: MARKET_WORDS,
   market_mine: MARKET_WORDS,
+  offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
+  offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite' }),

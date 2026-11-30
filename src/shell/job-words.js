@@ -24,6 +24,7 @@ import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
+import { dropHuntsOf } from './hunt-ground-facts.js';
 import { busyWords } from './training-words.js';
 
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
@@ -70,10 +71,25 @@ export function startJobBlock(cs) {
 
 /* band -> the first ground a depth record opens it on: the Danger scale grounds of that band or deeper this build has, by band, then by Level */
 const BANDS = Object.entries(DANGER_GROUNDS).filter(([id]) => Object.hasOwn(HUNT_INDEX, id))
-  .map(([id, g]) => ({ name: HUNT_INDEX[id].name, band: Math.floor(g.gearLevel / GEAR_STEPS.tierSteps), level: HUNT_INDEX[id].band[0] }))
+  .map(([id, g]) => ({ hunt: id, name: HUNT_INDEX[id].name, band: Math.floor(g.gearLevel / GEAR_STEPS.tierSteps), level: HUNT_INDEX[id].band[0] }))
   .sort((a, b) => a.band - b.band || a.level - b.level);
-function bandWords(band) {
-  const g = band === null || band === undefined ? null : BANDS.find((x) => x.band >= band);
+/** The ground a shut band names: any ground of that band or deeper opens it (1073 hr_trade_band_open), so it is the first such ground that
+    also drops one of the row's `inputs` (audit 2026-11-29 R-21: a Fire Ward said "Hunt the Slake first" while its part dropped at Hask's
+    Ford), else the first such ground. Null for no band or no ground. Pure. */
+export function bandGround(band, inputs = []) {
+  if (band === null || band === undefined) return null;
+  /* the nearest band that has a ground: a part that also drops deeper never sends a hero past the ground that opens it */
+  const first = BANDS.find((x) => x.band >= band);
+  const open = first ? BANDS.filter((x) => x.band === first.band) : [];
+  for (const id of inputs) {
+    const at = dropHuntsOf(id);
+    const g = open.find((x) => at.includes(x.hunt));
+    if (g) return g;
+  }
+  return open[0] || null;
+}
+function bandWords(band, inputs) {
+  const g = bandGround(band, inputs);
   return g ? t('work.job_band_at', { ground: g.name }) : t('work.job_band');
 }
 
@@ -98,7 +114,7 @@ export function shutWords(cs, r) {
   const q = r.quote;
   if (!q || q.ok) return '';
   if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
-  if (q.error === 'band_locked') return bandWords(r.band);
+  if (q.error === 'band_locked') return bandWords(r.band, Object.keys(r.inputs || {}));
   if (q.error === 'short_inputs') return t('work.job_short');
   if (q.error === 'work_cap') return t('work.job_day_used');
   if (q.error === 'insufficient_gold' && q.fee !== null) return feeShort(cs, q.fee);

@@ -35,7 +35,8 @@ export const TALLY_TEXT = Object.freeze({
 
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
   get: 'Reward: {gold} and {pick}',
-  once: 'Shared piece: paid once, on the first task done',
+  /* {items} the pieces two of her tasks pay (tally.js onceWords) */
+  once: '{items}: paid once, to the first task done',
   done_hunting: 'Done, collect in town',
   done_town: 'Done, collecting now',
   done_tomorrow: 'Done, collect tomorrow',
@@ -58,6 +59,8 @@ export const TALLY_TEXT = Object.freeze({
   board_level: 'Level {level}',
   board_level_party: 'Level {level}, party',
   board_party: 'Best with a party',
+  /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelWords) */
+  board_time: '{time} hunt',
   take_held_why: 'Task already held',
   no_weight: 'Pick an armor weight first',
 

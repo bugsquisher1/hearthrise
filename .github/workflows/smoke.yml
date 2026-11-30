@@ -5679,6 +5679,12 @@ jobs:
         run: |
           node tests/plan-share.mjs
           node tools/mutant-gate.mjs node tests/plan-share.mjs --mutate
+      # tests/player-offers.mjs
+      - name: Trade between players - an offer is a listing only the named player sees and takes, on the book's own rules
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/player-offers.mjs
+          node tools/mutant-gate.mjs node tests/player-offers.mjs --mutate
       # tests/recruit-company.mjs
       - name: The recruited company's first party hunt - the bow shoots and Talent points are spent as suggested or on the saved plan, both doors (1038, 1069, 1073)
         if: ${{ !cancelled() }}
@@ -7568,6 +7574,12 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/tally-first-task-fits.mjs
+      - name: A tally task fits the kills its ground gives before it ends itself
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-first-task-fits.mjs
+          node tools/mutant-gate.mjs node tests/tally-first-task-fits.mjs --mutate
       # tests/tally-window-pure.mjs
       - name: Tally window rules that need no browser (the tally's pure half)
         if: ${{ !cancelled() }}

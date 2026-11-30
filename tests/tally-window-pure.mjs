@@ -197,6 +197,12 @@ async function pure(base) {
     const reset = [M.TW.resetWords('2026-10-17T18:00:00Z', now), M.TW.resetWords('2026-10-17T12:20:00Z', now), M.TW.resetWords('2026-10-17T11:00:00Z', now), M.TW.resetWords(null, now)].join('|');
     if (reset !== '6 h|20 m||') fails.push('TW-15 the reset reads ' + reset);
     if (M.TW.keeperSay(null, false, false) !== '') fails.push('TW-15 with no tally she speaks');
+    /* TW-19 (audit 2026-11-29 R-28): the once note names the piece two tasks share, and every board row says how long its count hunts,
+       so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
+    const once = M.TW.onceWords(new Set(['adept_helmet']));
+    if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
+    const rats = M.TW.rowLevelWords({ task: 'cellar_giant_rats', bandMin: 1 }), poachers = M.TW.rowLevelWords({ task: 'glade_poachers', bandMin: 16 });
+    if (rats !== 'Level 1 · 5 m hunt' || poachers !== 'Level 16 · 1 h hunt') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)

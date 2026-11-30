@@ -1047,8 +1047,11 @@ async function selftest() {
     serverClock.forward(DAY_MS);
     const db = await read(), w = wall() + DAY_MS;
     const off = { db: db.ms - w, now: Date.now() - w, made: new Date().getTime() - w, said: Date.parse(Date()) - w };
-    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== new RealDate(w).toISOString().slice(0, 10) || !(new Date() instanceof RealDate)) {
-      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day }));
+    /* the day is read off the database's own instant (db.ms, already held to the wall plus a day): against `w`, read a moment later, a
+       run that crossed a UTC midnight between the two reads went red with every clock in step (lane/b-econ2-skip) */
+    const want = new RealDate(db.ms).toISOString().slice(0, 10), made = new Date() instanceof RealDate;
+    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== want || !made) {
+      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day, want, made }));
     }
     let back = false;
     try { serverClock.forward(-1); } catch { back = true; }

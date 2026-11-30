@@ -32,7 +32,7 @@ export function marketScratch(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false, works: null,
-      buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), timer: 0,
+      buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } };
@@ -55,12 +55,32 @@ export function setView(cs, key, value) {
 
 const takeRules = (sc, raw) => { const r = rulesOf(raw); if (r) { sc.rules = r; sc.closed = !r.enabled; } };
 
-/* One read at a time per kind: a second ask while one is out is the same answer. */
+/* A refused or lost read waits before its kind asks again: a paint that asks on every repaint (the Trade and Sell forms'
+   named reads) must not turn a refusal's own repaint into a flood (play gate F1: ~490 reads in 2 min). Trading off waits
+   for Refresh (or CLOSED_WAIT_MS); anything else backs off, doubling from RETRY_MS to RETRY_MAX_MS. */
+const RETRY_MS = 2000;
+const RETRY_MAX_MS = 60000;
+const CLOSED_WAIT_MS = 300000;
+
+/* One read at a time per kind: a second ask while one is out is the same answer. `work` resolves to the failed reply, else nothing. */
 async function once(sc, kind, work) {
   if (sc.busy.has(kind)) return;
+  const w = sc.wait.get(kind);
+  if (w && Date.now() < w.until) return;
   sc.busy.add(kind);
-  try { await work(); } finally { sc.busy.delete(kind); }
+  try {
+    const bad = await work();
+    if (!bad) { sc.wait.delete(kind); return; }
+    const step = bad.error === 'market_closed' ? CLOSED_WAIT_MS : Math.min(RETRY_MAX_MS, w ? w.step * 2 : RETRY_MS);
+    sc.wait.set(kind, { until: Date.now() + step, step });
+  } finally { sc.busy.delete(kind); }
 }
+
+/** The window's presses and fields are off: a press out, no rules or own listings read yet, trading off, or locked. Pure. */
+export const formOff = (sc) => !!(sc.pending || !sc.rules || !sc.mine || sc.closed || sc.locked);
+
+/** A press asked for everything again (Refresh): the waits end. */
+export function endWaits(sc) { sc.wait.clear(); }
 
 function stale(sc, r) {
   if (r && r.error === 'market_closed') { sc.closed = true; sc.readMsg = ''; return; }
@@ -74,7 +94,7 @@ function readForSale(ctx, cs, sc) {
     let after;
     for (let i = 0; i < MAX_PAGES; i++) {
       const r = await marketBrowse(cs, after ? { after, limit: NAMED_CHUNK } : { limit: NAMED_CHUNK });
-      if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+      if (!r.ok) { stale(sc, r); ctx.refresh('market'); return r; }
       takeRules(sc, r.body.rules);
       for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) rows.push(s); }
       after = typeof r.body.next === 'string' ? r.body.next : null;
@@ -97,7 +117,7 @@ export function readNamed(ctx, cs, sc, ids) {
     for (let i = 0; i < need.length; i += NAMED_CHUNK) {
       const part = need.slice(i, i + NAMED_CHUNK);
       const r = await marketBrowse(cs, { items: part });
-      if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+      if (!r.ok) { stale(sc, r); ctx.refresh('market'); return r; }
       takeRules(sc, r.body.rules);
       const when = Date.now();
       for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) { sc.known.set(s.id, s); sc.knownAt.set(s.id, when); } }
@@ -116,8 +136,8 @@ export function searchSoon(ctx, cs, sc, ids) {
 export function readItem(ctx, cs, sc, id) {
   return once(sc, 'item:' + id, async () => {
     const r = await marketItem(cs, id);
-    if (sc.pick !== id && sc.sell.pick !== id) return;
-    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+    if (sc.pick !== id && sc.sell.pick !== id) return r.ok ? null : r;
+    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules);
     const s = summaryOf(r.body.item);
     if (s) { sc.known.set(id, s); sc.knownAt.set(id, Date.now()); }
@@ -131,7 +151,7 @@ export function readItem(ctx, cs, sc, id) {
 export function readMine(ctx, cs, sc) {
   return once(sc, 'mine', async () => {
     const r = await marketMine(cs);
-    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules);
     sc.locked = r.body.locked === true;
     sc.mine = { listings: (Array.isArray(r.body.listings) ? r.body.listings : []).map(listingOf).filter(Boolean),
@@ -145,7 +165,7 @@ export function readMine(ctx, cs, sc) {
 export function readOfferRows(ctx, cs, sc) {
   return once(sc, 'offers', async () => {
     const r = await readOffers(ctx.account, cs);
-    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules);
     ctx.refresh('market');
   });

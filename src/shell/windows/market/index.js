@@ -19,7 +19,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
-import { marketScratch, rereadAll, readTab, readItem, buildingWorks, patchReads } from './state.js';
+import { marketScratch, rereadAll, readTab, readItem, buildingWorks, patchReads, endWaits, formOff } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
@@ -62,7 +62,7 @@ renderMarket.patch = function patchMarket(body, ctx) {
   text(state, said);
   prop(state, 'hidden', !said);
   prop(root.querySelector('.hw-mk-refresh'), 'disabled', sc.pending);
-  const v = { cs, sc, root, ctx, off: sc.pending || !sc.rules || !sc.mine || sc.closed || sc.locked, offWhy: why };
+  const v = { cs, sc, root, ctx, off: formOff(sc), offWhy: why };
   if (sc.tab === 'browse') patchBrowse(v);
   else if (sc.tab === 'sell') patchSell(v);
   else if (sc.tab === 'offers') patchOffers(v);
@@ -88,7 +88,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     if (id && (!sc.page || sc.page.id !== id)) readItem(ctx, cs, sc, id);
     return true;
   }
-  if (ev.type === 'click' && action === 'refresh') { if (!sc.pending) { sc.known.clear(); sc.knownAt.clear(); rereadAll(ctx, cs, sc); } return true; }
+  if (ev.type === 'click' && action === 'refresh') { if (!sc.pending) { sc.known.clear(); sc.knownAt.clear(); endWaits(sc); rereadAll(ctx, cs, sc); } return true; }
   const o = { ctx, cs, sc, body, repaint };
   return actBrowse(o, action, ev, el) || actSell(o, action, ev, el) || actOffers(o, action, ev, el) || actLedger(o, action, ev, el) || false;
 };

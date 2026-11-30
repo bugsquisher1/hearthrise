@@ -71,7 +71,7 @@ insert into public.hr_tally_config (only_row, held_max, paid_per_day, weights, s
 -- ord is unique: park the old order out of the way before the upsert re-numbers it.
 update public.hr_tally_tasks set ord = ord + 1000000;
 insert into public.hr_tally_tasks (task_id, ord, hunt_id, monster_id, target, gold, party) values
-  ('cellar_giant_rats', 1, 'mill_cellar', 'rat', 25, 420, false),
+  ('cellar_giant_rats', 1, 'mill_cellar', 'rat', 15, 420, false),
   ('thicket_gray_wolves', 2, 'meadowbrook_thicket', 'gray_wolf', 200, 4700, false),
   ('wickstead_turncoats', 3, 'wickstead', 'turncoat', 50, 4700, false),
   ('sewer_rat_king', 4, 'millrace_sewer', 'rat_king', 5, 4700, true),

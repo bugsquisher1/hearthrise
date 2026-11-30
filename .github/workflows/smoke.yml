@@ -7568,6 +7568,12 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/tally-first-task-fits.mjs
+      - name: A tally task fits the kills its ground gives before it ends itself
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-first-task-fits.mjs
+          node tools/mutant-gate.mjs node tests/tally-first-task-fits.mjs --mutate
       # tests/tally-window-pure.mjs
       - name: Tally window rules that need no browser (the tally's pure half)
         if: ${{ !cancelled() }}

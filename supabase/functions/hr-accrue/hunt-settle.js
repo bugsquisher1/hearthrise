@@ -127,8 +127,7 @@ function frozenAt(inst, members) {
   const ground = (huntGroundOf(String(inst.hunt)) || {}).ground;
   const run = towerOf(ground);
   const tower = run && Number.isInteger(inst.tower_floor) ? inst.tower_floor : null;
-  /* a peer's frozen rolls against the rows the instance's swings play (combat-sim.js fightRows: on the Danger scale a formula ground's derived
-     rows, a keyed hall's table; null: member.js reads the catalogue). The catalogue's row there rolled a peer's to-hit otherwise than the server's. */
+  /* a peer's frozen rolls against the rows the instance's swings read (combat-sim.js fightRows; null: member.js reads the catalogue) */
   const rows = tower !== null ? towerMonsters(tower, run) : fightRows(ground, members);
   const atMs = Number(inst.next_swing_at_ms);
   /* the kinds, read once and only for a frozen row (a lone viewer's start point parses no world for them) */

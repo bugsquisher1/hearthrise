@@ -111,8 +111,8 @@ const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sor
  * `members`: input rows ({ key, hero }) or a start point's frozen peers ({ key, frozen: { hero } }), read in key order as the engine
  * reads them. The server freezes one stance an instance and overlays it on every member, so a standing world carries the same answer.
  * One door for every reader of a member's gear: the edge settle (accrue-hunt.js), the start point's frozen peers (hunt-settle.js) and
- * the browser's live view (live-engine.js). fightRows: THE MONSTER ROWS it reads by the same plan, every swing's (play-rows.js swingRows),
- * what a start point's frozen peers are priced against (hunt-settle.js frozenAt; never the catalogue's row on a formula ground's scale).
+ * the browser's live view (live-engine.js). fightRows: the monster rows its swings read by the same plan (play-rows.js swingRows), which
+ * a start point's frozen peers are priced against (hunt-settle.js frozenAt), never the catalogue's on a formula ground's scale.
  */
 export const fightItems = (items, ground, members) => (items && ground && onPlan(ground, members) ? scaleItems(items, ground) : items);
 export const fightRows = (ground, members) => (ground ? swingRows(ground.id, huntPlayOf(ground.id), onPlan(ground, members)) : null);

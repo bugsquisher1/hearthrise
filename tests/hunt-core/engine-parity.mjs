@@ -364,10 +364,11 @@ const WRITERS = [
   ['src/core/hunt-spawn.js', 'world.units = world.units.filter((u) => u.id !== unitId);', 'a hero leaves between swings'],
   ['src/core/hunt-spawn.js', 'for (const u of world.units) if (u.target === unitId) u.target = null;', 'a hero leaves between swings'],
   ['src/core/hunt/leash.js', 'u.target = null;', 'resetPack drops the index'],
-  /* A ground boss's adds leave on his reset (lane/b-muster-barrows; tests/ground-boss.mjs): all three before resetPack's one staleIndex, which nothing reads ahead of */
-  ['src/core/hunt/leash.js', 'if (isAdd(inst, u)) { u.alive = false; u.hp = 0; u.goal = null; gone.add(u.id); continue; }', 'resetPack drops the index'],
-  ['src/core/hunt/leash.js', 'inst.world.units = inst.world.units.filter((u) => !gone.has(u.id));', 'resetPack drops the index'],
-  ['src/core/hunt/leash.js', 'for (const u of inst.world.units) if (gone.has(u.target)) u.target = null;', 'resetPack drops the index'],
+  /* A ground boss's adds leave on his reset (lane/b-muster-barrows; tests/ground-boss.mjs): all three before the heal's one staleIndex, which nothing
+     reads ahead of (healPack, the reset's heal since NK-1: at once, or at a fall back's window end) */
+  ['src/core/hunt/leash.js', 'if (isAdd(inst, u)) { u.alive = false; u.hp = 0; u.goal = null; gone.add(u.id); continue; }', 'healPack drops the index'],
+  ['src/core/hunt/leash.js', 'inst.world.units = inst.world.units.filter((u) => !gone.has(u.id));', 'healPack drops the index'],
+  ['src/core/hunt/leash.js', 'for (const u of inst.world.units) if (gone.has(u.target)) u.target = null;', 'healPack drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.units.push(u);', 'placeRow drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = true;', 'a pack\'s alive, not a unit\'s'],
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
@@ -376,6 +377,8 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],
+  ['src/core/hunt/pull-cycle.js', 'if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }',
+    'a pack\'s alive, not a unit\'s (travel clears a pack emptied outside its pull, NK-1)'],
   ['src/core/hunt/pull-cycle.js', "if (gone) { w.units = w.units.filter((u) => !isMonster(u) || u.alive || u.deadMs < HUNT_TUNING.corpseMs); staleIndex(inst); }", 'clearCorpses drops the index'],
   /* the Danger scale's pull re-formed at its step's size (lane/v1-climb): the next line drops the index */
   ['src/core/hunt/pull-cycle.js', 'w.units = w.units.filter((u) => !gone.has(u.id));', 'fitPull drops the index'],

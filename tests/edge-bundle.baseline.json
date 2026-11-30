@@ -798,6 +798,11 @@
         "bytes": 3782751,
         "on": "2026-11-30",
         "why": "lane/nk1-fallback-wounds (the designer's NK-1): a fall back keeps the pack's wounds (leash.js healPack split from resetPack, pull-cycle.js woundsUntil and its heal in respawnPacks, danger.js packWhole, DANGER.woundsMs) and the start kit's START_BODY row: 3,584 bytes, most of them the rule's comments"
+      },
+      {
+        "bytes": 3783194,
+        "on": "2026-11-30",
+        "why": "lane/nk1-fallback-wounds: the route clears a pack emptied outside its pull (pull-cycle.js travel; a bleeding monster walking home after a fall back can die of it), with its comment"
       }
     ]
   }

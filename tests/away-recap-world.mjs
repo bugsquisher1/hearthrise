@@ -208,6 +208,41 @@ try {
     await q.close();
   }
 
+  if (want('AR-6c')) { // AR-6c (audit 2026-11-29b B-09) eight hours away, the hunt still running on the server: the card is up
+    const p = await open('nightowl');
+    await p.createHero('Nightowl');
+    await levelTo(p, 6, 200000);
+    await p.enterHunt('meadowbrook_thicket');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await world.skip(10);
+    await p.page.waitForTimeout(62000);
+    await leave(p, '%-%-%-%-%', { goodbye: true });
+    await world.wait(480, { away: true });
+    const running = (await world.db.query(`select count(*)::int n from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1 and h.ended_at is null`, [p.email])).rows[0].n;
+    const q = await enter('nightowl');
+    const line = await cardOf(q, 30000);
+    await q.shot('ar6c-eight-hours');
+    step('AR-6c eight hours away with the hunt running: one card, the hunt still at it', running === 1 && !!line && /^Away 8 h/.test(line), JSON.stringify({ running, line }));
+    await q.close();
+  }
+
+  if (want('AR-6d')) { // AR-6d B-09 as the audit played it: the page closes as soon as the hunt is up (no skip, no watched minute), eight hours away
+    const p = await open('wren');
+    await p.createHero('Wren');
+    await levelTo(p, 6, 200000);
+    await p.enterHunt('meadowbrook_thicket');
+    await p.page.waitForSelector('.ha-stats dd[data-stat="kills"]');
+    await leave(p, null);
+    await world.wait(480, { away: true });
+    const running = (await world.db.query(`select count(*)::int n from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1 and h.ended_at is null`, [p.email])).rows[0].n;
+    const stamp = (await world.db.query(`select s.client_state->'awaySeen' a from public.player_state s join auth.users u on u.id = s.user_id where u.email = $1`, [p.email])).rows;
+    const q = await enter('wren');
+    const line = await cardOf(q, 30000);
+    await q.shot('ar6d-level-one');
+    step('AR-6d closed at once, eight hours away, the hunt running: one card', running === 1 && !!line && /^Away 8 h/.test(line), JSON.stringify({ running, line, stamp }));
+    await q.close();
+  }
+
   if (want('AR-6b')) { // AR-6b the goodbye lost (a crash, an OS kill): the card still reports only the absence
     const xpOf = (page) => page.evaluate(() => { const t = document.querySelector('.ha-analyzer'); return t ? Number(((t.innerText.match(/Level XP\s+([\d,]+)/) || [])[1] || '').replace(/,/g, '')) : null; });
     const p = await open('crasher');

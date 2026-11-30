@@ -20,7 +20,7 @@
 // ============================================================
 
 import { SUPPLIES } from '../data/supplies.js';
-import { END_ORDER, NO_FIGHT_END_MIN, DEATH_XP_LOSS, DEATH_HOURS, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY } from '../data/hunt-sessions.js';
+import { END_ORDER, NO_FIGHT_END_MIN, NO_KILL_END_MIN, DEATH_XP_LOSS, DEATH_HOURS, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY } from '../data/hunt-sessions.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { COMBAT_SKILLS } from '../data/skills.js';
 import { sessionModeOf } from '../data/session-modes.js';
@@ -80,7 +80,7 @@ export function storeAllowed(hs) {
 }
 /* THE SHEAF (econ.charge-sheaf; supply-basics.js CHARGE_SHEAF, the server's basics `sheaf`): one buy of a store row gives `sheaf` uses.
    The unspent ride the session (`hs.carry`, row -> count: hunt_session_tally.carry, read in and proposed back), so a settle cut never
-   moves a buy. A carried use is free and spent first; `bought` counts buys (1096-charge-sheaf.sql proves the carry). */
+   moves a buy. A carried use is free and spent first; `bought` counts buys (1097-charge-sheaf.sql proves the carry). */
 export function carriedOf(hs, id) {
   const c = hs && hs.carry;
   return c && typeof id === 'string' && Object.prototype.hasOwnProperty.call(c, id) ? Math.max(0, int(c[id], 0)) : 0;
@@ -312,6 +312,8 @@ const END_CHECKS = Object.freeze({
      (combat-sim.js; null while the hero is not in a world), the hero's own hunt start the floor, so a member who just
      joined a quiet world gets its whole span. A party that kills keeps every member in, a healer who deals nothing too. */
   no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,
+  /* THE NO-KILL END (B-08): the world's last monster death (combat-sim.js; null outside a world, on a yard), floored as no_fight's is */
+  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,
   server: (hs, t) => at(hs.stopAtMs, t),
 });
 for (const k of END_ORDER) {
@@ -423,7 +425,7 @@ function shopTable(t) {
     if (!/^[a-z0-9_]{1,64}$/.test(id) || !['heal', 'mana', 'ammo'].includes(b.kind) || !Number.isInteger(price) || price <= 0) continue;
     out[id] = { kind: b.kind, price, heals: Math.max(0, int(b.heals, 0)), mana: Math.max(0, int(b.mana, 0)),
       partner: typeof b.partner === 'string' ? b.partner : null,
-      /* THE SHEAF (absent before 1096-charge-sheaf.sql: one) */
+      /* THE SHEAF (absent before 1097-charge-sheaf.sql: one) */
       sheaf: Math.max(1, int(b.sheaf, 1)) };
   }
   return out;

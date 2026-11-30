@@ -79,6 +79,8 @@
 //         casts on them, on the server's commits (browser closed) and in the prediction (viewed).
 //   LV-NOFIGHT A HERO WHO CAN'T FIGHT GOES HOME (designer 10-31): a bare bow with the store shut ends no_fight at its
 //         span on the server's commits; viewed, the prediction stops there too and every commit before it matches.
+//   LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME (the designer's B-08): a Careful Level 1 tank in the Wyvern Roost ends
+//         no_kills at its span, on 16 s commits and on one long one alike; viewed, every commit before it matches.
 //   LV-YARD THE YARD NEVER ENDS FOR NO BLOWS (Tyler 2026-11-16: a yard session ended no_fight at ten minutes): a bare bow (nothing
 //         loaded, an empty bag and bar, the store shut) at the Ranged yard and a Mage with no runes at the Magic yard play past the
 //         no-fight span. Browser closed: no end, the hero's blows land on the dummy, the skill keeps paying. Viewed: every commit matches.
@@ -1768,6 +1770,39 @@ function rules(M) {
     ok('LV-NOFIGHT', !!end && end.reason === 'no_fight' && Date.parse(end.at) === T0 + SPAN, 'browser closed: a bare bow ended ' + JSON.stringify(end) + ', want no_fight at +' + SPAN + ' ms');
     ok('LV-NOFIGHT', verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction');
   }
+  { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
+       2026-11-29): a lone Level 1 tank on Careful in the Wyvern Roost swings, falls back before every kill and never dies (measured, the
+       end off: no kill in 3 h). A lone hero, so the browser holds no peer row that goes stale as a partner's skills rise (a pair viewed
+       from one seat diverged there, and run() restarts only on a matched commit). Browser closed: the server's 16 s commits end it
+       `no_kills` at its hunt start + NO_KILL_END_MIN, never no_fight, and one long commit ends it at the same instant. Viewed: every commit
+       before the end matches the prediction, and the browser's engine stops too. Fed and paid for, so no supply end comes first.
+       The pair far under Krell's Hold, cut every way, is tests/hunt-core/no-kills.mjs far-under. */
+    const SPAN = M.HSD.NO_KILL_END_MIN * 60000;
+    const HUNT = 'wyvern_roost';
+    const lone = () => {
+      const mi = memberOf(M, 'a', 0, 'tank', 1);
+      mi.huntId = HUNT; mi.gold = 1e9;
+      mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 5000, left: 5000, essential: true } } });
+      mi.hero = Object.assign(M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: ['tank'] }), { lead: true, risk: 'careful', danger: 0 });
+      return [mi];
+    };
+    const mis = lone();
+    let end = null, kills = 0, blows = 0, endAt = null;
+    const v = run(M, mis, SPAN + 32000, { server: { hunt: HUNT }, onCommit: ({ t, c }) => {
+      for (const e of c.tl.hunt_events) { if (e.type === 'kill') kills++; if (e.type === 'dmg' && e.u === mis[0].unitId) blows++; }
+      if (c.ends.length && end === null) { end = c.ends[0]; endAt = t; }
+    } });
+    const before = v.verdicts.filter((x) => endAt === null || x.t < endAt);
+    const off = before.filter((x) => x.v !== 'match');
+    const long = server(M, lone(), { hunt: HUNT }).commit(T0 + SPAN + 32000);
+    const longEnd = long && long.ends.length ? long.ends[0] : null;
+    console.log('  LV-NOKILLS: browser closed, ' + JSON.stringify(end) + ' (' + kills + ' kills, ' + blows + ' blows; one long commit: ' + JSON.stringify(longEnd) + '); viewed, '
+      + before.length + ' commits before it, ' + off.length + ' off, the browser ended ' + v.E.ended());
+    ok('LV-NOKILLS', !!end && end.reason === 'no_kills' && Date.parse(end.at) === T0 + SPAN && kills === 0 && blows > 0,
+      "browser closed: a Careful Level 1 tank in the Wyvern Roost ended " + JSON.stringify(end) + ' with ' + kills + ' kills and ' + blows + ' blows, want no_kills at +' + SPAN + ' ms, no kill, blows landed');
+    ok('LV-NOKILLS', !!longEnd && JSON.stringify(longEnd) === JSON.stringify(end), 'browser closed: one long commit ended ' + JSON.stringify(longEnd) + ', 16 s commits ' + JSON.stringify(end));
+    ok('LV-NOKILLS', before.length > 30 && off.length === 0 && v.E.ended(), 'viewed: ' + off.length + ' of ' + before.length + ' commits did not match the prediction (' + off.slice(0, 3).map((x) => (x.t - T0) + ':' + x.v).join(', ') + '), the browser ended ' + v.E.ended());
+  }
   { /* LV-OUTGROWN THE MILL CELLAR ENDS ITS HUNT AT LEVEL 5, viewed and with the browser closed (the board's 2026-11-19 complete balance look,
        change 1; hunt-grounds.js endsAtLevel): a lone tank twenty rats under the exit. Browser closed: the server's 16 s commits end it `outgrown`
        with the hero at the exit's Level, and one ten-minute commit ends it at the same instant (the XP is stored, so a cut between the kill
@@ -2190,6 +2225,8 @@ const MUTANTS = [
     '  advance(clientNow) {\n    this.__n = (this.__n || 0) + 1;\n    if (this.__n % 100 === 0) { const t = performance.now(); while (performance.now() - t < 60); }\n', /^LV-E: a frame step took/],
   ['the yard\'s bow waits for arrows (LV-YARD)', 'src/core/hunt/damage.js', '      if (yard) return yard;\n', '', /^LV-YARD/],
   ['the no_fight end never fires (LV-NOFIGHT)', 'src/core/action-rules.js', '  no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,', '  no_fight: () => false,', /^LV-NOFIGHT/],
+  ['the no_kills end never fires (LV-NOKILLS)', 'src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,', /^LV-NOKILLS/],
+  ['the no-kill clock does not survive a commit (LV-NOKILLS)', 'src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),", /^LV-NOKILLS/],
   ['drops rolled on the combat stream (LV-L)', 'src/core/combat-sim.js', "rng: createRng(seedOf(ctx, 'r', sw))", "rng: createRng(seedOf(ctx, 's', sw))", /^LV-L/],
   ['the prediction shows its own rare rolls (LV-RR)', 'src/hunt-view/live-engine.js', 'sim.events.filter(predicted)', 'sim.events', /^LV-RR/],
   ['the rare roll\'s rotation back in the reconcile key (LV-RR)', 'src/core/hunt/world-state.js', '  for (const [i, kind] of SERVER_ONLY_AT) w[i] = KINDS[kind].blank();\n', '', /^LV-RR/],

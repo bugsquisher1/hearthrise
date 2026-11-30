@@ -11,6 +11,7 @@
 //   DC-7 the Risk pick answers: every press the pane draws is routed to it by the Hunts window, a press sends its one intent, and the
 //        pick names itself Risk on screen
 //   DC-8 the top bar's depth sits in its own quiet mark (.ht-mark, the body face), never inside the ground's Cinzel name
+//   DC-12 a saved Risk says "from next hunt" only while the hero is hunting (audit 2026-11-30 P4-c)
 //   DC-9 a plan with no Risk shows the server's default (Steady) pressed with its line, never "Pick a Risk"; the server's own stance wins
 // ════════════════════════════════════════════════════════════════════════
 import { dangerOf, parseDanger, depthOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
@@ -117,6 +118,11 @@ check('DC-10', /^Last held Depth \d+ of 20$/.test(held) && !/depth\W+depth/i.tes
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_line_careful', 'stance_line_steady', 'stance_line_bold', 'stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
 check('DC-11', pickLines.every((s) => typeof s === 'string' && !/[.!?]\s|[.;:—–]$|:\s[a-z]/.test(s)), 'the pick\'s lines read ' + JSON.stringify(pickLines));
+
+// DC-12 (audit 2026-11-30 P4-c): a Risk press says "(from next hunt)" only while the hero hunts; in town it is saved, plainly
+const savedTown = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: null }, 'bold');
+const savedOut = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: { hunt: M, from: 'steady' } }, 'bold');
+check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOut), 'the saved line reads ' + JSON.stringify([savedTown, savedOut]));
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');
 process.exit(fails ? 1 : 0);

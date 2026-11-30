@@ -8330,7 +8330,7 @@ jobs:
           node tests/bench-cut-window.mjs
           node tools/mutant-gate.mjs node tests/bench-cut-window.mjs --mutate
       # tests/charge-sheaf-db.mjs
-      - name: Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1096)
+      - name: Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
         if: ${{ !cancelled() }}
         run: |
           node tests/charge-sheaf-db.mjs

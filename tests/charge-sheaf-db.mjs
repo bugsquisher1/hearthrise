@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/charge-sheaf-db.mjs — THE SERVER SELLS A STORE CHARGE IN A SHEAF, PROVES THE CARRY AND BILLS THE BUYS, ON BOTH DOORS
-// (1096-charge-sheaf.sql, hr_hunt_basic_supplies.sheaf in 1069's catalogue; lane/charge-sheaf, systems-engineer, 2026-11-30; the game
+// (1097-charge-sheaf.sql, hr_hunt_basic_supplies.sheaf in 1069's catalogue; lane/charge-sheaf, systems-engineer, 2026-11-30; the game
 // designer's ruling, CONFLICTS 2026-11-29 lane/lone-ranged; CLAUDE.md section 4 both paths).
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick and the viewed hello (tools/settle-cost.mjs prepare), the real engine,
@@ -25,7 +25,7 @@
 //
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef); no tracked
 //   file is patched
-// ci-step: db-replay-17 | Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1096)
+// ci-step: db-replay-17 | Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
 // ci-run: node tests/charge-sheaf-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════

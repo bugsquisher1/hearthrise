@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "747be8191980ec4e",
+ "authored": "d90ac4cc868b4ceb",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 721,
-  "typed": 16605,
+  "typed": 16606,
   "files": 254,
   "lever": 300,
   "notLever": 421,
@@ -6270,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7012,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 50,
+    "mentionCount": 51,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 51,
+    "mentionCount": 52,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7566,7 +7566,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7710,10 +7710,11 @@
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/no-kills.mjs",
      "tests/plan-share.mjs",
      "tests/settle-properties.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7979,7 +7980,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8148,7 +8149,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8229,7 +8230,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9876,7 +9877,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9946,7 +9947,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10060,7 +10061,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10179,7 +10180,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11906,7 +11907,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11981,7 +11982,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12057,7 +12058,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13055,13 +13056,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 117,
+     "line": 114,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 255,
+     "line": 252,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     }
@@ -13239,7 +13240,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 110,
+     "line": 107,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -14927,13 +14928,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 73,
+     "line": 70,
      "text": "export const CHARGE_SHEAF = 2;",
      "binding": "BASIC_AMMO_PREMIUM"
     }
    ],
    "definition": "one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row's price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)",
-   "range": "RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1096-charge-sheaf.sql hr_charge_carry",
+   "range": "RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1097-charge-sheaf.sql hr_charge_carry",
    "touches": "the Ranger's and the caster's store bill (their shots and casts bought), never a fight (gold does not bind)",
    "outcomes": [
     "netPerH",
@@ -17155,6 +17156,10 @@
   {
    "at": "src/data/hunt-sessions.js#NO_FIGHT_END_MIN",
    "why": "a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix's TOOL RED"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#NO_KILL_END_MIN",
+   "why": "a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)"
   },
   {
    "at": "src/data/hunt-sessions.js#VALUE_HEADROOM",

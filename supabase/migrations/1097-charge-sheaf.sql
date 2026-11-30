@@ -1,14 +1,14 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1096-charge-sheaf.sql — A STORE CHARGE SELLS A SHEAF OF 2: one whole-gold buy of a store arrow or rune row gives
+-- supabase/migrations/1097-charge-sheaf.sql — A STORE CHARGE SELLS A SHEAF OF 2: one whole-gold buy of a store arrow or rune row gives
 --   two shots or casts, and the one not yet spent rides the hunt (lane/charge-sheaf, systems-engineer, 2026-11-30; the game designer's
 --   ruling, CONFLICTS 2026-11-29 lane/lone-ranged and docs/design/redesign/12-targets.md 8.9.1; lever econ.charge-sheaf).
 --
--- STATUS: supabase/migration-notes/1096-charge-sheaf.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1097-charge-sheaf.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, and after
 --   1069-gear-phase-b-hunt-sessions-catalogue.generated.sql (hr_hunt_basic_supplies.sheaf) and 1062-store-step.sql (the two bodies it
 --   splices, restated whole there); §0 refuses without them. Applied as ONE transaction by the apply tool; never begin/commit here. Ends
 --   with its §4 self-check.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): a money surface (docs/design/redesign/13-security-list.md S-41).
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): a money surface (docs/design/redesign/13-security-list.md S-42).
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
 -- A lone bow looses a shot a swing, about 2,800 an hour, and every store charge already sits on its whole-gold floor (an arrow 1, a scored
@@ -83,8 +83,8 @@ begin
   if to_regprocedure('public.hr_store_step(uuid,uuid,integer)') is null or to_regclass('public.hunt_session_tally') is null then
     raise exception 'PRECONDITION: apply 1062-store-step.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'e3d169248d2c291574fd4d3fcd148a3f', '872ece506f880d05b4fdb8f4e3b806fe'),
-    ('public.hr_hunt_member_read(public.hunt_sessions)', '8cf75f1bce69a3273f3490e52650354c', '9875f5576784396fedfa4385144fb84d')) t(fn, pre, post) loop
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'e3d169248d2c291574fd4d3fcd148a3f', 'a4bfea7ba9912c9b9f221b533ff445eb'),
+    ('public.hr_hunt_member_read(public.hunt_sessions)', '8cf75f1bce69a3273f3490e52650354c', '2ce6dea7e582e6786eaa37870569f4ed')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -95,14 +95,14 @@ end $mig$;
 
 -- ── §1 THE CARRY: the uses a hero holds of its hunt's store rows ─────────────
 alter table public.hunt_session_tally add column if not exists carry jsonb not null default '{}'::jsonb check (jsonb_typeof(carry) = 'object');
-comment on column public.hunt_session_tally.carry is '1096-charge-sheaf.sql: THE SHEAF''s store uses in hand (row -> count), bought and not yet spent; proved and written only by hr_hunt_apply_member (hr_charge_carry). Never sold, refunded or carried to another session.';
+comment on column public.hunt_session_tally.carry is '1097-charge-sheaf.sql: THE SHEAF''s store uses in hand (row -> count), bought and not yet spent; proved and written only by hr_hunt_apply_member (hr_charge_carry). Never sold, refunded or carried to another session.';
 
 -- ── §2 THE PROOF (internal) ──────────────────────────────────────────────────
 create or replace function public.hr_charge_carry(p_c0 jsonb, p_buys jsonb, p_carry jsonb)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare v_use jsonb; v_bad text;
 begin
-  -- CHARGE-SHEAF (1096-charge-sheaf.sql; src/core/action-rules.js THE SHEAF): per store row, the window's uses are U = c0 + sheaf x P - c1
+  -- CHARGE-SHEAF (1097-charge-sheaf.sql; src/core/action-rules.js THE SHEAF): per store row, the window's uses are U = c0 + sheaf x P - c1
   -- (c0 the stored carry, P the window's buys, c1 the proposed carry). Refused unless U >= 0 and, when it bought, c1 < sheaf; a row of no
   -- catalogue is refused. A stored carry of a row the catalogue no longer holds is let go, as the engine lets it go (action-rules.js
   -- carryTable). Answers U summed by the row's kind: what the per-window uses bound reads.
@@ -124,7 +124,7 @@ begin
   end if;
   return v_use;
 end $fn$;
-comment on function public.hr_charge_carry(jsonb, jsonb, jsonb) is '1096-charge-sheaf.sql: THE SHEAF proved for one member''s settle window: the store uses a kind, or HR000 bad_carry. Internal (hr_hunt_apply_member).';
+comment on function public.hr_charge_carry(jsonb, jsonb, jsonb) is '1097-charge-sheaf.sql: THE SHEAF proved for one member''s settle window: the store uses a kind, or HR000 bad_carry. Internal (hr_hunt_apply_member).';
 do $mig$
 declare v_role text;
 begin
@@ -147,14 +147,14 @@ begin
   v_dmax bigint; v_pass bigint;  -- DENSITY-BOUNDS: the catalogue's ceiling on any pick; what the ground presents at once
 $a$,
      $b$  v_sstep int;  -- STORE-STEP (1062-store-step.sql): the step this window's store uses are priced at (hr_store_step)
-  v_c0 jsonb; v_carry jsonb; v_suse jsonb;  -- CHARGE-SHEAF (1096-charge-sheaf.sql): the stored carry, the proposed one, the store's uses a kind
+  v_c0 jsonb; v_carry jsonb; v_suse jsonb;  -- CHARGE-SHEAF (1097-charge-sheaf.sql): the stored carry, the proposed one, the store's uses a kind
   v_dmax bigint; v_pass bigint;  -- DENSITY-BOUNDS: the catalogue's ceiling on any pick; what the ground presents at once
 $b$),
     -- (2) `carry` is the member's own claim (proved in (5b)), never the session half's
     (2, 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
      $a$  v_hunt := p_hunt - 'death_xp' - 'stamina' - 'buys' - 'cover' - 'unit_id' - 'tick_ms' - 'xp_event' - 'tower';
 $a$,
-     $b$  -- CHARGE-SHEAF (1096-charge-sheaf.sql): `carry` is this member's own (THE SHEAF, proved below), never the session half's.
+     $b$  -- CHARGE-SHEAF (1097-charge-sheaf.sql): `carry` is this member's own (THE SHEAF, proved below), never the session half's.
   v_hunt := p_hunt - 'death_xp' - 'stamina' - 'buys' - 'cover' - 'unit_id' - 'tick_ms' - 'xp_event' - 'tower' - 'carry';
 $b$),
     -- (3) its shape
@@ -163,7 +163,7 @@ $b$),
   -- (2e) THE HERO'S UNIT and the analyzer tally, shape only.
 $a$,
      $b$    perform public.hr_reject('bad_cover'); end if;
-  -- CHARGE-SHEAF (1096-charge-sheaf.sql): THE SHEAF's uses still in hand at the window's end, shape only (proved in (5b)); none said, none.
+  -- CHARGE-SHEAF (1097-charge-sheaf.sql): THE SHEAF's uses still in hand at the window's end, shape only (proved in (5b)); none said, none.
   v_carry := coalesce(p_hunt->'carry', '{}'::jsonb);
   if jsonb_typeof(v_carry) <> 'object' or (select count(*) from jsonb_object_keys(v_carry)) > 20
      or exists (select 1 from jsonb_each(v_carry) x
@@ -179,7 +179,7 @@ $b$),
        > v_nsw + 1 + (v_win / v_off + 1) * (v_ammo_max + 1) then
     perform public.hr_reject('too_many_uses', jsonb_build_object('bought', v_bk, 'used', v_ukind, 'window_ms', v_win));
 $a$,
-     $b$  -- CHARGE-SHEAF (1096-charge-sheaf.sql): THE SHEAF, PROVED (hr_charge_carry): each store row's uses this window are its stored carry,
+     $b$  -- CHARGE-SHEAF (1097-charge-sheaf.sql): THE SHEAF, PROVED (hr_charge_carry): each store row's uses this window are its stored carry,
   -- plus its sheaf a buy, less the carry proposed; nothing carried that was not bought, no buy beside a use in hand. The bound below reads
   -- those uses (a carried use is a use), the bill above stays the buys.
   v_c0 := coalesce((select t.carry from public.hunt_session_tally t where t.session_id = p_session), '{}'::jsonb);
@@ -195,7 +195,7 @@ $b$),
      $a$  if (p_analyzer is not null and jsonb_typeof(p_analyzer) = 'object') or p_hunt ? 'xp_event' or v_cost > 0 then
     update public.hunt_session_tally t
 $a$,
-     $b$  -- CHARGE-SHEAF (1096-charge-sheaf.sql): the proved carry rides this one write too (and runs it when only the carry moved).
+     $b$  -- CHARGE-SHEAF (1097-charge-sheaf.sql): the proved carry rides this one write too (and runs it when only the carry moved).
   if (p_analyzer is not null and jsonb_typeof(p_analyzer) = 'object') or p_hunt ? 'xp_event' or v_cost > 0 or v_carry is distinct from v_c0 then
     update public.hunt_session_tally t
 $b$),
@@ -204,14 +204,14 @@ $b$),
      $a$           supply_gold = t.supply_gold + v_cost,
            xp_event = $a$,
      $b$           supply_gold = t.supply_gold + v_cost,
-           carry = v_carry,  -- CHARGE-SHEAF (1096-charge-sheaf.sql)
+           carry = v_carry,  -- CHARGE-SHEAF (1097-charge-sheaf.sql)
            xp_event = $b$),
     -- (6) the engine's store rows carry their sheaf
     (6, 'public.hr_hunt_member_read(public.hunt_sessions)',
      $a$                          'heals', b.heals, 'mana', b.mana, 'partner', b.partner))
 $a$,
      $b$                          'heals', b.heals, 'mana', b.mana, 'partner', b.partner,
-                          -- CHARGE-SHEAF (1096-charge-sheaf.sql): the uses one buy of the row gives
+                          -- CHARGE-SHEAF (1097-charge-sheaf.sql): the uses one buy of the row gives
                           'sheaf', b.sheaf))
 $b$),
     -- (7) and the session's carry
@@ -220,7 +220,7 @@ $b$),
     'target_kind', st.v->'target_kind',
 $a$,
      $b$    'on_empty', st.v->>'on_empty',
-    -- CHARGE-SHEAF (1096-charge-sheaf.sql): THE SHEAF's uses in hand (hunt_session_tally.carry), spent before any buy
+    -- CHARGE-SHEAF (1097-charge-sheaf.sql): THE SHEAF's uses in hand (hunt_session_tally.carry), spent before any buy
     'carry', coalesce((select t.carry from public.hunt_session_tally t where t.session_id = p_s.id), '{}'::jsonb),
     'target_kind', st.v->'target_kind',
 $b$)) t(n, fn, find, repl)
@@ -253,8 +253,8 @@ begin
   end loop;
   -- (b) every splice landed: each body is its post pin
   for v_fn, v_md5 in select * from (values
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '872ece506f880d05b4fdb8f4e3b806fe'),
-    ('public.hr_hunt_member_read(public.hunt_sessions)', '9875f5576784396fedfa4385144fb84d')) t(f, m) loop
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'a4bfea7ba9912c9b9f221b533ff445eb'),
+    ('public.hr_hunt_member_read(public.hunt_sessions)', '2ce6dea7e582e6786eaa37870569f4ed')) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
       raise exception 'VERIFY(b): % did not land on its post pin %', v_fn, v_md5; end if;
   end loop;

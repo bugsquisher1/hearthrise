@@ -19,7 +19,7 @@
 // section view) and, in the client fixture, flat on `hunt`. Both are read.
 // ════════════════════════════════════════════════════════════════════════
 import { sanitizeSummary, sanitizeSummaries } from '../session/hunt-summaries.js';
-import { END_REASON_COPY } from '../data/hunt-sessions.js';
+import { END_REASON_COPY, NO_KILL_END_MIN } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../data/boss-halls.js';
 import { lossLine, seriesLine } from './boss-loss.js';
@@ -57,6 +57,7 @@ export const END_WORDS = Object.freeze({
   left: t('summary.end_left'),
   changed: t('summary.end_changed'),
   no_fight: t('summary.end_no_fight'),
+  no_kills: t('summary.end_no_kills', { min: NO_KILL_END_MIN }),
   server: t('summary.end_server'),
 });
 

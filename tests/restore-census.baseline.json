@@ -1713,7 +1713,7 @@
   },
   "hr_hunt_end_reasons": {
    "class": "seeded",
-   "replay": 19,
+   "replay": 20,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): END_ORDER (src/data/hunt-sessions.js): the reasons the settle applier may end a hunt with. Since 2027-03-24-rune-supply-hunt-sessions-catalogue.generated.sql: runes_out (15 -> 16). Since 2027-05-28-cellar-outgrown-hunt-sessions-catalogue.generated.sql: outgrown (17 -> 18). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_ground_spawns": {
@@ -1738,7 +1738,7 @@
   },
   "hr_hunt_limits": {
    "class": "seeded",
-   "replay": 48,
+   "replay": 49,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the session limits (presets, slots, conditions, bag lines, falls and hours ranges, cooldowns, vigour_low threshold, sessions kept). Every RPC reads them; a missing key fails the RPC closed. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_resumable_kinds": {

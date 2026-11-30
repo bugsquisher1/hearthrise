@@ -43,6 +43,11 @@ import { sustainTotals, noteSustainEvent, readSustainWindow, sustainSummary } fr
    party pays for every cut: about +40% an hour at 10 s, measured) */
 const windowOf = (cell) => cell.windowMs || (cell.party.length > 1 ? 30000 : 10000);
 const T0 = Date.UTC(2026, 9, 18, 12, 0, 0);
+/* cell.killGaps: the five longest gaps between kills a cell saw, longest first */
+const gapInto = (P, ms, seed, at) => {
+  const g = P.killGaps || (P.killGaps = []);
+  g.push([ms, seed, at]); g.sort((a, b) => b[0] - a[0]); if (g.length > 5) g.length = 5;
+};
 const BURST_MS = 4000;
 const CLOSE_PCT = 25;
 /* a hero's event in `channel` (its blow, a blow at it, its heal) and the worn Traits that held on it (the event's `tr`, src/core/hunt/trait-rules.js) */
@@ -304,6 +309,9 @@ export async function loadCellRunner(root) {
         /* waits / casts: this hero's mana waits [at, the rule's action] and cast instants inside the death explanation's window */
         for (const h of H) live[h.key] = { unit: null, cur: null, max: null, enc: null, recent: [], at: T0, rate: 0 };
         let winFrom = T0;
+        /* THE GAPS BETWEEN KILLS (cell.killGaps, tools/balance-program/redesign/kill-gaps.mjs; the no-kill end, action-rules.js `no_kills`):
+           this hunt's last monster death, from its start */
+        let lastKill = T0;
         /* a run's floor standing (or standing next): its start, then one past each floor the room's fall cleared */
         let floorNow = run ? run.floor : null;
         const unitKey = {};
@@ -384,6 +392,7 @@ export async function loadCellRunner(root) {
                 break;
               case 'kill':
                 if (!tk) {
+                  if (cell.killGaps) { gapInto(P, e.atMs - lastKill, seed, e.atMs - T0); lastKill = e.atMs; }
                   P.kills++; const kd = (out.units && out.units[e.t] && out.units[e.t][0]) || '?'; P.killsBy[kd] = (P.killsBy[kd] || 0) + 1;
                   if (firstHit[e.t] !== undefined) { const ms = e.atMs - firstHit[e.t]; P.ttk.push(ms); const t = P.ttkBy[kd] || (P.ttkBy[kd] = [0, 0]); t[0] += ms; t[1]++; delete firstHit[e.t]; }
                 }
@@ -548,6 +557,7 @@ export async function loadCellRunner(root) {
         /* book the time hunted, never more (F-framework-audit section 5: a hunt that ended in its first seconds booked a full minute);
            the legacy loop still steps its budget by at least a minute so a hero that dies at once cannot loop forever */
         P.hours += res.playedMs / 3600000; P.segments++;
+        if (cell.killGaps) P.killTail = Math.max(P.killTail || 0, res.playedMs - (lastKill - T0));
         left -= real ? left : Math.max(res.playedMs, 60000); seg++;
         if (run) break;
       }
@@ -655,6 +665,8 @@ export async function loadCellRunner(root) {
         ...(P.tower ? { tower: P.tower } : {}),
         /* the Danger scale's pull log (absent off the scale) */
         ...(P.danger ? { danger: P.danger } : {}),
+        /* cell.killGaps: the longest gaps between kills, [seconds, seed, the minute it ended], and the longest tail since a hunt's last kill */
+        ...(cell.killGaps ? { killGaps: { top: (P.killGaps || []).map(([ms, sd, at]) => [Math.round(ms / 1000), sd, Math.round(at / 6000) / 10]), tailS: Math.round((P.killTail || 0) / 1000) } } : {}),
         /* time to kill by monster kind: [ms summed, kills timed] (seeds merge by adding) */
         ttkBy: P.ttkBy },
       heroes,

@@ -530,7 +530,7 @@ export const GEAR_ECONOMY = [
     at: [at('src/data/supply-basics.js', 'export const CHARGE_SHEAF = 2;')],
     names: ['CHARGE_SHEAF'],
     def: 'one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row\'s price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server\'s hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)',
-    range: 'RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1096-charge-sheaf.sql hr_charge_carry',
+    range: 'RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1097-charge-sheaf.sql hr_charge_carry',
     touches: 'the Ranger\'s and the caster\'s store bill (their shots and casts bought), never a fight (gold does not bind)', out: GOLD, f: ['E18'],
     tests: [['tests/charge-sheaf.mjs', 'CS-RULE, CS-HUNT: a buy gives the sheaf, the rest carried across every settle cut'], ['tests/charge-sheaf-db.mjs', 'CSDB-SHEAF: the server bills ceil(uses / sheaf) and stores the carry, both doors']], testReads: ['CHARGE_SHEAF', 'sheafOf'],
     perturb: P('the cells buy charges by the sheaf (buysPerH counts buys)'),

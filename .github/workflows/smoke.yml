@@ -5291,6 +5291,14 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-hall-works.mjs --selftest
           node tests/hall-work-buy.mjs
           node tools/mutant-gate.mjs node tests/hall-work-buy.mjs --mutate
+      # tests/weapon-glow-buy.mjs
+      - name: Weapon glow - sold by the server only, a hero's gold tiers in order at its own Level, one shown (1100, 1101)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-weapon-glow.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-weapon-glow.mjs --selftest
+          node tests/weapon-glow-buy.mjs
+          node tools/mutant-gate.mjs node tests/weapon-glow-buy.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-4 … in-page-9 ── HUNT SCREEN MUTANTS, SHARDS 2-7 of 10 (see the

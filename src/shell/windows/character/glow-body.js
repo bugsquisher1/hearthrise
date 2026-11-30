@@ -76,7 +76,8 @@ export function patchGlow(box, ctx) {
       attr(btn, 'data-tier', l.id || '');
       text(btn, l.state === 'next' || l.state === 'later' ? t('controls.buy') : t('controls.equip'));
       cls(btn, 'is-on', l.state === 'next' || l.state === 'owned');
-      prop(btn, 'disabled', l.state === 'later' || l.state === 'shown' || (l.state === 'next' ? !v.canBuy : !v.canPick));
+      /* only the next tier's Buy and an owned tier's Equip show (is-on); Buy says why it is off on the line under the list */
+      prop(btn, 'disabled', l.state === 'next' ? !v.canBuy : sc.pending);
       attr(btn, 'aria-pressed', String(l.state === 'shown'));
       cls(li, 'is-next', l.state === 'next');
       cls(li, 'is-locked', l.state === 'later');

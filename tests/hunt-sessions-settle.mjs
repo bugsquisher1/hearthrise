@@ -156,6 +156,9 @@
 //   NO-FIGHT   a hero who can't fight goes home (designer 10-31): a bare bow with the store shut ends no_fight at its hunt
 //              start + the limit's minutes, a town-side automatic end, nothing bought, browser closed and viewed; the
 //              database refuses that end before the minutes and with a kill in its window.
+//   NO-KILLS   the no-kill end's proof (1096-no-kills.sql, the designer's B-08): the database refuses a no_kills end before
+//              its minutes (a bare bow, no kill in the window) and after them with a kill in the window. The engine's end,
+//              both paths, is tests/hunt-core/no-kills.mjs and tests/hunt-live.mjs LV-NOKILLS; the honest end, 1096's §4.
 //   STORE      an empty bag under the default switch buys from the store: every
 //              unit journalled supply_buy at its row's price at the hero's Level
 //              (off the Danger scale, 1062-store-step.sql; the scale's depth is
@@ -3116,6 +3119,29 @@ const DB_ARMS = {
     if (!x.res || x.res.error !== 'end_not_proven') problems.push(`a no_fight end with ${killsInWindow} kill(s) in its window answered ${JSON.stringify(x.res).slice(0, 200)}, want end_not_proven`);
     return problems;
   }),
+  'NO-KILLS': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const SPAN = M.HSD.NO_KILL_END_MIN * 60000;
+    /* BEFORE THE MINUTES: a bare bow claims the end two minutes in, no kill to count against it: refused on the minutes alone. */
+    const bare = { ...STRONG, minutesAgo: M.HSD.NO_KILL_END_MIN + 4, level: 30, gold: 700, inv: { practice_bow: 1 }, bag: [], options: { supply_source: 'mine', on_empty: 'end', slots: [] },
+      beforeEnter: () => admin(db, UID, { equip: { weapon: 'practice_bow', shield: null, ammo: null } }) };
+    const e = await hunter(db, M, bare);
+    await settleTo(db, M, e.from + 60000);
+    let killsEarly = -1;
+    const early = await settleTo(db, M, e.from + 120000, { tamper: (c) => { killsEarly = c.members[0].delta.journal.meta.kills; c.members[0].hunt.ended = { reason: 'no_kills', at: c.members[0].hunt.to }; } });
+    if (killsEarly !== 0) problems.push('CONTROL: the bare bow\'s forged window counts ' + killsEarly + ' kill(s)');
+    if (!early.res || early.res.error !== 'end_not_proven') problems.push(`a no_kills end two minutes in answered ${JSON.stringify(early.res).slice(0, 200)}, want end_not_proven`);
+    /* AFTER THE MINUTES, A KILL IN THE WINDOW: a hunter who fights claims the end: refused, nothing moved. */
+    await db.query('rollback'); await db.query('begin');
+    /* (fed for the whole span: a hunt that runs out of food first ends heals_out, not here) */
+    const f = await hunter(db, M, { ...STRONG, minutesAgo: M.HSD.NO_KILL_END_MIN + 4, inv: { cooked_shrimp: 600 }, bag: [{ item: 'cooked_shrimp', qty: 500 }] });
+    await settleTo(db, M, f.from + SPAN - 60000);
+    let killsInWindow = 0;
+    const x = await settleTo(db, M, f.from + SPAN + 60000, { tamper: (c) => { killsInWindow = c.members[0].delta.journal.meta.kills; c.members[0].hunt.ended = { reason: 'no_kills', at: c.members[0].hunt.to }; } });
+    if (!(killsInWindow > 0)) problems.push('CONTROL: the fighting hunter killed nothing in the forged window');
+    if (!x.res || x.res.error !== 'end_not_proven') problems.push(`a no_kills end with ${killsInWindow} kill(s) in its window answered ${JSON.stringify(x.res).slice(0, 200)}, want end_not_proven`);
+    return problems;
+  }),
   STORE: async (db, M) => inTx(db, async () => {
     const problems = [];
     const { sid, from } = await hunter(db, M, { ...WEAK, options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0 }, gold: 5000 });
@@ -5208,6 +5234,8 @@ const DB_ARMS = {
       ['a world swing running backwards', back, 'bad_world_swing'],
       ['a heals_out end with food in the bag', endAt('heals_out'), 'end_not_proven'],
       ['a no_fight end two minutes into the hunt', endAt('no_fight'), 'end_not_proven'],
+      /* NO-KILLS (1096-no-kills.sql): the no-kill end is proven by hunted minutes and a window with no kill, as no_fight's is */
+      ['a no_kills end two minutes into the hunt', endAt('no_kills'), 'end_not_proven'],
       ['a stamina end on a full pool', endAt('stamina'), 'end_not_proven'],
       ['a store buy the hero never chose', (c) => { m0(c).hunt.buys = { salted_shrimp: 1 }; }, 'store_off'],
       ['an id the store does not sell', (c) => { m0(c).hunt.buys = { dragon_scale: 1 }; }, 'not_for_sale'],
@@ -6161,6 +6189,10 @@ const DB_MUTANTS = [
     find: "      when 'no_fight' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_fight_min'))\n", replace: "      when 'no_fight' then true\n" },
   { arm: 'NO-FIGHT', name: 'a no_fight end is proven with a kill in its window', fn: SS,
     find: "and jsonb_typeof(l.meta->'kills') = 'number' and (l.meta->>'kills')::numeric > 0)", replace: "and false)" },
+  { arm: 'NO-KILLS', name: 'a no_kills end is proven before its minutes (1096-no-kills.sql)', fn: SS,
+    find: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n", replace: "      when 'no_kills' then true\n" },
+  { arm: 'NO-KILLS', name: 'a no_kills end is proven with a kill in its window (1096-no-kills.sql)', fn: SS,
+    find: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n                           and not exists", replace: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n                           and true or not exists" },
   { arm: 'VALUE', name: 'a heals_out end is proven on a full bag', fn: SS,
     find: "      when 'heals_out' then not exists (select 1 from public.hunt_bag b join public.hr_hunt_supplies p on p.item_id = b.item_id",
     replace: "      when 'heals_out' then true or not exists (select 1 from public.hunt_bag b join public.hr_hunt_supplies p on p.item_id = b.item_id" },

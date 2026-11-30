@@ -210,13 +210,20 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    the bag holds always lands. A new kind lands while the bag has a free space, counting the hunt bag's supply lines that come home with
    it. The drop that takes the last space, or finds none (left on the ground), ends that hero's hunt at its next boundary
    (src/core/member.js addItem, a flag of the span like gold_out). An automatic end, so it resumes. Proven by 1094-bag-full-ends-hunt.sql. */
-export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server']);
+/* `no_kills` (B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`). Proven by 1096-no-kills.sql. */
+export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,
    every ground at its floor, solo and as a party with a Healer (tests/hunt-core/no-fight.mjs quiet-gaps): the longest
    quiet stretch of a hunt that is fighting stays well under it (respawns, walks, a wiped pocket), so only a hero who
    cannot fight ever reaches it. */
 export const NO_FIGHT_END_MIN = 10;
+
+/* THE NO-KILL SPAN, hunt minutes (hr_hunt_limits.no_kill_min; the designer's B-08). RAISED 15 -> 90 by its own rule (a real gap raises
+   the dial, never a ground): with the end off, every open ground at its floor (LOW kit, played bars, the four and each style alone, each
+   stance, 3 h; tools/balance-program/redesign/kill-gaps.mjs), a hunt that kills waits up to 39 min between kills (Krell's Hold's four on
+   Careful, 4 seeds), a start-bar four up to 71 min. The stalls set it (CONFLICTS 2026-11-29 lane/no-kills): fixed, it can come down. */
+export const NO_KILL_END_MIN = 90;
 
 /* WHICH ENDS SEND THE CHARACTER BACK TO WHAT THEY WERE DOING (Tyler
    2026-10-14): every AUTOMATIC end. A hunt the player left or changed is the
@@ -230,7 +237,7 @@ export const NO_FIGHT_END_MIN = 10;
    2026-10-31 "bench jobs dont"): only a bench that was running at Enter, for
    the smaller of its own count and what the bag plus Storage could make then
    (player_state.last_activity_left), so never the hunt's loot. */
-export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'server']);
+export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
 
 /* The non-hunt activity kinds a character's "last activity" may name. `training`
    is RESERVED for the combat redesign (train a chosen combat skill in town while
@@ -280,6 +287,7 @@ export const END_REASON_COPY = Object.freeze({
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
   no_fight: Object.freeze({ one: `No hits: ${NO_FIGHT_END_MIN} min · Check weapon, ammo and action bar` }),
+  no_kills: Object.freeze({ one: `No kills: ${NO_KILL_END_MIN} min · Try an easier ground or stance` }),
   server: Object.freeze({ one: 'Ended by the server, rewards kept' }),
 });
 

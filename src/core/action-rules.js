@@ -20,7 +20,7 @@
 // ============================================================
 
 import { SUPPLIES } from '../data/supplies.js';
-import { END_ORDER, NO_FIGHT_END_MIN, DEATH_XP_LOSS, DEATH_HOURS, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY } from '../data/hunt-sessions.js';
+import { END_ORDER, NO_FIGHT_END_MIN, NO_KILL_END_MIN, DEATH_XP_LOSS, DEATH_HOURS, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY } from '../data/hunt-sessions.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { COMBAT_SKILLS } from '../data/skills.js';
 import { sessionModeOf } from '../data/session-modes.js';
@@ -280,6 +280,8 @@ const END_CHECKS = Object.freeze({
      (combat-sim.js; null while the hero is not in a world), the hero's own hunt start the floor, so a member who just
      joined a quiet world gets its whole span. A party that kills keeps every member in, a healer who deals nothing too. */
   no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,
+  /* THE NO-KILL END (B-08): the world's last monster death (combat-sim.js; null outside a world, on a yard), floored as no_fight's is */
+  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,
   server: (hs, t) => at(hs.stopAtMs, t),
 });
 for (const k of END_ORDER) {

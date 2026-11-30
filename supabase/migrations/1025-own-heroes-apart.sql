@@ -75,7 +75,8 @@ begin
                 and v_md5 in ('43c031340d414ede76522755f7060233', '558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede'))
        and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8'))
        -- ...or 1094-bag-full-ends-hunt.sql's (1062's plus its bag_full proof): this file restates its own, and 1062's and 1094's retries splice back
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a2991dfe16b083693b702f7a910ede1e', 'a71d426808657646666b9fa14b682697')) then
+       -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof): this file restates its own, and 1096's retry restates that
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a2991dfe16b083693b702f7a910ede1e', 'a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

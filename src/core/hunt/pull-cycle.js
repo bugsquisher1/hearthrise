@@ -46,11 +46,12 @@ import { SIDE, sideOf, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
 /* deadMs: a corpse's age. hpMilli: out-of-combat regen carried below one HP.
-   phase / routeIdx / phaseMs / regroupNext / runs / nextId: the cycle. alive / respawnAtMs: a pack. */
+   phase / routeIdx / phaseMs / regroupNext / runs / nextId: the cycle. alive / respawnAtMs: a pack.
+   killAt: the instant a monster last died here (fallen), the no-kill end's clock (action-rules.js `no_kills`). */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['deadMs', 'int'], ['hpMilli', 'int']]),
   world: Object.freeze([['phase', 'str'], ['routeIdx', 'int'], ['phaseMs', 'int'], ['regroupNext', 'bool'], ['runs', 'int'], ['nextId', 'int'],
-    ['density', 'int']]),
+    ['density', 'int'], ['killAt', 'int']]),
   pack: Object.freeze([['alive', 'bool'], ['respawnAtMs', 'int']]),
 });
 
@@ -163,6 +164,8 @@ export function fallen(inst, u, sc) {
   clearGoal(u);
   if (isMonster(u)) {
     u.deadMs = 0;
+    /* the no-kill clock (action-rules.js `no_kills`): any blow or tick; a leashed add that vanishes is no kill */
+    inst.world.killAt = sc.atMs;
     /* ON THE DANGER SCALE a pack row that falls stays down until its pack's own respawn (danger.js packDown; fitPull): a boss's add is no row */
     if (Number.isInteger(u.pocket) && !isAdd(inst, u)) packDown(inst.world, u.pocket);
     return;

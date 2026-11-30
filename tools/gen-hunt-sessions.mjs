@@ -141,7 +141,7 @@ import { SUPPLIES, COMBAT_BUFF_TYPES } from '../src/data/supplies.js';
 import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
 import { DRINK_ITEMS } from '../src/data/drinks.js';
 import { ACTION_SET_LIMITS, TARGET_MODES, DEFAULT_TARGET_MODE, HERO_DISTANCE } from '../src/data/rule-subjects.js';
-import { SESSION_LIMITS, END_ORDER, NO_FIGHT_END_MIN, STAMINA_LOW_MIN, SESSIONS_KEPT, DEATH_XP_LOSS, STAMINA_MAX_MS,
+import { SESSION_LIMITS, END_ORDER, NO_FIGHT_END_MIN, NO_KILL_END_MIN, STAMINA_LOW_MIN, SESSIONS_KEPT, DEATH_XP_LOSS, STAMINA_MAX_MS,
   RESUMABLE_KINDS, RESUME_AFTER_END, GOLD_FLOOR, SUPPLY_SOURCE, ON_EMPTY, ACTION_SET_OPTIONS, VALUE_HEADROOM,
   DEFAULT_RESUME, EVENT_COPY, GATHER_SHARE, coverSellable } from '../src/data/hunt-sessions.js';
 import { CONSUMABLE_RULES, CONSUMABLES } from '../src/data/consumables.js';
@@ -396,6 +396,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    stagger (the club's, its rework), parry (the sword's) and gash (the axes'). */
 /* 1069-gear-phase-b-hunt-sessions-catalogue (lane/gear-phase-b, 2026-11-23): the step tiers' 124 pieces join the vendor values, weapon kinds and
    shields. A forward file carrying 1058 (STAGED) whole: its rows name items 1065 adds to hr_items, and 1065 replays after 1058. */
+/* ...AND lane/no-kills FOLDED INTO it (the game designer's B-08, 2026-11-29; still STAGED, ONE forward file per generator): END_ORDER's no_kills
+   (after no_fight) in hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, its span in hr_hunt_limits.no_kill_min (hunt-sessions.js
+   NO_KILL_END_MIN), and hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1096-no-kills.sql, after this
+   file, proves the end. */
 export const OUT_NAME = '1069-gear-phase-b-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -623,6 +627,8 @@ export function catalogueRows(src = {}) {
     party_max: S.partyMax,
     /* The no-fight end's span (hr_hunt_settle_session proves a no_fight end against it). */
     no_fight_min: NO_FIGHT_END_MIN,
+    /* The no-kill end's span (1096-no-kills.sql: hr_hunt_settle_session proves a no_kills end against it). */
+    no_kill_min: NO_KILL_END_MIN,
     max_concurrent: S.maxConcurrent,
     /* The hero's regen rates the hunt section shows (abilities.js / hunt-tuning.js, one source). */
     mana_regen_pct_min: S.manaRegenPct,
@@ -1174,6 +1180,9 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
+-- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
+--   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; its span in hr_hunt_limits.no_kill_min (src/data/hunt-sessions.js NO_KILL_END_MIN);
+--   hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1096-no-kills.sql, after this file, proves the end.
 -- NEW IN THIS FILE (lane/r8-hunting-day, backend-architect, 2026-11-22; Tyler 2026-11-22: "10 without premium 12 with"). It carries
 --   1054-danger-scale-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_limits' stamina_free_min moves, 480 -> 600 (src/data/hunt-sessions.js
 --   STAMINA_MAX_MS.free: the free hunting day is 10 h; stamina_premium_min stays 720). hr_stamina_cap and hr_stamina_of read the row, so the pool

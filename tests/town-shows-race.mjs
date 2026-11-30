@@ -14,7 +14,7 @@
 //   R5  two accounts race for the Crier's 30 s (gate: the Crier's key): one line; the other refused crier_busy and charged nothing
 //   R6  one key pressed twice at once: one charge, one row, one line
 //   THE TOWN WORKS (2027-03-04-town-works.sql):
-//   R7  two heroes on one account press together for more than the day holds (gate: the purse): the account gives 25,000 and no more; the other is told what's left and charged nothing
+//   R7  two heroes on one account press together for more than the day holds (gate: the purse): the account gives its day (the Weighhouse's perDay) and no more; the other is told what's left and charged nothing
 //   R8  two accounts race for what's left on the project (gate: the project's key): it fills exactly; the other is refused works_short and every trace of its charge rolls back
 //   R9  two accounts' gifts cross one stage at once (gate: the project's key): the town says it once, and the total is the sum of both
 //   R10 one gift's key pressed twice at once: one charge, one row, one gift
@@ -330,20 +330,22 @@ const RACES = {
     await clearTown(w);
     const u = await account(w, 2);
     await holdPurse(w, u);
-    const p0 = gift(w.A, u, 0, 15000);
+    /* each gift is over half the day, so the two together pass the cap whatever it is (78,000 since lane/a29-sinks) */
+    const cap = TOWN_WORKS.weighhouse.perDay, each = Math.floor(cap / 2) + 5000;
+    const p0 = gift(w.A, u, 0, each);
     const b0 = await blocked(w, w.A, p0);
-    const p1 = gift(w.B, u, 1, 15000);
+    const p1 = gift(w.B, u, 1, each);
     const b1 = await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
     if (!b0 || !b1) out.push('the race never opened: ' + JSON.stringify({ b0, b1, r0, r1 }));
     const oks = [r0, r1].filter((r) => r.ok === true);
-    const refused = [r0, r1].filter((r) => r.error === 'works_over' && Number(r.left) === 10000);
+    const refused = [r0, r1].filter((r) => r.error === 'works_over' && Number(r.left) === cap - each);
     if (oks.length !== 1 || refused.length !== 1) out.push('two heroes over the cap answered ' + JSON.stringify([r0, r1]));
-    if ((await purse(w, u)) !== 985000) out.push('the purse reads ' + (await purse(w, u)));
+    if ((await purse(w, u)) !== 1000000 - each) out.push('the purse reads ' + (await purse(w, u)));
     if ((await shopRows(w, u)).length !== 1) out.push('the journal reads ' + JSON.stringify(await shopRows(w, u)));
     const given = (await w.db.query('select coalesce(sum(day_gold), 0) n from public.town_works_gifts where user_id = $1', [u])).rows[0].n;
-    if (Number(given) !== 15000) out.push('the account gave ' + given + ' today');
+    if (Number(given) !== each) out.push('the account gave ' + given + ' today');
     return out;
   },
   R8: async (w) => {

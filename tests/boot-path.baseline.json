@@ -224,6 +224,12 @@
         "gzipBytes": 138094,
         "on": "2026-11-29",
         "why": "a29-grounds: catacomb-wings route row"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138130,
+        "on": "2026-11-30",
+        "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
       }
     ],
     "town": [
@@ -850,6 +856,12 @@
         "gzipBytes": 859764,
         "on": "2026-11-29",
         "why": "a29-grounds: catacomb-wings route row"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 860112,
+        "on": "2026-11-30",
+        "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
       }
     ]
   }

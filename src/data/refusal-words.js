@@ -397,6 +397,8 @@ export const REFUSAL_WORDS = Object.freeze({
   kind_not_sold: 'Shop doesn\'t sell that',
   nothing_to_buy: 'Nothing to buy',
   duplicate_line: 'Item listed twice, nothing changed',
+  /* The hall's works (1099 hr_hall_work_buy): the verb's own lines are REFUSAL_VERB_WORDS.hall_work_buy; this one reads anywhere. */
+  work_out_of_order: 'Works are built in order',
   /* Gear. requirement_not_met is said with its numbers (intent-words.js requirementWords): the hero's Level for gear
      (Tyler 2026-10-24), a skill for ammo in the ammo slot. This line is the one with no item named. */
   requirement_not_met: 'Requirement not met',

@@ -11,6 +11,8 @@
 //   resume   a pull inside the window fights the pack as it stood: not re-formed at the step's size (a whole pack is: the control), the
 //            wounded monster's share of its bar kept, the window over; and nothing heals it mid-fight, however long the fight runs.
 //   heal     a pack nobody pulls holds its wounds to the last sub-step of the window and heals whole at its end, its add gone.
+//   emptied  a held pack whose last monster falls outside the pull (a bleed as it walks home) is cleared by the route when it comes back
+//            (alive false, its respawn set) and stands up again: never left alive with nobody in it, passed by forever.
 //   reset    the leash's reset and a leader's death heal at once and hold nothing (no `until`).
 //   sewer    THE no-kills REPRO (CONFLICTS 2026-11-29 FINDING 1): the matrix's Level 5 hammer alone on Careful at the Sewer's floor, in the
 //            band's floor kit and played bar (tools/balance-program/redesign/kill-gaps.mjs's cell, the real settle, the browser closed),
@@ -135,6 +137,22 @@ const CASES = {
     if (addsOf(f.w).length) return 'the window ended and the wave still stands';
     return pk.woundsUntil === 0 ? null : 'the healed pack still holds a window: ' + pk.woundsUntil;
   },
+  emptied(M) {
+    /* the hurt pack walks home and dies of a bleed before the party is back (fallen outside a pull, as a status tick lands it): the route
+       finds it empty, clears it as a pull's last kill does, and it stands up again after its respawn, never passed by forever */
+    const f = fight(M, { add: false });
+    fallBack(M, f);
+    for (const m of monsOf(f.w, 0)) M.pullcycle.fallen(f.inst, m, subStep(T + 2000));
+    const pk = f.w.packs[0];
+    if (!pk.alive || monsOf(f.w, 0).length) return 'CONTROL: the pack did not stand empty after its last monster fell outside the pull';
+    f.w.phase = 'travel';
+    M.pullcycle.runPhase(f.inst, subStep(T + 3000));
+    if (pk.alive || pk.woundsUntil !== 0) return 'the route passed an empty pack by and left it standing (alive ' + pk.alive + ', held until ' + pk.woundsUntil + ')';
+    const back = pk.respawnAtMs;
+    if (!(back > T + 3000)) return 'the emptied pack was given no respawn: ' + back;
+    M.pullcycle.respawnPacks(f.inst, subStep(back));
+    return pk.alive && monsOf(f.w, 0).length ? null : 'the emptied pack never stood up again at its respawn (' + monsOf(f.w, 0).length + ' monsters)';
+  },
   reset(M) {
     const f = fight(M);
     const sc = subStep(T);
@@ -241,6 +259,7 @@ const MUTANTS = [
   { name: 'the held wounds never heal', edits: [['src/core/hunt/pull-cycle.js', '    if (pack.woundsUntil > 0 && sc.atMs >= pack.woundsUntil) healPack(inst, p);\n', '']], cases: ['heal'] },
   { name: 'the window heals a sub-step early', edits: [['src/core/hunt/pull-cycle.js', 'sc.atMs >= pack.woundsUntil) healPack', 'sc.atMs >= pack.woundsUntil - 100) healPack']], cases: ['heal'] },
   { name: 'the window\'s heal keeps the wave', edits: [['src/core/hunt/leash.js', "    if (isAdd(inst, u)) { u.alive = false; u.hp = 0; u.goal = null; gone.add(u.id); continue; }\n", '']], cases: ['heal'] },
+  { name: 'the route passes an emptied pack by', edits: [['src/core/hunt/pull-cycle.js', '    if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }\n', '']], cases: ['emptied'] },
   { name: 'every reset holds the wounds', edits: [['src/core/hunt/leash.js', '  const held = until > sc.atMs;', '  const held = true; until = until || sc.atMs + 60000;']], cases: ['reset'] },
 ];
 const unit = (mu) => mu.cases.some((c) => CASES[c]);

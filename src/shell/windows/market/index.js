@@ -3,10 +3,11 @@
 //
 // Design: docs/planning/PRIORITY_BOARD.md "Marketplace design (2026-10-24)". Icon row
 // "Market", key M, a window on desktop and the same component as a slide-out sheet on a
-// phone (src/styles/market.css). Four tabs, for every hero, hunting or not (the market
+// phone (src/styles/market.css). Five tabs, for every hero, hunting or not (the market
 // moves account goods):
 //   Browse       one row per ITEM beside its page (browse.js): asks by price, last sales, Buy
 //   Sell         the bag or Storage beside the sheet that lists a stack (sell.js)
+//   Trade        offers between players: a listing only the named player sees and takes (offers.js, 1092-market-reserved.sql)
 //   My listings  each listing with Cancel; History 30 days of the account's trades (ledger.js)
 // Anonymous: no seller or buyer name reaches this window; the server's reads hold listing
 // ids only. Every number is the server's and every control is off until it has answered.
@@ -18,9 +19,10 @@ import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
-import { marketScratch, rereadAll, readMine, readItem, buildingWorks } from './state.js';
+import { marketScratch, rereadAll, readMine, readItem, readOfferRows, buildingWorks } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
+import { offersHtml, patchOffers, actOffers } from './offers.js';
 import { ledgerHtml, patchLedger, actLedger } from './ledger.js';
 import { t } from '../../../render/player-text.js';
 
@@ -32,7 +34,7 @@ export function renderMarket(ctx) {
     + '<div class="hw-tabs" role="tablist">' + MARKET_TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '">' + esc(l) + '</button>').join('')
     + '<button type="button" class="hh-tool hw-mk-refresh" data-hs-act="refresh">' + t('controls.refresh') + '</button></div>'
     + '<p class="hs-note hw-mk-state" role="status"></p>'
-    + browseHtml(ctx) + sellHtml() + ledgerHtml()
+    + browseHtml(ctx) + sellHtml() + offersHtml() + ledgerHtml()
     + '<p class="hh-intent-msg hw-mk-msg" role="status" aria-live="polite"></p></div>';
 }
 
@@ -66,6 +68,7 @@ renderMarket.patch = function patchMarket(body, ctx) {
   const v = { cs, sc, root, ctx, off: sc.pending || !sc.rules || !sc.mine || sc.closed || sc.locked, offWhy: why };
   if (sc.tab === 'browse') patchBrowse(v);
   else if (sc.tab === 'sell') patchSell(v);
+  else if (sc.tab === 'offers') patchOffers(v);
   else patchLedger(v);
   text(root.querySelector('.hw-mk-msg'), sc.msg);
   cls(root, 'is-pending', sc.pending);
@@ -83,6 +86,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     hideTip(ctx.doc);
     repaint();
     if (sc.tab === 'mine' || sc.tab === 'history') readMine(ctx, cs, sc);
+    if (sc.tab === 'offers') readOfferRows(ctx, cs, sc);
     /* One page is held at a time (Browse's pick or Sell's): a tab shows its own again. */
     const id = sc.tab === 'sell' ? sc.sell.pick : sc.tab === 'browse' ? sc.pick : null;
     if (id && (!sc.page || sc.page.id !== id)) readItem(ctx, cs, sc, id);
@@ -90,7 +94,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
   }
   if (ev.type === 'click' && action === 'refresh') { if (!sc.pending) { sc.known.clear(); sc.knownAt.clear(); rereadAll(ctx, cs, sc); } return true; }
   const o = { ctx, cs, sc, body, repaint };
-  return actBrowse(o, action, ev, el) || actSell(o, action, ev, el) || actLedger(o, action, ev, el) || false;
+  return actBrowse(o, action, ev, el) || actSell(o, action, ev, el) || actOffers(o, action, ev, el) || actLedger(o, action, ev, el) || false;
 };
 
 /* The header's Back (src/shell/window-head.js): on a phone, a listing or a stack's page goes back to its list. */

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "279f51d18432f7ac",
+ "authored": "f606024049a60aad",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 718,
-  "typed": 16602,
+  "bindings": 719,
+  "typed": 16604,
   "files": 254,
-  "lever": 299,
+  "lever": 300,
   "notLever": 419,
   "unclaimed": 0
  },
@@ -7119,7 +7119,7 @@
       "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
       "rows": 17,
       "carrying": 17,
-      "values": 207
+      "values": 209
      },
      {
       "table": "src/data/hunts.js HUNTS",
@@ -7848,7 +7848,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7916,7 +7916,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8370,7 +8370,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9276,7 +9276,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9344,7 +9344,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10455,7 +10455,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13952,7 +13952,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 60,
+    "mentionCount": 61,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14372,9 +14372,9 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs",
      "tests/live-settlement.mjs",
-     "tests/recovery-relief-guard.mjs"
+     "tests/party-hunting-blocks.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14427,9 +14427,9 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs",
      "tests/live-settlement.mjs",
-     "tests/recovery-relief-guard.mjs"
+     "tests/party-hunting-blocks.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15951,24 +15951,18 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 50,
+     "line": 53,
      "text": "xpPerHour: 30000,",
      "binding": "TRAINING_RULES"
     },
     {
      "file": "src/data/training.js",
-     "line": 56,
-     "text": "feeBase: 50,",
-     "binding": "TRAINING_RULES"
-    },
-    {
-     "file": "src/data/training.js",
-     "line": 57,
-     "text": "feePerLevel: 6,",
-     "binding": "TRAINING_RULES"
+     "line": 47,
+     "text": "const FEE_HOURS_PM = Object.freeze({ base: 23, perLevel: 8 });",
+     "binding": "FEE_HOURS_PM"
     }
    ],
-   "definition": "30,000 skill XP a settled hour for any skill at any level (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 50 + 6 a skill level an hour",
+   "definition": "30,000 skill XP a settled hour for any skill at any level (x2 while a training item lasts), from Level 10, 12 h at most; the yard fee 23 + 8 milli-hours of wage(1) a skill level an hour (300 + 100, lane/a29-sinks)",
    "range": "whole. SQL twins hr_training_rules, hr_training_fee",
    "touches": "skills of idle heroes; a gold sink",
    "outcomes": [],
@@ -16037,7 +16031,7 @@
    "sites": [
     {
      "file": "src/data/training.js",
-     "line": 101,
+     "line": 110,
      "text": "boostPermille: 2000,",
      "binding": "TRAINING_GEAR"
     }
@@ -16089,7 +16083,7 @@
     {
      "file": "src/data/town-works.js",
      "line": 47,
-     "text": "map: 'town_common', hoursPm: Object.freeze({ minGift: 8, perDay: 1933, perActive: 1547 }), minGift: gold(8), perDay: gold(1933), perMinute: 20,",
+     "text": "map: 'town_common', hoursPm: Object.freeze({ minGift: 8, perDay: 6000, perActive: 1547 }), minGift: gold(8), perDay: gold(6000), perMinute: 20,",
      "binding": "TOWN_WORKS"
     }
    ],
@@ -20238,15 +20232,22 @@
   "src/data/training.js#TRAINING_RULES": {
    "pin": "count",
    "keys": [
-    "feeBase",
-    "feePerLevel",
     "hourMs",
     "hpFloorPm",
     "maxHours",
     "minLevel",
     "xpPerHour"
    ],
-   "typed": 7,
+   "typed": 5,
+   "bindings": 1
+  },
+  "src/data/training.js#FEE_HOURS_PM": {
+   "pin": "count",
+   "keys": [
+    "base",
+    "perLevel"
+   ],
+   "typed": 2,
    "bindings": 1
   },
   "src/data/training.js#TRAINING_GEAR": {

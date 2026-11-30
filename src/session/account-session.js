@@ -62,6 +62,7 @@ import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
+import { heardNews } from './tab-bus.js';
 
 /* What the account's characters share: the depot (2026-11-27-account-depot.sql) and the
    farm land (2026-12-14-shared-farm.sql). A change to one re-reads the others. */
@@ -186,6 +187,10 @@ export class AccountSession {
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
     this.coach = new AccountCoach(o.server || null);
     this.coach.subscribe(() => { for (const cs of this._chars.values()) cs._emit('coach'); });
+    /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
+    this._bus = o.tabBus || null;
+    this._told = new Map();   // slot -> the envelope version last told the other tabs
+    if (this._bus) this._bus.listen((m) => this._heardTab(m));
     this.viewed = null;
     this._purse = null;
     this._storage = null;   // { at, bank, depot }: the newest account Storage any open hero read (item-sections.js storageOf)
@@ -213,6 +218,28 @@ export class AccountSession {
     this._away = on;
     for (const cs of this._chars.values()) cs.setAway(on);
     if (this.social) this.social.setAway(on);
+  }
+
+  /* A hero's record moved to a new server version: tell this login's other tabs the version (and the wallet's), once a version. */
+  _tellTabs(cs) {
+    const v = cs.record ? cs.record.version : null;
+    if (!this._bus || v === null || this._told.get(cs.slot) === v) return;
+    this._told.set(cs.slot, v);
+    this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });
+  }
+
+  /* Another tab was told a newer version: the hero it names (or, for a newer wallet, the shown one) asks the server once. */
+  _heardTab(msg) {
+    const behind = () => {
+      if (this._ending) return null;
+      const shown = this._chars.has(this.viewed) ? this.viewed : (this._chars.keys().next().value ?? null);
+      return heardNews(msg, { held: (slot) => { const cs = this._chars.get(slot); return cs && cs.record ? cs.record.version : null; },
+        purseV: this._purse ? this._purse.v : null, anySlot: shown });
+    };
+    if (!behind()) return;
+    /* still behind once this tab's own push has had its time: one read (a frame both tabs hear never reads twice) */
+    const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
+    set(() => { const news = behind(); if (news) this._nudged(news.slot); }, this.config.tabNewsMs ?? SESSION_CONFIG.tabNewsMs);
   }
 
   /** The account's gold, { gold, v }: the newest purse any open hero has read, or null. */
@@ -383,6 +410,7 @@ export class AccountSession {
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
     cs.accountStorage = () => this._storage;
     cs.subscribe((s) => this._noteStorage(s));
+    cs.subscribe((s) => this._tellTabs(s));
     /* ...and so is what the coach has taught (account-coach.js): read once a login, shared by every hero. (The heroes still to come are the
        server's `recruits` section now, read by back-in-town.js partyToMake, Tyler RD-Q6 a.) */
     Object.assign(cs, { accountCoach: this.coach });
@@ -514,6 +542,7 @@ export class AccountSession {
   /** Close every character, tell the server this client is gone, then forget the login everywhere on this device. */
   async signOut() {
     this._ending = true;   // the closes below are not what this tab had open; auth.signOut removes the record
+    if (this._bus) { this._bus.close(); this._bus = null; }
     if (this._awayTimer !== null) { (this._timers.clearTimer || ((t) => clearTimeout(t)))(this._awayTimer); this._awayTimer = null; }
     /* the social side first: its chat re-reads for whichever hero is shown, and nothing is shown while every hero closes */
     if (this.social) { this.social.destroy(); this.social = null; }

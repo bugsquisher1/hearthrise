@@ -35,7 +35,7 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords } from '../src/app/hero-create.js';
 import { HOW_YOU_FIGHT, validate as validateHowToPlay, STARTER_PICKS } from '../src/data/how-to-play.js';
 import { shopOf } from '../src/session/item-sections.js';
 import { renderShop } from '../src/shell/windows/shop.js';
@@ -87,7 +87,8 @@ const OLD_SHOP = { offers: [{ offer: 'supply.cooked_shrimp', item: 'cooked_shrim
   { offer: 'supply.turnip_juice', item: 'turnip_juice', kind: 'drink', price: 8 }, { offer: 'supply.barbed_arrows', item: 'barbed_arrows', kind: 'ammo', price: 2 },
   { offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }], bids: {}, refill: { lines: [], total: 0 } };
 const WINDOWS = { shop: renderShop, summary: renderHuntSummary, prep: renderHuntPrep };
-export function checkClient({ cells = previewDyes, text = refusalText, shop = shopOf, windows = WINDOWS, howHtml = howYouFightHtml, howValidate = validateHowToPlay } = {}) {
+export function checkClient({ cells = previewDyes, text = refusalText, shop = shopOf, windows = WINDOWS, howHtml = howYouFightHtml, howValidate = validateHowToPlay,
+  start = startWords, region = regionWords } = {}) {
   const out = [];
   const colorOf = (t) => TOKENS[t];
   const a = cells(BASE_DEFAULT_COLORS, colorOf);
@@ -135,6 +136,15 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     const want = [r.name, r.mark, r.does + ' · ' + r.uses, r.tag, r.cost].filter(Boolean).join(' ');
     if (aloud !== want) out.push('H-C6 the ' + r.name + ' card reads aloud as ' + JSON.stringify(aloud));
   }
+  /* H-C7 (audit 2026-11-29 R-20): before a pick no outfit is named (it read "Starting outfit: Plate Harness" over every weapon); a pick names
+     its own; every color region's legend says what it dyes on the outfit shown or that it shows on the others, so no picker is dead
+     (the Staff's Grove Robe dyes nothing) */
+  if (/Plate Harness|Starting outfit/.test(start(null))) out.push('H-C7 before a pick the step names an outfit: ' + start(null));
+  if (!/Fur Wraps/.test(start('club')) || !/Grove Robe/.test(start('healer'))) out.push('H-C7 a pick names another outfit: ' + start('club') + ' / ' + start('healer'));
+  for (const g of BASE_REGIONS) {
+    if (!/other outfits/.test(region(g, 'healer'))) out.push('H-C7 the Staff legend for ' + g + ' legend reads ' + JSON.stringify(region(g, 'healer')));
+  }
+  if (region('head', 'tank') !== 'Head: Plume' || region('legs', 'tank') !== 'Legs: other outfits') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('legs', 'tank'));
   return out;
 }
 
@@ -251,6 +261,8 @@ const DATA_MUTANTS = {
   /* N8 (QA audit 2026-11-18) */
   slots_run_on: { why: 'the step types a slot count of its own at the end of the lead', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/town\.<\/p>/, 'town. Hero slots: 4, all 4 play at once</p>') }) },
   /* A14 (audit 2026-11-18) */
+  outfit_named_before_pick: { why: 'the step names the Plate Harness before any weapon is picked (R-20)', run: () => checkClient({ start: (set) => 'Starting outfit: ' + (set ? 'Fur Wraps' : 'Plate Harness') }) },
+  dead_pickers: { why: 'a region legend says only its name on an outfit it does not dye (R-20)', run: () => checkClient({ region: (g) => g[0].toUpperCase() + g.slice(1) }) },
   style_uses_run_on: { why: 'a style\'s use runs on after what it does', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<span class="hh-sep">.*?<\/span> <\/span>/g, ' ') }) },};
 
 if (isMain(import.meta.url)) {

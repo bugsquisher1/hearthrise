@@ -123,7 +123,7 @@ export function patchServicesPane(body, ctx) {
   prop(root.querySelector('.hw-bless-all-why'), 'hidden', !allWhy);
   /* THE BLESSING'S CONFIRMATION: the asked tier must still be the next one, priced by the server now; else the question goes */
   const askRow = sc.blessAsk === null || !next ? null : sc.blessAsk === 'all' ? (missing >= 2 ? next : null) : (next.tier === sc.blessAsk ? next : null);
-  if (sc.blessAsk !== null && (!askRow || sc.pending || (purse !== null && purse < askRow.price))) sc.blessAsk = null;
+  if (sc.blessAsk !== null && (!askRow || (!sc.pending && purse !== null && purse < askRow.price))) sc.blessAsk = null;
   const bcf = root.querySelector('.hw-bless-confirm');
   cls(bcf, 'is-on', sc.blessAsk !== null);
   if (sc.blessAsk !== null) {
@@ -163,8 +163,8 @@ export function actServicesPane(ctx, body, action, ev, el) {
     if (!row || row.held) { sc.blessAsk = null; repaint(); return true; }
     /* a paid tier asks first (audit B-10); a free one, or the confirmation's own press, buys */
     if (action === 'bless' && row.price > 0) { sc.blessAsk = tier; sc.msg = ''; repaint(); return true; }
-    sc.blessAsk = null;
-    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) }));
+    /* the question stays up while it is in flight and after a refusal (its button carries the pending and refused marks); a success closes it */
+    runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => (sc.blessAsk = null, t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) })));
     return true;
   }
   if (action === 'bless-all') {

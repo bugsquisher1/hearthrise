@@ -23,7 +23,7 @@
 //   node tools/qa/local-world.mjs --selftest                         the production refusal, the skip's mover and the server clock, planted
 //
 //   import { openWorld } from './tools/qa/local-world.mjs';
-//   const world = await openWorld();                     // { url, db, skip, tick, play, close }; one world per process
+//   const world = await openWorld();                     // { url, db, skip, wait, days, now, tick, play, close }; one world per process
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });

@@ -19,7 +19,7 @@
 //   setHoldSeat(account, cs, seat)      the leader picks who holds the pack: a
 //                                       tank's seat, or null (take turns)
 //   setLeaveTogether(account, cs, on)   this hero's line "If one comes home", the
-//                                       party's one rule while it leads (1089)
+//                                       party's one rule while it leads (1093)
 //   afterLeave(account, cs, send)       a CharacterSession leave / kick, then
 //                                       the account's other partied characters
 //                                       re-read too

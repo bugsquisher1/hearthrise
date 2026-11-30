@@ -219,8 +219,10 @@ const MUTANTS = [
   { id: 'history_left', arm: 'W-APPLY', file: 'wipe', why: 'the old economy\'s prices survive (its own §2 neutered too)',
     edits: [['  truncate table public.market_listings, public.market_sales, public.market_item_daily continue identity restrict;', '  truncate table public.market_listings continue identity restrict;'],
             ["    if v_n <> 0 then raise exception 'market-wipe §2: public.% still holds % rows', t, v_n; end if;", '    null;']] },
+  /* one bag row, whatever it holds: `where qty = 20` hit only the start kit's food, and deleted nothing once the kit moved to 150. The
+     last account's (B, the buyer, whose bag nothing reads again; W-REOPEN lists from A's) */
   { id: 'touches_a_bag', arm: 'W-APPLY', file: 'wipe', why: 'the file reaches into a character\'s bag',
-    edits: [['  insert into public.hr_wipe_log (wipe_key, removed, kept)', "  delete from public.player_inventory where qty = 20;\n  insert into public.hr_wipe_log (wipe_key, removed, kept)"]] },
+    edits: [['  insert into public.hr_wipe_log (wipe_key, removed, kept)', "  delete from public.player_inventory where (user_id, slot, item_id) in\n    (select user_id, slot, item_id from public.player_inventory order by 1 desc, 2, 3 limit 1);\n  insert into public.hr_wipe_log (wipe_key, removed, kept)"]] },
   { id: 'touches_a_purse', arm: 'W-APPLY', file: 'wipe', why: 'the file moves an account\'s gold',
     edits: [['  insert into public.hr_wipe_log (wipe_key, removed, kept)', "  update public.account_wallet set gold = gold + 1 where gold > 0;\n  insert into public.hr_wipe_log (wipe_key, removed, kept)"]] },
   { id: 'no_fence', arm: 'W-ONCE', file: 'wipe', why: 'a re-apply is not a no-op',

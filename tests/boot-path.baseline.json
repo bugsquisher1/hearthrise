@@ -874,6 +874,12 @@
         "gzipBytes": 863349,
         "on": "2026-11-30",
         "why": "the Weighhouse Trade tab (audit R-08, 1091-market-reserved.sql): src/shell/windows/market/offers.js and src/session/offer-intents.js join the town path with the market window; town +3.1 KB gzip; sign-in +<0.1 KB gzip for the 37 offer rows in the shop text table"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 863413,
+        "on": "2026-11-30",
+        "why": "the Trade tab says why each press is off (say-why: Take's need line, the lost-answer line, the refusal beside each call), +0.1 KB gzip town"
       }
     ]
   }

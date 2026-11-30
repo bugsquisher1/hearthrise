@@ -19,7 +19,7 @@
 // front (ROLE_ORDER), worked out at every Start; "Lead" on a seat pins that hero (hr_party_lead_set) and "Let the front lead" unpins it, in
 // town only, off until the server answers. The words under the seats are the ruling's: "{Name} leads. {Name} walks in front and picks the
 // hunt for the party."
-// THE PARTY'S ONE RULE (1089-party-rule.sql): the leader's "If one comes home" switch, the board's own
+// THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's "If one comes home" switch, the board's own
 // (../widgets/party-leave.js), so it is set in town before the Start; read-only on every other seat. A party
 // of one with invites out says who it is waiting for (audit 2026-11-29 R-27), from the server's `invited`.
 // ════════════════════════════════════════════════════════════════════════

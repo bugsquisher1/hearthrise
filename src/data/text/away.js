@@ -74,7 +74,7 @@ export const AWAY_TEXT = Object.freeze({
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
   /* Any other automatic end: what comes next is the hunt page's own control (Tyler 2026-11-15, the itinerary). */
   next_gather: 'Tip: set When the hunt ends',
-  /* A party end the party's one rule chose (party_member_left / party_member_died; 1089-party-rule.sql, the leader's line): it names the
+  /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
   next_party: 'Tip: Party → If one comes home → The rest hunt on',
   next_longer: 'Tip: longer hunt (up to stamina left)',
@@ -152,7 +152,7 @@ export const AWAY_TEXT = Object.freeze({
   line_wear_tip: 'Equips better gear from the bag before each hunt',
   line_on: 'On',
   line_off: 'Off',
-  /* ONE label for the one rule, on the company card and the party's switch (1089-party-rule.sql: the leader's line is the party's) */
+  /* ONE label for the one rule, on the company card and the party's switch (1093-party-rule.sql: the leader's line is the party's) */
   line_falls: 'If one comes home',
   line_hunt_on: 'The rest hunt on',
   line_all_home: 'All come home',

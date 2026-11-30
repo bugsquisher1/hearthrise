@@ -249,7 +249,7 @@ const END_CHECKS = Object.freeze({
   /* CALL OUT (src/data/boss-calls.js): the called boss fell this span (combat-sim.js); a flag of the span, never stored. Ahead of the party ends: a kill and a death in one swing is
      still a kill, for everyone the death didn't take. */
   boss_felled: (hs) => hs.bossFelled === true,
-  /* THE PARTY'S ONE RULE (1089-party-rule.sql): another member's hunt ended and the party says All come home
+  /* THE PARTY'S ONE RULE (1093-party-rule.sql): another member's hunt ended and the party says All come home
      (combat-sim.js cascadeFrom); a flag of the span, never stored. */
   party_member_died: (hs) => hs.partyEnd === 'died' && hs.died !== true,
   party_member_left: (hs) => hs.partyEnd === 'left' && hs.died !== true,

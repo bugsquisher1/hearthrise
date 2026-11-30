@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1089-party-rule.sql — ONE RULE A PARTY: THE LEADER'S LINE "IF ONE COMES HOME", AND THE REST ARE TOLD
+-- supabase/migrations/1093-party-rule.sql — ONE RULE A PARTY: THE LEADER'S LINE "IF ONE COMES HOME", AND THE REST ARE TOLD
 --   (lane/a29-party-rules, systems-engineer, 2026-11-29; audit 2026-11-29 R-03 and R-27; CONFLICTS.md 2026-11-29 "ONE RULE A PARTY").
 --
--- STATUS: supabase/migration-notes/1089-party-rule.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1093-party-rule.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (after 1025-own-heroes-apart.sql,
 --   whose helper it restates, 1051-company-start.sql, whose "If one falls" line writes the column it reads, and 1059-no-party-finder.sql).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -83,7 +83,7 @@ end $mig$;
 -- In the plan-cache shape (tools/gen-plan-cache.mjs): a settle reads it once a member a read (tests/settle-budget.mjs SB-3).
 create or replace function public.hr_party_leave_together_of(p_user uuid, p_slot int, p_party uuid)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
--- PARTY-RULE (1089-party-rule.sql): the party's one rule, its leader's line (unsaid: the rest hunt on), the same for every seat.
+-- PARTY-RULE (1093-party-rule.sql): the party's one rule, its leader's line (unsaid: the rest hunt on), the same for every seat.
 -- A BOSS ROOM IS ONE FIGHT (combat-sim.js roomOf, a called room or a keyed hall): while one is open in the instance, all come home.
 #variable_conflict use_column
 begin
@@ -105,7 +105,7 @@ create or replace function public.hr_party_rule_nudge_trg()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_pid uuid; r record;
 begin
-  -- PARTY-RULE (1089-party-rule.sql): a courtesy over a line already written; hr_party_nudge degrades any failure to "no nudge".
+  -- PARTY-RULE (1093-party-rule.sql): a courtesy over a line already written; hr_party_nudge degrades any failure to "no nudge".
   v_pid := public.hr_hunt_party_of(new.user_id, new.slot);
   if v_pid is null or not exists (select 1 from public.hunt_parties p where p.id = v_pid and p.closed_at is null
                                      and p.leader_user = new.user_id and p.leader_slot = new.slot) then return null; end if;
@@ -132,7 +132,7 @@ begin
       from public.hunt_party_members m
 $a$,
      $b$           h.hunt_from, h.settled_to, m.joined_at,
-           -- PARTY-RULE (1089-party-rule.sql): when this party's hunt began, its earliest open session (null: nobody hunts)
+           -- PARTY-RULE (1093-party-rule.sql): when this party's hunt began, its earliest open session (null: nobody hunts)
            min(h.entered_at) over () as since
       from public.hunt_party_members m
 $b$),
@@ -146,7 +146,7 @@ $b$),
     ('public.hr_hunt_party_view(uuid,integer)',
      $a$        'away', v_away,
 $a$,
-     $b$        -- PARTY-RULE (1089-party-rule.sql): a seat in town while its party hunts on says how its own hunt ended, so the rest are
+     $b$        -- PARTY-RULE (1093-party-rule.sql): a seat in town while its party hunts on says how its own hunt ended, so the rest are
         -- told (the leader's line may send nobody home): its latest session in this instance that ended since the hunt began.
         'ended', case when v_r.sid is null and v_r.since is not null then (
                    select jsonb_build_object('why', e.end_reason, 'at', e.ended_at) from public.hunt_sessions e
@@ -157,7 +157,7 @@ $b$),
     ('public.hr_hunt_party_view(uuid,integer)',
      $a$    -- PARTY-HOLD (2026-12-08-party-hold.sql): who holds the pack, a seat (null = take turns; solo: null).
 $a$,
-     $b$    -- PARTY-RULE (1089-party-rule.sql): the heroes this party has asked, each invite inside its hour, oldest first (R-27).
+     $b$    -- PARTY-RULE (1093-party-rule.sql): the heroes this party has asked, each invite inside its hour, oldest first (R-27).
     'invited', case when v_pid is not null then (
                  select coalesce(jsonb_agg(public.hr_character_name(i.to_user, i.to_slot) order by i.created_at, i.id), '[]'::jsonb)
                    from public.hunt_party_invites i where i.party_id = v_pid and i.created_at > now() - public.hr_party_invite_ttl()) end,
@@ -166,7 +166,7 @@ $b$),
     ('public.hr_hunt_party_view(uuid,integer)',
      $a$    -- LEAVE-TOGETHER (2026-12-18-party-leave-together.sql): THIS hero's own "Leave if anyone leaves the hunt or dies".
 $a$,
-     $b$    -- PARTY-RULE (1089-party-rule.sql): the party's one rule, its leader's line, the same for every seat.
+     $b$    -- PARTY-RULE (1093-party-rule.sql): the party's one rule, its leader's line, the same for every seat.
 $b$)) t(fn, find, repl) loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
     v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);

@@ -47,7 +47,7 @@
 //             members with their OWN bags, and the instance settles them; a kicked
 //             hunter is ended `left` at its leave and the instance settles on
 //             without it (Security reopen #2, 2026-10-29-party-security.sql); the
-//             leader, its line All come home (the party's rule, 1089-party-rule.sql), is NOT
+//             leader, its line All come home (the party's rule, 1093-party-rule.sql), is NOT
 //             sent home: a kick sends nobody home (Coordinator ruling 2026-10-23).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -319,7 +319,7 @@ const ARMS = {
        clock, its session gets leave_at; the next settle ends it `left` there, and the instance settles on with the
        leader alone, so the kicked member is in no later split. */
     await db.query('delete from public.hr_rate_counters');
-    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the party's one rule is its leader's line (1089-party-rule.sql),
+    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the party's one rule is its leader's line (1093-party-rule.sql),
        unsaid the rest hunt on; said All come home, the kicked member's end still does not send the leader home. */
     if (await H.one(db, 'select public.hr_party_leave_together_of($1, 0, $2::uuid)', [a, pid]) !== false) p.push('CONTROL: the leader’s unsaid line does not read The rest hunt on');
     /* ...so it is SAID (All come home): unsaid, a kick could never send anyone home and the kicked-flag mutant had nothing to move

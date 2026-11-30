@@ -149,7 +149,7 @@ export async function setHoldSeat(account, cs, seat) {
 }
 
 /**
- * THE PARTY'S ONE RULE (1089-party-rule.sql): this hero's line "If one comes home" (true: all come home; false: the rest
+ * THE PARTY'S ONE RULE (1093-party-rule.sql): this hero's line "If one comes home" (true: all come home; false: the rest
  * hunt on), which is its party's rule while it leads. The server writes only the caller's own hero (no other hero is
  * named); every seat's party section shows the leader's line, so the account's seated heroes are all re-read (another
  * account's are nudged by the server).

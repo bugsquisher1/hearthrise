@@ -1192,7 +1192,7 @@ async function runTests(mods) {
       PT.t('away.next_gather'), 'a death keeps the When the hunt ends line');
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
-  /* R3p (post-140 audit C1): a party end the party's rule chose (1089-party-rule.sql: the leader's "If one comes home") fell to the
+  /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "If one comes home") fell to the
      gathering tip, stale advice under a party end. It names the switch and the pick that keeps the rest hunting, on the end card and
      the away card alike. */
   t('R3p a party end names the party rule, never the gathering tip', () => {

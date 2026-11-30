@@ -2,7 +2,7 @@
 // src/shell/widgets/party-leave.js — THE PARTY'S ONE RULE, "IF ONE COMES HOME",
 // ON THE PARTY BOARD AND IN THE PARTY WINDOW, AND EACH SEAT'S OWN END.
 //
-// One rule a party (supabase/migrations/1089-party-rule.sql; CONFLICTS.md
+// One rule a party (supabase/migrations/1093-party-rule.sql; CONFLICTS.md
 // 2026-11-29): its leader's line, read the same for every seat. When one hero's
 // hunt ends (a Leave, a death, stamina, supplies), "The rest hunt on" keeps the
 // others hunting and "All come home" ends theirs too, paid to that moment. The

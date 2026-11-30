@@ -30,7 +30,7 @@
 //           2027-02-18-party-truth.sql), id = the server's notice id: said no,
 //           removed it, closed the party, left; and a seat of this hero's party
 //           whose own hunt ended while this hero hunts on (the party view's
-//           members[].ended, 1089-party-rule.sql), id = session + seat + its end
+//           members[].ended, 1093-party-rule.sql), id = session + seat + its end
 //   partywarn  a warning first: the leader is about to take the party above this
 //           hero's level (a `party_notices` ground_warn, id = the notice's), or a
 //           friend's stamina is low (`stamina_low_ms`, id = session + seat)
@@ -217,7 +217,7 @@ function candidatesOf(cs, viewed) {
         out.push({ id: 'lowstam:' + h.sessionId + ':' + s.seat, kind: 'partywarn', session: h.sessionId, text: staminaLowWords(s.name, s.staminaLowMs, who(cs), p.leaveTogether === true) });
       }
     }
-    /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1089-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
+    /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1093-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
     const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
     for (const s of p ? p.seats : []) {
       if (s.seat === p.me || !s.ended) continue;

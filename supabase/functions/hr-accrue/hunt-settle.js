@@ -763,7 +763,7 @@ function memberInput(m, inst, perks) {
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the party's hold seat (hr_hunt_instance_read `hold_seat`, the server's
        hunt_parties.hold_seat, set by the leader's hr_party_hold_set); null = the tanks take turns. */
     _hold: Number.isInteger(inst.hold_seat) ? inst.hold_seat : null,
-    /* THE PARTY'S ONE RULE (1089-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
+    /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
        one value a party). A read without it (an older server) is off. */
     _leaveTogether: m.leave_together === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP

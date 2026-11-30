@@ -21,7 +21,7 @@
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
 // falls, no resume. THE PARTY'S ONE RULE
-// (1089-party-rule.sql): when a member's hunt ends for its OWN reason (left, died,
+// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, died,
 // out of stamina or supplies ...) and the party says All come home (each
 // hero.leaveTogether, the server's one value a party: its leader's line), every
 // other member standing in the world ends at its own next boundary,
@@ -225,7 +225,7 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* THE PARTY'S ONE RULE (1089-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another
    member's) is never a trigger, so two ticked heroes never send each other home in a loop; nor is any end of a
    member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked, the server's
    read). The cascade reaches each OTHER member standing in the world, or walking in and arriving by `at` (it

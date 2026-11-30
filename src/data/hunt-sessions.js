@@ -187,7 +187,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    2026-10-14 loop check). `died` (Tyler 2026-10-19): the hero was killed; the
    hunt ends at the next boundary and the hero is back in town with full HP and
    mana. `party_member_died` / `party_member_left` (THE PARTY'S ONE RULE,
-   1089-party-rule.sql): another member's party hunt ended (it died / it ended for
+   1093-party-rule.sql): another member's party hunt ended (it died / it ended for
    any other reason) and the party says All come home (its leader's line): this hero
    is paid up to that boundary and goes home; under The rest hunt on it hunts on.
    `runes_out` (Tyler 2026-11-08, RUNE SUPPLY PER SLOT): a spell's slot set to "Leave the hunt" came to cast

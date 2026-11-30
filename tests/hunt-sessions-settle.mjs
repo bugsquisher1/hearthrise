@@ -228,7 +228,7 @@
 //              at its window's start: hunt_check.peers); an early answer reads the
 //              caller's once and carries it; the tick's early answer carries none.
 //   PARTY-RESTART  a restarted instance (no world, a kept swing counter) settles on from it.
-//   PARTY-LEAVE  ONE RULE A PARTY (1089-party-rule.sql) through the chain, BOTH PATHS (tick windows =
+//   PARTY-LEAVE  ONE RULE A PARTY (1093-party-rule.sql) through the chain, BOTH PATHS (tick windows =
 //              browser closed, a player's instants = viewed, the same rows): the leader's line is every
 //              seat's (a member's own moves nothing), unsaid the rest hunt on; a forged cascade end
 //              refused; the leaver `left`, the rest hunt on and are told (members[].ended); under the
@@ -3796,7 +3796,7 @@ const DB_ARMS = {
   }),
   /* EACH PARTY SEAT'S OWN CHOICE FOR ITS OWN HERO: two seats on one hunt, one picked "wait in town", the other never picked
      and has a town job (the hearth's fuel run). The frail seat dies; the other goes home with it (the leader's line All come home,
-     1089-party-rule.sql). Each hunt froze its own hero's choice, and each end ran its own. */
+     1093-party-rule.sql). Each hunt froze its own hero's choice, and each end ran its own. */
   'ITINERARY-PARTY': async (db, M) => inTx(db, async () => {
     const problems = [];
     const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
@@ -4291,7 +4291,7 @@ const DB_ARMS = {
     if (t.outcome !== 'nothing' || envs() !== 0 || (t.body && 'state' in t.body)) problems.push(`the tick door's early answer (${t.outcome}/${t.reason}) read ${envs()} envelope(s) or carries one`);
     return problems;
   }),
-  /* PARTY-LEAVE (1089-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
+  /* PARTY-LEAVE (1093-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
      PATHS: a party of four accounts, seat 3 (a member) says its OWN line on, which moves nothing. (a) The leader has said nothing:
      every seat reads the rest hunt on (the helper, each party section, each engine hero); a forged cascade end for seat 3 is
      refused; seat 2 leaves and the tick's 90 s windows (the browser closed) and a player's instants around the leave (viewed)
@@ -4501,7 +4501,7 @@ const DB_ARMS = {
      own post-images, its §3 splices skip, its §4 runs again) is byte-identical: every body it writes, the column,
      the grants and the client baseline row. Rolled back. */
   /* PARTY-LEAVE-KICK (Coordinator ruling 2026-10-23: a kick sends nobody home), through the replayed chain, BOTH PATHS:
-     a party of three whose leader says All come home (1089-party-rule.sql); the leader removes the hunting seat 2
+     a party of three whose leader says All come home (1093-party-rule.sql); the leader removes the hunting seat 2
      (hr_hunt_party_kick). The read flags only seat 2 kicked; the tick's windows and a player's instants write the same
      rows: seat 2 ends `left` at its leave, the leader and seat 1 hunt on. */
   'PARTY-LEAVE-KICK': async (db, M) => inTx(db, async () => {
@@ -5843,7 +5843,7 @@ const DB_MUTANTS = [
   { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;',
     replace: '  update public.player_state set party_leave_together = p_on where slot = p_slot;' },
-  /* ONE RULE A PARTY (1089-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
+  /* ONE RULE A PARTY (1093-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
   { arm: 'PARTY-LEAVE', name: '[party rule] each seat reads its own line (the per-hero box)', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
   { arm: 'PARTY-LEAVE', name: '[party rule] a leader who said nothing sends everyone home', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',

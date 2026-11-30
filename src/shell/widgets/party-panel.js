@@ -24,7 +24,7 @@
 // shows none. The leader's "Take turns | One tank holds" switch, the note under
 // the roster and the weak-pick warning are ./party-hold.js.
 //
-// THE PARTY'S ONE RULE (1089-party-rule.sql): the leader's switch "If one comes
+// THE PARTY'S ONE RULE (1093-party-rule.sql): the leader's switch "If one comes
 // home" under the roster, read-only on every other seat, and a seat in town while
 // the party hunts on reads how its own hunt ended (./party-leave.js).
 //

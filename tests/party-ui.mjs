@@ -35,7 +35,7 @@
 //         shown (and after a reload), a refusal in words; every other seat read-only
 //   PR-7  ONE TANK HOLDS ON THE ROWS: "Holds every lap" / "Guards the party", a pick made mid-lap waits for
 //         the lap, a weak pick warns by name; the lines go in town and come back
-//   PR-8  THE PARTY'S ONE RULE (1089-party-rule.sql): "If one comes home", the leader's switch from the server (read-only
+//   PR-8  THE PARTY'S ONE RULE (1093-party-rule.sql): "If one comes home", the leader's switch from the server (read-only
 //         on every other seat, who picks it named; none when the section does not say), ONE hr_party_leave_together_set
 //         (slot, yes/no, key), off in flight, every own seat re-read, a reload shows it, a refusal in words; under The rest
 //         hunt on a member's own end leaves this hero hunting, its row says how and the rest are told once; under All come
@@ -773,7 +773,7 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
-  /* PR-8 THE PARTY'S ONE RULE (1089-party-rule.sql; audit 2026-11-29 R-03): "If one comes home", the leader's line, the same on
+  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "If one comes home", the leader's line, the same on
      every seat. The leader's board carries the switch "The rest hunt on | All come home" as the SERVER says (the party section's
      leave_together); every other seat sees the same switch read-only and who picks it; a section that does not say shows none. A
      press puts the server's pick straight back, sends ONE hr_party_leave_together_set naming only the slot, the yes/no and a key,
@@ -1592,7 +1592,7 @@ const PURE_MUTANTS = [
   ['a pick made mid-lap reads as in force', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: runs + lap }'],
   ['a weak pick raises no warning', 'src/shell/widgets/party-hold.js', '    if (own && underHoldFloor(own, known)) warn =', '    if (false) warn ='],
   ['DPS and HPS shows with nobody hunting', 'src/shell/widgets/party-panel.js', "  prop(expand, 'hidden', !r.anyHunting);", "  prop(expand, 'hidden', false);"],
-  /* PR-8 THE PARTY'S ONE RULE (1089-party-rule.sql) */
+  /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
   ['a press on what the server holds is sent', 'src/shell/widgets/party-leave.js', ' || want === v.together || sc.pending) return true;', ' || sc.pending) return true;'],

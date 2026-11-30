@@ -32,7 +32,7 @@
 //              hours of the wage), the press buys it back through hr_blessing_buy (journalled, the purse less exactly that), the hero blessed
 //   CO-LOOT    the hero's loot plan runs first (a sell rule: the stack sold, the purse up) and the hero still goes
 //   CO-WORDS   the plan in the player's words: a line a hero, Storage and the store said, a refusal named, no semicolon or dash
-//   CO-APART   (1089-party-rule.sql: one rule a party, the leader's line) the account's own two in a party, browser closed: the leader
+//   CO-APART   (1093-party-rule.sql: one rule a party, the leader's line) the account's own two in a party, browser closed: the leader
 //              runs out of stamina and the member hunts on, the leader's line unsaid (its panel reads off) or only its own line said; the
 //              leader's line said, it goes home with its leader (party_member_left)
 //   CO-APPLY   a second apply of 1051-company-start.sql (the press's owner now) moves no body and no baseline row
@@ -492,7 +492,7 @@ async function applyArm(db) {
   });
 }
 
-/* ── CO-APART (1025-own-heroes-apart.sql, 1089-party-rule.sql): the account's own heroes end together only if the leader's line says so ── */
+/* ── CO-APART (1025-own-heroes-apart.sql, 1093-party-rule.sql): the account's own heroes end together only if the leader's line says so ── */
 async function apartArm(db, M) {
   return H.inTx(db, async () => {
     const bad = [];

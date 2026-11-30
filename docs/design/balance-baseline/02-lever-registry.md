@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 2 |
-| Monster HP, damage, armor, resistances and behavior | 33 | 13 | 8 | 4 | 8 | 5 | 18 | 22 |
+| Monster HP, damage, armor, resistances and behavior | 34 | 13 | 9 | 4 | 8 | 5 | 19 | 23 |
 | Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 19 | 10 | 0 | 2 | 7 | 2 | 9 | 11 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
@@ -40,13 +40,13 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 47 | 34 | 2 | 11 | 0 | 0 | 42 | 34 |
-| **All** | **237** | 131 | 28 | 51 | 27 | 27 | 129 | 132 |
+| **All** | **238** | 131 | 29 | 51 | 27 | 27 | 130 | 133 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 719 (in 254 files, 16604 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 719 (in 254 files, 16603 typed numbers) |
 | Claimed by a lever | 300 |
 | Claimed by a not-a-lever reason | 419 |
 | Unclaimed | 0 |
@@ -299,6 +299,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `mon.boss-rooms` Boss room clocks (halls and called bosses) | Monster HP, damage, armor, resistances and behavior | no run plays a hall. The hall grader at Levels 25, 52 and 75 is owed (13-build-plan) |
 | not-in-runs | `mon.run-rooms` Tower and Catacomb rooms | Monster HP, damage, armor, resistances and behavior | tools/balance-sim/tower-curve.mjs plays climbs apart from the matrix |
 | not-in-runs | `party.under-floor` Under-floor Level share | Party bonuses and interactions | every matrix cell seats one Level (mixed-Level cells are owed: 13-build-plan MM-19, OC1 to OC3) |
+| not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
 | not-in-runs | `roles.table` Monster roles (reach, range, splash, held, blow) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe with --styles (lineups) against the roles-off candidate. No matrix run plans a stance |
 | not-in-runs | `sustain.mana-seconds` The reference healer's mana in seconds of casting | Regeneration | a definition checked against the heal row and the pool, not a dial the engine reads yet |
 | not-in-runs | `sustain.shares` Sustain shares at the reference (regeneration, heal spells, food) | Regeneration | a reading the V1 probe makes (tools/balance-program/redesign/foundations/run.mjs). The engine reads the heal rows and rates, not these yet |

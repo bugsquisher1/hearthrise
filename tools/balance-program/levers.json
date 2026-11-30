@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f606024049a60aad",
+ "authored": "6d747eac86c1b657",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 237,
+  "levers": 238,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -76,7 +76,7 @@
    "crit": 3,
    "leech": 2,
    "regen": 6,
-   "monster-stats": 33,
+   "monster-stats": 34,
    "spawn": 9,
    "monster-rewards": 19,
    "rare-drops": 8,
@@ -88,7 +88,7 @@
   },
   "byClass": {
    "global": 131,
-   "archetype": 28,
+   "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
    "exception-accidental": 9
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 38,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 41,
+   "not-playable:not-in-runs": 42,
    "variant": 5,
    "not-playable:not-built": 28,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 132,
+   "asserted": 133,
    "mentioned only": 84,
    "none": 21
   },
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 719,
-  "typed": 16604,
+  "typed": 16603,
   "files": 254,
   "lever": 300,
   "notLever": 419,
@@ -1255,11 +1255,11 @@
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
+     "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-core/roles.mjs",
-     "tests/hunt-core/sewer.mjs",
-     "tests/hunt-core/signature-rules.mjs"
+     "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2099,9 +2099,10 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
      "tests/level-costs.mjs",
+     "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -2610,11 +2611,11 @@
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
+     "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-core/roles.mjs",
-     "tests/hunt-core/sewer.mjs",
-     "tests/hunt-core/signature-rules.mjs"
+     "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7011,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 50,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7099,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 50,
+    "mentionCount": 51,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8094,7 +8095,7 @@
     {
      "file": "src/data/danger.js",
      "line": 277,
-     "text": "catacomb_flooded_wing: ground({ refStep: 480, floorStep: 440, topStep: 500, refKillsHead: 140, refHeld: 475, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
+     "text": "catacomb_flooded_wing: ground({ refStep: 500, floorStep: 385, topStep: 550, refKillsHead: 125, refHeld: 505, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -8469,19 +8470,19 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 93,
+     "line": 94,
      "text": "shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Countered by: Challenge, back-row armor',",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 95,
+     "line": 96,
      "text": "caster: Object.freeze({ name: 'Caster', reach: 'back', range: 4, splash: Object.freeze({ r: 1, pm: 500 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 101,
+     "line": 102,
      "text": "stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Countered by: Challenge, healing',",
      "binding": "MONSTER_ROLES"
     }
@@ -8552,43 +8553,121 @@
    "evidence": "MEASURED (lane/w2-roles-rows, v1-climb.mjs 8 seeds x 12 h a lineup, roles on and off)"
   },
   {
+   "id": "roles.close-alone",
+   "category": "monster-stats",
+   "name": "The hero roles that slip the close when they hunt alone",
+   "sites": [
+    {
+     "file": "src/data/monster-roles.js",
+     "line": 126,
+     "text": "export const CLOSE = Object.freeze({ slipsAlone: Object.freeze(['ranger']) });",
+     "binding": "MONSTER_ROLES"
+    }
+   ],
+   "definition": "a hero of a role in CLOSE.slipsAlone with no other living hero on its side is never held by a role that pins (src/core/hunt/monster-roles.js closeHolds, read by roles.js rangedPos): it walks clear of a brute as of a stalker; in a party it is held as before",
+   "range": "a list of hero roles that fight from range (HUNT_ROLES melee false; tests/hunt-core/monster-roles.mjs data). Content the designer owns: [] is the close for every lone hero, adding mage freed the lone mage past the four it should trail (C-6, C-7)",
+   "touches": "a lone ranged hero's food and its hold on a pinning ground; a frontless party and every fronted four play the same",
+   "outcomes": [
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare",
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "archetype",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/lone-ranged.mjs",
+      "what": "LR-1, LR-2",
+      "reads": [
+       "CLOSE"
+      ]
+     },
+     {
+      "file": "tests/hunt-core/monster-roles.mjs",
+      "what": "close, play",
+      "reads": [
+       "CLOSE"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/balance-sheet.mjs",
+     "tests/hunt-core/abilities.mjs",
+     "tests/hunt-core/hall-formula.mjs",
+     "tests/hunt-core/hunt-data.mjs",
+     "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/monster-roles.mjs",
+     "tests/hunt-event-names.mjs",
+     "tests/tower-climb.mjs"
+    ],
+    "mentionCount": 8,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played by tests/lone-ranged.mjs and supply-bands.mjs on a scratch copy of the row; no matrix run plans a stance",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/lone-ranged, supply-bands.mjs and tests/party-pay.mjs, 2 seeds x 1 h: a lone bow's food 0.12 to 0.46 of its pay held, 0.04 to 0.17 slipping; party-pay alone/four inside 0.46 to 0.81 either way)"
+  },
+  {
    "id": "mf.role-dials",
    "category": "monster-stats",
    "name": "Role power dials (armor, seconds to kill, pressure, wind-up share and size)",
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 91,
+     "line": 92,
      "text": "armor: 0.5, secondsToKill: 6, pressure: 0.03, windupShare: 0.28, windupSize: 0.13,",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 94,
+     "line": 95,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.012, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 97,
+     "line": 98,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.02, windupShare: 0.6, windupSize: 0.11,",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 100,
+     "line": 101,
      "text": "armor: 0.1, secondsToKill: 2.5, pressure: 0.024, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 102,
+     "line": 103,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.011, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 110,
+     "line": 111,
      "text": "armor: 0.35, secondsToKill: 5, pressure: 0.014, windupShare: 0, windupSize: 0,",
      "binding": "MONSTER_ROLES"
     }
@@ -8667,7 +8746,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 111,
+     "line": 112,
      "text": "mend: Object.freeze({ seconds: 0.6, everyS: 8, spell: windup({ n: 'Rally', shape: 'mend', range: 4, windupMs: 1600 }) }) }),",
      "binding": "MONSTER_ROLES"
     }
@@ -8733,7 +8812,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 148,
+     "line": 162,
      "text": "encounterPerHero: 2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -8798,13 +8877,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 150,
+     "line": 164,
      "text": "pull: Object.freeze({ killMult: 1 }),",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 151,
+     "line": 165,
      "text": "boss: Object.freeze({ killMult: 8 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -8864,7 +8943,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 153,
+     "line": 167,
      "text": "windupScale: Object.freeze({ size: 1, every: 1 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -8927,7 +9006,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 154,
+     "line": 168,
      "text": "blowCap: 0.2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -8990,13 +9069,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 156,
+     "line": 170,
      "text": "hit: 0.7, heroHit: 0.85, defPerLevel: 0.08, takePm: 450, fightShare: 0.6,",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 157,
+     "line": 171,
      "text": "dps: Object.freeze([[52, 14.1], [60, 27], [175, 26]].map((r) => Object.freeze(r))),",
      "binding": "MONSTER_FORMULA"
     }
@@ -13027,7 +13106,7 @@
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/fixtures/h4.js"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14372,9 +14451,9 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs",
      "tests/live-settlement.mjs",
-     "tests/party-hunting-blocks.mjs"
+     "tests/lone-ranged.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14427,9 +14506,9 @@
      "tests/hunt-summary.mjs",
      "tests/item-standing.mjs",
      "tests/live-settlement.mjs",
-     "tests/party-hunting-blocks.mjs"
+     "tests/lone-ranged.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14655,7 +14734,7 @@
     {
      "file": "src/data/store-kit.js",
      "line": 64,
-     "text": "refRestore: 16950,",
+     "text": "refRestore: 28000,",
      "binding": "STORE_KIT"
     },
     {
@@ -14724,7 +14803,7 @@
      "src/data/store-kit.js: townWageShare: 0.25,",
      "src/data/store-kit.js: storeCeiling: 1.5,",
      "src/data/store-kit.js: lineShare: Object.freeze({ meal: 0.35, charge: 0.35 }),",
-     "src/data/store-kit.js: refRestore: 16950,",
+     "src/data/store-kit.js: refRestore: 28000,",
      "src/data/store-kit.js: refCharges: 1500,"
     ],
     "existingPatches": []
@@ -15444,9 +15523,10 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
      "tests/level-costs.mjs",
+     "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16263,10 +16343,11 @@
     "asserts": [],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/tally-first-task-fits.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "mentioned only"
    },
    "perturb": {

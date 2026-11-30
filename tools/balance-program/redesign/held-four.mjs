@@ -13,7 +13,8 @@
 //
 //   import { playCells, tableRate } from './held-four.mjs';
 //   const out = await playCells(ROOT, [{ id, ground, L, styles, risk, start, hours, seeds }], { workers });
-//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, incomeHeadH, storeHeadH }
+//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, incomeHeadH, storeHeadH, heldSeeds, seats }
+// (seats: each seed's heroes, { style, incomePerH, buysPerH, eatsPerH }: the reads a supply band prices, tests/lone-ranged.mjs)
 // PURE ESM; Node only (it forks the simulator's worker).
 // ════════════════════════════════════════════════════════════════════════
 import { fork } from 'node:child_process';

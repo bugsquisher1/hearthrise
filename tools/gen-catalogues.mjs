@@ -1803,6 +1803,32 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
 }
 const KIT_LINES_DIGEST = createHash('sha256').update(JSON.stringify(kitLines)).digest('hex');
 const SET_IDS = Object.keys(STARTER_SETS).sort();
+/* THE BODY A NEW HERO WEARS (lane/nk1-fallback-wounds, 2026-11-30; the designer's NK-1, 12-targets.md section 10): hr_start_body, one row a
+   set (src/data/start-kit.js START_BODY), worn by the first hero made in a slot, with the hero kit (1097-start-body.sql). Every row is
+   proved: a known item that fits the body slot alone, a slot none of its set's practice items fills, and the tier 1 rung of the body ladder
+   of the armor weight its set's worn weapon plays (hunt-roles.js WEIGHT_FOR_ROLE, core-model.js ARMOUR_WEIGHT, gear-tiers.js GEAR_LADDERS). */
+const { START_BODY } = await imp('src/data/start-kit.js');
+const bodyLines = [];
+{
+  const { wornRoleKey, roleForWeapon, WEIGHT_FOR_ROLE } = await imp('src/data/hunt-roles.js');
+  const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
+  const { GEAR_LADDERS } = await imp('src/data/gear-tiers.js');
+  for (const set of Object.keys(START_BODY)) if (!STARTER_SETS[set]) die(`START_BODY names "${set}", which is no STARTER_SETS row`);
+  for (const set of SET_IDS) {
+    const id = START_BODY[set];
+    if (!id) die(`START_BODY gives the set "${set}" no body piece: every new hero wears one (NK-1)`);
+    if (!ITEMS[id]) die(`START_BODY.${set} names "${id}", which is not in src/data/items.js`);
+    const slots = [...(legalSlots.get(id) || [])];
+    if (slots.length !== 1 || slots[0] !== 'body') die(`START_BODY.${set} names "${id}", which is no body piece (it fits ${slots.join(', ') || 'nothing'})`);
+    const worn = kitLines.filter((l) => l.set_id === set && l.worn);
+    if (worn.some((l) => l.equip_slot === 'body')) die(`START_BODY.${set}: the set already wears a practice item in the body slot`);
+    const weight = WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id])), ITEMS))];
+    const ladder = GEAR_LADDERS.find((l) => l.key.endsWith(':body') && ARMOUR_WEIGHT[l.key.split(':')[0]] === weight);
+    if (!ladder || ladder.ids[0] !== id) die(`START_BODY.${set} names "${id}", not the first ${weight} body piece (${ladder ? ladder.ids[0] : 'no ladder'})`);
+    bodyLines.push({ set_id: set, item_id: id, equip_slot: 'body' });
+  }
+}
+const START_BODY_DIGEST = createHash('sha256').update(JSON.stringify(bodyLines)).digest('hex');
 const sqlKitLines = `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — hr_start_kit_lines, THE KIT ONCE AN ACCOUNT, ONCE A SLOT, AND THE PICK  (GENERATED — DO NOT EDIT)
 --
@@ -1812,6 +1838,7 @@ const sqlKitLines = `-- ══════════════════�
 --
 --   catalogue digest: ${KIT_LINES_DIGEST}
 --   ${kitLines.length} lines · sets: ${SET_IDS.join(', ')} · default set: ${DEFAULT_SET} · loads: ${kitLines.filter((l) => l.loads).map((l) => l.set_id + ' ' + l.loads).join(', ') || 'none'}
+--   hr_start_body digest: ${START_BODY_DIGEST} · ${bodyLines.map((l) => l.set_id + ' ' + l.item_id).join(', ')}
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
@@ -1821,6 +1848,10 @@ const sqlKitLines = `-- ══════════════════�
 -- \`loads\` (lane/recruits-ammo-talents, 2026-11-23), on a set's worn weapon line: the kit shot that weapon looses (hunt-roles.js
 --   shootsItem, the highest requirement a new hero meets). hr_create_character__as moves ONE of it from the bag to the ammo slot, as an
 --   Equip of the weapon does (src/shell/bag-model.js equipOps), so no server-made bow goes on empty.
+-- hr_start_body (lane/nk1-fallback-wounds, 2026-11-30; the designer's NK-1): the body piece each set wears, from src/data/start-kit.js
+--   START_BODY. hr_create_character__as (1097-start-body.sql) wears it on the first hero made in a slot, with the hero kit (it sells, so
+--   it is paid once a slot, never to a remade hero). No kit item for the sell and market rules: hr_start_inventory and
+--   hr_start_equipment never hold it.
 -- ORDER: after 1036-four-starter-slots.sql; BEFORE 1038-start-kits.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -1845,8 +1876,21 @@ delete from public.hr_start_kit_lines;
 insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, worn, default_set, loads) values
 ${valuesBlock(kitLines, (r) => `  (${q(r.item_id)},${q(r.kit)},${n(r.qty)},${q(r.set_id)},${q(r.equip_slot)},${b(r.worn)},${b(r.default_set)},${q(r.loads)})`)};
 
+create table if not exists public.hr_start_body (
+  set_id     text not null primary key check (set_id ~ '^[a-z][a-z0-9_]{0,31}$'),
+  item_id    text not null,
+  equip_slot text not null check (equip_slot = 'body')
+);
+alter table public.hr_start_body enable row level security;
+comment on table public.hr_start_body is '1037-first-hour-kit-lines.generated.sql: the body piece each starter set wears, generated from src/data/start-kit.js START_BODY (the designer''s NK-1). Worn by hr_create_character__as on the first hero made in a slot, with the hero kit. Server-only.';
+
+delete from public.hr_start_body;
+insert into public.hr_start_body (set_id, item_id, equip_slot) values
+${valuesBlock(bodyLines, (r) => `  (${q(r.set_id)},${q(r.item_id)},${q(r.equip_slot)})`)};
+
 -- ── Grants: the server's alone (revoke before nothing is granted) ─────────
 revoke all on public.hr_start_kit_lines from public, anon, authenticated;
+revoke all on public.hr_start_body from public, anon, authenticated;
 
 -- ── Self-verification ────────────────────────────────────────────────────
 do $$
@@ -1880,7 +1924,20 @@ begin
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — ${kitLines.length} lines, digest ${KIT_LINES_DIGEST}';
+  -- the body each set wears: one row a practice set, a known item legal in that slot, a slot the set's practice items leave free
+  if (select count(*) from public.hr_start_body) <> ${bodyLines.length}
+     or exists (select 1 from (select distinct set_id from public.hr_start_kit_lines where kit = 'practice') s
+                 where not exists (select 1 from public.hr_start_body b where b.set_id = s.set_id)) then
+    raise exception 'hr_start_body holds % rows, the generator emitted ${bodyLines.length}, or a set wears no body', (select count(*) from public.hr_start_body);
+  end if;
+  select string_agg(b.set_id || ':' || b.item_id, ', ') into v_bad from public.hr_start_body b
+   where not exists (select 1 from public.hr_item_slots s where s.item_id = b.item_id and s.equip_slot = b.equip_slot)
+      or exists (select 1 from public.hr_start_kit_lines l where l.kit = 'practice' and l.set_id = b.set_id and l.worn and l.equip_slot = b.equip_slot);
+  if v_bad is not null then raise exception 'hr_start_body: an unknown item, an illegal slot or a slot the set already fills: %', v_bad; end if;
+  if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
+    raise exception 'hr_start_body is readable or writable by a client role';
+  end if;
+  raise notice 'hr_start_kit_lines OK — ${kitLines.length} lines, digest ${KIT_LINES_DIGEST}; hr_start_body OK — ${bodyLines.length} rows, digest ${START_BODY_DIGEST}';
 end $$;
 `;
 

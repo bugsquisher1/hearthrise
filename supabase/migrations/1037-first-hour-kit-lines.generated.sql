@@ -7,6 +7,7 @@
 --
 --   catalogue digest: 72bf092ed1e53840cd208cbedc0ff04e31263c6a15b51ef59fdc007a4ac1ac6a
 --   14 lines · sets: club, dual_axes, healer, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
+--   hr_start_body digest: a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9 · club bronze_platebody, dual_axes bronze_platebody, healer apprentice_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
@@ -16,6 +17,10 @@
 -- `loads` (lane/recruits-ammo-talents, 2026-11-23), on a set's worn weapon line: the kit shot that weapon looses (hunt-roles.js
 --   shootsItem, the highest requirement a new hero meets). hr_create_character__as moves ONE of it from the bag to the ammo slot, as an
 --   Equip of the weapon does (src/shell/bag-model.js equipOps), so no server-made bow goes on empty.
+-- hr_start_body (lane/nk1-fallback-wounds, 2026-11-30; the designer's NK-1): the body piece each set wears, from src/data/start-kit.js
+--   START_BODY. hr_create_character__as (1097-start-body.sql) wears it on the first hero made in a slot, with the hero kit (it sells, so
+--   it is paid once a slot, never to a remade hero). No kit item for the sell and market rules: hr_start_inventory and
+--   hr_start_equipment never hold it.
 -- ORDER: after 1036-four-starter-slots.sql; BEFORE 1038-start-kits.sql, whose §0 refuses without it. SAFE TO RE-RUN (a full replace).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -53,8 +58,26 @@ insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, wo
   ('practice_sword','practice',1,'tank','weapon',true,true,null),
   ('practice_shield','practice',1,'tank','shield',true,true,null);
 
+create table if not exists public.hr_start_body (
+  set_id     text not null primary key check (set_id ~ '^[a-z][a-z0-9_]{0,31}$'),
+  item_id    text not null,
+  equip_slot text not null check (equip_slot = 'body')
+);
+alter table public.hr_start_body enable row level security;
+comment on table public.hr_start_body is '1037-first-hour-kit-lines.generated.sql: the body piece each starter set wears, generated from src/data/start-kit.js START_BODY (the designer''s NK-1). Worn by hr_create_character__as on the first hero made in a slot, with the hero kit. Server-only.';
+
+delete from public.hr_start_body;
+insert into public.hr_start_body (set_id, item_id, equip_slot) values
+  ('club','bronze_platebody','body'),
+  ('dual_axes','bronze_platebody','body'),
+  ('healer','apprentice_body','body'),
+  ('mage','apprentice_body','body'),
+  ('ranger','leather_body','body'),
+  ('tank','bronze_platebody','body');
+
 -- ── Grants: the server's alone (revoke before nothing is granted) ─────────
 revoke all on public.hr_start_kit_lines from public, anon, authenticated;
+revoke all on public.hr_start_body from public, anon, authenticated;
 
 -- ── Self-verification ────────────────────────────────────────────────────
 do $$
@@ -88,5 +111,18 @@ begin
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 14 lines, digest 72bf092ed1e53840cd208cbedc0ff04e31263c6a15b51ef59fdc007a4ac1ac6a';
+  -- the body each set wears: one row a practice set, a known item legal in that slot, a slot the set's practice items leave free
+  if (select count(*) from public.hr_start_body) <> 6
+     or exists (select 1 from (select distinct set_id from public.hr_start_kit_lines where kit = 'practice') s
+                 where not exists (select 1 from public.hr_start_body b where b.set_id = s.set_id)) then
+    raise exception 'hr_start_body holds % rows, the generator emitted 6, or a set wears no body', (select count(*) from public.hr_start_body);
+  end if;
+  select string_agg(b.set_id || ':' || b.item_id, ', ') into v_bad from public.hr_start_body b
+   where not exists (select 1 from public.hr_item_slots s where s.item_id = b.item_id and s.equip_slot = b.equip_slot)
+      or exists (select 1 from public.hr_start_kit_lines l where l.kit = 'practice' and l.set_id = b.set_id and l.worn and l.equip_slot = b.equip_slot);
+  if v_bad is not null then raise exception 'hr_start_body: an unknown item, an illegal slot or a slot the set already fills: %', v_bad; end if;
+  if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
+    raise exception 'hr_start_body is readable or writable by a client role';
+  end if;
+  raise notice 'hr_start_kit_lines OK — 14 lines, digest 72bf092ed1e53840cd208cbedc0ff04e31263c6a15b51ef59fdc007a4ac1ac6a; hr_start_body OK — 6 rows, digest a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9';
 end $$;

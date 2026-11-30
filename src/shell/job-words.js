@@ -41,6 +41,15 @@ export function shortfallWords(r) {
     .filter(Boolean).join(' · ');
 }
 
+/** A job stopped before it worked a single set (play gate 0e9ad42 F6: "Last job: 0 Turnip · +0 Farming XP · 143 not started"): its name and
+    that the fee came back, from the server's result. '' when the job worked any set (shortfallWords and the made line say the rest). */
+export function nothingMadeWords(r) {
+  if (!r) return '';
+  const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+  if (n(r.attempts) || n(r.plain) || n(r.fine) || n(r.master) || n(r.xp)) return '';
+  return t(n(r.refunded) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
+}
+
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
 export function jobBlock(cs) {
   const job = openJobOf(cs);

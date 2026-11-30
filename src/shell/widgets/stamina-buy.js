@@ -52,7 +52,15 @@ const SKIP_KEY = Object.freeze({ other_player: 'hud.stam_skip_other', stamina_fu
 export function staminaAskWords(q) {
   const hours = hoursWords(q.blockMs), price = gold(q.price);
   if (!q.party) return t('hud.stam_ask', { hours, price });
-  return t(covers(q).length > 1 ? 'hud.stam_ask_party' : 'hud.stam_ask_for', { hours, price, names: listWords(covers(q).map(heroName), SEATS) });
+  const ask = t(covers(q).length > 1 ? 'hud.stam_ask_party' : 'hud.stam_ask_for', { hours, price, names: listWords(covers(q).map(heroName), SEATS) });
+  const skip = skipWords(q);
+  return skip ? ask + ' ' + skip : ask;
+}
+
+/** Who a party's block covers and who it does not ("For Ashwin · Not covered: Brenna (another player)"), '' for a hero alone:
+    the Shop's Services quote line says it as the bar's panel does. */
+export function staminaWhoWords(q) {
+  return q && q.party ? [forWords(q), skipWords(q)].filter(Boolean).join(' · ') : '';
 }
 
 /* Who the press buys for: "For Wren and Bryn · 55,356 gp each", or each with its own price when they differ. */
@@ -118,7 +126,7 @@ export function patchStaminaBuy(el, ctx) {
   if (why) s.asking = false;
   const each = covers(q).length > 1;
   text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? staminaAskWords(q)
-    : t(each ? 'hud.stam_quote_party' : 'hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
+    : t(each ? 'hud.stam_quote_party' : q.party ? 'hud.stam_quote_one' : 'hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
   text(box.querySelector('.hb-buy-for'), q && q.available && !s.asking ? forWords(q) : '');
   text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(q));
   text(box.querySelector('.hb-buy-day'), q ? t('hud.stam_day', { n: whole(q.boughtToday), max: whole(q.perDay) }) : '');

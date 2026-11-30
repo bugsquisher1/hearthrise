@@ -138,8 +138,9 @@ export const ABOVE_LEVEL_WORDS = t('hunts.above_level');
 const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
-    0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%). */
-export function rangeWords(r, level, cutPermille) {
+    0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
+    risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
+export function rangeWords(r, level, cutPermille, risk) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;
   const cut = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
@@ -147,8 +148,9 @@ export function rangeWords(r, level, cutPermille) {
      and the hours, src/core/action-rules.js levelDeathShare), so past Level 63 the line says the smaller share the hours make */
   const full = levelDeathShare(level) * 100;
   const loss = Math.round(full * (1000 - cut) / 100) / 10;
+  const safe = risk === 'careful' || risk === 'steady';
   return [t('hunts.range_under', { count: gap }), (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS),
-    cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss })].join(LINES);
+    safe ? '' : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss })].filter(Boolean).join(LINES);
 }
 
 /**

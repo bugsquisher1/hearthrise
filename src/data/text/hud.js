@@ -54,6 +54,7 @@ export const HUD_TEXT = Object.freeze({
   stam_ask_for: 'Buy {hours} of stamina for {names} for {price}?',
   stam_ask_party: 'Buy {hours} of stamina each for {names} for {price}?',
   stam_quote_party: 'Party block: +{hours} each for {price}',
+  stam_quote_one: 'Party block: +{hours} for {price}',
   stam_go_each: 'Buy +{hours} each for {price}',
   stam_for: 'For {list}',
   stam_for_each: 'For {list} · {price} each',

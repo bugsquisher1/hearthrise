@@ -313,7 +313,10 @@ function patchPage(det, ctx, sc, v) {
   const under = party && !follower ? seatsUnder(r, party).under : [];
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
   const blessed = blessingsOf(cs);
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, riskOn(cs, r.hunt), party, level), stanceFarWords(r, riskOn(cs, r.hunt), level)].filter(Boolean).join('\n'));
+  const risk = riskOn(cs, r.hunt);
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
+  text(det.querySelector('.hw-stance-warn'), stanceFarWords(r, risk, level));
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
   text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried ? carriedWords(carried) : '');

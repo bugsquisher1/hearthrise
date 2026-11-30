@@ -63,6 +63,9 @@ export const CHAT_LIMITS = Object.freeze({
      reads "online" as seen inside 75 s (hr_social_state c_online), and a browser may hold a hidden page's timer to once a minute:
      under 60 s so that minute's firing still asks, whichever cadence the page gets. */
   friendsPollAwayMs: 55000,
+  /* A friend's ask, answer or removal pushed to the inbox (1091-social-nudge.sql) re-reads hr_social_state at most once in this long:
+     15 a minute at worst, plus the poll's 2, inside the server's social:read limit of 20. */
+  friendsNudgeGapMs: 4000,
   /* Private broadcast topics one client may join for chat at once (src/social/realtime.js): global and
      system are two, and the account's inbox (its whispers, its party's lines and its clan's lines) is the
      third; the rest is slack. Each join is one authorization and one socket subscription on Realtime,

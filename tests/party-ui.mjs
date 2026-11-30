@@ -58,6 +58,10 @@
 //   UI-7  a character tab's right-click: Invite to party for an own character in no party (ONE
 //         hr_hunt_party_invite_own naming the viewed slot and that slot), Leave party for one
 //         that sits in a party, nothing party-wise otherwise
+//   UI-SEAT A SEAT IS A PLAYER (audit 2026-11-29 P-10: no right-click on Party names): every other seat of the Party
+//         window's roster and of the hunt's Party panel names the server's person (`party_people`: account id and hero
+//         slot) for the one player menu, your own seat nothing; a seated player is offered no Invite to party, an own
+//         hero's seat Leave party
 //   UI-8  the leader's Party window has no finder: no Find tab, no listing switch, no finder control
 //   AL-2  no out-of-stock warning while the store pays; none for a resource the hero does not use; the
 //         hunt bag's supplies are stock mid-hunt (Brannoc 10-22)
@@ -140,6 +144,8 @@ async function load(base, gen = 0) {
     SM: await import(u('src/hunt-view/summary-model.js')),
     PD: await import(u('src/data/party.js')),
     FR: await import(u('src/shell/windows/friends.js')),
+    CM: await import(u('src/shell/context-menu.js')),
+    MP: await import(u('src/shell/menu-providers.js')),
     PW: await import(u('src/data/party-words.js')),
   };
 }
@@ -584,6 +590,35 @@ async function pureRules(M, base) {
      it holds, read from the live engine's world (the server's start point), never guessed; the note says why; a
      non-tank row says nothing; a tank far weaker than the strongest says so; in town the lines go (the note stays,
      beside the switch), and the next hunt brings them back. Andy's party as live (ANDY_SEATS). */
+  /* UI-SEAT (audit 2026-11-29 P-10, the party persona: right-click on a Party name opened nothing). Andy's party in town, the viewer
+     Eddie (seat 0); Hank's seat is this account's other hero (slot 1), Apollo and Fremulon other accounts. */
+  await t('UI-SEAT', async () => {
+    const other = (n) => '000000c0-0000-4000-8000-00000000d0' + String(n).padStart(2, '0');
+    const people = [{ seat: 0, user: UID, slot: 0, name: 'Eddie' }, { seat: 1, user: UID, slot: 1, name: 'Hank' },
+      { seat: 2, user: other(2), slot: 3, name: 'Apollo' }, { seat: 3, user: other(3), slot: 0, name: 'Fremulon' }];
+    const sec = { party: andyParty({ hunting: false }), party_people: people };
+    const cs = { slot: 0, read: (k) => sec[k], inviteByName: async () => ({ ok: true }) };
+    const hank = { slot: 1, read: (k) => (k === 'party' ? Object.assign({}, sec.party, { self_seat: 1 }) : k === 'party_people' ? people : undefined) };
+    const want = { 1: [UID, '1'], 2: [other(2), '3'], 3: [other(3), '0'] };
+    const marks = (kids) => kids.map((r) => [r.getAttribute('data-hs-player'), r.getAttribute('data-hs-player-id'), r.getAttribute('data-hs-player-slot')]);
+    const wrong = (got) => got.length !== 4 || got[0][0] !== null || [1, 2, 3].some((s) => got[s][0] !== '' || got[s][1] !== want[s][0] || got[s][2] !== want[s][1]);
+    const panel = fakeDom();
+    M.PP.renderPartyPanel.patch(panel.el, { character: cs, account: null, doc: panel.doc, glyphs: {} });
+    const onPanel = marks(panel.el.querySelector('.hp-members').kids);
+    if (wrong(onPanel)) return 'the Party panel\'s seats name ' + JSON.stringify(onPanel) + ' (want the server\'s id and slot on every other seat, none on your own)';
+    const win = fakeDom();
+    win.el.querySelectorAll = () => [];
+    M.PRO.patchRoster(win.el, { character: cs, account: null, doc: win.doc, glyphs: {} }, { pending: false }, M.PS.partyMembershipOf(cs));
+    const onWindow = marks(win.el.querySelector('.hw-seats').kids);
+    if (wrong(onWindow)) return 'the Party window\'s seats name ' + JSON.stringify(onWindow) + ' (want the server\'s id and slot on every other seat, none on your own)';
+    /* the one menu on those targets: a seated player is never offered Invite to party; this account's own seated hero offers Leave party */
+    const ctx = { account: { userId: UID, social: null }, character: cs, peers: () => [cs, hank] };
+    const entries = (s) => M.CM.entriesFor({ kind: 'player', id: want[s][0], name: people[s].name, slot: Number(want[s][1]) }, M.MP.menuProvidersOf(ctx)).map((e) => e.id);
+    if (entries(2).includes('party-invite') || entries(3).includes('party-invite')) return 'a seated player is offered Invite to party: ' + JSON.stringify([entries(2), entries(3)]);
+    if (!entries(1).includes('party-leave') || entries(1).includes('party-invite')) return 'the own hero\'s seat offers ' + JSON.stringify(entries(1));
+    return true;
+  });
+
   await t('PR-5', async () => {
     const engine = M.LE.createLiveEngine({ items: {}, monsters: {} });
     let section = andyParty({ hunting: true });
@@ -1488,6 +1523,9 @@ const PURE_MUTANTS = [
   /* Re-planted 10-22: `if (p && h)` became equivalent (partyOf now reads the same party section, so h is set whenever
      p is) and was "caught" only by PR-2's ENOENT crash. Same fault — a party in town is not listed — planted directly. */
   ['the roster is the hunt section only (a party in town is not listed)', 'src/shell/widgets/party-panel.js', '  if (p) {\n    const members = p.seats.map(', '  if (p) {\n    const members = p.seats.filter((s) => s.hunting).map('],
+  /* UI-SEAT (audit 2026-11-29 P-10): the bug itself, then the panel's old name-only target */
+  ['the Party window\'s seats name nobody (UI-SEAT, P-10)', 'src/shell/windows/party-roster.js', '      markPlayer(li, seatPlayer(people, m, r.selfSeat));\n', ''],
+  ['a seat names its player by name only (UI-SEAT)', 'src/shell/widgets/party-panel.js', '  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };', '  return { name: m.name };'],
   ['an away seat reads as in town', 'src/shell/widgets/party-panel.js', "  if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';\n", ''],
   ['the party panel names no holder (bug #59)', 'src/shell/widgets/party-panel.js', '  const all = turnsOf(cs);', '  const all = null;'],
   ['the holder ignores the laps run (bug #59)', 'src/hunt-view/live-engine.js', '{ runs: runs + lap, hold: world.holdNext }', '{ runs: lap, hold: world.holdNext }'],

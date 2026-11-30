@@ -51,6 +51,10 @@
 //         lookText (src/shell/menu-providers.js) may show the engine's real number
 //   FR-1  FRIENDS read as the server said: online, and what they are doing; a
 //         person keeps the server's slot (the hero its name is), a bad slot is null
+//   FR-NUDGE  A FRIEND'S ASK REACHES THIS SCREEN AT ONCE (1091-social-nudge.sql; audit 2026-11-29 P-09: it waited for the 30 s
+//         poll): the inbox's `social` event, on the inbox join the whispers hold, is ONE hr_social_state now; a burst is one more
+//         read at the end of CHAT_LIMITS.friendsNudgeGapMs; a (re)join reads too; a poll sent before that read and answered after
+//         it never puts the ask back out; a destroyed session reads nothing and leaves the inbox
 //   FR-2  [page] A FRIEND ROW IS ONE HERO (2027-01-17-social-pass.sql): every row
 //         (Friends, Asks for you, Your asks, Blocked) shows the server's CURRENT name
 //         and is patched at the next read (a rename, a switch of heroes); a row's
@@ -168,6 +172,7 @@ function fakeRealtime() {
   const rt = { chats: [], chatUid: null, whisperTo: null, push: null, pushW: null, joinChat: null, joinW: null };
   rt.chat = (uid, channels, onRow, onJoin) => { rt.chatUid = uid; rt.chats.push(channels.slice()); rt.push = onRow; rt.joinChat = onJoin; return () => {}; };
   rt.whispers = (uid, onRow, onJoin) => { rt.whisperTo = uid; rt.pushW = onRow; rt.joinW = onJoin; return () => {}; };
+  rt.social = (uid, onNudge, onJoin) => { rt.socialUid = uid; rt.nudge = onNudge; rt.joinS = onJoin; return () => { rt.socialLeft = true; }; };
   return rt;
 }
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
@@ -332,7 +337,7 @@ async function pureRules(M) {
     const topics = chans.map((c) => c.topic).join(',');
     if (topics !== 'chat:global,chat:system,chat:inbox:' + UID) fail('RT-2 the joins are ' + topics);
     if (chans.some((c) => !c.opts || !c.opts.config || c.opts.config.private !== true)) fail('RT-2 a chat topic was joined as a PUBLIC channel');
-    if (chans.some((c) => Object.keys(c.events).some((k) => !/^broadcast:(line|lines|whisper)$/.test(k)))) fail('RT-2 a join listens to something other than broadcast line/lines/whisper: ' + JSON.stringify(chans.map((c) => Object.keys(c.events))));
+    if (chans.some((c) => Object.keys(c.events).some((k) => !/^broadcast:(line|lines|whisper|social)$/.test(k)))) fail('RT-2 a join listens to something other than broadcast line/lines/whisper/social: ' + JSON.stringify(chans.map((c) => Object.keys(c.events))));
     const on = (topic, event) => { const c = chans.find((x) => x.topic === topic && !x.gone); return (c && c.events['broadcast:' + event]) || (() => {}); };
     const inboxCh = chans.find((x) => x.topic === 'chat:inbox:' + UID && !x.gone);
     on('chat:global', 'line')({ payload: { t: 'line', line: { id: 'g1' } } });
@@ -353,6 +358,12 @@ async function pureRules(M) {
     if (live() !== 1 || r.bindings() !== 1 || chans.filter((c) => !c.gone)[0].topic !== 'chat:inbox:' + UID) fail('RT-1 after leaving the chat, the inbox did not stay alone for the whispers (' + live() + ')');
     r.whispers(UID, () => {});
     if (live() !== 1) fail('RT-1 a second whispers listener took a second join');
+    /* FR-NUDGE: the friends' nudge rides the same inbox join and hands on nothing but the fact */
+    const nudged = [];
+    r.social(UID, (...args) => nudged.push(args));
+    if (live() !== 1) fail('FR-NUDGE the social nudge took a join of its own (' + live() + ')');
+    on('chat:inbox:' + UID, 'social')({ payload: { t: 'social', friends: ['forged'] } });
+    if (nudged.length !== 1 || nudged[0].length !== 0) fail('FR-NUDGE the inbox\'s social event reached its listener as ' + JSON.stringify(nudged));
     if (cap < 3) fail('RT-1 the cap ' + cap + ' cannot hold global, system and the inbox');
   }
   // RC-1: A RECONNECT CATCHES UP. Every (re)join re-reads the history once per burst and ADDS what the socket
@@ -544,6 +555,61 @@ async function pureRules(M) {
     await settle();
     if (calls.length !== 1 || JSON.stringify(calls[0].args) !== '{"p_slot":0,"p_slots":[0]}') fail('ON-3 shown again it asked ' + JSON.stringify(calls.map((c) => c.args)));
     soc.destroy();
+  }
+
+  // FR-NUDGE: the inbox's push, over a SocialSession (the poll's 30 s is never what shows an ask)
+  {
+    let t = 1e6;
+    const due = [];
+    const asked = { ok: true, friends: [], incoming: [{ id: OTHER, name: 'Bramble', slot: 0 }], outgoing: [], blocks: [] };
+    const before = { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] };
+    let hold = null;
+    const { acct, calls } = fakeAccount({ hr_social_state: () => asked, hr_social_poll: () => (hold ? hold.then(() => before) : before) });
+    acct.characters = () => [];
+    const rt = fakeRealtime();
+    let poll = null;
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt,
+      timers: { setTimer: (fn) => { poll = fn; return 1; }, clearTimer: () => {}, now: () => t, later: (fn, ms) => due.push({ fn, ms }) } });
+    const settle = async () => { for (let i = 0; i < 5; i++) await tick(); };
+    const run = async () => { for (const d of due.splice(0)) d.fn(); await settle(); };
+    const reads = () => calls.filter((c) => c.name === 'hr_social_state').length;
+    soc.start();
+    await settle();
+    if (rt.socialUid !== UID || typeof rt.nudge !== 'function' || typeof rt.joinS !== 'function') fail('FR-NUDGE the session does not hear its inbox\'s nudge (uid ' + rt.socialUid + ')');
+    else {
+      rt.nudge();
+      if (due.length !== 1 || due[0].ms !== 0) fail('FR-NUDGE a nudge waits ' + JSON.stringify(due.map((d) => d.ms)) + ' ms, want one read now');
+      await run();
+      if (reads() !== 1 || JSON.stringify(calls.find((c) => c.name === 'hr_social_state').args) !== '{"p_slot":0}') fail('FR-NUDGE a nudge read ' + reads() + ' time(s), want one hr_social_state for the viewed slot');
+      if (soc.friends.incoming().length !== 1) fail('FR-NUDGE the ask the nudge read is not listed');
+      /* a burst inside the gap: ONE more read, at the gap's end */
+      rt.nudge(); rt.nudge(); rt.nudge();
+      if (due.length !== 1 || due[0].ms !== M.chans.CHAT_LIMITS.friendsNudgeGapMs) fail('FR-NUDGE a burst queued ' + JSON.stringify(due.map((d) => d.ms)) + ', want one read at ' + M.chans.CHAT_LIMITS.friendsNudgeGapMs + ' ms');
+      t += M.chans.CHAT_LIMITS.friendsNudgeGapMs;
+      await run();
+      if (reads() !== 2) fail('FR-NUDGE a burst of three nudges read ' + (reads() - 1) + ' time(s), want one');
+      /* the poll sent BEFORE a nudge's read and answered after it is older: the ask stays listed */
+      let release = null;
+      hold = new Promise((ok) => { release = ok; });
+      poll();
+      t += M.chans.CHAT_LIMITS.friendsNudgeGapMs;
+      rt.nudge();
+      await run();
+      release();
+      await settle();
+      if (soc.friends.incoming().length !== 1) fail('FR-NUDGE a poll sent before the nudge\'s read, answered after it, put the ask back out');
+      hold = null;
+      /* a (re)join of the inbox reads, for a nudge the socket missed */
+      t += M.chans.CHAT_LIMITS.friendsNudgeGapMs;
+      const r0 = reads();
+      rt.joinS();
+      await run();
+      if (reads() !== r0 + 1) fail('FR-NUDGE a rejoin of the inbox read ' + (reads() - r0) + ' time(s), want one');
+      soc.destroy();
+      rt.nudge();
+      await run();
+      if (reads() !== r0 + 1 || rt.socialLeft !== true) fail('FR-NUDGE a destroyed session still hears its inbox (left ' + rt.socialLeft + ')');
+    }
   }
   return fails;
 }
@@ -1324,6 +1390,14 @@ const PURE_MUTANTS = [
   ['the look claims a resistance the engine never applies (MN-2)', 'src/shell/menu-providers.js', '  return s;\n}',
     "  const r = (m.weaponResist || []).filter((w) => WEAPON_WORDS[w]).map((w) => WEAPON_WORDS[w].toLowerCase());\n  if (r.length) s += ' Shrugs off ' + r.join(' and ') + '.';\n  return s;\n}"],
   ['the ground opens a menu', 'src/shell/menu-providers.js', "    if (MONSTERS[mon]) return { kind: 'monster', id: mon, title: monsterName(mon) };", "    return { kind: 'monster', id: mon, title: String(mon) };"],
+  /* FR-NUDGE (1091-social-nudge.sql; audit 2026-11-29 P-09): the bug itself (an ask waits for the poll), then each half of the read */
+  ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',
+    "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());\n", ''],
+  ['the inbox drops the social event (FR-NUDGE)', 'src/social/realtime.js', ', social: () => { for (const fn of Array.from(box.social)) fn(); } },', ' },'],
+  ['a burst of nudges reads once each (FR-NUDGE)', 'src/social/social-session.js', '    if (this._nudgeDue || this._dead) return;\n', '    if (this._dead) return;\n'],
+  ['a nudge inside the gap reads at once (FR-NUDGE)', 'src/social/social-session.js', 'Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs())', '0'],
+  ['an older read\'s answer replaces a newer one (FR-NUDGE)', 'src/social/social-session.js', '    if (seq < this._readShown) return true;\n', ''],
+  ['a destroyed session keeps its inbox nudge (FR-NUDGE)', 'src/social/social-session.js', '    if (this._offNudge) this._offNudge();\n', ''],
   ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
   ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],

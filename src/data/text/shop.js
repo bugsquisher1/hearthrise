@@ -22,8 +22,13 @@ export const SHOP_TEXT = Object.freeze({
   market_unbuilt_body_nocap: 'Opens at {goal} gp, given by all players together · Give at Havora > Works',
   market_fund_given: '{total} / {goal} gp given',
   market_to_works: 'Go to Works',
-  market_closed_head: 'Closed for now',
-  market_closed_body: 'Trading paused · Listings safe (take them back in My listings)',
+  /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
+  /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
+     each later tier is priced by the server as it is bought. */
+  bless_ask: 'Buy {name} for {price}? · Used up on death',
+  bless_all_ask: 'Bless all? Next costs {price} · Each priced when bought · Used up on death',
+  market_closed_head: 'Trading paused',
+  market_closed_body: 'Security review before launch · Listings safe (take them back in My listings)',
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',

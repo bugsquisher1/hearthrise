@@ -251,7 +251,10 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); }, servicesBtn('[data-hs-act="stam-no"]'));
           // IP-1 (purchase): pending at once, still pending while the re-read is in flight, clear after it.
           s.loadDelay = 700;
-          const bless = servicesBtn('[data-hs-act="bless"][data-tier="2"]');
+          /* a paid Blessing asks first (audit 2026-11-29b B-10): the purchase is the confirmation's press */
+          const ask2 = servicesBtn('[data-hs-act="bless"][data-tier="2"]');
+          await page.evaluate((q) => document.querySelector(q).click(), ask2);
+          const bless = servicesBtn('[data-hs-act="bless-yes"]');
           const at = await page.evaluate((q) => { const b = document.querySelector(q); b.click(); return { sending: b.classList.contains('is-sending'), busy: b.getAttribute('aria-busy') }; }, bless);
           if (!at.sending || at.busy !== 'true') fails.push('IP-1 the purchase was not pending in the frame it was pressed: ' + JSON.stringify(at));
           for (let i = 0; i < 40 && !s.answered; i++) await sleep(25);
@@ -262,6 +265,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           // IP-3: a refusal.
           s.answered = false;
           s.refuse = true;
+          await page.evaluate((q) => { const b = document.querySelector(q); if (b && !b.disabled) b.click(); }, ask2);
           await page.evaluate((q) => document.querySelector(q).click(), bless);
           const refused = await wait(page, (q) => document.querySelector(q).classList.contains('is-refused'), bless, 3000);
           const after = await page.evaluate((q) => ({ sending: document.querySelector(q).classList.contains('is-sending'),
@@ -378,6 +382,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await page.keyboard.press('r');
         await wait(page, () => document.querySelector('[data-hs-win="shop"] [data-pane="services"] .hw-services'), null, 4000);
         await page.click('[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]');
+        await page.click('[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless-yes"]');
         await wait(page, () => /blessing_buy/.test((document.querySelector('[data-live-overlay]') || {}).textContent || ''), null, 4000);
         await sleep(1100);
         const lines = await page.evaluate(() => [...document.querySelectorAll('[data-live-overlay] p')].map((p) => p.textContent));

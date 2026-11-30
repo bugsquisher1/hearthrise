@@ -46,6 +46,8 @@ const DAYS = Number(arg('days', 180));
 if (!Number.isInteger(DAYS) || DAYS < 30) { console.error('ledger: --days is a whole number of days, 30 at least'); process.exit(2); }
 /* the band gate 7 reads (20 section 5: sinks burn 85 to 90% of minted coin with no castle) */
 export const SINK_BAND = Object.freeze([0.85, 0.9]);
+/* every other company that buys its hall (12-targets 9.5): 0.85 to 0.97 of what it mints by day 180, castle 0 */
+export const COMPANY_BAND = Object.freeze([0.85, 0.97]);
 
 const { wage } = await imp('src/data/wage.js');
 const { wageListPrice } = await imp('src/data/wage.js');
@@ -70,6 +72,8 @@ const { PROPERTY_HOURS_PM } = await imp('src/data/shops.js');
 export const KEPT_READING = 'tools/balance-program/redesign/tuning/final/c0-muster-ref.json';
 const REPORT = KEPT_READING;
 const { DANGER_GROUNDS, PAY } = await imp('src/data/danger.js');
+const { workHoursPm } = await imp('src/data/hall-works.js');
+const { wagePrice } = await imp('src/data/wage.js');
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const pct = (x) => (x * 100).toFixed(1) + '%';
@@ -131,7 +135,7 @@ const HALL = (() => {
 //   imbues      share of heroes that keep three imbuements once the parts' band opens
 //   resets      paid Talent resets a hero a day (the first of the day's price)
 //   carry       share of Rares a hero carries onto a new base (09 5.6: one in five)
-//   hall        buys the hall's next deed or rung when the purse holds it over the reserve
+//   hall        buys the hall's next deed or rung when the purse holds it over the reserve, then its next work (hall-works.js, 9.5)
 //   reserveH    the purse a plan keeps before it buys a block or a rung, hours of wage at the top hero's Level
 //   workUsed    share of the work day the company works (09 5.1 uses 0.8 for a server; a company on its plan works all of it)
 const REFERENCE = { ownH: 10, blocks: 2, bold: 0, crafts: 1, imbues: 1, resets: 0.2, carry: 0.2, hall: false, reserveH: 20, workUsed: 1 };
@@ -149,12 +153,13 @@ export const PROFILES = Object.freeze({
 export const MIX = Object.freeze({ reference: 0.2, 'mix 6 h': 0.5, 'mix 2 h': 0.3 });
 
 /** One account of profile `p` over `days` days: the cumulative ledger at day 30 and at the last day, each line in gold. */
-export const PRICING = Object.freeze({ blockPrice, blessingPrice, resetPrice });
+export const PRICING = Object.freeze({ blockPrice, blessingPrice, resetPrice, workHoursPm });
 export function runAccount(p, days = DAYS, pricing = PRICING) {
   const { blockPrice, blessingPrice, resetPrice } = pricing;
+  const workPm = pricing.workHoursPm || workHoursPm;
   const heroes = Array.from({ length: HEROES }, () => ({ L: 1, into: 0, ranks: 0, tier: 0, held: 0 }));
-  let purse = 0, hallAt = 0;
-  const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0 });
+  let purse = 0, hallAt = 0, worksAt = 0;
+  const lines = () => ({ coin: 0, loot: 0, floor: 0, pieces: 0, storeKit: 0, jobFee: 0, imbue: 0, temper: 0, carry: 0, bless: 0, reset: 0, block: 0, hall: 0, works: 0 });
   const total = lines();
   const snaps = {};
   const credit = (k, g) => { total[k] += g; purse += g; };
@@ -221,13 +226,15 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
     credit('floor', Math.min(idle * TRADE_LEVERS.store.floorShare * STORE_KIT.townWageShare, TRADE_LEVERS.store.budgetHours) * wage(top));
     /* the hall */
     while (p.hall && hallAt < HALL.length && purse - HALL[hallAt].gold >= reserve) { burn('hall', HALL[hallAt].gold); hallAt++; }
-    if (day === 30 || day === days) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), rungs: hallAt, hunted };
+    /* the hall's works (9.5): its long goal once every deed and rung is held, each priced at the top hero's Level */
+    while (p.hall && hallAt >= HALL.length) { const g = wagePrice(workPm(worksAt), top); if (purse - g < reserve) break; burn('works', g); worksAt++; }
+    if (day === 30 || day === days) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), rungs: hallAt, worksBought: worksAt, hunted };
   }
   return snaps;
 }
 
 const MINTED = ['coin', 'loot', 'floor', 'pieces'];
-const SINKS = ['storeKit', 'jobFee', 'imbue', 'temper', 'carry', 'bless', 'reset', 'block', 'hall'];
+const SINKS = ['storeKit', 'jobFee', 'imbue', 'temper', 'carry', 'bless', 'reset', 'block', 'hall', 'works'];
 const sum = (s, ks) => ks.reduce((a, k) => a + s[k], 0);
 export function readOf(s) {
   const minted = sum(s, MINTED), sinks = sum(s, SINKS);
@@ -236,7 +243,12 @@ export function readOf(s) {
 
 /** Gate 7's reading: the reference company at day 180, without and with its hall, sinks over minted. `pricing` plants a defect (tests). */
 export function referenceReading(pricing = PRICING) {
-  return { reference: readOf(runAccount(PROFILES.reference, 180, pricing)[180]).ratio, withHall: readOf(runAccount(PROFILES['reference, buys the hall'], 180, pricing)[180]).ratio };
+  return { reference: readOf(runAccount(PROFILES.reference, 180, pricing)[180]).ratio };
+}
+/** 9.5's reading: every company that buys its hall (the full day, 6 h and 2 h a hero), sinks over minted at day 180, in COMPANY_BAND. */
+export function companyReading(pricing = PRICING) {
+  const at = (n) => readOf(runAccount(PROFILES[n], 180, pricing)[180]).ratio;
+  return { withHall: at('reference, buys the hall'), '6 h': at('mix 6 h'), '2 h': at('mix 2 h') };
 }
 
 if (isMain(import.meta.url)) {
@@ -251,7 +263,7 @@ if (isMain(import.meta.url)) {
     for (const d of [30, DAYS]) {
       const s = snaps[d], r = readOf(s);
       const daysHeld = s.purse / s.dayMinted;
-      console.log(`  day ${String(d).padStart(3)}  sinks ${pct(r.ratio)} of minted (coin only ${pct(r.coinOnly)})  Levels ${s.levels.join('/')}  hall rungs ${s.rungs}/${HALL.length}  purse ${daysHeld.toFixed(1)} days of minting`);
+      console.log(`  day ${String(d).padStart(3)}  sinks ${pct(r.ratio)} of minted (coin only ${pct(r.coinOnly)})  Levels ${s.levels.join('/')}  hall rungs ${s.rungs}/${HALL.length} works ${s.worksBought}  purse ${daysHeld.toFixed(1)} days of minting`);
       console.log('           ' + SINKS.map((k) => k + ' ' + pct(r.share[k])).join('  '));
       console.log('           minted: ' + MINTED.map((k) => k + ' ' + pct(r.mintedShare[k])).join('  '));
     }

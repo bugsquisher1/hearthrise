@@ -765,6 +765,35 @@ At day 180 the reference burns, as shares of what it mints: bought blocks 70.6%,
 
 **Not done.** No engine cell was run here: the ledger reads the kept reading and prices on the server's twins. Behavior (who buys blocks, crafts, resets, carries) is assumed and printed. Market fees, looks, town shows, renames, faction pieces and bought work blocks are left out (each under 1% of minted, or never bought by a rational company).
 
+### 9.5 The light company's sink: the hall's works (2026-11-30, designer, lane/designer-sinks-light; Tyler: "don't we need more gold sinks?")
+
+**How it plays.** Once your hall has every deed and room, it keeps growing. Each work (a gate tower, a training ring, a banner hall, a statue of your best hero) changes how your hall looks in town, and the next one is always a few weeks of saving away. You pick "Save for the next work" once, and the plan buys each work when the purse can spare it, keeping its reserve. A company on the full day spends its gold on hunting blocks first and reaches the works later. A company that plays 2 or 6 hours a day spends on the works instead.
+
+**The problem, on this set.** A company that plays 2 or 6 hours a hero never buys a hunting block, because it has hours left in its own day. Its hall is a fixed list at fixed prices, bought out in its first month or two. After that it has nothing it wants to buy. With no new sink the ledger reads, at day 180: 6 h a hero 20.7% burned (116 days of minting held), 2 h a hero 31.4% (110 days). (The bench cut left the hall at 15 rungs, so these read lower than 9.4's 29% and 53%.)
+
+**The band.** Every company that buys its hall, at 2 h, 6 h or the full day, burns **0.85 to 0.97** of what it mints by day 180, castle 0. The floor is gate 7's: under 0.85 gold piles up faster than the market can price it. The top leaves at least about a week of minting in the purse, enough to save for a market buy, and everything above the kit and fees is the company's own choice, so a company near the top is spending on what it wants and can stop. The reference company with no hall keeps gate 7's 0.85 to 0.90 unchanged.
+
+**The rule.** `src/data/hall-works.js`: work n (from 0) costs 50 h x 1.25^n of the wage at the company's top hero's Level (`wagePrice`). Works open when the hall holds every deed and rung. A work is visible to everyone in town, gives no power, and is bought by a standing plan rule offered once (the same card pattern as the block rule in 9.3).
+
+**Why the works pass the purpose test.** Problem solved: a light company's gold has nothing to buy. Decision added: which work next, and whether to spend on a work or save for a market buy. Plugs into: the hall, the shared town (visitors see it), and later the castle. Priced at the top hero's Level, so a work is the same weeks of saving at Level 30 and Level 200. The 1.25 climb leaves a purse that is a share of what was spent, so 2 h and 6 h companies land near each other without a second dial.
+
+**Measured on the ledger (MEASURED by `ledger.mjs` on this set, kept in `sinks/ledger.txt`; behavior ASSUMED as before).**
+
+| Candidate | 6 h at day 180 | 2 h at day 180 | Full day + hall | Verdict |
+|---|---|---|---|---|
+| Nothing new | 20.7% | 31.4% | 86.4% | out of band |
+| Trophy Wall: mount each bestiary trophy stage, 4/8/16/32 h of wage | 32.0% | 48.2% | 88.5% | out. Trophies come fast in month one and dry up, the same shape as the hall |
+| **The hall's works, 50 h x 1.25^n (ruled)** | **94.1%** | **90.6%** | **96.4%** | **in band; the server mix reads 89.7%** |
+| Works and the Trophy Wall together | 89 to 91% | 87 to 97% | 96 to 98% | no gain over works alone, and lumpier |
+
+The reference (full day, no hall) reads 85.5% and is untouched. Day 30: 6 h 90.4%, 2 h 65.9% (still saving for its hall, which is the goal it should have that month).
+
+**Rejected.** A flat tax or decay punishes saving and fails the purpose test. Market and castle fees are good later sinks but v0.3.0 has no market or castle, so they cannot close this gap. Crowns bought for gold move gold between players and burn none. Raising the hall's list prices only delays the same buy-out.
+
+**Guard.** `tests/econ-levers.mjs` EL-SINK now also holds the full day with its hall, 6 h and 2 h inside 0.85 to 0.97 (`COMPANY_BAND`). Its new proof prices the works at four times their price and goes red. A lane that moves the works, a hall price, the wage or a block price re-reads the ledger in the same pass. When the castle or the market ships, the ledger is read again and the works' `firstPm` is the dial that owns this band.
+
+**Build lanes:** SW-1 to SW-3 in `11-build-audit.md` section 4.
+
 ## 10. The no-kill end and stalls (2026-11-30, designer, lane/no-kills-ruling)
 
 `no_kills` (B-08) is a safety net. Target: the longest gap between kills on a hunt that is winning is at most 20 min at every open ground's floor, solo and party, every stance; the end then sits at 30 min. Until NK-1 and NK-2 land it sits at 90 (measured stalls up to 71 min). A stall is fixed at its cause, never by a longer dial.

@@ -23,12 +23,12 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const DRINK_ITEMS = Object.freeze({
-  turnip_juice: Object.freeze({ n: 'Turnip Juice', icon: '🥤', v: 6, mana: 96 }),
-  carrot_juice: Object.freeze({ n: 'Carrot Juice', icon: '🥕', v: 11, mana: 168 }),
-  tomato_juice: Object.freeze({ n: 'Tomato Juice', icon: '🍅', v: 30, mana: 300 }),
-  pumpkin_cider: Object.freeze({ n: 'Pumpkin Cider', icon: '🎃', v: 50, mana: 384 }),
-  goldenroot_tea: Object.freeze({ n: 'Goldenroot Tea', icon: '🍵', v: 86, mana: 528 }),
-  emberfruit_cordial: Object.freeze({ n: 'Emberfruit Cordial', icon: '🍷', v: 160, mana: 648 }),
+  turnip_juice: Object.freeze({ n: 'Turnip Juice', icon: '🥤', v: 4, mana: 96 }),
+  carrot_juice: Object.freeze({ n: 'Carrot Juice', icon: '🥕', v: 7, mana: 168 }),
+  tomato_juice: Object.freeze({ n: 'Tomato Juice', icon: '🍅', v: 18, mana: 300 }),
+  pumpkin_cider: Object.freeze({ n: 'Pumpkin Cider', icon: '🎃', v: 30, mana: 384 }),
+  goldenroot_tea: Object.freeze({ n: 'Goldenroot Tea', icon: '🍵', v: 52, mana: 528 }),
+  emberfruit_cordial: Object.freeze({ n: 'Emberfruit Cordial', icon: '🍷', v: 96, mana: 648 }),
 });
 
 /* The flavour lines, ready for src/data/item-descriptions.js on merge. */

@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 2 |
-| Monster HP, damage, armor, resistances and behavior | 34 | 13 | 9 | 4 | 8 | 5 | 19 | 23 |
+| Monster HP, damage, armor, resistances and behavior | 35 | 14 | 9 | 4 | 8 | 5 | 20 | 24 |
 | Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 19 | 10 | 0 | 2 | 7 | 2 | 9 | 11 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
@@ -40,14 +40,14 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 47 | 34 | 2 | 11 | 0 | 0 | 42 | 34 |
-| **All** | **238** | 131 | 29 | 51 | 27 | 27 | 130 | 133 |
+| **All** | **239** | 132 | 29 | 51 | 27 | 27 | 131 | 134 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 720 (in 254 files, 16605 typed numbers) |
-| Claimed by a lever | 300 |
+| Top-level bindings in the rule code that hold a typed number | 721 (in 254 files, 16606 typed numbers) |
+| Claimed by a lever | 301 |
 | Claimed by a not-a-lever reason | 420 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
@@ -292,6 +292,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `mf.encounter-per-hero` Monsters a pull brings a hero | Spawn pacing and encounter composition | played by the V1 probe (candidates mf-*) |
 | not-in-runs | `mf.encounter-size` A formula monster size by encounter type | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (Captain Hask on Muster Barrows) |
 | not-in-runs | `mf.mend` A Warder's mend | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidate mf-hasks: the Bannerman) |
+| not-in-runs | `mf.mend-cap` The mend's cap a pull | Monster HP, damage, armor, resistances and behavior | played by tests/hunt-core/mend-cap.mjs and kill-gaps.mjs on the shipped row. No matrix run plans a stance |
 | not-in-runs | `mf.ref` The reference company a formula ground is anchored on | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `mf.role-dials` Role power dials (armor, seconds to kill, pressure, wind-up share and size) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe through the candidates mf-muster / mf-hasks / mf-wing (tools/balance-program/redesign/mf). No matrix run plans a stance |
 | not-in-runs | `mf.windup-scale` Wind-up size and frequency (the death-risk dials) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |

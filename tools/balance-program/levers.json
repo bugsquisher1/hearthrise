@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b850f7e9af171a81",
+ "authored": "3ecdb7ac36b3b4c2",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 238,
+  "levers": 239,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -76,7 +76,7 @@
    "crit": 3,
    "leech": 2,
    "regen": 6,
-   "monster-stats": 34,
+   "monster-stats": 35,
    "spawn": 9,
    "monster-rewards": 19,
    "rare-drops": 8,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 131,
+   "global": 132,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 38,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 42,
+   "not-playable:not-in-runs": 43,
    "variant": 5,
    "not-playable:not-built": 28,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 133,
+   "asserted": 134,
    "mentioned only": 84,
    "none": 21
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 720,
-  "typed": 16605,
+  "bindings": 721,
+  "typed": 16606,
   "files": 254,
-  "lever": 300,
+  "lever": 301,
   "notLever": 420,
   "unclaimed": 0
  },
@@ -6270,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6453,7 +6453,7 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 111,
+     "line": 117,
      "text": "export const MONSTER_SPELLS = {",
      "binding": "MONSTER_SPELLS"
     }
@@ -6496,14 +6496,14 @@
     "mentions": [
      "tests/area-spells-server.mjs",
      "tests/hunt-core/abilities.mjs",
+     "tests/hunt-core/mend-cap.mjs",
      "tests/hunt-core/monster-kinds.mjs",
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/side-seam.mjs",
-     "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-core/spell-rows.mjs"
+     "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 29,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 29,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 29,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7566,7 +7566,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 29,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7980,7 +7980,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8149,7 +8149,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8230,7 +8230,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8805,6 +8805,71 @@
    },
    "flags": [],
    "evidence": "MEASURED (lane/monster-formula: tools/balance-program/redesign/mf/summary.txt)"
+  },
+  {
+   "id": "mf.mend-cap",
+   "category": "monster-stats",
+   "name": "The mend's cap a pull",
+   "sites": [
+    {
+     "file": "src/data/monster-spells.js",
+     "line": 80,
+     "text": "export const MEND_CAP = Object.freeze({ pullPm: 300 });",
+     "binding": "MEND_CAP"
+    }
+   ],
+   "definition": "every mend of one pack's monsters on one pull, together, puts back at most pullPm permille of that pack's summed max HP as the pull began (src/data/monster-spells.js mendCapOf); past it the pack's menders start no mend until its next pull (src/core/hunt/monster-spells.js THE MEND'S CAP). On every mend row: a pack's own (the Pyre Priest, the Drover) and a formula Warder's Rally",
+   "range": "permille 1 to 999 (at 1000 a healer can still hold a pull: the ruling is that it never can). RULED 300 (the game designer, 2026-11-30, 12-targets section 10 NK-2)",
+   "touches": "how long a pull with a mender lasts and whether it can stall (the no-kill end's gap, NK-3); Krell's Hold, Hask's Ford and Mosslight Glade's pace",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-MON-SPELL"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/mend-cap.mjs",
+      "what": "book-opens, book-caps, krell-closed, krell-viewed",
+      "reads": [
+       "MEND_CAP",
+       "mendCapOf"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/mend-cap.mjs"
+    ],
+    "mentionCount": 2,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played by tests/hunt-core/mend-cap.mjs and kill-gaps.mjs on the shipped row; no matrix run plans a stance",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/nk2-heal-cap, the play-ground fixture's start-bar four at Krell's Hold's floor, 4 seeds x 3 h: Steady's longest pull 1572 to 3140 s before, 176 to 186 s after)"
   },
   {
    "id": "mf.encounter-per-hero",
@@ -9877,7 +9942,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9947,7 +10012,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10061,7 +10126,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10180,7 +10245,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11143,7 +11208,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11241,7 +11306,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11907,7 +11972,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11982,7 +12047,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12058,7 +12123,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13482,7 +13547,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -19209,6 +19274,14 @@
     "windupSize"
    ],
    "typed": 34,
+   "bindings": 1
+  },
+  "src/data/monster-spells.js#MEND_CAP": {
+   "pin": "count",
+   "keys": [
+    "pullPm"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/monster-roles.js#MONSTER_FORMULA": {

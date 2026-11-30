@@ -400,6 +400,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    (after no_fight) in hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, its span in hr_hunt_limits.no_kill_min (hunt-sessions.js
    NO_KILL_END_MIN), and hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1096-no-kills.sql, after this
    file, proves the end. */
+/* ...AND lane/nk2-heal-cap FOLDED INTO it (the game designer's NK-2, 2026-11-30; still STAGED): hr_hunt_world_shape moves (a pack's mend book,
+   mendCap and mended, src/core/hunt/monster-spells.js PERSISTED: a pack's mends put back at most MEND_CAP of its max HP a pull). No row of
+   another table moves; Postgres reads no spell row. */
 export const OUT_NAME = '1069-gear-phase-b-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;

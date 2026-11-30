@@ -34,7 +34,7 @@
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { partyOf, liveHpOf } from '../../session/hunt-sections.js';
-import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { afterLeave, disbandParty } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
@@ -84,7 +84,7 @@ function patchMember(el, m, party, glyphs) {
   prop(kick, 'hidden', !party.canKick || m.seat === party.selfSeat);
   prop(kick, 'disabled', party.pending);
   attr(kick, 'data-seat', String(m.seat));
-  markPlayer(el, m.seat === party.selfSeat ? null : { name: m.name });   // the player menu (src/shell/context-menu.js)
+  markPlayer(el, seatPlayer(party.people, m, party.selfSeat));
   patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax));
   patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax));
   text(el.querySelector('.hp-dps'), short(m.dps));
@@ -92,6 +92,15 @@ function patchMember(el, m, party, glyphs) {
   text(el.querySelector('.hp-hps'), short(m.hps));
   text(el.querySelector('.hp-healed'), short(m.healed));
   patchTogether(el, m, party.roster, party.pending);
+}
+
+/** A seat's player-menu target (src/shell/context-menu.js): the server's account id and hero slot (`party_people`), so Message, Add
+    friend, Block and Inspect reach THAT hero and Invite to party sees the seat taken; the viewer's own seat none. Pure; exported for
+    tests/party-ui.mjs and the Party window's roster (party-roster.js). */
+export function seatPlayer(people, m, selfSeat) {
+  if (m.seat === selfSeat) return null;
+  const p = people && people.get(m.seat);
+  return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };
 }
 
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
@@ -212,7 +221,7 @@ export function renderPartyPanel() {
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const r = liveRoster(ctx.character, rosterOf(ctx.character));
   const sc = scOf(el);
-  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, pending: sc.pending, roster: r };
+  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, pending: sc.pending, roster: r, people: partyPeopleOf(ctx.character) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);

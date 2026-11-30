@@ -9,7 +9,9 @@
 //   chat:global · chat:system                       one join per public channel shown
 //   chat:inbox:<uid>                                ONE join per account: the whispers
 //                                                   TO it (event 'whisper'), the lines of
-//                                                   its party and of its clan (event 'line')
+//                                                   its party and of its clan (event 'line'),
+//                                                   a friend's ask, answer or removal (event
+//                                                   'social': no state, 1091-social-nudge.sql)
 // A message is { t, line } with `line` the server's row (hr_chat_row /
 // hr_whisper_row), handed on as the server wrote it. GLOBAL COMES IN SMALL
 // BATCHES (31-1, supabase/migrations/1041-social-clans.sql hr_chat_global_flush):
@@ -17,7 +19,7 @@
 // subscription any more: the WAL poller those cost (38.6 % of database time,
 // 2026-10-23) has nothing to decode (tests/realtime-cost.mjs).
 // createSocialRealtime(client, token) answers { chat(uid, channels, onRow, onJoin),
-// whispers(uid, onRow, onJoin), bindings() }, each subscription returning leave().
+// whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), bindings() }, each subscription returning leave().
 // onJoin() runs after EVERY (re)join of a topic the subscription listens on, so
 // its store re-reads the history it may have missed while the socket was down:
 // a blip loses nothing. ONE CLIENT HOLDS AT MOST THREE CHAT JOINS, under
@@ -41,7 +43,7 @@ const linesOf = (m) => (m && m.payload && Array.isArray(m.payload.lines) ? m.pay
  */
 export function createSocialRealtime(client, token) {
   const live = new Set();   // every topic channel this client holds (one join each)
-  let inbox = null;         // { uid, ch, line: Set, whisper: Set, join: Set }
+  let inbox = null;         // { uid, ch, line: Set, whisper: Set, social: Set, join: Set }
   const held = () => live.size;
   function auth() { try { client.realtime.setAuth(token()); } catch (e) { /* the join reports it */ } }
   function join(topic, events, onJoin) {
@@ -57,9 +59,9 @@ export function createSocialRealtime(client, token) {
     if (inbox && inbox.uid === uid) return inbox;
     if (inbox) { leave(inbox.ch); inbox = null; }
     if (held() >= CHAT_LIMITS.realtimeBindingsMax) return null;
-    const box = { uid, ch: null, line: new Set(), whisper: new Set(), join: new Set() };
+    const box = { uid, ch: null, line: new Set(), whisper: new Set(), social: new Set(), join: new Set() };
     const fan = (set) => (m) => { const row = lineOf(m); for (const fn of Array.from(set)) fn(row); };
-    box.ch = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper) },
+    box.ch = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper), social: () => { for (const fn of Array.from(box.social)) fn(); } },
       () => { for (const fn of Array.from(box.join)) fn(); });
     inbox = box;
     return box;
@@ -73,7 +75,7 @@ export function createSocialRealtime(client, token) {
     return () => {
       box[kind].delete(onRow);
       if (onJoin) box.join.delete(onJoin);
-      if (inbox === box && !box.line.size && !box.whisper.size) { leave(box.ch); inbox = null; }
+      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size) { leave(box.ch); inbox = null; }
     };
   }
   return {
@@ -103,6 +105,12 @@ export function createSocialRealtime(client, token) {
     whispers(uid, onRow, onJoin) {
       if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
       return onInbox(uid, 'whisper', onRow, onJoin);
+    },
+    /** A friend's ask, answer or removal touched this account: onNudge() carries nothing (the account re-reads hr_social_state);
+        onJoin() after every (re)join, for a nudge the socket missed. Rides the inbox: no join of its own. */
+    social(uid, onNudge, onJoin) {
+      if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
+      return onInbox(uid, 'social', onNudge, onJoin);
     },
     /** How many topic joins this client holds now (a test probe and a cost readout). */
     bindings: held,

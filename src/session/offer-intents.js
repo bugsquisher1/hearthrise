@@ -6,6 +6,10 @@
 //   sendOffer(account, cs, { item, qty, askEach, to, key })   hr_offer_send: from the account's Storage, for the player `to` names
 //   declineOffer(account, cs, listing, key)                    hr_offer_decline: an offer made to this account goes back to its seller
 //   readOffers(account, cs)                                    hr_offer_view: the offers both ways (a read: nothing moves)
+//   offersNow(account) · onOffers(account, fn)                 the account's ONE copy of that view, and who hears it replaced
+// THE ONE VIEW: every answer hr_offer_view gives an account (the Trade tab's reads, the arrival watch's, src/shell/offer-watch.js)
+// replaces the account's copy whole, so the tab and the alert line say the same thing (CLAUDE.md §6); an answer to a read sent
+// before the one shown is dropped, never shown over it. Keyed by the AccountSession, so nothing here is global.
 // The TAKE is the market's own buy (market-intents.js marketBuy, into Storage, at the offer's own price) and the seller's
 // cancel is the market's own cancel: the same verbs as the open book.
 //
@@ -71,11 +75,32 @@ export function declineOffer(account, cs, listing, key) {
     await account.server.rpc('hr_offer_decline', { p_slot: cs.slot, p_idem: k, p_listing: listing })));
 }
 
-/** The offers made to this account and the ones it made, as the server holds them. A read: it changes nothing on screen. */
+const VIEWS = new WeakMap();   // account -> { body, sent, shown, fns }
+function viewOf(account) {
+  let v = VIEWS.get(account);
+  if (!v) { v = { body: null, sent: 0, shown: 0, fns: new Set() }; VIEWS.set(account, v); }
+  return v;
+}
+
+/** The account's last hr_offer_view answer as the server gave it, or null before the first. */
+export function offersNow(account) { const v = account ? VIEWS.get(account) : null; return v ? v.body : null; }
+
+/** fn(body) each time the account's view is replaced. @returns {() => void} */
+export function onOffers(account, fn) { const v = viewOf(account); v.fns.add(fn); return () => v.fns.delete(fn); }
+
+/** The offers made to this account and the ones it made, as the server holds them. A read: nothing moves; the account's one
+    view is replaced by the answer unless a read sent after this one is already shown. */
 export async function readOffers(account, cs) {
   if (!usable(account, cs)) return { ok: false, error: 'bad_intent' };
+  const view = viewOf(account);
+  const seq = ++view.sent;
   const ans = await account.server.rpc('hr_offer_view', { p_slot: cs.slot });
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
-  if (ans && ans.ok && b.ok === true) return { ok: true, body: b };
-  return { ...refusalOf(ans || {}), verb: 'offer_view' };
+  if (!(ans && ans.ok && b.ok === true)) return { ...refusalOf(ans || {}), verb: 'offer_view' };
+  if (seq > view.shown) {
+    view.shown = seq;
+    view.body = b;
+    for (const fn of Array.from(view.fns)) { try { fn(b); } catch (e) { console.error('[offers] a listener failed', e); } }
+  }
+  return { ok: true, body: b };
 }

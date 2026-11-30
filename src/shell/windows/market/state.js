@@ -9,8 +9,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketBrowse, marketItem, marketMine } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
-import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf } from '../../market-model.js';
-import { readOffers } from '../../../session/offer-intents.js';
+import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf, MARKET_TABS } from '../../market-model.js';
+import { readOffers, offersNow } from '../../../session/offer-intents.js';
 import { refusalText } from '../../intent-words.js';
 import { readWorks } from '../../../session/town-intents.js';
 
@@ -33,8 +33,8 @@ export function marketScratch(cs) {
     s = { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false, works: null,
       mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), timer: 0,
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' },
-      /* the Trade tab (offers.js): the server's last view, the form, the held gesture and a key per row press */
-      offers: { view: null, item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } };
+      /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
+      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -140,15 +140,37 @@ export function readMine(ctx, cs, sc) {
   });
 }
 
-/** The Trade tab's offers both ways (hr_offer_view, its own read bucket). Works with the switch off. */
+/** The Trade tab's offers both ways (hr_offer_view, its own read bucket), into the account's one view. Works with the switch off. */
 export function readOfferRows(ctx, cs, sc) {
   return once(sc, 'offers', async () => {
     const r = await readOffers(ctx.account, cs);
     if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
     takeRules(sc, r.body.rules);
-    sc.offers.view = offersOf(r.body);
     ctx.refresh('market');
   });
+}
+
+const PARSED = new WeakMap();   // the account's raw view -> its rows, made once per answer
+/** The Trade tab's rows: the account's one view (offer-intents.js offersNow), the arrival line's too; null before the first read. */
+export function offersView(account) {
+  const raw = offersNow(account);
+  if (!raw) return null;
+  if (!PARSED.has(raw)) PARSED.set(raw, offersOf(raw));
+  return PARSED.get(raw);
+}
+
+/** A tab just shown reads what only it shows (the others are the window's opening read). */
+export function readTab(ctx, cs, sc) {
+  if (sc.tab === 'mine' || sc.tab === 'history') readMine(ctx, cs, sc);
+  if (sc.tab === 'offers') readOfferRows(ctx, cs, sc);
+}
+
+/** A patch's reads: a tab a press asked for (the alert's Open Trade, a menu) is taken BEFORE the opening read, so that read
+    covers it; on a window already open the asked tab reads its own. */
+export function patchReads(ctx, cs, sc, want) {
+  const asked = typeof want === 'string' && MARKET_TABS.some(([id]) => id === want);
+  if (asked) sc.tab = want;
+  if (sc.fresh) { sc.fresh = false; rereadAll(ctx, cs, sc); } else if (asked) readTab(ctx, cs, sc);
 }
 
 /** Trading off: Havora's Works read once (hr_town_works_view, never in the envelope), so the closed line tells the Works' own story. */

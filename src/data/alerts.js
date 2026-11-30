@@ -15,7 +15,8 @@
 //            bag, 'restart' sends the restart intent, 'show'
 //            switches to the character, 'join' accepts a party invite,
 //            'party' opens the Party window, 'chat' the conversation, 'friends' the Friends window, 'training' the Training window,
-//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab
+//            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab,
+//            'offers' the Market window's Trade tab
 //   decline  a second button's words (the invite's Decline), or none
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
 //   button   the button's words
@@ -47,6 +48,8 @@ export const ALERT_KINDS = Object.freeze([
   /* A private message or a friend request came in (src/shell/social-watch.js). A request waits for its answer. */
   Object.freeze({ id: 'whisper', label: 'Private messages', glyph: 'uiChat', action: 'chat', button: 'Read it', fadeMs: 30000 }),
   Object.freeze({ id: 'friend', label: 'Friend requests', glyph: 'navProfile', action: 'friends', button: 'Open Friends' }),
+  /* A Weighhouse offer made to this account (src/shell/offer-watch.js, 1093-offer-nudge.sql). It waits for Take or Decline. */
+  Object.freeze({ id: 'offer', label: 'Trade offers', glyph: 'navMarket', action: 'offers', button: 'Open Trade' }),
   /* A level-up unlocked a spell for the weapon worn (src/shell/spell-news.js, Tyler 2026-11-16: "just dont overwhelm the screen
      with it"): Add to bar puts it in the first empty slot, or opens Hunt prep when the bar is full. It fades unanswered. */
   Object.freeze({ id: 'spell', label: 'New spells', glyph: 'uiSpark', action: 'addspell', button: 'Add to bar', fadeMs: 30000 }),

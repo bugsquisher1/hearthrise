@@ -17,6 +17,9 @@
 //               removal named this one (1091-social-nudge.sql), coalesced to one
 //               read per CHAT_LIMITS.friendsNudgeGapMs. An answer to an older read
 //               than one already shown is not shown.
+//   onNudge(fn) the same coalesced burst, handed on with nothing in it: a trade offer
+//               made to or by this account rides the one nudge (1093-offer-nudge.sql),
+//               so the Trade watch (src/shell/offer-watch.js) reads its own view then
 //   online      PlayersOnline (src/social/players-online.js): the server's count
 //               of characters playing (the poll stamps this account's open ones)
 //   inspect(t)  hr_inspect for a target; the answer is `inspected` until the next
@@ -49,6 +52,7 @@ export class SocialSession {
     this._later = this._timers.later || ((fn, ms) => setTimeout(fn, ms));
     this._rt = o.realtime || null;
     this._offNudge = null; this._nudgeDue = false; this._nudgeAt = -Infinity; this._dead = false;
+    this._nudgeFns = new Set();   // onNudge: who else answers the burst
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this.inspected = null;
     this.wanted = null;
@@ -93,8 +97,12 @@ export class SocialSession {
       if (this._dead) return;
       this._nudgeAt = this._nowMs();
       this.reread().catch(() => {});
+      for (const fn of Array.from(this._nudgeFns)) { try { fn(); } catch (e) { console.error('[social] a nudge listener failed', e); } }
     }, Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs()));
   }
+
+  /** The inbox's nudge, once per coalesced burst (and after every (re)join), with nothing in it. @returns {() => void} */
+  onNudge(fn) { this._nudgeFns.add(fn); return () => this._nudgeFns.delete(fn); }
 
   /** The page has been hidden a while (AccountSession.setPageHidden): the poll slows to the presence stamp that keeps this
       account online for its friends; shown again it reads at once. Chat and whispers are pushed, not polled: they stay. */
@@ -185,6 +193,7 @@ export class SocialSession {
     this._poll = null;
     this._dead = true;
     if (this._offNudge) this._offNudge();
+    this._nudgeFns.clear();
     for (const off of this._offs) off();
     this.online.destroy();
     this.chat.destroy();

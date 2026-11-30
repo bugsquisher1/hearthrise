@@ -113,6 +113,9 @@ export const SHOP_TEXT = Object.freeze({
   offer_too_many: 'Max offers to one player: {limit}',
   offer_sending: 'Making the offer…',
   offer_lost: 'No answer, safe to press again',
+  /* the arrival line (src/shell/offer-watch.js; the designer 2026-11-29, CONFLICTS.md (9)): one offer by its maker, or how many wait */
+  offer_alert: '{name} offered you {qty} {item}',
+  offer_alert_many: { one: '{count} trade offer for you', other: '{count} trade offers for you' },
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: '{what} declined, returned to storage',

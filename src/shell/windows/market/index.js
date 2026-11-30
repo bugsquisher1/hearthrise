@@ -19,7 +19,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
-import { marketScratch, rereadAll, readMine, readItem, readOfferRows, buildingWorks } from './state.js';
+import { marketScratch, rereadAll, readTab, readItem, buildingWorks, patchReads } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
@@ -49,10 +49,7 @@ export function blockWords(sc) {
 renderMarket.patch = function patchMarket(body, ctx) {
   const cs = ctx.character;
   const sc = marketScratch(cs);
-  if (sc.fresh) { sc.fresh = false; rereadAll(ctx, cs, sc); }
-  /* a press that asked for a tab (the alert's Open, a menu) shows it */
-  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('market') : null;
-  if (want && MARKET_TABS.some(([id]) => id === want)) sc.tab = want;
+  patchReads(ctx, cs, sc, ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('market') : null);
   const root = body.querySelector('.hw-mk');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
@@ -85,8 +82,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
     sc.msg = '';
     hideTip(ctx.doc);
     repaint();
-    if (sc.tab === 'mine' || sc.tab === 'history') readMine(ctx, cs, sc);
-    if (sc.tab === 'offers') readOfferRows(ctx, cs, sc);
+    readTab(ctx, cs, sc);
     /* One page is held at a time (Browse's pick or Sell's): a tab shows its own again. */
     const id = sc.tab === 'sell' ? sc.sell.pick : sc.tab === 'browse' ? sc.pick : null;
     if (id && (!sc.page || sc.page.id !== id)) readItem(ctx, cs, sc, id);

@@ -1649,6 +1649,13 @@ async function character(db, M, uid, o) {
   if (!c || c.created !== true) throw new Error('probe character refused: ' + JSON.stringify(c));
   await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [uid]);
   if (!o.keepKit) await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
+  /* THE KIT'S BODY PIECE (1097-start-body.sql, the designer's NK-1) comes off too: every arm here models its own hero (a doomed Level 5, a
+     Tamsin client, a setup), written when a new hero wore no armor. An arm that wants it passes keepBody; tests/start-kits.mjs holds it. */
+  if (!o.keepBody && await one(db, "select to_regclass('public.hr_start_body') is not null")) {
+    await db.query(`delete from public.player_equipment e using public.hr_start_body b
+                     where e.user_id = $1 and e.slot = 0 and e.equip_slot = b.equip_slot and e.item_id = b.item_id`, [uid]);
+    await db.query(`update public.player_state set hp = least(hp, (public.hr_vitals_of($1::uuid, 0)->>'max_hp')::int) where user_id = $1 and slot = 0`, [uid]);
+  }
   for (const [item, qty] of Object.entries(o.inv || {})) {
     await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uid, item, qty]);
   }

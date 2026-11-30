@@ -314,7 +314,8 @@ export async function loadGear(root) {
       if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
       for (const k of Object.keys(set)) if (!set[k] || (k !== 'ammo' && !starters.has(set[k]))) delete set[k];
       const own = set.weapon ? Object.keys(STARTER_SETS).find((s) => STARTER_SETS[s].includes(set.weapon)) : null;
-      if (own && START_BODY && START_BODY[own]) set.body = START_BODY[own];
+      /* (`noArmour`: the practice weapons alone, an unready hero, tests/hunt-core/first-week-bands.mjs risk-ladder) */
+      if (own && START_BODY && START_BODY[own] && opts.noArmour !== true) set.body = START_BODY[own];
       return set;
     }
     const off = (group) => (opts.only === group || opts.only === 'all' ? (opts.tierOffset || 0) : 0);

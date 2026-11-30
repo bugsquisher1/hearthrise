@@ -4,7 +4,8 @@
 // ruling's absolute targets, never a pinned number, so a legitimate data change re-pins nothing; a balance move that
 // breaks a first-week hard target turns it red.
 //
-// THE FRESH HERO: the style's practice set ONLY (start-kit.js STARTER_SETS: every new hero owns all six; no armour),
+// THE FRESH HERO: the style's practice set (start-kit.js STARTER_SETS: every new hero owns all six) and its set's body piece (START_BODY,
+// the designer's NK-1 2026-11-30: the floor kit is a real hero, not a naked one); risk-ladder's unready hero wears the weapons alone,
 // every combat skill at its Level, the reference bar and store supplies bought per use (the store bill is the whole
 // supply cost). Seven ways to fight: sword + shield, dual axes, hammer, bow, crossbow + shield, wand + spellbook, staff.
 //
@@ -152,7 +153,9 @@ cases['risk-ladder'] = (R) => {
   if (!(avg.storePerH > 1000 && avg.storePerH > fits.storePerH * 3)) return 'the push bills ' + avg.storePerH + ' g/h on the store against ' + fits.storePerH + ' on the ground that fits: harder monsters cost supplies, or nothing is at stake';
   /* THE BUILD DECIDES: fifteen Levels under, the practice set dies; ten under, a built hero holds, and eats far more of its own food than on the ground that fits. */
   /* "Dies" (re-derived 2026-11-05 from the rule, with the fixture on the server's map): at least twice an hour on the mean of eight dice. The old "3 in one seed's hour" was a number read off the fixture's old map; here one seed reads anywhere from 0 to 6, so one seed is a coin. These eight read 3.0 an hour, twelve 2.5, eight others 3.5. */
-  const [poor] = play('mosslight_glade', ['tank'], 1, { gear: STARTER }, { seeds: 8 }), [built] = play('mosslight_glade', ['tank'], 6, BUILT), [builtFits] = play('meadowbrook_thicket', ['tank'], 6, BUILT);
+  /* (the unready hero is the practice weapons alone, nothing worn: since NK-1 a new hero also wears its set's body piece, start-kit.js
+     START_BODY, which keeps a Level 1 at the Glade alive 15 times in 8 h where this reads the rule's two deaths an hour) */
+  const [poor] = play('mosslight_glade', ['tank'], 1, { gear: { ...STARTER, noArmour: true } }, { seeds: 8 }), [built] = play('mosslight_glade', ['tank'], 6, BUILT), [builtFits] = play('meadowbrook_thicket', ['tank'], 6, BUILT);
   if (!(poor.deaths >= 2 * poor.hours)) return 'fifteen Levels under the Glade the practice set died ' + poor.deaths + ' time(s) in ' + poor.hours + ' h (typical ' + poor.encMinHpPct.p50 + '%)';
   if (built.deaths) return 'ten Levels under the Glade a built hero died ' + built.deaths + ' time(s): the build no longer changes the outcome';
   if (!(built.eatsPerH.own >= 20 && built.eatsPerH.own > builtFits.eatsPerH.own * 3)) return 'a built hero ate ' + built.eatsPerH.own + ' of its own meals an hour above its level, ' + builtFits.eatsPerH.own + ' on the ground that fits';
@@ -386,8 +389,9 @@ const mutants = [
     edits: [['src/data/monsters.js', 'hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,', 'hp: 120, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,'],
       ['src/data/monsters.js', 'hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,', 'hp: 160, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,'],
       ['src/data/monsters.js', 'hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],', 'hp: 160, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2],']] },
-  { name: 'Wickstead\'s Granary Rats bite like a Rat King (atk 5 -> 14)', case: 'solo-wickstead',
-    edits: [['src/data/monsters.js', 'hp: 17, atk: 5, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400', 'hp: 17, atk: 14, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400']] },
+  /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
+  { name: 'Wickstead\'s Granary Rats bite four times as hard (atk 5 -> 20)', case: 'solo-wickstead',
+    edits: [['src/data/monsters.js', 'hp: 17, atk: 5, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400', 'hp: 17, atk: 20, aim: 17, evasion: 9, def: 0, xp: 43, gp: [2, 7], formula: true, speed: 3400']] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,
      conditions and forest-cave all stay green, since their heroes wear the ladder kit's armour; only a fresh party in the
      practice sets dips (the tank: 3 in 2 h). level-curve C1 asks for a re-measure, not a fix. RE-AIMED on the formula's bat (atk 6 at
@@ -398,8 +402,9 @@ const mutants = [
   { name: 'Defense turns no blow aside: a swing at the pushed hero is worth no more than at the floor', case: 'risk-ladder',
     edits: [['src/core/combat.js', 'return heldToHit(toHitRatio(monsterAim(monster), TO_HIT.base + (Number(playerDefense) || 0)));', 'return heldToHit(toHitRatio(monsterAim(monster), TO_HIT.base));']] },
   /* (the aim doubles with the blow: on the to-hit ratio an attack alone no longer lands surer) */
-  { name: 'the Sewer\'s Culvert Bats bite more than twice as hard (atk 7 -> 14, aim 15 -> 30): a fresh party\'s tank keeps dipping under 25%', case: 'party-millrace_sewer',
-    edits: [['src/data/monsters.js', 'hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400', 'hp: 59, atk: 14, aim: 30, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400']] },
+  /* (RE-AIMED again, lane/nk1-fallback-wounds: the fresh party wears its body pieces since NK-1, and at 14 / 30 its tank held the bars) */
+  { name: 'the Sewer\'s Culvert Bats bite more than twice as hard (atk 7 -> 18, aim 15 -> 36): a fresh party\'s tank keeps dipping under 25%', case: 'party-millrace_sewer',
+    edits: [['src/data/monsters.js', 'hp: 59, atk: 7, aim: 15, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400', 'hp: 59, atk: 18, aim: 36, evasion: 11, def: 1, xp: 145, gp: [8, 23], formula: true, speed: 4400']] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

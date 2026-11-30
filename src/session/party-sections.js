@@ -113,9 +113,9 @@ export function partyPeopleOf(cs) {
   for (const p of v.slice(0, 8)) {
     if (!isObj(p) || seatNo(p.seat) === null || typeof p.user !== 'string' || !UUID.test(p.user)) continue;
     /* dye: the hero's four colors as the look's key (2027-03-05-hero-colors.sql), or null: drawn as the art is */
-    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name),
-      /* glow: the weapon glow tier the hero shows (1102 hr_social_party_view), or null */
-      glow: glowKeyOf(p.glow), dye: dyeKeyOf(p.colors) });
+    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });
+    /* glow: the weapon glow tier the hero shows (1102-weapon-glow-seen.sql hr_social_party_view), or null */
+    out.get(p.seat).glow = glowKeyOf(p.glow);
   }
   return out;
 }

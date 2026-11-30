@@ -43,7 +43,9 @@
 -- holds the character row). The engine reads the bag and the cap in the settle's one statement; a bag that moves between that read and
 -- the commit bumps the character's version, so the commit answers version_conflict and the settle re-reads (hunt-settle.js RETRYABLE).
 -- Intent keys are untouched: a replayed window answers replayed and moves nothing. A second apply finds both post images (§0), splices
--- nothing, restates hr_hunt_member_state byte-identical, and §4 rolls back its probes.
+-- nothing, restates hr_hunt_member_state byte-identical, and §4 rolls back its probes. The STAGED files before it that pin hr_apply or
+-- hr_hunt_settle_session (1025, 1040, 1059, 1062, 1075, 1079) accept this file's images, and 1079 keeps this file's hr_apply on a retry
+-- (as 1075 keeps 1079's), so the staged tail re-applies byte-identical and each of them retried alone moves nothing.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
 -- Narrower. The fuse refuses MORE (a hunt delta past the cap), so no loot path grows a bag past its cap. hr_hunt_member_state hands the

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/offer-alert.mjs — A TRADE OFFER SAYS IT ARRIVED (the designer, .claude/coordination/CONFLICTS.md 2026-11-29 (9);
-//   supabase/migrations/1093-offer-nudge.sql on 1091-social-nudge.sql's sender; CLAUDE.md §1, §6).
+//   supabase/migrations/1095-offer-nudge.sql on 1091-social-nudge.sql's sender; CLAUDE.md §1, §6).
 //
 //   node tests/offer-alert.mjs            the arms (the replayed chain, the real client modules)
 //   node tests/offer-alert.mjs --mutate   every planted defect must turn an arm red (--mutant=<part of a name>)
@@ -10,7 +10,7 @@
 // ci-run: node tests/offer-alert.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/offer-alert.mjs --mutate
 //
-// mutant-anchors: supabase/migrations/1093-offer-nudge.sql src/shell/offer-watch.js src/social/social-session.js src/session/offer-intents.js src/shell/windows/market/state.js src/shell/widgets/alerts.js
+// mutant-anchors: supabase/migrations/1095-offer-nudge.sql src/shell/offer-watch.js src/social/social-session.js src/session/offer-view.js src/session/offer-intents.js src/shell/windows/market/state.js src/shell/widgets/alerts.js
 //
 // THE FIXTURE (each arm in its own transaction, rolled back): A the seller and B the friend, both online, C a friend whose game is
 // closed; the market on at Level 1; A's Storage holds a tradeable good; the push transport as Supabase has it (realtime.send writes
@@ -26,7 +26,8 @@
 //            2 <item>" with Open Trade, and the Trade tab's rows (state.js offersView) hold the same offer; a second offer is its own
 //            line; A's cancel takes its line away at the next read; Open Trade opens the Market on its Trade tab
 //            (widgets/alerts.js); an opening asked for the Trade tab reads the offers (state.js patchReads)
-//   OA-VIEW  THE ONE VIEW (src/session/offer-intents.js): an answer to an older read never replaces a newer one on screen
+//   OA-VIEW  THE ONE VIEW (src/session/offer-view.js, fed by offer-intents.js readOffers): an answer to an older read never
+//            replaces a newer one on screen
 // Exit: 0 green · 1 red · 2 harness.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -44,7 +45,7 @@ import { isMain } from './_is-main.mjs';
 const A = '000000c0-0000-4000-a000-0000a1e70001';
 const B = '000000c0-0000-4000-a000-0000a1e70002';
 const C = '000000c0-0000-4000-a000-0000a1e70003';
-const MIG = 'supabase/migrations/1093-offer-nudge.sql';
+const MIG = 'supabase/migrations/1095-offer-nudge.sql';
 
 /* ── THE MUTATION CATALOGUE: `sql` is planted inside the arm's transaction before it runs; `patches` [file, find, replace] go into
       a temp copy of src/. Each names the arms that must catch it. ── */
@@ -77,9 +78,9 @@ const MUTANTS = {
   line_forgets_told: { arms: ['OA-LINE'], why: 'an offer already said is counted again with the next one ("2 trade offers" for one new)',
     patches: [['src/shell/offer-watch.js', '    for (const o of fresh) told.add(o.id);\n', '']] },
   view_not_kept: { arms: ['OA-LINE'], why: 'the answer is not the account\'s view: the line names an offer the Trade tab does not list',
-    patches: [['src/session/offer-intents.js', '    view.body = b;\n', '']] },
+    patches: [['src/session/offer-view.js', '  view.body = body;\n', '']] },
   older_view_wins: { arms: ['OA-VIEW'], why: 'an answer to an older read replaces a newer one on screen',
-    patches: [['src/session/offer-intents.js', '  if (seq > view.shown) {', '  if (true) {']] },
+    patches: [['src/session/offer-view.js', '  if (seq <= view.shown) return;\n', '']] },
   open_trade_goes_nowhere: { arms: ['OA-LINE'], why: 'Open Trade opens no Trade tab',
     patches: [['src/shell/widgets/alerts.js', "    if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }\n", '']] },
   opening_read_misses_trade: { arms: ['OA-LINE'], why: 'the window\'s opening read runs before the asked tab is taken, so Open Trade shows an empty Trade tab',
@@ -108,7 +109,7 @@ async function loadModules(patches) {
   const imp = (f) => import(pathToFileURL(join(base, f)).href + bust);
   return { base, watch: await imp('src/shell/offer-watch.js'), social: await imp('src/social/social-session.js'),
     centre: await imp('src/shell/alerts.js'), widget: await imp('src/shell/widgets/alerts.js'), st: await imp('src/shell/windows/market/state.js'),
-    oi: await imp('src/session/offer-intents.js'), tx: await imp('src/render/player-text.js'), bits: await imp('src/shell/widgets/bits.js') };
+    oi: await imp('src/session/offer-intents.js'), ov: await import(pathToFileURL(join(base, 'src/session/offer-view.js')).href),   /* no bust: the instance readOffers writes */ tx: await imp('src/render/player-text.js'), bits: await imp('src/shell/widgets/bits.js') };
 }
 
 /* ONE CONNECTION, ONE CALL AT A TIME: a player's call is three statements (its role, the call, the reset), and the client's timers
@@ -318,7 +319,7 @@ const ARMS = {
     await newer;
     answers[0]({ ok: true, status: 200, body: body(1) });
     await older;
-    const now = m.oi.offersNow(acc);
+    const now = m.ov.offersNow(acc);
     if (!now || now.for_you_total !== 2) bad.push('an older read answered last replaced the newer view: ' + brief(now));
     return bad;
   },

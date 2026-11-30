@@ -2,10 +2,10 @@
 // src/shell/offer-watch.js — A TRADE OFFER SAYS IT ARRIVED.
 //
 // The designer, 2026-11-29 (CONFLICTS.md (9)): "A reserved offer the friend never sees is a dead order". An offer made to or by
-// this account rides the inbox's one nudge (1093-offer-nudge.sql on 1091's sender: nothing in it but "read yourself"), so this
+// this account rides the inbox's one nudge (1095-offer-nudge.sql on 1091's sender: nothing in it but "read yourself"), so this
 // watch answers each coalesced burst (SocialSession.onNudge) with ONE hr_offer_view, one in flight and at most one waiting, and
 // reads once when the first hero opens (an offer made while the game was closed). What it says is the account's one view
-// (offer-intents.js onOffers), whoever read it, the Trade tab included. The offers this page had not spoken for become ONE line
+// (offer-view.js onOffers), whoever read it, the Trade tab included. The offers this page had not spoken for become ONE line
 // in the server's names, with Open Trade (the Weighhouse on its Trade tab):
 //   one offer    "Wren offered you 5 Iron Ore"
 //   several      "3 trade offers for you"   (every offer waiting, so a reload counts what is there, not what is new)
@@ -13,7 +13,8 @@
 // done. It is said once per hero (the alerts' seen list), and it waits for an answer, so it does not fade. Nothing here gates,
 // spends or decides anything.
 // ════════════════════════════════════════════════════════════════════════
-import { readOffers, onOffers, offersNow } from '../session/offer-intents.js';
+import { readOffers } from '../session/offer-intents.js';
+import { onOffers, offersNow } from '../session/offer-view.js';
 import { offersOf } from './market-model.js';
 import { itemNameFor } from './widgets/bits.js';
 import { whole } from '../render/format.js';

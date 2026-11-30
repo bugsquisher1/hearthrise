@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1093-offer-nudge.sql — A TRADE OFFER REACHES THE FRIEND'S OPEN SCREEN AT ONCE
+-- supabase/migrations/1095-offer-nudge.sql — A TRADE OFFER REACHES THE FRIEND'S OPEN SCREEN AT ONCE
 --   (lane/offer-alert, backend-architect, 2026-11-29; the designer's ruling, .claude/coordination/CONFLICTS.md 2026-11-29 (9),
 --   on audit R-08 and 1092-market-reserved.sql).
 --
--- STATUS: supabase/migration-notes/1093-offer-nudge.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1095-offer-nudge.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1091-social-nudge.sql (the sender it rides) and
 --   1092-market-reserved.sql (the column it reads). It restates no body: one owner-only trigger function and two AFTER triggers.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -68,13 +68,13 @@
 do $pre$
 begin
   if to_regprocedure('public.hr_social_nudge(uuid,uuid)') is null or to_regprocedure('public.hr_chat_inbox_topic(uuid)') is null then
-    raise exception '1093-offer-nudge §0: hr_social_nudge or hr_chat_inbox_topic is missing (apply 1091-social-nudge.sql first)';
+    raise exception '1095-offer-nudge §0: hr_social_nudge or hr_chat_inbox_topic is missing (apply 1091-social-nudge.sql first)';
   end if;
   if not exists (select 1 from information_schema.columns
                   where table_schema = 'public' and table_name = 'market_listings' and column_name = 'reserved_for')
      or to_regprocedure('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)') is null
      or to_regprocedure('public.hr_offer_decline(integer,uuid,uuid)') is null then
-    raise exception '1093-offer-nudge §0: market_listings.reserved_for or the offer verbs are missing (apply 1092-market-reserved.sql first)';
+    raise exception '1095-offer-nudge §0: market_listings.reserved_for or the offer verbs are missing (apply 1092-market-reserved.sql first)';
   end if;
 end $pre$;
 
@@ -82,7 +82,7 @@ end $pre$;
 create or replace function public.hr_offer_nudge_trg()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
-  -- OFFER-NUDGE (1093-offer-nudge.sql): 1091's "read yourself" to the accounts a reserved listing names. hr_social_nudge spares the
+  -- OFFER-NUDGE (1095-offer-nudge.sql): 1091's "read yourself" to the accounts a reserved listing names. hr_social_nudge spares the
   -- caller, a blocked pair and a closed game, and swallows its own failure, so nothing here can refuse the verb that fired it.
   if tg_op = 'INSERT' then
     perform public.hr_social_nudge(new.reserved_for, new.user_id);
@@ -125,13 +125,13 @@ end $grants$;
 --   o8  a block silences it: a cancel across a block reaches neither account
 do $$
 declare
-  c_a constant uuid := '000000c0-0000-4000-a000-00001093aa01';   -- the seller, online
-  c_b constant uuid := '000000c0-0000-4000-a000-00001093aa02';   -- the friend, online
-  c_c constant uuid := '000000c0-0000-4000-a000-00001093aa03';   -- a friend whose game is closed
-  c_k constant text := '000000c0-0000-4000-b000-00001093';
-  c_probe constant text := 'chat:inbox:000000c0-0000-4000-a000-00001093aa0%';
-  v_u uuid[] := array['000000c0-0000-4000-a000-00001093aa01', '000000c0-0000-4000-a000-00001093aa02',
-                      '000000c0-0000-4000-a000-00001093aa03']::uuid[];
+  c_a constant uuid := '000000c0-0000-4000-a000-00001095aa01';   -- the seller, online
+  c_b constant uuid := '000000c0-0000-4000-a000-00001095aa02';   -- the friend, online
+  c_c constant uuid := '000000c0-0000-4000-a000-00001095aa03';   -- a friend whose game is closed
+  c_k constant text := '000000c0-0000-4000-b000-00001095';
+  c_probe constant text := 'chat:inbox:000000c0-0000-4000-a000-00001095aa0%';
+  v_u uuid[] := array['000000c0-0000-4000-a000-00001095aa01', '000000c0-0000-4000-a000-00001095aa02',
+                      '000000c0-0000-4000-a000-00001095aa03']::uuid[];
   v_rt text := 'absent';
   v jsonb; v_i int; v_n int; v_txt text; v_m record; v_item text; v_floor bigint; v_lid uuid;
 begin
@@ -167,8 +167,8 @@ begin
       v_rt := 'probe';
     elsif to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null and to_regclass('realtime.messages') is not null then
       begin
-        perform realtime.send(jsonb_build_object('t', 'hr1093-control'), 'hr1093-control', 'hr1093-control:' || c_a::text, true);
-        select count(*) into v_n from realtime.messages where topic = 'hr1093-control:' || c_a::text;
+        perform realtime.send(jsonb_build_object('t', 'hr1095-control'), 'hr1095-control', 'hr1095-control:' || c_a::text, true);
+        select count(*) into v_n from realtime.messages where topic = 'hr1095-control:' || c_a::text;
       exception when others then v_n := -1; end;
       if v_n = 1 then v_rt := 'live'; end if;
     end if;
@@ -185,7 +185,7 @@ begin
       insert into auth.users (id) values (v_u[v_i]) on conflict (id) do nothing;
       insert into public.profiles (id, display_name) values (v_u[v_i], 'Probe Offer ' || chr(64 + v_i))
         on conflict (id) do update set display_name = excluded.display_name;
-      insert into public.hr_access_allowlist (user_id, note) values (v_u[v_i], '1093 §4 probe') on conflict (user_id) do nothing;
+      insert into public.hr_access_allowlist (user_id, note) values (v_u[v_i], '1095 §4 probe') on conflict (user_id) do nothing;
       v := public.hr_create_character(0);
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'o-fixture: hr_create_character refused: %', v; end if;
     end loop;
@@ -300,13 +300,13 @@ begin
       raise exception 'o8: a cancel across a block nudged an account (the blocked player''s screen learns of it at once)'; end if;
     perform set_config('request.jwt.claim.sub', '', true);
 
-    raise exception 'hr1093-selfcheck-ok';
+    raise exception 'hr1095-selfcheck-ok';
   exception when others then
-    if sqlerrm <> 'hr1093-selfcheck-ok' then raise; end if;
+    if sqlerrm <> 'hr1095-selfcheck-ok' then raise; end if;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from public.player_state where user_id = any (v_u))
      or exists (select 1 from public.market_listings where user_id = any (v_u) or reserved_for = any (v_u)) then
     raise exception 'o-leak: §4 left a probe row behind'; end if;
-  raise notice '1093-offer-nudge: self-check passed (transport %), every probe rolled back', v_rt;
+  raise notice '1095-offer-nudge: self-check passed (transport %), every probe rolled back', v_rt;
 end $$;

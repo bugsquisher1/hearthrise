@@ -18,7 +18,7 @@
 //               read per CHAT_LIMITS.friendsNudgeGapMs. An answer to an older read
 //               than one already shown is not shown.
 //   onNudge(fn) the same coalesced burst, handed on with nothing in it: a trade offer
-//               made to or by this account rides the one nudge (1093-offer-nudge.sql),
+//               made to or by this account rides the one nudge (1095-offer-nudge.sql),
 //               so the Trade watch (src/shell/offer-watch.js) reads its own view then
 //   online      PlayersOnline (src/social/players-online.js): the server's count
 //               of characters playing (the poll stamps this account's open ones)

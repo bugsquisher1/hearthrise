@@ -10,7 +10,8 @@
 import { marketBrowse, marketItem, marketMine } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf, MARKET_TABS } from '../../market-model.js';
-import { readOffers, offersNow } from '../../../session/offer-intents.js';
+import { readOffers } from '../../../session/offer-intents.js';
+import { offersNow } from '../../../session/offer-view.js';
 import { refusalText } from '../../intent-words.js';
 import { readWorks } from '../../../session/town-intents.js';
 
@@ -151,7 +152,7 @@ export function readOfferRows(ctx, cs, sc) {
 }
 
 const PARSED = new WeakMap();   // the account's raw view -> its rows, made once per answer
-/** The Trade tab's rows: the account's one view (offer-intents.js offersNow), the arrival line's too; null before the first read. */
+/** The Trade tab's rows: the account's one view (offer-view.js offersNow), the arrival line's too; null before the first read. */
 export function offersView(account) {
   const raw = offersNow(account);
   if (!raw) return null;

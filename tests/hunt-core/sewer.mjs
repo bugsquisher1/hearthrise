@@ -605,7 +605,7 @@ const cases = {
     const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves';
     const rats = M.tally.tallyTask(RATS);
     /* the count the designer measured inside the first hunt (24 to 29 rats at hunt minute 5 to 6); the gold is the scale-ground rule (lane/prices-wage-hours: 350 per mille of the task's wage hours), so it is read from the data, only required to be paid */
-    if (rats.count !== 25 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the first ten minutes need 25 rats paid';
+    if (rats.count !== 15 || !(rats.gold > 0)) return 'her Cellar task asks ' + rats.count + ' rats for ' + rats.gold + ' gp, the Cellar ends at Level 5 after about 29 kills, so 15 rats (audit 2026-11-29b B-02, tests/tally-first-task-fits.mjs)';
     /* "she pays you gold and a helmet": her Cellar pieces are a helmet in every weight, each worn at Level 1 */
     const cellar = Object.values(M.grounds.HUNT_GROUNDS).find((g) => g.hunt === rats.hunt);
     const kinds = new Set(cellar.pockets.flatMap((p) => [...(p.spawns || []), ...(p.pack || [])].map((s) => s.monster)));
@@ -2221,7 +2221,7 @@ const mutants = [
   { name: 'a hidden card passes by the cards after it too', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;\n', '    if (facts.hid instanceof Set && facts.hid.size && rows.indexOf(r) >= Math.min(...[...facts.hid].map((h) => rows.findIndex((x) => x.id === h)).filter((i) => i >= 0))) continue;\n']] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
-    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 25, gold: 25,", "label: 'Giant Rats', count: 120, gold: 100,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 15, gold: 25,", "label: 'Giant Rats', count: 120, gold: 100,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id }", 'when: [IN_TOWN], ring: { task: RATS.id }']] },
   { name: 'the count done says nothing (Tamsin owes you never shows)', case: 'tamsin-first',

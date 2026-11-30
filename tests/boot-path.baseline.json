@@ -218,6 +218,30 @@
         "gzipBytes": 138092,
         "on": "2026-11-29",
         "why": "merge of lane/a29-econ: Party panel's depth-bonus line replaces the class line; sign-in under 0.1 KB"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138094,
+        "on": "2026-11-29",
+        "why": "a29-grounds: catacomb-wings route row"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138130,
+        "on": "2026-11-30",
+        "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138203,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138217,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
       }
     ],
     "town": [
@@ -832,6 +856,48 @@
         "gzipBytes": 859735,
         "on": "2026-11-29",
         "why": "party hunting block panel (stamina-buy, a29-bought-hours) on the town HUD"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 859758,
+        "on": "2026-11-29",
+        "why": "a29-sinks: yard and weighhouse price rows in town data"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 859764,
+        "on": "2026-11-29",
+        "why": "a29-grounds: catacomb-wings route row"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 860112,
+        "on": "2026-11-30",
+        "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 860833,
+        "on": "2026-11-30",
+        "why": "b-tally-work: work window counts down from the server settle (workDayLeftAt)"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 861851,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 865032,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 865651,
+        "on": "2026-11-30",
+        "why": "b-confirms: price confirms (Blessing, Bless all, Market buy), paused-Market words, floor warning"
       }
     ]
   }

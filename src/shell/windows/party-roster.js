@@ -28,12 +28,13 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
-import { rosterOf, stateWords, leaveOrDisband, disbandWord } from '../widgets/party-panel.js';
+import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer } from '../widgets/party-panel.js';
+import { markPlayer } from '../context-menu.js';
 import { patchRoleGlyph } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
-import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
 import { runIntent } from '../intent-words.js';
@@ -117,10 +118,13 @@ export function patchRoster(root, ctx, sc, p) {
   const own = ownSeatsOf(ctx, p);
   const company = own.size === r.members.length && r.members.length > 1;
   const pinned = !!(companyPlanOf(ctx.character) || {}).leadPinned;
+  const people = partyPeopleOf(ctx.character);
   rows(root.querySelector('.hw-seats'), r.members, {
     key: (m) => String(m.seat),
     build: () => element(ctx.doc, seatHtml(ctx.glyphs)),
     patch: (li, m) => {
+      /* a right-click (or a long press) on a seat opens the one player menu on that hero (P-10, audit 2026-11-29) */
+      markPlayer(li, seatPlayer(people, m, r.selfSeat));
       patchRoleGlyph(li.querySelector('.hw-roleglyph'), m.role, ctx.glyphs);
       text(li.querySelector('.hw-seat-name'), m.name + (m.seat === r.selfSeat ? ' (you)' : ''));
       prop(li.querySelector('.hw-seat-lead'), 'hidden', m.seat !== r.leaderSeat);

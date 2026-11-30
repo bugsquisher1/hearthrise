@@ -44,7 +44,10 @@ export const TOWN_WORKS = Object.freeze({
   weighhouse: Object.freeze({
     name: 'The Weighhouse', about: 'Havora is raising the Weighhouse on the east bank. Every gift goes toward the building, and the biggest givers go on its plaque.',
     aboutDone: 'Havora raised the Weighhouse on the east bank, and the biggest givers stand on its plaque.',
-    map: 'town_common', hoursPm: Object.freeze({ minGift: 8, perDay: 1933, perActive: 1547 }), minGift: gold(8), perDay: gold(1933), perMinute: 20,
+    map: 'town_common', hoursPm: Object.freeze({ minGift: 8, perDay: 6000, perActive: 1547 }), minGift: gold(8), perDay: gold(6000), perMinute: 20,
+    /* AN ACCOUNT'S DAY (the designer, lane/a29-sinks 2026-11-29, audit R-08): 6 hours of wage (78,000), about 40% of what a four-hero account
+       nets in a Level 10-20 hunting day (tools/balance-sim/sink-band.mjs: about 4,500 a hero-hour, 10 h, four heroes). At 25,000 a rich account
+       could not spend into the one project that opens trade, and a small server waited ten days for its Market. The goal is unchanged. */
     gifts: Object.freeze([1000, 5000]), plaqueTop: 10,
     /* 1.547 hours of wage a weekly active account (20,000), 19.333 at least (250,000; was a fixed 1,000,000, which only a server of
        hundreds ever finished). */

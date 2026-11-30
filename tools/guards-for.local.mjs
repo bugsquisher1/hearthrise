@@ -14,6 +14,10 @@
 //
 // A test is picked when it changed itself, when its source names a changed file's basename, or when
 // it imports a picked helper; migrations add the replay guards. The rule is tools/lib/guard-deps.mjs.
+// THROUGH A FIXTURE (2026-11-29, lane/guards-for-engine): a test that loads a fixture runs what the fixture runs, down its
+// imports (tools/lib/harness-deps.mjs): lane/a29-econ's danger.js reached tests/hunt-core/engine-parity.mjs only through
+// fixtures/play-ground.mjs > accrual.js > … > danger.js, so it went red first on next. Below a fixture only: a test's
+// own named file is not followed down its imports (that picks 280 to 370 of 530 tests for any core or data edit).
 // Not a substitute for the GitHub run; a shortlist so a lane doesn't run all 240 files to check a 3-file fix.
 //
 // THE PROOFS (lane r-green-first, 2026-11-07): a lane whose change moved a mutant's anchor is the one that should find it, so
@@ -31,6 +35,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedFiles, guardSources, touchedBy, importsOf } from './lib/guard-deps.mjs';
+import { harnessGraph, harnessPicks, readHarness, isFixture } from './lib/harness-deps.mjs';
+import { importsOf as moduleImports } from '../tests/layering.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
 /* The mapping is shared with tools/mutant-gate.mjs (CI's --mutate/--selftest gate): one rule, two callers. */
@@ -49,6 +55,13 @@ export function byHandTools(root = process.cwd()) {
 }
 export const pickTests = (entries, byHand = new Set()) => new Map([...entries]
   .filter(([t]) => t.startsWith('tests/') && !basename(t).startsWith('_') && !NEVER_SCHEDULED.includes(t) && !byHand.has(t)));
+
+/** The shortlist's rule: guard-deps touchedBy, then every test a fixture's run reaches (harness-deps), touchedBy's reason first. Pure. */
+export function touchedFor(changed, sources, graph) {
+  const t = touchedBy(changed, sources);
+  for (const [k, why] of harnessPicks(changed, { graph, seeds: [...t.keys()] })) if (!t.has(k)) t.set(k, why);
+  return t;
+}
 
 /** preflight.local.mjs's argv for this run's proofs, or null for none. The default is --as-release; --proofs is the old run. Pure. */
 export function proofArgs(argv, base) {
@@ -176,6 +189,53 @@ function remote(base) {
 }
 
 // ── --selftest ───────────────────────────────────────────────────────────────
+/* THROUGH A FIXTURE, in miniature: the shape lane/a29-econ's diff met. engine-parity loads play-ground.mjs by a path string, the fixture
+   names accrual.js and start-kit.js, and danger.js is three imports below accrual.js; h9.js has a name too short for namesPath and
+   imports a helper; a tool loads the fixture by a path and a test imports the tool. unit-sim and roster-ui name a module above the
+   edited data themselves: a test's own name is not followed down its imports (LEAN). */
+const HARNESS_FILES = new Map([
+  ['tests/hunt-core/fixtures/play-ground.mjs', "export async function loadPlay(root) {\n  const AC = await import(u('supabase/functions/hr-accrue/accrual.js'));\n"
+    + "  const { START_BAR } = await import(u('src/data/start-kit.js'));\n  const env = JSON.parse(readFileSync(join(root, 'tests/fixtures/hunt-envelope.json'), 'utf8'));\n}\n"],
+  ['tests/hunt-core/fixtures/h9.js', "import { batch } from '../../_mutant-batch.mjs';\n"],
+  ['supabase/functions/hr-accrue/accrual.js', "import { simulateHuntInstance } from '../../../src/core/combat-sim.js';\n"],
+  ['src/core/combat-sim.js', "import { dangerOn } from './hunt/danger.js';\n"],
+  ['src/core/hunt/danger.js', "import { DANGER } from '../../data/danger.js';\n"],
+  ['src/data/danger.js', 'export const DANGER = {};\n'],
+  ['src/data/start-kit.js', 'export const START_BAR = [];\n'],
+  ['src/shell/windows/party-roster.js', "import { DANGER } from '../../data/danger.js';\n"],
+]);
+const HARNESS_SOURCES = new Map([
+  ['tests/hunt-core/engine-parity.mjs', "const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);\n"],
+  ['tests/hunt-core/uses-h9.mjs', "import { plant } from './fixtures/h9.js';\n"],
+  ['tests/_mutant-batch.mjs', "const r = readFileSync(join(ROOT, 'src/core/hunt-seed.js'), 'utf8');\n"],
+  ['tests/hunt-core/danger.mjs', "import { dangerOn } from '../../src/core/hunt/danger.js';\n"],
+  ['tests/unit-sim.mjs', "import { simulateHuntInstance } from '../src/core/combat-sim.js';\n"],
+  ['tests/roster-ui.mjs', "const s = readFileSync(join(ROOT, 'src/shell/windows/party-roster.js'), 'utf8');\n"],
+  ['tools/balance-program/cell.mjs', "const P = join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs');\n"],
+  ['tests/cell-bands.mjs', "import { cell } from '../tools/balance-program/cell.mjs';\n"],
+]);
+/* lane/a29-econ's diff as the set took it in (3d29c5cb8, first parent): guards-for listed 81 tests and not engine-parity */
+const ECON_DIFF = Object.freeze(['.claude/coordination/CONFLICTS.md', '.github/workflows/smoke.yml', 'docs/design/balance-baseline/02-lever-registry.md',
+  'docs/design/balance-baseline/09-model-graph.md', 'docs/design/redesign/13-security-list.md', 'src/core/hunt/danger.js', 'src/data/danger.js', 'src/data/start-kit.js',
+  'src/data/text/party.js', 'src/shell/windows/party-roster.js', 'supabase/migration-notes/1037-first-hour-kit-lines.generated.sql.json',
+  'supabase/migration-notes/1061-danger-grounds-danger-catalogue.generated.sql.json', 'supabase/migration-notes/1085-bench-cut-items-catalogue.generated.sql.json',
+  'supabase/migrations/1037-first-hour-kit-lines.generated.sql', 'supabase/migrations/1061-danger-grounds-danger-catalogue.generated.sql',
+  'supabase/migrations/1085-bench-cut-items-catalogue.generated.sql', 'tests/ci-shape.baseline.json', 'tests/hunt-core/consumables.mjs', 'tests/hunt-core/danger.mjs',
+  'tests/party-pay.mjs', 'tests/party-ui.mjs', 'tools/balance-program/graph.json', 'tools/balance-program/graph/moves.mjs', 'tools/balance-program/levers.json',
+  'tools/balance-program/levers/world.mjs', 'tools/balance-program/redesign/held-four.mjs']);
+/* The real tree's graph, read once; each implementation's answer per diff, once (the mutants share the real one). */
+const TREE = fileURLToPath(new URL('..', import.meta.url));
+let treeGraph = null;
+const treeMemo = new Map();
+function realHarness(impl, changed, via = 'harness') {
+  if (!treeGraph) { const s = guardSources(TREE); treeGraph = { sources: s, graph: readHarness(TREE, s) }; }
+  const fn = impl[via];
+  if (!treeMemo.has(fn)) treeMemo.set(fn, new Map());
+  const m = treeMemo.get(fn), key = changed.join('\n');
+  if (!m.has(key)) m.set(key, via === 'harness' ? fn(changed, { graph: treeGraph.graph, seeds: [] }) : fn(changed, treeGraph.sources, treeGraph.graph));
+  return m.get(key);
+}
+
 function selftest() {
   const fails = [];
   const ok = (c, m) => { console.log(`  ${c ? 'ok      ' : 'FAILED  '} ${m}`); if (!c) fails.push(m); };
@@ -205,7 +265,33 @@ function selftest() {
     ]);
     const tb = (f) => [...impl.touched([f], SRC).keys()].sort().join(',');
     const hand = impl.pickTests([['tests/char-wipe-world.mjs', 'x'], ['tests/ci-shape.mjs', 'y']], new Set(['tests/char-wipe-world.mjs']));
+    /* THROUGH A FIXTURE (2026-11-29): the econ lane's shape in miniature, then the real tree */
+    const hg = impl.graphOf(HARNESS_FILES, HARNESS_SOURCES);
+    const hp = (c, seeds = []) => impl.harness(c, { graph: hg, seeds });
+    const has = (m, ...ts) => ts.every((t) => m.has(t));
+    const viaDanger = hp(['src/core/hunt/danger.js']);
+    const viaFixture = hp(['tests/hunt-core/fixtures/play-ground.mjs']);
+    const lean = hp(['src/data/danger.js']);
+    const onTree = (c, via) => realHarness(impl, c, via);
+    const EP = 'tests/hunt-core/engine-parity.mjs';
     return [
+      [has(viaDanger, 'tests/hunt-core/engine-parity.mjs') && /play-ground\.mjs > accrual\.js > combat-sim\.js > danger\.js/.test(viaDanger.get('tests/hunt-core/engine-parity.mjs') || ''),
+        'an engine edit picks the test whose fixture runs it, down the imports (engine-parity > play-ground.mjs by a path > accrual.js > combat-sim.js > danger.js)'],
+      [has(hp(['src/data/start-kit.js']), 'tests/hunt-core/engine-parity.mjs'), 'a data row a fixture names picks the test that loads the fixture'],
+      [has(viaFixture, 'tests/hunt-core/engine-parity.mjs', 'tools/balance-program/cell.mjs', 'tests/cell-bands.mjs'), 'a changed fixture picks what loads it by a path, and the importers of a tool that does'],
+      [has(hp(['src/core/rng.js'], ['tests/_mutant-batch.mjs']), 'tests/hunt-core/uses-h9.mjs'), 'a helper touchedBy picked that a fixture imports hits the fixture; h9.js is found by its resolved import (no name under four letters)'],
+      [has(hp(['tests/fixtures/hunt-envelope.json']), 'tests/hunt-core/engine-parity.mjs'), 'a data file a fixture reads picks the test that loads the fixture'],
+      [(() => { const t = impl.touchedFor(['src/core/hunt/danger.js'], HARNESS_SOURCES, hg); return t.get('tests/hunt-core/danger.mjs') === 'loads danger.js' && t.has('tests/hunt-core/engine-parity.mjs'); })()
+        && impl.touchedFor(['src/core/hunt-seed.js'], HARNESS_SOURCES, hg).has('tests/hunt-core/uses-h9.mjs'),
+        'the shortlist is touchedBy\'s picks (its reason first) and the fixtures\', seeded with touchedBy\'s helpers'],
+      [onTree(['src/core/hunt/danger.js'], 'touchedFor').has(EP), 'BY THE REAL TREE: the shortlist main() lists for a danger.js edit holds engine-parity'],
+      [!lean.has('tests/unit-sim.mjs') && !lean.has('tests/roster-ui.mjs') && hp(['src/shell/windows/party-roster.js']).size === 0,
+        'LEAN: a test\'s own named file is not followed down its imports (unit-sim names combat-sim.js; roster-ui a window that imports the edited data)'],
+      [['src/core/hunt/danger.js', 'src/core/combat-sim.js', 'src/data/monsters.js', 'src/data/danger.js', 'src/data/start-kit.js'].every((f) => onTree([f]).has(EP)),
+        'BY THE REAL TREE: an edit to hunt/danger.js, combat-sim.js, data/monsters.js, data/danger.js or start-kit.js picks engine-parity'],
+      [onTree(ECON_DIFF).has(EP), 'BY THE REAL TREE: lane/a29-econ\'s diff (3d29c5cb8, red first on next in run 46316557986) picks engine-parity'],
+      [![...onTree(['src/shell/windows/party-roster.js', 'src/styles/hunt.css']).keys()].some((t) => t.startsWith('tests/hunt-core/')),
+        'BY THE REAL TREE, LEAN: a window and a stylesheet reach no hunt-core test through a fixture'],
       [tb('tools/balance-program/levers/world.mjs') === 'tests/levers-x.mjs', 'an edit to levers/world.mjs picks its importer only, never a walk importing qa/local-world.mjs'],
       [tb('tools/qa/local-world.mjs') === 'tests/walk-world.mjs', 'an edit to qa/local-world.mjs picks the walk that imports it'],
       [tb('src/data/world.js') === 'tests/data-x.mjs', 'src/data/world.js picks the guard naming it, not one naming src/world/local-world.js'],
@@ -238,7 +324,9 @@ function selftest() {
         'the run found is the new dispatch of this head, never an older one or a push'],
     ];
   };
-  const real = { pickTests, proofArgs, nearestBase, firstWithout, remoteRefusal, dispatchArgs, pickRun, touched: (c, s) => touchedBy(c, s) };
+  const real = { pickTests, proofArgs, nearestBase, firstWithout, remoteRefusal, dispatchArgs, pickRun, touched: (c, s) => touchedBy(c, s),
+    graphOf: (f, s) => harnessGraph(f, s), harness: harnessPicks, touchedFor };
+  const isModule = (f) => /\.(m?js|ts)$/.test(f);
   for (const [c, m] of checks(real)) ok(c, m);
   const by = byHandTools();
   ok(by.has('tests/party-class-xp-line.mjs') && by.has('tests/char-wipe-world.mjs') && !by.has('tests/ci-shape.mjs'), 'the by-hand list is tests/guards-unregistered.json\'s (the retired T-03 and the world walks), no CI guard');
@@ -269,12 +357,25 @@ function selftest() {
     ['a release branch is dispatched', { ...real, remoteRefusal: (o) => (/^release\//.test(o.branch) ? null : remoteRefusal(o)) }],
     ['the dispatch is the full sweep whatever the diff', { ...real, dispatchArgs: (b) => ['workflow', 'run', 'smoke.yml', '--ref', b] }],
     ['an older run is reported', { ...real, pickRun: (r, o) => pickRun(r, { ...o, before: new Set() }) }],
+    /* THROUGH A FIXTURE (2026-11-29) */
+    ['fixtures are not followed (the 11-29 gap: the econ lane\'s danger.js went red first on next)', { ...real, harness: () => new Map() }],
+    ['main lists touchedBy alone', { ...real, touchedFor: (c, s) => touchedBy(c, s) }],
+    ['a fixture loaded by a path string is not followed (engine-parity\'s join(ROOT, …play-ground.mjs))', { ...real, harness: (c, o) => harnessPicks(c, o, { loads: () => false }) }],
+    ['the engine\'s imports below a fixture are not followed (only what it names)', { ...real,
+      graphOf: (f, s) => harnessGraph(f, s, { imports: (rel, text) => (isFixture(rel) ? moduleImports(rel, text) : []) }) }],
+    ['a changed fixture picks nothing', { ...real, harness: (c, o) => harnessPicks(c.filter((f) => !isFixture(f)), o) }],
+    ['touchedBy\'s helpers do not seed the fixtures', { ...real, harness: (c, o) => harnessPicks(c, { ...o, seeds: [] }) }],
+    ['a fixture imported by its resolved path is not found (h1.js: no name under four letters)', { ...real, harness: (c, o) => harnessPicks(c, { ...o, graph: { ...o.graph, loaders: new Map() } }) }],
+    ['a picked tool\'s importers are not picked', { ...real, harness: (c, o) => harnessPicks(c, { ...o, graph: { ...o.graph, importers: new Map() } }) }],
+    ['a data file a fixture reads is not followed', { ...real, harness: (c, o) => harnessPicks(c.filter(isModule), o) }],
+    ['NOT LEAN: every test\'s named file is followed down its imports (280 to 370 of 530 tests for a core edit)', { ...real,
+      graphOf: (f, s) => harnessGraph(f, s, { harness: (p) => isFixture(p) || p.startsWith('tests/') }) }],
   ]) {
     const missed = checks(impl).every(([c]) => c);
     console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`);
     if (missed) fails.push(`mutant missed: ${label}`);
   }
-  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, --remote dispatches only a pushed lane\'s own range, every mutant caught');
+  console.log(fails.length ? `guards-for --selftest FAILED: ${fails.length}` : 'guards-for --selftest: the lane proves what a release proves, a test runs what its fixture runs, --remote dispatches only a pushed lane\'s own range, every mutant caught');
   return fails.length ? 1 : 0;
 }
 
@@ -287,7 +388,8 @@ function main(args) {
   const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : auto?.at || 'origin/main';
   if (args.includes('--remote')) return remote(base);
   const changed = changedFiles(process.cwd(), `${base}...HEAD`, { worktree: true });
-  const touched = touchedBy(changed, guardSources(process.cwd()));
+  const sources = guardSources(process.cwd());
+  const touched = touchedFor(changed, sources, readHarness(process.cwd(), sources));
   const byHand = byHandTools();
   const pick = pickTests(touched, byHand);
   const list = [...pick.entries()].sort();

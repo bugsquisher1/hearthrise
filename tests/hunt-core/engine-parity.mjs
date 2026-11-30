@@ -255,6 +255,12 @@ const SEED = '-4611686018427387904';
    total from level 2 on is lower and the run totals carry the levels and XP each member holds. Proof: the set's src/core/xp.js and
    src/data/core-model.js laid back over a copy of this tree: every one of the set's pins holds (exit 0, 11 mutants caught). The previous
    commit of this lane (the ramp at firstS 30, unpaused) was already red here (warrens-4's run totals, the first it names). */
+/* RE-PINNED 2026-11-29 (lane/fix-parity-pins; lane/a29-econ merged at 3d29c5cb8 unpinned, red on next run 46316557986), muster-steps-4's
+   TALLY ONLY (from settle 1; every world and timeline hash and every kill count held, the other four scenarios hold). Cause: a four's
+   depth pays in gold (designer, 12-targets C-6/C-7): src/core/hunt/danger.js coinDepthRatio, PAY.coinBelow 1.2% / coinFloor 0.4 under
+   the reference, and this four's Steady plan holds under Muster's. Field diff at settle 1: each member's delta.gold and summary.gold
+   alone (704 -> 490), run totals coin 32009 -> 22266. Proof on git archives of 7546c78c9: the pre-econ src/core/hunt/danger.js laid
+   back alone holds all five pins (exit 0, 11 mutants caught); the pre-econ start-kit.js (60 shrimp) alone stays red, so food moves none. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

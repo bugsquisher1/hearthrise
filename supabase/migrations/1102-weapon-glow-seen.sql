@@ -135,7 +135,7 @@ begin
 
     -- (c) THE SEATS
     insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('glow_probe', c_a, 0, 2) returning id into v_party;
-    insert into public.hunt_party_members (party_id, user_id, slot, seat, weapon_type) values (v_party, c_a, 0, 0, 'sword'), (v_party, c_b, 0, 1, 'bow');
+    insert into public.hunt_party_members (party_id, user_id, slot, seat) values (v_party, c_a, 0, 0), (v_party, c_b, 0, 1);
     foreach v_txt in array array[c_a::text, c_b::text] loop
       v := public.hr_social_party_view(v_txt::uuid, 0);
       if jsonb_array_length(v) <> 2 or (v #>> '{0,glow}') is distinct from v_tier or jsonb_typeof(v #> '{1,glow}') <> 'null' then

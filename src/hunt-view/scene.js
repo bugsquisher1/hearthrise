@@ -422,7 +422,9 @@ export function createHuntScene(o) {
     const shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     /** @type {Record<string, any>} */
-    const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u), glow: under ? null : glowOf(u) };
+    const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
+    /* its weapon glow (a hero's shown tier, the server's), never on a corpse */
+    if (!under) out.glow = glowOf(u);
     /* in the Burning Tower a monster stands in the fire's pour, its landing's Keeper burning (towerLookOf) */
     if (read.tower && !hero) out.pour = kindOf(u) && kindOf(u) === read.tower.keeper ? 'keeper' : 'char';
     if (shot && shot.recoil) out.recoil = shot.recoil;

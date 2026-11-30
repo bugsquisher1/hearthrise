@@ -21,7 +21,7 @@ import { runIntent } from '../../intent-words.js';
 const NAMES = Object.freeze(Object.fromEntries(WEAPON_GLOW.gold.map((g) => [g.id, g.name])));
 const ORDER = Object.freeze(WEAPON_GLOW.gold.map((g) => g.id));
 /** The name of tier `id`, or null for a tier this build has no row for. */
-export const glowName = (id) => (typeof id === 'string' && Object.hasOwn(NAMES, id) ? NAMES[id] : null);
+const glowName = (id) => (typeof id === 'string' && Object.hasOwn(NAMES, id) ? NAMES[id] : null);
 
 const SKELETON = '<h3 class="hs-sub">' + esc(t('glow.head')) + '</h3>'
   + '<p class="hs-note">' + esc(t('glow.lead')) + '</p>'

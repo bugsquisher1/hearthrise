@@ -236,6 +236,12 @@
         "gzipBytes": 138203,
         "on": "2026-11-30",
         "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138217,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
       }
     ],
     "town": [
@@ -880,6 +886,12 @@
         "gzipBytes": 861851,
         "on": "2026-11-30",
         "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 865032,
+        "on": "2026-11-30",
+        "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
       }
     ]
   }

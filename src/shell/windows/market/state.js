@@ -9,7 +9,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketBrowse, marketItem, marketMine } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
-import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf } from '../../market-model.js';
+import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf } from '../../market-model.js';
+import { readOffers } from '../../../session/offer-intents.js';
 import { refusalText } from '../../intent-words.js';
 import { readWorks } from '../../../session/town-intents.js';
 
@@ -31,7 +32,9 @@ export function marketScratch(cs) {
   if (!s) {
     s = { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false, works: null,
       mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), timer: 0,
-      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' } };
+      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' },
+      /* the Trade tab (offers.js): the server's last view, the form, the held gesture and a key per row press */
+      offers: { view: null, item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -137,6 +140,17 @@ export function readMine(ctx, cs, sc) {
   });
 }
 
+/** The Trade tab's offers both ways (hr_offer_view, its own read bucket). Works with the switch off. */
+export function readOfferRows(ctx, cs, sc) {
+  return once(sc, 'offers', async () => {
+    const r = await readOffers(ctx.account, cs);
+    if (!r.ok) { stale(sc, r); ctx.refresh('market'); return; }
+    takeRules(sc, r.body.rules);
+    sc.offers.view = offersOf(r.body);
+    ctx.refresh('market');
+  });
+}
+
 /** Trading off: Havora's Works read once (hr_town_works_view, never in the envelope), so the closed line tells the Works' own story. */
 function readBuilding(ctx, cs, sc) {
   if (!sc.closed) return Promise.resolve();
@@ -151,6 +165,7 @@ function readBuilding(ctx, cs, sc) {
 /** Everything the open window shows, read again. */
 export function rereadAll(ctx, cs, sc) {
   const out = [readMine(ctx, cs, sc), readForSale(ctx, cs, sc)];
+  if (sc.tab === 'offers') out.push(readOfferRows(ctx, cs, sc));
   const id = sc.tab === 'sell' ? sc.sell.pick : sc.pick;
   if (id) out.push(readItem(ctx, cs, sc, id));
   return Promise.all(out).then(() => readBuilding(ctx, cs, sc));

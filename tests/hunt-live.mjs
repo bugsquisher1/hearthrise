@@ -1768,6 +1768,42 @@ function rules(M) {
     ok('LV-NOFIGHT', !!end && end.reason === 'no_fight' && Date.parse(end.at) === T0 + SPAN, 'browser closed: a bare bow ended ' + JSON.stringify(end) + ', want no_fight at +' + SPAN + ' ms');
     ok('LV-NOFIGHT', verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction');
   }
+  { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
+       2026-11-29): two Level 1 tanks on Careful in Krell's Hold (its floor is Level 85) swing, fall back before every kill and never die.
+       Browser closed: the server's 16 s commits end both `no_kills` at their hunt start + NO_KILL_END_MIN, never no_fight, and one long
+       commit ends them at the same instant. Viewed: every commit before the end matches the prediction, and the browser's engine stops too. */
+    const SPAN = M.HSD.NO_KILL_END_MIN * 60000;
+    const pair = () => ['a', 'b'].map((u, i) => {
+      const mi = memberOf(M, u, i, 'tank', 1);
+      mi.huntId = 'krells_hold';
+      mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 500, left: 500, essential: true } } });
+      mi.hero = Object.assign(M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: ['tank', 'tank'] }), { risk: 'careful', danger: 0 });
+      return mi;
+    });
+    const mis = pair();
+    const srv = server(M, mis, { hunt: 'krells_hold' });
+    const E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS });
+    E.seed(srv.live(mis[0].user, 0));
+    const verdicts = []; let ends = []; let kills = 0, blows = 0;
+    for (let t = T0; t <= T0 + SPAN + 32000 && !ends.length; t += 100) {
+      E.advance(t, () => {});
+      if ((t - T0) % 16000 === 0 && t > T0) {
+        const c = srv.commit(t);
+        if (!c) continue;
+        for (const e of c.tl.hunt_events) { if (e.type === 'kill') kills++; if (e.type === 'dmg' && mis.some((x) => x.unitId === e.u)) blows++; }
+        if (c.ends.length) ends = c.ends; else verdicts.push(E.reconcile(c.check));
+      }
+    }
+    const longSrv = server(M, pair(), { hunt: 'krells_hold' }), long = longSrv.commit(T0 + SPAN + 32000);
+    const longEnds = long ? long.ends : [];
+    const off = verdicts.filter((v) => v !== 'match');
+    console.log('  LV-NOKILLS: browser closed, ' + JSON.stringify(ends) + ' (' + kills + ' kills, ' + blows + ' blows; one long commit: ' + JSON.stringify(longEnds) + '); viewed, '
+      + verdicts.length + ' commits before it, ' + off.length + ' off, the browser ended ' + E.ended());
+    ok('LV-NOKILLS', ends.length === 2 && ends.every((e) => e.reason === 'no_kills' && Date.parse(e.at) === T0 + SPAN) && kills === 0 && blows > 0,
+      'browser closed: two Careful Level 1 tanks in Krell\'s Hold ended ' + JSON.stringify(ends) + ' with ' + kills + ' kills and ' + blows + ' blows, want both no_kills at +' + SPAN + ' ms, no kill, blows landed');
+    ok('LV-NOKILLS', longEnds.length === 2 && JSON.stringify(longEnds) === JSON.stringify(ends), 'browser closed: one long commit ended ' + JSON.stringify(longEnds) + ', 16 s commits ' + JSON.stringify(ends));
+    ok('LV-NOKILLS', verdicts.length > 30 && off.length === 0 && E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended ' + E.ended());
+  }
   { /* LV-OUTGROWN THE MILL CELLAR ENDS ITS HUNT AT LEVEL 5, viewed and with the browser closed (the board's 2026-11-19 complete balance look,
        change 1; hunt-grounds.js endsAtLevel): a lone tank twenty rats under the exit. Browser closed: the server's 16 s commits end it `outgrown`
        with the hero at the exit's Level, and one ten-minute commit ends it at the same instant (the XP is stored, so a cut between the kill

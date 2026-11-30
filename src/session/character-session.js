@@ -156,6 +156,9 @@ export class CharacterSession {
   /** The SERVER's clock now (ms), measured from its answers (timeline.js T3), or null before one came. */
   serverNow() { return this.timeline.serverNowAt(this._now()); }
 
+  /** The SERVER's clock by its latest answer, unsmoothed (timeline.js T3b): what a stamp pairs with that answer's numbers. */
+  serverClock() { return typeof this.timeline.serverClockAt === 'function' ? this.timeline.serverClockAt(this._now()) : this.serverNow(); }
+
   /* THE HUNT RE-READ (hunt-poll.js), armed by every applied answer while a hunt is open. UNVIEWED (CLAUDE.md §6) it has NO clock (11-19
      server audit row 5: ~30% of DB load): its pushed whole frames are its feed, a lost channel reads it once (FED), viewing it asks at once
      (setViewed); only a pending leave's close is asked. A frame DEFERS the re-read a delay (FED: lost channel, at once: _onChannel). */

@@ -8,20 +8,6 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SHOP_TEXT = Object.freeze({
-  /* The Market window (src/shell/windows/market/index.js) while trading is off AND Havora's Works is still raising the building the
-     Market is named for: the Works' own story, with its numbers from the server, and where to give (audit 2026-11-15 F19: the Market
-     read "isn't trading right now", an outage, while the Works said it was being built). Two facts side by side, no promise of when. Labels (Tyler 2026-11-14). */
-  /* While Havora's Works still raises the Weighhouse: the window's one-line state (and a closed press's reason), and its Browse page's
-     empty state, which says what the place is for and where it is built (UI audit 2026-11-18: one long sentence, and nothing under it). */
-  market_fund: 'Being built: {total} / {goal} gp',
-  market_unbuilt_head: 'Not open yet',
-  /* What it takes, plainly (audit 2026-11-29 R-08: "250k shared, 25k per player a day" was nowhere on the page): the goal is every
-     player's gold together, and the Works' own daily cap is per player (one purse per account). Both numbers the Works read's. */
-  market_unbuilt_body: 'Opens at {goal} gp, given by all players together · Up to {per_day} gp per player a day · Give at Havora > Works',
-  /* the same with no daily cap read (an older Works answer) */
-  market_unbuilt_body_nocap: 'Opens at {goal} gp, given by all players together · Give at Havora > Works',
-  market_fund_given: '{total} / {goal} gp given',
-  market_to_works: 'Go to Works',
   /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */

@@ -27,8 +27,7 @@ import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
-import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, buildingWorks } from './state.js';
-import { gotoAttr } from '../../goto.js';
+import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey } from './state.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
@@ -43,9 +42,8 @@ export function browseHtml(ctx) {
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
     + '<div class="hw-cats" role="group" aria-label="Show">' + BAG_CATS.map(([id, l]) => '<button type="button" class="hw-cat" data-hs-act="mk-cat" data-cat="' + id + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div>'
     + '<div class="hw-mk-invite"><h3 class="hw-hd-name hw-mk-invite-h"></h3><p class="hw-mk-invite-p"></p>'
-    + '<div class="hw-mk-fund"><span class="hw-skill-bar" role="meter" aria-label="Weighhouse build fund" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span><small class="hw-mk-fund-n"></small></div>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button>'
-    + '<button type="button" class="hh-tool is-link hw-mk-to-works"' + gotoAttr({ win: 'havora', tab: 'works' }) + '>' + t('shop.market_to_works') + '</button></div>'
+    + '</div>'
     + '<div class="hw-mk-cols"><ul class="hw-mk-list" role="listbox" aria-label="Items"></ul>'
     + '<section class="hw-mk-page" aria-label="The picked item"><div class="hw-hd-page">'
     + '<div class="hw-mk-head"><span class="hw-ico hw-mk-ico"></span><div class="hw-mk-title"><h3 class="hw-hd-name hw-mk-name"></h3><p class="hw-hd-band hw-mk-kind"></p></div></div>'
@@ -224,22 +222,14 @@ function patchPage(root, v) {
 
 /**
  * THE EMPTY STATE (UI audit 2026-11-18: a closed Weighhouse showed an empty list under one long sentence): what Browse says when it
- * has no list to show, or null. Open and nothing for sale: what goes here and how to list. Closed while Havora's Works raises it: what
- * it will be, the fund (the Works' own read, total and goal), and the way there. Closed otherwise: the listings are safe. Said only
+ * has no list to show, or null. Open and nothing for sale: what goes here and how to list. Closed (the server's switch): the listings
+ * are safe. The Weighhouse's Works never opens trade (the designer, 2026-11-30, CONFLICTS.md F2): trade opens on day one. Said only
  * once the server has answered (forSale read, or the closed flag), never over a search. Pure over the window's scratch.
- * BEING BUILT says what it takes, plainly (audit 2026-11-29 R-08): the goal is every player's gold together, and the Works takes at most
- * its daily cap from each player; both numbers are the Works read's own (state.js readBuilding: goal, perDay; one purse per account).
  */
 export function emptyOf(sc) {
   if (sc.query) return null;
-  if (sc.closed) {
-    if (!(buildingWorks(sc.works) && sc.works.goal > 0)) return { kind: 'closed', head: t('shop.market_closed_head'), body: t('shop.market_closed_body'), fund: null };
-    const w = sc.works;
-    const body = Number.isSafeInteger(w.perDay) && w.perDay > 0
-      ? t('shop.market_unbuilt_body', { goal: whole(w.goal), per_day: whole(w.perDay) }) : t('shop.market_unbuilt_body_nocap', { goal: whole(w.goal) });
-    return { kind: 'unbuilt', head: t('shop.market_unbuilt_head'), body, fund: { total: w.total, goal: w.goal } };
-  }
-  return sc.forSale !== null && !sc.forSale.length ? { kind: 'open', head: t('shop.market_empty_head'), body: t('shop.market_empty_body'), fund: null } : null;
+  if (sc.closed) return { kind: 'closed', head: t('shop.market_closed_head'), body: t('shop.market_closed_body') };
+  return sc.forSale !== null && !sc.forSale.length ? { kind: 'open', head: t('shop.market_empty_head'), body: t('shop.market_empty_body') } : null;
 }
 
 /** Paint the Browse pane. */
@@ -259,16 +249,7 @@ export function patchBrowse(v) {
   if (e) {
     text(invite.querySelector('.hw-mk-invite-h'), e.head);
     text(invite.querySelector('.hw-mk-invite-p'), e.body);
-    const fund = invite.querySelector('.hw-mk-fund');
-    cls(fund, 'is-on', !!e.fund);
-    if (e.fund) {
-      const f = Math.max(0, Math.min(1, e.fund.total / e.fund.goal));
-      style(fund.querySelector('.hw-skill-fill'), 'width', (Math.round(f * 1000) / 10) + '%');
-      attr(fund.querySelector('.hw-skill-bar'), 'aria-valuenow', Math.round(f * 100));
-      text(fund.querySelector('.hw-mk-fund-n'), t('shop.market_fund_given', { total: whole(e.fund.total), goal: whole(e.fund.goal) }));
-    }
     prop(invite.querySelector('[data-hs-act="mk-to-sell"]'), 'hidden', e.kind !== 'open');
-    prop(invite.querySelector('.hw-mk-to-works'), 'hidden', e.kind !== 'unbuilt');
   }
   /* a closed Weighhouse has nothing to search or sort: its page takes their room (a phone's sheet showed the search over a cut page) */
   for (const s of ['.hw-find', '.hw-cats']) prop(pane.querySelector(s), 'hidden', !!e && e.kind !== 'open');

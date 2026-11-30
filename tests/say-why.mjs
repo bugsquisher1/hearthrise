@@ -74,7 +74,6 @@ const QUIET = Object.freeze({
   "edgeIntent('sheet'": 'the Character window asks for its sheet on opening; a read, never a press',
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
-  'r = await readWorks(ctx.account, cs); } catch': 'the closed Market\'s Works read (market/state.js readBuilding), never a press; a refusal leaves sc.works null and blockWords says the closed line instead',
   'r = await carryOnPlan(ctx.account, cs, scope); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
 });
 const RESERVED = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return']);

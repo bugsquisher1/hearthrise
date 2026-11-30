@@ -78,7 +78,7 @@
 // speaks, so it is said once a hunt, never on every return (audit 2026-11-18 A23's nine days of one old card).
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf, deathLogOf } from '../session/character-sections.js';
-import { huntOf, analyzerOf, serverNowOf, staminaOf, goldFloorOf, watchedOf } from '../session/hunt-sections.js';
+import { huntOf, analyzerOf, serverClockOf as serverNowOf, staminaOf, goldFloorOf, watchedOf } from '../session/hunt-sections.js';
 import { nameOf, skillsOf } from '../session/item-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { pastHuntOf } from '../session/past-hunt.js';

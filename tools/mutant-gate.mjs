@@ -122,6 +122,7 @@ import {
 } from './lib/guard-deps.mjs';
 import { scopedProofs, committedTexts, anchorLinesIn } from './guard-anchors.mjs';
 import { scopeMutants, splitMutants, parseMutants, classifyRuleEdit } from './lib/mutant-scope.mjs';
+import { fixtureSide, readHarness, harnessPicks, isFixture } from './lib/harness-deps.mjs';
 import { readHistory, readNightly, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
@@ -344,6 +345,12 @@ function rehearsalRange(io, range) {
 }
 
 // ── THE SELECTION ─────────────────────────────────────────────────────────
+/** What a moved fixture reaches on this tree (harness-deps fixtureSide over the fixtures alone); nothing to read when the diff has no
+    tests/ or tools/ file. */
+export function treeFixtures(changed, src) {
+  return changed.some((f) => /^(tests|tools)\//.test(f)) ? fixtureSide(changed, { graph: readHarness(ROOT, src, { engine: false }) }) : new Map();
+}
+
 /**
  * guard file -> why, for every guard the diff touches.
  * @param {string[]} changed
@@ -351,9 +358,10 @@ function rehearsalRange(io, range) {
  *   regions?: Map<string,{whole:boolean,base:number[][],head:number[][]}>|null,
  *   read?: (rel: string) => { head: string|null, base: string|null } }} o
  *   `regions` (changedLines' map of the same diff) turns on the line view for the hubs;
- *   without it a hub is judged whole-file, as before.
+ *   without it a hub is judged whole-file, as before. `fixtures(changed, src)` is the guards a moved fixture reaches
+ *   (injectable for the selftest; the default reads this tree's fixtures).
  */
-export function selectGuards(changed, { base = null, extraGuards = [], sources = null, anchors = true, regions = null, read = undefined } = {}) {
+export function selectGuards(changed, { base = null, extraGuards = [], sources = null, anchors = true, regions = null, read = undefined, fixtures = treeFixtures } = {}) {
   const src = new Map(sources || guardSources(ROOT));
   /* A guard outside tests/ and tools/ .mjs (bash bump-version.sh) still has a source to read. */
   for (const g of extraGuards) {
@@ -364,6 +372,10 @@ export function selectGuards(changed, { base = null, extraGuards = [], sources =
      on the lines the diff really changed (guard-anchors' line view), when the diff has them. */
   const hubs = [];
   const out = new Map(touchedBy(changed, src, { hubAt: HUB_AT, hubs }));
+  /* A FIXTURE UNDER A GUARD (lane/mutant-scope-harness, 2026-11-29): a moved fixture, or a tests/tools helper one loads, is the
+     guard's own side when the guard loads that fixture by a path string or a .js import, which touchedBy does not follow
+     (tools/lib/harness-deps.mjs fixtureSide). Only the diff's tests/ and tools/ files count, never a src/ edit a fixture runs. */
+  for (const [t, why] of fixtures(changed, src)) if (!out.has(t)) out.set(t, why);
   if (anchors && changed.length) {
     const lines = regions ? { files: hubs, regions, read } : null;
     for (const s of scopedProofs(ROOT, { changed, base, lines }).steps) {
@@ -1322,6 +1334,61 @@ async function selftest() {
       && decideMode({ GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'lane/x', HR_MUTANT_GATE_RANGE: 'a..b' }).full === true;
     if (!rehearsalOk) bad++;
     console.log(`  ${rehearsalOk ? 'ok      ' : 'FAILED  '} rehearsal: a dispatch with a range is gated, except on main; the schedule never is`);
+  }
+
+  /* A FIXTURE UNDER A GUARD (lane/mutant-scope-harness, 2026-11-29), on the real tree. A moved fixture is the own side of each guard
+     that loads it: by a path string (settle-properties' join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')), by a .js import
+     (boss-hall's './hunt-core/fixtures/h1.js'), through a fixture that imports it (h4.js > h1.js) or as a helper a fixture loads
+     (h1.js > tests/_mutant-batch.mjs). The gate's selection runs that guard's proofs and its mutant scope runs every mutant; a src/
+     edit a fixture runs moves neither (LEAN: the nightly's, or an anchor's). Anchors off, so a catch is the fixture rule's alone. */
+  {
+    const sources = guardSources(ROOT);
+    const proofs = registeredProofs();
+    const PG = 'tests/hunt-core/fixtures/play-ground.mjs', H1 = 'tests/hunt-core/fixtures/h1.js', BATCH = 'tests/_mutant-batch.mjs', DANGER = 'src/core/hunt/danger.js';
+    const SP = 'tests/settle-properties.mjs', BH = 'tests/boss-hall.mjs', EP = 'tests/hunt-core/engine-parity.mjs';
+    const PROBE = 'tests/zz-fixture-probe.mjs';
+    const probe = ["import { join } from 'node:path';", "import { hero } from './hunt-core/fixtures/h4.js';",
+      `const { loadPlay } = await import(pathToFileURL(join(ROOT, '${PG}')).href);`, 'const MUTANTS = [', "  ['a chat line', 'src/shell/chat.js', 'a', 'b'],", '];', ''].join('\n');
+    let full = null;
+    /* the engine's graph too (src/ and the edge), for the mutants that follow a src/ edit down a fixture */
+    const fullGraph = () => full || (full = readHarness(ROOT, new Map([...sources, [PROBE, probe]])));
+    const own = (c) => c.filter((f) => /^(tests|tools)\//.test(f));
+    const SP_MUTATE = proofs.find((p) => guardFileOf(p.cmd) === SP && /--mutate/.test(p.cmd));
+    const fixtureChecks = ({ fixtures, scope }) => {
+      const sel = (c) => selectGuards(c, { sources, anchors: false, ...(fixtures ? { fixtures } : {}) });
+      const pg = sel([PG]); const h1 = sel([H1]); const batch = sel([BATCH]); const danger = sel([DANGER]); const mixed = sel([DANGER, 'tests/chat-social.mjs']);
+      const sc = (changed) => scope({ guard: PROBE, root: ROOT, changed, base: null, headSource: probe, sources, strict: () => false });
+      const a = sc([PG]); const b = sc([H1]); const c = sc([BATCH]); const d = sc([DANGER]); const e = sc(['src/shell/chat.js']);
+      return [
+        [pg.has(SP) && pg.has(EP) && /play-ground\.mjs/.test(pg.get(SP) || ''), 'a moved fixture picks the guards naming it in a path string (settle-properties, engine-parity)'],
+        [pg.has('tests/rule-slots.mjs'), 'and the importers of a tool that loads it (rule-slots imports progression-grid.mjs)'],
+        [h1.has(BH), 'a moved fixture picks a guard importing it by its .js path (boss-hall: h1.js has no name under four letters)'],
+        [batch.has(BH) && /h1\.js > _mutant-batch\.mjs/.test(batch.get(BH) || ''), 'a moved helper a fixture loads picks the guard that loads the fixture (h1.js > _mutant-batch.mjs)'],
+        [!danger.has(EP) && !danger.has(SP), 'LEAN: a src/ edit a fixture runs (play-ground.mjs > accrual.js > … > danger.js) picks no guard through it'],
+        [mixed.has('tests/chat-social.mjs') && !mixed.has(EP), 'LEAN in a mixed diff: a tests/ edit beside it lets no src/ edit through a fixture'],
+        [!!SP_MUTATE && decide(SP_MUTATE.cmd, { full: false, selected: Object.fromEntries(pg) }).run, 'so a play-ground.mjs edit runs settle-properties --mutate at release'],
+        [a.all && /the harness moved: loads play-ground\.mjs/.test(a.why), 'the mutant scope: a fixture the guard loads by a path string moved runs every mutant'],
+        [b.all && /h4\.js/.test(b.why), 'a fixture under a fixture it imports (h4.js > h1.js) runs every mutant'],
+        [c.all, 'a helper a loaded fixture loads (h1.js > _mutant-batch.mjs) runs every mutant'],
+        [!d.all && d.keep.size === 0, 'LEAN: a src/ edit the fixture runs moves no mutant of the scope'],
+        [!e.all && e.keep.has('a chat line'), 'and an anchor still narrows (the scope is not all-or-nothing)'],
+      ];
+    };
+    const realF = { fixtures: null, scope: scopeMutants };
+    for (const [ok, label] of fixtureChecks(realF)) { if (!ok) bad++; console.log(`  ${ok ? 'ok      ' : 'FAILED  '} fixture: ${label}`); }
+    const viaEngine = (c, s) => harnessPicks(c, { graph: fullGraph(), seeds: touchedBy(c, s).keys() });
+    for (const [label, impl] of [
+      ['the gate reads touchedBy alone (a moved fixture is no guard\'s side)', { ...realF, fixtures: () => new Map() }],
+      ['the gate follows a src/ edit down a fixture (the engine is the harness)', { ...realF, fixtures: viaEngine }],
+      ['the gate counts a moved fixture, not a helper one loads', { ...realF, fixtures: (c, s) => treeFixtures(c.filter(isFixture), s) }],
+      ['the gate starts the walk from the whole diff, its src/ included', { ...realF, fixtures: (c, s) => (own(c).length ? viaEngine(c, s) : new Map()) }],
+      ['the scope reads touchedBy alone', { ...realF, scope: (o) => scopeMutants({ ...o, fixtures: () => new Map() }) }],
+      ['the scope follows a src/ edit down a fixture', { ...realF, scope: (o) => scopeMutants({ ...o, fixtures: (h, s) => harnessPicks(o.changed, { graph: fullGraph(), seeds: touchedBy(o.changed, s).keys() }) }) }],
+    ]) {
+      const missed = fixtureChecks(impl).every(([ok]) => ok);
+      if (missed) bad++;
+      console.log(`  ${missed ? 'MISSED  ' : 'CAUGHT  '} fixture mutant: ${label}`);
+    }
   }
 
   /* STEPS MOVED (Tyler 2026-11-28): every rule of tools/lib/workflow-delta.mjs, of the plan here, of a green's row and of the control,

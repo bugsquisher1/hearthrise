@@ -10,7 +10,9 @@
 //   DEFINITION  a mutant added or edited in the guard's own MUTANTS list
 //   HARNESS     anything else in the guard file, or a tests/ helper or fixture it
 //               loads (tests/_client-harness.mjs, tests/fixtures/hunt-envelope.json,
-//               this file) -> EVERY mutant. A guard imported for its harness is no
+//               this file; a fixture module by a path string or a .js import, and
+//               what that fixture loads: tools/lib/harness-deps.mjs fixtureSide) ->
+//               EVERY mutant. A guard imported for its harness is no
 //               harness while the edit stays in its own rule functions (below).
 //
 // The list is the guard's `const MUTANTS = [ … ];` literal (an array of
@@ -48,6 +50,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { touchedBy, guardSources, stripComments } from './guard-deps.mjs';
+import { fixtureSide, readHarness } from './harness-deps.mjs';
 
 const START = 'const MUTANTS = [';
 const CANARIES = 3;
@@ -77,6 +80,9 @@ function combatData(root) {
   for (const f of readdirSync(hunt)) if (statSync(join(hunt, f)).isFile()) walk(`src/core/hunt/${f}`);
   return out;
 }
+
+/** (helpers, src) => what the moved tests/tools files reach through a fixture of the tree at `root`; nothing is read for none. */
+const treeFixtures = (root) => (helpers, src) => (helpers.length ? fixtureSide(helpers, { graph: readHarness(root, src, { engine: false }) }) : new Map());
 
 /** (file) => is it the server's or combat's. Unreadable engine = every file counts (fail safe). */
 function serverOrCombat(root) {
@@ -239,9 +245,10 @@ export function parseMutants(block) {
  * @param {Record<string,string>} [o.rules]  name -> first catching rule, injectable
  * @param {(f: string) => boolean} [o.strict]  server/combat files, injectable
  * @param {(f: string) => { head: string, base: string|null }} [o.helperText]  a changed guard's two sides, injectable
+ * @param {(helpers: string[], src: Map<string,string>) => Map<string,string>} [o.fixtures]  what moved fixtures reach, injectable
  * @returns {{ all: true, why: string } | { all: false, keep: Set<string>, why: Map<string,string> }}
  */
-export function scopeMutants({ guard, root, changed, base = null, tip = null, headSource, baseSource, sources, companion = {}, rules, strict, helperText }) {
+export function scopeMutants({ guard, root, changed, base = null, tip = null, headSource, baseSource, sources, companion = {}, rules, strict, helperText, fixtures }) {
   if (!Array.isArray(changed)) return { all: true, why: 'no gate scope (a full run, or a step the gate re-proves in full)' };
   let headText = headSource;
   if (headText === undefined && tip) {
@@ -259,6 +266,10 @@ export function scopeMutants({ guard, root, changed, base = null, tip = null, he
   const helpers = changed.filter((f) => f !== guard && /^(tests|tools)\//.test(f) && !ruleEditOnly(f, { root, base, tip, helperText }));
   const viaHelper = touchedBy(helpers, src).get(guard);
   if (viaHelper) return { all: true, why: `the harness moved: ${viaHelper}` };
+  /* HARNESS (1b): a fixture the guard loads by a path string or a .js import (touchedBy follows neither into tests/), or a helper
+     such a fixture loads, moved (tools/lib/harness-deps.mjs fixtureSide; the gate's selection reads the same). */
+  const viaFixture = (fixtures || treeFixtures(root))(helpers, src).get(guard);
+  if (viaFixture) return { all: true, why: `the harness moved: ${viaFixture}` };
 
   /* A server guard (a mutant planted in the edge, a migration or src/core) whose server or
      combat file moved: the rule's plain reading, every mutant. A client guard with a mutant

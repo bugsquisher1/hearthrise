@@ -30,7 +30,9 @@ import { WORKFLOW } from './ci-history.mjs';
 export const SELF = 'tools/mutant-gate.mjs';
 /** The gate and every file it loads: what a change to the gate itself is. The selftest holds this to the real imports. */
 export const GATE_OWN = Object.freeze([SELF, 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs',
-  'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs']);
+  'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
+  /* the fixture walk (lane/mutant-scope-harness, 2026-11-29): harness-deps reads a fixture's imports with the layering guard's parser */
+  'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs']);
 /* What picks the tools, the Node or the bytes a step runs with: npm's files, the Node version files, git's checkout attributes. */
 const TOOLS_FILE = /(?:^|\/)(?:package\.json|package-lock\.json|npm-shrinkwrap\.json|\.npmrc|\.nvmrc|\.node-version|\.tool-versions|\.gitattributes|\.gitmodules|\.lfsconfig)$/;
 /* A workflow file of .github: another one than smoke.yml is read only when smoke.yml calls it. */

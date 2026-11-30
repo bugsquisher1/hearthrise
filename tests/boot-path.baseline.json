@@ -862,6 +862,12 @@
         "gzipBytes": 860112,
         "on": "2026-11-30",
         "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 860833,
+        "on": "2026-11-30",
+        "why": "b-tally-work: work window counts down from the server settle (workDayLeftAt)"
       }
     ]
   }

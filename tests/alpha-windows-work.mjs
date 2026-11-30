@@ -708,7 +708,7 @@ const MUTANTS = [
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'list.rows.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
-  ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : day.leftMs > 0", "  text(dayEl, true ? '' : day.leftMs > 0"],
+  ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : leftMs > 0", "  text(dayEl, true ? '' : leftMs > 0"],
   ['AW-22 the hearth line is never shown', 'src/shell/windows/work.js', "  cls(now, 'is-on', !!line);", "  cls(now, 'is-on', false);"],
   ['AW-22 the hearth Stop sends nothing', 'src/shell/windows/work.js', '    if (buryingOf(cs)) stopBury(cs, sc,', '    if (false) stopBury(cs, sc,'],
   ['AW-22 the trades read this build\'s Levels', 'src/shell/windows/skills.js', "        text(li.querySelector('.hw-skill-lv'), String(r.level));\n        const p = tradeProgress(r);", "        text(li.querySelector('.hw-skill-lv'), '1');\n        const p = tradeProgress(r);"],

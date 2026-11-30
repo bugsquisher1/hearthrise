@@ -56,7 +56,7 @@ const FALLER = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { o
 /* Measured: buys store food from a 100 g purse until it runs short, and sell-to-cover then
    sells its bones (bones flagged a cover item by the arm, at 1 g). Dice rewound per arm (runArms). */
 /* Its bar buys the store's Salted Shrimp under 99% HP (a slot names ONE item; the eat-at is the slot's condition). */
-const COVERER = { minutesAgo: 25, inv: {}, bag: [], gold: 100, level: 3,
+const COVERER = { minutesAgo: 25, inv: {}, bag: [], gold: 20, level: 3,   // a thin purse at the store's 3 g meal (lane/b-econ2)
   options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
     slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } };
 

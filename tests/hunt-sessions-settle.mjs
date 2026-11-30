@@ -156,9 +156,9 @@
 //   NO-FIGHT   a hero who can't fight goes home (designer 10-31): a bare bow with the store shut ends no_fight at its hunt
 //              start + the limit's minutes, a town-side automatic end, nothing bought, browser closed and viewed; the
 //              database refuses that end before the minutes and with a kill in its window.
-//   NO-KILLS   the no-kill end's proof (1094-no-kills.sql, the designer's B-08): the database refuses a no_kills end before
+//   NO-KILLS   the no-kill end's proof (1096-no-kills.sql, the designer's B-08): the database refuses a no_kills end before
 //              its minutes (a bare bow, no kill in the window) and after them with a kill in the window. The engine's end,
-//              both paths, is tests/hunt-core/no-kills.mjs and tests/hunt-live.mjs LV-NOKILLS; the honest end, 1094's §4.
+//              both paths, is tests/hunt-core/no-kills.mjs and tests/hunt-live.mjs LV-NOKILLS; the honest end, 1096's §4.
 //   STORE      an empty bag under the default switch buys from the store: every
 //              unit journalled supply_buy at its row's price at the hero's Level
 //              (off the Danger scale, 1062-store-step.sql; the scale's depth is
@@ -5234,7 +5234,7 @@ const DB_ARMS = {
       ['a world swing running backwards', back, 'bad_world_swing'],
       ['a heals_out end with food in the bag', endAt('heals_out'), 'end_not_proven'],
       ['a no_fight end two minutes into the hunt', endAt('no_fight'), 'end_not_proven'],
-      /* NO-KILLS (1094-no-kills.sql): the no-kill end is proven by hunted minutes and a window with no kill, as no_fight's is */
+      /* NO-KILLS (1096-no-kills.sql): the no-kill end is proven by hunted minutes and a window with no kill, as no_fight's is */
       ['a no_kills end two minutes into the hunt', endAt('no_kills'), 'end_not_proven'],
       ['a stamina end on a full pool', endAt('stamina'), 'end_not_proven'],
       ['a store buy the hero never chose', (c) => { m0(c).hunt.buys = { salted_shrimp: 1 }; }, 'store_off'],
@@ -6189,9 +6189,9 @@ const DB_MUTANTS = [
     find: "      when 'no_fight' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_fight_min'))\n", replace: "      when 'no_fight' then true\n" },
   { arm: 'NO-FIGHT', name: 'a no_fight end is proven with a kill in its window', fn: SS,
     find: "and jsonb_typeof(l.meta->'kills') = 'number' and (l.meta->>'kills')::numeric > 0)", replace: "and false)" },
-  { arm: 'NO-KILLS', name: 'a no_kills end is proven before its minutes (1094-no-kills.sql)', fn: SS,
+  { arm: 'NO-KILLS', name: 'a no_kills end is proven before its minutes (1096-no-kills.sql)', fn: SS,
     find: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n", replace: "      when 'no_kills' then true\n" },
-  { arm: 'NO-KILLS', name: 'a no_kills end is proven with a kill in its window (1094-no-kills.sql)', fn: SS,
+  { arm: 'NO-KILLS', name: 'a no_kills end is proven with a kill in its window (1096-no-kills.sql)', fn: SS,
     find: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n                           and not exists", replace: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n                           and true or not exists" },
   { arm: 'VALUE', name: 'a heals_out end is proven on a full bag', fn: SS,
     find: "      when 'heals_out' then not exists (select 1 from public.hunt_bag b join public.hr_hunt_supplies p on p.item_id = b.item_id",

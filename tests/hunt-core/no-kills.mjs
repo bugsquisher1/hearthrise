@@ -1,7 +1,7 @@
 // tests/hunt-core/no-kills.mjs — A HUNT THAT LANDS BLOWS BUT NEVER KILLS ENDS ITSELF (the game designer's B-08, 2026-11-29: "a hero on
 // Careful far under a ground's floor swings, falls back before every kill, and spends supplies and gold for nothing"). Run by run-all.mjs.
 // One engine, one end: the real settle the world tick runs (accrual.js accrueHunt, nobody watching). The viewed half (the browser's engine
-// reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOKILLS; the database's proof of the end is 1094-no-kills.sql's
+// reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOKILLS; the database's proof of the end is 1096-no-kills.sql's
 // own self-check (a no_kills end refused before its minutes and with a kill in its window, the honest one accepted) and
 // tests/hunt-sessions-settle.mjs NO-KILLS (both clauses of the proof, refused on the real settle; a mutant on each).
 //

@@ -82,7 +82,8 @@ begin
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     -- ...or, for hr_hunt_settle_session, 1094-bag-full-ends-hunt.sql's (this file's plus its bag_full proof), which carries this file's splice
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'a71d426808657646666b9fa14b682697') then
+       -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof, this file's splice in it)
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

@@ -210,7 +210,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    the bag holds always lands. A new kind lands while the bag has a free space, counting the hunt bag's supply lines that come home with
    it. The drop that takes the last space, or finds none (left on the ground), ends that hero's hunt at its next boundary
    (src/core/member.js addItem, a flag of the span like gold_out). An automatic end, so it resumes. Proven by 1094-bag-full-ends-hunt.sql. */
-/* `no_kills` (B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`). Proven by 1094-no-kills.sql. */
+/* `no_kills` (B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`). Proven by 1096-no-kills.sql. */
 export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,

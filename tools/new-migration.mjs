@@ -83,12 +83,11 @@ function textFiles(root) {
   return out;
 }
 
-/** Rename a migration (and its sidecar) and rewrite every exact spelling of its old name. */
-export function renameMigration(root, from, to, sc) {
-  const migFrom = join(root, MIG_DIR, from);
-  if (!existsSync(migFrom)) throw harness(`${MIG_DIR}/${from} does not exist`);
+/** The files a rename rewrites (as they will be named after it), or a refusal; reads only. */
+function planRename(root, from, to) {
+  if (!existsSync(join(root, MIG_DIR, from))) throw harness(`${MIG_DIR}/${from} does not exist`);
   if (existsSync(join(root, MIG_DIR, to))) throw harness(`${MIG_DIR}/${to} already exists`);
-  /* Read first, write after: a tree that already spells the new name would merge two files' references. */
+  /* A tree that already spells the new name would merge two files' references. */
   const hits = [];
   for (const p of textFiles(root)) {
     if (p.startsWith(`${NOTES_DIR}/`) && p !== CHAIN_FILE) continue;
@@ -96,6 +95,12 @@ export function renameMigration(root, from, to, sc) {
     if (text.includes(to)) throw harness(`${p} already spells ${to}; nothing moved`);
     if (text.includes(from)) hits.push(p === `${MIG_DIR}/${from}` ? `${MIG_DIR}/${to}` : p);
   }
+  return hits;
+}
+
+/** Rename a migration (and its sidecar) and rewrite every exact spelling of its old name. */
+export function renameMigration(root, from, to, sc, hits = planRename(root, from, to)) {
+  const migFrom = join(root, MIG_DIR, from);
   renameSync(migFrom, join(root, MIG_DIR, to));
   const oldNote = join(root, NOTES_DIR, noteFileOf(from));
   if (existsSync(oldNote)) rmSync(oldNote);
@@ -190,19 +195,21 @@ function bareMentions(root, touched, from) {
  */
 export async function renumber(root, file, { repin = true, images = replayedImages } = {}) {
   if (!isSeqName(file)) throw harness(`${file} is not sequence-named; --renumber moves a NNNN-<slug>.sql`);
-  if (!existsSync(join(root, MIG_DIR, file))) throw harness(`${MIG_DIR}/${file} does not exist`);
   const sc = readSidecar(root, file) || {};
   const to = file.replace(/^\d+/, String(nextSeq(root)));
+  const hits = planRename(root, file, to);   // refuse before the replay, not after it
   let map = null;
   if (repin) {
     try { map = await images(root, file, to); }
     catch (e) {
-      throw harness(`nothing moved: re-deriving the pins a rename moves needs the chain to replay as it stands, and it stops:\n  ${firstLine(e)}\n`
+      /* the replay's own first line is its banner; the file that stopped it is in its failures */
+      const why = e.failures && e.failures.length ? `${e.failures.at(-1).file}: ${e.failures.at(-1).error}` : firstLine(e);
+      throw harness(`nothing moved: re-deriving the pins a rename moves needs the chain to replay as it stands, and it stops:\n  ${why}\n`
         + `  Fix the replay (node tests/schema-drift.mjs), or, when ${file} must move BECAUSE it stops there (a NAME-4 sibling\n`
         + '  wrote its function), pass --no-repin: the name moves alone and every md5 pin of a body that spelled it is yours to re-derive.');
     }
   }
-  const touched = renameMigration(root, file, to, sc);
+  const touched = renameMigration(root, file, to, sc, hits);
   const repinned = map ? repinImages(root, map) : [];
   return { to, touched, repinned, repin: Boolean(map), stale: bareMentions(root, touched, file) };
 }

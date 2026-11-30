@@ -57,8 +57,9 @@ function pool(root, jobs, n) {
 
 /**
  * Play every cell `seeds` times and read each one's Level XP a head an hour (the party's, over the whole hunt).
- * A cell: { id, ground, L, styles, risk, start?, hours, seeds, gear?, maxIl? }. maxIl: no seat wears a piece over that item Level (a ground
- * inside one gear tier measured in its own kit, 29-tuning-pass.md 7.5, as v1-climb.mjs --max-il). Throws on any worker error (a harness fault, never a verdict).
+ * A cell: { id, ground, L, styles, risk, start?, hours, seeds, gear?, maxIl?, windowMs? }. maxIl: no seat wears a piece over that item Level (a ground
+ * inside one gear tier measured in its own kit, 29-tuning-pass.md 7.5, as v1-climb.mjs --max-il). windowMs: the settle's cut (cell.mjs windowOf;
+ * absent, 10 s alone and 30 s in a party), so a guard plays one hunt viewed and closed. Throws on any worker error (a harness fault, never a verdict).
  */
 export async function playCells(root, cells, { workers = Math.max(1, Math.min(8, cpus().length - 1)) } = {}) {
   const { loadGridData, buildCell } = await imp(root, 'tools/balance-program/progression-grid.mjs');
@@ -72,7 +73,8 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     const b = buildCell(D, K, { L: c.L, gear: c.gear || 'mid', styles: c.styles, tier: 'normal', ground: c.ground, ...(Number.isInteger(c.maxIl) ? { exclude: over(c.maxIl) } : {}) });
     /* c.holdLevel (lane/scale-early-grounds): the four stays at Level L all the cell (tools/balance-sim/cell.mjs holdLevel), so its pay is read
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
-    const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}) };
+    const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
+      ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}) };
     for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + s } });
   }
   const { out, errors } = await pool(root, jobs, workers);
@@ -92,6 +94,10 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
       storeHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.storePerH, 0) / r.heroes.length)),
       deaths: seeds.reduce((a, r) => a + r.heroes.reduce((b, h) => b + h.deaths, 0), 0),
       held: mean(seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; })),
+      /* each seed's last held step and its heroes' store uses an hour (cell.mjs buysPerH: id -> uses), the reads a supply band prices
+         (tests/lone-ranged.mjs, supply-basics.js storeUsePrice at the held depth's store step) */
+      heldSeeds: seeds.map((r) => { const d = r.party.danger || []; return d.length ? d[d.length - 1][3] : NaN; }),
+      seats: seeds.map((r) => r.heroes.map((h) => ({ style: h.style, incomePerH: h.incomePerH, buysPerH: h.buysPerH || {}, eatsPerH: h.eatsPerH }))),
     };
   }
   return res;

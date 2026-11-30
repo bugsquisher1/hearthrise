@@ -38,6 +38,7 @@ const load = async (root) => {
   M.shooters = await imp('src/core/hunt/shooters.js');
   M.roles2 = await imp('src/core/hunt/monster-roles.js');
   M.roleData = await imp('src/data/monster-roles.js');
+  M.huntRoles = await imp('src/data/hunt-roles.js');
   M.monsterData = await imp('src/data/monsters.js');
   return M;
 };
@@ -70,6 +71,8 @@ const CASES = {
       if (r.pins !== undefined && !(r.pins === true && r.range === 0)) bad.push('role ' + id + ' pins is not true on a role with range 0');
     }
     for (const [id, m] of Object.entries(M.MONSTERS)) if (m && m.role !== undefined && !Object.prototype.hasOwnProperty.call(ROLES, m.role)) bad.push('monster ' + id + ' names no role row: ' + m.role);
+    /* the close alone (CLOSE.slipsAlone): only a hero role that fights from range, never one that stands beside its target */
+    for (const r of M.roleData.CLOSE.slipsAlone) { const row = M.huntRoles.HUNT_ROLES[r]; if (!row || row.melee !== false) bad.push('CLOSE.slipsAlone names ' + r + ', not a hero role that fights from range'); }
     if (bad.length) return bad.join('; ');
     const want = { barrow_pikeman: 'swarm', cairn_wight: 'stalker', muster_knight: 'brute', captain_hask: 'brute', hasks_lookout: 'shooter' };
     for (const [id, r] of Object.entries(want)) if (M.MONSTERS[id].role !== r) return id + ' plays ' + M.MONSTERS[id].role + ', the sample says ' + r;
@@ -176,11 +179,14 @@ const CASES = {
     return null;
   },
   /* THE CLOSE, HELD IN MELEE (12-targets 8.9.1; roles.js rangedPos): a ranger (chase on, distance 4) with a brute beside it, on it, in the
-     fight. On the scale it fights where it was caught: no goal, no spot. Off the scale it walks to a spot clear of the brute, as it always did */
+     fight, a healer of its party standing off in the room. On the scale it fights where it was caught: no goal, no spot. Off the scale it
+     walks to a spot clear of the brute, as it always did. THE CLOSE ALONE (data CLOSE.slipsAlone, lane/lone-ranged): with nobody else
+     standing on its side (no partner, or a fallen one) a Ranger walks clear on the scale too; a Mage alone is held */
   close(M) {
-    const caught = (scale, kind = 'muster_knight') => {
-      const r = hero(M, 2, 15, 4, { role: 'ranger', chase: true, dist: 4, target: 10 });
-      const w = world(M, [r, mon(M, 10, 0, 14, 3, { kind, target: 2 })], { phase: 'fight', leader: 2 });
+    const caught = (scale, kind = 'muster_knight', o = {}) => {
+      const r = hero(M, 2, 15, 4, { role: o.role || 'ranger', chase: true, dist: 4, target: 10 });
+      const partner = o.alone ? [] : [hero(M, 3, 11, 6, { role: 'healer', maxHp: 40, hp: 40, alive: o.fallen !== true })];
+      const w = world(M, [r, mon(M, 10, 0, 14, 3, { kind, target: 2 }), ...partner], { phase: 'fight', leader: 2 });
       w.packs[0].aggro = true;
       if (scale) onScale(M, w);
       M.roles.positionHeroes(instOf(M, w), subStep(0));
@@ -192,6 +198,11 @@ const CASES = {
     /* the swarm pins as the brute does; a stalker dives and breaks off, so a ranger it reaches walks clear of it as before */
     if (caught(true, 'barrow_pikeman').goal) return 'on the scale a ranger held in melee by a swarm walked off';
     if (!caught(true, 'cairn_wight').goal) return 'on the scale a ranger beside a stalker on it stood (a stalker does not pin)';
+    if (!caught(true, 'muster_knight', { alone: true }).goal) return 'on the scale a Ranger hunting alone, a brute on it, stood (alone it slips the close)';
+    if (!caught(true, 'muster_knight', { fallen: true }).goal) return 'on the scale a Ranger whose only partner fell stood under a brute (it hunts alone now)';
+    if (!caught(false, 'muster_knight', { alone: true, role: 'mage' }).goal) return 'CONTROL: off the scale a Mage beside the brute on it walked nowhere';
+    const mage = caught(true, 'muster_knight', { alone: true, role: 'mage' });
+    if (mage.goal || mage.spot) return 'on the scale a Mage hunting alone walked off a brute (only a Ranger slips the close alone)';
     return null;
   },
   range(M) {
@@ -255,7 +266,7 @@ const CASES = {
     /* seats: each member's role and row (the default: two Melee heroes, the puller set to the back row, the other to the front) */
     const run = (plan, role, cuts, seats = [{ row: 'back' }, { row: 'front' }]) => withRole(M, 'rat', role, () => withRole(M, 'slime', role, () => {
       const ground = groundRow(), grid = gridOf(M);
-      const ms = [member(M, 'a', { seat: 0, maxHp: 60, hp: 60, maxHit: 12 }), member(M, 'b', { seat: 1, maxHp: 30, hp: 30, maxHit: 12 })];
+      const ms = [member(M, 'a', { seat: 0, maxHp: 60, hp: 60, maxHit: 12 }), member(M, 'b', { seat: 1, maxHp: 30, hp: 30, maxHit: 12 })].slice(0, seats.length);
       for (const m of ms) m.hero = { ...m.hero, ...(plan || {}) };
       ms.forEach((m, i) => { const st = seats[i]; if (st.role) m.hero = { ...m.hero, role: st.role, range: 7 }; m.hero.settings = st.row ? { row: st.row } : null; });
       const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('roles', 3, d, i), monsters: M.MONSTERS, ground, grid };
@@ -291,6 +302,13 @@ const CASES = {
     if (!(fl.b > 0)) return 'with no front row the brutes never reached the Mage behind the puller (the pack took the puller alone)';
     if (!(fl.steps * 5 < flPlain.steps * 4)) return 'the frontless pair walked ' + fl.steps + ' tiles with the brutes on it, ' + flPlain.steps + ' with no role (a pinned hero walks off)';
     if (run(plan, 'brute', tens, pair).key !== fl.key) return 'the close moved with 10 s windows: a viewed hunt and a closed one differ';
+    /* THE CLOSE ALONE, BOTH PATHS (data CLOSE.slipsAlone, lane/lone-ranged): a Ranger hunting alone against the same brutes slips them, so it
+       walks as it does with no role (the held pair walked under four fifths); the same hunt in one window and in 10 s windows */
+    const lone = [{ role: 'ranger' }];
+    const ln = run(plan, 'brute', [], lone), lnPlain = run(plan, undefined, [], lone);
+    if (!(ln.a > 0) || !(lnPlain.steps > 0)) return 'CONTROL: the lone Ranger took ' + ln.a + ' blows and walked ' + lnPlain.steps + ' tiles with no role';
+    if (!(ln.steps * 5 >= lnPlain.steps * 4)) return 'a lone Ranger walked ' + ln.steps + ' tiles with the brutes on it, ' + lnPlain.steps + ' with no role (the close held a hero alone)';
+    if (run(plan, 'brute', tens, lone).key !== ln.key) return 'the lone Ranger moved with 10 s windows: a viewed hunt and a closed one differ';
     return null;
   },
 };
@@ -313,11 +331,18 @@ const MUTANTS = [
   { name: 'with no front row the pack takes the puller', case: 'reach', edits: [['src/core/hunt/monster-roles.js', '  const pick = best || any;', '  const pick = best;']] },
   { name: 'with no front row a brute leaves the hero it is beside', case: 'redive', edits: [['src/core/hunt/monster-roles.js', "(keep === 'front' && cheb(m, cur) > 1)", "keep === 'front'"]] },
   { name: 'with no back row a shooter turns to the farthest', case: 'redive', edits: [['src/core/hunt/monster-roles.js', "(keep === 'front' && cheb(m, cur) > 1)", 'cheb(m, cur) > 1']] },
-  { name: 'a ranged hero held in melee walks clear on the scale', case: 'close', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons, (m) => pinsOf(inst, m))) { clearGoal(h); h.spot = null; return; }\n', '']] },
+  { name: 'a ranged hero held in melee walks clear on the scale', case: 'close', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h)) { clearGoal(h); h.spot = null; return; }\n', '']] },
   { name: 'the close holds a ranged hero off the scale', case: 'close', edits: [['src/core/hunt/monster-roles.js', 'const r = roleOf(inst, m); return !!r && r.pins === true;', 'return true;']] },
-  { name: 'a hunt plays no pin', case: 'play', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons, (m) => pinsOf(inst, m))) { clearGoal(h); h.spot = null; return; }\n', '']] },
+  { name: 'a hunt plays no pin', case: 'play', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h)) { clearGoal(h); h.spot = null; return; }\n', '']] },
   { name: 'a hunt\'s brutes with no front row take the puller alone', case: 'play', edits: [['src/core/hunt/monster-roles.js', '  const pick = best || any;', '  const pick = best;']] },
   { name: 'every role pins (a stalker too)', case: 'close', edits: [['src/core/hunt/monster-roles.js', 'return !!r && r.pins === true;', 'return !!r;']] },
+  { name: 'the close holds a Ranger alone', case: 'close', edits: [['src/core/hunt/roles.js', ' && closeHolds(inst, h)) { clearGoal(h);', ') { clearGoal(h);']] },
+  { name: 'a lone Ranger in a hunt is held', case: 'play', edits: [['src/core/hunt/roles.js', ' && closeHolds(inst, h)) { clearGoal(h);', ') { clearGoal(h);']] },
+  { name: 'every role slips the close alone', case: 'close', edits: [['src/core/hunt/monster-roles.js', '  if (!CLOSE.slipsAlone.includes(h.role)) return true;\n', '']] },
+  { name: 'a Ranger slips the close in a party', case: 'close', edits: [['src/core/hunt/monster-roles.js', 'if (u !== h && isHero(u)) return true;', 'if (u !== h && isHero(u) && !CLOSE.slipsAlone.includes(h.role)) return true;']] },
+  { name: 'a Ranger counts itself as its party', case: 'close', edits: [['src/core/hunt/monster-roles.js', 'if (u !== h && isHero(u)) return true;', 'if (isHero(u)) return true;']] },
+  { name: 'a fallen partner still holds a Ranger', case: 'close', edits: [['src/core/hunt/monster-roles.js', '  for (const u of livingOf(inst, sideOf(h))) if (u !== h', '  for (const u of inst.world.units) if (u !== h']] },
+  { name: 'a melee role slips the close alone', case: 'data', edits: [['src/data/monster-roles.js', "slipsAlone: Object.freeze(['ranger'])", "slipsAlone: Object.freeze(['ranger', 'tank'])"]] },
   { name: 'a stalker thrashes on ties', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '  return p.maxHp < cur.maxHp ? pick : null;', '  return pick;']] },
   { name: 'a role gives no range', case: 'range', edits: [['src/core/hunt/shooters.js', ' || roleRange(inst, m) : 0;', ' : 0;']] },
   { name: 'a role range beats the row\'s own', case: 'range', edits: [['src/core/hunt/shooters.js', 'monsterRangeOf((inst.monsters || MONSTERS)[m.kind]) || roleRange(inst, m)', 'roleRange(inst, m) || monsterRangeOf((inst.monsters || MONSTERS)[m.kind])']] },

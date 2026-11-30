@@ -29,7 +29,8 @@
 //   pins      THE CLOSE (12-targets 8.9.1, the front seat): true, a ranged hero it stands beside and is on fights where it was caught
 //             (src/core/hunt/roles.js rangedPos), and with no hero in its row a reach takes every row (monster-roles.js reachPick). A front
 //             seat who stands between keeps it off the back row. A stalker, shooter or caster has none: a ranged hero walks clear of it.
-//             Three mages and a healer earned 1.24 to 1.75x the mixed four before, 0.67 to 1.11x with it (lineup-v4, lane/front-seat)
+//             Three mages and a healer earned 1.24 to 1.75x the mixed four before, 0.67 to 1.11x with it (lineup-v4, lane/front-seat).
+//             A Ranger hunting alone slips it: CLOSE below
 //   maxHitPm    and how hard: its largest blow is this share of its row's at the step (absent: all of it). A role that reaches the back
 //             row is sized against the back row: a Wight's full blow, written for a front in heavy armor, took a medium-armored bow
 //             from over the Steady line to dead in one blow (4 deaths in 32 Steady days, every one a Wight on the bow; RD-Q3 a: Careful
@@ -110,6 +111,19 @@ export const MONSTER_ROLES = Object.freeze({
     armor: 0.35, secondsToKill: 5, pressure: 0.014, windupShare: 0, windupSize: 0,
     mend: Object.freeze({ seconds: 0.6, everyS: 8, spell: windup({ n: 'Rally', shape: 'mend', range: 4, windupMs: 1600 }) }) }),
 });
+
+/* THE CLOSE ALONE (lane/lone-ranged, 2026-11-29; 12-targets 8.9.1, RD-Q7 a "a lone hero is slower and fair"): a hero of a role in
+   `slipsAlone` that hunts ALONE (no other living hero on its side) is never held by a role that pins: it shoots and steps back, as every
+   ranged hero did before the close (src/core/hunt/monster-roles.js closeHolds). In a party it is held as before, so a frontless pair or
+   four still pays for its empty front seat, and a fronted four never meets the close (its front stands between).
+   Only the bow (the Ranger) slips. Its answer to a brute is distance: it has no Barrier, no slow and the least damage of the lone styles, so
+   held it stood in the brute's swings in medium armor and ate a tank's food with none of a tank's heal. The mage keeps the close alone: it
+   has its Barrier, and freed it out-climbs the four it should trail (C-6, C-7). MEASURED (supply-bands.mjs, MID kits, Steady, Levels 20 to
+   44, 2 seeds x 1 h): a lone bow held ate 253 to 269 store heals an hour against the lone hammer's 86 to 111, its food 0.43 to 0.46 of its
+   pay; slipping it eats 93 to 113, 0.10 to 0.17 of its pay (the hammer's 0.08 to 0.17). Freeing the mage too (tests/party-pay.mjs) took a
+   lone mage to 1.32x the four's head on Krell's Hold and 1.21x on Carter's Rest, its hold past the four's (77 to 35, 91 to 47). LEVER
+   (roles.close-alone). */
+export const CLOSE = Object.freeze({ slipsAlone: Object.freeze(['ranger']) });
 
 /* THE SPELL A ROLE CASTS ON A FORMULA GROUND when its monster's row names none (src/core/hunt/monster-formula.js roleStats): its wind-up is
    `mf_<role>`, its mend `mf_<role>_mend`, each the role row's shape and name (the view writes the name: src/render/source-names.js). */

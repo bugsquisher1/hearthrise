@@ -16,12 +16,13 @@
 // ============================================================
 
 import { MONSTERS } from '../../data/monsters.js';
-import { MONSTER_ROLES, ROWS } from '../../data/monster-roles.js';
+import { MONSTER_ROLES, ROWS, CLOSE } from '../../data/monster-roles.js';
 import { HUNT_ROLES, CHALLENGE } from '../../data/hunt-roles.js';
 import { dangerOn } from './danger.js';
 import { inArea } from './leash.js';
 import { cheb, dist2 } from './grid.js';
-import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
+import { isEnemy, isAlly, isHero, isMonster, sideOf } from './sides.js';
+import { livingOf } from './unit-index.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -51,6 +52,15 @@ export function rowOf(u) {
 
 /** Does monster `m`'s role PIN a ranged hero it holds in melee (its row's `pins`; roles.js rangedPos)? Never off the scale. */
 export const pinsOf = (inst, m) => { const r = roleOf(inst, m); return !!r && r.pins === true; };
+
+/** May the close hold hero `h` now (roles.js rangedPos)? Always, but for a hero of a role in CLOSE.slipsAlone that hunts ALONE: no
+    other living hero stands on its side (src/data/monster-roles.js CLOSE). Read off the world at the instant, as the pin itself is, so
+    a viewed hunt and a closed one hold the same hero at the same sub-step. Pure. */
+export function closeHolds(inst, h) {
+  if (!CLOSE.slipsAlone.includes(h.role)) return true;
+  for (const u of livingOf(inst, sideOf(h))) if (u !== h && isHero(u)) return true;
+  return false;
+}
 
 /** The tiles a role shoots from on this instance (0: beside its target, or off the scale). */
 export const roleRange = (inst, m) => { const r = roleOf(inst, m); return r ? r.range : 0; };

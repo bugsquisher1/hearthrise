@@ -8,11 +8,12 @@ import { fork } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeFileSync } from 'node:fs';
+import { ROWS } from './supply-bands-rows.mjs';
+export { ROWS };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const GEAR = arg('gear', 'mid'), HOURS = Number(arg('hours', '1')), SEEDS = Number(arg('seeds', '2'));
-export const ROWS = [[10, 'meadowbrook_thicket'], [20, 'mosslight_glade'], [32, 'coppercap_warrens'], [44, 'coppercap_warrens']];
 const LINEUPS = { four: ['hammer', 'bow', 'mage', 'healer'], hammer: ['hammer'], bow: ['bow'], mage: ['mage'] };
 
 const { loadGridData, buildCell } = await imp('tools/balance-program/progression-grid.mjs');

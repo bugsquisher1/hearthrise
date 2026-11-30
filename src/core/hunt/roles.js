@@ -35,7 +35,7 @@ import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
-import { pinsOf } from './monster-roles.js';
+import { pinsOf, closeHolds } from './monster-roles.js';
 
 /* role/dist/chase/tmode: the hero's settings. queued: a monster with no surround slot.
    aiMs: ms until the unit re-picks its goal. */
@@ -346,9 +346,10 @@ const heldInMelee = (h, mons, by) => mons.some((m) => m.target === h.id && cheb(
 
 /* Ranged (RO-04..08): a spot at `dist` from its OWN target, claimed once, held with hysteresis.
    THE CLOSE (12-targets 8.9.1): held in melee by a role that pins (monster-roles.js pinsOf: a brute, a swarm, a warder, on the scale), it
-   fights where it was caught, as under a mark (stepOff): it gives up its spot and walks to no other. A stalker it walks clear of, as before. */
+   fights where it was caught, as under a mark (stepOff): it gives up its spot and walks to no other. A stalker it walks clear of, as before.
+   A Ranger hunting alone slips it (monster-roles.js closeHolds, data CLOSE): it walks clear of a brute as of a stalker. */
 function rangedPos(inst, h, mons, marked) {
-  if (heldInMelee(h, mons, (m) => pinsOf(inst, m))) { clearGoal(h); h.spot = null; return; }
+  if (heldInMelee(h, mons, (m) => pinsOf(inst, m)) && closeHolds(inst, h)) { clearGoal(h); h.spot = null; return; }
   if (!Number.isInteger(h.target)) return;
   if (kites(h)) { keepDistance(inst, h, mons, marked); return; }
   if (!h.chase) { clearGoal(h); return; }

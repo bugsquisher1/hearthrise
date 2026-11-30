@@ -232,10 +232,11 @@ export function noneWords(s, now) {
   return 'No sellers' + (s.lastEach !== null ? ' Last sold ' + ageWords(s.lastAt, now) + ' for ' + whole(s.lastEach) + ' each.' : '');
 }
 
-/** The Sell tab's line for one stack: what the shop pays and what the market says, side by side. */
-export function sellRowWords(s, bid, qty) {
+/** The Sell tab's line for one stack: what the shop pays and what the market says, side by side. A closed Weighhouse
+    (`closed`) reads no prices, so its rows say it is paused rather than wait on a read that never comes. */
+export function sellRowWords(s, bid, qty, closed) {
   const shop = bid === undefined || bid === null ? 'The shop does not buy this' : 'The shop pays ' + whole(bid);
-  const market = !s ? 'Reading the market…' : s.forSale ? 'Market: from ' + whole(s.lowest) : 'No one is selling these';
+  const market = closed === true && !s ? t('shop.market_closed_head') : !s ? 'Reading the market…' : s.forSale ? 'Market: from ' + whole(s.lowest) : 'No one is selling these';
   return '×' + whole(qty) + '. ' + shop + '. ' + market;
 }
 

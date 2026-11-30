@@ -152,6 +152,7 @@ export const HUNTS_TEXT = Object.freeze({
   stance_line_steady: 'Holds a safe depth · No deaths',
   stance_line_bold: 'Pushes deeper · Better pay · Can die',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
+  stance_saved_now: 'Risk saved: {stance}',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */

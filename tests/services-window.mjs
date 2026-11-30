@@ -15,7 +15,7 @@
 //         is shown; Buy only opens a confirmation (nothing sent); confirming sends
 //         exactly ONE hr_time_buy (kind hunt) carrying the QUOTED price, and every
 //         control is off until the server answers
-//   SV-3  BLESSINGS IN ORDER: an owned tier reads Owned, only the next missing tier
+//   SV-3  BLESSINGS IN ORDER: an owned tier reads Owned (once), only the next missing tier
 //         can be bought (at its quoted price), a later one says what it needs; the
 //         press is ONE hr_blessing_buy (tier, quoted price); "free until 30" and
 //         "uses them all up" are said
@@ -135,6 +135,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (rows.length !== 3 || !/Owned/.test(rows[0].t) || !rows[0].off || rows[1].off || !/165/.test(rows[1].t) || !rows[2].off || !/Needs II/.test(rows[2].t)) {
           fails.push('SV-3 the tiers read ' + JSON.stringify(rows));
         }
+        /* audit 2026-11-30 P4-b: the held tier said "Owned" twice (its line and its button) */
+        if ((rows[0].t.match(/owned/gi) || []).length !== 1) fails.push('SV-3 the owned tier says Owned ' + (rows[0].t.match(/owned/gi) || []).length + ' times: ' + JSON.stringify(rows[0].t));
         const note = await txt(page, '.hw-bless-note');
         if (note !== 'Each Blessing: −32% death XP loss · Used up on death · Free until Level 30') fails.push('SV-3 the note reads ' + JSON.stringify(note));
         await press(page, '[data-hs-win="shop"] [data-pane="services"] [data-hs-act="bless"][data-tier="2"]', 'SV-3');

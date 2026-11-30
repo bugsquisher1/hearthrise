@@ -187,6 +187,16 @@
         "selftest": false,
         "runner": "by hand: node tests/tower-world.mjs --shots DIR"
       }
+    },
+    "day-skip-world.mjs": {
+      "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a brand-new account on the real play.html and hr-accrue engine over the replayed chain crosses a UTC midnight with world.days(1) (audit 2026-11-29b H-1): the Weighhouse's daily gift resets, a Mill Cellar hunt across the midnight is journalled on each day's own clock, the page stays signed in. About 40 s once the chain is cached. It needs Node 23.6+ (the engine is type-stripped; CI pins Node 20) and a browser, so it cannot be a CI step. The clock rule itself is mutation-proven in CI by node tools/qa/local-world.mjs --selftest (the day skip's server and page clocks).",
+      "owner": "reliability-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/day-skip-world.mjs --shots DIR"
+      }
     }
   },
   "$proof_baseline_comment": [

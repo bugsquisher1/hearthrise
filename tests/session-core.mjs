@@ -250,6 +250,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/talent-intents.js': { rule: 5 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
   'src/session/time-intents.js': { rule: 2 },
+  /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
+  'src/session/hall-works-intents.js': { rule: 1 },
   /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule */
   'src/session/trade-intents.js': { rule: 2 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
@@ -319,7 +321,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/talent-intents.js', 'spendPlan', 'hr_talent_spend_plan', ['muster_barrows']],
   /* lane B1 (1071-work-blocks.sql): the standing block rule's two settings */
   ['src/session/time-intents.js', 'setTimeRule', 'hr_time_auto_set', ['work', 2]],
-  ['src/session/time-intents.js', 'answerTimeOffer', 'hr_time_offer_answer', [1]],
+  ['src/session/time-intents.js', 'answerTimeOffer', 'hr_time_offer_answer', [1, 'hunt']],
+  /* the hall's works (1099-hall-work-buy.sql, 1102-hall-works-plan.sql): the next work at the price the player saw */
+  ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 517240]],
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],

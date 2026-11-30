@@ -431,7 +431,7 @@ const ARMS = {
       const h = await freeHunter(db, M, 14 * 60 + 30);
       await clear(db);
       const offer = (await one(db, 'select public.hr_state_of($1::uuid, 0)', [HUID()])).time_blocks.offer;
-      const ans = await as(db, HUID(), 'select public.hr_time_offer_answer(0, 2, $1::uuid) as r', [idem()]);
+      const ans = await as(db, HUID(), 'select public.hr_time_offer_answer(0, 2, $1::uuid, null) as r', [idem()]);
       if (!offer || offer.kind !== 'hunt' || !ans || ans.ok !== true) { p.push(door + ': the offer ' + js(offer) + ' answered ' + js(ans)); await db.query('rollback to savepoint wb_door'); continue; }
       for (let t = h.from + 10 * MIN; ; t = Math.min(h.from + 14 * HOUR + 10 * MIN, t + 10 * MIN)) {
         const r = await huntSettle(db, M, door, t);
@@ -471,7 +471,7 @@ const ARMS = {
       p.push('"Up to 2" answered ' + js(r) + ', the rules read ' + js(rules) + ', the offer ' + js(timeOfferOf(cs)));
     }
     await clear(db);
-    const again = await as(db, u, 'select public.hr_time_offer_answer(0, 1, $1::uuid) as r', [idem()]);
+    const again = await as(db, u, 'select public.hr_time_offer_answer(0, 1, $1::uuid, null) as r', [idem()]);
     if (!again || again.error !== 'offer_answered') p.push('a second answer answered ' + js(again));
     const off = await setTimeRule(account, cs, 'hunt', 0);
     const rules2 = await q(db, "select slot, up_to from public.hero_time_rules where user_id = $1 and kind = 'hunt' order by slot", [u]);
@@ -479,7 +479,7 @@ const ARMS = {
     const u2 = await makeHero(db);
     await setPurse(db, u2, 10000000000);
     await clear(db);
-    const not = await as(db, u2, 'select public.hr_time_offer_answer(0, 0, $1::uuid) as r', [idem()]);
+    const not = await as(db, u2, 'select public.hr_time_offer_answer(0, 0, $1::uuid, null) as r', [idem()]);
     const left = await one(db, 'select public.hr_time_offer_of($1::uuid)', [u2]);
     if (!not || not.ok !== true || (await q(db, 'select 1 from public.hero_time_rules where user_id = $1', [u2])).length || left) p.push('Not now answered ' + js(not) + ' and the offer reads ' + js(left));
     return p;
@@ -497,7 +497,7 @@ const ARMS = {
     const kind = await as(db, u, "select public.hr_time_auto_set('rest', 0, 1, null, $1::uuid) as r", [idem()]);
     if (!kind || kind.error !== 'bad_kind') p.push('a kind with no branch answered ' + js(kind));
     const anon = await as(db, u, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()], 'anon');
-    const anon2 = await as(db, u, 'select public.hr_time_offer_answer(0, 1, $1::uuid) as r', [idem()], 'anon');
+    const anon2 = await as(db, u, 'select public.hr_time_offer_answer(0, 1, $1::uuid, null) as r', [idem()], 'anon');
     const anon3 = await as(db, u, 'select public.hr_time_auto_sweep(5) as r', [], 'authenticated');
     for (const [w, r] of [['anon set', anon], ['anon answer', anon2], ['a client sweep', anon3]]) {
       if (!r || !r.thrown || !/permission denied/.test(r.thrown)) p.push(w + ' reached the server: ' + js(r));
@@ -534,10 +534,10 @@ const MUTANTS = [
     repl: '    update public.player_state set stamina_ms = (v_q->>\'ms\')::bigint + (v_q->>\'block_ms\')::bigint, stamina_at = v_at\n     where false;' },
   { arm: 'WB-RULE-HUNT', name: 'a hunting block bought at once, not when the pool runs low', fn: 'public.hr_time_auto_buy(uuid,integer,text)',
     find: "then (v_q->>'ms')::bigint < v_lead", repl: 'then true' },
+  /* the offer and its answer since 1102-hall-works-plan.sql (one card at a time; the answer names its card) */
   { arm: 'WB-OFFER', name: 'an answered offer is shown again', fn: 'public.hr_time_offer_of(uuid)',
-    find: 'if exists (select 1 from public.account_time_offers o where o.user_id = p_user and o.kind = s.offer_kind) then return null; end if;',
-    repl: 'if false then return null; end if;' },
-  { arm: 'WB-OFFER', name: 'the answer sets only the hero that saw the card', fn: 'public.hr_time_offer_answer(integer,integer,uuid)',
+    find: '  if not v_block then', repl: '  if true then' },
+  { arm: 'WB-OFFER', name: 'the answer sets only the hero that saw the card', fn: 'public.hr_time_offer_answer(integer,integer,uuid,text)',
     find: "    for h in select ps.slot from public.player_state ps where ps.user_id = v_uid order by ps.slot loop\n      perform public.hr_time_rule_write",
     repl: "    for h in select p_slot as slot loop\n      perform public.hr_time_rule_write" },
   { arm: 'WB-SURFACE', name: 'a rule past the kind\'s daily cap accepted', fn: 'public.hr_time_auto_set(text,integer,integer,bigint,uuid)',

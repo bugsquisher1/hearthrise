@@ -4,8 +4,9 @@
 // When the company's purse first holds 3 days of its pay, the server puts `time_blocks.offer` in the envelope (1071-work-blocks.sql
 // hr_time_offer_of; src/session/time-sections.js timeOfferOf). The coach shows ONE card in the coach's own box (src/shell/launcher-
 // coach.js pointerFor draws it before any tip): "Your purse is filling up", then [Up to 1 a day] [Up to 2 a day] [Not now]. A press sends
-// ONE hr_time_offer_answer (src/session/time-intents.js answerTimeOffer): a choice sets every hero's standing "buy daily" rule, Not now
-// sets none, and either way the server never offers it again (one answer an account, ever).
+// ONE hr_time_offer_answer naming the card's kind (src/session/time-intents.js answerTimeOffer; 1102-hall-works-plan.sql), so a stale
+// card never answers the one that replaced it: a choice sets every hero's standing "buy daily" rule (or, on the works card, the account's
+// works rule), Not now sets none, and either way the server never offers that card again (one answer an account, ever).
 //
 // EVERY STATE IS THE SERVER'S. The card shows only while the envelope carries the offer, its choices are the server's, and it goes when
 // the answer's envelope (rule 11) no longer carries it, never on the press. While the answer is in flight every button is off. A refusal
@@ -78,7 +79,7 @@ function repaintCards(doc, cs) {
 export function answerOffer(ctx, n, doc = null) {
   const cs = ctx.character, o = offerShown(cs);
   if (!o || !(n === 0 || o.choices.includes(n))) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return runIntent(scratchOf(cs), () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, n), t('coach.offer_saving'), () => '', cs);
+  return runIntent(scratchOf(cs), () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, n, o.kind), t('coach.offer_saving'), () => '', cs);
 }
 
 /** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. */

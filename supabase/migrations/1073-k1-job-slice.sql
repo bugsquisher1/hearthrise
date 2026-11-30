@@ -775,12 +775,21 @@ declare v_md5 text;
 begin
   -- THE PINS: the two bodies restated below are 1071-work-blocks.sql's images or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_time_auto_buy(uuid,integer,text)'::regprocedure;
-  if v_md5 is null or (v_md5 not in ('450a1387bbfe0ce0e64df52c68de73e5', 'fc77e75aa2c59592ac2d60ab7a424810')) then
+  if v_md5 is null or (v_md5 not in ('450a1387bbfe0ce0e64df52c68de73e5', 'fc77e75aa2c59592ac2d60ab7a424810', '8b952adac0d3146985429b13f0925e3c')) then   -- ...or 1090's, kept (§10)
     raise exception 'PIN: hr_time_auto_buy is neither 1071''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_time_auto_sweep(integer)'::regprocedure;
   if v_md5 is null or (v_md5 not in ('69b332f12f6b9b820be6448e2e2daa9f', 'bb89955a0f594149ebb20bddf195f5c4')) then
     raise exception 'PIN: hr_time_auto_sweep is neither 1071''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
+-- A RETRY AFTER 1090-party-hunting-blocks.sql KEEPS 1090's hr_time_auto_buy (lane/a29-bought-hours): 1090 restates it with the party's
+-- branch (a hunting hero seated with others of its account buys the party's block). A body 1090 restated is remembered here and put
+-- back by this file's last block (§10), after its own checks ran on its own image. A first apply, or one before 1090, puts nothing back.
+do $keep$
+begin
+  perform set_config('hr.keep_1073', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_time_auto_buy')
+      and position('PARTY-BLOCKS (1090' in p.prosrc) > 0), ''), false);
+end $keep$;
 
 create or replace function public.hr_time_auto_buy(p_user uuid, p_slot integer, p_kind text)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
@@ -1348,3 +1357,13 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'k1-job-slice: a job starts on the server''s quote, refuses in order, settles from its seed on the sweep and on a collect, stops with its sets back; the quotes are the read''s; all green';
 end $$;
+
+-- ── §10 THE RETRY'S LAST BLOCK: a body 1090-party-hunting-blocks.sql restated goes back, byte for byte ─────────────────────────────
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1073', true), '') <> '' then
+    execute current_setting('hr.keep_1073');
+    raise notice 'a retry after 1090-party-hunting-blocks.sql: its hr_time_auto_buy is kept';
+  end if;
+  perform set_config('hr.keep_1073', '', false);
+end $keep$;

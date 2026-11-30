@@ -125,7 +125,7 @@ export default definePack({
       role: 'caster',
       spells: ['snuff_the_candles'],
       drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', ch: 0.3, band: 'common' }, { id: 'candle_snuffer', ch: 0.1, band: 'uncommon' },
-        { id: 'keepers_leg_plates', ch: 0.003, band: 'rare' }, { id: 'dunns_mallet', ch: 0.003, band: 'rare' }],
+        { id: 'keepers_leg_plates', ch: 0.0035, band: 'rare' }, { id: 'dunns_mallet', ch: 0.0035, band: 'rare' }],
       hp: 518, atk: 196, aim: 179, evasion: 94, def: 58, xp: 6843, gp: [76, 229], formula: true },
   },
   roster: { shrouded_pauper: 'swarm', vault_leech: 'glass', bone_wall: 'heavy', night_carter: 'regular', keeper_dunn: 'elite' },

@@ -2,6 +2,12 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-11-29 · lane/a29-social (audit R-17: P-09, P-10, MM-6, C-12)
+1. *Time the bug before naming its cause.* "The request never arrives" was 28.8 s: the other screen read at its 30 s poll. A two-account probe with a timer (local-world, `waitFor` in 250 ms steps) told cause from symptom in one run.
+2. *A pushed "read yourself" beats a faster poll.* The inbox every client already holds (chat:inbox:<uid>) took one more event; triggers on the two friend tables cover every verb and the purge, spare the caller and a blocked pair, and send only to an online account. No state in the push, so nothing in it can disagree with the server.
+3. *A second reader makes order matter.* A poll sent before a nudge's read and answered after it would put the ask back out and drop its alert for good (social-watch tells each ask once). Number the reads at send; show an answer only if no newer one has shown.
+4. *Reproduce the audit's click, not only the player's.* MM-6 played fine three ways; `text=Invite to party` lands on the coach card's own text and closes the menu. A harness artifact is a finding too: report it with the repro.
+
 ## 2026-11-28 · lane/imbue-d21-d22 (21 11.6: the Leech and the conversion on the contest curve, Fire Edge's waiting row)
 1. *Merge the moving base before reading a ceiling.* typecheck-ratchet, edge-bundle and SITE-10 all read red on the brief's base; two of those reds were another lane's work in flight (sig4-followups), and after the merge only my own +20 B gzip and +982 B edge remained.
 2. *The town path is minified gzip, so measure it exactly.* Comments cost nothing there; code does. `--boot-path-raise` into the baseline then `git checkout` the file gives the exact bytes. Folding imbueRows to one branch a row (no `continue`, the channel test once, no `set` copy) took my +20 B to 0 without a raise and is clearer code.

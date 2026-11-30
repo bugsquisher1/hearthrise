@@ -416,6 +416,14 @@ export class AccountSession {
     Object.assign(cs, { accountCoach: this.coach });
     this._chars.set(slot, cs);
     cs.subscribe((s, why) => { if (why === 'closed-game') this._noteClosed({ closed: true }); });
+    /* A PARTY'S HUNTING BLOCK (1090-party-hunting-blocks.sql) bought from one hero answers every other hero it bought for, as the press
+       left them (`envelopes` by slot, rule 11): each open one takes its own like a load, never re-read. */
+    cs.subscribe((s, why) => {
+      const envs = why === 'siblings' ? s.siblingEnvelopes : null;
+      if (!envs) return;
+      s.siblingEnvelopes = null;
+      for (const [k, env] of Object.entries(envs)) { const o = this._chars.get(Number(k)); if (o && o !== s && env && typeof env === 'object') o.load(env); }
+    });
     /* THE BURNING TOWER'S BOARD (2027-04-30-tower-board.sql) is every hero's: a climb that ends moves the others' rank and rivals, which
        each hero's own envelope states. A NEW last climb (never the first read's) re-reads every OTHER hero once, coalesced as a nudge. */
     let climb;

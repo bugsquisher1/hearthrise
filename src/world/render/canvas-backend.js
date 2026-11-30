@@ -36,7 +36,7 @@ const HEAL_MS = 5000;
 
 /**
  * @param {{win: Window, doc: Document, book: object, images: object, tables: object,
- *          css: (token: string) => string, arrived?: (set: string) => boolean, dyes?: object, pours?: object}} o   css('--world-void') → the token's value; arrived: this sheet has landed (or failed), when sheets may come behind the view (missing); dyes: heroes' colors (hero-dye.js createHeroDye); pours: sprites in a pour (monster-pour.js createMonsterPour: the Burning Tower's fire, the Great Hearth's smoke)
+ *          css: (token: string) => string, arrived?: (set: string) => boolean, dyes?: object, pours?: object, glow?: object}} o   css('--world-void') → the token's value; arrived: this sheet has landed (or failed), when sheets may come behind the view (missing); dyes: heroes' colors (hero-dye.js createHeroDye); pours: sprites in a pour (monster-pour.js createMonsterPour: the Burning Tower's fire, the Great Hearth's smoke)
  */
 export function createCanvasBackend(o) {
   const { win, doc, css, dyes, pours, glow } = o;

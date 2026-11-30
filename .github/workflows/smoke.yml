@@ -5310,6 +5310,11 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-weapon-glow.mjs --selftest
           node tests/weapon-glow-buy.mjs
           node tools/mutant-gate.mjs node tests/weapon-glow-buy.mjs --mutate
+      # tests/weapon-glow-window.mjs
+      - name: Weapon glow - the Glow row buys and picks at the server's word, and the town and party see it (GL-3)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/weapon-glow-window.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-4 … in-page-9 ── HUNT SCREEN MUTANTS, SHARDS 2-7 of 10 (see the
@@ -7651,6 +7656,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/utc-midnight-shards.mjs
+      # tests/weapon-glow-draw.mjs
+      - name: Weapon glow - drawn from the projection (hero, walker, seat), its code loaded only on a glowing hero (GL-3)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/weapon-glow-draw.mjs
       # tests/weapon-glow.mjs
       - name: Weapon glow - rings follow the weapon key, palette colours, dev flag local only
         if: ${{ !cancelled() }}

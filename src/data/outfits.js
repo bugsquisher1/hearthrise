@@ -129,6 +129,10 @@ export function dyeKeyOf(c) {
   return head + '.' + body + '.' + legs + '.' + feet;
 }
 
+/** A weapon glow tier as the server names it (1101-weapon-glow.sql: ^[a-z0-9_]{1,32}$), or null: no glow. The renderer draws only the
+ *  tiers it has rings for (PALETTE_RGB.weaponGlow); any other word draws nothing. Pure. */
+export const glowKeyOf = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,32}$/.test(v) ? v : null);
+
 /* sprite id -> outfit id, for a reader that holds only the sprite (the World's units, a portrait) */
 const OUTFIT_OF_SPRITE = Object.freeze(Object.fromEntries(Object.entries(OUTFITS).map(([id, s]) => [s, id])));
 

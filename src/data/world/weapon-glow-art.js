@@ -10,18 +10,8 @@
 // the body has no key pixels in that frame and so no ring; an outfit with no `_weapon` sprite (the faction looks) draws no glow.
 import { WEAPON_KEY } from '../outfits.js';
 
-/** GL-1 sample: the dev flag's tiers (the gold tiers' `color`), `?glow=ember|steel` on a local host only. */
-export const GLOW_DEV_TIERS = Object.freeze(['ember', 'steel']);
 /** One pulse phase, ms (2.5 pulses a second: the idle clip's own pace, 5 fps over 2 frames). */
 export const GLOW_PULSE_MS = 400;
-
-/** The dev flag: a GL-1 tier from `?glow=` on a local host, else null. Nothing a player sees reads it. PURE. */
-export function devGlowTier(search, host) {
-  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(host || ''))) return null;
-  let v = null;
-  try { v = new URLSearchParams(String(search || '')).get('glow'); } catch (e) { return null; }
-  return GLOW_DEV_TIERS.includes(v) ? v : null;
-}
 
 const W4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

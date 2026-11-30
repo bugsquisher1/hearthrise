@@ -212,6 +212,10 @@ export const REASONS = Object.freeze({
   'src/shell/windows/house-works-body.js': [
     { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
   ],
+  /* the weapon glow row (1101-weapon-glow.sql, GL-3): only the next tier shows a Buy, only an owned tier not shown an Equip */
+  'src/shell/windows/character/glow-body.js': [
+    { cond: '!v.canBuy', words: "text(box.querySelector('.gw-why'), v.why)", where: 'Buy on the weapon glow: the line under the list says why (short of the price); every gold tier owned reads \"Every gold glow owned\" and no Buy shows' },
+  ],
   'src/shell/windows/house-dummy.js': [
     { cond: '!canBuy', words: "text(box.querySelector('.hd-why'), block)", where: 'Unlock on the dummy: the line under the ladder says why (no Homestead, short of the next price); every skill held reads "Every skill is unlocked" and hides the buttons' },
   ],

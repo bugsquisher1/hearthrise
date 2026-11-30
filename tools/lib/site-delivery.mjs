@@ -61,6 +61,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Roads map by URL on the Talents window\'s first open',
   'src/hunt-view/live-engine.js': 'src/session/live-link.js imports the hunt prediction\'s engine by URL when a viewed hero\'s hunt first opens',
   'src/shell/windows/house-works-body.js': 'src/shell/windows/house-works.js imports the hall works section by URL once the hall is whole or a return card names a work (lane/sw3-works-client)',
+  'src/shell/windows/character/glow-body.js': 'src/shell/windows/character/glow.js imports the Weapon Glow row by URL once the server sends a hero its weapon_glow section (lane/gl3-glow-client)',
+  'src/world/weapon-glow.js': 'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';

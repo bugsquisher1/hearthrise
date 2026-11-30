@@ -89,6 +89,8 @@ export function createTownCast(map, o) {
           id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
+          /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */
+          glow: p.w.glow,
           plate: plateOf(p.w),
           /* who this is, for the player menu: the server's account id and slot */
           ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true } },

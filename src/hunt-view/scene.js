@@ -45,7 +45,7 @@ import { outfitSprite } from '../data/hunt-outfits.js';
 import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
-import { heroSprite, heroDye } from '../session/hero-look.js';
+import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
 import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
@@ -141,7 +141,7 @@ export function readHunt(cs, peers) {
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
-    dye: heroDye(cs),
+    dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
@@ -205,6 +205,7 @@ export function createHuntScene(o) {
     const who = m ? read.people.get(m.seat) : null;
     return who ? who.dye : null;
   };
+  const glowOf = (u) => { const m = read.heroes.get(u), who = m ? read.people.get(m.seat) : null; return u === read.viewed ? read.glow : who ? who.glow : null; };   // a weapon glow, as the colors
   const unnamed = new Set();
   /* How long a one-shot effect plays (its frames at its fps); a loop shows for its row's lifeMs. */
   function lifeOf(id, lifeMs) {
@@ -345,7 +346,7 @@ export function createHuntScene(o) {
     const walking = left > 0 && !!walk;
     const { dir, diag } = facingOf(0, 1);
     const name = read.huntName || 'the hunt';
-    return { id, unit: read.viewed !== null ? read.viewed : -1, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye,
+    return { id, unit: read.viewed !== null ? read.viewed : -1, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
       anim: walking ? 'walk' : sp.anims && sp.anims.idle ? 'idle' : 'walk',
       frame: walking ? Math.floor((now / 1000) * walk.fps) : 0,
       plate: { text: left > 0 ? 'Walking to ' + name + ' (' + Math.ceil(left / 1000) + ' s)' : (m && m.name) || 'Hero', kind: 'self' } };
@@ -414,6 +415,7 @@ export function createHuntScene(o) {
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
+    if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse
     /* in the Burning Tower a monster stands in the fire's pour, its landing's Keeper burning (towerLookOf) */
     if (read.tower && !hero) out.pour = kindOf(u) && kindOf(u) === read.tower.keeper ? 'keeper' : 'char';
     if (shot && shot.recoil) out.recoil = shot.recoil;

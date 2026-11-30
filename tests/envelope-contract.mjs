@@ -440,6 +440,10 @@ function sheetContract(R, cs, body) {
   /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: the switch is off, so no piece reads worn */
   need('pieces', body.pieces === null && R.PC.piecesOf(cs) === null && R.PC.wornPieceOf(cs, 'body') === null,
     'piecesOf yields ' + JSON.stringify(R.PC.piecesOf(cs)) + ' from ' + JSON.stringify(body.pieces));
+  /* weapon_glow (1101-weapon-glow.sql): a hero with none owned shows none and quotes the first gold tier at the server's price */
+  const wg = R.WG.weaponGlowOf(cs);
+  need('weapon_glow', !!wg && wg.owned.length === 0 && wg.shown === null && !!wg.next && isNum(wg.next.price) && wg.next.price > 0,
+    'weaponGlowOf yields ' + JSON.stringify(wg) + ' from ' + JSON.stringify(body.weapon_glow));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -452,7 +456,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'hall_works']);
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -517,6 +521,8 @@ async function readers(root) {
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
+    WG: await import(u('src/session/weapon-glow-sections.js')),
+    HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
     TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),

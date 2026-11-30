@@ -5,6 +5,7 @@
 //   sheet.js    Character: portrait, role, level, vitals, the combat skills,
 //               the engine's combat numbers, the bestiary, the XP bonuses
 //   outfit.js   Outfit: the preview, the outfit grid, the dyes, Save (one intent)
+//   glow.js     the Outfit tab's Weapon Glow row (a door: ./glow-body.js loads once the server sends the section)
 //   deaths.js   Deaths: the server's death log
 //   titles.js   Titles: what this hero has earned the right to be called
 //   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section)
@@ -36,6 +37,7 @@ import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { titlesHtml, patchTitles, actTitles } from './titles.js';
 import { factionHtml, patchFaction, actFaction, factionShown, FACTION_TAB } from './faction.js';
 import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents.js';
+import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 
 const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', FACTION_TAB], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
@@ -74,7 +76,7 @@ export function renderCharacter(ctx) {
   return '<div class="hw-cs">'
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
     + '<div class="hw-cs-pane" data-pane="sheet">' + sheetHtml() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="outfit">' + outfitHtml(ctx.glyphs) + '</div>'
+    + '<div class="hw-cs-pane" data-pane="outfit">' + outfitHtml(ctx.glyphs) + GLOW_HTML + '</div>'
     + '<div class="hw-cs-pane" data-pane="titles">' + titlesHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="faction">' + factionHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>'
@@ -135,6 +137,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     const dyesFor = (id) => dyesOf(lookColors(id, shown), ctx.doc);
     patchOutfit(body, ctx, sc, MASKS, (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE), () => renderCharacter.patch(body, ctx));
     paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], facingOf(sc), PREVIEW_SCALE, dyesFor(d.outfit));
+    patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
   } else if (sc.tab === 'titles') patchTitles(body, ctx, sc);
   else if (sc.tab === 'faction') patchFaction(body, ctx, sc);
   else if (sc.tab === 'talents') patchTalents(body, ctx, sc);
@@ -147,6 +150,7 @@ renderCharacter.act = function actCharacter(ctx, body, action, ev, t) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; sc.fxAsk = null; repaint(); return true; }
+  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, t, repaint)) return true;
   if (sc.tab === 'outfit' && actOutfit(ctx, sc, action, ev, t, repaint)) return true;
   if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, t, repaint)) return true;
   if (sc.tab === 'faction' && actFaction(ctx, sc, action, ev, t, repaint)) return true;

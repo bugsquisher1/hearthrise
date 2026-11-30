@@ -235,7 +235,7 @@
         "modules": 10,
         "gzipBytes": 138143,
         "on": "2026-11-30",
-        "why": "the Weighhouse Trade tab (audit R-08, 1091-market-reserved.sql): src/shell/windows/market/offers.js and src/session/offer-intents.js join the town path with the market window; town +3.1 KB gzip; sign-in +<0.1 KB gzip for the 37 offer rows in the shop text table"
+        "why": "the Weighhouse Trade tab (audit R-08, 1091-market-reserved.sql) on the merged set: src/shell/windows/market/offers.js and src/session/offer-intents.js join the town path with the market window, with their say-why words (town +3.1 KB gzip); the offer rows of the shop text table (sign-in under 0.1 KB gzip)"
       }
     ],
     "town": [
@@ -871,15 +871,15 @@
       },
       {
         "modules": 18,
-        "gzipBytes": 863349,
+        "gzipBytes": 860833,
         "on": "2026-11-30",
-        "why": "the Weighhouse Trade tab (audit R-08, 1091-market-reserved.sql): src/shell/windows/market/offers.js and src/session/offer-intents.js join the town path with the market window; town +3.1 KB gzip; sign-in +<0.1 KB gzip for the 37 offer rows in the shop text table"
+        "why": "b-tally-work: work window counts down from the server settle (workDayLeftAt)"
       },
       {
         "modules": 18,
-        "gzipBytes": 863413,
+        "gzipBytes": 864096,
         "on": "2026-11-30",
-        "why": "the Trade tab says why each press is off (say-why: Take's need line, the lost-answer line, the refusal beside each call), +0.1 KB gzip town"
+        "why": "the Weighhouse Trade tab (audit R-08, 1091-market-reserved.sql) on the merged set: src/shell/windows/market/offers.js and src/session/offer-intents.js join the town path with the market window, with their say-why words (town +3.1 KB gzip); the offer rows of the shop text table (sign-in under 0.1 KB gzip)"
       }
     ]
   }

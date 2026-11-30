@@ -91,8 +91,12 @@ const row = (r) => {
 export const TALLY_TASKS = Object.freeze([
   /* THE FIRST TASK FINISHES INSIDE THE FIRST HUNT (designer 2026-11-10, lane/d-first-ten-minutes, played: 120 took 27 minutes of a ground the game
      sends a hero out of at 16). Three fresh heroes had 24 to 29 rats at hunt minute 5 to 6 (rats are 61% of the Cellar's kills). 25 gp for 25 rats is
-     the old 100 for 120 per rat, and her three pays a day cap it. Her Cellar piece is a helmet in every weight, worn at Level 1. */
-  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 25, gold: 25, hoursPm: 90, party: false,
+     the old 100 for 120 per rat, and her three pays a day cap it. Her Cellar piece is a helmet in every weight, worn at Level 1.
+     THE COUNT FITS THE CELLAR'S EXIT (audit 2026-11-29b B-02, lane/b-tally-work): the Cellar ends itself at Level 5 and refuses re-entry, so a
+     count it cannot reach is a task no hero finishes. A fresh hero (local-world replay, Steady) reaches Level 5 in 29 kills, 22 of them rats.
+     15 leaves the rat share room to fall short (tests/tally-first-task-fits.mjs). The gold stays the 90 hours-pm task's: same pay, a count
+     that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
+  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, gold: 25, hoursPm: 90, party: false,
     materials: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
   row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 200, gold: 480, party: false,
     materials: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }] }),

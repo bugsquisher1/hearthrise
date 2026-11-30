@@ -185,6 +185,18 @@ async function jobsRules(base) {
   /* the work day: the server's cap and what is left, nothing worked out here */
   const day = TS.workDayOf(at({ work_day: { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false } }));
   if (!day || day.capMs !== 36000000 || day.usedMs !== 7200000 || day.leftMs !== 28800000 || day.premium !== false || TS.workDayOf(at({})) !== null) fails.push('AW-J1 workDayOf reads ' + JSON.stringify(day));
+  /* B-06 (audit 2026-11-29b): a 10 h job three hours in reads 7 h left, from the server's watermark and clock, never the untouched day;
+     held to the job's end; off town work, the server's left_ms as it stands */
+  {
+    const t0 = Date.parse(now), H = 3600000, today = new Date(t0).toISOString().slice(0, 10);
+    const wd = { cap_ms: 10 * H, today_ms: 0, left_ms: 10 * H, premium: false, today, day: today, used_ms: 0, base_ms: 10 * H, extra_ms: 0, bought: {} };
+    const job = { id: 'j1', recipe: 'meal_b0', count: 1, started_at: now, ends_at: new Date(t0 + 4 * H).toISOString() };
+    const working = at({ work_day: wd, state: { active_kind: 'gather', active_id: 'chop_normal', accrued_to: now }, trade_jobs: { trades: {}, job } });
+    const mid = Math.min(3 * H, 86400000 - (t0 % 86400000) - 1);
+    const l3 = TS.workDayLeftAt(working, t0 + mid), l9 = TS.workDayLeftAt(working, t0 + Math.min(9 * H, 86400000 - (t0 % 86400000) - 1));
+    const idle = TS.workDayLeftAt(at({ work_day: wd, state: { active_kind: 'hunt', accrued_to: now } }), t0 + mid);
+    if (l3 !== 10 * H - mid || l9 < 6 * H || idle !== 10 * H) fails.push('AW-J1 B-06 the work day left reads ' + JSON.stringify({ l3, l9, idle, mid }));
+  }
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
   if (!/^Lv 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
@@ -696,7 +708,7 @@ const MUTANTS = [
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'list.rows.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
-  ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : day.leftMs > 0", "  text(dayEl, true ? '' : day.leftMs > 0"],
+  ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : leftMs > 0", "  text(dayEl, true ? '' : leftMs > 0"],
   ['AW-22 the hearth line is never shown', 'src/shell/windows/work.js', "  cls(now, 'is-on', !!line);", "  cls(now, 'is-on', false);"],
   ['AW-22 the hearth Stop sends nothing', 'src/shell/windows/work.js', '    if (buryingOf(cs)) stopBury(cs, sc,', '    if (false) stopBury(cs, sc,'],
   ['AW-22 the trades read this build\'s Levels', 'src/shell/windows/skills.js', "        text(li.querySelector('.hw-skill-lv'), String(r.level));\n        const p = tradeProgress(r);", "        text(li.querySelector('.hw-skill-lv'), '1');\n        const p = tradeProgress(r);"],

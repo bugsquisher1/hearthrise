@@ -112,16 +112,9 @@ export const MONSTER_ROLES = Object.freeze({
     mend: Object.freeze({ seconds: 0.6, everyS: 8, spell: windup({ n: 'Rally', shape: 'mend', range: 4, windupMs: 1600 }) }) }),
 });
 
-/* THE CLOSE ALONE (lane/lone-ranged, 2026-11-29; 12-targets 8.9.1, RD-Q7 a "a lone hero is slower and fair"): a hero of a role in
-   `slipsAlone` that hunts ALONE (no other living hero on its side) is never held by a role that pins: it shoots and steps back, as every
-   ranged hero did before the close (src/core/hunt/monster-roles.js closeHolds). In a party it is held as before, so a frontless pair or
-   four still pays for its empty front seat, and a fronted four never meets the close (its front stands between).
-   Only the bow (the Ranger) slips. Its answer to a brute is distance: it has no Barrier, no slow and the least damage of the lone styles, so
-   held it stood in the brute's swings in medium armor and ate a tank's food with none of a tank's heal. The mage keeps the close alone: it
-   has its Barrier, and freed it out-climbs the four it should trail (C-6, C-7). MEASURED (supply-bands.mjs, MID kits, Steady, Levels 20 to
-   44, 2 seeds x 1 h): a lone bow held ate 253 to 269 store heals an hour against the lone hammer's 86 to 111, its food 0.43 to 0.46 of its
-   pay; slipping it eats 93 to 113, 0.10 to 0.17 of its pay (the hammer's 0.08 to 0.17). Freeing the mage too (tests/party-pay.mjs) took a
-   lone mage to 1.32x the four's head on Krell's Hold and 1.21x on Carter's Rest, its hold past the four's (77 to 35, 91 to 47). LEVER
+/* THE CLOSE ALONE (lane/lone-ranged; 12-targets 8.9.1, RD-Q7 a): a hero of a role in `slipsAlone` with no other living hero on its side
+   is never held by a role that pins (src/core/hunt/monster-roles.js closeHolds); in a party it is held as before. Only the Ranger: held
+   alone it ate a tank's food with none of a tank's heal, and a freed mage out-climbs the four (MEASURED, 12-targets 8.9.1). LEVER
    (roles.close-alone). */
 export const CLOSE = Object.freeze({ slipsAlone: Object.freeze(['ranger']) });
 

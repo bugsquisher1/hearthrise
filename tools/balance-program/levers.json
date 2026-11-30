@@ -8559,7 +8559,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 126,
+     "line": 119,
      "text": "export const CLOSE = Object.freeze({ slipsAlone: Object.freeze(['ranger']) });",
      "binding": "MONSTER_ROLES"
     }
@@ -8812,7 +8812,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 162,
+     "line": 155,
      "text": "encounterPerHero: 2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -8877,13 +8877,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 164,
+     "line": 157,
      "text": "pull: Object.freeze({ killMult: 1 }),",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 165,
+     "line": 158,
      "text": "boss: Object.freeze({ killMult: 8 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -8943,7 +8943,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 167,
+     "line": 160,
      "text": "windupScale: Object.freeze({ size: 1, every: 1 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -9006,7 +9006,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 168,
+     "line": 161,
      "text": "blowCap: 0.2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -9069,13 +9069,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 170,
+     "line": 163,
      "text": "hit: 0.7, heroHit: 0.85, defPerLevel: 0.08, takePm: 450, fightShare: 0.6,",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 171,
+     "line": 164,
      "text": "dps: Object.freeze([[52, 14.1], [60, 27], [175, 26]].map((r) => Object.freeze(r))),",
      "binding": "MONSTER_FORMULA"
     }
@@ -10534,7 +10534,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 63,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14031,7 +14031,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 63,
     "verdict": "mentioned only"
    },
    "perturb": {

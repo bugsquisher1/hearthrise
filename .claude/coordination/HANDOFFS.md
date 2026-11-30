@@ -1284,6 +1284,6 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Security:** S-38 on 13-security-list.md (catalogue rows only).
 
 ## 2026-11-29 lane/lone-ranged (systems engineer): a Ranger hunting alone slips the close
-- **Game designer:** rule the two calls in CONFLICTS 2026-11-29 `lane/lone-ranged`: (1) `CLOSE.slipsAlone ['ranger']` as built, (2) the bow's arrow line (0.31 to 0.34 of a lone bow's pay at Levels 20 to 44, the store's charge line), which is all that still holds the lone bow over the brief's 0.4.
+- **Game designer:** rule the two calls in CONFLICTS 2026-11-29 `lane/lone-ranged`: (1) `CLOSE.slipsAlone ['ranger']` as built, (2) the bow's arrow line (0.31 to 0.32 of a lone bow's pay at Levels 20 to 44, the store's charge line; on LOW kits with the free Bronze rung the lone bow reads 0.15 to 0.24), which is all that still holds the lone bow over the brief's 0.4.
 - **Also seen, not this lane's:** the lone healer, held, earns 1.00x the four's head on Krell's Hold and Carter's Rest (depth 130 and 100 against the four's 35 and 47). party-pay reads the mean of the four lone styles, so it stays green, but one style alone matches the four there.
 - **Guards:** `tests/lone-ranged.mjs` (new, economy-selftests: LR-1 a lone bow's and mage's food at most the lone hammer's + 0.05 of pay, LR-2 a watched and a closed hunt alike, `--mutate` 8 of 8); `tests/hunt-core/monster-roles.mjs` close (a lone, a fallen-partner and a partnered Ranger, a lone Mage) and play (a lone Ranger both paths), 7 new mutants.

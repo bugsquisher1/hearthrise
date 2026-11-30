@@ -14,7 +14,7 @@
 //         (MEASURED before CLOSE.slipsAlone, 2 seeds x 1 h). Slipping it, the bow eats 0.04 to 0.17 and the mage 0.05 to 0.18
 //   LR-2  ONE ENGINE (CLAUDE.md section 6): the watched and the closed hunt answer the same pay, store uses, eats and held step, digit for
 //         digit, on every row and style
-//   (printed) each lone style's whole kit by line. The bow's arrows (a shot a swing, a whole gold a shot at Levels 20 to 44: 0.31 to 0.34
+//   (printed) each lone style's whole kit by line. The bow's arrows (a shot a swing, a whole gold a shot at Levels 20 to 44: 0.31 to 0.32
 //   of its pay) are the store's price line, not the close's (.claude/coordination/HANDOFFS.md 2026-11-29 lane/lone-ranged); this guard
 //   holds the close's half and names the arrow line in its print.
 //

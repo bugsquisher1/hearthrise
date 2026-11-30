@@ -796,6 +796,8 @@ The reference (full day, no hall) reads 85.5% and is untouched. Day 30: 6 h 90.4
 
 **SW-1 built (2026-11-30, designer, lane/sw1-works-glow).** The rule and its 20 rows live in `src/data/hall-works.js` (`HALL_WORKS`), and the ledger reads them there. A sample of 5 was written and reviewed first (Gate Arch, Lamp Row, Training Ring, Hall Well, Banner Poles: a structure, a light, a place heroes use, a yard piece and a flag, no two alike), then the list grew to 20 in one batch. Repetition audit: an early "Banner Hall" sat too close to Banner Poles and became the Long Wing. Every row changes a different part of the hall (gate, path, yard, roof, walls, a wing, a tower). Each row's `shows` is its sprite brief. The list ends at 20. Work 19 costs about 2,800 h of wage, which no company reaches in a year.
 
+**SW-3 built (2026-11-30, lane/sw3-works-client and lane/sw4-works-plan).** The works card comes once, after the block rule's card is answered, when the hall is whole and the purse holds 3 days of pay. "Save for the next work" is the account's standing rule. Every 10 minutes the server buys the next work when the purse keeps the plan's reserve after its price (20 h of wage at the top hero's Level, the Level the work is priced at), through the same purchase as the press, at most 5 a day. The return card names the work. There is no switch to turn the rule off yet.
+
 ### 9.5a The weapon glow (2026-11-30, designer; Tyler: "add a 'glow' to weapons that can be seen in game, that costs a lot of gold")
 
 **Ruled (Tyler, 2026-11-30, verbatim):** "top glows for Crowns, base glow for gold".

@@ -564,6 +564,7 @@
    "hr-cron-health | 7 * * * * | select public.hr_cron_health()",
    "hr-frame-memo-prune | 13 * * * * | select public.hr_frame_memo_prune(20000)",
    "hr-grant-hygiene | 50 4 * * * | select public.hr_assert_grant_hygiene(true)",
+   "hr-hall-works | 4-54/10 * * * * | select public.hr_hall_works_sweep(500)",
    "hr-hearthrise | * * * * * | select public.hr_hearthrise_tick()",
    "hr-hunt-after | * * * * * | select public.hr_hunt_after_sweep(50)",
    "hr-hunt-party-sweep | * * * * * | select public.hr_hunt_party_sweep(200)",

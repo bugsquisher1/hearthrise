@@ -5,8 +5,10 @@
 // key, never a number the server does not check:
 //   setTimeRule(account, cs, kind, upTo)   ONE hr_time_auto_set(p_kind, p_slot, p_up_to, p_max_price, p_idem): the hero's "buy up to N
 //                                          blocks of this kind a day" (0 = off, the default). The server buys them (its sweep), never this
-//   answerTimeOffer(account, cs, upTo)     ONE hr_time_offer_answer(p_slot, p_up_to, p_idem): the account's one answer to the coach card
-//                                          (12-targets 9.3): a choice sets every hero's rule, 0 is Not now. H1 paints the card
+//   answerTimeOffer(account, cs, upTo, kind)  ONE hr_time_offer_answer(p_slot, p_up_to, p_idem, p_kind): the account's one answer to the
+//                                          coach card the server offered, named by its kind so a stale card never answers the one that
+//                                          replaced it (1100-hall-works-plan.sql): the block rule's (12-targets 9.3, a choice sets every
+//                                          hero's rule) or the hall's works (9.5, 1 saves for the next work); 0 is Not now
 // On ok the hero is taken from the answer's envelope (rule 11); a refusal re-reads once (A20).
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
@@ -14,6 +16,8 @@ import { afterRefusal } from './quoted-ask.js';
 import { newIdem } from './catch-up.js';
 
 const KINDS = new Set(['hunt', 'work']);
+/* an offer card's kind as the server names it (hr_time_standing.offer_kind, or `works`); the server refuses one it does not offer */
+const OFFER_KIND = /^[a-z]{1,16}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** An answer whose body carries `envelope` (rule 11), restated as that envelope so CharacterSession._settled takes it as a load. */
@@ -43,9 +47,10 @@ export function setTimeRule(account, cs, kind, upTo) {
     { p_kind: kind, p_slot: cs.slot, p_up_to: upTo, p_max_price: null, p_idem: newIdem() })));
 }
 
-/** The account's answer to the block-rule card: one of its choices, or 0 for Not now. */
-export function answerTimeOffer(account, cs, upTo) {
-  if (!ready(account, cs) || !blocks(upTo)) return Promise.resolve({ ok: false, error: 'bad_intent' });
+/** The account's answer to the offer card of `kind` (the server's `time_blocks.offer.kind`; null names the block rule's card): one of its
+    choices, or 0 for Not now. */
+export function answerTimeOffer(account, cs, upTo, kind = null) {
+  if (!ready(account, cs) || !blocks(upTo) || !(kind === null || OFFER_KIND.test(kind))) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'time_offer', () => press(cs, () => account.server.rpc('hr_time_offer_answer',
-    { p_slot: cs.slot, p_up_to: upTo, p_idem: newIdem() })));
+    { p_slot: cs.slot, p_up_to: upTo, p_idem: newIdem(), p_kind: kind })));
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hall-work-buy.mjs — THE HALL'S WORKS ARE SOLD BY THE SERVER ONLY: ITS PRICE, ITS ORDER, ITS HALL, ITS DAY, ONE PURSE
-//   (1098-hall-works-catalogue.generated.sql, 1099-hall-work-buy.sql; lane/sw2-hall-work-buy, backend-architect, 2026-11-30;
+//   (1098-hall-works-catalogue.generated.sql, 1099-hall-work-buy.sql, its purchase hr_hall_work_take since 1100-hall-works-plan.sql;
+//   lane/sw2-hall-work-buy, backend-architect, 2026-11-30;
 //   docs/design/redesign/12-targets.md section 9.5, 11-build-audit.md SW-2; CLAUDE.md §1 and §6 rule 11).
 //
 //   node tests/hall-work-buy.mjs            the guard (every arm)
@@ -54,6 +55,8 @@ const UID = '000000c0-0000-4000-a000-00000000a299';
 const VERB = 'public.hr_hall_work_buy(integer,integer,bigint,uuid)';
 const QUOTE = 'public.hr_hall_work_quote(uuid)';
 const MISSING = 'public.hr_hall_missing(uuid)';
+/* the one purchase the press and the plan share (1100-hall-works-plan.sql): the quote under the locks, the key, the purse, the row, the journal */
+const TAKE = 'public.hr_hall_work_take(uuid,integer,integer,bigint,uuid,bigint,boolean)';
 const idem = () => crypto.randomUUID();
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;
 const one = async (db, sql, params) => { const r = await q(db, sql, params); return r[0] ? Object.values(r[0])[0] : undefined; };
@@ -323,18 +326,18 @@ async function run(db, only) {
 
 /* SQL mutants, planted in the booted replay: the body as it landed, one change. `want`: the arm that must turn red. */
 const MUTANTS = [
-  { name: 'the price is not compared', fn: VERB, find: '  if v_price <> p_price then', repl: '  if false then', want: /^HW-FORGE / },
-  { name: 'the order is not compared', fn: VERB, find: "  if (v_q #>> '{next,work}')::int is distinct from p_work then", repl: '  if false then', want: /^HW-FORGE / },
+  { name: 'the price is not compared', fn: TAKE, find: '  if p_price is not null and v_price <> p_price then', repl: '  if false then', want: /^HW-FORGE / },
+  { name: 'the order is not compared', fn: TAKE, find: "  if (v_q #>> '{next,work}')::int is distinct from p_work then", repl: '  if false then', want: /^HW-FORGE / },
   { name: 'the hall is never asked for', fn: QUOTE, find: "                when v_missing > 0 then 'hall_incomplete'\n", repl: '', want: /^HW-HALL / },
   { name: 'a rung held back counts as missing', fn: MISSING, find: '     where o.refusal is null and', repl: '     where true and', want: /^HW-(BUY|REPLAY|KEY|RELOAD|ACCOUNT|GOLD|DAY|FORGE) / },
   { name: 'no day cap', fn: QUOTE, find: "                when v_today >= c_per_day then 'work_daily_cap' end;", repl: '                end;', want: /^HW-DAY / },
   { name: 'priced at Level 1, not the top hero', fn: QUOTE, find: '  v_level := public.hr_faction_top_level(p_user);', repl: '  v_level := 1;', want: /^HW-(TWIN|BUY|RELOAD|ACCOUNT) / },
-  { name: 'the purse is never debited', fn: VERB, find: '  v_purse := public.hr_purse_move(v_uid, -v_price, 0);', repl: '  v_purse := public.hr_purse_move(v_uid, 0, 0);', want: /^HW-(BUY|GOLD) / },
-  { name: 'no journal row', fn: VERB, find: "  insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, purse, gold_kind, meta)\n  values (", repl: '  perform (', want: /^HW-BUY / },
+  { name: 'the purse is never debited', fn: TAKE, find: '  v_purse := public.hr_purse_move(p_user, -v_price, v_keep);', repl: '  v_purse := public.hr_purse_move(p_user, 0, v_keep);', want: /^HW-(BUY|GOLD) / },
+  { name: 'no journal row', fn: TAKE, find: "  insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, purse, gold_kind, meta)\n  values (", repl: '  perform (', want: /^HW-BUY / },
   { name: 'the answer is not the envelope (rule 11)', fn: VERB, find: "  return public.hr_state_of(v_uid, p_slot)\n         || jsonb_build_object('charged'", repl: "  return jsonb_build_object('ok', true)\n         || jsonb_build_object('charged'", want: /^HW-(BUY|ACCOUNT) / },
   { name: 'the key is not read again under the locks', fn: VERB, find: "  -- A SECOND PRESS OF ONE KEY that waited on those locks answers the first one's decision (2027-04-19-key-under-lock.sql).\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);", repl: "  -- (cut)\n  v_r := null;", want: /^HW-KEY / },
-  { name: 'a short purse keeps the key claimed', fn: VERB, find: '    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;\n', repl: '', want: /^HW-GOLD / },
-  { name: 'the version is not bumped', fn: VERB, find: '  update public.player_state set version = version + 1, updated_at = now() where user_id = v_uid and slot = p_slot;', repl: '  perform 1;', want: /^HW-BUY / },
+  { name: 'a short purse keeps the key claimed', fn: TAKE, find: '    delete from public.player_intents where user_id = p_user and intent_id = p_idem;\n', repl: '', want: /^HW-GOLD / },
+  { name: 'the version is not bumped', fn: TAKE, find: '  update public.player_state set version = version + 1, updated_at = now() where user_id = p_user and slot = p_slot;', repl: '  perform 1;', want: /^HW-BUY / },
 ];
 
 async function main() {

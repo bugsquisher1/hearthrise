@@ -33,6 +33,11 @@ export const PALETTE_RGB = Object.freeze({
   soot: Object.freeze([0x17141a, 0x231d1f, 0x2f2723, 0x2a1c14, 0x3d2a1d]),   // shadow 1-3, earth 0-1
   coal: Object.freeze([0x17141a, 0x3e1216, 0x5e1a1f, 0x8e1f1f]),             // shadow 1, cloth 0-1, blood 0
   glow: Object.freeze({ hot: 0xffd36a, flame: 0xf2a03a, ember: 0xc23a2a }),
+  /* THE WEAPON GLOWS (GL-1, src/data/world/weapon-glow-art.js): per tier [the ring, the dimmer outer ring of the pulse], each a palette entry */
+  weaponGlow: Object.freeze({
+    ember: Object.freeze([0xf2a03a, 0xc23a2a]),   // torch 0, blood 1
+    steel: Object.freeze([0xc4ccd2, 0x8a9aa8]),   // steel 3, steel 2
+  }),
   /* THE GREAT HEARTH'S SMOKE, BY THE FLAME THE SQUARE BURNS (2027-05-05-hearth-moods.sql; src/world/pour.js pours the flue's plume onto
      `smoke_<flame>`): three colours dark to light, the plume's own three greys by rank. The plain fire has no row: it smokes as drawn. */
   smoke: Object.freeze({

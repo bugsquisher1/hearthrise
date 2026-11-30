@@ -141,9 +141,7 @@ export function readHunt(cs, peers) {
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
-    dye: heroDye(cs),
-    /* ...and its weapon glow, the `weapon_glow` section's (hero-look.js) */
-    glow: heroGlow(cs),
+    dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
@@ -207,13 +205,7 @@ export function createHuntScene(o) {
     const who = m ? read.people.get(m.seat) : null;
     return who ? who.dye : null;
   };
-  /* A hero's weapon glow: the viewed hero's own section, everyone else's seat (the server's party_people), as the colors. */
-  const glowOf = (u) => {
-    if (u === read.viewed) return read.glow;
-    const m = read.heroes.get(u);
-    const who = m ? read.people.get(m.seat) : null;
-    return who ? who.glow : null;
-  };
+  const glowOf = (u) => { const m = read.heroes.get(u), who = m ? read.people.get(m.seat) : null; return u === read.viewed ? read.glow : who ? who.glow : null; };   // a weapon glow, as the colors
   const unnamed = new Set();
   /* How long a one-shot effect plays (its frames at its fps); a loop shows for its row's lifeMs. */
   function lifeOf(id, lifeMs) {
@@ -423,8 +415,7 @@ export function createHuntScene(o) {
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
-    /* its weapon glow (a hero's shown tier, the server's), never on a corpse */
-    if (!under) out.glow = glowOf(u);
+    if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse
     /* in the Burning Tower a monster stands in the fire's pour, its landing's Keeper burning (towerLookOf) */
     if (read.tower && !hero) out.pour = kindOf(u) && kindOf(u) === read.tower.keeper ? 'keeper' : 'char';
     if (shot && shot.recoil) out.recoil = shot.recoil;

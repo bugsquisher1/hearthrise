@@ -22,7 +22,7 @@
 //
 // THE PINS A RENAME MOVES (2026-11-29). A staged file pins the bodies it writes by md5: its §0 pre
 // and post images, an earlier file's "a retry finds X's image" list, a §4 "landed on its post pin".
-// A body that spells its file's name ("-- PARTY-RULE (1089-party-rule.sql): ...") has a new image
+// A body that spells its file's name ("-- PARTY-RULE (<its own file>.sql): ...") has a new image
 // once the name changes, so the plain rewrite left every pin of it stale and the staged tail's
 // second apply refused them: 1089-party-rule -> 1093 broke 1025, 1059 and 1093 (schema-drift red on
 // set/v0.2.144). MEASURED that day on the replayed chain end: 63 of the 125 sequence-named files are

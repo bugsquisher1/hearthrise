@@ -242,6 +242,12 @@
         "gzipBytes": 138217,
         "on": "2026-11-30",
         "why": "a29-trade: Weighhouse Trade tab (offers.js, offer-intents.js)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138223,
+        "on": "2026-11-30",
+        "why": "offer-alert: offer-watch line and the shared offer view"
       }
     ],
     "town": [
@@ -916,6 +922,12 @@
         "gzipBytes": 866677,
         "on": "2026-11-30",
         "why": "lane/b-bag-cap (audit B-05): a full bag ends the hunt. The engine's bag rule (src/core/member.js THE BAG'S ROOM, action-rules.js bag_full, hunt-sessions.js END_ORDER and its end-card label) ships in the core the live view loads"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 867398,
+        "on": "2026-11-30",
+        "why": "offer-alert: offer-watch line and the shared offer view"
       }
     ]
   }

@@ -71,14 +71,13 @@ export function patchGlow(box, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="glow-do"></button></li>'),
     patch: (li, l) => {
       text(li.querySelector('b'), l.name);
-      text(li.querySelector('small'), l.state === 'next' ? gold(w.next.price) : l.state === 'shown' || l.state === 'owned' ? (l.id ? t('glow.owned') : '') : '');
+      text(li.querySelector('small'), l.state === 'next' ? gold(w.next.price) : l.state === 'shown' ? t('glow.worn') : l.state === 'owned' && l.id ? t('glow.owned') : '');
       const btn = li.querySelector('[data-hs-act="glow-do"]');
       attr(btn, 'data-tier', l.id || '');
       text(btn, l.state === 'next' || l.state === 'later' ? t('controls.buy') : t('controls.equip'));
-      cls(btn, 'is-on', l.state === 'next');
+      cls(btn, 'is-on', l.state === 'next' || l.state === 'owned');
       prop(btn, 'disabled', l.state === 'later' || l.state === 'shown' || (l.state === 'next' ? !v.canBuy : !v.canPick));
       attr(btn, 'aria-pressed', String(l.state === 'shown'));
-      cls(li, 'is-held', l.state === 'shown');
       cls(li, 'is-next', l.state === 'next');
       cls(li, 'is-locked', l.state === 'later');
     },

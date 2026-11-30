@@ -8,6 +8,7 @@ export const GLOW_TEXT = Object.freeze({
   lead: 'Cosmetic only · Shows on any weapon',
   none: 'None',
   owned: 'Owned',
+  worn: 'Equipped',
   next: 'Next · {name} · {price}',
   all: 'Every gold glow owned',
   short: 'Need {price} · You have {purse}',

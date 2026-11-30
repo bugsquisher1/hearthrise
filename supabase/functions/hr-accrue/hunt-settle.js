@@ -133,7 +133,7 @@ function frozenAt(inst, members) {
   /* the kinds, read once and only for a frozen row (a lone viewer's start point parses no world for them) */
   let kinds = null;
   /* the catalogue as the instance's fight reads it (combat-sim.js fightItems: on the Danger scale every piece sized at the ground's base) */
-  const items = fightItems(ITEMS, ground, members);
+  const items = fightItems(ITEMS, (huntGroundOf(String(inst.hunt)) || {}).ground, members);
   return { world, tower, row: (m) => frozenOf(memberSide(m, { items }), kinds || (kinds = kindsOf(inst, world, tower)), atMs, rows) };
 }
 export function huntLive(inst, members, user, slot) {

@@ -30,6 +30,10 @@ export const OFFER_CARD = 'time_offer';
 /* The press in flight and what the last answer said, per character (display scratch: the offer itself is the server's). */
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+/* A NEW CARD TAKES NO PRESS AT ONCE (HANDOFFS 2026-11-30 sw4): the works card replaces the block card in the same place when the answer
+   lands, so a fast double press on "Up to 1 a day" would answer the works card with its second click. For SWAP_GUARD_MS after an answer
+   lands, a press on a card of ANOTHER kind is dropped (nothing sent). Display timing only: the answer is the server's. */
+const SWAP_GUARD_MS = 700;
 
 /** The offer the card answers, or null: the server's hunting offer while the envelope carries it. */
 export function offerShown(cs) {
@@ -79,7 +83,10 @@ function repaintCards(doc, cs) {
 export function answerOffer(ctx, n, doc = null) {
   const cs = ctx.character, o = offerShown(cs);
   if (!o || !(n === 0 || o.choices.includes(n))) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return runIntent(scratchOf(cs), () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, n, o.kind), t('coach.offer_saving'), () => '', cs);
+  const sc = scratchOf(cs);
+  if (sc.answered && sc.answered.kind !== o.kind && Date.now() - sc.answered.at < SWAP_GUARD_MS) return Promise.resolve({ ok: false, error: 'busy' });
+  return runIntent(sc, () => repaintCards(doc, cs), () => answerTimeOffer(ctx.account, cs, n, o.kind), t('coach.offer_saving'), () => '', cs)
+    .then((r) => { if (r && r.ok) sc.answered = { kind: o.kind, at: Date.now() }; return r; });
 }
 
 /** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. */

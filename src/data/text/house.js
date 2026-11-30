@@ -100,4 +100,9 @@ export const HOUSE_TEXT = Object.freeze({
   works_all: 'Every work built',
   works_day_cap: 'Daily limit: {n} works · Resets 00:00 UTC',
   works_short: 'Costs {price} · You have {purse}',
+  /* the works rule's switch (1103-works-rule-switch.sql): the server's rule, shown once the works card was answered */
+  works_rule: 'Save for the next work',
+  works_rule_on: 'On',
+  works_rule_off: 'Off',
+  works_rule_saving: 'Saving…',
 });

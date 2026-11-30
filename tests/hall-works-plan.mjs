@@ -23,6 +23,11 @@
 //               a stale block-rule press (its own kind) is offer_answered and leaves the works card; a card no server offers is bad_kind
 //   WP-CLIENT   THE CARD PLAYED: the works card pressed through the client answers the works card (not the block card it replaced), the
 //               server holds the rule, the card is gone after the envelope and after a reload
+//   WP-SWITCH   THE RULE HAS A SWITCH (1103-works-rule-switch.sql): after "Save" the House's section reads the server's rule (on); its
+//               switch pressed through the client turns the row off (one works_rule:off journal row), the section reads off from the
+//               answer's envelope and after a reload, the sweep then buys nothing; pressed again it is on
+//   WP-DOUBLE   A FAST DOUBLE PRESS ON THE BLOCK CARD: the second click, landing on the works card that replaced it, sends nothing and
+//               the works card stands (src/shell/time-offer-card.js SWAP_GUARD_MS)
 //   WP-OFF      THE RULE OFF NEVER BUYS: Not now, and an account that never answered, each with a whole hall and a vast purse: the sweep
 //               visits neither and buys nothing, run after run; one attempt is no_rule; the press still buys by hand
 //   WP-ON       THE RULE ON BUYS WHILE THE RESERVE HOLDS: one gold under price + reserve and nothing is visited or bought; exactly price +
@@ -211,6 +216,57 @@ const ARMS = {
     return p;
   }),
 
+  'WP-SWITCH': async (db, base) => inTx(db, async () => {
+    const p = [];
+    const A = U(21);
+    await account(db, A);
+    await saved(db, A);
+    const body = await imp(base, 'src/shell/windows/house-works-body.js');
+    const { hallWorksOf } = await imp(base, 'src/session/hall-works-sections.js');
+    let c = await client(base, db, A, 1);
+    const at0 = hallWorksOf(c.cs);
+    if (!at0 || at0.rule !== true) { p.push('WP-SWITCH after Save the section reads the rule ' + js(at0 && at0.rule)); return p; }
+    const flip = async () => {
+      const before = hallWorksOf(c.cs).rule;
+      if (!body.actWorks(c.ctx, 'works-rule', () => {})) return 'not the section\'s';
+      for (let i = 0; i < 400 && hallWorksOf(c.cs).rule === before; i++) await new Promise((r) => setTimeout(r, 5));
+      return hallWorksOf(c.cs).rule;
+    };
+    const off = await flip();
+    const row = await q(db, "select up_to from public.account_time_offers where user_id = $1 and kind = 'works'", [A]);
+    const led = await one(db, "select count(*)::int from public.player_ledger where user_id = $1 and intent = 'works_rule:off' and gold = 0", [A]);
+    if (off !== false || js(row) !== js([{ up_to: 0 }]) || led !== 1) p.push('WP-SWITCH off answered ' + js(off) + ', the rule row ' + js(row) + ', journal ' + led);
+    c = await client(base, db, A, 2);
+    if (!hallWorksOf(c.cs) || hallWorksOf(c.cs).rule !== false) p.push('WP-SWITCH a reload reads the rule ' + js(hallWorksOf(c.cs) && hallWorksOf(c.cs).rule));
+    const v = await sweep(db, A);
+    if (!v || v.bought !== 0 || (await works(db, A)).length) p.push('WP-SWITCH the sweep over a rule switched off answered ' + js(v));
+    const on = await flip();
+    if (on !== true || js(await q(db, "select up_to from public.account_time_offers where user_id = $1 and kind = 'works'", [A])) !== js([{ up_to: 1 }])) {
+      p.push('WP-SWITCH on again answered ' + js(on)); }
+    return p;
+  }),
+
+  'WP-DOUBLE': async (db, base) => inTx(db, async () => {
+    const p = [];
+    const A = U(22), s = await standing(db);
+    await account(db, A);
+    const cardMod = await imp(base, 'src/shell/time-offer-card.js');
+    const c = await client(base, db, A, 1);
+    const first = cardMod.offerShown(c.cs);
+    if (!first || first.kind !== s.offer_kind) { p.push('WP-DOUBLE the block card is not shown first: ' + js(first)); return p; }
+    const r1 = await cardMod.answerOffer(c.ctx, s.offer_choices[0]);
+    const now = cardMod.offerShown(c.cs);
+    if (!r1 || r1.ok !== true || !now || now.kind !== 'works') { p.push('WP-DOUBLE the block answer ' + js(r1 && (r1.error || r1.ok)) + ' left ' + js(now)); return p; }
+    /* the second click of the double press, on the same spot: the works card's first button */
+    await cardMod.answerOffer(c.ctx, 1);
+    await settle(cardMod, c.cs);
+    const sent = c.calls.filter((x) => x.name === 'hr_time_offer_answer');
+    const row = await q(db, "select up_to from public.account_time_offers where user_id = $1 and kind = 'works'", [A]);
+    if (sent.length !== 1 || row.length || !cardMod.offerShown(c.cs)) {
+      p.push('WP-DOUBLE the double press sent ' + sent.length + ' answers, the works rule reads ' + js(row) + ', the card ' + js(cardMod.offerShown(c.cs))); }
+    return p;
+  }),
+
   'WP-OFF': async (db) => inTx(db, async () => {
     const p = [];
     const B = U(3), C = U(4);
@@ -394,6 +450,11 @@ const MUTANTS = [
   /* the client half: the card names its kind */
   { name: 'the card does not name its kind', over: () => swap('src/shell/time-offer-card.js', '() => answerTimeOffer(ctx.account, cs, n, o.kind)', '() => answerTimeOffer(ctx.account, cs, n)'), want: /^WP-CLIENT / },
   { name: 'the intent drops the kind', over: () => swap('src/session/time-intents.js', ', p_kind: kind })));', ' })));'), want: /^WP-CLIENT / },
+  /* the House's switch and the card-swap guard (lane/works-plan-off) */
+  { name: 'the switch reads a client flag, not the server rule', arms: ['WP-SWITCH'],
+    over: () => swap('src/session/hall-works-sections.js', "rule: typeof w.rule === 'boolean' ? w.rule : null,", 'rule: true,'), want: /^WP-SWITCH / },
+  { name: 'a new card takes the double press', arms: ['WP-DOUBLE'],
+    over: () => swap('src/shell/time-offer-card.js', 'Date.now() - sc.answered.at < SWAP_GUARD_MS', 'false'), want: /^WP-DOUBLE / },
 ];
 
 async function main() {
@@ -410,7 +471,7 @@ async function main() {
           if (!CONTROL) await b.db.exec(body.replace(m.find, () => m.repl));
           got = await run(b.db);
         } else {
-          got = await planted(CONTROL ? {} : m.over(), (base) => run(b.db, base, ['WP-CLIENT']));
+          got = await planted(CONTROL ? {} : m.over(), (base) => run(b.db, base, m.arms || ['WP-CLIENT']));
         }
       } catch (e) { console.log('  HARNESS ' + m.name + ': ' + String(e && e.message).slice(0, 200)); process.exitCode = 2; return; }
       const hit = got.find((x) => m.want.test(x));
@@ -426,7 +487,7 @@ async function main() {
   try { problems = await run(db); } catch (e) { console.log('HARNESS ' + String(e && e.message).slice(0, 300)); process.exitCode = 2; return; }
   for (const x of problems) console.log('FAIL  ' + x);
   console.log(problems.length ? 'hall-works-plan: ' + problems.length + ' FAILED'
-    : `hall-works-plan: green (${Object.keys(ARMS).length} arms: one card at a time, the card played, the rule off never buys, the rule on buys while the reserve holds, the top hero's reserve, a raced key, the wall, the surface)`);
+    : `hall-works-plan: green (${Object.keys(ARMS).length} arms: one card at a time, the card played, the switch, a double press, the rule off never buys, the rule on buys while the reserve holds, the top hero's reserve, a raced key, the wall, the surface)`);
   process.exitCode = problems.length ? 1 : 0;
 }
 

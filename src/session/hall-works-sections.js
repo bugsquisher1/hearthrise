@@ -4,7 +4,8 @@
 // PURE. Reads the `hall_works` section (1099-hall-work-buy.sql hr_hall_works_view, the same on every hero of the account) and answers
 // in the shape the House draws, or null when the server sent none (the House then shows no works and offers nothing):
 //   { owned, count, open, missing, level, perDay, boughtToday, available, why,
-//     next: { work, price } | null, last: { work, atMs } | null }
+//     next: { work, price } | null, last: { work, atMs } | null, rule: true | false | null }
+// `rule` is the account's standing works rule (1103-works-rule-switch.sql): on, off, or null (never answered: no switch).
 // Every number is the server's: the price is its quote at the company's top hero's Level, the gate (`open`, `available`, `why`) its own.
 // Nothing is filled in; a malformed field reads as unknown, which turns the Buy off.
 // ════════════════════════════════════════════════════════════════════════
@@ -33,5 +34,6 @@ export function hallWorksOf(cs) {
     owned, count: total, open: w.open === true, missing: count(w.missing), level: count(w.level),
     perDay: count(w.per_day), boughtToday: count(w.bought_today),
     available: w.available === true && !!next, why: WHY.includes(w.why) ? w.why : null, next, last,
+    rule: typeof w.rule === 'boolean' ? w.rule : null,
   };
 }

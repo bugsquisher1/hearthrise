@@ -46,8 +46,7 @@ import { createViewSheets } from './view-sheets.js';
 import { createGridArt, sandboxExtras, presenceFor } from './sandbox-scene.js';
 import { folkExtras } from './town-folk.js';
 import { createCanvasBackend } from './render/canvas-backend.js';
-import { createWeaponGlow } from './weapon-glow.js';
-import { devGlowTier } from '../data/world/weapon-glow-art.js';
+import { createGlowDoor, devGlowOf } from './weapon-glow-door.js';
 import { huntOfMap, DRAWN_MAPS } from './hunt-maps.js';
 import { OPEN_HUNT, unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
@@ -58,7 +57,7 @@ import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
-import { heroSprite, heroDye } from '../session/hero-look.js';
+import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf } from '../session/home-sections.js';
@@ -172,8 +171,10 @@ export async function bootWorld(panel, opts) {
   /* HEROES IN THEIR COLORS: the masks load on the first dyed hero in view, and at most 24 looks stay in memory (hero-dye.js) */
   const dyes = heroDyeOf({ doc, version: BUILD.cache });
   const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }),
-    /* GL-1 SAMPLE: the weapon glow on the hero you play, only with ?glow=ember|steel on a local host (no player sees it until GL-2 and GL-3) */
-    glow: (() => { const tier = devGlowTier(win.location.search, win.location.hostname); return tier ? Object.assign(createWeaponGlow({ doc, version: BUILD.cache }), { tier }) : null; })() });
+    /* WEAPON GLOWS (GL-3): drawn for every hero whose shown tier the server sent; the glow's code loads on the first one in view */
+    glow: createGlowDoor({ doc, version: BUILD.cache }) });
+  /* the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none */
+  const devGlow = devGlowOf(win.location.search, win.location.hostname);
   tokensChanged = () => backend.invalidate();
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });
   const artOf = (id) => gridArt.art(ROWS.get(id).grid);
@@ -323,7 +324,7 @@ export async function bootWorld(panel, opts) {
       const me = held && typeof town.me === 'function' ? town.me() : null;
       if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;
       const mapSprites = (artOf(map.id) || { tables }).tables.sprites;
-      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character) },
+      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow },
         /* the townsfolk at their work (town-folk.js, display only), then the sandbox's signs */
         folkExtras(map, mapSprites), sandboxExtras(map, mapSprites)));
       if (keys.size) walk.drive(keyVector(), now);   // keys still held across a scene change keep walking

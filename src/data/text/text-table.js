@@ -20,6 +20,7 @@ import { CRIERS_TEXT } from './criers.js';
 import { DEATH_TEXT } from './death.js';
 import { EVENTS_TEXT } from './events.js';
 import { FACTIONS_TEXT } from './factions.js';
+import { GLOW_TEXT } from './glow.js';
 import { FARM_TEXT } from './farm.js';
 import { FIGHT_TEXT } from './fight.js';
 import { HEROES_TEXT } from './heroes.js';
@@ -59,6 +60,7 @@ export const TEXT = Object.freeze({
   death: DEATH_TEXT,
   events: EVENTS_TEXT,
   factions: FACTIONS_TEXT,
+  glow: GLOW_TEXT,
   farm: FARM_TEXT,
   fight: FIGHT_TEXT,
   heroes: HEROES_TEXT,

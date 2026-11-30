@@ -10,7 +10,10 @@
 // ════════════════════════════════════════════════════════════════════════
 import { PALETTE_RGB } from '../data/world/palette.js';
 import { weaponSetOf } from '../data/world/atlas-sets.js';
-import { weaponPixels, glowRings } from '../data/world/weapon-glow-art.js';
+import { weaponPixels, glowRings, GLOW_PULSE_MS } from '../data/world/weapon-glow-art.js';
+
+/** One pulse phase, ms (the door reads it once the glow has loaded: ./weapon-glow-door.js). */
+export { GLOW_PULSE_MS };
 import { loadAtlasSet } from './atlas.js';
 
 /** @param {{doc: Document, version?: string, load?: (o: object, set: string) => Promise<{manifest: object, image: CanvasImageSource}>}} o */

@@ -14,12 +14,18 @@ import { outfitSprite } from '../data/hunt-outfits.js';
 import { partyOf } from './hunt-sections.js';
 import { roleOf } from './item-sections.js';
 import { outfitOf } from './character-sections.js';
-import { dyeKeyOf } from '../data/outfits.js';
+import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
 
 /** This character's four colors as the look's key (the `outfit` section, the server's), or null: drawn as the art is. */
 export function heroDye(cs) {
   const o = cs ? outfitOf(cs) : null;
   return o ? dyeKeyOf(o.base) : null;
+}
+
+/** The weapon glow this hero shows (the `weapon_glow` section's `shown`, the server's), or null: none. */
+export function heroGlow(cs) {
+  const w = cs && typeof cs.read === 'function' ? cs.read('weapon_glow') : null;
+  return w && typeof w === 'object' ? glowKeyOf(w.shown) : null;
 }
 
 /** The sprite id of this character's hero: the hunt's outfit sprite, failing safe to the knight's. */

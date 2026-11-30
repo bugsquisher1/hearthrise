@@ -8,7 +8,8 @@
 import fs from 'node:fs';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { PALETTE_RGB } from '../src/data/world/palette.js';
-import { weaponPixels, glowRings, devGlowTier } from '../src/data/world/weapon-glow-art.js';
+import { weaponPixels, glowRings } from '../src/data/world/weapon-glow-art.js';
+import { devGlowOf } from '../src/world/weapon-glow-door.js';
 import { WEAPON_GLOW } from '../src/data/hall-works.js';
 import { WEAPON_KEY } from '../src/data/outfits.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
@@ -97,7 +98,7 @@ for (const anim of ['idle', 'walk', 'hit']) for (const i of frames('outfit_knigh
   const inner = [...r].filter((v) => v === 1).length;
   if (inner !== 18) bad.push('a 8 px blade should get an 18 px ring, got ' + inner);
 }
-if (devGlowTier('?glow=ember', 'hearthrise.example') !== null) bad.push('the dev flag works off a local host');
-if (devGlowTier('?glow=ember', '127.0.0.1') !== 'ember' || devGlowTier('?glow=gold', 'localhost') !== null) bad.push('the dev flag reads wrong');
+if (devGlowOf('?glow=ember', 'hearthrise.example') !== null) bad.push('the dev flag works off a local host');
+if (devGlowOf('?glow=ember', '127.0.0.1') !== 'ember' || devGlowOf('?glow=Ember!', 'localhost') !== null) bad.push('the dev flag reads wrong');
 if (bad.length) { console.error('weapon-glow RED\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('weapon-glow green: ' + (Object.keys(OUTFITS).length - Object.keys(NO_WEAPON).length) + ' weapon keys read, ' + Object.keys(NO_WEAPON).length + ' unarmed outfits, 2 gold tiers on the palette');

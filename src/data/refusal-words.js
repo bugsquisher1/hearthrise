@@ -66,6 +66,21 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_gold: 'Not enough gold',
     catalogue_missing: 'Not for sale yet',
   }),
+  /* A hero's weapon glow (1101-weapon-glow.sql hr_weapon_glow_buy / hr_weapon_glow_pick, src/session/weapon-glow-intents.js). */
+  weapon_glow_buy: Object.freeze({
+    bad_tier: 'Not a glow',
+    unknown_tier: 'Not a glow',
+    glow_owned: 'Glow already owned',
+    glow_out_of_order: 'Glows are bought in order',
+    bad_quote: 'Price unknown, try again',
+    quote_changed: 'Price changed, check it again',
+    insufficient_gold: 'Not enough gold',
+    catalogue_missing: 'Not for sale yet',
+  }),
+  weapon_glow_pick: Object.freeze({
+    bad_tier: 'Not a glow',
+    glow_not_owned: 'Glow not owned',
+  }),
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite' }),
   party_join: Object.freeze({ hunt_open: 'Leave your hunt to join' }),

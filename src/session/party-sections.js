@@ -40,7 +40,7 @@ import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
 import { t } from '../data/player-text.js';
 import { heroVitalsOf } from './character-sections.js';
-import { dyeKeyOf } from '../data/outfits.js';
+import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -113,7 +113,9 @@ export function partyPeopleOf(cs) {
   for (const p of v.slice(0, 8)) {
     if (!isObj(p) || seatNo(p.seat) === null || typeof p.user !== 'string' || !UUID.test(p.user)) continue;
     /* dye: the hero's four colors as the look's key (2027-03-05-hero-colors.sql), or null: drawn as the art is */
-    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });
+    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors),
+      /* glow: the weapon glow tier the hero shows (1102 hr_social_party_view), or null */
+      glow: glowKeyOf(p.glow) });
   }
   return out;
 }

@@ -46,7 +46,7 @@
 // the World walks the hero there from where it is (me(), display only).
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_PRESENCE, TOWN_DIRS } from '../data/town-presence.js';
-import { dyeKeyOf } from '../data/outfits.js';
+import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAP_ID = /^[a-z0-9_]{1,40}$/;
@@ -75,6 +75,8 @@ export function walkerOf(w) {
     colors: colorsOf(w.colors),
     /* the same four as the look's key: dye indices only (src/world/hero-dye.js draws them from the token sheet), null when none */
     dye: dyeKeyOf(w.colors),
+    /* the weapon glow tier its hero shows (hr_town_look `glow`), or null: none */
+    glow: glowKeyOf(w.glow),
     /* the outfit its character chose (player_outfits via hr_town_view), or null: the role's then */
     outfit: w.outfit && typeof w.outfit === 'object' && typeof w.outfit.id === 'string' && OUTFIT.test(w.outfit.id) ? w.outfit.id : null,
     x: w.x, y: w.y, gx: w.gx, gy: w.gy, dir: w.dir,

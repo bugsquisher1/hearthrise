@@ -18,6 +18,8 @@ export const AWAY_TEXT = Object.freeze({
   /* THE RETURN WITH STAMINA SHORT (audit 2026-11-19 L4: 1 h 9 min of 12 h and one press, Hunt again): the away card's line and its presses,
      each opening that loop's window. */
   rest_head: 'No stamina needed',
+  /* THE HALL'S WORKS (12-targets 9.5): the work the plan built while the player was away, {work} its name (src/data/hall-works.js) */
+  built_work: 'Built the {work}',
   free_go_yard: 'Training Yard',
   free_go_work: 'Jobs',
   free_go_farm: 'Farm',

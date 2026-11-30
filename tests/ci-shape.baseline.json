@@ -609,6 +609,7 @@
     "node tools/mutant-gate.mjs node tools/gen-hall-works.mjs --selftest": "db-replay-16",
     "node tests/hall-work-buy.mjs": "db-replay-16",
     "node tools/mutant-gate.mjs node tests/hall-work-buy.mjs --mutate": "db-replay-16",
+    "node tests/hall-works-window.mjs": "db-replay-16",
     "node tools/gen-weapon-glow.mjs --check": "db-replay-16",
     "node tools/mutant-gate.mjs node tools/gen-weapon-glow.mjs --selftest": "db-replay-16",
     "node tests/weapon-glow-buy.mjs": "db-replay-16",

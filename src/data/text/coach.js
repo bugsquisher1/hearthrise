@@ -145,4 +145,10 @@ export const COACH_TEXT = Object.freeze({
   offer_up_to: 'Up to {n} a day',
   offer_not_now: 'Not now',
   offer_saving: 'Saving…',
+  /* THE WORKS RULE'S ONE OFFER (the same card, 12-targets 9.5): once the hall is whole and the purse holds 3 days of pay. {price} the next
+     work's price (the server's hall_works quote) */
+  offer_works_title: 'Hall works',
+  offer_works: 'Your purse is filling up. Gold can build the next work on your hall.',
+  offer_works_price: 'Next work · {price} · Keeps a reserve',
+  offer_works_save: 'Save for the next work',
 });

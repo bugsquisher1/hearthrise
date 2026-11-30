@@ -41,6 +41,7 @@ import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, standingWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
+import { workName, loadWorksBody, lastWork } from './house-works.js';
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
@@ -53,6 +54,14 @@ function flameLine(h) {
 }
 
 /* The away lines the centre holds now, oldest hero slot first. */
+/* THE HALL'S WORKS (12-targets 9.5): the work the server says was last built, when it was built after the line's stamp (both the server's
+   clock), else null. Two server answers; the name is the data's (./house-works.js loads it), so "Built the Gate Arch" waits for it to load. */
+export function builtWhileAway(cs, a) {
+  const l = cs ? lastWork(cs) : null;
+  return l && Number.isFinite(a.at) && l.atMs > a.at ? l.work : null;
+}
+const builtLine = (n) => { const name = n === null ? null : workName(n); return name ? t('away.built_work', { work: name }) : ''; };
+
 const linesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
 const heroOf = (ctx, a) => ctx.peers().find((p) => p.slot === a.slot) || null;
 /* A hunt the server can start again with its own settings: never a boss room (its one door is a paid press), a training session (its
@@ -129,6 +138,7 @@ export function awayBlockOf(cs, a) {
     pieces: told && cs && a.session ? piecesFoundIn(cs, a.session) : [],
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
     flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',
+    built: builtLine(builtWhileAway(cs, a)),
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
     summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };
@@ -158,7 +168,7 @@ function heroRow(ctx) {
     + resultHtml()
     + '<p class="haway-best"><span class="hsum-ico"></span><span class="haway-best-name"><small>' + t('away.card_best') + '</small><b></b></span></p>'
     + '<ul class="haway-pieces"></ul>'
-    + '<p class="haway-why"></p><p class="haway-flame"></p><p class="haway-cause"></p><div class="haway-ledger"></div><p class="haway-when"></p>'
+    + '<p class="haway-why"></p><p class="haway-flame"></p><p class="haway-flame haway-built"></p><p class="haway-cause"></p><div class="haway-ledger"></div><p class="haway-when"></p>'
     + '<div class="haway-acts"><button type="button" class="hh-tool" data-hs-act="away-go"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-bless" hidden></button><span class="haway-stamina"></span></div>'
     /* stamina short: the loops that use none, each a press (awayBlockOf `rest`) */
@@ -204,6 +214,8 @@ renderAway.patch = function patchAway(body, ctx) {
       });
       text(li.querySelector('.haway-why'), b.why);
       text(li.querySelector('.haway-flame'), b.flame);
+      text(li.querySelector('.haway-built'), b.built);
+      if (!b.built && builtWhileAway(heroOf(ctx, a), a) !== null) loadWorksBody(() => { if (body.isConnected !== false) renderAway.patch(body, ctx); });
       text(li.querySelector('.haway-cause'), b.cause);
       rows(li.querySelector('.haway-ledger'), b.ledger.map((l, i) => ({ i, l })), { key: (x) => String(x.i), build: () => element(ctx.doc, '<p class="haway-cause"></p>'), patch: (el, x) => text(el, x.l) });
       text(li.querySelector('.haway-when'), b.when);

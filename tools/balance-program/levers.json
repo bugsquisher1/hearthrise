@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f606024049a60aad",
+ "authored": "e4f580cecdc767a1",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 719,
-  "typed": 16604,
+  "bindings": 720,
+  "typed": 16605,
   "files": 254,
   "lever": 300,
-  "notLever": 419,
+  "notLever": 420,
   "unclaimed": 0
  },
  "problems": [],
@@ -2099,9 +2099,10 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
      "tests/level-costs.mjs",
+     "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6269,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6655,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7011,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 49,
+    "mentionCount": 51,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7099,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 50,
+    "mentionCount": 52,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7341,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7420,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7496,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7565,7 +7566,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7709,10 +7710,11 @@
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/no-kills.mjs",
      "tests/plan-share.mjs",
      "tests/settle-properties.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7978,7 +7980,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8094,7 +8096,7 @@
     {
      "file": "src/data/danger.js",
      "line": 277,
-     "text": "catacomb_flooded_wing: ground({ refStep: 480, floorStep: 440, topStep: 500, refKillsHead: 140, refHeld: 475, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
+     "text": "catacomb_flooded_wing: ground({ refStep: 500, floorStep: 385, topStep: 550, refKillsHead: 125, refHeld: 505, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -8147,7 +8149,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8228,7 +8230,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9797,7 +9799,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9867,7 +9869,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9981,7 +9983,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10100,7 +10102,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 110,
+    "mentionCount": 111,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10455,7 +10457,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 63,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11827,7 +11829,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11902,7 +11904,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11978,7 +11980,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 32,
+    "mentionCount": 33,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13952,7 +13954,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 61,
+    "mentionCount": 63,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14655,7 +14657,7 @@
     {
      "file": "src/data/store-kit.js",
      "line": 64,
-     "text": "refRestore: 16950,",
+     "text": "refRestore: 28000,",
      "binding": "STORE_KIT"
     },
     {
@@ -14724,7 +14726,7 @@
      "src/data/store-kit.js: townWageShare: 0.25,",
      "src/data/store-kit.js: storeCeiling: 1.5,",
      "src/data/store-kit.js: lineShare: Object.freeze({ meal: 0.35, charge: 0.35 }),",
-     "src/data/store-kit.js: refRestore: 16950,",
+     "src/data/store-kit.js: refRestore: 28000,",
      "src/data/store-kit.js: refCharges: 1500,"
     ],
     "existingPatches": []
@@ -15444,9 +15446,10 @@
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
      "tests/level-costs.mjs",
+     "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16263,10 +16266,11 @@
     "asserts": [],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/tally-first-task-fits.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17008,6 +17012,10 @@
   {
    "at": "src/data/hunt-sessions.js#NO_FIGHT_END_MIN",
    "why": "a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix's TOOL RED"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#NO_KILL_END_MIN",
+   "why": "a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)"
   },
   {
    "at": "src/data/hunt-sessions.js#VALUE_HEADROOM",

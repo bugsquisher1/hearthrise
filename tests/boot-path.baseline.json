@@ -218,6 +218,12 @@
         "gzipBytes": 138092,
         "on": "2026-11-29",
         "why": "merge of lane/a29-econ: Party panel's depth-bonus line replaces the class line; sign-in under 0.1 KB"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138094,
+        "on": "2026-11-29",
+        "why": "a29-grounds: catacomb-wings route row"
       }
     ],
     "town": [
@@ -838,6 +844,12 @@
         "gzipBytes": 859758,
         "on": "2026-11-29",
         "why": "a29-sinks: yard and weighhouse price rows in town data"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 859764,
+        "on": "2026-11-29",
+        "why": "a29-grounds: catacomb-wings route row"
       }
     ]
   }

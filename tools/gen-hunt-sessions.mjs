@@ -10,7 +10,8 @@
 //   hr_hunt_basic_supplies src/data/supply-basics.js BASIC_SUPPLIES — the store's
 //                          supplies paid per use: kind, crafted partner, heals |
 //                          mana, gold price (the player's bar slot picks the row;
-//                          no row serves a hunt tier — Tyler 2026-10-19)
+//                          no row serves a hunt tier — Tyler 2026-10-19), and the
+//                          uses one buy gives (supply-basics.js sheafOf: `sheaf`)
 //   hr_hunt_travel         src/data/hunts.js HUNTS + trainingHunt() of every
 //                          non-boss, non-champion monster (travelS)
 //   hr_hunt_target_modes   rule-subjects.js TARGET_MODES

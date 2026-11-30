@@ -86,7 +86,9 @@ const WATCH = `(() => {
   console.warn = (...a) => { window.__warns.push(String(a[0])); warn(...a); };
 })();`;
 
-const ROSTER = '.char-level';
+/* SIGNED IN (R-24, 2026-11-29): a held session on an account with ONE hero (Lockfoot, hero_slots [0]) lands in play, no press:
+   its world pane and its tab in the strip; the characters list on this account is a regression (AL-1 checks it is absent). */
+const ROSTER = '#panel-world[data-slot="0"]';
 const asksOf = (page) => page.evaluate((n) => window.__asks.filter((x) => x === n).length, LOCK);
 const stealWarnings = (page) => page.evaluate(() => window.__warns.filter((w) => /was not released/.test(w)));
 
@@ -125,7 +127,8 @@ async function checks(overrides) {
       await holdFor(holderPage);
       const page = await ctx.newPage();
       await page.goto(base + '/play.html', { waitUntil: 'commit' });
-      if (!(await roster(page))) fails.push('AL-1 no roster behind the held lock');
+      if (!(await roster(page))) fails.push('AL-1 the one hero did not play behind the held lock');
+      else if (await page.$('.char-list')) fails.push('AL-1 a returning one-hero account was shown the characters list (R-24)');
       await sleep(6000);   // past supabase-js's own 5 s timeout: its refresh tick and its start-up have all run by now
       const asks = await asksOf(page);
       if (asks) fails.push('AL-1 a session that lasts asked for the Web Lock ' + asks + ' time(s)');

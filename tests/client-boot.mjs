@@ -84,7 +84,7 @@
 //        screen's panels (top bar, party, analyzer, bottom bar) with zero console
 //        errors; the rules of each panel are tests/hunt-screen.mjs
 //   B-9  ONE HERO FIRST (Tyler RD-Q6 a, 2026-11-22): an account with a hero lists it
-//        and no empty slot (the rest come as recruits at Level 5). The screen names the hero and its
+//        and no empty slot (the rest come as recruits at Level 5); a RETURNING one-hero account (held session, new tab) plays it, no list (R-24). The screen names the hero and its
 //        Level; a hero the server holds unnamed is listed beside it with Name hero, which opens the creation
 //        step (Tyler 2026-10-20: a name and four colours, the hero enters town only
 //        on Confirm; GR-24: a way to fight, none picked for the player): nothing is
@@ -1340,6 +1340,14 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const one = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('.char-row')).map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
         create: document.querySelectorAll('[data-app="create"]').length }));
       if (one.rows.length !== 1 || !/^Tester Level 10 ?Play$/.test(one.rows[0]) || one.create) fails.push('B-9 one hero lists as ' + JSON.stringify(one));
+      /* R-24 (ruled 2026-11-29): a RETURNING player (the held session, a new tab, no tab record) with exactly one hero goes
+         straight into play, no list and no press; the sign-in above (a fresh account's path) still drew the list. */
+      { const back = await ctx.newPage();
+        await stubServer(back, o);
+        await back.goto(base + '/play.html', { waitUntil: 'load' });
+        const in1 = await wait(back, () => document.querySelector('#panel-world[data-slot="0"]'));
+        if (!in1 || await back.$('.char-list')) fails.push('B-9 a returning one-hero account landed on ' + (in1 ? 'the game with the list' : 'the characters list (R-24)'));
+        await back.close(); }
       /* ...and a hero the server holds with no name yet is listed beside it, its press the creation step (hr_load needs_name) */
       o.unnamed = { 1: true };
       await page.reload({ waitUntil: 'load' });

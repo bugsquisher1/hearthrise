@@ -169,6 +169,15 @@ begin
 end $mig$;
 
 
+-- A RETRY AFTER 1091-bag-full-ends-hunt.sql KEEPS 1091's hr_apply (lane/b-bag-cap, as 1075's §3b keeps this file's): 1091 splices
+-- the stack fuse into this file's body, so a body carrying its marker is remembered here and put back by the block after §8, once this
+-- file's own checks ran on its own image. A first apply, and any apply before 1091, remembers nothing and puts nothing back.
+do $keep$
+begin
+  perform set_config('hr.keep_1079', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+    where p.oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and position('BAG-FULL-ENDS-HUNT (1091' in p.prosrc) > 0), ''), false);
+end $keep$;
+
 -- ── §1 THE HEARTH'S BRIDGE: THE ITEM A FUEL RUN BURNS ────────────────────────────────────────────────────────────────────────
 create or replace function public.hr_hearth_fuel_of(p_activity text)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
@@ -3857,6 +3866,16 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'one-town-work-cut: the bench, its tax, its recipes and the old trades are gone; the hearth keeps its run; the farm pays the company; all green';
 end $$;
+
+-- THE RETRY'S PUT-BACK (the block before §1): a body 1091-bag-full-ends-hunt.sql spliced goes back, byte for byte.
+do $keep$
+begin
+  if coalesce(current_setting('hr.keep_1079', true), '') <> '' then
+    execute current_setting('hr.keep_1079');
+    raise notice 'a retry after 1091-bag-full-ends-hunt.sql: its hr_apply is kept';
+  end if;
+  perform set_config('hr.keep_1079', '', false);
+end $keep$;
 
 -- ── §9 THE SWITCH: the job slice is the town work from this instant (09 4.11 row 1). THE LAST STATEMENT ─────────────────────
 -- Lit by the FIRST apply only (§0 records it): a retry leaves the switch as it finds it, on, or off by an operator's hand.

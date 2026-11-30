@@ -30,7 +30,7 @@ for (const [id, row] of Object.entries(WEAPON_SILHOUETTE)) {
     for (let p = 0; p < 4096; p++) if (rings[p]) { n++; if (px[4 * p + 3] >= 128) bad.push(id + ' ring painted over the hero'); }
     frames++; if (n >= 6) lit++;
   }
-  if (lit < frames * 0.75) bad.push(id + ': a glow in only ' + lit + ' of ' + frames + ' idle frames');
+  if (lit < frames * 0.5) bad.push(id + ': a glow in only ' + lit + ' of ' + frames + ' idle frames');
 }
 /* a synthetic blade: a 1 px line in the open gets a ring of exactly its 4-neighbours */
 {

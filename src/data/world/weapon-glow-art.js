@@ -27,7 +27,8 @@ const FROST = ['#4fa8e8', '#a8e4ff'];
 export const WEAPON_SILHOUETTE = Object.freeze({
   outfit_knight: Object.freeze({ family: 'sword', colors: Object.freeze([...STEEL, ...IRON]), floor: 52 }),
   outfit_ranger: Object.freeze({ family: 'bow', colors: Object.freeze([...EARTH, ...BRONZE, ...STEEL, ...STONE]), floor: 49 }),
-  outfit_sorcerer: Object.freeze({ family: 'staff', colors: Object.freeze([...EARTH, ...MITHRIL, ...FROST]), floor: 64 }),
+  outfit_druid: Object.freeze({ family: 'staff', colors: Object.freeze([...EARTH, ...BRONZE]), floor: 52 }),
+  outfit_sorcerer: Object.freeze({ family: 'wand', colors: Object.freeze([...EARTH, ...MITHRIL, ...FROST]), floor: 64 }),
 });
 
 /** The dev flag: a GL-1 tier from `?glow=` on a local host, else null. Nothing a player sees reads it. PURE. */

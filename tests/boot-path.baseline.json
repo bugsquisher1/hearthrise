@@ -230,6 +230,12 @@
         "gzipBytes": 138130,
         "on": "2026-11-30",
         "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138203,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
       }
     ],
     "town": [
@@ -868,6 +874,12 @@
         "gzipBytes": 860833,
         "on": "2026-11-30",
         "why": "b-tally-work: work window counts down from the server settle (workDayLeftAt)"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 861851,
+        "on": "2026-11-30",
+        "why": "a29-polish: tab-bus (second tab re-reads), hero-creation copy rows, tally hunt-time words"
       }
     ]
   }

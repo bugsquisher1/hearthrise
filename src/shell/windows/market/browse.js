@@ -160,11 +160,11 @@ function patchBuy(root, v, page) {
   if (sc.buyAsk && (g || buyStep(sc, page.id, plan) !== 'go')) sc.buyAsk = null;
   const asking = !g && !!sc.buyAsk;
   const press = buy.querySelector('[data-hs-act="mk-buy"]');
-  text(press, g ? 'Try again' : asking ? 'Confirm: ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : plan.qty ? 'Buy ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : t('controls.buy'));
+  text(press, g ? 'Try again' : asking ? t('shop.market_buy_confirm', { count: whole(plan.qty), price: goldWords(plan.total) }) : plan.qty ? 'Buy ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : t('controls.buy'));
   prop(press, 'disabled', v.off || !plan.qty || (short && !g));
   attr(press, 'data-off-why', v.offWhy || (short ? 'Need ' + goldWords(-left) + ' more' : null));
   prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g && !asking);
-  text(buy.querySelector('.hw-mk-after'), asking ? 'Buy ' + whole(plan.qty) + ' ' + itemNameFor(page.id, plan.qty) + ' for ' + goldWords(plan.total) + '?' + (left === null ? '' : ' Left after: ' + goldWords(left))
+  text(buy.querySelector('.hw-mk-after'), asking ? t(left === null ? 'shop.market_buy_ask' : 'shop.market_buy_ask_left', { count: whole(plan.qty), name: itemNameFor(page.id, plan.qty), price: goldWords(plan.total), left: left === null ? '' : goldWords(left) })
     : left === null || !plan.qty ? '' : short ? 'Need ' + whole(plan.total) + ' gold, have ' + whole(purse)
     : 'Left after: ' + goldWords(left) + (plan.qty < n ? '. Only ' + whole(plan.qty) + ' for sale' : ''));
   text(buy.querySelector('.hw-mk-warn'), left === null || short || !plan.qty ? '' : floorWarning(ctx, left));

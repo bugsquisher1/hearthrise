@@ -346,6 +346,10 @@
    "kind": "dead-outcome",
    "key": "partyGroundBlow|hoursPerLevel"
   },
+  "GF-396714fe": {
+   "kind": "call",
+   "key": "C-LEASH>E11"
+  },
   "GF-39ba1ca3": {
    "kind": "undeclared-move",
    "key": "heroAccuracy|netLevelXpPerH"

@@ -19,13 +19,15 @@
 //   node tools/qa/local-world.mjs skip 30 [--port 8787]              skip 30 minutes in a world that is serving
 //   node tools/qa/local-world.mjs wait 480 [--port 8787]             8 hours pass for everyone: hunts, and town too
 //   node tools/qa/local-world.mjs wait 480 --away [--port 8787]      the same, for a player who CLOSED the page: the "While you were away" stamp moves too
-//   node tools/qa/local-world.mjs --selftest                         the production refusal + the skip's mover, planted
+//   node tools/qa/local-world.mjs skip --days 1 [--port 8787]         A DAY SKIP: the server's clock moves a day on, every UTC day key with it (below)
+//   node tools/qa/local-world.mjs --selftest                         the production refusal, the skip's mover and the server clock, planted
 //
 //   import { openWorld } from './tools/qa/local-world.mjs';
-//   const world = await openWorld();                     // { url, db, skip, tick, play, close }; one world per process
+//   const world = await openWorld();                     // { url, db, skip, wait, days, now, tick, play, close }; one world per process
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
+//   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
 //   await p.shot('after');  p.text();  p.errors;  p.offsite;  p.page /* raw Playwright */;  await p.reload();  await world.close();
 //   await world.cron('hr-account-purge');                // run a scheduled job's own command (the pg_cron shim runs nothing by itself)
 //   The closed game: before world.play, await world.db.query("update public.hr_flags set enabled = true where key = 'closed_mode'"): a new account lands on the
@@ -43,13 +45,29 @@
 // real absence does; use it with the page closed, since an open tab renews the stamp and was never away.
 // Only this process's in-memory database moves.
 //
+// A DAY SKIP (world.days(n), `skip --days N`; audit 2026-11-29b H-1) is the other way to pass time: the CLOCK moves and no row does.
+// A skip or a wait leaves now() on today, so it never crosses a UTC day key: every day cap, daily pay and reset (the supply cap,
+// bought hours, Tamsin's day, the Works' day, the ledger's day) reads now(). A day skip moves this process's clock, the one
+// PGlite's now() and the engine's Date.now() both read (THE SERVER'S CLOCK below), a step at a time, and fires the world tick at
+// every step: each settle, journal row and day key lands on the server time it would live, so a day rolls over exactly as it does
+// there. Time passes for everyone (a day skip is a wait: hunts run on and end as their stamina or ground says, heroes rest, jobs
+// finish). Several skip --days in a row keep going forward; a minute skip or wait after one still works as above.
+// A DRIVEN page (world.play) moves its Date with the server's, first, so it stays signed in (no call refused) and reads the server's
+// day. Its performance.now() and its timers run on the wall, so a page left open across a day skip is stale until it RELOADS: a
+// hunt view's clock offset eases in batch by batch (src/hunt-view/timeline.js T3) and its away stamp was never renewed (the next
+// load reads "away" for the skip). Close it for the skip to see the away card as a returning player does, or reload it after.
+// A browser this tool does NOT drive (serve, any Chrome) keeps the wall clock: it plays as a player whose PC clock runs N days
+// behind would. Its next call after the skip is refused once (JWT expired) and renewed (src/net/auth.js renewToken); reload it.
+// `--away` is a minute skip's only: a day skip moves every stamp the server holds with its clock.
+// Ends with world.close(), which puts the process's clock back on the wall.
+//
 // SAFE BY CONSTRUCTION: refuses to start when any environment value names the production project; the client's
 // project URL is rewritten to this server as the file is served; the engine's env is a closed map, never
 // process.env; postgres.js resolves to the shim, so no socket can open; every non-local fetch in this process
 // and every non-local browser request is refused and listed. It never reads ~/.supabase-token.
 //
-// NOT COVERED: a wait never crosses a UTC day key (Tamsin's and the stamina shop's per-day counts keep today's);
-// pushes authorize nobody (any joined
+// NOT COVERED: a minute skip or wait never crosses a UTC day key (use a day skip); the pg_cron jobs other than the tick, the
+// Hearth's and the trade jobs' minute (world.cron runs one by name), in a skip or a day skip alike; pushes authorize nobody (any joined
 // topic hears its frames); bug reports are kept in memory; emails (a new account is confirmed at once); Sentry
 // and PostHog; PostgREST table reads (the client makes none); true concurrency (PGlite is one backend).
 // mutant-anchors: none — --selftest plants its own values; a manual tool, not a CI guard
@@ -62,6 +80,7 @@ import * as nodeModule from 'node:module';   // a namespace: registerHooks (Node
 import { extname, join, normalize, dirname, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createContext, runInContext } from 'node:vm';
 import { readBuild, stampFile, stampKind } from '../lib/version-stamp.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
@@ -182,6 +201,65 @@ export async function moveClocks(tx, ms, how = {}) {
   }
   return open.length;
 }
+
+// ── THE SERVER'S CLOCK (a day skip) ──────────────────────────────────────
+/* A skip moves rows back and leaves the clock where it is, so it never crosses a UTC day: every day key (the ledger's
+   hr_utc_day_start(now()), a gift's `day`, a block's count, the supply cap) reads now(), and now() stayed on today. Audit
+   2026-11-29b H-1: five long skips in one UTC day tripped the per-day supply cap (`too_many_buys`, the ledger stamped on the
+   real clock) and the hunts ended "Stopped by the server". A DAY SKIP moves the clock itself and no row at all.
+   In this process the clock is ONE value. PGlite's now(), current_date and clock_timestamp() read Date.now() (its wasm
+   clock is the JS one, measured 2026-11-30), and the engine's own reads are Date.now() too (jwt.js expiry, tick.js tickGate's
+   window, the body budget). So once a day skip installs it, Date.now(), a bare `new Date()` and `Date()` run `aheadMs` ahead
+   of the wall. performance.now() never moves: Playwright's timeouts and the engine's CPU budget are monotonic. */
+const DAY_MS = 86400000;
+const WALL = { Date: globalThis.Date, now: globalThis.Date.now };
+const clock = { aheadMs: 0, on: false };
+export const serverClock = {
+  /** ms the server's clock runs ahead of the wall (0 until a day skip) */
+  aheadMs: () => clock.aheadMs,
+  install() {
+    if (clock.on) return;
+    clock.on = true;
+    const D = WALL.Date;
+    D.now = () => WALL.now.call(D) + clock.aheadMs;
+    globalThis.Date = new Proxy(D, {
+      construct: (t, a, nt) => Reflect.construct(t, a.length ? a : [D.now()], nt),
+      apply: () => new D(D.now()).toString(),
+    });
+  },
+  /** The clock moves on by `ms` (never back: a server clock that ran backwards would undo leases, windows and stamps). */
+  forward(ms) {
+    if (!clock.on) throw new Error('local-world: the server clock is not installed');
+    if (!(ms >= 0)) throw new Error('local-world: the server clock only moves forward');
+    clock.aheadMs += ms;
+  },
+  remove() {
+    if (!clock.on) return;
+    WALL.Date.now = WALL.now;
+    globalThis.Date = WALL.Date;
+    clock.on = false;
+    clock.aheadMs = 0;
+  },
+};
+/* THE PAGE'S CLOCK: the same rule inside a DRIVEN page (world.play), so a day passes for the tab too: its token, its countdowns
+   and its away stamp read the server's day. It runs in the browser, so it is its own copy. A later call only moves `ms`. */
+function pageClock(aheadMs) {
+  const c = globalThis.__lwClock || (globalThis.__lwClock = { ms: 0, on: false });
+  c.ms = aheadMs;
+  if (c.on) return;
+  c.on = true;
+  const D = Date, wall = Date.now;
+  D.now = () => wall.call(D) + c.ms;
+  globalThis.Date = new Proxy(D, {
+    construct: (t, a, nt) => Reflect.construct(t, a.length ? a : [D.now()], nt),
+    apply: () => new D(D.now()).toString(),
+  });
+}
+/* A STEP of a day skip. The page moves first and by at most a minute: a token a page still reads as lasting (src/net/auth.js
+   TOKEN_MARGIN_MS, 60 s) is then good at the server for two steps (jwt.js SKEW_S, 60 s), so no call it sends across a step is
+   refused. With no page driven a step is one hunt settle's span (hunt-settle.js HUNT_SETTLE_SPAN_MS, 2 min). */
+const PAGE_STEP_MS = 60000;
+const CLOCK_STEP_MS = 120000;
 
 // ── THE DATABASE ─────────────────────────────────────────────────────────
 /* postgres.js's transaction surface over PGlite. int8 and numeric stay strings and json/timestamptz parse, as the
@@ -507,9 +585,9 @@ export async function openWorld(o = {}) {
   let engine = null, rest = null, push = null, verifyJwtFn = null;
 
   const server = createServer(async (req, res) => {
-    if (process.env.HR_LOCAL_WORLD_TRACE) {   // every slow call, by path: the first look when a page feels stuck
-      const t0 = Date.now();
-      res.on('finish', () => { if (Date.now() - t0 > 500) console.error('[local-world] ' + (Date.now() - t0) + ' ms ' + req.url); });
+    if (process.env.HR_LOCAL_WORLD_TRACE) {   // every slow call, by path: the first look when a page feels stuck (monotonic: a day skip moves Date)
+      const t0 = performance.now();
+      res.on('finish', () => { const ms = Math.round(performance.now() - t0); if (ms > 500) console.error('[local-world] ' + ms + ' ms ' + req.url); });
     }
     try {
       const url = new URL(req.url, origin);
@@ -534,6 +612,7 @@ export async function openWorld(o = {}) {
       if (p === '/functions/v1/bug-report-bridge') { reports.push(JSON.parse(await readBody(req))); return send(res, 200, { ok: true }); }
       if (p === '/__world/skip') return send(res, 200, await world.skip(Number(url.searchParams.get('minutes'))));
       if (p === '/__world/wait') return send(res, 200, await world.wait(Number(url.searchParams.get('minutes')), { away: url.searchParams.has('away') }));
+      if (p === '/__world/days') return send(res, 200, await world.days(Number(url.searchParams.get('n'))));
       if (p === '/__world/status') return send(res, 200, { ok: true, offsite, reports: reports.length, pushed: push.pushed() });
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, null);
       return await serveStatic(res, decodeURIComponent(p), origin, held, site, asked);
@@ -624,6 +703,30 @@ export async function openWorld(o = {}) {
     },
     /** `minutes` pass for everyone: every open hunt as skip() moves it, and town time too (rest, crops, a bench job). */
     wait(minutes, how = {}) { return world.skip(minutes, { ...how, town: true }); },
+    /** `n` days pass for everyone ON THE SERVER'S CLOCK (skip --days N): the clock the engine and the database read moves on a
+        step at a time (a driven page's with it, first), and the world tick settles every step as production's does, so each
+        settle, journal row and day key lands on the server time it would live. No row is moved. */
+    async days(n) {
+      if (!(n > 0 && n <= 31)) throw new Error('local-world: days(n) wants 0 < n <= 31');
+      serverClock.install();
+      if (ticking) await ticking.catch(() => {});
+      const total = Math.round(n * DAY_MS), from = Date.now();
+      let steps = 0, fires = 0, last = { lagMs: 0, reasons: [] };
+      for (let done = 0; done < total; steps++) {
+        const pages = [...driver.contexts].flatMap((c) => c.pages());
+        const step = Math.min(total - done, pages.length ? PAGE_STEP_MS : CLOCK_STEP_MS);
+        done += step;
+        /* a page mid-navigation has no document to move; its next one runs the init script below, and the next step moves it */
+        await Promise.all(pages.map((pg) => pg.evaluate(pageClock, clock.aheadMs + step).catch(() => {})));
+        serverClock.forward(step);
+        last = await settleUp({});
+        fires += last.fires;
+      }
+      for (const c of driver.contexts) await c.addInitScript(pageClock, clock.aheadMs);
+      return { days: n, from: new Date(from).toISOString(), to: new Date().toISOString(), aheadMs: clock.aheadMs, steps, fires, lagMs: last.lagMs, reasons: last.reasons };
+    },
+    /** The server's clock as the engine and the database read it, ms (the wall clock until a day skip). */
+    now: () => Date.now(),
     /** Run one scheduled job's own command, as pg_cron would (its shim runs nothing). */
     async cron(jobname) {
       const job = (await db.query('select command from cron.job where jobname = $1', [jobname])).rows[0];
@@ -646,6 +749,7 @@ export async function openWorld(o = {}) {
       await new Promise((r) => server.close(r));
       unfence();
       await db.close().catch(() => {});
+      serverClock.remove();
     },
   };
   /* Fire until every open hunt has caught up (a settle takes one slice of a long backlog) or has ended; leases are
@@ -709,6 +813,8 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;
   await ctx.route((u) => u.host !== local && u.protocol !== 'data:' && u.protocol !== 'blob:', (r) => { offsite.push(r.request().url()); return r.abort(); });
+  /* after a day skip a new tab opens on the server's day, as a real one would (before one, the page's clock is the browser's own) */
+  if (clock.aheadMs) await ctx.addInitScript(pageClock, clock.aheadMs);
   const page = await ctx.newPage();
   page.setDefaultTimeout(120000);           // a busy machine: the steps wait, a dead end still fails
   page.setDefaultNavigationTimeout(180000);
@@ -929,8 +1035,36 @@ async function selftest() {
       fails.push('a skip left the report\'s dry instant or the event rows behind entered_at: ' + JSON.stringify(t1));
     }
   } finally { await pg.close(); }
+  /* THE SERVER'S CLOCK (a day skip, audit 2026-11-29b H-1): a day on, the database's now() and current_date, Date.now(), a bare
+     new Date() and Date() read one day; removed, the wall again. A planted PGlite: its wasm clock is the JS one. */
+  const pc = new PGlite();
+  const RealDate = globalThis.Date;
+  try {
+    const wall = () => performance.timeOrigin + performance.now();
+    const read = async () => (await pc.query(`select (extract(epoch from now()) * 1000)::float8 as ms, current_date::text as day`)).rows[0];
+    await read();
+    serverClock.install();
+    serverClock.forward(DAY_MS);
+    const db = await read(), w = wall() + DAY_MS;
+    const off = { db: db.ms - w, now: Date.now() - w, made: new Date().getTime() - w, said: Date.parse(Date()) - w };
+    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== new RealDate(w).toISOString().slice(0, 10) || !(new Date() instanceof RealDate)) {
+      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day }));
+    }
+    let back = false;
+    try { serverClock.forward(-1); } catch { back = true; }
+    if (!back || serverClock.aheadMs() !== DAY_MS) fails.push('the server clock moved back (or by more than it was told): ' + serverClock.aheadMs());
+    serverClock.remove();
+    const after = await read();
+    if (globalThis.Date !== RealDate || Math.abs(Date.now() - wall()) > 2000 || Math.abs(after.ms - wall()) > 2000 || serverClock.aheadMs() !== 0) {
+      fails.push('remove() left the clock off the wall: ' + JSON.stringify({ now: Date.now() - wall(), db: after.ms - wall(), same: globalThis.Date === RealDate }));
+    }
+    /* the page's copy, in a realm of its own: the page's Date a day on, and a second call moves only its offset */
+    const realm = createContext({});
+    const page = runInContext('(' + pageClock + ')(' + DAY_MS + '); (' + pageClock + ')(' + 2 * DAY_MS + '); [Date.now(), new Date().getTime()]', realm);
+    if (page.some((x) => Math.abs(x - (wall() + 2 * DAY_MS)) > 2000)) fails.push('the page clock is not two days on: ' + JSON.stringify(page.map((x) => x - wall())));
+  } finally { serverClock.remove(); globalThis.Date = RealDate; await pc.close(); }
   for (const f of fails) console.log('  RED  ' + f);
-  console.log(fails.length ? 'local-world --selftest: RED' : 'local-world --selftest: production refused by name; the mover moves epochs and nothing else; a skip keeps a Blessing before the window it was bought for');
+  console.log(fails.length ? 'local-world --selftest: RED' : 'local-world --selftest: production refused by name; the mover moves epochs and nothing else; a skip keeps a Blessing before the window it was bought for; a day skip moves the database\'s clock, the engine\'s and the page\'s together');
   return fails.length ? 1 : 0;
 }
 
@@ -952,11 +1086,15 @@ if (isMain(import.meta.url)) {
     const world = await openWorld({ port: Number(opt('--port') || 8787), tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, site: opt('--site'), liveCalendar: true });
     console.log('local-world: open ' + world.url + '   (Ctrl-C ends the world; nothing is kept)');
   } else if (cmd === 'skip' || cmd === 'wait') {
-    const res = await fetch('http://127.0.0.1:' + Number(opt('--port') || 8787) + '/__world/' + cmd + '?minutes=' + Number(args[1]) + (args.includes('--away') ? '&away=1' : ''));
+    const days = args.includes('--days') ? Number(opt('--days')) : null;
+    /* a day skip moves the clock for everyone, a driven page's too: there is no stamp left behind to age (see the header) */
+    if (days !== null && args.includes('--away')) { console.error('local-world: --days moves the server clock for everyone; --away is for a minute skip (see the header)'); process.exit(2); }
+    const path = days !== null ? '/__world/days?n=' + days : '/__world/' + cmd + '?minutes=' + Number(args[1]) + (args.includes('--away') ? '&away=1' : '');
+    const res = await fetch('http://127.0.0.1:' + Number(opt('--port') || 8787) + path);
     console.log(await res.text());
     process.exit(res.ok ? 0 : 1);
   } else {
-    console.error('usage: node tools/qa/local-world.mjs smoke | serve | skip <minutes> | wait <minutes> | --selftest (see the header)');
+    console.error('usage: node tools/qa/local-world.mjs smoke | serve | skip <minutes> | wait <minutes> | skip --days <n> | --selftest (see the header)');
     process.exit(2);
   }
 }

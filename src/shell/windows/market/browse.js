@@ -120,6 +120,17 @@ function patchAsks(root, ctx, sc, page, off) {
   });
 }
 
+/**
+ * BUY ASKS FIRST (audit 2026-11-29b B-10: a 7,500 gp buy went through on one press; the stamina block asks). The first press holds the
+ * plan it showed (item, count, total from the server's asks) in sc.buyAsk; a second press on the SAME plan buys. A plan that moved (a
+ * re-read changed the asks, another count) is a new question. A held gesture's retry was already confirmed. Pure over the scratch.
+ */
+export function buyStep(sc, item, plan) {
+  if (sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === item) return 'go';
+  const a = sc.buyAsk;
+  return a && a.item === item && a.qty === plan.qty && a.total === plan.total && plan.qty > 0 ? 'go' : 'ask';
+}
+
 function patchBuy(root, v, page) {
   const { cs, sc, ctx } = v;
   const purse = goldOf(cs);
@@ -146,12 +157,15 @@ function patchBuy(root, v, page) {
   prop(sel, 'disabled', v.off || !!g);
   const left = purse === null ? null : purse - plan.total;
   const short = left !== null && left < 0;
+  if (sc.buyAsk && (g || buyStep(sc, page.id, plan) !== 'go')) sc.buyAsk = null;
+  const asking = !g && !!sc.buyAsk;
   const press = buy.querySelector('[data-hs-act="mk-buy"]');
-  text(press, g ? 'Try again' : plan.qty ? 'Buy ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : t('controls.buy'));
+  text(press, g ? 'Try again' : asking ? 'Confirm: ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : plan.qty ? 'Buy ' + whole(plan.qty) + ' for ' + goldWords(plan.total) : t('controls.buy'));
   prop(press, 'disabled', v.off || !plan.qty || (short && !g));
   attr(press, 'data-off-why', v.offWhy || (short ? 'Need ' + goldWords(-left) + ' more' : null));
-  prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g);
-  text(buy.querySelector('.hw-mk-after'), left === null || !plan.qty ? '' : short ? 'Need ' + whole(plan.total) + ' gold, have ' + whole(purse)
+  prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g && !asking);
+  text(buy.querySelector('.hw-mk-after'), asking ? 'Buy ' + whole(plan.qty) + ' ' + itemNameFor(page.id, plan.qty) + ' for ' + goldWords(plan.total) + '?' + (left === null ? '' : ' Left after: ' + goldWords(left))
+    : left === null || !plan.qty ? '' : short ? 'Need ' + whole(plan.total) + ' gold, have ' + whole(purse)
     : 'Left after: ' + goldWords(left) + (plan.qty < n ? '. Only ' + whole(plan.qty) + ' for sale' : ''));
   text(buy.querySelector('.hw-mk-warn'), left === null || short || !plan.qty ? '' : floorWarning(ctx, left));
 }
@@ -283,6 +297,7 @@ async function runBuy(o, plan, deliver) {
   const item = sc.pick;
   const g = sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === item ? sc.gesture
     : holdGesture(sc, { kind: 'buy', item, deliver, lines: plan.lines.map((l) => Object.assign({ key: marketKey() }, l)), bought: 0, spent: 0 });
+  sc.buyAsk = null;
   sc.pending = true;
   sc.msg = 'Buying…';
   repaint();
@@ -319,7 +334,7 @@ export function actBrowse(o, action, ev, el) {
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
     hideTip(ctx.doc);
-    if (sc.pick !== id) { sc.want = 1; if (sc.gesture && sc.gesture.kind === 'buy') dropGesture(sc); }
+    if (sc.pick !== id) { sc.want = 1; sc.buyAsk = null; if (sc.gesture && sc.gesture.kind === 'buy') dropGesture(sc); }
     sc.pick = id;
     sc.paged = true;
     sc.msg = '';
@@ -352,7 +367,7 @@ export function actBrowse(o, action, ev, el) {
     repaint();
     return true;
   }
-  if (action === 'mk-forget') { dropGesture(sc); sc.msg = ''; repaint(); rereadAll(ctx, cs, sc); return true; }
+  if (action === 'mk-forget') { sc.buyAsk = null; dropGesture(sc); sc.msg = ''; repaint(); rereadAll(ctx, cs, sc); return true; }
   if (action === 'mk-cancel') {
     const listing = el.getAttribute('data-listing');
     if (!sc.pending) cancelListing(o, listing);
@@ -362,7 +377,9 @@ export function actBrowse(o, action, ev, el) {
     const page = sc.page && sc.page.id === sc.pick ? sc.page : null;
     if (!page || sc.pending || el.disabled) return true;
     const plan = planBuy(page.asks, wanted(sc, page.asks, goldOf(cs)));
-    if (plan.qty || sc.gesture) runBuy(o, plan, viewOf(cs).deliver);
+    if (!plan.qty && !sc.gesture) return true;
+    if (buyStep(sc, page.id, plan) === 'ask') { sc.buyAsk = { item: page.id, qty: plan.qty, total: plan.total }; sc.msg = ''; repaint(); return true; }
+    runBuy(o, plan, viewOf(cs).deliver);
     return true;
   }
   return false;

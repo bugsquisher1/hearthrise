@@ -73,8 +73,9 @@ try {
   step('CW-2 a Legs pick shows on the outfit with legs, and not on the plate', big2 === big3 && ranger1 !== ranger2 && ranger0 !== ranger1, JSON.stringify({ plate: big2 === big3, ranger: ranger1 !== ranger2 }));
   await page.click('[data-hero-region="feet"][data-hero-dye="6"]');
   const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
-  const startLine = t('heroes.create_start', { outfit: OUTFIT_ROWS[START_OUTFIT].label });
-  step('CW-2 the step names the outfit the hero starts in', note === startLine, note + ' vs ' + startLine);
+  /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
+  const startLine = t('heroes.create_start_none');
+  step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */

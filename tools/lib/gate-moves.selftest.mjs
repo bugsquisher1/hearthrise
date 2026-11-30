@@ -310,7 +310,7 @@ export function arms(M, { root, tmp }) {
 
   // ── the files beside smoke.yml ────────────────────────────────────────────
   const frame = (p, uses) => !!W.frameFile(p, uses);
-  for (const f of ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs']) arm(`OWN-${f}`, `an edit of ${f} is the full sweep (the gate itself)`, () => /^the gate itself/.test(W.frameFile(f) || ''));
+  for (const f of ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs']) arm(`OWN-${f}`, `an edit of ${f} is the full sweep (the gate itself)`, () => /^the gate itself/.test(W.frameFile(f) || ''));
   arm('OWN-all', 'GATE_OWN is every file the gate loads, by its real imports', () => {
     const seen = new Set(); const walk = (f) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(join(root, f), 'utf8').matchAll(/^(?:import|\}) .*?from '(\.{1,2}\/[^']+\.mjs)';?$|^import [^']*'(\.{1,2}\/[^']+\.mjs)';?$/gm)) walk(join(dirname(f), m[1] || m[2]).replace(/\\/g, '/')); };
     walk(G); return seen.size > 5 && [...seen].every((f) => W.GATE_OWN.includes(f));
@@ -842,9 +842,10 @@ mut('OFF-6d', 'a `- run: |` step has no lines', D, R`['        run: ', '      - 
 mut('OFF-6', 'only a `- run:` step has lines', D, R`['        run: ', '      - run: '].find(`, R`['      - run: '].find(`);
 
 // the files beside smoke.yml
-for (const f of ['tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs']) mut(`OWN-${f}`, `${f} is not the gate's own`, D, `'${f}', `, '');
+for (const f of ['tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs']) mut(`OWN-${f}`, `${f} is not the gate's own`, D, `'${f}', `, '');
 mut('OWN-tools/lib/guard-deps.mjs', 'tools/lib/guard-deps.mjs is not the gate\'s own', D, ", 'tools/lib/guard-deps.mjs',", ',');
-mut('OWN-tests/_is-main.mjs', 'tests/_is-main.mjs is not the gate\'s own', D, ", 'tests/_is-main.mjs']", ']');
+mut('OWN-tests/_is-main.mjs', 'tests/_is-main.mjs is not the gate\'s own', D, ", 'tests/_is-main.mjs',", ',');
+mut('OWN-tests/_js-strip.mjs', 'tests/_js-strip.mjs is not the gate\'s own', D, ", 'tests/_js-strip.mjs']", ']');
 mut('OWN-tools/mutant-gate.mjs', 'the gate is not its own', D, 'Object.freeze([SELF, ', 'Object.freeze([');
 mut('OWN-all', 'a file the gate loads is not the gate\'s own', D, "'tools/lib/mutant-scope.mjs', ", '');
 mut('PV-3', 'a gate edit is no change', D, 'if (GATE_OWN.includes(path)) return `the gate itself changed (${path})`;', '');
@@ -1054,7 +1055,8 @@ mut('CT-6', 'a full plan controls what it selects', C, R`if (!plan || plan.full 
 
 // ── the runner ──────────────────────────────────────────────────────────────
 /* the gate's files, as a mutated copy needs them beside each other */
-const FILES = ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', D, 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs', C];
+const FILES = ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', D, 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
+  'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs', C];
 
 /** The gate's modules from a copy of its files in `dir`, one file edited by `edit` (file, text) -> text. */
 export async function load(root, dir, edit = (f, t) => t) {

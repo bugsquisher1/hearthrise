@@ -16,7 +16,8 @@
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { workDayOf } from '../../session/trade-sections.js';
+import { workDayOf, workDayLeftAt } from '../../session/trade-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeLedger } from './skills.js';
@@ -65,10 +66,12 @@ renderWork.patch = function patchWork(body, ctx) {
   cls(now, 'is-on', !!line);
   text(now.querySelector('.hw-burying-q'), line);
   prop(now.querySelector('button'), 'disabled', sc.pending || !line);
-  /* THE WORK DAY as the server counted it at its last settle */
+  /* THE WORK DAY: the server's, run on from its watermark by the server's clock while a job works (B-06: it read the whole day until collect) */
   const day = workDayOf(cs);
+  const srv = serverNowOf(cs);
+  const leftMs = day ? workDayLeftAt(cs, Number.isFinite(srv) ? srv : Date.now()) : 0;
   const dayEl = root.querySelector('.hw-work-day');
-  text(dayEl, !day ? '' : day.leftMs > 0 ? t('work.day_left', { left: hoursWords(day.leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
+  text(dayEl, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
   cls(dayEl, 'is-off', !day);
   patchWorkBlocksPane(root, ctx, sc);
   patchJobsPane(root, ctx, sc);

@@ -25,14 +25,22 @@
 //            src/data (measured 2026-11-29), where a unit test names the module it tests. A fixture is the shared
 //            machinery its tests never name; what it runs is what they run.
 //
-// guards-for.local.mjs adds these picks to touchedBy's: the PLAIN shortlist only. The CI gate (tools/mutant-gate.mjs)
-// selects proofs, never plain tests (GitHub runs every plain test), and does not load this file.
+// guards-for.local.mjs adds these picks to touchedBy's: the PLAIN shortlist (src/ and edge edits too).
+//
+// THE GUARD'S OWN SIDE (lane/mutant-scope-harness, 2026-11-29): fixtureSide, below, is the same walk started from the diff's tests/
+// and tools/ files ALONE, for the two places that ask whether a guard's own side moved: the CI gate's selection (tools/mutant-gate.mjs
+// selectGuards, so a release and a lane's `guards-for --run` proofs) and a guard's mutant scope (tools/lib/mutant-scope.mjs HARNESS).
+// Both read guard-deps touchedBy, which follows a tests/tools file only by an .mjs import: a fixture loaded by a path string
+// (settle-properties, engine-parity: join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')) or by a .js import (boss-hall's
+// './hunt-core/fixtures/h1.js') was nobody's harness, so a play-ground.mjs edit re-proved 11 of the 37 proof guards that run it
+// (measured 2026-11-29) and the nightly proved the rest. LEAN: a src/ or edge edit a fixture runs is never followed there; it stays
+// the nightly's (HR_RELEASE_PROOFS=nightly-only) or a mutant anchor's (tools/guard-anchors.mjs).
 // Pure apart from readHarness; no network, no database.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { importsOf as moduleImports } from '../../tests/layering.mjs';
-import { namesPath, importsOf as helperImports, stripComments } from './guard-deps.mjs';
+import { namesPath, importsOf as helperImports, stripComments, touchedBy } from './guard-deps.mjs';
 
 /** A file in a fixtures/ directory of tests/ or tools/, at any depth (guard-deps guardSources skips every one). */
 export const isFixture = (p) => /^(?:tests|tools)\/(?:[^/]+\/)*fixtures\//.test(p);
@@ -90,8 +98,11 @@ export function harnessGraph(files, sources, { imports = moduleImports, harness 
   return { sources, rev, harnesses, loaders, namers, importers };
 }
 
-/** The graph of the tree at `root` (the files harnessGraph reads), over guard-deps' `sources` of the same tree. */
-export function readHarness(root, sources) {
+/**
+ * The graph of the tree at `root` (the files harnessGraph reads), over guard-deps' `sources` of the same tree. `engine: false` reads
+ * the fixtures alone, not src/ or the edge: all fixtureSide walks (no src/ or edge module loads a tests/tools file).
+ */
+export function readHarness(root, sources, { engine = true } = {}) {
   const files = new Map();
   const SKIP = new Set(['node_modules', '.git', '.pglite-cache', '.ci-local']);
   const walk = (rel, keep) => {
@@ -103,9 +114,26 @@ export function readHarness(root, sources) {
       else if (keep && MODULE.test(e.name)) files.set(r, readFileSync(join(root, r), 'utf8'));
     }
   };
-  for (const d of ['src', 'supabase/functions']) if (existsSync(join(root, d))) walk(d, true);
+  if (engine) for (const d of ['src', 'supabase/functions']) if (existsSync(join(root, d))) walk(d, true);
   for (const d of ['tests', 'tools']) if (existsSync(join(root, d))) walk(d, false);
   return harnessGraph(files, sources);
+}
+
+/* A guard's own side: what mutant-gate's GUARD_SIDE keeps, less .github/ (no fixture loads a workflow). */
+const OWN_SIDE = /^(?:tests|tools)\//;
+
+/**
+ * THE GUARD'S OWN SIDE, THROUGH A FIXTURE: every tests/tools source a diff's own tests/ and tools/ files reach through a fixture
+ * (a moved fixture, or a helper a fixture loads), with why. harnessPicks over those files alone, seeded by what touchedBy picks of
+ * them; a src/ or edge file in `changed` starts nothing (LEAN, the header).
+ * @param {string[]} changed
+ * @param {{ graph: ReturnType<typeof harnessGraph> }} o  readHarness(root, sources, { engine: false }) holds all it walks
+ * @returns {Map<string,string>}
+ */
+export function fixtureSide(changed, { graph }) {
+  const own = changed.filter((p) => OWN_SIDE.test(p));
+  if (!own.length || !graph.harnesses.size) return new Map();
+  return harnessPicks(own, { graph, seeds: touchedBy(own, graph.sources).keys() });
 }
 
 /**

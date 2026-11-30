@@ -152,7 +152,9 @@ function selftest() {
   bites('a name too long for a chat row', "doesn't fit", { name: 'The Weighhouse Of All The Greenhaven Coast' });
   bites('a bad map id', 'not a map id', { map: 'Town Common' });
   bites('a fractional minimum', 'minGift', { minGift: 0.5 });
-  bites('a day cap under the minimum', 'under the smallest', { perDay: 50 });
+  /* the gift sizes are hours of wage (src/data/town-works.js gold()), so each plant is set from the project's own numbers: a typed 30,000
+     stood under the cap once the day rose to 78,000 (lane/a29-sinks) and planted nothing */
+  bites('a day cap under the minimum', 'under the smallest', { perDay: W.minGift - 1 });
   bites('no bucket', 'perMinute', { perMinute: 0 });
   bites('a plaque with no room', 'plaqueTop', { plaqueTop: 0 });
   bites('a goal sized by a fraction of gold', 'perActive', { perActive: 0.5 });
@@ -165,8 +167,8 @@ function selftest() {
   bites('a line a sentence can not hold', "doesn't finish a sentence", { stages: [st[0], { ...st[1], line: 'Has Its Footings' }, ...st.slice(2)] });
   bites('a line on the first stage', "can't have a line", { stages: [{ ...st[0], line: 'stands.' }, ...st.slice(1)] });
   bites('two stages sharing art', 'share art', { stages: [st[0], { ...st[1], art: st[0].art }, ...st.slice(2)] });
-  bites('a button the rules refuse', 'the rules refuse', { gifts: [50, 5000] });
-  bites('a button over the day cap', 'the rules refuse', { gifts: [30000] });
+  bites('a button the rules refuse', 'the rules refuse', { gifts: [W.minGift - 1, ...W.gifts] });
+  bites('a button over the day cap', 'the rules refuse', { gifts: [W.perDay + W.minGift] });
   bites('art the world does not hold', 'not in the world', {}, new Set());
   if (bad) { console.error(`gen-town-works --selftest: ${bad} refusal(s) did not bite`); process.exit(1); }
   console.log('gen-town-works --selftest: every refusal bites');

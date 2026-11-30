@@ -907,7 +907,13 @@
       },
       {
         "modules": 18,
-        "gzipBytes": 866679,
+        "gzipBytes": 866396,
+        "on": "2026-11-30",
+        "why": "b-econ2: price rows and the kit text"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 866677,
         "on": "2026-11-30",
         "why": "lane/b-bag-cap (audit B-05): a full bag ends the hunt. The engine's bag rule (src/core/member.js THE BAG'S ROOM, action-rules.js bag_full, hunt-sessions.js END_ORDER and its end-card label) ships in the core the live view loads"
       }

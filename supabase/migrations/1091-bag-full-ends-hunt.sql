@@ -6,7 +6,7 @@
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, and after
 --   1069-gear-phase-b-hunt-sessions-catalogue.generated.sql (END_ORDER's bag_full in hr_hunt_end_reasons and the end_reason CHECK); §0
 --   refuses without it. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): an inventory and drop surface (docs/design/redesign/13-security-list.md S-38).
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): an inventory and drop surface (docs/design/redesign/13-security-list.md S-39).
 --
 -- ── ROOT CAUSE ──────────────────────────────────────────────────────────────
 -- 2027-02-11-hunt-loot-past-bag-cap.sql (APPLIED) made hr_apply skip its stack fuse for any delta under hr.hunt_session, because the

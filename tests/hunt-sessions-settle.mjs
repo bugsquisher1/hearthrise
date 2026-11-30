@@ -4023,7 +4023,7 @@ const DB_ARMS = {
     const problems = [];
     const HSEC = await import(pathToFileURL(join(ROOT, 'src', 'session', 'hunt-sections.js')).href);
     const SM = await import(pathToFileURL(join(ROOT, 'src', 'hunt-view', 'summary-model.js')).href);
-    const START = 100;
+    const START = 20;   // a thin purse at the store's 3 g meal (lane/b-econ2)
     const h = await hunter(db, M, { minutesAgo: 25, inv: {}, bag: [], gold: START, level: 3,
       options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });
@@ -4715,7 +4715,7 @@ const DB_ARMS = {
      Before the fix the sixth refusal forfeited BOTH hunts. */
   'PARTY-GRIEF': async (db, M) => inTx(db, async () => {
     const problems = [];
-    const GRIEFER = { minutesAgo: 25, inv: {}, bag: [], gold: 100, level: 3,
+    const GRIEFER = { minutesAgo: 25, inv: {}, bag: [], gold: 40, level: 3,   // a thin purse at the store's 3 g meal (lane/b-econ2)
       options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_trout' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } };
     const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });

@@ -67,7 +67,7 @@ begin
     ('public.hr_hunt_party_accept(integer,uuid,uuid)', '5b00f9a8aceb887c7e4752f5312e80ef', '69b3144a072705e7c3e08b33533d2a38')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
-    -- A RETRY AFTER 1093-party-rule.sql (staged after this file) finds the party view at 1089's image: this file's splices in it,
+    -- A RETRY AFTER 1093-party-rule.sql (staged after this file) finds the party view at 1093's image: this file's splices in it,
     -- each seat's own end and the invites added. The splices below then find their post text and move nothing.
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 = '751f7874baf1187f56d987705d7ffbb8') then

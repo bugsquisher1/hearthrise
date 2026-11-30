@@ -5185,6 +5185,8 @@ const DB_ARMS = {
       ['a world swing running backwards', back, 'bad_world_swing'],
       ['a heals_out end with food in the bag', endAt('heals_out'), 'end_not_proven'],
       ['a no_fight end two minutes into the hunt', endAt('no_fight'), 'end_not_proven'],
+      /* NO-KILLS (1094-no-kills.sql): the no-kill end is proven by hunted minutes, as no_fight's is */
+      ['a no_kills end two minutes into the hunt', endAt('no_kills'), 'end_not_proven'],
       ['a stamina end on a full pool', endAt('stamina'), 'end_not_proven'],
       ['a store buy the hero never chose', (c) => { m0(c).hunt.buys = { salted_shrimp: 1 }; }, 'store_off'],
       ['an id the store does not sell', (c) => { m0(c).hunt.buys = { dragon_scale: 1 }; }, 'not_for_sale'],
@@ -6127,6 +6129,8 @@ const DB_MUTANTS = [
     find: "      when 'no_fight' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_fight_min'))\n", replace: "      when 'no_fight' then true\n" },
   { arm: 'NO-FIGHT', name: 'a no_fight end is proven with a kill in its window', fn: SS,
     find: "and jsonb_typeof(l.meta->'kills') = 'number' and (l.meta->>'kills')::numeric > 0)", replace: "and false)" },
+  { arm: 'VALUE', name: 'a no_kills end is proven before its minutes (1094-no-kills.sql)', fn: SS,
+    find: "      when 'no_kills' then v_end_at >= v_s.hunt_from + make_interval(mins => public.hr_hunt_limit('no_kill_min'))\n", replace: "      when 'no_kills' then true\n" },
   { arm: 'VALUE', name: 'a heals_out end is proven on a full bag', fn: SS,
     find: "      when 'heals_out' then not exists (select 1 from public.hunt_bag b join public.hr_hunt_supplies p on p.item_id = b.item_id",
     replace: "      when 'heals_out' then true or not exists (select 1 from public.hunt_bag b join public.hr_hunt_supplies p on p.item_id = b.item_id" },

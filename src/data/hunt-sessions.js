@@ -205,9 +205,8 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    standing was not cleared in its time, and the climb ends for everyone in it. Beside `boss_time`, the other room's limit. */
 /* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over. Ahead of the supply and clock ends, so
    the end card names the next ground rather than "Out of stamina" on the same swing. Proven by 2027-05-28-cellar-outgrown.sql. */
-/* `no_kills` (the game designer, B-08, 2026-11-29): no monster in the hero's world has died for NO_KILL_END_MIN (combat-sim.js, the
-   world's `killAt`). Right after `no_fight`: that one means "cannot fight" (weapon, ammo, bar), this one "cannot win here". Proven by
-   1094-no-kills.sql. */
+/* `no_kills` (the designer's B-08): no monster in the hero's world died for NO_KILL_END_MIN (combat-sim.js `killAt`): "cannot win
+   here", where no_fight is "cannot fight". Proven by 1094-no-kills.sql. */
 export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,

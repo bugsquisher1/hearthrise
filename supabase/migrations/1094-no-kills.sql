@@ -38,13 +38,15 @@
 --   ledger rows by session (the index no_fight's arm reads). Every other settle runs no new statement.
 --
 -- EDGE: src/data/hunt-sessions.js and src/core/{action-rules,combat-sim}.js and src/core/hunt/pull-cycle.js ride the hr-accrue bundle, so
---   pack-edge --hash moves. Deploy the edge AFTER both files: an engine with the end before them is refused bad_end, and 1069's world shape
---   (killAt) holds every settle world_shape_pending until the edge carrying the same src/core lands.
+--   pack-edge --hash moves. Edge first: the release's one deploy goes after 1054 (tools/release-plan.mjs), so this file applies after it.
+--   1069's world shape (killAt) holds every settle world_shape_pending until 1069 applies; from then until this file applies, an engine end
+--   no_kills is refused end_not_proven, and a hunt that already sat the span with no kill ends `server` at its sixth refusal (its last
+--   window, which killed nothing, unpaid). The apply runs the files back to back, so that gap is minutes.
 -- CLIENT: the end card's label (src/data/text/summary.js end_no_kills, src/hunt-view/summary-model.js END_WORDS), a friend's end in a party
 --   (src/data/party-words.js). Until it ships an old client's card reads the plain "Hunt ended".
 -- GUARDS: tests/hunt-core/no-kills.mjs (the engine, browser closed: the Careful four far under Krell's Hold, the party that kills, the late
 --   joiner, a restarted world, every open ground's kill gaps at its floor in each stance), tests/hunt-live.mjs LV-NOKILLS (viewed and closed),
---   tests/hunt-sessions-settle.mjs NO-KILLS (both doors on the replayed chain, and this proof's refusals).
+--   tests/hunt-sessions-settle.mjs VALUE (a no_kills end two minutes in, refused on the real settle; its mutant plants this proof as true).
 -- REVERSIBLE: take the NO-KILLS block out of hr_hunt_settle_session (§0's pre image is 1062's post); the end reason, its row and the world
 --   field are the catalogue's.
 -- WIPE: nothing new to wipe.

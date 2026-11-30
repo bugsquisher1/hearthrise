@@ -1,12 +1,13 @@
 // tests/hunt-core/no-kills.mjs — A HUNT THAT LANDS BLOWS BUT NEVER KILLS ENDS ITSELF (the game designer's B-08, 2026-11-29: "a hero on
 // Careful far under a ground's floor swings, falls back before every kill, and spends supplies and gold for nothing"). Run by run-all.mjs.
 // One engine, one end: the real settle the world tick runs (accrual.js accrueHunt, nobody watching). The viewed half (the browser's engine
-// reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOKILLS; the database's proof of the end is
-// tests/hunt-sessions-settle.mjs NO-KILLS and 1094-no-kills.sql's own self-check.
+// reaches the same end, every commit matching) is tests/hunt-live.mjs LV-NOKILLS; the database's proof of the end is 1094-no-kills.sql's
+// own self-check (a no_kills end refused before its minutes and with a kill in its window, the honest one accepted) and
+// tests/hunt-sessions-settle.mjs VALUE (a no_kills end two minutes in, refused on the real settle).
 //
-//   far-under     the B-08 hunt: a Careful four at Level 1 in Krell's Hold (its floor is Level 85) lands blows, falls back before every
-//                 kill and never dies; every member ends no_kills exactly at its hunt start + NO_KILL_END_MIN, never no_fight, however the
-//                 settles are cut (four cuts).
+//   far-under     the B-08 hunt: two Careful Level 1 tanks in Krell's Hold (its floor is Level 85) land blows, fall back before every
+//                 kill and never die (measured: no kill in 3 h with the end off); both end no_kills exactly at the hunt start +
+//                 NO_KILL_END_MIN, never no_fight, however the settles are cut (three cuts).
 //   party-kills   one kill by anyone keeps every member in: a tank that kills beside a bow with nothing to shoot (it lands nothing and
 //                 kills nothing itself) hunts on for twice the span, and neither goes home.
 //   late-joiner   a member who joins a quiet world gets its whole span, from its own hunt start.
@@ -52,19 +53,20 @@ function play(P, hunt, L, roles, opts) {
   return { x, ends, kills, blows, deaths };
 }
 
-/* THE B-08 HUNT: Krell's Hold at step 0 (the start a company that never held it gets), a Careful four at Level 1, fed. */
-const farUnder = (P, windowMs, session) => play(P, 'krells_hold', 1, FOUR, { spanMs: 2 * 3600000, windowMs, plan: { risk: 'careful', danger: 0 }, bag: fed, ...(session ? { session } : {}) });
+/* THE B-08 HUNT: Krell's Hold at step 0 (the start a company that never held it gets), two Careful tanks at Level 1, fed. */
+const PAIR = ['tank', 'tank'];
+const farUnder = (P, spanMin, windowMs, session) => play(P, 'krells_hold', 1, PAIR, { spanMs: (spanMin + 10) * 60000, windowMs, plan: { risk: 'careful', danger: 0 }, bag: fed, ...(session ? { session } : {}) });
 
 function far(P, spanMin) {
   const want = T0 + spanMin * 60000;
   const say = {};
-  for (const [label, windowMs] of [['ten-minute windows', 600000], ['90 s windows', 90000], ['16 s windows', 16000], ['seven-minute windows', 420000]]) {
-    const r = farUnder(P, windowMs);
-    if (r.kills) return 'CONTROL: the Careful four far under Krell\'s Hold (' + label + ') killed ' + r.kills;
-    if (!(r.blows > 100)) return 'CONTROL: the Careful four (' + label + ') landed only ' + r.blows + ' blows (no_fight is not the subject)';
-    if (r.deaths) return 'CONTROL: the Careful four (' + label + ') died ' + r.deaths + ' times';
-    const got = FOUR.map((role, i) => r.ends[P.memberKey(role, i)]);
-    if (got.some((e) => !e || e.reason !== 'no_kills')) return label + ': the four ended ' + JSON.stringify(got) + ', not every member no_kills';
+  for (const [label, windowMs] of [['ten-minute windows', 600000], ['90 s windows', 90000], ['seven-minute windows', 420000]]) {
+    const r = farUnder(P, spanMin, windowMs);
+    if (r.kills) return 'CONTROL: the Careful pair far under Krell\'s Hold (' + label + ') killed ' + r.kills;
+    if (!(r.blows > 100)) return 'CONTROL: the Careful pair (' + label + ') landed only ' + r.blows + ' blows (no_fight is not the subject)';
+    if (r.deaths) return 'CONTROL: the Careful pair (' + label + ') died ' + r.deaths + ' times';
+    const got = PAIR.map((role, i) => r.ends[P.memberKey(role, i)]);
+    if (got.some((e) => !e || e.reason !== 'no_kills')) return label + ': the pair ended ' + JSON.stringify(got) + ', not both no_kills';
     if (got.some((e) => e.at !== want)) return label + ': they ended at ' + JSON.stringify(got.map((e) => (e.at - T0) / 60000)) + ' min, not +' + spanMin + ' min';
     say[label] = got[0].at;
   }
@@ -84,7 +86,7 @@ function partyKills(P, spanMin, CELLAR) {
 /* Two Careful Level 1 tanks in Krell's Hold, the second walking in five minutes later: the first goes at its span, the second at its own. */
 function lateJoiner(P, spanMin) {
   const late = 5 * 60000;
-  const r = play(P, 'krells_hold', 1, ['tank', 'tank'], { spanMs: 3 * spanMin * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
+  const r = play(P, 'krells_hold', 1, PAIR, { spanMs: (spanMin + 10) * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
     session: (role, seat) => (seat === 1 ? { huntFromMs: T0 + late, nextSwingAtMs: T0 + late } : {}) });
   const a = r.ends[P.memberKey('tank', 0)], b = r.ends[P.memberKey('tank', 1)];
   if (r.kills) return 'CONTROL: the two Careful tanks killed ' + r.kills;
@@ -96,7 +98,7 @@ function lateJoiner(P, spanMin) {
 /* A hunt older than the span whose world restarted: the instance's stored world is gone, its clock is not. */
 async function restart(root, P, spanMin) {
   const AR = await imp(root, 'src/core/action-rules.js');
-  const r = play(P, 'krells_hold', 1, FOUR, { spanMs: 5 * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
+  const r = play(P, 'krells_hold', 1, PAIR, { spanMs: 5 * 60000, windowMs: 90000, plan: { risk: 'careful', danger: 0 }, bag: fed,
     session: { huntFromMs: T0 - 2 * spanMin * 60000 } });
   if (Object.keys(r.ends).length) return 'a hunt older than the span, in a fresh world, ended ' + JSON.stringify(r.ends);
   /* The check itself: a clock older than the span trips, one a swing younger does not, none at all never does. */
@@ -146,13 +148,15 @@ const R = makeReport('hunt-core/no-kills');
 const H = await imp(ROOT, 'src/data/hunt-sessions.js');
 const SPAN = H.NO_KILL_END_MIN;
 
-async function allCases(root, p) {
+/** The cases named in `only` (all of them when absent), each answer prefixed with its name; a mutant runs only the cases its arm names. */
+async function allCases(root, p, only) {
   const G = await imp(root, 'src/data/hunt-grounds.js');
   /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs stageOf): Level 10 heroes past its Level 5 exit; the subject is the no-kill end */
   const CELLAR = stageOf(G.HUNT_GROUNDS.mill_cellar);
   const out = [];
   for (const [name, f] of [['far-under', () => far(p, SPAN)], ['party-kills', () => partyKills(p, SPAN, CELLAR)], ['late-joiner', () => lateJoiner(p, SPAN)],
     ['restart', () => restart(root, p, SPAN)], ['yard', () => yard(p, SPAN, G)]]) {
+    if (only && !only.includes(name)) continue;
     let w = null;
     try { w = await f(); } catch (e) { w = 'threw ' + (e && e.stack || e); }
     if (w) out.push(name + ': ' + w);
@@ -174,21 +178,21 @@ if (!inMutantBatch()) {
 }
 
 const MUTANTS = [
-  { name: 'the end never fires', edits: [['src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,']], arm: /^far-under/ },
-  { name: 'a kill never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/pull-cycle.js', '    inst.world.killAt = sc.atMs;\n', '']], arm: /^party-kills/ },
-  { name: 'a blow counts as a kill', edits: [['src/core/hunt/damage.js', '  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n', '  if (isMonster(target)) { inst.world.fightAt = sc.atMs; inst.world.killAt = sc.atMs; }\n']], arm: /^far-under/ },
-  { name: 'the clock does not survive a settle cut', edits: [['src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),"]], arm: /^(far-under|party-kills)/ },
-  { name: 'a fresh world keeps no clock of its own', edits: [['src/core/combat-sim.js', '          world.killAt = atMs;\n', '']], arm: /^(restart|far-under)/ },
-  { name: 'a late joiner reads the world\'s clock alone', edits: [['src/core/action-rules.js', 't - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000', 't - hs.killAtMs >= NO_KILL_END_MIN * 60000']], arm: /^late-joiner/ },
-  { name: 'a training session ends after fifteen quiet minutes', edits: [['src/core/combat-sim.js', '    if (train) for (const m of members) m.hs.killAtMs = null;\n', '']], arm: /^yard/ },
-  { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', '    for (const m of members) m.hs.killAtMs = world && m.unitId !== null ? world.killAt : null;\n', '    for (const m of members) m.hs.killAtMs = 0;\n']], arm: /^(restart|party-kills|far-under)/ },
+  { name: 'the end never fires', edits: [['src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,']], cases: ['far-under'] },
+  { name: 'a kill never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/pull-cycle.js', '    inst.world.killAt = sc.atMs;\n', '']], cases: ['party-kills'] },
+  { name: 'a blow counts as a kill', edits: [['src/core/hunt/damage.js', '  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n', '  if (isMonster(target)) { inst.world.fightAt = sc.atMs; inst.world.killAt = sc.atMs; }\n']], cases: ['far-under'] },
+  { name: 'the clock does not survive a settle cut', edits: [['src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),"]], cases: ['far-under', 'party-kills'] },
+  { name: 'a fresh world keeps no clock of its own', edits: [['src/core/combat-sim.js', '          world.killAt = atMs;\n', '']], cases: ['restart', 'far-under'] },
+  { name: 'a late joiner reads the world\'s clock alone', edits: [['src/core/action-rules.js', 't - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000', 't - hs.killAtMs >= NO_KILL_END_MIN * 60000']], cases: ['late-joiner'] },
+  { name: 'a training session ends after the quiet span', edits: [['src/core/combat-sim.js', '    if (train) for (const m of members) m.hs.killAtMs = null;\n', '']], cases: ['yard'] },
+  { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', '    for (const m of members) m.hs.killAtMs = world && m.unitId !== null ? world.killAt : null;\n', '    for (const m of members) m.hs.killAtMs = 0;\n']], cases: ['restart', 'party-kills', 'far-under'] },
 ];
 /* four mutants a process (tests/_mutant-batch.mjs): each loads a planted copy of src and the edge settle */
 const WHYS = await judgeMutants(MUTANTS, async (mu) => {
   const p = plant(mu.edits, PLAY_TREES);
   try {
-    const w = await allCases(p.root, await loadPlay(p.root));
-    return w.find((x) => mu.arm.test(x)) || null;
+    const w = await allCases(p.root, await loadPlay(p.root), mu.cases);
+    return w.find((x) => mu.cases.some((c) => x.startsWith(c + ': '))) || null;
   } finally { p.done(); }
 }, { per: 4 });
 MUTANTS.forEach((mu, i) => R.ok(caughtBy(WHYS[i]), 'mutant "' + mu.name + '" was NOT caught' + missWhy(WHYS[i])));

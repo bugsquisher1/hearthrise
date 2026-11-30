@@ -401,10 +401,10 @@ export function simulateHuntInstance(inst, ctx) {
     for (const u of world.units.slice()) if (isHero(u) && !owned.has(u.id)) leaveHero(world, u.id);
   }
 
-  /* WHAT EVERY END CHECK AT A BOUNDARY READS: the no-fight and no-kill clocks (the world's own; a hero not yet in it has none), the
-     Level as the XP stands now (OUTGROWN: the XP is stored, so the end lands on the same boundary however the windows are cut), the
-     Tower floor's clock, and neither quiet end on a training ground (src/core/hunt/training.js: it pays the time whatever the blows,
-     and its dummy never dies). Read at the top of every boundary and again where a window ends, so the two read the same. */
+  /* WHAT EVERY END CHECK AT A BOUNDARY READS: the no-fight and no-kill clocks (the world's own; a hero not yet in it has none), the Level as the
+     XP stands now (OUTGROWN: the XP is stored, so the end lands on the same boundary however the windows are cut), the Tower floor's
+     clock, and neither quiet end on a training ground (src/core/hunt/training.js: it pays the time whatever the blows). Read at the top
+     of every boundary and again where a window ends, so the two read the same. */
   const boundaryReads = () => {
     for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;
     for (const m of members) m.hs.killAtMs = world && m.unitId !== null ? world.killAt : null;

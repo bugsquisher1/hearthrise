@@ -266,6 +266,12 @@
         "gzipBytes": 138215,
         "on": "2026-11-30",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138216,
+        "on": "2026-11-30",
+        "why": "glow weapon key: atlas-sets.js gains WEAPON_SETS / KEY_SETS (hunt-weapons set registered)"
       }
     ],
     "town": [

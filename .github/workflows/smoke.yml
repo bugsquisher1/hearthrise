@@ -7638,7 +7638,7 @@ jobs:
         run: |
           node tests/utc-midnight-shards.mjs
       # tests/weapon-glow.mjs
-      - name: Weapon glow - palette rings around each sample weapon, dev flag local only
+      - name: Weapon glow - rings follow the weapon key, palette colours, dev flag local only
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs

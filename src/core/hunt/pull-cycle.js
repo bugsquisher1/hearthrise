@@ -204,8 +204,9 @@ export function respawnPacks(inst, sc) {
   const w = inst.world;
   for (let p = 0; p < w.packs.length; p++) {
     const pack = w.packs[p];
-    /* A FALL BACK'S WOUNDS RUN OUT (breakOff): a pack nobody pulled again inside the window heals whole, as a reset does */
-    if (pack.woundsUntil > 0 && !pack.aggro && sc.atMs >= pack.woundsUntil) healPack(inst, p);
+    /* A FALL BACK'S WOUNDS RUN OUT (breakOff): a pack nobody pulled again inside the window heals whole, as a reset does (a pull takes
+       the wounds as its own: startPull ends the window) */
+    if (pack.woundsUntil > 0 && sc.atMs >= pack.woundsUntil) healPack(inst, p);
     if (pack.alive || sc.atMs < pack.respawnAtMs) continue;
     if (w.phase === PHASE.FIGHT && pocketNow(inst) === p) continue;
     /* Not the route's next pull: it waits for a hero on or beside its tiles, else it can ring him with nothing to pull it (a no-fight

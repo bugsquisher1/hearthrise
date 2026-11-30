@@ -75,7 +75,8 @@ begin
     raise exception 'PRECONDITION: a helper this file calls is missing (1059-company-trades.sql first)'; end if;
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5') then   -- ...or 1079-one-town-work-cut.sql's, kept (§3b)
+  if v_md5 not in ('4f08e462afab250381d5d0b3ea8e3634', '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5',   -- ...or 1079-one-town-work-cut.sql's, kept (§3b)
+                   '37d397fd9292ab2d7a6d6278818f9724') then   -- ...or 1091-bag-full-ends-hunt.sql's (1079's plus its fuse splice), kept the same way
     raise exception 'PIN: hr_apply is neither 1072-piece-verbs.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc
    where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure;

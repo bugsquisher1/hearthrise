@@ -862,6 +862,12 @@
         "gzipBytes": 860112,
         "on": "2026-11-30",
         "why": "a29-social: the friends' inbox nudge (social-session, realtime) and Party seats naming their player"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 860373,
+        "on": "2026-11-30",
+        "why": "lane/b-bag-cap (audit B-05): a full bag ends the hunt. The engine's bag rule (src/core/member.js THE BAG'S ROOM, action-rules.js bag_full, hunt-sessions.js END_ORDER and its end-card label) ships in the core the live view loads"
       }
     ]
   }

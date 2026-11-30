@@ -964,6 +964,12 @@
         "gzipBytes": 868119,
         "on": "2026-11-30",
         "why": "NK-1: pack wounds kept 60 s after a fall back (core/hunt pull-cycle, leash, danger) on the engine core"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 869070,
+        "on": "2026-11-30",
+        "why": "SW-1: hall-works.js (20 works + glow tiers) read by gold-sinks.js; SW-3 moves it behind the House window's import"
       }
     ]
   }

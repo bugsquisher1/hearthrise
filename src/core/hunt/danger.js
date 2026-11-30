@@ -355,8 +355,9 @@ export function packDown(world, pocket) {
   const pk = dangerOn(world) && Array.isArray(world.packs) ? world.packs[pocket] : null;
   if (pk) pk.down = (Number.isInteger(pk.down) ? pk.down : 0) + 1;
 }
-/** May pack `pk` be re-formed at another size (fitPull)? Only whole: none of it is down. */
-export const packWhole = (pk) => !pk || !(Number.isInteger(pk.down) && pk.down > 0);
+/** May pack `pk` be re-formed at another size (fitPull)? Only whole: none of it is down, and it holds no wounds a fall back left
+    (pull-cycle.js breakOff, `woundsUntil`): re-formed, it would stand up at full health under the party's feet. */
+export const packWhole = (pk) => !pk || !((Number.isInteger(pk.down) && pk.down > 0) || pk.woundsUntil > 0);
 
 /* The margin made whole for the next pull, with nobody named. */
 function wholeMargin(w) {

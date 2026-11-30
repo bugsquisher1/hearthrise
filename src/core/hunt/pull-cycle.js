@@ -29,10 +29,11 @@ import { atTier } from './dial.js';
 import { AI_REPATH_MS, HUNT_ROLES } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS, pullRows, monstersOn } from '../../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
+import { DANGER } from '../../data/danger.js';
 import { monsterMaxHit } from '../combat.js';
 import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js';
 import { cheb, dist2, freeNear, tileKey, walkable } from './grid.js';
-import { inArea, resetPack, isAdd } from './leash.js';
+import { inArea, resetPack, healPack, isAdd } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
@@ -47,12 +48,13 @@ import { queueOn, reactorsOf } from './react-queue.js';
 
 /* deadMs: a corpse's age. hpMilli: out-of-combat regen carried below one HP.
    phase / routeIdx / phaseMs / regroupNext / runs / nextId: the cycle. alive / respawnAtMs: a pack.
-   killAt: the instant a monster last died here (fallen), the no-kill end's clock (action-rules.js `no_kills`). */
+   killAt: the instant a monster last died here (fallen), the no-kill end's clock (action-rules.js `no_kills`).
+   woundsUntil: a pack broken off by a fall back holds its HP until this instant (breakOff; 0 = none), then heals (respawnPacks). */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['deadMs', 'int'], ['hpMilli', 'int']]),
   world: Object.freeze([['phase', 'str'], ['routeIdx', 'int'], ['phaseMs', 'int'], ['regroupNext', 'bool'], ['runs', 'int'], ['nextId', 'int'],
     ['density', 'int'], ['killAt', 'int']]),
-  pack: Object.freeze([['alive', 'bool'], ['respawnAtMs', 'int']]),
+  pack: Object.freeze([['alive', 'bool'], ['respawnAtMs', 'int'], ['woundsUntil', 'int']]),
 });
 
 export const PHASE = Object.freeze({ TRAVEL: 'travel', FIGHT: 'fight', REGROUP: 'regroup' });
@@ -128,6 +130,7 @@ export function spawnPack(inst, p, sc) {
   w.packs[p].alive = true;
   w.packs[p].aggro = false;
   w.packs[p].holder = null;
+  w.packs[p].woundsUntil = 0;
   /* (the Danger scale's count of its fallen: a pack that stands up stands up whole, danger.js packDown) */
   if (w.packs[p].down) w.packs[p].down = 0;
   if (sc) sc.emit(makeEvent('respawn', sc.atMs, { pocket: p }));
@@ -201,6 +204,9 @@ export function respawnPacks(inst, sc) {
   const w = inst.world;
   for (let p = 0; p < w.packs.length; p++) {
     const pack = w.packs[p];
+    /* A FALL BACK'S WOUNDS RUN OUT (breakOff): a pack nobody pulled again inside the window heals whole, as a reset does (a pull takes
+       the wounds as its own: startPull ends the window) */
+    if (pack.woundsUntil > 0 && sc.atMs >= pack.woundsUntil) healPack(inst, p);
     if (pack.alive || sc.atMs < pack.respawnAtMs) continue;
     if (w.phase === PHASE.FIGHT && pocketNow(inst) === p) continue;
     /* Not the route's next pull: it waits for a hero on or beside its tiles, else it can ring him with nothing to pull it (a no-fight
@@ -217,7 +223,8 @@ export function respawnPacks(inst, sc) {
    re-formed at another step's size stands again at this one's (the same rows and spots, deterministic); every monster's health
    moves to this step's dial, its share of a full bar kept. Off the scale nothing here runs.
    A PACK BROKEN OFF WITH MONSTERS DOWN (wave 1's exploit ruling: kill, break off, re-kill) is never re-formed: the ones it lost stay
-   dead until the pack is cleared and its normal respawn stands it up whole (spawnPack), and the living are re-pulled at this step. */
+   dead until the pack is cleared and its normal respawn stands it up whole (spawnPack), and the living are re-pulled at this step. Nor
+   is one holding a fall back's wounds (breakOff, danger.js packWhole): its living are re-pulled at this step, each its share kept. */
 function fitPull(inst, sc, p) {
   const w = inst.world;
   if (!dangerOn(w)) return;
@@ -240,6 +247,8 @@ function fitPull(inst, sc, p) {
 function startPull(inst, sc, k, p) {
   fitPull(inst, sc, p);
   const pack = inst.world.packs[p];
+  /* (a pack a fall back left wounded is fought where it stood: its wounds are this pull's now, never healed under it) */
+  pack.woundsUntil = 0;
   pack.aggro = true;
   pack.holder = k.id;
   /* (a SHOOTER aims at the hero farthest from it instead: shooters.js aimOf) */
@@ -286,6 +295,9 @@ function travel(inst, sc, k) {
   const p = pocketNow(inst);
   const mons = packMonsters(inst, p);
   if (!w.packs[p].alive || !mons.length) {
+    /* A PACK EMPTIED OUTSIDE A PULL (a hurt monster walking home after a fall back dies of a bleed, NK-1; a wave leaves with a heal and none
+       of its pack stands): the route clears it here, as a pull's last kill does, so it stands up again (else the route passed it forever) */
+    if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }
     if (w.packs.some((pk) => pk.alive)) nextPocket(inst, k);
     else awaitPack(inst, k, p);
     return;
@@ -389,14 +401,15 @@ function tickHeroes(inst, sc) {
 
 /* THE FALL BACK INSIDE A PULL (danger.js breaksOff; redesign 02 package 3, Tyler's RD-Q3 a: Careful and Steady fall back and do not die).
    On the Danger scale a hero under the stance's trigger, or dead, ends the pull where it stands: the step falls (pullEnds), every pack on
-   the party drops its targets, heals and walks home (leash.js resetPack, as the leash and a leader's death do), the heroes drop theirs, and
-   the party rests where it stands until it is ready; then it pulls the same pocket again, made at the lower step (fitPull). What a player
-   sees: the party breaks off, the monsters turn and walk back to their spots whole, the party catches its breath and goes again.
-   (Exported for fall-save.js fallBackNow.) */
+   the party drops its targets and walks home (leash.js resetPack) KEEPING ITS WOUNDS for DANGER.woundsMs (the designer 2026-11-30,
+   12-targets.md section 10 NK-1: a fall back must not erase progress), the heroes drop theirs, and the party rests where it stands until
+   it is ready; then it pulls the same pocket again, made at the lower step (fitPull: each monster's share of a full bar kept). What a
+   player sees: the party breaks off, the monsters turn and walk back to their spots still hurt, the party catches its breath and comes
+   back to finish them. A pack nobody pulls inside the window heals whole at its end (respawnPacks). (Exported for fall-save.js fallBackNow.) */
 export function breakOff(inst, sc) {
   const w = inst.world;
   pullEnds(inst, sc);
-  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc);
+  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);
   for (const h of heroes(inst)) h.target = null;
   w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = false;
 }

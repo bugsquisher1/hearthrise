@@ -6,11 +6,15 @@
 // tests/hunt-sessions-settle.mjs NO-KILLS (both clauses of the proof, refused on the real settle; a mutant on each).
 //
 //   far-under     the B-08 hunt: two Careful Level 1 tanks in Krell's Hold (its floor is Level 85) land blows, fall back before every
-//                 kill and never die (measured: no kill in 3 h with the end off); both end no_kills exactly at the hunt start +
-//                 NO_KILL_END_MIN, never no_fight, however the settles are cut (three cuts).
+//                 kill and never die; both end no_kills exactly at the hunt start + NO_KILL_END_MIN, never no_fight, however the settles
+//                 are cut (three cuts). PLAYED AS IT STALLED BEFORE NK-1 (the designer 2026-11-30, 12-targets.md section 10): since then a
+//                 fall back keeps the pack's wounds and that pair kills (8 in 100 min, measured), so no ground stalls this way; the end is the
+//                 net for a stall nothing else catches, and the case plays the stall on a copy with DANGER.woundsMs planted to 0 (the reset
+//                 as it was: the heal at once, leash.js resetPack). Its subject is the end, never the stall.
 //   party-kills   one kill by anyone keeps every member in: a tank that kills beside a bow with nothing to shoot (it lands nothing and
 //                 kills nothing itself) hunts on for twice the span, and neither goes home.
-//   late-joiner   a member who joins a quiet world gets its whole span, from its own hunt start (a second pair, five minutes late).
+//   late-joiner   a member who joins a quiet world gets its whole span, from its own hunt start (a second pair, five minutes late; the
+//                 stall played as far-under plays it).
 //   restart       a restarted world (a party change, a deploy) starts its own clock: a hunt older than the span walks on. And the check
 //                 itself: a full span ends it, a swing short does not, no clock never does.
 //   yard          a training session never ends no_kills (its dummy never dies): past the span at the yard, no end.
@@ -27,6 +31,8 @@ import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 
 const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
+/* THE STALL AS IT PLAYED BEFORE NK-1 (far-under, late-joiner): a fall back heals the pack at once (src/data/danger.js DANGER.woundsMs 0) */
+const STALL = ['src/data/danger.js', '  woundsMs: 60000,', '  woundsMs: 0,'];
 
 const T0 = Date.UTC(2026, 9, 18, 12, 0, 0);
 const FOUR = ['tank', 'ranger', 'mage', 'healer'];
@@ -153,13 +159,14 @@ const R = makeReport('hunt-core/no-kills');
 const H = await imp(ROOT, 'src/data/hunt-sessions.js');
 const SPAN = H.NO_KILL_END_MIN;
 
-/** The cases named in `only` (all of them when absent), each answer prefixed with its name; a mutant runs only the cases its arm names. */
-async function allCases(root, p, only) {
+/** The cases named in `only` (all of them when absent), each answer prefixed with its name; a mutant runs only the cases its arm names.
+    `stall`: the runner on the planted stall (STALL) far-under and late-joiner play; the others play `p`. */
+async function allCases(root, p, only, stall = p) {
   const G = await imp(root, 'src/data/hunt-grounds.js');
   /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs stageOf): Level 10 heroes past its Level 5 exit; the subject is the no-kill end */
   const CELLAR = stageOf(G.HUNT_GROUNDS.mill_cellar);
   const out = [];
-  for (const [name, f] of [['far-under', () => far(p, SPAN)], ['party-kills', () => partyKills(p, SPAN, CELLAR)], ['late-joiner', () => lateJoiner(p, SPAN)],
+  for (const [name, f] of [['far-under', () => far(stall, SPAN)], ['party-kills', () => partyKills(p, SPAN, CELLAR)], ['late-joiner', () => lateJoiner(stall, SPAN)],
     ['restart', () => restart(root, p, SPAN)], ['yard', () => yard(p, SPAN, G)]]) {
     if (only && !only.includes(name)) continue;
     let w = null;
@@ -171,7 +178,8 @@ async function allCases(root, p, only) {
 
 if (!inMutantBatch()) {
   const P = await loadPlay(ROOT);
-  for (const w of await allCases(ROOT, P)) R.ok(false, w);
+  const st = plant([STALL], PLAY_TREES);
+  try { for (const w of await allCases(ROOT, P, null, await loadPlay(st.root))) R.ok(false, w); } finally { st.done(); }
   const G = await imp(ROOT, 'src/data/hunt-grounds.js');
   const D = await imp(ROOT, 'src/data/danger.js');
   const HUNTS = await imp(ROOT, 'src/data/hunts.js');
@@ -192,9 +200,10 @@ const MUTANTS = [
   { name: 'a training session ends after the quiet span', edits: [['src/core/combat-sim.js', ' && !train ? world.killAt : null;', ' ? world.killAt : null;']], cases: ['yard'] },
   { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', '    for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;\n', '    for (const m of members) m.hs.killAtMs = 0;\n']], cases: ['restart', 'party-kills', 'far-under'] },
 ];
-/* four mutants a process (tests/_mutant-batch.mjs): each loads a planted copy of src and the edge settle */
+/* four mutants a process (tests/_mutant-batch.mjs): each loads a planted copy of src and the edge settle, with the stall (every case it
+   names plays as well there: a tank that kills still kills, and the end, the clock and the yard never read the reset) */
 const WHYS = await judgeMutants(MUTANTS, async (mu) => {
-  const p = plant(mu.edits, PLAY_TREES);
+  const p = plant([...mu.edits, STALL], PLAY_TREES);
   try {
     const w = await allCases(p.root, await loadPlay(p.root), mu.cases);
     return w.find((x) => mu.cases.some((c) => x.startsWith(c + ': '))) || null;

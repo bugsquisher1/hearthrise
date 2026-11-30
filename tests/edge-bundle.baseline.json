@@ -803,6 +803,11 @@
         "bytes": 3785610,
         "on": "2026-11-30",
         "why": "set merge: NK-2 mend cap per pull (monster-spells MEND_CAP) on top of charge-sheaf"
+      },
+      {
+        "bytes": 3789637,
+        "on": "2026-11-30",
+        "why": "lane/nk1-fallback-wounds merged on the set (after nk2 and charge-sheaf): a fall back keeps the pack's wounds (leash.js healPack, pull-cycle.js woundsUntil, its heal, the route's clearing of an emptied pack, danger.js packWhole, DANGER.woundsMs) and the start kit's START_BODY row, comments included"
       }
     ]
   }

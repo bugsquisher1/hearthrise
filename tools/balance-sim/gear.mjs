@@ -73,7 +73,7 @@ export async function loadGear(root) {
   const { ITEMS } = await import(u('src/data/items.js') + v);
   const GT = await import(u('src/data/gear-tiers.js') + v);
   const { SHIELD_ITEMS } = await import(u('src/data/shields.js') + v);
-  const { STARTER_SETS, START_EQUIPMENT } = await import(u('src/data/start-kit.js') + v);
+  const { STARTER_SETS, START_EQUIPMENT, START_BODY } = await import(u('src/data/start-kit.js') + v);
   const CC = await import(u('src/data/catalogue-coherence.js') + v);
   const { OPEN_GROUNDS, OPEN_HALL_GROUNDS, HUNT_GROUNDS, HALL_GROUNDS } = await import(u('src/data/hunt-grounds.js') + v);
   const { GEAR_STEPS } = await import(u('src/data/danger.js') + v);
@@ -305,13 +305,17 @@ export async function loadGear(root) {
     const S = STYLES[style];
     if (!S) throw new Error('balance-sim: unknown style ' + style);
     /* THE STARTER KIT (`starter`): what a fresh hero owns, whatever its Level: the style's practice weapon and off-hand
-       (STARTER_SETS: all six sets are in every new hero's bag), no armour (the start kit holds none) */
+       (STARTER_SETS: all six sets are in every new hero's bag), and the body piece the set holding that weapon wears from its first
+       creation (start-kit.js START_BODY, the designer's NK-1 2026-11-30: "the band floor is a real hero, not a naked one"); no other armour */
     if (opts.starter === true) {
       const set = { weapon: practiceFor(S.weapon) };
       if (S.offhand === 'shield') set.shield = ITEMS.practice_shield ? 'practice_shield' : null;
       else if (S.offhand === 'spellbook') set.shield = practiceFor('spellbook');
       if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
       for (const k of Object.keys(set)) if (!set[k] || (k !== 'ammo' && !starters.has(set[k]))) delete set[k];
+      const own = set.weapon ? Object.keys(STARTER_SETS).find((s) => STARTER_SETS[s].includes(set.weapon)) : null;
+      /* (`noArmour`: the practice weapons alone, an unready hero, tests/hunt-core/first-week-bands.mjs risk-ladder) */
+      if (own && START_BODY && START_BODY[own] && opts.noArmour !== true) set.body = START_BODY[own];
       return set;
     }
     const off = (group) => (opts.only === group || opts.only === 'all' ? (opts.tierOffset || 0) : 0);

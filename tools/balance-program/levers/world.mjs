@@ -254,6 +254,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'ready: the regroup waits for readyPm']], testReads: ['DANGER'],
     perturb: NP('not-in-runs', 'played by the V1 probe only'),
     ev: 'STATED, CONFIRMED (read)' }),
+  L('danger.wounds', 'regen', 'global', 'A fall back keeps the wounds', {
+    at: [at(DZ, 'woundsMs: 60000,')],
+    def: 'a pack a fall back broke off walks home holding its HP for woundsMs (pull-cycle.js breakOff, leash.js resetPack until), and only then heals whole as a reset does; a pull inside the window fights it where it stood. 0 is the reset as it was (the heal at once)',
+    range: 'ms, 0 or more. RULED 60 s by the designer (12-targets.md section 10 NK-1); the rest back to readiness takes seconds, so the party comes back inside it',
+    touches: 'kills an hour on a stance that falls back: a lone damage hero on Careful at a floor (the Sewer hammer 2 -> 74 kills an hour), a boss that outlasts one pull (Captain Hask 20.7 and 22.9 min -> under 12)', out: [...KILL, ...PACE], f: ['E11'],
+    tests: [['tests/hunt-core/fall-back-wounds.mjs', 'hold, resume, heal, sewer, hask']], testReads: ['DANGER'],
+    perturb: NP('not-in-runs', 'played by every scale cell that falls back; the matrix reads it through the engine, never as a knob'),
+    ev: 'RULED (the designer 2026-11-30), MEASURED (tools/balance-program/redesign/kill-gaps.mjs, tests/hunt-core/fall-back-wounds.mjs)' }),
   L('danger.start', 'spawn', 'global', 'Danger start margin', {
     at: [at(DZ, 'startMargin: 20,')],
     def: 'a hunt opens startMargin steps under the LOWEST step any seated hero last held on that ground (0 for none); the server freezes it (1056-danger-scale.sql hr_danger_freeze)',

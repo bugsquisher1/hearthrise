@@ -28,8 +28,8 @@
 // A fall back is `fallSteps` down, a pull in which a hero died `deathSteps` down; after either, clean pulls count for nothing for
 // `coolPulls` pulls (the party steadies), then the climb starts again at one step.
 // THE FALL BACK HAPPENS INSIDE THE PULL (V1.1): the moment a hero goes under the stance's trigger no monster swings again and no spell
-// lands, and at the next sub-step the party breaks off (pull-cycle.js breakOff: the pack heals and walks home, the party rests, then pulls
-// the same pocket `fallSteps` lower). A death settles the stance one notch safer for the rest of the hunt (`afterDeath`).
+// lands, and at the next sub-step the party breaks off (pull-cycle.js breakOff: the pack walks home keeping its wounds for `woundsMs`,
+// the party rests, then pulls the same pocket `fallSteps` lower). A death settles the stance one notch safer for the rest of the hunt (`afterDeath`).
 // PROBE V1 (lane/v1-climb, 2026-11-22, a mixed four at Muster Barrows, 8 seeds x 12 h a cell): the first rule (a 6-step fall back, no
 // cool-down) let Steady die, 15 deaths and 3 wipes in its 8 base days; this one (variant A) 3 deaths and none, held step 606 +- 4 across
 // seeds; variant B (after the first fall back, one step a window of 6 clean pulls) crept so slowly the held step read +- 30 across seeds and
@@ -42,6 +42,9 @@
 // it in a 2-hour session in 4 of 4 (tools/balance-program/redesign/v2-stance.mjs).
 // READINESS (04 section 9, 02 section 11): the party leaves its regroup for the next pull only when every standing hero is at or over
 // `readyPm` of max HP. One threshold for every stance here, so a stance differs only in its trigger and its climb threshold.
+// A FALL BACK KEEPS THE PACK'S WOUNDS (the designer, 2026-11-30; 12-targets.md section 10 NK-1): the pack walks home holding the HP it
+// had for `woundsMs`, and only then heals whole as a reset does (pull-cycle.js breakOff, leash.js healPack). A pull on it inside the
+// window fights it where it stood. RULED 60 s (the rest back to `readyPm` takes seconds: HUNT_TUNING.oocRegenPermillePerS is 6% a second).
 //
 // PURE ESM. Data only (the gear a ground drops is src/data/gear-steps.js).
 // ════════════════════════════════════════════════════════════════════════
@@ -84,6 +87,7 @@ export const DANGER = Object.freeze({
   stepMax: 4000,
   readyPm: 800,
   startMargin: 20,
+  woundsMs: 60000,
 });
 
 // THE PAY FLOOR (lane/r9-power-step, 2026-11-22; 12-targets.md 2.1, the designer's ruling: a kill never pays under a floor of the hours

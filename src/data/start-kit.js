@@ -172,6 +172,19 @@ export const STARTER_SETS = Object.freeze({
   healer: Object.freeze(['practice_staff']),
 });
 
+/* ONE BODY PIECE (the designer 2026-11-30, 12-targets.md section 10 NK-1: "the band floor is a real hero, not a naked one"): each set's
+   first body piece of the armor weight its role suits (plate, leather, cloth; tools/gen-catalogues.mjs proves each row into hr_start_body).
+   Worn by the first hero made in a slot, with the hero kit (1097-start-body.sql): it sells, so it is paid once a slot. No kit item for the
+   sell and market rules: the same piece is crafted and dropped. The measuring tools' floor kit wears it (tools/balance-sim/gear.mjs). */
+export const START_BODY = Object.freeze({
+  tank: 'bronze_platebody',
+  dual_axes: 'bronze_platebody',
+  club: 'bronze_platebody',
+  mage: 'apprentice_body',
+  ranger: 'leather_body',
+  healer: 'apprentice_body',
+});
+
 /* The set a hero made with NO pick wears: hr_create_character(slot) alone, which only the server's own probes and
    the test fixtures call. A player always picks (hr_create_hero refuses a missing set). */
 export const DEFAULT_SET = 'tank';

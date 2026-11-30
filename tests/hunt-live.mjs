@@ -80,7 +80,10 @@
 //   LV-NOFIGHT A HERO WHO CAN'T FIGHT GOES HOME (designer 10-31): a bare bow with the store shut ends no_fight at its
 //         span on the server's commits; viewed, the prediction stops there too and every commit before it matches.
 //   LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME (the designer's B-08): a Careful Level 1 tank in the Wyvern Roost ends
-//         no_kills at its span, on 16 s commits and on one long one alike; viewed, every commit before it matches.
+//         no_kills at its span, on 16 s commits and on one long one alike; viewed, every commit before it matches. Played on the stall as it
+//         was before NK-1 (M.STALL: DANGER.woundsMs planted to 0), since a fall back that keeps the wounds lets that tank kill.
+//   LV-WOUNDS A FALL BACK KEEPS THE PACK'S WOUNDS (the designer's NK-1): the same tank on the shipped rule falls back, the pack walks home
+//         hurt for DANGER.woundsMs and it comes back to kill; on 16 s commits and on one long one alike; viewed, every commit matches.
 //   LV-YARD THE YARD NEVER ENDS FOR NO BLOWS (Tyler 2026-11-16: a yard session ended no_fight at ten minutes): a bare bow (nothing
 //         loaded, an empty bag and bar, the store shut) at the Ranged yard and a Mage with no runes at the Magic yard play past the
 //         no-fight span. Browser closed: no end, the hero's blows land on the dummy, the skill keeps paying. Viewed: every commit matches.
@@ -1770,9 +1773,11 @@ function rules(M) {
     ok('LV-NOFIGHT', !!end && end.reason === 'no_fight' && Date.parse(end.at) === T0 + SPAN, 'browser closed: a bare bow ended ' + JSON.stringify(end) + ', want no_fight at +' + SPAN + ' ms');
     ok('LV-NOFIGHT', verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction');
   }
-  { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
+  /* (M.STALL: absent only in a --mutate run of another arm, which never reads LV-NOKILLS) */
+  if (M.STALL) ((M) => { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
        2026-11-29): a lone Level 1 tank on Careful in the Wyvern Roost swings, falls back before every kill and never dies (measured, the
-       end off: no kill in 3 h). A lone hero, so the browser holds no peer row that goes stale as a partner's skills rise (a pair viewed
+       end off: no kill in 3 h). PLAYED ON THE STALL AS IT WAS BEFORE NK-1 (M.STALL, stallOf: a fall back heals the pack at once): on the
+       shipped rule the pack keeps its wounds and that tank kills (LV-WOUNDS), so no real ground stalls this way; the end is the net. A lone hero, so the browser holds no peer row that goes stale as a partner's skills rise (a pair viewed
        from one seat diverged there, and run() restarts only on a matched commit). Browser closed: the server's 16 s commits end it
        `no_kills` at its hunt start + NO_KILL_END_MIN, never no_fight, and one long commit ends it at the same instant. Viewed: every commit
        before the end matches the prediction, and the browser's engine stops too. Fed and paid for, so no supply end comes first.
@@ -1802,6 +1807,36 @@ function rules(M) {
       "browser closed: a Careful Level 1 tank in the Wyvern Roost ended " + JSON.stringify(end) + ' with ' + kills + ' kills and ' + blows + ' blows, want no_kills at +' + SPAN + ' ms, no kill, blows landed');
     ok('LV-NOKILLS', !!longEnd && JSON.stringify(longEnd) === JSON.stringify(end), 'browser closed: one long commit ended ' + JSON.stringify(longEnd) + ', 16 s commits ' + JSON.stringify(end));
     ok('LV-NOKILLS', before.length > 30 && off.length === 0 && v.E.ended(), 'viewed: ' + off.length + ' of ' + before.length + ' commits did not match the prediction (' + off.slice(0, 3).map((x) => (x.t - T0) + ':' + x.v).join(', ') + '), the browser ended ' + v.E.ended());
+  })(M.STALL);
+  { /* LV-WOUNDS A FALL BACK KEEPS THE PACK'S WOUNDS, viewed and with the browser closed (the game designer's NK-1, 2026-11-30;
+       docs/design/redesign/12-targets.md section 10): LV-NOKILLS' tank on the shipped rule. It falls back every minute or so; the pack it broke
+       off walks home holding its HP until DANGER.woundsMs after (pull-cycle.js breakOff, the pack's persisted woundsUntil) and the tank
+       comes back to finish it, so it kills (on the stall it killed nothing in 3 h). Browser closed: the server's 16 s commits see fall backs
+       that hold the wounds (a pack_reset naming `until`) and kills, and one long commit kills the same. Viewed: every commit matches the
+       prediction, each held window crossing several commits. The closed-path cases and the acceptance lines are tests/hunt-core/fall-back-wounds.mjs. */
+    const SPAN = 12 * 60000;
+    const HUNT = 'wyvern_roost';
+    const lone = () => {
+      const mi = memberOf(M, 'a', 0, 'tank', 1);
+      mi.huntId = HUNT; mi.gold = 1e9;
+      mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 5000, left: 5000, essential: true } } });
+      mi.hero = Object.assign(M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: ['tank'] }), { lead: true, risk: 'careful', danger: 0 });
+      return [mi];
+    };
+    const kills = (c) => c.tl.hunt_events.filter((e) => e.type === 'kill').length;
+    let killed = 0, held = 0;
+    const v = run(M, lone(), SPAN, { server: { hunt: HUNT }, onCommit: ({ c }) => {
+      killed += kills(c);
+      held += c.tl.hunt_events.filter((e) => e.type === 'pack_reset' && Number.isInteger(e.until)).length;
+    } });
+    const off = v.verdicts.filter((x) => x.v !== 'match');
+    const long = server(M, lone(), { hunt: HUNT }).commit(T0 + SPAN);
+    const longKills = long ? kills(long) : -1;
+    console.log('  LV-WOUNDS: browser closed, ' + held + ' fall backs held their wounds and ' + killed + ' kills (one long commit: ' + longKills + '); viewed, '
+      + v.verdicts.length + ' commits, ' + off.length + ' off');
+    ok('LV-WOUNDS', held >= 3 && killed > 0, 'browser closed: a Careful Level 1 tank in the Wyvern Roost held the wounds of ' + held + ' fall backs and killed ' + killed + ' in ' + SPAN / 60000 + ' min, want 3+ held and a kill');
+    ok('LV-WOUNDS', longKills === killed, 'browser closed: one long commit killed ' + longKills + ', the 16 s commits ' + killed);
+    ok('LV-WOUNDS', v.verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + v.verdicts.length + ' commits did not match the prediction (' + off.slice(0, 3).map((x) => (x.t - T0) + ':' + x.v).join(', ') + ')');
   }
   { /* LV-OUTGROWN THE MILL CELLAR ENDS ITS HUNT AT LEVEL 5, viewed and with the browser closed (the board's 2026-11-19 complete balance look,
        change 1; hunt-grounds.js endsAtLevel): a lone tank twenty rats under the exit. Browser closed: the server's 16 s commits end it `outgrown`
@@ -2226,6 +2261,8 @@ const MUTANTS = [
   ['the yard\'s bow waits for arrows (LV-YARD)', 'src/core/hunt/damage.js', '      if (yard) return yard;\n', '', /^LV-YARD/],
   ['the no_fight end never fires (LV-NOFIGHT)', 'src/core/action-rules.js', '  no_fight: (hs, t) => Number.isInteger(hs.fightAtMs) && t - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000,', '  no_fight: () => false,', /^LV-NOFIGHT/],
   ['the no_kills end never fires (LV-NOKILLS)', 'src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,', /^LV-NOKILLS/],
+  ['a fall back heals the pack at once (LV-WOUNDS)', 'src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);',
+    '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc);', /^LV-WOUNDS: browser closed/],
   ['the no-kill clock does not survive a commit (LV-NOKILLS)', 'src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),", /^LV-NOKILLS/],
   ['drops rolled on the combat stream (LV-L)', 'src/core/combat-sim.js', "rng: createRng(seedOf(ctx, 'r', sw))", "rng: createRng(seedOf(ctx, 's', sw))", /^LV-L/],
   ['the prediction shows its own rare rolls (LV-RR)', 'src/hunt-view/live-engine.js', 'sim.events.filter(predicted)', 'sim.events', /^LV-RR/],
@@ -2352,8 +2389,13 @@ async function mutate() {
         if (src.split(a).length !== 2) { console.error(`harness: anchor for "${name}" not found once`); process.exit(2); }
         writeFileSync(f, src.replace(a, b));
       }
-      let fails;
-      try { fails = rules(await load(base)); } catch (e) { fails = ['threw: ' + e.message]; }
+      let fails, st = null;
+      try {
+        const M = await load(base);
+        /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
+        if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
+        fails = rules(M);
+      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); }
       const hit = fails.some((x) => arm.test(x));
       console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${name}${hit ? '' : ' (' + fails.join(' | ').slice(0, 160) + ')'}`);
       if (!hit) escaped++;
@@ -2363,13 +2405,29 @@ async function mutate() {
   process.exit(escaped ? 1 : 0);
 }
 
+/* THE STALL AS IT PLAYED BEFORE NK-1 (LV-NOKILLS): a copy of `base` (src and the edge) whose fall back heals the pack at once
+   (src/data/danger.js DANGER.woundsMs planted to 0, leash.js resetPack's reset as it was). Answers { M, done }. */
+async function stallOf(base) {
+  const b = mkdtempSync(join(tmpdir(), 'hr-live-stall-'));
+  cpSync(join(base, 'src'), join(b, 'src'), { recursive: true });
+  cpSync(join(base, 'supabase', 'functions'), join(b, 'supabase', 'functions'), { recursive: true });
+  const f = join(b, 'src/data/danger.js'), anchor = '  woundsMs: 60000,';
+  const src = readFileSync(f, 'utf8');
+  if (src.split(anchor).length !== 2) { rmSync(b, { recursive: true, force: true }); throw new Error('HARNESS: DANGER.woundsMs is not written as ' + JSON.stringify(anchor)); }
+  writeFileSync(f, src.replace(anchor, '  woundsMs: 0,'));
+  return { M: await load(b), done: () => rmSync(b, { recursive: true, force: true }) };
+}
+
 /* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
 export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, run });
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();
   const M = await load(ROOT);
-  const fails = rules(M);
+  const st = await stallOf(ROOT);
+  M.STALL = st.M;
+  let fails;
+  try { fails = rules(M); } finally { st.done(); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

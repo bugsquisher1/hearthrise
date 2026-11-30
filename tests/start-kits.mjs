@@ -12,21 +12,25 @@
 //             whose worn weapon shoots also wears one of the hero kit's shots in its ammo slot (a bow never goes on empty,
 //             lane/recruits-ammo-talents 2026-11-23), and a set that shoots nothing wears no ammo
 //   K-REMADE  a hero made in a slot already paid gets the practice weapons and nothing else
+//   K-BODY    the designer's NK-1 (2026-11-30, 1097-start-body.sql): every set's first hero in a slot also wears the set's body piece
+//             (START_BODY), none of it in the bag; a hero remade in a paid slot wears none
 //   K-SEED    L-02: the live account and each of its heroes is marked paid; its next hero in a new slot gets the hero kit, no account kit
 //   K-COACH   L-03: the live account is taught every card any of its heroes read; the heroes' rows are not written
 //
 //   node tests/start-kits.mjs            the guard
 //   node tests/start-kits.mjs --mutate   every planted defect must turn its own arm red
 //
-// mutant-anchors: supabase/migrations/1038-start-kits.sql supabase/migrations/1039-account-coach.sql
+// mutant-anchors: supabase/migrations/1038-start-kits.sql supabase/migrations/1039-account-coach.sql supabase/migrations/1097-start-body.sql
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, closeReplays, chainFiles } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
-import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_CURRENCY } from '../src/data/start-kit.js';
+import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_CURRENCY, START_BODY } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
 
 const KITS = '1038-start-kits.sql';
+/* the creation's last statement in the chain (1097 restates 1038's hr_create_character__as whole, with the body) */
+const BODY = '1097-start-body.sql';
 const COACH = '1039-account-coach.sql';
 const LIVE = '00000000-0000-4000-8000-0000000fb501';
 const NEW = '00000000-0000-4000-8000-0000000fb502';
@@ -90,7 +94,10 @@ export async function rules(db) {
     const shots = Object.keys(HERO_KIT).filter((id) => shootsItem(role, ITEMS[id]));
     const worn = await wornOf(db, uid, 0);
     const own = { ...wearsOf(set), ...(shots.length ? { ammo: worn.ammo } : {}) };
-    arm('K-PICK', r && r.ok === true && same(worn, own) && (!shots.length || shots.includes(worn.ammo)), set + ' wears ' + JSON.stringify(worn) + ' (' + JSON.stringify(r) + ')');
+    const { body, ...picked } = worn;
+    arm('K-PICK', r && r.ok === true && same(picked, own) && (!shots.length || shots.includes(worn.ammo)), set + ' wears ' + JSON.stringify(worn) + ' (' + JSON.stringify(r) + ')');
+    /* K-BODY: the set's body piece, worn (its first hero in the slot: the hero kit's branch), and never in the bag beside it */
+    arm('K-BODY', !!START_BODY[set] && body === START_BODY[set] && !(await bagOf(db, uid, 0))[START_BODY[set]], set + '\'s first hero wears ' + JSON.stringify(body) + ', its body piece is ' + START_BODY[set]);
     if (shots.length && shots.includes(worn.ammo)) {
       const left = (await bagOf(db, uid, 0))[worn.ammo] || 0;
       arm('K-PICK', left === HERO_KIT[worn.ammo] - 1, set + ' holds ' + left + ' of the kit\'s ' + HERO_KIT[worn.ammo] + ' ' + worn.ammo + ' beside the one loaded');
@@ -101,6 +108,7 @@ export async function rules(db) {
   await as(db, NEW, 'select public.hr_create_character(2)');
   const remade = await bagOf(db, NEW, 2);
   arm('K-REMADE', Object.keys(remade).length > 0 && Object.keys(remade).every((id) => PRACTICE.has(id)), 'a hero remade in a paid slot holds ' + JSON.stringify(remade));
+  arm('K-BODY', !(await wornOf(db, NEW, 2)).body, 'a hero remade in a paid slot wears ' + JSON.stringify((await wornOf(db, NEW, 2)).body) + ': the body is paid once a slot');
   /* K-SEED (L-02) */
   const marks = (await db.query('select grant_key from public.account_kits where user_id = $1 order by grant_key', [LIVE])).rows.map((r) => r.grant_key).join();
   arm('K-SEED', marks === 'account,hero:0,hero:1', 'the live account is marked ' + JSON.stringify(marks));
@@ -118,10 +126,17 @@ export async function rules(db) {
 }
 
 const BLIND_KITS = ["    -- (a) the FIRST hero of a new account, made in slot 2 as a Mage: the account kit and the hero kit, the wand and the spellbook in\n", "    return;\n    -- (a) the FIRST hero of a new account, made in slot 2 as a Mage: the account kit and the hero kit, the wand and the spellbook in\n"];
+/* 1097's own self-check, blinded, so a planted creation body replays to the guard (1038's checks its own body, which 1097 replaces) */
+const BLIND_BODY = ["    -- (a) EVERY SET'S FIRST HERO IN A SLOT wears the set's practice items and its hr_start_body piece, none of it in the bag, at its full\n", "    return;\n    -- (a) EVERY SET'S FIRST HERO IN A SLOT wears the set's practice items and its hr_start_body piece, none of it in the bag, at its full\n"];
 const BLIND_COACH = ["    -- (a) an account with nothing reads empty at version 0 and writes nothing for it\n", "    return;\n"];
 const MUTANTS = [
-  ['the account kit pays every hero (K-ONCE)', KITS, [BLIND_KITS, ['  v_acct := v_n = 1;', '  v_acct := true;']], 'K-ONCE'],
-  ['the hero kit pays a remade hero (K-REMADE)', KITS, [BLIND_KITS, ['  v_hero := v_n = 1;', '  v_hero := true;']], 'K-REMADE'],
+  /* (the creation's body is 1097's since NK-1: a plant in 1038's text is replaced before the guard reads it) */
+  ['the account kit pays every hero (K-ONCE)', BODY, [BLIND_BODY, ['  v_acct := v_n = 1;', '  v_acct := true;']], 'K-ONCE'],
+  ['the hero kit pays a remade hero (K-REMADE)', BODY, [BLIND_BODY, ['  v_hero := v_n = 1;', '  v_hero := true;']], 'K-REMADE'],
+  ['a new hero wears no body piece (K-BODY)', null, { fn: 'public.hr_create_character__as(integer,text)',
+    find: '    if v_body is not null then\n', repl: '    if false then\n' }, 'K-BODY'],
+  ['the body piece is paid to a remade hero (K-BODY)', null, { fn: 'public.hr_create_character__as(integer,text)',
+    find: "  -- THE ACCOUNT KIT, once an account,", repl: "  if not v_hero then insert into public.player_equipment (user_id, slot, equip_slot, item_id) select v_uid, v_slot, b.equip_slot, b.item_id from public.hr_start_body b where b.set_id = v_set; end if;\n  -- THE ACCOUNT KIT, once an account," }, 'K-BODY'],
   /* PLANTED LIVE at the chain end, not in 1038's text: on a replayed chain 1053-recruits.sql's own VERIFY(b) refuses a hero that wears
      the default set over its pick (a Club first hero is offered the wrong recruits), so the patched replay died before this arm ran. */
   ['the pick is ignored, every hero wears the default set (K-PICK)', null, { fn: 'public.hr_create_character__as(integer,text)',

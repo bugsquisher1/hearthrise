@@ -149,11 +149,13 @@ export const ACCOUNT_KIT = Object.freeze({
   shrimp: 10,
 });
 
-/* 60 COOKED SHRIMP (the designer, lane/a29-econ 2026-11-29; the audit's R-11, "starting food gone in 4 to 30 minutes"): 20 fed a lone
-   new hero about 30 minutes and a four's tank about 4, so the store took over before the first Level 5. 60 is about the lone hero's first
-   hour and a half (the Cellar and its first Thicket Level), worth about 360 gold at the store's Salted Shrimp: a slot's kit, paid once. */
+/* 150 COOKED SHRIMP (the designer, lane/b-econ2 2026-11-29; the 2026-11-29b audit's B-03, "60 lasts 12 to 25 minutes"). MEASURED on the real
+   engine (tools/balance-sim cell, a lone Level 1 hero, start bar and practice kit, the Mill Cellar on Steady): a hammer eats about 140
+   Cooked Shrimp worth of healing an hour, a bow about 175, a mage about 90 (13,300 / 16,600 / 8,500 HP). 60 was a quarter to a half hour,
+   so the store took over before the first Level 5. 150 is about an hour for the hungriest style and an hour and a half for the others,
+   the Cellar and its first Thicket Level. It sells for 300 gold at its book, a slot's kit paid once. */
 export const HERO_KIT = Object.freeze({
-  cooked_shrimp: 60,
+  cooked_shrimp: 150,
   bronze_arrows: 50,
   coarse_whetstone: 10,
 });

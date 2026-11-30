@@ -20,7 +20,8 @@
 //            A's; an offer to C, a listing on the open book and its cancel push nothing; B's decline reaches A, never B; A's cancel
 //            reaches B; the two triggers call 1091's sender only for a reserved row (WHEN reserved_for is not null)
 //   OA-LINE  THE CLIENT, end to end on B: the rows the server wrote on B's inbox are handed to B's real SocialSession as its inbox
-//            nudges; the real offer watch (src/shell/offer-watch.js) and the real alert centre answer. One burst of three nudges reads
+//            nudges; the real offer watch (src/shell/offer-watch.js) and the real alert centre answer. An offer made while B's game
+//            was closed is said when B's hero opens (the page mounts its watchers first), and goes with its cancel. One burst of three nudges reads
 //            hr_offer_view ONCE; bursts while a read is out read once more, not once each; the line is "<A's server name> offered you
 //            2 <item>" with Open Trade, and the Trade tab's rows (state.js offersView) hold the same offer; a second offer is its own
 //            line; A's cancel takes its line away at the next read; Open Trade opens the Market on its Trade tab
@@ -63,6 +64,8 @@ const MUTANTS = {
   open_book_calls_the_trigger: { arms: ['OA-PUSH'], why: 'every listing of the open book calls the trigger function (cost on the busiest market table)',
     sql: `create or replace trigger hr_offer_nudge_arrive after insert on public.market_listings for each row
       execute function public.hr_offer_nudge_trg()` },
+  no_read_when_a_hero_opens: { arms: ['OA-LINE'], why: 'an offer made while the game was closed is never said (no read when a hero opens)',
+    patches: [['src/shell/offer-watch.js', "  const offAccount = account.subscribe((why) => { if (!opened && why === 'opened') { opened = true; read(); } });", '  const offAccount = () => {};']] },
   watch_never_hears: { arms: ['OA-LINE'], why: 'the offer watch does not answer the inbox nudge (the line waits for a reload)',
     patches: [['src/shell/offer-watch.js', "social && typeof social.onNudge === 'function' ? social.onNudge(read) : () => {};", '() => {};']] },
   session_keeps_the_burst: { arms: ['OA-LINE'], why: 'the social session answers its nudge alone and hands the burst to nobody',
@@ -209,7 +212,7 @@ const ARMS = {
     const hero = { slot: 0, status: 'ready', record: { residue: {} }, read: () => null, subscribe: () => () => {}, load: async () => {},
       setResidue(k, v) { this.record.residue[k] = v; return true; }, edgeIntent: async () => ({ ok: false, error: 'not_in_this_test' }) };
     const accSubs = new Set();
-    const acc = { userId: B, viewed: 0, character: (s) => (s === 0 ? hero : null), characters: () => [hero],
+    const acc = { userId: B, viewed: null, character: (s) => (s === 0 ? hero : null), characters: () => [hero],
       subscribe: (fn) => { accSubs.add(fn); return () => accSubs.delete(fn); },
       server: { rpc: async (name, args) => {
         calls.push(name);
@@ -221,24 +224,35 @@ const ARMS = {
     const soc = new m.social.SocialSession({ account: acc, realtime: rt,
       timers: { setTimer: () => 1, clearTimer: () => {}, now: () => 1e6, later: (fn) => due.push(fn) } });
     acc.social = soc;
-    const centre = m.centre.createAlertCenter(acc);
-    const watch = m.watch.mountOfferWatch(acc, centre);
-    soc.start();
     const run = async () => { await d.idle(); for (let i = 0; i < 20 && due.length; i++) { for (const fn of due.splice(0)) fn(); await d.idle(); } };
-    await run();
     const views = () => calls.filter((c) => c === 'hr_offer_view').length;
-    const lines = () => centre.list().filter((a) => a.kind === 'offer');
     /* THE SERVER'S PUSHES, HANDED ON: every row the server wrote on B's inbox since the last hand-off is one inbox nudge */
     const handed = new Set();
     const deliver = async () => {
       for (const r of await inbox(d, B)) if (!handed.has(r.id)) { handed.add(r.id); if (r.event === 'social') rt.nudge(); }
       await run();
     };
+    /* AN OFFER MADE WHILE B'S GAME WAS CLOSED: its push reached no screen; the page mounts its watchers before a hero opens (boot.js) */
+    const away = await offer(d, f, 3, B);
+    for (const r of await inbox(d, B)) handed.add(r.id);
+    const centre = m.centre.createAlertCenter(acc);
+    const watch = m.watch.mountOfferWatch(acc, centre);
+    soc.start();
+    await run();
+    const lines = () => centre.list().filter((a) => a.kind === 'offer');
     try {
       if (rt.uid !== B || typeof rt.nudge !== 'function') return ['harness: B\'s session holds no inbox nudge'];
+      if (views() || lines().length) bad.push('with no hero open the watch read ' + views() + ' time(s) and says ' + brief(lines().map((a) => a.text)));
+      acc.viewed = 0;
+      for (const fn of Array.from(accSubs)) fn('opened', 0);
+      await run();
+      const wantAway = m.tx.t('shop.offer_alert', { name: f.nameA, qty: '3', item: m.bits.itemNameFor(f.item, 3) });
+      if (views() !== 1 || lines().length !== 1 || lines()[0].text !== wantAway)
+        bad.push('an offer made while the game was closed: the hero opened, ' + views() + ' read(s), lines ' + brief(lines().map((a) => a.text)) + ', want "' + wantAway + '"');
+      await cancel(d, away);
+      await deliver();
+      if (lines().length) bad.push('the away offer\'s line stayed after its cancel: ' + brief(lines().map((a) => a.text)));
       const v0 = views();
-      if (v0 < 1) bad.push('the watch never read the offers when the hero was on screen (an offer made while away waits for a reload)');
-      if (lines().length) bad.push('nothing was offered, and a line says ' + brief(lines()));
 
       /* THE OFFER ARRIVES: one burst of three nudges is one read */
       const first = await offer(d, f, 2, B);

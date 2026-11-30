@@ -99,3 +99,6 @@ Worked in the `agent-asset-pass` worktree. Full change contract in `ASSET_MANIFE
 
 ### 2026-08-08 · bootstrap
 Asset library organize already done (2026-08-08) and now committed in `119a698`. No active task.
+
+### 2026-11-30 · glow-weapon-masks
+The glow's weapon guess is replaced by a weapon key per outfit (`<sprite>_weapon`, set `hunt-weapons`), authored by shape in `tools/world-art/weapon-masks.mjs`. Lessons: (1) hero sheet colours cannot tell a weapon from the body (the ranger's bow is its quiver strap, the brute's maul its trousers), so the key is drawn by segment and box per facing; (2) a key pixel inside the figure draws no ring (rings only land on empty pixels), so a shape may reach into the body, and only the exposed edge needs care; (3) `hunt-masks` is full, a keyed set of its own was the only room (KEY_SETS = dye masks + weapon keys). Known limits: the ranger's crossbow and the walk and hit clips are read per clip, not per frame (a staff can show a pixel or two of the robe's wood); an artist's pixel-exact pass would tighten them. Handoff Art Director: the witch now glows too (the guess had no witch row).

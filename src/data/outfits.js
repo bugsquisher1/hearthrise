@@ -114,6 +114,10 @@ export const DYE_COUNT = 16;
 /* A region mask's colours: region BASE_REGIONS[i] is painted MASK_COLOURS[i] in the mask art, whatever the outfit. */
 export const MASK_COLOURS = Object.freeze([[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0]]);
 
+/* A weapon key's colour: `<sprite>_weapon`, beside `<sprite>_mask` in the mask set, paints the weapon the hero holds this colour in every frame
+   (tools/world-art/weapon-masks.mjs); the weapon glow (src/world/weapon-glow.js) reads it. Not a region: a dye never reads it. */
+export const WEAPON_KEY = Object.freeze([255, 0, 255]);
+
 /**
  * A hero's four colors as the look's key, "head.body.legs.feet", or null when the server sent no whole set of dye indices (drawn undyed, never guessed). Pure.
  * @param {*} c  { head, body, legs, feet }

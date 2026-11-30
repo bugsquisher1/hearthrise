@@ -63,14 +63,18 @@ import { decodePNG, encodePNG, encodeSheetPNG, createImage, crop, blit, scaleNea
 import { buildSet, stringifyManifest } from './build.mjs';
 import { FACINGS, atlasPaths } from '../../src/data/world/art-budget.js';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
-import { MASK_SETS, HERO_SETS } from '../../src/data/world/atlas-sets.js';
+import { MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../../src/data/world/atlas-sets.js';
 import { OUTFITS } from '../../src/data/hunt-outfits.js';
-import { BASE_REGIONS, MASK_COLOURS, BASE_DEFAULT_COLORS } from '../../src/data/outfits.js';
+import { BASE_REGIONS, MASK_COLOURS, WEAPON_KEY, BASE_DEFAULT_COLORS } from '../../src/data/outfits.js';
 import { isMain } from '../../tests/_is-main.mjs';
+import { hsv, materialOf } from './material.mjs';
+import { WEAPON_MASKS, NO_WEAPON, weaponFrame } from './weapon-masks.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Hero set -> its mask set (src/data/world/atlas-sets.js MASK_SETS, read the other way). */
 export const MASK_SET_OF = Object.freeze(Object.fromEntries(Object.entries(MASK_SETS).map(([mask, base]) => [base, mask])));
+/** Hero set -> its weapon-key set (src/data/world/atlas-sets.js WEAPON_SETS, read the other way). */
+export const WEAPON_SET_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SETS).map(([set, base]) => [base, set])));
 const dirOf = (set) => 'art/world/' + set;
 /** The hero set holding a sprite's sheet: the one of HERO_SETS whose source tree has its sidecar (null: none). */
 export function heroSetOf(root, sprite) {
@@ -173,21 +177,6 @@ export const HELD = Object.freeze({
 });
 
 /* ── 1. MATERIAL ─────────────────────────────────────────────────────────────────────────────────── */
-function hsv(r, g, b) {
-  const R8 = r / 255, G = g / 255, B = b / 255, mx = Math.max(R8, G, B), d = mx - Math.min(R8, G, B);
-  let h = 0;
-  if (d) h = mx === R8 ? ((G - B) / d + 6) % 6 : mx === G ? (B - R8) / d + 2 : (R8 - G) / d + 4;
-  return [h * 60, mx ? d / mx : 0, mx];
-}
-const inRange = (x, r) => !r || (x >= r[0] && x <= r[1]);
-const inHue = (h, r) => !r || (r[0] <= r[1] ? h >= r[0] && h <= r[1] : h >= r[0] || h <= r[1]);
-/** The material a colour is, by the outfit's table ('other' when no rule holds it). */
-export function materialOf(table, r, g, b) {
-  const [h, s, v] = hsv(r, g, b);
-  for (const [name, q] of table) if (inHue(h, q.h) && inRange(s, q.s) && inRange(v, q.v)) return name;
-  return 'other';
-}
-
 /* ── pieces ──────────────────────────────────────────────────────────────────────────────────────── */
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const N8 = N4.concat([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
@@ -363,20 +352,50 @@ export function maskSheet(sheet, sc, spec) {
   return out;
 }
 
+/** One outfit's weapon sheet: the same size and layout as its source sheet, WEAPON_KEY where the hero's weapon is. PURE over its inputs. */
+export function weaponSheet(sheet, sc, outfit) {
+  const out = createImage(sheet.width, sheet.height);
+  for (const cell of cellsOf(sc, FRAME)) {
+    const w = weaponFrame(crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]), outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px });
+    for (let p = 0; p < w.length; p++) {
+      if (!w[p]) continue;
+      const i = ((cell.y + ((p / FRAME[0]) | 0)) * sheet.width + cell.x + (p % FRAME[0])) * 4;
+      out.data.set(WEAPON_KEY, i);
+      out.data[i + 3] = 255;
+    }
+  }
+  return out;
+}
+
 /** Every shipped mask: [{ outfit, sprite, id, base, set, sidecar, image }] from the tree's sources (`base` the hero set, `set` its mask set). */
 export function buildMasks(root = ROOT) {
-  return Object.entries(OUTFIT_MASKS).map(([outfit, spec]) => {
+  const side = (outfit) => {
     const sprite = OUTFITS[outfit];
     const base = heroSetOf(root, sprite);
     if (!base || !MASK_SET_OF[base]) throw new Error('outfit-masks: ' + sprite + ' is in no hero set with a mask set (src/data/world/atlas-sets.js HERO_SETS, MASK_SETS)');
     const sc = sidecarOf(root, base, sprite);
-    const image = maskSheet(decodePNG(readFileSync(join(root, dirOf(base), sc.source))), sc, spec);
+    return { sprite, base, sc, sheet: decodePNG(readFileSync(join(root, dirOf(base), sc.source))) };
+  };
+  const dyes = Object.entries(OUTFIT_MASKS).map(([outfit, spec]) => {
+    const { sprite, base, sc, sheet } = side(outfit);
+    const image = maskSheet(sheet, sc, spec);
     const id = sprite + '_mask';
     const sidecar = { id, class: sc.class, mask_of: sprite, source: id + '.png', anchor_px: sc.anchor_px, footprint: sc.footprint, anims: sc.anims,
       notes: 'Region mask of ' + sprite + ' (dyes): each pixel a dye recolours keyed by region, src/data/outfits.js MASK_COLOURS in BASE_REGIONS order. '
         + 'Written by tools/world-art/outfit-masks.mjs from ' + dirOf(base) + '/' + sc.source + '; free, no generation.' };
-    return { outfit, sprite, id, base, set: MASK_SET_OF[base], sidecar, image };
+    return { outfit, sprite, id, kind: 'mask', base, set: MASK_SET_OF[base], sidecar, image };
   });
+  const weapons = Object.keys(WEAPON_MASKS).map((outfit) => {
+    const { sprite, base, sc, sheet } = side(outfit);
+    const image = weaponSheet(sheet, sc, outfit);
+    const id = sprite + '_weapon';
+    const sidecar = { id, class: sc.class, mask_of: sprite, source: id + '.png', anchor_px: sc.anchor_px, footprint: sc.footprint, anims: sc.anims,
+      notes: 'Weapon key of ' + sprite + ' (the weapon glow): the pixels of the weapon the hero holds, painted src/data/outfits.js WEAPON_KEY in every frame. '
+        + 'Authored per facing in tools/world-art/weapon-masks.mjs from ' + dirOf(base) + '/' + sc.source + '; free, no generation.' };
+    if (!WEAPON_SET_OF[base]) throw new Error('outfit-masks: ' + sprite + ' has a weapon key but its hero set ' + base + ' has no weapon-key set (src/data/world/atlas-sets.js WEAPON_SETS)');
+    return { outfit, sprite, id, kind: 'weapon', base, set: WEAPON_SET_OF[base], sidecar, image };
+  });
+  return dyes.concat(weapons);
 }
 
 /* each mask under its own mask set's directory, below `root` */
@@ -391,7 +410,7 @@ function writeSources(root, masks) {
 
 /* ── --report: pixels per region per walk frame; a region present in some frames of a clip and absent in others blinks ── */
 function report(masks) {
-  for (const m of masks) {
+  for (const m of masks.filter((x) => x.kind === 'mask')) {
     for (const d of FACINGS) {
       const cells = cellsOf(m.sidecar, FRAME).filter((c) => c.anim === 'walk' && c.dir === d);
       const counts = cells.map((c) => {
@@ -433,7 +452,7 @@ export function reviewStrip(root, masks) {
   for (let i = 0; i < out.data.length; i += 4) out.data.set([74, 78, 70, 255], i);
   rows.forEach((outfit, r) => {
     const sprite = OUTFITS[outfit], base = heroSetOf(root, sprite), sc = sidecarOf(root, base, sprite), sheet = decodePNG(readFileSync(join(root, dirOf(base), sc.source)));
-    const mask = (masks.find((m) => m.outfit === outfit) || {}).image || null;
+    const mask = (masks.find((m) => m.outfit === outfit && m.kind === 'mask') || {}).image || null;
     const cells = cellsOf(sc, FRAME);
     REVIEW_FRAMES.forEach(([anim, dir, i], f) => {
       const cell = cells.find((c) => c.anim === anim && c.dir === dir && c.i === i);
@@ -481,18 +500,18 @@ function main(argv) {
       const base = heroSetOf(ROOT, OUTFITS[outfit]);
       if (base && MASK_SET_OF[base] && existsSync(join(ROOT, dirOf(MASK_SET_OF[base]), OUTFITS[outfit] + '_mask.png'))) { console.error('held but shipped: ' + outfit); stale++; }
     }
-    console.log(stale ? `outfit-masks --check: RED, ${stale} stale` : `outfit-masks --check: ${masks.length} masks match a fresh run`);
+    console.log(stale ? `outfit-masks --check: RED, ${stale} stale` : `outfit-masks --check: ${masks.length} masks and weapon keys match a fresh run`);
     return stale ? 1 : 0;
   }
   writeSources(ROOT, masks);
-  for (const set of Object.keys(MASK_SETS)) {
+  for (const set of Object.keys(KEY_SETS)) {
     const b = buildSet(ROOT, set);
     for (const f of b.findings) console.log(`  ✗ [${f.rule}] ${f.id}: ${f.detail}`);
     if (b.findings.length) return 1;
     const p = atlasPaths(set);
     writeFileSync(join(ROOT, p.image), encodeSheetPNG(b.atlas));
     writeFileSync(join(ROOT, p.manifest), stringifyManifest(b.manifest) + '\n');
-    console.log(`wrote ${masks.filter((m) => m.set === set).length} masks under ${dirOf(set)} and ${p.image} (${b.manifest.size.join('x')})`);
+    console.log(`wrote ${masks.filter((m) => m.set === set).length} masks and weapon keys under ${dirOf(set)} and ${p.image} (${b.manifest.size.join('x')})`);
   }
   console.log(`held: ${Object.keys(HELD).join(', ') || 'none'}`);
   return 0;

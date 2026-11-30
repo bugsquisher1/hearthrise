@@ -173,7 +173,7 @@ export async function bootWorld(panel, opts) {
   const dyes = heroDyeOf({ doc, version: BUILD.cache });
   const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }),
     /* GL-1 SAMPLE: the weapon glow on the hero you play, only with ?glow=ember|steel on a local host (no player sees it until GL-2 and GL-3) */
-    glow: (() => { const tier = devGlowTier(win.location.search, win.location.hostname); return tier ? Object.assign(createWeaponGlow({ doc }), { tier }) : null; })() });
+    glow: (() => { const tier = devGlowTier(win.location.search, win.location.hostname); return tier ? Object.assign(createWeaponGlow({ doc, version: BUILD.cache }), { tier }) : null; })() });
   tokensChanged = () => backend.invalidate();
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });
   const artOf = (id) => gridArt.art(ROWS.get(id).grid);

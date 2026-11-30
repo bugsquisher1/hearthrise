@@ -272,6 +272,12 @@
         "gzipBytes": 138216,
         "on": "2026-11-30",
         "why": "glow weapon key: atlas-sets.js gains WEAPON_SETS / KEY_SETS (hunt-weapons set registered)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138217,
+        "on": "2026-11-30",
+        "why": "SW-4: time-intents sends the offer kind (p_kind) so a block-card press can't arm the works plan"
       }
     ],
     "town": [

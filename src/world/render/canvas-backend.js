@@ -111,8 +111,8 @@ export function createCanvasBackend(o) {
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
     g.drawImage(s.img, s.sx, s.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
-    /* A WEAPON GLOW (weapon-glow.js, GL-1): its rings over the frame, read from the atlas's own pixels */
-    if (d.glow && glow) { const r = glow.ring(d.id, images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); }
+    /* A WEAPON GLOW (weapon-glow.js, GL-1): its rings over the frame, around the weapon its key sheet paints */
+    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); }
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto
@@ -486,6 +486,7 @@ export function createCanvasBackend(o) {
     s.add(list);
     for (const l of [list.decals, list.sprites, list.raised, list.fx]) for (const d of l) s.add(!!images[d.set]);
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
+    if (glow && glow.tier) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
     if (pours) for (const l of [list.sprites, list.raised]) for (const d of l) if (d.pour) s.add(pours.has(d.id, d.pour));
     return s.end();
   }

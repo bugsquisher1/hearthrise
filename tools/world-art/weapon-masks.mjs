@@ -1,0 +1,196 @@
+// ════════════════════════════════════════════════════════════════════════
+// tools/world-art/weapon-masks.mjs — THE HERO OUTFITS' WEAPON KEY (lane/glow-weapon-masks, 2026-11-30; read by tools/world-art/outfit-masks.mjs).
+//
+// WHAT. `<sprite>_weapon` beside `<sprite>_mask` in the outfit's mask set: every frame of the sheet, pixel for pixel, with the pixels of the weapon
+// the hero holds painted WEAPON_KEY (src/data/outfits.js) and every other pixel transparent. The weapon glow (src/world/weapon-glow.js) reads
+// it and nothing else: it no longer guesses a weapon from colour and thinness. A weapon drawn behind the body has no pixels in that frame; an
+// outfit that carries no weapon (NO_WEAPON) ships none and draws no glow.
+//
+// HOW (the key is authored, not measured: the sheets' colours do not tell a weapon from the body, a crossbow's wood is the quiver strap's). Per
+// outfit, per facing, and where a clip or a frame differs per clip or per frame, SHAPES drawn over the frame at x5 and read off its own pixel
+// grid (the review sheet below prints the grid): SEG(x0, y0, x1, y1, r) a stroke along the weapon, r px either side; BOX(x0, y0, x1, y1); CUT(...)
+// a box taken out of the others; PX(x, y) one pixel. The weapon is the opaque pixels under the shapes whose material is one the outfit calls
+// a weapon (`use`, or every material but `skip`), with the black outline 4-touching them. A shape may reach into the body: the glow only
+// rings EMPTY pixels, so a key pixel inside the figure draws nothing. null = the weapon is not seen in that facing.
+//   key lookup:  "<anim>.<dir>.<frame>"  then  "<anim>.<dir>"  then  "<dir>"        (a key reaches only the frames it names)
+//   node tools/world-art/weapon-masks.mjs --review <out.png> <outfit> <anim> <frames> <dirs> [k]   the sheet with the key over the art
+// ════════════════════════════════════════════════════════════════════════
+import { materialOf } from './material.mjs';
+
+const OUTLINE = (v) => ['outline', { v: [0, v] }];
+export const SEG = (x0, y0, x1, y1, r = 1) => ['seg', x0, y0, x1, y1, r];
+export const BOX = (x0, y0, x1, y1) => ['box', x0, y0, x1, y1];
+export const CUT = (x0, y0, x1, y1) => ['cut', x0, y0, x1, y1];
+export const PX = (x, y) => ['px', x, y];
+
+export const NO_WEAPON = Object.freeze({
+  sweeps_coat: 'the keeper carries nothing in hand: a coat, a hood and a key on a chain',
+  flamebearer: 'the Flamebearer is drawn unarmed: plate and a tabard',
+  emberkeeper: 'the Emberkeeper is drawn unarmed: plate and a hood',
+});
+
+export const WEAPON_MASKS = Object.freeze({
+  knight: {
+    materials: [OUTLINE(0.14), ['gold', { h: [22, 50], s: [0.4, 1] }], ['steel', { s: [0, 0.3] }]],
+    use: ['steel', 'gold'],
+    rects: {
+      s: [BOX(19, 44, 26, 59)],
+      e: [BOX(33, 46, 48, 57), CUT(29, 53, 38, 60)],
+      n: [BOX(43, 34, 49, 40)],
+      w: [BOX(13, 36, 28, 50)],
+      se: null,
+      sw: [BOX(14, 40, 32, 54), CUT(26, 49, 34, 60)],
+      ne: [BOX(38, 40, 54, 48)],
+      nw: null,
+    },
+  },
+  druid: {
+    materials: [OUTLINE(0.1), ['wood', { h: [12, 42], s: [0.35, 1], v: [0.15, 0.75] }], ['leaf', { h: [75, 160], s: [0.45, 1], v: [0.6, 1] }]],
+    use: ['wood', 'leaf'],
+    rects: {
+      s: [SEG(44, 25, 40, 57, 1.8)],
+      e: [BOX(33, 21, 42, 27)],
+      n: [SEG(24.5, 25, 29.5, 56, 1.8)],
+      w: [SEG(31, 24, 31, 56, 1.8)],
+      se: [SEG(43, 24, 40, 55, 1.8)],
+      sw: [SEG(43, 24, 38, 56, 1.8)],
+      ne: [SEG(28, 24, 27, 34, 1.8)],
+      nw: [SEG(24, 25, 27, 58, 1.8)],
+    },
+  },
+  ranger: {
+    materials: [OUTLINE(0.12), ['blue', { h: [205, 230], s: [0.4, 1] }], ['gold', { h: [36, 50], s: [0.45, 1], v: [0.6, 1] }],
+      ['skin', { h: [20, 40], s: [0.2, 0.4], v: [0.75, 1] }]],
+    skip: ['blue', 'gold', 'skin'],
+    rects: {
+      s: [SEG(23, 38.5, 48, 38, 1.6), SEG(41, 40, 45, 43, 1.3), SEG(45, 43, 38, 47, 1.3)],
+      e: [SEG(24, 34.5, 50, 33.5, 1.5), SEG(38, 33, 44, 38, 1.3), SEG(44, 38, 40, 44, 1.3)],
+      n: [SEG(19, 34.5, 46, 36, 1.6), SEG(23, 36, 24, 43, 1.3), SEG(24, 43, 30, 47, 1.3)],
+      w: [SEG(21, 35, 40, 36.5, 1.5), SEG(28, 41, 33, 47, 1.3)],
+      se: [SEG(24, 34.5, 50, 34.5, 1.6), SEG(45, 34, 48, 39, 1.3), SEG(48, 39, 40, 45, 1.3)],
+      sw: [SEG(24, 39, 45, 40, 1.6), SEG(44, 41, 41, 47, 1.3)],
+      ne: [SEG(29, 43, 38, 38, 1.6), SEG(38, 38, 46, 31, 1.4)],
+      nw: [SEG(19, 38, 41, 36, 1.6), SEG(21, 40, 27, 45.5, 1.3), SEG(27, 45.5, 34, 47.5, 1.3)],
+    },
+  },
+  sorcerer: {
+    materials: [OUTLINE(0.07), ['glow', { h: [170, 195], s: [0.35, 1], v: [0.7, 1] }], ['glow', { h: [170, 195], s: [0.15, 1], v: [0.88, 1] }],
+      ['brown', { h: [15, 40], s: [0.4, 1] }]],
+    use: ['glow', 'brown'],
+    rects: {
+      s: [SEG(45.6, 29, 41.8, 56, 1.4), BOX(43, 26, 48, 35)],
+      e: [BOX(36, 21, 43, 29)],
+      n: [SEG(26, 29, 27, 56, 1.4), BOX(23, 23, 29, 31)],
+      w: [SEG(35.5, 34, 35, 56, 1.4), BOX(32, 27, 39, 37)],
+      se: [SEG(44, 29, 41.5, 54, 1.4), BOX(41, 23, 47, 32)],
+      sw: [SEG(40.5, 35, 38.5, 56, 1.4), BOX(38, 28, 44, 38)],
+      ne: [BOX(26, 24, 32, 32)],
+      nw: [SEG(26.5, 31, 28.5, 56, 1.4), BOX(23, 24, 30, 34)],
+      /* the strike swings the staff out (east), drops it to the hand (west, north-west) */
+      'hit.e': [BOX(36, 21, 43, 29), BOX(40, 30, 49, 45)],
+      'hit.w': [SEG(35.5, 34, 35, 56, 1.4), BOX(32, 27, 39, 37), SEG(28.5, 33, 28.5, 56, 1.8), BOX(26, 28, 33, 36)],
+      'hit.nw': [SEG(26.5, 31, 28.5, 56, 1.4), BOX(22, 24, 30, 36), SEG(25, 34, 30, 44, 1.6)],
+    },
+  },
+  witch: {
+    materials: [OUTLINE(0.06), ['wood', { h: [12, 42], s: [0.4, 1], v: [0.1, 0.6] }]],
+    use: ['wood'],
+    rects: {
+      s: [SEG(22.7, 36, 25.2, 56, 1.5)],
+      e: [SEG(37.5, 33, 37.5, 56, 1.5)],
+      n: [SEG(43.5, 34, 40, 56, 1.5)],
+      w: [SEG(27.7, 34, 29.5, 55, 1.5)],
+      se: [SEG(27.7, 36, 28.5, 56, 1.5)],
+      sw: [SEG(23.5, 34, 26, 56, 1.5)],
+      ne: [SEG(42.7, 34, 40, 55, 1.5)],
+      nw: [SEG(39, 35, 39.5, 43, 1.5)],
+      /* the strike brings the staff across the front (south), out to the right (north); west shows none */
+      'hit.s': [SEG(22.7, 36, 25.2, 56, 1.5), SEG(21, 37, 28, 49, 1.8)],
+      'hit.n': [SEG(43.5, 34, 40, 56, 1.5), SEG(39, 50, 45, 41, 1.8)],
+      'hit.w': null,
+    },
+  },
+  dawnward: {
+    materials: [OUTLINE(0.1), ['blue', { h: [200, 230], s: [0.35, 1] }], ['gold', { h: [30, 45], s: [0.6, 1] }], ['steel', { s: [0, 0.3] }]],
+    use: ['steel', 'gold'],
+    rects: {
+      s: [BOX(16, 47, 25, 54)],
+      e: [BOX(37, 42, 50, 54)],
+      n: [BOX(39, 45, 47, 53)],
+      w: [BOX(17, 42, 28, 53)],
+      se: [BOX(40, 46, 50, 54)],
+      sw: [BOX(18, 44, 27, 54)],
+      ne: [BOX(40, 44, 49, 54)],
+      nw: null,
+    },
+  },
+  berserker: {
+    materials: [OUTLINE(0.09), ['steel', { s: [0, 0.2], v: [0.3, 1] }]],
+    use: ['steel'],
+    /* two hand axes carried low: the fur and the helm are steel too, and all of them sit above row 44 */
+    rects: {
+      s: [BOX(16, 44, 27, 60), BOX(38, 44, 48, 60)],
+      e: [BOX(26, 44, 47, 60)],
+      n: [BOX(17, 44, 28, 60), BOX(39, 44, 49, 60)],
+      w: [BOX(20, 44, 34, 60)],
+      se: [BOX(24, 44, 50, 60)],
+      sw: [BOX(16, 44, 42, 60)],
+      ne: [BOX(20, 44, 50, 60)],
+      nw: [BOX(17, 44, 47, 60)],
+    },
+  },
+  brute: {
+    materials: [OUTLINE(0.09), ['steel', { s: [0, 0.22], v: [0.2, 1] }], ['brown', { h: [10, 35], s: [0.3, 1], v: [0.15, 0.8] }]],
+    use: ['steel', 'brown'],
+    /* the maul: its head is the trousers' grey, so each box sits on the head and the haft down to the hand, off the legs where it can */
+    rects: {
+      s: [BOX(39, 41, 49, 58)],
+      e: [BOX(34, 47, 42, 58)],
+      n: [BOX(16, 41, 27, 58)],
+      w: [BOX(26, 48, 37, 58)],
+      se: [BOX(37, 42, 48, 58)],
+      sw: [BOX(37, 42, 48, 58)],
+      ne: [BOX(19, 42, 30, 58)],
+      nw: [BOX(19, 42, 30, 58)],
+    },
+  },
+});
+
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const inBox = (r, x, y) => x >= r[1] && x <= r[3] && y >= r[2] && y <= r[4];
+const segDist = (s, x, y) => {
+  const dx = s[3] - s[1], dy = s[4] - s[2], l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((x - s[1]) * dx + (y - s[2]) * dy) / l2)) : 0;
+  return Math.hypot(x - (s[1] + t * dx), y - (s[2] + t * dy));
+};
+/** Is pixel (x, y) under the shapes, and not cut out? */
+const covered = (shapes, x, y) => shapes.some((s) => (s[0] === 'box' && inBox(s, x, y)) || (s[0] === 'seg' && segDist(s, x, y) <= s[5]))
+  && !shapes.some((s) => s[0] === 'cut' && inBox(s, x, y));
+
+/** The shapes for one frame, or null (not seen): the most specific key of the outfit's `rects` that names it. */
+export function shapesOf(spec, at) {
+  for (const k of [at.anim + '.' + at.dir + '.' + at.i, at.anim + '.' + at.dir, at.dir]) if (Object.hasOwn(spec.rects, k)) return spec.rects[k];
+  return null;
+}
+
+/** One frame's weapon: a Uint8Array of w*h, 1 = weapon. PURE over one 64 px frame of the outfit's source sheet. */
+export function weaponFrame(img, outfit, at, specs = WEAPON_MASKS) {
+  const spec = specs[outfit], W = img.width, H = img.height, out = new Uint8Array(W * H);
+  const shapes = spec && shapesOf(spec, at);
+  if (!shapes) return out;
+  const mat = new Array(W * H).fill(null);
+  for (let p = 0; p < W * H; p++) if (img.data[p * 4 + 3] >= 128) mat[p] = materialOf(spec.materials, img.data[p * 4], img.data[p * 4 + 1], img.data[p * 4 + 2]);
+  const weaponMaterial = (m) => (spec.use ? spec.use.includes(m) : !spec.skip.includes(m));
+  for (let p = 0; p < W * H; p++) if (mat[p] && mat[p] !== 'outline' && weaponMaterial(mat[p]) && covered(shapes, p % W, (p / W) | 0)) out[p] = 1;
+  for (const s of shapes) if (s[0] === 'px' && mat[s[2] * W + s[1]]) out[s[2] * W + s[1]] = 1;
+  const edge = [];
+  for (let p = 0; p < W * H; p++) {
+    if (out[p] || mat[p] !== 'outline') continue;
+    const x = p % W, y = (p / W) | 0;
+    if (N4.some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < W && Y < H && out[Y * W + X] === 1; })) edge.push(p);
+  }
+  for (const p of edge) out[p] = 1;
+  /* a CUT box is the body's, outline included */
+  for (let p = 0; p < W * H; p++) if (out[p] && shapes.some((c) => c[0] === 'cut' && inBox(c, p % W, (p / W) | 0))) out[p] = 0;
+  return out;
+}

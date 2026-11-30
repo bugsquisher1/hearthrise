@@ -54,6 +54,14 @@ export const LOADED_SETS = Object.freeze(ATLAS_SETS.concat(...Object.values(GRID
    tools/world-art/build.mjs, written by tools/world-art/outfit-masks.mjs and held to <id> by tests/outfit-masks.mjs. */
 export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'factionwear-masks': 'factionwear' });
 
+/* THE WEAPON-KEY SETS (lane/glow-weapon-masks 2026-11-30): set -> the hero set whose weapons it keys. Its sprite `<id>_weapon` is sprite <id>'s frames
+   with the weapon the hero holds painted src/data/outfits.js WEAPON_KEY, written by tools/world-art/outfit-masks.mjs (authored in weapon-masks.mjs)
+   and read by the weapon glow (src/world/weapon-glow.js). A set of its own because `hunt-masks` is full (ATLAS_MAX). Loaded like a mask set, on
+   first need, never at first open. Only `heroes` has one: the faction looks carry no weapon. */
+export const WEAPON_SETS = Object.freeze({ 'hunt-weapons': 'heroes' });
+/** Every region-keyed set (the dye masks and the weapon keys): built unpalette-locked, never drawn, held to its keys. */
+export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
+
 /* THE HERO SETS: every set a worn outfit's sheet (src/data/hunt-outfits.js OUTFITS) may be in, in the order the Character window, the
    roster and creation load them (src/render/outfit-sprite.js outfitArt). `heroes` is full at ATLAS_MAX (law, never raised), so the
    faction looks are in `factionwear` (lane/c-faction-outfit-path 2026-11-18), a worn set: loaded only for a sprite drawn from it
@@ -69,3 +77,6 @@ export function heroSetsFor(sprites) {
 }
 /** Their mask sets (the dyes): one per hero set heroSetsFor names. */
 export const maskSetsFor = (sprites) => heroSetsFor(sprites).map((s) => MASK_OF[s]).filter(Boolean);
+const WEAPON_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SETS).map(([set, base]) => [base, set])));
+/** The weapon-key set carrying sprite `id`'s weapon (its hero set's), or null: a sprite of a hero set with none (the faction looks). */
+export const weaponSetOf = (id) => WEAPON_OF[wornSetOf(id) || 'heroes'] || null;

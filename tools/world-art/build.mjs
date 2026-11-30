@@ -36,7 +36,7 @@
 // drawn on (src/data/world/art-budget.js GRIDS); no file is the base grid. The grid's T, class
 // table, shadow rule and measuring bands build and validate the set, and the manifest records
 // its T. Files starting with `_` are set settings, never sidecars.
-// A MASK SET (src/data/world/atlas-sets.js MASK_SETS: region masks for the dyes) is built the same way except that its
+// A MASK SET (src/data/world/atlas-sets.js KEY_SETS: the dyes' region masks and the weapon keys) is built the same way except that its
 // frames are region keys: alpha is cut, colours are kept exactly (never graded or palette-snapped), each sprite is held
 // to validateMask instead of the scale budget, its manifest's palette is MASK_PALETTE and it carries no shadow.
 //
@@ -53,7 +53,7 @@ import { pack } from './pack.mjs';
 import { FACINGS, MANIFEST_VERSION, atlasPaths, gridOf } from '../../src/data/world/art-budget.js';
 import { PALETTE_ID } from './palette.mjs';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
-import { MASK_SETS } from '../../src/data/world/atlas-sets.js';
+import { KEY_SETS } from '../../src/data/world/atlas-sets.js';
 import { VARIETY_COUNT } from '../../src/world/core/ground-variety.js';
 import { varietyTiles, decalOf } from './variety.mjs';
 import { isMain as isEntryModule } from '../../tests/_is-main.mjs';
@@ -170,7 +170,7 @@ function varietyOf(root, sc, T) {
 export function buildSet(root, set) {
   const findings = [];
   const grid = setGrid(root, set), T = grid.T;
-  const masks = !!MASK_SETS[set];
+  const masks = !!KEY_SETS[set];
   const sprites = [], terrains = [];
   for (const sc of readSidecars(root, set)) {
     if (sc.class === 'terrain' && sc.kind === 'variety') {

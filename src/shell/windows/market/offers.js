@@ -35,7 +35,7 @@ export function offersHtml() {
     + field('hw-mk-of-item', t('shop.offer_item'), '<select id="hw-mk-of-item" class="hh-select" data-hs-act="of-item"></select>')
     + field('hw-mk-of-qty', t('shop.offer_qty'), '<input id="hw-mk-of-qty" type="number" min="1" step="1" class="hh-num" data-hs-act="of-qty">')
     + field('hw-mk-of-ask', t('shop.offer_price'), '<input id="hw-mk-of-ask" type="number" min="1" step="1" class="hh-num" data-hs-act="of-ask">')
-    + field('hw-mk-of-to', t('shop.offer_to'), '<input id="hw-mk-of-to" type="text" maxlength="' + OFFER_NAME_MAX + '" autocomplete="off" class="hh-num" data-hs-act="of-to" placeholder="'
+    + field('hw-mk-of-to', t('shop.offer_to'), '<input id="hw-mk-of-to" type="text" maxlength="' + OFFER_NAME_MAX + '" autocomplete="off" class="hh-num hw-mk-to" data-hs-act="of-to" placeholder="'
       + esc(t('shop.offer_to_hint')) + '">')
     + '<p class="hw-mk-terms hw-mk-of-terms"></p><p class="hw-why hw-mk-of-why"></p>'
     + '<div class="hw-mk-do"><button type="button" class="hw-primary is-on" data-hs-act="of-send"></button></div></section>';
@@ -112,7 +112,7 @@ export function patchOffers(v) {
   if (f.item && !stored.some((r) => r.id === f.item)) { f.item = null; f.qty = ''; f.ask = ''; f.filled = null; }
   const g = f.gesture;
   const pick = pane.querySelector('[data-hs-act="of-item"]');
-  const want = stored.map((r) => r.id).join(',');
+  const want = stored.map((r) => r.id + ':' + r.qty).join(',');   // a count that moved relabels its option
   if (pick.getAttribute('data-ids') !== want) {
     attr(pick, 'data-ids', want);
     pick.innerHTML = '<option value="">' + esc(stored.length ? t('shop.offer_pick') : t('shop.offer_storage_empty')) + '</option>'

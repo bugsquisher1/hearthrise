@@ -69,8 +69,8 @@ begin
      or to_regclass('public.hr_boss_calls') is null or to_regclass('public.hr_boss_halls') is null then
     raise exception 'PRECONDITION: apply 1025-own-heroes-apart.sql, 2027-02-18-party-truth.sql and the boss rooms first'; end if;
   for v_r in select * from (values
-    ('public.hr_party_leave_together_of(uuid,integer,uuid)', '0084a98762ba062217ec08aead583c56', 'b56685955f33d53c18f0148621faaf5e'),
-    ('public.hr_hunt_party_view(uuid,integer)', '8a1c6092767da47b0399a6a2d7ad91a4', '9ab7083a79c95bc98b68d4b71d306e84')) t(fn, pre, post) loop
+    ('public.hr_party_leave_together_of(uuid,integer,uuid)', '0084a98762ba062217ec08aead583c56', '389b0985f66bc929eb9b7434d9264c69'),
+    ('public.hr_hunt_party_view(uuid,integer)', '8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then

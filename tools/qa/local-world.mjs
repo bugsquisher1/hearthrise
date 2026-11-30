@@ -161,6 +161,18 @@ export async function moveClocks(tx, ms, how = {}) {
   for (const s of (await tx.query(`select id from public.hunt_sessions where ended_at is not null`)).rows) {
     await moveRow(tx, 'hunt_sessions', s.id, ms, [...sessionClocks, 'ended_at'], []);
   }
+  /* A session's report and its event rows are clocks too (the 2026-11-29b audit's B-04): the report's `dry` instants (1053-hunt-report.sql,
+     epoch ms in hunt_session_tally.report) and each event's `at`. Left behind while entered_at moved back, a 180-minute skip after a stack
+     ran dry at 18 minutes read "Out of Cooked Shrimp at 3 h 18 min" on the summary. Every session's, open or ended: order is all it keeps. */
+  if ((await tx.query(`select to_regclass('public.hunt_session_tally') is not null as t`)).rows[0].t
+      && (await columnsOf(tx, 'hunt_session_tally', ['jsonb'])).includes('report')) {
+    for (const r of (await tx.query(`select session_id, report::text as v from public.hunt_session_tally where report <> '{}'::jsonb`)).rows) {
+      await tx.query(`update public.hunt_session_tally set report = $2::jsonb where session_id = $1`, [r.session_id, JSON.stringify(shiftEpochs(JSON.parse(r.v), ms))]);
+    }
+  }
+  if ((await tx.query(`select to_regclass('public.hunt_session_events') is not null as t`)).rows[0].t) {
+    await tx.query(`update public.hunt_session_events set at = at - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  }
   if (how.away) {
     await tx.query(`update public.player_state set client_state = jsonb_set(client_state, '{awaySeen,at}', to_jsonb((client_state->'awaySeen'->>'at')::bigint - $1::bigint))
       where jsonb_typeof(client_state->'awaySeen'->'at') = 'number'`, [ms]);
@@ -1008,6 +1020,20 @@ async function selftest() {
     if (aged.mark.at !== T + 120000 - 30 * 60000 || new Date(aged.at).getTime() !== T + 120000 - 30 * 60000 || aged.mark.xp !== 5 || aged.away !== null) {
       fails.push('an absence did not age the watched mark (and only its clocks): ' + JSON.stringify(aged));
     }
+    /* THE REPORT'S DRY INSTANT AND THE EVENT ROWS MOVE WITH entered_at (audit 2026-11-29b B-04: "Out of Cooked Shrimp at 3 h 18 min") */
+    await pg.exec(`create table public.hunt_session_tally (session_id int primary key, report jsonb not null default '{}'::jsonb);
+      create table public.hunt_session_events (id int primary key, session_id int, at timestamptz)`);
+    await pg.query(`insert into public.hunt_session_tally values (1, $1)`, [JSON.stringify({ close: 2, dry: { cooked_shrimp: T + 18 * 60000 } })]);
+    await pg.query(`insert into public.hunt_session_events values (1, 1, $1)`, [at(18)]);
+    const e0 = Date.parse((await pg.query(`select entered_at from public.hunt_sessions where id = 1`)).rows[0].entered_at);
+    await pg.transaction((tx) => moveClocks(tx, 180 * 60000, {}));
+    const t1 = (await pg.query(`select (select entered_at from public.hunt_sessions where id = 1) as e, (select report from public.hunt_session_tally) as r,
+      (select at from public.hunt_session_events) as a`)).rows[0];
+    const off = (x) => x - new Date(t1.e).getTime();
+    if (new Date(t1.e).getTime() !== e0 - 180 * 60000 || off(t1.r.dry.cooked_shrimp) !== 18 * 60000 + (T - e0) || t1.r.close !== 2
+        || off(new Date(t1.a).getTime()) !== 18 * 60000 + (T - e0)) {
+      fails.push('a skip left the report\'s dry instant or the event rows behind entered_at: ' + JSON.stringify(t1));
+    }
   } finally { await pg.close(); }
   /* THE SERVER'S CLOCK (a day skip, audit 2026-11-29b H-1): a day on, the database's now() and current_date, Date.now(), a bare
      new Date() and Date() read one day; removed, the wall again. A planted PGlite: its wasm clock is the JS one. */
@@ -1021,8 +1047,11 @@ async function selftest() {
     serverClock.forward(DAY_MS);
     const db = await read(), w = wall() + DAY_MS;
     const off = { db: db.ms - w, now: Date.now() - w, made: new Date().getTime() - w, said: Date.parse(Date()) - w };
-    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== new RealDate(w).toISOString().slice(0, 10) || !(new Date() instanceof RealDate)) {
-      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day }));
+    /* the day is read off the database's own instant (db.ms, already held to the wall plus a day): against `w`, read a moment later, a
+       run that crossed a UTC midnight between the two reads went red with every clock in step (lane/b-econ2-skip) */
+    const want = new RealDate(db.ms).toISOString().slice(0, 10), made = new Date() instanceof RealDate;
+    if (Object.values(off).some((x) => Math.abs(x) > 2000) || db.day !== want || !made) {
+      fails.push('a day on, the clocks disagree with the wall plus a day: ' + JSON.stringify({ off, day: db.day, want, made }));
     }
     let back = false;
     try { serverClock.forward(-1); } catch { back = true; }

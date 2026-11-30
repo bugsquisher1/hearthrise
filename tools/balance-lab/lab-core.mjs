@@ -26,7 +26,7 @@ import { MONSTERS } from '../../src/data/monsters.js';
 import { ITEMS } from '../../src/data/items.js';
 import { gridOfMap } from '../../src/core/hunt-ground.js';
 import { BAG_GUIDE_BY_HUNT } from '../../src/data/supplies.js';
-import { START_BAR, STARTER_SETS, START_EQUIPMENT } from '../../src/data/start-kit.js';
+import { START_BAR, STARTER_SETS, START_EQUIPMENT, START_BODY } from '../../src/data/start-kit.js';
 import { mitigationFor } from '../../src/core/mitigation.js';
 import { vitalsOf } from '../../src/core/vitals.js';
 import { HUNT_INDEX } from '../../src/data/hunts.js';
@@ -105,6 +105,8 @@ export function kitOf(style, L, opts = {}) {
     else if (S.offhand === 'spellbook') set.shield = practiceFor('spellbook');
     if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
     for (const k of Object.keys(set)) if (!set[k] || (k !== 'ammo' && !starters.has(set[k]))) delete set[k];
+    const own = set.weapon ? Object.keys(STARTER_SETS).find((s) => STARTER_SETS[s].includes(set.weapon)) : null; // START_BODY: gear.mjs kitOf's rule
+    if (own && START_BODY[own] && opts.noArmour !== true) set.body = START_BODY[own];
     return set;
   }
   const off = (group) => (opts.only === group || opts.only === 'all' ? (opts.tierOffset || 0) : 0);

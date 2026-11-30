@@ -958,6 +958,12 @@
         "gzipBytes": 867918,
         "on": "2026-11-30",
         "why": "charge-sheaf (econ.charge-sheaf): THE SHEAF in src/core/action-rules.js (usePrices, carry table, shop sheaf) rides the town bundle with the engine core it belongs to; no import() split for ~0.1 KB of the engine's own pricing"
+      },
+      {
+        "modules": 18,
+        "gzipBytes": 868119,
+        "on": "2026-11-30",
+        "why": "NK-1: pack wounds kept 60 s after a fall back (core/hunt pull-cycle, leash, danger) on the engine core"
       }
     ]
   }

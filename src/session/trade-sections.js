@@ -9,6 +9,8 @@
 // Display only: every envelope replaces these, every press re-reads, and the server decides every job. The seed never reaches here.
 // ════════════════════════════════════════════════════════════════════════
 
+import { foldWork, isWorkKind, workStateOf } from '../core/work-day.js';
+
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : null);
@@ -33,6 +35,25 @@ export function workDayOf(cs) {
   if (!isObj(s) || !Number.isSafeInteger(s.cap_ms) || !Number.isSafeInteger(s.left_ms)) return null;
   const n = (v) => count(v) ?? 0;
   return { capMs: n(s.cap_ms), usedMs: n(s.today_ms), leftMs: n(s.left_ms), premium: s.premium === true };
+}
+
+/**
+ * TODAY'S TOWN WORK LEFT AT THE SERVER'S CLOCK `nowMs` (audit 2026-11-29b B-06): `work_day.left_ms` is as of the last settle, and a job
+ * settles when it is collected, so for its whole run the line read the day untouched and then fell to nothing. While the server's pointer
+ * is town work, the work the server will count from its own watermark (`state.accrued_to`) to now, held to the open job's end, is folded
+ * onto the server's day by the engine's own rule (src/core/work-day.js foldWork). Display only: nothing gates on it, and the next
+ * envelope's section replaces it. Off town work, or with no watermark, the server's left_ms as it stands. Null with no work day.
+ */
+export function workDayLeftAt(cs, nowMs) {
+  const day = workDayOf(cs);
+  if (!day) return null;
+  const st = read(cs, 'state');
+  const w = workStateOf(read(cs, 'work_day'));
+  const from = isObj(st) ? ms(st.accrued_to) : null;
+  if (!w || !isObj(st) || !isWorkKind(st.active_kind) || from === null || !Number.isFinite(nowMs) || nowMs <= from) return day.leftMs;
+  const jobs = tradeJobsOf(cs);
+  const to = jobs && jobs.job ? Math.min(nowMs, Math.max(from, jobs.job.endsAt)) : nowMs;
+  return foldWork(w, from, to).leftMs;
 }
 
 /** The hero's kit-trade jobs as the server holds them, or null (the switch is off, or a server without the job slice: the pane hides). */

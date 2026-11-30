@@ -126,6 +126,7 @@ export const LEVER_MOVES = Object.freeze({
   'cons.rune-price': ['+supplies.cost'],
   'cons.bag-guide': ['~supplies.used'],
   'cons.gold-floor': ['~supplies.cost'],
+  'econ.charge-sheaf': [['-supplies.cost', 'one store buy gives a sheaf of uses (charge-sheaf.js, hs.carry): a bigger sheaf means fewer buys for the same shots, so supplies cost falls while supplies used holds']],
   'econ.shop-prices': ['+shop.price'],
   // ── the economy outside a hunt ──
   'econ.sale-rates': ['+sale.rate'],

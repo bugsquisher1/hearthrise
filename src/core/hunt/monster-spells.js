@@ -30,6 +30,10 @@
 //           its own pack in range, never itself, never a boss whose HP only falls), winds up, stands and makes no swing as any
 //           cast, marks nothing (marks.js castShape), and lands one roll of the spell's number back on that packmate (a `heal`
 //           naming the spell). Killing the caster in its windup stops it, as it stops any cast.
+//   THE MEND'S CAP (data/monster-spells.js MEND_CAP, 12-targets section 10 NK-2: a healer slows a pull, never holds it). A pack's
+//           pull keeps one persisted book: `mendCap` (mendCapOf of the pack's summed max HP as the pull began) and `mended`. Its
+//           mender opens it on the pull's first sub-step (startPull gives every packmate a target); it closes once none of the pack is
+//           in the fight. A landing puts back at most what is left; with none left its menders start no mend until the next pull.
 // Each spell keeps its own cooldown, from one cast's start to its next earliest start (`spellCds`).
 //
 // THE FIRST CAST IS STAGGERED (Tyler 2026-11-08: a pack must not open with every cast at once and repeat in step). As a
@@ -39,14 +43,15 @@
 // monster out of the fight (its pack reset) forgets its waits and draws again when it next joins one.
 //
 // DICE: joining a fight, one `sc.rng.int` per spell whose firstCastSteps is above 0, casters in id order, spells in list
-// order; one `sc.rng.int` per hero struck (and landHit's own), one per packmate mended; a start draws nothing.
+// order; one `sc.rng.int` per hero struck (and landHit's own), one per packmate mended (none past the cap); a start draws
+// nothing.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
 import { atTier } from './dial.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
-import { spellOn, castsOf, specOf, spellHit, marked, mends, SHIELD_BRACE, firstCastSteps } from '../../data/monster-spells.js';
+import { spellOn, castsOf, specOf, spellHit, marked, mends, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
 import { monsterMaxHit } from '../combat.js';
 import { cheb, los } from './grid.js';
 import { atRest, unitById, dirOf } from './movement.js';
@@ -64,12 +69,39 @@ import { isEnemy, isAlly, isMonster, isHero } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
 /* spellCds: { spell id: ms until it may start } while the monster is in a fight, a spell it does not name being ready ({} = every
-   spell ready); null = not in a fight, its first casts not drawn yet. cast: its live cast (marks.js), or null. */
+   spell ready); null = not in a fight, its first casts not drawn yet. cast: its live cast (marks.js), or null. mendCap / mended: a
+   pack's mend book (THE MEND'S CAP; null = none open). */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['spellCds', 'json'], ['cast', 'json']]),
   world: Object.freeze([]),
-  pack: Object.freeze([]),
+  pack: Object.freeze([['mendCap', 'int?'], ['mended', 'int']]),
 });
+
+/* THE MEND'S CAP (header): what u's pack may still mend this pull, 0 with no book or no pack. */
+const packOf = (inst, u) => (Number.isInteger(u.pocket) && inst.world.packs[u.pocket]) || null;
+const bookOpen = (pk) => !!pk && Number.isInteger(pk.mendCap);
+const mendLeft = (inst, u) => { const pk = packOf(inst, u); return bookOpen(pk) ? Math.max(0, pk.mendCap - (Number.isInteger(pk.mended) ? pk.mended : 0)) : 0; };
+const mendsIn = (list, mrow) => list.some((id) => mends(spellOn(mrow, id)));
+/* Open u's pack's book: the pack as its pull began counts one that fell this sub-step (deadMs 0 until clearCorpses, after the casts). */
+function openBook(inst, u) {
+  const pk = packOf(inst, u);
+  if (!pk || bookOpen(pk)) return;
+  let hp = 0;
+  for (const m of inst.world.units) if (isMonster(m) && m.pocket === u.pocket && (m.alive || m.deadMs === 0)) hp += Number.isInteger(m.maxHp) ? m.maxHp : 0;
+  pk.mendCap = mendCapOf(hp);
+  pk.mended = 0;
+}
+/* Close the book of every pack out of the fight: not held, and no living monster of it holding a target. */
+function closeBooks(inst) {
+  const packs = inst.world.packs;
+  for (let p = 0; p < packs.length; p++) {
+    const pk = packs[p];
+    if (!bookOpen(pk) || pk.aggro) continue;
+    if (inst.world.units.some((m) => isMonster(m) && m.alive && m.pocket === p && Number.isInteger(m.target))) continue;
+    pk.mendCap = null;
+    pk.mended = 0;
+  }
+}
 
 /* Why a live cast can no longer land, or null: its caster fell, or left the fight (a pack reset clears its target). */
 const outOf = (u) => (!u.alive ? 'killed' : !Number.isInteger(u.target) ? 'reset' : null);
@@ -94,9 +126,10 @@ export function interrupt(u, sc) {
  * THE PACKMATE A MEND OF `sp` FROM `u` WOULD TAKE NOW, or null: a living monster of u's own pack (its pocket), not u, missing HP,
  * within the spell's range (line of sight past 1), and not a boss whose HP only falls (a row with `phases`: boss-phases.js reads
  * his lines from his falling HP); the lowest share of its max HP first (compared whole: hp x other's max), ties to the lower id.
- * The rule a hero healer's ally pick has (abilities.js targetFor 'ally'). Pure.
+ * The rule a hero healer's ally pick has (abilities.js targetFor 'ally'). None past the cap (THE MEND'S CAP). Pure.
  */
 function mendable(inst, u, sp) {
+  if (mendLeft(inst, u) <= 0) return null;
   let best = null;
   for (const m of inst.world.units) {
     if (m === u || !isAlly(u, m) || !m.alive || m.pocket !== u.pocket || !(m.hp < m.maxHp)) continue;
@@ -147,8 +180,9 @@ function begin(inst, sc, u, id, sp) {
 }
 
 /* The landing: every living hero the shape covers, in id order, takes one hit; a worn shield braces a marked one. A MEND puts one
-   roll of the same number back on the packmate it named, never past its max HP, and nothing on one that fell or left the fight
-   meanwhile (a pack reset heals it whole): its `heal` names the spell (tally.js credits a heal to a hero only), its hits are 0 or 1. */
+   roll of the same number back on the packmate it named, never past its max HP or the cap (THE MEND'S CAP), and nothing on one that
+   fell or left the fight meanwhile (a pack reset heals it whole): its `heal` names the spell (tally.js credits a heal to a hero only),
+   its hits are 0 or 1. */
 function land(inst, sc, u, sp) {
   const s = castShape(u);
   const id = u.cast.s;
@@ -156,7 +190,8 @@ function land(inst, sc, u, sp) {
   const [lo, top] = spellHit(monsterMaxHit(row), sp);
   const t = mends(sp) ? unitById(inst, u.cast.t) : null;
   /* (a pack reset takes the caster out of the fight too, which drops the cast before it lands: dropCasts) */
-  const mended = !!t && t.alive && isAlly(u, t) && t.pocket === u.pocket && t.hp < t.maxHp;
+  const left = t ? mendLeft(inst, u) : 0;
+  const mended = !!t && t.alive && isAlly(u, t) && t.pocket === u.pocket && t.hp < t.maxHp && left > 0;
   const struck = s ? inst.world.units.filter((h) => isEnemy(u, h) && h.alive && covers(s, h.x, h.y)).sort((a, b) => a.id - b.id) : [];
   /* A PARRIED CASTER (statuses.js `parry`, the sword's Parry): the landing is its blow, so it lands nothing; the stack is spent on it, every
      hero it covered is missed and its spell_end says why. A mend, or a landing that covers nobody, strikes no hero and spends none. */
@@ -167,8 +202,10 @@ function land(inst, sc, u, sp) {
   if (parried) { for (const h of struck) sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: h.id, parried: true })); return; }
   if (mended) {
     /* (a Withered packmate takes the mend cut: heal-cut.js, the hero's Blight) */
-    const got = Math.min(t.maxHp - t.hp, healTaken(t, sc.rng.int(lo, top)));
+    const got = Math.min(t.maxHp - t.hp, healTaken(t, sc.rng.int(lo, top)), left);
     t.hp += got;
+    const pk = packOf(inst, u);
+    pk.mended = (Number.isInteger(pk.mended) ? pk.mended : 0) + got;
     sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, spell: id }));
   }
   const plain = { id };
@@ -194,6 +231,7 @@ function firstCasts(sc, list, row) {
 /** The spell hook (world-step.js, after the swings: a landing restarts the swing clock as a swing does, so the next swing
     comes a full interval after it): every monster's cooldowns, windup and landing, in id order. */
 export function castSpells(inst, sc) {
+  closeBooks(inst);
   for (const u of inst.world.units) {
     if (!isMonster(u)) continue;
     /* what it casts now (data/monster-spells.js castsOf: its row's list, or nothing while the switch is off) */
@@ -209,6 +247,8 @@ export function castSpells(inst, sc) {
     if (!list.length && !u.cast && !u.spellCds) continue;
     /* out of the fight with nothing winding up: its waits are forgotten, and it draws its first casts again when it joins one */
     if (!u.cast && !Number.isInteger(u.target)) { u.spellCds = null; continue; }
+    /* (THE MEND'S CAP: a mender in the fight opens its pack's book) */
+    if (mendsIn(list, mrow)) openBook(inst, u);
     if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);
     else {
       const next = {};

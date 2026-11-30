@@ -402,6 +402,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/monster-formula.mjs', 'derive']], testReads: ['MONSTER_ROLES'],
     perturb: NP('not-in-runs', 'played by the V1 probe (candidate mf-hasks: the Bannerman)'),
     ev: 'MEASURED (lane/monster-formula: tools/balance-program/redesign/mf/summary.txt)' }),
+  L('mf.mend-cap', 'monster-stats', 'global', 'The mend\'s cap a pull', {
+    at: [at('src/data/monster-spells.js', 'export const MEND_CAP = Object.freeze({ pullPm: ')],
+    def: 'every mend of one pack\'s monsters on one pull, together, puts back at most pullPm permille of that pack\'s summed max HP as the pull began (src/data/monster-spells.js mendCapOf); past it the pack\'s menders start no mend until its next pull (src/core/hunt/monster-spells.js THE MEND\'S CAP). On every mend row: a pack\'s own (the Pyre Priest, the Drover) and a formula Warder\'s Rally',
+    range: 'permille 1 to 999 (at 1000 a healer can still hold a pull: the ruling is that it never can). RULED 300 (the game designer, 2026-11-30, 12-targets section 10 NK-2)',
+    touches: 'how long a pull with a mender lasts and whether it can stall (the no-kill end\'s gap, NK-3); Krell\'s Hold, Hask\'s Ford and Mosslight Glade\'s pace', out: [...KILL, ...PACE], f: ['C-MON-SPELL'],
+    tests: [['tests/hunt-core/mend-cap.mjs', 'book-opens, book-caps, krell-closed, krell-viewed']], testReads: ['MEND_CAP', 'mendCapOf'],
+    perturb: NP('not-in-runs', 'played by tests/hunt-core/mend-cap.mjs and kill-gaps.mjs on the shipped row; no matrix run plans a stance'),
+    ev: 'MEASURED (lane/nk2-heal-cap, the play-ground fixture\'s start-bar four at Krell\'s Hold\'s floor, 4 seeds x 3 h: Steady\'s longest pull 1572 to 3140 s before, 176 to 186 s after)' }),
   L('mf.encounter-per-hero', 'spawn', 'global', 'Monsters a pull brings a hero', {
     at: [at(MR, '  encounterPerHero: ')],
     def: 'on a formula ground a pull brings heroes x encounterPerHero monsters at the reference step, growing by DANGER.pullStep a step to the full box (src/core/hunt/danger.js formulaPull), so a lone hero and a four meet the same time budget (04 section 8)',

@@ -526,6 +526,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/supplies-catalogue.mjs', 'B1: a shot at least the premium x its partner\'s book'], ['tests/econ-levers.mjs', 'EL-PRICE']], testReads: ['BASIC_AMMO_PREMIUM'],
     perturb: P(),
     ev: 'was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)' }),
+  L('econ.charge-sheaf', 'economy', 'global', 'Shots or casts one store charge buy gives', {
+    at: [at('src/data/supply-basics.js', 'export const CHARGE_SHEAF = 2;')],
+    names: ['CHARGE_SHEAF'],
+    def: 'one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row\'s price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server\'s hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)',
+    range: 'RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1097-charge-sheaf.sql hr_charge_carry',
+    touches: 'the Ranger\'s and the caster\'s store bill (their shots and casts bought), never a fight (gold does not bind)', out: GOLD, f: ['E18'],
+    tests: [['tests/charge-sheaf.mjs', 'CS-RULE, CS-HUNT: a buy gives the sheaf, the rest carried across every settle cut'], ['tests/charge-sheaf-db.mjs', 'CSDB-SHEAF: the server bills ceil(uses / sheaf) and stores the carry, both doors']], testReads: ['CHARGE_SHEAF', 'sheafOf'],
+    perturb: P('the cells buy charges by the sheaf (buysPerH counts buys)'),
+    ev: 'MEASURED (lane/charge-sheaf 2026-11-30, tools/balance-program/redesign/econ/supply-bands.mjs, MID, Steady, 2 seeds x 1 h, the engine buying by the sheaf): kit share at Levels 10 / 20 / 32 / 44, lone bow 0.12 / 0.31 / 0.35 / 0.32, lone mage 0.27 / 0.35 / 0.39 / 0.40, lone hammer 0.09 / 0.11 / 0.18 / 0.17, the four 0.15 / 0.22 / 0.22 / 0.21 (at 1: bow 0.13 / 0.48 / 0.52 / 0.48, the four 0.18 / 0.30 / 0.29 / 0.28)' }),
   L('econ.work-day', 'economy', 'global', 'A hero\'s daily town work', {
     at: [at('src/data/work-day.js', 'freeMin: 480,')],
     def: 'a hero\'s town work (a gathering job or a bench run) stops for the UTC day after freeMin minutes of it; the next day opens a fresh cap',

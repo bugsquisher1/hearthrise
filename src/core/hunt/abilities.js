@@ -47,7 +47,7 @@
 // ============================================================
 
 import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow } from '../../data/abilities.js';
-import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf } from '../action-rules.js';
+import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { SURGE_MULT_PM } from '../../data/jewelry.js';
@@ -285,7 +285,8 @@ function suppliesFor(h, row, action, ammo) {
       /* (The store is asked only once the carried line is empty; a rune is never bought as a shot: shotLine.) */
       const shot = isRune(itemRow(h, ammo)) ? null : shopShotFor(h.hs, ammo);
       if (!shot) return { why: 'no_ammo' };
-      for (let i = own; i < row.ammo; i++) lines.push({ id: shot.id, source: 'store', price: shot.price });
+      /* (each priced as it will be paid: a carried use free, action-rules.js THE SHEAF) */
+      for (const price of usePrices(h.hs, shot.id, row.ammo - own)) lines.push({ id: shot.id, source: 'store', price });
     }
   }
   /* The whole cast must be payable at once: no rune is spent on a cast whose shots the purse cannot buy. */

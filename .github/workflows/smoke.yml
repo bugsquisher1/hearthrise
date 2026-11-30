@@ -1082,6 +1082,12 @@ jobs:
         run: |
           node tests/balance-guard.mjs
           node tools/mutant-gate.mjs node tests/balance-guard.mjs --selftest
+      # tests/charge-sheaf.mjs
+      - name: Store charge sheaf - one buy gives two shots, the rest carried across every settle cut, watched or closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/charge-sheaf.mjs
+          node tools/mutant-gate.mjs node tests/charge-sheaf.mjs --mutate
       # tests/drop-formula.mjs
       - name: Drops in hunted hours, the rarity ladder and pity, the dark Trait roller (its planted mutants run inline)
         if: ${{ !cancelled() }}
@@ -8323,6 +8329,12 @@ jobs:
         run: |
           node tests/bench-cut-window.mjs
           node tools/mutant-gate.mjs node tests/bench-cut-window.mjs --mutate
+      # tests/charge-sheaf-db.mjs
+      - name: Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/charge-sheaf-db.mjs
+          node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate
       # tests/farm-company.mjs
       - name: Farm at the chain end - company Farming XP adds, the crop pays once, the gates read the company, the journal sums to the store, the day's fuse
         if: ${{ !cancelled() }}

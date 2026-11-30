@@ -64,6 +64,15 @@ export const BASIC_EFFECT_SHARE = 0.75;
    the store's list), so buying basics and selling crafted never prints gold, and a crafted charge still wins on strength. */
 export const BASIC_AMMO_PREMIUM = 0.5;
 
+/* LEVER (econ.charge-sheaf; designer 2026-11-30, search 1 to 3): one buy of a store charge (arrow, bolt, rune) gives this many shots or
+   casts at its price; a charge sits on its whole-gold floor, so no price dial halves it. The rest ride the hunt (action-rules.js THE SHEAF)
+   and none can be sold. Server copy: hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs). */
+export const CHARGE_SHEAF = 2;
+/** The uses one buy of store row `b` gives: CHARGE_SHEAF for a charge, 1 for a meal or a drink. */
+export function sheafOf(b) {
+  return b && b.kind === 'ammo' ? CHARGE_SHEAF : 1;
+}
+
 /* THE PRICE OF A ROW (store-kit.js storePrice), from its crafted partner: the Level it is made at (a cooked food's Cooking recipe, a drink's
    press, an arrow's Ranged need, a rune's tier), its own heal or mana and its book. A meal's or a drink's is its Cooking job's Level (the
    bench cut, 09-crafting 4.17: src/data/trades.js madeAtLevel, the job ladder's rung). */

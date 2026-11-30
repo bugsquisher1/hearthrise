@@ -83,7 +83,11 @@ begin
     -- ...or, for hr_hunt_settle_session, 1094-bag-full-ends-hunt.sql's (this file's plus its bag_full proof), which carries this file's splice
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof, this file's splice in it)
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d')) then
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d'))
+       -- ...or, for the two bodies restated whole below, 1097-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
+       -- restates them whole again, and 1097 splices them again)
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = 'a4bfea7ba9912c9b9f221b533ff445eb')
+       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 = '2ce6dea7e582e6786eaa37870569f4ed') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

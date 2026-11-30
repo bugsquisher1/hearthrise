@@ -392,6 +392,8 @@ export function huntProposal(hs, swingFrom, settledToMs, summary, tickMs) {
     ended: hs.endedReason ? { reason: hs.endedReason, at: huntIso(hs.endedAtMs),
       ...(hs.endedReason === 'runes_out' && typeof hs.runesOut === 'string' ? { ability: hs.runesOut } : {}) } : null,
     buys: pos(t.bought),
+    /* THE SHEAF (action-rules.js): the store uses in hand at `to`, said only while one is (1097-charge-sheaf.sql proves it) */
+    ...(Object.keys(pos(hs.carry)).length ? { carry: pos(hs.carry) } : {}),
     cover: pos(t.covered),
     /* THE STAMINA POOL AT `to`, walked swing by swing from the database's own
        start value (hr_stamina_of); re-bounded there against this window's

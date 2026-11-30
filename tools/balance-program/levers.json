@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "ceff5bbc17c2a5a2",
+ "authored": "b78a54c78f752cce",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 239,
+  "levers": 241,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -76,18 +76,18 @@
    "crit": 3,
    "leech": 2,
    "regen": 7,
-   "monster-stats": 34,
+   "monster-stats": 35,
    "spawn": 9,
    "monster-rewards": 19,
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
-   "economy": 47,
+   "economy": 48,
    "consumables": 9,
    "party": 6
   },
   "byClass": {
-   "global": 132,
+   "global": 134,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -96,17 +96,17 @@
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 76,
+   "patch": 77,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 38,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 43,
+   "not-playable:not-in-runs": 44,
    "variant": 5,
    "not-playable:not-built": 28,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 134,
+   "asserted": 136,
    "mentioned only": 84,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 720,
-  "typed": 16606,
+  "bindings": 722,
+  "typed": 16608,
   "files": 254,
-  "lever": 300,
-  "notLever": 420,
+  "lever": 301,
+  "notLever": 421,
   "unclaimed": 0
  },
  "problems": [],
@@ -6270,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6453,7 +6453,7 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 111,
+     "line": 117,
      "text": "export const MONSTER_SPELLS = {",
      "binding": "MONSTER_SPELLS"
     }
@@ -6496,14 +6496,14 @@
     "mentions": [
      "tests/area-spells-server.mjs",
      "tests/hunt-core/abilities.mjs",
+     "tests/hunt-core/mend-cap.mjs",
      "tests/hunt-core/monster-kinds.mjs",
      "tests/hunt-core/monster-spells.mjs",
      "tests/hunt-core/necrotic-storm.mjs",
      "tests/hunt-core/side-seam.mjs",
-     "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-core/spell-rows.mjs"
+     "tests/hunt-core/signature-rules.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7567,7 +7567,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7636,7 +7636,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8050,7 +8050,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8219,7 +8219,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8300,7 +8300,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8875,6 +8875,71 @@
    },
    "flags": [],
    "evidence": "MEASURED (lane/monster-formula: tools/balance-program/redesign/mf/summary.txt)"
+  },
+  {
+   "id": "mf.mend-cap",
+   "category": "monster-stats",
+   "name": "The mend's cap a pull",
+   "sites": [
+    {
+     "file": "src/data/monster-spells.js",
+     "line": 80,
+     "text": "export const MEND_CAP = Object.freeze({ pullPm: 300 });",
+     "binding": "MEND_CAP"
+    }
+   ],
+   "definition": "every mend of one pack's monsters on one pull, together, puts back at most pullPm permille of that pack's summed max HP as the pull began (src/data/monster-spells.js mendCapOf); past it the pack's menders start no mend until its next pull (src/core/hunt/monster-spells.js THE MEND'S CAP). On every mend row: a pack's own (the Pyre Priest, the Drover) and a formula Warder's Rally",
+   "range": "permille 1 to 999 (at 1000 a healer can still hold a pull: the ruling is that it never can). RULED 300 (the game designer, 2026-11-30, 12-targets section 10 NK-2)",
+   "touches": "how long a pull with a mender lasts and whether it can stall (the no-kill end's gap, NK-3); Krell's Hold, Hask's Ford and Mosslight Glade's pace",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-MON-SPELL"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/mend-cap.mjs",
+      "what": "book-opens, book-caps, krell-closed, krell-viewed",
+      "reads": [
+       "MEND_CAP",
+       "mendCapOf"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/mend-cap.mjs"
+    ],
+    "mentionCount": 2,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played by tests/hunt-core/mend-cap.mjs and kill-gaps.mjs on the shipped row; no matrix run plans a stance",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/nk2-heal-cap, the play-ground fixture's start-bar four at Krell's Hold's floor, 4 seeds x 3 h: Steady's longest pull 1572 to 3140 s before, 176 to 186 s after)"
   },
   {
    "id": "mf.encounter-per-hero",
@@ -9947,7 +10012,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10017,7 +10082,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10131,7 +10196,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10250,7 +10315,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 111,
+    "mentionCount": 112,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11213,7 +11278,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11311,7 +11376,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11977,7 +12042,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12052,7 +12117,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12128,7 +12193,7 @@
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12986,12 +13051,12 @@
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/carry-on.mjs",
+     "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs",
      "tests/client-state-retired-fields.mjs",
-     "tests/core-purity.mjs",
-     "tests/gear-steps.mjs"
+     "tests/core-purity.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13126,13 +13191,13 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 105,
+     "line": 114,
      "text": "export const BASIC_SUPPLIES = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 243,
+     "line": 252,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     }
@@ -13171,13 +13236,13 @@
      "tests/account-gold.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/boss-hall-advice.mjs",
+     "tests/charge-sheaf-db.mjs",
+     "tests/charge-sheaf.mjs",
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs",
-     "tests/hunt-core/abilities.mjs",
-     "tests/hunt-core/conditions.mjs",
-     "tests/hunt-core/fixtures/h4.js"
+     "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 24,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13310,7 +13375,7 @@
    "sites": [
     {
      "file": "src/data/supply-basics.js",
-     "line": 98,
+     "line": 107,
      "text": "export const STORE_RUNE_PRICE = Object.freeze(RUNE_TIERS.map((t) => chargePrice(runeId(CRAFTED_RUNE_FAMILIES[0], t.tier))));",
      "binding": "BASIC_AMMO_PREMIUM"
     }
@@ -13552,7 +13617,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 122,
+    "mentionCount": 123,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14990,6 +15055,72 @@
    },
    "flags": [],
    "evidence": "was 1 before lane/econ-levers. MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): shots 1,519 and runes 969 gold a hero-hour of the Steady four at Level 60 (2 g a mithril arrow and an Etched rune)"
+  },
+  {
+   "id": "econ.charge-sheaf",
+   "category": "economy",
+   "name": "Shots or casts one store charge buy gives",
+   "sites": [
+    {
+     "file": "src/data/supply-basics.js",
+     "line": 70,
+     "text": "export const CHARGE_SHEAF = 2;",
+     "binding": "BASIC_AMMO_PREMIUM"
+    }
+   ],
+   "definition": "one whole-gold buy of a store charge row (an arrow, a bolt, a rune) gives CHARGE_SHEAF shots or casts at the row's price; the ones not yet spent ride the hunt (src/core/action-rules.js THE SHEAF, the server's hunt_session_tally.carry) and are spent before the next buy; a meal or a drink is one a use (supply-basics.js sheafOf)",
+   "range": "RULED (game designer 2026-11-30, CONFLICTS 2026-11-29 lane/lone-ranged): 2, search 1 to 3. Every charge sits on its whole-gold floor (an arrow 1, a scored rune 2) at every step, so a price dial cannot move the line; the sheaf divides it. SQL twin hr_hunt_basic_supplies.sheaf (tools/gen-hunt-sessions.mjs, CHECK 1..16), proved by 1097-charge-sheaf.sql hr_charge_carry",
+   "touches": "the Ranger's and the caster's store bill (their shots and casts bought), never a fight (gold does not bind)",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "E18"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 1
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/charge-sheaf.mjs",
+      "what": "CS-RULE, CS-HUNT: a buy gives the sheaf, the rest carried across every settle cut",
+      "reads": [
+       "CHARGE_SHEAF",
+       "sheafOf"
+      ]
+     },
+     {
+      "file": "tests/charge-sheaf-db.mjs",
+      "what": "CSDB-SHEAF: the server bills ceil(uses / sheaf) and stores the carry, both doors",
+      "reads": [
+       "sheafOf"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/charge-sheaf.mjs",
+     "tests/econ-levers.mjs",
+     "tests/hunt-core/drop-tables.mjs",
+     "tests/supplies-catalogue.mjs"
+    ],
+    "mentionCount": 4,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "the cells buy charges by the sheaf (buysPerH counts buys)",
+    "from": [
+     "src/data/supply-basics.js: export const CHARGE_SHEAF = 2;"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/charge-sheaf 2026-11-30, tools/balance-program/redesign/econ/supply-bands.mjs, MID, Steady, 2 seeds x 1 h, the engine buying by the sheaf): kit share at Levels 10 / 20 / 32 / 44, lone bow 0.12 / 0.31 / 0.35 / 0.32, lone mage 0.27 / 0.35 / 0.39 / 0.40, lone hammer 0.09 / 0.11 / 0.18 / 0.17, the four 0.15 / 0.22 / 0.22 / 0.21 (at 1: bow 0.13 / 0.48 / 0.52 / 0.48, the four 0.18 / 0.30 / 0.29 / 0.28)"
   },
   {
    "id": "econ.work-day",
@@ -19280,6 +19411,14 @@
     "windupSize"
    ],
    "typed": 34,
+   "bindings": 1
+  },
+  "src/data/monster-spells.js#MEND_CAP": {
+   "pin": "count",
+   "keys": [
+    "pullPm"
+   ],
+   "typed": 1,
    "bindings": 1
   },
   "src/data/monster-roles.js#MONSTER_FORMULA": {

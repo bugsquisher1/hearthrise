@@ -2418,8 +2418,8 @@ async function stallOf(base) {
   return { M: await load(b), done: () => rmSync(b, { recursive: true, force: true }) };
 }
 
-/* For tests/hunt-scene-live.mjs: the same members, server and start point. */
-export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows });
+/* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
+export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, run });
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();

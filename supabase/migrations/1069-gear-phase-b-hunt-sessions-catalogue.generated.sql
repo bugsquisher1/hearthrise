@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 7b2420c73d03364041de4f92ab166cccb4571451cf441b736a7dd43e802dea0f
+--   digest: 73215ae47bb1251d1575c36ffda19411b76de5a2b219c46c5f132049f71ba391
 --   60 supplies, 168 hunts (named + training), 49 limits, 20 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
@@ -28,6 +28,10 @@
 --   FOLDED IN (lane/b-bag-cap, backend-architect, 2026-11-29, while this file was STAGED; audit pass 2 B-05, 10-premium.md section 4: "a full
 --   bag can end a hunt"): END_ORDER's bag_full (a hunt's loot takes the bag's last space or finds none: an automatic end, it resumes) joins
 --   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, after gold_out. Read by 1094-bag-full-ends-hunt.sql (the settle's proof).
+--   FOLDED IN (lane/charge-sheaf, systems-engineer, 2026-11-30, while this file was STAGED; the designer's ruling "a store charge sells a
+--   sheaf of 2", CONFLICTS 2026-11-29 lane/lone-ranged): hr_hunt_basic_supplies gains `sheaf` (the uses one buy gives: supply-basics.js
+--   CHARGE_SHEAF on every arrow, bolt and rune row, 1 on a meal or a drink; CHECK 1..16). No price moves. Read only by
+--   1097-charge-sheaf.sql (the member read and the bill's carry proof); before that file applies nothing reads it and every buy is one use.
 -- CARRIED FROM 1054-danger-scale-hunt-sessions-catalogue (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 05 stage 6 wave 1: the Danger scale on the server). It carries
 --   1028-spell-rule-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_world_shape moves: the world carries the scale's six fields (risk, danger, climb,
 --   clean, low, cool) and every pack its down count (src/core/hunt/danger.js PERSISTED). No ground, spawn, kill bound, limit, bid or end reason moves (the
@@ -466,6 +470,8 @@ create table if not exists public.hr_hunt_basic_supplies (
 );
 alter table public.hr_hunt_basic_supplies add column if not exists tiers int[];
 alter table public.hr_hunt_basic_supplies alter column tiers set default '{}'::int[];
+-- THE SHEAF (supply-basics.js CHARGE_SHEAF): the uses one buy of the row gives; read by 1097-charge-sheaf.sql (the member read, the bill's carry proof)
+alter table public.hr_hunt_basic_supplies add column if not exists sheaf int not null default 1 check (sheaf between 1 and 16);
 create table if not exists public.hr_hunt_cover_items (
   item_id text primary key check (item_id ~ '^[a-z0-9_]{1,64}$'),
   unit    bigint not null check (unit >= 1)
@@ -765,55 +771,55 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('tomato_juice', 'mana', false, 0, null),
   ('turnip_juice', 'mana', false, 0, null);
 delete from public.hr_hunt_basic_supplies;
-insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana, price) values
-  ('plain_carved_earth_rune', 'ammo', 'carved_earth_rune', 0, 0, 3),
-  ('plain_carved_fire_rune', 'ammo', 'carved_fire_rune', 0, 0, 3),
-  ('plain_carved_ice_rune', 'ammo', 'carved_ice_rune', 0, 0, 3),
-  ('plain_carved_poison_rune', 'ammo', 'carved_poison_rune', 0, 0, 3),
-  ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 3),
-  ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 3),
-  ('plain_dawnpoint_arrows', 'ammo', 'dawnpoint_arrows', 0, 0, 6),
-  ('plain_earth_rune', 'ammo', 'chalked_earth_rune', 0, 0, 1),
-  ('plain_emberhead_arrows', 'ammo', 'emberhead_arrows', 0, 0, 5),
-  ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 2),
-  ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 2),
-  ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 2),
-  ('plain_etched_poison_rune', 'ammo', 'etched_poison_rune', 0, 0, 2),
-  ('plain_etched_rupture_rune', 'ammo', 'etched_rupture_rune', 0, 0, 2),
-  ('plain_etched_water_rune', 'ammo', 'etched_water_rune', 0, 0, 2),
-  ('plain_fire_rune', 'ammo', 'chalked_fire_rune', 0, 0, 1),
-  ('plain_graven_earth_rune', 'ammo', 'graven_earth_rune', 0, 0, 5),
-  ('plain_graven_fire_rune', 'ammo', 'graven_fire_rune', 0, 0, 5),
-  ('plain_graven_ice_rune', 'ammo', 'graven_ice_rune', 0, 0, 5),
-  ('plain_graven_poison_rune', 'ammo', 'graven_poison_rune', 0, 0, 5),
-  ('plain_graven_rupture_rune', 'ammo', 'graven_rupture_rune', 0, 0, 5),
-  ('plain_graven_water_rune', 'ammo', 'graven_water_rune', 0, 0, 5),
-  ('plain_ice_rune', 'ammo', 'chalked_ice_rune', 0, 0, 1),
-  ('plain_iron_arrows', 'ammo', 'iron_arrows', 0, 0, 1),
-  ('plain_iron_bolts', 'ammo', 'iron_bolts', 0, 0, 1),
-  ('plain_mithril_arrows', 'ammo', 'mithril_arrows', 0, 0, 2),
-  ('plain_poison_rune', 'ammo', 'chalked_poison_rune', 0, 0, 1),
-  ('plain_rune_arrows', 'ammo', 'rune_arrows', 0, 0, 3),
-  ('plain_rupture_rune', 'ammo', 'chalked_rupture_rune', 0, 0, 1),
-  ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 2),
-  ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 2),
-  ('plain_scored_ice_rune', 'ammo', 'scored_ice_rune', 0, 0, 2),
-  ('plain_scored_poison_rune', 'ammo', 'scored_poison_rune', 0, 0, 2),
-  ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 2),
-  ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 2),
-  ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1),
-  ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1),
-  ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 15),
-  ('salted_shark', 'heal', 'cooked_shark', 396, 0, 44),
-  ('salted_shrimp', 'heal', 'cooked_shrimp', 72, 0, 3),
-  ('salted_swordfish', 'heal', 'cooked_swordfish', 288, 0, 20),
-  ('salted_trout', 'heal', 'cooked_trout', 120, 0, 8),
-  ('thin_carrot_juice', 'mana', 'carrot_juice', 0, 120, 10),
-  ('thin_emberfruit_cordial', 'mana', 'emberfruit_cordial', 0, 480, 143),
-  ('thin_goldenroot_tea', 'mana', 'goldenroot_tea', 0, 396, 78),
-  ('thin_pumpkin_cider', 'mana', 'pumpkin_cider', 0, 288, 45),
-  ('thin_tomato_juice', 'mana', 'tomato_juice', 0, 216, 26),
-  ('thin_turnip_juice', 'mana', 'turnip_juice', 0, 72, 6);
+insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana, price, sheaf) values
+  ('plain_carved_earth_rune', 'ammo', 'carved_earth_rune', 0, 0, 3, 2),
+  ('plain_carved_fire_rune', 'ammo', 'carved_fire_rune', 0, 0, 3, 2),
+  ('plain_carved_ice_rune', 'ammo', 'carved_ice_rune', 0, 0, 3, 2),
+  ('plain_carved_poison_rune', 'ammo', 'carved_poison_rune', 0, 0, 3, 2),
+  ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 3, 2),
+  ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 3, 2),
+  ('plain_dawnpoint_arrows', 'ammo', 'dawnpoint_arrows', 0, 0, 6, 2),
+  ('plain_earth_rune', 'ammo', 'chalked_earth_rune', 0, 0, 1, 2),
+  ('plain_emberhead_arrows', 'ammo', 'emberhead_arrows', 0, 0, 5, 2),
+  ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 2, 2),
+  ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 2, 2),
+  ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 2, 2),
+  ('plain_etched_poison_rune', 'ammo', 'etched_poison_rune', 0, 0, 2, 2),
+  ('plain_etched_rupture_rune', 'ammo', 'etched_rupture_rune', 0, 0, 2, 2),
+  ('plain_etched_water_rune', 'ammo', 'etched_water_rune', 0, 0, 2, 2),
+  ('plain_fire_rune', 'ammo', 'chalked_fire_rune', 0, 0, 1, 2),
+  ('plain_graven_earth_rune', 'ammo', 'graven_earth_rune', 0, 0, 5, 2),
+  ('plain_graven_fire_rune', 'ammo', 'graven_fire_rune', 0, 0, 5, 2),
+  ('plain_graven_ice_rune', 'ammo', 'graven_ice_rune', 0, 0, 5, 2),
+  ('plain_graven_poison_rune', 'ammo', 'graven_poison_rune', 0, 0, 5, 2),
+  ('plain_graven_rupture_rune', 'ammo', 'graven_rupture_rune', 0, 0, 5, 2),
+  ('plain_graven_water_rune', 'ammo', 'graven_water_rune', 0, 0, 5, 2),
+  ('plain_ice_rune', 'ammo', 'chalked_ice_rune', 0, 0, 1, 2),
+  ('plain_iron_arrows', 'ammo', 'iron_arrows', 0, 0, 1, 2),
+  ('plain_iron_bolts', 'ammo', 'iron_bolts', 0, 0, 1, 2),
+  ('plain_mithril_arrows', 'ammo', 'mithril_arrows', 0, 0, 2, 2),
+  ('plain_poison_rune', 'ammo', 'chalked_poison_rune', 0, 0, 1, 2),
+  ('plain_rune_arrows', 'ammo', 'rune_arrows', 0, 0, 3, 2),
+  ('plain_rupture_rune', 'ammo', 'chalked_rupture_rune', 0, 0, 1, 2),
+  ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 2, 2),
+  ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 2, 2),
+  ('plain_scored_ice_rune', 'ammo', 'scored_ice_rune', 0, 0, 2, 2),
+  ('plain_scored_poison_rune', 'ammo', 'scored_poison_rune', 0, 0, 2, 2),
+  ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 2, 2),
+  ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 2, 2),
+  ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1, 2),
+  ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1, 2),
+  ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 15, 1),
+  ('salted_shark', 'heal', 'cooked_shark', 396, 0, 44, 1),
+  ('salted_shrimp', 'heal', 'cooked_shrimp', 72, 0, 3, 1),
+  ('salted_swordfish', 'heal', 'cooked_swordfish', 288, 0, 20, 1),
+  ('salted_trout', 'heal', 'cooked_trout', 120, 0, 8, 1),
+  ('thin_carrot_juice', 'mana', 'carrot_juice', 0, 120, 10, 1),
+  ('thin_emberfruit_cordial', 'mana', 'emberfruit_cordial', 0, 480, 143, 1),
+  ('thin_goldenroot_tea', 'mana', 'goldenroot_tea', 0, 396, 78, 1),
+  ('thin_pumpkin_cider', 'mana', 'pumpkin_cider', 0, 288, 45, 1),
+  ('thin_tomato_juice', 'mana', 'tomato_juice', 0, 216, 26, 1),
+  ('thin_turnip_juice', 'mana', 'turnip_juice', 0, 72, 6, 1);
 -- the bar's action ids (hr_hunt_slot_check): moved here from 2027-01-13-slot-truth.sql's block, the same rows from the same data
 delete from public.hr_hunt_action_ids;
 insert into public.hr_hunt_action_ids (type, id) values
@@ -1374,7 +1380,7 @@ insert into public.hr_hunt_shields (item_id) values
   ('wolfram_shield');
 delete from public.hr_hunt_roles;
 delete from public.hr_hunt_world_shape;
-insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 3125387904, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb);
+insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 2309823670, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb);
 delete from public.hr_premium_login_reward;
 insert into public.hr_premium_login_reward (id, item_id, qty) values (true, 'oak_practice_blade', 1);
 delete from public.hr_hunt_travel;
@@ -2363,6 +2369,7 @@ begin
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
+     or exists (select 1 from public.hr_hunt_basic_supplies where kind <> 'ammo' and sheaf <> 1)
      or exists (select 1 from public.hr_hunt_travel where tier is not null)
      or (select count(*) from public.hr_hunt_target_modes) <> 5
      or (select count(*) from public.hr_hunt_resumable_kinds) <> 3

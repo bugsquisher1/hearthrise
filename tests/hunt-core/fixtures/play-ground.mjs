@@ -67,7 +67,8 @@ export async function loadPlay(root) {
      footprints the server does not have, and every kiting number it read was on another map (forest-cave sim-plays-the-server-map holds this). */
   const { gridOfMap } = await import(u('src/core/hunt-ground.js'));
   const basics = {};
-  for (const b of SB.BASIC_SUPPLIES) basics[b.id] = { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner };
+  /* `sheaf`: the uses one buy gives (supply-basics.js sheafOf, the server's hr_hunt_basic_supplies.sheaf); a tree before the sheaf sells one a use */
+  for (const b of SB.BASIC_SUPPLIES) basics[b.id] = { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: typeof SB.sheafOf === 'function' ? SB.sheafOf(b) : 1 };
   /* THE STORE: every catalogue row; the bar's slots pick the row a use buys (Tyler 2026-10-21: a slot names ONE
      item, the game never picks).
      THE REFERENCE BAR (designer 2026-10-22, store-by-slot): an empty stored bar runs the start kit's (START_BAR:
@@ -238,7 +239,8 @@ export async function loadPlay(root) {
         for (const rd of (h.hints && h.hints.rare_drop) || []) (heroRares[p.key] = heroRares[p.key] || []).push(rd.item);
         if (h.ended && !m.ended) T.ended.push(p.key + ' ' + h.ended.reason);
         for (const f of (h.tower && h.tower.floors) || []) { (towerFloors[p.key] = towerFloors[p.key] || []).push(f); towerTop = Math.max(towerTop ?? 0, f); }
-        m.huntSession = Object.assign({}, m.huntSession, { swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina,
+        /* `carry`: THE SHEAF's uses in hand, the window's proposal as the server stores it (hunt_session_tally.carry; none said = none) */
+        m.huntSession = Object.assign({}, m.huntSession, { swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina, carry: h.carry || {},
           bag: Object.fromEntries(Object.entries(m.huntSession.bag).map(([id, l]) => [id, { ...l, left: (l.left ?? l.loaded) - (h.uses[id] || 0) }])),
           /* a training item's hours, spent as the server spends them (the window's claim, journal meta.boost_ms) */
           ...(m.huntSession.trainBoostMs ? { trainBoostMs: Math.max(0, m.huntSession.trainBoostMs - (p.delta.journal.meta.boost_ms || 0)) } : {}) });

@@ -11,6 +11,7 @@
 import { HALL_WORKS } from '../../data/hall-works.js';
 import { hallWorksOf } from '../../session/hall-works-sections.js';
 import { buyHallWork } from '../../session/hall-works-intents.js';
+import { answerTimeOffer } from '../../session/time-intents.js';
 import { goldOf } from '../../session/item-sections.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -27,6 +28,8 @@ const SKELETON = '<h3 class="hs-sub">' + esc(t('house.works_head')) + ' <small c
   + '<p class="hs-note">' + esc(t('house.works_lead')) + '</p>'
   + '<ol class="hw-ledger hk-list" aria-label="' + esc(t('house.works_head')) + '"></ol>'
   + '<p class="hd-next hk-next"></p><p class="hw-why hk-why"></p>'
+  + '<p class="hd-next hk-rule" hidden><span>' + esc(t('house.works_rule')) + '</span> '
+  + '<button type="button" class="hh-tool" data-hs-act="works-rule" aria-pressed="false"></button></p>'
   + '<div class="hk-confirm" hidden><p class="hk-confirm-q"></p><div class="hw-confirm-do">'
   + '<button type="button" class="hw-primary" data-hs-act="works-yes"></button>'
   + '<button type="button" class="hh-tool" data-hs-act="works-no">' + esc(t('controls.cancel')) + '</button></div></div>'
@@ -84,6 +87,14 @@ export function patchWorks(box, ctx) {
   });
   text(box.querySelector('.hk-next'), v.next);
   text(box.querySelector('.hk-why'), v.why);
+  /* THE WORKS RULE'S SWITCH (1103-works-rule-switch.sql): the server's rule from the section, never a client flag; off while a press is out */
+  const rl = box.querySelector('.hk-rule');
+  prop(rl, 'hidden', w.rule === null);
+  const sw = rl.querySelector('[data-hs-act="works-rule"]');
+  text(sw, t(w.rule ? 'house.works_rule_on' : 'house.works_rule_off'));
+  sw.setAttribute('aria-pressed', w.rule ? 'true' : 'false');
+  cls(sw, 'is-on', w.rule === true);
+  prop(sw, 'disabled', sc.pending);
   /* a quote never outlives the envelope it came from: an ask whose work or price the server has moved goes */
   if (sc.ask && !(w.next && w.next.work === sc.ask.work && w.next.price === sc.ask.price)) sc.ask = null;
   const cf = box.querySelector('.hk-confirm');
@@ -105,6 +116,13 @@ export function actWorks(ctx, action, repaint) {
     const w = hallWorksOf(cs);
     if (w && w.next && w.available && !sc.pending) { sc.ask = { work: w.next.work, price: w.next.price }; sc.msg = ''; }
     repaint();
+    return true;
+  }
+  if (action === 'works-rule') {
+    const w = hallWorksOf(cs);
+    if (!w || w.rule === null) { repaint(); return true; }
+    /* the flip of the rule the server last said; the section changes only from the answer's envelope */
+    runIntent(sc, repaint, () => answerTimeOffer(ctx.account, cs, w.rule ? 0 : 1, 'works'), t('house.works_rule_saving'), () => '', cs);
     return true;
   }
   if (action === 'works-no') { sc.ask = null; repaint(); return true; }

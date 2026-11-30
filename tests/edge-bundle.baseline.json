@@ -808,6 +808,11 @@
         "bytes": 3789637,
         "on": "2026-11-30",
         "why": "lane/nk1-fallback-wounds merged on the set (after nk2 and charge-sheaf): a fall back keeps the pack's wounds (leash.js healPack, pull-cycle.js woundsUntil, its heal, the route's clearing of an emptied pack, danger.js packWhole, DANGER.woundsMs) and the start kit's START_BODY row, comments included"
+      },
+      {
+        "bytes": 3790040,
+        "on": "2026-11-30",
+        "why": "lane/viewed-caster-desync: combat-sim.js fightRows (fightItems' plan, one door) and hunt-settle.js frozenAt pricing a peer's frozen rolls against the rows the scale's swings read (+403 B)"
       }
     ]
   }

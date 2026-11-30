@@ -777,7 +777,12 @@ begin
     if has_function_privilege('anon', v_role, 'execute') or not has_function_privilege('authenticated', v_role, 'execute') then
       raise exception 'VERIFY(d): % is not exactly the signed-in client''s', v_role; end if;
   end loop;
-  if (select count(*) from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_time_buy', 'hr_time_auto_set', 'hr_time_offer_answer')) <> 3 then
+  -- each verb named with this file's own identity (AMENDED IN PLACE by lane/sw4-works-plan, still STAGED: a retry after
+  -- 1102-hall-works-plan.sql also finds that file's four-argument hr_time_offer_answer row; 1102's own retry then drops this file's verb again)
+  if (select count(distinct b.proname) from public.hr_client_rpc_baseline b
+       where b.grantee = 'authenticated' and (b.proname, b.identity_args) in (('hr_time_buy', 'p_kind text, p_slot integer, p_price bigint, p_idem uuid'),
+             ('hr_time_auto_set', 'p_kind text, p_slot integer, p_up_to integer, p_max_price bigint, p_idem uuid'),
+             ('hr_time_offer_answer', 'p_slot integer, p_up_to integer, p_idem uuid'))) <> 3 then
     raise exception 'VERIFY(d): the client baseline does not name the three verbs'; end if;
   if to_regclass('cron.job') is not null and not exists (select 1 from cron.job where jobname = 'hr-time-auto') then
     raise exception 'VERIFY(d): the sweep is not scheduled'; end if;

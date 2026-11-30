@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: bab4bf41a1536274f89b09d70913bad466382979efc52f4b6d2058d2aff5b5f0
+--   digest: b9e632b436c52011288bd65dc4f36fa870b4d7cb6ef16f129c85966ffc944bb4
 --   60 supplies, 168 hunts (named + training), 49 limits, 19 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
@@ -1579,7 +1579,7 @@ insert into public.hr_hunt_limits (key, value) values
   ('mana_regen_pct_min', 25),
   ('max_concurrent', 4),
   ('no_fight_min', 10),
-  ('no_kill_min', 15),
+  ('no_kill_min', 90),
   ('ooc_regen_permille_s', 60),
   ('party_max', 4),
   ('presets', 5),

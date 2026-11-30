@@ -3132,7 +3132,8 @@ const DB_ARMS = {
     if (!early.res || early.res.error !== 'end_not_proven') problems.push(`a no_kills end two minutes in answered ${JSON.stringify(early.res).slice(0, 200)}, want end_not_proven`);
     /* AFTER THE MINUTES, A KILL IN THE WINDOW: a hunter who fights claims the end: refused, nothing moved. */
     await db.query('rollback'); await db.query('begin');
-    const f = await hunter(db, M, { ...STRONG, minutesAgo: M.HSD.NO_KILL_END_MIN + 4 });
+    /* (fed for the whole span: a hunt that runs out of food first ends heals_out, not here) */
+    const f = await hunter(db, M, { ...STRONG, minutesAgo: M.HSD.NO_KILL_END_MIN + 4, inv: { cooked_shrimp: 600 }, bag: [{ item: 'cooked_shrimp', qty: 500 }] });
     await settleTo(db, M, f.from + SPAN - 60000);
     let killsInWindow = 0;
     const x = await settleTo(db, M, f.from + SPAN + 60000, { tamper: (c) => { killsInWindow = c.members[0].delta.journal.meta.kills; c.members[0].hunt.ended = { reason: 'no_kills', at: c.members[0].hunt.to }; } });

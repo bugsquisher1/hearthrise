@@ -11,7 +11,7 @@
 --   self-check.
 --
 -- ── THE NUMBER IS DATA (never a literal in a body here) ─────────────────────
--- src/data/hunt-sessions.js NO_KILL_END_MIN (15) -> hr_hunt_limits.no_kill_min (tools/gen-hunt-sessions.mjs, the one writer of that table:
+-- src/data/hunt-sessions.js NO_KILL_END_MIN -> hr_hunt_limits.no_kill_min (tools/gen-hunt-sessions.mjs, the one writer of that table:
 --   it rewrites it whole, so the row lives in the catalogue, never in a file like this one).
 --
 -- ── THE CONTRACT ────────────────────────────────────────────────────────────

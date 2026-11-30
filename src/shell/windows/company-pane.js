@@ -71,6 +71,12 @@ export function patchStance(det, ctx, o) {
   text(box.querySelector('.hw-stance-gold'), gold === null ? '' : t('hunts.gold_about', { gold: whole(gold) }));
 }
 
+/** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero is out hunting, since a running hunt keeps
+    the Risk it started with (audit 2026-11-30 P4-c: it said "from next hunt" with no hunt running). Pure. */
+export function stanceSavedWords(d, risk) {
+  return t(d && d.playing ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
+}
+
 /** The ground's own Setup for Go as (the server's pointer), or null. */
 export const goAsOf = (cs, hunt) => groundSetupOf(cs, hunt);
 
@@ -114,7 +120,7 @@ export function actPlan(ctx, sc, repaint, action, el) {
   if (action === 'stance') {
     const risk = el.getAttribute('data-risk'), d = dangerOf(cs);
     if (sc.pending || !d || !STANCE_IDS.includes(risk) || d.risk === risk) return true;
-    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => t('hunts.stance_saved', { stance: stanceName(risk) }), cs);
+    runIntent(sc, repaint, () => setRisk(ctx.account, cs, risk), t('heroes.sending'), () => stanceSavedWords(dangerOf(cs), risk), cs);
     return true;
   }
   if (action === 'go-as') {

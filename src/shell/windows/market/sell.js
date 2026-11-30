@@ -193,7 +193,7 @@ export function patchSell(v) {
       const on = f.pick === r.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
-      text(li.querySelector('small'), sellRowWords(sc.known.get(r.id) || null, shop && shop.bids.has(r.id) ? shop.bids.get(r.id) : null, r.qty));
+      text(li.querySelector('small'), sellRowWords(sc.known.get(r.id) || null, shop && shop.bids.has(r.id) ? shop.bids.get(r.id) : null, r.qty, sc.closed));
     },
   });
   text(pane.querySelector('.hw-mk-kept'), !shown.length && !kept.length ? (source === 'storage' ? 'Storage empty' : 'Bag empty')

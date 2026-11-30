@@ -20,7 +20,7 @@ import { heroSetup } from '../../src/core/hunt-spawn.js';
 import { wornRoleKey } from '../../src/data/hunt-roles.js';
 import { skillXpForLevel, charXpForLevel, charLevelFromXp, skillLevelFromXp } from '../../src/core/xp.js';
 import { equipmentStats, skillPlusOf, monsterAccuracy } from '../../src/core/combat.js';
-import { BASIC_SUPPLIES, BASIC_INDEX } from '../../src/data/supply-basics.js';
+import { BASIC_SUPPLIES, BASIC_INDEX, sheafOf } from '../../src/data/supply-basics.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from '../../src/data/hunt-grounds.js';
 import { MONSTERS } from '../../src/data/monsters.js';
 import { ITEMS } from '../../src/data/items.js';
@@ -169,7 +169,7 @@ function bandOf(huntId) {
 }
 
 /* ── ONE HUNT ON THE REAL SETTLE (play-ground.mjs run, the parts a cell reads) ───────────────────────────────── */
-const SESSION_BASICS = Object.fromEntries(BASIC_SUPPLIES.map((b) => [b.id, { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner }]));
+const SESSION_BASICS = Object.fromEntries(BASIC_SUPPLIES.map((b) => [b.id, { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner, sheaf: sheafOf(b) }]));
 /* A hero's member key in SEAT ORDER: play-ground.mjs memberKey's rule, restated because this file is bundled for the browser and
    play-ground imports node: modules (tools/balance-lab/parity.mjs holds the two runners equal). The settle enters a party in key order,
    as one player's heroes enter live by `user:slot`; `role + seat` entered it by role name (lane/d-audit-fixes-sim, the Lookout fix). */
@@ -213,7 +213,7 @@ function playHunt(huntId, levels, roles, o) {
     world = out.world; next = out.settledTo; played = next - T0;
     for (const p of out.members) {
       const m = members.find((x) => x.key === p.key), h = p.hunt;
-      m.huntSession = Object.assign({}, m.huntSession, { swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina,
+      m.huntSession = Object.assign({}, m.huntSession, { swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina, carry: h.carry || {},
         bag: Object.fromEntries(Object.entries(m.huntSession.bag).map(([id, l]) => [id, { ...l, left: (l.left ?? l.loaded) - (h.uses[id] || 0) }])) });
       m.unitId = h.unit_id; m.hp = p.delta.hp; m.gold += p.delta.gold || 0;
       for (const [k, v] of Object.entries(p.delta.xp || {})) m.skills = { ...m.skills, [k]: (m.skills[k] || 0) + v };

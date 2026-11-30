@@ -209,7 +209,7 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    bag can end a hunt"): a hunt's loot never takes a hero's bag past its cap (player_state.bank_cap, counted in kinds). A drop of a kind
    the bag holds always lands. A new kind lands while the bag has a free space, counting the hunt bag's supply lines that come home with
    it. The drop that takes the last space, or finds none (left on the ground), ends that hero's hunt at its next boundary
-   (src/core/member.js addItem, a flag of the span like gold_out). An automatic end, so it resumes. Proven by 1091-bag-full-ends-hunt.sql. */
+   (src/core/member.js addItem, a flag of the span like gold_out). An automatic end, so it resumes. Proven by 1094-bag-full-ends-hunt.sql. */
 export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,

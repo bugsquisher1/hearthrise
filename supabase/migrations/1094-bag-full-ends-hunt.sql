@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1091-bag-full-ends-hunt.sql — A FULL BAG ENDS THE HUNT: a hunt's loot never takes a hero's bag past its cap again.
+-- supabase/migrations/1094-bag-full-ends-hunt.sql — A FULL BAG ENDS THE HUNT: a hunt's loot never takes a hero's bag past its cap again.
 --   (lane/b-bag-cap, backend-architect, 2026-11-29; audit pass 2 finding B-05: "122 of 100 spaces", 4,292 Bones, loot kept arriving.)
 --
--- STATUS: supabase/migration-notes/1091-bag-full-ends-hunt.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1094-bag-full-ends-hunt.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, and after
 --   1069-gear-phase-b-hunt-sessions-catalogue.generated.sql (END_ORDER's bag_full in hr_hunt_end_reasons and the end_reason CHECK); §0
 --   refuses without it. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -81,9 +81,9 @@ begin
   if to_regclass('public.hunt_flame') is null or to_regclass('public.hunt_bag') is null then
     raise exception 'PRECONDITION: a table the proof reads is missing (hunt_flame, hunt_bag)'; end if;
   for v_r in select * from (values
-    ('public.hr_apply(uuid,integer,bigint,uuid,jsonb)', '15912166fac631181fa84c2de79e98a5', '37d397fd9292ab2d7a6d6278818f9724'),
-    ('public.hr_hunt_member_state(uuid,integer)', '8013ea3daeb4af94ce651786fbcdb663', 'aae2ad8f32f34abbdf8c66e0e25842de'),
-    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'a2991dfe16b083693b702f7a910ede1e', '9196f6d9ad778dbeac9dacd58da838b5')) t(fn, pre, post) loop
+    ('public.hr_apply(uuid,integer,bigint,uuid,jsonb)', '15912166fac631181fa84c2de79e98a5', '45fa8d1ad37b678eb042484122bbf5de'),
+    ('public.hr_hunt_member_state(uuid,integer)', '8013ea3daeb4af94ce651786fbcdb663', '40423d8f1b6b0ffd4e09f132ea14a564'),
+    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'a2991dfe16b083693b702f7a910ede1e', 'a71d426808657646666b9fa14b682697')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -101,7 +101,7 @@ begin
     v_old := $a$      -- HUNT-LOOT-PAST-CAP (2027-02-11-hunt-loot-past-bag-cap.sql): no hunt stops or forfeits for a full bag
       -- (hr.hunt_session is hr_hunt_apply_member's own stamp); every other delta stops at the cap.
       if coalesce(current_setting('hr.hunt_session', true), '') = '' and v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then$a$;
-    v_new := $a$      -- BAG-FULL-ENDS-HUNT (1091-bag-full-ends-hunt.sql; audit pass 2 B-05): every delta stops at the cap, a hunt's loot too
+    v_new := $a$      -- BAG-FULL-ENDS-HUNT (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): every delta stops at the cap, a hunt's loot too
       -- (2027-02-11-hunt-loot-past-bag-cap.sql's pass for hr.hunt_session is gone). The engine lands no new kind past the cap and ends the
       -- hunt bag_full (src/core/member.js), so an honest settle never meets this refusal.
       if v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then$a$;
@@ -149,7 +149,7 @@ begin
         from jsonb_array_elements(coalesce(v_st.buffs, '[]'::jsonb)) as e(v)
     ), '[]'::jsonb),
     'state', jsonb_build_object(
-      -- BAG-FULL-ENDS-HUNT (1091-bag-full-ends-hunt.sql): the bag's cap in kinds, hr_state_of's own column, read by hunt-settle.js memberInput.
+      -- BAG-FULL-ENDS-HUNT (1094-bag-full-ends-hunt.sql): the bag's cap in kinds, hr_state_of's own column, read by hunt-settle.js memberInput.
       'bank_cap', v_st.bank_cap,
       -- ACCOUNT GOLD (2026-12-15-account-gold.sql): ONE purse per account, every slot reads it.
       'gold', coalesce((select w.gold from public.account_wallet w where w.user_id = p_user), 0),
@@ -192,7 +192,7 @@ begin
   v_def := replace(pg_get_functiondef('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure), chr(13), '');
   if strpos(v_def, 'BAG-FULL-ENDS-HUNT') = 0 then
     v_old := $a$      -- RULE (lane action-engine): one of the hero's own stop rules held (src/core/hunt/conditions.js);$a$;
-    v_new := $a$      -- BAG-FULL-ENDS-HUNT (1091-bag-full-ends-hunt.sql; audit pass 2 B-05): a drop took the bag's last space or found none
+    v_new := $a$      -- BAG-FULL-ENDS-HUNT (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): a drop took the bag's last space or found none
       -- (src/core/member.js THE BAG'S ROOM). Counted as the engine counts it: the bag's kinds after this window's loot and its sale to
       -- cover a store charge (hr_hunt_apply_member wrote both before this call), every hunt-bag line holding units before this window's
       -- uses (they come home with it), and every kind this hunt sold to cover (hunt_session_tally.covered: a stack sold out after the
@@ -366,9 +366,9 @@ begin
         from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure) <> 1
      or position('HUNT-LOOT-PAST-CAP' in (select prosrc from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure)) > 0 then
     raise exception 'VERIFY(e): a body carries the BAG-FULL-ENDS-HUNT splice other than once, or hr_apply still lets a hunt past the cap'; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure) is distinct from '37d397fd9292ab2d7a6d6278818f9724'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_member_state(uuid,integer)'::regprocedure) is distinct from 'aae2ad8f32f34abbdf8c66e0e25842de'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure) is distinct from '9196f6d9ad778dbeac9dacd58da838b5' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure) is distinct from '45fa8d1ad37b678eb042484122bbf5de'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_member_state(uuid,integer)'::regprocedure) is distinct from '40423d8f1b6b0ffd4e09f132ea14a564'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure) is distinct from 'a71d426808657646666b9fa14b682697' then
     raise exception 'VERIFY(e): the bodies landed as % / % / %, not §0''s post pins',
       (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure),
       (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_member_state(uuid,integer)'::regprocedure),

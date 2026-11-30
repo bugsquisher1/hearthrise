@@ -163,7 +163,7 @@
 //              moved = coins − store gold, the tally's Waste carries it; under
 //              `end` the store sells nothing.
 //   END        under `end`, a dry essential heal line ends the hunt heals_out.
-//   BAG-CAP    a full bag ends the hunt (1091-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
+//   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
 //              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full.
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
@@ -3188,7 +3188,7 @@ const DB_ARMS = {
     else if (owed.error !== 'end_missing') problems.push(`a death with the hunt left running answered ${JSON.stringify(owed).slice(0, 200)}`);
     return problems;
   }),
-  /* A FULL BAG ENDS THE HUNT (1091-bag-full-ends-hunt.sql; audit pass 2 B-05: "122 of 100 spaces", loot kept arriving; the redesign's
+  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql; audit pass 2 B-05: "122 of 100 spaces", loot kept arriving; the redesign's
      rule, docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). A hero whose bag, counting the hunt bag's lines that
      come home with it, holds all but one of its spaces in kinds the ground never drops hunts until a drop takes the last space: the hunt
      ends bag_full, the bag never passes its cap (in any window, nor after the walk home), every window lands, nothing is refused or
@@ -4192,7 +4192,7 @@ const DB_ARMS = {
       return { ok: env.ok, version: env.version, skills: e.skills, xpFrac: e.xpFrac, levelXp: e.levelXp, hp: e.hp, gold: e.gold,
         equipment: e.equipment, inventory: e.inventory, buffs: e.buffs, deathsTodayBefore: e.deathsTodayBefore,
         deathsLifetimeBefore: e.deathsLifetimeBefore, hearthfindReady: e.hearthfindReady, relic: env.account_bestiary ?? null,
-        /* the bag's cap the engine reads (1091-bag-full-ends-hunt.sql; hunt-settle.js memberInput) */
+        /* the bag's cap the engine reads (1094-bag-full-ends-hunt.sql; hunt-settle.js memberInput) */
         bankCap: (env.state && env.state.bank_cap) ?? null };
     };
     for (const u of UIDS.slice(0, 3)) {
@@ -5457,7 +5457,7 @@ const MUTANTS = [
     from: 'const fromMs = Math.floor(nat(w.fromMs, -1));', to: 'const fromMs = Math.floor(nat(inp.accruedToMs, nat(w.fromMs, -1)));' },
   { arm: 'TICK-2', name: '[C2 F11 / no_topup] a deleted read returns to the hunt settle', file: join(FN, 'hunt-settle.js'),
     from: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';", to: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';\nexport const ATTENDED_READ = 'select * from public.hr_attended_kills($1, $2, $3)';" },
-  /* A FULL BAG ENDS THE HUNT (lane/b-bag-cap; 1091-bag-full-ends-hunt.sql): the engine's half, planted away */
+  /* A FULL BAG ENDS THE HUNT (lane/b-bag-cap; 1094-bag-full-ends-hunt.sql): the engine's half, planted away */
   { arm: 'BAG-CAP', name: '[bag full] the engine is blind to the cap (a full bag\'s new kinds go to the database)', file: 'src/core/member.js',
     from: "      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {", to: '      if (false) {' },
   { arm: 'BAG-CAP', name: '[bag full] a full bag never ends the hunt', file: 'src/core/action-rules.js',
@@ -5834,7 +5834,7 @@ const DB_MUTANTS = [
     find: "where b.session_id = p_session and x.rs->'own' @> jsonb_build_array(b.item_id)", replace: "where b.session_id = p_session and x.rs->'runes' @> jsonb_build_array(b.item_id)" },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a hunting hero\'s view counts runes the slot never ticked', fn: 'public.hr_hunt_rune_state(uuid,integer,uuid,text,jsonb)',
     find: "and b.qty_left > 0 and v_row->'runes' ? b.item_id and v_own @> jsonb_build_array(b.item_id)", replace: "and b.qty_left > 0 and v_row->'runes' ? b.item_id" },
-  /* A FULL BAG ENDS THE HUNT (1091-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the cap again (2027-02-11's pass back), and
+  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the cap again (2027-02-11's pass back), and
      the proof that ends it refuses the honest end. */
   { arm: 'BAG-CAP', name: '[bag full] a hunt\'s loot passes the bag\'s cap again', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
     find: "so an honest settle never meets this refusal.\n      if v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then",

@@ -237,7 +237,7 @@ export function memberSide(mi, ctx) {
   /* THE BAG'S ROOM (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05: "122 of 100 spaces" and loot kept arriving; the redesign's rule,
      docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). The bag is counted in kinds, as the database counts it
      (hr_apply's stack fuse: player_inventory rows against player_state.bank_cap). `bagCap` is the server's own column through the
-     settle's read (hunt-settle.js memberInput); absent (the browser's prediction, a database before 1091-bag-full-ends-hunt.sql) the bag
+     settle's read (hunt-settle.js memberInput); absent (the browser's prediction, a database before 1094-bag-full-ends-hunt.sql) the bag
      has no cap here, as that database has none for a hunt. A kind takes a space while the bag holds some of it, as the database will
      hold it at that instant: the bag at the window's start (`mi.inventory`, the same read) plus this window's loot less what it sold to
      cover a store charge (action-rules.js sellToCover: a stack sold out frees its space, however the windows are cut), or while a

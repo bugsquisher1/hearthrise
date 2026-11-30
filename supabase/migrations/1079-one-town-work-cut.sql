@@ -121,9 +121,9 @@ begin
   perform set_config('hr.f79_first', (to_regprocedure('public.hr_hearth_fuel_of(text)') is null)::text, true);
   -- THE PINS: each body this file restates is the image it was derived from, or this file's own (a retried apply)
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure;
-  -- ...or 1091-bag-full-ends-hunt.sql's (this file's plus its fuse splice): a retry restates this file's, and 1091's retry splices again
+  -- ...or 1094-bag-full-ends-hunt.sql's (this file's plus its fuse splice): a retry restates this file's, and 1094's retry splices again
   if v_md5 is distinct from '10bfc07dd1c5bc243d847824bc7ca149' and v_md5 is distinct from '15912166fac631181fa84c2de79e98a5'
-     and v_md5 is distinct from '37d397fd9292ab2d7a6d6278818f9724' then
+     and v_md5 is distinct from '45fa8d1ad37b678eb042484122bbf5de' then
     raise exception 'PIN: hr_apply is neither 1075-work-blocks-midnight.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_bench_makes(uuid,integer,text)'::regprocedure;
   if v_md5 is distinct from '78249866d00329972367a1738314291d' and v_md5 is distinct from 'f3b0ced04c523a54bb67ebe7f7c6b0b6' then
@@ -169,13 +169,13 @@ begin
 end $mig$;
 
 
--- A RETRY AFTER 1091-bag-full-ends-hunt.sql KEEPS 1091's hr_apply (lane/b-bag-cap, as 1075's §3b keeps this file's): 1091 splices
+-- A RETRY AFTER 1094-bag-full-ends-hunt.sql KEEPS 1094's hr_apply (lane/b-bag-cap, as 1075's §3b keeps this file's): 1094 splices
 -- the stack fuse into this file's body, so a body carrying its marker is remembered here and put back by the block after §8, once this
--- file's own checks ran on its own image. A first apply, and any apply before 1091, remembers nothing and puts nothing back.
+-- file's own checks ran on its own image. A first apply, and any apply before 1094, remembers nothing and puts nothing back.
 do $keep$
 begin
   perform set_config('hr.keep_1079', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
-    where p.oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and position('BAG-FULL-ENDS-HUNT (1091' in p.prosrc) > 0), ''), false);
+    where p.oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and position('BAG-FULL-ENDS-HUNT (1094' in p.prosrc) > 0), ''), false);
 end $keep$;
 
 -- ── §1 THE HEARTH'S BRIDGE: THE ITEM A FUEL RUN BURNS ────────────────────────────────────────────────────────────────────────
@@ -3867,12 +3867,12 @@ begin
   raise notice 'one-town-work-cut: the bench, its tax, its recipes and the old trades are gone; the hearth keeps its run; the farm pays the company; all green';
 end $$;
 
--- THE RETRY'S PUT-BACK (the block before §1): a body 1091-bag-full-ends-hunt.sql spliced goes back, byte for byte.
+-- THE RETRY'S PUT-BACK (the block before §1): a body 1094-bag-full-ends-hunt.sql spliced goes back, byte for byte.
 do $keep$
 begin
   if coalesce(current_setting('hr.keep_1079', true), '') <> '' then
     execute current_setting('hr.keep_1079');
-    raise notice 'a retry after 1091-bag-full-ends-hunt.sql: its hr_apply is kept';
+    raise notice 'a retry after 1094-bag-full-ends-hunt.sql: its hr_apply is kept';
   end if;
   perform set_config('hr.keep_1079', '', false);
 end $keep$;

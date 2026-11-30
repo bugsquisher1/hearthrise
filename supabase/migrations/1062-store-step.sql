@@ -85,7 +85,7 @@ begin
        and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'a71d426808657646666b9fa14b682697')
        -- ...or, for the two bodies restated whole below, 1096-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
        -- restates them whole again, and 1096 splices them again)
-       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = '8742f6e6b5e9fc87d5f2ccf4003b018e')
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = '872ece506f880d05b4fdb8f4e3b806fe')
        and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 = '9875f5576784396fedfa4385144fb84d') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;

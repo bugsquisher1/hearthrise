@@ -156,7 +156,7 @@ const MUTANTS = [
   { name: 'a carry never bought is accepted', fn: PROOF, find: ' or x.c1 > x.c0 + q.sheaf * x.p', repl: '', want: /^CSDB-PROOF / },
   { name: 'a row of no catalogue is accepted', fn: PROOF, find: 'case when q.basic_id is null or ', repl: 'case when false or ', want: /^CSDB-PROOF / },
   { name: 'the proof counts a buy as one use (no sheaf)', fn: PROOF, find: 'x.c0 + q.sheaf * x.p - x.c1 as used', repl: 'x.c0 + x.p - x.c1 as used', want: /^CSDB-PROOF / },
-  { name: 'the settle never stores the carry', fn: APPLY, find: '       set carry = v_carry,\n', repl: "       set carry = '{}'::jsonb,\n", want: /^CSDB-(SHEAF|READ|DOORS) / },
+  { name: 'the settle never stores the carry', fn: APPLY, find: '           carry = v_carry,  -- CHARGE-SHEAF', repl: "           carry = '{}'::jsonb,  -- CHARGE-SHEAF", want: /^CSDB-(SHEAF|READ|DOORS) / },
   { name: 'the engine is never handed the carry', fn: READ, find: "    'carry', coalesce((select t.carry from public.hunt_session_tally t where t.session_id = p_s.id), '{}'::jsonb),\n", repl: "    'carry', '{}'::jsonb,\n", want: /^CSDB-(SHEAF|READ) / },
   { name: 'the engine is handed every row as one a use', fn: READ, find: "                          'sheaf', b.sheaf))", repl: "                          'sheaf', 1))", want: /^CSDB-(SHEAF|READ|REFUSED) / },
   { name: 'the carry reaches the session half', fn: APPLY, find: " - 'tower' - 'carry';", repl: " - 'tower';", want: /^CSDB-(REFUSED|SHEAF) / },

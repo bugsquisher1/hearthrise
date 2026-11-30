@@ -83,7 +83,7 @@ begin
   if to_regprocedure('public.hr_store_step(uuid,uuid,integer)') is null or to_regclass('public.hunt_session_tally') is null then
     raise exception 'PRECONDITION: apply 1062-store-step.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'e3d169248d2c291574fd4d3fcd148a3f', '8742f6e6b5e9fc87d5f2ccf4003b018e'),
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'e3d169248d2c291574fd4d3fcd148a3f', '872ece506f880d05b4fdb8f4e3b806fe'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', '8cf75f1bce69a3273f3490e52650354c', '9875f5576784396fedfa4385144fb84d')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
@@ -190,16 +190,22 @@ $a$,
        > v_nsw + 1 + (v_win / v_off + 1) * (v_ammo_max + 1) then
     perform public.hr_reject('too_many_uses', jsonb_build_object('bought', v_bk, 'store', v_suse, 'used', v_ukind, 'window_ms', v_win));
 $b$),
-    -- (5) the tally's one write stores the proved carry (and runs when only the carry moved)
+    -- (5) the tally's one write runs when only the carry moved...
     (5, 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
      $a$  if (p_analyzer is not null and jsonb_typeof(p_analyzer) = 'object') or p_hunt ? 'xp_event' or v_cost > 0 then
     update public.hunt_session_tally t
-       set bought = $a$,
-     $b$  -- CHARGE-SHEAF (1096-charge-sheaf.sql): the proved carry rides this one write too.
+$a$,
+     $b$  -- CHARGE-SHEAF (1096-charge-sheaf.sql): the proved carry rides this one write too (and runs it when only the carry moved).
   if (p_analyzer is not null and jsonb_typeof(p_analyzer) = 'object') or p_hunt ? 'xp_event' or v_cost > 0 or v_carry is distinct from v_c0 then
     update public.hunt_session_tally t
-       set carry = v_carry,
-           bought = $b$),
+$b$),
+    -- (5b) ...and stores the proved carry beside the bill's gold
+    (8, 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+     $a$           supply_gold = t.supply_gold + v_cost,
+           xp_event = $a$,
+     $b$           supply_gold = t.supply_gold + v_cost,
+           carry = v_carry,  -- CHARGE-SHEAF (1096-charge-sheaf.sql)
+           xp_event = $b$),
     -- (6) the engine's store rows carry their sheaf
     (6, 'public.hr_hunt_member_read(public.hunt_sessions)',
      $a$                          'heals', b.heals, 'mana', b.mana, 'partner', b.partner))
@@ -247,7 +253,7 @@ begin
   end loop;
   -- (b) every splice landed: each body is its post pin
   for v_fn, v_md5 in select * from (values
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '8742f6e6b5e9fc87d5f2ccf4003b018e'),
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '872ece506f880d05b4fdb8f4e3b806fe'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', '9875f5576784396fedfa4385144fb84d')) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
       raise exception 'VERIFY(b): % did not land on its post pin %', v_fn, v_md5; end if;

@@ -111,7 +111,7 @@ begin
     -- the instance read at 1071's image (restated whole with this file's DANGER-SCALE overlay in it, plus the worn pieces): the same.
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- ...or 1096-charge-sheaf.sql's (1062's plus THE SHEAF's carry proof: a retry of the staged tail; this file's markers in it)
-       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 in ('e3d169248d2c291574fd4d3fcd148a3f', '8742f6e6b5e9fc87d5f2ccf4003b018e'))
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 in ('e3d169248d2c291574fd4d3fcd148a3f', '872ece506f880d05b4fdb8f4e3b806fe'))
        -- ...and after 1071-trait-pieces.sql, hr_hunt_instance_read restated whole (this file's overlay in it, the tier and the scale out),
        -- and after 1076-personal-loot.sql, restated whole again (1074's flame and the instance's frozen loot rule added), and after
        -- 1077-worn-imbues.sql (each member's worn imbuements added)

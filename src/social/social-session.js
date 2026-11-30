@@ -17,7 +17,7 @@
 //               removal named this one (1091-social-nudge.sql), coalesced to one
 //               read per CHAT_LIMITS.friendsNudgeGapMs. An answer to an older read
 //               than one already shown is not shown.
-//   online     PlayersOnline (src/social/players-online.js): the server's count
+//   online      PlayersOnline (src/social/players-online.js): the server's count
 //               of characters playing (the poll stamps this account's open ones)
 //   inspect(t)  hr_inspect for a target; the answer is `inspected` until the next
 //   menuProviders()  this system's right-click entries (src/data/social-menu.js

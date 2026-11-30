@@ -19,7 +19,8 @@
 //              A MEND ('mend', the Krell's Hold design's engine piece 3: the Pyre Priest "mends the dead in his pull") strikes
 //              nobody: it puts the spell's number back on the most hurt monster of its caster's own pack (mendable: the lowest
 //              share of its HP, never the caster, never a boss whose HP only falls), as a hero healer picks its ally. It
-//              marks no ground and no hero (src/core/hunt/marks.js), and its element is null
+//              marks no ground and no hero (src/core/hunt/marks.js), and its element is null. A pack's mends put back at most
+//              MEND_CAP of its max HP a pull, together
 //   range      the most tiles (Chebyshev) from the caster to its target a cast may start at, line of sight past 1 (a mend's
 //              target is the packmate it mends)
 //   windupMs   the warning: it lands this long after it starts, whole sub-steps, at least minWindupMs(row). A Chill on
@@ -74,6 +75,15 @@ export function firstCastSteps(row) {
 }
 /* How many spells one monster may carry (a boss: its marked hit and its group pulse). */
 export const MAX_SPELLS = 2;
+/* THE MEND'S CAP (the game designer's no-kills ruling, 2026-11-30, 12-targets section 10 NK-2: "a healer slows a pull, never holds it"):
+   every mend of one pack's monsters on one pull, together, puts back at most pullPm permille of that pack's total max HP; past it the
+   pack's menders start no mend until its next pull. The rule is on every mend row (a pack's own, a role's Rally on a formula ground), so no
+   ground is tuned around it. LEVER (mf.mend-cap). */
+export const MEND_CAP = Object.freeze({ pullPm: 300 });
+/** THE MEND'S CAP (a wiki formula): with H the summed max HP of a pack's monsters standing as its pull began,
+      cap = floor(H x MEND_CAP.pullPm / 1000),
+    the most HP every mend of that pack puts back on that pull. */
+export const mendCapOf = (packMaxHp) => Math.floor((Math.max(0, Math.floor(Number(packMaxHp) || 0)) * MEND_CAP.pullPm) / 1000);
 
 export const SPELL_BOUNDS = Object.freeze({
   range: Object.freeze([1, 6]),
@@ -94,8 +104,8 @@ export function minWindupMs(row) {
       top = max(1, floor(M x hitPm / 1000)),  low = max(1, ceil(top x SPELL_ROLL.lowPm / 1000)),
     and each hero struck rolls a whole number from low to top, with no to-hit roll. Then, as any blow: dodge, absorb,
     the hero's resistance to its element, ward, and the stances; a worn shield takes SHIELD_BRACE.markedPm / 1000 off a
-    marked spell. A MEND puts one roll of the same [low, top] back on the packmate it mends, never past its max HP.
-    Answers [low, top]. */
+    marked spell. A MEND puts one roll of the same [low, top] back on the packmate it mends, never past its max HP nor past what
+    its pack's pull has left under MEND_CAP (mendCapOf). Answers [low, top]. */
 export function spellHit(maxHit, row) {
   const top = Math.max(1, Math.floor((Math.max(1, Math.floor(Number(maxHit) || 1)) * row.hitPm) / 1000));
   return [Math.max(1, Math.ceil((top * SPELL_ROLL.lowPm) / 1000)), top];

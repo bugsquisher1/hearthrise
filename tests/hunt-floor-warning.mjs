@@ -58,7 +58,10 @@ async function run(base) {
     'a safe stance far under the floor reads ' + JSON.stringify(HL.stanceFarWords(row, 'careful', 28)));
   ok('W5', HL.stanceFarWords(row, 'bold', 28) === '' && HL.stanceFarWords(row, 'careful', 34) === '' && HL.stanceFarWords(row, null, 28) === '' && HL.stanceFarWords(row, 'careful', null) === '',
     'the far-stance line shows on Bold, near the floor or with no read');
-  ok('W5', read('src/shell/windows/hunts.js').includes('stanceFarWords(r, riskOn(cs, r.hunt), level)]'), 'the Hunts window does not draw the far-stance line');
+  ok('W5', read('src/shell/windows/hunts.js').includes("text(det.querySelector('.hw-stance-warn'), stanceFarWords(r, risk, level));") && read('src/shell/windows/company-pane.js').includes('<p class="hw-stance-warn"></p>'), 'the Hunts window does not draw the far-stance line beside the stance picker');
+  /* F4 (play gate 0e9ad42): Careful and Steady fall back before a death, so the floor warning names no death cost on them; Bold and no read do */
+  ok('W6', !/Death/.test(HL.rangeWords(row, 28, 0, 'careful')) && !/Death/.test(HL.rangeWords(row, 28, 0, 'steady')) && /Death/.test(HL.rangeWords(row, 28, 0, 'bold')) && /Death/.test(HL.rangeWords(row, 28)),
+    'the death line on a safe stance: ' + JSON.stringify(HL.rangeWords(row, 28, 0, 'careful')));
   ok('W1', HL.fitWords(row, 34).tone === 'above' && HL.fitWords(row, 28).tone === 'far', 'the list line reads ' + JSON.stringify([HL.fitWords(row, 34), HL.fitWords(row, 28)]));
 
   /* G1 (coordinator 10-18): the one recommendation prefers a ground built for the group; a party ground
@@ -234,7 +237,7 @@ async function run(base) {
     'the advice\'s Levels are not every seat\'s: ' + JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })));
   ok('G2', win.includes('recommendation(adviceLevels(level, party), size, list, bests)')
     && win.includes('<p class="hs-note hw-hunts-reco" hidden></p>') && win.includes('text(reco, advice);'), 'the Hunts window does not recommend by the party\'s levels or never says the note');
-  ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, riskOn(cs, r.hunt), party, level), stanceFarWords(r, riskOn(cs, r.hunt), level)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
+  ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
     && win.includes("text(det.querySelector('.hw-hd-who'), heroWords(r));"),
     'the Hunts line does not draw rangeWords');
   ok('W2', !/prop\([^)]*'disabled'[^)]*(short|rangeWords)/.test(win), 'Enter must never be disabled by the level warning');
@@ -266,7 +269,8 @@ const CONTROLS = [
 ];
 const MUTANTS = [
   ['a safe stance far up says nothing (B-08)', 'src/shell/hunt-list.js', "r.band[0] - level >= FAR_UNDER_LEVELS ? t('hunts.stance_far'", "false ? t('hunts.stance_far'"],
-  ['the Hunts window drops the far-stance line (B-08)', 'src/shell/windows/hunts.js', ', stanceFarWords(r, riskOn(cs, r.hunt), level)]', ']'],
+  ['the Hunts window drops the far-stance line (B-08)', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-stance-warn'), stanceFarWords(r, risk, level));", ''],
+  ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : cut ?", 'cut ?'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['the advice keeps a ground the leader has outgrown', 'src/shell/hunt-list.js', 'rows = top === null ? rows : rows.filter(', 'rows = true ? rows : rows.filter('],
   ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', 'enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);', "enterOffWords(party, rejoin, r.hunt) || job || '';"],
@@ -289,13 +293,13 @@ const MUTANTS = [
   /* "the Warrens forgets its solo break-even" retired with the words it guarded (Tyler 2026-11-08: no ground is solo or party; the card no longer
      says "alone it pays from Level 45"). soloFrom is the advice's again since 2026-11-19 (the soloFrom mutant above): no card word, a lone hero sent there from it. */
   ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "(gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS)", 'ABOVE_LEVEL_WORDS'],
-  ['the words forget what dying costs', 'src/shell/hunt-list.js', ",\n    cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss })]", "]"],
+  ['the words forget what dying costs', 'src/shell/hunt-list.js', ",\n    safe ? '' : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss })]", "]"],
   ['the fight reads a hero Level again (S2)', 'src/core/hunt/damage.js', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow));', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow) + (t.heroLv ? 0 : 0));'],
   ['a gap row comes back in the data (S2)', 'src/data/hunt-tuning.js', '  partyShareRangePm: 667,', '  partyShareRangePm: 667,\n  underFloorAtkPm: 50,'],
   ['the warning claims a penalty again', 'src/data/text/hunts.js', "above_level: 'Higher risk, better loot'", "above_level: 'More XP and better loot, but its monsters hit harder'"],
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
   ['a lone hero walks in with no confirm press', 'src/shell/windows/hunts.js', "if (above && rangeWords(above, levelOf(cs)) && sc.warned !== warnKey(hunt, []) && sc.warned !== hunt + ':alone') {", 'if (false) {'],
-  ['the window never draws the warning', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, riskOn(cs, r.hunt), party, level), stanceFarWords(r, riskOn(cs, r.hunt), level)].filter(Boolean).join('\\n'));", ''],
+  ['the window never draws the warning', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk), underWords(r, under), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));", ''],
   ['a ground names its start tiles, not the party the server allows (G3)', 'src/shell/hunt-list.js', 'heroes: PARTY.maxSize,', 'heroes: Math.min(g.start.length, PARTY.maxSize),'],
   ['the leader\'s warning names the leader too (G3)', 'src/shell/hunt-list.js', 's.seat !== party.me && Number.isInteger(s.level)', 'Number.isInteger(s.level)'],
   ['the session drops below_range', 'src/session/character-session.js', 'return { ok: true, belowRange: true };', 'return { ok: true };'],

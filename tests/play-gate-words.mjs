@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/play-gate-words.mjs — THE PLAY GATE ON 0e9ad42'S WORDS (F3, F6, F7): what a player reads after a party's block, a stopped job
+//   and a Blessing, on the real client modules (no browser, no DB). F4 is hunt-floor-warning.mjs W5/W6.
+//
+//   node tests/play-gate-words.mjs             the arms
+//   node tests/play-gate-words.mjs --selftest  every planted defect must turn an arm red
+//
+// ci-step: client-guards | The play gate's words - the party block's ask names who is not covered, a stopped job, one Blessed
+// ci-run: node tests/play-gate-words.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest
+//
+// mutant-anchors: src/shell/widgets/stamina-buy.js src/shell/windows/services.js src/shell/job-words.js src/shell/windows/work-jobs.js
+//
+// ARMS
+//   PG-3  the party block's question names who is covered AND, from the server's quote, who is not ("Not covered: Brenna (another
+//         player)"); the Shop's Services quote line says the same; a party of one never reads "One block" in the bar's panel
+//   PG-6  a job stopped before its first set reads "Last job: Turnip stopped · Fee returned", never "0 Turnip · +0 Farming XP"; a job
+//         that worked any set keeps the made line; the Work window draws it
+//   PG-7  one Blessing bought: the Bless all line under it does not repeat the answer's "Blessed"
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SELFTEST = process.argv.includes('--selftest');
+
+async function run(base) {
+  const red = [];
+  const ok = (id, cond, msg) => { if (!cond) red.push(id + ': ' + msg); };
+  const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Math.random());
+  const read = (p) => readFileSync(join(base, p), 'utf8').replace(/\r\n/g, '\n');
+  const SB = await imp('src/shell/widgets/stamina-buy.js');
+  const JW = await imp('src/shell/job-words.js');
+  const SV = await imp('src/shell/windows/services.js');
+  /* PG-3: Ashwin's press covers Ashwin; Brenna is another player's hero */
+  const q = { party: true, available: true, blockMs: 7200000, price: 54264, boughtToday: 0, perDay: 2,
+    heroes: [{ name: 'Ashwin', price: 54264, n: 1, level: 20 }], skipped: [{ name: 'Brenna', why: 'other_player' }] };
+  const ask = SB.staminaAskWords(q);
+  ok('PG-3', ask === 'Buy 2 h of stamina for Ashwin for 54,264 gp? Not covered: Brenna (another player)', 'the party ask reads ' + JSON.stringify(ask));
+  ok('PG-3', SB.staminaWhoWords(q) === 'For Ashwin · Not covered: Brenna (another player)', 'the Services who line reads ' + JSON.stringify(SB.staminaWhoWords(q)));
+  ok('PG-3', SB.staminaWhoWords({ party: false }) === '' && SB.staminaAskWords({ party: false, blockMs: 7200000, price: 10 }) === 'Buy 2 h of stamina for 10 gp?', 'a hero alone reads party words');
+  ok('PG-3', read('src/shell/windows/services.js').includes("+ (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : '')"), 'the Services quote line does not say who the block covers');
+  ok('PG-3', read('src/shell/widgets/stamina-buy.js').includes("q.party ? 'hud.stam_quote_one'"), 'a party of one reads "One block" in the panel');
+  /* PG-6 */
+  const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, xp: 0 };
+  ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped · Fee returned', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
+  ok('PG-6', JW.nothingMadeWords({ ...none, attempts: 2, plain: 2, xp: 40 }) === '' && JW.nothingMadeWords(null) === '', 'a job that worked a set loses its made line');
+  ok('PG-6', read('src/shell/windows/work-jobs.js').includes("!last || job ? '' : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
+  /* PG-7 */
+  const b = { tiers: [1] };
+  ok('PG-7', SV.blessAllWhy(b, 0, { msg: 'Blessed', pending: false }, false) === '', 'one Blessing reads Blessed twice');
+  ok('PG-7', SV.blessAllWhy(b, 0, { msg: '', pending: false }, false) === 'Blessed', 'with no answer line the all line says nothing');
+  return red;
+}
+
+const MUTANTS = [
+  ['the ask leaves out who is not covered', 'src/shell/widgets/stamina-buy.js', '  return skip ? ask + \' \' + skip : ask;', '  return ask;'],
+  ['the Services line forgets who', 'src/shell/windows/services.js', "+ (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : '')", "+ ''"],
+  ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],
+  ['a stopped job reads 0 made again', 'src/shell/job-words.js', "  return t(n(r.refunded) ? 'work.job_last_none'", "  if (true) return '';\n  return t(n(r.refunded) ? 'work.job_last_none'"],
+  ['the window skips the stopped-job line', 'src/shell/windows/work-jobs.js', "nothingMadeWords(last) || t('work.job_last',", "t('work.job_last',"],
+  ['Blessed twice', 'src/shell/windows/services.js', "  return why && why === sc.msg ? '' : why;", '  return why;'],
+];
+
+if (SELFTEST) {
+  const clean = await run(ROOT);
+  if (clean.length) { console.error('play-gate-words selftest: the CLEAN arm is red\n  ' + clean.join('\n  ')); process.exit(1); }
+  let bad = 0;
+  for (const [name, rel, from, to] of MUTANTS) {
+    const tmp = mkdtempSync(join(tmpdir(), 'play-gate-'));
+    try {
+      mkdirSync(join(tmp, 'src'), { recursive: true });
+      cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
+      writeFileSync(join(tmp, 'package.json'), readFileSync(join(ROOT, 'package.json')));
+      const p = join(tmp, rel), src = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+      if (!src.includes(from)) { console.error('  MISSING ANCHOR: ' + name); bad++; continue; }
+      writeFileSync(p, src.replace(from, to));
+      const r = await run(tmp);
+      if (!r.length) { console.error('  SURVIVED: ' + name); bad++; } else console.log('  caught: ' + name);
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
+  if (bad) { console.error('play-gate-words selftest: ' + bad + ' of ' + MUTANTS.length + ' mutants not caught'); process.exit(1); }
+  console.log('play-gate-words selftest: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+  process.exit(0);
+}
+
+const red = await run(ROOT);
+if (red.length) { console.error('play-gate-words RED\n  ' + red.join('\n  ')); process.exit(1); }
+console.log('play-gate-words: the party block names who it leaves out, a stopped job reads clean, one Blessed');

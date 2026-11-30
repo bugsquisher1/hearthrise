@@ -22,7 +22,7 @@ import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { TRADES } from '../../data/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
-import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords } from '../job-words.js';
+import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -110,7 +110,7 @@ export function patchJobsPane(root, ctx, sc) {
   if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
   const short = shortfallWords(last);
   const lastRecipe = last ? list.rows.find((r) => r.id === last.recipe) : null;
-  text(pane.querySelector('.hw-jobs-last'), !last || job ? '' : t('work.job_last', { made: made.join(', '),
+  text(pane.querySelector('.hw-jobs-last'), !last || job ? '' : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
     name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
     xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : ''));
   /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut

@@ -74,6 +74,9 @@ export const WORK_TEXT = Object.freeze({
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   job_last: 'Last job: {made} {name} · +{xp} {trade} XP',
+  /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
+  job_last_none: 'Last job: {name} stopped · Fee returned',
+  job_last_none_bare: 'Last job: {name} stopped',
   job_last_fine: '{n} Fine',
   job_last_master: '{n} Master',
   /* why a job made fewer than its count (src/shell/job-words.js shortfallWords): a miss lost its set, a set never started came back with its fee */

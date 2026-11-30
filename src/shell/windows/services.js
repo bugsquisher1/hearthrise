@@ -21,7 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntBlockOf, blessingsOf, goldOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
-import { staminaAskWords } from '../widgets/stamina-buy.js';
+import { staminaAskWords, staminaWhoWords } from '../widgets/stamina-buy.js';
 import { text, cls, prop, rows, element } from '../../render/paint.js';
 import { whole, gold, hoursWords as hoursText } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -58,6 +58,13 @@ export function servicesPaneHtml() {
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 
+/** Why Bless all is off, in words, or ''. Left out when the answer line already says the same words (play gate 0e9ad42 F7: one
+    Blessing bought read "Blessed" twice). Pure. */
+export function blessAllWhy(b, missing, sc, allShort) {
+  const why = !b || !b.tiers.length ? '' : !missing ? t('shop.bless_all_on', { count: b.tiers.length }) : missing < 2 ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short') : '';
+  return why && why === sc.msg ? '' : why;
+}
+
 /** Patch the tab in place (the Shop's patch, while its Services tab shows). */
 export function patchServicesPane(body, ctx) {
   const cs = ctx.character;
@@ -76,7 +83,8 @@ export function patchServicesPane(body, ctx) {
     text(ask, t('hud.stam_buy'));
   } else {
     text(quote, t(purse !== null && purse < q.price ? 'shop.block_quote_short' : 'shop.block_quote', { hours: hoursText(q.blockMs), price: gold(q.price),
-      n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) }));
+      n: whole(q.boughtToday), max: whole(q.perDay), short: gold(Math.max(0, q.price - (purse || 0))) })
+      + (staminaWhoWords(q) ? ' · ' + staminaWhoWords(q) : ''));
     text(ask, t('hud.stam_go_plus', { hours: hoursText(q.blockMs), price: gold(q.price) }));
   }
   const canStam = !!q && q.available && !sc.pending && (purse === null || purse >= q.price);
@@ -118,7 +126,7 @@ export function patchServicesPane(body, ctx) {
   prop(all.parentNode, 'hidden', missing < 2);
   prop(all, 'disabled', missing < 2 || sc.pending || allShort);
   /* why it is off, in words on screen (phones have no hover): all on, short of gold for the next one, or a purchase under way */
-  const allWhy = !b || !b.tiers.length ? '' : !missing ? t('shop.bless_all_on', { count: b.tiers.length }) : missing < 2 ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short') : '';
+  const allWhy = blessAllWhy(b, missing, sc, allShort);
   text(root.querySelector('.hw-bless-all-why'), allWhy);
   prop(root.querySelector('.hw-bless-all-why'), 'hidden', !allWhy);
   /* THE BLESSING'S CONFIRMATION: the asked tier must still be the next one, priced by the server now; else the question goes */

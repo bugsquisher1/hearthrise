@@ -448,7 +448,7 @@ const ARMS = {
       /* Tess, seated with another account's hero: her own block, and Marlow named */
       const tess = await panelOf(acc, 2);
       const t = tess.read();
-      const wantT = { quote: 'One block: +2 h for ' + g(p1), for: 'For Tess', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL, skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
+      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL, skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
       for (const [k, v] of Object.entries(wantT)) if (t[k] !== v) p.push(`Tess's panel ${k} reads "${t[k]}", want "${v}"`);
       /* a hero alone: one block at her Level, no party lines */
       await db.query('delete from public.hunt_party_members where user_id = $1 and slot = 2', [A]);

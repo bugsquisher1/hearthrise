@@ -845,6 +845,8 @@
     "node tests/page-mutant-shards.mjs": "client-guards",
     "node tests/piece-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate": "client-guards",
+    "node tests/play-gate-words.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/play-gate-words.mjs --selftest": "client-guards",
     "node tests/shop-window-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate": "client-guards",
     "node tests/tally-first-task-fits.mjs": "client-guards",

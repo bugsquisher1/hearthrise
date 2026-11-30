@@ -12,8 +12,9 @@
 --
 -- ── THE DESIGN (12-targets 9.5, ruled) ──────────────────────────────────────
 --   Once the hall holds every deed and rung, it keeps growing through works, bought in order. Work n (from 0) costs hr_hall_works.hours_pm
---   milli-hours of the wage at the company's top hero's Level (50 h x 1.25^n, generated from the rule's data). A work gives no power: it
---   is a look the town sees (SW-1 names them, SW-3 shows them). One purse, one hall, one row of works per account.
+--   milli-hours of the wage at the company's top hero's Level (40 h x 1.25^n for n = 0 to 19, generated from src/data/hall-works.js
+--   HALL_WORKS, whose 20 rows are the works: their names and looks stay in the data, keyed by the same ordinal). A work gives no power:
+--   it is a look the town sees (SW-3 shows them). One purse, one hall, one row of works per account. Past the last row nothing is sold.
 --
 -- ── THE CONTRACT ────────────────────────────────────────────────────────────
 --   account_hall_works (user_id, ordinal, price, level, slot, bought_at)  NEW. One row a work the account owns, pk (user_id, ordinal);
@@ -40,8 +41,8 @@
 --
 -- ── WHY NOT hr_apply ────────────────────────────────────────────────────────
 --   Every other sink verb pays through hr_apply, whose per-call gold clamp is 50,000,000 (a blast radius against a compromised EDGE
---   proposing a delta). A work's price is the server's own arithmetic, and the ruled ladder passes that clamp early: the last work is
---   3,469 hours of wage, about 50M already at Level 28 and 220M at Level 400. So this verb debits the way the House's own purchase
+--   proposing a delta). A work's price is the server's own arithmetic, and the ruled ladder passes that clamp: the last work is
+--   2,776 hours of wage, past 50M from Level 85 and 177M at Level 400. So this verb debits the way the House's own purchase
 --   (hr_unlock_buy) does: hr_purse_move under the purse's row lock (never below 0), one ledger row it writes itself (kind shop,
 --   gold_kind house, the purse after), the hero's version bumped, its own key on player_intents. Nothing here is a number a client sent.
 --

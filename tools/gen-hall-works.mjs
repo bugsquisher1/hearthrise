@@ -3,10 +3,11 @@
 // tools/gen-hall-works.mjs — GENERATE THE SERVER'S CATALOGUE OF THE HALL'S WORKS (lane/sw2-hall-work-buy, backend-architect, 2026-11-30;
 //   docs/design/redesign/12-targets.md section 9.5, 11-build-audit.md SW-2).
 //
-// The rule lives in data (tools/balance-program/redesign/sinks/hall-works.mjs HALL_WORKS, workHoursPm; SW-1 moves it to src/data/hall-works.js):
-// work n (from 0) costs workHoursPm(n) milli-hours of the wage at the company's top hero's Level, and there are HALL_WORKS.count works.
-// The price function is the wage's one (src/data/wage.js wagePrice: ceil(hoursPm x wage(step) / 1000)). This writes the server's copy and
-// its twin, with a self-check that pins the twin to the JS:
+// The works are data (src/data/hall-works.js HALL_WORKS: firstPm, growth and one row a work, in order; SW-1): work n (from 0) costs
+// workHoursPm(n) milli-hours of the wage at the company's top hero's Level (the rule's JS twin, tools/balance-program/redesign/sinks/
+// ledger.mjs, the one the designer's band was measured with), and there are HALL_WORKS.rows.length works; past the last nothing is for
+// sale. The price function is the wage's one (src/data/wage.js wagePrice: ceil(hoursPm x wage(step) / 1000)). This writes the server's
+// copy and its twin, with a self-check that pins the twin to the JS:
 //   hr_hall_works                  one row a work: ordinal (0 to count - 1) and hours_pm. Keyed by ordinal: a work's name and look are the
 //                                  data's (the client's), never the server's
 //   hr_hall_work_price(n, L)       work n's gold at Level L: div(hours_pm x hr_wage(L) + 999, 1000); null for no such work
@@ -19,7 +20,8 @@
 //
 // mutant-anchors: none — --selftest plants defects in an in-memory copy of the data; no tracked file is patched
 //
-// REFUSES (throws, nothing written): a count that is not a whole number from 1 to 1,000; a work of no hours or of a part of a milli-hour;
+// REFUSES (throws, nothing written): a row list that is not 1 to 1,000 works; a work of no hours or of a part of a milli-hour; a rule that
+// prices a work past the last row (the data's rows are the catalogue);
 // a work cheaper than the one before it (the ladder only climbs, so a price names its work); and a last work whose price at the wage's
 // last step passes a safe integer (the client's number and the server's bigint must agree to the gold).
 // ════════════════════════════════════════════════════════════════════════
@@ -32,27 +34,28 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1098-hall-works-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
-/* THE RULE'S HOME. SW-1 moves it to src/data/hall-works.js, whose rows carry the count (HALL_WORKS.rows.length): re-point this line and
-   countOf below in the same merge, then regenerate. */
-export const RULE_FILE = 'tools/balance-program/redesign/sinks/hall-works.mjs';
+/* THE DATA (the rows, so the count) and THE RULE'S JS TWIN (workHoursPm) */
+export const RULE_FILE = 'src/data/hall-works.js';
+export const TWIN_FILE = 'tools/balance-program/redesign/sinks/ledger.mjs';
 /* the Levels the twin is pinned at: the first, the band of the open grounds, the 20-400 checkpoints, past them, and the wage's last step */
 export const PIN_LEVELS = Object.freeze([1, 2, 10, 30, 60, 97, 100, 151, 200, 258, 400, 1000, 2000, 4000]);
 
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [rule, wageData, danger] = await Promise.all([imp(RULE_FILE), imp('src/data/wage.js'), imp('src/data/danger.js')]);
-  return { HALL_WORKS: rule.HALL_WORKS, workHoursPm: rule.workHoursPm, wagePrice: wageData.wagePrice, wage: wageData.wage, stepMax: danger.DANGER.stepMax };
+  const [data, twin, wageData, danger] = await Promise.all([imp(RULE_FILE), imp(TWIN_FILE), imp('src/data/wage.js'), imp('src/data/danger.js')]);
+  return { HALL_WORKS: data.HALL_WORKS, workHoursPm: twin.workHoursPm, wagePrice: wageData.wagePrice, wage: wageData.wage, stepMax: danger.DANGER.stepMax };
 }
 
-/** How many works there are (the rule's count; SW-1's rows' length once they land). */
-const countOf = (d) => d.HALL_WORKS.count;
+/** How many works there are: the data's rows (a work's name and look are the client's, keyed by the same ordinal). */
+const countOf = (d) => (Array.isArray(d.HALL_WORKS.rows) ? d.HALL_WORKS.rows.length : NaN);
 
 /** The resolved rows and pins of the data, refused on a defect. */
 export function rowsOf(d) {
   const problems = [];
   const n = countOf(d);
-  if (!Number.isInteger(n) || n < 1 || n > 1000) problems.push('the count of works must be a whole number from 1 to 1,000, got ' + n);
+  if (!Number.isInteger(n) || n < 1 || n > 1000) problems.push('the works must be 1 to 1,000 rows, got ' + n);
+  if (Number.isInteger(n) && d.workHoursPm(n) !== null) problems.push('the rule prices work ' + n + ', past the last row (' + d.workHoursPm(n) + ')');
   const rows = [];
   for (let k = 0; Number.isInteger(n) && k < Math.min(n, 1000); k++) {
     const h = d.workHoursPm(k);
@@ -78,8 +81,8 @@ export function buildSql(r) {
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE HALL'S WORKS  (GENERATED — DO NOT EDIT)
 --
---   Generated by tools/gen-hall-works.mjs from ${RULE_FILE} (HALL_WORKS, workHoursPm) and
---   src/data/wage.js (wagePrice). Any hand edit FAILS \`node tools/gen-hall-works.mjs --check\`.
+--   Generated by tools/gen-hall-works.mjs from ${RULE_FILE} (HALL_WORKS.rows), ${TWIN_FILE} (workHoursPm)
+--   and src/data/wage.js (wagePrice). Any hand edit FAILS \`node tools/gen-hall-works.mjs --check\`.
 --
 -- WHAT (lane/sw2-hall-work-buy, backend-architect, 2026-11-30; 12-targets section 9.5, 11-build-audit SW-2): the numbers the server
 -- prices a work from, so none is typed twice.
@@ -112,7 +115,7 @@ create table if not exists public.hr_hall_works (
 );
 alter table public.hr_hall_works enable row level security;
 revoke all on public.hr_hall_works from public, anon, authenticated, service_role;
-comment on table public.hr_hall_works is '${OUT_NAME}: the hall''s works, one row a work by ordinal, its price in milli-hours of the wage at the top hero''s Level (${RULE_FILE} through tools/gen-hall-works.mjs).';
+comment on table public.hr_hall_works is '${OUT_NAME}: the hall''s works, one row a work by ordinal (src/data/hall-works.js HALL_WORKS.rows), its price in milli-hours of the wage at the top hero''s Level (tools/gen-hall-works.mjs).';
 delete from public.hr_hall_works;
 insert into public.hr_hall_works (ordinal, hours_pm) values
 ${values};
@@ -180,19 +183,22 @@ async function selftest() {
     patch(d);
     try { rowsOf(d); bites.push(name + ': NOT refused'); } catch { /* refused */ }
   };
-  plant('no works', (d) => { d.HALL_WORKS.count = 0; });
-  plant('a part of a work', (d) => { d.HALL_WORKS.count = 2.5; });
-  plant('a count past a thousand', (d) => { d.HALL_WORKS.count = 1001; });
-  plant('a work of no hours', (d) => { d.workHoursPm = (k) => (k === 3 ? 0 : base.workHoursPm(k)); });
-  plant('a work in a part of a milli-hour', (d) => { d.workHoursPm = (k) => base.workHoursPm(k) + 0.5; });
-  plant('a work cheaper than the one before it', (d) => { d.workHoursPm = (k) => (k === 5 ? base.workHoursPm(4) - 1 : base.workHoursPm(k)); });
-  plant('a last work past a safe integer at the last step', (d) => { d.workHoursPm = (k) => base.workHoursPm(k) * 1e6; });
+  /* a planted rule keeps the data's end (null past the last row), so each plant is refused for its own defect */
+  const within = (fn) => (k) => (base.workHoursPm(k) === null ? null : fn(k));
+  plant('no works', (d) => { d.HALL_WORKS.rows = []; });
+  plant('no row list', (d) => { delete d.HALL_WORKS.rows; });
+  plant('more than a thousand works', (d) => { d.HALL_WORKS.rows = Array.from({ length: 1001 }, (_, i) => ({ id: 'w' + i })); d.workHoursPm = (k) => (k < 1001 ? 1000 + k : null); });
+  plant('a rule that prices a work past the last row', (d) => { d.workHoursPm = (k) => base.workHoursPm(Math.min(k, base.HALL_WORKS.rows.length - 1)); });
+  plant('a work of no hours', (d) => { d.workHoursPm = within((k) => (k === 3 ? 0 : base.workHoursPm(k))); });
+  plant('a work in a part of a milli-hour', (d) => { d.workHoursPm = within((k) => base.workHoursPm(k) + 0.5); });
+  plant('a work cheaper than the one before it', (d) => { d.workHoursPm = within((k) => (k === 5 ? base.workHoursPm(4) - 1 : base.workHoursPm(k))); });
+  plant('a last work past a safe integer at the last step', (d) => { d.workHoursPm = within((k) => base.workHoursPm(k) * 1e6); });
   const shipped = rowsOf(base);
   if (shipped.rows.length !== countOf(base)) bites.push('the shipped rule makes ' + shipped.rows.length + ' rows, not its count ' + countOf(base));
   const sql = buildSql(shipped);
   for (const k of ['VERIFY(a)', 'VERIFY(b)', 'VERIFY(c)', 'hr_hall_works', 'hr_hall_work_price']) if (!sql.includes(k)) bites.push('the file does not carry ' + k);
   if (bites.length) { console.error('gen-hall-works --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-hall-works --selftest: 7 refusals bite, the twin is pinned');
+  console.log('gen-hall-works --selftest: 8 refusals bite, the twin is pinned');
 }
 
 if (isMain(import.meta.url)) {

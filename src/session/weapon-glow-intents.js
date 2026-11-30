@@ -24,27 +24,25 @@ function rereadOthers(account, cs) {
   return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
 }
 
-/* one press: the answer's envelope is the character on ok; a refusal the server answered re-reads the hero once */
-function press(account, cs, verb, rpc, args, others) {
-  return askVia(cs, verb, async () => {
-    const ans = await account.server.rpc(rpc, args);
-    const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
-    if (ans && ans.ok && b.ok === true) {
-      if (cs.status !== 'closed' && typeof cs.load === 'function') await cs.load(b);
-      if (others) await rereadOthers(account, cs);
-      return { ok: true, body: b };
-    }
-    const r = refusalOf(ans || {});
-    await afterRefusal(cs, ans || {});
-    return { ...r, verb: r.verb || verb };
-  });
+/* one answer: the envelope is the character on ok; a refusal the server answered re-reads the hero once */
+async function answer(account, cs, verb, ans, others) {
+  const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
+  if (ans && ans.ok && b.ok === true) {
+    if (cs.status !== 'closed' && typeof cs.load === 'function') await cs.load(b);
+    if (others) await rereadOthers(account, cs);
+    return { ok: true, body: b };
+  }
+  const r = refusalOf(ans || {});
+  await afterRefusal(cs, ans || {});
+  return { ...r, verb: r.verb || verb };
 }
 
 /** Buy tier `tier` at `priceSeen` gold. Resolves { ok: true, tier, gold } or the refusal { ok: false, error, verb, ... }. */
 export async function buyWeaponGlow(account, cs, tier, priceSeen) {
   const verb = 'weapon_glow_buy';
   if (!usable(account, cs) || !glowKeyOf(tier) || !Number.isSafeInteger(priceSeen) || priceSeen < 1) return { ok: false, error: 'bad_intent', verb };
-  const r = await press(account, cs, verb, 'hr_weapon_glow_buy', { p_slot: cs.slot, p_tier: tier, p_price: priceSeen, p_idem: newIdem() }, true);
+  const r = await askVia(cs, verb, async () => answer(account, cs, verb,
+    await account.server.rpc('hr_weapon_glow_buy', { p_slot: cs.slot, p_tier: tier, p_price: priceSeen, p_idem: newIdem() }), true));
   if (!r.ok) return r;
   const c = r.body.charged && typeof r.body.charged === 'object' ? r.body.charged : {};
   return { ok: true, tier, gold: Number.isSafeInteger(c.gold) ? c.gold : priceSeen };
@@ -54,6 +52,6 @@ export async function buyWeaponGlow(account, cs, tier, priceSeen) {
 export async function pickWeaponGlow(account, cs, tier) {
   const verb = 'weapon_glow_pick';
   if (!usable(account, cs) || (tier !== null && !glowKeyOf(tier))) return { ok: false, error: 'bad_intent', verb };
-  const r = await press(account, cs, verb, 'hr_weapon_glow_pick', { p_slot: cs.slot, p_tier: tier }, false);
+  const r = await askVia(cs, verb, async () => answer(account, cs, verb, await account.server.rpc('hr_weapon_glow_pick', { p_slot: cs.slot, p_tier: tier }), false));
   return r.ok ? { ok: true, tier } : r;
 }

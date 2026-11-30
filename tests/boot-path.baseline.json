@@ -272,6 +272,12 @@
         "gzipBytes": 138216,
         "on": "2026-11-30",
         "why": "glow weapon key: atlas-sets.js gains WEAPON_SETS / KEY_SETS (hunt-weapons set registered)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 138226,
+        "on": "2026-11-30",
+        "why": "lane/gl3-glow-client (GL-3) pays GL-1's raise back: the weapon glow (world/weapon-glow.js, data/world/weapon-glow-art.js) and the Glow row (character/glow-body.js with data/hall-works.js) left the town for import() on need, town about 0.4 KB gzip lighter. Two new runtime entries make esbuild split one more shared chunk the game half loads (town 18 -> 19 files, same bytes), and the game list (app/game-modules.js, on sign-in) names the two small doors and the glow text, a few bytes"
       }
     ],
     "town": [
@@ -994,6 +1000,12 @@
         "gzipBytes": 870590,
         "on": "2026-11-30",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 870236,
+        "on": "2026-11-30",
+        "why": "lane/gl3-glow-client (GL-3) pays GL-1's raise back: the weapon glow (world/weapon-glow.js, data/world/weapon-glow-art.js) and the Glow row (character/glow-body.js with data/hall-works.js) left the town for import() on need, town about 0.4 KB gzip lighter. Two new runtime entries make esbuild split one more shared chunk the game half loads (town 18 -> 19 files, same bytes), and the game list (app/game-modules.js, on sign-in) names the two small doors and the glow text, a few bytes"
       }
     ]
   }

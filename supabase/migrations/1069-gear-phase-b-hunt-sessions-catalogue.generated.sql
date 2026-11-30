@@ -8,8 +8,8 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: b9e632b436c52011288bd65dc4f36fa870b4d7cb6ef16f129c85966ffc944bb4
---   60 supplies, 168 hunts (named + training), 49 limits, 19 end reasons,
+--   digest: 8b7e02402469f644b376b79c79f3b7d8e88d8c7681b093337c12c03078908832
+--   60 supplies, 168 hunts (named + training), 49 limits, 20 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
@@ -25,6 +25,9 @@
 --   FOLDED IN (lane/moves-wave-3, systems-engineer, 2026-11-23, while this file was STAGED; docs/design/redesign/23-spell-audit.md wave 3):
 --   hr_hunt_abilities loses quarry_blow and gains stagger (the club's Earth rune strike, its rework), parry (the sword's) and gash (the axes'
 --   Rupture rune ring). No default bar names any of them. 1069-wave3-moves-rune-spells.generated.sql, after this file, carries their runes.
+--   FOLDED IN (lane/b-bag-cap, backend-architect, 2026-11-29, while this file was STAGED; audit pass 2 B-05, 10-premium.md section 4: "a full
+--   bag can end a hunt"): END_ORDER's bag_full (a hunt's loot takes the bag's last space or finds none: an automatic end, it resumes) joins
+--   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, after gold_out. Read by 1094-bag-full-ends-hunt.sql (the settle's proof).
 -- CARRIED FROM 1054-danger-scale-hunt-sessions-catalogue (lane/v1-climb wave 1, backend-architect, 2026-11-22; 02 package 3, 05 stage 6 wave 1: the Danger scale on the server). It carries
 --   1028-spell-rule-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_world_shape moves: the world carries the scale's six fields (risk, danger, climb,
 --   clean, low, cool) and every pack its down count (src/core/hunt/danger.js PERSISTED). No ground, spawn, kill bound, limit, bid or end reason moves (the
@@ -1606,16 +1609,17 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('ammo_out', 7, true),
   ('runes_out', 8, true),
   ('gold_out', 9, true),
-  ('rule', 10, true),
-  ('stamina', 11, true),
-  ('hours', 12, true),
-  ('boss_time', 13, true),
-  ('floor_time', 14, true),
-  ('left', 15, false),
-  ('changed', 16, false),
-  ('no_fight', 17, true),
-  ('no_kills', 18, true),
-  ('server', 19, true);
+  ('bag_full', 10, true),
+  ('rule', 11, true),
+  ('stamina', 12, true),
+  ('hours', 13, true),
+  ('boss_time', 14, true),
+  ('floor_time', 15, true),
+  ('left', 16, false),
+  ('changed', 17, false),
+  ('no_fight', 18, true),
+  ('no_kills', 19, true),
+  ('server', 20, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -1624,7 +1628,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
+  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -2354,7 +2358,7 @@ begin
      or (select count(*) from public.hr_hunt_supplies) <> 60
      or (select count(*) from public.hr_hunt_travel) <> 168
      or (select count(*) from public.hr_hunt_limits) <> 49
-     or (select count(*) from public.hr_hunt_end_reasons) <> 19
+     or (select count(*) from public.hr_hunt_end_reasons) <> 20
      or (select count(*) from public.hr_hunt_vendor_value) <> 644
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
@@ -2384,7 +2388,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 17 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 18 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1

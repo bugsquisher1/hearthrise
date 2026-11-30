@@ -48,6 +48,7 @@ export const END_WORDS = Object.freeze({
   ammo_out: t('summary.end_ammo_out'),
   runes_out: t('summary.end_runes_out'),
   gold_out: t('summary.end_gold_out'),
+  bag_full: t('summary.end_bag_full'),
   rule: t('summary.end_rule'),
   stamina: t('summary.end_stamina'),
   hours: t('summary.end_hours'),

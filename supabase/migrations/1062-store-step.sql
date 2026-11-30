@@ -80,10 +80,9 @@ begin
     ('public.hr_hunt_settings_view(uuid,integer)', '17840bc8ba0a0e097cc4eda0f1b37851', '5922a5ff5d2ff8a651f9c73d648d0272')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
-    -- A RETRY AFTER 1094-no-kills.sql (staged after this file) finds hr_hunt_settle_session at 1094's image: this file's splice in it,
-    -- plus the no_kills proof. The splice below then finds its replacement and moves nothing.
+    -- ...or, for hr_hunt_settle_session, 1094-bag-full-ends-hunt.sql's (this file's plus its bag_full proof), which carries this file's splice
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'ac46e6cd96b5ce7ebcc5f5d5db516851') then
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 = 'a71d426808657646666b9fa14b682697') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

@@ -111,7 +111,8 @@ begin
   -- ...or 1072-piece-verbs.sql's (this file's plus its PIECE-VERBS equip edit: a retry after it, which 1040's retry restates first)
   -- ...or 1075-work-blocks-midnight.sql's restatement (1072's plus the work fold's call: a retry after it, the same way)
   if v_md5 not in ('dd5c083803e9a54ebe8b7765ab5c2983', '4c9289bb76e2f7eec7d862bb8a7ac9e1', '4f08e462afab250381d5d0b3ea8e3634',
-                   '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5') then   -- ...or 1079-one-town-work-cut.sql's, which a retry leaves alone (1040's §0b)
+                   '10bfc07dd1c5bc243d847824bc7ca149', '15912166fac631181fa84c2de79e98a5',   -- ...or 1079-one-town-work-cut.sql's, which a retry leaves alone (1040's §0b)
+                   '45fa8d1ad37b678eb042484122bbf5de') then   -- ...or 1094-bag-full-ends-hunt.sql's (1079's plus its fuse splice), the same way
     raise exception 'PIN: hr_apply is neither 1040''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
 

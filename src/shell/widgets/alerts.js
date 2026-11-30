@@ -124,6 +124,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && ctx.character.slot === a.slot) { ctx.wm.openTab('character', 'titles'); return; }
+    /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
+    if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
     if (ctx.goTo) ctx.goTo(a.slot, OPENS[a.action] || null);
     return;
   }

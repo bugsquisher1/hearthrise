@@ -26,7 +26,7 @@
 --   hr_hunt_party_view (the switch every seat shows).
 -- hr_party_rule_nudge_trg (NEW, a trigger on player_state.party_leave_together): the leader's line is the party's rule, so the
 --   other seats re-read when it moves (hr_party_nudge: another account's clients; the writer re-reads its own heroes).
--- hr_hunt_party_view, ONE ANCHORED SPLICE A SITE (the rest of the body byte for byte as the chain left it; §0 pins pre and post):
+-- hr_hunt_party_view, RESTATED WHOLE (1059's body with this file's sites in it; §0 pins pre and post; patch-chain PATCH-1):
 --   members[].ended   { why, at }: a seat with no hunt open while the party hunts on says how its own hunt ended (its latest
 --                     session in this party's instance that ended since the earliest open one began), so the rest are told;
 --                     null otherwise. The why is hunt_sessions.end_reason, a server word.
@@ -121,61 +121,185 @@ create trigger hr_party_rule_nudge after update of party_leave_together on publi
   for each row when (old.party_leave_together is distinct from new.party_leave_together)
   execute function public.hr_party_rule_nudge_trg();
 
--- ── §3 THE VIEW: EACH SEAT'S OWN END, AND THE PARTY'S INVITES, ONE ANCHORED SPLICE A SITE ─────────
--- Each anchor and its replacement are dollar-quoted, so the text a body holds after the splice is written here verbatim.
-do $mig$
-declare v_r record; v_def text; v_n int;
+-- ── §3 THE VIEW: EACH SEAT'S OWN END, AND THE PARTY'S INVITES, RESTATED WHOLE ─────────
+-- RESTATED (lane/b-bag-cap, 2026-11-30; tests/patch-chain-guard.mjs PATCH-1): the chain since 2027-04-26-party-stamina-truth.sql's
+-- restatement was already two splices deep, so this file's five sites (each seat's `since` and `ended`, the party's `invited`, the
+-- rule's comment) are written into the whole body here: the chain end as it stood (1059-no-party-finder.sql's image, §0's pre pin)
+-- with them, byte for byte the body the splices left (§0's post pin). CREATE OR REPLACE keeps the function's grants.
+CREATE OR REPLACE FUNCTION public.hr_hunt_party_view(p_user uuid, p_slot integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  -- PARTY-FLOW (2026-10-28-party-flow.sql): each member row says whether it is away and how long its seat is kept.
+  -- RETIRE-TIER-CHAIN (1072-retire-tier-chain.sql): no tier picks of the leader's; a member reads its leader's Risk (the `danger` section).
+  -- HERO-LOOKS (2026-11-04-party-outfits.sql): each member row carries the outfit its character wears (public, as in town).
+  -- PARTY-FINDER (2026-12-07-party-finder.sql): each member row of a party carries `ready` and `ready_why`, the
+  -- predicate Start uses (hr_party_seat_ready) on the party's `hunt`; the CODE only, never another player's detail.
+  -- PARTY-TRUTH (2027-02-18-party-truth.sql): `weapon` is what the seat wears NOW (the key the engine reads);
+  -- `stamina_low_ms`, a hunting seat's stamina at 15 min or under, else null.
+  -- PARTY-STAMINA-TRUTH (2027-04-26-party-stamina-truth.sql): that stamina is the POOL (hr_stamina_of) at the seat's
+  -- settled_to, the instant its own `stamina` section, its refill quote and its next settle read it at; never the
+  -- stored column, which is the pool as of stamina_at and misses every minute rested since.
+  v_pid   uuid := public.hr_hunt_party_of(p_user, p_slot);
+  v_p     public.hunt_parties%rowtype;
+  v_own   public.hunt_sessions%rowtype;
+  v_inst  uuid;
+  v_shape public.hr_hunt_world_shape%rowtype;
+  v_wj    jsonb;
+  v_uf    jsonb;
+  v_vit   jsonb := '{}'::jsonb;
+  v_lead  int;
+  v_self  int;
+  v_sseat int;
+  v_lseat int;
+  v_mem   jsonb := '[]'::jsonb;
+  v_r     record;
+  v_u     jsonb;
+  v_id    int;
+  v_t     int;
+  v_v     jsonb;
+  v_secs  numeric;
+  v_away  boolean;
+  v_ready jsonb;
+  v_mx    jsonb;   -- TOWN-DEFAULTS (2027-01-25-town-defaults.sql): a hunting member's own maxima while the pose has none
+  v_stam  bigint;  -- PARTY-STAMINA-TRUTH: a hunting seat's pool at its settled_to; null for a seat in town
 begin
-  for v_r in select * from (values
-    ('public.hr_hunt_party_view(uuid,integer)',
-     $a$           h.hunt_from, h.settled_to, m.joined_at
-      from public.hunt_party_members m
-$a$,
-     $b$           h.hunt_from, h.settled_to, m.joined_at,
+  select * into v_own from public.hunt_sessions h
+   where h.user_id = p_user and h.slot = p_slot and h.ended_at is null order by h.entered_at desc limit 1;
+  if v_pid is null and v_own.id is null then return null; end if;
+  if v_pid is not null then
+    select * into v_p from public.hunt_parties where id = v_pid;
+    v_inst := v_pid;
+  else
+    v_inst := v_own.instance_id;
+  end if;
+
+  -- The pose's hero vitals by unit id, and which heroes a living monster is on.
+  select * into v_shape from public.hr_hunt_world_shape where id;
+  begin
+    select i.world::jsonb into v_wj from public.hunt_instances i where i.id = v_inst;
+  exception when others then
+    v_wj := null;
+  end;
+  if v_wj is not null and jsonb_typeof(v_wj) = 'object' and v_shape.id
+     and (v_wj->>'v') = v_shape.version::text and (v_wj->>'s') = v_shape.shape::text then
+    v_uf := v_shape.fields->'unit';
+    if jsonb_typeof(v_wj->'w'->((v_shape.fields->'world'->>'leader')::int)) = 'number' then
+      v_lead := (v_wj->'w'->>((v_shape.fields->'world'->>'leader')::int))::int;
+    end if;
+    for v_u in select e from jsonb_array_elements(case when jsonb_typeof(v_wj->'u') = 'array' then v_wj->'u' else '[]'::jsonb end) e loop
+      v_id := (v_u->>((v_uf->>'id')::int))::int;
+      if v_u->>((v_uf->>'side')::int) = 'hero' then
+        v_v := jsonb_build_object(
+          'hp', v_u->((v_uf->>'hp')::int), 'hp_max', v_u->((v_uf->>'maxHp')::int),
+          'mana', v_u->((v_uf->>'mana')::int), 'mana_max', v_u->((v_uf->>'maxMana')::int),
+          'eating', jsonb_typeof(v_u->((v_uf->>'otHp')::int)) = 'array',
+          'drinking', jsonb_typeof(v_u->((v_uf->>'otMana')::int)) = 'array');
+        v_vit := v_vit || jsonb_build_object(v_id::text, coalesce(v_vit->(v_id::text), '{}'::jsonb) || v_v);
+      elsif (v_u->>((v_uf->>'alive')::int)) = 'true' and jsonb_typeof(v_u->((v_uf->>'target')::int)) = 'number' then
+        v_t := (v_u->>((v_uf->>'target')::int))::int;
+        v_vit := v_vit || jsonb_build_object(v_t::text, coalesce(v_vit->(v_t::text), '{}'::jsonb) || jsonb_build_object('aggro', true));
+      end if;
+    end loop;
+  end if;
+
+  for v_r in
+    select m.user_id, m.slot, m.seat::int as seat, public.hr_hunt_weapon_of(m.user_id, m.slot) as weapon, h.id as sid, h.unit_id, h.preset,
+           h.hunt_from, h.settled_to, m.joined_at,
            -- PARTY-RULE (1093-party-rule.sql): when this party's hunt began, its earliest open session (null: nobody hunts)
            min(h.entered_at) over () as since
       from public.hunt_party_members m
-$b$),
-    ('public.hr_hunt_party_view(uuid,integer)',
-     $a$           v_own.hunt_from, v_own.settled_to, null::timestamptz
+      left join public.hunt_sessions h on h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null and h.instance_id = v_pid
+     where v_pid is not null and m.party_id = v_pid
+    union all
+    select p_user, p_slot, 0, public.hr_hunt_weapon_of(p_user, p_slot), v_own.id, v_own.unit_id, v_own.preset,
+           v_own.hunt_from, v_own.settled_to, null::timestamptz, null::timestamptz
      where v_pid is null
-$a$,
-     $b$           v_own.hunt_from, v_own.settled_to, null::timestamptz, null::timestamptz
-     where v_pid is null
-$b$),
-    ('public.hr_hunt_party_view(uuid,integer)',
-     $a$        'away', v_away,
-$a$,
-     $b$        -- PARTY-RULE (1093-party-rule.sql): a seat in town while its party hunts on says how its own hunt ended, so the rest are
+     order by 3
+  loop
+    v_v := case when v_r.unit_id is not null then coalesce(v_vit->(v_r.unit_id::text), '{}'::jsonb) else '{}'::jsonb end;
+    v_mx := case when v_r.sid is not null and (v_v->'hp_max' is null or v_v->'mana' is null or v_v->'mana_max' is null)
+                 then public.hr_vitals_of(v_r.user_id, v_r.slot) end;
+    v_secs := greatest(0, extract(epoch from (v_r.settled_to - v_r.hunt_from)));
+    v_away := v_pid is not null and public.hr_party_away(v_r.user_id, v_r.slot, v_r.joined_at);
+    v_ready := case when v_pid is not null
+                    then public.hr_party_seat_ready(v_pid, v_r.user_id, v_r.slot, v_p.hunt_id, v_p.leader_user, v_r.joined_at) end;
+    v_stam := case when v_r.sid is not null then public.hr_stamina_of(v_r.user_id, v_r.slot, v_r.settled_to) end;
+    select jsonb_build_object(
+        'unit', v_r.unit_id, 'seat', v_r.seat, 'hunting', v_r.sid is not null,
+        'name', public.hr_character_name(v_r.user_id, v_r.slot),
+        'level', public.hr_level_of(v_r.user_id, v_r.slot),
+        'weapon', v_r.weapon,
+        'role_pick', (select a.options->>'role' from public.player_action_sets a
+                       where a.user_id = v_r.user_id and a.slot = v_r.slot and a.preset = coalesce(v_r.preset, 0)),
+        'hp', case when v_r.sid is not null then coalesce(v_v->'hp', to_jsonb(ps.hp)) end,
+        'hp_max', case when v_r.sid is not null then coalesce(v_v->'hp_max', v_mx->'max_hp') end,
+        -- TOWN-DEFAULTS (2027-01-25-town-defaults.sql): before the member stands in the world it has its full mana
+        -- (hunt-spawn.js heroUnit), as its HP has its stored value: never "–" before a hunt's first settle.
+        'mana', case when v_r.sid is not null then coalesce(v_v->'mana', v_mx->'max_mana') end,
+        'mana_max', case when v_r.sid is not null then coalesce(v_v->'mana_max', v_mx->'max_mana') end,
+        'dealt', case when v_r.sid is not null then coalesce((t.dealt->>'total')::bigint, 0) end,
+        'healed', case when v_r.sid is not null then coalesce((t.healed->>'total')::bigint, 0) end,
+        'dps', case when v_r.sid is not null and v_secs > 0 then round(coalesce((t.dealt->>'total')::numeric, 0) / v_secs, 1) end,
+        'hps', case when v_r.sid is not null and v_secs > 0 then round(coalesce((t.healed->>'total')::numeric, 0) / v_secs, 1) end,
+        'eating', coalesce((v_v->>'eating')::boolean, false),
+        'drinking', coalesce((v_v->>'drinking')::boolean, false), 'aggro', coalesce((v_v->>'aggro')::boolean, false),
+        -- PARTY-RULE (1093-party-rule.sql): a seat in town while its party hunts on says how its own hunt ended, so the rest are
         -- told (the leader's line may send nobody home): its latest session in this instance that ended since the hunt began.
         'ended', case when v_r.sid is null and v_r.since is not null then (
                    select jsonb_build_object('why', e.end_reason, 'at', e.ended_at) from public.hunt_sessions e
                     where e.user_id = v_r.user_id and e.slot = v_r.slot and e.instance_id = v_pid and e.ended_at >= v_r.since
                     order by e.ended_at desc limit 1) end,
         'away', v_away,
-$b$),
-    ('public.hr_hunt_party_view(uuid,integer)',
-     $a$    -- PARTY-HOLD (2026-12-08-party-hold.sql): who holds the pack, a seat (null = take turns; solo: null).
-$a$,
-     $b$    -- PARTY-RULE (1093-party-rule.sql): the heroes this party has asked, each invite inside its hour, oldest first (R-27).
+        -- PARTY-TRUTH: a hunting seat's stamina once it is low enough to warn of; the pool above that is its own
+        -- business. A party hunt ends when any seat's does (LEAVE TOGETHER), so the seats may know.
+        -- PARTY-STAMINA-TRUTH: the pool (v_stam, above), so a seat that rested since its last hunt reads rested.
+        'stamina_low_ms', case when v_stam <= 900000 then greatest(v_stam, 0) end,
+        -- THE OUTFIT the character chose (player_outfits, written only by hr_outfit_set), null when none or no
+        -- longer owned (a lapsed premium outfit): the same look hr_town_walkers shows of it in town.
+        'outfit', case when po.outfit_id is not null and po.outfit_id = any (public.hr_outfit_owned(v_r.user_id, v_r.slot))
+                       then jsonb_build_object('id', po.outfit_id, 'colors', coalesce(po.colors, '{}'::jsonb)) end,
+        'seat_ms', case when v_away then greatest(0, floor(extract(epoch from (public.hr_party_last_seen(v_r.user_id, v_r.joined_at)
+                                                                        + public.hr_party_seat_keep() - now())) * 1000))::bigint end,
+        -- SEAT READINESS (party only): would Start take this seat now, and if not, the code it would answer.
+        'ready', case when v_ready is not null then coalesce(v_ready->>'ok', 'false') = 'true' end,
+        'ready_why', case when v_ready is not null and coalesce(v_ready->>'ok', 'false') <> 'true' then v_ready->>'error' end)
+      into v_u
+      from public.player_state ps
+      left join public.hunt_session_tally t on t.session_id = v_r.sid
+      left join public.player_outfits po on po.user_id = v_r.user_id and po.slot = v_r.slot
+     where ps.user_id = v_r.user_id and ps.slot = v_r.slot;
+    if v_u is not null then v_mem := v_mem || jsonb_build_array(v_u); end if;
+    if v_r.user_id = p_user and v_r.slot = p_slot then v_self := v_r.unit_id; v_sseat := v_r.seat; end if;
+    if v_pid is null or (v_r.user_id = v_p.leader_user and v_r.slot = v_p.leader_slot) then
+      v_lseat := v_r.seat;
+    end if;
+  end loop;
+
+  -- The leader: the pose's pull leader, else the party leader's unit, else (solo) self.
+  if v_lead is null then
+    v_lead := case when v_pid is null then v_self
+                   else (select h.unit_id from public.hunt_sessions h
+                          where h.user_id = v_p.leader_user and h.slot = v_p.leader_slot and h.ended_at is null
+                            and h.instance_id = v_pid) end;
+  end if;
+  return jsonb_build_object(
+    'id', v_pid, 'hunt', coalesce(v_p.hunt_id, v_own.hunt_id),
+    'max', coalesce(v_p.max_size::int, 1),
+    'open', v_pid is not null and jsonb_array_length(v_mem) < v_p.max_size,
+    'leader', v_lead, 'self', v_self, 'leader_seat', v_lseat, 'self_seat', v_sseat, 'members', v_mem,
+    -- PARTY-RULE (1093-party-rule.sql): the heroes this party has asked, each invite inside its hour, oldest first (R-27).
     'invited', case when v_pid is not null then (
                  select coalesce(jsonb_agg(public.hr_character_name(i.to_user, i.to_slot) order by i.created_at, i.id), '[]'::jsonb)
                    from public.hunt_party_invites i where i.party_id = v_pid and i.created_at > now() - public.hr_party_invite_ttl()) end,
     -- PARTY-HOLD (2026-12-08-party-hold.sql): who holds the pack, a seat (null = take turns; solo: null).
-$b$),
-    ('public.hr_hunt_party_view(uuid,integer)',
-     $a$    -- LEAVE-TOGETHER (2026-12-18-party-leave-together.sql): THIS hero's own "Leave if anyone leaves the hunt or dies".
-$a$,
-     $b$    -- PARTY-RULE (1093-party-rule.sql): the party's one rule, its leader's line, the same for every seat.
-$b$)) t(fn, find, repl) loop
-    v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
-    v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
-    -- a second apply: the body already holds the replacement (its post pin, §0). Asked first, since two replacements keep their anchor
-    if strpos(v_def, v_r.repl) > 0 then continue; end if;
-    if v_n <> 1 then raise exception 'SPLICE: % holds its anchor % times, want 1', v_r.fn, v_n; end if;
-    execute replace(v_def, v_r.find, v_r.repl);
-  end loop;
-end $mig$;
+    'hold_seat', v_p.hold_seat,
+    -- PARTY-RULE (1093-party-rule.sql): the party's one rule, its leader's line, the same for every seat.
+    'leave_together', public.hr_party_leave_together_of(p_user, p_slot, v_pid));
+end $function$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
 -- (a) the helper is owner-only and its three readers read it; the trigger stands on the column

@@ -166,8 +166,9 @@
 //              moved = coins − store gold, the tally's Waste carries it; under
 //              `end` the store sells nothing.
 //   END        under `end`, a dry essential heal line ends the hunt heals_out.
-//   BAG-CAP    a full bag never stops a hunt (2027-02-11-hunt-loot-past-bag-cap.sql): loot lands past the
-//              stack cap with the browser closed and the hunt viewed; nothing is refused or forfeited.
+//   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
+//              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
+//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full.
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
 //              (stat ev:loot:<item>) is stored only while `collection_log` is on for the account, and then
 //              counts exactly what dropped (2027-03-30-dead-writes.sql). Both doors.
@@ -3213,10 +3214,13 @@ const DB_ARMS = {
     else if (owed.error !== 'end_missing') problems.push(`a death with the hunt left running answered ${JSON.stringify(owed).slice(0, 200)}`);
     return problems;
   }),
-  /* A FULL BAG NEVER STOPS A HUNT (2027-02-11-hunt-loot-past-bag-cap.sql). Found by the local-world soak: four heroes, no
-     selling, 100 kinds after 33 hunting hours, then 137 forfeits in 6. A hero whose bag holds its whole stack cap in kinds the
-     ground never drops keeps hunting: every window lands, the new kinds are credited past the cap, nothing is refused or
-     forfeited. BOTH PATHS: the browser closed (the tick's door) and the hunt viewed (the player's settle door). */
+  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql; audit pass 2 B-05: "122 of 100 spaces", loot kept arriving; the redesign's
+     rule, docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). A hero whose bag, counting the hunt bag's lines that
+     come home with it, holds all but one of its spaces in kinds the ground never drops hunts until a drop takes the last space: the hunt
+     ends bag_full, the bag never passes its cap (in any window, nor after the walk home), every window lands, nothing is refused or
+     forfeited. Then the fuse itself: a hunt delta that brings a new kind to the full bag, stamped as the settle stamps it
+     (hr.hunt_session), is refused bank_full. BOTH PATHS: the browser closed (the tick's door) and the hunt viewed (the player's settle
+     door). Red before the fix: the loot passed the cap and the hunt never ended. */
   'BAG-CAP': async (db, M) => inTx(db, async () => {
     const problems = [];
     const exec = makeExec(db);
@@ -3225,25 +3229,42 @@ const DB_ARMS = {
       'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }),
     };
     for (const [path, door] of Object.entries(DOORS)) {
-      const h = await hunter(db, M, { minutesAgo: 6, level: 12 });
+      /* a hunt-bag line of a kind the bag no longer holds (all 40 packed): it comes home, so it takes a space */
+      const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
       const drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
+      const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
+      /* the bag one space under its cap: its kinds (none the ground drops, none a hunt-bag line holds) and the lines that come home */
+      await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
       await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
-        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3
-        on conflict (user_id, slot, item_id) do nothing`, [UID, drops, cap]);
+        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`,
+        [UID, [...drops, ...lines], cap - 1 - lines.length]);
       const stacks = async () => Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
-      await db.query(`delete from public.player_inventory where user_id = $1 and slot = 0 and item_id in
-        (select item_id from public.player_inventory where user_id = $1 and slot = 0 order by item_id desc limit $2::int)`, [UID, Math.max(0, await stacks() - cap)]);
-      if (await stacks() !== cap) { problems.push(`${path}: CONTROL: the bag holds ${await stacks()} of ${cap} kinds`); }
-      for (let t = 60000; t <= 360000; t += 60000) {
+      if (await stacks() + lines.length !== cap - 1) { problems.push(`${path}: CONTROL: the bag holds ${await stacks()} kinds and ${lines.length} lines of ${cap}`); continue; }
+      const ended = async () => one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid]);
+      let paid = 0;
+      for (let t = 60000; t <= 360000 && !(await ended()); t += 60000) {
         const r = await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, ...door(h.sid) });
         if (!r || r.outcome !== 'paid') problems.push(`${path}: the window to +${t} ms answered ${r && r.outcome}/${r && r.reason}`);
+        else paid++;
+        if (await stacks() > cap) problems.push(`${path}: the window to +${t} ms left the bag at ${await stacks()} of ${cap} kinds`);
       }
-      if (!(await stacks() > cap)) problems.push(`${path}: CONTROL: no new kind dropped in six minutes (the bag holds ${await stacks()} of ${cap})`);
+      const dropped = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2::text[])', [UID, drops]));
+      if (!paid || !dropped) { problems.push(`${path}: CONTROL: ${paid} window(s) paid, ${dropped} kind(s) of the ground's drops landed in six minutes`); continue; }
       const s = await snapshot(db, h.sid);
-      if (s.session.end_reason || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit})`);
+      if (s.session.end_reason !== 'bag_full' || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit}), not bag_full`);
+      if (await stacks() !== cap) problems.push(`${path}: home from a full bag, it holds ${await stacks()} of ${cap} kinds`);
       const refused = await one(db, `select count(*) from public.hr_rejections where user_id = $1 and code = 'bank_full'`, [UID]);
       if (Number(refused) !== 0) problems.push(`${path}: ${refused} bank_full refusal row(s) for a hunter`);
+      /* THE FUSE: a forged hunt delta, stamped as the settle stamps it, brings a new kind to the full bag */
+      const fresh = await one(db, `select i.item_id from public.hr_items i where not exists (select 1 from public.player_inventory p
+        where p.user_id = $1 and p.slot = 0 and p.item_id = i.item_id) order by i.item_id limit 1`, [UID]);
+      const ver = await one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [UID]);
+      const [f] = await exec(`select set_config('hr.hunt_session', $5, true) as stamp,
+        public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid, $4::text::jsonb) as r`,
+        [UID, ver, idem(), JSON.stringify({ items: { [fresh]: 1 }, journal: { kind: 'admin', intent: 's1_probe' } }), h.sid]);
+      await db.query("select set_config('hr.hunt_session', '', true)");
+      if (!f || !f.r || f.r.error !== 'bank_full') problems.push(`${path}: a hunt delta of a new kind at the full bag answered ${JSON.stringify(f && f.r).slice(0, 200)}`);
       await db.query('rollback'); await db.query('begin');
     }
     return problems;
@@ -4196,7 +4217,9 @@ const DB_ARMS = {
       const e = EV.engineInputsFromEnvelope(env, 0);
       return { ok: env.ok, version: env.version, skills: e.skills, xpFrac: e.xpFrac, levelXp: e.levelXp, hp: e.hp, gold: e.gold,
         equipment: e.equipment, inventory: e.inventory, buffs: e.buffs, deathsTodayBefore: e.deathsTodayBefore,
-        deathsLifetimeBefore: e.deathsLifetimeBefore, hearthfindReady: e.hearthfindReady, relic: env.account_bestiary ?? null };
+        deathsLifetimeBefore: e.deathsLifetimeBefore, hearthfindReady: e.hearthfindReady, relic: env.account_bestiary ?? null,
+        /* the bag's cap the engine reads (1094-bag-full-ends-hunt.sql; hunt-settle.js memberInput) */
+        bankCap: (env.state && env.state.bank_cap) ?? null };
     };
     for (const u of UIDS.slice(0, 3)) {
       const [r] = await q(db, 'select public.hr_state_of($1::uuid, 0) as full, public.hr_hunt_member_state($1::uuid, 0) as lean', [u]);
@@ -5462,6 +5485,14 @@ const MUTANTS = [
     from: 'const fromMs = Math.floor(nat(w.fromMs, -1));', to: 'const fromMs = Math.floor(nat(inp.accruedToMs, nat(w.fromMs, -1)));' },
   { arm: 'TICK-2', name: '[C2 F11 / no_topup] a deleted read returns to the hunt settle', file: join(FN, 'hunt-settle.js'),
     from: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';", to: "import { huntTimeline, worldHash } from '../../../src/core/hunt-track.js';\nexport const ATTENDED_READ = 'select * from public.hr_attended_kills($1, $2, $3)';" },
+  /* A FULL BAG ENDS THE HUNT (lane/b-bag-cap; 1094-bag-full-ends-hunt.sql): the engine's half, planted away */
+  { arm: 'BAG-CAP', name: '[bag full] the engine is blind to the cap (a full bag\'s new kinds go to the database)', file: 'src/core/member.js',
+    from: "      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {", to: '      if (false) {' },
+  { arm: 'BAG-CAP', name: '[bag full] a full bag never ends the hunt', file: 'src/core/action-rules.js',
+    from: '  bag_full: (hs) => hs.bagFull === true,', to: '  bag_full: () => false,' },
+  { arm: 'BAG-CAP', name: '[bag full] the hunt bag\'s lines take no space (the walk home passes the cap)', file: 'src/core/member.js',
+    from: '    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;\n', to: '' },  { arm: 'BAG-CAP', name: '[bag full] the settle hands the engine no cap', file: join(FN, 'hunt-settle.js'),
+    from: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,', to: 'bagCap: null,' },
   { arm: 'HONE', name: 'the swing never wears the whetstone (a free +strB forever)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.wear === 'function') m.wear(atMs);\n", to: '' },
   { arm: 'HONE', name: 'a spent whetstone keeps paying its bonus', file: 'src/core/member.js',
@@ -5831,10 +5862,13 @@ const DB_MUTANTS = [
     find: "where b.session_id = p_session and x.rs->'own' @> jsonb_build_array(b.item_id)", replace: "where b.session_id = p_session and x.rs->'runes' @> jsonb_build_array(b.item_id)" },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a hunting hero\'s view counts runes the slot never ticked', fn: 'public.hr_hunt_rune_state(uuid,integer,uuid,text,jsonb)',
     find: "and b.qty_left > 0 and v_row->'runes' ? b.item_id and v_own @> jsonb_build_array(b.item_id)", replace: "and b.qty_left > 0 and v_row->'runes' ? b.item_id" },
-  /* A FULL BAG NEVER STOPS A HUNT (2027-02-11-hunt-loot-past-bag-cap.sql): the settle is fused again. */
-  { arm: 'BAG-CAP', name: '[bag cap] a hunt\'s settle is refused bank_full at a full bag', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
-    find: "if coalesce(current_setting('hr.hunt_session', true), '') = '' and v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then",
-    replace: "if v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then" },
+  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the cap again (2027-02-11's pass back), and
+     the proof that ends it refuses the honest end. */
+  { arm: 'BAG-CAP', name: '[bag full] a hunt\'s loot passes the bag\'s cap again', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
+    find: "so an honest settle never meets this refusal.\n      if v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then",
+    replace: "so an honest settle never meets this refusal.\n      if coalesce(current_setting('hr.hunt_session', true), '') = '' and v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then" },
+  { arm: 'BAG-CAP', name: '[bag full] the proof forgets the hunt bag\'s lines that come home', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
+    find: "select b.item_id from public.hunt_bag b where b.session_id = p_session and b.qty_left > 0\n", replace: "select b.item_id from public.hunt_bag b where false\n" },
   /* TWO WRITES NOTHING READS (2027-03-30-dead-writes.sql): each stopped write goes red when it comes back, and the switch when it is deaf. */
   { arm: 'DEAD-WRITES', name: '[dead writes] the collection counter is stored with its switch off', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
     find: "          if not v_collect then continue; end if;\n", replace: "" },
@@ -6173,6 +6207,8 @@ const DB_MUTANTS = [
     find: "jsonb_build_object('xp', xp, 'frac', xp_frac)", replace: "jsonb_build_object('xp', xp)" },
   { arm: 'MEMBER-STATE', name: '[settle-cost] the lean state reads the hero\'s own gold, not the account purse', fn: 'public.hr_hunt_member_state(uuid,integer)',
     find: "'gold', coalesce((select w.gold from public.account_wallet w where w.user_id = p_user), 0),", replace: "'gold', 0," },
+  { arm: 'MEMBER-STATE', name: '[bag full] the lean state drops the bag\'s cap (the engine hunts a full bag on)', fn: 'public.hr_hunt_member_state(uuid,integer)',
+    find: "      'bank_cap', v_st.bank_cap,\n", replace: '' },
 ];
 
 /* SQL mutants: planted in a migration's TEXT; its own §4 must refuse each. The

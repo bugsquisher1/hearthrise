@@ -24,6 +24,7 @@
 //   W13 trading off while Havora's Works still raises the Weighhouse: the window tells the Works' story with its numbers (audit F19), else the plain closed line
 //   W14 the empty Browse page says what goes here: open and empty, how to list; being built, the Works' fund and the way there (UI audit 2026-11-18),
 //       and what it takes, plainly: the goal from all players together and the daily cap per player, the Works read's numbers (audit 2026-11-29 R-08)
+//   W15 a Market buy asks first at the server's asks; only the same plan pressed again buys; a moved price asks again (audit 2026-11-29b B-10)
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
 // named test to fail. No ?v= on imports here (tests/**).
@@ -194,7 +195,7 @@ async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
   /* W13 (audit 2026-11-15 F19): the Market read "isn't trading right now" (an outage) while Havora > Works said the Weighhouse was going up. Trading off with
      the Works' own read unfinished: one story, the server's numbers, where to give. Finished, unread or another project: the plain closed line. */
   const built = { project: 'weighhouse', total: 125000, goal: 1000000, finished: false };
-  const closedLine = 'Weighhouse closed, listings safe';
+  const closedLine = 'Trading paused for security review, listings safe';
   /* a one-line genre label (UI audit 2026-11-18): what the place is for and where it is built are the Browse page's empty state (W14) */
   ok('W13', W.blockWords({ closed: true, works: built }) === 'Being built: 125,000 / 1,000,000 gp',
     'trading off while the Works builds it reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })));
@@ -218,8 +219,19 @@ async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
     'with no daily cap read the Weighhouse says ' + JSON.stringify(uncapped && uncapped.body));
   const open = e({ forSale: [] });
   ok('W14', !!open && open.kind === 'open' && !open.fund && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
-  ok('W14', (e({ closed: true, works: { ...built, finished: true } }) || {}).kind === 'closed', 'a closed, standing Weighhouse is not the plain closed page');
+  const shut = e({ closed: true, works: { ...built, finished: true } }) || {};
+  ok('W14', shut.kind === 'closed', 'a closed, standing Weighhouse is not the plain closed page');
+  /* audit 2026-11-29b B-07: a built Weighhouse that is switched off says why, in one genre label */
+  ok('W14', /security review/i.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
   ok('W14', e({ forSale: ['coal'] }) === null && e({ forSale: null }) === null && e({ forSale: [], query: 'coal' }) === null, 'the empty page shows over a list, before the read or over a search');
+
+  /* W15 (audit 2026-11-29b B-10) BUY ASKS FIRST: the first press is a question at the server's asks; only the same plan pressed again buys */
+  const plan = { qty: 3, total: 34 };
+  ok('W15', B.buyStep({ buyAsk: null, gesture: null }, 'coal', plan) === 'ask', 'one press on Buy spends gold with no confirmation');
+  ok('W15', B.buyStep({ buyAsk: { item: 'coal', qty: 3, total: 34 }, gesture: null }, 'coal', plan) === 'go', 'a confirmed plan does not buy');
+  ok('W15', B.buyStep({ buyAsk: { item: 'coal', qty: 3, total: 30 }, gesture: null }, 'coal', plan) === 'ask'
+    && B.buyStep({ buyAsk: { item: 'iron', qty: 3, total: 34 }, gesture: null }, 'coal', plan) === 'ask', 'a plan whose price or item moved buys on the old confirmation');
+  ok('W15', B.buyStep({ buyAsk: null, gesture: { kind: 'buy', item: 'coal' } }, 'coal', plan) === 'go', 'a lost answer retry asks again');
 
   /* W10 the residue */
   ok('W10', R.RESIDUE_FIELDS.includes('marketView') && R.RESIDUE_FIELDS.includes('marketSeen'), 'the two fields are not on the allowlist');
@@ -247,6 +259,8 @@ const MUTANTS = [
   { test: 'W11', file: SELL, from: 'const book = jewelSuggestedAsk(id, ITEMS) ?? (ITEMS[id] && Number(ITEMS[id].v));', to: 'const book = ITEMS[id] && Number(ITEMS[id].v);', why: 'a Hallmarked ring suggests its 260 book' },
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },
   { test: 'W13', file: 'src/shell/windows/market/index.js', from: '  if (sc.closed && buildingWorks(sc.works)) return', to: '  if (false) return', why: 'the Market says an outage while the Works says it is being built' },
+  { test: 'W15', file: 'src/shell/windows/market/browse.js', from: "plan.qty > 0 ? 'go' : 'ask'", to: "'go'", why: 'a Market buy goes through on one press (audit B-10)' },
+  { test: 'W15', file: 'src/shell/windows/market/browse.js', from: 'a.total === plan.total && ', to: '', why: 'a moved price buys on the old confirmation' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "  return sc.forSale !== null && !sc.forSale.length ? {", to: '  return false ? {', why: 'an open market with nothing for sale shows an empty list' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: 'fund: { total: w.total, goal: w.goal } }', to: 'fund: null }', why: 'the Weighhouse being built hides how far the fund is' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "t('shop.market_unbuilt_body', { goal: whole(w.goal), per_day: whole(w.perDay) })", to: "t('shop.market_unbuilt_body_nocap', { goal: whole(w.goal) })", why: 'the Weighhouse being built never says the daily cap per player (audit R-08)' },

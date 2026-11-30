@@ -30,7 +30,7 @@ export function marketScratch(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false, works: null,
-      mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), timer: 0,
+      buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), timer: 0,
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' } };
     SCRATCH.set(cs, s);
   }

@@ -39,7 +39,7 @@ export function renderMarket(ctx) {
 /* What stands between this account and a trade, in the server's own terms ('' = nothing). */
 export function blockWords(sc) {
   if (sc.closed && buildingWorks(sc.works)) return t('shop.market_fund', { total: whole(sc.works.total), goal: whole(sc.works.goal) });
-  if (sc.closed) return 'Weighhouse closed, listings safe';
+  if (sc.closed) return 'Trading paused for security review, listings safe';
   if (sc.locked && sc.rules && sc.rules.minLevel) return lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) + ' Until then, have a look around.';
   return '';
 }

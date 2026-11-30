@@ -262,6 +262,9 @@ const END_CHECKS = Object.freeze({
      left (abilities.js firstUsable: `runesOut`, the spell's id); like goldOut, a flag of this span, never stored. */
   runes_out: (hs) => typeof hs.runesOut === 'string' && hs.runesOut.length > 0,
   gold_out: (hs) => hs.goldOut === true,
+  /* THE BAG'S LAST SPACE (src/data/hunt-sessions.js bag_full; member.js addItem): a drop took it or found none; like goldOut, a flag of
+     this span, never stored. */
+  bag_full: (hs) => hs.bagFull === true,
   /* A stop rule met (conditions.js checkStopRules); like goldOut, a flag of this span, never stored. */
   rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,
   stamina: (hs) => hs.staminaMs !== null && hs.staminaMs !== undefined && !(Number(hs.staminaMs) > 0),
@@ -434,6 +437,8 @@ export function newHuntSession(o) {
     basics: shopTable(s.basics),
     purse: Math.max(0, int(s.purse, 0)),
     goldOut: s.goldOut === true,
+    /* The bag has no space left for a new kind (member.js addItem, src/data/hunt-sessions.js bag_full): a flag of the span, never stored. */
+    bagFull: s.bagFull === true,
     /* The spell whose slot left the hunt when its ticked runes ran out (abilities.js firstUsable), or null: a flag of the span. */
     runesOut: typeof s.runesOut === 'string' && s.runesOut ? s.runesOut : null,
     /* THE GOLD FLOOR and the loot sell-to-cover may sell (row 3). */

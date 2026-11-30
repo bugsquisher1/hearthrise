@@ -55,7 +55,7 @@ export function renderInventory(ctx) {
     + '<button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button></div></div>';
 }
 
-/** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 2027-02-11-hunt-loot-past-bag-cap.sql. Pure. */
+/** What a bag at or past its spaces means (midgame panel 2026-11-01: "114 of 100 spaces" with no word): the server's rule, 1091-bag-full-ends-hunt.sql: a full bag ends the hunt, and a bag a hunt's walk home or a once-ever reward left over its cap only shrinks. Pure. */
 export function overBagWords(used, cap) {
   return used >= cap ? 'Bag full: sell or deposit to make room' : '';
 }

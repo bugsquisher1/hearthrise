@@ -234,6 +234,25 @@ export function memberSide(mi, ctx) {
     /* THE PURSE a store supply is paid from: the character's gold as the server
        projected it at the window start; kill coins join it as they drop. */
     purse: nat(mi.gold, 0) }));
+  /* THE BAG'S ROOM (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05: "122 of 100 spaces" and loot kept arriving; the redesign's rule,
+     docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). The bag is counted in kinds, as the database counts it
+     (hr_apply's stack fuse: player_inventory rows against player_state.bank_cap). `bagCap` is the server's own column through the
+     settle's read (hunt-settle.js memberInput); absent (the browser's prediction, a database before 1091-bag-full-ends-hunt.sql) the bag
+     has no cap here, as that database has none for a hunt. What comes home is the bag at the window's start (`mi.inventory`, the
+     same read), every kind this window's loot landed, and every hunt-bag supply line still holding units (hr_hunt_close sends those
+     home), so a full bag stays full after the walk home. An id the catalogue does not hold never lands (accrual.js memberDelta drops
+     it), so it takes no space. */
+  const bagCap = Number.isSafeInteger(mi.bagCap) && mi.bagCap >= 0 ? mi.bagCap : null;
+  const home = new Set();
+  if (bagCap !== null) {
+    for (const id of Object.keys(mi.inventory || {})) if (Math.floor(Number(mi.inventory[id]) || 0) > 0) home.add(id);
+  }
+  const lineHome = (id) => !!(hs.bag[id] && Math.floor(Number(hs.bag[id].left) || 0) > 0);
+  const roomLeft = () => {
+    let used = home.size;
+    for (const id of Object.keys(hs.bag)) if (!home.has(id) && lineHome(id)) used++;
+    return bagCap - used;
+  };
   const fx = {
     /* SKILL XP through the SHARED grant (perks, the carried remainder). A
        Inner Flame level raises the regen rate from the next swing. */
@@ -270,14 +289,22 @@ export function memberSide(mi, ctx) {
       hs.tally.xp.level = (hs.tally.xp.level || 0) + n;
       if (charLevelFromXp(state.levelXp) > lv0) applyVitals(state, equipment, items);
     },
+    /* One drop into the bag. Answers false when it does not land: a new kind with no space left is left on the ground, and the hunt
+       ends `bag_full` at the next boundary. The drop that takes the last space lands and ends it the same way (THE BAG'S ROOM above). */
     addItem(id, qty) {
       const n = Math.floor(Number(qty) || 0);
-      if (!id || n <= 0) return;
+      if (!id || n <= 0) return false;
+      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id)) {
+        if (!home.has(id) && !lineHome(id) && roomLeft() <= 0) { hs.bagFull = true; return false; }
+        home.add(id);
+        if (roomLeft() <= 0) hs.bagFull = true;
+      }
       itemDelta[id] = (itemDelta[id] || 0) + n;
       hs.tally.loot[id] = (hs.tally.loot[id] || 0) + n;
       /* Loot the session may sell to cover a store charge joins the pool as it drops. */
       if (hs.cover[id]) hs.cover[id].avail += n;
       collection.record(id, n);
+      return true;
     },
     /* The coins a kill drops are in the purse at once: a store use later in the
        same window may spend them (the database credits them in the same settle,

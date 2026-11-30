@@ -747,6 +747,10 @@ function memberInput(m, inst, perks) {
     huntSession: { ...huntSessionFromRead(m.session, inst.id), kicked: m.kicked === true },
     skills: e.skills, levelXp: e.levelXp, xpFrac: e.xpFrac, hp: e.hp, gold: e.gold,
     equipment: e.equipment, inventory: e.inventory, buffs: e.buffs,
+    /* THE BAG'S CAP (1091-bag-full-ends-hunt.sql: hr_hunt_member_state's `state.bank_cap`, hr_state_of's own column), in kinds: the engine
+       lands no new kind past it and ends the hunt bag_full (src/core/member.js THE BAG'S ROOM). A read without it (a database before that
+       file, whose hr_apply lets a hunt's loot past the cap) is no cap. Never a client value. */
+    bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,
     deathsLifetimeBefore: e.deathsLifetimeBefore,
     hearthfindReady: e.hearthfindReady, perks,
     /* THE ACCOUNT BESTIARY's relic multipliers, from this member's OWN hr_state_of

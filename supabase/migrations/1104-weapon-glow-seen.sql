@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1102-weapon-glow-seen.sql — OTHERS SEE A HERO'S WEAPON GLOW: THE TOWN LOOK AND THE PARTY'S SEATS CARRY THE TIER IT
+-- supabase/migrations/1104-weapon-glow-seen.sql — OTHERS SEE A HERO'S WEAPON GLOW: THE TOWN LOOK AND THE PARTY'S SEATS CARRY THE TIER IT
 --   SHOWS (lane/gl3-glow-client, systems-engineer, 2026-11-30; docs/design/redesign/12-targets.md section 9.5a, 11-build-audit.md GL-3).
 --
--- STATUS: supabase/migration-notes/1102-weapon-glow-seen.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1104-weapon-glow-seen.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1101-weapon-glow.sql (hero_weapon_glow_pick). Applied as ONE
 --   transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --   EDGE: none. CLIENT: none has to land first (a client that does not read `glow` draws no glow; GL-3's client reads it:
@@ -35,8 +35,8 @@ begin
   if to_regclass('public.hero_weapon_glow_pick') is null then
     raise exception 'PRECONDITION: apply 1101-weapon-glow.sql first (hero_weapon_glow_pick)'; end if;
   for v_r in select * from (values
-    ('public.hr_town_look(uuid,integer)', '4e2d78833019b7001758dd04a1fb60cb', '3ed32003fc09788faf19ceb62d5cc888'),
-    ('public.hr_social_party_view(uuid,integer)', 'e8ffd7ccec06a286c7e6c7f34ce481d4', 'ddb7ba78a65c1a168275ba75bd324816')) t(fn, pre, post) loop
+    ('public.hr_town_look(uuid,integer)', '4e2d78833019b7001758dd04a1fb60cb', 'ce100740da291236b939d65a133511a6'),
+    ('public.hr_social_party_view(uuid,integer)', 'e8ffd7ccec06a286c7e6c7f34ce481d4', '8d2a6b30bcfea8e6c94c667f30cc5bcf')) t(fn, pre, post) loop
     v_md5 := md5(regexp_replace(pg_get_functiondef(v_r.fn::regprocedure), '[[:space:]]+', ' ', 'g'));
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
       raise exception 'PIN: % is neither its pre-image (%) nor this file''s image (%): md5 % - another file moved it', v_r.fn, v_r.pre, v_r.post, v_md5;
@@ -59,7 +59,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
                         from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
            -- THE HERO'S OWN COLORS, across every outfit (player_outfits.base_colors), null when none were chosen
            'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
-           -- WEAPON-GLOW-SEEN (1102-weapon-glow-seen.sql): the glow tier the hero shows, null when none
+           -- WEAPON-GLOW-SEEN (1104-weapon-glow-seen.sql): the glow tier the hero shows, null when none
            'glow', (select g.tier from public.hero_weapon_glow_pick g where g.user_id = p_user and g.slot = p_slot))
 $fn$;
 revoke execute on function public.hr_town_look(uuid, integer) from public, anon, authenticated, service_role;
@@ -79,7 +79,7 @@ begin
   return (select hr_q.v from (
 
   -- SOCIAL-PASS: each seat by its own hero's name. HERO-COLORS: and its own four colors, null when none were chosen.
-  -- WEAPON-GLOW-SEEN (1102-weapon-glow-seen.sql): and the glow tier it shows, null when none.
+  -- WEAPON-GLOW-SEEN (1104-weapon-glow-seen.sql): and the glow tier it shows, null when none.
   select coalesce((select jsonb_agg(jsonb_build_object('seat', m.seat, 'user', m.user_id, 'slot', m.slot,
                                                        'name', left(public.hr_character_name(m.user_id, m.slot), 24),
                                                        'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po
@@ -106,32 +106,32 @@ begin
   -- (a) THE SURFACE
   foreach v_txt in array array['public.hr_town_look(uuid,integer)', 'public.hr_social_party_view(uuid,integer)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
-      if has_function_privilege(v_role, v_txt, 'execute') then raise exception '1102 §4(a): % can execute %', v_role, v_txt; end if;
+      if has_function_privilege(v_role, v_txt, 'execute') then raise exception '1104 §4(a): % can execute %', v_role, v_txt; end if;
     end loop;
   end loop;
-  if md5(regexp_replace(pg_get_functiondef('public.hr_town_look(uuid,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> '3ed32003fc09788faf19ceb62d5cc888'
-     or md5(regexp_replace(pg_get_functiondef('public.hr_social_party_view(uuid,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> 'ddb7ba78a65c1a168275ba75bd324816' then
-    raise exception '1102 §4(a): a body is not at this file''s image'; end if;
+  if md5(regexp_replace(pg_get_functiondef('public.hr_town_look(uuid,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> 'ce100740da291236b939d65a133511a6'
+     or md5(regexp_replace(pg_get_functiondef('public.hr_social_party_view(uuid,integer)'::regprocedure), '[[:space:]]+', ' ', 'g')) <> '8d2a6b30bcfea8e6c94c667f30cc5bcf' then
+    raise exception '1104 §4(a): a body is not at this file''s image'; end if;
   select c.tier into v_tier from public.hr_weapon_glows c order by c.ordinal limit 1;
-  if v_tier is null then raise exception '1102 §4: the catalogue holds no gold tier to probe with'; end if;
+  if v_tier is null then raise exception '1104 §4: the catalogue holds no gold tier to probe with'; end if;
 
   begin
     foreach v_txt in array array[c_a::text, c_b::text] loop
       perform set_config('request.jwt.claim.sub', v_txt, true);
       perform set_config('request.jwt.claims', jsonb_build_object('sub', v_txt, 'role', 'authenticated')::text, true);
       insert into auth.users (id) values (v_txt::uuid) on conflict (id) do nothing;
-      insert into public.hr_access_allowlist (user_id, note) values (v_txt::uuid, '1102 weapon-glow-seen probe') on conflict (user_id) do nothing;
+      insert into public.hr_access_allowlist (user_id, note) values (v_txt::uuid, '1104 weapon-glow-seen probe') on conflict (user_id) do nothing;
       v := public.hr_create_character(0);
-      if coalesce(v->>'ok', '') <> 'true' then raise exception '1102 §4: hr_create_character(0) refused: %', v; end if;
+      if coalesce(v->>'ok', '') <> 'true' then raise exception '1104 §4: hr_create_character(0) refused: %', v; end if;
     end loop;
 
     -- (b) THE LOOK
     if jsonb_typeof(public.hr_town_look(c_a, 0)->'glow') <> 'null' then
-      raise exception '1102 §4(b): a hero with no glow reads %', public.hr_town_look(c_a, 0)->'glow'; end if;
+      raise exception '1104 §4(b): a hero with no glow reads %', public.hr_town_look(c_a, 0)->'glow'; end if;
     insert into public.hero_weapon_glows (user_id, slot, tier, paid_in, price, level) values (c_a, 0, v_tier, 'gold', 1, 1);
     insert into public.hero_weapon_glow_pick (user_id, slot, tier) values (c_a, 0, v_tier);
     if public.hr_town_look(c_a, 0)->>'glow' is distinct from v_tier or jsonb_typeof(public.hr_town_look(c_b, 0)->'glow') <> 'null' then
-      raise exception '1102 §4(b): the shown tier reads % (the other hero %)', public.hr_town_look(c_a, 0)->'glow', public.hr_town_look(c_b, 0)->'glow'; end if;
+      raise exception '1104 §4(b): the shown tier reads % (the other hero %)', public.hr_town_look(c_a, 0)->'glow', public.hr_town_look(c_b, 0)->'glow'; end if;
 
     -- (c) THE SEATS
     insert into public.hunt_parties (hunt_id, leader_user, leader_slot, max_size) values ('glow_probe', c_a, 0, 2) returning id into v_party;
@@ -139,17 +139,17 @@ begin
     foreach v_txt in array array[c_a::text, c_b::text] loop
       v := public.hr_social_party_view(v_txt::uuid, 0);
       if jsonb_array_length(v) <> 2 or (v #>> '{0,glow}') is distinct from v_tier or jsonb_typeof(v #> '{1,glow}') <> 'null' then
-        raise exception '1102 §4(c): the seats read % from %', v, v_txt; end if;
+        raise exception '1104 §4(c): the seats read % from %', v, v_txt; end if;
     end loop;
     delete from public.hero_weapon_glow_pick where user_id = c_a and slot = 0;
     if jsonb_typeof(public.hr_town_look(c_a, 0)->'glow') <> 'null' or jsonb_typeof(public.hr_social_party_view(c_b, 0) #> '{0,glow}') <> 'null' then
-      raise exception '1102 §4(b): picked back to none still reads a glow'; end if;
-    raise exception using errcode = 'HRG99', message = '1102 §4: probe rolled back';
+      raise exception '1104 §4(b): picked back to none still reads a glow'; end if;
+    raise exception using errcode = 'HRG99', message = '1104 §4: probe rolled back';
   exception when sqlstate 'HRG99' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
   if exists (select 1 from auth.users where id in (c_a, c_b)) or exists (select 1 from public.player_state where user_id in (c_a, c_b))
      or exists (select 1 from public.hunt_parties where hunt_id = 'glow_probe') then
-    raise exception '1102 §4: LEAKED a probe row'; end if;
+    raise exception '1104 §4: LEAKED a probe row'; end if;
 end $chk$;

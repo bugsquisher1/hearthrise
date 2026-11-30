@@ -238,19 +238,20 @@ export function memberSide(mi, ctx) {
      docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). The bag is counted in kinds, as the database counts it
      (hr_apply's stack fuse: player_inventory rows against player_state.bank_cap). `bagCap` is the server's own column through the
      settle's read (hunt-settle.js memberInput); absent (the browser's prediction, a database before 1091-bag-full-ends-hunt.sql) the bag
-     has no cap here, as that database has none for a hunt. What comes home is the bag at the window's start (`mi.inventory`, the
-     same read), every kind this window's loot landed, and every hunt-bag supply line still holding units (hr_hunt_close sends those
-     home), so a full bag stays full after the walk home. An id the catalogue does not hold never lands (accrual.js memberDelta drops
-     it), so it takes no space. */
+     has no cap here, as that database has none for a hunt. A kind takes a space while the bag holds some of it, as the database will
+     hold it at that instant: the bag at the window's start (`mi.inventory`, the same read) plus this window's loot less what it sold to
+     cover a store charge (action-rules.js sellToCover: a stack sold out frees its space, however the windows are cut), or while a
+     hunt-bag supply line still holds units (hr_hunt_close sends those home, so a full bag stays full after the walk home). An id the
+     catalogue does not hold never lands (accrual.js memberDelta drops it), so it takes no space. */
   const bagCap = Number.isSafeInteger(mi.bagCap) && mi.bagCap >= 0 ? mi.bagCap : null;
-  const home = new Set();
-  if (bagCap !== null) {
-    for (const id of Object.keys(mi.inventory || {})) if (Math.floor(Number(mi.inventory[id]) || 0) > 0) home.add(id);
-  }
+  const inv0 = (bagCap !== null && mi.inventory) || {};
+  const kinds = new Set(Object.keys(inv0));
+  const qtyOf = (id) => Math.floor(Number(inv0[id]) || 0) + (itemDelta[id] || 0) - Math.floor(Number(hs.tally.covered && hs.tally.covered[id]) || 0);
   const lineHome = (id) => !!(hs.bag[id] && Math.floor(Number(hs.bag[id].left) || 0) > 0);
   const roomLeft = () => {
-    let used = home.size;
-    for (const id of Object.keys(hs.bag)) if (!home.has(id) && lineHome(id)) used++;
+    let used = 0;
+    for (const id of kinds) if (qtyOf(id) > 0) used++;
+    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;
     return bagCap - used;
   };
   const fx = {
@@ -289,15 +290,17 @@ export function memberSide(mi, ctx) {
       hs.tally.xp.level = (hs.tally.xp.level || 0) + n;
       if (charLevelFromXp(state.levelXp) > lv0) applyVitals(state, equipment, items);
     },
-    /* One drop into the bag. Answers false when it does not land: a new kind with no space left is left on the ground, and the hunt
-       ends `bag_full` at the next boundary. The drop that takes the last space lands and ends it the same way (THE BAG'S ROOM above). */
+    /* One drop into the bag. Answers false when it does not land. More of a kind the bag holds always lands. A new kind takes a free
+       space; the one that takes the last space lands and ends the hunt `bag_full` at the next boundary, and one that finds none is left
+       on the ground and ends it the same way (THE BAG'S ROOM above). */
     addItem(id, qty) {
       const n = Math.floor(Number(qty) || 0);
       if (!id || n <= 0) return false;
-      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id)) {
-        if (!home.has(id) && !lineHome(id) && roomLeft() <= 0) { hs.bagFull = true; return false; }
-        home.add(id);
-        if (roomLeft() <= 0) hs.bagFull = true;
+      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {
+        const room = roomLeft();
+        if (room <= 0) { hs.bagFull = true; return false; }
+        if (room === 1) hs.bagFull = true;
+        kinds.add(id);
       }
       itemDelta[id] = (itemDelta[id] || 0) + n;
       hs.tally.loot[id] = (hs.tally.loot[id] || 0) + n;

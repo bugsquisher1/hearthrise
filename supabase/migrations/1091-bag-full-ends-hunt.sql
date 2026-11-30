@@ -17,7 +17,7 @@
 -- ── THE RULE (the redesign's: docs/design/redesign/10-premium.md section 4, "hunt bag room (a full bag can end a hunt)") ──────────
 -- A hunt's loot never takes a hero's bag past its cap (player_state.bank_cap, counted in kinds as hr_apply counts them). A drop of a kind
 -- the bag holds always lands. A new kind lands while the bag has a free space, counting the hunt bag's supply lines that come home with it
--- (hr_hunt_close). The drop that takes the last space, or finds none (it is left on the ground), ends that hero's hunt `bag_full` at its
+-- (hr_hunt_close). The new kind that takes the last space, or finds none (it is left on the ground), ends that hero's hunt `bag_full` at its
 -- next boundary: one engine, both doors, the same instant however the windows are cut (src/core/member.js THE BAG'S ROOM, action-rules.js,
 -- combat-sim.js). An automatic end: the hero goes home whole and resumes its last activity. In a party only that hero ends (Leave together
 -- sends the ticked others). The Hearthfind trophy stays outside the fuse, as hr_apply has always written it.
@@ -31,8 +31,9 @@
 --   hr_state_of's own column by its own expression, so the engine reads the cap from the settle's one read (hunt-settle.js memberInput).
 -- hr_hunt_settle_session(p_user, p_slot, p_session, p_delta) -> jsonb   ONE SPLICE (marker BAG-FULL-ENDS-HUNT) in its end proof: a
 --   `bag_full` end is proven when the bag the window leaves stands at its cap or over, counted as the engine counts it: the bag's kinds
---   after this window's loot (hr_hunt_apply_member wrote it before this call), every hunt-bag line holding units before this window's
---   uses, and every kind this window sold to cover a store charge (sold after it dropped). A session whose Inner Flame is lit
+--   after this window's loot and its sale to cover a store charge (hr_hunt_apply_member wrote both before this call), every hunt-bag
+--   line holding units before this window's uses, and every kind the hunt sold to cover (hunt_session_tally.covered: a stack sold out
+--   after the drop that filled the bag freed a space the engine had counted). A session whose Inner Flame is lit
 --   (hunt_flame, DARK) burns Remains off the delta the engine counted, so there the end is provable only as "the fire was lit". Like
 --   `rule` and `outgrown`, the end can only stop value, never mint it.
 -- REFUSAL CODES: none new (bank_full and end_not_proven exist).
@@ -80,7 +81,7 @@ begin
   for v_r in select * from (values
     ('public.hr_apply(uuid,integer,bigint,uuid,jsonb)', '15912166fac631181fa84c2de79e98a5', '37d397fd9292ab2d7a6d6278818f9724'),
     ('public.hr_hunt_member_state(uuid,integer)', '8013ea3daeb4af94ce651786fbcdb663', 'aae2ad8f32f34abbdf8c66e0e25842de'),
-    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'a2991dfe16b083693b702f7a910ede1e', '582d65eff34137c454e25ea64a8ec477')) t(fn, pre, post) loop
+    ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', 'a2991dfe16b083693b702f7a910ede1e', '9196f6d9ad778dbeac9dacd58da838b5')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -190,9 +191,10 @@ begin
   if strpos(v_def, 'BAG-FULL-ENDS-HUNT') = 0 then
     v_old := $a$      -- RULE (lane action-engine): one of the hero's own stop rules held (src/core/hunt/conditions.js);$a$;
     v_new := $a$      -- BAG-FULL-ENDS-HUNT (1091-bag-full-ends-hunt.sql; audit pass 2 B-05): a drop took the bag's last space or found none
-      -- (src/core/member.js THE BAG'S ROOM). Counted as the engine counts it: the bag's kinds after this window's loot (hr_hunt_apply_member
-      -- wrote it before this call), every hunt-bag line holding units before this window's uses (they come home with it), and every kind
-      -- this window sold to cover a store charge (sold after it dropped). A lit Inner Flame (hunt_flame) burns Remains off the delta the
+      -- (src/core/member.js THE BAG'S ROOM). Counted as the engine counts it: the bag's kinds after this window's loot and its sale to
+      -- cover a store charge (hr_hunt_apply_member wrote both before this call), every hunt-bag line holding units before this window's
+      -- uses (they come home with it), and every kind this hunt sold to cover (hunt_session_tally.covered: a stack sold out after the
+      -- drop that filled the bag freed a space the engine had counted). A lit Inner Flame (hunt_flame) burns Remains off the delta the
       -- engine counted, so there it is provable only as "the fire was lit". It can only stop value, never mint it.
       when 'bag_full' then exists (select 1 from public.hunt_flame f where f.session_id = p_session)
                            or (select count(*) from (
@@ -200,8 +202,9 @@ begin
                                  union
                                  select b.item_id from public.hunt_bag b where b.session_id = p_session and b.qty_left > 0
                                  union
-                                 select c.key from jsonb_each(case when jsonb_typeof(p_delta->'cover') = 'object' then p_delta->'cover'
-                                                                   else '{}'::jsonb end) c) k)
+                                 select c.key from public.hunt_session_tally t
+                                  cross join lateral jsonb_each(case when jsonb_typeof(t.covered) = 'object' then t.covered else '{}'::jsonb end) c
+                                  where t.session_id = p_session) k)
                               >= (select ps.bank_cap from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot)
 $a$ || v_old;
     v_n := (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old);
@@ -363,7 +366,7 @@ begin
     raise exception 'VERIFY(e): a body carries the BAG-FULL-ENDS-HUNT splice other than once, or hr_apply still lets a hunt past the cap'; end if;
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure) is distinct from '37d397fd9292ab2d7a6d6278818f9724'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_member_state(uuid,integer)'::regprocedure) is distinct from 'aae2ad8f32f34abbdf8c66e0e25842de'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure) is distinct from '582d65eff34137c454e25ea64a8ec477' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)'::regprocedure) is distinct from '9196f6d9ad778dbeac9dacd58da838b5' then
     raise exception 'VERIFY(e): the bodies landed as % / % / %, not §0''s post pins',
       (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure),
       (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_member_state(uuid,integer)'::regprocedure),

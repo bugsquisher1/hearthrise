@@ -35,7 +35,8 @@ export function keptWords(kept) {
     + Array.from(byWhy, ([said, names]) => listWords(names) + ': ' + said + '.').join(' ');
 }
 
-const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine']);
+/* the market's engine verbs and the Trade tab's two writes (src/session/offer-intents.js names them on a refusal) */
+const MARKET_VERBS = new Set(['market_list', 'market_buy', 'market_cancel', 'market_browse', 'market_item', 'market_mine', 'offer_send', 'offer_decline']);
 
 /** Who the Weighhouse trades with, in the server's numbers: a refusal's, or the rules row's in the window. */
 export const lockedWords = (minLevel, minSkill) => 'Requires Level ' + whole(minLevel) + ' or a bench skill at ' + whole(minSkill);

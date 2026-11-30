@@ -276,7 +276,10 @@ const INJECTION_FINAL_BODIES = Object.freeze({
   /* 2027-01-12 (lane c-market-account) re-derives every market verb on the ACCOUNT with new
      signatures, and its §9 executes each, so every market plant targets the body the chain ends with. */
   'market-buy-final': 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)',
-  'market-list-final': 'public.hr_market_list(uuid,integer,bigint,uuid,text,text,bigint,bigint)',
+  /* 1091-market-reserved.sql moved hr_market_list's body WHOLE into the owner-only hr_market_place (the one body a list and a
+     reserved offer share; hr_market_list is the identity seam over it), so a list plant goes in the body the chain ends with THERE:
+     a defect in it reaches the engine's list and the client's offer both. */
+  'market-list-final': 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)',
   'market-cancel-final': 'public.hr_market_cancel(uuid,integer,uuid,uuid)',
   'market-expire-final': 'public.hr_market_expire(integer,uuid)',
   'bank-move-final': 'public.hr_bank_move(integer,text,bigint,text,uuid)',

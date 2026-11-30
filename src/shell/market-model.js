@@ -7,7 +7,7 @@
 // is shown BEFORE a press (fee, cut, the buy plan). The server redoes all of it under
 // its locks: nothing here is spendable, and a listing's price is the locked row's.
 //
-//   rulesOf(raw) · summaryOf(raw) · asksOf(raw) · listingOf(raw) · historyRowOf(raw)
+//   rulesOf(raw) · summaryOf(raw) · asksOf(raw) · listingOf(raw) · historyRowOf(raw) · offersOf(raw)
 //   feeOf / netEachOf / netLotOf / evenAskOf   the listing fee, what a sale pays, the ask that matches the shop
 //   planBuy(asks, want)   cheapest first across other accounts' listings, never own ones
 //   mostAffordable(asks, gold)   how many the purse covers, cheapest first
@@ -31,7 +31,7 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /** n gold, as the design words it. */
 export const goldWords = (n) => whole(n) + ' gold';
 
-export const MARKET_TABS = Object.freeze([['browse', 'Browse'], ['sell', 'Sell'], ['mine', 'My listings'], ['history', 'History']]);
+export const MARKET_TABS = Object.freeze([['browse', 'Browse'], ['sell', 'Sell'], ['offers', t('shop.offer_tab')], ['mine', 'My listings'], ['history', 'History']]);
 export const MARKET_SORTS = Object.freeze([['price', 'Lowest price'], ['most', 'Most for sale'], ['recent', 'Recently sold'], ['name', 'Name']]);
 /* The quantities one press picks on an item page; `afford` and `all` read the server's asks. */
 export const BUY_CHIPS = Object.freeze([[1, '1'], [10, '10'], [100, '100'], ['afford', t('controls.max_affordable')], ['all', 'All']]);
@@ -63,7 +63,9 @@ export function asksOf(raw) {
 export function listingOf(raw) {
   if (!isObj(raw) || typeof raw.id !== 'string' || typeof raw.item_id !== 'string') return null;
   return { id: raw.id, item: raw.item_id, qty: count(raw.qty), listed: count(raw.qty_listed), each: count(raw.ask_each), fee: count(raw.fee),
-    source: raw.source === 'storage' ? 'storage' : 'bag', hero: int(raw.listed_by), expiresAt: whenMs(raw.expires_at), received: count(raw.received) };
+    source: raw.source === 'storage' ? 'storage' : 'bag', hero: int(raw.listed_by), expiresAt: whenMs(raw.expires_at), received: count(raw.received),
+    /* an offer reserved for one player (1091-market-reserved.sql): the server's name for them, else null */
+    for: typeof raw.for === 'string' && raw.for ? raw.for : null };
 }
 
 /** One row of the account's 30-day market history (hr_market_mine). */
@@ -72,6 +74,21 @@ export function historyRowOf(raw) {
   return { what: raw.what, item: raw.item_id, qty: Math.abs(int(raw.qty) || 0), gold: int(raw.gold) || 0, each: int(raw.each),
     fee: int(raw.fee), cut: int(raw.cut), deliver: typeof raw.deliver === 'string' ? raw.deliver : null,
     reason: typeof raw.reason === 'string' ? raw.reason : null, at: whenMs(raw.at), hero: int(raw.hero) };
+}
+
+/* One offer row of hr_offer_view (1091-market-reserved.sql): `who` names the server's field for the other player. */
+function offerRowOf(raw, who) {
+  if (!isObj(raw) || typeof raw.id !== 'string' || typeof raw.item_id !== 'string' || !count(raw.qty) || !count(raw.each)) return null;
+  return { id: raw.id, item: raw.item_id, qty: raw.qty, each: raw.each, who: typeof raw[who] === 'string' ? raw[who] : '',
+    expiresAt: whenMs(raw.expires_at) };
+}
+/** The Trade tab's two lists, as the server sent them: offers made to this account (`from` a player) and the ones it made
+ *  (`to` a player), newest first, and how many are made to it in all. Null when the answer is no view. Pure. */
+export function offersOf(raw) {
+  if (!isObj(raw)) return null;
+  const rows = (list, who) => (Array.isArray(list) ? list : []).map((r) => offerRowOf(r, who)).filter(Boolean);
+  const forYou = rows(raw.for_you, 'from');
+  return { forYou, forYouTotal: Math.max(count(raw.for_you_total), forYou.length), yours: rows(raw.yours, 'to'), locked: raw.locked === true };
 }
 
 /** The listing fee for `qty` at `ask`: the server's percent of the whole ask, rounded up, never under its minimum. */
@@ -194,7 +211,7 @@ export function ageWords(at, now) {
 }
 
 /* "7 days left" (a listing made a moment ago, as the sheet promised it), "3 h left", "under an hour left". */
-function leftWords(at, now) {
+export function leftWords(at, now) {
   if (!Number.isFinite(at)) return '';
   const d = at - now;
   if (d <= 0) return 'returning to storage';
@@ -224,8 +241,9 @@ export function sellRowWords(s, bid, qty) {
 
 /** My listings' line: "2 of 3 left, 240 each, 6 days left, received 230". */
 export function listingWords(l, now) {
-  return whole(l.qty) + ' of ' + whole(l.listed) + ' left, ' + whole(l.each) + ' each, ' + leftWords(l.expiresAt, now)
+  const rest = whole(l.qty) + ' of ' + whole(l.listed) + ' left, ' + whole(l.each) + ' each, ' + leftWords(l.expiresAt, now)
     + (l.received ? ', received ' + whole(l.received) : '');
+  return l.for ? t('shop.offer_listing', { name: l.for, rest }) : rest;
 }
 
 /** History's line for one row, in the design's words. */
@@ -239,6 +257,7 @@ export function historyWords(h, now) {
     listed: 'Listed ' + n + ' at ' + whole(h.each || 0) + ' each, fee ' + goldWords(Math.abs(h.gold)),
     cancelled: 'Canceled, ' + n + ' returned to storage',
     returned: n + ' unsold, returned to storage',
+    declined: t('shop.offer_history_declined', { what: n }),
   };
   return { line: lines[h.what] || n, when };
 }

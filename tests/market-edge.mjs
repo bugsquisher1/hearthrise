@@ -589,15 +589,22 @@ async function run(mutation) {
 
   // ══ E10 · A SECOND APPLY IS BYTE-IDENTICAL ═════════════════════════════
   await leg(async () => {
-    const bodies = () => q(`select p.oid::regprocedure::text f, md5(p.prosrc) h, coalesce(p.proacl::text, '') acl from pg_proc p
+    /* AT THIS FILE'S OWN CHAIN POSITION (1091-market-reserved.sql, 2026-11-29; tests/market-v2.mjs M0 made the same move).
+       "Is this file idempotent" is asked where the file is the chain end: re-applied over a LATER file that restates one of
+       its bodies (1091 restates the summary, the item page and the sale trigger), its own §0 pin rightly refuses the later
+       image. A mutated replay already stops here (LAST_PATCHED); the plain one boots a second database up to this file. */
+    const own = sqlPairs.length ? db : (await bootReplay({ upTo: MIG })).db;
+    const oq = async (sql, p) => (await own.query(sql, p)).rows;
+    const bodies = () => oq(`select p.oid::regprocedure::text f, md5(p.prosrc) h, coalesce(p.proacl::text, '') acl from pg_proc p
                              where p.pronamespace = 'public'::regnamespace and p.proname like 'hr\\_market%' order by 1`);
-    const before = JSON.stringify([await inventory(db), await bodies()]);
+    const before = JSON.stringify([await inventory(own), await bodies()]);
     let sql = (await readFile(join(ROOT, MIG_PATH), 'utf8')).replace(/\r\n/g, '\n');
     for (const [a, b] of sqlPairs) sql = sql.replace(a, () => b);
     let err = null;
-    try { await db.exec(`begin;\n${sql}\ncommit;`); } catch (e) { err = e; await db.exec('rollback').catch(() => {}); }
+    try { await own.exec(`begin;\n${sql}\ncommit;`); } catch (e) { err = e; await own.exec('rollback').catch(() => {}); }
     ok(!err, `E10: a second apply raised: ${err && String(err.message).split('\n')[0]}`);
-    ok(JSON.stringify([await inventory(db), await bodies()]) === before, 'E10: a second apply changed the schema, a body or an ACL');
+    ok(JSON.stringify([await inventory(own), await bodies()]) === before, 'E10: a second apply changed the schema, a body or an ACL');
+    if (own !== db) await own.close?.();
   });
   await db.close?.();
 }

@@ -20,6 +20,7 @@
 //             re-reads the hero once, and moves no gold
 //   HK-OFF    Buy is off while a press is out, while the purse is short, and on the server's daily cap; every work built says so
 //   HK-WORDS  every refusal the House can meet has its own words under the verb (no fallback)
+//   HK-CARD   the works rule's one offer on the coach card: "Save for the next work" at the server's next price, or no card
 //   HK-SINK   no gold-sinks.js row is also a hall work or a glow (one look, one price; the check left gold-sinks.js so the works leave
 //             the boot path)
 // Exit: 0 green · 1 a red arm · 2 a harness problem.
@@ -169,6 +170,18 @@ const ARMS = {
     const w = REFUSAL_VERB_WORDS.hall_work_buy || {};
     return ['hall_incomplete', 'works_complete', 'work_daily_cap', 'work_out_of_order', 'bad_work', 'quote_changed', 'insufficient_gold']
       .filter((c) => typeof w[c] !== 'string' || !w[c].trim()).map((c) => 'HK-WORDS no words for ' + c);
+  },
+
+  /* the works rule's one offer, on the block rule's card (12-targets 9.5): the server's offer of kind `works` reads "Save for the next work"
+     with the next work's price from the server's quote; with no offer in the envelope, no card */
+  'HK-CARD': async () => {
+    const { offerCardHtml } = await mod('src/shell/time-offer-card.js');
+    const cs = (offer) => ({ read: (k) => (k === 'time_blocks' ? { offer } : k === 'hall_works' ? { open: true, next: { work: 2, price: 646550 } } : null) });
+    const html = offerCardHtml(cs({ kind: 'works', choices: [1], threshold: 10 }));
+    const p = [];
+    if (!/Save for the next work/.test(html) || !/646,550/.test(html) || !/data-n="1"/.test(html) || !/data-n="0"/.test(html)) p.push('HK-CARD the works offer reads ' + html.replace(/<[^>]+>/g, ' ').slice(0, 200));
+    if (offerCardHtml(cs(null))) p.push('HK-CARD a card shows with no offer in the envelope');
+    return p;
   },
 
   'HK-SINK': async () => {

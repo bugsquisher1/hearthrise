@@ -174,6 +174,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.ammo-floor': [['+shop.price', 'a store shot or cast costs at least this x its crafted partner\'s book (store-kit.js storePrice\'s charge floor)']],
   /* MONSTER ROLES (src/data/monster-roles.js, lane/w2-roles-rows): who takes the blows, not how many */
   'roles.table': [['~tier.dmg', 'a role moves which hero a monster\'s blow lands on (reach) and adds a share of it on heroes beside the target (splash): the damage a seat takes, so the held step']],
+  'roles.close-alone': [['~tier.dmg', 'a hero of a listed role alone on its side is never pinned (monster-roles.js closeHolds, roles.js rangedPos): it walks clear of a brute, so the blows that seat takes, so the held step; in a party nothing moves']],
   /* MONSTERS FROM THE FORMULA (src/core/hunt/monster-formula.js, lane/monster-formula): on a formula ground only */
   'mf.role-dials': ['+mon.hp', '+mon.atk'],
   'mf.mend': [['+mon.fightHp', 'a Warder\'s mend puts health back on its packmates while the pull lasts']],

@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:f
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { judge, judgePlanted, report, exitOf } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STATE = 'src/shell/windows/market/state.js';
@@ -105,21 +106,22 @@ const MUTANTS = [
 ];
 
 if (process.argv.includes('--mutate')) {
-  let bad = 0;
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  const control = await judge(() => runTests(ROOT));
+  if (control.kind !== 'escaped') { console.log('✗ clean control is red: ' + (control.why || control.line)); process.exit(2); }
   for (const [name, from, to] of MUTANTS) {
     const tmp = mkdtempSync(join(tmpdir(), 'rw-'));
     try {
       cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
       const f = join(tmp, STATE), src = readFileSync(f, 'utf8');
-      if (!src.includes(from)) { console.log('✗ mutant anchor gone: ' + name); bad++; continue; }
-      writeFileSync(f, src.replace(from, to));
-      const fails = await runTests(tmp);
-      if (fails.length) console.log('✓ caught: ' + name + ' (' + fails[0] + ')');
-      else { console.log('✗ SURVIVED: ' + name); bad++; }
+      if (!src.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS, mutant anchor gone'); counts.harness++; continue; }
+      const planted = src.replace(from, to);
+      writeFileSync(f, planted);
+      console.log(report(name, await judgePlanted({ [STATE]: planted }, () => runTests(tmp)), counts));
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
-  console.log(bad ? bad + ' mutant(s) not caught' : MUTANTS.length + '/' + MUTANTS.length + ' caught');
-  process.exit(bad ? 1 : 0);
+  console.log(counts.caught + '/' + MUTANTS.length + ' caught by a named rule');
+  process.exit(exitOf(counts));
 }
 
 const fails = await runTests(ROOT);

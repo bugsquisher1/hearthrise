@@ -778,6 +778,11 @@
         "bytes": 3772343,
         "on": "2026-11-29",
         "why": "a29-grounds: Flooded Wing route adds the Bone Room pocket, Dunn drop rates"
+      },
+      {
+        "bytes": 3776808,
+        "on": "2026-11-30",
+        "why": "lane/b-bag-cap (audit B-05): a full bag ends the hunt. hr-accrue carries the engine's bag rule (src/core/member.js THE BAG'S ROOM, action-rules.js and hunt-sessions.js bag_full) and the settle's read of the cap (hunt-settle.js memberInput)"
       }
     ]
   }

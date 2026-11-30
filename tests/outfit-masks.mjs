@@ -20,6 +20,9 @@
 //                  BASE_REGIONS order: head, body, legs, feet) with alpha 255; every other pixel has alpha 0
 //   OM-4 repeat    two runs of the script write byte-identical files, and the committed sources are a fresh run
 //                  (pixels and sidecars)
+//   OM-6 armed     every outfit is armed (its <sprite>_weapon, the weapon the hero holds painted WEAPON_KEY, in the weapon set of its
+//                  hero set: atlas-hunt-weapons) or unarmed with a reason (weapon-masks.mjs NO_WEAPON), never both; the weapon sheets
+//                  follow OM-2 (aligned), OM-3 (the one key colour) and OM-4 (a fresh run), and keep a weapon in some frame
 //   OM-5 on need   every hero set (src/data/world/atlas-sets.js HERO_SETS) has its MASK_SETS row, every row masks a hero
 //                  set, and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
 //                  the game's first load does not grow
@@ -35,15 +38,16 @@ import { spawnSync } from 'node:child_process';
 import { decodePNG, encodePNG, pixelHash, cloneImage } from '../tools/world-art/png.mjs';
 import { spriteFromAtlas } from '../tools/world-art/build.mjs';
 import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
-import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
+import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
+import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
 import { atlasPaths } from '../src/data/world/art-budget.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
-import { MASK_COLOURS } from '../src/data/outfits.js';
+import { MASK_COLOURS, WEAPON_KEY } from '../src/data/outfits.js';
 import { isMain } from './_is-main.mjs';
 
 const SCRIPT = join(ROOT, 'tools/world-art/outfit-masks.mjs');
 /* every mask set's source directory; a file's name below is "<mask set>/<file>" */
-const SRCS = Object.keys(MASK_SETS).map((set) => [set, 'art/world/' + set]);
+const SRCS = Object.keys(KEY_SETS).map((set) => [set, 'art/world/' + set]);
 
 /* ── what the rules read ───────────────────────────────────────────────────────────────────────────── */
 function atlasOf(set) {
@@ -71,8 +75,11 @@ export function readTree() {
     outfits: { ...OUTFITS }, masked: Object.keys(OUTFIT_MASKS), held: { ...HELD },
     /* one pair a mask set: the mask atlas and the hero atlas it masks (hunt-masks first: the selftest plants there) */
     pairs: Object.keys(MASK_SETS).map((set) => ({ set, base: MASK_SETS[set], maskAtlas: atlasOf(set), baseAtlas: atlasOf(MASK_SETS[set]) })),
+    /* the weapon keys: armed outfits (src/data/world/atlas-sets.js WEAPON_SETS holds their sheets), and the reason each unarmed one has none */
+    armed: Object.keys(WEAPON_MASKS), unarmed: { ...NO_WEAPON },
+    wpairs: Object.keys(WEAPON_SETS).map((set) => ({ set, base: WEAPON_SETS[set], maskAtlas: atlasOf(set), baseAtlas: atlasOf(WEAPON_SETS[set]) })),
     runs: [run(), run()], committed: committed(),
-    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, heroes: [...HERO_SETS] },
+    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, weapons: { ...WEAPON_SETS }, heroes: [...HERO_SETS] },
   };
 }
 
@@ -96,12 +103,42 @@ function cover(t) {
   return out;
 }
 
+/* OM-6: every outfit is armed (a WEAPON_MASKS row and its <sprite>_weapon in the weapon set of its hero set) or unarmed with a reason, never both, and no weapon atlas carries anything else */
+function armed(t) {
+  const out = [];
+  const want = new Map(t.wpairs.map((p) => [p.set, new Set()]));
+  for (const o of Object.keys(t.outfits)) {
+    const a = t.armed.includes(o), u = Object.prototype.hasOwnProperty.call(t.unarmed, o);
+    if (a && u) out.push(`OM-6 ${o} is both armed and unarmed`);
+    if (!a && !u) out.push(`OM-6 ${o} is neither armed nor unarmed (tools/world-art/weapon-masks.mjs)`);
+    if (u && !(typeof t.unarmed[o] === 'string' && t.unarmed[o].length > 20)) out.push(`OM-6 ${o} is unarmed with no reason`);
+    const id = t.outfits[o] + '_weapon', pair = t.wpairs.find((p) => p.baseAtlas.manifest.sprites[t.outfits[o]]) || null;
+    if (a && !pair) { out.push(`OM-6 ${o} is armed but its sprite is in no hero set with a weapon set`); continue; }
+    if (a && !pair.maskAtlas.manifest.sprites[id]) out.push(`OM-6 ${o} is armed but atlas-${pair.set} has no ${id}`);
+    if (a && pair) want.get(pair.set).add(id);
+    for (const p of t.wpairs) if (u && p.maskAtlas.manifest.sprites[id]) out.push(`OM-6 ${o} is unarmed but atlas-${p.set} still ships ${id}`);
+  }
+  for (const p of t.wpairs) {
+    for (const id of Object.keys(p.maskAtlas.manifest.sprites)) if (!want.get(p.set).has(id)) out.push(`OM-6 atlas-${p.set} carries ${id}, which keys no armed outfit of ${p.base}`);
+    for (const id of want.get(p.set)) {
+      if (!p.maskAtlas.manifest.sprites[id]) continue;
+      let lit = 0;
+      for (const f of spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames) for (let i = 3; i < f.img.data.length; i += 4) if (f.img.data[i]) { lit++; break; }
+      if (!lit) out.push(`OM-6 ${id} keys no weapon in any frame`);
+    }
+  }
+  return out;
+}
+
+const allPairs = (t) => t.pairs.concat(t.wpairs);
+const keyKind = (id) => (/_weapon$/.test(id) ? 'weapon' : 'mask');
+
 function align(t) {
   const out = [];
   const shape = (s) => JSON.stringify([s.frame, s.anchor, Object.entries(s.anims).map(([n, a]) => [n, Object.entries(a.dirs).map(([d, l]) => [d, l.length])])]);
-  for (const pair of t.pairs) for (const id of Object.keys(pair.maskAtlas.manifest.sprites)) {
+  for (const pair of allPairs(t)) for (const id of Object.keys(pair.maskAtlas.manifest.sprites)) {
     const mm = pair.maskAtlas.manifest, bm = pair.baseAtlas.manifest;
-    const sprite = id.replace(/_mask$/, '');
+    const sprite = id.replace(/_(mask|weapon)$/, '');
     if (!bm.sprites[sprite]) { out.push(`OM-2 ${id}: set ${pair.base} has no sprite ${sprite}`); continue; }
     if (shape(mm.sprites[id]) !== shape(bm.sprites[sprite])) { out.push(`OM-2 ${id} is not laid out like ${sprite} (frame, anchor, clips or frames per facing)`); continue; }
     const masks = spriteFromAtlas(mm, pair.maskAtlas.image, id).frames, frames = spriteFromAtlas(bm, pair.baseAtlas.image, sprite).frames;
@@ -116,8 +153,10 @@ function align(t) {
 }
 
 function keys(t) {
-  const out = [], keyset = new Set(MASK_COLOURS.slice(0, 4).map(([r, g, b]) => (r << 16) | (g << 8) | b));
-  for (const pair of t.pairs) for (const id of Object.keys(pair.maskAtlas.manifest.sprites)) {
+  const out = [], rgb = ([r, g, b]) => (r << 16) | (g << 8) | b;
+  const keysets = { mask: new Set(MASK_COLOURS.slice(0, 4).map(rgb)), weapon: new Set([rgb(WEAPON_KEY)]) };
+  for (const pair of allPairs(t)) for (const id of Object.keys(pair.maskAtlas.manifest.sprites)) {
+    const keyset = keysets[keyKind(id)];
     let bad = 0, partial = 0, first = null;
     for (const f of spriteFromAtlas(pair.maskAtlas.manifest, pair.maskAtlas.image, id).frames) {
       const d = f.img.data;
@@ -126,7 +165,7 @@ function keys(t) {
         if (d[i + 3] && !keyset.has((d[i] << 16) | (d[i + 1] << 8) | d[i + 2])) { bad++; if (!first) first = `${f.anim}/${f.dir}/${f.i} rgb ${d[i]},${d[i + 1]},${d[i + 2]}`; }
       }
     }
-    if (bad) out.push(`OM-3 ${id}: ${bad} pixels are not one of the four region keys (first ${first})`);
+    if (bad) out.push(`OM-3 ${id}: ${bad} pixels are not ${keyKind(id) === 'weapon' ? 'the weapon key' : 'one of the four region keys'} (first ${first})`);
     if (partial) out.push(`OM-3 ${id}: ${partial} partially transparent pixels`);
   }
   return out;
@@ -153,10 +192,14 @@ function onNeed(t) {
     if (!t.sets.heroes.includes(base)) out.push(`OM-5 MASK_SETS row ${mask} masks ${base}, no hero set`);
     for (const [list, sets] of [['ATLAS_SETS', t.sets.atlas], ['LOADED_SETS', t.sets.loaded], ['GRID_SETS', t.sets.grid]]) if (sets.includes(mask)) out.push(`OM-5 ${mask} is in ${list}: it would load on the first open, not on need`);
   }
+  for (const [set, base] of Object.entries(t.sets.weapons)) {
+    if (!t.sets.heroes.includes(base)) out.push(`OM-5 WEAPON_SETS row ${set} keys ${base}, no hero set`);
+    for (const [list, sets] of [['ATLAS_SETS', t.sets.atlas], ['LOADED_SETS', t.sets.loaded], ['GRID_SETS', t.sets.grid]]) if (sets.includes(set)) out.push(`OM-5 ${set} is in ${list}: it would load on the first open, not on need`);
+  }
   return out;
 }
 
-export const RULES = [cover, align, keys, repeat, onNeed];
+export const RULES = [cover, armed, align, keys, repeat, onNeed];
 export const findings = (t) => RULES.flatMap((r) => r(t));
 
 /* ── --selftest ────────────────────────────────────────────────────────────────────────────────────── */
@@ -166,6 +209,14 @@ const withPair = (t, at, pair) => ({ ...t, pairs: t.pairs.map((p, i) => (i === a
 const withMaskImage = (t, fn, at = 0) => { const p = pairAt(t, at); const image = cloneImage(p.maskAtlas.image); fn(image, p.maskAtlas.manifest); return withPair(t, at, { ...p, maskAtlas: { ...p.maskAtlas, image } }); };
 const withMaskManifest = (t, fn, at = 0) => { const p = pairAt(t, at); const m = JSON.parse(JSON.stringify(p.maskAtlas.manifest)); fn(m); return withPair(t, at, { ...p, maskAtlas: { ...p.maskAtlas, manifest: m } }); };
 const firstLitFrame = (t, at = 0) => { const p = pairAt(t, at); const id = Object.keys(p.maskAtlas.manifest.sprites)[0]; const f = spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames[0]; return { id, f, rect: p.maskAtlas.manifest.sprites[id].anims[f.anim].dirs[f.dir][f.i], frame: p.maskAtlas.manifest.sprites[id].frame }; };
+const withWeaponManifest = (t, fn) => { const p = t.wpairs[0]; const m = JSON.parse(JSON.stringify(p.maskAtlas.manifest)); fn(m); return { ...t, wpairs: [{ ...p, maskAtlas: { ...p.maskAtlas, manifest: m } }] }; };
+const withWeaponImage = (t, fn) => {
+  const p = t.wpairs[0], id = Object.keys(p.maskAtlas.manifest.sprites)[0], sp = p.maskAtlas.manifest.sprites[id];
+  const f = spriteFromAtlas(p.maskAtlas.manifest, p.maskAtlas.image, id).frames.find((x) => x.img.data.some((v, k) => k % 4 === 3 && v));
+  const image = cloneImage(p.maskAtlas.image);
+  fn(image, sp.anims[f.anim].dirs[f.dir][f.i], sp.frame);
+  return { ...t, wpairs: [{ ...p, maskAtlas: { ...p.maskAtlas, image } }] };
+};
 const litPixel = (img, [x0, y0], [w, h]) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y0 + y) * img.width + x0 + x) * 4; if (img.data[i + 3]) return i; } return -1; };
 
 export const SELFTEST_MUTANTS = [
@@ -197,6 +248,15 @@ export const SELFTEST_MUTANTS = [
     img.data[i - 3] ^= 255;
     return { ...t, committed: new Map([...c, [n, encodePNG(img)]]) };
   }],
+  /* the weapon keys (lane/glow-weapon-masks): held to the same rules, with their own colour */
+  ['a weapon key painted on the floor beside the hero', 'OM-2', (t) => withWeaponImage(t, (img, rect) => { img.data.set([...WEAPON_KEY, 255], (rect[1] * img.width + rect[0]) * 4); })],
+  ['a weapon key in a region colour', 'OM-3', (t) => withWeaponImage(t, (img, rect, frame) => { img.data.set([255, 0, 0], litPixel(img, rect, frame)); })],
+  ['a weapon key one step off its colour', 'OM-3', (t) => withWeaponImage(t, (img, rect, frame) => { img.data[litPixel(img, rect, frame) + 2] ^= 1; })],
+  ['an outfit neither armed nor unarmed', 'OM-6', (t) => ({ ...t, armed: t.armed.slice(1) })],
+  ['an unarmed outfit that still ships a weapon key', 'OM-6', (t) => ({ ...t, unarmed: { ...t.unarmed, [t.armed[0]]: 'unarmed for the selftest, with a reason long enough' } })],
+  ['an armed outfit missing from the weapon atlas', 'OM-6', (t) => withWeaponManifest(t, (m) => { delete m.sprites[Object.keys(m.sprites)[0]]; })],
+  ['a weapon sheet with no weapon in it', 'OM-6', (t) => withWeaponImage(t, (img) => { img.data.fill(0); })],
+  ['the weapon set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.wpairs[0].set]) } })],
   ['the mask set loaded on the first open', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, atlas: t.sets.atlas.concat([t.pairs[0].set]) } })],
   ['the mask set unregistered', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: {} } })],
   ['a hero set with no mask set', 'OM-5', (t) => ({ ...t, sets: { ...t.sets, masks: Object.fromEntries(Object.entries(t.sets.masks).filter(([, b]) => b !== 'factionwear')) } })],

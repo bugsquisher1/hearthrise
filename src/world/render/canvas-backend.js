@@ -23,6 +23,7 @@ import { castBox } from '../core/shadows.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
+import { GLOW_PULSE_MS } from '../../data/world/weapon-glow-art.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -35,10 +36,10 @@ const HEAL_MS = 5000;
 
 /**
  * @param {{win: Window, doc: Document, book: object, images: object, tables: object,
- *          css: (token: string) => string, arrived?: (set: string) => boolean, dyes?: object, pours?: object}} o   css('--world-void') → the token's value; arrived: this sheet has landed (or failed), when sheets may come behind the view (missing); dyes: heroes' colors (hero-dye.js createHeroDye); pours: sprites in a pour (monster-pour.js createMonsterPour: the Burning Tower's fire, the Great Hearth's smoke)
+ *          css: (token: string) => string, arrived?: (set: string) => boolean, dyes?: object, pours?: object, glow?: object}} o   css('--world-void') → the token's value; arrived: this sheet has landed (or failed), when sheets may come behind the view (missing); dyes: heroes' colors (hero-dye.js createHeroDye); pours: sprites in a pour (monster-pour.js createMonsterPour: the Burning Tower's fire, the Great Hearth's smoke)
  */
 export function createCanvasBackend(o) {
-  const { win, doc, css, dyes, pours } = o;
+  const { win, doc, css, dyes, pours, glow } = o;
   let { book, images, tables } = o;
   const tone = (name) => css('--world-' + name);
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
@@ -110,6 +111,8 @@ export function createCanvasBackend(o) {
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
     g.drawImage(s.img, s.sx, s.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
+    /* A WEAPON GLOW (weapon-glow.js, GL-1): its rings over the frame, around the weapon its key sheet paints */
+    if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) g.drawImage(r, d.x - view.ox, d.y - view.oy); }
   }
 
   /* THE CORPSE VARIANT of an atlas, built once per set on first use: each pixel's lightness laid onto
@@ -483,6 +486,7 @@ export function createCanvasBackend(o) {
     s.add(list);
     for (const l of [list.decals, list.sprites, list.raised, list.fx]) for (const d of l) s.add(!!images[d.set]);
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
+    if (glow && glow.tier) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
     if (pours) for (const l of [list.sprites, list.raised]) for (const d of l) if (d.pour) s.add(pours.has(d.id, d.pour));
     return s.end();
   }
@@ -526,7 +530,7 @@ export function createCanvasBackend(o) {
     const fv = viewOf(state, t0);
     lastCam = fv.cam;
     const { view, plan } = fv;
-    const list = composeFrame(map, book, state, view, tables, T);
+    const list = composeFrame(map, book, glow && glow.tier ? Object.assign({}, state, { glow: { tier: glow.tier, phase: Math.floor(t0 / GLOW_PULSE_MS) % 2 } }) : state, view, tables, T);
     ring = chunksOf(view, CHUNK / 2);   // half a chunk off screen, baked in idle time (bakeAhead); the LRU keeps two rings
     ground.fit(Math.max(CHUNK_KEEP, 2 * ring.length));
     if (!aheadId && !ground.whole(ring)) aheadId = later(bakeAhead);

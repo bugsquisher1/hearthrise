@@ -31,7 +31,7 @@
 //   PO-FORGED  what a hostile client can send: a max_each under the ask (refused, nothing moves) or far over it (pays the ask, not
 //              the max); a count over the offer; a price under the shop's bid or over the ceiling; a name nobody has, oneself, too
 //              long; a key reused for another friend (intent_mismatch) or the same request (replayed, one listing); a block; the
-//              11th open offer to one player; the account-trusting body and the engine verb called as a client (refused); the
+//              11th open offer to one player; a Game Master's walled account as the recipient; the account-trusting body and the engine verb called as a client (refused); the
 //              reservation changed or cleared under the table
 //   PO-PANEL   the Trade tab's presses (src/shell/windows/market/offers.js actOffers) on the real session layer: Offer sends what
 //              the form holds; an answer lost on the way back keeps its key, so the second press is replayed (one listing)
@@ -95,6 +95,8 @@ const MUTANTS = {
     patches: [S("jsonb_build_object('to', public.hr_social_name(v_for))", "jsonb_build_object('to', v_to)")] },
   view_leaks_account: { why: 'the view hands the recipient the seller\'s account id',
     patches: [S("                  'from', public.hr_social_name(l.user_id),", "                  'from', l.user_id::text,")] },
+  offer_reaches_walled: { why: 'an offer names a Game Master\'s walled account as its recipient (granted goods and gold wait one press from a real economy)',
+    patches: [S("  for each row execute function public.hr_gm_wall_guard('user_id', 'reserved_for');", "  for each row execute function public.hr_gm_wall_guard('user_id');")] },
   offer_ignores_block: { why: 'an offer reaches a player who blocked the seller',
     patches: [S('  if public.hr_social_blocked(v_uid, v_for) or not public.hr_admitted(v_for) then', '  if not public.hr_admitted(v_for) then')] },
   reservation_mutable: { why: 'the immutability trigger lets a reservation change (an offer moved to another player, or onto the open book)',
@@ -424,6 +426,14 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
     const blocked = await offer(pA, { qty: 1, to: C });
     ok(blocked && blocked.error === 'unavailable', `PO-FORGED: an offer to a player who blocked the seller answered ${brief(blocked)}`);
     await q('delete from public.chat_blocks where blocker_id = $1', [C]);
+    /* a Game Master's walled account (2027-03-13-gm-tools.sql): never an offer's recipient, whatever path writes the row */
+    const D = uuid();
+    await q('insert into auth.users (id) values ($1)', [D]);
+    await q('insert into public.profiles (id) values ($1) on conflict (id) do nothing', [D]);
+    await q("insert into public.hr_access_allowlist (user_id, note) values ($1, 'player-offers') on conflict (user_id) do nothing", [D]);
+    await q("insert into public.hr_gm_accounts (user_id, note) values ($1, 'player-offers')", [D]);
+    const walled = await offer(pA, { qty: 1, to: D });
+    ok(walled && walled.error === 'gm_walled', `PO-FORGED: an offer to a walled account answered ${brief(walled)}`);
     for (let i = 0; i < 8; i++) {
       const r = await offer(pA, { qty: 1, to: NAMEB });
       ok(r && r.ok === true, `PO-FORGED: offer ${3 + i} of 10 answered ${brief(r)}`);

@@ -82,6 +82,7 @@
 --   typed text); the TIME (now(), the server's). A stranger cannot see, buy or decline a reserved row; the recipient
 --   cannot change its price, count or life. Griefing by offers: 10 open from one account to one, 50 open and 200 a day
 --   for any account (the book's), a 1% fee each, Decline, and a block refuses new offers (unavailable).
+--   A Game Master's walled account neither offers nor is offered to: the wall's row guard on market_listings names both people.
 --   RESIDUAL (the review's): a reserved listing at the floor is a gift of the floor's worth a day up to the account caps
 --   (2M out, 2M in); the same-network flag is stamped on the take as on any sale (evidence, never a refusal).
 --
@@ -113,8 +114,9 @@ begin
      or to_regprocedure('public.hr_market_rules()') is null or to_regprocedure('public.hr_social_resolve(text)') is null
      or to_regprocedure('public.hr_social_blocked(uuid,uuid)') is null or to_regprocedure('public.hr_social_name(uuid)') is null
      or to_regprocedure('public.hr_admitted(uuid)') is null or to_regprocedure('public.hr_rate_ok(uuid,text,integer,interval)') is null
-     or to_regprocedure('public.hr_state_of(uuid,integer)') is null or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null then
-    raise exception 'PRECONDITION: a primitive this file is built from is missing (eligibility, read gate, rules, social resolve / blocked / name, closed mode, rate, envelope, the detector)'; end if;
+     or to_regprocedure('public.hr_state_of(uuid,integer)') is null or to_regprocedure('public.hr_assert_grant_hygiene(boolean)') is null
+     or to_regprocedure('public.hr_gm_wall_guard()') is null or to_regclass('public.hr_gm_accounts') is null then
+    raise exception 'PRECONDITION: a primitive this file is built from is missing (eligibility, read gate, rules, social resolve / blocked / name, closed mode, rate, envelope, the detector, the Game Master wall)'; end if;
   -- Each restated body is its chain-end image (pre: measured on the replay of this lane's base, 2026-11-29) or this file's
   -- own (post). Anything else means another file moved it: re-derive the body from the chain end and re-pin.
   for r in select * from (values
@@ -153,6 +155,10 @@ create index if not exists market_listings_reserved_idx on public.market_listing
 comment on column public.market_listings.reserved_for is
   '1091 (market-reserved, 13-market 2.10): the ONE account that may buy this listing (hr_market_buy), or null for the open book. '
   'Immutable (trg_market_listing_immutable). Written only by hr_market_place for hr_offer_send. No foreign key on purpose.';
+-- THE GAME MASTER'S WALL (2027-03-13-gm-tools.sql §3: one guard, each shared table naming its person columns) names both people
+-- of an offer: a walled account neither offers nor is offered to, whatever path writes the row. A null reservation names nobody.
+create or replace trigger hr_gm_wall before insert on public.market_listings
+  for each row execute function public.hr_gm_wall_guard('user_id', 'reserved_for');
 -- THE RECEIPT OF A RESERVED FILL, kept out of the price history (the daily row, last sold, recent sales).
 alter table public.market_sales add column if not exists reserved boolean not null default false;
 comment on column public.market_sales.reserved is
@@ -1165,14 +1171,15 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --        C or to B; d3 C's buy and C's decline are gone, A's own buy own_listing; d4 the view both ways, names the
 --        server's; d5 B takes part: gold and goods conserved (purses + cut + fee, Storage + escrow), the cut, the receipt
 --        reserved, no daily row; d6 B declines the rest: home to A's Storage, one ledger row on A, its retry replayed and
---        moving nothing; d7 the refusals: self, no_player, the same key for another friend, a block, the floor, the
---        pair cap at 10; d8 the trigger refuses a reservation changed or cleared; d9 hr_market_list still lists to the
+--        moving nothing; d7 the refusals: self, no_player, the same key for another friend, a block, a Game Master's walled
+--        account, the floor, the pair cap at 10; d8 the trigger refuses a reservation changed or cleared; d9 hr_market_list still lists to the
 --        open book with no reservation.
 do $$
 declare
   v_a constant uuid := '000000c0-0000-4000-a000-0000a2910a01';   -- the seller
   v_b constant uuid := '000000c0-0000-4000-a000-0000a2910a02';   -- the friend
   v_c constant uuid := '000000c0-0000-4000-a000-0000a2910a03';   -- a stranger
+  v_d constant uuid := '000000c0-0000-4000-a000-0000a2910a04';   -- a Game Master's walled account
   k   constant text := '000000c0-0000-4000-b000-0000a291';
   v jsonb; v_txt text; v_bad int; v_n int; v_role text; v_name text;
   v_item text; v_floor bigint; v_lid uuid; v_lid2 uuid;
@@ -1230,6 +1237,9 @@ begin
      or strpos((select prosrc from pg_proc where oid = 'public.hr_market_listing_immutable()'::regprocedure),
                'new.reserved_for is distinct from old.reserved_for') = 0 then
     raise exception 'VERIFY(b): the immutability trigger does not hold the reservation'; end if;
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.market_listings'::regclass and not tgisinternal and tgname = 'hr_gm_wall'
+                  and pg_get_triggerdef(oid) like '%hr_gm_wall_guard(''user_id'', ''reserved_for'')%') then
+    raise exception 'VERIFY(b): the Game Master wall does not name an offer''s recipient'; end if;
 
   -- (c) THE LOCK ORDER, ON THE SOURCE.
   select prosrc into v_txt from pg_proc where oid = 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)'::regprocedure;
@@ -1290,6 +1300,11 @@ begin
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(d): hr_create_character for % refused: %', v_txt, left(v::text, 300); end if;
       update public.account_wallet set gold = 1000000 where user_id = v_txt::uuid;
     end loop;
+    -- D: a Game Master's walled account (no hero: an offer names an account, and the wall refuses it by its row).
+    insert into auth.users (id) values (v_d) on conflict (id) do nothing;
+    insert into public.profiles (id) values (v_d) on conflict (id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (v_d, 'market-reserved §8 probe') on conflict (user_id) do nothing;
+    insert into public.hr_gm_accounts (user_id, note) values (v_d, 'market-reserved §8 probe');
     insert into public.character_names (user_id, slot, name, canonical, updated_at)
       values (v_b, 0, v_name, public.hr_canon_display_name(v_name), now())
       on conflict do nothing;
@@ -1415,6 +1430,8 @@ begin
     insert into public.chat_blocks (blocker_id, blocked_id) values (v_c, v_a);
     v := public.hr_offer_send(0, (k || '000b')::uuid, v_item, 1, v_floor, v_c::text);
     if v->>'error' is distinct from 'unavailable' then raise exception 'VERIFY(d7): an offer to a player who blocked the seller answered %', v; end if;
+    v := public.hr_offer_send(0, (k || '000c')::uuid, v_item, 1, v_floor, v_d::text);
+    if v->>'error' is distinct from 'gm_walled' then raise exception 'VERIFY(d7): an offer to a Game Master''s walled account answered %', v; end if;
     for v_n in 1..9 loop
       delete from public.hr_rate_counters where user_id = v_a;
       v := public.hr_offer_send(0, (k || lpad(to_hex(256 + v_n), 4, '0'))::uuid, v_item, 1, v_floor, v_name);
@@ -1451,8 +1468,9 @@ begin
     null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
-  if exists (select 1 from public.player_state where user_id in (v_a, v_b, v_c))
-     or exists (select 1 from public.market_listings where user_id in (v_a, v_b, v_c))
+  if exists (select 1 from public.player_state where user_id in (v_a, v_b, v_c, v_d))
+     or exists (select 1 from public.hr_gm_accounts where user_id = v_d) or exists (select 1 from public.profiles where id = v_d)
+     or exists (select 1 from public.market_listings where user_id in (v_a, v_b, v_c) or reserved_for = v_d)
      or exists (select 1 from public.market_sales where seller_user_id in (v_a, v_b, v_c) or buyer_user_id in (v_a, v_b, v_c))
      or exists (select 1 from public.account_bank where user_id in (v_a, v_b, v_c)) then
     raise exception 'VERIFY(e): §8 LEAKED a probe row'; end if;

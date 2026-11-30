@@ -295,6 +295,9 @@ function travel(inst, sc, k) {
   const p = pocketNow(inst);
   const mons = packMonsters(inst, p);
   if (!w.packs[p].alive || !mons.length) {
+    /* A PACK EMPTIED OUTSIDE A PULL (a hurt monster walking home after a fall back dies of a bleed, NK-1; a wave leaves with a heal and none
+       of its pack stands): the route clears it here, as a pull's last kill does, so it stands up again (else the route passed it forever) */
+    if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }
     if (w.packs.some((pk) => pk.alive)) nextPocket(inst, k);
     else awaitPack(inst, k, p);
     return;

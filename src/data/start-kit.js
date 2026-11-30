@@ -172,14 +172,10 @@ export const STARTER_SETS = Object.freeze({
   healer: Object.freeze(['practice_staff']),
 });
 
-/* ONE BODY PIECE (the designer, 2026-11-30; 12-targets.md section 10 NK-1, CONFLICTS "keep 90 for now"): "the floor kit also gets a
-   body armor piece so the band floor is a real hero, not a naked one". Each set's row is the first body piece of the armor weight its
-   worn weapon's role suits (hunt-roles.js WEIGHT_FOR_ROLE, core-model.js ARMOUR_WEIGHT, the tier 1 rung of gear-tiers.js GEAR_LADDERS):
-   plate for the sword, axes and club, leather for the bow, cloth for the wand and staff. tools/gen-catalogues.mjs proves every row and
-   writes them to hr_start_body. It is WORN by the first hero made in a slot, with the hero kit (1097-start-body.sql): the piece sells, so
-   it is paid once a slot like the kit's food, never to a hero remade there. It is no kit item for the sell and market rules
-   (hr_start_inventory, hr_start_equipment): the same piece is crafted and dropped, and stays a good like any other. The measuring
-   tools' floor kit wears the same row (tools/balance-sim/gear.mjs `starter`). */
+/* ONE BODY PIECE (the designer 2026-11-30, 12-targets.md section 10 NK-1: "the band floor is a real hero, not a naked one"): each set's
+   first body piece of the armor weight its role suits (plate, leather, cloth; tools/gen-catalogues.mjs proves each row into hr_start_body).
+   Worn by the first hero made in a slot, with the hero kit (1097-start-body.sql): it sells, so it is paid once a slot. No kit item for the
+   sell and market rules: the same piece is crafted and dropped. The measuring tools' floor kit wears it (tools/balance-sim/gear.mjs). */
 export const START_BODY = Object.freeze({
   tank: 'bronze_platebody',
   dual_axes: 'bronze_platebody',

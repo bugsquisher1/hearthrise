@@ -793,6 +793,11 @@
         "bytes": 3779167,
         "on": "2026-11-30",
         "why": "set merge: lone-ranged closeHolds + no_kills end check (killAt, END_CHECKS.no_kills) in one bundle"
+      },
+      {
+        "bytes": 3782751,
+        "on": "2026-11-30",
+        "why": "lane/nk1-fallback-wounds (the designer's NK-1): a fall back keeps the pack's wounds (leash.js healPack split from resetPack, pull-cycle.js woundsUntil and its heal in respawnPacks, danger.js packWhole, DANGER.woundsMs) and the start kit's START_BODY row: 3,584 bytes, most of them the rule's comments"
       }
     ]
   }

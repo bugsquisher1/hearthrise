@@ -269,19 +269,19 @@ export const ITEMS={
        and Cooking XP — which is what keeps the fire the standard answer and
        the counter the emergency one. */
   cooked_shrimp: {
-    n:'Cooked Shrimp', icon:'🍤', v:3, heals:96, foodTier:1, foodClass:'healing',
+    n:'Cooked Shrimp', icon:'🍤', v:2, heals:96, foodTier:1, foodClass:'healing',
     buff:{type:'gather_speed', magnitude:1,  durationMs:120000},
   },
   cooked_trout: {
-    n:'Cooked Trout', icon:'🐠', v:8, heals:168, foodTier:2, foodClass:'healing',
+    n:'Cooked Trout', icon:'🐠', v:5, heals:168, foodTier:2, foodClass:'healing',
     buff:{type:'all_xp', magnitude:2,  durationMs:180000},
   },
   cooked_lobster: {
-    n:'Cooked Lobster', icon:'🦞', v:16, heals:300, foodTier:3, foodClass:'healing',
+    n:'Cooked Lobster', icon:'🦞', v:10, heals:300, foodTier:3, foodClass:'healing',
     buff:{type:'drop_rate', magnitude:3,  durationMs:300000},
   },
   cooked_shark: {
-    n:'Cooked Shark', icon:'🍣', v:48, heals:528, foodTier:4, foodClass:'healing',
+    n:'Cooked Shark', icon:'🍣', v:29, heals:528, foodTier:4, foodClass:'healing',
     buff:{type:'damage', magnitude:4, durationMs:360000},
   },
 
@@ -376,7 +376,7 @@ export const ITEMS={
   duskwood_plank: {n:'Duskwood Plank', icon:'🪵', v:250},
   /* Fishing gap-fillers (10 / 66) */
   frostfin:        {n:'Raw Frostfin', icon:'❄️', v:70, heals:216},
-  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:35, heals:456, foodTier:4, foodClass:'healing',
+  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:21, heals:456, foodTier:4, foodClass:'healing',
     buff:{type:'defense', magnitude:5, durationMs:360000}},
   /* ── "Reed & Tide" (game-designer ruling, 2026-09-13) ─────────────────
      The four fish that close the Trout(20)→Lobster(40) silence, their cooked
@@ -390,10 +390,10 @@ export const ITEMS={
      auto-eat pool gains rungs rather than a cliff. `river_chowder` heals 30
      and `fishers_pie` is the one Feast of the batch (foodClass 'buff'). */
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
-  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:9, heals:192, foodTier:2, foodClass:'healing',
+  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
     buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
-  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:16, heals:276, foodTier:3, foodClass:'healing',
+  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing',
     buff:{type:'drop_rate', magnitude:2, durationMs:300000}},
   /* Fishing (55 / 90) — swordfish also fills the old 40→76 dead zone.
      ── "DEEP WATERS" HEAL CLIMB (game-designer ruling, content pack 8) ──────
@@ -415,10 +415,10 @@ export const ITEMS={
           still prefers the CHEAPEST food that covers the deficit first.
      v / foodTier / foodClass / buff are unchanged. */
   swordfish:        {n:'Raw Swordfish', icon:'🐠', v:40, heals:168},
-  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:22, heals:384, foodTier:3, foodClass:'healing',
+  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:13, heals:384, foodTier:3, foodClass:'healing',
     buff:{type:'damage', magnitude:3, durationMs:300000}},
   moonfish:         {n:'Raw Moonfish', icon:'🌙', v:110, heals:288},
-  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:54, heals:600, foodTier:4, foodClass:'healing',
+  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:32, heals:600, foodTier:4, foodClass:'healing',
     buff:{type:'all_xp', magnitude:3, durationMs:420000}},
   /* Farming (62 / 75 / 88) */
   goldenroot:      {n:'Goldenroot', icon:'🥕', v:260, heals:144},

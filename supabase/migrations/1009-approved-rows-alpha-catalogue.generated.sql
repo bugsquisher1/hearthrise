@@ -4,7 +4,7 @@
 --
 --   hr_shop_supply_offers   src/data/supply-basics.js SUPPLY_SHOP_OFFERS
 --   hr_stamina_refill_rule  src/data/stamina-refill.js STAMINA_REFILL
---   digest 211f6b9d143865f8bc5af6f4bf3f6cf0609b75b5433573985389fa7e63d386a6
+--   digest b7e368c384f4bb08db4dd99d06857760b572182f879d0dc652f5b74c1c835967
 --
 -- Server-only: RLS on, NO policy, no client grant (the client reads src/data and
 -- the envelope's quotes). Idempotent: delete + insert; nothing references these
@@ -67,17 +67,17 @@ revoke all on public.hr_shop_supply_offers, public.hr_stamina_refill_rule
 
 delete from public.hr_shop_supply_offers;
 insert into public.hr_shop_supply_offers (offer_id, item_id, kind, price) values
-  ('supply.cooked_shrimp', 'cooked_shrimp', 'food', 8),
-  ('supply.cooked_trout', 'cooked_trout', 'food', 17),
-  ('supply.cooked_lobster', 'cooked_lobster', 'food', 34),
-  ('supply.cooked_swordfish', 'cooked_swordfish', 'food', 44),
-  ('supply.cooked_shark', 'cooked_shark', 'food', 96),
-  ('supply.turnip_juice', 'turnip_juice', 'drink', 12),
-  ('supply.carrot_juice', 'carrot_juice', 'drink', 23),
-  ('supply.tomato_juice', 'tomato_juice', 'drink', 62),
-  ('supply.pumpkin_cider', 'pumpkin_cider', 'drink', 100),
-  ('supply.goldenroot_tea', 'goldenroot_tea', 'drink', 172),
-  ('supply.emberfruit_cordial', 'emberfruit_cordial', 'drink', 322),
+  ('supply.cooked_shrimp', 'cooked_shrimp', 'food', 4),
+  ('supply.cooked_trout', 'cooked_trout', 'food', 12),
+  ('supply.cooked_lobster', 'cooked_lobster', 'food', 21),
+  ('supply.cooked_swordfish', 'cooked_swordfish', 'food', 27),
+  ('supply.cooked_shark', 'cooked_shark', 'food', 59),
+  ('supply.turnip_juice', 'turnip_juice', 'drink', 8),
+  ('supply.carrot_juice', 'carrot_juice', 'drink', 14),
+  ('supply.tomato_juice', 'tomato_juice', 'drink', 37),
+  ('supply.pumpkin_cider', 'pumpkin_cider', 'drink', 60),
+  ('supply.goldenroot_tea', 'goldenroot_tea', 'drink', 104),
+  ('supply.emberfruit_cordial', 'emberfruit_cordial', 'drink', 194),
   ('supply.iron_bolts', 'iron_bolts', 'ammo', 1),
   ('supply.steel_arrows', 'steel_arrows', 'ammo', 1),
   ('supply.mithril_arrows', 'mithril_arrows', 'ammo', 2),
@@ -155,7 +155,7 @@ begin
      or (select count(*) from public.hr_stamina_refill_rule) <> 1 then
     raise exception 'VERIFY: the alpha catalogue row counts are not the data''s'; end if;
   if (select md5(string_agg(offer_id || ':' || item_id || ':' || kind || ':' || price, ',' order by offer_id collate "C"))
-        from public.hr_shop_supply_offers) is distinct from '9fdcbe43e9c40bee58eb88e2a6cb3299' then
+        from public.hr_shop_supply_offers) is distinct from 'eecfed3d1c24c53b6d202482263942e0' then
     raise exception 'VERIFY: the supply offers are not the data''s rows and prices'; end if;
   if exists (select 1 from public.hr_shop_supply_offers o
               where not exists (select 1 from public.hr_items i where i.item_id = o.item_id)

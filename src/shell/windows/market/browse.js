@@ -164,7 +164,7 @@ function patchBuy(root, v, page) {
   prop(press, 'disabled', v.off || !plan.qty || (short && !g));
   attr(press, 'data-off-why', v.offWhy || (short ? 'Need ' + goldWords(-left) + ' more' : null));
   prop(buy.querySelector('.hw-mk-forget'), 'hidden', !g && !asking);
-  text(buy.querySelector('.hw-mk-after'), asking ? 'Buy ' + whole(plan.qty) + ' ' + itemName(page.id) + ' for ' + goldWords(plan.total) + '?' + (left === null ? '' : ' Left after: ' + goldWords(left))
+  text(buy.querySelector('.hw-mk-after'), asking ? 'Buy ' + whole(plan.qty) + ' ' + itemNameFor(page.id, plan.qty) + ' for ' + goldWords(plan.total) + '?' + (left === null ? '' : ' Left after: ' + goldWords(left))
     : left === null || !plan.qty ? '' : short ? 'Need ' + whole(plan.total) + ' gold, have ' + whole(purse)
     : 'Left after: ' + goldWords(left) + (plan.qty < n ? '. Only ' + whole(plan.qty) + ' for sale' : ''));
   text(buy.querySelector('.hw-mk-warn'), left === null || short || !plan.qty ? '' : floorWarning(ctx, left));

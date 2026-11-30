@@ -187,10 +187,10 @@ const MUTANTS = [
   { name: 'a kill never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/pull-cycle.js', '    inst.world.killAt = sc.atMs;\n', '']], cases: ['party-kills'] },
   { name: 'a blow counts as a kill', edits: [['src/core/hunt/damage.js', '  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n', '  if (isMonster(target)) { inst.world.fightAt = sc.atMs; inst.world.killAt = sc.atMs; }\n']], cases: ['far-under'] },
   { name: 'the clock does not survive a settle cut', edits: [['src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),"]], cases: ['far-under', 'party-kills'] },
-  { name: 'a fresh world keeps no clock of its own', edits: [['src/core/combat-sim.js', '          world.killAt = atMs;\n', '']], cases: ['restart', 'far-under'] },
+  { name: 'a fresh world keeps no clock of its own', edits: [['src/core/combat-sim.js', '          world.fightAt = world.killAt = atMs;\n', '          world.fightAt = atMs;\n']], cases: ['restart', 'far-under'] },
   { name: 'a late joiner reads the world\'s clock alone', edits: [['src/core/action-rules.js', 't - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000', 't - hs.killAtMs >= NO_KILL_END_MIN * 60000']], cases: ['late-joiner'] },
-  { name: 'a training session ends after the quiet span', edits: [['src/core/combat-sim.js', '    if (train) for (const m of members) m.hs.killAtMs = null;\n', '']], cases: ['yard'] },
-  { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', '    for (const m of members) m.hs.killAtMs = world && m.unitId !== null ? world.killAt : null;\n', '    for (const m of members) m.hs.killAtMs = 0;\n']], cases: ['restart', 'party-kills', 'far-under'] },
+  { name: 'a training session ends after the quiet span', edits: [['src/core/combat-sim.js', ' && !train ? world.killAt : null;', ' ? world.killAt : null;']], cases: ['yard'] },
+  { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', '    for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;\n', '    for (const m of members) m.hs.killAtMs = 0;\n']], cases: ['restart', 'party-kills', 'far-under'] },
 ];
 /* four mutants a process (tests/_mutant-batch.mjs): each loads a planted copy of src and the edge settle */
 const WHYS = await judgeMutants(MUTANTS, async (mu) => {

@@ -169,7 +169,7 @@ const MUTANTS = [
   { name: 'a blow never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/damage.js', "  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n", '']], arm: /^(party-fights|dried-up)/ },
   { name: 'a blow at a hero counts as a fight', edits: [['src/core/hunt/damage.js', "  if (isMonster(target)) inst.world.fightAt = sc.atMs;\n", '  inst.world.fightAt = sc.atMs;\n']], arm: /^(trapped|dried-up)/ },
   { name: 'the clock does not survive a settle cut', edits: [['src/core/hunt/damage.js', "  world: Object.freeze([['fightAt', 'int']]),", '  world: Object.freeze([]),']], arm: /^trapped/ },
-  { name: 'a fresh world keeps no clock of its own (a restart ends an old hunt)', edits: [['src/core/combat-sim.js', '          world.fightAt = atMs;\n', '']], arm: /^restart/ },
+  { name: 'a fresh world keeps no clock of its own (a restart ends an old hunt)', edits: [['src/core/combat-sim.js', '          world.fightAt = world.killAt = atMs;\n', '          world.killAt = atMs;\n']], arm: /^restart/ },
   { name: 'a late joiner reads the world\'s clock alone', edits: [['src/core/action-rules.js', 't - Math.max(hs.fightAtMs, Number(hs.huntFromMs) || 0) >= NO_FIGHT_END_MIN * 60000', 't - hs.fightAtMs >= NO_FIGHT_END_MIN * 60000']], arm: /^late-joiner/ },
   { name: 'a hero with no clock ends at once', edits: [['src/core/combat-sim.js', "    for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;\n", '    for (const m of members) m.hs.fightAtMs = 0;\n']], arm: /^(restart|trapped|party-fights)/ },
 ];

@@ -54,9 +54,10 @@
 -- only on a window that ends bag_full: one count over the hero's bag (at most its cap of rows, a primary-key range) and its hunt bag.
 --
 -- EDGE: src/data/hunt-sessions.js and src/core/{member,action-rules,combat-sim,hunt-rewards}.js and hr-accrue/hunt-settle.js ride the
---   hr-accrue bundle, so pack-edge --hash moves. Deploy the edge right after this apply. An engine without the cap against this file
---   proposes a full bag's loot past it, and those windows are refused bank_full (six forfeit the hunt) until the deploy; an engine with
---   it against a database before this file reads no cap (hr_hunt_member_state carries none) and proposes no bag_full end.
+--   hr-accrue bundle, so pack-edge --hash moves. Edge first: the release's one deploy lands before this file applies. That order is
+--   safe: the new engine against a database before this file reads no cap (hr_hunt_member_state carries none), proposes no bag_full
+--   end and lands loot as the old hr_apply allows; from this file on it reads the cap. The other order is not: an engine without the
+--   cap against this file proposes a full bag's loot past it, and those windows are refused bank_full (six forfeit the hunt).
 -- CLIENT: the end card's label (src/hunt-view/summary-model.js END_WORDS, src/data/text/summary.js end_bag_full), beside the card's
 --   existing Expand link for a full bag. The bag's foot keeps its used / cap line.
 -- GUARDS: tests/hunt-sessions-settle.mjs BAG-CAP (the browser closed and the hunt viewed: the hunt ends bag_full, the bag never passes its

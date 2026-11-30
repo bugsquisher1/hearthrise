@@ -169,7 +169,7 @@ export function renderHeroCreate(card, o) {
     + '<div class="hero-body">'
     + (dyes ? '<div class="hero-look"><canvas class="hero-preview" width="' + 64 * PREVIEW_SCALE + '" height="' + 64 * PREVIEW_SCALE + '" role="img" aria-label="' + t('heroes.create_preview') + '"></canvas>'
       + '<div class="hero-others">' + OTHER_OUTFITS.map((id) => '<canvas class="hero-other" data-hero-outfit="' + id + '" width="64" height="64" role="img" aria-label="' + t('heroes.create_preview_in', { outfit: OUTFIT_ROWS[id].label }) + '"></canvas>').join('') + '</div>'
-      + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-note hero-purse">' + START_GOLD_LINE + '</p></div>' : '')
+      + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + START_GOLD_LINE + '</p></div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
     + (dyes ? '<div class="hero-colors">' + BASE_REGIONS.map((g) => '<fieldset class="hero-region"><legend><span class="hero-region-k" aria-hidden="true">' + REGION_LABEL[g] + '</span><span class="hero-region-says" data-hero-legend="' + g + '">' + regionWords(g, picked) + '</span></legend><div class="hero-dyes">' + swatches(g) + '</div></fieldset>').join('') + '</div>' : '')

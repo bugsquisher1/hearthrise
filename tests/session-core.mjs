@@ -252,6 +252,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule */
   'src/session/trade-intents.js': { rule: 2 },
+  /* lane/a29-trade (1091-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
+  'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
   'src/session/hallmark-intents.js': { own: 1 },        // the jewelry lane
   'src/session/storage-intents.js': { own: 1 },         // the UI lane (Storage's bulk moves)
@@ -321,6 +323,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
+  /* lane/a29-trade (1091-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
+  ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
+  ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],
   ['src/session/party-intents.js', 'startPartyHunt', 'hr_hunt_party_start', ['millrace_sewer']],
   ['src/session/party-intents.js', 'warnPartyGround', 'hr_hunt_party_warn', ['millrace_sewer']],
   ['src/session/party-intents.js', 'disbandParty', 'hr_hunt_party_disband', []],

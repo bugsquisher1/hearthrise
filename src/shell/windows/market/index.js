@@ -14,12 +14,12 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, attr, prop } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { whole, gold } from '../../../render/format.js';
+import { gold } from '../../../render/format.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { lockedWords } from '../../market-words.js';
 import { hideTip } from '../item-tip.js';
-import { marketScratch, rereadAll, readTab, readItem, buildingWorks, patchReads, endWaits, formOff } from './state.js';
+import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, formOff } from './state.js';
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
@@ -40,7 +40,6 @@ export function renderMarket(ctx) {
 
 /* What stands between this account and a trade, in the server's own terms ('' = nothing). */
 export function blockWords(sc) {
-  if (sc.closed && buildingWorks(sc.works)) return t('shop.market_fund', { total: whole(sc.works.total), goal: whole(sc.works.goal) });
   if (sc.closed) return t('shop.market_paused_line');
   if (sc.locked && sc.rules && sc.rules.minLevel) return lockedWords(sc.rules.minLevel, sc.rules.minSkillLevel) + ' Until then, have a look around.';
   return '';

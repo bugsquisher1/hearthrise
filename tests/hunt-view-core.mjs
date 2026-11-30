@@ -134,6 +134,23 @@ async function rules(M) {
     ok('TL-2', delivered.filter((k) => k === 'i:e1').length === 1, 'a new envelope re-played an event: ' + delivered.join(','));
   }
 
+  { // TL-9 THE AWAY STAMP'S CLOCK IS THE LATEST ANSWER'S (play gate 0e9ad42 F5: a page open across a day skip stamped "now" from the eased
+    // playback offset, a day behind, beside that answer's numbers, and the return said "Away 23 h 38 min" over 11 kills; away-recap.js reads serverClockOf)
+    const clock = { t: 100000 };
+    const first = clone(FIXTURE);
+    first.hunt_server_now_ms = 2000000;
+    let next = first;
+    const { cs } = session(M, { hr_load: () => ({ ok: true, body: clone(next) }) }, clock);
+    await cs.load();
+    const DAY = 24 * 3600000;
+    next = clone(FIXTURE); next.hunt_server_now_ms = 2000000 + DAY + 1000;
+    clock.t = 101000;
+    await cs.load();
+    const truth = 2000000 + DAY + 1000, got = M.H.serverClockOf(cs), eased = M.H.serverNowOf(cs);
+    ok('TL-9', Number.isFinite(got) && Math.abs(got - truth) < 1000 && Math.abs(eased - truth) > 3600000,
+      'after a day jump the stamp clock must be the answer clock (' + truth + '), got ' + got + ' (eased playback clock ' + eased + ')');
+  }
+
   { // SEC-3 THE SESSION CLOCK NEVER STEPS BACK (live v0.2.23, Andy: "the analyser seems to have slowed down"):
     // hunt_ms is hunted time up to the settle (`session.settled_to`); answers between settles restate it, later.
     // Read from each answer's arrival the clock fell back by the settle lag on every one of them (up to 10 s).
@@ -445,6 +462,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['the away stamp reads the eased playback clock (TL-9)', 'src/hunt-view/timeline.js', '    lastM = m;\n', ''],
   ['the log names no spell (LOG-6)', 'src/hunt-view/combat-log.js', "    case 'spell': return line(", "    case 'spell_x': return line("],
   ['a shooter\'s blow reads as a hit (LOG-9)', 'src/hunt-view/combat-log.js', "      if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot',", "      if (false) return line('taken', t('log.shot',"],
   ['a spell hit reads its id (LOG-6)', 'src/render/source-names.js', '  const spell = spellRow(id);\n', '  const spell = null;\n'],

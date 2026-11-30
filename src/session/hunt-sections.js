@@ -465,6 +465,10 @@ function sessionFacts(s) {
 /** A character's server clock now (ms), or null before it has one or for a reader without one. */
 export const serverNowOf = (cs) => (cs && typeof cs.serverNow === 'function' ? cs.serverNow() : null);
 
+/** The server clock by its latest answer, unsmoothed (timeline.js T3b), else serverNowOf: the away stamp's time, so a stamp's time and its
+    numbers are one answer's even after a clock jump (play gate 0e9ad42 F5: "Away 23 h 38 min" over 11 kills, the eased offset a day behind). */
+export const serverClockOf = (cs) => (cs && typeof cs.serverClock === 'function' ? cs.serverClock() : serverNowOf(cs));
+
 /**
  * THE SERVER'S WATCHED MARK (the `watched` section, 1060-watched-stamp.sql): the numbers the server marked at the last viewed ask
  * before this return, in the shape of the page's own last-seen stamp (src/shell/away-recap.js awayStampOf): { s, at, xp, lv?, h?,

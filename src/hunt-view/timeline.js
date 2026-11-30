@@ -88,6 +88,7 @@ function eventKey(ev) {
 export function createTimeline(o) {
   const cfg = Object.assign({}, DEFAULTS, o || {});
   let offset = null;                 // clientMs - serverMs
+  let lastM = null;                  // T3b: the latest measurement, unsmoothed
   const steps = new Map();           // unit -> [{x, y, atMs}] ascending
   const seen = new Set();            // event keys, insertion order (bounded)
   const queue = [];                  // events not yet played, ascending atMs
@@ -101,6 +102,7 @@ export function createTimeline(o) {
   function measure(serverNowMs, clientNowMs) {
     if (!isInt(serverNowMs) || !Number.isFinite(clientNowMs)) return;
     const m = clientNowMs - serverNowMs;
+    lastM = m;
     offset = offset === null ? m : offset + (m - offset) * cfg.skew;
   }
 
@@ -108,6 +110,9 @@ export function createTimeline(o) {
   function serverAt(now) { return offset === null ? null : now - offset - cfg.delayMs; }
   /** The server's clock now (no playback delay), or null before the first measurement. */
   function serverNowAt(now) { return offset === null ? null : now - offset; }
+  /** T3b: the server's clock now by its LATEST answer, unsmoothed: for a stamp that pairs a time with the numbers that same answer carried
+      (away-recap.js). The eased offset is for playback; after a clock jump (a device clock set, a QA day skip) it lags for minutes. */
+  function serverClockAt(now) { return lastM === null ? null : now - lastM; }
 
   /* Each step carries the unit's ODOMETER `d` (tiles walked up to the end of this step)
      and its HEADING (hx, hy: the last step that moved, this one included), both derived
@@ -364,7 +369,7 @@ export function createTimeline(o) {
   function clear() { steps.clear(); queue.length = 0; book.clear(); gone.clear(); }
 
   return {
-    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, serverNowAt, rebase, clear, forget, upcoming,
+    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,
     /** T9: play `ms` behind the server from now on. */
     setDelay(ms) { if (Number.isFinite(ms) && ms >= 0) cfg.delayMs = ms; },
     delayMs: () => cfg.delayMs,

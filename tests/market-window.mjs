@@ -192,37 +192,22 @@ async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
   ok('W12', !!head && /position:\s*sticky/.test(head[1]) && /top:\s*0/.test(head[1]) && /background:\s*var\(--/.test(head[1]), "the Sell sheet's head does not hold the top of its scroller with a token fill: " + (head ? head[1] : 'no rule'));
   ok('W12', !!name && /overflow-wrap:\s*anywhere/.test(name[1]) && /font-size:\s*var\(--t-/.test(name[1]), 'a long picked name does not wrap at a token size: ' + (name ? name[1] : 'no rule'));
 
-  /* W13 (audit 2026-11-15 F19): the Market read "isn't trading right now" (an outage) while Havora > Works said the Weighhouse was going up. Trading off with
-     the Works' own read unfinished: one story, the server's numbers, where to give. Finished, unread or another project: the plain closed line. */
-  const built = { project: 'weighhouse', total: 125000, goal: 1000000, finished: false };
+  /* W13 ONE CLOSED LINE (the designer 2026-11-30, CONFLICTS.md F2): trade, named offers included, opens on day one; Havora's Weighhouse Works
+     never gates it, so a closed Market never tells a Works story ("Opens at 250,000 gp"). Off is the server's switch alone. */
+  const built = { project: 'weighhouse', total: 125000, goal: 250000, perDay: 78000, finished: false };
   const closedLine = 'Trading paused for security review, listings safe';
-  /* a one-line genre label (UI audit 2026-11-18): what the place is for and where it is built are the Browse page's empty state (W14) */
-  ok('W13', W.blockWords({ closed: true, works: built }) === 'Being built: 125,000 / 1,000,000 gp',
-    'trading off while the Works builds it reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })));
-  ok('W13', W.blockWords({ closed: true, works: { ...built, finished: true } }) === closedLine && W.blockWords({ closed: true, works: null }) === closedLine
-    && W.blockWords({ closed: true, works: { ...built, project: 'bridge' } }) === closedLine && W.blockWords({ closed: false, works: built }) === '', 'the plain closed line is not kept for a standing building, an unread Works or another project');
+  ok('W13', W.blockWords({ closed: true, works: built }) === closedLine && W.blockWords({ closed: true }) === closedLine && W.blockWords({ closed: false }) === '',
+    'a closed Market reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })) + ', not the one closed line');
 
-  /* W14 (UI audit 2026-11-18) THE EMPTY BROWSE PAGE SAYS WHAT GOES HERE: open with nothing for sale, how to list; closed while the Works raises it,
-     what it will be, the Works' own fund numbers and the way there; closed otherwise, the listings are safe. Never over a search or before the read. */
+  /* W14 (UI audit 2026-11-18) THE EMPTY BROWSE PAGE SAYS WHAT GOES HERE: open with nothing for sale, how to list; closed, the listings are
+     safe and why, never a fund to give to (F2). Never over a search or before the read. */
   const B = await import(pathToFileURL(join(base, 'src/shell/windows/market/browse.js')).href);
-  const e = (o) => B.emptyOf({ query: '', closed: false, works: null, forSale: null, ...o });
-  const unbuilt = e({ closed: true, works: built });
-  ok('W14', !!unbuilt && unbuilt.kind === 'unbuilt' && unbuilt.fund && unbuilt.fund.total === 125000 && unbuilt.fund.goal === 1000000 && /Havora > Works/.test(unbuilt.body),
-    'the Weighhouse being built reads ' + JSON.stringify(unbuilt));
-  /* W14 WHAT IT TAKES, PLAINLY (audit 2026-11-29 R-08: "250k shared, 25k per player a day" was nowhere on the page): the goal is every
-     player's gold together and the Works' daily cap is per player, both the Works read's numbers; with no cap read, the goal alone */
-  const capped = e({ closed: true, works: { ...built, goal: 250000, perDay: 25000 } });
-  ok('W14', !!capped && capped.body === 'Opens at 250,000 gp, given by all players together · Up to 25,000 gp per player a day · Give at Havora > Works',
-    'the Weighhouse being built says what it takes as ' + JSON.stringify(capped && capped.body));
-  const uncapped = e({ closed: true, works: { ...built, goal: 250000, perDay: null } });
-  ok('W14', !!uncapped && uncapped.body === 'Opens at 250,000 gp, given by all players together · Give at Havora > Works',
-    'with no daily cap read the Weighhouse says ' + JSON.stringify(uncapped && uncapped.body));
-  const open = e({ forSale: [] });
-  ok('W14', !!open && open.kind === 'open' && !open.fund && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
-  const shut = e({ closed: true, works: { ...built, finished: true } }) || {};
-  ok('W14', shut.kind === 'closed', 'a closed, standing Weighhouse is not the plain closed page');
-  /* audit 2026-11-29b B-07: a built Weighhouse that is switched off says why, in one genre label */
+  const e = (o) => B.emptyOf({ query: '', closed: false, forSale: null, ...o });
+  const shut = e({ closed: true, works: built }) || {};
+  ok('W14', shut.kind === 'closed' && !/Works|Opens at/.test(shut.body || ''), 'a closed Market promises a Works opening: ' + JSON.stringify(shut));
   ok('W14', /security review/i.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  const open = e({ forSale: [] });
+  ok('W14', !!open && open.kind === 'open' && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
   ok('W14', e({ forSale: ['coal'] }) === null && e({ forSale: null }) === null && e({ forSale: [], query: 'coal' }) === null, 'the empty page shows over a list, before the read or over a search');
 
   /* W15 (audit 2026-11-29b B-10) BUY ASKS FIRST: the first press is a question at the server's asks; only the same plan pressed again buys */
@@ -258,12 +243,11 @@ const MUTANTS = [
   { test: 'W9', file: MODEL, from: "return { id: raw.item_id, listable: raw.listable === true,", to: "return { ...raw, id: raw.item_id, listable: raw.listable === true,", why: 'the row keeps whatever the read carried' },
   { test: 'W11', file: SELL, from: 'const book = jewelSuggestedAsk(id, ITEMS) ?? (ITEMS[id] && Number(ITEMS[id].v));', to: 'const book = ITEMS[id] && Number(ITEMS[id].v);', why: 'a Hallmarked ring suggests its 260 book' },
   { test: 'W12', file: 'src/styles/market.css', from: '.hw-mk-sell .hw-mk-head { position: sticky; top: 0; z-index: 1; background: var(--fill-1); }', to: '', why: 'the price field scrolls the picked name out of sight' },
-  { test: 'W13', file: 'src/shell/windows/market/index.js', from: '  if (sc.closed && buildingWorks(sc.works)) return', to: '  if (false) return', why: 'the Market says an outage while the Works says it is being built' },
+  { test: 'W13', file: 'src/shell/windows/market/index.js', from: "  if (sc.closed) return t('shop.market_paused_line');", to: '  if (false) return null;', why: 'a closed Market says nothing, or a story the server does not hold' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: "plan.qty > 0 ? 'go' : 'ask'", to: "'go'", why: 'a Market buy goes through on one press (audit B-10)' },
   { test: 'W15', file: 'src/shell/windows/market/browse.js', from: 'a.total === plan.total && ', to: '', why: 'a moved price buys on the old confirmation' },
   { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "  return sc.forSale !== null && !sc.forSale.length ? {", to: '  return false ? {', why: 'an open market with nothing for sale shows an empty list' },
-  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: 'fund: { total: w.total, goal: w.goal } }', to: 'fund: null }', why: 'the Weighhouse being built hides how far the fund is' },
-  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "t('shop.market_unbuilt_body', { goal: whole(w.goal), per_day: whole(w.perDay) })", to: "t('shop.market_unbuilt_body_nocap', { goal: whole(w.goal) })", why: 'the Weighhouse being built never says the daily cap per player (audit R-08)' },
+  { test: 'W14', file: 'src/shell/windows/market/browse.js', from: "body: t('shop.market_closed_body') }", to: "body: 'Opens at 250,000 gp · Give at Havora > Works' }", why: 'a closed Market promises the Works opens it (F2)' },
   { test: 'W10', file: 'src/session/residue.js', from: "  if (v.deliver === 'storage' || v.deliver === 'bag') out.deliver = v.deliver;", to: '  if (v.deliver) out.deliver = v.deliver;', why: 'a junk delivery survives' },
 ];
 

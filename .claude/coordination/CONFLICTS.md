@@ -3103,6 +3103,6 @@ Measured on the real settle (tools/balance-sim/boss-call-table.mjs --hall krells
 
 ## 2026-11-30 · RULED (game-designer, `lane/designer-sinks-light`): light companies get a long goal, the hall's works; the with-hall company moves to a new band
 - **How it plays:** once a hall has every deed and room, it keeps growing through works that change how it looks in town. The plan buys the next one when the purse can spare it (a rule picked once). Full-day companies spend on hunting blocks first; 2 h and 6 h companies spend here.
-- **Ruled:** `src/data/hall-works.js` work n = 50 h x 1.25^n of the top hero's wage. Band for every company that buys its hall: 0.85 to 0.97 burned by day 180 (`COMPANY_BAND`); the no-hall reference keeps gate 7's 0.85 to 0.90.
+- **Ruled:** `tools/balance-program/redesign/sinks/hall-works.mjs` (to src/data with SW-1) work n = 50 h x 1.25^n of the top hero's wage. Band for every company that buys its hall: 0.85 to 0.97 burned by day 180 (`COMPANY_BAND`); the no-hall reference keeps gate 7's 0.85 to 0.90.
 - **Measured (ledger.mjs, this set):** 6 h 20.7% -> 94.1%, 2 h 31.4% -> 90.6%, full day + hall 86.4% -> 96.4%, server mix 89.7%. The Trophy Wall was measured and rejected (32% / 48%).
 - **Conflict for owners:** EL-SINK no longer holds the with-hall company at 0.85 to 0.90 (it moved to COMPANY_BAND). Nothing sells a work until SW-2 (server, Security list) and SW-3 (plan rule) land; until then the ledger reads a sink the game does not have. Lanes in `docs/design/redesign/11-build-audit.md` batch SW.

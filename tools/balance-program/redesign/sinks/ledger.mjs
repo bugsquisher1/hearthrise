@@ -72,7 +72,7 @@ const { PROPERTY_HOURS_PM } = await imp('src/data/shops.js');
 export const KEPT_READING = 'tools/balance-program/redesign/tuning/final/c0-muster-ref.json';
 const REPORT = KEPT_READING;
 const { DANGER_GROUNDS, PAY } = await imp('src/data/danger.js');
-const { workHoursPm } = await imp('src/data/hall-works.js');
+const { workHoursPm } = await import('./hall-works.mjs');
 const { wagePrice } = await imp('src/data/wage.js');
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -135,7 +135,7 @@ const HALL = (() => {
 //   imbues      share of heroes that keep three imbuements once the parts' band opens
 //   resets      paid Talent resets a hero a day (the first of the day's price)
 //   carry       share of Rares a hero carries onto a new base (09 5.6: one in five)
-//   hall        buys the hall's next deed or rung when the purse holds it over the reserve, then its next work (hall-works.js, 9.5)
+//   hall        buys the hall's next deed or rung when the purse holds it over the reserve, then its next work (hall-works.mjs, 9.5)
 //   reserveH    the purse a plan keeps before it buys a block or a rung, hours of wage at the top hero's Level
 //   workUsed    share of the work day the company works (09 5.1 uses 0.8 for a server; a company on its plan works all of it)
 const REFERENCE = { ownH: 10, blocks: 2, bold: 0, crafts: 1, imbues: 1, resets: 0.2, carry: 0.2, hall: false, reserveH: 20, workUsed: 1 };

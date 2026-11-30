@@ -6,7 +6,7 @@
 // `end_by_why`, a friend's low stamina its party view's `stamina_low_ms`. Nothing here gates or spends anything.
 // PURE ESM.
 // ════════════════════════════════════════════════════════════════════════
-import { END_REASON_COPY } from './hunt-sessions.js';
+import { END_REASON_COPY, NO_KILL_END_MIN } from './hunt-sessions.js';
 
 /* A notice's line: {who} the other player's hero, {name} this hero, {ground} the ground a warning names ("Mosslight Glade, Level 16 and up"). */
 export const PARTY_NOTICE_WORDS = Object.freeze({
@@ -28,6 +28,8 @@ const CAME_HOME_BECAUSE = Object.freeze({
   rule: 'Party ended · {member}’s stop rule met',
   hours: 'Party ended · {member}’s time limit reached',
   no_fight: 'Party ended · {member} landed no hits',
+  /* the world's kills are the whole party's, so the line names the span, not a member */
+  no_kills: 'Party ended · No kills: ' + NO_KILL_END_MIN + ' min',
   outgrown: 'Party ended · {member} outgrew the ground',
   changed: 'Party ended · {member} moved to another hunt',
   server: 'Party ended · {member}’s hunt stopped by the server',

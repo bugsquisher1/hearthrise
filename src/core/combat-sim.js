@@ -401,15 +401,17 @@ export function simulateHuntInstance(inst, ctx) {
     for (const u of world.units.slice()) if (isHero(u) && !owned.has(u.id)) leaveHero(world, u.id);
   }
 
-  /* WHAT EVERY END CHECK AT A BOUNDARY READS: the no-fight clock (the world's own; a hero not yet in it has none), the Level as the
-     XP stands now (OUTGROWN: the XP is stored, so the end lands on the same boundary however the windows are cut), the Tower floor's
-     clock, and no no-fight end on a training ground (src/core/hunt/training.js: it pays the time whatever the blows). Read at the top
-     of every boundary and again where a window ends, so the two read the same. */
+  /* WHAT EVERY END CHECK AT A BOUNDARY READS: the no-fight and no-kill clocks (the world's own; a hero not yet in it has none), the
+     Level as the XP stands now (OUTGROWN: the XP is stored, so the end lands on the same boundary however the windows are cut), the
+     Tower floor's clock, and neither quiet end on a training ground (src/core/hunt/training.js: it pays the time whatever the blows,
+     and its dummy never dies). Read at the top of every boundary and again where a window ends, so the two read the same. */
   const boundaryReads = () => {
     for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;
+    for (const m of members) m.hs.killAtMs = world && m.unitId !== null ? world.killAt : null;
     readLevels(members, endsAt);
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
     if (train) for (const m of members) m.hs.fightAtMs = null;
+    if (train) for (const m of members) m.hs.killAtMs = null;
   };
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.
@@ -449,6 +451,7 @@ export function simulateHuntInstance(inst, ctx) {
           world.swing = Math.max(0, Math.floor(Number(inst.worldSwing) || 0));
           /* A fresh world's quiet starts now: a restart (a party change, a deploy) never ends a fighting hunt. */
           world.fightAt = atMs;
+          world.killAt = atMs;
           m.unitId = world.units[0].id; anchor(atMs); seen();
         } else {
           m.unitId = joinHero(world, ctx.ground, heroOf(m), m.seat);

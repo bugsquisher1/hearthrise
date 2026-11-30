@@ -205,13 +205,25 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    standing was not cleared in its time, and the climb ends for everyone in it. Beside `boss_time`, the other room's limit. */
 /* `outgrown`: the hero's Level stands at its ground's endsAtLevel (hunt-grounds.js) or over. Ahead of the supply and clock ends, so
    the end card names the next ground rather than "Out of stamina" on the same swing. Proven by 2027-05-28-cellar-outgrown.sql. */
-export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server']);
+/* `no_kills` (the game designer, B-08, 2026-11-29): no monster in the hero's world has died for NO_KILL_END_MIN (combat-sim.js, the
+   world's `killAt`). Right after `no_fight`: that one means "cannot fight" (weapon, ammo, bar), this one "cannot win here". Proven by
+   1094-no-kills.sql. */
+export const END_ORDER = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,
    every ground at its floor, solo and as a party with a Healer (tests/hunt-core/no-fight.mjs quiet-gaps): the longest
    quiet stretch of a hunt that is fighting stays well under it (respawns, walks, a wiped pocket), so only a hero who
    cannot fight ever reaches it. */
 export const NO_FIGHT_END_MIN = 10;
+
+/* THE NO-KILL SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_kill_min; the game designer, B-08, 2026-11-29). A hunt
+   ends `no_kills` when no monster in the hero's world has died for this long, timed from the later of the world's last kill and the
+   hero's own hunt start, so one kill by anyone in the party keeps every member in. It is the hunt that lands blows and never wins: a
+   hero on Careful far under a ground's floor swings, falls back before every kill and spends supplies for nothing, with the browser
+   closed too. Longer than NO_FIGHT_END_MIN because kill gaps run longer than blow gaps. MEASURED on the real settle, every open
+   ground at its floor Level, a lone hero and a four, each stance (tests/hunt-core/no-kills.mjs quiet-gaps): the longest gap between
+   kills of a hunt that is still killing stays well under it. A real gap that reaches it raises this dial; no ground is tuned to fit. */
+export const NO_KILL_END_MIN = 15;
 
 /* WHICH ENDS SEND THE CHARACTER BACK TO WHAT THEY WERE DOING (Tyler
    2026-10-14): every AUTOMATIC end. A hunt the player left or changed is the
@@ -225,7 +237,7 @@ export const NO_FIGHT_END_MIN = 10;
    2026-10-31 "bench jobs dont"): only a bench that was running at Enter, for
    the smaller of its own count and what the bag plus Storage could make then
    (player_state.last_activity_left), so never the hunt's loot. */
-export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'server']);
+export const RESUME_AFTER_END = Object.freeze(['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'no_fight', 'no_kills', 'server']);
 
 /* The non-hunt activity kinds a character's "last activity" may name. `training`
    is RESERVED for the combat redesign (train a chosen combat skill in town while
@@ -273,6 +285,8 @@ export const END_REASON_COPY = Object.freeze({
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
   no_fight: Object.freeze({ one: `No hits: ${NO_FIGHT_END_MIN} min · Check weapon, ammo and action bar` }),
+  /* the designer's words (B-08, 2026-11-29): this end means "cannot win here", so the fix it names is the ground or the stance */
+  no_kills: Object.freeze({ one: `No kills: ${NO_KILL_END_MIN} min · Try an easier ground or stance` }),
   server: Object.freeze({ one: 'Ended by the server, rewards kept' }),
 });
 

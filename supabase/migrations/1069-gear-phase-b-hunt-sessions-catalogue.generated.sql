@@ -8,11 +8,14 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: d76593f71b19d8821ace366225152705bfc869655186dbbb1d9225ae31f8a403
---   60 supplies, 168 hunts (named + training), 48 limits, 18 end reasons,
+--   digest: bab4bf41a1536274f89b09d70913bad466382979efc52f4b6d2058d2aff5b5f0
+--   60 supplies, 168 hunts (named + training), 49 limits, 19 end reasons,
 --   644 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
+-- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
+--   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; its span in hr_hunt_limits.no_kill_min (src/data/hunt-sessions.js NO_KILL_END_MIN);
+--   hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1094-no-kills.sql, after this file, proves the end.
 -- NEW IN THIS FILE (lane/r8-hunting-day, backend-architect, 2026-11-22; Tyler 2026-11-22: "10 without premium 12 with"). It carries
 --   1054-danger-scale-hunt-sessions-catalogue (STAGED) whole. Only hr_hunt_limits' stamina_free_min moves, 480 -> 600 (src/data/hunt-sessions.js
 --   STAMINA_MAX_MS.free: the free hunting day is 10 h; stamina_premium_min stays 720). hr_stamina_cap and hr_stamina_of read the row, so the pool
@@ -1368,7 +1371,7 @@ insert into public.hr_hunt_shields (item_id) values
   ('wolfram_shield');
 delete from public.hr_hunt_roles;
 delete from public.hr_hunt_world_shape;
-insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 667614077, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"fightAt":14,"xpGroup":15,"rareWon":16,"risk":17,"danger":18,"climb":19,"clean":20,"low":21,"cool":22,"lowHero":23,"lowBy":24}}'::jsonb);
+insert into public.hr_hunt_world_shape (id, version, shape, fields) values (true, 1, 1442507937, '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb);
 delete from public.hr_premium_login_reward;
 insert into public.hr_premium_login_reward (id, item_id, qty) values (true, 'oak_practice_blade', 1);
 delete from public.hr_hunt_travel;
@@ -1576,6 +1579,7 @@ insert into public.hr_hunt_limits (key, value) values
   ('mana_regen_pct_min', 25),
   ('max_concurrent', 4),
   ('no_fight_min', 10),
+  ('no_kill_min', 15),
   ('ooc_regen_permille_s', 60),
   ('party_max', 4),
   ('presets', 5),
@@ -1610,7 +1614,8 @@ insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('left', 15, false),
   ('changed', 16, false),
   ('no_fight', 17, true),
-  ('server', 18, true);
+  ('no_kills', 18, true),
+  ('server', 19, true);
 delete from public.hr_hunt_resumable_kinds;
 insert into public.hr_hunt_resumable_kinds (kind) values
   ('gather'),
@@ -1619,7 +1624,7 @@ insert into public.hr_hunt_resumable_kinds (kind) values
 -- hunt_sessions.end_reason's CHECK is END_ORDER (the generator owns it).
 alter table public.hunt_sessions drop constraint if exists hunt_sessions_end_reason_check;
 alter table public.hunt_sessions add constraint hunt_sessions_end_reason_check
-  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'server'));
+  check (end_reason in ('died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'));
 -- The bar's size is ACTION_SET_LIMITS.slots (Huntera's two rows of ten).
 alter table public.player_action_sets drop constraint if exists player_action_sets_slots_check;
 alter table public.player_action_sets add constraint player_action_sets_slots_check
@@ -2348,8 +2353,8 @@ begin
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
      or (select count(*) from public.hr_hunt_supplies) <> 60
      or (select count(*) from public.hr_hunt_travel) <> 168
-     or (select count(*) from public.hr_hunt_limits) <> 48
-     or (select count(*) from public.hr_hunt_end_reasons) <> 18
+     or (select count(*) from public.hr_hunt_limits) <> 49
+     or (select count(*) from public.hr_hunt_end_reasons) <> 19
      or (select count(*) from public.hr_hunt_vendor_value) <> 644
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
@@ -2379,7 +2384,7 @@ begin
      or exists (select 1 from public.hr_hunt_weapon_roles where discipline is null)
      or exists (select 1 from public.hr_hunt_weapon_roles w where w.with_shield is not null
                  and not exists (select 1 from public.hr_hunt_weapon_roles k where k.weapon_type = w.with_shield))
-     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 16 then
+     or (select count(*) from public.hr_hunt_end_reasons where resumes) <> 17 then
     raise exception 'hunt-session catalogue row counts moved from the generator''s'; end if;
   -- Every ground's outgrown Level is the data's (hunt-grounds.js endsAtLevel; the door and the settle's proof read it), null where it has none.
   if (select count(*) from public.hr_hunt_grounds where ends_at_level is not null) <> 1
@@ -2395,7 +2400,7 @@ begin
                (('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('hasks_ford', 6, 12), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('the_burning_tower', 1, 5), ('the_slake', 6, 12), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
-  if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"fightAt":14,"xpGroup":15,"rareWon":16,"risk":17,"danger":18,"climb":19,"clean":20,"low":21,"cool":22,"lowHero":23,"lowBy":24}}'::jsonb
+  if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"statuses":49,"laneAt":50,"otHp":51,"otMana":52,"ruleHold":53,"ruleWait":54,"fightMs":55,"took":56,"leechMilli":57},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
      or exists (select 1 from unnest(array['id', 'side', 'kind', 'alive', 'x', 'y', 'hp', 'maxHp', 'target', 'mana', 'maxMana', 'shield', 'otHp', 'otMana', 'role', 'dist', 'chase', 'tmode', 'stance']) n
                  where not ((select fields->'unit' from public.hr_hunt_world_shape) ? n)) then
     raise exception 'hr_hunt_world_shape.fields is not world-state.js FIELDS'; end if;

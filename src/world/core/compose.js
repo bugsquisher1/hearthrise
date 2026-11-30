@@ -551,8 +551,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (dye) Object.assign(d, { dye, dyeOwn: isHero });
     /* its pour (src/world/pour.js: the Burning Tower's fire), baked once a kind by the backend (monster-pour.js) */
     if (u.pour) Object.assign(d, { pour: u.pour });
-    /* its weapon glow, the tier the server says it shows (GL-3: the hero's section, a walker's look, a seat), on the pulse's phase */
-    if (typeof u.glow === 'string' && u.glow) Object.assign(d, { glow: { tier: u.glow, phase: state.glowPhase === 1 ? 1 : 0 } });
+    if (typeof u.glow === 'string' && u.glow) Object.assign(d, { glow: { tier: u.glow, phase: state.glowPhase === 1 ? 1 : 0 } }); // its weapon glow, the tier the server says it shows (GL-3: the hero's section, a walker's look, a seat), on the pulse's phase
     const { cx, foot, top } = head(d);
     /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. */
     if (u.recoil) { d.x += u.recoil[0]; d.y += u.recoil[1]; }

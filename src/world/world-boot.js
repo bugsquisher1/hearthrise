@@ -171,10 +171,8 @@ export async function bootWorld(panel, opts) {
   /* HEROES IN THEIR COLORS: the masks load on the first dyed hero in view, and at most 24 looks stay in memory (hero-dye.js) */
   const dyes = heroDyeOf({ doc, version: BUILD.cache });
   const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }),
-    /* WEAPON GLOWS (GL-3): drawn for every hero whose shown tier the server sent; the glow's code loads on the first one in view */
-    glow: createGlowDoor({ doc, version: BUILD.cache }) });
-  /* the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none */
-  const devGlow = devGlowOf(win.location.search, win.location.hostname);
+    glow: createGlowDoor({ doc, version: BUILD.cache }) }); // WEAPON GLOWS (GL-3): drawn for every hero whose shown tier the server sent; the glow's code loads on the first one in view
+  const devGlow = devGlowOf(win.location.search, win.location.hostname); // the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none
   tokensChanged = () => backend.invalidate();
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });
   const artOf = (id) => gridArt.art(ROWS.get(id).grid);

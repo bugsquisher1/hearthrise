@@ -46,6 +46,9 @@ export const HUNTS_TEXT = Object.freeze({
   stance_far: '{stance} here: few or no kills · Supplies still spent',
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
+  /* the same in the hero's own XP (QA pass 2), the unit the death notice uses */
+  range_die_xp: 'Death: −{xp} Level XP',
+  range_die_xp_blessed: 'Death: −{xp} Level XP (with Blessings)',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
   away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',

@@ -170,6 +170,16 @@ async function planRules(base) {
     const die = (pm) => (HL.rangeWords(glade, 1, pm) || '').replace(/^[^]*\n(?=Death)/, '');
     const said = [die(0), die(250), die(750)];
     if (said.join(' | ') !== 'Death: −6% Level XP | Death: −4.5% Level XP (with Blessings) | Death: −1.5% Level XP (with Blessings)') fails.push('AW-25 the death line with Blessings reads ' + JSON.stringify(said));
+    /* QA pass 2: with the hero's server Level XP the line is the engine's own loss (levelDeathLoss), cut as hr_blessing_take cuts it */
+    const AR = await imp('src/core/action-rules.js');
+    const { charXpForLevel } = await imp('src/core/xp.js');
+    for (const lvl of [1, 3, 5]) {
+      const xp = charXpForLevel(lvl) + 37, loss = AR.levelDeathLoss(xp);
+      const full = (HL.rangeWords(glade, lvl, 0, 'bold', xp) || '').split('\n').pop();
+      const half = (HL.rangeWords(glade, lvl, 500, 'bold', xp) || '').split('\n').pop();
+      const n = (s) => Number((s.match(/−([\d,]+) Level XP/) || [, 'NaN'])[1].replace(/,/g, ''));
+      if (n(full) !== loss || n(half) !== loss - Math.floor(loss / 2) || !/with Blessings/.test(half)) fails.push('AW-25b the death preview is not the engine loss at Level ' + lvl + ': ' + JSON.stringify([full, half, loss]));
+    }
   }
   /* A PLAN THAT HAS RUN IS NOT "NOTHING SET" (designer re-read 2026-11-11: "Nothing is set to Deposit or Sell yet." right under "Sold 17 for 5,407 gp."). */
   const { dispatchBlock } = await imp('src/shell/loot-dispatch.js');

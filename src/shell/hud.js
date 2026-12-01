@@ -556,3 +556,16 @@ renderHudSettings.act = function actHudSettings(ctx, body, action, ev, t) {
   if (action !== 'put-back' || ev.type !== 'click') return;
   if (ctx.hud.putBack(t.getAttribute('data-wid'))) ctx.refresh('hud');
 };
+
+/** A keepClear widget's squeeze undone before it is placed again. */
+export function unsqueeze(e, keep) { if (keep && e.style.maxWidth) { e.style.maxWidth = ''; e.style.minWidth = ''; e.classList.remove('is-squeezed'); } return keep; }
+
+/** The hunt bar never hides behind a sheet: with no room (left null) it shrinks into the room left of it (QA pass 3). Marks it under the dock when there is no room at all. Returns the left to use. */
+export function squeezeInto(e, keep, left, squeezeOf) {
+  const sq = left === null && keep ? squeezeOf() : null;
+  if (sq) { e.style.maxWidth = sq.maxWidth + 'px'; e.style.minWidth = '0'; }
+  if (keep) e.classList.toggle('is-squeezed', !!sq);
+  const out = sq ? sq.left : left;
+  e.classList.toggle('is-under-dock', out === null);
+  return out;
+}

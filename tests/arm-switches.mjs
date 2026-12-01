@@ -96,7 +96,8 @@ const ARM_FNS = {
     const T = await import(pathToFileURL(join(ROOT, 'src/data/live-events.js')).href + V);
     if (T.LIVE_EVENTS.hearthrise.words.analyzer !== 'Hearthrise') bad.push('the weekend\'s analyzer row is named ' + T.LIVE_EVENTS.hearthrise.words.analyzer);
     const W = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href + V);
-    if (!/event bonus\)$/.test(W.t('hud.an_raw_xp_h'))) bad.push('the raw Level XP line reads "' + W.t('hud.an_raw_xp_h') + '", silent on the event');
+    /* playtest 2026-12-01: a short label that still says every bonus (the event's too) is left out */
+    if (!/\(no bonuses\)$/.test(W.t('hud.an_raw_xp_h'))) bad.push('the raw Level XP line reads "' + W.t('hud.an_raw_xp_h') + '", silent on the event');
     console.log('  AS-XP seven minutes on the Cellar at Level 20 inside the weekend: ' + gained + ' Level XP, ' + ev + ' the event\'s; the plate "' + (plate && plate.head) + ' ' + (plate && plate.when) + '"');
     return bad;
   },

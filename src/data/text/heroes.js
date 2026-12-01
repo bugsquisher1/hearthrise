@@ -90,7 +90,7 @@ export const HEROES_TEXT = Object.freeze({
   create_start_none: 'Outfit: set by the weapon',
   /* a color region's legend: the part it dyes on the outfit shown, or that it shows on the others (hero-create.js regionWords) */
   create_region_part: '{region}: {part}',
-  create_region_other: '{region}: other outfits',
+  create_region_other: '{region}: {part} (other outfits)',
   name_short: 'Name: at least 3 letters',
   name_long: 'Name: at most 20 letters',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',

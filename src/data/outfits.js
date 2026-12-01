@@ -95,6 +95,8 @@ export function addonLooks(base, rows = OUTFIT_ROWS) {
 
 /* A region's name in the creation step. */
 export const REGION_LABEL = Object.freeze({ head: 'Head', body: 'Body', legs: 'Legs', feet: 'Feet' });
+/* A region's piece where the outfit shown leaves it as drawn, so every legend names a piece (playtest 2026-12-01: "Legs: other outfits"). */
+export const REGION_PIECE = Object.freeze({ head: 'Hat', body: 'Shirt', legs: 'Pants', feet: 'Boots' });
 
 /* THE COLORS ARE SHOWN (lane/c-hero-colors, 2026-11-05): the World draws dyes in town and in hunts (src/world/hero-dye.js) and the creation step previews the real
    sprite. When false, the step shows no strips and no preview and a new hero takes BASE_DEFAULT_COLORS (CLAUDE.md §3.5, half-built stays hidden). */

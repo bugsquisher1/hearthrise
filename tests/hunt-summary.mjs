@@ -1000,6 +1000,15 @@ async function runTests(M) {
     eq(!left || (left.kind !== 'slot' && left.kind !== 'refill'), true, 'any other end: no refill and no hero slot');
   });
 
+  /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
+  await t('PT-1 the summary names the hunt gain Profit and keeps its labels in the text home', async () => {
+    const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
+    eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit per hour'], 'the gain labels');
+    ok(W.t('hud.an_raw_xp_h').length <= 40, 'the base XP row is a short label: ' + W.t('hud.an_raw_xp_h'));
+    ok(!/'Balance/.test(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8')), 'the summary spells a Balance label of its own');
+    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2 h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2 h' }));
+  });
+
   return fails;
 }
 

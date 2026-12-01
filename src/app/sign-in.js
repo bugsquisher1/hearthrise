@@ -117,7 +117,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     offerResend(!!r.unconfirmed);
     /* Sent: the fields and their button stand aside, or the message pushes the way back off a phone's screen (phone panel 2026-11-01). */
     form.classList.toggle('is-sent', !!r.ok && mode === 'create');
-    if (r.ok && (mode === 'sign-in' || mode === 'set-password')) on.signedIn();
+    if (r.ok && (mode === 'sign-in' || mode === 'set-password' || r.signedIn)) on.signedIn();
   });
   focusOffTouch(form.querySelector('input'));
 }

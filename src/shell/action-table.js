@@ -36,7 +36,8 @@ const cols = (...ids) => Object.freeze(ids.map((id) => (id ? t(id) : '')));
 export const RUN_COLUMNS = Object.freeze({
   food: cols('bar.col_heals', 'bar.col_gold', 'bar.col_per_hp', 'bar.col_carry'),
   drink: cols('bar.col_mana', 'bar.col_gold', 'bar.col_per_mana', 'bar.col_carry'),
-  ammo: cols('bar.col_damage', 'bar.col_gold', 'bar.col_per_shot', 'bar.col_carry'),
+  /* an ammo's price IS its price per shot: one column says it (playtest 2026-12-01: "Gold" and "g per shot" stood side by side) */
+  ammo: cols('bar.col_damage', '', 'bar.col_per_shot', 'bar.col_carry'),
   /* three numbers: what a locked spell needs is said under its name (rowNeed), not in a column of its own */
   spells: cols('bar.col_mana', 'bar.col_cooldown', 'bar.col_rune'),
 });
@@ -73,6 +74,11 @@ function ammoRow(id, store, bag) {
 /* Cheapest per point first; unpriced rows last; on a tie the bigger first, then the name. */
 const byValue = (a, b) => ((a.per === null) - (b.per === null)) || ((a.per || 0) - (b.per || 0))
   || ((b.amount || 0) - (a.amount || 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+/* Ammo up its ladder (playtest 2026-12-01: Steel stood over Iron): what the worn weapon shoots first, then the weaker shot, then the cheaper,
+   then the name. */
+const byTier = (a, b) => (a.locked - b.locked) || ((a.amount || 0) - (b.amount || 0)) || ((a.price === null) - (b.price === null))
+  || ((a.price || 0) - (b.price || 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
 /**
  * The runs a tab shows: [{ kind, label, head (its name column's head: the run's name, else "Name"), cols, rows }], plus `empty` (why there is
@@ -124,7 +130,7 @@ export function tableOf(tab, ctx) {
         need: rowNeed({ type: 'attack_with_item', id }, { role: c.role, skills: c.skills }) });
     });
   const loaded = ammo.filter((r) => own(ATTACK_KINDS, r.action.id));
-  runs.push({ kind: 'ammo', label: RUN_LABEL.ammo, head: RUN_LABEL.ammo, cols: RUN_COLUMNS.ammo, rows: loaded.concat(ammo.filter((r) => !own(ATTACK_KINDS, r.action.id)).sort((a, b) => (a.locked - b.locked) || byValue(a, b))) });
+  runs.push({ kind: 'ammo', label: RUN_LABEL.ammo, head: RUN_LABEL.ammo, cols: RUN_COLUMNS.ammo, rows: loaded.concat(ammo.filter((r) => !own(ATTACK_KINDS, r.action.id)).sort(byTier)) });
   return { runs, empty: null };
 }
 
@@ -143,7 +149,8 @@ export function cellsOf(r) {
   const dash = (v) => (v === null || v === undefined ? '—' : v);
   const carry = r.carry === 'store' ? t('bar.cell_store') : r.carry === null ? '—' : r.carry > 0 ? '×' + r.carry : t('bar.cell_none');
   if (r.kind === 'spells') return [String(r.amount), r.cooldown, r.rune];
-  if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', dash(r.price), r.per === null ? '—' : String(r.per), carry];
+  /* (its cell 1 is empty and hidden, hunt.css .is-ammo: the price stands once, under "g per shot", the sorted column) */
+  if (r.kind === 'ammo') return [r.amount ? '+' + r.amount : '—', '', dash(r.price), carry];
   return [dash(r.amount), dash(r.price), r.per === null ? '—' : fixed(r.per), carry];
 }
 

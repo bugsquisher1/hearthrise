@@ -468,6 +468,14 @@ async function pure(base) {
     if (priced.length !== heals.length || !priced.every(rowOk)) fails.push('HS-8 the Food run is not the catalogue\'s HP / gold / gold a point: ' + JSON.stringify(priced.map((r) => [r.id, r.cells])));
     else if (priced.some((r, k) => k && Number(r.cells[2]) < Number(priced[k - 1].cells[2]))) fails.push('HS-8 the Food run is not cheapest per point first: ' + JSON.stringify(priced.map((r) => r.cells[2])));
     if (food.slice(0, priced.length).some((r) => r.cells[2] === '—')) fails.push('HS-8 an unpriced row sorts above a priced one');
+    /* HS-8b (playtest 2026-12-01): the Ammo run says its price once (no "Gold" beside "g per shot") and climbs its ladder (Iron under Steel) */
+    const ammoRun = M.AT.tableOf('ammo', ctx).runs.find((r) => r.kind === 'ammo');
+    if (!ammoRun || ammoRun.cols.filter(Boolean).length !== 3 || ammoRun.cols.includes('Gold')) fails.push('HS-8b the Ammo heads read ' + JSON.stringify(ammoRun && ammoRun.cols));
+    else {
+      const shots = ammoRun.rows.filter((r) => r.amount !== null && !r.locked);
+      if (shots.some((r, k) => k && r.amount < shots[k - 1].amount)) fails.push('HS-8b the Ammo run is not weakest first: ' + JSON.stringify(shots.map((r) => [r.name, r.amount])));
+      if (ammoRun.rows.some((r) => M.AT.cellsOf(r)[1] !== '')) fails.push('HS-8b an Ammo row fills the hidden Gold cell');
+    }
     /* The hovered row against the pick, and the sentence for the pick. */
     const trout = food.find((r) => r.id === 'salted_trout'), lobster = food.find((r) => r.id === 'salted_lobster');
     const cmp = { lines: trout && lobster ? M.AT.compareLines(lobster.row, trout.row) : null, lead: M.AT.sentenceOf({ type: 'consume', id: 'salted_trout' }) };

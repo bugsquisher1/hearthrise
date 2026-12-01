@@ -22,6 +22,16 @@ const NAMES = Object.freeze(Object.fromEntries(WEAPON_GLOW.gold.map((g) => [g.id
 const ORDER = Object.freeze(WEAPON_GLOW.gold.map((g) => g.id));
 /** The name of tier `id`, or null for a tier this build has no row for. */
 const glowName = (id) => (typeof id === 'string' && Object.hasOwn(NAMES, id) ? NAMES[id] : null);
+const HOURS = Object.freeze(Object.fromEntries(WEAPON_GLOW.gold.map((g) => [g.id, g.hoursPm])));
+
+/** A later tier's line: the tier before it, and its price scaled from the server's quote for the next tier (null: no quote). Pure. */
+export function laterNote(id, nx) {
+  const i = ORDER.indexOf(id);
+  const before = i > 0 ? glowName(ORDER[i - 1]) : null;
+  if (!before) return '';
+  const price = nx && Number.isFinite(nx.price) && HOURS[nx.tier] > 0 && HOURS[id] > 0 ? Math.round(nx.price * HOURS[id] / HOURS[nx.tier]) : null;
+  return price === null ? t('glow.needs_bare', { name: before }) : t('glow.needs', { name: before, price: gold(price) });
+}
 
 const SKELETON = '<h3 class="hs-sub">' + esc(t('glow.head')) + '</h3>'
   + '<p class="hs-note">' + esc(t('glow.lead')) + '</p>'
@@ -46,6 +56,9 @@ export function glowView(w, purse, pending) {
     id, name: glowName(id),
     state: w.shown === id ? 'shown' : w.owned.includes(id) ? 'owned' : nx && nx.tier === id ? 'next' : 'later',
   })));
+  /* a later tier says the tier before it and its price (playtest 2026-12-01: Steel Glow showed nothing): the price is the server's next
+     price scaled by the tiers' hours of the same wage, display only (no press reads it; its Buy is off until the server quotes it) */
+  for (const l of lines) if (l.state === 'later') l.note = laterNote(l.id, nx);
   const short = !!nx && purse !== null && purse < nx.price;
   return {
     shown: true, lines,
@@ -71,7 +84,7 @@ export function patchGlow(box, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="glow-do"></button></li>'),
     patch: (li, l) => {
       text(li.querySelector('b'), l.name);
-      text(li.querySelector('small'), l.state === 'next' ? gold(w.next.price) : l.state === 'shown' ? t('glow.worn') : l.state === 'owned' && l.id ? t('glow.owned') : '');
+      text(li.querySelector('small'), l.state === 'next' ? gold(w.next.price) : l.state === 'shown' ? t('glow.worn') : l.state === 'owned' && l.id ? t('glow.owned') : l.note || '');
       const btn = li.querySelector('[data-hs-act="glow-do"]');
       attr(btn, 'data-tier', l.id || '');
       text(btn, l.state === 'next' || l.state === 'later' ? t('controls.buy') : t('controls.equip'));

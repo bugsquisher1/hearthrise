@@ -92,6 +92,19 @@ const num = (v) => (Number.isFinite(v) ? v : 0);
 const elementWord = (k) => t('monster.el_' + k);
 
 const STYLE_WORDS = Object.freeze({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic' });
+/* The sheet line each part of a set's def moves (character/sheet.js COMBAT). */
+const DEF_LINES = Object.freeze([['guard', 'Defense'], ['heavy', 'Absorb'], ['medium', 'Dodge'], ['light', 'Ward']]);
+const defParts = (n) => ({ guard: num(n.def) - num(n.armor.heavy) - num(n.armor.medium) - num(n.armor.light), heavy: num(n.armor.heavy), medium: num(n.armor.medium), light: num(n.armor.light) });
+function defGains(before, after, cost) {
+  const b = defParts(before), a = defParts(after), out = [];
+  for (const [k, label] of DEF_LINES) {
+    const d = cost ? b[k] - a[k] : a[k] - b[k];
+    if (d < EPS) continue;
+    out.push({ label, text: (cost ? '-' : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
+  }
+  return out;
+}
+
 /* What one pick adds, in words, in reading order: [{ label, text }]. `cost`: what it takes away instead, the numbers only (a move to the chosen
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 function gainsOf(before, after, cost = false) {
@@ -99,6 +112,9 @@ function gainsOf(before, after, cost = false) {
   const label = { acc: style + ' accuracy', dmg: style + ' damage', def: 'Defense', steady: 'damage taken', crit: 'critical chance', hp: 'health', mana: 'mana' };
   const out = [];
   for (const k of DIMS) {
+    /* QA pass 2: armor's def is not the sheet's Defense. Each weight's value feeds its own line (Heavy Absorb, Medium Dodge, Light
+       Ward, core/mitigation.js); only the rest (a shield, a cape) is the to-hit Defense. Named by the stat it moves. */
+    if (k === 'def' && before.armor && after.armor) { for (const g of defGains(before, after, cost)) out.push(g); continue; }
     const d = cost ? before[k] - after[k] : after[k] - before[k];
     if (d < EPS) continue;
     /* less damage taken reads with a minus, so a cost there reads with a plus */

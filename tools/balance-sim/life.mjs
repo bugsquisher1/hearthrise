@@ -50,7 +50,10 @@ async function world(root) {
   const { contractXpPerH } = await import(u('src/data/balance-sheet.js'));
   const huntOf = (g) => HUNT_INDEX[G.HUNT_GROUNDS[g].hunt || g];
   const OPEN = (Array.isArray(G.OPEN_GROUNDS) ? G.OPEN_GROUNDS : Object.keys(G.OPEN_GROUNDS)).filter((g) => !huntOf(g).staged);
-  loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], contractXpPerH };
+  const { DANGER_GROUNDS } = await import(u('src/data/danger.js') + sourceQuery(root));
+  /* the step a hunt opens at for a hero who never held one on the ground: its band's floor (1105-first-hunt-floor.sql) */
+  const floorStepOf = (g) => (DANGER_GROUNDS[g] && Number.isInteger(DANGER_GROUNDS[g].floorStep) ? DANGER_GROUNDS[g].floorStep : 0);
+  loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], floorStepOf, contractXpPerH };
   return loaded;
 }
 
@@ -59,15 +62,15 @@ async function world(root) {
     Returns { hours, reached, miles, trace, bank, contractXpPerH }: miles['seat:Level'] = { h, bank, ground, tier, skills }. */
 export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300, plain = false, xp = null, root = ROOT, seedBase = 7000, risk = null, startMargin = 20 }) {
   if (!Array.isArray(party) || !party.length || !POLICIES.includes(policy) || !(to > 1) || !(maxHours > 0)) throw new Error('playLife: bad arguments');
-  const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf } = W, XP = xp || R.XP;
+  const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf, floorStepOf } = W, XP = xp || R.XP;
   const seats = party.map(() => ({ levelXp: 0, skills: {} }));
   const bank = party.map(() => ({ coin: 0, loot: 0, store: 0, deaths: 0 }));
   const lv = (s) => XP.charLevelFromXp(s.levelXp);
   const trace = [], miles = {};
   let hours = 0, chunk = 0, held = null;
   /* risk: the life plays the Danger scale as the server does (a stance, each hunt opening startMargin steps under the step last held on that
-     ground, 0 on a ground never held: src/data/danger.js DANGER.startMargin); null plays every ground's rows as written. A chunk is the
-     simulator's cut, not a new hunt: the next chunk on the same ground, the hunt not ended, goes on at the step it held (lane/early-pace: it
+     ground, the band's floorStep on a ground never held: src/data/danger.js DANGER.startMargin, 1105-first-hunt-floor.sql); null plays every
+     ground's rows as written. A chunk is the simulator's cut, not a new hunt: the next chunk on the same ground, the hunt not ended, goes on at the step it held (lane/early-pace: it
      re-opened 20 steps under every quarter hour, so a fresh hero on the Thicket never climbed past step 15 and a Level 9 read a cheaper
      Level 10 than a Level 8 did) */
   const heldStep = {};
@@ -97,7 +100,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     /* (the deadly and dangerous policies' harder tiers left with the tier rows, lane/retire-tier-chain: every chunk plays the ground as built) */
     const cell = { id: 'life:' + chunk, ground, party, startBySeat: seats.map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
       seedBase: seedBase + chunk, segmentH: chunkH, windowMs: 600000, supply: 'store', ...(plain ? {} : { profile: 'played' }),
-      ...extra, ...(risk ? { options: { risk, danger: going === ground ? heldStep[ground] : Math.max(0, (heldStep[ground] ?? startMargin) - startMargin) } } : {}) };
+      ...extra, ...(risk ? { options: { risk, danger: going === ground ? heldStep[ground]
+        : Number.isInteger(heldStep[ground]) ? Math.max(0, heldStep[ground] - startMargin) : floorStepOf(ground) } } : {}) };
     const m = R.runCell(cell), h = m.party.hours, before = seats.map((s) => s.levelXp);
     m.heroes.forEach((x, i) => {
       const s = seats[i], b = bank[i];

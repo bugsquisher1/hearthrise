@@ -22,6 +22,9 @@
 -- DEFAULT (lane/r2-danger-falls, backend-architect, 2026-11-22; 02 package 8, "the first party ground runs on Steady"): hr_danger_rules.default_risk,
 -- the stance a hunt on the scale plays when its leader's plan names none (src/data/danger.js DEFAULT_RISK), read by 1057-danger-falls.sql's
 -- hr_danger_freeze. The column is made if missing (an older apply of this file), so a second apply is byte-identical.
+-- THE FLOOR (lane/first-hunt-floor, backend-architect, 2026-12-01; 12-targets.md 3.1 and C-8): hr_danger_grounds.floor_step, each band's
+-- floor (src/data/danger.js DANGER_GROUNDS floorStep), where a hunt opens for a hero who never held a step on that ground, read by
+-- 1105-first-hunt-floor.sql's hr_danger_freeze. Made if missing, so a second apply is byte-identical; every row written carries it.
 -- REVERSIBLE: drop the two functions and the three tables (after 1056's readers are gone).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -85,15 +88,19 @@ create table if not exists public.hr_danger_grounds (
   hunt_id      text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   ref_step     int  not null check (ref_step >= 0),
   share_pm_max int  not null check (share_pm_max >= 1),
-  coin_pm_max  int  not null check (coin_pm_max >= 0)
+  coin_pm_max  int  not null check (coin_pm_max >= 0),
+  floor_step   int  check (floor_step >= 0)
 );
+-- THE FLOOR (lane/first-hunt-floor, 2026-12-01): made if missing. Every row this file writes carries it (§3 VERIFY a); the column stays
+-- nullable because 1055, which writes the table's first cut without it, must still run on a second apply of the staged tail.
+alter table public.hr_danger_grounds add column if not exists floor_step int check (floor_step >= 0);
 alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
 comment on table public.hr_danger_rules is '1061-danger-grounds-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
 comment on table public.hr_danger_stances is '1061-danger-grounds-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '1061-danger-grounds-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step; no row = a stance plays the tier there.';
+comment on table public.hr_danger_grounds is '1061-danger-grounds-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
@@ -107,18 +114,18 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('steady', 1, 250, 450, 'careful'),
   ('bold', 2, 80, 300, 'steady');
 delete from public.hr_danger_grounds;
-insert into public.hr_danger_grounds (hunt_id, ref_step, share_pm_max, coin_pm_max) values
-  ('coppercap_warrens', 80, 1062, 4940),
-  ('hasks_ford', 590, 1426, 6001),
-  ('krells_hold', 40, 1062, 5946),
-  ('meadowbrook_thicket', 110, 1062, 43911),
-  ('mill_cellar', 60, 1062, 155084),
-  ('millrace_sewer', 60, 1062, 10410),
-  ('mosslight_glade', 60, 1062, 10016),
-  ('muster_barrows', 610, 1426, 6105),
-  ('pyre_field', 50, 1062, 4545),
-  ('the_slake', 100, 1062, 5998),
-  ('wickstead', 80, 1062, 26017);
+insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
+  ('coppercap_warrens', 80, 25, 1062, 4940),
+  ('hasks_ford', 590, 535, 1426, 6001),
+  ('krells_hold', 40, 0, 1062, 5946),
+  ('meadowbrook_thicket', 110, 0, 1062, 43911),
+  ('mill_cellar', 60, 0, 1062, 155084),
+  ('millrace_sewer', 60, 0, 1062, 10410),
+  ('mosslight_glade', 60, 0, 1062, 10016),
+  ('muster_barrows', 610, 520, 1426, 6105),
+  ('pyre_field', 50, 0, 1062, 4545),
+  ('the_slake', 100, 45, 1062, 5998),
+  ('wickstead', 80, 0, 1062, 26017);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)
@@ -171,6 +178,8 @@ begin
       (select count(*) from public.hr_danger_stances), (select count(*) from public.hr_danger_grounds); end if;
   if exists (select 1 from public.hr_danger_grounds d where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = d.hunt_id)) then
     raise exception 'VERIFY(a): a Danger ground is no hunt ground'; end if;
+  if exists (select 1 from public.hr_danger_grounds d where d.floor_step is null or d.floor_step >= d.ref_step) then
+    raise exception 'VERIFY(a): a Danger ground''s floor is missing or not under its reference step'; end if;
   if exists (select 1 from public.hr_danger_stances s left join public.hr_danger_stances a on a.risk = s.after_death where a.risk is null or a.rank > s.rank) then
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "59cade7244ed8aeb",
+ "authored": "4c77f83793c055c8",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -7591,7 +7591,7 @@
      "binding": "DANGER"
     }
    ],
-   "definition": "a hunt opens startMargin steps under the LOWEST step any seated hero last held on that ground (0 for none); the server freezes it (1056-danger-scale.sql hr_danger_freeze)",
+   "definition": "a hunt opens startMargin steps under the LOWEST step any seated hero last held on that ground (a hero who never held one counts the band's floorStep); the server freezes it (1105-first-hunt-floor.sql hr_danger_freeze)",
    "range": "whole steps, 0 or more. The doubling climb finds 20 steps in five clean pulls; V1's above cell lost heroes started at a stronger company's step",
    "touches": "the first minutes of a hunt on the scale: too small risks deaths at the open, too big pays the climb again",
    "outcomes": [
@@ -7620,7 +7620,7 @@
     "asserts": [
      {
       "file": "tests/danger-db.mjs",
-      "what": "DZ-1 and DZ-4: the start a margin under the lowest held step",
+      "what": "DZ-1 and DZ-4: the start a margin under the lowest held step; DZ-8: a first hunt at the floor",
       "reads": [
        "DANGER"
       ]
@@ -14753,9 +14753,10 @@
     "mentions": [
      "tests/hall-works-window.mjs",
      "tests/weapon-glow-buy.mjs",
+     "tests/weapon-glow-window.mjs",
      "tests/weapon-glow.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {

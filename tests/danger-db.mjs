@@ -36,6 +36,12 @@
 //        of the settle's longest span, then one of a single swing, browser closed (the tick) and hunt viewed (the hello; the short window at
 //        a switch's collect floor): every window lands with no refusal, because each settle proves the world IT carries against ITS OWN
 //        window's climb (hr_hunt_apply_instance, hr_danger_prove). Control: the last long window climbed past the short one's budget.
+//   DZ-8 THE FIRST HUNT OPENS AT THE FLOOR, BOTH PATHS (1105-first-hunt-floor.sql; 12-targets.md 3.1 and C-8): a Level 60 who never held a
+//        step on Muster Barrows, with no stance, opens at the band's floor (src/data/danger.js DANGER_GROUNDS floorStep), not step 0,
+//        browser closed and hunt viewed: the instance froze the default stance there, every window landed, the engine played from it
+//        (the report's deepest step is at least the floor) and the two doors store the same world. A four with one such hero opens at
+//        the floor under the others' held starts; a four whose weakest hero saved a depth under the floor keeps it (a margin under,
+//        never raised to the floor). Control: the floor is past the start margin, so it is neither step 0 nor a held start.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
@@ -95,7 +101,7 @@ async function door(db, which, o = {}) {
   await stored();
   for (const [w, so] of seq) { await run.step(w, so); await stored(); }
   const row = (await db.query(`select i.id, i.risk, i.danger, i.danger_top, i.refusals, i.world::text as world, s.user_id, s.id as sid,
-        t.report->'falls' as falls
+        t.report->'falls' as falls, t.report->'deep' as deep
       from public.hunt_instances i join public.hunt_sessions s on s.instance_id = i.id left join public.hunt_session_tally t on t.session_id = s.id
       where i.hunt_id = $1 order by s.entered_at, s.user_id limit 1`, [MUSTER])).rows[0];
   const xp = Number(await one(db, 'select level_xp - public.hr_char_xp_for_level(60) from public.player_state where user_id = $1 and slot = 0', [row.user_id]));
@@ -269,6 +275,38 @@ async function longThenShort(boot) {
   return problems;
 }
 
+/* DZ-8 THE FIRST HUNT OPENS AT THE FLOOR (1105-first-hunt-floor.sql): what the freeze wrote for a four with these held steps (undefined:
+   that hero never held one on Muster), read straight after the fixture enters (no window is played: the freeze is the entry's). */
+const FLOOR = DANGER_GROUNDS[MUSTER].floorStep;
+async function frozeFor(boot, held) {
+  const { db } = await boot();
+  await prepare({ heroes: held.length, windows: 1, hunt: MUSTER, door: 'fire', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: planWith('steady', held) });
+  return (await db.query('select risk, danger, danger_top from public.hunt_instances where hunt_id = $1', [MUSTER])).rows[0];
+}
+async function firstHunt(boot) {
+  const problems = [];
+  const M = DANGER.startMargin;
+  if (!(Number.isInteger(FLOOR) && FLOOR > M)) return ['DZ-8 CONTROL: Muster\'s floor ' + FLOOR + ' is not past the start margin ' + M + ': a first hunt there cannot tell the floor from step 0'];
+  const closed = await door((await boot()).db, 'fire', { risk: null, held: [] });
+  const viewed = await door((await boot()).db, 'viewed', { risk: null, held: [] });
+  for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) {
+    if (r.risk !== DEFAULT_RISK || r.danger !== FLOOR || r.danger_top === null || r.danger_top < FLOOR) {
+      problems.push('DZ-8 ' + name + ': a first hunt froze ' + r.risk + ' at ' + r.danger + ' (top ' + r.danger_top + '), want ' + DEFAULT_RISK + ' at the floor ' + FLOOR);
+    }
+    if (Number(r.refusals) !== 0) problems.push('DZ-8 ' + name + ': ' + r.refusals + ' window(s) refused');
+    if (!(Number.isInteger(r.deep) && r.deep >= FLOOR)) problems.push('DZ-8 ' + name + ': the engine\'s deepest step reads ' + r.deep + ', under the floor ' + FLOOR + ' it opened at');
+  }
+  if (closed.world !== viewed.world) problems.push('DZ-8 the two doors stored different worlds');
+  /* a four: one hero never held a step there, the others far past the floor: the party opens at the floor (the lowest start) */
+  const deep = FLOOR + 180;
+  const mixed = await frozeFor(boot, [deep, undefined, deep, deep]);
+  if (!mixed || mixed.risk !== 'steady' || mixed.danger !== FLOOR) problems.push('DZ-8 a four with one fresh hero froze ' + JSON.stringify(mixed) + ', want steady at the floor ' + FLOOR);
+  /* a four whose weakest saved a depth under the floor keeps it, a margin under, never raised to the floor */
+  const under = await frozeFor(boot, [FLOOR - 40, undefined, deep, deep]);
+  if (!under || under.danger !== FLOOR - 40 - M) problems.push('DZ-8 a four held at ' + (FLOOR - 40) + ' froze ' + JSON.stringify(under) + ', want its saved depth less the margin, ' + (FLOOR - 40 - M));
+  return problems;
+}
+
 /* SQL mutants, patched into the booted replay: the body as it landed, one change. */
 const MUTANTS = [
   { name: 'the freeze ignores the margin', fn: 'public.hr_danger_freeze()', find: "- coalesce(v_margin, 0)", repl: '- 0', want: /^DZ-1 .*froze/ },
@@ -280,6 +318,9 @@ const MUTANTS = [
   { name: 'the section reads the plan for the hunt', fn: 'public.hr_danger_view(uuid,integer)', find: "'step', coalesce(case when jsonb_typeof(v_w->'step') = 'number' then (v_w->>'step')::int end, v_i.danger),", repl: "'step', v_i.danger,", want: /^DZ-2/ },
   { name: 'a party starts at its leader\'s held step', fn: 'public.hr_danger_freeze()', find: 'select m.user_id, m.slot from public.hunt_party_members m where m.party_id = new.instance_id\n          union ', repl: '', want: /^DZ-4/, four: true },
   { name: 'a plan with no stance plays the tier on a scale ground', fn: 'public.hr_danger_freeze()', find: '    select r.default_risk into v_risk from public.hr_danger_rules r where r.id;\n', repl: '', want: /^DZ-5/, off: true },
+  /* 1105-first-hunt-floor.sql: a hero who never held a step opens at the floor; a saved depth is kept */
+  { name: 'a first hunt opens at step 0', fn: 'public.hr_danger_freeze()', find: 'then coalesce(v_floor, 0)', repl: 'then 0', want: /^DZ-8/, first: true },
+  { name: 'a saved depth under the floor is raised to it', fn: 'public.hr_danger_freeze()', find: 'else d.danger_held - coalesce(v_margin, 0) end', repl: 'else greatest(coalesce(v_floor, 0), d.danger_held - coalesce(v_margin, 0)) end', want: /^DZ-8/, first: true },
   /* R2: the falls (1057-danger-falls.sql) */
   { name: 'the fold keeps the stored falls only', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: "then b->'falls' else '[]'::jsonb end)) u", repl: "then '[]'::jsonb else '[]'::jsonb end)) u", want: /^DZ-6/, falls: true },
   { name: 'the fold keeps every fall', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: 'order by d.at desc limit v_max) k;', repl: 'order by d.at desc) k;', want: /^DZ-6/, falls: true },
@@ -303,7 +344,7 @@ async function main() {
         return b;
       };
       let got = [];
-      try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : m.first ? await firstHunt(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
       if (got.some((p) => /HARNESS/.test(p))) { console.log('  HARNESS ' + m.name + ': ' + got[0]); process.exitCode = 2; return; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;
@@ -314,9 +355,9 @@ async function main() {
     return;
   }
   const boot = () => bootReplay();
-  const problems = [...await bothPaths(boot), ...await aFour(boot), ...await byDefault(boot), ...await fallsBothPaths(boot), ...await longThenShort(boot)];
+  const problems = [...await bothPaths(boot), ...await aFour(boot), ...await byDefault(boot), ...await fallsBothPaths(boot), ...await longThenShort(boot), ...await firstHunt(boot)];
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths)');
+  console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

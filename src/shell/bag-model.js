@@ -47,6 +47,7 @@ import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
 import { t } from '../render/player-text.js';
+import { weightOf } from '../core/upgrade-pick.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
 
@@ -395,6 +396,8 @@ const STATS = Object.freeze([
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
+/* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Dodge armor" on the plan). */
+const statLabel = (it, k, label) => { const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shop.def_' + w) + ' armor'; };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
@@ -423,7 +426,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label, value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -444,7 +447,7 @@ export function compare(id, worn) {
   for (const [k, label, kind] of STATS) {
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label, delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);
@@ -503,6 +506,14 @@ export function equipOps(slot, id, equipment, loads) {
     if (shot) ops.ammo = shot;
   }
   return ops;
+}
+
+/** The worn piece an `equipOps` delta takes off by the two-hands rule (the other hand), or null. QA pass 3: a shield
+ *  over a two-handed weapon left the hero bare-handed unasked, so the bag asks first (inventory/actions.js wear). */
+export function handsDropped(slot, ops, equipment) {
+  const eq = equipment || {};
+  const other = slot === 'shield' ? 'weapon' : slot === 'weapon' ? 'shield' : null;
+  return other && ops && ops[slot] && ops[other] === null && eq[other] ? eq[other] : null;
 }
 
 const STYLE_NAME = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', mage: 'a Mage', healer: 'a Healer' });

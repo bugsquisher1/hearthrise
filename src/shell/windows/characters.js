@@ -116,9 +116,9 @@ function patchRow(li, x, ctx) {
   patchGauge(li.querySelector('.is-mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : whole(v.mana) + ' / ' + whole(v.manaMax));
   patchGauge(li.querySelector('.is-stamina'), v.staminaMs, v.staminaCapMs, hoursMinutes(v.staminaMs));
   /* What this hero's bag would fetch at the shop, never gold it holds: the purse is the account's (optimizer panel 11-03: "Bag 19,369 gp" beside "Your gold 51.7k" read as two purses). */
-  text(li.querySelector('.hw-char-bag'), t('heroes.bag_worth', { gold: gold(x.bagValue) }));
+  text(li.querySelector('.hw-char-bag'), x.bagValue === null ? '' : t('heroes.bag_worth', { gold: gold(x.bagValue) }));
   text(li.querySelector('.hw-char-ready'), x.readyLine);
-  cls(li.querySelector('.hw-char-ready'), 'is-short', x.loaded && !x.ready);
+  cls(li.querySelector('.hw-char-ready'), 'is-short', x.loaded && !x.ready && x.doing.kind !== 'hunting');
   text(li.querySelector('.hw-char-party'), x.party ? t(x.party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(x.party.hunt) }) : t('heroes.no_party'));
   cls(li, 'is-shown', x.slot === ctx.character.slot);
   const show = li.querySelector('.hw-char-show');

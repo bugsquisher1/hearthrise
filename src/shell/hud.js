@@ -222,6 +222,23 @@ export function clearOfDock(r, dock, others, gap, stops = []) {
   return null;
 }
 
+/**
+ * A BAR THAT NEVER HIDES (keepClear rows; QA pass 3 at 922x423, a sheet over a running hunt hid the whole hunt bar).
+ * Where clearOfDock finds no left for `r` at its own width, the bar shrinks into its row instead: it starts right of
+ * the edge widgets in its row left of the dock (else at `gap`) and ends `gap` short of the dock. Returns
+ * { left, maxWidth }, or null when no dock is in its row. Rects {left, top, width, height}. Pure.
+ */
+export const SQUEEZE_MIN_PX = 120;
+export function squeezeOfDock(r, dock, others, gap) {
+  const inRow = (q) => q.top < r.top + r.height && q.top + q.height > r.top;
+  const row = dock.filter(inRow);
+  if (!row.length) return null;
+  const end = Math.min(...row.map((q) => q.left)) - gap;
+  const before = others.filter((q) => inRow(q) && q.left + q.width + gap <= end - SQUEEZE_MIN_PX);
+  const left = before.length ? Math.max(...before.map((q) => q.left + q.width)) + gap : gap;
+  return { left: Math.round(left), maxWidth: Math.max(SQUEEZE_MIN_PX, Math.round(end - left)) };
+}
+
 /* The shortest a docked window is capped to; under it the window keeps its height and the bar clears it instead. */
 export const DOCK_CAP_MIN_PX = 160;
 

@@ -27,6 +27,8 @@ export const HEROES_TEXT = Object.freeze({
   hp_unknown: 'HP –',
   mana_unknown: 'Mana –',
   bag_worth: 'Bag worth {gold}',
+  /* a hunting hero's card (QA pass 3: it read Ready to hunt): the server's hunt pointer says it is out */
+  ready_hunting: 'On a hunt',
   party_in: 'Party: {hunt}',
   party_leads: 'Party leader: {hunt}',
   no_party: 'No party',

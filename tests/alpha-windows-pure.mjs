@@ -670,6 +670,18 @@ async function planRules(base) {
       /* (its guard is its tier's plain shield's, the Dawnsteel Shield's: tests/special-attributes.mjs SA2) */
       if (line('krells_tollgate', 'defB') !== 'Defense +' + IT0.dawn_shield.defB || BM.statLines('krells_tollgate').length !== 2) fails.push('AW-21 Krell\'s Tollgate\'s card is not its guard and its one attribute: ' + JSON.stringify(BM.statLines('krells_tollgate')));
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
+      /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Dodge armor"), never "Defense" */
+      if (line('leather_gloves', 'defB') !== 'Dodge armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Dodge armor');
+      /* QA pass 3: a shield over a two-handed weapon names the weapon it takes off (the bag asks first); a one-hander takes nothing off */
+      const club = { weapon: 'practice_club' }, sword = { weapon: 'iron_sword' };
+      if (BM.handsDropped('shield', BM.equipOps('shield', 'coppercap_shield', club), club) !== 'practice_club') fails.push('AW-21 a shield over a two-handed weapon names no weapon it takes off');
+      if (BM.handsDropped('shield', BM.equipOps('shield', 'coppercap_shield', sword), sword) !== null) fails.push('AW-21 a shield over a one-handed weapon says it takes the weapon off');
+      /* QA pass 3: a hunting hero's card says the hunt, never "Ready to hunt" or a bag worth of nothing; "1 hero", not "1 heroes" */
+      const { summaryOf } = await imp('src/shell/command-model.js');
+      const { t: tx } = await imp('src/render/player-text.js');
+      const out = summaryOf({ slot: 0, read: (k) => (k === 'state' ? { active_kind: 'combat', active_id: 'mill_cellar' } : null), record: { residue: {} } });
+      if (out.doing.kind !== 'hunting' || out.readyLine !== tx('heroes.ready_hunting') || out.bagValue !== null) fails.push('AW-21 a hunting hero\'s card reads ' + JSON.stringify([out.doing.kind, out.readyLine, out.bagValue]));
+      if (tx('hunts.party_lead', { count: 1 }) !== 'Party leader, 1 hero') fails.push('AW-21 a party of one reads ' + tx('hunts.party_lead', { count: 1 }));
       const cmp = JSON.stringify(BM.compare('banded_legguards', 'dawn_platelegs'));
       if (cmp !== '[{"label":"Physical damage taken","delta":30,"text":"−3%"}]') fails.push('AW-21 the Banded Legguards against Dawnsteel Platelegs read ' + cmp + ', not the 3% alone');
       /* WHERE THEY COME FROM (found on the card at runtime, lane/c-krell-uniques: every one of Krell's pieces read "Dropped by creatures on grounds that

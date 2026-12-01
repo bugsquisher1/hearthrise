@@ -334,7 +334,7 @@ function patchPage(det, ctx, sc, v) {
     setups, chosen, off: sc.pending || !!now || follower,
     before,
     partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, freeHeroes(cs, ctx.peers()))) ? {
-      why: party ? t('hunts.party_lead', { n: party.seats.length }) : heroWords(r),
+      why: party ? t('hunts.party_lead', { count: party.seats.length }) : heroWords(r),
       invite: t('hunts.party_invite'),
       bring: freeHeroes(cs, ctx.peers()), away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
     } : null,

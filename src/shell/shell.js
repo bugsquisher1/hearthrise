@@ -43,7 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
-import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, stageOf, homeAt } from './hud.js';
+import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
@@ -268,8 +268,14 @@ export function mountShell(root, o) {
       const fixed = box === worldHud ? dock : [];
       const stage = fixed.length ? [stageOf(insetNow(), { width: b.width, height: b.height })] : [];
       for (const e of edgeEls) {
+        const keep = hud.row(e.getAttribute('data-hs-widget')).keepClear;
+        if (keep && e.style.maxWidth) { e.style.maxWidth = ''; e.classList.remove('is-squeezed'); }
         const home = rel(e);
-        const left = fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, edgeEls.filter((o) => o !== e).map(rel), DOCK_EDGE, stage) : home.left;
+        let left = fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, edgeEls.filter((o) => o !== e).map(rel), DOCK_EDGE, stage) : home.left;
+        /* The hunt bar never hides behind a sheet: it shrinks into the room left of it (hud.js squeezeOfDock, QA pass 3). */
+        const squeeze = left === null && keep ? squeezeOfDock(home, fixed, edgeEls.filter((o) => o !== e).map(rel), DOCK_EDGE) : null;
+        if (squeeze) { left = squeeze.left; e.style.maxWidth = squeeze.maxWidth + 'px'; }
+        if (keep) e.classList.toggle('is-squeezed', !!squeeze);
         e.classList.toggle('is-under-dock', left === null);
         if (left === home.left) { dockHome.delete(e); continue; }
         dockHome.set(e, home.left);

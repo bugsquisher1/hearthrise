@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -63,6 +63,12 @@
 //              leads again); each answer's envelope is taken with no second read; a forged slot never goes out
 //   CO-LEAD    THE LEADER (D-2 2.2): hr_role_rank's order is src/data/hunt-roles.js ROLE_ORDER (one row decides both); at the press a
 //              party of own heroes is led by its front hero (the shield), and a pinned leader holds; another account's party is never re-led
+//   CO-PENDING THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql; QA local world: Bryn invites the hunting Wren, "Wren joins at
+//              the next Start", Bryn's Enter with party goes alone and Wren never joined). Bryn's Enter with party while Wren hunts goes
+//              alone and Wren stays planned. BROWSER CLOSED (the world tick ends the hunts), then the next press: Enter with party takes
+//              both (one instance); after the minute sweep closed the party of one, Bryn's plain Enter forms it and takes both; with Bryn's
+//              party still hunting, Wren's own Enter walks her into it; each spends the plan. THE HUNT VIEWED: the real client's inviteOwn
+//              and startPartyHunt, and both heroes' pages show the hunt after
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -371,7 +377,8 @@ async function lootArm(db, M) {
 }
 
 /* ── CO-VIEWED: the real client over the replayed server ───────────────── */
-const CAST = { p_slots: 'int[]', p_gold: 'bigint', p_idem: 'uuid', p_slot: 'int', p_wear: 'jsonb', p_line: 'text', p_value: 'text', p_hunt: 'text' };
+const CAST = { p_slots: 'int[]', p_gold: 'bigint', p_idem: 'uuid', p_slot: 'int', p_wear: 'jsonb', p_line: 'text', p_value: 'text', p_hunt: 'text',
+  p_bag: 'jsonb', p_preset: 'int', p_hours: 'int', p_other_slot: 'int' };
 /* The server link the client holds (src/session/server.js's answer shape), each RPC run as `uid` on the replayed chain. */
 function bridge(db, uid) {
   const calls = [];
@@ -918,8 +925,92 @@ async function controlsArm(db, M) {
   });
 }
 
+/* ── CO-PENDING: THE PARTY DOOR WITH A HUNTING HERO THROUGH THE HUNTS WINDOW'S DOORS (1106-party-pending-start.sql; QA local world: Bryn
+   invites the hunting Wren, "Wren joins at the next Start", Bryn's Enter with party goes alone and Wren never joined) ── */
+const planOf = async (db, slot) => { const v = await one(db, 'select party_with from public.hero_plans where user_id = $1 and slot = $2', [A, slot]); return v === null || v === undefined ? null : Number(v); };
+const PACK = JSON.stringify([{ item: FOOD, qty: 10 }]);
+/* Wren (0) hunts the Cellar; Bryn (1), in town, invites her: planned, not seated. */
+async function plannedWhileHunting(db, M) {
+  await heroes(db, M, A, 2);
+  const e = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()]);
+  if (!e || e.ok !== true) throw new Error('HARNESS: Wren\'s enter answered ' + JSON.stringify(e));
+}
+const oneInstance = (open, party) => open.length === 2 && !!party && open.every((o) => o.instance_id === party);
+async function pendingArm(db, M) {
+  const bad = [];
+  /* BROWSER CLOSED: the joiner's hunt ends on the world tick, nobody watching; then the player's next press, by each door. */
+  for (const door of ['start', 'enter', 'own']) {
+    bad.push(...await H.inTx(db, async () => {
+      const b = [];
+      await plannedWhileHunting(db, M);
+      let r = await as(db, A, 'select public.hr_hunt_party_invite_own(1, 0, $1::uuid)', [idem()]);
+      if (!r || r.ok !== true || r.pending !== true) return ['CO-PENDING HARNESS: the invite answered ' + JSON.stringify(r && { ...r, envelope: undefined })];
+      /* Bryn's Enter with party while Wren hunts: Bryn goes, Wren stays planned (no hunting hero is moved) */
+      r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
+      if (!r || r.ok !== true || r.entered !== 1 || await planOf(db, 0) !== 1) b.push(`CO-PENDING closed/${door}: Enter with party while the joiner hunts answered ${JSON.stringify(r && r.error)}, plan ${await planOf(db, 0)}`);
+      await backdate(db, A, 6, 60000);
+      if (door === 'own') {
+        /* (a) Wren's hunt ends; Bryn's party hunts on (rested); Wren's own Enter on that ground walks her into it */
+        await db.query('update public.player_state set stamina_ms = 36000000 where user_id = $1 and slot = 1', [A]);
+        await tickUntilHome(db, M, A, { toMs: await nowMs(db) });
+        await ageEnded(db, A);
+        const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
+        if ((await openOf(db, A)).map((o) => o.slot).join() !== '1') return b.concat('CO-PENDING HARNESS: want Bryn alone hunting, have ' + JSON.stringify(await openOf(db, A)));
+        r = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()]);
+        const open = await openOf(db, A);
+        if (!r || r.ok !== true || !oneInstance(open, party) || await planOf(db, 0) !== null) b.push(`CO-PENDING closed/own: Wren's own Enter did not walk into Bryn's hunt: ${JSON.stringify(r && r.error)}, open ${JSON.stringify(open)}, party ${party}, plan ${await planOf(db, 0)}`);
+        return b;
+      }
+      await tickUntilHome(db, M, A);
+      await ageEnded(db, A);
+      if ((await openOf(db, A)).length) b.push(`CO-PENDING closed/${door}: a hunt started with no press`);
+      if (door === 'enter') {
+        /* (b) the party of one has nothing to wait for: the minute sweep closes it, so Bryn's next press is the plain Enter */
+        await db.query('select public.hr_hunt_party_sweep(200)');
+        if (await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A])) return b.concat('CO-PENDING HARNESS: the sweep kept Bryn\'s party of one');
+        r = await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()]);
+      } else {
+        r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
+      }
+      const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
+      const open = await openOf(db, A);
+      if (!r || r.ok !== true || !oneInstance(open, party) || !(r.joined || []).includes(NAMES[A][0])) {
+        b.push(`CO-PENDING closed/${door}: the next ${door === 'enter' ? 'Enter' : 'Enter with party'} answered ${JSON.stringify(r && (r.error || r.joined))}, open ${JSON.stringify(open)}, party ${party}`);
+      }
+      if (await planOf(db, 0) !== null) b.push(`CO-PENDING closed/${door}: the plan was not spent`);
+      return b;
+    }));
+  }
+  /* THE HUNT VIEWED: the real client's presses (party-intents.js inviteOwn and startPartyHunt); both pages show the hunt after. */
+  bad.push(...await H.inTx(db, async () => {
+    const b = [];
+    await plannedWhileHunting(db, M);
+    const HS = await imp('src/session/hunt-sections.js');
+    const PI = await imp('src/session/party-intents.js');
+    const { list, account } = await clientOf(db, A, [1, 0]);
+    const [bryn, wren] = list;
+    let r = await PI.inviteOwn(account, bryn, 0);
+    if (!r.ok || r.pending !== true) return ['CO-PENDING HARNESS: the client invite answered ' + JSON.stringify(r)];
+    r = await PI.startPartyHunt(account, bryn, CELLAR);
+    if (!r.ok || await planOf(db, 0) !== 1) b.push('CO-PENDING viewed: Enter with party while the joiner hunts answered ' + JSON.stringify(r) + ', plan ' + await planOf(db, 0));
+    await backdate(db, A, 6, 60000);
+    await tickUntilHome(db, M, A);
+    await ageEnded(db, A);
+    await bryn.load(); await wren.load();
+    r = await PI.startPartyHunt(account, bryn, CELLAR);
+    const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
+    const open = await openOf(db, A);
+    if (!r.ok || !oneInstance(open, party)) b.push('CO-PENDING viewed: the next Enter with party answered ' + JSON.stringify(r) + ', open ' + JSON.stringify(open));
+    const shown = [bryn, wren].map((cs) => { const h = HS.huntOf(cs); return h && !h.ended ? h.huntId : null; });
+    if (shown.join() !== [CELLAR, CELLAR].join()) b.push('CO-PENDING viewed: a page does not show the hunt it is in: ' + JSON.stringify(shown));
+    return b;
+  }));
+  return bad;
+}
+
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
-  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm };
+  four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
+  pending: pendingArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)' };
@@ -1005,6 +1096,16 @@ const MUTANTS = [
     find: '  if p_preset <> 0 and not exists', replace: '  if false and not exists' },
   { name: 'another account\'s party is re-led', arm: 'lead', want: /^CO-LEAD another account/, fn: 'public.hr_party_lead_set(integer,integer,uuid)',
     find: '  if not public.hr_party_is_own(v_party, v_uid) then', replace: '  if false then' },
+  /* THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql) */
+  { name: 'Enter with party never takes a planned seat (the QA bug)', arm: 'pending', want: /^CO-PENDING (closed\/start|viewed): the next/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
+    find: "        if public.hr_company_seat_pending(v_uid, v_j) = 'seated' then\n          v_why := public.hr_party_seat_ready(v_pid,",
+    replace: "        if false then\n          v_why := public.hr_party_seat_ready(v_pid," },
+  { name: 'the Enter of a hero in no party never forms the party planned beside it', arm: 'pending', want: /^CO-PENDING closed\/enter: the next/, fn: 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)',
+    find: '      elsif public.hr_hunt_party_of(v_uid, p_slot) is null then', replace: '      elsif false then' },
+  { name: 'the joiner\'s own Enter never walks into its partner\'s hunt', arm: 'pending', want: /^CO-PENDING closed\/own/, fn: 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)',
+    find: "          v_moved := public.hr_company_seat_pending(v_uid, p_slot) = 'seated';", replace: '          v_moved := false;' },
+  { name: 'the Start re-reads no planned hero (its page never shows the hunt)', arm: 'pending', want: /^CO-PENDING viewed: a page/, src: ['src/session/party-intents.js',
+    '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
 ];
 
 async function runArm(db, M, name) {

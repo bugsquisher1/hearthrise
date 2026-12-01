@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/2027-02-20-party-leader-starts.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql
+// mutant-anchors: supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -104,8 +104,9 @@ const ONCE = '2027-04-10-own-hunt-nudge-once.sql';
 const TRUTH = '2027-02-18-party-truth.sql';
 /* 2027-04-26-party-stamina-truth.sql writes hr_hunt_party_view's seat and stamina lines (a seat's low stamina is its pool, not the stored column),
    and 1025-own-heroes-apart.sql splices its leave_together line in place: those mutants plant in the chain end's live body (`fn`). */
-/* 2027-02-20-party-leader-starts.sql restates hr_hunt_enter last: only the leader starts. */
-const LEAD = '2027-02-20-party-leader-starts.sql';
+/* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
+   hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
+const PENDING = '1106-party-pending-start.sql';
 /* 2027-05-11-party-alone.sql restates the kick, leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1059-no-party-finder.sql restates hr_party_join_for last (no listing argument): the join mutants plant there. */
@@ -1039,13 +1040,13 @@ const MUTANTS = [
   { arm: 'PF-START', file: PLAY, why: 'the start marches an away member in',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then',
     repl: '  if false then' },
-  { arm: 'PF-START', file: PLAY, why: 'the start never writes the leader\'s ground',
+  { arm: 'PF-START', file: PENDING, why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
-  { arm: 'PF-LEADER', file: LEAD, why: 'a member opens the party\'s ground with nobody on it',
-    find: "       and not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot)\n", repl: "       and false\n" },
-  { arm: 'PF-LEADER', file: LEAD, why: 'a member cannot join a hunt the party is on',
-    find: "       and not exists (select 1 from public.hunt_sessions h where h.instance_id = v_party and h.ended_at is null) then\n      return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;",
-    repl: "       then\n      return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;" },
+  { arm: 'PF-LEADER', file: PENDING, why: 'a member opens the party\'s ground with nobody on it',
+    find: "         and not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot)\n", repl: "         and false\n" },
+  { arm: 'PF-LEADER', file: PENDING, why: 'a member cannot join a hunt the party is on',
+    find: "         and not exists (select 1 from public.hunt_sessions h where h.instance_id = v_party and h.ended_at is null) then\n        return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;",
+    repl: "         then\n        return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_party_leader')); end if;" },
   { arm: 'PF-KEEP', why: 'the sweep drops a seat the moment it is away',
     find: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '10 minutes' $$;",
     repl: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '75 seconds' $$;" },

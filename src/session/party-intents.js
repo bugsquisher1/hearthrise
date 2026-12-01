@@ -8,7 +8,9 @@
 // own slot (never a user id, never a number of the server's):
 //   startPartyHunt(account, cs, hunt)   the leader picks the ground at Start;
 //                                       every member walks in, or nobody
-//                                       (`not_ready` names each seat and why)
+//                                       (`not_ready` names each seat and why); an own
+//                                       hero planned beside a seat walks in with them
+//                                       when it can (1106-party-pending-start.sql)
 //   warnPartyGround(account, cs, hunt)  the leader, before that press lands: each seat
 //                                       under the ground's floor is told
 //   disbandParty(account, cs)           the leader closes the party, in town
@@ -30,6 +32,7 @@
 // from its send until those re-reads are applied: the pressed control waits on it.
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf } from './party-sections.js';
+import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 
@@ -88,13 +91,23 @@ export async function settleTownActivity(cs) {
 
 const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed';
 
+/* The account's open characters planned beside one of `seats` (the `company` section's joins, 1051): the party's Start may seat
+   them and walk them in (1106-party-pending-start.sql), so they are re-read with the seats. */
+function plannedBeside(account, seats) {
+  const all = account && typeof account.characters === 'function' ? account.characters() : [];
+  const slots = new Set(seats.map((o) => o.slot));
+  return all.filter((o) => !seats.includes(o) && slots.has(((companyPlanOf(o) || {}).joins || {}).slot));
+}
+
 /** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. */
 export async function startPartyHunt(account, cs, hunt) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
+  const planned = plannedBeside(account, peers);
   return askVia(cs, 'hunt_party_start', async () => {
     for (const o of peers) await settleTownActivity(o);
-    return settled(cs, await account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), peers);
+    for (const o of planned) await settleTownActivity(o);
+    return settled(cs, await account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), peers.concat(planned));
   });
 }
 

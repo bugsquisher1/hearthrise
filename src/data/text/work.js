@@ -6,6 +6,13 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const WORK_TEXT = Object.freeze({
+  /* The Havora window's Works tab (src/shell/windows/havora/works.js): the gift buttons and why one is off. {gold} a formatted amount. */
+  works_give: 'Give {gold}',
+  works_still_needs: 'Still needs {gold}',
+  works_max_today: 'Max today: {gold}',
+  works_give_all: 'Give all {gold}',
+  works_give_needed: 'Give the {gold} it still needs',
+  works_give_left_today: 'Give the {gold} left today',
   /* The bag's line for a run of fuel (windows/inventory/bury.js buryLine): a counted run says what it has to go, never the stock behind it
      ("Fueling the Great Hearth with Bones: 1 to go" for one Bone fed, live v0.2.135 read "2,529 Bones left"). */
   run_to_go: '{n} to go',

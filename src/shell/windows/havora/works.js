@@ -17,6 +17,7 @@ import { text, cls, attr, prop, style, rows, element } from '../../../render/pai
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText } from '../../intent-words.js';
+import { t as say } from '../../../render/player-text.js';
 
 const ASK_MS = 15000;
 const RETRY_MS = 5000;
@@ -33,16 +34,16 @@ const rowOf = (w) => TOWN_WORKS[w ? w.project : FIRST] || TOWN_WORKS[FIRST];
 
 /** "1st", "2nd", "23rd". Pure. */
 export function placeWords(n) {
-  const t = n % 100, u = n % 10;
-  return whole(n) + (t >= 11 && t <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+  const tens = n % 100, u = n % 10;
+  return whole(n) + (tens >= 11 && tens <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
 }
 
 /** "Give 1,000 gp". Pure. */
-export function giveWords(amount) { return 'Give ' + gold(amount); }
+export function giveWords(amount) { return say('work.works_give', { gold: gold(amount) }); }
 
 /** Why a gift button over today's room is off: "Max today: 2,000 gp" (or what the project still needs). Pure. */
 export function giftOffWords(w) {
-  return (w.left < w.leftToday ? 'Still needs ' : 'Max today: ') + gold(w.maxGift);
+  return say(w.left < w.leftToday ? 'work.works_still_needs' : 'work.works_max_today', { gold: gold(w.maxGift) });
 }
 
 /** The most one press can give: the server's room today, or the purse the envelope states when it holds less (null: not stated, the server's room). Pure. */
@@ -53,8 +54,8 @@ export function giftRoom(w, purse) {
 /** The button for all that can go today: "Give the 18,000 gp left today", what the project still needs when that's less, or "Give all 500 gp". Pure. */
 export function maxWords(w, purse = null) {
   const room = giftRoom(w, purse);
-  if (room < w.maxGift) return 'Give all ' + gold(room);
-  return w.left < w.leftToday ? 'Give the ' + gold(w.maxGift) + ' it still needs' : 'Give the ' + gold(w.maxGift) + ' left today';
+  if (room < w.maxGift) return say('work.works_give_all', { gold: gold(room) });
+  return say(w.left < w.leftToday ? 'work.works_give_needed' : 'work.works_give_left_today', { gold: gold(w.maxGift) });
 }
 
 /** Why a gift is off for gold, under the buttons, before any press; '' when the purse covers them, isn't stated, or the last button already says it ("Give the
@@ -194,7 +195,7 @@ function thanks(r, row) {
 }
 
 /** One press in the window: true when it was the Works'. */
-export function actWorks(ctx, body, action, ev, t) {
+export function actWorks(ctx, body, action, ev, tgt) {
   if (action !== 'works-give' && action !== 'works-max' && action !== 'works-typed') return false;
   const cs = ctx.character;
   if (!cs || !ctx.account) return true;
@@ -204,7 +205,7 @@ export function actWorks(ctx, body, action, ev, t) {
   const repaint = () => ctx.refresh('havora');
   const typed = action === 'works-typed' ? Number((body.querySelector('.hv-works-amount') || {}).value) : null;
   const purse = goldOf(cs);
-  const amount = action === 'works-give' ? Number(t.getAttribute('data-amount')) : action === 'works-max' ? giftRoom(w, purse) : typed;
+  const amount = action === 'works-give' ? Number(tgt.getAttribute('data-amount')) : action === 'works-max' ? giftRoom(w, purse) : typed;
   /* a field holding no whole number never reaches the server: it says the rule it would have said */
   if (!Number.isSafeInteger(amount) || amount < 1) { sc.msg = refusalText({ ok: false, error: 'works_small', verb: 'town_works', project: w.project, min: w.minGift }, cs); repaint(); return true; }
   /* nor does a typed gift over the purse the envelope states: the line under the buttons, said at the press */

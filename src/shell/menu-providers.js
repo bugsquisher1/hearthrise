@@ -70,40 +70,40 @@ export function worldTargetOf(pick) {
 function partyEntries(ctx, cs) {
   const account = ctx.account;
   const social = account && account.social;
-  const mine = (t) => !!t && t.kind === 'player' && !!t.id && !!account && t.id === account.userId;
-  const ownOf = (t) => (mine(t) && Number.isInteger(t.slot) ? ctx.peers().find((o) => o.slot === t.slot) || null : null);
+  const mine = (tg) => !!tg && tg.kind === 'player' && !!tg.id && !!account && tg.id === account.userId;
+  const ownOf = (tg) => (mine(tg) && Number.isInteger(tg.slot) ? ctx.peers().find((o) => o.slot === tg.slot) || null : null);
   return {
     'party-invite': {
       /* Every other player (live v0.2.11: an unnamed "Adventurer" lost the entry because the invite went by
          name); hidden only across a block or for someone already in this party. */
-      when: (t) => {
-        if (!cs || t.kind !== 'player') return false;
-        if (mine(t)) { const o = ownOf(t); return !!o && o !== cs && !partyMembershipOf(o); }
-        if (t.id && UUID.test(t.id)) {
-          if (social && social.blocks && typeof social.blocks.has === 'function' && social.blocks.has(t.id)) return false;
-          for (const p of partyPeopleOf(cs).values()) if (p.id === t.id && (t.slot === null || t.slot === undefined || p.slot === t.slot)) return false;
+      when: (tg) => {
+        if (!cs || tg.kind !== 'player') return false;
+        if (mine(tg)) { const o = ownOf(tg); return !!o && o !== cs && !partyMembershipOf(o); }
+        if (tg.id && UUID.test(tg.id)) {
+          if (social && social.blocks && typeof social.blocks.has === 'function' && social.blocks.has(tg.id)) return false;
+          for (const p of partyPeopleOf(cs).values()) if (p.id === tg.id && (tg.slot === null || tg.slot === undefined || p.slot === tg.slot)) return false;
           return true;
         }
-        return !!t.name && t.name !== 'Adventurer' && typeof cs.inviteByName === 'function';
+        return !!tg.name && tg.name !== 'Adventurer' && typeof cs.inviteByName === 'function';
       },
       /* A full party shows the entry off, in words. */
-      off: (t) => { const p = partyMembershipOf(cs); return !mine(t) && p && p.full ? 'Party full' : null; },
-      run: async (t) => {
-        if (mine(t)) {
-          const r = await inviteOwn(account, cs, t.slot);
-          return r.ok ? { done: r.pending ? say('party.joins_later', { name: t.name }) : t.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: t.name } : r) };
+      off: (tg) => { const p = partyMembershipOf(cs); return !mine(tg) && p && p.full ? 'Party full' : null; },
+      run: async (tg) => {
+        if (mine(tg)) {
+          const r = await inviteOwn(account, cs, tg.slot);
+          return r.ok ? { done: r.pending ? say('party.joins_later', { name: tg.name }) : tg.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: tg.name } : r) };
         }
-        const r = t.id && UUID.test(t.id) ? await invitePlayer(account, cs, t.id, Number.isInteger(t.slot) ? t.slot : null) : await cs.inviteByName(t.name);
-        return r.ok ? { done: 'Invite sent to ' + t.name + '.' } : { say: refusalText({ ...r, verb: 'party_invite' }) };
+        const r = tg.id && UUID.test(tg.id) ? await invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : await cs.inviteByName(tg.name);
+        return r.ok ? { done: 'Invite sent to ' + tg.name + '.' } : { say: refusalText({ ...r, verb: 'party_invite' }) };
       },
     },
     'party-leave': {
-      when: (t) => { const o = ownOf(t); return !!o && !!partyMembershipOf(o); },
-      run: async (t) => {
-        const o = ownOf(t);
+      when: (tg) => { const o = ownOf(tg); return !!o && !!partyMembershipOf(o); },
+      run: async (tg) => {
+        const o = ownOf(tg);
         if (!o) return { say: refusalText({ error: 'closed' }) };
         const r = await afterLeave(account, o, () => o.leaveParty());
-        return r.ok ? { done: t.name + ' left the party.' } : { say: refusalText(r) };
+        return r.ok ? { done: tg.name + ' left the party.' } : { say: refusalText(r) };
       },
     },
   };
@@ -116,6 +116,6 @@ export function menuProvidersOf(ctx) {
   const own = social ? social.menuProviders() : {};
   return Object.assign({}, own, {
     party: partyEntries(ctx, cs),
-    look: { look: { when: (t) => t.kind === 'monster' && !!MONSTERS[t.id], run: (t) => ({ say: lookText(t.id) }) } },
+    look: { look: { when: (tg) => tg.kind === 'monster' && !!MONSTERS[tg.id], run: (tg) => ({ say: lookText(tg.id) }) } },
   });
 }

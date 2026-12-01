@@ -91,13 +91,15 @@ const num = (v) => (Number.isFinite(v) ? v : 0);
 /* A resist key's word, the monster page's own ("Fire", "Physical"). */
 const elementWord = (k) => t('monster.el_' + k);
 
-const STYLE_WORDS = Object.freeze({ melee: 'Melee', ranged: 'Ranged', magic: 'Magic' });
+/* The way of fighting's word (shop.style_<melee|ranged|magic>). */
+const STYLES = Object.freeze(['melee', 'ranged', 'magic']);
 /* The sheet line each part of a set's def moves (character/sheet.js COMBAT). */
-const DEF_LINES = Object.freeze([['guard', 'Defense'], ['heavy', 'Absorb'], ['medium', 'Dodge'], ['light', 'Ward']]);
+const DEF_LINES = Object.freeze(['guard', 'heavy', 'medium', 'light']);
 const defParts = (n) => ({ guard: num(n.def) - num(n.armor.heavy) - num(n.armor.medium) - num(n.armor.light), heavy: num(n.armor.heavy), medium: num(n.armor.medium), light: num(n.armor.light) });
 function defGains(before, after, cost) {
   const b = defParts(before), a = defParts(after), out = [];
-  for (const [k, label] of DEF_LINES) {
+  for (const k of DEF_LINES) {
+    const label = t('shop.def_' + k);
     const d = cost ? b[k] - a[k] : a[k] - b[k];
     if (d < EPS) continue;
     out.push({ label, text: (cost ? '-' : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
@@ -108,7 +110,7 @@ function defGains(before, after, cost) {
 /* What one pick adds, in words, in reading order: [{ label, text }]. `cost`: what it takes away instead, the numbers only (a move to the chosen
    weight may: weightFits; it never loses a resistance, and a bane or a perk is no armor piece's), so the line never calls a trade a plain gain. */
 function gainsOf(before, after, cost = false) {
-  const style = STYLE_WORDS[after.style] || 'Melee';
+  const style = t('shop.style_' + (STYLES.includes(after.style) ? after.style : 'melee'));
   const label = { acc: style + ' accuracy', dmg: style + ' damage', def: 'Defense', steady: 'damage taken', crit: 'critical chance', hp: 'health', mana: 'mana' };
   const out = [];
   for (const k of DIMS) {

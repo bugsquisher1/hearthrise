@@ -40,6 +40,11 @@ export function placeWords(n) {
 /** "Give 1,000 gp". Pure. */
 export function giveWords(amount) { return 'Give ' + gold(amount); }
 
+/** Why a gift button over today's room is off: "Max today: 2,000 gp" (or what the project still needs). Pure. */
+export function giftOffWords(w) {
+  return (w.left < w.leftToday ? 'Still needs ' : 'Max today: ') + gold(w.maxGift);
+}
+
 /** The most one press can give: the server's room today, or the purse the envelope states when it holds less (null: not stated, the server's room). Pure. */
 export function giftRoom(w, purse) {
   return Number.isSafeInteger(purse) ? Math.max(0, Math.min(w.maxGift, purse)) : w.maxGift;
@@ -142,9 +147,12 @@ export function patchWorks(pane, ctx) {
   /* the purse can't pay even the smallest gift: nothing to press, and the line under the buttons says so */
   const poor = !!w && room < (w.minGift || 1);
   for (const b of pane.querySelectorAll('[data-hs-act="works-give"]')) {
-    const short = Number.isSafeInteger(purse) ? Math.max(0, Number(b.getAttribute('data-amount')) - purse) : 0;
-    prop(b, 'disabled', off || short > 0);
-    attr(b, 'data-off-why', short && !off ? 'Need ' + gold(short) + ' more' : null);
+    const amount = Number(b.getAttribute('data-amount'));
+    const short = Number.isSafeInteger(purse) ? Math.max(0, amount - purse) : 0;
+    /* QA pass 2: a gift over the server's room today (w.maxGift) is refused by hr_works_give, so it is off, with the reason, not a live plate */
+    const over = !!w && w.maxGift > 0 && amount > w.maxGift;
+    prop(b, 'disabled', off || short > 0 || over);
+    attr(b, 'data-off-why', w && w.maxGift === 0 && !w.finished ? 'Max today: 0 gp' : off ? null : over ? giftOffWords(w) : short ? 'Need ' + gold(short) + ' more' : null);
   }
   prop(pane.querySelector('[data-hs-act="works-typed"]'), 'disabled', off || poor);
   const max = pane.querySelector('.hv-works-max');

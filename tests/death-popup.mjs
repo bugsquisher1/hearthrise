@@ -87,6 +87,9 @@ const WHY_IN_RANGE = 'Tip: better armor, eat sooner, or a smaller pull';
 /* ── DP-0: the words, in node ── */
 async function pure(base) {
   const fails = [];
+  /* DP-9b (QA pass 2, 922x423): a sheet over a RUNNING hunt left only the timer. No rule behind a window hides the ground or its depth mark. */
+  const huntCss = await readFile(join(base, 'src/styles/hunt.css'), 'utf8');
+  if (/\.hs-win[^{]*\.ht-(ground|mark|name)\s*\{[^}]*display:\s*none/.test(huntCss)) fails.push('DP-9 behind a window the hunt bar hides its ground or depth');
   const { deathWords } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
   const { deathLogOf } = await import(pathToFileURL(join(base, 'src/session/character-sections.js')).href);
   const csOf = (rows) => ({ read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? rows : null), record: { residue: {} } });
@@ -485,7 +488,7 @@ const MUTANTS = [
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],
-  ['the plate behind a window names nothing (DP-9)', 'src/styles/hunt.css', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar:has(.ht-clock:not([hidden])) .ht-ground { display: none; }', '  .app:has(.hs-win:not(.is-leaving)) .ht-ground { display: none; }'],
+  ['the plate behind a window names nothing (DP-9)', 'src/styles/hunt.css', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: none; }'],
   ['the summary opens over the popup','src/shell/shell.js', "if (cs && takeFresh(cs) && !deathPopupOf(cs) && !wm.isOpen('death'))", 'if (cs && takeFresh(cs))'],
 ];
 

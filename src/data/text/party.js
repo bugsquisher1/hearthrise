@@ -16,6 +16,8 @@ export const PARTY_TEXT = Object.freeze({
   lead_unpinned: 'The hero in front leads again',
   /* An invite by name refused `already_in_party`: the server says it of the hero invited, never of the one inviting
      (hr_party_seat_own; audit 2026-11-15 F16 read "You are already in a party" to a hero in none). A label (Tyler 2026-11-14). */
+  /* An own hero invited while one of the two hunts (1051 hr_party_seat_own `pending`): no party yet, it forms at the next Start (QA pass 2) */
+  joins_later: '{name} joins at the next Start (one of you is hunting)',
   invitee_partied: 'Already in a party: {name} (switch to them, press Leave party)',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */

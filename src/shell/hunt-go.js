@@ -23,7 +23,7 @@
 //                       characters that sit in no party (own characters join at once,
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, staminaOf } from '../session/hunt-sections.js';
+import { settingsOf, staminaOf, huntOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -368,9 +368,11 @@ function blessingWords(b) {
   return t('prep.blessings_' + (on ? 'some' : 'none') + how, vars);
 }
 
-/** "Bring your heroes": this account's other open characters in no party, [{ slot, name }]. */
+/** "Bring your heroes": this account's other open characters in no party and in town (no open hunt in the server's `hunt` section;
+    QA pass 2: "Staying in town" named a hero that was hunting), [{ slot, name }]. */
 export function freeHeroes(cs, all) {
-  return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && !partyMembershipOf(o))
+  const inTown = (o) => { const h = huntOf(o); return !h || h.ended; };
+  return (all || []).filter((o) => o && o !== cs && o.status !== 'closed' && Number.isInteger(o.slot) && !partyMembershipOf(o) && inTown(o))
     .map((o) => ({ slot: o.slot, name: heroNameOf(o) }));
 }
 /* A hero's name as the strip shows it, or its slot's when the server has not said one. */

@@ -21,6 +21,7 @@ import { OPEN_HUNTS } from '../data/hunts.js';
 import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.js';
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
+import { armourValues } from './mitigation.js';
 import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
 import { GEAR_STEPS, TRAITS } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
@@ -167,6 +168,8 @@ function numbersOf(worn, level, set = true, skills = null) {
   }
   const w = armourWeights(worn, ITEMS);
   return { acc, dmg, def: num(eq.defB), steady: num(eq.steadyPm), crit: num(eq.critB) + (set && setBonus ? num(setBonus.critB) : 0),
+    /* each weight's armor value (Heavy feeds Absorb, Medium Dodge, Light Ward; the rest of def is the to-hit Defense, combat.js guardB) */
+    armor: armourValues(worn, ITEMS),
     hp: maxHpFor(level, w.heavy), mana: maxManaFor(level, w.light), style: profile.accuracySkill, perks: jewelPerksOf(worn, ITEMS) || {}, banes: banesOf(worn), prey,
     /* the worn set's resistance as the engine resolves and caps it (absent: none), and what deals damage in range (threatsAt) */
     resist: /** @type {{ resistPm?: Record<string, number> }} */ (eq).resistPm || {}, threats: threatsAt(level) };

@@ -539,6 +539,13 @@ async function pureRules(M, base) {
       if (!ok.ok || !srv.calls[0] || srv.calls[0][0] !== want || extra.length || sentArgs.p_slot !== 0) return fn + ' sent ' + JSON.stringify(srv.calls);
       if (loads !== reads) return fn + ' re-read slots [' + loads + '], want [' + reads + ']';
     }
+    /* QA pass 2: while either hero hunts the server seats nobody and answers ok + pending (1051 hr_party_seat_own); the answer must say so,
+       and the menu must not toast "joined the party" over a party that does not exist. */
+    srv.reply = { ok: true, pending: true, joins: 'Cade' };
+    const later = await M.PI.inviteOwn(acc, c0, 1);
+    if (!later.ok || later.pending !== true) return 'a pending own invite answered ' + JSON.stringify(later);
+    const mp = readFileSync(join(ROOT, 'src/shell/menu-providers.js'), 'utf8');
+    if (!mp.includes("r.pending ? say('party.joins_later'")) return 'the party menu toasts "joined" over a pending seat';
     return true;
   });
 

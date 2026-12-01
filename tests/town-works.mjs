@@ -923,6 +923,9 @@ const ARMS = {
     /* where the last button gives what the project still needs, the purse under a gift says it on the line */
     const near = await giftsOf(X, { ...room, left: 800, max_gift: 800 }, 900);
     if (near.gifts[0].off !== true || near.max.words !== 'Give the 800 gp it still needs' || near.why !== 'Max gift: 900 gp') out.push('near the finish with 900 gp the window reads ' + JSON.stringify(near));
+    /* QA pass 2: a gift over the server's room today ("Give 5,000 gp" with 2,000 left) is off with its reason, never a live plate the RPC refuses */
+    const capped = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000);
+    if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Max today: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
     const flush = await giftsOf(X, room, CAP + 5000);
     if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the ' + CAP.toLocaleString('en-US') + ' gp left today' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));

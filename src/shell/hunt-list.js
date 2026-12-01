@@ -32,7 +32,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
 import { SESSION_LIMITS } from '../data/hunt-sessions.js';
-import { levelDeathShare } from '../core/action-rules.js';
+import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
@@ -140,7 +140,7 @@ const FAR_WORDS = t('hunts.far_above_level');
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
     risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
-export function rangeWords(r, level, cutPermille, risk) {
+export function rangeWords(r, level, cutPermille, risk, levelXp) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;
   const cut = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
@@ -149,8 +149,20 @@ export function rangeWords(r, level, cutPermille, risk) {
   const full = levelDeathShare(level) * 100;
   const loss = Math.round(full * (1000 - cut) / 100) / 10;
   const safe = risk === 'careful' || risk === 'steady';
+  /* QA pass 2: with the hero's server Level XP, the line says the XP the engine's own rule takes (levelDeathLoss, the death notice's
+     unit), cut as the server cuts it (hr_blessing_take: loss - floor(loss x permille / 1000)), not a share the player cannot check */
+  const xp = Number.isInteger(levelXp) && levelXp >= 0 ? deathXpPreview(levelXp, cut) : null;
+  const die = xp !== null ? (cut ? t('hunts.range_die_xp_blessed', { xp: whole(xp) }) : t('hunts.range_die_xp', { xp: whole(xp) }))
+    : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss });
   return [t('hunts.range_under', { count: gap }), (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS),
-    safe ? '' : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss })].filter(Boolean).join(LINES);
+    safe ? '' : die].filter(Boolean).join(LINES);
+}
+
+/** The Level XP one death takes from a hero holding `levelXp`, after the server's Blessing cut `cutPermille`. Pure. */
+export function deathXpPreview(levelXp, cutPermille = 0) {
+  const loss = levelDeathLoss(levelXp);
+  const held = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
+  return loss - Math.floor(loss * held / 1000);
 }
 
 /**

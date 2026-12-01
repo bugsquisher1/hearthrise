@@ -166,16 +166,6 @@ export function deathXpPreview(levelXp, cutPermille = 0) {
 }
 
 /**
- * A SAFE STANCE FAR UNDER THE FLOOR (audit 2026-11-29b B-08): Careful or Steady falls back before a death, so a hero FAR under the ground's
- * floor (rangeWords' far gap) makes few or no kills while the hunt still buys and burns supplies. `risk` is the server's stance (danger
- * section), `level` the server's Level. '' on Bold (rangeWords' death line covers it), at or near the floor, or with no read. Pure.
- */
-export function stanceFarWords(r, risk, level) {
-  if (!r || !Array.isArray(r.band) || !Number.isInteger(level) || (risk !== 'careful' && risk !== 'steady')) return '';
-  return r.band[0] - level >= FAR_UNDER_LEVELS ? t('hunts.stance_far', { stance: t('hunts.stance_' + risk) }) : '';
-}
-
-/**
  * THE LEADER'S PICK, BEFORE IT GOES (panel 2026-11-01: a leader's Glade killed a Level 9 unasked; the floor stays a warning, Tyler
  * 10-18, and the pick the leader's, 10-20): the OTHER seats standing under this ground's floor, by the server's levels. Display only.
  */

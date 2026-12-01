@@ -44,7 +44,7 @@ export function stanceHtml() {
     /* its name in view (R7 art pass: three bare words under The packs, and the line under them said "Pick a Risk" with no Risk on screen) */
     + '<span class="hw-stance-k" aria-hidden="true">' + t('hunts.head_stance') + '</span><span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
-    + '</span></span><p class="hw-stance-warn"></p><p class="hw-stance-note"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
+    + '</span></span><p class="hw-stance-note"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
 }
 
 /** The pick on a scale ground: the server's stance pressed, its plain line, and the depth this hero last held here. A member reads its

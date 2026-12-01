@@ -43,7 +43,6 @@ export const HUNTS_TEXT = Object.freeze({
   range_under: { one: '{count} Level under', other: '{count} Levels under' },
   range_die: 'Death: −{loss}% Level XP',
   /* A safe stance far under the floor (audit 2026-11-29b B-08: Careful 84 Levels up made no kills and spent gold until it ran out) */
-  stance_far: '{stance} here: few or no kills · Supplies still spent',
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
   /* the same in the hero's own XP (QA pass 2), the unit the death notice uses */

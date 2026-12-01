@@ -813,6 +813,11 @@
         "bytes": 3790040,
         "on": "2026-11-30",
         "why": "lane/viewed-caster-desync: combat-sim.js fightRows (fightItems' plan, one door) and hunt-settle.js frozenAt pricing a peer's frozen rolls against the rows the scale's swings read (+403 B)"
+      },
+      {
+        "bytes": 3790264,
+        "on": "2026-12-01",
+        "why": "merge: qa2-fixes death preview (levelDeathLoss export used by the client) plus first-hunt-floor danger.js comment, both on core files the edge packs"
       }
     ]
   }

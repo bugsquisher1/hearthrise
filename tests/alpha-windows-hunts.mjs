@@ -236,6 +236,9 @@ async function huntsPure(imp) {
   /* A closed session is no hero to bring (the open one in a party is checked on the page, AW-28). */
   const me = { slot: 0, status: 'ready', read: () => null };
   if (freeHeroes(me, [me, { slot: 3, status: 'closed', read: (k) => (k === 'name' ? 'Wrenna' : null) }]).length) fails.push('AW-28 Bring your heroes offers a closed session');
+  /* QA pass 2: a hero hunting (the server's open `hunt` section) is not "Staying in town"; one whose hunt ended is. */
+  const hunter = (ended) => ({ slot: 2, status: 'ready', read: (k) => (k === 'name' ? 'Brannoc' : k === 'hunt' ? { session_id: 's1', hunt_id: 'mill_cellar', ended } : null) });
+  if (freeHeroes(me, [me, hunter(false)]).length || freeHeroes(me, [me, hunter(true)]).length !== 1) fails.push('AW-28b Bring your heroes names a hero that is hunting');
   return fails;
 }
 
@@ -1107,7 +1110,8 @@ const MUTANTS = [
   ['AW-27 a line that stops the hunt is not marked', 'src/shell/windows/hunt-detail.js', "cls(li, 'is-short', l.short);", "cls(li, 'is-short', false);"],
   ['AW-28 Invite a player opens nothing', 'src/shell/windows/hunts.js', "  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }", "  if (action === 'party-invite') return true;"],
   ['AW-28 the party path shows on every ground', 'src/shell/windows/hunts.js', "    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, freeHeroes(cs, ctx.peers()))) ? {", '    partyBlock: !follower ? {'],
-  ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && Number.isInteger(o.slot) && !partyMembershipOf(o))', ' && Number.isInteger(o.slot))'],
+  ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && inTown(o))'],
+  ['AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && !partyMembershipOf(o))'],
   ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],
 ];
 

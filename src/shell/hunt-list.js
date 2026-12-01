@@ -161,8 +161,8 @@ export function rangeWords(r, level, cutPermille, risk, levelXp) {
 /** The Level XP one death takes from a hero holding `levelXp`, after the server's Blessing cut `cutPermille`. Pure. */
 export function deathXpPreview(levelXp, cutPermille = 0) {
   const loss = levelDeathLoss(levelXp);
-  const cut = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
-  return loss - Math.floor(loss * cut / 1000);
+  const held = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
+  return loss - Math.floor(loss * held / 1000);
 }
 
 /**

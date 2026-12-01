@@ -269,12 +269,12 @@ export function mountShell(root, o) {
       const stage = fixed.length ? [stageOf(insetNow(), { width: b.width, height: b.height })] : [];
       for (const e of edgeEls) {
         const keep = hud.row(e.getAttribute('data-hs-widget')).keepClear;
-        if (keep && e.style.maxWidth) { e.style.maxWidth = ''; e.classList.remove('is-squeezed'); }
+        if (keep && e.style.maxWidth) { e.style.maxWidth = ''; e.style.minWidth = ''; e.classList.remove('is-squeezed'); }
         const home = rel(e);
         let left = fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, edgeEls.filter((o) => o !== e).map(rel), DOCK_EDGE, stage) : home.left;
         /* The hunt bar never hides behind a sheet: it shrinks into the room left of it (hud.js squeezeOfDock, QA pass 3). */
         const squeeze = left === null && keep ? squeezeOfDock(home, fixed, edgeEls.filter((o) => o !== e).map(rel), DOCK_EDGE) : null;
-        if (squeeze) { left = squeeze.left; e.style.maxWidth = squeeze.maxWidth + 'px'; }
+        if (squeeze) { left = squeeze.left; e.style.maxWidth = squeeze.maxWidth + 'px'; e.style.minWidth = '0'; }
         if (keep) e.classList.toggle('is-squeezed', !!squeeze);
         e.classList.toggle('is-under-dock', left === null);
         if (left === home.left) { dockHome.delete(e); continue; }

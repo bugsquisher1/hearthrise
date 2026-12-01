@@ -52,9 +52,9 @@ export function glowView(w, purse, pending) {
   if (!w) return { shown: false, lines: [], canBuy: false, canPick: false, why: '', next: '' };
   const ids = ORDER.concat(w.owned.filter((id) => !ORDER.includes(id)));
   const nx = w.next;
-  const lines = [{ id: null, name: t('glow.none'), state: w.shown === null ? 'shown' : 'owned' }].concat(ids.filter((id) => glowName(id)).map((id) => ({
+  const lines = [{ id: null, name: t('glow.none'), state: w.shown === null ? 'shown' : 'owned', note: '' }].concat(ids.filter((id) => glowName(id)).map((id) => ({
     id, name: glowName(id),
-    state: w.shown === id ? 'shown' : w.owned.includes(id) ? 'owned' : nx && nx.tier === id ? 'next' : 'later',
+    state: w.shown === id ? 'shown' : w.owned.includes(id) ? 'owned' : nx && nx.tier === id ? 'next' : 'later', note: '',
   })));
   /* a later tier says the tier before it and its price (playtest 2026-12-01: Steel Glow showed nothing): the price is the server's next
      price scaled by the tiers' hours of the same wage, display only (no press reads it; its Buy is off until the server quotes it) */

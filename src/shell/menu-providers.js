@@ -22,6 +22,7 @@
 import { MONSTERS } from '../data/monsters.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
 import { refusalText } from './intent-words.js';
+import { t as say } from '../render/player-text.js';
 import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { inviteOwn, invitePlayer, afterLeave } from '../session/party-intents.js';
@@ -90,7 +91,7 @@ function partyEntries(ctx, cs) {
       run: async (t) => {
         if (mine(t)) {
           const r = await inviteOwn(account, cs, t.slot);
-          return r.ok ? { done: t.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: t.name } : r) };
+          return r.ok ? { done: r.pending ? say('party.joins_later', { name: t.name }) : t.name + ' joined the party' } : { say: refusalText(r.error === 'already_in_party' ? { ...r, verb: 'party_invite', invitee: t.name } : r) };
         }
         const r = t.id && UUID.test(t.id) ? await invitePlayer(account, cs, t.id, Number.isInteger(t.slot) ? t.slot : null) : await cs.inviteByName(t.name);
         return r.ok ? { done: 'Invite sent to ' + t.name + '.' } : { say: refusalText({ ...r, verb: 'party_invite' }) };

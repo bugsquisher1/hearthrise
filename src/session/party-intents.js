@@ -63,7 +63,8 @@ async function settled(cs, ans, reread) {
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
   if (ans && ans.ok && b.ok === true) {
     await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
-    return { ok: true };
+    /* 1051 hr_party_seat_own: while either hero hunts the answer is ok with `pending` (it joins at the next Start), no seat now (QA pass 2) */
+    return b.pending === true ? { ok: true, pending: true } : { ok: true };
   }
   await afterRefusal(cs, ans);
   return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', seats: seatsOf(b),

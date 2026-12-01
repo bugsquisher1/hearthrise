@@ -10,7 +10,9 @@
 //                       cleared pull rests at least this long, so a window's climb is bounded by its time), the pay levers (ppm), the hours levers,
 //                       default_risk (DEFAULT_RISK: the stance a hunt on the scale plays when its plan names none; 1057-danger-falls.sql)
 //   hr_danger_stances   per stance: rank (0 the safest), fall_pm, clean_pm, after_death (the stance a death settles to, never bolder)
-//   hr_danger_grounds   per ground the scale opens on: ref_step, share_pm_max (the most of a row's health one monster carries at any step),
+//   hr_danger_grounds   per ground the scale opens on: ref_step, floor_step (its band's floor: where a hunt opens for a hero who never
+//                       held a step there, 12-targets 3.1 and C-8, read by 1105-first-hunt-floor.sql's hr_danger_freeze),
+//                       share_pm_max (the most of a row's health one monster carries at any step),
 //                       coin_pm_max (the most of a row's coin one kill pays: that share x PAY.coinPm x the depth ratio at the gap ceiling, at danger.js COIN_STEP, the wage's coin ratio an hour)
 //   hr_danger_hours_for(level)     danger.js hoursForLevel
 //   hr_danger_level_xp_max(level)  ceil(danger.js levelShareXp at the gap ceiling): the most one kill alone pays a hero of that Level
@@ -118,7 +120,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     /* (every party size: a formula ground's pull is sized to the party, src/core/hunt/danger.js formulaPull; any other ground reads none) */
     for (let s = 0; s <= DANGER.stepMax; s++, pw *= 1 + DANGER.powerStep) for (const n of [1, 2, 3, 4]) share = Math.max(share, core.dangerDial(g, s, n).hpPm / 1000 / pw);
     const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm));
-    ground.push({ id, ref, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
+    /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
+    ground.push({ id, ref, floor: lo, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
   const pins = PIN_LEVELS.map((L) => ({ L, hours: core.hoursForLevel(L), xpMax: levelXpMaxOf(core, PAY, L) }));
   return { stances, rules, ground, pins };
@@ -134,7 +137,7 @@ const lit = (x) => String(x);
 export function buildSql(r) {
   const R = r.rules;
   const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}')`).join(',\n');
-  const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.sharePm}, ${g.coinPm})`).join(',\n');
+  const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm})`).join(',\n');
   const pinChecks = r.pins.map((p) => `    (${p.L}, ${p.hours}::numeric, ${Math.ceil(p.xpMax - 1e-9)}::bigint)`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE DANGER SCALE'S CATALOGUE  (GENERATED — DO NOT EDIT)
@@ -160,6 +163,9 @@ export function buildSql(r) {
 -- DEFAULT (lane/r2-danger-falls, backend-architect, 2026-11-22; 02 package 8, "the first party ground runs on Steady"): hr_danger_rules.default_risk,
 -- the stance a hunt on the scale plays when its leader's plan names none (src/data/danger.js DEFAULT_RISK), read by 1057-danger-falls.sql's
 -- hr_danger_freeze. The column is made if missing (an older apply of this file), so a second apply is byte-identical.
+-- THE FLOOR (lane/first-hunt-floor, backend-architect, 2026-12-01; 12-targets.md 3.1 and C-8): hr_danger_grounds.floor_step, each band's
+-- floor (src/data/danger.js DANGER_GROUNDS floorStep), where a hunt opens for a hero who never held a step on that ground, read by
+-- 1105-first-hunt-floor.sql's hr_danger_freeze. Made if missing, so a second apply is byte-identical; every row written carries it.
 -- REVERSIBLE: drop the two functions and the three tables (after 1056's readers are gone).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -223,15 +229,19 @@ create table if not exists public.hr_danger_grounds (
   hunt_id      text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   ref_step     int  not null check (ref_step >= 0),
   share_pm_max int  not null check (share_pm_max >= 1),
-  coin_pm_max  int  not null check (coin_pm_max >= 0)
+  coin_pm_max  int  not null check (coin_pm_max >= 0),
+  floor_step   int  check (floor_step >= 0)
 );
+-- THE FLOOR (lane/first-hunt-floor, 2026-12-01): made if missing. Every row this file writes carries it (§3 VERIFY a); the column stays
+-- nullable because 1055, which writes the table's first cut without it, must still run on a second apply of the staged tail.
+alter table public.hr_danger_grounds add column if not exists floor_step int check (floor_step >= 0);
 alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
 comment on table public.hr_danger_rules is '${OUT_NAME}: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
 comment on table public.hr_danger_stances is '${OUT_NAME}: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '${OUT_NAME}: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step; no row = a stance plays the tier there.';
+comment on table public.hr_danger_grounds is '${OUT_NAME}: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
@@ -243,7 +253,7 @@ delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death) values
 ${stanceValues};
 delete from public.hr_danger_grounds;
-insert into public.hr_danger_grounds (hunt_id, ref_step, share_pm_max, coin_pm_max) values
+insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
 ${groundValues};
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
@@ -297,6 +307,8 @@ begin
       (select count(*) from public.hr_danger_stances), (select count(*) from public.hr_danger_grounds); end if;
   if exists (select 1 from public.hr_danger_grounds d where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = d.hunt_id)) then
     raise exception 'VERIFY(a): a Danger ground is no hunt ground'; end if;
+  if exists (select 1 from public.hr_danger_grounds d where d.floor_step is null or d.floor_step >= d.ref_step) then
+    raise exception 'VERIFY(a): a Danger ground''s floor is missing or not under its reference step'; end if;
   if exists (select 1 from public.hr_danger_stances s left join public.hr_danger_stances a on a.risk = s.after_death where a.risk is null or a.rank > s.rank) then
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then
@@ -353,8 +365,12 @@ async function selftest() {
   /* the twin's pin is the engine's: a hand edit of the file's pins or the data is caught by --check, and the SQL twin by its self-check */
   const sql = buildSql(rowsOf(base));
   if (!/VERIFY\(c\)/.test(sql) || !/hr_danger_level_xp_max/.test(sql)) bites.push('the twins are not pinned');
+  /* THE FLOOR (1105-first-hunt-floor.sql): every served row carries its band's floor, the step a never-held hero's hunt opens at */
+  for (const g of rowsOf(base).ground) {
+    if (g.floor !== base.data.DANGER_GROUNDS[g.id].floorStep || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its floor ' + base.data.DANGER_GROUNDS[g.id].floorStep);
+  }
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out');
+  console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out, every row carries its floor');
 }
 
 if (isMain(import.meta.url)) {

@@ -264,10 +264,10 @@ export const WORLD = [
     ev: 'RULED (the designer 2026-11-30), MEASURED (tools/balance-program/redesign/kill-gaps.mjs, tests/hunt-core/fall-back-wounds.mjs)' }),
   L('danger.start', 'spawn', 'global', 'Danger start margin', {
     at: [at(DZ, 'startMargin: 20,')],
-    def: 'a hunt opens startMargin steps under the LOWEST step any seated hero last held on that ground (0 for none); the server freezes it (1056-danger-scale.sql hr_danger_freeze)',
+    def: 'a hunt opens startMargin steps under the LOWEST step any seated hero last held on that ground (a hero who never held one counts the band\'s floorStep); the server freezes it (1105-first-hunt-floor.sql hr_danger_freeze)',
     range: 'whole steps, 0 or more. The doubling climb finds 20 steps in five clean pulls; V1\'s above cell lost heroes started at a stronger company\'s step',
     touches: 'the first minutes of a hunt on the scale: too small risks deaths at the open, too big pays the climb again', out: SURVIVE, f: ['C-TIER'],
-    tests: [['tests/danger-db.mjs', 'DZ-1 and DZ-4: the start a margin under the lowest held step']], testReads: ['DANGER'],
+    tests: [['tests/danger-db.mjs', 'DZ-1 and DZ-4: the start a margin under the lowest held step; DZ-8: a first hunt at the floor']], testReads: ['DANGER'],
     perturb: NP('sql-only', 'the server freezes the start; the probe plays a start by its own --start-from margin'),
     ev: 'STATED (the probe\'s --start-from margin)' }),
   L('danger.climb', 'spawn', 'global', 'The climb and the fall back', {

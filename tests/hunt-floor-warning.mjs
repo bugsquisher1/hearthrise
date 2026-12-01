@@ -11,7 +11,7 @@
 //   W2  the Hunts window draws rangeWords on every line and never disables Enter on it; the first press arms "Enter anyway" and sends
 //       nothing, the second goes (one confirm, never more); a successful enter that the server answered below_range repeats the warning
 //   W3  CharacterSession hands the server's below_range back to the window
-//   W5  a safe stance (Careful, Steady) far under the floor says few or no kills and supplies still spent, at hunt setup (audit 2026-11-29b B-08)
+//   W5  no far-stance "few or no kills" line: NK-1 measured ~69 kills/h Steady, ~68 Careful at 27 Levels under (CONFLICTS 2026-12-01)
 //   (W4, the harder tier's note in plain words, retired with the tiers: lane/retire-tier-chain 2026-11-26, 12-targets 8.4 item 4)
 //   S1  NOTHING REFUSES A LEVEL: the newest hr_hunt_gate body (2027-02-24-risk-no-level-block.sql) never compares a Level with the floor, and the data has
 //       no margin; hr_hunt_enter_for answers below_range from hr_hunt_below_range. The executed proof is that file's own self-check in the chain replay.
@@ -53,12 +53,9 @@ async function run(base) {
   ok('W1', typeof far === 'string' && far.startsWith('12 Levels under\n') && /^Much higher risk, better loot$/m.test(far) && far.endsWith(lost), 'twelve Levels under reads ' + JSON.stringify(far));
   ok('W1', ![one, near, far].some((w) => /hit (you )?(far )?harder|\d+% harder/.test(w)), 'the warning claims a penalty: ' + near);
   ok('W1', at === null && HL.rangeWords(row, 70) === null && HL.rangeWords(row, null) === null, 'at / over the floor or with no level must say nothing');
-  /* W5 (audit 2026-11-29b B-08) a safe stance far under the floor says it makes few or no kills and still spends supplies; Bold and near say nothing more */
-  ok('W5', /^Careful here: few or no kills/.test(HL.stanceFarWords(row, 'careful', 28)) && /^Steady here/.test(HL.stanceFarWords(row, 'steady', 1)),
-    'a safe stance far under the floor reads ' + JSON.stringify(HL.stanceFarWords(row, 'careful', 28)));
-  ok('W5', HL.stanceFarWords(row, 'bold', 28) === '' && HL.stanceFarWords(row, 'careful', 34) === '' && HL.stanceFarWords(row, null, 28) === '' && HL.stanceFarWords(row, 'careful', null) === '',
-    'the far-stance line shows on Bold, near the floor or with no read');
-  ok('W5', read('src/shell/windows/hunts.js').includes("text(det.querySelector('.hw-stance-warn'), stanceFarWords(r, risk, level));") && read('src/shell/windows/company-pane.js').includes('<p class="hw-stance-warn"></p>'), 'the Hunts window does not draw the far-stance line beside the stance picker');
+  /* W5 (designer 2026-12-01, retires B-08) a safe stance far under the floor still kills and profits since NK-1, so no line may say otherwise */
+  { const words = read('src/data/text/hunts.js') + read('src/shell/hunt-list.js') + read('src/shell/windows/hunts.js') + read('src/shell/windows/company-pane.js');
+    ok('W5', !/few or no kills|stance_far|stanceFarWords|hw-stance-warn/i.test(words) && !('stanceFarWords' in HL), 'a far-stance "few or no kills" line is back; NK-1 measured ~69 kills/h far under the floor'); }
   /* F4 (play gate 0e9ad42): Careful and Steady fall back before a death, so the floor warning names no death cost on them; Bold and no read do */
   ok('W6', !/Death/.test(HL.rangeWords(row, 28, 0, 'careful')) && !/Death/.test(HL.rangeWords(row, 28, 0, 'steady')) && /Death/.test(HL.rangeWords(row, 28, 0, 'bold')) && /Death/.test(HL.rangeWords(row, 28)),
     'the death line on a safe stance: ' + JSON.stringify(HL.rangeWords(row, 28, 0, 'careful')));
@@ -268,8 +265,6 @@ const CONTROLS = [
   ['a pair that only breaks even on Wickstead is not sent there (the line alone, read with "> 0")', ...BREAK_EVEN],
 ];
 const MUTANTS = [
-  ['a safe stance far up says nothing (B-08)', 'src/shell/hunt-list.js', "r.band[0] - level >= FAR_UNDER_LEVELS ? t('hunts.stance_far'", "false ? t('hunts.stance_far'"],
-  ['the Hunts window drops the far-stance line (B-08)', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-stance-warn'), stanceFarWords(r, risk, level));", ''],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : cut ?", 'cut ?'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['the advice keeps a ground the leader has outgrown', 'src/shell/hunt-list.js', 'rows = top === null ? rows : rows.filter(', 'rows = true ? rows : rows.filter('],

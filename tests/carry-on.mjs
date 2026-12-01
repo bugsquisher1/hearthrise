@@ -66,8 +66,9 @@
 //   CO-PENDING THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql; QA local world: Bryn invites the hunting Wren, "Wren joins at
 //              the next Start", Bryn's Enter with party goes alone and Wren never joined). Bryn's Enter with party while Wren hunts goes
 //              alone and Wren stays planned. BROWSER CLOSED (the world tick ends the hunts), then the next press: Enter with party takes
-//              both (one instance); after the minute sweep closed the party of one, Bryn's plain Enter forms it and takes both; with Bryn's
-//              party still hunting, Wren's own Enter walks her into it; each spends the plan. THE HUNT VIEWED: the real client's inviteOwn
+//              both (one instance); after the minute sweep closed the party of one, Bryn's plain Enter, or the alert's Hunt again
+//              (hr_hunt_restart), forms it and takes both; with Bryn's party still hunting, Wren's own Enter walks her into it; each
+//              spends the plan. THE HUNT VIEWED: the real client's inviteOwn
 //              and startPartyHunt, and both heroes' pages show the hunt after
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -939,7 +940,7 @@ const oneInstance = (open, party) => open.length === 2 && !!party && open.every(
 async function pendingArm(db, M) {
   const bad = [];
   /* BROWSER CLOSED: the joiner's hunt ends on the world tick, nobody watching; then the player's next press, by each door. */
-  for (const door of ['start', 'enter', 'own']) {
+  for (const door of ['start', 'enter', 'again', 'own']) {
     bad.push(...await H.inTx(db, async () => {
       const b = [];
       await plannedWhileHunting(db, M);
@@ -964,18 +965,21 @@ async function pendingArm(db, M) {
       await tickUntilHome(db, M, A);
       await ageEnded(db, A);
       if ((await openOf(db, A)).length) b.push(`CO-PENDING closed/${door}: a hunt started with no press`);
-      if (door === 'enter') {
-        /* (b) the party of one has nothing to wait for: the minute sweep closes it, so Bryn's next press is the plain Enter */
+      if (door === 'enter' || door === 'again') {
+        /* (b) the party of one has nothing to wait for: the minute sweep closes it, so Bryn's next press is the plain Enter, or the
+           alert's Hunt again (hr_hunt_restart of the hunt that just ended) */
         await db.query('select public.hr_hunt_party_sweep(200)');
         if (await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A])) return b.concat('CO-PENDING HARNESS: the sweep kept Bryn\'s party of one');
-        r = await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()]);
+        const last = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 order by entered_at desc, id limit 1', [A]);
+        r = door === 'enter' ? await as(db, A, 'select public.hr_hunt_enter(1, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, PACK, idem()])
+          : await as(db, A, 'select public.hr_hunt_restart(1, $1::uuid, $2::uuid)', [last, idem()]);
       } else {
         r = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [CELLAR, idem()]);
       }
       const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]);
       const open = await openOf(db, A);
       if (!r || r.ok !== true || !oneInstance(open, party) || !(r.joined || []).includes(NAMES[A][0])) {
-        b.push(`CO-PENDING closed/${door}: the next ${door === 'enter' ? 'Enter' : 'Enter with party'} answered ${JSON.stringify(r && (r.error || r.joined))}, open ${JSON.stringify(open)}, party ${party}`);
+        b.push(`CO-PENDING closed/${door}: the next ${{ enter: 'Enter', again: 'Hunt again' }[door] || 'Enter with party'} answered ${JSON.stringify(r && (r.error || r.joined))}, open ${JSON.stringify(open)}, party ${party}`);
       }
       if (await planOf(db, 0) !== null) b.push(`CO-PENDING closed/${door}: the plan was not spent`);
       return b;
@@ -1100,10 +1104,12 @@ const MUTANTS = [
   { name: 'Enter with party never takes a planned seat (the QA bug)', arm: 'pending', want: /^CO-PENDING (closed\/start|viewed): the next/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
     find: "        if public.hr_company_seat_pending(v_uid, v_j) = 'seated' then\n          v_why := public.hr_party_seat_ready(v_pid,",
     replace: "        if false then\n          v_why := public.hr_party_seat_ready(v_pid," },
-  { name: 'the Enter of a hero in no party never forms the party planned beside it', arm: 'pending', want: /^CO-PENDING closed\/enter: the next/, fn: 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)',
-    find: '      elsif public.hr_hunt_party_of(v_uid, p_slot) is null then', replace: '      elsif false then' },
-  { name: 'the joiner\'s own Enter never walks into its partner\'s hunt', arm: 'pending', want: /^CO-PENDING closed\/own/, fn: 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)',
-    find: "          v_moved := public.hr_company_seat_pending(v_uid, p_slot) = 'seated';", replace: '          v_moved := false;' },
+  { name: 'the start of a hero in no party never forms the party planned beside it', arm: 'pending', want: /^CO-PENDING closed\/(enter|again): the next/, fn: 'public.hr_party_pending_take(uuid,integer,text)',
+    find: '  if cardinality(v_js) > 0 then', replace: '  if false then' },
+  { name: 'the joiner\'s own Enter never walks into its partner\'s hunt', arm: 'pending', want: /^CO-PENDING closed\/own/, fn: 'public.hr_party_pending_take(uuid,integer,text)',
+    find: "      v_moved := public.hr_company_seat_pending(p_uid, p_slot) = 'seated';", replace: '      v_moved := false;' },
+  { name: 'Hunt again (the restart) never takes a planned seat', arm: 'pending', want: /^CO-PENDING closed\/again: the next/, fn: 'public.hr_hunt_restart(integer,uuid,uuid)',
+    find: '    v_take := public.hr_party_pending_take(v_uid, p_slot, v_s.hunt_id);', replace: "    v_take := '{}'::jsonb;" },
   { name: 'the Start re-reads no planned hero (its page never shows the hunt)', arm: 'pending', want: /^CO-PENDING viewed: a page/, src: ['src/session/party-intents.js',
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
 ];

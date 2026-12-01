@@ -6,16 +6,18 @@
 --
 -- STATUS: supabase/migration-notes/1106-party-pending-start.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1051-company-start.sql (hero_plans, hr_company_seat_pending) and after
---   every file on its base. It restates hr_hunt_party_start (2027-01-19-play-cap.sql's image) and hr_hunt_enter (2027-02-20-party-leader-
---   starts.sql's image); no staged file writes either. Applied as ONE transaction; never begin/commit here. Ends with its §3 self-check.
+--   every file on its base. It restates hr_hunt_party_start (2027-01-19-play-cap.sql's image), hr_hunt_enter (2027-02-20-party-leader-
+--   starts.sql's image) and hr_hunt_restart (2026-10-27-core-bodies.sql's image); no staged file writes any of them. Applied as ONE
+--   transaction; never begin/commit here. Ends with its §3 self-check.
 --
 -- ── THE BUG (QA, local world) ────────────────────────────────────────────────
 -- Brannoc hunts. The player views Hob and invites Brannoc into Hob's party: 1051's hr_party_seat_own answers ok + `pending` (Brannoc's
 -- hero_plans.party_with = Hob) and the client says "Brannoc joins at the next Start". Hob presses Enter with party and goes alone; Brannoc
 -- never joins, not when its hunt ends and not when Hob starts again. ROOT CAUSE: the pending seat is read by ONE door, the company's One
--- Start (hr_carry_on step 0, hr_company_seat_pending). The Hunts window's doors, hr_hunt_party_start ("Enter with party") and hr_hunt_enter
--- (Enter, Hunt again), never read hero_plans. Worse, the party of one the invite opens for Hob has nothing the party-alone sweep counts as
--- worth waiting for, so within a minute Hob has no party at all and his next press is the plain Enter (2027-05-11-party-alone.sql).
+-- Start (hr_carry_on step 0, hr_company_seat_pending). The other three Start doors, hr_hunt_party_start ("Enter with party"),
+-- hr_hunt_enter (Enter, the end card's Hunt again) and hr_hunt_restart (the alert's and the return window's Hunt again), never read
+-- hero_plans. Worse, the party of one the invite opens for Hob has nothing the party-alone sweep counts as worth waiting for, so within a
+-- minute Hob has no party at all and his next press is the plain Enter (2027-05-11-party-alone.sql).
 --
 -- ── THE CONTRACT (one rule: a pending seat is taken by the next Start of either hero, once the joiner is free) ──
 -- Every seat is taken through 1051's hr_company_seat_pending (one seating rule for every door) and ONLY when the joiner walks in with that
@@ -23,12 +25,14 @@
 -- named. No hunt starts without a press (27-1); no hunting hero is locked or moved (1024's rule).
 --   hr_hunt_party_start (RESTATED WHOLE): before its seats walk in, each free own hero of the caller's account planned beside one of its
 --     seats is seated and walks in with them (inside "every member or none": a refused Start puts every one back, still planned).
---   hr_hunt_enter (RESTATED WHOLE), for a hero with no open hunt:
---     (a) a hero planned beside another: its Enter is its next start. When its partner's party hunts this ground it is seated and walks into
---         that hunt; any other Enter is the newer choice (the rule 1051's plan ground keeps) and spends the plan.
+--   hr_hunt_enter and hr_hunt_restart (RESTATED WHOLE), a hero's own start, through two NEW owner-only helpers, for a hero with no open hunt:
+--     hr_party_pending_take(uid, slot, hunt), before the door:
+--     (a) a hero planned beside another: its own start is its next start. When its partner's party hunts this ground it is seated and the
+--         door walks it into that hunt; any other start is the newer choice (the rule 1051's plan ground keeps) and spends the plan.
 --     (b) a hero in no party that others are planned beside (the party the invite opened was swept, or the inviter hunted alone): each free
---         one that can walk in is seated (the party forms on this ground, this hero leads) and walks in after it; the rest stay planned.
---     A refused Enter writes nothing: the seats it took and the plan it spent go back with the refusal.
+--         one that can walk in is seated (the party forms on this ground, this hero leads); the rest stay planned.
+--     hr_party_pending_walk(uid, slot, hunt, take), after the door's yes: (a)'s plan is spent; (b)'s seated heroes walk in after it.
+--     A refused start writes nothing: the seats it took go back with the refusal, and the plan is spent only on a yes.
 --   Answers gain `joined` (names that walked in beside the caller's) and `waiting` ([{name, error}]: still planned, or seated in town).
 -- REFUSAL CODES NEW: none. hr_carry_on and the invite are unchanged.
 --
@@ -41,22 +45,24 @@
 --   (this file) no seat, so a retried key is judged again.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- No new verb, grant, table or column. The two verbs take no new argument; the seat they take is a row hr_party_seat_own wrote for the
+-- No new client verb, grant, table or column (the two helpers are nobody's). The three verbs take no new argument; the seat they take is a row hr_party_seat_own wrote for the
 --   VERIFIED caller's own heroes (party_with is an own slot, hero_plans has no client policy), seated through 1051's helper. A joiner walks
 --   in only through hr_hunt_enter_for's own predicate (stamina, band, stock, play cap). Nothing reaches another account: the partner is an
 --   own hero, and a seat taken into a party with another account's heroes is the seat the One Start already took. No gold, item or XP moves.
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- Off the settle path. hr_hunt_party_start adds one indexed read of the account's hero_plans (at most four rows) and, per joiner, one
---   seat. hr_hunt_enter adds one PK probe of hero_plans for a hero with no open hunt, and the (b) read (an index scan of at most four rows).
+--   seat. hr_hunt_enter and hr_hunt_restart add one PK probe of hero_plans for a hero with no open hunt, and the (b) read (an index scan
+--   of at most four rows).
 --   No row is journalled: a seat is party state, written as 1051 writes it. At 100x players: nothing stored.
 --
 -- BROWSER: src/session/party-intents.js startPartyHunt re-reads, besides the party's seats, the own heroes planned beside one (they may walk
 --   in with it). The words "{name} joins at the next Start" (src/data/text/party.js joins_later) are now true of every Start door.
 -- GUARDS: tests/carry-on.mjs CO-PENDING (both paths: the browser closed, the world tick ends the hunts; the hunt viewed, the real client's
 --   presses), tests/party-flow.mjs (PF-START, PF-LEADER mutants re-pointed here), tests/alpha-server.mjs (A-PARTY's start mutant).
--- REVERSIBLE: restate hr_hunt_party_start from 2027-01-19-play-cap.sql (md5 587acbaecb08e2446a864bd24e182cce) and hr_hunt_enter from
---   2027-02-20-party-leader-starts.sql (md5 98b15ea24cf86852d0ff371b35ceb9b2): §0's pre pins. hero_plans rows stay as 1051 wrote them.
+-- REVERSIBLE: restate hr_hunt_party_start from 2027-01-19-play-cap.sql (md5 587acbaecb08e2446a864bd24e182cce), hr_hunt_enter from
+--   2027-02-20-party-leader-starts.sql (md5 98b15ea24cf86852d0ff371b35ceb9b2) and hr_hunt_restart from 2026-10-27-core-bodies.sql (md5
+--   1e9573ec43be3551613c9b4421f7c7c2): §0's pre pins; drop the two helpers. hero_plans rows stay as 1051 wrote them.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -74,8 +80,11 @@ begin
   if v_md5 is null or v_md5 not in ('587acbaecb08e2446a864bd24e182cce', '75fffc503978589b0cb3df19b0f54ec2') then
     raise exception 'PIN: hr_hunt_party_start prosrc md5 is %, expected 2027-01-19-play-cap.sql''s 587acbae or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)');
-  if v_md5 is null or v_md5 not in ('98b15ea24cf86852d0ff371b35ceb9b2', 'c896910db313f6915eb2540f7a186592') then
+  if v_md5 is null or v_md5 not in ('98b15ea24cf86852d0ff371b35ceb9b2', '7ecb43a1f3d1a5b41a8832e3110d4e3a') then
     raise exception 'PIN: hr_hunt_enter prosrc md5 is %, expected 2027-02-20-party-leader-starts.sql''s 98b15ea2 or this file''s. Re-cut this file.', v_md5; end if;
+  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_restart(integer,uuid,uuid)');
+  if v_md5 is null or v_md5 not in ('1e9573ec43be3551613c9b4421f7c7c2', 'b9ce633c7fa2e30aaf66f2a77f4363e8') then
+    raise exception 'PIN: hr_hunt_restart prosrc md5 is %, expected 2026-10-27-core-bodies.sql''s 1e9573ec or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
 -- ── §1 THE PARTY'S START TAKES THE PENDING SEATS ────────────────────────────
@@ -191,22 +200,116 @@ end $fn$;
 revoke execute on function public.hr_hunt_party_start(integer, text, uuid) from public, anon, service_role;
 grant  execute on function public.hr_hunt_party_start(integer, text, uuid) to authenticated;
 
--- ── §2 A HERO'S OWN ENTER TAKES ITS PENDING SEAT, OR THE SEATS PLANNED BESIDE IT ──
+-- ── §2 A HERO'S OWN START TAKES ITS PENDING SEAT, OR THE SEATS PLANNED BESIDE IT ──
+-- THE PENDING SEATS A HERO'S OWN START TAKES (owner-only; hr_hunt_enter and hr_hunt_restart, inside the subtransaction their refusal
+-- rolls back), for a hero with no open hunt starting on p_hunt. It takes its own locks: the parties sorted, then the free heroes.
+--   (a) the hero is planned beside another: when its partner's party hunts p_hunt it is seated now, and the door walks it into that hunt
+--   (b) the hero is in no party and others are planned beside it: each free one that can walk in now is seated (the party forms on
+--       p_hunt, this hero leads); the rest stay planned
+-- Answers { moved (a seat was taken: a refused door must roll it back), planned (case a: the plan is spent once the door says yes),
+--           took [slots seated by (b), to walk in after the hero], waiting [{name, error}] }.
+create or replace function public.hr_party_pending_take(p_uid uuid, p_slot integer, p_hunt text)
+returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
+-- PARTY-PENDING-START (1106-party-pending-start.sql): 1051's seat (hero_plans.party_with) by a hero's own start.
+declare
+  v_with int; v_tp uuid; v_id uuid; v_j int; v_why jsonb;
+  v_js int[] := '{}'::int[]; v_took int[] := '{}'::int[]; v_moved boolean := false; v_waiting jsonb := '[]'::jsonb;
+begin
+  if p_uid is null or p_slot is null or p_hunt is null
+     or exists (select 1 from public.hunt_sessions h where h.user_id = p_uid and h.slot = p_slot and h.ended_at is null) then
+    return jsonb_build_object('moved', false, 'planned', false, 'took', '[]'::jsonb, 'waiting', '[]'::jsonb); end if;
+  select hp.party_with into v_with from public.hero_plans hp where hp.user_id = p_uid and hp.slot = p_slot;
+  if v_with is not null then
+    -- (a) the partner's party hunts this ground: seated now (1051's one rule), the door walks it in
+    v_tp := public.hr_hunt_party_of(p_uid, v_with);
+    if v_tp is not null
+       and exists (select 1 from public.hunt_parties p where p.id = v_tp and p.closed_at is null and p.hunt_id = p_hunt)
+       and exists (select 1 from public.hunt_sessions h where h.instance_id = v_tp and h.ended_at is null) then
+      for v_id in select distinct q.p from (select v_tp as p union all select public.hr_hunt_party_of(p_uid, p_slot)) q
+                   where q.p is not null order by 1 loop
+        perform 1 from public.hunt_parties where id = v_id for update;
+      end loop;
+      perform public.hr_hunt_lock(p_uid, p_slot);
+      v_moved := public.hr_company_seat_pending(p_uid, p_slot) = 'seated';
+    end if;
+    return jsonb_build_object('moved', v_moved, 'planned', true, 'took', '[]'::jsonb, 'waiting', '[]'::jsonb);
+  end if;
+  if public.hr_hunt_party_of(p_uid, p_slot) is not null then
+    return jsonb_build_object('moved', false, 'planned', false, 'took', '[]'::jsonb, 'waiting', '[]'::jsonb); end if;
+  -- (b) the free own heroes planned beside this one
+  select coalesce(array_agg(hp.slot order by hp.slot), '{}'::int[]) into v_js from public.hero_plans hp
+   where hp.user_id = p_uid and hp.party_with = p_slot
+     and not exists (select 1 from public.hunt_sessions h where h.user_id = p_uid and h.slot = hp.slot and h.ended_at is null);
+  if cardinality(v_js) > 0 then
+    for v_id in select distinct q.p from (select public.hr_hunt_party_of(p_uid, j) as p from unnest(v_js) j) q
+                 where q.p is not null order by 1 loop
+      perform 1 from public.hunt_parties where id = v_id for update;
+    end loop;
+    for v_j in select s from unnest(v_js || p_slot) s order by s loop
+      perform public.hr_hunt_lock(p_uid, v_j);
+    end loop;
+    -- each in its own subtransaction: seated, then judged as the party's Start judges a seat; one that cannot walk in goes back, planned
+    foreach v_j in array v_js loop
+      begin
+        if public.hr_company_seat_pending(p_uid, v_j) = 'seated' then
+          v_tp := public.hr_hunt_party_of(p_uid, p_slot);
+          update public.hunt_parties set hunt_id = p_hunt where id = v_tp and hunt_id is distinct from p_hunt;
+          v_why := public.hr_party_seat_ready(v_tp, p_uid, v_j, p_hunt, p_uid, now());
+          if coalesce(v_why->>'ok', 'false') <> 'true' then
+            raise exception using errcode = 'HRQ01', message = coalesce(v_why->>'error', 'refused'); end if;
+          v_took := v_took || v_j;
+          v_moved := true;
+        end if;
+      exception when sqlstate 'HRQ01' then
+        v_waiting := v_waiting || jsonb_build_array(jsonb_build_object('name', public.hr_character_name(p_uid, v_j), 'error', sqlerrm));
+      end;
+    end loop;
+  end if;
+  return jsonb_build_object('moved', v_moved, 'planned', false, 'took', to_jsonb(v_took), 'waiting', v_waiting);
+end $fn$;
+
+-- AFTER THE DOOR'S YES (owner-only): (a) the plan is spent (the hero went where its player sent it; a seat taken spent it already), and
+-- (b) the heroes seated beside it walk in after it, each as the party's Start walks a seat (its own saved bag and Setup, its last hours);
+-- one the door refuses now stays seated in town, its party's hunt one Enter away. Answers the `joined` and `waiting` the verb adds.
+create or replace function public.hr_party_pending_walk(p_uid uuid, p_slot integer, p_hunt text, p_take jsonb)
+returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
+-- PARTY-PENDING-START (1106-party-pending-start.sql): the second half of hr_party_pending_take.
+declare
+  v_j int; v_x jsonb; v_last public.hunt_sessions%rowtype;
+  v_joined jsonb := '[]'::jsonb; v_waiting jsonb := coalesce(p_take->'waiting', '[]'::jsonb);
+begin
+  if coalesce((p_take->>'planned')::boolean, false) then
+    update public.hero_plans set party_with = null, updated_at = now() where user_id = p_uid and slot = p_slot and party_with is not null;
+  end if;
+  for v_j in select (e)::int from jsonb_array_elements_text(coalesce(p_take->'took', '[]'::jsonb)) e loop
+    select * into v_last from public.hunt_sessions h where h.user_id = p_uid and h.slot = v_j order by h.entered_at desc, h.id limit 1;
+    v_x := public.hr_hunt_enter_for(p_uid, v_j, p_hunt, public.hr_hunt_saved_bag(p_uid, v_j), public.hr_hunt_active_set(p_uid, v_j),
+                                    v_last.hours_limit);
+    if coalesce(v_x->>'ok', 'false') = 'true' then v_joined := v_joined || to_jsonb(public.hr_character_name(p_uid, v_j));
+    else v_waiting := v_waiting || jsonb_build_array(jsonb_build_object('name', public.hr_character_name(p_uid, v_j),
+                                                                         'error', coalesce(v_x->>'error', 'refused')));
+    end if;
+  end loop;
+  return case when jsonb_array_length(v_joined) > 0 then jsonb_build_object('joined', v_joined) else '{}'::jsonb end
+      || case when jsonb_array_length(v_waiting) > 0 then jsonb_build_object('waiting', v_waiting) else '{}'::jsonb end;
+end $fn$;
+
+revoke execute on function public.hr_party_pending_take(uuid, integer, text) from public, anon, authenticated, service_role;
+revoke execute on function public.hr_party_pending_walk(uuid, integer, text, jsonb) from public, anon, authenticated, service_role;
+
 create or replace function public.hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid)
 returns jsonb language plpgsql security definer
 set search_path = public, pg_catalog as $fn$
 declare
   -- PARTY-LEADER-STARTS (2027-02-20-party-leader-starts.sql): a member joins a hunt the party is on; only the leader starts one.
   -- PARTY-PENDING-START (1106-party-pending-start.sql): this Enter is the next start of a hero planned beside another (1051's
-  -- hero_plans.party_with), and of a hero in no party that others are planned beside.
+  -- hero_plans.party_with), and of a hero in no party that others are planned beside (hr_party_pending_take / _walk).
   c_verb constant text := 'hunt_enter';
   v_uid  uuid := auth.uid();
   v_r    jsonb;
   v_party uuid;
   v_p    public.hunt_parties%rowtype;
-  v_with int; v_tp uuid; v_id uuid; v_j int; v_why jsonb; v_x jsonb; v_last public.hunt_sessions%rowtype;
-  v_js int[] := '{}'::int[]; v_took int[] := '{}'::int[]; v_moved boolean := false;
-  v_joined jsonb := '[]'::jsonb; v_waiting jsonb := '[]'::jsonb;
+  v_take jsonb;
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
@@ -217,55 +320,7 @@ begin
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   -- ONE SUBTRANSACTION from the pending seats to the door's answer: a refused Enter writes nothing (PARTY-PENDING-START).
   begin
-    -- PARTY-PENDING-START: only a hero with no open hunt (no hunting hero is locked or moved here: 1024's rule).
-    if not exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot and h.ended_at is null) then
-      select hp.party_with into v_with from public.hero_plans hp where hp.user_id = v_uid and hp.slot = p_slot;
-      if v_with is not null then
-        -- (a) THIS HERO IS PLANNED BESIDE ANOTHER: when its partner's party hunts this ground it is seated now and the door walks it into
-        --     that hunt. Any other Enter spends the plan (after the door's yes, below): the newer choice wins, as 1051's plan ground.
-        v_tp := public.hr_hunt_party_of(v_uid, v_with);
-        if v_tp is not null
-           and exists (select 1 from public.hunt_parties p where p.id = v_tp and p.closed_at is null and p.hunt_id = p_hunt)
-           and exists (select 1 from public.hunt_sessions h where h.instance_id = v_tp and h.ended_at is null) then
-          for v_id in select distinct q.p from (select v_tp as p union all select public.hr_hunt_party_of(v_uid, p_slot)) q
-                       where q.p is not null order by 1 loop
-            perform 1 from public.hunt_parties where id = v_id for update;
-          end loop;
-          perform public.hr_hunt_lock(v_uid, p_slot);
-          v_moved := public.hr_company_seat_pending(v_uid, p_slot) = 'seated';
-        end if;
-      elsif public.hr_hunt_party_of(v_uid, p_slot) is null then
-        -- (b) A HERO IN NO PARTY THAT OTHERS ARE PLANNED BESIDE: each free one that can walk in now is seated (the party forms on this
-        --     ground, this hero leads) and walks in after it; the rest stay planned.
-        select coalesce(array_agg(hp.slot order by hp.slot), '{}'::int[]) into v_js from public.hero_plans hp
-         where hp.user_id = v_uid and hp.party_with = p_slot
-           and not exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.slot = hp.slot and h.ended_at is null);
-        if cardinality(v_js) > 0 then
-          for v_id in select distinct q.p from (select public.hr_hunt_party_of(v_uid, j) as p from unnest(v_js) j) q
-                       where q.p is not null order by 1 loop
-            perform 1 from public.hunt_parties where id = v_id for update;
-          end loop;
-          for v_j in select s from unnest(v_js || p_slot) s order by s loop
-            perform public.hr_hunt_lock(v_uid, v_j);
-          end loop;
-          foreach v_j in array v_js loop
-            begin
-              if public.hr_company_seat_pending(v_uid, v_j) = 'seated' then
-                v_tp := public.hr_hunt_party_of(v_uid, p_slot);
-                update public.hunt_parties set hunt_id = p_hunt where id = v_tp and hunt_id is distinct from p_hunt;
-                v_why := public.hr_party_seat_ready(v_tp, v_uid, v_j, p_hunt, v_uid, now());
-                if coalesce(v_why->>'ok', 'false') <> 'true' then
-                  raise exception using errcode = 'HRQ01', message = coalesce(v_why->>'error', 'refused'); end if;
-                v_took := v_took || v_j;
-                v_moved := true;
-              end if;
-            exception when sqlstate 'HRQ01' then
-              v_waiting := v_waiting || jsonb_build_array(jsonb_build_object('name', public.hr_character_name(v_uid, v_j), 'error', sqlerrm));
-            end;
-          end loop;
-        end if;
-      end if;
-    end if;
+    v_take := public.hr_party_pending_take(v_uid, p_slot, p_hunt);
     -- PARTY-LEADER-STARTS (2027-02-20-party-leader-starts.sql): a member joins a hunt the party is on; only the leader starts one.
     v_party := public.hr_hunt_party_of(v_uid, p_slot);
     if v_party is not null then
@@ -277,30 +332,15 @@ begin
     end if;
     v_r := public.hr_hunt_enter_for(v_uid, p_slot, p_hunt, p_bag, p_preset, p_hours);
     if coalesce(v_r->>'ok', 'false') <> 'true' then
-      if v_moved then raise exception using errcode = 'HRQ02', message = 'enter_refused'; end if;
+      if coalesce((v_take->>'moved')::boolean, false) then raise exception using errcode = 'HRQ02', message = 'enter_refused'; end if;
       return public.hr_note_rejection(c_verb, p_slot, v_r);
     end if;
   exception when sqlstate 'HRQ02' then
     return public.hr_note_rejection(c_verb, p_slot, v_r);
   end;
-  -- (a) THE PLAN IS SPENT: this hero went where its player sent it (a seat taken above spent it already).
-  if v_with is not null then
-    update public.hero_plans set party_with = null, updated_at = now() where user_id = v_uid and slot = p_slot and party_with is not null;
-  end if;
   v_r := jsonb_build_object('ok', true, 'session', v_r->'session', 'version', v_r->'version',
-                            'below_range', coalesce((v_r->>'below_range')::boolean, false));
-  -- (b) THE HEROES SEATED BESIDE IT WALK IN AFTER IT, each as the party's Start walks a seat (its own saved bag and Setup, its last
-  --     hours); one the door refuses now stays seated in town, its party's hunt one Enter away.
-  foreach v_j in array v_took loop
-    select * into v_last from public.hunt_sessions h where h.user_id = v_uid and h.slot = v_j order by h.entered_at desc, h.id limit 1;
-    v_x := public.hr_hunt_enter_for(v_uid, v_j, p_hunt, public.hr_hunt_saved_bag(v_uid, v_j), public.hr_hunt_active_set(v_uid, v_j),
-                                    v_last.hours_limit);
-    if coalesce(v_x->>'ok', 'false') = 'true' then v_joined := v_joined || to_jsonb(public.hr_character_name(v_uid, v_j));
-    else v_waiting := v_waiting || jsonb_build_array(jsonb_build_object('name', public.hr_character_name(v_uid, v_j), 'error', coalesce(v_x->>'error', 'refused')));
-    end if;
-  end loop;
-  v_r := v_r || case when jsonb_array_length(v_joined) > 0 then jsonb_build_object('joined', v_joined) else '{}'::jsonb end
-             || case when jsonb_array_length(v_waiting) > 0 then jsonb_build_object('waiting', v_waiting) else '{}'::jsonb end;
+                            'below_range', coalesce((v_r->>'below_range')::boolean, false))
+      || public.hr_party_pending_walk(v_uid, p_slot, p_hunt, v_take);
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
   return v_r;
@@ -309,8 +349,60 @@ end $fn$;
 revoke execute on function public.hr_hunt_enter(integer, text, jsonb, integer, integer, uuid) from public, anon, service_role;
 grant  execute on function public.hr_hunt_enter(integer, text, jsonb, integer, integer, uuid) to authenticated;
 
+-- "HUNT AGAIN" (the alert's and the return window's restart of the hunt that just ended): the same pending seats as the Enter.
+create or replace function public.hr_hunt_restart(p_slot integer, p_session uuid, p_idem uuid)
+returns jsonb language plpgsql security definer
+set search_path = public, pg_catalog as $fn$
+declare
+  -- CORE-BODIES (2026-10-27-core-bodies.sql): no falls limit.
+  -- PARTY-PENDING-START (1106-party-pending-start.sql): this restart is the next start of a hero planned beside another, and of a hero
+  -- in no party that others are planned beside (hr_party_pending_take / _walk); a refused restart writes nothing.
+  v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_s public.hunt_sessions%rowtype; v_bag jsonb; v_take jsonb;
+begin
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection('hunt_restart', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection('hunt_restart', p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_session is null then return public.hr_note_rejection('hunt_restart', p_slot, jsonb_build_object('ok', false, 'error', 'bad_session')); end if;
+  v_verb := 'hunt_restart:' || p_session;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then return public.hr_note_rejection('hunt_restart', p_slot, v_r); end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if public.hr_hunt_party_of(v_uid, p_slot) is not null then
+    return public.hr_note_rejection('hunt_restart', p_slot, jsonb_build_object('ok', false, 'error', 'party_hunt')); end if;
+  select * into v_s from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot order by h.entered_at desc, h.id limit 1;
+  if v_s.id is distinct from p_session or v_s.ended_at is null then
+    return public.hr_note_rejection('hunt_restart', p_slot, jsonb_build_object('ok', false, 'error', 'not_latest')); end if;
+  -- That session's bag, each line at most what is held now.
+  select coalesce(jsonb_agg(jsonb_build_object('item', b.item_id, 'qty', least(b.qty_loaded, pi.qty), 'essential', b.essential)
+                            order by b.essential desc, b.item_id), '[]'::jsonb)
+    into v_bag
+    from public.hunt_bag b
+    join public.player_inventory pi on pi.user_id = v_uid and pi.slot = p_slot and pi.item_id = b.item_id and pi.qty > 0
+   where b.session_id = v_s.id and b.qty_loaded > 0;
+  begin
+    v_take := public.hr_party_pending_take(v_uid, p_slot, v_s.hunt_id);
+    v_r := public.hr_hunt_enter_for(v_uid, p_slot, v_s.hunt_id, v_bag, v_s.preset, v_s.hours_limit);
+    if coalesce(v_r->>'ok', 'false') <> 'true' then
+      if coalesce((v_take->>'moved')::boolean, false) then raise exception using errcode = 'HRQ02', message = 'restart_refused'; end if;
+      return public.hr_note_rejection('hunt_restart', p_slot, v_r);
+    end if;
+  exception when sqlstate 'HRQ02' then
+    return public.hr_note_rejection('hunt_restart', p_slot, v_r);
+  end;
+  v_r := jsonb_build_object('ok', true, 'session', v_r->'session', 'version', v_r->'version')
+      || public.hr_party_pending_walk(v_uid, p_slot, v_s.hunt_id, v_take);
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  return v_r;
+end $fn$;
+
+revoke execute on function public.hr_hunt_restart(integer, uuid, uuid) from public, anon, service_role;
+grant  execute on function public.hr_hunt_restart(integer, uuid, uuid) to authenticated;
+
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ─────
--- (a) the shape: both bodies are this file's; a signed-in client asks, nobody else; hygiene STRICT is green
+-- (a) the shape: the three bodies are this file's; a signed-in client asks the verbs, nobody else; the helpers are nobody's; hygiene
+--     STRICT is green
 -- (b) ★ THE QA REPRO, the party's Start: Brannoc hunts, Hob invites him (pending), Hob's Enter with party goes alone and Brannoc stays
 --     planned; Brannoc's hunt and Hob's end; Hob's Enter with party takes both, one instance, the plan spent
 -- (c) ★ the joiner's own Enter: Hob's party hunts; Brannoc's hunt ends; Brannoc's Enter on that ground is seated and walks into that hunt
@@ -318,24 +410,31 @@ grant  execute on function public.hr_hunt_enter(integer, text, jsonb, integer, i
 -- (e) a planned hero that cannot walk in (no stamina) stays planned, named; the partner goes alone
 -- (f) a refused Enter writes nothing: no seat, no party, the plan stands
 -- (g) the joiner's own Enter with no party hunting for it is the newer choice: it goes alone and the plan is spent
+-- (h) ★ Hunt again (hr_hunt_restart) of the partner in no party takes the planned hero too
 do $chk$
 declare
   c_a constant uuid := '000000d6-0000-4000-a000-0000001106a1';
   k   constant text := '000000d6-0000-4000-b000-0000';
-  v jsonb; v_hunt text; v_pid uuid; v_n int; v_s uuid; v_bag jsonb := '[]'::jsonb;
+  v jsonb; v_hunt text; v_pid uuid; v_n int; v_s uuid; v_bag jsonb := '[]'::jsonb; v_f text;
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_party_start(integer,text,uuid)'::regprocedure)
      <> '75fffc503978589b0cb3df19b0f54ec2' then raise exception 'party-pending-start §3(a): hr_hunt_party_start is not this file''s'; end if;
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)'::regprocedure)
-     <> 'c896910db313f6915eb2540f7a186592' then raise exception 'party-pending-start §3(a): hr_hunt_enter is not this file''s'; end if;
-  if has_function_privilege('anon', 'public.hr_hunt_party_start(integer,text,uuid)', 'execute')
-     or has_function_privilege('service_role', 'public.hr_hunt_party_start(integer,text,uuid)', 'execute')
-     or not has_function_privilege('authenticated', 'public.hr_hunt_party_start(integer,text,uuid)', 'execute')
-     or has_function_privilege('anon', 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)', 'execute')
-     or has_function_privilege('service_role', 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)', 'execute')
-     or not has_function_privilege('authenticated', 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)', 'execute') then
-    raise exception 'party-pending-start §3(a): the grants are wrong'; end if;
+     <> '7ecb43a1f3d1a5b41a8832e3110d4e3a' then raise exception 'party-pending-start §3(a): hr_hunt_enter is not this file''s'; end if;
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_restart(integer,uuid,uuid)'::regprocedure)
+     <> 'b9ce633c7fa2e30aaf66f2a77f4363e8' then raise exception 'party-pending-start §3(a): hr_hunt_restart is not this file''s'; end if;
+  foreach v_f in array array['public.hr_hunt_party_start(integer,text,uuid)', 'public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)',
+                             'public.hr_hunt_restart(integer,uuid,uuid)'] loop
+    if has_function_privilege('anon', v_f, 'execute') or has_function_privilege('service_role', v_f, 'execute')
+       or not has_function_privilege('authenticated', v_f, 'execute') then
+      raise exception 'party-pending-start §3(a): the grants of % are wrong', v_f; end if;
+  end loop;
+  foreach v_f in array array['public.hr_party_pending_take(uuid,integer,text)', 'public.hr_party_pending_walk(uuid,integer,text,jsonb)'] loop
+    if has_function_privilege('anon', v_f, 'execute') or has_function_privilege('authenticated', v_f, 'execute')
+       or has_function_privilege('service_role', v_f, 'execute') or has_function_privilege('public', v_f, 'execute') then
+      raise exception 'party-pending-start §3(a): % is callable by a client', v_f; end if;
+  end loop;
   perform public.hr_assert_grant_hygiene(true);
 
   begin
@@ -433,6 +532,19 @@ begin
        or (select party_with from public.hero_plans where user_id = c_a and slot = 2) is not null then
       raise exception 'party-pending-start §3(g): Cora''s own Enter answered %, plan %', v - 'session',
         (select party_with from public.hero_plans where user_id = c_a and slot = 2); end if;
+
+    -- (h) Brannoc planned beside Hob again (both home, no party): Hob's Hunt again of the hunt that just ended takes Brannoc too
+    insert into public.hero_plans (user_id, slot, party_with) values (c_a, 0, 1)
+      on conflict (user_id, slot) do update set party_with = excluded.party_with;
+    v_s := (select id from public.hunt_sessions where user_id = c_a and slot = 1 order by entered_at desc, id limit 1);
+    delete from public.hr_rate_counters where user_id = c_a;
+    v := public.hr_hunt_restart(1, v_s, (k || '00000e01')::uuid);
+    v_pid := public.hr_hunt_party_of(c_a, 1);
+    if coalesce(v->>'ok', '') <> 'true' or not (v->'joined' ? public.hr_character_name(c_a, 0)) or v_pid is null
+       or public.hr_hunt_party_of(c_a, 0) is distinct from v_pid
+       or (select count(*) from public.hunt_sessions where user_id = c_a and ended_at is null and instance_id = v_pid) <> 2
+       or (select party_with from public.hero_plans where user_id = c_a and slot = 0) is not null then
+      raise exception 'party-pending-start §3(h): Hob''s Hunt again answered %, party %', v - 'session', v_pid; end if;
 
     raise exception using errcode = 'HRQ09', message = 'party-pending-start §3 complete - rolling back';
   exception when sqlstate 'HRQ09' then null;

@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-01",
- "digest": "96c8f5f58a77be999151c1ad425284ff1743d0e71088deaa9db2cdc1d4ed42ad",
+ "digest": "d868017e0fcc4aa4fb8198b1e58cb0c35d9bcceb5dd3b099afe95f1bc2d59e50",
  "counts": {
   "relations": 389,
-  "functions": 1025,
+  "functions": 1027,
   "policies": 125,
   "indexes": 548,
   "triggers": 127,
@@ -1058,6 +1058,8 @@
    "hr_party_nudge_trg()",
    "hr_party_of(p_user uuid, p_slot integer)",
    "hr_party_open(p_user uuid, p_slot integer)",
+   "hr_party_pending_take(p_uid uuid, p_slot integer, p_hunt text)",
+   "hr_party_pending_walk(p_uid uuid, p_slot integer, p_hunt text, p_take jsonb)",
    "hr_party_reap_stale(p_limit integer)",
    "hr_party_role(p_party uuid, p_user uuid, p_slot integer)",
    "hr_party_roster(p_channels text[], p_limit integer, p_holder text, p_lease_ms integer, p_after_accrued timestamp with time zone, p_after_party uuid)",

@@ -8,6 +8,14 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SHOP_TEXT = Object.freeze({
+  /* Equip upgrades (src/shell/upgrade-plan.js): the way of fighting, and the sheet line each part of a set's def moves. */
+  style_melee: 'Melee',
+  style_ranged: 'Ranged',
+  style_magic: 'Magic',
+  def_guard: 'Defense',
+  def_heavy: 'Absorb',
+  def_medium: 'Dodge',
+  def_light: 'Ward',
   /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */

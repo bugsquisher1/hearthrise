@@ -10,6 +10,13 @@
 .hsum:not(.is-empty) .hsum-none { display: none; }
 .hsum-live, .hsum-card { display: none; }
 .hsum-live.is-on, .hsum-card.is-on { display: block; }
+/* The presses end the scroll (AW-66): whatever follows them (the rules, supplies, Earlier hunts) would peek under the sticky foot whenever
+   the card above it runs shorter than the window, so the foot is ordered last and only ever sticks to the window's foot or ends the list. */
+.hsum { display: flex; flex-direction: column; }
+.hsum > *, .hsum-card > * { flex: none; }
+.hsum-card.is-on { display: contents; }
+.hsum-card > .hsum-foot { order: 1; }
+
 /* The card's head is named like a place (the Hunts page): the ground in Cinzel gold, when under it, then the dim
    gold rule with the small diamond at its middle (assets/ui/steel-diamond.png, x2). */
 .hsum-head { position: relative; margin: 2px 2px 6px; padding-bottom: 20px; }
@@ -189,6 +196,8 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* A phone's sheet has no height for a foot of two rows of 44 px presses over the numbers. The RESULT stays first, whole as the sheet opens
      (UI audit 2026-11-18 #1); the steps and the presses come right under the reason, then the loot, then the details. */
+  /* a phone's sheet orders the card itself (below), its foot inside it */
+  .hsum { display: block; }
   .hsum-card.is-on { display: flex; flex-direction: column; }
   .hsum-card > * { order: 3; }
   .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason { order: 0; }

@@ -162,6 +162,9 @@ const ARMS = {
     const done = glowView({ ...w, owned: [FIRST, SECOND], shown: SECOND, available: false, why: 'glows_complete', next: null }, 1e9, false);
     if (done.canBuy || !done.next || done.lines.some((l) => l.state === 'next' || l.state === 'later')) p.push('WG-OFF every tier owned reads ' + JSON.stringify(done));
     if (glowView(null, 1e9, false).shown) p.push('WG-OFF the row shows with no section');
+    /* WG-LATER (playtest 2026-12-01): a later tier names the tier it needs and its price (Steel Glow said nothing) */
+    const later = glowView(w, 1000, false).lines.find((l) => l.id === SECOND);
+    if (!later || later.state !== 'later' || !/^Needs .+ · .*2,?000/.test(later.note || '')) p.push('WG-LATER the later tier reads ' + JSON.stringify(later));
     return p;
   },
 

@@ -2447,6 +2447,17 @@ async function rules(M) {
     return !/open beta|invite code/i.test(all) || 'retired copy (open beta / invite code) is back';
   });
 
+  /* COPY-3 (playtest 2026-12-01): a sign-up the auth server answers with a session is signed in, never "check your email" */
+  await t('COPY-3', async () => {
+    const sess = { access_token: 't', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u1' } };
+    const mk = (s) => ({ auth: { signUp: async () => ({ data: { user: { id: 'u1' }, session: s }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getSession: async () => ({ data: {} }) } });
+    const on = await AU.createAuth({ client: mk(sess), device: memStore(), tab: memStore(), redirectTo: 'https://x/' }).signUp('a@b.co', 'abcdefghij', 'abcdefghij');
+    if (!on.ok || !on.signedIn || /email/i.test(on.message)) return 'a signed-in sign-up reads ' + JSON.stringify(on);
+    const off = await AU.createAuth({ client: mk(null), device: memStore(), tab: memStore(), redirectTo: 'https://x/' }).signUp('a@b.co', 'abcdefghij', 'abcdefghij');
+    return (off.ok && !off.signedIn && off.message === AU.AUTH_COPY.signUpSent) || 'a sign-up with no session reads ' + JSON.stringify(off);
+  });
+
   await t('COPY-2', async () => {
     const N = AR.PASSWORD_MIN_LENGTH, pw = 'x'.repeat(N), C = AU.AUTH_COPY;
     if (!Number.isSafeInteger(N) || N < 1) return 'no password minimum in src/data/account-rules.js';
@@ -2998,7 +3009,8 @@ const MUTANTS = [
   ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);",""],
   ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
   ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
-  ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { error } = await auth.signUp("],
+  ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],
+  ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],
   ["the form does not say the rule","src/app/sign-in.js","\n    + '<p class=\"auth-lead\" id=\"auth-password-rule\">' + esc(AUTH_COPY.passwordRule) + '</p>',",","],
   ['the engine runs in the players\' region', 'src/session/server.js', "post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body)", "post('/functions/v1/hr-accrue', body)"],
   ['the region is not the database\'s', 'src/net/supabase-bootstrap.js', "functionRegion: 'us-west-2',", "functionRegion: 'us-east-2',"],

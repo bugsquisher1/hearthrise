@@ -163,7 +163,7 @@ function patchCond(row, c, i, s, doc) {
    (three for a spell, four for a supply: action-table.js RUN_COLUMNS). */
 function rowHtml(ctx, r) {
   const cells = cellsOf(r).map((_, i) => '<span class="ca-c' + (i === 2 ? ' ca-sort' : '') + '" data-c="' + i + '"></span>').join('');
-  return '<button type="button" class="ca-row' + (r.kind === 'spells' ? ' is-spell' : '') + '" role="option" data-hs-act="cfg" data-x="pick" data-type="' + esc(r.action.type) + '" data-id="' + esc(r.action.id) + '">'
+  return '<button type="button" class="ca-row' + (r.kind === 'spells' ? ' is-spell' : r.kind === 'ammo' ? ' is-ammo' : '') + '" role="option" data-hs-act="cfg" data-x="pick" data-type="' + esc(r.action.type) + '" data-id="' + esc(r.action.id) + '">'
     + '<span class="ca-ico">' + actionIconHtml(ctx.glyphs, r.action) + '</span>'
     + '<span class="ca-namebox"><span class="ca-name"></span><span class="ca-need"><span class="ca-lock" aria-hidden="true">' + glyphSvg(ctx.glyphs, 'uiLock') + '</span><span class="ca-need-t"></span></span></span>'
     + cells + '</button>';

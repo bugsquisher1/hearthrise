@@ -303,7 +303,13 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo } });
+        /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
+           (playtest 2026-12-01). No session: the link is on its way. */
+        if (!error && data && data.session) {
+          adopt(data.session);
+          if (session) return { ok: true, signedIn: true, message: '' };
+        }
         /* An email that already has an account gets the same words as a new one (CODE_COPY). */
         const key = error ? copyFor(error, SIGN_UP_SAYS, 'signUpFailed') : 'signUpSent';
         return key === 'signUpSent' ? { ok: true, message: AUTH_COPY.signUpSent } : fail(AUTH_COPY[key]);

@@ -11,6 +11,9 @@ export const GLOW_TEXT = Object.freeze({
   worn: 'Equipped',
   next: 'Next · {name} · {price}',
   all: 'Every gold glow owned',
+  /* a tier past the next: what it needs first and its price, scaled from the server's next price by the tiers' hours (display only) */
+  needs: 'Needs {name} · {price}',
+  needs_bare: 'Needs {name}',
   short: 'Need {price} · You have {purse}',
   confirm: 'Buy {name}?',
   pay: 'Pay {price}',

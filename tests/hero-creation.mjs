@@ -144,7 +144,11 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const g of BASE_REGIONS) {
     if (!/other outfits/.test(region(g, 'healer'))) out.push('H-C7 the Staff legend for ' + g + ' legend reads ' + JSON.stringify(region(g, 'healer')));
   }
-  if (region('head', 'tank') !== 'Head: Plume' || region('legs', 'tank') !== 'Legs: other outfits') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('legs', 'tank'));
+  if (region('head', 'tank') !== 'Head: Plume' || region('legs', 'tank') !== 'Legs: Pants (other outfits)') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('legs', 'tank'));
+  /* H-C8 (playtest 2026-12-01): every legend names its piece, before a pick too (it read "Legs: other outfits") */
+  for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {
+    if (!/^\w+: [A-Z]/.test(region(g, set)) || /^\w+: other/.test(region(g, set))) out.push('H-C8 a legend names no piece: ' + region(g, set));
+  }
   return out;
 }
 

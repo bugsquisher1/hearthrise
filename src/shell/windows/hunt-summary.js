@@ -89,7 +89,7 @@ const townOf = (cs, sc, id) => townStepsOf(cs, didOf(sc, id), soldOf(sc, id));
    row, hud.an_raw_xp_h) only when the server sent it (premium, the 10-19 analyzer ruling). The headline figures (Level XP, Gold, Kills)
    lead the card in the result block. */
 /* the loot's unsold value is its own row here (the Gold figure is what the purse kept, coins less supplies; loot is not gold until it is sold) */
-const STATS = Object.freeze([['lootValue', t('hud.an_loot_value'), gold], ['balance', 'Balance', gold], ['balanceH', 'Balance per hour', gold], ['rawXpH', t('hud.an_raw_xp_h'), whole]]);
+const STATS = Object.freeze([['lootValue', t('hud.an_loot_value'), gold], ['balance', t('hud.an_balance'), gold], ['balanceH', t('hud.an_balance_h'), gold], ['rawXpH', t('hud.an_raw_xp_h'), whole]]);
 
 const plus = (n, fmt) => (Number.isFinite(n) && n > 0 ? '+' + fmt(n) : fmt(n));
 /* A time the server measured, in the away card's words ("45 min", "6 h 2 min"), or '' when it sent none. */

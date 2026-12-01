@@ -27,7 +27,7 @@ import { HOW_YOU_FIGHT, HOW_YOU_FIGHT_LEAD, STARTER_PICKS, START_GOLD_LINE } fro
 import { STARTER_SETS } from '../data/start-kit.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { sepHtml } from '../render/format.js';
-import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
+import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
 import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
 import { outfitArt, outfitMasks, drawOutfit } from '../render/outfit-sprite.js';
@@ -82,7 +82,7 @@ export function startWords(set) {
 export function regionWords(g, set) {
   const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
   const part = row && row.parts[g];
-  return t(part ? 'heroes.create_region_part' : 'heroes.create_region_other', { region: REGION_LABEL[g], part: part || '' });
+  return t(part ? 'heroes.create_region_part' : 'heroes.create_region_other', { region: REGION_LABEL[g], part: part || REGION_PIECE[g] });
 }
 
 /** One card a way to fight (STARTER_PICKS): its name and mark, what it does and uses, its honest tag and its cost line.

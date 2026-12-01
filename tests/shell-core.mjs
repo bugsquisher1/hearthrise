@@ -562,6 +562,11 @@ async function runTests(mods) {
     eq(x, 1028 - 12 - 285, 'it sits right beside the dock');
     /* a dock and a party that leave no room: it waits hidden rather than sit under a window */
     eq(HUD.clearOfDock(an, [{ left: 400, top: 0, width: 1040, height: 900 }], [party], 12), null, 'no room left: null');
+    /* ...but a keepClear bar never hides (QA pass 3, 922x423: a sheet over a hunt hid the hunt bar): it shrinks into the room left of the sheet */
+    const bar922 = { left: 480, top: 4, width: 438, height: 44 }, sheet922 = { left: 470, top: 0, width: 452, height: 423 };
+    const sq = HUD.squeezeOfDock(bar922, [sheet922], [{ left: 4, top: 4, width: 120, height: 40 }], 12);
+    eq(sq, { left: 136, maxWidth: 322 }, 'the hunt bar squeezes between the party and the sheet');
+    eq(HUD.squeezeOfDock(bar922, [{ left: 470, top: 300, width: 452, height: 100 }], [], 12), null, 'no sheet in its row: no squeeze');
     /* never onto the hero: the stage (the centre of the inset's frame) is an obstacle like a window */
     const stage = HUD.stageOf({ left: 270, right: 297, top: 48, bottom: 195 }, { width: 1440, height: 900 });
     eq([stage.left + stage.width / 2, stage.top + stage.height / 2], [706.5, 376.5].map(Math.round), 'the stage sits at the centre of the uncovered frame');

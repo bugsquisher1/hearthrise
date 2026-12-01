@@ -36,7 +36,7 @@
 // open doll slot and the "new" marks. No key here is a walk key: selling is
 // Delete, so W, A, S and D always reach the World (Tyler 10-18).
 // ════════════════════════════════════════════════════════════════════════
-import { kindOf, equipSlotFor, equipOps, markSeen, namedFuelOf, styleWords, cookOf } from '../../bag-model.js';
+import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, cookOf } from '../../bag-model.js';
 import { assignToBar, barKind, barIndexOf, barKeyLabel, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
@@ -144,6 +144,14 @@ function wear(st, repaint, slot, id, at) {
   const why = wearBlock(st.cs, id);
   if (why) { say(st, repaint, why, at); return Promise.resolve({ ok: false, error: 'blocked' }); }
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
+  /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
+  const dropped = handsDropped(slot, ops, st.eq);
+  if (dropped && sc.handsArm !== slot + ':' + id) {
+    sc.handsArm = slot + ':' + id;
+    say(st, repaint, t('bag.unequips_hands', { item: itemName(dropped) }), at);
+    return Promise.resolve({ ok: false, error: 'armed' });
+  }
+  sc.handsArm = null;
   const said = id ? styleWords(st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {

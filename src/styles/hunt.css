@@ -863,6 +863,9 @@ label.st-line { cursor: pointer; }
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-name { min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-mark { flex: none; white-space: nowrap; }
+  /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): the ground and its depth take a line of their own over the clock and commands. */
+  .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
+  .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 0 100%; justify-content: flex-end; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).
      It keeps the World's width less the panel's column (200 px, its 4 px inset, 20 px clear); the ground's name

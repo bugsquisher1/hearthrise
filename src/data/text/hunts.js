@@ -136,7 +136,7 @@ export const HUNTS_TEXT = Object.freeze({
   your_leader: 'the leader',
   bag_empty: 'Hunt bag: empty',
   bag_holds: 'Hunt bag: {items}',
-  party_lead: 'Party leader, {n} heroes',
+  party_lead: { one: 'Party leader, {count} hero', other: 'Party leader, {count} heroes' },
   party_invite: 'Invite a player',
   /* @sentence: how a second hero joins; the Characters screen is a step a label can't name */
   party_others: 'Bring other heroes from Characters',

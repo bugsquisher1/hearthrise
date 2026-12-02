@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js
+// mutant-anchors: src/social/ src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -890,6 +890,21 @@ async function fullParty(browser, base, shots) {
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await page.click('[data-app="play"][data-slot="0"]');
     if (!await wait(page, () => document.querySelectorAll('[data-hs-widget="party"] .hp-m').length === 4)) { fails.push('CW-8 the four-seat party panel did not mount'); return fails; }
+    /* CW-8b NEVER OVER THE FIGHT BY ITSELF (QA pass 9: the Chat open at start slid past the four-seat panel into the middle of the hunt):
+       the Chat nobody opened in this hunt stands in its home column or not at all, never out in the World */
+    /* (this fixture's panel has no leader's rows, so its column runs out of room at 740 px, not 900) */
+    await page.waitForTimeout(700);
+    await page.setViewportSize({ width: 1440, height: 740 });
+    await page.waitForTimeout(900);
+    const itself = await page.evaluate(() => {
+      const w = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), sh = document.querySelector('[data-hs-shell]').getBoundingClientRect();
+      const r = (id) => document.querySelector('[data-hs-widget="' + id + '"]').getBoundingClientRect();
+      return { room: Math.round(r('action-bar').top - r('party').bottom - 24), left: w ? Math.round(w.getBoundingClientRect().left - sh.left) : null };
+    });
+    if (!(itself.room < 160)) fails.push('CW-8b CONTROL: ' + itself.room + ' px under the panel is room for Chat at home');
+    if (itself.left !== null && itself.left !== 12) fails.push('CW-8b the Chat nobody opened in this hunt stands out in the World at x ' + itself.left + ', past the party panel');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(500);
     /* as CW-7 opens it: a press on the World's corner (nothing else focused, no window open), then Enter */
     for (let i = 0; i < 5 && await page.evaluate(() => !!document.querySelector('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])')); i++) { await page.mouse.click(2, 898); await page.keyboard.press('Escape'); await page.waitForTimeout(220); }
     await page.mouse.click(2, 898);
@@ -911,6 +926,24 @@ async function fullParty(browser, base, shots) {
     if (got.over.length) fails.push('CW-8 the chat (' + r(got.chat) + ') lies over ' + got.over.join(', ') + ' (party ' + r(got.panel) + ')');
     if (!got.inside) fails.push('CW-8 the party panel is not wholly on screen: ' + r(got.panel));
     if (!got.foot || !got.last) fails.push('CW-8 a press on the party panel\'s ' + (!got.foot ? 'foot' : 'last seat') + ' does not reach the panel');
+    /* CW-8c A CARD SHOWN SAYS SOMETHING (QA pass 9: "Depth 1 of 20", "Action bar" as titles over nothing): with no room for its words in
+       this column (is-coach-tight) an open card is a strip under the hunt bar that shows its words, its presses in reach and no taller than three lines and a foot */
+    /* the tips start folded in this fixture: the player presses the tab (Chat is open and asked for, so the column has no room) */
+    const tab = await page.$('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]');
+    if (tab) { await tab.click({ timeout: 3000 }).catch(() => fails.push('CW-8c a press on the folded tip did not land')); await page.waitForTimeout(500); }
+    await page.setViewportSize({ width: 1280, height: 800 });   // a Steam Deck: the analyzer stands under the hunt bar, beside the strip
+    await page.waitForTimeout(900);
+    const cards = await page.evaluate(() => {
+      const host = document.querySelector('[data-hs-widget="hunt-topbar"]');
+      return { tight: host.classList.contains('is-coach-tight'), open: Array.from(host.querySelectorAll(':scope > .hs-pointer:not(.is-min)')).map((p) => {
+        const w = p.querySelector(':scope > .hs-coach-text');
+        const at = (q) => { const e = p.querySelector(q), r = e && e.getBoundingClientRect(); return !r || (r.width > 0 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))); };
+        return { id: p.getAttribute('data-tutorial'), shown: p.getClientRects().length > 0, says: !!w && !!w.textContent.trim() && w.getClientRects().length > 0 && w.offsetWidth >= 150,
+          presses: at('.hs-coach-min') && at('.hs-coach-got') && at('.hs-coach-off'), h: p.offsetHeight,
+          on: Array.from(document.querySelectorAll('[data-hs-hud="world"] [data-hs-widget]')).filter((e) => e !== host && e.offsetWidth).filter((e) => { const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }).map((e) => e.getAttribute('data-hs-widget')) }; }) };
+    });
+    if (!cards.tight || !cards.open.length) fails.push('CW-8c CONTROL: no open coach card without room to read: ' + JSON.stringify(cards));
+    for (const c of cards.open) if (!c.shown || !c.says || !c.presses || c.h > 130 || c.on.length) fails.push('CW-8c with no room in its column the coach card does not read as a strip: ' + JSON.stringify(c));
     const foot = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on'); return l && { n: l.children.length, top: Math.round(l.scrollTop), ch: l.clientHeight, sh: l.scrollHeight }; });
     if (!foot || foot.n < 16 || foot.sh <= foot.ch || foot.top + foot.ch < foot.sh - 4) fails.push('CW-9 the open chat log is not at its newest line: ' + JSON.stringify(foot));
     if (shots) await page.screenshot({ path: join(shots, 'chat-party4-1440x900.png') });
@@ -1342,8 +1375,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       /* this rule is Chat's grip, so the player turns the tips off ("Don't show tips", kept in the residue) where the card shows that
          press, and the column is the Party panel's and Chat's alone, as the rule's 40 px grow was measured. The game never moves Chat
          for the card (D-1 1.3 rule 5, lane/c-first-hour ed344328c, hud-room.js dockCoach): with no room over Chat at its home (this
-         four-seat party at 1440x900) the card folds to its title under the hunt bar (is-coach-tight), out of Chat's column, with no
-         words and no foot by design (shell.css), so there is no "Don't show tips" to press. Shown, the press must land. */
+         four-seat party at 1440x900) the card is a strip under the hunt bar (is-coach-tight, shell.css; CW-8c). Shown, the press
+         must land. */
       /* a press on a widget the chat lies over is CW-8's red (the chat never covers a widget), never a thrown harness (rehearsal
          44866483507: under both CW-8 mutants the chat's title covered the folded tips and the 30 s click threw) */
       const pressWidget = (el) => el.click({ timeout: 3000 }).then(() => true, (e) => { fails.push('CW-8 [' + tag + '] a press on the hunt bar\'s tips did not land' + guardLines(e)); return false; });
@@ -1468,6 +1501,9 @@ const PURE_MUTANTS = [
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
+  /* QA pass 9 */
+  ['Chat slides into the fight by itself (CW-8b)', 'src/shell/shell.js', "if (hunting && at.left !== DOCK_EDGE && ", "if (false && "],
+  ['a card with no room shows its title alone (CW-8c)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-text { flex: 1 1 200px; min-width: 0; max-height: 3lh; overflow-y: auto; pointer-events: auto; }', '.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }'],
   ['the Crier sends a client price', 'src/shell/windows/chat-crier.js', "const r = await social.chat.cry(words, links, s.quote.price);", "const r = await social.chat.cry(words, links, 1);"],
   ['a paid line draws plain', 'src/shell/windows/chat.js', "'<li class=\"hc-line' + (l.crier ? ' is-crier' : '') + '\">", "'<li class=\"hc-line\">"],
   ['a paid line has no mark', 'src/shell/windows/chat.js', "(l.crier ? crierMarkHtml() + ' ' : '')", "''"],

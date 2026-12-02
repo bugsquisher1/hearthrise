@@ -8,7 +8,7 @@
 //   node tests/tally-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth (smoke.yml's in-page-20, -47, -48)
 //   node tests/tally-window.mjs --shots <dir>   also write TW-11's screenshots (moved, folded; desktop and phone)
 //
-// mutant-anchors: src/styles/hunt.css src/render/format.js src/shell/windows/tally.js src/shell/windows/hunts.js src/shell/shell.js src/shell/widget-stack.js src/shell/widgets/tally-hud.js src/shell/widget-move.js src/shell/hud-room.js src/styles/shell.css
+// mutant-anchors: src/styles/hunt.css src/styles/windows.css src/render/format.js src/shell/windows/tally.js src/shell/windows/hunts.js src/shell/shell.js src/shell/widget-stack.js src/shell/widgets/tally-hud.js src/shell/widget-move.js src/shell/hud-room.js src/styles/shell.css
 //
 // THE PURE HALF RUNS IN NODE (lane/c-rules-in-node 2026-11-20, architecture audit item 8): tests/tally-window-pure.mjs holds TW-9's
 // source scan, TW-18's stylesheet scan, the pure halves of TW-15 and TW-17 (they never needed the page), the logic half of TW-1, TW-3,
@@ -556,6 +556,20 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const tk = sent(s, 'hr_tally_accept');
         if (tk.length !== 1 || tk[0].body.p_weight !== null || tk[0].body.p_task !== 'cellar_giant_rats') fails.push('TW-13 a first Take sent ' + JSON.stringify(tk.map((c) => c.body)));
         if (sent(s, 'hr_tally_set').length !== 1) fails.push('TW-13 the weight was asked ' + sent(s, 'hr_tally_set').length + ' times');
+        /* TW-13b HER ANSWER LIES ON NO ROW (QA pass 9: "Taken: Giant Rats" stuck to the window's foot over her board's rows): on a World
+           short enough that her window scrolls, the line the press left stands clear of every tally and board row */
+        await page.setViewportSize({ width: 1440, height: 460 });
+        await page.waitForTimeout(700);
+        const lie = await page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="tally"]'), msg = w && w.querySelector('.hh-intent-msg');
+          if (!msg || !msg.textContent.trim()) return null;
+          const body = w.querySelector('.hs-win-body'), m = msg.getBoundingClientRect();
+          const rows = Array.from(w.querySelectorAll('.ht-list > li, .ht-mine > li, .hw-tally > :not(.hh-intent-msg)')).filter((li) => { const r = li.getBoundingClientRect(); return r.height > 0 && r.top < m.bottom - 1 && m.top + 1 < r.bottom; });
+          return { msg: msg.textContent, under: rows.length, scrolls: !!body && body.scrollHeight > body.clientHeight + 1 };
+        });
+        if (!lie) fails.push('TW-13b the first Take left no line to read');
+        else if (!lie.scrolls) fails.push('TW-13b CONTROL: her window does not scroll at 1440x460, so the rule reads nothing: ' + JSON.stringify(lie));
+        else if (lie.under) fails.push('TW-13b her answer "' + lie.msg + '" lies on ' + lie.under + ' of her rows');
       }
       await ctx.close();
     }
@@ -919,6 +933,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg:not(:empty) { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
   /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the
      window's pure helpers) are proven in Node (tests/tally-window-pure.mjs): a new one goes there, by the rule that catches it here. */
   /* TW-8 docked: Chat at its home is sized inside the observer's own pass (shell.js), so it is not watched (lane/a-chat-opens) */

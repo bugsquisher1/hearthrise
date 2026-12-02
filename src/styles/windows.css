@@ -123,6 +123,8 @@
 /* ── The item grid ── */
 .hw-find { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
 .hw-sort { display: flex; align-items: center; gap: 4px; font-size: var(--t-micro); color: var(--ink-3); }
+/* the phone's pick of the bag's kinds (grid.js); the desktop has room for the row of tabs */
+.hw-catpick { display: none; }
 .hw-cats { display: flex; flex-wrap: wrap; margin-bottom: 8px; background: var(--bg-1); box-shadow: var(--hw-well); }
 .hw-cat { min-height: 30px; padding: 0 8px; border: 0; border-bottom: 2px solid transparent; background: none; font-family: var(--f-ui); font-weight: 700; font-size: var(--t-micro); color: var(--ink-2); cursor: pointer; }
 .hw-cat:hover { color: var(--ink); }
@@ -505,7 +507,6 @@
 .hw-tiers .hh-seg { min-height: 36px; padding: 0 12px; }
 /* THE RISK on a Danger scale ground (company-pane.js stanceHtml): its name beside the pick, and its two lines as quiet as the tier's note. */
 .hw-stance { margin: 4px 0 0; }
-.hw-stance-k { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); letter-spacing: .04em; }
 .hw-stance-note, .hw-stance-depth, .hw-stance-gold { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
@@ -655,8 +656,7 @@
 /* ── The shop and hunt prep ── */
 .hw-qty { width: 64px; }
 .hw-add { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-.hw-slot-buy { margin-top: 8px; }
-.hw-slot-buy[hidden], .hw-title .hh-tool[hidden] { display: none; }
+.hw-title .hh-tool[hidden] { display: none; }
 .hw-add .hh-select { flex: 1; min-width: 0; }
 .hw-add .hw-preset-name { flex: 1; width: auto; }
 .hw-ready { margin: 0 0 6px; padding: 0; list-style: none; }
@@ -683,9 +683,12 @@
    Every control is the game's own (hunt.css .hh-tool / .hh-seg / .hh-step / .hh-select, the gold plate .hh-tool.is-primary).
    The bar's well is the one box on the page: it IS the bar. A narrow desktop caps the window to the World. */
 .hs-win[data-hs-win="hunt-prep"] { max-width: calc(100% - 24px); }
-.hpb { display: grid; grid-template-columns: 220px 1fr; column-gap: 20px; row-gap: 0; }
+.hpb { display: grid; grid-template-columns: 220px 1fr; column-gap: 2px; row-gap: 0; }
 .hpb .hw-ledger-head.is-on { margin: 0 0 6px; }
-.hpb-left { display: flex; flex-direction: column; gap: 2px; padding-right: 16px; box-shadow: 2px 0 0 var(--steel-rule); }
+/* THE SETUPS STAND STILL BESIDE THE BUILDER (QA pass 9, AW-101): a short window ends on a whole row (window-fit.js), and one line had to clear
+   both columns: the setups' presses pushed it past what a window may give up, so it gave up nothing and the foot cut the bar's first row. Stuck,
+   they are no part of that line and stay in view while the builder scrolls; the rule between the columns is the builder's. */
+.hpb-left { display: flex; flex-direction: column; gap: 2px; padding-right: 16px; position: sticky; top: 0; align-self: start; }
 .hpb-sets { margin: 0 0 8px; }
 .hpb-set { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 6px 4px 10px; cursor: pointer; border-top: 0; border-left: 2px solid transparent; }
 .hpb-set .hw-line-name b { font-size: var(--t-small); color: var(--ink-2); white-space: normal; }
@@ -707,7 +710,7 @@
 .hpb-from.is-arming b { color: var(--red); }
 .hpb-keep[hidden] { display: none; }
 .hpb-count { margin: 6px 2px 0; font-size: var(--t-micro); color: var(--ink-3); }
-.hpb-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hpb-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-left: 18px; box-shadow: -2px 0 0 var(--steel-rule); }
 .hpb-carry[hidden] { display: none; }
 .hpb-edit { display: flex; flex-direction: column; gap: 10px; }
 .hpb-read[hidden] { display: none; }
@@ -723,6 +726,8 @@
 .hpb-three > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 /* A panel is as wide as its control; its note wraps inside that width and never widens it (width 0, min-width 100%). */
 .hpb-three > div > p { width: 0; min-width: 100%; }
+/* The gold panel, last in the row, takes the room the row has left, so its longer note reads in two or three lines, not five (QA pass 9) */
+.hpb-three > div:last-child { flex: 1 1 0; min-width: min-content; }
 .hpb-three .hpb-target { min-width: 140px; }
 .hpb-stance .hh-seg { padding: 0 6px; }
 .hpb-three p { margin: 0; font-size: var(--t-micro); color: var(--ink-3); }
@@ -740,7 +745,8 @@
 .hpb-basic small { font-family: var(--f-ui); font-weight: 400; font-size: var(--t-micro); letter-spacing: 0; color: var(--ink-2); }
 .hpb-basic.is-primary small { font-weight: 700; color: inherit; }
 .hpb-basic small:empty { display: none; }
-.hpb-gridwrap { position: relative; width: max-content; max-width: 100%; overflow-x: auto; }
+/* isolated: a slot's count stacks inside the well, never through the foot that covers its row (QA pass 9: "14" and "6" over Close and Save) */
+.hpb-gridwrap { position: relative; isolation: isolate; width: max-content; max-width: 100%; overflow-x: auto; }
 .hpb-grid { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(10, clamp(40px, calc(9.375vw - 52px), 68px)); grid-auto-rows: clamp(40px, calc(9.375vw - 52px), 68px); gap: 4px;
   justify-content: start; background: var(--bg-0); box-shadow: var(--steel-well); width: max-content; user-select: none; }
 .hpb-grid .hb-slot { width: clamp(40px, calc(9.375vw - 52px), 68px); height: clamp(40px, calc(9.375vw - 52px), 68px); }
@@ -800,7 +806,8 @@
      run as a strip, the grid keeps its 2 x 10 at a thumb's tile and scrolls inside its well on the narrowest screen. */
   .hs-win[data-hs-win="hunt-prep"] { width: min(100%, 840px); max-width: 100%; }
   .hpb { grid-template-columns: 1fr; }
-  .hpb-left { padding: 0 0 10px; box-shadow: 0 2px 0 var(--steel-rule); margin-bottom: 12px; }
+  .hpb-left { position: static; align-self: auto; padding: 0 0 10px; box-shadow: 0 2px 0 var(--steel-rule); margin-bottom: 12px; }
+  .hpb-right { padding-left: 0; box-shadow: none; }
   .hpb-sets { display: flex; flex-direction: row; gap: 4px; overflow-x: auto; margin-bottom: 4px; }
   .hpb-set { flex: none; min-height: 44px; border-left: 0; border-bottom: 2px solid transparent; }
   .hpb-set.is-picked { border-bottom-color: var(--gold); }
@@ -867,7 +874,7 @@
   .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }
   .hw-hunt { min-height: 44px; padding: 4px 8px 4px 12px; scroll-snap-align: start; }
   .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }
-  .hw-hunt-name, .hw-hunt-tally, .hw-hunt-scale, .hw-hunt-events { flex: 1 0 100%; }
+  .hw-hunt-name, .hw-hunt-tally, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
   .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-hunts-reco { display: none; }
@@ -889,6 +896,16 @@
   .hw-find .hw-search { flex: 1 1 0; min-width: 0; }
   .hw-find .hw-sort { flex: none; }
   .hw-find .hw-sort > span { display: none; }
+  /* THE BAG'S KINDS AS ONE SELECT (QA pass 9: the row of tabs ran out of the sheet at "Ammo & ru" and took a second row of bag): it stands
+     between the search and Sort, each select as wide as the word it shows; the search keeps its glass and takes the row while typed in */
+  [data-hs-win="inventory"] .hw-cats { display: none; }
+  [data-hs-win="inventory"] .hw-catpick:not(.is-off) { display: block; flex: none; }
+  [data-hs-win="inventory"] .hw-find :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
+  [data-hs-win="inventory"] .hw-find { flex-wrap: wrap; }
+  [data-hs-win="inventory"] .hw-find .hw-search { min-width: 40px; }
+  /* ...and its glass says it: the words had room for "Search iten" */
+  [data-hs-win="inventory"] .hw-q::placeholder { opacity: 0; }
+  [data-hs-win="inventory"] .hw-find:has(.hw-q:focus) > :not(.hw-search) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
@@ -1213,6 +1230,8 @@
    marks (ten strokes in two fives, the cut ones gold) beside the exact count and the piece in a pocket well, then her
    board two lines a row with a sunk Take, then her pick folded to one line behind Change. The HUD's stick is shell.css. ── */
 .hw-tally { display: flex; flex-direction: column; font-variant-numeric: lining-nums tabular-nums; }
+/* her answer to a press, under her words (tally.js): in flow, held at the top while the window scrolls, never over a row from the foot */
+.hs-win .hw-tally > .ht-msg:not(:empty) { top: 0; bottom: auto; margin: 0 0 10px; }
 .ht-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
 .ht-who { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
 .ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }

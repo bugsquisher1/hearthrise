@@ -143,6 +143,9 @@ export function renderTally(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.stale = true; sc.collected = null; sc.paidNow = false; sc.pickOpen = false; sc.msg = ''; sc.firstMeet = null; sc.weightAsked = false; }
   return '<div class="hw-tally">'
     + '<header class="ht-say"><b class="ht-who"></b><span class="ht-day"><span class="ht-day-paid"></span>' + sepHtml('ht-day-sep', true) + '<span class="ht-day-new"></span></span><p class="ht-voice"></p></header>'
+    /* A PRESS'S ANSWER STANDS OVER THE TALLIES IT CHANGED (QA pass 9: "Taken: Giant Rats" stuck to the foot over her board's rows): in the
+       window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
+    + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
     + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
@@ -150,8 +153,7 @@ export function renderTally(ctx) {
     + '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
-    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
+    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div></div>';
 }
 
 const marksHtml = () => '<span class="ht-marks" aria-hidden="true">' + ('<span class="ht-five">' + '<i></i>'.repeat(MARKS / 2) + '</span>').repeat(2) + '</span>';

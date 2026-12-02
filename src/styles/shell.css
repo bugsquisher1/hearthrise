@@ -131,13 +131,17 @@
 /* NOTHING DOCKS WHERE THE HERO STANDS (hud-room.js dockCoach; audit 2026-11-15 F1, F13: under the centred hunt bar the card lay on the hero the
    camera centres). On the desktop the hunt's card stands in the left column under the top-left panels, at the place and in the room dockCoach
    measures; a long card scrolls its words there. It points at nothing from there, so it carries no tip. With no room in the column, or an alert
-   needing it, the card under the hunt bar keeps its title only. */
+   needing it, the card stands under the hunt bar (is-coach-tight, below)... */
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer::before { display: none; }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) { display: flex; flex-direction: column; box-sizing: border-box; width: 260px; max-height: var(--coach-h); }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-text { min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; }
-.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }
+/* ...a strip as wide as the bar: title, words and presses in a line or two (QA pass 9: it kept its title alone, so a four-seat party at 1440x900
+   read "Depth 1 of 20" and "Action bar" over nothing), short enough to stay above the hero; longer words scroll in it. */
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) { display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 12px; box-sizing: border-box; left: 0; top: calc(100% + 12px); width: var(--coach-w, 100%); max-height: none; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-text { flex: 1 1 200px; min-width: 0; max-height: 3lh; overflow-y: auto; pointer-events: auto; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; gap: 12px; margin: 0 0 0 auto; }
 /* IN TOWN IT HANGS TO THE ROW'S LEFT (the bar's groups, 2026-11-16: an 8-icon row put a card hung at its left edge over Town and Home
    at the World's top right): its right end under the first icon, its tip at that icon's middle. */
 .hs-launchers > .hs-pointer { left: auto; right: calc(100% - 46px); }
@@ -585,6 +589,9 @@
   .hs-launchers > .hs-pointer:not(.is-min) { top: calc(100% + 12px); }
   /* An alert under the card leaves it too little room (shell.js roomForCoach): the card keeps its title until it closes. */
   .hs-widget.is-short-room > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }
+  /* ...but in a hunt a title with nothing under it is no card (QA pass 9, 922x423: "Eat on time" alone beside a party alert): it waits for the
+     alert to close. The hunt bar's room is the alert's top whatever the card's box (shell.js roomForCoach), so hiding it moves nothing. */
+  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }
   .hs-widget.is-no-room > .hs-pointer { display: none; }
   /* While a leave counts down: what the wait is for, in one line under the hunt bar (hunt-topbar.js), the card aside. */
   .hs-coach-close { width: var(--tap); height: var(--tap); }

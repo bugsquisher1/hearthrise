@@ -34,7 +34,7 @@ const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
    card's own is not measured (the block offer stands wider). */
 const COACH_MIN_ROOM = 120;
-const COACH_WIDE = 260;
+const COACH_WIDE = 260, OFFER_WIDE = 400;
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
@@ -212,10 +212,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const left = col.length ? Math.min(...col.map((q) => q.left)) : gap;
       const top = col.length ? Math.max(...col.map((q) => q.top + q.height)) + gap : hb.top;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
-      const cw = card.offsetWidth || COACH_WIDE;
+      /* the strip's room (is-coach-tight): the bar's width, short of what stands beside it (the analyzer, at 1280 px) */
+      const w = Math.floor(Math.min(hb.left + hb.width, ...shown.filter((e) => !inCol(e)).map(rel).filter((q) => q.left > hb.left && q.top < hb.top + hb.height + COACH_MIN_ROOM).map((q) => q.left - gap)) - hb.left) + 'px';
+      if (host.style.getPropertyValue('--coach-w') !== w) host.style.setProperty('--coach-w', w);
+      const cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE) : card.offsetWidth || COACH_WIDE;   // never the strip's own width, which is the bar's
       const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
-         lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card folds to its title under the hunt bar (is-coach-tight). */
+         lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
       const online = screenHud.querySelector('[data-hs-widget="online"]:not(.is-under-dock)');
       const wins = shown.filter((e) => !inCol(e)).concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')), online && online.offsetWidth ? [online] : []).map(rel)
         .filter((q) => q.left < left + cw && q.left + q.width > left && q.top + q.height > top);
@@ -230,7 +233,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     host.classList.toggle('is-coach-tight', tight);
   }
 
-  /* An alert in the docked card's column needs the room the card stands in: the card folds to its title while the alert is up (what happened
+  /* An alert in the docked card's column needs the room the card stands in: the card is that strip while the alert is up (what happened
      to the hero outranks a tip) and opens again when it goes. Judged after dockCoach in the same pass, which left the card open to be measured. */
   function coachYields(alerts) {
     const host = coachHost();

@@ -854,6 +854,24 @@ async function staminaBuy(open, fails, done) {
     if (p.premium !== premium) fails.push('PH-9 [' + tag + '] ' + label + ': the premium note ' + (premium ? 'is missing' : 'shows to a premium hero'));
     await done(o, tag);
   }
+  /* PH-9b THE QUESTION'S PRESSES ARE WHOLE (QA pass 9, 1440x900: "Buy for 217,064 gp" pushed Cancel 14 px out of the 280 px box): a six-figure
+     price on the desktop and the phone, both presses inside the box and pressable */
+  for (const big of [{ width: 1440, height: 900 }, vp]) {
+    const at = big.width + 'x' + big.height;
+    const o = await open(big, HUNT, freeHero(99000000, Object.assign({}, QUOTE, { price: 88217064 })));
+    if (!o.up) { fails.push('PH-9b [' + at + '] the hunt did not mount'); await o.ctx.close(); continue; }
+    await o.page.click('.hb-stam-buy', { timeout: 2500 }).catch(() => null);
+    await o.page.waitForTimeout(250);
+    await o.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
+    await wait(o.page, () => /\?$/.test(document.querySelector('.hb-buy-quote').textContent), null, 4000);
+    const box = await o.page.evaluate(() => {
+      const b = document.querySelector('.hb-buy').getBoundingClientRect();
+      return ['.hb-buy-go', '.hb-buy-no'].map((q) => { const e = document.querySelector(q), r = window.__r(e);
+        return { q, shown: e.getClientRects().length > 0, in: r.left >= b.left - 0.5 && r.right <= b.right + 0.5, hits: window.__hits(e), whole: e.scrollWidth <= e.clientWidth + 1 }; });
+    });
+    for (const b of box) if (!b.shown || !b.in || !b.hits || !b.whole) fails.push('PH-9b [' + at + '] ' + b.q + ' is not whole in the question: ' + JSON.stringify(b));
+    await done(o, at);
+  }
 }
 
 /* ── PH-18 to PH-24 ── THE PANEL'S SECOND READ (2026-11-01, art/review/player-feedback-2026-11-01/phone-perf.txt on lane/f2-phone-perf). */
@@ -1065,6 +1083,20 @@ async function barBesideSheet(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="inventory"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hs-win-body'), null, 4000))) { fails.push('PH-33 [' + tag + '] CONTROL: the bag did not open'); return; }
   await page.waitForTimeout(700);
+  /* PH-33b THE BAG READS AS A BAG (QA pass 9, 844x390 and 922x423: the category tabs ran out of the sheet at "Ammo & ru", and one row of
+     pockets showed above the foot with the second cut mid-icon): every category control on show is whole inside the sheet, and as the
+     sheet opens two whole rows of pockets stand above its foot */
+  const bag = await page.evaluate(() => {
+    const w = document.querySelector('[data-hs-win="inventory"]'), sheet = window.__r(w), body = window.__r(w.querySelector('.hs-win-body'));
+    const foot = w.querySelector('.hw-inv-foot'), floor = Math.min(body.bottom, foot && foot.getClientRects().length ? window.__r(foot).top : Infinity);
+    const cats = Array.from(w.querySelectorAll('.hw-cat, .hw-catpick')).filter((e) => e.getClientRects().length > 0)
+      .map((e) => { const r = window.__r(e); return { t: (e.textContent || e.value || '').trim().slice(0, 14), in: r.left >= sheet.left - 0.5 && r.right <= sheet.right + 0.5 && r.right <= innerWidth + 0.5 }; });
+    const tops = new Set(Array.from(w.querySelectorAll('.hw-pockets > *')).map(window.__r).filter((r) => r.height > 0 && r.top >= body.top - 0.5 && r.bottom <= floor + 0.5).map((r) => Math.round(r.top)));
+    return { cats, rows: tops.size };
+  });
+  const cut = bag.cats.filter((c) => !c.in);
+  if (!bag.cats.length || cut.length) fails.push('PH-33b [' + tag + '] the bag\'s categories run out of the sheet: ' + JSON.stringify(cut.length ? cut : bag.cats));
+  if (tag !== '667x375' && bag.rows < 2) fails.push('PH-33b [' + tag + '] the bag opens with ' + bag.rows + ' whole row(s) of pockets above its foot');
   const read = () => page.evaluate(() => { const sheet = window.__r('[data-hs-win="inventory"]'), bar = window.__r('.hb-bar'), grid = window.__r('.hb-grid'), press = document.querySelector('.hb-page');
     const slots = Array.from(document.querySelectorAll('.hb-slot')), shown = slots.filter((e) => { const r = window.__r(e); return r.left >= grid.left - 0.5 && r.right <= grid.right + 0.5; });
     return { sheet: sheet.left, bar: bar.right, n: slots.length, shown: shown.map((e) => Number(e.getAttribute('data-slot'))), dead: shown.filter((e) => !window.__hits(e)).length,
@@ -1245,6 +1277,15 @@ async function partyFolds(o, base, tag, fails) {
   await page.waitForTimeout(250);
   const open = await page.evaluate(PARTY_NOW);
   if (open.folded || !open.member || open.said !== 'true') fails.push('PH-29 [' + tag + '] a press on the plus did not open the panel: ' + JSON.stringify(open));
+  /* PH-29b A SEAT'S LINE READS WHOLE (QA pass 9, 922x423: "Left the h..." beside Remove): the fullest row a leader sees (a state and Remove,
+     written where the panel writes them; the next patch puts the server's back) is cut nowhere and stays inside the panel */
+  const seat = await page.evaluate(() => {
+    const m = document.querySelector('.hp-party .hp-m'), pr = window.__r('.hp-party');
+    m.querySelector('.hp-state').textContent = 'Away, seat kept 7 min';
+    m.querySelector('.hp-kick').hidden = false;
+    return ['.hp-name', '.hp-state', '.hp-kick'].map((q) => { const e = m.querySelector(q), r = window.__r(e); return { q, shown: r.width > 0, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, out: r.left < pr.left - 0.5 || r.right > pr.right + 0.5 }; });
+  });
+  for (const b of seat) if (!b.shown || b.cut || b.out) fails.push('PH-29b [' + tag + '] a seat\'s line is cut: ' + JSON.stringify(b));
   /* The player's press is theirs: a reload keeps it open. */
   for (let i = 0; i < 40 && !(s.residue.hudLayout && s.residue.hudLayout.phone); i++) await page.waitForTimeout(50);
   await page.reload({ waitUntil: 'domcontentloaded', timeout: NAV_MS });
@@ -2162,6 +2203,9 @@ async function moreShots(open, shot) {
 const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
+  ['PH-29 a seat\'s state is cut beside Remove', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
+  ['PH-9 the question stays 280 px wide', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 280px;'],
+  ['PH-33 the bag\'s kinds run out of the sheet again', 'src/styles/windows.css', '  [data-hs-win="inventory"] .hw-cats { display: none; }\n', ''],
   ['PH-1 the configure sheet\'s list does not scroll', 'src/styles/hunt.css', '  .hs-win[data-hs-win="configure-action"] .ca-mid {', '  .hs-win[data-hs-win="configure-action"] .ca-mid-x {'],
   ['PH-1 the configure sheet is the window\'s 800 px on a 667 px screen', 'src/styles/hunt.css', 'width: 100%; min-width: 100%; max-width: 100%;', 'width: 100vw; min-width: 100%; max-width: none;'],
   ['PH-1 the screen widgets widen the page', 'src/styles/shell.css', '.hs-screen { z-index: 6; overflow: clip; }', '.hs-screen { z-index: 6; }'],
@@ -2215,7 +2259,7 @@ const MUTANTS = [
   ['PH-9 a refused refill loses its words', 'src/shell/widgets/stamina-buy.js', "s.msg = r.ok ? t('hud.stam_done') : refusalWords(r.error);", "s.msg = r.ok ? t('hud.stam_done') : '';"],
   ['PH-9 Buy stays on when a refill cannot be bought', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', s.pending);"],
   ['PH-9 Buy stays on while the refill is in flight', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', !!why);"],
-  ['PH-9 the stamina panel is wider than a phone', 'src/styles/hunt.css', '.hb-buy { display: none; position: absolute; bottom: calc(100% + 6px); width: 280px;', '.hb-buy { display: none; position: absolute; bottom: calc(100% + 6px); width: 900px;'],
+  ['PH-9 the stamina panel is wider than a phone', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 900px;'],
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
   ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', '    if (card) widgets.push({ anchor: side(card), rect: rel(card) });\n', ''],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],

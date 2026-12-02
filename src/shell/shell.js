@@ -64,7 +64,7 @@ import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
-import { startShut, keepStart } from './start-open.js';
+import { startShut, createHomeAside } from './start-open.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
 const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
@@ -112,13 +112,13 @@ export function mountShell(root, o) {
   const screenHud = screen.querySelector('[data-hs-hud="screen"]');
   const layer = shell.querySelector('[data-hs-layer]');
 
-  const sizes = sizeStore(opts.character);
+  const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn));
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id),
     isPhone: () => phoneMq.matches,
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
-    reducedMotion, keep: (id, open) => keepStart(ctx, wm.row(id), open),   // the player's close of Chat keeps it shut (./start-open.js)
+    reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms),
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
@@ -343,12 +343,12 @@ export function mountShell(root, o) {
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
-    const homes = layer.querySelectorAll('.hs-win.is-home');
+    const homes = layer.querySelectorAll('.hs-win.is-home'); aside.pass(hunting);
     const tops = homes.length ? Array.from(worldHud.querySelectorAll('[data-hs-widget]'))   // + a panel the player moved; never the coach card, which yields to Chat (hud-room.js, D-1 1.3 rule 5)
       .filter((e) => { const id = e.getAttribute('data-hs-widget'); return !id || hud.isMoved(id) || hud.layoutOf(id).anchor[0] !== 'b'; })
       .map((e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; }) : [];
     for (const w of homes) {
-      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, bars, tops, DOCK_EDGE, HOME_BOTTOM, { width: b.width, height: b.height }, RESIZE_MIN.h);
+      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, bars, tops, DOCK_EDGE, HOME_BOTTOM, { width: b.width, height: b.height }, RESIZE_MIN.h); if (hunting && at.left !== DOCK_EDGE && aside.steps(w.getAttribute('data-hs-win'))) continue;   // never slid into the fight by itself
       if (w.style.left !== at.left + 'px') w.style.left = at.left + 'px';
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */

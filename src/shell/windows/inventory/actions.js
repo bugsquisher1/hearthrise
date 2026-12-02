@@ -546,6 +546,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (action === 'pocket' || action === 'loot-row') return onPocket(ctx, body, st, action, ev, el, repaint);
   if (type === 'input' && action === 'search') { sc.query = el.value.slice(0, 40); repaint(); askElsewhere(ctx, sc.query, repaint); return false; }
   if (type === 'change' && action === 'sort') { setPref(st.cs, 'sort', el.value); return false; }
+  if (type === 'change' && action === 'cat-pick') { setPref(st.cs, 'cat', el.value); return false; }
   if (type === 'change' && action === 'rule') { doRule(st, el.getAttribute('data-item'), el.value, repaint); return false; }
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;

@@ -409,46 +409,7 @@ body[data-theme="hearthlight"] {
   --sidebar-bg:  linear-gradient(180deg, #101217, #0a0b0e);
   --topbar-bg:   linear-gradient(90deg, #181b21, #101217);
 
-  /* ── Scene palette (b219) ────────────────────────────────────────────────
-     Painted atmosphere is still colour, so it is still tokens. These are the
-     values the Home hearth band and the global backdrop scene are drawn from
-     (src/features/backdrop.js paints SVG classes, never literals): a Forge &
-     Stone dusk — stone sky bleeding to an ember horizon, black silhouettes,
-     candlelight the only saturated thing in the picture. */
-  --scene-sky-0:     #0c0a08;   /* zenith */
-  --scene-sky-1:     #16120e;
-  --scene-sky-2:     #241d15;
-  --scene-sky-3:     #48311d;
-  --scene-sky-4:     #7d4b23;   /* ember horizon */
-  --scene-glow-1:    rgba(255,186,110,.46);
-  --scene-glow-2:    rgba(206,116,50,.13);
-  --scene-glow-0:    rgba(206,116,50,0);
-  --scene-rim:       rgba(255,190,118,.20);
-  --scene-track:     rgba(214,164,104,.10);
-  --scene-star:      #e0d3b6;
-  --scene-haze-0:    rgba(182,162,132,0);
-  --scene-haze-1:    rgba(182,162,132,.15);
-  --scene-ridge-far: #1a150f;
-  --scene-ridge-mid: #120e0a;
-  --scene-ridge-near:#0b0806;
-  --scene-tree:      #080605;
-  --scene-build:     #090705;
-  --scene-build-2:   #16100b;
   --scene-lit:       #ffb457;   /* candle / hearth window */
-  --scene-litglow:   rgba(255,168,74,.30);
-  --scene-firelight: rgba(255,178,92,.16);
-  --scene-fire-0:    rgba(255,178,92,0);
-  --scene-smoke:     rgba(206,190,166,.14);
-  /* Scrims that keep UI legible on top of the picture. */
-  --scene-scrim-1:   rgba(9,7,5,.20);
-  --scene-scrim-2:   rgba(9,7,5,.72);
-  /* Type that sits ON the picture gets its own ink role: its background is the
-     scene under a dark scrim, not the theme's surface, so it stays light in
-     BOTH themes. Reading --ink here put cocoa text on a sunset in Cozy Day. */
-  --scene-ink:       #f4ecda;
-  --scene-ink-2:     #d8cbb1;
-  --scene-ink-3:     #b0a186;
-  --scene-gilt:      #ecd7a0;
 }
 
 /* ── theme-cozy.css · Hearthlight card surface
@@ -604,86 +565,10 @@ body[data-theme="hearthlight"] {
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   4 · from board-and-shop.css — the bounty board and shopfront palettes.
-   Scene-local names (--bb-*, --sc-*) but declared on the theme root, so they
-   are part of the ladder, not component-scoped variables.
+   4 · the gem button (the board and shopfront palettes went with their screens).
    ══════════════════════════════════════════════════════════════════════════ */
-
-/* ── board-and-shop.css · bounty board + shopfront palettes
-   · 65 tokens ── */
 :root,
 body[data-theme="hearthlight"] {
-  /* The board, as an object in the world */
-  --bb-frame-0:   #2b2119;
-  --bb-frame-1:   #191209;
-  --bb-plank-0:   #241b13;
-  --bb-plank-1:   #1a130d;
-  --bb-seam:      rgba(0,0,0,.55);
-  --bb-grain:     rgba(236,225,204,.028);
-  --bb-iron:      #100c08;
-  --bb-iron-2:    #1c150e;
-  --bb-flame:     #ffd08a;
-
-  /* Paper. Light in BOTH themes — it is paper. */
-  --bb-paper-0:   #e7d9bd;
-  --bb-paper-1:   #d5c39e;
-  --bb-paper-2:   #c3ae85;
-  --bb-fold:      rgba(96,72,40,.16);
-  --bb-ink:       #2b2117;
-  --bb-ink-2:     #55432f;
-  /* was #715c41 — 4.3:1 on the parchment mid-tone, under the readability floor */
-  --bb-ink-3:     #63503a;
-  --bb-rule:      rgba(70,50,26,.32);
-  --bb-seal:      #8e3324;
-  --bb-nail-0:    #b9ac95;
-  --bb-nail-1:    #2a2119;
-  --bb-plate:     #221803;   /* ink on a struck-brass control */
-  /* The rail sits on the timber frame, which is a mid-to-dark wood in BOTH
-     themes — so its type is light in both, like the scene ink roles. */
-  --bb-rail-ink:  #cbbc9e;
-
-  /* The shopfront */
-  --sc-wall-0:      #14100b;
-  --sc-wall-1:      #241a11;
-  --sc-wall-seam:   rgba(0,0,0,.30);
-  --sc-vig:         rgba(6,4,3,.72);
-  --sc-vig-0:       rgba(6,4,3,0);
-  --sc-window:      #6d451f;
-  --sc-window-2:    #3a2513;
-  --sc-iron:        #100c08;
-  --sc-lit:         #ffb457;
-  --sc-flame:       #ffe0a8;
-  /* Rim light. It is the only thing separating a silhouette from the wall
-     behind it — at --scene-rim's .20 alpha the keeper read as a flat blob. */
-  --sc-rimlight:    rgba(255,196,128,.60);
-  --sc-contact:     rgba(0,0,0,.40);
-  --sc-timber:      #0d0a07;
-  --sc-timber-2:    #17110b;
-  --sc-shelf:       #120d08;
-  --sc-prop:        #0d0a06;
-  --sc-prop-lit:    #6b5233;
-  --sc-figure:      #0a0806;
-  --sc-figure-2:    #241a10;   /* cloth (coif, apron) — must separate from the body */
-  --sc-comb:        #7d2d20;
-  --sc-counter-face:#130e08;
-  --sc-counter-lip: #7a5c31;
-  --sc-counter-far: #3a2b1b;
-  --sc-counter-near:#241a10;
-  --sc-counter-grain: rgba(0,0,0,.34);
-  --sc-top-0:     #2c2015;
-  --sc-top-1:     #1d150d;
-  --sc-mat:       #4a3623;
-  --sc-mat-2:     #2c2013;
-  --sc-stitch:    rgba(228,206,164,.20);
-  --sc-tag:       #d8c69f;
-  --sc-tag-ink:   #33261a;
-  /* Premium is sapphire and only sapphire (art-direction.css §6). */
-  --sc-prem-ink:  #b3bcec;
-  --sc-prem-ink2: #e2e6fc;
-  --sc-prem-line: rgba(120,136,220,.34);
-  --sc-prem-bg:   rgba(120,136,220,.09);
-  --sc-gem-tag:   #cdd4f0;
-  --sc-gem-ink:   #1e2350;
   /* b371 (F24) — THE REAL-MONEY BUTTON IS A JEWEL SET IN GOLD, not a web link.
      The sapphire ROLE was right (art-direction.css §6: only real money is
      allowed this hue) and the EXECUTION was a flat #5f6fc4→#38447f periwinkle

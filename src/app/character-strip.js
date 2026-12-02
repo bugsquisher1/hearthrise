@@ -84,7 +84,7 @@ function patchTab(li, x, viewed, glyphs, uid) {
   cls(b, 'is-hunting', x.doing.kind === 'hunting');
   patchRoleGlyph(li.querySelector('.char-roleglyph'), x.role, glyphs);
   text(li.querySelector('.char-tab-name'), x.name);
-  text(li.querySelector('.char-tab-doing'), x.doing.text);
+  attr(b, 'title', x.doing.text);   // the whole line, which fitDoing writes
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
   style(li.querySelector('.is-mana > i'), 'width', fill(v.mana, v.manaMax));
@@ -160,12 +160,31 @@ export function mountCharacterStrip(host, o) {
       build: (r) => element(doc, r.open ? TAB_HTML : UNOPENED_HTML),
       patch: (li, r) => (r.open ? patchTab(li, r.x, viewed, glyphs(), o.account.userId) : patchUnopened(li, r.x, limit, full)),
     });
+    fitDoing();
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');
     cls(allBadge, 'is-on', waiting > 0);
   }
+
+  /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
+     say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). Judged again only when what decides it
+     moves (the lines, names and badges, and the room: the strip less its place, tools and launchers, none of which the lines move), so a
+     still strip writes nothing. The room moves after a patch too (a hunt takes the place away, the launchers come), hence the observer. */
+  const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
+  let fitKey = '';
+  function fitDoing() {
+    const tabs = Array.from(list.querySelectorAll('.char-tab')), line = (b) => b.querySelector('.char-tab-doing');
+    const key = [host.clientWidth, host.style.paddingRight, list.childElementCount, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
+    if (key === fitKey) return;
+    fitKey = key;
+    for (const b of tabs) text(line(b), b.title);
+    /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
+    if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+  }
+  const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); fitDoing(); }) : null;
+  if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */
   function say(slot, words) {
@@ -199,6 +218,6 @@ export function mountCharacterStrip(host, o) {
   return {
     patch,
     refused,
-    destroy() { win.clearTimeout(noteTimer); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
+    destroy() { win.clearTimeout(noteTimer); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

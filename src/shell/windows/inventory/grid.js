@@ -60,6 +60,9 @@ export function toolbarHtml(g) {
     + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="bag" aria-selected="true">Bag</button>'
     + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="hunt" aria-selected="false">This hunt</button>' + ringTabHtml() + '</div>'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>'
+    /* THE PHONE'S CATEGORY PICK (QA pass 9: at 844x390 and 922x423 the category tabs ran out of the sheet at "Ammo & ru", and their row took the room of a
+       second row of bag): one select beside Sort, the selected kind whole; the desktop keeps the row of tabs (windows.css) */
+    + '<select class="hh-select hw-catpick" data-hs-act="cat-pick" aria-label="' + t('controls.show') + '">' + BAG_CATS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select>'
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div></div>'
     + '<div class="hw-cats" role="group" aria-label="Show">' + BAG_CATS.map(([id, l]) => '<button type="button" class="hw-cat" data-hs-act="cat" data-cat="' + id + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div>';
 }
@@ -128,6 +131,8 @@ export function patchToolbar(root, st, ctx) {
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', st.prefs.sort);
   for (const b of root.querySelectorAll('.hw-cat')) attr(b, 'aria-pressed', String(b.getAttribute('data-cat') === st.prefs.cat));
+  const pick = root.querySelector('.hw-catpick');
+  if (pick) { prop(pick, 'value', st.prefs.cat); cls(pick, 'is-off', st.sc.tab !== 'bag'); }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
   cls(root.querySelector('.hw-cats'), 'is-off', st.sc.tab !== 'bag');

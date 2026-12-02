@@ -208,11 +208,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const b = body.getBoundingClientRect(), r = m.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     const pb = w.querySelector(p0);
+    /* what scrolls under the press: the window's body, or Work's own list (its answer stands under that list, QA pass 10) */
+    const sc = pb.closest('.hw-trade-list') || body, v = sc.getBoundingClientRect();
     const p = pb.getBoundingClientRect();
     const under = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
-    return { text: m.textContent, room: body.scrollHeight - body.clientHeight, px: parseFloat(getComputedStyle(m).fontSize),
+    return { text: m.textContent, room: sc.scrollHeight - sc.clientHeight, px: parseFloat(getComputedStyle(m).fontSize),
       inBody: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.height > 0, onTop: !!hit && m.contains(hit),
-      pressedIn: p.top >= b.top - 1 && p.bottom <= b.bottom + 1 && !!under && pb.contains(under) };
+      pressedIn: p.top >= v.top - 1 && p.bottom <= v.bottom + 1 && !!under && pb.contains(under) };
   }, [win, line, pressed]);
   const inViewRule = (tag, door, a) => {
     if (a.room < 40) fails.push('IP-7 [' + tag + '] ' + door + ': HARNESS: this window does not scroll here: ' + JSON.stringify(a));

@@ -2351,6 +2351,7 @@ const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
+  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', 'gap: 2px; width: 96px; max-width: 100%; }', 'gap: 2px; width: 96px; }'],
   ['PH-36 a tight strip holds no way to Character list', 'src/styles/app.css', '.app:has(.char-strip.is-tight) .hw-account { display: block; }\n', ''],
   ['PH-36 the viewed tab never gives up room', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; }'],

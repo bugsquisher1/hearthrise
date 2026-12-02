@@ -564,7 +564,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           const w = document.querySelector('[data-hs-win="tally"]'), msg = w && w.querySelector('.hh-intent-msg');
           if (!msg || !msg.textContent.trim()) return null;
           const body = w.querySelector('.hs-win-body'), m = msg.getBoundingClientRect();
-          const rows = Array.from(w.querySelectorAll('.ht-list > li, .ht-mine > li')).filter((li) => { const r = li.getBoundingClientRect(); return r.height > 0 && r.top < m.bottom - 1 && m.top + 1 < r.bottom; });
+          const rows = Array.from(w.querySelectorAll('.ht-list > li, .ht-mine > li, .hw-tally > :not(.hh-intent-msg)')).filter((li) => { const r = li.getBoundingClientRect(); return r.height > 0 && r.top < m.bottom - 1 && m.top + 1 < r.bottom; });
           return { msg: msg.textContent, under: rows.length, scrolls: !!body && body.scrollHeight > body.clientHeight + 1 };
         });
         if (!lie) fails.push('TW-13b the first Take left no line to read');

@@ -150,7 +150,7 @@
   .auth-links { padding-top: 2px; }
   /* A thumb's press, not a line of text (phone playtest 2026-10-31: 24 px). */
   .auth-link { min-height: var(--tap); padding: 0 8px; }
-  .auth-legal:not(.is-links) .auth-link { padding: 12px 4px; margin: -12px -4px; }   /* a thumb's height, the sentence's lines as they were */
+  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }   /* a thumb's height, the two never over each other */
   a.auth-link { display: inline-flex; align-items: center; }   /* its words in the middle of the press, level with a button's */
   .auth-id .hh-tool, .auth-id-value { min-height: var(--tap); }
   /* What's new's Got it is a thumb's press too (visual read 2026-11-26: 30 px at 922x423) */

@@ -455,6 +455,9 @@ async function jobWordRules(base) {
   const BITS = await imp('src/shell/widgets/bits.js');
   const plain = Object.keys(ITEMS).filter((id) => /(Bones|Runes|Arrows|Bolts|Feathers|Shards)$/.test(ITEMS[id].n || '') && BITS.itemNameFor(id, 1) === BITS.itemName(id) && /s$/.test(ITEMS[id].n));
   if (plain.length) fails.push('AW-J2 a stack named in the plural has no one-form: ' + plain.slice(0, 4).join(', '));
+  /* ...and a rune, named for one, takes its s beside any other count (QA pass 10: "2 Blank Rune") */
+  const runes = [['rune_blank', 2], ['rune_blank', 1], ['chalked_earth_rune', 1500], ['rune_essence', 2]].map(([id, n]) => BITS.itemNameFor(id, n)).join(', ');
+  if (runes !== 'Blank Runes, Blank Rune, Chalked Earth Runes, Rune Essence') fails.push('AW-J2 runes beside a count read ' + runes);
   return fails;
 }
 
@@ -583,6 +586,16 @@ async function checks(overrides, shots, opts) {
         if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'Uses 1 Raw Shrimp per 146 Cooked Shrimp' || !/^Makes 10 · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
         const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
         if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
+        /* A JOB'S NAME READS WHOLE (QA pass 10: "Cut Chalked E..." twelve times at 1440 px): the longest name and its Level, planted on the row, are cut nowhere, the Level beside or under it */
+        const names = await page.evaluate((w) => {
+          const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'), n = li.querySelector('.hw-job-name'), l = li.querySelector('.hw-work-lv'), was = [n.textContent, l.textContent];
+          n.textContent = 'Cut Chalked Rupture Runes'; l.textContent = 'Needs Runecutting 1';
+          const g = document.createRange(); g.selectNodeContents(n);
+          const a = g.getBoundingClientRect(), b = l.getBoundingClientRect(), s = li.querySelector('.hw-work-go').getBoundingClientRect(), c = n.getBoundingClientRect();
+          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: a.right > s.left + 0.5 || b.right > s.left + 0.5 };
+          n.textContent = was[0]; l.textContent = was[1];
+          return out; }, W);
+        if (names.cut || names.over || names.past) fails.push('AW-22 the longest job name is cut beside its Level: ' + JSON.stringify(names));
         if (shots) await shot(page, 'work-1440x900-jobs');
         /* A ROW THE PURSE CAN'T PAY (item 4): the server's refusal, and an open quote over the purse now: Start can't be pressed by mouse, touch or
            keyboard, the row says the fee and what is missing, and nothing is sent whichever way it is pressed */
@@ -626,6 +639,20 @@ async function checks(overrides, shots, opts) {
         const go = sent(s, 'hr_trade_job_start');
         if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
+        /* THE ANSWER STANDS UNDER THE LIST, NEVER ON ITS ROWS (QA pass 10), and goes with the state it answered: the job over, "Job started" is gone */
+        const answer = () => page.evaluate((w) => { const m = document.querySelector(w + ' .hw-trade .hh-intent-msg'), l = m.parentElement.firstElementChild, b = m.getBoundingClientRect(), q = l.getBoundingClientRect();
+          return { said: m.textContent, h: Math.round(b.height), over: b.height > 0 && b.top < q.bottom - 0.5, on: b.height > 0 && b.bottom <= document.querySelector(w).getBoundingClientRect().bottom, rows: q.height }; }, W);
+        const said = await answer();
+        if (said.said !== 'Job started' || !said.on || said.over || said.rows < 120) fails.push('AW-22 the press\'s answer lies on the rows, or is not on screen: ' + JSON.stringify(said));
+        const took = s.env.trade_jobs.job;
+        s.env.trade_jobs.job = null;
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(400);
+        const after = await answer();
+        if (after.said) fails.push('AW-22 the job is over and the window still says ' + JSON.stringify(after.said));
+        s.env.trade_jobs.job = took;
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(400);
         const running = await jobLine();
         if (!running || !running.on || !/^Cook Shrimp · Collect in \d+\u00a0h(\u00a0\d+\u00a0m)?$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
@@ -736,7 +763,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-job').length === 40);
           await page.waitForTimeout(400);
-          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hs-win-body').hasAttribute('data-hs-trim'));
+          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hw-trade-list').hasAttribute('data-hs-trim'));
           if (!trimmed) fails.push('AW-17 the long Jobs list trims nothing: the case proves nothing');
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
           await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -745,7 +772,7 @@ async function checks(overrides, shots, opts) {
           if (!face) fails.push('AW-17 the shipped face is not the one drawn: the rule measures nothing a player sees');
           const tiny = await page.evaluate((w) => Array.from(document.querySelectorAll('[data-hs-win="' + w + '"] .hw-trades *')).filter((e) => e.getClientRects().length && e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length, id);
           if (tiny) fails.push('AW-17 ' + tiny + ' words on the Skills tab are under 12 px');
-          const m = await page.evaluate((w) => { const b = document.querySelector('[data-hs-win="' + w + '"] .hs-win-body'); return { sh: b.scrollHeight, ch: b.clientHeight, n: b.querySelectorAll('.hw-trades .hw-skill').length }; }, id);
+          const m = await page.evaluate((w) => { const b = document.querySelector('[data-hs-win="' + w + '"] .hw-trade-list'); return { sh: b.scrollHeight, ch: b.clientHeight, n: b.querySelectorAll('.hw-trades .hw-skill').length }; }, id);
           if (m.sh > m.ch + 1 || m.n < 4) fails.push('AW-17 ' + id + ' at 922x423 scrolls (' + m.sh + ' > ' + m.ch + ') or lists ' + m.n + ' skills');
         }
       } else fails.push('AW-17 the phone did not mount');
@@ -760,6 +787,10 @@ const MUTANTS = [
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
   ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 380,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
+  ['AW-J2 a rune is one beside any count', 'src/shell/widgets/bits.js', "itemName(id).replace(/ Rune$/, ' Runes')", 'itemName(id)'],
+  ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],
+  ['AW-22 the answer lies on the rows', 'src/styles/windows.css', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }\n', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { margin-top: -30px; }\n'],
+  ['AW-22 Job started outlives its job', 'src/shell/windows/work-jobs.js', ": [t('work.job_started')]).includes(sc.msg)", ": [null]).includes(sc.msg)"],
   /* AW-22 the Jobs list in the page */
   ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],

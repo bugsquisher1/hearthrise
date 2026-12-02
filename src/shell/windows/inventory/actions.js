@@ -49,7 +49,7 @@ import { storeAwayWords } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
-import { offerForSale } from '../market/state.js';
+import { offerForSale } from '../market-door.js';
 import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';

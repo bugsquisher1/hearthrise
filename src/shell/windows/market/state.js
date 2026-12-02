@@ -9,7 +9,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketBrowse, marketItem, marketMine } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
-import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf, MARKET_TABS } from '../../market-model.js';
+import { rulesOf, summaryOf, asksOf, listingOf, MARKET_TABS } from '../../market-model.js';
+import { historyRowOf, offersOf } from '../../market-news.js';
+import { takeStack } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
 import { refusalText } from '../../intent-words.js';
@@ -183,10 +185,11 @@ export function readTab(ctx, cs, sc) {
 }
 
 /** A patch's reads: a tab a press asked for (the alert's Open Trade, a menu) is taken BEFORE the opening read, so that read
-    covers it; on a window already open the asked tab reads its own. */
+    covers it; on a window already open the asked tab reads its own. The bag's stack comes with the Sell tab it was asked on. */
 export function patchReads(ctx, cs, sc, want) {
-  const asked = typeof want === 'string' && MARKET_TABS.some(([id]) => id === want);
+  const asked = typeof want === 'string' && MARKET_TABS.some(([id]) => id === want), stack = takeStack(cs);
   if (asked) sc.tab = want;
+  if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);
   if (sc.fresh) { sc.fresh = false; rereadAll(ctx, cs, sc); } else if (asked) readTab(ctx, cs, sc);
 }
 
@@ -211,10 +214,8 @@ export function cancelKey(sc, listing) {
   return sc.cancels.get(listing);
 }
 
-/** Open the Sell tab on one stack: the bag's "List on the market…", and History's "List again". */
-export function offerForSale(ctx, id, source, o) {
-  const cs = ctx.character;
-  const sc = marketScratch(cs);
+/** The Sell tab on one stack: the bag's "List on the market" (market-door.js), and History's "List again". */
+export function sellStack(sc, id, source, o) {
   sc.tab = 'sell';
   sc.sell.source = source;
   sc.sell.pick = id;
@@ -223,6 +224,4 @@ export function offerForSale(ctx, id, source, o) {
   sc.sell.filled = o && Number.isSafeInteger(o.each) ? id : null;
   sc.sell.msg = '';
   sc.paged = true;
-  ctx.wm.open('market');
-  ctx.refresh('market');
 }

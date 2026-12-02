@@ -77,6 +77,15 @@ export const ON_NEED = Object.freeze({
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
   'src/shell/windows/farm-body.js': 'the Farm: src/shell/windows/farm.js loads it on the window\'s first open',
   'src/shell/windows/honor.js': 'the Leaderboards: src/shell/windows/honor-door.js loads it on the window\'s first open',
+  'src/shell/windows/market/index.js': 'the Weighhouse: src/shell/windows/market-door.js loads it on the window\'s first open',
+  'src/shell/windows/market/state.js': 'the Weighhouse\'s reads, loaded with it',
+  'src/shell/market-model.js': 'what the Weighhouse\'s answers mean, loaded with it (the town reads market-news.js)',
+  'src/shell/windows/tower.js': 'the Burning Tower: src/shell/windows/tower-door.js loads it on the window\'s first open',
+  'src/shell/windows/tower-chest.js': 'the Hearth Chest, loaded with the Tower',
+  'src/shell/windows/tower-catacombs.js': 'the Catacombs, loaded with the Tower',
+  'src/shell/tower-stage.js': 'the Tower drawn, loaded with the Tower or a climb\'s end card',
+  'src/shell/tower-end-card.js': 'a climb\'s end card: src/shell/windows/climb-card-door.js loads it when the hunt summary first shows a climb',
+  'src/shell/windows/clan.js': 'the Clan: src/shell/windows/clan-door.js loads it on the window\'s first open',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

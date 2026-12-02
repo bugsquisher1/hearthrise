@@ -50,7 +50,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { towerOf } from '../../session/tower-sections.js';
 import { TOWER_RULES, runRulesOf } from '../../data/tower.js';
 import { climbEnd } from '../tower-words.js';
-import { climbCardHtml, patchClimbCard } from '../tower-end-card.js';
+import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
@@ -236,7 +236,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
     /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
     const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen ? endCardAfter(cs, cur.id) : '');
-    /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (../tower-end-card.js, ../tower-words.js climbEnd):
+    /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (./climb-card-door.js, ../tower-words.js climbEnd):
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
     const climb = climbEnd(tw, cur, TOWER_RULES.hunt);
@@ -244,7 +244,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
-    patchClimbCard(root.querySelector('.hsum-climb'), cs, tw, climb);
+    patchClimbCard(root.querySelector('.hsum-climb'), cs, tw, climb, () => ctx.refresh('hunt-summary'));
     /* its presses: Open chest when it earned keys, Climb again (the Tower window's own door) */
     const toTower = root.querySelector('[data-hs-act="tower"]'), toClimb = root.querySelector('[data-hs-act="tower-climb"]');
     prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);

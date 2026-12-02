@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readOffers } from '../session/offer-intents.js';
 import { onOffers, offersNow } from '../session/offer-view.js';
-import { offersOf } from './market-model.js';
+import { offersOf } from './market-news.js';
 import { itemNameFor } from './widgets/bits.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';

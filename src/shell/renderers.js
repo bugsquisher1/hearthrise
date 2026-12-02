@@ -17,7 +17,7 @@ import { renderActionBar } from './widgets/action-bar.js';
 import { renderConfigureAction } from './windows/configure-action.js';
 import { renderChat } from './windows/chat.js';
 import { renderFriends } from './windows/friends.js';
-import { renderClan } from './windows/clan.js';
+import { renderClan } from './windows/clan-door.js';
 import { renderInspect } from './windows/inspect.js';
 import { renderSettings } from './windows/settings.js';
 import { renderInventory } from './windows/inventory/index.js';
@@ -26,7 +26,7 @@ import { renderCharacter } from './windows/character/index.js';
 import { renderHunts } from './windows/hunts.js';
 import { renderStorage } from './windows/storage.js';
 import { renderShop } from './windows/shop.js';
-import { renderMarket } from './windows/market/index.js';
+import { renderMarket } from './windows/market-door.js';
 import { renderHuntPrep } from './windows/hunt-prep.js';
 import { renderParty } from './windows/party.js';
 import { renderCharacters } from './windows/characters.js';
@@ -51,7 +51,7 @@ import { renderGameMaster } from './windows/game-master.js';
 /* A renderer with `.patch` is a component: built once, then patched in place (src/shell/shell.js). */import { renderWiki } from './windows/wiki.js';
 import { renderTraining } from './windows/training.js';
 import { renderFactionJoin } from './windows/faction-join.js';
-import { renderTower } from './windows/tower.js';
+import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
 
 export const WINDOW_RENDERERS = Object.freeze({

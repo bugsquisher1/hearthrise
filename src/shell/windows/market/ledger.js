@@ -13,7 +13,7 @@ import { whole } from '../../../render/format.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { listingWords, historyWords } from '../../market-model.js';
-import { offerForSale, readItem, setView } from './state.js';
+import { sellStack, readItem, setView } from './state.js';
 import { cancelListing } from './browse.js';
 import { t } from '../../../render/player-text.js';
 
@@ -96,7 +96,8 @@ export function actLedger(o, action, ev, el) {
   if (action === 'mk-list-again') {
     const id = el.getAttribute('data-item');
     const last = sc.mine ? sc.mine.history.find((h) => h.what === 'listed' && h.item === id && Number.isSafeInteger(h.each)) : null;
-    offerForSale(ctx, id, 'storage', { qty: Number(el.getAttribute('data-qty')) || undefined, each: last ? last.each : undefined });
+    sellStack(sc, id, 'storage', { qty: Number(el.getAttribute('data-qty')) || undefined, each: last ? last.each : undefined });
+    repaint();
     readItem(ctx, cs, sc, id);
     return true;
   }

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/tower-end-card.js — A CLIMB'S END CARD: THE RUN DRAWN ON THE TOWER (direction A, Tyler 2026-11-16).
 //
-// The hunt summary's card for a Burning Tower climb (src/shell/windows/hunt-summary.js): the stretch of the chimney the run climbed, its
+// The hunt summary's card for a Burning Tower climb (src/shell/windows/hunt-summary.js, loaded by windows/climb-card-door.js): the stretch of the chimney the run climbed, its
 // start to the floor it reached in gold up the stack, the hero at the top, New Best over the old best when the climb set the record, each
 // key landing it cleared; beside it the label rows (../tower-words.js climbEnd: New Best +N, Rank (+N) and Passed from the board, Floors
 // cleared, Spat out, XP lost) and the
@@ -20,11 +20,11 @@ import { stageHtml, stageModel, patchStage, metalWord, scrollToFloor } from './t
 /* floors shown under the start and over the top */
 const BELOW = 4, ABOVE = 7;
 
-/** The card's block (built once, inside the summary card; hidden for a hunt that is no climb). */
+/** What the card's place in the summary holds (climb-card-door.js), built once. */
 export function climbCardHtml() {
-  return '<section class="hsum-climb" hidden><div class="te-wrap">' + stageHtml('te-stage', false)
+  return '<div class="te-wrap">' + stageHtml('te-stage', false)
     + '<div class="te-side"><h4 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h4><div class="tt-rows te-rows"></div>'
-    + '<div class="te-keys-box" hidden><h4 class="hw-hd-h tt-hd">' + esc(t('tower.end_keys_head')) + '</h4><div class="te-keys"></div></div></div></div></section>';
+    + '<div class="te-keys-box" hidden><h4 class="hw-hd-h tt-hd">' + esc(t('tower.end_keys_head')) + '</h4><div class="te-keys"></div></div></div></div>';
 }
 
 /** The tower's words for the run: New Best at the top, the old best, each key landing cleared, the start. Pure. */
@@ -42,10 +42,8 @@ function endLabels(end, tw) {
   return out;
 }
 
-/** Patch the block to a climb's end (climbEnd's model), or hide it (null). */
+/** Patch it to a climb's end (climbEnd's model). */
 export function patchClimbCard(host, cs, tw, end) {
-  prop(host, 'hidden', !end);
-  if (!end) return;
   const stage = host.querySelector('.te-stage');
   const r = end.run;
   prop(stage, 'hidden', !r || !tw);

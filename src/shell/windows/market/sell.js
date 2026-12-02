@@ -22,7 +22,8 @@ import { bagOf, bankOf, shopOf, rulesOf as bagRulesOf, nameOf, presetsOf, goldOf
 import { refusalText } from '../../intent-words.js';
 import { marketList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { feeOf, netEachOf, netLotOf, evenAskOf, sellRowWords, goldWords, priceSample, ageWords } from '../../market-model.js';
+import { feeOf, netEachOf, netLotOf, evenAskOf, sellRowWords, priceSample, ageWords } from '../../market-model.js';
+import { goldWords } from '../../market-news.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { notListableWords, keptWords } from '../../market-words.js';
 import { viewOf, setView, readItem, readNamed, rereadAll, holdGesture, dropGesture } from './state.js';

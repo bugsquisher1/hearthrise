@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/honor.js — THE ROLL OF HONOR: HAVORA'S HEROES, IN ORDER.
+// src/shell/windows/honor.js — THE ROLL OF HONOR (loaded on its first open: ./honor-door.js): HAVORA'S HEROES, IN ORDER.
 //
 // A town's roll, not a table: one board at a time (src/data/honor-roll.js picks which
 // boards exist), each line a place, a hero's name and the number that earned it. The

@@ -70,6 +70,7 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
   'src/shell/windows/farm-body.js': 'the Farm: src/shell/windows/farm.js loads it on the window\'s first open',
+  'src/shell/windows/honor.js': 'the Leaderboards: src/shell/windows/honor-door.js loads it on the window\'s first open',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

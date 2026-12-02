@@ -10,6 +10,7 @@
 //   askStands(sc, key)          the next press of `key` is the answer: it was asked, and its words still stand
 //   askUp(sc)                   some ask stands now (the button reads its answer)
 //   dropAsk(sc)                 forget the ask, and take its words down if they are still the line's
+//   asksFirst(sc, ask, at)      one press: true when it only asked `ask` ({ key, words }, or null: nothing to ask), false when it may go
 // LEAVING ENDS IT (QA pass 10 F4: the Shop's "Buy for 53,616 gp" and Bless all, and the bag's two-hand Equip, stood across a close and a reopen,
 // one press from paying; their words came back with them, so the rule above passed it). Every confirm of every window, spoken or drawn, is held
 // under its window's id, and the shell ends what a window holds as it closes, shows another page in its place, or the hero on screen changes
@@ -42,6 +43,13 @@ export const askUp = (sc) => !!sc.asked && askStands(sc, sc.asked.key);
 export function dropAsk(sc) {
   if (sc.asked && sc.msg === sc.asked.words) sc.msg = '';
   sc.asked = null;
+}
+
+/** One press with `ask` ({ key, words }, or null) in its way: true when it asked just now, false when it may go (nothing to ask, or this is the answer). */
+export function asksFirst(sc, ask, at) {
+  if (!ask || askStands(sc, ask.key)) { dropAsk(sc); return false; }
+  armAsk(sc, ask.key, ask.words, at);
+  return true;
 }
 
 const HELD = new Map();   // a window's id -> the scratches it asks from: Map(scratch -> its drawn confirms at nothing asked)

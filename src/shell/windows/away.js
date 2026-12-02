@@ -42,7 +42,7 @@ import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, standingWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
-import { armAsk, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
+import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
@@ -262,11 +262,9 @@ const AGAIN = new WeakMap();
 const againAsks = (ctx) => { let s = AGAIN.get(ctx); if (!s) { s = holdAsks('away', { msg: '', msgAt: null }); AGAIN.set(ctx, s); } return s; };
 const againArmed = (ctx, a) => { const s = againAsks(ctx); return s.msgAt === a.key && askUp(s); };
 function againAsked(ctx, a) {
-  const cs = heroOf(ctx, a), h = cs ? huntOf(cs) : null, s = againAsks(ctx);
+  const cs = heroOf(ctx, a), h = cs ? huntOf(cs) : null;
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
-  if (!ask || askStands(s, ask.key + ':' + a.key)) { dropAsk(s); return false; }
-  armAsk(s, ask.key + ':' + a.key, ask.words, a.key);
-  return true;
+  return asksFirst(againAsks(ctx), ask && { key: ask.key + a.key, words: ask.words }, a.key);
 }
 /* what its press reads while its ask stands (../needs-you.js `armed`) */
 const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
@@ -275,9 +273,7 @@ const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ct
 async function regearPress(ctx, body, slots) {
   const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
   if (st.pending || !cs || !ctx.account || !slots.length) return;
-  const ask = regearAsk(ctx, slots);
-  if (ask && !askStands(st, ask.key)) { armAsk(st, ask.key, ask.words); renderAway.patch(body, ctx); return; }
-  st.asked = null;
+  if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
   st.pending = true; st.msg = '';
   renderAway.patch(body, ctx);
   let r;

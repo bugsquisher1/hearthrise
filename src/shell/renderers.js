@@ -42,7 +42,7 @@ import { renderEventPlate } from './widgets/event-plate.js';
 import { renderHouse } from './windows/house.js';
 import { renderFarm } from './windows/farm.js';
 import { renderTally } from './windows/tally.js';
-import { renderHonor } from './windows/honor.js';
+import { renderHonor } from './windows/honor-door.js';
 import { renderHavora } from './windows/havora/index.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
 import { renderMonster } from './windows/monster.js';

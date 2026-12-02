@@ -27,7 +27,7 @@ import { refusalWords, playCapOf } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { armAsk, askStands, dropAsk } from '../armed-ask.js';
+import { asksFirst, askUp, dropAsk } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { t } from '../../render/player-text.js';
 
@@ -44,7 +44,8 @@ const ASKS = new WeakMap();
 const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = { msg: '', msgAt: null, asked: null }; ASKS.set(el, s); } return s; };
 const askOf = (ctx, a) => {
   const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
-  return h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  return ask && { key: ask.key + a.key, words: ask.words };
 };
 
 /** The skeleton (built once). */
@@ -77,7 +78,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       return li;
     },
     patch: (li, a) => {
-      const armed = asks.msgAt === a.key && !!asks.asked && askStands(asks, asks.asked.key), msg = armed ? asks.msg : a.msg;
+      const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       text(li.querySelector('.hw-alert-text'), msg ? a.text + ' ' + msg : a.text);
       const go = li.querySelector('.hw-alert-do');
       text(go, a.pending ? 'Sending…' : armed ? t('controls.enter_anyway') : a.button);
@@ -145,8 +146,6 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (ctx.goTo) ctx.goTo(a.slot, OPENS[a.action] || null);
     return;
   }
-  const ask = askOf(ctx, a), asks = asksOf(el);
-  if (ask && !askStands(asks, ask.key + ':' + a.key)) { armAsk(asks, ask.key + ':' + a.key, ask.words, a.key); renderAlerts.patch(el, ctx); return; }
-  dropAsk(asks);
+  if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) { renderAlerts.patch(el, ctx); return; }
   await settle(ctx, el, a, (cs) => cs.restartHunt(a.session));
 };

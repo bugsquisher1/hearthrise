@@ -31,7 +31,7 @@ import { setRisk } from '../../session/danger-intents.js';
 import { goldEstimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { whole } from '../../render/format.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
-import { armAsk, askStands, dropAsk } from '../armed-ask.js';
+import { asksFirst } from '../armed-ask.js';
 import { planAskOf } from '../go-ask.js';
 
 /** The stance's plain word (Careful, Steady, Bold). */
@@ -126,9 +126,7 @@ export function actPlan(ctx, sc, repaint, action, el) {
     const co = companyPlanOf(cs);
     if (!hunt || !co) return true;
     const undo = co.planHunt === hunt;
-    const ask = undo ? null : planAskOf(cs, hunt);
-    if (ask && !askStands(sc, ask.key)) { if (!sc.pending) armAsk(sc, ask.key, ask.words); repaint(); return true; }
-    dropAsk(sc);
+    if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
       () => (undo ? t('hunts.plan_undone') : t('hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;

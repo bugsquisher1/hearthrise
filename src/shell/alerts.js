@@ -345,7 +345,9 @@ export function createAlertCenter(account, opts) {
     if (!alertShown(cs, c.kind)) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
        standing are not said again */
-    if (DEDUPE.has(c.kind) && alerts.some((a) => a.kind === c.kind && a.text === c.text)) return false;
+    /* ...and the hero it was dropped for has seen it too, in its saved list (QA pass 7: "Torva: Died · The rest hunt on" came back on every
+       reload for the second hero of the party, which never stored the id) */
+    if (DEDUPE.has(c.kind) && alerts.some((a) => a.kind === c.kind && a.text === c.text)) { if (!c.transient) keepSeen(cs, stored, ids); return false; }
     const kind = ALERT_INDEX[c.kind];
     alerts.unshift(Object.assign({ key: 'a' + (++n), slot: cs.slot, action: kind.action, button: kind.button, decline: kind.decline || null,
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '' }, c));
@@ -359,11 +361,13 @@ export function createAlertCenter(account, opts) {
       if (fade && typeof fade.unref === 'function') fade.unref();
     }
     /* `transient`: live news a reload never raises again, so it takes no place in the saved list */
-    if (!c.transient) {
-      const r = residueOf(cs);
-      cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });
-    }
+    if (!c.transient) keepSeen(cs, stored, ids);
     return true;
+  }
+  /* the ids a line stood for, added to this character's saved `alerts.seen` */
+  function keepSeen(cs, stored, ids) {
+    const r = residueOf(cs);
+    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });
   }
 
   /* THE HUNT A YARD TOOK OVER (post-patch audit 2026-11-18 B4): its Gold, Kills and Best find are its own tally, the server's answer for that

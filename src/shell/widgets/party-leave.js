@@ -24,12 +24,13 @@ import { runIntent } from '../intent-words.js';
 import { text, attr, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 
-const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out', 'gold_out']);
+const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
 /** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...). */
 export function seatEndWords(why) {
   if (why === 'left') return t('party.seat_left');
   if (why === 'died') return t('party.seat_died');
   if (why === 'stamina') return t('party.seat_stamina');
+  if (why === 'gold_out') return t('party.seat_gold');
   return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');
 }
 

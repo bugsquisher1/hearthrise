@@ -7,7 +7,7 @@
 import { t } from '../../render/player-text.js';
 import { whole } from '../../render/format.js';
 import { nameOf } from '../../session/item-sections.js';
-import { huntOf } from '../../session/hunt-sections.js';
+import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { blessingsMissing, deathSeen } from '../death-popup.js';
 
@@ -19,6 +19,8 @@ export default Object.freeze({
     for (const cs of ctx.peers()) {
       const h = huntOf(cs);
       if (!h || !h.ended || h.endReason !== 'died' || blessingsMissing(cs) !== true) continue;
+      /* a run ground's end is no death (the Tower spits you out: session-modes.js deathLossPm 0; QA pass 7 "Wren died · Death cost 0") */
+      if (sessionModeOfHunt(h.huntId).deathLossPm === 0) continue;
       /* read once (the popup's OK or the away card closed), it stops asking (QA pass 6: "Needs you" 27 h later) */
       if (deathSeen(cs, h.sessionId)) continue;
       const row = (deathLogOf(cs) || []).find((d) => d.session === h.sessionId) || null;

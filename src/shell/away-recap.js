@@ -78,7 +78,8 @@
 // speaks, so it is said once a hunt, never on every return (audit 2026-11-18 A23's nine days of one old card).
 // ════════════════════════════════════════════════════════════════════════
 import { levelOf, deathLogOf } from '../session/character-sections.js';
-import { huntOf, analyzerOf, serverClockOf as serverNowOf, staminaOf, goldFloorOf, watchedOf } from '../session/hunt-sections.js';
+import { huntOf, analyzerOf, serverClockOf as serverNowOf, staminaOf, watchedOf } from '../session/hunt-sections.js';
+import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 import { nameOf, skillsOf } from '../session/item-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { pastHuntOf } from '../session/past-hunt.js';
@@ -358,7 +359,7 @@ function nowFacts(cs, h, now) {
      reserve it fell to, the server's setting (summary-model.js goldOutWords, the end card's same words) */
   const tally = h.ended && h.endReason === 'gold_out' ? analyzerOf(cs) : null;
   const goldOut = h.ended && h.endReason === 'gold_out'
-    ? goldOutWords(tally && tally.hero ? { gold: tally.hero.gold, lootValue: tally.hero.lootValue, balance: tally.hero.balance } : {}, goldFloorOf(cs)) : '';
+    ? goldOutWords(tally && tally.hero ? { gold: tally.hero.gold, lootValue: tally.hero.lootValue, balance: tally.hero.balance } : {}, sessionFloorOf(cs, h.sessionId)) : '';
   const why = goldOut ? bare(goldOut) : h.ended ? bare((cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')
     .replace('{name}', name).replace('{ground}', where).replace('{item}', 'a supply').replace('{hunt}', 'another hunt')) : '';
   return { training: false, ended: h.ended, ago, why, next, stamina, freeSaid };

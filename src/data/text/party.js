@@ -28,6 +28,8 @@ export const PARTY_TEXT = Object.freeze({
   seat_died: 'Died',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
+  /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */
+  seat_gold: 'Gold reserve reached',
   seat_home: 'Back in town',
   seat_end_rest: '{member}: {why} · The rest hunt on',
   seat_end_alone: '{member}: {why} · {name} hunts on alone',

@@ -75,20 +75,40 @@ export function deathPopupOf(cs) {
   return { session: h.sessionId, row };
 }
 
+/** Mark one event id as seen in the residue's `alerts.seen` (display state only); sent at once, so a reload never shows it again. */
+function markSeen(cs, key) {
+  const r = seenOf(cs);
+  const seen = Array.isArray(r.seen) ? r.seen : [];
+  if (seen.includes(key)) return;
+  const ok = cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: seen.concat(key).slice(-ALERTS_SEEN_MAX) });
+  if (ok && typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});
+}
 /** Mark one death as seen (display state only); sent at once, so a reload right after OK never shows it again. */
 function dismissDeath(cs, session) {
   dismissedOf(cs).add(session);
-  const r = seenOf(cs);
-  const seen = Array.isArray(r.seen) ? r.seen : [];
-  if (seen.includes(deathSeenId(session))) return;
-  const ok = cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: seen.concat(deathSeenId(session)).slice(-ALERTS_SEEN_MAX) });
-  if (ok && typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});
+  markSeen(cs, deathSeenId(session));
 }
 
-/** The away card was read (closed): this hero's last death is seen, so its Needs you row does not nag on every return (QA pass 6: 27 h later). */
+/* An ended hunt's Needs you row (it ran out: gold reserve, food, ammo, runes; or it came near death) is read once, like a death (QA pass 7:
+   the reserve row came back on the next return, and "Sol near death" still sat there a day later). The ids live in `alerts.seen`. */
+const endId = (session) => 'endread:' + session;
+const END_READ = new WeakMap();
+/** Has this character's ended hunt `session` been read on an away card (this page, or the residue)? */
+export function endRead(cs, session) {
+  const seen = seenOf(cs).seen;
+  const page = END_READ.get(cs);
+  return (!!page && page.has(session)) || (Array.isArray(seen) && seen.includes(endId(session)));
+}
+/** The away card was read (closed): this hero's last death, or its last other end, is seen, so their Needs you rows do not nag on every
+    return (QA pass 6: 27 h later; QA pass 7: the reserve row came back). */
 export function seeLastDeath(cs) {
   const h = huntOf(cs);
-  if (h && h.ended && h.endReason === 'died' && h.sessionId && !deathSeen(cs, h.sessionId)) dismissDeath(cs, h.sessionId);
+  if (!h || !h.ended || !h.sessionId) return;
+  if (h.endReason === 'died' && !deathSeen(cs, h.sessionId)) dismissDeath(cs, h.sessionId);
+  if (h.endReason !== 'died' && !endRead(cs, h.sessionId)) {
+    let page = END_READ.get(cs); if (!page) { page = new Set(); END_READ.set(cs, page); } page.add(h.sessionId);
+    markSeen(cs, endId(h.sessionId));
+  }
 }
 
 /* WHY, SO A DEATH TEACHES (Tyler 2026-11-04: dying is the price of a big risk, and the monsters are simply stronger): how far under this ground the hero stood, then what would have helped.

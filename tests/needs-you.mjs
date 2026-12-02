@@ -41,7 +41,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
-  return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')) };
+  return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')), TU: await import(u('src/session/tutorial-sections.js')) };
 }
 
 /* A hero as the session reads it: the alpha envelope with its hunt ended for `reason`, its name, and any extra sections. */
@@ -140,6 +140,28 @@ ARMS['NY-GOLD'] = async (X) => {
   return out;
 };
 
+/* NY-QA7 (QA pass 7): a gold_out row names the reserve the hunt ENDED at (its recorded card's), never the setting now; a ran-out or near
+   death row read on an away card (alerts.seen endread:<session>) is gone on the next return; a Tower spit-out is no death row. */
+ARMS['NY-QA7'] = async (X) => {
+  const out = [];
+  const sid = FIXTURE.hunt.session_id;
+  const rowOf = (p, kind) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === kind) || null;
+  const withRes = (p, residue) => Object.assign({}, p, { record: { residue } });
+  const now300 = hero(0, 'Brannick', 'gold_out', { hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: 300 }) });
+  const ended = rowOf(withRes(now300, { huntSummaries: [{ id: sid, floor: 99999 }] }), 'cannot_start');
+  if (!ended || ended.text !== 'Brannick: gold reserve reached (99,999 gp)') out.push('the reserve row reads the setting now: ' + JSON.stringify(ended && ended.text));
+  if (rowOf(withRes(now300, { alerts: { seen: ['endread:' + sid] } }), 'cannot_start')) out.push('a ran-out row read on the away card came back');
+  const tiers = [1, 2, 3].map((tier) => ({ tier, permille: 250, price: 100, held: false }));
+  const spat = hero(1, 'Wren', 'died', { blessings: { tiers, permille: 0 },
+    death_log: [{ id: 8, at: '2026-11-21T09:00:00Z', hunt: 'the_burning_tower', session: sid, monster: 'rat', xp: 0, xp_lost: { level: 0 } }] });
+  spat.read = ((r) => (k) => (k === 'hunt' ? Object.assign({}, r('hunt'), { hunt_id: 'the_burning_tower' }) : r(k)))(spat.read);
+  if (rowOf(spat, 'death')) out.push('a Tower spit-out is a death row');
+  /* ...nor a death on record for the coach ("Next: Bless before Bold" on the Tower's end card) */
+  const tf = X.TU.tutorialFactsOf(spat);
+  if (!tf || tf.death !== null) out.push('a Tower spit-out is a death on record: ' + JSON.stringify(tf && tf.death));
+  return out;
+};
+
 /* NY-NEAR (lane/c-hunt-report FB-7, GR-66): the hunt report's Near death is a decision row, kind `near_death`, last in its band (after
    gear_choice): the hero whose last hunt fell lowest is named, in the house's voice for its blow, with "Change the plan" (Hunt prep). A Close
    hunt, a hero who died (its own row) and a hero still hunting are none; three close calls make Near death without a deep fall. */
@@ -166,6 +188,9 @@ ARMS['NY-NEAR'] = async (X) => {
   if (!swing || !/^Wren near death \(8% health, [^,]+\)$/.test(swing.text)) out.push('a swing reads ' + JSON.stringify(swing && swing.text));
   const calls = withReport(1, 'Wren', 'stamina', { low: { pm: 600, by: 'rat', blow: 'basic', at: 1 }, close: 3 });
   if (!X.N.needsRowsOf({ peers: () => [calls], plan: null, wearOn: true }).some((r) => r.kind === 'near_death')) out.push('three close calls are not Near death');
+  /* QA pass 7: "Sol near death" a day later; read on an away card (alerts.seen endread:<session>), it is gone */
+  const readNear = Object.assign({}, calls, { record: { residue: { alerts: { seen: ['endread:' + FIXTURE.hunt.session_id] } } } });
+  if (X.N.needsRowsOf({ peers: () => [readNear], plan: null, wearOn: true }).some((r) => r.kind === 'near_death')) out.push('a near death read on the away card came back');
   const quiet = [peers[0], peers[3], withReport(1, 'Wren', 'stamina', low(80, 'rat', 'basic'), false)];
   if (X.N.needsRowsOf({ peers: () => quiet, plan: null, wearOn: true }).some((r) => r.kind === 'near_death')) out.push('a Close hunt, a death or a hunt still running made the row');
   const data = X.D.NEEDS_YOU.map((r) => r.kind);
@@ -270,11 +295,17 @@ const MUTANTS = [
   ['a death with a Blessing missing is not a row', 'NY-HEROES', 'src/shell/needs-you/death.js', "h.endReason !== 'died' || blessingsMissing(cs) !== true", "h.endReason !== 'died' || blessingsMissing(cs) !== false"],
   ['an ending may run a hunt', 'NY-DATA', 'src/data/hunt-after.js', "    if (/hunt/.test(c.runs)) out.push(c.id + ': an ending may not start a hunt');\n", ''],
   ['four shown by the data', 'NY-DATA', 'src/data/hunt-after.js', 'export const NEEDS_SHOWN = 3;', 'export const NEEDS_SHOWN = 4;'],
-  ['a hero who died is also near death', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "if (!h || !h.ended || h.endReason === 'died') continue;", 'if (!h || !h.ended) continue;'],
+  ['a hero who died is also near death', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "if (!h || !h.ended || h.endReason === 'died' || endRead", 'if (!h || !h.ended || endRead'],
   ['a Close hunt is a decision', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "riskWord(r.low.pm, r.close) !== 'near'", "riskWord(r.low.pm, r.close) === 'safe'"],
   ['the highest fall is named first', 'NY-NEAR', 'src/shell/needs-you/near-death.js', 'near.sort((a, b) => a.low.pm - b.low.pm || a.cs.slot - b.cs.slot);', 'near.sort((a, b) => b.low.pm - a.low.pm || a.cs.slot - b.cs.slot);'],
+  /* QA pass 7 */
+  ['the reserve is the setting now', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', '  const floor = sessionFloorOf(cs, session);', '  const floor = sessionFloorOf(cs, null);'],
+  ['a read ran-out row comes back', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', ' || endRead(cs, h.sessionId)) continue;', ') continue;'],
+  ['a Tower spit-out is a death', 'NY-QA7', 'src/shell/needs-you/death.js', '      if (sessionModeOfHunt(h.huntId).deathLossPm === 0) continue;\n', ''],
+  ['a Tower spit-out is the coach death', 'NY-QA7', 'src/session/tutorial-sections.js', "find((r) => !r.hunt || sessionModeOfHunt(r.hunt).deathLossPm !== 0)", "find(() => true)"],
+  ['a read near death comes back', 'NY-NEAR', 'src/shell/needs-you/near-death.js', " || endRead(cs, h.sessionId)) continue;", ") continue;"],
   /* QA pass 6 */
-  ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = goldFloorOf(cs);\n", "  const floor = goldFloorOf(cs);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
+  ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = sessionFloorOf(cs, session);\n", "  const floor = sessionFloorOf(cs, session);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
   ['the reserve is not named', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "t('away.needs_gold_out', { name, gold: gold(floor) })", "t('away.needs_gold_out_plain', { name })"],
 ];
 

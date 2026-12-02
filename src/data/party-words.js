@@ -21,7 +21,7 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. */
 const CAME_HOME_BECAUSE = Object.freeze({
   stamina: 'Party ended · {member} out of stamina',
-  gold_out: 'Party ended · {member} out of gold for supplies',
+  gold_out: 'Party ended · {member} reached the gold reserve',
   heals_out: 'Party ended · {member} out of healing food',
   ammo_out: 'Party ended · {member} out of ammunition',
   runes_out: 'Party ended · {member} out of runes',

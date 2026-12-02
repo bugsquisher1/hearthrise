@@ -278,7 +278,8 @@ export const END_REASON_COPY = Object.freeze({
   heals_out: Object.freeze({ one: 'Out of healing food' }),
   ammo_out: Object.freeze({ one: 'Out of {item}' }),
   runes_out: Object.freeze({ one: 'Out of runes' }),
-  gold_out: Object.freeze({ one: 'Out of gold for supplies' }),
+  /* one reason everywhere a gold_out end is said (QA pass 7: a toast said Out of supplies, the summary Out of gold for supplies) */
+  gold_out: Object.freeze({ one: 'Gold reserve reached' }),
   /* the bag's last space taken (src/core/member.js addItem): a label, like the others */
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),

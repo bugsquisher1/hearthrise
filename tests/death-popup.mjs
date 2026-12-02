@@ -94,6 +94,12 @@ async function pure(base) {
   const { deathLogOf } = await import(pathToFileURL(join(base, 'src/session/character-sections.js')).href);
   const csOf = (rows) => ({ read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? rows : null), record: { residue: {} } });
   const words = (r) => { const cs = csOf([r]); return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }); };
+  /* DP-0r A RUN GROUND'S END IS NO DEATH (QA pass 8: "Spat out Floor 13" beside "Death cost 0 Level XP · No Blessing active"): the Tower's and
+     the Catacombs' rows leave the death log every surface reads (summary, away card, Needs you, Deaths tab), a real death's row stays */
+  for (const run of ['the_burning_tower', 'unmarked_flooded_wing']) {
+    const kept = deathLogOf(csOf([Object.assign({}, ROW, { hunt: run, xp: 0, xp_lost: {} }), ROW]));
+    if (kept.length !== 1 || kept[0].hunt !== ROW.hunt) fail(fails, 'DP-0r a ' + run + ' end stays in the death log: ' + JSON.stringify(kept.map((r) => r.hunt)));
+  }
   const w = words(ROW);
   for (const k of Object.keys(WANT)) if (w[k] !== WANT[k]) fail(fails, 'DP-0 ' + k + ' reads ' + JSON.stringify(w[k]) + ', want ' + JSON.stringify(WANT[k]));
   const old = Object.assign({}, ROW); delete old.saved;

@@ -868,7 +868,7 @@ async function runTests(mods) {
       && !/ h \d+ min ago|\d{3,} h /.test(week.text) && !/[a-z]: [A-Z]|\w: Level/.test(week.text), 'a week away: ' + JSON.stringify(week && week.text));
     eq(AH.spanWords(48 * 3600000), '48 h 0 min', 'two days to the minute still reads in hours');
     eq(AH.spanWords(48 * 3600000 + 60000), '2 days', 'past two days, whole days');
-    /* QA pass 9 shot 48: an 80 s hunt's summary read "Kills 5 in 0 min": under a minute says seconds */
+    /* QA pass 9 shot 48: a short hunt's summary read "Kills 5 in 0 min": under a minute says seconds */
     eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50 s | 59 s | 1 min', 'a span under a minute reads in seconds, never 0 min');
     /* N7 (QA audit 2026-11-18, assumed): a week card counting the 8 h the player had already seen. Ruled out: a return to a hunt still running
        renews the stamp on the first stampAway after the card is read (alerts.js holds it AWAY_READ_MS, 8 s), not ten minutes later, so a tab

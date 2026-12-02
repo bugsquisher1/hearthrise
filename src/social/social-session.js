@@ -35,6 +35,9 @@ import { BlockStore } from './blocks.js';
 import { inspectOf } from './inspect.js';
 import { PlayersOnline } from './players-online.js';
 
+/* How long heroes opening together wait for each other before the one poll that stamps them. */
+const OPEN_STAMP_MS = 400;
+
 export class SocialSession {
   /**
    * @param {object} o
@@ -86,6 +89,17 @@ export class SocialSession {
     const uid = this._account.userId;
     if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());
     this._presence();
+    /* A HERO THAT OPENS IS STAMPED OPEN NOW, not at the next poll (QA pass 9 shot 42). The server pushes a hero's frames and nudges only while its
+       character_presence stamp is fresh (hr_frame_wanted), and the poll above names only who is open already: after a reload, a recruit or a Play
+       the others had no stamp for up to friendsPollMs, so a hunt that ended in that gap told them nothing and, home and idle, nothing ever would
+       (their tabs read 'Hunting' until a switch). One poll for however many open together. */
+    if (typeof this._account.subscribe === 'function') this._offs.push(this._account.subscribe((why) => { if (why === 'opened') this._stampOpened(); }));
+  }
+
+  _stampOpened() {
+    if (this._stampDue) return;
+    this._stampDue = true;
+    this._later(() => { this._stampDue = false; if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS);
   }
 
   /* THE NUDGE: one reread now, or at the end of the gap since the last; a nudge while one waits is covered by it. */

@@ -35,8 +35,8 @@ import { connection } from '../../net/connection.js';
 
 /* The ground a training session runs on (src/data/hunts.js, the server half): its hunt is the run, not "out hunting". */
 const YARD_GROUND = 'training_yard';
-/* NO CLOCK OF ITS OWN (TR-9, GitHub in-page-2: its own 1 s timer drew "6s" beside the bar's "7s"): the shell's display tick repaints every
-   open window at 4 Hz, the run's clock and a pending Stop's seconds with it, on the one instant the hunt bar reads (shell.js passNow). */
+/* NO CLOCK OF ITS OWN (TR-9): the shell's display tick repaints every open window at 4 Hz, the run's clock and a pending Stop's seconds with it,
+   on the one instant the hunt bar reads (shell.js passNow). A timer here repainted the window alone, between ticks. */
 /* The window -> when its pending Stop was first drawn (display only): the hunt bar's own wait timing (widgets/hunt-topbar.js). */
 const STOP_SINCE = new WeakMap();
 const SCRATCH = new WeakMap();

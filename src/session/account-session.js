@@ -142,9 +142,6 @@ function newIdem() {
 function huntOpenIn(h) {
   return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
 }
-/* The party a hero's record seats it in (the server's id), or null; and whether its record still holds a hunt (a party end's re-read). */
-const partyIdOf = (cs) => { const p = cs.read('party'); return p && typeof p.id === 'string' ? p.id : null; };
-const stillHunting = (cs) => huntOpenIn(cs.read('hunt'));
 
 /** The owned slots an envelope's `hero_slots` names, bounded to the server's range. Pure. */
 function ownedSlots(heroSlots, cfg = SESSION_CONFIG) {
@@ -437,17 +434,6 @@ export class AccountSession {
       if (climb !== undefined && c !== null && c !== climb) for (const o of this._chars.keys()) if (o !== slot) this._nudged(o);
       climb = c;
     });
-    /* A PARTY HUNT THAT ENDS reaches the account's OTHER open heroes in it (QA pass 9 shot 42: "All come home" ended four hunts, and the two
-       heroes neither shown nor asking read "Hunting in The Sewer" 30 s on: unviewed, a hero asks nothing, so a push it missed was its only
-       word). This hero's hunt closing re-reads, once and coalesced, every other open hero of its party whose record still holds a hunt then. */
-    let hunted = false, party = null;
-    cs.subscribe((s) => {
-      if (!s.record) return;
-      const on = huntOpenIn(s.read('hunt')), was = party;
-      party = partyIdOf(s) || (on ? null : was);
-      if (hunted && !on && party) for (const [o, c] of this._chars) if (o !== slot && partyIdOf(c) === party) this._nudged(o, stillHunting);
-      hunted = on;
-    });
     /* THE SERVER NO LONGER HOLDS A HERO THIS TAB WAS PLAYING: it closes here, and nothing it had pending reaches whatever hero stands in that slot
        next (CharacterSession.close drops it). A first read's empty answer has no record yet, and _open itself answers that one. */
     cs.subscribe((s, why) => { if (why === 'empty' && s.record && this._chars.get(slot) === s) { this.close(slot); this._emit('hero-gone', slot); } });
@@ -525,17 +511,14 @@ export class AccountSession {
      is in each hero's envelope only: every OTHER open character re-reads (single-flight, read-gate.js). */
   /* THE SERVER SAYS THIS HERO'S PARTY CHANGED (an invite, a member, the leader's Start, a kick): a hero idle in town asks
      nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came. */
-  _nudged(slot, still) {
-    const n = this._nudges.get(slot);
-    if (n) { if (!still) n.still = null; return; }   // coalesced; the server's own nudge reads whatever the first one asked
+  _nudged(slot) {
+    if (this._nudges.has(slot)) return;
     const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
-    const m = { still: still || null };
-    this._nudges.set(slot, m);
-    set(() => {
+    this._nudges.set(slot, set(() => {
       this._nudges.delete(slot);
       const cs = this._chars.get(slot);
-      if (cs && cs.status !== 'closed' && (!m.still || m.still(cs))) cs.load();   // `still`: only while its record still says so
-    }, SESSION_CONFIG.nudgeMs);
+      if (cs && cs.status !== 'closed') cs.load();
+    }, SESSION_CONFIG.nudgeMs));
   }
 
   _sharedChanged(kind, from) {

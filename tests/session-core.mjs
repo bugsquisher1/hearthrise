@@ -88,8 +88,6 @@
 //          at once; hero 1 harvests it as itself (its slot) and hero 0 sees it gone
 //   TOWER-1 a hero's climb that ends (a new tower.last) re-reads every other open hero once (the board is everyone's); a first read
 //          and the same last climb again read nobody
-//   PARTY-TRUTH-1 a hero's party hunt that ends re-reads each other open hero of that party still hunting in its record, once (unviewed
-//          it asks nothing); one whose own word came first, another party's, and a later envelope of the same end read nobody (QA pass 9 shot 42)
 //   ACC-3  the closed-game answer (403 hr_closed) is noticed, never retried as play
 //   ACC-5  a hero the server no longer holds closes in the tab; its pending residue reaches no later hero in that slot
 //   NET-1  the engine is asked in the database's region (forceFunctionRegion from SUPABASE_CONFIG)
@@ -1586,48 +1584,6 @@ async function rules(M) {
     await settle();
     return [0, 1, 2, 3].map(loads).join() === after.join() || 'the same last climb re-read the others again: ' + JSON.stringify([after, [0, 1, 2, 3].map(loads)]);
   });
-  /* A PARTY HUNT THAT ENDS REACHES THE ACCOUNT'S OTHER HEROES IN IT (QA pass 9 shot 42: "All come home" ended four hunts and the two heroes
-     neither shown nor asking read "Hunting in The Sewer" for 30 s; an unviewed hero asks nothing, so the push it missed was its only word).
-     A hero's hunt closing re-reads each other open hero of its party whose record still holds a hunt when the nudge fires, once; a hero
-     whose own word came first, a hero of another party and a later envelope of the same end read nobody; the server's own nudge still reads. */
-  await t('PARTY-TRUTH-1', async () => {
-    const P = '0a0a0a0a-0000-4000-8000-0000000000c3', Q = '0a0a0a0a-0000-4000-8000-0000000000d4';
-    const hero = (v, pid, on) => env(v, Object.assign(said(4), { party: { id: pid, self_seat: 0, members: [] } },
-      { hunt: { session_id: 's-1', hunt_id: 'the_sewer', ended: !on } }));
-    /* hero 1's own re-read says it hunts on; hero 2's says it is home; hero 3 hunts in another party */
-    const srv = fakeServer({ 0: hero(5, P, true), 1: hero(5, P, true), 2: hero(5, P, true), 3: hero(5, Q, true) });
-    const hub = fakeHub();
-    const due = [];
-    const tm = { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} };
-    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: hub.channel, timers: tm });
-    for (const s of [0, 1, 2, 3]) await acc.open(s);
-    await new Promise((r) => setImmediate(r));
-    const loads = () => [0, 1, 2, 3].map((s) => srv.calls.filter(([n, a]) => n === 'hr_load' && a.p_slot === s).length);
-    const settle = async () => { const run = due.splice(0); for (const d of run) d.fn(); await new Promise((r) => setImmediate(r)); };
-    due.length = 0;
-    const by = { 1: hero(6, P, true), 2: hero(6, P, false) };
-    const fake = srv.rpc;
-    srv.rpc = async (n, a) => (n === 'hr_load' && by[a.p_slot] ? (srv.calls.push([n, a]), { ok: true, status: 200, body: by[a.p_slot], closed: false }) : fake(n, a));
-    /* hero 0's hunt ends; hero 2's own frame (home) lands before the nudge fires */
-    const before = loads();
-    hub.send('hr:' + UID + ':0', { t: 'state', frame: 6, env: hero(6, P, false) });
-    hub.send('hr:' + UID + ':2', { t: 'state', frame: 6, env: hero(6, P, false) });
-    if (acc.character(0).record.version !== 6 || acc.character(2).record.version !== 6) return 'CONTROL: a frame was not taken';
-    await settle();
-    const after = loads();
-    if (after.join() !== [before[0], before[1] + 1, before[2], before[3]].join()) return 'the party hunt ended and re-read ' + JSON.stringify([before, after]) + ', want hero 1 once only';
-    /* a later envelope of the same end (hero 1 still hunts) reads nobody */
-    hub.send('hr:' + UID + ':0', { t: 'state', frame: 7, env: hero(7, P, false) });
-    await settle();
-    if (loads().join() !== after.join()) return 'a later envelope of the same end re-read a mate: ' + JSON.stringify([after, loads()]);
-    /* the next end: hero 2 is home (no re-read of its own), but the server's own nudge on its topic still reads it */
-    hub.send('hr:' + UID + ':0', { t: 'state', frame: 8, env: hero(8, P, true) });
-    hub.send('hr:' + UID + ':0', { t: 'state', frame: 9, env: hero(9, P, false) });
-    hub.send('hr:' + UID + ':2', { t: 'nudge' });
-    await settle();
-    const last = loads();
-    return last[2] === after[2] + 1 || 'the server\'s nudge under a pending party re-read read hero 2 ' + (last[2] - after[2]) + ' times, want once';
-  });
   await t('VIEW-2', async () => {
     const srv = fakeServer({ 0: env(1, said(4)), 1: env(1, said(4)), 2: env(1, said(4)) });
     const hub = fakeHub();
@@ -3108,13 +3064,7 @@ const MUTANTS = [
   ['a refused gap in town is never caught up', 'src/session/character-session.js', 'if (!this._huntOpen()) this._pace.owe(() => this.hello()); }', '}'],
   /* NUDGE (2027-02-11-party-nudge.sql) */
   ['a party nudge never re-reads the hero', 'src/session/account-session.js', "(m && m.t === 'nudge' ? this._nudged(slot) : onMsg(m))", 'onMsg(m)'],
-  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (n) { if (!still) n.still = null; return; }', ''],
-  /* PARTY-TRUTH-1 (QA pass 9 shot 42) */
-  ['PARTY-TRUTH-1 a party hunt that ends re-reads nobody', 'src/session/account-session.js', 'if (hunted && !on && party) for', 'if (false) for'],
-  ['PARTY-TRUTH-1 a mate whose own word came first is re-read anyway', 'src/session/account-session.js', '(!m.still || m.still(cs))) cs.load();', 'true) cs.load();'],
-  ['PARTY-TRUTH-1 every ended envelope re-reads the mates', 'src/session/account-session.js', 'if (hunted && !on && party) for', 'if (!on && party) for'],
-  ['PARTY-TRUTH-1 another party\'s hero is re-read', 'src/session/account-session.js', 'if (o !== slot && partyIdOf(c) === party) this._nudged', 'if (o !== slot) this._nudged'],
-  ['PARTY-TRUTH-1 the server\'s own nudge is swallowed by a pending party re-read', 'src/session/account-session.js', '    if (n) { if (!still) n.still = null; return; }', '    if (n) return;'],
+  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.has(slot)) return;\n', ''],
   /* TOWER-1 (QA gate 2026-11-17: the board's rank and rivals stood stale) */
   ['TOWER-1 a climb that ends re-reads nobody', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (false) for'],
   ['TOWER-1 a first read re-reads the others', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (c !== null && c !== climb) for'],

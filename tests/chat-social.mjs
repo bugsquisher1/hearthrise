@@ -76,6 +76,7 @@
 //   ON-4  [page] the server's lines ("Hunting 1", "In town 2") show on hover and on keyboard focus, in order, a line at
 //         0 left out, on top, inside the screen, the counter's box unmoved; none without; the widget itself reads
 //         "14 online" with its lines, then "— online" and no lines when the answer fails
+//   ON-5  a hero that opens is stamped open at once, one poll for all that open together (the server pushes only to a stamped hero)
 //   ON-3  a page hidden past the grace keeps its account online for its friends: a slower poll, inside the server's online
 //         window on any timer the browser gives it, naming no hero (a hero nobody watches is not stamped watched); shown
 //         again it reads at once, naming them
@@ -541,6 +542,30 @@ async function pureRules(M) {
     if (soc.online.count !== null || soc.online.by !== null) fail('ON-1 a refused poll kept showing ' + soc.online.count + ' ' + lines());
     soc.destroy();
     if (soc.online.count !== null || soc.online.by !== null) fail('ON-1 a destroyed session still shows a count');
+  }
+
+  // ON-5 (QA pass 9 shot 42): a hero that opens is stamped open NOW. The server pushes frames and nudges only to a hero with a fresh stamp
+  // (hr_frame_wanted), so heroes opened after the first poll got none for up to 30 s and a hunt that ended then left their tabs on 'Hunting'.
+  {
+    const { acct, calls, cs } = fakeAccount({ hr_social_poll: () => ({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [], online: null, online_by: null }) });
+    const open = [cs], subs = new Set(), due = [];
+    acct.characters = () => open.slice();
+    acct.subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+    const emit = (why) => { for (const fn of Array.from(subs)) fn(why); };
+    const soc = new M.store.SocialSession({ account: acct, realtime: fakeRealtime(), timers: { setTimer: () => 1, clearTimer: () => {}, later: (fn) => { due.push(fn); return due.length; } } });
+    const polls = () => calls.filter((c) => c.name === 'hr_social_poll').map((c) => JSON.stringify(c.args.p_slots));
+    const settle = async () => { for (const fn of due.splice(0)) fn(); for (let i = 0; i < 5; i++) await tick(); };
+    soc.start(); await settle();
+    const first = polls().length;
+    for (const slot of [1, 2, 3]) { open.push({ slot, read: () => null, subscribe: () => () => {} }); emit('opened'); }
+    await settle();
+    if (polls().length !== first + 1 || polls()[first] !== '[0,1,2,3]') fail('ON-5 three heroes opening asked ' + JSON.stringify(polls().slice(first)) + ', want one poll naming all four');
+    emit('viewed'); emit('closed'); await settle();
+    if (polls().length !== first + 1) fail('ON-5 a switch or a close polled');
+    soc.setAway(true); emit('opened'); await settle();
+    if (polls().length !== first + 1) fail('ON-5 a hidden page polled for a hero that opened');
+    soc.destroy(); emit('opened'); await settle();
+    if (polls().length !== first + 1) fail('ON-5 a destroyed session polled');
   }
 
   // ON-3: the poll a hidden page keeps. The server's "online" window, read from its own body.
@@ -1380,6 +1405,11 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
+  ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
+  ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', '    if (this._stampDue) return;
+', ''],
+  ['[ON-5] a hidden page polls for a hero that opened', 'src/social/social-session.js', 'if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS', 'if (!this._dead) this._presence(); }, OPEN_STAMP_MS'],
   ['the server pick wins over the weapon', 'src/social/chat-lines.js', "role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,", "role: str(row.from_role, 32) || (weapon ? roleForWeapon(weapon, null) : null),"],
   ['send names the sender', 'src/social/chat-store.js', "{ p_slot: cs.slot, p_kind: kind, p_body: body }", "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_name: 'Me' }"],
   ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],

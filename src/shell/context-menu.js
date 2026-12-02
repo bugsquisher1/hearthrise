@@ -24,6 +24,8 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 
 const LONG_PRESS_MS = 500;
+/* How long a finished action's line stays up, its menu gone. */
+const DONE_SHOWN_MS = 3000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The player an element names (data-hs-player-id / -name / -slot), or null. */
@@ -81,6 +83,19 @@ export function mountContextMenu(ctx, roots, providers) {
   const ui = { open: (id) => ctx.show(id) };
   let alive = true;
 
+  /* What a finished pick did, where its menu stood: a line that takes no press (the strip's own note, app.css). */
+  function told(words, at) {
+    if (!alive) return;
+    const p = doc.createElement('p');
+    p.className = 'char-strip-note is-on';
+    p.setAttribute('role', 'status');
+    p.textContent = words;
+    doc.body.appendChild(p);
+    p.style.left = Math.round(Math.max(8, Math.min(view.innerWidth - p.offsetWidth - 8, at.x))) + 'px';
+    p.style.top = Math.round(Math.max(8, Math.min(view.innerHeight - p.offsetHeight - 8, at.y))) + 'px';
+    view.setTimeout(() => p.remove(), DONE_SHOWN_MS);
+  }
+
   function open(target, at) {
     const list = entriesFor(target, providers());
     if (!list.length) return false;
@@ -104,10 +119,9 @@ export function mountContextMenu(ctx, roots, providers) {
         /* The press answers at once (panel 2026-11-01: an invite on a slow signal read as nothing having happened). */
         say('Sending…');
         Promise.resolve(e.run(target, ui)).then((r) => {
-          /* Done: the menu leaves at once (blind playtest 2026-10-31: it stayed up over the game after "Tally joined your party."; QA
-             pass 9 shot 35: the three seconds it held "Wrenna joined the party" still read as stuck open). What the pick did shows where
-             it lives (the strip's tab, the party). A refusal or a look stays, as words, until the player closes it. */
-          if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); return; }
+          /* Done: the menu leaves at once and one line says what it did (blind playtest 2026-10-31: it stayed up over the game after "Tally
+             joined your party."; QA pass 9 shot 35: three seconds of it still read as stuck open). A refusal or a look stays until closed. */
+          if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }
           if (r && typeof r.say === 'string') { say(r.say); btn.disabled = false; return; }
           if (r && r.ok === false) { say(refusalWords(r.error)); btn.disabled = false; return; }
           closeFloatMenu(doc);

@@ -179,9 +179,7 @@ export function createHuntScene(o) {
   const fresh = () => o.read();
   let read = fresh();
 
-  /* a hero's unit book kind is its role (QA pass 7: 'no sprite for unit 44 (tank)', a party member the snapshot and the seats did not name yet) */
-  const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; };
-  const isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
+  const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
   const isBoss = (u) => !!(read.units.get(u) || {}).boss;
   /* S9: the server instant the frame being drawn shows (null before the timeline has a clock), and whether the
      snapshot holds monster `u` dead at an instant the screen has reached. */

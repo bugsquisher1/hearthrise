@@ -203,7 +203,7 @@ async function run(base) {
   const seats = { me: 0, seats: [{ seat: 0, name: 'Wren', level: 5 }, { seat: 1, name: 'Sorrel', level: 9 }, { seat: 2, name: 'Bram', level: 20 }, { seat: 3, name: 'Null', level: null }] };
   const low = HL.seatsUnder(glade, seats);
   ok('G3', low.under.map((s) => s.name).join() === 'Sorrel', 'seatsUnder reads ' + JSON.stringify(low));
-  ok('G3', HL.underWords(glade, low.under) === 'Under Level 16 (death risk): Sorrel, Level 9' && HL.underWords(glade, []) === '', 'the warning reads ' + HL.underWords(glade, low.under));
+  ok('G3', HL.underWords(glade, low.under) === 'Under Level 16 (death risk): Sorrel (9)' && HL.underWords(glade, []) === '', 'the warning reads ' + HL.underWords(glade, low.under));
   /* QA pass 6: the page's line lists EVERY hero under the floor, the leader too (a Level 5 leader was left off) */
   const all = HL.seatsUnder(glade, seats, 5);
   ok('G3', all.under.map((s) => s.name).join() === 'Wren,Sorrel', 'the page lists the leader too: ' + JSON.stringify(all));

@@ -208,11 +208,12 @@ async function doSend(ctx, body, st) {
   /* a '/' line is a command, never a chat line (QA pass 7: '/w Name msg' went out on Global) */
   const cmd = chatCommand(textNow, social.whispers.known().concat(social.friends.friends()));
   if (cmd && cmd.kind === 'refuse') { st.sending = false; st.msg = COMMAND_WORDS[cmd.error]; renderChat.patch(body, ctx); return; }
-  const tab = cmd ? social.whispers.open(cmd.id, cmd.name) : st.tab;
-  if (cmd && !tab) { st.sending = false; st.msg = COMMAND_WORDS.whisper_unknown; renderChat.patch(body, ctx); return; }
-  if (cmd) st.tab = tab;
+  const wh = cmd && cmd.kind === 'whisper' ? cmd : null;
+  const tab = wh ? social.whispers.open(wh.id, wh.name) : st.tab;
+  if (wh && !tab) { st.sending = false; st.msg = COMMAND_WORDS.whisper_unknown; renderChat.patch(body, ctx); return; }
+  if (wh) st.tab = tab;
   const store = isWhisperTab(tab) ? social.whispers : social.chat;
-  const r = await store.send(tab, cmd ? cmd.body : textNow, cmd ? [] : social.chat.draft.links);
+  const r = await store.send(tab, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
   st.sending = false;
   if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
   else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? SLOW_MODE_WORDS.wait(r.waitS) : refusalWords(r.error);

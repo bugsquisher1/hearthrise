@@ -8,7 +8,7 @@
 //                                               (tests/_mutant-verdict.mjs)
 //   node tests/wiki-window.mjs --shots <dir>    also write the desktop and phone screenshots
 //
-// mutant-anchors: src/data/text/chronicle.js src/data/settings.js src/core/combat.js src/core/action-rules.js src/core/xp.js src/shell/wiki-model.js src/shell/windows/wiki.js src/shell/chronicle-model.js src/session/hunt-sections.js
+// mutant-anchors: src/data/text/chronicle.js src/data/settings.js src/core/combat.js src/core/action-rules.js src/core/xp.js src/shell/wiki-model.js src/shell/windows/wiki-body.js src/shell/chronicle-model.js src/session/hunt-sections.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is
 // tests/fixtures/alpha-envelope.json in town. Since the top bar's groups (2026-11-16) the wiki is the Book: the Chronicle first, then
@@ -534,24 +534,24 @@ const MUTANTS = [
   ['a combat skill Level costs a point more than its data rows say', 'src/core/xp.js', 'const growTime = walkOf(timeStepOf(LEVEL_HOURS), S.top);', 'const growTime = walkOf(((s) => (n) => s(n) + 1)(timeStepOf(LEVEL_HOURS)), S.top);'],
   ['an XP table\'s Total is the next Level\'s', 'src/shell/wiki-model.js', 'const total = xpAt(level), next = xpAt(level + 1) - total;', 'const total = xpAt(level + 1), next = xpAt(level + 1) - xpAt(level);'],
   ['the hero\'s Level is never put among the rows', 'src/shell/wiki-model.js', 'const levels = me === null || LEVEL_TABLE.includes(me) ? LEVEL_TABLE : [...LEVEL_TABLE, me].sort((a, b) => a - b);', 'const levels = LEVEL_TABLE;'],
-  ['the gold row is drawn once and never follows the server', 'src/shell/windows/wiki.js', "if (!table || table.getAttribute('data-wk-me') === meKey(level)) return;", "if (!table || table.hasAttribute('data-wk-me')) return;"],
+  ['the gold row is drawn once and never follows the server', 'src/shell/windows/wiki-body.js', "if (!table || table.getAttribute('data-wk-me') === meKey(level)) return;", "if (!table || table.hasAttribute('data-wk-me')) return;"],
   ['the XP tables head a column with a bracket term', 'src/data/text/wiki.js', "xp_total: 'Total XP',", "xp_total: 'Curve',"],
   /* the data has no capped skill since the bench cut, so the mutant names one the page must not: a mutant to `null` would change nothing */
   ['the combat skill page names a cap no skill has', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: MAX_LEVEL }'],
   ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress\\nBlessings: {cuts}',", "combat skill progress\\nNever below Level 1\\nBlessings: {cuts}',"],
   ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
   ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],
-  ['the search never finds a page', 'src/shell/windows/wiki.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],
-  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki.js', "s = { tab: 'chronicle', query: '' }", "s = { tab: 'skills', query: '' }"],
+  ['the search never finds a page', 'src/shell/windows/wiki-body.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],
+  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle', query: '' }", "s = { tab: 'skills', query: '' }"],
   ['a title with no kills opens its page', 'src/shell/chronicle-model.js', '(kills.get(id) || 0) >= 1', '(kills.get(id) || 0) >= 0'],
   ['any title\'s kills open the Rat King\'s page', 'src/shell/chronicle-model.js', "if (o.kind === 'kills') return o.titles.some((id) => (kills.get(id) || 0) >= 1);", "if (o.kind === 'kills') return Array.from(kills.values()).some((n) => n >= 1);"],
   ['the latest hunt opens nothing', 'src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n  return seen;', '  return seen;'],
-  ['the Chronicle is drawn once and never follows the server', 'src/shell/windows/wiki.js', "if (sec.getAttribute('data-ck') === c.key) return;", "if (sec.hasAttribute('data-ck')) return;"],
-  ['a shut page\'s ground is no link', 'src/shell/windows/wiki.js', "linkHtml(h.ground, targetOf({ kind: 'hunt', hunt: h.hunt }))", 'esc(h.ground)'],
-  ['the Chronicle has no page list again (WK-7)', 'src/shell/windows/wiki.js', "'</p>' + tocHtml(ctx, c)", "'</p>'"],
-  ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
-  ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
-  ['an example\'s sentence drops its answer', 'src/shell/windows/wiki.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
+  ['the Chronicle is drawn once and never follows the server', 'src/shell/windows/wiki-body.js', "if (sec.getAttribute('data-ck') === c.key) return;", "if (sec.hasAttribute('data-ck')) return;"],
+  ['a shut page\'s ground is no link', 'src/shell/windows/wiki-body.js', "linkHtml(h.ground, targetOf({ kind: 'hunt', hunt: h.hunt }))", 'esc(h.ground)'],
+  ['the Chronicle has no page list again (WK-7)', 'src/shell/windows/wiki-body.js', "'</p>' + tocHtml(ctx, c)", "'</p>'"],
+  ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
+  ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
+  ['an example\'s sentence drops its answer', 'src/shell/windows/wiki-body.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
 ];
 
 async function main() {

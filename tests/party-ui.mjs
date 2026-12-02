@@ -1854,7 +1854,7 @@ const PURE_MUTANTS = [
 ];
 const PAGE_MUTANTS = [
   /* QA pass 9 */
-  ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for', 'if (false) for'],
+  ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
   ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
   ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],

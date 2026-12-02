@@ -298,7 +298,7 @@ export function createWindowManager(o) {
     if (hostOf(id)) pages.delete(hostOf(id));
     const caret = !starting && rows.get(id).typing === true;
     if (open.includes(id) && !leaving.has(id)) {
-      if (caret) { caretWanted.add(id); if (rows.get(id).startsOpen) keep(id, true); }   // asked for, though it stood open
+      if (caret) caretWanted.add(id);
       /* raised (focus repaints), or already on top: a caret wish still needs a paint to be taken */
       const top = open[open.length - 1] === id;
       focus(id);

@@ -265,6 +265,10 @@ async function jobWordRules(base) {
   const mate = at(job(), { name: 'Wren', party: party('22222222-2222-4222-8222-222222222222') }), other = at(job(), { name: 'Oren', party: party('33333333-3333-4333-8333-333333333333') });
   want('a party start with an own hero at work', JW.partyJobBlock(lead, [lead, other, mate]), 'Wren is working: Catch Shrimp · Stop the job first');
   want('a party start beside another party\'s worker', JW.partyJobBlock(lead, [lead, other]), '');
+  /* QA pass 8: a member held by the LEADER's job is told it is the leader's, and the way out */
+  const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
+  const boss = at(job(), { name: 'Brenna', party: seat1({}) }), member = at(null, { party: seat1({ self_seat: 1 }) });
+  want('a member under the leader\'s job', JW.partyJobBlock(member, [member, boss]), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
   want('Burn for a hero at a job', BU.buryBlock(at(job(), { skills: { inner_flame: { xp: 0, level: 1 } }, inventory: { bones: 5 } }), BU.buryRecipeOf('bones')), 'Working: Catch Shrimp · Stop the job first');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4 h left');
@@ -760,6 +764,7 @@ const MUTANTS = [
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (false) return'],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (m) return'],
+  ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
   ['jobs: Burn is open for a hero at work', 'src/shell/windows/inventory/bury.js', '  if (job) return job;\n', ''],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
   ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', 'const job = buryingOf(cs) ? null : openJobOf(cs);', 'const job = null;'],

@@ -264,6 +264,7 @@ function check(M) {
     ok('F', env.tier === 1 && got(fromServer) === want(2) && fromServer.some((p) => p.ref && p.ref.room === 'library' && p.id === lib.id && p.x === lib.x && p.y === lib.y),
       'the server\'s home section (Kitchen 2, Library 1) must furnish those rungs: ' + JSON.stringify(env.rooms));
     ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'cellar' && p.plate && p.plate.text === 'Cellar'), 'an unbuilt room\'s signpost carries the server\'s room name');
+    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'forge' && p.plate && p.plate.text === 'Forge'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
     const none = M.home.homeEnv(M.homeSec.homeOf({ read: () => undefined }));
     ok('F', none.tier === null && Object.keys(none.rooms).length === 0, 'no home section is no rooms and an unknown property rung');
     const caption = (props) => props.filter((p) => p.plate && p.plate.text === M.home.EMPTY_WALL && p.ref && p.ref.room === 'trophy').length;
@@ -553,6 +554,7 @@ function plantIn(dir, rel, edits) {
 
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
+  ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
   ['R', 'the roof lifts for the first unit inside', 'src/world/core/compose.js', [['const heroId = heroBuilding(map.buildings, hero);', 'const heroId = heroBuilding(map.buildings, (state.units || []).find((u) => heroBuilding(map.buildings, u)) || hero);']]],
   ['R', 'a walker drawn where the server put it, hedge or not', 'src/world/town-scene.js', [['const at = standOn(map, [w.x, w.y]);', 'const at = [w.x, w.y];']]],
   ['C', 'the overlap grid blind to trees and props', 'src/world/core/map-compile.js', [["    if (!s || s.layer === 'decal') continue;\n    const air", "    if (!s || s.layer !== 'decal') continue;\n    const air"]]],

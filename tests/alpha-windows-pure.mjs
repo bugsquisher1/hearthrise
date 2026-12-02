@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
+// mutant-anchors: src/styles/hunt.css src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -237,10 +237,51 @@ async function planRules(base) {
     const carried = food(sess({ hunt_settings: bar(12), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
     const none = food(sess({ hunt_settings: bar(0), inventory: {}, bank: {} }));
     if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
-        || !/^Food: 12 Cooked Shrimp, then Salted Shrimp/.test(carried.text || '') || (carried.take || []).length
+        || !/^Food: 12 Cooked Shrimp \(40 in Storage\), then Salted Shrimp/.test(carried.text || '') || JSON.stringify(carried.take) !== '[{"item":"cooked_shrimp","qty":40}]'
         || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length) {
       fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
     }
+  }
+  /* AW-27u A PURSE UNDER THE RESERVE IS SAID AT ENTER (QA pass 8: Enter went ahead with gold below the reserve without a word) */
+  {
+    const bar = { preset: 0, presets: [], slots: [slot('consume', 'salted_shrimp', null)], store: STORE, gold_floor: 300 };
+    const g = (gp) => (beforeLines(sess({ hunt_settings: bar, state: { gold: gp } })).find((l) => l.id === 'gold') || {});
+    const under = g(120), over = g(5000);
+    if (!under.short || !/under your 300 gp reserve/.test(under.text || '') || over.short || /reserve/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
+  }
+  /* AW-27w FIRST-HOUR LABELS (QA pass 8): Tamsin's cards name her icon and key, never "Town →" (the header's Town press is another control);
+     the plan press is a short label, not "Go here at the next Start" */
+  {
+    const { t } = await imp('src/render/player-text.js');
+    const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
+    if (cards.some((c) => /^Town/.test(c) || !/^Tamsin's tally \(Q\) → /.test(c)) || t('hunts.plan_here') !== 'Set as next hunt') fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
+  }
+  /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
+  {
+    const css = readFileSync(join(base, 'src/styles/hunt.css'), 'utf8');
+    const flexMarks = css.split('\n').filter((l) => /\.ht-mark \{[^}]*flex: none/.test(l));
+    if (!flexMarks.length || flexMarks.some((l) => !/margin-left: \.35em/.test(l))) fails.push('AW-27x a flex .ht-mark rule has no gap: ' + JSON.stringify(flexMarks));
+  }
+  /* AW-27v THE SHEET ASK GIVES UP AND OFFERS RETRY (QA pass 8: an ask that never settled left "Loading combat stats…" for good) */
+  {
+    const { askSheet, retrySheet } = await imp('src/shell/windows/character/sheet-ask.js');
+    let fire = null, asks = 0;
+    const timers = { setTimeout: (fn) => { fire = fn; return 1; }, clearTimeout: () => {} };
+    const cs = { record: { version: 3 }, read: (k) => (k === 'character_sheet' ? { fresh: false } : null), edgeIntent: () => { asks++; return new Promise(() => {}); } };
+    const sc = { opening: 'due' };
+    askSheet(cs, sc, 10, timers);
+    const stuck = sc.sheetAsking && !sc.sheetFailed;
+    if (fire) fire();
+    const gave = !sc.sheetAsking && sc.sheetFailed && sc.opening === 'done';
+    retrySheet(sc); askSheet(cs, sc, 10, timers);
+    if (!stuck || !gave || asks !== 2 || sc.sheetFailed) fails.push('AW-27v the sheet ask with no answer reads ' + JSON.stringify({ stuck, gave, asks, sc }));
+  }
+  /* AW-27t THE BAG TIP COMPARES MAX HEALTH (QA pass 8: only the doll passed level and the worn set, so a bag pocket's compare had no Max health or Max mana row) */
+  {
+    const { bagTipOpts } = await imp('src/shell/windows/inventory/actions.js');
+    const eq = { weapon: 'practice_sword' };
+    const o = bagTipOpts({ eq, cs: { read: (k) => (k === 'level' ? { level: 7 } : null) }, qty: new Map(), shop: null, rules: null }, 'practice_sword');
+    if (o.equipment !== eq || !('level' in o)) fails.push('AW-27t the bag tip passes no level or worn set ' + JSON.stringify(o));
   }
   /* before a hero walks away: how long this stamina lasts, game closed or not (panel 2026-11-01: 5 h 46 idle with no word before leaving) */
   const lasts = say(sess({ stamina: { ms: 3 * 3600000 + 17 * 60000, max_ms: 43200000 } }));
@@ -1218,7 +1259,17 @@ async function panelLeftovers(base) {
 
 const MUTANTS = [
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
-  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  /* QA pass 8: the phone's Risk mark sits against the ground's name */
+  ['plans: the hunt bar mark loses its gap', 'src/styles/hunt.css', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }', '  .ht-ground .ht-mark { flex: none; white-space: nowrap; }'],
+  /* QA pass 8: the sheet ask has no time limit */
+  ['plans: a sheet ask that never settles hangs', 'src/shell/windows/character/sheet-ask.js', '  timer = timers.setTimeout(', '  timer = null && timers.setTimeout('],
+  /* QA pass 8: a purse under the reserve enters without a word */
+  ['plans: a purse under the reserve is not said', 'src/shell/hunt-go.js', 'const under = paysStore', 'const under = false && paysStore'],
+  /* QA pass 8: a bag pocket's compare gets no worn set */
+  ['plans: a bag tip drops the worn set', 'src/shell/windows/inventory/actions.js', '    equipment: st.eq,\n', ''],
+  /* QA pass 8: a food the bag carries hides the bigger Storage stack */
+  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', "if (p.own && p.kind !== 'rune') p.own.stored", "if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored"],
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],

@@ -73,5 +73,9 @@ export class PlayersOnline {
     return n;
   }
 
+  /** The number the counter shows: the server's, never under this account's own open heroes (QA pass 8: "0 online" while signed in,
+      the world tick had not stamped them yet). Display only; null with the count. */
+  shown() { return this.count === null ? null : Math.max(this.count, this.slots().length); }
+
   destroy() { this._dead = true; this.count = null; this.by = null; }
 }

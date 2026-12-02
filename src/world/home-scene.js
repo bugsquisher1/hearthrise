@@ -21,6 +21,14 @@ import { HOUSE_TEMPLATES, ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../data/wor
 import { lintMap } from './core/map-compile.js';
 import { onEdge, isCorner } from './core/grid.js';
 import { ROOM_PERKS } from '../data/perks.js';
+import { ROOM_RUNGS } from '../data/homestead-tiers.js';
+
+/* A room the server's section does not name yet reads its shop name ("Forge — Field Forge" -> "Forge"), never its raw id (QA pass 8:
+   the signs read "Garden", "Cellar", "forge", "workshop") */
+const roomWord = (id) => {
+  const r = ROOM_RUNGS[id] && ROOM_RUNGS[id][0];
+  return r ? r.name.split(' — ')[0] : String(id).charAt(0).toUpperCase() + String(id).slice(1);
+};
 
 /** The home map for a property rung (null = not stated yet → the first template). */
 export function homeMapFor(tier) {
@@ -40,7 +48,7 @@ export function homeMapFor(tier) {
 export function homeEnv(home) {
   const rooms = {}, names = {};
   for (const r of (home && Array.isArray(home.rooms) ? home.rooms : [])) { rooms[r.room] = r.level; names[r.room] = r.name; }
-  return { tier: home && Number.isFinite(home.tier) ? home.tier : null, rooms, roomName: (id) => names[id] || id };
+  return { tier: home && Number.isFinite(home.tier) ? home.tier : null, rooms, roomName: (id) => names[id] || roomWord(id) };
 }
 
 /** The caption the Trophy Room's first piece carries while its wall has nothing to hang. */

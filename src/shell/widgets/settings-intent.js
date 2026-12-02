@@ -24,6 +24,7 @@ import { text, attr, prop, cls } from '../../render/paint.js';
 import { answerWithin } from '../bar-draft.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { whole } from '../../render/format.js';
 
 /* The server's refusal reads from the one table (src/data/refusal-words.js via intent-words.js refusalText). */
 
@@ -59,7 +60,7 @@ function goldFloorHtml() {
 /** The bar's Gold reserve row: the label, the field and its unit, and the line that says what it does (the prep window's words). */
 export function goldReserveHtml() {
   return '<label class="hb-pl-row is-gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>'
-    + '<p class="hb-pl-note">' + t('prep.gold_line') + '</p>';
+    + '<p class="hb-pl-note">' + t('prep.gold_line_max', { gold: whole(GOLD_FLOOR.max) }) + '</p>';
 }
 
 

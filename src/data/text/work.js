@@ -116,6 +116,8 @@ export const WORK_TEXT = Object.freeze({
   block_job_on: 'Already at a job',
   block_job_any: 'A hero is at a job · Stop the job first',
   block_member: '{who} is working: {name} · Stop the job first',
+  /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
+  block_leader: 'Party leader {who} is working: {name} · Leave party to go alone',
   block_hunt: 'Leave the hunt first',
   block_fuel: 'Stop fueling the Great Hearth first',
   block_busy: 'Stop the town work first',

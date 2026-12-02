@@ -24,7 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
-import { characterSheetOf, outfitOf } from '../../../session/character-sections.js';
+import { outfitOf } from '../../../session/character-sections.js';
 import { heroSprite } from '../../../session/hero-look.js';
 import { attr, cls, prop } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -32,6 +32,7 @@ import { outfitArt, outfitMasks, drawOutfit, FIGURE } from '../../../render/outf
 import { heroSetsFor, maskSetsFor } from '../../../data/world/atlas-sets.js';
 import { scratchOf } from './state.js';
 import { sheetHtml, patchSheet } from './sheet.js';
+import { askSheet, retrySheet } from './sheet-ask.js';
 import { outfitHtml, patchOutfit, actOutfit, draftOf, dyesOf, colorsShown, facingOf, PREVIEW_SCALE } from './outfit.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { titlesHtml, patchTitles, actTitles } from './titles.js';
@@ -84,17 +85,6 @@ export function renderCharacter(ctx) {
     + '</div>';
 }
 
-/* One ask per opening, then one per record version while the server says the sheet is stale. */
-function askSheet(cs, sc) {
-  const sh = characterSheetOf(cs);
-  const v = cs.record ? cs.record.version : null;
-  if (!sh || sc.sheetAsking || v === null) return;
-  if (sc.opening !== 'due' && (sh.fresh || sc.sheetAsked === v)) return;
-  sc.sheetAsked = v;
-  sc.sheetAsking = true;
-  if (sc.opening === 'due') sc.opening = 'asking';
-  Promise.resolve(cs.edgeIntent('sheet', {})).catch(() => null).then(() => { sc.sheetAsking = false; sc.opening = 'done'; });
-}
 
 /* Draw `sprite` into a canvas once per (sprite, facing, dyes, art landed): the canvas keeps its signature. `doc` is the window's own
    document: a card just built is still in its template's inert one, whose base URL reaches no atlas. */
@@ -128,7 +118,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   askSheet(cs, sc);
   if (sc.tab === 'sheet') {
     const base = (outfitOf(cs) || {}).base || null;
-    patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done');
+    patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done', sc.sheetFailed === true);
   } else if (sc.tab === 'outfit') {
     const d = draftOf(cs, sc);
     /* every outfit in the grid and the big preview wear the colors being tried on: one set, across every outfit; a faction look at the creation
@@ -149,6 +139,7 @@ renderCharacter.events = Object.freeze(['input']);
 renderCharacter.act = function actCharacter(ctx, body, action, ev, t) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
+  if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; sc.fxAsk = null; repaint(); return true; }
   if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, t, repaint)) return true;
   if (sc.tab === 'outfit' && actOutfit(ctx, sc, action, ev, t, repaint)) return true;

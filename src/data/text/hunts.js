@@ -105,8 +105,8 @@ export const HUNTS_TEXT = Object.freeze({
   head_best: 'Best here',
   head_go_as: 'Go as',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
-  plan_here: 'Go here at the next Start',
-  plan_set: 'Next Start goes here · Press to undo',
+  plan_here: 'Set as next hunt',
+  plan_set: 'Next hunt · Undo',
   plan_saved: 'Next Start: {ground}',
   plan_undone: 'Next Start: last hunt',
   setup_saved: 'Setup set to {ground}',

@@ -20,7 +20,7 @@ renderOnline.patch = function patchOnline(el, ctx) {
   const s = ctx.account && ctx.account.social;
   const o = s && s.online;
   const lines = onlineLines(o ? o.by : null);
-  text(el.querySelector('.hs-online-n'), onlineWords(o ? o.count : null));
+  text(el.querySelector('.hs-online-n'), onlineWords(o ? o.shown() : null));
   rows(el.querySelector('.hs-online-by'), lines, {
     key: (l) => l.id,
     build: () => element(ctx.doc, '<span class="hs-online-line"></span>'),

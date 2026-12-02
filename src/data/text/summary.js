@@ -72,6 +72,8 @@ export const SUMMARY_TEXT = Object.freeze({
   buy_dummy_words: 'Train at home, no hourly fee',
   buy_room: 'Next buy: {room} upgrade ({price})',
   buy_room_words: 'Next: {rung}',
+  /* the coach card's step as a press (src/data/hunt-tutorial.js nextActionOf): its action, never what happened (QA pass 9: "Next: Better gear found") */
+  coach_next: 'Next: {action}',
   /* THE WHOLE SHELF (balance program L03): every other gold buy, each a label. {name} the server's name for the deed or the chest */
   buy_named: 'Next buy: {name} ({price})',
   buy_deed_words: 'Opens {rooms}',

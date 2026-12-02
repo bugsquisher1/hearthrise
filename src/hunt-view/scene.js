@@ -42,7 +42,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
-import { huntOf, partyOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, selfMemberOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
@@ -137,7 +137,7 @@ export function readHunt(cs, peers) {
     huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
     huntFromMs: h ? h.huntFromMs : null,
-    self: p ? p.members.find((m) => m.seat === p.selfSeat) || null : null,
+    self: selfMemberOf(p),
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */

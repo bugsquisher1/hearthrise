@@ -22,6 +22,9 @@
 //              analyzer's attacks read the same name (src/shell/widgets/bits.js abilityName)
 //   EN-LOG     every event's combat log line names its source in words (never its id), a status by what it does (a harmful one
 //              affects, a helpful one is gained, a ground patch is left), a Bodyguard's share as the guard's own line; plain text
+//   EN-HEAL    every heal the engine lands names what made it (a move, status, reaction or leech, a monster's spell, a food's item); its
+//              log line names it too ("with Cooked Shrimp"), a party heal names each hero it lands on, its caster too, and a heal of
+//              nothing is no line (QA pass 9: "Tessaly heals for 6.", "Mirelle heals for 0 with Circle of Renewal")
 //   EN-ONCE    the log says a status once until it ends (no refresh is news), and says nothing of a dead unit's statuses
 //   EN-FLOAT   the screen's floats (src/hunt-view/scene.js): a status tick floats nothing of its own (its dmg or heal does), a heal of
 //              nothing floats nothing, a heal is never a damage number, a `dot` flies no bolt, every float is words or a number in a
@@ -43,7 +46,7 @@ async function load(root) {
   return { L: await u('src/hunt-view/combat-log.js'), S: await u('src/hunt-view/scene.js'), B: await u('src/shell/widgets/bits.js'),
     W: await u('src/shell/hunt-report.js'), ST: await u('src/data/statuses.js'), TD: await u('src/data/talents.js'),
     MR: await u('src/data/monster-roles.js'), DE: await u('src/hunt-view/death-explain.js'),
-    LOG: (await u('src/data/text/log.js')).LOG_TEXT,
+    LOG: (await u('src/data/text/log.js')).LOG_TEXT, AB: (await u('src/data/abilities.js')).ABILITIES,
     /* the resolver this lane added: absent on an older tree, which reads red (EN-NAME), not a harness */
     SN: await u('src/render/source-names.js').catch(() => null),
     tokens: readFileSync(join(root, 'src/styles/tokens.css'), 'utf8'),
@@ -194,6 +197,39 @@ const ARMS = {
     }
     return dedupe(out);
   },
+  /* QA pass 9: "Tessaly heals for 6." (a food's tick, its `item` unread) and "Mirelle heals for 0 with Circle of Renewal" (a party heal on
+     its caster at full health: no target, and nothing healed) */
+  'EN-HEAL': (X, P) => {
+    const out = [];
+    const n = namerOf(P), heroes = [...P.heroes.keys()], healer = [...P.heroes].find(([, h]) => h.role === 'healer');
+    const caster = healer ? healer[0] : heroes[0];
+    const made = [
+      { type: 'heal', u: heroes[0], t: heroes[0], amount: 6, item: 'cooked_shrimp' },
+      { type: 'heal', u: caster, t: caster, amount: 12, ability: 'circle_of_renewal' },
+      { type: 'heal', u: caster, t: heroes[0], amount: 9, ability: 'circle_of_renewal' },
+      { type: 'heal', u: caster, t: caster, amount: 0, ability: 'circle_of_renewal' },
+    ].map((e, i) => Object.freeze({ atMs: 1000, key: 'q' + i, ...e }));
+    const played = P.events.filter((e) => e.type === 'heal');
+    /* the engine names what made every heal it lands (so the log can): a move, a status, a reaction or a leech, a monster's spell, a food */
+    for (const ev of played) if (ev.amount > 0 && !ev.ability && !ev.spell && !ev.item) out.push('the engine lands a heal that names nothing: ' + JSON.stringify(ev));
+    let food = 0, party = 0, zero = 0;
+    for (const ev of [...played, ...made]) {
+      const l = X.L.lineOf(ev, n);
+      if (!(ev.amount > 0)) { zero++; if (l) out.push('a heal of nothing is a line: ' + JSON.stringify(l.text)); continue; }
+      if (!l) { out.push('a heal of ' + ev.amount + ' writes no line: ' + JSON.stringify(ev)); continue; }
+      const id = ev.ability || ev.spell || null, name = id ? X.SN.nameOf(id) : ev.item ? X.B.itemName(ev.item) : null;
+      if (!id && ev.item) food++;
+      if (!name || !l.text.includes(name)) out.push('a heal does not name what made it (' + (id || ev.item) + ', ' + name + '): ' + JSON.stringify(l.text));
+      const row = ev.ability && Object.hasOwn(X.AB, ev.ability) ? X.AB[ev.ability] : null;
+      if (row && row.target === 'party') {
+        party++;
+        const want = fill(X.LOG.heal_party, { who: n.name(ev.u), source: X.SN.nameOf(ev.ability), target: n.name(ev.t), n: ev.amount });
+        if (l.text !== want) out.push('a party heal reads ' + JSON.stringify(l.text) + ', not ' + JSON.stringify(want) + ' (each hero it lands on named, its caster too)');
+      }
+    }
+    if (!food || !party || !zero) out.push(food + ' food heals, ' + party + ' party heals and ' + zero + ' heals of nothing read: the arm read nothing');
+    return dedupe(out);
+  },
   'EN-ONCE': (X, P) => {
     const out = [];
     const subs = [];
@@ -300,7 +336,14 @@ async function runAll(X, P, only) {
 const MUTANTS = [
   ['the log writes a status by its id', 'EN-LOG', 'src/hunt-view/combat-log.js', '{ who, status: sourceName(ev.status) }', '{ who, status: ev.status }'],
   ['a helpful status reads as an affliction', 'EN-LOG', 'src/hunt-view/combat-log.js', ": harmful(row) ? '' : '_good';", ": '';"],
-  ['a heal names no source', 'EN-LOG', 'src/hunt-view/combat-log.js', '      const src = id ? sourceName(id) : null;\n', '      const src = null;\n'],
+  ['a heal names no source', 'EN-HEAL', 'src/hunt-view/combat-log.js', "      const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;\n", '      const src = null;\n'],
+  /* QA pass 9: the three heal lines it read */
+  ['a food heal names no source (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js',
+    "      const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;\n      if (!src) return null;\n",
+    "      const src = id ? sourceName(id) : null;\n      if (!src) return line('heal', ev.u === ev.t ? a + ' heals for ' + ev.amount + '.' : a + ' heals ' + b + ' for ' + ev.amount + '.');\n"],
+  ['a heal of nothing is a line (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js', '      if (!(Number.isInteger(ev.amount) && ev.amount > 0)) return null;\n', ''],
+  ['a party heal on its caster names no target (QA pass 9)', 'EN-HEAL', 'src/hunt-view/combat-log.js',
+    "      if (id && Object.hasOwn(ABILITIES, id) && ABILITIES[id].target === 'party') return line(", '      if (false) return line('],
   ['a Bodyguard\'s share reads as the monster\'s blow', 'EN-LOG', 'src/hunt-view/combat-log.js',
     "      if (ev.ability === 'bodyguard') return line('taken', t('log.guard', { target: b, n: ev.amount }));\n", ''],
   ['a status is said at every refresh', 'EN-ONCE', 'src/hunt-view/combat-log.js', '    if (said && said.has(ev.status)) return false;\n', ''],

@@ -65,6 +65,20 @@ function inviteEntry(ctx, x) {
 }
 
 /** The skeleton (built once per opening). */
+/** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground the server names, the bare label with none picked
+    (QA pass 9: "Party leader: a hunt"), "No party" outside one. Pure. */
+export function partyRowWords(party) {
+  if (!party) return t('heroes.no_party');
+  if (!party.hunt) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');
+  return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
+}
+
+/** The Parties line: how many heroes are in a party, then how to invite, as two labels (QA pass 9: they ran together with no break). Pure. */
+export function partiesLine(inParty, total, phone) {
+  const count = inParty ? t('heroes.parties_some', { count: inParty, total }) : t('heroes.parties_none');
+  return count + ' · ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
+}
+
 export function renderCharacters(ctx) {
   return '<div class="hw-command">'
     /* the recruit press (Tyler RD-Q6 a): one hero first, the rest of the company in one press at Level 5 (./recruits-pane.js) */
@@ -119,7 +133,7 @@ function patchRow(li, x, ctx) {
   text(li.querySelector('.hw-char-bag'), x.bagValue === null ? '' : t('heroes.bag_worth', { gold: gold(x.bagValue) }));
   text(li.querySelector('.hw-char-ready'), x.readyLine);
   cls(li.querySelector('.hw-char-ready'), 'is-short', x.loaded && !x.ready && x.doing.kind !== 'hunting');
-  text(li.querySelector('.hw-char-party'), x.party ? t(x.party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(x.party.hunt) }) : t('heroes.no_party'));
+  text(li.querySelector('.hw-char-party'), partyRowWords(x.party));
   cls(li, 'is-shown', x.slot === ctx.character.slot);
   const show = li.querySelector('.hw-char-show');
   show.setAttribute('data-slot', String(x.slot));
@@ -181,8 +195,7 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
     patch: (li, x) => patchRow(li, x, ctx),
   });
   const inParty = peers.filter((cs) => summaryOf(cs).party).length;
-  text(root.querySelector('.hw-parties-line'), (inParty ? t('heroes.parties_some', { count: inParty, total: peers.length }) : t('heroes.parties_none'))
-    + ' ' + (ctx.isPhone && ctx.isPhone() ? t('heroes.parties_how_phone') : t('heroes.parties_how')));
+  text(root.querySelector('.hw-parties-line'), partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone())));
   text(root.querySelector('.hw-parties-msg'), scratchOf(ctx.character).partyMsg);
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);

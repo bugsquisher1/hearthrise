@@ -4,6 +4,7 @@
 //
 //   goldEstimateOf(cs, hunt, risk)   whole gold an hour before supplies, the server's number for this hero's Level at `risk` on `hunt`, or
 //                                    null (no section yet, off the scale, under the ground's floor, or a Risk the server sent none for)
+//   goldEstimateLevelOf(cs)          the hero Level the server made them at, or null
 //
 // A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6). Nothing here computes: the browser picks the plan's Risk and
 // draws the number the server sent.
@@ -19,4 +20,11 @@ export function goldEstimateOf(cs, hunt, risk) {
   const g = grounds && own(grounds, hunt) && isObj(grounds[hunt]) ? grounds[hunt] : null;
   const n = g && own(g, risk) ? g[risk] : null;
   return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+/** The Level the server made the estimates at (the section's `level`), or null. */
+export function goldEstimateLevelOf(cs) {
+  const raw = cs && typeof cs.read === 'function' ? cs.read('gold_estimate') : undefined;
+  const lv = isObj(raw) ? raw.level : null;
+  return Number.isSafeInteger(lv) && lv > 0 ? lv : null;
 }

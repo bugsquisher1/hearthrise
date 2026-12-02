@@ -195,6 +195,9 @@ function candidatesOf(cs, viewed) {
     if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
+  /* "Party ended" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
+     with a seat still hunting holds the line back */
+  else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
   else if (h.ended && h.endReason === 'party_member_died') out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
     text: cameHomeLine(h, who(cs)) });
@@ -227,6 +230,12 @@ function candidatesOf(cs, viewed) {
     }
   }
   return out;
+}
+
+/** Does the server's party section still show a seat hunting? Then no "Party ended" line. Pure. */
+export function partyStillHunts(cs) {
+  const p = partyMembershipOf(cs);
+  return !!p && p.anyHunting;
 }
 
 /** A ticked hero's way home (LEAVE TOGETHER): who ended first and why, by the server's `end_by` and `end_by_why` ("A party
@@ -322,6 +331,9 @@ export function createAlertCenter(account, opts) {
     for (const id of ids) mine.add(id);
     if (c.quiet) return false;
     if (!alertShown(cs, c.kind)) return false;
+    /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
+       standing are not said again */
+    if (alerts.some((a) => a.kind === c.kind && a.text === c.text)) return false;
     const kind = ALERT_INDEX[c.kind];
     alerts.unshift(Object.assign({ key: 'a' + (++n), slot: cs.slot, action: kind.action, button: kind.button, decline: kind.decline || null,
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '' }, c));

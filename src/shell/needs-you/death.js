@@ -20,7 +20,8 @@ export default Object.freeze({
       const h = huntOf(cs);
       if (!h || !h.ended || h.endReason !== 'died' || blessingsMissing(cs) !== true) continue;
       const row = (deathLogOf(cs) || []).find((d) => d.session === h.sessionId) || null;
-      dead.push({ cs, xp: row && Number.isSafeInteger(row.xp) ? row.xp : null });
+      /* the Level XP (the row's xpLost.level, the death card's): the row's `xp` sums the skills in too (QA pass 4) */
+      dead.push({ cs, xp: row && row.xp !== null ? row.xpLost.level || 0 : null });
     }
     if (!dead.length) return null;
     dead.sort((a, b) => (b.xp || 0) - (a.xp || 0));

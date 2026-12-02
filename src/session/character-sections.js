@@ -117,6 +117,9 @@ export function levelOf(cs) {
  *                              with mana FULL (mana lives only inside a hunt instance).
  * A number the server did not send is null, never a default. Pure.
  */
+/* HP never reads over its max (QA pass 4: 303/292 after a death took Level 15 to 14, the max fell before the HP was next written): the
+   server's max is the cap, both numbers the server's. */
+const capped = (hp, max) => (hp !== null && hp !== undefined && max !== null && max !== undefined && hp > max ? max : hp);
 export function heroVitalsOf(cs) {
   const lv = levelOf(cs);
   const out = { hunting: false, level: lv ? lv.level : null, into: lv ? lv.into : null, need: lv ? lv.need : null,
@@ -129,13 +132,14 @@ export function heroVitalsOf(cs) {
     /* Until the first settle builds the instance's world the server sends the hero's max mana (hr_vitals_of) but
        no `mana`: a new instance's hero starts FULL (src/core/hunt-spawn.js), so the pool reads full, never "–"
        for the hunt's first ~10 s (Fingerguns + Pellow 10-25). The next envelope with the world replaces it. */
-    return Object.assign(out, { hunting: true, hp: live ? live.hp : hero.hp, hpMax: live ? live.maxHp : hero.hpMax,
+    const hpMax = live ? live.maxHp : hero.hpMax;
+    return Object.assign(out, { hunting: true, hp: capped(live ? live.hp : hero.hp, hpMax), hpMax,
       mana: hero.mana !== null ? hero.mana : hero.manaMax, manaMax: hero.manaMax });
   }
   const st = read(cs, 'state');
   const v = read(cs, 'vitals');
   const hpMax = isObj(st) && nat(st.max_hp) !== null ? st.max_hp : isObj(v) ? nat(v.max_hp) : null;
-  const hp = isObj(st) ? nat(st.hp) : null;
+  const hp = capped(isObj(st) ? nat(st.hp) : null, hpMax);
   const manaMax = isObj(v) ? nat(v.max_mana) : null;
   return Object.assign(out, { hp, hpMax, mana: manaMax, manaMax });
 }

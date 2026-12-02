@@ -9,10 +9,23 @@ import { rows, text, cls, element } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { presenceOf } from '../social/ground-presence.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { partyMembershipOf } from '../session/party-sections.js';
 
 /** The strip's skeleton, placed in a ground's page header. */
 export function stripHtml() {
   return '<div class="hw-hd-near" hidden><p class="hw-hd-near-head"></p><ul class="hw-hd-near-list"></ul></div>';
+}
+
+/** Is this character's own party (the server's party section) set on `hunt`? The server's list counts only OTHER parties. */
+export function ownPartyAt(cs, hunt) {
+  const m = cs ? partyMembershipOf(cs) : null;
+  return !!m && m.hunt === hunt;
+}
+
+/** The strip's head: the other parties the server counted, and this one's own party when it is set here. Pure but for the words. */
+export function headWords(others, ground, own) {
+  if (own) return t('clan.strip_own', { count: others + 1, ground });
+  return others ? t('clan.strip_count', { count: others, ground }) : t('clan.strip_none', { ground });
 }
 
 /** Patch the strip for `hunt` from the server's last answer, asking again when it is a minute old (repaint() once it lands). */
@@ -23,7 +36,7 @@ export function patchStrip(det, ctx, hunt, repaint) {
   box.hidden = !s;
   if (!s) return;
   const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;
-  text(box.querySelector('.hw-hd-near-head'), s.total ? t('clan.strip_count', { count: s.total, ground }) : t('clan.strip_none', { ground }));
+  text(box.querySelector('.hw-hd-near-head'), headWords(s.total, ground, ownPartyAt(ctx.character, hunt)));
   rows(box.querySelector('.hw-hd-near-list'), s.parties, {
     key: (p) => p.name,
     build: () => element(ctx.doc, '<li class="hw-hd-near-row"></li>'),

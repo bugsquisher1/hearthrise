@@ -82,7 +82,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS } = mods;
+  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -550,6 +550,18 @@ async function runTests(mods) {
     ok(!pinned.push.some((p) => p.i === 1), 'a moved widget must never be pushed: ' + JSON.stringify(pinned));
     const bar = { left: 700, top: 8, width: 300, height: 40 };
     eq(HUD.clearOfEdges(bar, [party, Object.assign({ pinned: true }, an)], 1440, 12), { left: 700, push: [] }, 'the bar must not slide away from a moved widget');
+  });
+  t('H11c squeezed beside a sheet the ground name takes its own line whole, never an ellipsis (QA pass 4: "The S..." at 922x423)', () => {
+    const rule = (HUNT_CSS.match(/\.app \.hs-widget\.is-squeezed \.ht-bar \.ht-name \{([^}]*)\}/) || [])[1] || '';
+    ok(/white-space: normal/.test(rule) && /text-overflow: clip/.test(rule) && /flex: 1 0 100%/.test(rule), 'the squeezed name rule reads ' + JSON.stringify(rule));
+  });
+  t('PS1 the presence strip counts the viewer own party on its ground (QA pass 4: a joiner read "No other party" beside its own)', () => {
+    const P = '00000000-0000-4000-8000-000000000001';
+    const cs = (hunt) => ({ read: (k) => (k === 'party' ? { id: P, hunt, self_seat: 1, leader_seat: 0, members: [{ unit: 'a', seat: 0, name: 'Ann' }, { unit: 'b', seat: 1, name: 'Bo' }] } : undefined) });
+    ok(PS.ownPartyAt(cs('sewer'), 'sewer') === true && PS.ownPartyAt(cs('mill_cellar'), 'sewer') === false && PS.ownPartyAt({ read: () => undefined }, 'sewer') === false, 'own party read');
+    eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
+    eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
+    eq(PS.headWords(0, 'The Sewer', false), 'No other party hunting The Sewer', 'nobody');
   });
   t('H11 a docked window never covers a right-anchored widget: it slides left of the dock, else waits hidden (r11)', () => {
     const over = (a, q) => a.left < q.left + q.width && a.left + a.width > q.left && a.top < q.top + q.height && a.top + a.height > q.top;
@@ -1759,6 +1771,8 @@ async function load(base) {
   return {
     HUD_URL: u(HUD_FILE),
     SHELL_CSS: readFileSync(join(base, 'src/styles/shell.css'), 'utf8'),
+    HUNT_CSS: readFileSync(join(base, 'src/styles/hunt.css'), 'utf8'),
+    PS: await import(u('src/shell/presence-strip.js')),
     WM: await import(u(WM_FILE)),
     HUD: await import(u(HUD_FILE)),
     CS: await import(u('src/session/residue.js')),

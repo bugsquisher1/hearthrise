@@ -2707,6 +2707,9 @@ async function rules(M) {
       /* the rest of the hero still reads: the server's HP is not held back by a missing Level */
       if (v.hp !== 50 || v.hpMax !== 60) return what + ': the hero\'s HP went with the Level: ' + JSON.stringify([v.hp, v.hpMax]);
     }
+    /* QA pass 4: a death took a Level and the max fell under the HP (303/292): HP reads at most the server's max */
+    const over = CS.heroVitalsOf(asCs(Object.assign(lvEnv(1, 5), { state: { gold: 1, gold_v: 1, level_xp: SRV_XP, hp: 303, max_hp: 292 } })));
+    if (over.hp !== 292 || over.hpMax !== 292) return 'HP over its max reads ' + JSON.stringify([over.hp, over.hpMax]);
     return true;
   });
   await t('LVL-3', async () => {

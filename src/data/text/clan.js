@@ -70,6 +70,8 @@ export const CLAN_TEXT = Object.freeze({
   /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
   strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
   strip_none: 'No other party hunting {ground}',
+  /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */
+  strip_own: Object.freeze({ one: 'Your party is at {ground}', other: '{count} parties are at {ground}, yours included' }),
   strip_party: '{name}, party of {size}',
   strip_tag: '[{tag}] {name}, party of {size}',
   /* ── QUIET PRESENCE (MM-20), in the Friends window ── */

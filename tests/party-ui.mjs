@@ -928,8 +928,13 @@ async function pureRules(M, base) {
     await tcs.load();
     tsrv.env[0].hunt.ended = true;
     tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Mira', ended_at: AT, phase: 'ended' });
+    /* QA pass 4: while the server's party section still shows a seat hunting, no "Party ended" line (three stacked while the party still hunted) */
+    tsrv.env[0].party.members = tsrv.env[0].party.members.map((m, i) => Object.assign({}, m, { hunting: i > 0 }));
+    await tcs.load();
+    if (centre.list().some((a) => /^Party ended/.test(a.text))) return 'a "Party ended" line while the party still hunts: ' + JSON.stringify(centre.list().map((a) => a.text));
     tsrv.env[0].party.members = tsrv.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
     await tcs.load();
+    if (centre.list().filter((a) => /^Party ended/.test(a.text)).length !== 1) return 'the "Party ended" line stacked: ' + JSON.stringify(centre.list().map((a) => a.text));
     const line = centre.list().find((a) => a.session === tsrv.env[0].hunt.session_id && a.kind === 'ended');
     if (!line || line.text !== 'Party ended · Mira left the hunt') return 'the way home reads ' + JSON.stringify(centre.list().map((a) => [a.kind, a.text]));
     if (M.SM.endedSessionOf(tcs) === null || M.SM.endedSessionOf(tcs).by !== 'Mira') return 'the summary\'s session names ' + JSON.stringify(M.SM.endedSessionOf(tcs) && M.SM.endedSessionOf(tcs).by);

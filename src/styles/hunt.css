@@ -865,7 +865,9 @@ label.st-line { cursor: pointer; }
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-mark { flex: none; white-space: nowrap; }
   /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): the ground and its depth take a line of their own over the clock and commands. */
   .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
-  .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 0 100%; justify-content: flex-end; }
+  .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 0 100%; justify-content: flex-end; flex-wrap: wrap; }
+  /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */
+  .app .hs-widget.is-squeezed .ht-bar .ht-name { flex: 1 0 100%; text-align: right; white-space: normal; overflow: visible; text-overflow: clip; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).
      It keeps the World's width less the panel's column (200 px, its 4 px inset, 20 px clear); the ground's name

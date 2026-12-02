@@ -64,7 +64,8 @@ const SERVER = Object.freeze({
   gear: { w: 2, a: 9, n: 4 }, dry: { cooked_shrimp: START + 4500000 },
   dealt: { basic: 600, power_strike: 400 }, healed: { cooked_shrimp: 300, mend: 0 },
 });
-const DEATHS = [{ id: 9, session: 's1', xp: 5000, saved: { level: 1250 }, blessings: 1 }];
+/* `xp` is the row's sum over Level and skills; the card says the Level XP alone (QA pass 4: summary 31,181 vs card 29,043) */
+const DEATHS = [{ id: 9, session: 's1', xp: 5400, xpLost: { level: 5000, melee: 400 }, saved: { level: 1250 }, blessings: 1 }];
 /* ON THE DANGER SCALE (1057-danger-falls.sql): the same report on Muster Barrows with its deepest step and two falls back, as hr_hunt_view
    projects them (each fall's seat named), and the session's end stance. Depths are read off the one depth home (src/core/bands.js depthAt,
    the band cut evenly in ABSOLUTE steps since lane/foundations-block), never hand-computed: this guard checks the report says depths, not

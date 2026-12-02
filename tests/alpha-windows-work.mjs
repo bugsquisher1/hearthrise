@@ -736,7 +736,7 @@ const MUTANTS = [
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
   ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }', 'settleSpentBench(p, fuelSpentAtMs(p)); }'],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
-  ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'list.rows.slice();'],
+  ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : leftMs > 0", "  text(dayEl, true ? '' : leftMs > 0"],

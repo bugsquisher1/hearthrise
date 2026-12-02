@@ -57,6 +57,7 @@ export const CONTROLS_TEXT = Object.freeze({
   cancel: 'Cancel',
   close: 'Close',
   back: 'Back',
+  retry: 'Retry',
   take: 'Take',
   abandon: 'Abandon',
   enter: 'Enter',

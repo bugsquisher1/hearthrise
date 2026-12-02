@@ -119,4 +119,9 @@ export const HEROES_TEXT = Object.freeze({
   recruits_go: { one: 'Recruit 1 hero', other: 'Recruit {count} heroes' },
   recruiting: 'Recruiting…',
   recruits_done: 'Joined: {names} · Ready in town',
+
+  /* The Character window's sheet (src/shell/windows/character/sheet.js): its combat numbers wait on the engine's answer, and an
+     ask that never settles says so with Retry (QA pass 8). */
+  sheet_loading: 'Loading combat stats…',
+  sheet_failed: 'Combat stats not loaded',
 });

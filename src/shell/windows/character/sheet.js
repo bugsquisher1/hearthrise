@@ -22,6 +22,7 @@ import { roleIdOf } from '../../../session/party-sections.js';
 import { text, cls, style, attr, prop } from '../../../render/paint.js';
 import { whole, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import { t } from '../../../render/player-text.js';
 import { combatLedger } from '../skills.js';
 import { sheetXpLine } from '../../live-events-view.js';
 
@@ -63,7 +64,7 @@ export function sheetHtml() {
     + '<div class="hw-cs-cols"><div class="hw-cs-col">' + combatLedger() + '</div>'
     + '<div class="hw-cs-col">'
     + '<h3 class="hw-cs-head">Combat</h3><dl class="hw-cs-list hw-cs-combat">' + COMBAT.map((r) => lineHtml(r, 'combat', COMBAT_TIPS)).join('') + '</dl>'
-    + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="hh-tool is-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>Retry</button></p>'
+    + '<p class="hw-cs-note hw-cs-wait"><span class="hw-cs-wait-t"></span> <button type="button" class="hh-tool is-link hw-cs-retry" data-hs-act="cs-sheet-retry" hidden>' + esc(t('controls.retry')) + '</button></p>'
     + '<h3 class="hw-cs-head hw-cs-bhead">Bestiary</h3><div class="hw-cs-best"><span class="hw-skill-bar" role="meter" aria-label="Bestiary completion" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span><small class="hw-cs-btext"></small></div>'
     + '<h3 class="hw-cs-head hw-cs-xhead">Experience bonuses</h3><dl class="hw-cs-list hw-cs-xp">' + XP_SOURCES.map((r) => lineHtml(r, 'xp')).join('')
     + '<div class="hw-cs-line hw-cs-total"><dt>Total</dt><dd></dd></div><div class="hw-cs-line" data-xp="event"><dt></dt><dd></dd></div></dl>'
@@ -125,7 +126,7 @@ export function patchSheet(body, ctx, drawPortrait, asked, failed) {
   line(root, '[data-combat="steady"]', c && c.steadyPct ? c.steadyPct + '%' : null);
   const wait = root.querySelector('.hw-cs-wait');
   /* an ask that never settled says so, with Retry (QA pass 8: it sat on Loading for good) */
-  text(wait.querySelector('.hw-cs-wait-t'), !sh ? '' : c ? '' : failed ? 'Combat stats not loaded' : 'Loading combat stats…');
+  text(wait.querySelector('.hw-cs-wait-t'), !sh ? '' : c ? '' : failed ? t('heroes.sheet_failed') : t('heroes.sheet_loading'));
   prop(wait.querySelector('.hw-cs-retry'), 'hidden', !(sh && !c && failed));
   cls(wait, 'is-on', !!sh && !c);
   /* The bestiary: distinct monsters slain over the server's roster. */

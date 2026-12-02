@@ -297,7 +297,7 @@ const MUTANTS = [
   /* THE LEDGER (19-power-ledger L7) */
   ['the healing shares are of the shown sources only', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.map(([src, n]) => [src, permille(n, healAll)])', '.map(([src, n], _i, a) => [src, permille(n, a.reduce((x, y) => x + y[1], 0))])'],
   ['the seats are not named by the server', 'HR-LEDGER', 'src/session/report-sections.js', 'took: tookOf(raw.took, raw.seats)', 'took: tookOf(raw.took, null)'],
-  ['a depth held a moment is said', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.filter(([, x]) => x[1] >= HUNT_REPORT.supMinMs)', '.filter(() => true)'],
+  ['a depth held a moment is said', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))', 'x[1] > 0)'],
   ['the supplies are an hour of the whole hunt', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.round((g * 3600000) / ms)', 'Math.round(g)'],
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],
   ['the return card shows no ledger', 'HR-LEDGER', 'src/shell/windows/away.js', 'const ledger = depthWords ? ledgerLines(depth) : [];', 'const ledger = [];'],

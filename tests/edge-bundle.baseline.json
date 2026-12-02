@@ -838,6 +838,11 @@
         "bytes": 3795247,
         "on": "2026-12-02",
         "why": "set merge: qa7-work jobCapped vendor cap on top of qa7-ui/notices; +129 B combined"
+      },
+      {
+        "bytes": 3796217,
+        "on": "2026-12-02",
+        "why": "QA8 merge: trades.js kit-size rule (a set lands an hour of uses, charge sets) and heal-rules naming the cast spell; +970 B"
       }
     ]
   }

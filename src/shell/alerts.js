@@ -55,14 +55,14 @@ import { ALERT_INDEX } from '../data/alerts.js';
 import { t } from '../render/player-text.js';
 import { ALERTS_SEEN_MAX } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
-import { carriedOf, nameOf, huntLootOf } from '../session/item-sections.js';
+import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { cameHomeWords, noticeWords, staminaLowWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
-import { CONSUMABLES } from '../data/consumables.js';
+import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
@@ -128,27 +128,6 @@ export function setAlertShown(cs, kind, on) {
   return cs.setResidue('alerts', { off: Array.from(off), seen: Array.isArray(r.seen) ? r.seen : [] });
 }
 
-/* Which kind a consume slot's ONE item is ('food' | 'drink'; null = neither). */
-const kindOf = (id) => (CONSUMABLES[id] ? CONSUMABLES[id].kind : null);
-
-/* The low-supply items of a hunting character: bar supplies at zero (no shop sells supplies; Tyler 2026-10-20). */
-function lowItems(cs, hero) {
-  /* What the hero carries now: a hunt's supplies are in its hunt bag, not the bag (carriedOf). */
-  const bag = carriedOf(cs);
-  if (!bag) return [];
-  const s = settingsOf(cs);
-  /* The store pays per use unless the hero opted into "own stock, end the hunt": running out is no event. */
-  const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';
-  /* A drink restores mana: a hero the server gives no mana pool never needs one. */
-  const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;
-  const have = new Map(bag.map((r) => [r.id, r.qty]));
-  const stock = (id) => have.get(id) || 0;
-  const out = new Map();
-  if (s && !storePays) for (const sl of s.slots) {
-    if (!sl.empty && sl.action.type === 'consume' && uses(sl.item) && !(stock(sl.item) > 0) && !out.has(sl.item)) out.set(sl.item, { item: sl.item });
-  }
-  return Array.from(out.values());
-}
 const supplyWords = (id) => itemName(id);
 
 /**

@@ -138,7 +138,7 @@ const cases = {
   /* UNDER THE ENTRY (lane/far-above-danger): each Level a hero stands under its ground's entryLevel is POWER.underEntrySteps steps against it,
      on its blow and on the blow it takes; at the entry and over it nothing moves */
   under(M) {
-    const A = M.amount, inst = instOn('steady', M), { POWER, DANGER_GROUNDS } = M.dangerData;
+    const A = M.amount, inst = instOn('bold', M), steady = instOn('steady', M), { POWER, DANGER_GROUNDS } = M.dangerData;
     const E = DANGER_GROUNDS[G].entryLevel, K = POWER.underEntrySteps;
     if (!(Number.isInteger(E) && K > 0)) return 'CONTROL: no entry Level or no lever';
     const R = A.refRatingPm({ id: G });
@@ -151,7 +151,13 @@ const cases = {
     const L = E - 8, base = Math.round((A.offensePm(at(L)) - R) / 1000);
     if (steps(at(L), rat) !== base - 8 * K) return 'a hero 8 Levels under the entry deals ' + steps(at(L), rat) + ' steps, want ' + (base - 8 * K);
     const take = Math.round((R - A.defensePm(at(L))) / 1000);
-    if (steps(rat, at(L)) !== take + 8 * K) return 'a hero 8 Levels under the entry takes ' + steps(rat, at(L)) + ' steps, want ' + (take + 8 * K);
+    const ts = {}, td = {};
+    A.blowAmount(steady, { source: rat, target: at(L), mean: 1000, el: 1000, rng: LOW, trace: ts });
+    A.blowAmount(steady, { source: at(L), target: rat, mean: 1000, el: 1000, rng: LOW, trace: td });
+    if (ts.steps !== take || td.steps !== base) return 'on Steady a hero under the entry reads ' + td.steps + ' / ' + ts.steps + ' steps, want its gaps ' + base + ' / ' + take + ' (Bold only)';
+    const tb = {};
+    A.blowAmount(inst, { source: rat, target: at(L), mean: 1000, el: 1000, rng: LOW, trace: tb });
+    if (tb.steps !== take + 8 * K) return 'on Bold a hero 8 Levels under the entry takes ' + tb.steps + ' steps, want ' + (take + 8 * K);
     return null;
   },
   exact(M) {
@@ -383,8 +389,9 @@ const pathCases = {
 };
 const mutants = [
   { name: 'no step under the entry', case: 'under', edits: [[A, 'return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);', 'return 0;']] },
-  { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '(offensePm(source) - R) / 1000 - underEntrySteps(inst.ground, source);', '(offensePm(source) - R) / 1000;']] },
-  { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '(R - defensePm(target, c.ward)) / 1000 + underEntrySteps(inst.ground, target);', '(R - defensePm(target, c.ward)) / 1000;']] },
+  { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '/ 1000 - underEntrySteps(inst, source);', '/ 1000;']] },
+  { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntrySteps(inst, target);', '/ 1000;']] },
+  { name: 'the entry steps on every stance', case: 'under', edits: [[A, "inst && inst.world && inst.world.risk === 'bold' ? groundRow", 'inst ? groundRow']] },
   { name: 'the entry steps read over the entry too', case: 'under', edits: [[A, 'Math.max(0, g.entryLevel - lvOf(u))', '(g.entryLevel - lvOf(u))']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },
   { name: 'an imbuement reads no monster role', case: 'imbue', edits: [[A, '{ role: other ? roleIdOf(inst, other) : null,', '{ role: null,']] },

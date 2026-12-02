@@ -21,8 +21,11 @@ import { ITEMS } from '../data/items.js';
 import { whole } from '../render/format.js';
 import { kindOf } from './bag-model.js';
 import { itemName } from './widgets/bits.js';
-import { int, count, whenMs, isObj, goldWords } from './market-news.js';
+import { int, count, whenMs, isObj } from './market-news.js';
 import { t } from '../render/player-text.js';
+
+/** n gold, as the design words it. */
+export const goldWords = (n) => whole(n) + ' gold';
 
 export const MARKET_TABS = Object.freeze([['browse', 'Browse'], ['sell', 'Sell'], ['offers', t('shop.offer_tab')], ['mine', 'My listings'], ['history', 'History']]);
 export const MARKET_SORTS = Object.freeze([['price', 'Lowest price'], ['most', 'Most for sale'], ['recent', 'Recently sold'], ['name', 'Name']]);

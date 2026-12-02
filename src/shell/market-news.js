@@ -8,14 +8,12 @@
 // ════════════════════════════════════════════════════════════════════════
 import { whole } from '../render/format.js';
 import { itemNameFor } from './widgets/bits.js';
+import { t } from '../render/player-text.js';
 
 export const int = (v) => (Number.isSafeInteger(v) ? v : null);
 export const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
 export const whenMs = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 export const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-
-/** n gold, as the design words it. */
-export const goldWords = (n) => whole(n) + ' gold';
 
 /** One row of the account's 30-day market history (hr_market_mine). */
 export function historyRowOf(raw) {
@@ -57,16 +55,14 @@ export function noticeLines(rows, away) {
   const sold = rows.filter((r) => r.what === 'sold');
   if (sold.length === 1 && !away) {
     const s = sold[0];
-    out.push({ key: 'sold', at: s.at, item: s.item, text: 'The Weighhouse sold ' + whole(s.qty) + ' ' + itemNameFor(s.item, s.qty) + ' for ' + goldWords((s.each || 0) * s.qty) + '. Received: ' + goldWords(s.gold) });
+    out.push({ key: 'sold', at: s.at, item: s.item, text: t('shop.news_sold', { qty: whole(s.qty), item: itemNameFor(s.item, s.qty), price: whole((s.each || 0) * s.qty), got: whole(s.gold) }) });
   } else if (sold.length) {
     const gross = sold.reduce((n, s) => n + (s.each || 0) * s.qty, 0);
-    const head = away ? 'While away, the Weighhouse sold ' : 'The Weighhouse sold ';
-    const lots = sold.length === 1 ? '1 lot' : whole(sold.length) + ' lots';
     const got = sold.reduce((n, s) => n + s.gold, 0);
-    out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: head + lots + ' for ' + goldWords(gross) + '. Received: ' + goldWords(got) });
+    out.push({ key: 'sold', at: sold[sold.length - 1].at, item: null, text: t(away ? 'shop.news_sold_away' : 'shop.news_sold_lots', { count: sold.length, price: whole(gross), got: whole(got) }) });
   }
   for (const r of rows.filter((x) => x.what === 'returned')) {
-    out.push({ key: 'back', at: r.at, item: r.item, text: whole(r.qty) + ' ' + itemNameFor(r.item, r.qty) + ' unsold, back in storage' });
+    out.push({ key: 'back', at: r.at, item: r.item, text: t('shop.news_back', { qty: whole(r.qty), item: itemNameFor(r.item, r.qty) }) });
   }
   return out;
 }

@@ -7684,6 +7684,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tests/window-doors.mjs
+      - name: The Market, the Tower, a climb's end card and the Clan load on their first open, on the tab their press asked for, and a lost file is asked for again
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-doors.mjs
+          node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
       # tools/mutant-gate.mjs
       - name: Nightly gate - a release builds only on swept code
         if: ${{ !cancelled() }}

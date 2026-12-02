@@ -148,6 +148,7 @@ export const PREP_TEXT = Object.freeze({
      Before you go says where it is (src/shell/hunt-go.js supplyWords) and offers to move it into this hero's bag (one Storage move, the
      Storage window's own word: bag.store_taking / store_took say the press) */
   in_storage: '{n} {item} in Storage',
+  plus_storage: '{n} in Storage',
   withdraw_storage: 'Withdraw {n} {item}',
 
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:

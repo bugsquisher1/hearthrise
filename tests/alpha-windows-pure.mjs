@@ -237,7 +237,7 @@ async function planRules(base) {
     const carried = food(sess({ hunt_settings: bar(12), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
     const none = food(sess({ hunt_settings: bar(0), inventory: {}, bank: {} }));
     if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
-        || !/^Food: 12 Cooked Shrimp, then Salted Shrimp/.test(carried.text || '') || (carried.take || []).length
+        || !/^Food: 12 Cooked Shrimp \(40 in Storage\), then Salted Shrimp/.test(carried.text || '') || JSON.stringify(carried.take) !== '[{"item":"cooked_shrimp","qty":40}]'
         || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length) {
       fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
     }
@@ -1218,7 +1218,9 @@ async function panelLeftovers(base) {
 
 const MUTANTS = [
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
-  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  /* QA pass 8: a food the bag carries hides the bigger Storage stack */
+  ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', "if (p.own && p.kind !== 'rune') p.own.stored", "if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored"],
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],

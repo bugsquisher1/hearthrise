@@ -149,7 +149,8 @@ function partWords(p) {
   /* a rune a new hero never had is not "left": "no Fire runes of yours". With the store behind it the empty stock says
      nothing ("no Fire runes of yours, then Plain Fire Rune..." read like a robot, first-hour play 2026-10-31). */
   /* none carried but some in the account's Storage (a job's goods land there: QA pass 7): said where it is, and Before you go offers Take */
-  const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
+  /* carried AND more in Storage (QA pass 8: 114 in the bag, 1,022 in Storage read as 114 then the store): both stacks named */
+  const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name + (p.own.stored > 0 ? ' (' + t('prep.plus_storage', { n: whole(p.own.stored) }) + ')' : '') : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
     : p.kind === 'rune' && p.store ? null : 'no ' + name + (p.kind === 'rune' ? ' carried' : ' left')) : null;
   const store = p.store ? p.store.name + ' (' + whole(p.store.price) + ' gp' + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
   return [own, store].filter(Boolean).join(', then ');
@@ -278,7 +279,7 @@ export function supplyWords(s, cs, carried) {
     /* Two slots spending the same stock (two spells of one family) say it once. */
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
-    if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored = stored.get(p.own.id) || 0;
+    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);
     kinds.get(p.kind).push(p);

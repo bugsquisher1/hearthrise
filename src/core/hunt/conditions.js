@@ -73,8 +73,7 @@ import { sideOf, isHero, isMonster } from './sides.js';
 import { rowFor } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
-   ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; and under '#' + a rule id the last
-   `rule_passed` of that rule (the same 'ruleId:why'), so a passed-over rule's reason is reported once.
+   ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
    Both are keyed by STABLE rule id, never by position. */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['ruleHold', 'json'], ['ruleWait', 'json']]),
@@ -742,11 +741,8 @@ function noteWait(u, lane, wait, sc) {
   sc.emit(makeEvent('rule_wait', sc.atMs, { u: u.id, t: Number.isInteger(wait.t) ? wait.t : u.id, rule: wait.rule, rule_label: wait.label, why: wait.why }));
 }
 
-/* WHY A PASSED-OVER RULE WAITS (QA pass 6: "Flame Volley never used (condition never met)" when its store runes sat under the gold reserve).
-   rule_wait names only the lane's top waiter, so a slot that waited behind it, or ahead of the slot that fired, never said why, and the hunt
-   report read its silence as a condition never true. Each such slot is reported as `rule_passed` once per change of ITS reason (`ruleWait`
-   under '#' + its rule id, persisted, so a settle cut never repeats one; a cast does not reset it, so a rule waiting on its cooldown after
-   every cast says so once). The hunt report counts it with the waits; the death explanation and the sustain counters read rule_wait alone. */
+/* A PASSED-OVER RULE (QA pass 6): a slot that waited behind the lane's reported wait, or ahead of the slot that fired, says why as
+   `rule_passed`, once per change of its own reason (kept under '#' + its rule id; a cast never resets it). The hunt report counts it. */
 function notePassed(u, wait, sc) {
   const slot = '#' + wait.rule, key = wait.rule + ':' + wait.why;
   const cur = u.ruleWait && typeof u.ruleWait === 'object' ? u.ruleWait : {};

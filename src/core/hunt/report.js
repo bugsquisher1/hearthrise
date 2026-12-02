@@ -21,9 +21,8 @@
 //   fired  each bar rule's uses: { rule id: n } off `cast`, `shot`, `eat` and
 //          `drink` events the bar picked (they name their `rule`).
 //   waits  why a rule whose conditions held could not act: { rule id:
-//          { why: n } } off `rule_wait` and `rule_passed` (conditions.js
-//          noteWait, notePassed: once per change, persisted on the unit, so
-//          a cut never repeats one).
+//          { why: n } } off `rule_wait` and `rule_passed` (conditions.js: once per
+//          change, persisted on the unit, so a cut never repeats one).
 //   deep   ON THE DANGER SCALE (danger.js pullEnds' `danger` events; R2,
 //          lane/r2-danger-falls): the deepest step the company stood at, a
 //          pull made or a step reached. Absent off the scale.
@@ -102,7 +101,6 @@ export function reportEvent(ev, ids, kinds, reportOf, scale = null) {
     case 'cast': case 'shot': case 'eat': case 'drink':
       if (ids.has(ev.u) && typeof ev.rule === 'string' && ev.rule) bump(reportOf(ev.u, ev).fired, ev.rule, 1);
       return;
-    /* a passed-over rule's reason (conditions.js notePassed) is its wait too: a slot that never fired names why */
     case 'rule_wait': case 'rule_passed': {
       if (!ids.has(ev.u) || typeof ev.rule !== 'string' || !ev.rule || typeof ev.why !== 'string' || !ev.why) return;
       const w = reportOf(ev.u, ev).waits;

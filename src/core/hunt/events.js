@@ -81,8 +81,7 @@ export const EVENT_TYPES = Object.freeze({
   /* a rule whose conditions held but whose action could not happen (why: mana, cooldown, no_stock, no_target,
      out_of_range, gold_short, or level: a carried rune casts a version the hero's skill has not unlocked yet) */
   rule_wait: Object.freeze(['u', 't', 'rule', 'why']),
-  /* a rule that waited (the same reasons) while another slot of its lane was the one reported or the one that fired: once per change of
-     its own reason (conditions.js notePassed). The hunt report counts it; the death explanation reads rule_wait alone. */
+  /* the same, for a rule passed over for another slot of its lane (conditions.js notePassed) */
   rule_passed: Object.freeze(['u', 'rule', 'why']),
 });
 

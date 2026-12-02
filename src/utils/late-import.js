@@ -36,7 +36,7 @@ export async function lateImport(url) {
   let tries = was.tries;
   try {
     if (doc && /^https?:/.test(url)) {   // a test in Node imports from its own disk
-      for (const l of /** @type {NodeListOf<HTMLLinkElement>} */ (doc.querySelectorAll('link[rel="modulepreload"]'))) have.add(l.href);
+      for (const l of /** @type {NodeListOf<HTMLLinkElement>} */ (/** @type {unknown} */ (doc.querySelectorAll('link[rel="modulepreload"]')))) have.add(l.href);
       await bring(url, seen);
     }
     tries++;

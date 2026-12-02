@@ -254,6 +254,8 @@ function ownUnitOf(h, known) {
 
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
+/* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
+const DEDUPE = new Set(['ended', 'death', 'party']);
 
 /** The rare-drop alert for one arriving timeline event, or null. */
 function rareOf(cs, ev, known) {
@@ -333,7 +335,7 @@ export function createAlertCenter(account, opts) {
     if (!alertShown(cs, c.kind)) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
        standing are not said again */
-    if (alerts.some((a) => a.kind === c.kind && a.text === c.text)) return false;
+    if (DEDUPE.has(c.kind) && alerts.some((a) => a.kind === c.kind && a.text === c.text)) return false;
     const kind = ALERT_INDEX[c.kind];
     alerts.unshift(Object.assign({ key: 'a' + (++n), slot: cs.slot, action: kind.action, button: kind.button, decline: kind.decline || null,
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '' }, c));

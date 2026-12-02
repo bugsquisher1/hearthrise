@@ -1192,7 +1192,10 @@ const MUTANTS = [
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
-    "    const kept = h.short.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+  /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
+  { name: 'a crafted short line promises a store refill', arm: 'words', want: /^CO-WORDS a crafted short line promises/, src: ['src/shell/carry-on.js',
+    "const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);", 'const crafted = [], sold = h.short;'] },
   /* THE COMPANY (1051-company-start.sql) */
   { name: 'the card presses for the hero on screen only', arm: 'four', want: /^CO-FOUR/, src: ['src/shell/carry-on.js',
     /* the press's scope is the plan's (null, the whole account, unless a hero works a job: src/shell/carry-on.js scopeFor) */

@@ -6,7 +6,7 @@
 //   node tests/catacombs-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`CT-2 …`)
 //   node tests/catacombs-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
-// mutant-anchors: src/shell/windows/tower.js src/shell/windows/tower-catacombs.js src/shell/windows/tower-chest.js src/shell/tower-words.js src/shell/death-popup.js src/hunt-view/summary-recorder.js src/hunt-view/summary-model.js src/session/catacomb-sections.js src/shell/windows/hunt-summary.js src/world/hunt-maps.js src/shell/widgets/tower-bar.js src/data/text/catacomb.js
+// mutant-anchors: src/shell/windows/tower.js src/shell/windows/tower-catacombs.js src/shell/windows/tower-chest.js src/shell/tower-words.js src/session/character-sections.js src/hunt-view/summary-recorder.js src/hunt-view/summary-model.js src/session/catacomb-sections.js src/shell/windows/hunt-summary.js src/world/hunt-maps.js src/shell/widgets/tower-bar.js src/data/text/catacomb.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is tests/fixtures/alpha-envelope.json ("Tyler",
 // slot 0), with a `tower` section (tests/tower-window.mjs's shape) and a `catacomb` section in the shape of 2027-05-08-catacombs.sql
@@ -560,7 +560,7 @@ const MUTANTS = [
   ['CT-4 a key with no armor yet says nothing on its slot', 'src/shell/windows/tower-chest.js', "  const soon = k.gear === 'armor' && !k.ready;", '      const soon = false;'],
   ['CT-4 the armor piece is not drawn', 'src/shell/windows/tower-chest.js', '    + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join(\'\')', "    + ''"],
   ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"],
-  ['CT-5 the death popup opens in the Catacombs', 'src/shell/death-popup.js', '  if (runRulesOf(h.huntId)) return null;', "  if (h.huntId === 'the_burning_tower') return null;"],
+  ['CT-5 the death popup opens in the Catacombs', 'src/session/character-sections.js', "if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;", "if (r.hunt === 'the_burning_tower') continue;"],
   ['CT-5 a Catacombs fall said as the Tower\'s', 'src/hunt-view/summary-recorder.js', "run.family === 'catacomb' ? t('catacomb.fell', { name }) : t('tower.fell', { name })", "t('tower.fell', { name })"],
   ['CT-5 a descent\'s card says spat out', 'src/hunt-view/summary-model.js', "sessionModeOfHunt(hunt).id === 'catacomb' ? t('catacomb.end_carried') : t('summary.end_spat')", "t('summary.end_spat')"],
   ['CT-2 the band says The Burning Tower on the Catacombs tab', 'src/shell/windows/tower.js', "return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;", 'return null;'],

@@ -39,6 +39,7 @@
 import { TRADE_LEVERS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, faceOf, streamFaceOf } from '../data/trades.js';
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
+import { CONSUMABLES } from '../data/consumables.js';
 import { GEAR_STEPS, DANGER } from '../data/danger.js';
 import { wage, powSquare } from '../data/wage.js';
 import { createRng } from './rng.js';
@@ -154,8 +155,22 @@ export function huntedUnits(stream, pm, cat = null) {
   return Math.max(1, Math.round((pm * count) / ref.pm));
 }
 
-/** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue }. A recipe whose
-    face or any input has no named good is left out (it ships with its face). */
+/**
+ * A SET'S GOODS (QA pass 7 item 5; the game designer's ruling, CONFLICTS 2026-12-02 lane/reserve-rulings): how many of its face one made
+ * set lands. A kit kind is valued as one hunted hour of its line for one hero, while the bar eats its face one use at a time, so a
+ * MEAL-LINE set (a meal or a drink) lands the uses that hour eats: round(refRestore x the kind's split / the face's own restore), never
+ * under one (Cook Shrimp: round(28,000 x 0.5 / 96) = 146 Cooked Shrimp). So one set's fee a use stays under the store's use price at
+ * every band (tests/trade-jobs.mjs TJ-KIT). Every other kind lands one good a set. `kindId` a KINDS id, `face` the recipe's good.
+ */
+export function setGoods(kindId, face) {
+  const k = KINDS[kindId];
+  const c = CONSUMABLES[face];
+  if (!k || k.line !== 'meal' || !c || !(c.amount > 0)) return 1;
+  return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount));
+}
+
+/** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue, out }, `out` the
+    goods one made set lands (setGoods). A recipe whose face or any input has no named good is left out (it ships with its face). */
 export function jobRecipes(cat = null) {
   const c = cat || tradeCatalogue();
   const out = [];
@@ -163,7 +178,7 @@ export function jobRecipes(cat = null) {
     const k = c.kinds[kind];
     if (!face || Object.keys(inputs).some((i) => !i || i === 'null' || !(inputs[i] > 0))) return;
     out.push(Object.freeze({ id, kind, trade: k.trade, stage: k.stage, band, name, rung, R: rungLevel(rung), face,
-      inputs: Object.freeze(inputs), imbue: imbue || null }));
+      inputs: Object.freeze(inputs), imbue: imbue || null, out: setGoods(kind, face) }));
   };
   for (const n of c.named) {
     const inputs = {};
@@ -303,13 +318,15 @@ export const storeBid = (kind, band, q = 0) => Math.floor((TRADE_PM.floorShare *
    by it (the price the edge pays and hr_hunt_vendor_value generates); tests/vendor-shop-arbitrage.mjs holds it. */
 /** The floor's pay for the work a job adds to one good: floorShare x V of the kind's own work at the band's step (storeBid's own slice). */
 export const workBid = (kind, band) => Math.floor((TRADE_PM.floorShare * valueAt(kind.ownUh, bandStep(band))) / 1000);
-/** Every job good's sale bound, from the job recipes: `{ face: [{ recipe, inputs: [[item, n], ...], workBid }] }`, null-prototype and
-    frozen. A face more than one recipe makes keeps every row, and the sale takes the lowest. */
+/** Every job good's sale bound, from the job recipes: `{ face: [{ recipe, inputs: [[item, n], ...], workBid, out }] }`, null-prototype and
+    frozen. `out` is the goods one set lands (setGoods): a set's inputs and work are shared by its `out` goods, so ONE good sells for at
+    most floor((workBid + the inputs' sale) / out) (the edge's jobCapped). A face more than one recipe makes keeps every row, and the
+    sale takes the lowest. */
 export function jobSaleBounds(cat = null) {
   const c = cat || tradeCatalogue();
   const out = Object.create(null);
   for (const r of jobRecipes(c)) {
-    const row = Object.freeze({ recipe: r.id, inputs: Object.freeze(Object.entries(r.inputs).map((e) => Object.freeze(e))), workBid: workBid(c.kinds[r.kind], r.band) });
+    const row = Object.freeze({ recipe: r.id, inputs: Object.freeze(Object.entries(r.inputs).map((e) => Object.freeze(e))), workBid: workBid(c.kinds[r.kind], r.band), out: r.out });
     (out[r.face] || (out[r.face] = [])).push(row);
   }
   for (const f of Object.keys(out)) Object.freeze(out[f]);

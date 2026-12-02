@@ -318,7 +318,10 @@ function jobCapped(items, id, sale, path) {
   for (const r of rows) {
     let bound = r.workBid;
     for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : jobCapped(items, input, bookSaleOf(items, input), below));
-    cap = Math.min(cap, bound);
+    /* ONE SET LANDS `out` GOODS (a meal-line set is an hour of uses, src/core/trades.js setGoods): they share its inputs and work, so one
+       good sells for at most its share, in whole gold (QA pass 7 item 5: 146 Cooked Shrimp a set at 2 gp each would have paid 292 gp for
+       a 113 gp fee and one shrimp) */
+    cap = Math.min(cap, Math.floor(bound / Math.max(1, r.out || 1)));
   }
   return cap;
 }

@@ -244,6 +244,16 @@ insert into public.hr_flags (key, enabled, note) values
   ('trade_jobs', false, '1073-k1-job-slice.sql: the kit trades'' jobs (hr_trade_job_start / _end, the sweep, the trade_jobs section). Lit with the Work window''s Jobs list and the designer''s read of the sample.')
   on conflict (key) do nothing;
 
+-- A RETRY AFTER 1109-job-quote-time-left.sql AND 1110-meal-set-makes-a-kit.sql KEEPS THEIR BODIES (lane/qa7-work): 1109 restates
+-- hr_trade_quotes_of (a row's count is what the time left fits), 1110 hr_trade_job_close (a meal-line set lands an hour of uses).
+-- Remembered here, before §3 restates them, and put back by this file's last block (§10), as 1090's body is.
+do $keep$
+begin
+  perform set_config('hr.keep_1073_quotes', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close')
+      and (position('JOB-QUOTE-TIME (1109' in p.prosrc) > 0 or position('MEAL-SET-KIT (1110' in p.prosrc) > 0)), ''), false);
+end $keep$;
+
 -- ── §3 INTERNAL ──────────────────────────────────────────────────────────────
 create or replace function public.hr_trade_work_stop(p_user uuid, p_slot int, p_from timestamptz)
 returns timestamptz language plpgsql stable set search_path = public, pg_catalog as $fn$
@@ -1016,7 +1026,7 @@ declare
   v_u constant uuid := '000000c0-0000-4000-a000-000000c11073';
   v jsonb; q jsonb; v_job public.trade_jobs%rowtype; v_roll jsonb; v_g bigint; v_n bigint; v_cap bigint; v_ms bigint; v_t timestamptz;
   v_fine bigint; v_master bigint; v_plain bigint; v_stock bigint; v_now bigint; v_left bigint; v_blk bigint; v_room bigint; v_y timestamptz;
-  v_base bigint; v_lit boolean;
+  v_base bigint; v_lit boolean; v_out bigint;
 begin
   -- (a) the surface, before any probe
   if exists (select 1 from pg_class t where t.oid in ('public.trade_jobs'::regclass, 'public.company_trade_xp'::regclass, 'public.company_stock'::regclass)
@@ -1171,7 +1181,9 @@ begin
     v_plain := coalesce((select qty from public.account_bank where user_id = v_u and item_id = 'cooked_shrimp'), 0);
     v_fine := coalesce((select qty from public.company_stock where user_id = v_u and item_id = 'cooked_shrimp' and quality = 1), 0);
     v_master := coalesce((select qty from public.company_stock where user_id = v_u and item_id = 'cooked_shrimp' and quality = 2), 0);
-    if v_plain <> (v_roll->>'plain')::bigint or v_fine <> (v_roll->>'fine')::bigint or v_master <> (v_roll->>'master')::bigint
+    -- a made set lands its recipe's goods (1110-meal-set-makes-a-kit.sql: a Cook Shrimp set is 146 of them; this file's own settle, 1)
+    v_out := coalesce((select (result->>'out')::bigint from public.trade_jobs where id = v_job.id), 1);
+    if v_plain <> (v_roll->>'plain')::bigint * v_out or v_fine <> (v_roll->>'fine')::bigint * v_out or v_master <> (v_roll->>'master')::bigint * v_out
        or (v_roll->>'attempts')::bigint <> v_cap
        or (select xp from public.company_trade_xp where user_id = v_u and trade_id = 'cooking') <> (v_roll->>'xp')::bigint
        or (select end_reason from public.trade_jobs where id = v_job.id) <> 'done'
@@ -1358,7 +1370,7 @@ begin
   raise notice 'k1-job-slice: a job starts on the server''s quote, refuses in order, settles from its seed on the sweep and on a collect, stops with its sets back; the quotes are the read''s; all green';
 end $$;
 
--- ── §10 THE RETRY'S LAST BLOCK: a body 1090-party-hunting-blocks.sql restated goes back, byte for byte ─────────────────────────────
+-- ── §10 THE RETRY'S LAST BLOCK: a body 1090, 1109 or 1110 restated goes back, byte for byte ─────────────────────────────────────
 do $keep$
 begin
   if coalesce(current_setting('hr.keep_1073', true), '') <> '' then
@@ -1366,4 +1378,9 @@ begin
     raise notice 'a retry after 1090-party-hunting-blocks.sql: its hr_time_auto_buy is kept';
   end if;
   perform set_config('hr.keep_1073', '', false);
+  if coalesce(current_setting('hr.keep_1073_quotes', true), '') <> '' then
+    execute current_setting('hr.keep_1073_quotes');
+    raise notice 'a retry after 1109-job-quote-time-left.sql or 1110-meal-set-makes-a-kit.sql: their bodies are kept';
+  end if;
+  perform set_config('hr.keep_1073_quotes', '', false);
 end $keep$;

@@ -62,6 +62,9 @@ export function sanitizeSummary(v) {
     floor: Number.isSafeInteger(v.floor) && v.floor >= 0 ? v.floor : null,
     /* THE HUNT REPORT (GR-66, FB-7; src/hunt-view/hunt-report.js reportFacts): the server's report counters as this card keeps them */
     report: reportOf(v.report),
+    /* THE PLAYER CLOSED IT (QA pass 8: the summary with its Equip, Bless and Sell was gone for good after one reload): until then its hunt bar
+       keeps the way back to it across reloads (summary-recorder.js summaryDone). Display state only. */
+    closed: v.closed === true,
   };
 }
 

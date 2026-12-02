@@ -531,6 +531,32 @@ async function runTests(M) {
     eq(M.REC.liveSummaryOf(cs), null, 'an ended hunt has no live card');
   });
 
+  /* A7 (QA pass 8: the summary with its Equip, Bless and Sell was gone for good after one reload): a card the player has not closed keeps its
+     way back (the hunt bar's Summary) across a reload; closed, it stays closed after the next. */
+  await t('A7 an unclosed summary stays reachable across a reload, a closed one stays closed', async () => {
+    const cs = sessionOn([], () => endedEnv(8));
+    const open = clone(FIX); open.version = 7; open.hunt = { session: { id: 'sess-9', hunt: 'mill_cellar', preset: 1, phase: 'hunting', bag: [], tally: {} }, pose: FIX.hunt.pose };
+    await cs._take(open, 'load');
+    ok(await cs.load(), 'the ended envelope applied');
+    ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'the card was stored');
+    let v = 20;
+    const reload = async (from) => {
+      const st = clone(from.record.residue);
+      /* the hunt section as hr_state_of names it (huntOf: session_id, ended), beside the session block the recorder reads */
+      const s = sessionOn([], () => { const e = Object.assign(endedEnv(++v), { client_state: st }); Object.assign(e.hunt, { session_id: 'sess-9', hunt_id: 'mill_cellar', ended: true }); return e; });
+      await s._take(Object.assign(clone(open), { version: ++v, client_state: st }), 'load');
+      await s.load();
+      return s;
+    };
+    const cs2 = await reload(cs);
+    ok(M.REC.summariesOf(cs2).some((x) => x.id === 'sess-9'), 'the reload holds the card');
+    ok(!M.REC.summaryDone(cs2, 'sess-9'), 'after a reload the unclosed summary still has its way back');
+    M.REC.summaryClosedBy(cs2);
+    ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
+    const cs3 = await reload(cs2);
+    ok(M.REC.summaryDone(cs3, 'sess-9') && M.REC.summaryClosedFor(cs3, 'sess-9'), 'and stays closed after the next reload');
+  });
+
   await t('A3 a re-read before the residue put lands keeps the stored card (it never blinks out)', async () => {
     const calls = [];
     let v = 8;

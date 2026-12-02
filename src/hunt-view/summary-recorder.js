@@ -166,8 +166,8 @@ export function attach(cs) {
     const stop = tr ? tr.lastStop : null;
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
-    /* Recorded on an earlier page: it has already had its moment (summaryFromEarlierPage). */
-    if (summariesOf(cs).some((x) => x.id === s.id)) { a.earlier = s.id; return; }
+    /* Recorded on an earlier page: it is not opened again by itself; its hunt bar keeps the way back until it is closed (summaryDone). */
+    if (summariesOf(cs).some((x) => x.id === s.id)) return;
     const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };
     const deaths = ex.deaths.map((f) => f.lines.join(' '));
     a.fresh = s.id;
@@ -247,10 +247,12 @@ export function forgetUnreadSummary(cs) {
 /** True when this ended hunt's summary has had its moment, so the hunt bar stays out of town: it was recorded before this page loaded and won't open
     by itself, so a reload must not stand the bar back up (the panel 2026-11-01: the Havora / Town / Home strip gone until Summary), or it was closed
     (summaryClosedBy). Kept on the CHARACTER: a switch of the viewed hero remounts the shell, and the bar came back with every switch. */
-export function summaryDone(cs, sessionId) { const a = attach(cs); return a.earlier === sessionId || a.closed === sessionId; }
+export function summaryDone(cs, sessionId) { const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId); }
+/* the stored card says the player closed it (a reload keeps the way back to an unclosed one, QA pass 8) */
+const closedCard = (cs, sessionId) => summariesOf(cs).some((x) => x.id === sessionId && x.closed === true);
 
 /** Has the player closed this ended hunt's summary? (Its alert line then has nothing left to say: src/shell/alerts.js.) */
-export function summaryClosedFor(cs, sessionId) { const a = ATTACHED.get(cs); return !!a && a.closed === sessionId; }
+export function summaryClosedFor(cs, sessionId) { const a = ATTACHED.get(cs); return (!!a && a.closed === sessionId) || closedCard(cs, sessionId); }
 
 /** The player closed the summary, or left it open and went to another hero. A closed summary stays closed: its record lands now, as a dismissed
     death does (death-popup.js), so a reload inside the residue's debounce can't lose it and open the summary again. */
@@ -258,6 +260,8 @@ export function summaryClosedBy(cs) {
   const h = huntOf(cs);
   if (!h || !h.ended) return;
   attach(cs).closed = h.sessionId;
+  const all = summariesOf(cs);
+  if (all.some((x) => x.id === h.sessionId && x.closed !== true)) cs.setResidue('huntSummaries', all.map((x) => (x.id === h.sessionId ? Object.assign({}, x, { closed: true }) : x)));
   if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});
 }
 

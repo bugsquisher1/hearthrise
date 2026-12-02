@@ -60,7 +60,7 @@ function rowHtml(g, r) {
     "Makes 20" when they agree; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
 export function quoteWords(q, hours) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
-  const key = 'work.job_quote' + (about ? '_about' : '') + (q.fee > 0 ? '' : '_free');
+  const key = about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
   const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), fee: gold(q.fee), hours });
   return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
 }

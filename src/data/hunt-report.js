@@ -41,3 +41,7 @@ export const HUNT_REPORT = Object.freeze({
     no wait at all reads (its condition was never true). The end card reads `report.why_<id>`. */
 export const WAIT_REASONS = Object.freeze(['mana', 'cooldown', 'no_stock', 'no_target', 'out_of_range', 'gold_short', 'level']);
 export const NEVER_TRUE = 'never_true';
+/** The waits nothing in the fight lifts: its supply could not be bought (the gold reserve), it had none left, or the hero's skill is
+    under it. A wait for mana, a cooldown or a target ends by itself, these do not, so a slot that never fired and waited on one of them
+    is said to have waited on it (the first here), however often it also waited for a target between (src/hunt-view/hunt-report.js). */
+export const BLOCKING_REASONS = Object.freeze(['gold_short', 'no_stock', 'level']);

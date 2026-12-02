@@ -24,7 +24,7 @@
 //                         with its share now and then (when the old hunt had one for the same thing), or null
 // ════════════════════════════════════════════════════════════════════════
 import { riskWord } from '../core/hunt/report.js';
-import { NEVER_TRUE, WAIT_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
+import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -65,10 +65,16 @@ function ledgerFacts(rep, hunt) {
   return { heal, took, sup };
 }
 
-/* The reason a rule that never fired waited most (a tie to the first in WAIT_REASONS), else its condition was never true. */
+/* The reason a rule that never fired waited: a BLOCKING reason first (BLOCKING_REASONS, in its order), since it is reached only once the
+   moment allowed the action (its target in reach, its gates open), so it is what kept the slot from ever firing (QA pass 6: Flame Volley's
+   store runes under the gold reserve, its waits for a target between them); else the one it waited on most (a tie to the first in
+   WAIT_REASONS); else its condition was never true. Each wait is counted once per change, so a count is not a duration. */
 function whyNever(w) {
+  if (!isObj(w)) return NEVER_TRUE;
+  const blocked = BLOCKING_REASONS.find((why) => nat(w[why]) > 0);
+  if (blocked) return blocked;
   let best = null;
-  for (const why of WAIT_REASONS) if (isObj(w) && nat(w[why]) > 0 && (best === null || w[why] > w[best])) best = why;
+  for (const why of WAIT_REASONS) if (nat(w[why]) > 0 && (best === null || w[why] > w[best])) best = why;
   return best || NEVER_TRUE;
 }
 

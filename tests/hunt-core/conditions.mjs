@@ -578,6 +578,35 @@ const cases = {
     const cd = sc.events.filter((e) => e.type === 'rule_wait').slice(1);
     return cd.length === 1 && cd[0].why === 'cooldown' ? null : 'after the cast the waits were ' + JSON.stringify(cd);
   },
+  /* A PASSED-OVER RULE SAYS WHY (QA pass 6: "Flame Volley never used (condition never met)" when its store runes sat under the gold reserve):
+     Flame Strike on the store's rune behind Power Strike, 100,000 gp to keep over a purse of 20,000. Below Power Strike it waits behind the lane's
+     reported wait (Power Strike's cooldown); above it, it is passed over each time Power Strike fires. Either way it says gold_short ONCE as
+     `rule_passed` (a cut never repeats it: it is kept on the unit) and never casts; below, the lane's rule_wait is still Power Strike's alone
+     (the death explanation's input, its top waiter). CONTROL: with nothing to keep it casts. */
+  'rule-passed': (M) => {
+    const fs = { id: 'fs', action: { type: 'ability', id: 'flame_strike', store: 'plain_fire_rune' }, conditions: [], join: 'and' };
+    const run = (order, goldFloor) => {
+      const h = hero(M, 1, 12, 3, { role: 'tank', hp: 100, maxHp: 100, mana: 1000, maxMana: 1000 });
+      const inst = instOf(M, world(M, [h, mon(M, 10, 0, 13, 3, { target: 1, hp: 50000, maxHp: 50000 })]));
+      const ps = ab('power_strike', [], 'and', 'ps');
+      inst.heroes = { 1: heroRow(M, { slots: rows(order === 'below' ? [ps, fs] : [fs, ps]), session: { runes: true, purse: 20000, goldFloor } }) };
+      const sc = subStep(0); sc.rng = M.rng.createRng(5);
+      for (let i = 0; i < 300; i++) { sc.atMs = i * 100; M.abilities.castAbilities(inst, sc); }
+      const ev = (type) => sc.events.filter((e) => e.type === type);
+      return { casts: ev('cast').map((e) => e.ability), passed: ev('rule_passed').map((e) => e.rule + ':' + e.why), waits: ev('rule_wait').map((e) => e.rule), held: h.ruleWait };
+    };
+    for (const order of ['below', 'above']) {
+      const open = run(order, 0);
+      if (!open.casts.includes('flame_strike') || !open.casts.includes('power_strike')) return 'CONTROL (' + order + '): with nothing to keep the bar cast ' + JSON.stringify(open.casts);
+      const kept = run(order, 100000);
+      if (kept.casts.includes('flame_strike') || !kept.casts.includes('power_strike')) return order + ': under the reserve the bar cast ' + JSON.stringify(kept.casts);
+      if (JSON.stringify(kept.passed.filter((p) => p.startsWith('fs:'))) !== '["fs:gold_short"]') return order + ': Flame Strike under the reserve reported ' + JSON.stringify(kept.passed) + ' (want fs:gold_short once)';
+      /* (below, Power Strike is the lane's top waiter whenever Flame Strike is tested; above, Flame Strike is, and rule_wait names it then) */
+      if (order === 'below' && kept.waits.some((r) => r !== 'ps')) return order + ': the lane\'s rule_wait named another rule than its top waiter: ' + JSON.stringify(kept.waits);
+      if (!kept.held || kept.held['#fs'] !== 'fs:gold_short') return order + ': the passed reason is not kept on the unit (a cut would repeat it): ' + JSON.stringify(kept.held);
+    }
+    return null;
+  },
   /* STABLE RULE IDS: a reorder keeps every rule's id; an edit changes only the edited slot's; a repeat is unique. */
   'stable-ids': (M) => {
     const A = ab('power_strike', [c('self_hp_pct', 'lt', 50)]); const B = ab('turning_cut'); const C2 = slot('consume', 'cooked_shrimp', [c('self_hp_pct', 'lt', 40)]);
@@ -1282,6 +1311,10 @@ const mutants = [
   { name: 'a sure drop thinned by a yield share', case: 'whole-kill', edits: [['src/core/drops.js', '  if (row.ch >= 1) return Math.min(1, row.ch);', '  if (row.ch >= 1) return Math.min(1, row.ch * 0.55);']] },
   { name: 'a lone hero skips the King\'s hall', case: 'every-route', edits: [['src/core/hunt/pull-cycle.js', 'const routeOf = (inst) => inst.ground.route;', "const routeOf = (inst) => (inst.world.units.filter((u) => u.side === 'hero').length > 1 ? inst.ground.route : inst.ground.route.filter((i) => !inst.ground.pockets[i].forParty));"]] },
   { name: 'a wait is reported every sub-step', case: 'rule-wait', edits: [['src/core/hunt/conditions.js', '  if (cur[lane] === key) return;\n', '']] },
+  /* QA pass 6: a passed-over rule's reason */
+  { name: 'a rule waiting behind the lane\'s reported wait never says why', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', '  if (passed) for (const p of passed) notePassed(u, p, sc);\n', '']] },
+  { name: 'a rule passed over for a slot that fired never says why', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', 'if (wait && sc && lane) { notePassed(u, wait, sc); if (passed)', 'if (wait && sc && lane) { if (passed)']] },
+  { name: 'a passed reason is reported every sub-step', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', '  if (cur[slot] === key) return;\n', '']] },
   { name: 'a stop rule ignores its hold', case: 'stop-rule', edits: [['src/core/hunt/conditions.js', '      if (t.pass && hold[r.id] >= int(r.forMs)) {', '      if (t.pass) {']] },
   { name: 'the span never ends a met stop rule', case: 'stop-rule-span', edits: [['src/core/combat-sim.js', " || typeof m.hs.ruleStop === 'string' ||", ' ||'], ['src/core/action-rules.js', "  rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,", '  rule: () => false,']] },
   { name: 'the density pick is not clamped', case: 'density', edits: [['src/data/hunt-grounds.js', '  return Math.max(0, Math.min(max, p, DENSITY_PICK.max));', '  return Math.max(0, Math.min(p, DENSITY_PICK.max));']] },

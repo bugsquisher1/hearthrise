@@ -6,7 +6,7 @@
 //   node tests/farm-window.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a plant
 //                                         that does not parse or a line with no FW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/body-loader.js src/shell/windows/farm.js src/shell/windows/farm-body.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
+// mutant-anchors: src/shell/body-loader.js src/utils/late-import.js src/shell/windows/farm.js src/shell/windows/farm-body.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus a `farm_land` section
@@ -54,6 +54,8 @@
 //         it; each seed row says what its crop makes; with nothing to do the press is off and the bill says so
 //   FW-12 THE DOOR (src/shell/windows/farm.js, src/shell/body-loader.js, lane/set-reds-1202c): the Farm's code is fetched on the first
 //         opening, never before; a fetch that fails reads "Not loaded, trying again", and the next ask builds the field with no reload
+//   FW-13 A LOST CHILD (src/utils/late-import.js, QA pass 10): core/farm.js, which the Farm imports, fails once; the window builds the
+//         field with no reload, and no module the page already held is asked for again
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -459,7 +461,19 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const said = await wait(page, () => /^Not loaded, trying again$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
       if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
       if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
-      if (asked.length !== 2) fails.push('FW-12 the Farm was asked for ' + asked.length + ' times, want the failed ask and one more');
+      /* the failed ask, the file itself, and (this server says no-store, so nothing is cached) the import's own read of it */
+      if (asked.length !== 3) fails.push('FW-12 the Farm was asked for ' + asked.length + ' times, want the failed ask, the file and its import');
+      await ctx.close();
+    }
+    { // FW-13
+      const child = [], town = [];
+      const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
+        await p.route('**/src/core/farm.js*', (r) => { child.push(r.request().url()); return child.length === 1 ? r.abort() : r.continue(); });
+        p.on('request', (r) => { if (child.length && /\/src\/(session\/account|shell\/shell|data\/items)\.js/.test(r.url())) town.push(r.url()); });
+      }, () => child.length);
+      if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 12000))) fails.push('FW-13 the Farm never came after core/farm.js was lost once (' + child.length + ' asks): ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
+      if (!child.length) fails.push('FW-13 core/farm.js was not asked for with the Farm (the rule reads nothing)');
+      if (town.length) fails.push('FW-13 modules the page held were asked for again: ' + town.join(' '));
       await ctx.close();
     }
     { // FW-6
@@ -517,7 +531,10 @@ const MUTANTS = [
     [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */
-  ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', "import(failed ? url + (url.includes('?') ? '&' : '?') + 'try=' + failed : url)", 'import(url)'],
+  ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', 'asking = false; failed = true;', 'failed = true;'],
+  ['the import is asked for before its files have come (QA pass 10)', 'src/utils/late-import.js', '      await bring(url, seen);\n', ''],
+  ['a child is not among the files fetched first', 'src/utils/late-import.js', '(m) => bring(new URL(m[2], url).href, seen)', '() => null'],
+  ['the files the page has are fetched again', 'src/utils/late-import.js', 'have.add(l.href);', 'void l;'],
   ['a failed Farm fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
   ['the Farm is fetched before its window opens', 'src/shell/windows/farm.js', "const hostOf = (el) =>", "door.load(() => {});\nconst hostOf = (el) =>"],
   ['the tend press sends a price made on the client', 'src/shell/windows/farm-tend.js', 'gold: b.gold } : null;', 'gold: 0 } : null;'],

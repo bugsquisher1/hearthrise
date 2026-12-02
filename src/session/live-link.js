@@ -38,6 +38,7 @@
 import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SESSION_CONFIG } from './config.js';
+import { lateImport } from '../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload list (tests/module-preload.mjs MP-5) names every literal one, and every page would
    fetch the engine. At this module's own stamp, so the engine's imports are the page's own instances (src/shell/windows/talents.js). */
@@ -61,7 +62,7 @@ let engineFailedAt = -Infinity;
 export function loadLiveEngine() {
   if (createEngine) return Promise.resolve(true);
   if (!engineLoad && Date.now() - engineFailedAt >= ENGINE_RETRY_MS) {
-    engineLoad = import(ENGINE_URL).then((/** @type {{ createLiveEngine: typeof createLiveEngine, worldDiff: typeof worldDiff }} */ m) => {
+    engineLoad = lateImport(ENGINE_URL).then((/** @type {{ createLiveEngine: typeof createLiveEngine, worldDiff: typeof worldDiff }} */ m) => {
       createEngine = m.createLiveEngine; diffOf = m.worldDiff; return true;
     },
       () => { engineLoad = null; engineFailedAt = Date.now(); return false; });

@@ -49,7 +49,8 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js') };
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
+    HEAL: await u('src/core/hunt/heal-rules.js') };
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
@@ -233,11 +234,24 @@ const ARMS = {
     /* a depth held five minutes is no hour to read: left out even with room for it */
     const brief = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
     if (brief.some((l) => l.includes(`Depth ${B650}:`))) out.push('a depth held five minutes reads an hour: ' + JSON.stringify(brief));
+    /* QA pass 8: the depth the hunt stands at is said, however briefly held ("Supplies/hr at Depth 2" beside a hunt at Depth 12) */
+    const here = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 655 }));
+    if (!here.some((l) => l.includes(`Depth ${B650}:`))) out.push('the depth the hunt stands at is left out: ' + JSON.stringify(here));
     if (X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: 'the_burning_tower', risk: 'steady', step: 632 }).depth !== null) out.push('a tier ground has a ledger');
     /* a forged residue: shares past a whole, a depth past the band */
     const forged = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: Object.assign({}, f, { depth: Object.assign({}, f.depth, { heal: [['mend', 5000]], sup: [[99, 5], [14, 4180]] }) }) });
     if (JSON.stringify(forged.report.depth.heal) !== '[]' || JSON.stringify(forged.report.depth.sup) !== '[[14,4180]]') out.push('the residue kept a forged ledger: ' + JSON.stringify(forged.report.depth));
     return out;
+  },
+  /* QA pass 8: a solo healer's ledger read "Healing: Heal 100%" while the bar read "Greater Mend used 108 times". A cast's heal names its spell,
+     so the ledger's source (src/core/hunt/report.js, `ev.ability`) is the bar's word. */
+  'HR-HEAL-NAME': async (X) => {
+    const evs = [];
+    const sc = { atMs: 1000, emit: (e) => evs.push(e) };
+    const u = { id: 1, hp: 50, maxHp: 100 }, tgt = { id: 1, hp: 50, maxHp: 100 };
+    X.HEAL.landHeal(u, tgt, 20, sc, false, { id: 'greater_mend' }, false, null);
+    const h = evs.find((e) => e.type === 'heal');
+    return h && h.ability === 'greater_mend' ? [] : ['a cast heal names ' + JSON.stringify(h)];
   },
   'HR-RESIDUE': async (X) => {
     const out = [];

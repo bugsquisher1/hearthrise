@@ -832,6 +832,12 @@ async function leadArm(db, M) {
     await homeAll(db, A);
     r = await as(db, A, 'select public.hr_party_lead_set(0, null, $1::uuid)', [idem()]);
     if (!r || r.ok !== true || await leader() !== 1) bad.push('CO-LEAD unpinned, the front hero did not lead again: ' + JSON.stringify(r) + ', slot ' + await leader());
+    /* a leader no longer seated is worked out again at the press (hr_party_lead_of's pick, the tank in slot 1) */
+    await q(db, 'update public.hunt_parties set leader_slot = 2 where id = $1', [party]);
+    p = await plan(db, A);
+    v = await press(db, A, p.gold);
+    if (!v || v.went !== 2 || await leader() !== 1) bad.push('CO-LEAD at the press an unseated leader was kept: slot ' + await leader() + ' (want 1): ' + JSON.stringify(v));
+    await homeAll(db, A);
     /* another account's party is never re-led */
     await heroes(db, M, B, 1);
     r = await as(db, A, 'select public.hr_hunt_party_leave(1, $1::uuid)', [idem()]);

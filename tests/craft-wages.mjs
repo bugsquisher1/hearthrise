@@ -120,7 +120,8 @@ function mutate() {
   run('Cooked Pikeperch bid over the Salted Trout the store sells', 'W-ROOM cooked_pikeperch', price('cooked_pikeperch', 500));
   run('the shop bids a Graven Rune at its store price (no room to list under it)', 'W-RUNE graven_ice_rune: the shop bids', price('graven_ice_rune', BASIC_SUPPLIES.find((b) => b.partner === 'graven_ice_rune').price));
   run('Bronze Arrows priced', 'W-USE', () => setField('bronze_arrows', 'v', 1));
-  run('Chalked Runes priced', 'W-USE', () => setField('chalked_earth_rune', 'v', 1));
+  /* a Chalked Rune set lands 1,500 runes (lane/kit-sizes), so the job cap floors any book to a 0 g share and a `v` plant is a no-op: its bid is planted */
+  run('Chalked Runes priced', 'W-USE', price('chalked_earth_rune', 1));
   /* a planted ladder: the shipped one with one rung's gold moved, swapped in whole (never written into the frozen rows); each is judged by its own rule */
   const rung = (room, i, gold) => {
     LADDER.rungs = { ...ROOM_RUNGS, [room]: ROOM_RUNGS[room].map((r, j) => (j === i ? { ...r, cost: { ...r.cost, gold } } : r)) };

@@ -302,7 +302,8 @@ const MUTANTS = [
   ['the reserve is the setting now', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', '  const floor = sessionFloorOf(cs, session);', '  const floor = sessionFloorOf(cs, null);'],
   ['a read ran-out row comes back', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', ' || endRead(cs, h.sessionId)) continue;', ') continue;'],
   ['a Tower spit-out is a death', 'NY-QA7', 'src/shell/needs-you/death.js', '      if (sessionModeOfHunt(h.huntId).deathLossPm === 0) continue;\n', ''],
-  ['a Tower spit-out is the coach death', 'NY-QA7', 'src/session/tutorial-sections.js', "find((r) => !r.hunt || sessionModeOfHunt(r.hunt).deathLossPm !== 0)", "find(() => true)"],
+  /* the death log's parse is the one place a run ground's end leaves the rows (QA pass 8): the coach and the cards read it */
+  ['a Tower spit-out is the coach death', 'NY-QA7', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
   ['a read near death comes back', 'NY-NEAR', 'src/shell/needs-you/near-death.js', " || endRead(cs, h.sessionId)) continue;", ") continue;"],
   /* QA pass 6 */
   ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = sessionFloorOf(cs, session);\n", "  const floor = sessionFloorOf(cs, session);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],

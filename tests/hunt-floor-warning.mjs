@@ -252,6 +252,12 @@ async function run(base) {
     && win.includes("text(det.querySelector('.hw-hd-who'), heroWords(r));"),
     'the Hunts line does not draw rangeWords');
   ok('W2', !/prop\([^)]*'disabled'[^)]*(short|rangeWords)/.test(win), 'Enter must never be disabled by the level warning');
+  /* ...and every confirm spoken on a message line is that ask, never a flag kept beside it (the sweep: the summary's Hunt again and its bill, the two-hands
+     equip, the outfit bundle's strip) */
+  for (const f of ['src/shell/windows/hunts.js', 'src/shell/windows/hunt-summary.js', 'src/shell/carry-on.js', 'src/shell/windows/inventory/actions.js']) {
+    const s9 = read(f);
+    ok('W2', s9.includes('askStands(') && s9.includes('dropAsk(') && !/\bsc\.(?:warned|billed|handsArm)\b/.test(s9), f + ' keeps a spoken confirm as a flag beside its words');
+  }
   /* THE ONE ASK (QA pass 9 F1, P1: a leader alone under the floor armed a key the page never looked for, so the button stayed "Enter with party" over an armed
      confirm; the window closed, the note went, the flag stayed, and one press walked it in). One function says what Enter asks, for the press and the page, and
      the ask stands only while its own words are the line's (src/shell/armed-ask.js). tests/party-ui.mjs UI-ASK plays it. */
@@ -334,6 +340,8 @@ const MUTANTS = [
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
   ['a lone hero walks in with no confirm press', 'src/shell/windows/hunts.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
+  ['the summary keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/hunt-summary.js', '!askStands(sc, warned)', 'sc.warned !== warned'],
+  ['the two-hands equip keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', "!askStands(sc, 'hands:' + slot + ':' + id)", "sc.handsArm !== slot + ':' + id"],
   ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/windows/hunts.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],
   ['a safe stance is warned of a death (QA9 F6)', 'src/shell/hunt-list.js', "safeRisk(risk) ? 'hunts.seats_under_safe' : 'hunts.seats_under'", "'hunts.seats_under'"],
   ['the member is told of a death risk its leader may not have taken (QA9 F6)', 'src/data/party-words.js', 'above {name}’s Level', 'high death risk for {name}'],

@@ -29,7 +29,7 @@
 //                cap's "or more"; nothing off the scale; depths only (a forged step-sized depth is dropped by the residue)
 //   HR-LEDGER    THE LEDGER LINES (19-power-ledger L7): the server's report `heal`, `took` (with hr_hunt_view's `seats` names) and `sup`
 //                read the same off the `hunt` section and the free analyzer (browser closed): "Healing: Mend 41% · Greater Mend 30% ·
-//                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 13: 4,180" (a depth held under supMinMs left out), on
+//                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 12: 4,180" (a depth held under supMinMs left out), on
 //                the end card's risk block, through the residue and on the return card; a seat with no name reads "Seat N"; none off the scale;
 //                the supplies an hour said once: beside the depth lines the earned line is "Coins and loot/hr" alone (QA pass 9)
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
@@ -235,7 +235,8 @@ const ARMS = {
     if (solo.some((l) => /^Damage taken/.test(l))) out.push('one seat reads a split: ' + JSON.stringify(solo));
     /* a depth held five minutes is no hour to read: left out even with room for it */
     const brief = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
-    if (brief.some((l) => l.includes(`Depth ${B650}:`))) out.push('a depth held five minutes reads an hour: ' + JSON.stringify(brief));
+    /* (its bucket reads at the deepest step reached, 650, not past it: D650) */
+    if (brief.some((l) => l.includes(`Depth ${B650}:`) || l.includes(`Depth ${D650}:`))) out.push('a depth held five minutes reads an hour: ' + JSON.stringify(brief));
     /* QA pass 8: the depth the hunt stands at is said, however briefly held ("Supplies/hr at Depth 2" beside a hunt at Depth 12) */
     const here = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 655 }));
     if (!here.some((l) => l.includes(`Depth ${B650}:`))) out.push('the depth the hunt stands at is left out: ' + JSON.stringify(here));

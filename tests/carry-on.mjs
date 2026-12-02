@@ -499,6 +499,22 @@ async function wordsArm() {
   if (!/ · Short: 5 Cooked Shrimp · Short: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
       || /store refills in the hunt/.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
+  /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left
+     the line (an earlier hunt picked, a newer answer) was never given, so the next press says it again and sends nothing */
+  {
+    const asked = [];
+    const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: { ok: true, go: 1, gold: 450, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET, bless: [{ tier: 1, price: 450 }], bless_gold: 450 }] } }; } } };
+    const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
+    const press = () => S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
+    const paid = () => asked.filter((n) => n === 'hr_carry_on').length;
+    await press();
+    if (!/^Bless again: 450 gp · Press again to go$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
+    sc.msg = '';
+    await press();
+    if (paid() || !/Press again to go$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
+    await press();
+    if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
+  }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
 }
@@ -1200,6 +1216,8 @@ const MUTANTS = [
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
     "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
   /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
+  { name: 'a bill that left the screen is paid on one press (QA9 F1 sweep)', arm: 'words', want: /^CO-WORDS a bill that left the screen/, src: ['src/shell/carry-on.js',
+    'if (plan.gold > 0 && !askStands(sc, bill)) {', 'if (plan.gold > 0 && !(sc.asked && sc.asked.key === bill)) {'] },
   { name: 'a crafted short line promises a store refill', arm: 'words', want: /^CO-WORDS a crafted short line promises/, src: ['src/shell/carry-on.js',
     "const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);", 'const crafted = [], sold = h.short;'] },
   /* THE COMPANY (1051-company-start.sql) */

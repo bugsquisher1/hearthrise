@@ -1596,13 +1596,14 @@ async function pageRules(overrides, shots) {
         await page.click(HARD);
         await page.waitForTimeout(150);
         if ((await ask()) !== 'Enter with party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
-        for (const how of ['the first time', 'a close and a reopen', 'another ground and back']) {
+        for (const how of ['the first time', 'a close and a reopen', 'another ground and back', 'the same ground picked again']) {
           if (how === 'a close and a reopen') {
             await page.click('[data-hs-win="hunts"] [data-hs-close="hunts"]');
             await wait(page, () => !document.querySelector('[data-hs-win="hunts"]'), null, 4000);
             if (!(await openWin(page, 'h', 'hunts'))) { fails.push('UI-ASK [' + tag + '] H did not open Hunts again'); break; }
             await page.click(HARD);
-          } else if (how === 'another ground and back') { await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name'); await page.click(HARD); }
+          } else if (how === 'the same ground picked again') await page.click(HARD);
+          else if (how === 'another ground and back') { await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name'); await page.click(HARD); }
           await page.waitForTimeout(150);
           if (how !== 'the first time' && (await ask()) !== 'Enter with party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
           await page.click(go);

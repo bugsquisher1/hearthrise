@@ -21,7 +21,8 @@
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
 //   button   the button's words
 //   fadeMs   a line that only says what happened leaves by itself after this long (the panel 2026-10-31: Tamsin's
-//            payment was still over the hunt an hour later); one that asks for an answer has none
+//            payment was still over the hunt an hour later); one that asks for an answer has none. Faded,
+//            closed or lost to a reload, a line of any kind has been told and never comes back (src/shell/alerts.js)
 // ════════════════════════════════════════════════════════════════════════
 
 export const ALERT_KINDS = Object.freeze([

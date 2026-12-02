@@ -280,7 +280,8 @@ export function createAlertCenter(account, opts) {
      until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
   const youngAway = new Map();
   let hiding = false;
-  const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
+  const cardUp = (cs) => alerts.some((a) => a.kind === 'away' && a.slot === cs.slot);
+  const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
   function cardUnread(cs) {
     if (returning.has(cs.slot)) return true;
     if (!cardYoung(cs) || (hiding && !atRest(cs))) return false;   // hidden, a running hunt is stamped as ever; one at rest has no number to stamp

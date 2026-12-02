@@ -1958,8 +1958,8 @@ const MUTANTS = [
   { test: 'R3j', file: 'src/shell/away-recap.js', from: "    if (due && typeof told === 'function' && told(due.id) && next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });\n", to: '' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: 'stampNow(cs, leaving, (id) => wasSeen(cs, id))', to: 'stampNow(cs, leaving)' },
   { test: 'R3h', file: 'src/shell/windows/away.js', from: "value: '+' + whole(f.xp), sub: netOfDeath(cs, f) }", to: "value: '+' + whole(f.xp), sub: '' }" },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: 'AWAY_READ_MS' },
-  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: '(atRest(cs) ? Infinity : AWAY_READ_MS)' },
+  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: 'AWAY_READ_MS' },
+  { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: '(atRest(cs) ? Infinity : AWAY_READ_MS)' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: '(hiding && !atRest(cs))', to: 'hiding' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: "gone.kind === 'away' && youngAway.delete(gone.slot) ?", to: "gone.kind === 'away' ?" },
   /* R3q: the night after a hunt that ended itself (audit 2026-11-29 R-01): an hour at least, only an end of its own, said once, no tally on its card */

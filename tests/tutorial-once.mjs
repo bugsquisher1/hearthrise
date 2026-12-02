@@ -120,7 +120,7 @@ const MUTANTS = [
   /* QA pass 9: the press says the card's title again, or the better-gear card loses its action words */
   ['the Next press says what happened (TO-5)', 'src/shell/launcher-coach.js', "t('summary.coach_next', { action: nextActionOf(card) })", "t('summary.coach_next', { action: card.title })", 'TO-5'],
   ['a touch screen is told the key (TO-6)', 'src/shell/key-words.js', "String(text).replace(KEY, '')", 'String(text)', 'TO-6'],
-  ['a touch screen is told to right-click (TO-6)', 'src/shell/key-words.js', ".replace('Right-click', 'Hold')", '', 'TO-6'],
+  ['a touch screen is told to right-click (TO-6)', 'src/shell/key-words.js', ".replace(t('coach.press_mouse'), t('coach.press_touch'))", '', 'TO-6'],
   ['the phone layout counts as a screen with keys (TO-6)', 'src/shell/key-words.js', ' || !!(ctx && typeof ctx.isPhone === \'function\' && ctx.isPhone())', '', 'TO-6'],
   ['the card inside its window never asks (TO-6)', 'src/shell/launcher-coach.js', 'coachHtml(ctx.character, card, true, false, keylessOn(ctx))', 'coachHtml(ctx.character, card, true, false)', 'TO-6'],
   ['the card by the icon row never asks (TO-6)', 'src/shell/launcher-coach.js', 'restsNow(ctx, card), keylessOn(ctx))', 'restsNow(ctx, card))', 'TO-6'],

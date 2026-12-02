@@ -7,12 +7,13 @@
 //   withoutKeys(text)  the line with every window key taken off it, by the keys the windows really have (shell-windows.js), and a hold for a right-click
 // ════════════════════════════════════════════════════════════════════════
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
+import { t } from '../render/player-text.js';
 
 const LETTERS = SHELL_WINDOWS.map((w) => w.key).filter((k) => typeof k === 'string' && /^[a-z]$/.test(k)).map((k) => k.toUpperCase()).join('');
 const KEY = new RegExp(' \\([' + LETTERS + '](?:, [' + LETTERS + '])*\\)', 'g');
 
 /** The line with no window key in it, and no right-click. Pure. */
-export const withoutKeys = (text) => String(text).replace(KEY, '').replace('Right-click', 'Hold');
+export const withoutKeys = (text) => String(text).replace(KEY, '').replace(t('coach.press_mouse'), t('coach.press_touch'));
 
 /** Does this screen have no keys to name? */
 export function keylessOn(ctx) {

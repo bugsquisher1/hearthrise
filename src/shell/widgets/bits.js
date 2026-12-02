@@ -60,7 +60,7 @@ export function itemName(id) {
     count (QA pass 10: "2 Blank Rune"); any other name serves every count. */
 export function itemNameFor(id, n) {
   if (n === 1 && hasText('item.one_' + id)) return t('item.one_' + id);
-  return n === 1 ? itemName(id) : itemName(id).replace(/ Rune$/, ' Runes');
+  return n === 1 ? itemName(id) : itemName(id).replace(/ Rune$/, '$&s');
 }
 
 /* A RUNE SPELL spends any tier of its family (src/data/runes.js; src/core/hunt/abilities.js runeFor), so the screen

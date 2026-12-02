@@ -651,7 +651,7 @@ const STOP = Symbol('first red');
 
 const MUTANTS = [
   ['the away card rises over the bar (HR-7)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }", "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false, rise: true }"],
-  ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { position: sticky; bottom: -12px;', '.haway-foot { bottom: -12px;'],
+  ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
   ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],
   ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],

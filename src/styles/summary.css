@@ -142,7 +142,7 @@
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-msg:empty { display: none; }
 /* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
-.haway-foot { position: sticky; bottom: -12px; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 6px 12px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
+.haway-foot { bottom: -12px; position: sticky; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 6px 12px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .haway-foot [hidden] { display: none; }
 /* CARRY ON (../shell/carry-on.js): the account's one press above the heroes, the server's plan a hero a line; a hero that stays reads quieter */
 .haway-carry { margin: 0 2px 10px; }

@@ -1693,7 +1693,7 @@ async function fourTabs(o, tag, fails, phone) {
   await wait(page, () => document.querySelector('.char-tab.is-shown[data-slot="0"]') && document.querySelector('.hs-launchers'));
   await page.waitForTimeout(700);
   const f = await page.evaluate(() => {
-    const whole = (e) => !!e && e.getClientRects().length > 0 && e.scrollWidth <= e.clientWidth + 1;
+    const whole = (e) => !!e && e.getClientRects().length > 0 && e.scrollWidth <= e.clientWidth;   // half a pixel over is an ellipsis
     const tabs = Array.from(document.querySelectorAll('.char-tab'));
     for (const b of tabs) { const g = b.querySelector('.char-badge'); g.textContent = '2'; g.classList.add('is-on'); }
     const box = window.__r('.char-tabs');
@@ -2401,7 +2401,7 @@ const MUTANTS = [
   /* the card's cap is the fallback where round() or lh is missing (the words' box is the tighter cap in Chromium): undo both */
   ['PH-6 nothing caps the phone coach', 'src/styles/shell.css', '{ max-height: calc(var(--coach-room) - 20px); }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0; max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);',
     '{ }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0;'],
-  ['PH-6 the coach\'s room is never measured', 'src/shell/shell.js', '    publishInset();\n    roomForCoach();\n', '    publishInset();\n'],
+  ['PH-6 the coach\'s room is never measured', 'src/shell/shell.js', '    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n', ''],
   /* re-anchored 10-25 (lane/b-widget-move-fold): the coach's own thin scrollbar left for the game's one scrollbar (app.css) */
   ['PH-6 the coach\'s words take no thumb', 'src/styles/shell.css', '    pointer-events: auto;', ''],
   ['PH-6 the coach\'s words end on a whole line', 'src/styles/shell.css', 'max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);', ''],

@@ -105,6 +105,9 @@ export const COACH_TEXT = Object.freeze({
   first_eat: 'Cook more {item} before it runs out',
   first_drink_store: 'Plant turnips for juice',
   first_drink_own: 'Brew more {item} before it runs out',
+  /* a line's mouse press, and what it is on a touch screen (src/shell/key-words.js) */
+  press_mouse: 'Right-click',
+  press_touch: 'Hold',
   party_own: 'Right-click {name}\'s tab → Invite to party',
   fuel_hearth: 'Bag → {fuel} → Burn all',
   fuel_hearth_in: 'Press {fuel}, then Burn all',

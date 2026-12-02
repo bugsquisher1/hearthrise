@@ -4374,7 +4374,15 @@ const DB_ARMS = {
       if (plan.answer) return 'CONTROL: the read answered ' + JSON.stringify(plan.answer).slice(0, 200);
       return UIDS.map((u) => (plan.members.find((m) => m.user === u) || { hero: {} }).hero.leaveTogether).join();
     };
-    if (await rules() !== 'false,false,false,false') return [`the party's rule reads ${await rules()}, not the leader's unsaid line on every seat (a member's own line moved it?)`];
+    /* 1111-party-home-together.sql (designer, QA pass 8): a leader who said nothing brings every seat home together */
+    if (await rules() !== 'true,true,true,true') return [`the party's rule reads ${await rules()} with the leader's line unsaid, want all come home on every seat`];
+    if (await heroRules() !== 'true,true,true,true') problems.push(`unsaid, the settle's heroes carry ${await heroRules()}`);
+    /* the leader says The rest hunt on (its own verb): every seat reads it, a member's own line moves nothing */
+    await asUser(db, UIDS[0]);
+    const hold = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    if (!hold || hold.ok !== true) return [...problems, 'the leader\'s The rest hunt on was refused: ' + JSON.stringify(hold)];
+    if (await rules() !== 'false,false,false,false') return [`the party's rule reads ${await rules()}, not the leader's The rest hunt on on every seat (a member's own line moved it?)`];
     if (await shownAll() !== 'false,false,false,false') problems.push(`the party sections read ${await shownAll()}`);
     if (await heroRules() !== 'false,false,false,false') problems.push(`the settle's heroes carry ${await heroRules()}`);
     /* the leaver presses Leave; its instant is fixed where the live horizon of an earlier settle would put it */
@@ -4465,6 +4473,8 @@ const DB_ARMS = {
     /* every seat swings the practice club (Melee DPS): no tank holds the pack away from the frail hero */
     const h = await hunter(db, M, { deadly: true, party: [{ ...FRAIL, keepKit: true }, { ...STOUT, keepKit: true }, { ...STOUT, keepKit: true }], beforeEnter: async () => {
       for (const u of UIDS.slice(0, 3)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
+      /* (a) needs The rest hunt on said: unsaid, a party comes home together (1111-party-home-together.sql) */
+      await db.query('update public.player_state set party_leave_together = false where user_id = $1 and slot = 0', [UIDS[0]]);
     } });
     const SPAN = 10 * 60000;
     const go = async (cuts) => { await run(db, M, h.from, cuts, { user: UIDS[2] }); return Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i]))); };
@@ -5915,8 +5925,8 @@ const DB_MUTANTS = [
   /* ONE RULE A PARTY (1093-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
   { arm: 'PARTY-LEAVE', name: '[party rule] each seat reads its own line (the per-hero box)', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
-  { arm: 'PARTY-LEAVE', name: '[party rule] a leader who said nothing sends everyone home', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
-    find: 'where p.id = p_party and p.closed_at is null), false)', replace: 'where p.id = p_party and p.closed_at is null), true)' },
+  { arm: 'PARTY-LEAVE', name: '[party rule] a leader who said nothing leaves the rest hunting', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'exists (select 1 from public.hunt_parties p2 where p2.id = p_party and p2.closed_at is null))', replace: 'false)' },
   { arm: 'PARTY-LEAVE', name: '[party rule] the seats hunting on are not told how a seat\'s hunt ended', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: "        'ended', case when v_r.sid is null and v_r.since is not null then (", replace: "        'ended', case when false then (" },
   { arm: 'PARTY-LEAVE-DIED', name: '[party rule] a seat that died is told as one that left', fn: 'public.hr_hunt_party_view(uuid,integer)',

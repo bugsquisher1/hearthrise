@@ -308,6 +308,14 @@ async function jobWordRules(base) {
   want('a quote whose tries can miss', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 15 from 20 tries · Cost 2,260 gp · 1 h 26 m');
   want('a gather quote', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 0, ruleMs: 0 }, '1 h 26 m'), 'Makes about 15 from 20 tries · 1 h 26 m');
   want('a meal quote, an hour of goods a set', WJ.quoteWords({ ok: true, count: 20, made: 2190, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 2,190 from 20 tries · Cost 2,260 gp · 1 h 26 m');
+  /* AW-J2k QA PASS 8 (lane/kit-sizes): a kit try says what a try is, and the shut rows past each trade's next unlock fold away */
+  want('a kit quote says what a try is', WJ.quoteWords({ ok: true, count: 10, made: 1095, fee: 1130, ruleMs: 0 }, '1 h', 146), 'Makes about 1,095 · 10 tries of 146 · Cost 1,130 gp · 1 h');
+  if (WJ.perTryOf('meal_b0') !== 146 || WJ.perTryOf('bar_b0') !== 1) fails.push('AW-J2k goods a try read ' + WJ.perTryOf('meal_b0') + ' / ' + WJ.perTryOf('bar_b0'));
+  {
+    const rr = (id, trade, rLevel, ok) => ({ id, trade, rLevel, quote: { ok } });
+    const f = WJ.foldRows([rr('a', 'cooking', 1, true), rr('b', 'cooking', 11, false), rr('c', 'cooking', 21, false), rr('d', 'cooking', 81, false), rr('e', 'smithing', 1, false), rr('f', 'smithing', 11, false)], (r) => r.quote.ok);
+    if (f.shown.map((r) => r.id).join() !== 'a,b,e' || f.hidden !== 3) fails.push('AW-J2k the fold shows ' + f.shown.map((r) => r.id).join() + ' hiding ' + f.hidden + ', want a,b,e hiding 3');
+  }
   want('a quote that cannot miss', WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes 20 · Cost 2,260 gp · 1 h 26 m');
   want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3 h 26 m'), 'Makes about 37 from 49 tries · Cost 5,537 gp · 3 h 26 m · With daily blocks');
   want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Needs 4 m of town work, 1 m left');

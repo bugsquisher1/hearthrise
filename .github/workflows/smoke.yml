@@ -1099,6 +1099,12 @@ jobs:
         run: |
           node tests/econ-levers.mjs
           node tools/mutant-gate.mjs node tests/econ-levers.mjs --mutate
+      # tests/far-ground.mjs
+      - name: Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/far-ground.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world
       # tests/flame-rules.mjs
       - name: Company flame rules (room, luck, decay by hunted time, the burn, the stoke rule) and their SQL catalogue
         if: ${{ !cancelled() }}

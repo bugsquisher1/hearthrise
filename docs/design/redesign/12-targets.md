@@ -831,3 +831,91 @@ All in 0.85 to 0.97. The full-day company reads 96 to 99% at every price tried, 
 - **NK-1 · A fall back keeps the pack's wounds (systems-engineer, xhigh; src/core combat + pull cycle, edge, engine-parity re-pin).** When a hero or party falls back, the pack they were fighting keeps its current HP and gets no regen for 60 s; a pull that starts on that pack inside the window resumes against the same HP, after it the pack's normal regen applies. One engine path, viewed and closed (both-paths tests). Regression: the lane/no-kills repro (Level 5 lone hammer on Careful, Sewer, LOW kit) kills at least 60 an hour, and a lone Level 55 tank kills Captain Hask at the Barrows in under 20 min. Also add one body armor piece to the band's floor kit (the LOW fixture and the real starting kit, a row that already exists in src/data). Combat-engine change, batched under the world-tick parity rule.
 - **NK-2 · Monster heals are capped per pull (systems-engineer; src/data monster abilities + the one clause in combat-sim that applies heals).** Every monster heal row (Pyre Priests' Mend and any other) heals at most 30% of the healed pack's total max HP per pull; the clause tracks healed-so-far on the pull and stops at the cap. Regression: Krell's Hold at its floor with the start-bar four on Steady and Careful wins every pull inside 20 min. No ground's numbers are retuned to fit.
 - **NK-3 · Re-measure and set the dial (game-designer, after NK-1 and NK-2).** Run tools/balance-program/redesign/kill-gaps.mjs over every open ground at its floor; if the longest winning gap is at most 20 min set NO_KILL_END_MIN to 30, else 1.5 x the gap, capped at 90; regenerate the 1069 catalogue's no_kill_min. Any cell still stalling becomes a named finding with its cause.
+
+## 11. A ground far above a hero (2026-12-02, designer, lane/qa9-far)
+
+**How it plays:** any hero may walk into any ground. Reaching a few Levels up is a real choice: fewer kills, better gear. Reaching far up is not. The hero's blows barely mark the monsters and its heals barely close a wound, so on Careful or Steady it comes home alive with little to show for it, and on Bold it dies.
+
+**The targets** (the guard is `tests/far-ground.mjs`, six rows from Level 1 to 60; a lone hero, its Level held, 20 Levels or more under the ground's entry):
+
+| # | Target | Band |
+|---|---|---|
+| FG-1 | A far ground is never the best hour | On Careful and Steady at most 0.8 of its own ground's best hour, in Level XP and in net gold |
+| FG-2 | A hero does not take a far ground's drops | On Careful and Steady at most 0.55 of the kills an hour the same style at the entry Level makes |
+| FG-3 | Careful and Steady never die there (C-3). Bold does | 0 deaths; Bold at least one an hour |
+| FG-4 | One engine | Watched and closed answer alike |
+| FG-5 | A stretch stays a choice | 1 to 9 Levels under pays what its depth pays. At or over the entry nothing moves, to the bit |
+
+**Ruled: each Level under a ground's entry takes 10 steps off what a hero does, on every stance** (`POWER.underEntrySteps`, the same number). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do.
+
+**Why.** A Level is one 0.35% step and a monster's blow is a share of the hero's own health, so with no step under the entry a Level 1 hero fought a Level 97 monster in practice gear at 0.75 of the strength of a Level 97 hero in the ground's own kit. The steps stood on Bold alone, so the two stances that cannot die had no cost at all. Not a pay cut: the fight says it, so a player can see it. Not a step on the blows a safe hero takes: a blow past a stance's line is a death (C-3). The heals too, or the staff alone kept climbing: a Level 1 staff on Steady held Depth 20 on Pyre Field.
+
+**MEASURED** (the real settle, `play-ground.mjs`, set 7274042f83, each store use at the server's price, the start kit and start bar, five starter sets, three seeds, 2 h a cell, 810 cells a side; net is coin and sold loot less the store bill, "own" is the hero's own ground on its best stance, "at-Level" a lone hero at the ground's entry and reference Levels, five styles; deaths are per 10 hours played again after each one):
+
+| Hero, ground (Levels under) | Stance | Level XP x own | Net gold x own | Gear an hour (x at-Level) | Deaths / 10 h |
+|---|---|---|---|---|---|
+| Level 1, Mosslight Glade (15) | Steady | 0.95 -> 0.66 | 0.69 -> 0.37 | 4.8 (0.71) -> 3.5 (0.51) | 0 -> 0 |
+| | Bold | 0.58 -> 0.58 | 0.18 -> 0.13 | 2.4 -> 2.4 (0.36) | 7.3 -> 8.0 |
+| Level 1, Coppercap Warrens (31) | Steady | 0.53 -> 0.11 | 0.35 -> -0.19 | 4.9 (0.64) -> 1.7 (0.22) | 0 -> 0 |
+| Level 1, Hask's Ford (44) | Steady | 0.80 -> 0.10 | 0.45 -> -0.25 | 7.1 (0.53) -> 1.8 (0.14) | 0 -> 0 |
+| Level 1, Muster Barrows (54) | Careful | 0.53 -> 0.04 | **1.10** (best set 1.63) -> -0.22 | 8.4 (**1.32**) -> 1.2 (0.19) | 0 -> 0 |
+| Level 1, Krell's Hold (84) | Steady | 0.66 -> 0.01 | 0.29 -> -0.80 | 4.4 (0.45) -> 0.3 (0.03) | 0 -> 0 |
+| | Bold | 0 | below 0 | 0 | 566 |
+| Level 5, Muster Barrows (50) | Careful | 0.59 -> 0.14 | 1.01 -> -0.13 | 7.9 (1.24) -> 1.8 (0.29) | 0 -> 0 |
+| Level 10, Muster Barrows (45) | Careful | 0.42 -> 0.11 | **1.21** (best set 1.63) -> -0.03 | 7.5 (1.18) -> 1.5 (0.24) | 0 -> 0 |
+| Level 10, Mosslight Glade (6) | Steady | 0.79 -> 0.63 | 0.89 -> 0.63 | 5.1 (0.76) -> 4.6 (0.68) | 0 -> 0 |
+
+The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 seed, 3 h a cell, 180 cells a side):
+
+| Hero, ground (Levels under), Steady | Level XP x own | Net gold x own | Gear x at-Level |
+|---|---|---|---|
+| Level 20, Hask's Ford (25) | **1.09** -> 0.44 | **1.09** -> -0.01 | 0.87 -> 0.44 |
+| Level 30, Hask's Ford (15) | **1.09** -> 0.66 | **1.10** -> 0.43 | 1.09 -> 0.66 |
+| Level 30, Pyre Field (40) | 0.89 -> 0.19 | 0.86 -> -0.46 | 0.87 -> 0.24 |
+| Level 44, Krell's Hold (41) | **1.36** -> 0.27 | 0.96 -> -0.52 | 0.74 -> 0.13 |
+| Level 44, the Slake (6) | 1.68 -> 1.37 | 0.89 -> 0.61 | 0.92 -> 0.62 |
+| Level 44, Hask's Ford (1) | 1.59 -> 1.54 | 1.31 -> 1.22 | 1.14 -> 0.95 |
+| Level 60, Krell's Hold (25) | **1.12** -> 0.43 | **1.36** -> -0.10 | 1.05 -> 0.36 |
+| Level 60, Pyre Field (10) | 1.05 -> 0.73 | 1.57 -> 0.70 | 1.02 -> 1.02 |
+
+- **The QA leads, read back.** Level 1 club on Steady in Pyre Field: 0 deaths, Level 8 in 2.5 h, ten pieces of the ground's tier (QA read one). It was slower than its own ground in XP (the hours table reaches Level 8 in 0.7 h) and in gold, so the XP and gold were in band there. The drops were not. Level 1 staff on Bold in the Glade: Depth 20, 0 deaths, Level 7. Reproduced (3 seeds, 0 deaths, Depth 16 held, 20 at best). Now 1 death in 6 h of three seeds and Depth 11 to 16: a real risk 15 Levels under, and 31 under it dies in minutes.
+- **Was a far ground ever the best choice? Yes.** In gold at Muster Barrows from Level 1 to 10 (Careful: the club 1.46 to 1.61, the sword 1.48 to 1.63 and the mage 1.39 to 1.63 of their own ground; the bow and the staff never over 0.71), and in XP and gold from Level 20 up (Hask's Ford, Krell's Hold, Pyre Field). It took a Level 44 hero to the top band's gear 41 Levels early.
+- **Could a Level 1 hero take drops far above it? Yes,** at 0.36 to 1.32 of an at-Level lone hero's rate with no risk. Now 0.01 to 0.29 at 31 Levels or more under, and 0.51 at 15 under on Steady (the Glade's iron).
+- **A four** (the starter tank, bow, mage and staff, 1 seed, 2 h): Level 1 at Muster Barrows on Careful 20,346 -> 6,158 net an hour a party against 25,196 at the Sewer, its own ground, which does not move.
+- **Stalls.** No far cell ended `no_kills` on either side. A Level 1 at Krell's Hold kills about three an hour.
+- **Words.** Under the entry on Careful and Steady the warning reads "Fewer kills, better loot", and from 10 Levels under "Few kills, low pay". Bold and an unread Risk keep "Higher risk, better loot". `tests/hunt-floor-warning.mjs` W5.
+- **Money and authority:** a kill pays what it paid and no server catalogue moves, so every server ceiling still holds. Fewer kills is the only change. STAGED with the release's edge deploy, pre-EA Security list S-48.
+
+**Not measured:** a party whose heroes stand at both sides of the entry (a carried hero), Traits, Signatures, Temper and imbuements on an under-entry hero, the staged grounds past Krell's Hold, the Tower and the Catacombs, hunts over 3 h, what a piece is worth on the player market.
+
+**Found, for others.** (1) A lone hero holds Depth 18 to 20 of 20 on Steady at almost every ground at its own entry Level (the pull is sized to it), so a lone hero's depth says little past its first hour. C-10 is a four's target, so no lever moved here. (2) A company's trade bands open on any depth record on a far ground (09 4.2). The trade Level still gates every job, so nothing is farmed early. (3) An at-Level lone hammer or sword loses gold at Muster Barrows on Steady (-1.4k and -2.1k an hour at Level 55): the kit guard's and the Muster store bill's, not this lane's.
+
+## 12. The Risk in the party's far-pick notice (2026-12-02, designer, lane/qa9-far; SPEC ONLY, needs a migration)
+
+**How it plays:** your friend leads and picks Krell's Hold on Bold. Your alert reads "Bramwell picked Krell's Hold, Level 85 and up, on Bold, above Sorrel's Level · Death risk". On Steady it reads "... on Steady, above Sorrel's Level" and says nothing about death, because nobody dies on Steady.
+
+**Ruled: yes, members need the Risk in that notice.** Only Bold kills, a death costs the member's own Level XP, and the leader alone picks the Risk. A member who reads only "above Sorrel's Level" cannot tell a safe slow night from 6% of its Level. The word is the Risk's name, never a threat on a Risk that has none.
+
+| Part | Spec |
+|---|---|
+| Server field | `party_notices.risk text null`, a stance id of `hr_danger_stances` or null. Written only by `hr_hunt_party_warn`, never from a client argument: where `hr_danger_grounds` holds the ground, the LEADER's `hero_plans.risk` or else `hr_danger_rules.default_risk` (what `hr_danger_freeze` would freeze that instant), else null |
+| Functions | A NEW migration (`tools/new-migration.mjs`) restates `hr_hunt_party_warn` (same signature), `hr_party_notice` (a trailing `p_risk text default null`, so it is dropped and made again with the same revokes) and `hr_party_notices_view` (adds `risk`). Readers and grants unchanged. Every other notice kind writes null |
+| When shown | As now, once an id, when the leader's first press asks. The leader's ask key adds the Risk (`warnKey`, `src/shell/windows/hunts.js`), so a leader who changes the Risk after asking is asked again and the members are told again. A member at or over the floor still hears nothing |
+| Words (`src/data/party-words.js`) | `ground_warn`, null Risk: "{who} picked {ground}, above {name}'s Level" (as now). Careful and Steady: "{who} picked {ground} on {risk}, above {name}'s Level". Bold: the same, then " · Death risk". An unknown stance reads as null |
+| Self-check (section 4) | A leader on Bold, on Steady and with no plan warns a member under the floor: the notice reads bold, steady and the default. A ground off the scale reads null. No client role may write or call either internal |
+| Tests | `tests/party-flow.mjs` (the three stances and the null), `tests/hunt-floor-warning.mjs` (the words, Bold alone says Death), `tests/party-ui.mjs` (the alert, the changed Risk asks again); mutants: the Risk read from the member's plan, the Bold words on Steady, the ask key without the Risk |
+| Owner, size | backend-architect for the migration, systems for the words and the key. Small. Display only: no value moves, so it is not a money surface. It may ride any release after the big one; the notice is true without it |
+
+## 13. The Home scene and the deed (2026-12-02, designer, lane/qa9-far)
+
+**How it plays:** the House window says which deed you own and what it opens. The Home tab is the cottage you live in, and what you build there (the Garden, the Cellar, the training dummy, the hall's works) is what changes in it.
+
+**Ruled: a look for each deed is not needed for the first build.** None of the ten directions or the first-build targets asks for one. A deed's use is beds, rooms, chests and works, and those already show. The loader is ready (`src/world/home-scene.js homeMapFor` reads the server's rung, `HOUSE_TEMPLATES` is one row a look), so a look is a map and a row later and nothing is lost by waiting. It is a real gap for the next patch: a Stonecross Manor is 150,000 gold and a Hearthrise Castle 2,500,000, and neither changes the picture.
+
+**The smallest honest option, one client lane, no art:** (1) one `signpost` (a sprite the scene already draws) at the lane's gate, its plate the deed's name from the server's rung, no plate while the rung is unknown. (2) The first rung's name agrees with its picture: "Wanderer's Camp" becomes "Wanderer's Cottage" (`src/data/homestead-tiers.js`, the one place it stands). Do both or neither: a plate that says Camp over a walled cottage is worse than today.
+
+**Never:** the 64x64 deed exteriors inside the painted interior. They are another perspective and another grid (the art rule: styles are never mixed), and a house standing inside a house reads as a bug.
+
+**Next patch, not now:** three looks, cottage (to the Farmstead), manor (Stonecross Manor) and castle (Ironvale Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
+
+**Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the Hearthside Homestead (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads Hearthside Homestead. Nothing else on the screen is named by this change.

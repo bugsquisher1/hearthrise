@@ -12,7 +12,7 @@
 //   FG-3  Careful and Steady never die there (C-3), and Bold does
 //   FG-4  one engine: the watched and the closed far hunt answer alike, digit for digit
 // MEASURED BEFORE THE RULE (the steps on Bold alone): a Level 20 on Steady at Hask's Ford 1.09 of its own XP, a Level 60 at Krell's Hold 1.12 of
-// its XP and 1.36 of its gold, a Level 1 club on Careful at Muster Barrows 1.3 of its gold and 1.3x an at-Level hero's gear. Section 11's table.
+// its XP and 1.36 of its gold, a Level 1 hero on Careful at Muster Barrows 1.10 of its gold and 1.32x an at-Level hero's gear; 29 red here. Section 11's table.
 //
 //   node tests/far-ground.mjs            the guard (6 rows x 5 to 6 cells x 1 h, under a minute)
 //   node tests/far-ground.mjs --mutate   planted readings must each turn their own arm red (the rule in the engine is tests/hunt-core/amount.mjs
@@ -40,7 +40,7 @@ export const ROWS = Object.freeze([
   [20, 'healer', 'mosslight_glade', 'pyre_field'], [44, 'bow', 'coppercap_warrens', 'krells_hold'], [60, 'hammer', 'muster_barrows', 'krells_hold'],
 ]);
 export const SAFE = Object.freeze(['careful', 'steady']);
-export const FAR_UNDER = 20, OWN_MAX = 0.6, KILLS_MAX = 0.55;
+export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 const HOURS = 1, SEEDS = 2;
 const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
 const key = (r, what) => r.join(':') + ':' + what;

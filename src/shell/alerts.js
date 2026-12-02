@@ -222,8 +222,12 @@ function candidatesOf(cs, viewed) {
     }
     /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1093-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
     const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
-    for (const s of p ? p.seats : []) {
-      if (s.seat === p.me || !s.ended) continue;
+    /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's
+       end stays on the party section while the rest hunt on, so only the newest end is news; an older one was said when it happened */
+    const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
+    const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
+    for (const s of ends) {
+      if ((s.ended.at || '') !== newest) continue;
       const vars = { member: s.name, why: seatEndWords(s.ended.why), name: who(cs) };
       /* one id for the party, not the hero: every own hero in the party says the same line, and one close closes it for all (QA pass 5) */
       out.push({ id: 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
@@ -512,7 +516,7 @@ export function createAlertCenter(account, opts) {
       const added = a.kind === 'spell' && Array.isArray(a.spells) && a.spells.every((id) => movesOnBar(settingsOf(cs)).has(id));
       /* A live line goes when the server stops saying it, and its words are this read's (LIVE, above). */
       if (unsaid(a.id)) { alerts.splice(i, 1); any = true; continue; }
-      if (seatBack(cs, a.id, open)) { alerts.splice(i, 1); any = true; continue; }
+      if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */

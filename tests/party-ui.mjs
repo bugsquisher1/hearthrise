@@ -1023,6 +1023,26 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA8-NAME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): with two seats come home,
+     the line names the one who came home last, and her older line goes when the new one comes. */
+  await t('AL-QA8-NAME', async () => {
+    const srv = fakeServer();
+    srv.env[0].party.leave_together = false;
+    const base = clone(FIXTURE.characters[0].party.members);
+    const brenna = { seat: 2, name: 'Brenna', hunting: false, unit: null, ended: { why: 'left', at: '2026-10-17T08:00:00Z' } };
+    srv.env[0].party.members = base.concat([brenna]);
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session;
+    await a.load();
+    const lines = () => centre.list().filter((x) => x.kind === 'party').map((x) => x.text);
+    if (lines().length !== 1 || !/^Brenna: Left the hunt/.test(lines()[0])) return 'CONTROL: Brenna\'s end reads ' + JSON.stringify(lines());
+    const piet = { seat: 3, name: 'Piet', hunting: false, unit: null, ended: { why: 'left', at: '2026-10-17T12:30:00Z' } };
+    srv.env[0].party.members = base.concat([brenna, piet]);
+    await a.load();
+    return (lines().length === 1 && /^Piet: Left the hunt/.test(lines()[0])) || 'two seats home read ' + JSON.stringify(lines());
+  });
+
   /* PR-CLASS (Tyler 2026-10-31; designer's words 2026-11-02, re-said in Tyler's voice 2026-11-11): the Your party tab's line states the measured answer
      against hunting alone for that party on that ground, on every row and cell (PARTY_VS_ALONE; first-week-bands vs-alone plays it). Since one pack on
      Normal for every group (Tyler 2026-11-11) a one-class party loses a lot there, so its line says how to get more (lane/d-party-xp-cells). */

@@ -587,12 +587,10 @@
   .hs-launchers > .hs-pointer.is-offer:not(.is-min):not([data-anchor="action_bar"]) { width: min(400px, calc(50vw - 56px)); right: calc(100vw - 8px - min(400px, calc(50vw - 56px))); }
   .hs-widget > .hs-pointer.is-offer:not(.is-min) { width: min(400px, 100%); }
   .hs-launchers > .hs-pointer:not(.is-min) { top: calc(100% + 12px); }
-  /* An alert under the card leaves it too little room (shell.js roomForCoach): the card keeps its title until it closes. */
-  .hs-widget.is-short-room > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }
-  /* ...but in a hunt a title with nothing under it is no card (QA pass 9, 922x423: "Eat on time" alone beside a party alert): it waits for the
-     alert to close. The hunt bar's room is the alert's top whatever the card's box (shell.js roomForCoach), so hiding it moves nothing. */
+  /* IN A HUNT an alert that leaves the card too little room hides it, open or folded, till the alert closes (shell.js roomForCoach): a sliver lay
+     under a tall alert (QA 2026-11-04), and a title with nothing under it is no card (QA pass 9, 922x423: "Eat on time" alone beside a party
+     alert). The hunt bar's room is the alert's top whatever the card's box, so hiding it moves nothing. The town's card scrolls in its room. */
   .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }
-  .hs-widget.is-no-room > .hs-pointer { display: none; }
   /* While a leave counts down: what the wait is for, in one line under the hunt bar (hunt-topbar.js), the card aside. */
   .hs-coach-close { width: var(--tap); height: var(--tap); }
   .hs-coach-tab { min-height: var(--tap); padding: 0 14px; }

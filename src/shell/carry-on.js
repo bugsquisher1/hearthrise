@@ -35,6 +35,7 @@ import { openJobOf } from '../session/trade-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
 import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
+import { BASIC_INDEX } from '../data/supply-basics.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -66,8 +67,11 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
     const parts = [t('away.carry_go', { name, ground: huntName(h.hunt), tier: playsOn(h, riskOf) })];
     if (h.party) parts.push(t('away.carry_party'));
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
-    const kept = h.short.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;
-    if (h.short.length) parts.push(Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items: itemsWords(h.short), gold: gold(kept) }) : t('away.carry_short', { items: itemsWords(h.short) }));
+    /* only a line the store sells is refilled in the hunt (designer 2026-12-02): a crafted line comes from the bag alone */
+    const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);
+    if (crafted.length) parts.push(t('away.carry_short', { items: itemsWords(crafted) }));
+    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;
+    if (sold.length) parts.push(Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items: itemsWords(sold), gold: gold(kept) }) : t('away.carry_short_store', { items: itemsWords(sold) }));
     if (h.blessGold > 0) parts.push(t('away.carry_bless', { gold: gold(h.blessGold) }));
     if (h.loot) parts.push(t('away.carry_loot'));
     if (h.job && hasText('away.carry_job_' + h.job)) parts.push(t('away.carry_job_' + h.job));

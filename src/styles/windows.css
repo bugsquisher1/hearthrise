@@ -534,6 +534,9 @@
 .hw-before { margin: 0; padding: 0; list-style: none; }
 .hw-before-line { padding: 1px 0; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hw-before-line.is-short { color: var(--red); }
+/* a line's Withdraw (a food or drink only Storage holds, hunt-go.js supplyWords `take`): a link after the words */
+.hw-before-do:empty { display: none; }
+.hw-before-take { margin-left: 6px; }
 .hw-hd-h:has(+ .hw-before:empty) { display: none; }
 /* When the hunt ends: one select the page's width, and the line that says what the picked choice means. */
 .hw-after[hidden] { display: none; }

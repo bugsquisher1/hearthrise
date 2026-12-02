@@ -32,7 +32,7 @@
 //   HW-7  BAG + STORAGE (2027-01-10-house-from-storage.sql): each line says what the
 //         bag and the Storage hold ('Normal Log 60 (40 in your bag + 25 in Storage)');
 //         a rung the bag alone cannot pay but bag + Storage can is offered; one that
-//         both together cannot is short and off; the confirmation names the order
+//         both together cannot is short and off; the confirmation names each material's real source (QA pass 7: the bag, Storage, or the split)
 //   HW-8  A SHORTFALL IN THE SERVER'S NUMBERS: a build refused insufficient_item says
 //         the bag and Storage counts the server sent
 //   HW-9  A HELD ROOM IS NOT SOLD (src/data/homestead-tiers.js HELD_HOME_ROOMS: the Trophy
@@ -196,7 +196,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';
-        if (!/^Costs 600 gp and 60 Normal Log from Tyler's bag/.test(note)) fails.push('HW-7 the confirmation reads ' + JSON.stringify(note));
+        /* QA pass 7: each material names where it really comes from, the bag first and then Storage (40 in the bag, 20 of Storage's 25) */
+        if (note !== 'Costs 600 gp and 60 Normal Log (40 from Tyler\'s bag, 20 from Storage)') fails.push('HW-7 the confirmation reads ' + JSON.stringify(note));
+        /* ...and a material all in Storage says Storage, one all in the bag says the bag (the page's own module, as served) */
+        const shapes = await page.evaluate(async () => {
+          const src = Array.from(document.querySelectorAll('script[type=module]')).map((x) => x.src).find(Boolean) || '';
+          const v = (/\?v=[^&#]+/.exec(src) || [''])[0];
+          const H = await import('/src/shell/windows/house.js' + v);
+          return [H.matSource({ id: 'normal_log', qty: 40 }, [], [{ id: 'normal_log', qty: 60 }], 'Torva'),
+            H.matSource({ id: 'normal_log', qty: 10 }, [{ id: 'normal_log', qty: 12 }], [{ id: 'normal_log', qty: 60 }], 'Torva')];
+        }).catch((e) => ['threw ' + e.message]);
+        if (shapes[0] !== '40 Normal Log from Storage' || shapes[1] !== '10 Normal Log from Torva\'s bag') fails.push('HW-7 the sources read ' + JSON.stringify(shapes));
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-8');
         await idle(page);
         const short = await txt(page, '.hh-intent-msg') || '';
@@ -249,6 +259,9 @@ const MUTANTS = [
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],
   ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "Gold: shared purse · Materials: {name}\\'s bag, then Storage',\n\n  /* The deed. */", "Gold and materials: {name}\\'s own gold and bag',\n\n  /* The deed. */"],
   ['the refusal drops the server\'s counts', 'src/session/refusal.js', '    counts: countsOf(named),\n', '    counts: null,\n'],
+  /* QA pass 7: the confirmation said "from Torva's bag" for logs that were all in Storage */
+  ['the confirmation names the bag for Storage\'s material', 'src/shell/windows/house.js', "  if (!fromBag) return t('house.mat_from', { mat, from: t('house.from_storage') });", "  if (!fromBag) return t('house.mat_from', { mat, from: bagWords });"],
+  ['the confirmation names one source for a split', 'src/shell/windows/house.js', "  return t('house.mat_split', { mat, bag: whole(fromBag), from: bagWords, storage: whole(fromStorage) });", "  return t('house.mat_from', { mat, from: bagWords });"],
 ];
 
 async function main() {

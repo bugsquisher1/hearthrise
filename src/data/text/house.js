@@ -83,7 +83,12 @@ export const HOUSE_TEXT = Object.freeze({
   mat_qty: '{qty} {item}',
   confirm_cost: 'Costs {price} from the shared purse',
   confirm_cost_mats: 'Costs {price} and {mats}',
-  confirm_cost_mats_named: 'Costs {price} and {mats} from {name}\'s bag',
+  /* each material names where it comes from (src/shell/windows/house.js matSource: the bag first, then Storage, as the server takes it) */
+  mat_from: '{mat} from {from}',
+  mat_split: '{mat} ({bag} from {from}, {storage} from Storage)',
+  from_bag_named: '{name}\'s bag',
+  from_bag: 'the bag',
+  from_storage: 'Storage',
   pay: 'Pay {price}',
   step_room: '{room}: {rung}',
   building: 'Building…',

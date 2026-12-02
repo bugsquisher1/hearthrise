@@ -55,6 +55,16 @@ function rowHtml(g, r) {
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }
 
+/** AN OPEN ROW'S QUOTE IN WORDS (QA pass 7): the server's count is the TRIES the time left fits (1109), and `made` the goods they should
+    make (a miss makes nothing, a meal set makes an hour of them), so a row says "Makes about 15 from 20 tries" when the two differ and
+    "Makes 20" when they agree; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
+export function quoteWords(q, hours) {
+  const about = Number.isSafeInteger(q.made) && q.made !== q.count;
+  const key = about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
+  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), fee: gold(q.fee), hours });
+  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
+}
+
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
 const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
@@ -72,7 +82,7 @@ function patchRow(cs, li, r, sc, v) {
   const poor = poorOf(q, v.purse);
   const short = shortOf(r, v.held);
   const said = !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poor ? feeShort(cs, q.fee)
-    : t(q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free', { count: whole(q.count), fee: gold(q.fee), hours });
+    : quoteWords(q, hours);
   patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);

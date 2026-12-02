@@ -828,6 +828,11 @@
         "bytes": 3793483,
         "on": "2026-12-02",
         "why": "set merge of far-above-danger (POWER.underEntrySteps in amount.js) and qa6-reserve (rule_passed event); each raised alone, combined +1,763 B"
+      },
+      {
+        "bytes": 3795118,
+        "on": "2026-12-02",
+        "why": "lane/qa7-work (QA pass 7 item 5): a meal-line job set lands an hour of goods; src/core/trades.js setGoods (reads data/consumables.js) and catalogue.js jobCapped share a set's vendor cap across its goods, +1.6 KB"
       }
     ]
   }

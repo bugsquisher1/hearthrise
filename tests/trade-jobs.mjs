@@ -27,8 +27,8 @@
 //   TJ-BOTH    THE DONE LINE, BOTH DOORS: one hero starts a job from the Work window's quote (the read; a real CharacterSession: one RPC,
 //              its answer taken as the envelope, no hr_load); then (a) VIEWED, the window's Collect at the job's end, and (b) CLOSED, nothing from the
 //              browser and the server's sweep a while after the end: the same goods by quality, XP and work day on both, and both are
-//              settleJob on the stored seed. Twice: a whole-count Cook Shrimp, and a band 2 imbuement the day cuts short (work_cap, the
-//              rest refunded)
+//              settleJob on the stored seed. Twice: a whole-count Cook Shrimp, and a band 2 imbuement started from the read with an
+//              hour left: the read counts what the hour fits, so it ends on its own count, nothing unstarted (QA pass 7)
 //   TJ-COMPANY ONE COMPANY, TWO HEROES, BOTH DOORS (re-aimed from company-trades' CT-SHARED, lane/bench-cut-server): hero 0's job is
 //              collected with the window open, hero 1's by the sweep with the browser closed; company_trade_xp ends at the sum of both,
 //              each hero's section and a hero made afterwards read that one total, and no hero's own skill row moves. THE STORE IS THE
@@ -51,6 +51,13 @@
 //              ran to 20:00 collected after midnight, land the same goods viewed and closed, the section's end unmoved by the date
 //   TJ-BAND    a band opens on a depth record at that band or deeper (the designer's ruling): a band 3 record opens bands 0 to 3 (a band
 //              1 job starts, a band 2 quotes), a band 1 record leaves band 3 band_locked
+//   TJ-TIME    THE QUOTE IS WHAT THE TIME LEFT FITS (QA pass 7, 1109-job-quote-time-left.sql): with 1 h 26 m left, Cook Shrimp and the
+//              three gather rows count the tries those minutes fit, their fee and what they should make (made); the row's press ends on its
+//              own count, nothing unstarted, the purse charged exactly the quote; a standing work rule's block counts (rule_ms) and the job
+//              it starts wants it; a minute left is work_cap with need_ms
+//   TJ-KIT     ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5, the designer's ruling; 1110-meal-set-makes-a-kit.sql): every recipe's set
+//              goods (a meal or a drink an hour of uses, every other kind 1) on both sides; at every band one set's fee a use is under the
+//              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 146 a made set
 //   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
 //              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
 //              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
@@ -105,6 +112,11 @@ const { workStopMs } = await mod('src/core/work-day.js');
 const { imbueRecipe } = await mod('src/core/imbue.js');
 const { ITEMS } = await mod('src/data/items.js');
 const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
+const { KINDS } = await mod('src/data/trades.js');
+const { STORE_KIT, storePriceOf, storeTerms } = await mod('src/data/store-kit.js');
+const { CONSUMABLES } = await mod('src/data/consumables.js');
+const { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, storeUsePrice } = await mod('src/data/supply-basics.js');
+const { DRINK_ITEMS } = await mod('src/data/drinks.js');
 const { one, q } = H;
 const { FIXTURES, measure } = await import('./per-player-cost.mjs');
 const idem = () => crypto.randomUUID();
@@ -221,9 +233,12 @@ async function landed(db, uid, job) {
     master: await stockOf(db, uid, job.face, 2), xp: await tradeXp(db, uid, job.trade),
     work: (await q(db, 'select work_day::text as d, work_ms::text as ms from public.player_state where user_id = $1 and slot = 0', [uid]))[0] };
 }
-/* What settleJob says the job lands, at its true end (its count's time, or the day's stop). */
+/* What settleJob says the job lands, at its true end (its count's time, or the day's stop): the GOODS, each made set its recipe's `out`
+   (1110-meal-set-makes-a-kit.sql, core/trades.js setGoods: a Cook Shrimp set is 146 Cooked Shrimp), and the sets made beside them. */
 function expected(job, elapsedMs) {
-  return T.settleJob(CAT.kinds[job.kind], job.rung, job.level, { count: job.count, elapsedMs, seed: Number(job.seed) });
+  const s = T.settleJob(CAT.kinds[job.kind], job.rung, job.level, { count: job.count, elapsedMs, seed: Number(job.seed) });
+  const out = (RECIPES.find((r) => r.id === job.recipe) || { out: 1 }).out;
+  return s && { ...s, plain: s.plain * out, fine: s.fine * out, master: s.master * out, sets: s.plain + s.fine + s.master, out };
 }
 /* The job's true end on the server: its count's time, cut by the day's stop from its start (the twin's own reading). */
 async function trueEnd(db, job) {
@@ -385,8 +400,9 @@ const ARMS = {
     await lit(db);
     for (const plan of [
       { recipe: 'meal_b0', at: '06:00', name: 'a whole-count Cook Shrimp' },
-      /* a band 2 imbuement, started with 1 h of the day left, a count the day cannot reach: the day ends it (work_cap) */
-      { recipe: 'imbuement_fire_ward', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement the day cuts short' },
+      /* a band 2 imbuement started from the read with 1 h of the day left: the read counts what the hour fits (1109), so the job ends on
+         its own count, nothing unstarted and no fee back (QA pass 7: the read quoted a whole day and the day cut it short) */
+      { recipe: 'imbuement_fire_ward', at: '09:00', used: 7 * HOUR, depth: 'hasks_ford', xp: { artificing: 0 }, name: 'a band 2 imbuement with an hour left' },
     ]) {
       await pin(db, at(plan.at));
       const u = await makeHero(db);
@@ -430,8 +446,9 @@ const ARMS = {
         }
       }
       if (js(a) !== js(b)) p.push(plan.name + ': the doors differ: viewed ' + js(a) + ', closed ' + js(b));
-      if (plan.used && (a.end !== 'work_cap' || a.result.refunded !== job.count - want.attempts || a.work.ms !== String(8 * HOUR))) {
-        p.push(plan.name + ': the day did not end it: ' + js(a));
+      if (plan.used && (a.end !== 'done' || a.result.refunded !== 0 || a.result.fee_refund !== 0 || job.count !== row.quote.count
+          || a.work.ms !== String(plan.used + (endMs - new Date(job.started_at).getTime())) || !(endMs <= msOf(at(plan.at)) + HOUR))) {
+        p.push(plan.name + ': the read quoted ' + js(row.quote) + ' and the job landed ' + js(a) + ': not what the hour fits');
       }
       if (!plan.used && a.end !== 'done') p.push(plan.name + ': ended ' + a.end);
       if (!last || last.attempts !== want.attempts || last.plain !== want.plain) p.push(plan.name + ': the read\'s last job is ' + js(last));
@@ -735,6 +752,137 @@ const ARMS = {
     return p;
   },
 
+  /* THE QUOTE IS WHAT THE TIME LEFT FITS (QA pass 7 items 1 and 2; 1109-job-quote-time-left.sql). With 1 h 26 m of work left each row
+     counts the tries those minutes fit (core/trades.js over the time left), its fee is theirs and `made` is what they should make (a
+     miss makes nothing, a meal set an hour of goods); the press of the row ends on its own count: nothing unstarted, no fee back, the
+     purse charged exactly the quote. A standing work rule's block counts (rule_ms) and the job it starts wants that block. Under one
+     try of time left the row is shut work_cap with need_ms. */
+  async 'TJ-TIME'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const left = 86 * MIN;
+    const hero = async () => {
+      const u = await makeHero(db);
+      await setPurse(db, u, 200000);
+      await db.query('delete from public.player_inventory where user_id = $1', [u]);
+      await setBank(db, u, 'shrimp', 300);
+      const w = await one(db, 'select public.hr_work_state($1, 0)', [u]);
+      await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, Number(w.base_ms) - left]);
+      return u;
+    };
+    const wantRow = (rec, lv, ms) => {
+      const k = CAT.kinds[rec.kind], fits = T.jobBound(k, rec.rung, lv, { count: 100000, elapsedMs: ms }).attempts, y = T.yieldPm(lv, rec.R);
+      return { fits, fee: T.jobFee(k, rec.band, fits), made: Math.floor((fits * (k.stage === 'gather' ? y : Math.min(y, 1000)) * rec.out + 500) / 1000),
+        spent: T.jobBound(k, rec.rung, lv, { count: fits, elapsedMs: 1e12 }).spentMs };
+    };
+    /* (1) the QA repro: Cook Shrimp and the three gather rows it named */
+    const u = await hero();
+    for (const id of ['meal_b0', 'fish_b0', 'log_b0', 'rune_stone_b0']) {
+      const rec = RECIPES.find((x) => x.id === id);
+      const qt = ((await rowOf(db, u, id)) || {}).quote;
+      const w = qt && qt.ok ? wantRow(rec, qt.level, left) : null;
+      if (!w || qt.count !== w.fits || qt.fee !== w.fee || qt.made !== w.made || qt.rule_ms !== 0 || !(qt.count < qt.count_cap) || qt.spent_ms !== w.spent
+          || msOf(qt.ends_at) > msOf(at('10:00')) + left || (rec.out === 1 && !(qt.made < qt.count))) {
+        p.push(id + ' with ' + left / MIN + ' min left quotes ' + js(qt) + ', want ' + js(w));
+      }
+    }
+    /* (2) the row's press: the job ends on its own count, and the purse pays exactly the quote */
+    const row = await rowOf(db, u, 'meal_b0');
+    const g0 = await purse(db, u);
+    const s1 = row && row.quote && row.quote.ok ? await start(db, u, 'meal_b0', row.quote.count, row.quote.fee) : null;
+    if (!s1 || s1.ok !== true) return [...p, 'the row\'s press answered ' + js(s1 && (s1.error || s1.job))];
+    const job = await openJob(db, u);
+    const endMs = await trueEnd(db, job);
+    await pin(db, new Date(endMs + MIN).toISOString());
+    await sweep(db);
+    const got = await landed(db, u, job);
+    const want = expected(job, endMs - new Date(job.started_at).getTime());
+    if (got.end !== 'done' || got.result.refunded !== 0 || got.result.fee_refund !== 0 || got.result.attempts !== row.quote.count
+        || got.plain !== want.plain || got.result.sets !== want.sets || await purse(db, u) !== g0 - row.quote.fee) {
+      p.push('the row ' + js(row.quote) + ' landed ' + js(got.result) + ' with the purse ' + (g0 - (await purse(db, u))) + ' down: not the quote');
+    }
+    /* (3) THE RULE: one block a day; the read counts it, and the job it starts wants it (so the cron buys it: TJ-RULE) */
+    await pin(db, at('10:00'));
+    const v = await hero();
+    await clear(db);
+    const set = await as(db, v, "select public.hr_time_auto_set('work', 0, 1, null, $1::uuid) as r", [idem()]);
+    if (!set || set.ok !== true) return [...p, 'the rule could not be set: ' + js(set)];
+    const block = Number(await one(db, "select block_min::bigint * 60000 from public.hr_time_blocks where kind = 'work'"));
+    const rq = ((await rowOf(db, v, 'meal_b0')) || {}).quote;
+    const rw = rq && rq.ok ? wantRow(RECIPES.find((x) => x.id === 'meal_b0'), rq.level, left + block) : null;
+    if (!rw || rq.count !== rw.fits || rq.rule_ms !== Math.max(0, rw.spent - left) || !(rq.rule_ms > 0)) p.push('with a rule of one block the row quotes ' + js(rq) + ', want ' + js(rw));
+    else {
+      const s2 = await start(db, v, 'meal_b0', rq.count, rq.fee);
+      if (!s2 || s2.ok !== true || !(await one(db, 'select public.hr_trade_job_wants_block($1, 0)', [v]))) p.push('the rule\'s row started ' + js(s2 && (s2.error || s2.job)) + ' and wants no block');
+    }
+    /* (4) a minute left: under one try of Cook Shrimp */
+    const x = await hero();
+    const w0 = await one(db, 'select public.hr_work_state($1, 0)', [x]);
+    await db.query('update public.player_state set work_ms = $2 where user_id = $1 and slot = 0', [x, Number(w0.base_ms) - MIN]);
+    const tq = ((await rowOf(db, x, 'meal_b0')) || {}).quote;
+    const one1 = T.jobBound(CAT.kinds.meal, RECIPES.find((r) => r.id === 'meal_b0').rung, 1, { count: 1, elapsedMs: 1e12 }).spentMs;
+    if (!tq || tq.ok !== false || tq.error !== 'work_cap' || tq.need_ms !== one1 || tq.left_ms !== MIN) p.push('a minute left quotes ' + js(tq) + ', want work_cap needing ' + one1);
+    return p;
+  },
+
+  /* ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5; the designer's ruling; 1110-meal-set-makes-a-kit.sql, core/trades.js setGoods).
+     (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), every other kind 1, the server's row
+     the same; (2) THE RULING'S TEST: at every band one set's fee a use is under the store's use price there (with one good a set it is
+     far over: the control); (3) no set's goods sell to the NPC for more than the set's fee and inputs (the server's vendor values);
+     (4) the settle: a Cook Shrimp job lands 146 a made set, a Catch Shrimp job one */
+  async 'TJ-KIT'(db) {
+    const p = [];
+    const rows = await q(db, 'select recipe, out from public.hr_trade_recipes');
+    let meals = 0;
+    for (const r of RECIPES) {
+      const k = KINDS[r.kind], c = CONSUMABLES[r.face];
+      const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount)) : 1;
+      const s = rows.find((x) => x.recipe === r.id);
+      if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
+      if (k.line !== 'meal') continue;
+      meals++;
+      /* (2) the store's use at the band's own step: the face's store partner, or the store's rule for one where none is sold */
+      const step = T.bandStep(r.band), basic = BASIC_SUPPLIES.find((b) => b.partner === r.face), item = ITEMS[r.face] || DRINK_ITEMS[r.face];
+      const use = basic ? storeUsePrice(basic.id, step)
+        : storePriceOf(storeTerms({ line: 'meal', amount: Math.round(c.amount * BASIC_EFFECT_SHARE), partnerAmount: c.amount, book: Number(item && item.v) || 0 }), step);
+      const fee1 = T.jobFee(CAT.kinds[r.kind], r.band, 1);
+      if (!(fee1 / s.out < use)) p.push(r.id + ': one set\'s fee a use is ' + (fee1 / s.out).toFixed(2) + ' gp, the store\'s use ' + use + ' gp at step ' + step);
+      if (r.band === 0 && !(fee1 > use)) p.push('CONTROL: ' + r.id + ' at one good a set costs ' + fee1 + ' a use, not over the store\'s ' + use);
+      /* (3) the NPC's bid for the set's goods, against what the set cost: its fee and its inputs at the NPC's own bid */
+      const bid = async (id) => Number((await one(db, 'select unit::text from public.hr_hunt_vendor_value where item_id = $1', [id])) || 0);
+      const cost = fee1 + (await Promise.all(Object.entries(r.inputs).map(async ([id, n]) => n * await bid(id)))).reduce((a, b) => a + b, 0);
+      if ((await bid(r.face)) * s.out > cost) p.push(r.id + ': ' + s.out + ' ' + r.face + ' sell for ' + (await bid(r.face)) * s.out + ' gp, the set cost ' + cost);
+    }
+    if (meals < 10) p.push('CONTROL: only ' + meals + ' meal-line recipes');
+    /* (4) the settle */
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await db.query('delete from public.player_inventory where user_id = $1', [u]);
+    await setBank(db, u, 'shrimp', 8);
+    await setBank(db, u, 'cooked_shrimp', 0);
+    for (const [recipe, count, item] of [['meal_b0', 8, 'cooked_shrimp'], ['fish_b0', 6, 'shrimp']]) {
+      const b0 = await bank(db, u, item);
+      const s1 = await start(db, u, recipe, count, Number((await quote(db, u, recipe, count)).fee));
+      if (!s1 || s1.ok !== true) { p.push(recipe + ' answered ' + js(s1 && s1.error)); continue; }
+      const job = await openJob(db, u);
+      const endMs = await trueEnd(db, job);
+      await pin(db, new Date(endMs + MIN).toISOString());
+      await sweep(db);
+      const r = (await q(db, 'select result from public.trade_jobs where id = $1', [job.id]))[0].result;
+      const s = T.settleJob(CAT.kinds[job.kind], job.rung, job.level, { count: job.count, elapsedMs: endMs - new Date(job.started_at).getTime(), seed: Number(job.seed) });
+      const out = RECIPES.find((x) => x.id === recipe).out;
+      const gain = (await bank(db, u, item)) - b0;
+      if (!r || r.out !== out || r.sets !== s.plain + s.fine + s.master || r.plain !== s.plain * out || gain !== s.plain * out || !(recipe !== 'meal_b0' || (s.plain > 0 && out === 146))) {
+        p.push(recipe + ' landed ' + js(r) + ' (Storage +' + gain + '), settleJob made ' + js({ plain: s.plain }) + ' sets of ' + out);
+      }
+      await pin(db, new Date(endMs + 2 * MIN).toISOString());
+    }
+    return p;
+  },
+
   async 'TJ-AFFORD'(db) {
     const p = [];
     await lit(db);
@@ -995,7 +1143,7 @@ const ARMS = {
   async 'TJ-LEAN'(db) {
     const p = [];
     await lit(db);
-    const QUOTES = ['hr_trade_job_quotes', 'hr_trade_quotes_of', 'hr_trade_open_of', 'hr_trade_job_quote', 'hr_trade_afford'];
+    const QUOTES = ['hr_trade_job_quotes', 'hr_trade_quotes_of', 'hr_trade_open_of', 'hr_trade_job_quote', 'hr_trade_afford', 'hr_trade_job_rule_ms'];
     /* the calls this transaction has made so far: the quotes', and every trade formula's */
     const calls = async () => { const r = (await q(db, `select coalesce(sum(calls) filter (where funcname = any ($1::text[])), 0)::int as quotes,
         coalesce(sum(calls) filter (where funcname like 'hr\\_trade\\_%'), 0)::int as trade from pg_stat_xact_user_functions where schemaname = 'public'`, [QUOTES]))[0];
@@ -1489,6 +1637,24 @@ const MUTANTS = [
     repl: 'update public.player_state set work_day = work_day, work_ms = work_ms,' },
   { arm: 'TJ-DAY', name: 'the sweep collects a job bought work lengthened', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: 'if not coalesce(p_early, false) and v_end > p_at then', repl: 'if false then' },
+  /* QA pass 7 (1109): the quote is what the time left fits, and says what it should make */
+  { arm: 'TJ-TIME', name: 'THE READ QUOTES A WHOLE DAY WHATEVER IS LEFT', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: "1000, 100000, v_run)->>'attempts')::bigint, 0) end as n) t", repl: "1000, 100000, 1000000000000)->>'attempts')::bigint, 0) end as n) t" },
+  { arm: 'TJ-TIME', name: 'the read says the tries are the goods', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: "'made', (m.n * (case when k.stage = 'gather' then s.y else least(s.y, 1000) end) * greatest(1, r.out) + 500) / 1000,", repl: "'made', m.n," },
+  { arm: 'TJ-TIME', name: 'the read ignores the work rule', fn: 'public.hr_trade_job_rule_ms(uuid,integer,timestamp with time zone)',
+    find: '  if v_up is null then return 0; end if;', repl: '  return 0;' },
+  { arm: 'TJ-TIME', name: 'a row with no time for a try is open', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
+    find: 'when t.n < 1 then', repl: 'when false then' },
+  /* QA pass 7 item 5 (1110): a meal-line set makes a kit */
+  { arm: 'TJ-KIT', name: 'A MEAL SET LANDS ONE GOOD', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: 'v_out := greatest(1, coalesce((select r.out from public.hr_trade_recipes r where r.recipe = j.recipe), 1));', repl: 'v_out := 1;' },
+  { arm: 'TJ-KIT', name: 'the result counts goods as sets', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: "'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made, 'out', v_out,", repl: "'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made * v_out, 'out', v_out," },
+  { arm: 'TJ-KIT', name: 'the catalogue\'s Cook Shrimp set is one more good', sql: "update public.hr_trade_recipes set out = out + 1 where recipe = 'meal_b0'",
+    undo: "update public.hr_trade_recipes set out = out - 1 where recipe = 'meal_b0'" },
+  { arm: 'TJ-KIT', name: 'the NPC pays a meal good its whole set\'s bound', sql: "insert into public.hr_hunt_vendor_value (item_id, unit) values ('cooked_shrimp', 2) on conflict (item_id) do update set unit = 2",
+    undo: "delete from public.hr_hunt_vendor_value where item_id = 'cooked_shrimp'" },
   { arm: 'TJ-KEY', name: 'the pointer leaves idle under a job', fn: 'public.hr_trade_job_busy()',
     find: 'if exists (select 1 from public.trade_jobs j where j.user_id = new.user_id', repl: 'if false and exists (select 1 from public.trade_jobs j where j.user_id = new.user_id' },
   { arm: 'TJ-PURSE', name: 'a fee the purse cannot pay starts the job free', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',

@@ -57,7 +57,8 @@ export const WORK_TEXT = Object.freeze({
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
-  job_now: '{name}: makes {count} · Collect in {left}',
+  /* a job's count is its TRIES (sets): a miss under a yield of 1000 makes nothing (QA pass 7: 'makes 143' made 111) */
+  job_now: '{name}: {count} tries · Collect in {left}',
   job_due: '{name}: done',
   job_collect: 'Collect',
   job_stop: 'Stop',
@@ -67,6 +68,13 @@ export const WORK_TEXT = Object.freeze({
   job_start: 'Start',
   job_quote: 'Makes {count} · Cost {fee} · {hours}',
   job_quote_free: 'Makes {count} · {hours}',
+  /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing, a meal set makes an hour of them */
+  job_quote_about: 'Makes about {made} from {count} tries · Cost {fee} · {hours}',
+  job_quote_about_free: 'Makes about {made} from {count} tries · {hours}',
+  /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
+  job_quote_rule: 'With daily blocks',
+  /* the time left fits no try of this job (1109 work_cap need_ms) */
+  job_time_short: 'Needs {need} of town work, {left} left',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
@@ -80,7 +88,8 @@ export const WORK_TEXT = Object.freeze({
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
-  job_last: 'Last job: {made} {name} · +{xp} {trade} XP',
+  /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
+  job_last: 'Last job: {made} {name} in Storage · +{xp} {trade} XP',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */
   job_last_none: 'Last job: {name} stopped · Fee returned',
   job_last_none_bare: 'Last job: {name} stopped',
@@ -111,7 +120,7 @@ export const WORK_TEXT = Object.freeze({
   block_fuel: 'Stop fueling the Great Hearth first',
   block_busy: 'Stop the town work first',
   /* A JOB THAT ENDED ON ITS OWN, told once (src/shell/town-news.js, the server's result), and the away card's line (src/shell/away-work.js) */
-  done_job: '{who}: {name} done · {made} {item} · +{xp} {trade} XP',
+  done_job: '{who}: {name} done · {made} {item} in Storage · +{xp} {trade} XP',
   done_job_plain: '{who}: {name} done',
   away_job: '{who} at work: {name}',
   away_job_made: '{made} {item}, +{xp} {trade} XP',

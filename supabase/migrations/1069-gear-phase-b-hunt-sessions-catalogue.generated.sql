@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 73215ae47bb1251d1575c36ffda19411b76de5a2b219c46c5f132049f71ba391
+--   digest: 4bad9c61da28b9bf2fc6c56d55e2e81c8eeeb4b22c0d32b8d2bded67c0784d1c
 --   60 supplies, 168 hunts (named + training), 49 limits, 20 end reasons,
---   644 vendor values, 48 store supplies paid per use, 5 target modes,
+--   642 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
 -- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
@@ -1721,7 +1721,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('burnt_food', 1),
   ('captain_medal', 700),
   ('carrot', 7),
-  ('carrot_juice', 7),
+  ('carrot_juice', 1),
   ('carrot_seed', 7),
   ('carved_earth_rune', 1),
   ('carved_fire_rune', 1),
@@ -1768,15 +1768,14 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('coffer_guards_helm', 234),
   ('coffin_nail', 15),
   ('color_cord', 16),
-  ('cooked_frostfin', 21),
-  ('cooked_goldgill', 10),
-  ('cooked_lobster', 10),
-  ('cooked_moonfish', 32),
-  ('cooked_pikeperch', 5),
-  ('cooked_shark', 29),
-  ('cooked_shrimp', 2),
-  ('cooked_swordfish', 13),
-  ('cooked_trout', 5),
+  ('cooked_frostfin', 5),
+  ('cooked_goldgill', 2),
+  ('cooked_lobster', 2),
+  ('cooked_moonfish', 8),
+  ('cooked_pikeperch', 1),
+  ('cooked_shark', 6),
+  ('cooked_swordfish', 3),
+  ('cooked_trout', 1),
   ('copper_ore', 1),
   ('copper_ring', 60),
   ('copper_studs', 30),
@@ -1885,7 +1884,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('ember_warhammer', 214),
   ('ember_whetstone', 30),
   ('emberfruit', 96),
-  ('emberfruit_cordial', 96),
+  ('emberfruit_cordial', 10),
   ('emberfruit_seed', 120),
   ('emberhead_arrows', 2),
   ('emberstone_ore', 11),
@@ -1918,7 +1917,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('gold_ore', 17),
   ('goldenroot', 52),
   ('goldenroot_seed', 67),
-  ('goldenroot_tea', 52),
+  ('goldenroot_tea', 6),
   ('goldgill', 4),
   ('granary_whisker', 3),
   ('grave_dust', 13),
@@ -2057,7 +2056,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('pothunters_hood', 211),
   ('priests_cord', 26),
   ('pumpkin', 30),
-  ('pumpkin_cider', 30),
+  ('pumpkin_cider', 4),
   ('pumpkin_seed', 37),
   ('quarry_maul', 123),
   ('queens_comb', 60),
@@ -2199,7 +2198,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('toll_token', 15),
   ('tollkeepers_sword', 112),
   ('tomato', 18),
-  ('tomato_juice', 18),
+  ('tomato_juice', 2),
   ('tomato_seed', 22),
   ('torn_company_badge', 6),
   ('training_bow_12h', 2500),
@@ -2214,7 +2213,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('troll_hide', 16),
   ('trout', 3),
   ('turnip', 4),
-  ('turnip_juice', 4),
   ('turnip_seed', 4),
   ('tusker_charm', 70),
   ('urn_shard', 16),
@@ -2365,7 +2363,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 168
      or (select count(*) from public.hr_hunt_limits) <> 49
      or (select count(*) from public.hr_hunt_end_reasons) <> 20
-     or (select count(*) from public.hr_hunt_vendor_value) <> 644
+     or (select count(*) from public.hr_hunt_vendor_value) <> 642
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

@@ -114,9 +114,10 @@ function mutate() {
   }
   run('an Oak Plank that pays less than the log time it takes', 'W-STEP shaft_b1', () => setField('oak_plank', 'v', 5));
   run('an Iron Bar that pays less than the ore time it takes', 'W-STEP bar_b1', () => setField('iron_bar', 'v', 5));
-  run('Cooked Pikeperch bid over the Salted Trout the store sells', 'W-ROOM cooked_pikeperch', () => setField('cooked_pikeperch', 'v', 500));
-  /* a rune's bid planted where the check reads it (BID): its book is under the store's buy-back cap, so `v` no longer moves it */
+  /* a bid planted where the check reads it (BID): a rune's book is under the store's buy-back cap, and a meal's under its Cook set's share
+     (lane/qa7-work: a set lands an hour of meals, catalogue.js jobCapped), so `v` no longer moves either */
   const price = (id, g) => () => { BID[id] = g; return () => { delete BID[id]; }; };
+  run('Cooked Pikeperch bid over the Salted Trout the store sells', 'W-ROOM cooked_pikeperch', price('cooked_pikeperch', 500));
   run('the shop bids a Graven Rune at its store price (no room to list under it)', 'W-RUNE graven_ice_rune: the shop bids', price('graven_ice_rune', BASIC_SUPPLIES.find((b) => b.partner === 'graven_ice_rune').price));
   run('Bronze Arrows priced', 'W-USE', () => setField('bronze_arrows', 'v', 1));
   run('Chalked Runes priced', 'W-USE', () => setField('chalked_earth_rune', 'v', 1));

@@ -288,6 +288,13 @@ create table if not exists public.hr_trade_recipes (
   inputs  jsonb  not null check (jsonb_typeof(inputs) = 'object'),
   imbue   text
 );
+/* A SET'S GOODS (lane/qa7-work, QA pass 7 item 5; src/core/trades.js setGoods): how many of its face one made set lands (a meal-line set
+   is an hour of uses); 1 for every other kind. The settle credits a made set's goods by it (1110-meal-set-makes-a-kit.sql). */
+alter table public.hr_trade_recipes add column if not exists out int not null default 1;
+do \$out\$ begin
+  if not exists (select 1 from pg_constraint where conname = 'hr_trade_recipes_out_check' and conrelid = 'public.hr_trade_recipes'::regclass) then
+    alter table public.hr_trade_recipes add constraint hr_trade_recipes_out_check check (out between 1 and 10000); end if;
+end \$out\$;
 create table if not exists public.hr_trade_ground_bands (
   hunt_id text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   band    int  not null check (band >= 0)
@@ -312,10 +319,10 @@ on conflict (kind) do update set trade = excluded.trade, stage = excluded.stage,
   ships = excluded.ships, rolls = excluded.rolls, life_pm = excluded.life_pm, final = excluded.final, work_uh = excluded.work_uh, own_uh = excluded.own_uh,
   inputs = excluded.inputs, hunted = excluded.hunted;
 delete from public.hr_trade_recipes where recipe <> all (array[${r.recipes.map((x) => lit(x.id)).join(', ')}]);
-insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs, imbue) values
-${r.recipes.map((x) => `  (${lit(x.id)}, ${lit(x.kind)}, ${lit(x.trade)}, ${x.band}, ${x.rung}, ${x.R}, ${lit(x.face)}, ${lit(x.name)}, ${jsonLit(x.inputs)}, ${lit(x.imbue)})`).join(',\n')}
+insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs, imbue, out) values
+${r.recipes.map((x) => `  (${lit(x.id)}, ${lit(x.kind)}, ${lit(x.trade)}, ${x.band}, ${x.rung}, ${x.R}, ${lit(x.face)}, ${lit(x.name)}, ${jsonLit(x.inputs)}, ${lit(x.imbue)}, ${x.out})`).join(',\n')}
 on conflict (recipe) do update set kind = excluded.kind, trade = excluded.trade, band = excluded.band, rung = excluded.rung,
-  r_level = excluded.r_level, face = excluded.face, name = excluded.name, inputs = excluded.inputs, imbue = excluded.imbue;
+  r_level = excluded.r_level, face = excluded.face, name = excluded.name, inputs = excluded.inputs, imbue = excluded.imbue, out = excluded.out;
 delete from public.hr_trade_kinds where kind <> all (array[${r.kinds.map((k) => lit(k.id)).join(', ')}]);
 delete from public.hr_trade_ground_bands where hunt_id <> all (array[${r.groundBands.map((g) => lit(g.id)).join(', ')}]);
 insert into public.hr_trade_ground_bands (hunt_id, band) values
@@ -727,9 +734,9 @@ ${vals(r.refused, (p) => `${lit(p.k)}, ${p.rung}, ${p.level}`)}) p(k, rung, l) l
     raise exception 'VERIFY(i): % recipes and % ground bands, not % and %', (select count(*) from public.hr_trade_recipes),
       (select count(*) from public.hr_trade_ground_bands), ${r.recipes.length}, ${r.groundBands.length}; end if;
   for v_r in select * from (values
-${vals(r.recipes, (x) => `${lit(x.id)}, ${lit(x.kind)}, ${lit(x.trade)}, ${x.band}, ${x.rung}, ${x.R}, ${lit(x.face)}, ${jsonLit(x.inputs)}`)}) p(id, k, t, band, rung, rl, face, inputs) loop
+${vals(r.recipes, (x) => `${lit(x.id)}, ${lit(x.kind)}, ${lit(x.trade)}, ${x.band}, ${x.rung}, ${x.R}, ${lit(x.face)}, ${jsonLit(x.inputs)}, ${x.out}`)}) p(id, k, t, band, rung, rl, face, inputs, out) loop
     if not exists (select 1 from public.hr_trade_recipes x where x.recipe = v_r.id and x.kind = v_r.k and x.trade = v_r.t and x.band = v_r.band
-                    and x.rung = v_r.rung and x.r_level = v_r.rl and x.face = v_r.face and x.inputs = v_r.inputs) then
+                    and x.rung = v_r.rung and x.r_level = v_r.rl and x.face = v_r.face and x.inputs = v_r.inputs and x.out = v_r.out) then
       raise exception 'VERIFY(i): recipe % is not the data''s (%)', v_r.id, (select to_jsonb(x) from public.hr_trade_recipes x where x.recipe = v_r.id); end if;
   end loop;
   for v_r in select * from (values

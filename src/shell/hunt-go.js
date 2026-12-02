@@ -24,7 +24,7 @@
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf } from '../session/hunt-sections.js';
-import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf } from '../session/item-sections.js';
+import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
@@ -143,12 +143,14 @@ function bareWords(kind, parts, carried) {
 /* Every item the bar's slots name. */
 const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));
 
-/* One part of a supply line: "20 Cooked Shrimp", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp a cast)". */
+/* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp a cast)". */
 function partWords(p) {
   const name = p.own ? p.own.name || itemName(p.own.id) : '';
   /* a rune a new hero never had is not "left": "no Fire runes of yours". With the store behind it the empty stock says
      nothing ("no Fire runes of yours, then Plain Fire Rune..." read like a robot, first-hour play 2026-10-31). */
-  const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name : p.kind === 'rune' && p.store ? null : 'no ' + name + (p.kind === 'rune' ? ' carried' : ' left')) : null;
+  /* none carried but some in the account's Storage (a job's goods land there: QA pass 7): said where it is, and Before you go offers Take */
+  const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
+    : p.kind === 'rune' && p.store ? null : 'no ' + name + (p.kind === 'rune' ? ' carried' : ' left')) : null;
   const store = p.store ? p.store.name + ' (' + whole(p.store.price) + ' gp' + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
   return [own, store].filter(Boolean).join(', then ');
 }
@@ -259,19 +261,24 @@ function tallyElsewhere(cs, hunt) {
 }
 
 /**
- * WHAT THE BAR WILL SPEND, per kind: { lines: [{ id, text, short }], paysStore }. `carried` is what the hero can use now
+ * WHAT THE BAR WILL SPEND, per kind: { lines: [{ id, text, short, take }], paysStore }. `carried` is what the hero can use now
  * (carriedOf). `short` marks a shooter with nothing to shoot; an empty food or drink slot or a dead spell is never a stop.
+ * `take` (QA pass 7): the food or drink the bar names that the hero carries none of while the ACCOUNT's Storage holds it, [{ item, qty }]
+ * (the server's `bank`), so the line says where it is and Before you go offers to move it into this hero's bag (ONE hr_bank_move a stack,
+ * the server's own Storage door). A hunt packs only the bag (hunt-list.js packFor): Storage is a place the player moves goods from.
  */
 export function supplyWords(s, cs, carried) {
   const out = [];
   const kinds = new Map();
   const seen = new Set();
+  const stored = new Map((bankOf(cs) || []).map((r) => [r.id, r.qty]));
   for (const sl of s.slots) {
     const p = slotSupply(sl, s, carried);
     if (!p) continue;
     /* Two slots spending the same stock (two spells of one family) say it once. */
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
+    if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored = stored.get(p.own.id) || 0;
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);
     kinds.get(p.kind).push(p);
@@ -288,7 +295,8 @@ export function supplyWords(s, cs, carried) {
        through a hunt under "Drink: from the store"; a slot names ONE item, Tyler 2026-10-21): said beside what the bar will do. */
     const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, carried, barNames(s)) : '';
     /* nothing usable: the stocks are listed, never chained with "then" (no fallback runs between empties) */
-    out.push({ id: kind, text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? ', then ' : ', ') : 'nothing this bar can use') + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : ''), short: false });
+    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
+    out.push({ id: kind, take, text: KIND_WORDS[kind] + ': ' + (words.length ? words.join(usable ? ', then ' : ', ') : 'nothing this bar can use') + (usable ? '' : '. ' + bareWords(kind, parts, carried)) + (spare ? '. ' + spare : ''), short: false });
   }
   /* A kind the bar has no slot for at all, with a stack waiting. */
   for (const kind of HEADS_UP_KINDS) {

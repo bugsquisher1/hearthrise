@@ -604,7 +604,9 @@ async function run(mutate) {
          the Counter sold none, master plan row 2). THE CRAFT WAGE (designer 2026-11-01): their book values fell under that
          cap (a fish from the sea to the shop pays under hunting, tests/craft-wages.mjs), so the bid is the book value now and the cap
          only stands over it (tests/vendor-shop-arbitrage.mjs). A price change turns this red. */
-      cooked_lobster: 10, cooked_trout: 5, cooked_shrimp: 2,   /* lane/b-econ2 2026-11-29: meals' books about 0.6x (the audit's B-01) */
+      /* lane/b-econ2 2026-11-29: meals' books about 0.6x (the audit's B-01). lane/qa7-work 2026-12-02 (QA pass 7 item 5): a Cook set lands an
+         hour of meals (146 shrimp, 83 trout, 47 lobster), so one meal's bid is its set's share (catalogue.js jobCapped): 10 / 5 / 2 -> 2 / 1 / none */
+      cooked_lobster: 2, cooked_trout: 1, cooked_shrimp: 0,
     };
     const offRuling = Object.keys(BUYBACK_EXPECT)
       .filter((id) => cat.vendorPriceOf(ITEMS, id) !== BUYBACK_EXPECT[id])

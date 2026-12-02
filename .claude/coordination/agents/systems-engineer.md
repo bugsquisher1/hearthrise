@@ -5740,3 +5740,10 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *Prove a re-pin by switching the new emit off.* notePassed returning at once held every old engine-parity pin (exit 0); with it on, world, timeline and tally moved and every kill count held.
 5. *Counts of "once per change" waits are not durations.* An alternating gold_short and no_target pair is a coin flip on counts; the report now names a blocking wait (gold reserve, none left, skill) first.
 6. *Handoffs:* CONFLICTS 2026-12-01 lane/qa6-reserve (designer: Carry on still offers a hero its reserve blocks; "store refills" for a crafted food the store does not sell; the prep's Save line could say a mid-hunt change lands in about half a minute).
+
+## 2026-12-02 lane/qa7-work: the job quote vs the time left, "makes 143" made 111, food in Storage, the house's source, a meal set = a kit
+1. *A quote that fits a stricter rule than the clamp belongs in the read, not the gates.* 1073 lets a count up to one work day start on purpose (bought work and the standing rule lengthen it); tightening the gates would have broken 1073's own §9 (f) in the day_ending window. The read now counts the time left plus the rule's blocks; the start's clamp and refund stay.
+2. *Count what the rule will buy, or the rule dies quietly.* A quote sized to the time left alone leaves no sets for hr_trade_job_wants_block, so the standing work rule (09 4.11 row 7) would never fire again for a job.
+3. *A unit multiplier needs its sale bound in the same change.* 146 goods a set at the old per-good NPC cap paid 292 gp for a 113 gp set; jobCapped now divides a set's bound by its goods, and 1069 and restore-census moved with it.
+4. *A later restatement of a 1073 body must be kept on a 1073 retry.* The keep block remembers bodies by a mark in prosrc before §3 restates them; TJ-RETRY proves it.
+5. *Handoffs:* CONFLICTS 2026-12-02 lane/qa7-work (designer: band 0 set size from the Level 60 reference hour; the charge line's same mismatch); Security S-46 (1110 inventory credit, edge first); Coordinator: live-hash reseed (hr_trade_job_rule_ms, the two restated bodies), the edge deploy before 1110.

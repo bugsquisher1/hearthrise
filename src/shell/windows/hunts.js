@@ -399,6 +399,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   if (action === 'party-invite') { ctx.show('hunt-party'); return true; }
   /* Hunt prep (the door under Go as), opened from here so its Back comes back to this ground (window-manager.js from) */
   if (action === 'go-prep') { ctx.wm.open('hunt-prep'); return true; }
+  /* WITHDRAW (QA pass 7): a food or drink the bar names that only the account's Storage holds, into this hero's bag, by the Storage
+     window's own door (ONE hr_bank_move; the server checks the stack and the bag's room). The count is the server's last `bank`. */
+  if (action === 'take-storage') {
+    const item = el.getAttribute('data-item'), qty = Number(el.getAttribute('data-qty'));
+    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),
+      () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), cs);
+    return true;
+  }
   if (action === 'bring') {
     const slot = Number(el.getAttribute('data-slot'));
     const who = freeHeroes(cs, ctx.peers()).find((x) => x.slot === slot);

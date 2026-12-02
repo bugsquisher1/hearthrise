@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/far-ground.mjs — A GROUND FAR ABOVE A HERO IS NEVER ITS BEST HOUR (the designer, lane/qa9-far, 2026-12-02; docs/design/redesign/
+// 12-targets.md section 11, FG-1 to FG-4; the lever src/data/danger.js POWER.underEntrySteps, src/core/hunt/amount.js underEntrySteps).
+//
+// A lone hero stood FAR_UNDER Levels or more under a ground's entry, its Level held, in its Level's MID kit, from the band's floor, against the
+// same hero on its own ground from its held start, on the real engine (tools/balance-program/redesign/held-four.mjs; each store use priced as
+// the server charges it, as tests/lone-ranged.mjs):
+//   FG-1  on Careful and Steady the far hour pays at most OWN_MAX of its own ground's best of the two, in Level XP and in net gold (coin and
+//         sold loot less the store bill)
+//   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's
+//   FG-3  Careful and Steady never die there (C-3), and Bold does
+//   FG-4  one engine: the watched and the closed far hunt answer alike, digit for digit
+// MEASURED BEFORE THE RULE (the steps on Bold alone): a Level 20 on Steady at Hask's Ford 1.09 of its own XP, a Level 60 at Krell's Hold 1.12 of
+// its XP and 1.36 of its gold, a Level 1 club on Careful at Muster Barrows 1.3 of its gold and 1.3x an at-Level hero's gear. Section 11's table.
+//
+//   node tests/far-ground.mjs            the guard (6 rows x 5 to 6 cells x 1 h, under a minute)
+//   node tests/far-ground.mjs --mutate   planted readings must each turn their own arm red (the rule in the engine is tests/hunt-core/amount.mjs
+//                                        `under`, whose mutants take it off each stance, off the heals and onto the blows it takes)
+// ci-step: economy-selftests | Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there
+// ci-run: node tests/far-ground.mjs --keep-world
+// ci-run: node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world
+// mutant-anchors: none — every mutant is a planted reading of the measured world, never a file
+// Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
+// ════════════════════════════════════════════════════════════════════════
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { isMain } from './_is-main.mjs';
+import { storeUsePrice } from '../src/data/supply-basics.js';
+import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { depthStep } from '../src/core/wage.js';
+import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/* [the hero's Level, its style, its own ground, the far ground] */
+export const ROWS = Object.freeze([
+  [1, 'hammer', 'mill_cellar', 'muster_barrows'], [10, 'mage', 'wickstead', 'hasks_ford'], [20, 'hammer', 'mosslight_glade', 'hasks_ford'],
+  [20, 'healer', 'mosslight_glade', 'pyre_field'], [44, 'bow', 'coppercap_warrens', 'krells_hold'], [60, 'hammer', 'muster_barrows', 'krells_hold'],
+]);
+export const SAFE = Object.freeze(['careful', 'steady']);
+export const FAR_UNDER = 20, OWN_MAX = 0.6, KILLS_MAX = 0.55;
+const HOURS = 1, SEEDS = 2;
+const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
+const key = (r, what) => r.join(':') + ':' + what;
+
+/** The measured world: { [row:what]: { ground, xp, net, kills, deaths } }, what = own:<stance> | far:<stance> | level | closed. */
+export async function measure() {
+  const cells = [];
+  const add = (r, what, o) => cells.push({ id: key(r, what), L: r[0], styles: [r[1]], risk: 'steady', hours: HOURS, seeds: SEEDS, holdLevel: true, windowMs: 10000, ...o });
+  for (const r of ROWS) {
+    const far = r[3], floor = DANGER_GROUNDS[far].floorStep;
+    for (const risk of SAFE) { add(r, 'own:' + risk, { ground: r[2], risk }); add(r, 'far:' + risk, { ground: far, risk, start: floor }); }
+    add(r, 'far:bold', { ground: far, risk: 'bold', start: floor });
+    add(r, 'level', { ground: far, L: DANGER_GROUNDS[far].entryLevel });
+  }
+  add(ROWS[2], 'closed', { ground: ROWS[2][3], start: DANGER_GROUNDS[ROWS[2][3]].floorStep, windowMs: 600000 });
+  const got = await playCells(ROOT, cells);
+  const w = {};
+  for (const c of cells) {
+    const x = got[c.id];
+    const bills = x.seats.map((seat, i) => {
+      const held = Number.isFinite(x.heldSeeds[i]) ? x.heldSeeds[i] : DANGER_GROUNDS[c.ground].floorStep;
+      return Object.entries(seat[0].buysPerH).reduce((s, [id, n]) => s + n * (storeUsePrice(id, depthStep(c.ground, held)) || 0), 0);
+    });
+    w[c.id] = { ground: c.ground, xp: x.xpHeadH, net: x.incomeHeadH - bills.reduce((a, b) => a + b, 0) / bills.length, kills: x.killsH, deaths: x.deaths };
+  }
+  return w;
+}
+
+/** The verdict on a world: { lines, red: [why] }. Pure. */
+export function judge(w) {
+  const lines = [], red = [];
+  for (const r of ROWS) {
+    const [L, style, own, far] = r, at = (what) => w[key(r, what)], name = `Level ${L} ${style} at ${far}`;
+    const under = DANGER_GROUNDS[far].entryLevel - L;
+    if (under < FAR_UNDER) { red.push(`FG-1 ${name}: CONTROL, only ${under} Levels under the entry`); continue; }
+    const need = [...SAFE.flatMap((s) => ['own:' + s, 'far:' + s]), 'far:bold', 'level'];
+    if (need.some((x) => !at(x) || !['xp', 'net', 'kills', 'deaths'].every((f) => Number.isFinite(at(x)[f])))) { red.push(`FG-1 ${name}: a cell was never measured`); continue; }
+    const best = (f) => Math.max(...SAFE.map((s) => at('own:' + s)[f]));
+    if (!(best('xp') > 0 && best('net') > 0 && at('level').kills > 0)) { red.push(`FG-1 ${name}: CONTROL, its own ground (${own}) or an at-Level hero paid nothing`); continue; }
+    for (const s of SAFE) {
+      const f = at('far:' + s), xp = f.xp / best('xp'), net = f.net / best('net'), kills = f.kills / at('level').kills;
+      lines.push(`  ${name.padEnd(36)} ${String(under).padStart(2)} under  ${s.padEnd(8)} XP ${xp.toFixed(2)} and gold ${net.toFixed(2)} of its own (${own}), kills ${kills.toFixed(2)} of a Level ${DANGER_GROUNDS[far].entryLevel}'s, deaths ${f.deaths}`);
+      if (xp > OWN_MAX) red.push(`FG-1 ${name} on ${s}: ${xp.toFixed(2)} of its own ground's Level XP, over ${OWN_MAX}`);
+      if (net > OWN_MAX) red.push(`FG-1 ${name} on ${s}: ${net.toFixed(2)} of its own ground's net gold, over ${OWN_MAX}`);
+      if (kills > KILLS_MAX) red.push(`FG-2 ${name} on ${s}: ${kills.toFixed(2)} of an at-Level hero's kills, over ${KILLS_MAX}`);
+      if (f.deaths !== 0) red.push(`FG-3 ${name} on ${s}: ${f.deaths} death(s), and Careful and Steady never die (C-3)`);
+    }
+    if (!(at('far:bold').deaths > 0)) red.push(`FG-3 ${name} on bold: no death, so a far ground is no risk on Bold`);
+  }
+  const a = w[key(ROWS[2], 'far:steady')], b = w[key(ROWS[2], 'closed')];
+  if (!a || !b || JSON.stringify(a) !== JSON.stringify(b)) red.push('FG-4 the watched far hunt and the closed one differ (one engine, any cut)');
+  return { lines, red };
+}
+
+/* ── the proof: planted readings, each red on its own arm, and the control green ── */
+export function mutants(w) {
+  const plant = (f) => { const m = JSON.parse(JSON.stringify(w)); f(m); return m; };
+  const r = ROWS[0], c = (m, what) => m[key(r, what)];
+  return [
+    ['the far hour pays its own ground\'s Level XP', 'FG-1', plant((m) => { c(m, 'far:steady').xp = Math.max(c(m, 'own:careful').xp, c(m, 'own:steady').xp); })],
+    ['the far hour pays its own ground\'s gold', 'FG-1', plant((m) => { c(m, 'far:careful').net = Math.max(c(m, 'own:careful').net, c(m, 'own:steady').net); })],
+    ['a far hero kills as an at-Level one does', 'FG-2', plant((m) => { c(m, 'far:careful').kills = c(m, 'level').kills; })],
+    ['Steady dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:steady').deaths = 1; })],
+    ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
+    ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],
+    ['the closed hunt plays another hunt', 'FG-4', plant((m) => { m[key(ROWS[2], 'closed')].kills += 1; })],
+  ];
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  let w = null;
+  if (argv.includes('--reuse-world')) { try { w = JSON.parse(readFileSync(WORLD_FILE, 'utf8')); } catch { w = null; } }
+  if (!w) w = await measure();
+  if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
+  const v = judge(w);
+  console.log(v.lines.join('\n'));
+  if (!argv.includes('--mutate')) {
+    for (const x of v.red) console.error('  ✗ ' + x);
+    console.log(v.red.length ? `far-ground: ${v.red.length} red` : 'far-ground: green (' + ROWS.length + ' rows, OWN_MAX ' + OWN_MAX + ', KILLS_MAX ' + KILLS_MAX + ')');
+    process.exit(v.red.length ? 1 : 0);
+  }
+  if (v.red.length) { console.error('HARNESS: the measured world is red before a plant: ' + v.red[0]); process.exit(2); }
+  let missed = 0;
+  for (const [name, arm, m] of mutants(w)) {
+    const red = judge(m).red, caught = red.length > 0 && red.every((x) => x.startsWith(arm));
+    if (!caught) missed++;
+    console.log((caught ? '  caught  ' : '  MISSED  ') + arm + ' ' + name + (caught ? '' : ': ' + JSON.stringify(red)));
+  }
+  console.log(missed ? `far-ground --mutate: ${missed} missed` : 'far-ground --mutate: ' + mutants(w).length + ' of ' + mutants(w).length + ' caught');
+  process.exit(missed ? 1 : 0);
+}
+if (isMain(import.meta.url)) main().catch((e) => { console.error('HARNESS: ' + (e && e.stack || e)); process.exit(2); });

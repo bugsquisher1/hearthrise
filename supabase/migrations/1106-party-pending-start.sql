@@ -83,8 +83,9 @@ begin
   if v_md5 is null or v_md5 not in ('98b15ea24cf86852d0ff371b35ceb9b2', '7ecb43a1f3d1a5b41a8832e3110d4e3a') then
     raise exception 'PIN: hr_hunt_enter prosrc md5 is %, expected 2027-02-20-party-leader-starts.sql''s 98b15ea2 or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_restart(integer,uuid,uuid)');
-  if v_md5 is null or v_md5 not in ('1e9573ec43be3551613c9b4421f7c7c2', 'b9ce633c7fa2e30aaf66f2a77f4363e8') then
-    raise exception 'PIN: hr_hunt_restart prosrc md5 is %, expected 2026-10-27-core-bodies.sql''s 1e9573ec or this file''s. Re-cut this file.', v_md5; end if;
+  -- ...or 1107-start-packs-the-bag.sql's (9aea3d5e: it restates this body after this file, so a retry of this file finds it).
+  if v_md5 is null or v_md5 not in ('1e9573ec43be3551613c9b4421f7c7c2', 'b9ce633c7fa2e30aaf66f2a77f4363e8', '9aea3d5eae4f58d28effc2c2e7a16f8f') then
+    raise exception 'PIN: hr_hunt_restart prosrc md5 is %, expected 2026-10-27-core-bodies.sql''s 1e9573ec, this file''s or 1107''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
 -- ── §1 THE PARTY'S START TAKES THE PENDING SEATS ────────────────────────────

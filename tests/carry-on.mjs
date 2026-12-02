@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -70,6 +70,12 @@
 //              (hr_hunt_restart), forms it and takes both; with Bryn's party still hunting, Wren's own Enter walks her into it; each
 //              spends the plan. THE HUNT VIEWED: the real client's inviteOwn
 //              and startPartyHunt, and both heroes' pages show the hunt after
+//   CO-CARRY   EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql; QA local world: recruits seated in town went
+//              out on "Hunt again, all four" with their food and a ranger's arrows left in the bag). THE CLASS: every server door that
+//              opens a hunt packs hr_hunt_saved_bag (Enter alone takes the client's packFor). BROWSER CLOSED: two heroes home from the
+//              Cellar (one on an empty bag), two recruits that never hunted, all four seated; the One Start, Enter with party and the
+//              alert's Hunt again (a hunt that carried nothing) each pack every hunt supply each hero holds, whole (the oracle is
+//              src/shell/hunt-list.js packFor). THE HUNT VIEWED: the real client's end card and Hunt again; every page shows that hunt bag
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -379,7 +385,7 @@ async function lootArm(db, M) {
 
 /* ── CO-VIEWED: the real client over the replayed server ───────────────── */
 const CAST = { p_slots: 'int[]', p_gold: 'bigint', p_idem: 'uuid', p_slot: 'int', p_wear: 'jsonb', p_line: 'text', p_value: 'text', p_hunt: 'text',
-  p_bag: 'jsonb', p_preset: 'int', p_hours: 'int', p_other_slot: 'int' };
+  p_bag: 'jsonb', p_preset: 'int', p_hours: 'int', p_other_slot: 'int', p_session: 'uuid' };
 /* The server link the client holds (src/session/server.js's answer shape), each RPC run as `uid` on the replayed chain. */
 function bridge(db, uid) {
   const calls = [];
@@ -1012,9 +1018,119 @@ async function pendingArm(db, M) {
   return bad;
 }
 
+/* ── CO-CARRY: EVERY HERO OF A START CARRIES ITS OWN SUPPLIES, AS ITS SOLO ENTER WOULD (1107-start-packs-the-bag.sql) ── */
+const ARROWS = 'bronze_arrows';
+/* What the hero's own Enter sends for its bag (src/shell/hunt-list.js packFor), as { item: qty }: the oracle every door is held to. */
+async function soloPack(bag) {
+  const { packFor } = await imp('src/shell/hunt-list.js');
+  return Object.fromEntries(packFor(bag).map((l) => [l.item, l.qty]));
+}
+const bagRows = async (db, slot) => (await q(db, 'select item_id as id, qty::int as qty from public.player_inventory where user_id = $1 and slot = $2 and qty > 0', [A, slot]));
+const packedRows = async (db, slot) => Object.fromEntries((await q(db, `select b.item_id, b.qty_loaded::int as n from public.hunt_bag b
+  join public.hunt_sessions h on h.id = b.session_id where h.user_id = $1 and h.slot = $2 and h.ended_at is null`, [A, slot])).map((r) => [r.item_id, r.n]));
+const sameLines = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+/* Wren (0) and Dorn (3) hunted the Cellar alone and are home, Dorn on an empty bag (as the bug sent him); Bryn (1) and Tess (2) are recruits
+   that never hunted. Each holds its own supplies (Tess a ranger's arrows); Wren seats the three in town. */
+async function recruitsSeated(db, M) {
+  await heroes(db, M, A, 4);
+  for (const [s, bag] of [[0, PACK], [3, '[]']]) {
+    const e = await as(db, A, 'select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)', [s, CELLAR, bag, idem()]);
+    if (!e || e.ok !== true) throw new Error('HARNESS: slot ' + s + '\'s enter answered ' + JSON.stringify(e));
+  }
+  await backdate(db, A, 6, 60000);
+  await tickUntilHome(db, M, A);
+  await ageEnded(db, A);
+  await db.query('delete from public.player_inventory where user_id = $1 and slot in (1, 2, 3)', [A]);
+  for (const [s, item, n] of [[1, FOOD, 150], [2, ARROWS, 49], [2, FOOD, 30], [3, FOOD, 12]]) {
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, $3, $4)', [A, s, item, n]);
+  }
+  for (const s of [1, 2, 3]) {
+    const r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, $1, $2::uuid)', [s, idem()]);
+    if (!r || r.ok !== true || r.pending) throw new Error('HARNESS: the invite of slot ' + s + ' answered ' + JSON.stringify(r && { ...r, party: undefined, envelope: undefined }));
+  }
+}
+/* Wren alone, home from a hunt that carried nothing, food in her bag now: the alert's Hunt again (hr_hunt_restart) of that hunt. */
+async function aloneHomeEmpty(db, M) {
+  await heroes(db, M, A, 1);
+  const e = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [CELLAR, '[]', idem()]);
+  if (!e || e.ok !== true) throw new Error('HARNESS: Wren\'s enter answered ' + JSON.stringify(e));
+  await backdate(db, A, 6, 60000);
+  await tickUntilHome(db, M, A);
+  await ageEnded(db, A);
+  await db.query('update public.player_inventory set qty = 25 where user_id = $1 and slot = 0 and item_id = $2', [A, FOOD]);
+  return one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc, id limit 1', [A]);
+}
+async function carryArm(db, M) {
+  const bad = [];
+  /* THE CLASS: every server door that opens a hunt packs the hero's own pack (hr_hunt_saved_bag, packFor's server image); only Enter
+     takes the bag the client sent (packFor itself, judged by the door). A new door that packs anything else is red here. */
+  const strays = (await q(db, `select p.oid::regprocedure::text as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname not in ('hr_hunt_enter', 'hr_hunt_enter_for')
+      and p.prosrc like '%hr_hunt_enter_for(%' and p.prosrc not like '%hr_hunt_saved_bag(%' order by 1`)).map((r) => r.f);
+  if (strays.length) bad.push('CO-CARRY the class: ' + strays.join(', ') + ' open a hunt with a bag the hero\'s own Enter would not pack');
+  /* BROWSER CLOSED: the server's doors as the presses send them; each hero's hunt bag is what its own Enter would have packed, its bag
+     left without those supplies */
+  for (const door of ['carry', 'start', 'again']) {
+    bad.push(...await H.inTx(db, async () => {
+      const b = [];
+      const slots = door === 'again' ? [0] : [0, 1, 2, 3];
+      const last = door === 'again' ? await aloneHomeEmpty(db, M) : await recruitsSeated(db, M);
+      const want = {};
+      for (const s of slots) want[s] = await soloPack(await bagRows(db, s));
+      let r;
+      if (door === 'carry') { const p = await plan(db, A, slots); r = await press(db, A, p ? p.gold : 0, slots); }
+      else if (door === 'start') r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
+      else r = await as(db, A, 'select public.hr_hunt_restart(0, $1::uuid, $2::uuid)', [last, idem()]);
+      const open = await openOf(db, A);
+      if (!r || r.ok !== true || open.length !== slots.length) return [`CO-CARRY closed/${door}: the press answered ${JSON.stringify(r && (r.error || r.heroes || r.ok))}, open ${JSON.stringify(open)}`];
+      for (const s of slots) {
+        const got = await packedRows(db, s);
+        if (!sameLines(got, want[s])) b.push(`CO-CARRY closed/${door}: ${NAMES[A][s]} carried ${JSON.stringify(got)}, its own Enter packs ${JSON.stringify(want[s])}`);
+        const left = (await bagRows(db, s)).filter((l) => want[s][l.id]);
+        if (left.length) b.push(`CO-CARRY closed/${door}: ${NAMES[A][s]}'s bag kept ${JSON.stringify(left)} of what it carried`);
+      }
+      return b;
+    }));
+  }
+  /* THE HUNT VIEWED: the real client's end card ("Hunt again, all four") and the alert's Hunt again; every page shows the hunt bag its
+     own Enter would have packed (packFor of the bag it showed before the press) */
+  bad.push(...await H.inTx(db, async () => {
+    const b = [];
+    await recruitsSeated(db, M);
+    const S = await imp('src/shell/carry-on.js');
+    const HS = await imp('src/session/hunt-sections.js');
+    const IS = await imp('src/session/item-sections.js');
+    const { list, ctx } = await clientOf(db, A, [0, 1, 2, 3]);
+    const own = S.ownPartyOf(ctx, list[0]);
+    if (JSON.stringify(own) !== '[0,1,2,3]' || S.againAllWords(4) !== 'Hunt again, all four') return ['CO-CARRY HARNESS: the end card reads ' + JSON.stringify(own)];
+    const want = [];
+    for (const cs of list) want.push(await soloPack(IS.bagOf(cs)));
+    const sc = { pending: false, msg: '' };
+    await S.againAll(ctx, list[0], sc, () => {}, own);
+    list.forEach((cs, i) => {
+      const shown = Object.fromEntries((HS.huntBagOf(cs) || []).map((l) => [l.id, l.qty]));
+      if (!sameLines(shown, want[i])) b.push(`CO-CARRY viewed/carry: ${NAMES[A][cs.slot]}'s page shows the hunt carrying ${JSON.stringify(shown)}, its own Enter packs ${JSON.stringify(want[i])} (${sc.msg})`);
+    });
+    return b;
+  }));
+  bad.push(...await H.inTx(db, async () => {
+    const b = [];
+    const last = await aloneHomeEmpty(db, M);
+    const HS = await imp('src/session/hunt-sections.js');
+    const IS = await imp('src/session/item-sections.js');
+    const { list } = await clientOf(db, A, [0]);
+    const want = await soloPack(IS.bagOf(list[0]));
+    const r = await list[0].restartHunt(last);
+    const shown = Object.fromEntries((HS.huntBagOf(list[0]) || []).map((l) => [l.id, l.qty]));
+    if (!r || r.ok !== true || !sameLines(shown, want)) b.push(`CO-CARRY viewed/again: Hunt again answered ${JSON.stringify(r && (r.error || r.ok))}, the page shows the hunt carrying ${JSON.stringify(shown)}, her own Enter packs ${JSON.stringify(want)}`);
+    return b;
+  }));
+  return bad;
+}
+
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
   four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
-  pending: pendingArm };
+  pending: pendingArm, carry: carryArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)' };
@@ -1112,6 +1228,20 @@ const MUTANTS = [
     find: '    v_take := public.hr_party_pending_take(v_uid, p_slot, v_s.hunt_id);', replace: "    v_take := '{}'::jsonb;" },
   { name: 'the Start re-reads no planned hero (its page never shows the hunt)', arm: 'pending', want: /^CO-PENDING viewed: a page/, src: ['src/session/party-intents.js',
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
+  /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
+  { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
+    find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',
+    replace: "      select coalesce(jsonb_agg(jsonb_build_object('item', b.item_id, 'qty', least(b.qty_loaded, pi.qty), 'essential', b.essential)), '[]'::jsonb) into v_bag\n"
+      + "        from public.hunt_bag b join public.player_inventory pi on pi.user_id = v_uid and pi.slot = v_slot and pi.item_id = b.item_id and pi.qty > 0\n"
+      + "       where b.session_id = (v_h->>'session')::uuid and b.qty_loaded > 0;\n" },
+  { name: 'Hunt again packs that session\'s lines', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/again/, fn: 'public.hr_hunt_restart(integer,uuid,uuid)',
+    find: '  v_bag := public.hr_hunt_saved_bag(v_uid, p_slot);\n',
+    replace: "  select coalesce(jsonb_agg(jsonb_build_object('item', b.item_id, 'qty', least(b.qty_loaded, pi.qty), 'essential', b.essential)), '[]'::jsonb) into v_bag\n"
+      + "    from public.hunt_bag b join public.player_inventory pi on pi.user_id = v_uid and pi.slot = p_slot and pi.item_id = b.item_id and pi.qty > 0\n"
+      + "   where b.session_id = v_s.id and b.qty_loaded > 0;\n" },
+  { name: 'Enter with party packs nothing for its seats', arm: 'carry', want: /^CO-CARRY closed\/start: Bryn/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
+    find: 'v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, public.hr_hunt_saved_bag(v_m.user_id, v_m.slot),',
+    replace: "v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, '[]'::jsonb," },
 ];
 
 async function runArm(db, M, name) {

@@ -188,8 +188,8 @@ export function readTab(ctx, cs, sc) {
     covers it; on a window already open the asked tab reads its own. The bag's stack comes with the Sell tab it was asked on. */
 export function patchReads(ctx, cs, sc, want) {
   const asked = typeof want === 'string' && MARKET_TABS.some(([id]) => id === want), stack = takeStack(cs);
-  if (asked) sc.tab = want;
   if (stack && want === 'sell') sellStack(sc, stack.id, stack.source);
+  if (asked) sc.tab = want;
   if (sc.fresh) { sc.fresh = false; rereadAll(ctx, cs, sc); } else if (asked) readTab(ctx, cs, sc);
 }
 

@@ -22,7 +22,7 @@
 //              says reserved and names no account
 //   PO-HIDDEN  the open book (browse, the item page and its summary, through the edge) shows no trace of it to C or to B; C's buy
 //              is gone and C's decline is gone, nothing moves; A's own buy is own_listing
-//   PO-VIEW    hr_offer_view both ways (the server's names, no account id), nothing for C; the model (market-model.js offersOf)
+//   PO-VIEW    hr_offer_view both ways (the server's names, no account id), nothing for C; the model (market-news.js offersOf)
 //   PO-TAKE    B takes 4 into Storage and 1 into the bag (BOTH DELIVERIES; the bag one settles first on the edge) at the offer's
 //              price: Σ purses + cut + fees and Σ bags + Storage + escrow conserved, the cut is the book's, the receipt is marked
 //              reserved, the price history (daily row, last sold) never sees it, one ledger row a side
@@ -146,7 +146,7 @@ async function loadModules(patches) {
     ei: await imp('src/session/edge-intents.js'),
     mi: await imp('src/session/market-intents.js'),
     oi: await imp('src/session/offer-intents.js'),
-    mm: await imp('src/shell/market-model.js'),
+    mm: { ...await imp('src/shell/market-model.js'), ...await imp('src/shell/market-news.js') },
     st: await imp('src/shell/windows/market/state.js'),
     pane: await imp('src/shell/windows/market/offers.js'),
     tx: await imp('src/render/player-text.js'),

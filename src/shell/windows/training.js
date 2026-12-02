@@ -35,15 +35,14 @@ import { connection } from '../../net/connection.js';
 
 /* The ground a training session runs on (src/data/hunts.js, the server half): its hunt is the run, not "out hunting". */
 const YARD_GROUND = 'training_yard';
-const CLOCK_MS = 30000;
-/* While a Stop pends the line counts the seconds to the server's close, so the window repaints every second. */
-const STOPPING_MS = 1000;
+/* NO CLOCK OF ITS OWN (TR-9): the shell's display tick repaints every open window at 4 Hz, the run's clock and a pending Stop's seconds with it,
+   on the one instant the hunt bar reads (shell.js passNow). A timer here repainted the window alone, between ticks. */
 /* The window -> when its pending Stop was first drawn (display only): the hunt bar's own wait timing (widgets/hunt-topbar.js). */
 const STOP_SINCE = new WeakMap();
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { skill: null, where: 'yard', pending: false, msg: '', clock: null, ask: null }; SCRATCH.set(cs, s); }
+  if (!s) { s = { skill: null, where: 'yard', pending: false, msg: '', ask: null }; SCRATCH.set(cs, s); }
   return s;
 };
 
@@ -203,13 +202,6 @@ function patchGear(root, tr, skill, sc) {
   text(root.querySelector('.tw-gear-day'), day);
 }
 
-/* A minute clock while the window shows a run: the patch asks itself again; a closed window drops it. */
-function armClock(ctx, root, sc, on, ms = CLOCK_MS) {
-  if (sc.clock) { clearTimeout(sc.clock); sc.clock = null; }
-  if (!on) return;
-  sc.clock = setTimeout(() => { sc.clock = null; if (root.isConnected) ctx.refresh('training'); }, ms);
-}
-
 renderTraining.patch = function patchTraining(body, ctx) {
   const cs = ctx.character;
   const root = body.querySelector('.tw-train');
@@ -229,7 +221,6 @@ renderTraining.patch = function patchTraining(body, ctx) {
     text(root.querySelector('.tw-run-clock'), t('training.run_clock', { time: timeWords(runForMs(run, serverNow(cs))) }));
     text(root.querySelector('.tw-run-paid'), run.where === 'yard' ? t('training.run_paid', { gold: whole(run.paid) }) : '');
   }
-  armClock(ctx, root, sc, !!run);
   const ended = run ? '' : endedWords(tr.lastStop);
   prop(root.querySelector('.tw-ended'), 'hidden', !ended);
   text(root.querySelector('.tw-ended'), ended);
@@ -271,7 +262,6 @@ renderTraining.patch = function patchTraining(body, ctx) {
   if (cd === null) STOP_SINCE.delete(root);
   else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);
   const stopping = cd !== null ? leavingLine(cd, at - STOP_SINCE.get(root), connection.state()) : '';
-  if (stopping) armClock(ctx, root, sc, true, STOPPING_MS);
   prop(stop, 'disabled', sc.pending || !!stopping);
   attr(stop, 'data-off-why', stopping || null);
   text(root.querySelector('.tw-stop-why'), stopping);

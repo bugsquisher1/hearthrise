@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/windows/party-roster.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js
+// mutant-anchors: src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -1516,8 +1516,11 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(700);
         const io = sent(s, 'hr_hunt_party_invite_own').slice(before);
         if (io.length !== 1 || Object.keys(io[0].body).sort().join() !== 'p_idem,p_other_slot,p_slot' || io[0].body.p_slot !== 0 || io[0].body.p_other_slot !== 1) fails.push('UI-7 [' + tag + '] Invite sent ' + JSON.stringify(io.map((c) => c.body)));
-        /* A finished action's menu leaves by itself once its answer has shown (blind playtest 2026-10-31: it stayed up). */
-        if (!(await wait(page, () => !document.querySelector('.hw-menu.is-on'), null, 5000))) fails.push('UI-7 [' + tag + '] the menu stayed open after the invite: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('.hw-menu') || {}).innerText)));
+        /* A finished action's menu leaves AT ONCE (blind playtest 2026-10-31: it stayed up; QA pass 9 shot 35: three seconds of "Wrenna joined
+           the party" still read as stuck open) and a line on the page says what it did. The answer came inside the 700 ms above. */
+        const told = await page.evaluate(() => Array.from(document.querySelectorAll('.char-strip-note.is-on')).map((e) => e.textContent).join());
+        if (!/joined the party|joins at the next Start/.test(told)) fails.push('UI-7 [' + tag + '] the finished invite says ' + JSON.stringify(told));
+        if (await page.evaluate(() => !!document.querySelector('.hw-menu.is-on'))) fails.push('UI-7 [' + tag + '] the menu stayed open after the invite: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('.hw-menu') || {}).innerText)));
       }
       const m0 = await menuIds(0);
       if (!m0.includes('party-leave') || m0.includes('party-invite')) fails.push('UI-7 [' + tag + '] tab 0 offers ' + JSON.stringify(m0));
@@ -1823,6 +1826,8 @@ const PURE_MUTANTS = [
   ['not ready names nobody', 'src/shell/intent-words.js', "    return 'Nobody went in. ' + listWords(why, Infinity) + '.';", "    return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
+  ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
+  ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],

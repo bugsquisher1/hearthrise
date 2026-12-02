@@ -8,7 +8,8 @@
 // never a local guess and never a window global), so each envelope REPLACES
 // it: Kitchen 2 → 3 → {} shows the rung-2 set, then the rung-3 set, then
 // signposts — nothing is ever kept from before. A room at rung 0 shows a
-// signpost to the House screen on the spot its first piece will stand. The
+// signpost to the House screen on the spot its first piece will stand, unless
+// the room is held (HELD_HOME_ROOMS: no rung sells, so the House lists it not). The
 // trophy wall hangs one mount per claimed bestiary trophy, highest stage
 // first, once the Trophy Room is built, up to the mounts its rung holds
 // (perks.js trophyMounts). The rebuilt client has no projection of the claims
@@ -21,7 +22,7 @@ import { HOUSE_TEMPLATES, ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../data/wor
 import { lintMap } from './core/map-compile.js';
 import { onEdge, isCorner } from './core/grid.js';
 import { ROOM_PERKS } from '../data/perks.js';
-import { ROOM_RUNGS } from '../data/homestead-tiers.js';
+import { ROOM_RUNGS, HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
 
 /* A room the server's section does not name yet reads its shop name ("Forge — Field Forge" -> "Forge"), never its raw id (QA pass 8:
    the signs read "Garden", "Cellar", "forge", "workshop") */
@@ -73,6 +74,9 @@ export function furnish(mapId, rooms, trophies, nameOf) {
   for (const [room, def] of Object.entries(layout.rooms)) {
     const rung = rungOf(have[room]);
     if (!rung) {
+      /* a held room (homestead-tiers.js HELD_HOME_ROOMS) sells no rung, so the House screen lists it nowhere: no signpost to it (QA pass 9
+         shot 73: the Kitchen sign opened a deed with no Kitchen). Rungs bought before it was held stay, drawn below, as the server shows them. */
+      if (HELD_HOME_ROOMS.includes(room)) continue;
       const first = def.rungs[0][0];
       out.push({ id: 'signpost', x: first.x, y: first.y, ref: { sign: room }, plate: { text: (nameOf && nameOf(room)) || room, kind: 'sign' } });
       continue;

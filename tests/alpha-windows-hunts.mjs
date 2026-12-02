@@ -1134,7 +1134,7 @@ const MUTANTS = [
   ['AW-28 Invite a player opens nothing', 'src/shell/windows/hunts.js', "  if (action === 'party-invite') { ctx.show('hunt-party'); return true; }", "  if (action === 'party-invite') return true;"],
   ['AW-28 the party path shows on every ground', 'src/shell/windows/hunts.js', "    partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, freeHeroes(cs, ctx.peers()))) ? {", '    partyBlock: !follower ? {'],
   ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && inTown(o))'],
-  ['AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && !partyMembershipOf(o))'],
+  ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && !partyMembershipOf(o) && inTown(o))', ' && !partyMembershipOf(o))'],
   ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],
 ];
 

@@ -75,6 +75,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/borrow-blow.js#referenceBlow', why: 'a memo bound (4096 discipline and Level blows kept): a cache size, no outcome reads it; the blow itself is combat.js playerCombatRolls on the gear and reference-hero rows' },
   /* rulings (Tyler's numbers, not dials: validate refuses a move) */
   { at: 'src/data/time-blocks.js#RULED', why: 'Tyler\'s ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting and 4 town-work blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)' },
+  { at: 'src/core/gold-estimate.js#goldEstimate', why: 'the unit: riskPm x groundPm are two permilles, so their product divides by 1000000; the levers are econ.gold-estimate-risk and econ.gold-estimate-ground' },
   { at: 'src/core/gold-estimate.js#roundAbout', why: 'display rounding of the Hunts window\'s gold estimate to two significant figures (a power of ten): no fight, purse or clock reads it' },
   { at: 'src/core/trades.js#UH', why: 'a unit: micro-hours in an hour (the catalogue counts work in them)' },
   { at: 'src/core/trades.js#HOUR_MS', why: 'a unit: ms in an hour' },

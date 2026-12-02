@@ -463,13 +463,21 @@ export const WORLD = [
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'The power step on skill', {
-    at: [at(DZ, 'weightSkillPm: 250 });')],
+    at: [at(DZ, 'weightSkillPm: 250, underEntrySteps')],
     def: 'on the scale a hero\'s skill for its style, read as the Level the reference career reaches it (src/data/bands.js SKILL_LINE backwards), over its own Level counts weightSkillPm / 1000 steps a Level, every rating (member.js heroSnapshot skillGapPm; src/core/hunt/amount.js offensePm and defensePm); 0 on the career line',
     range: '0 to 1000 permille (04 section 1: Level, skill and gear weights sum to one once the blow is the step contest). STATED 250, a quarter',
     touches: 'how far a style switcher or a trained hero holds from its Level\'s reference; nothing for a hero on its line, so no band measured on the Lab\'s career lines moves', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'skill: 20 Levels of skill behind moves a blow both ways by the weight, on the scale only']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by the V1 probe (the skill cell, --skill-delta; candidate skill-weight-off pairs the weight away)'),
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four 10 skill under its line, paired against the tree and against skill-weight-off)' }),
+  L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
+    at: [at(DZ, 'underEntrySteps: 10 });')],
+    def: 'one-sided: each Level a hero stands under its ground\'s entryLevel adds underEntrySteps power steps against it, on its blows and on the blows it takes (src/core/hunt/amount.js blowAmount); 0 at or over the entry',
+    range: 'STATED 10 (the designer, lane/far-above-danger, 2026-12-01): a ground over a hero\'s Level is a real risk on Bold and no place to sit on Steady; 0 turns it off',
+    touches: 'only a hero under its ground\'s entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [], testReads: ['POWER'],
+    perturb: NP('not-in-runs', 'played by held-four on under-entry cells (lane/far-above-danger)'),
+    ev: 'MEASURED (lane/far-above-danger, held-four, 2 to 3 seeds: a Level 8 bow held the top of Mosslight Glade on Bold with 0 deaths, a Level 8 hammer held step 64 of Krell\'s Hold before the rule)' }),
   L('danger.loot-step', 'monster-rewards', 'global', 'Loot follows depth', {
     at: [at(DZ, 'payStepLoot: 0.004, coinBelow')],
     def: 'on the scale a kill\'s own table rolls each row at its chance x dropPm / 1000 (a certainty untouched, never past one roll a kill): the pull\'s share over the reference pull\'s x (1 + LOOT_STEP)^gap, LOOT_STEP = (1 + payStepLoot)(1 + powerStep) - 1, PAY.floor under the reference, held at PAY.gapMax; so at the reference the table is as written and an hour a step deeper drops payStepLoot more (04 section 7 payStepLoot)',

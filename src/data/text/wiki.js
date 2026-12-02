@@ -14,6 +14,7 @@ export const WIKI_TEXT = Object.freeze({
   tab_grounds: 'Hunting grounds',
   tab_formulas: 'Formulas',
   none: 'No results for "{query}"',
+  loading: 'Loading the Book…',
 
   /* A skill's page. */
   trained_by: 'Trained by',

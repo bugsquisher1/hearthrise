@@ -249,6 +249,13 @@ async function planRules(base) {
     const under = g(120), over = g(5000);
     if (!under.short || !/under your 300 gp reserve/.test(under.text || '') || over.short || /reserve/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
   }
+  /* AW-27w FIRST-HOUR LABELS (QA pass 8): Tamsin's cards name her icon and key, never "Town →" (the header's Town press is another control);
+     the plan press is a short label, not "Go here at the next Start" */
+  {
+    const { t } = await imp('src/render/player-text.js');
+    const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
+    if (cards.some((c) => /^Town/.test(c) || !/^Tamsin's tally \(Q\) → /.test(c)) || t('hunts.plan_here') !== 'Set as next hunt') fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
+  }
   /* AW-27v THE SHEET ASK GIVES UP AND OFFERS RETRY (QA pass 8: an ask that never settled left "Loading combat stats…" for good) */
   {
     const { askSheet, retrySheet } = await imp('src/shell/windows/character/sheet-ask.js');

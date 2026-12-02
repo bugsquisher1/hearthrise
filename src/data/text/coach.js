@@ -25,9 +25,9 @@ export const COACH_TEXT = Object.freeze({
   more: 'More',
   less: 'Less',
   no_tips: 'Don\'t show tips',
-  /* Tamsin's rats, the first ten minutes (designer 2026-11-10) */
+  /* Tamsin's rats, the first ten minutes (designer 2026-11-10). They name her icon and its key, the real control (QA pass 8: "Town" read as the header's Town press) */
   tamsins_rats_title: 'Tamsin\'s rats',
-  tamsins_rats: 'Town → Tamsin\'s tally → Take {label}',
+  tamsins_rats: 'Tamsin\'s tally (Q) → Take {label}',
   tamsins_rats_in: 'Press Take on {label}',
   rats_count_title: 'Tamsin\'s count',
   rats_count: 'Kill {count} {label} (Tamsin\'s task)',
@@ -52,16 +52,16 @@ export const COACH_TEXT = Object.freeze({
   keep_hunting: 'Ends at Level {end} · Then out to {next}',
   brook: 'Hunt here to Level {level} for {next}',
   /* Tamsin's wolves */
-  tamsins_task: 'Town → Tamsin\'s tally → Take {count} {label}',
+  tamsins_task: 'Tamsin\'s tally (Q) → Take {count} {label}',
   /* a hero in a party: the party's task on the party's ground (tally-tasks.js sewer_rat_king), never the lone wolves */
-  tamsins_task_party: 'Town → Tamsin\'s tally → Take {label}',
+  tamsins_task_party: 'Tamsin\'s tally (Q) → Take {label}',
   tamsins_task_party_in: 'Press Take on {label}',
   tamsins_task_in: 'Pick {weight} armor, then Take {label}',
   tamsins_task_in_any: 'Pick an armor weight, then Take {label}',
   tamsin_pays: 'Kill {count} {label}, then collect {gold} gp from Tamsin',
   /* her task's count is done, the server's row says so (audit 2026-11-15 F3): while hunting, then back in town */
   count_done: 'Leave the hunt · Collect {gold} gp from Tamsin',
-  count_done_town: 'Town → Tamsin\'s tally → collect {gold} gp',
+  count_done_town: 'Tamsin\'s tally (Q) → collect {gold} gp',
   /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite, 2026-11-23; docs/design/redesign/20-v030-the-roads.md section 3). Each card reads
      the server's own section and is passed by while it sends none, so the chain reads right with the Roads switch on or off, and before
      or after a ground joins the Danger scale. */

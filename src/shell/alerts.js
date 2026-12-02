@@ -291,6 +291,7 @@ export function createAlertCenter(account, opts) {
   const alerts = [];                 // newest first
   const seen = new Map();            // slot -> Set of ids shown on this page
   const watching = new Map();        // slot -> [unsubscribe]
+  const firing = new Set();          // slots whose scan is firing: its own seen-list write re-enters no scan (a slipped seen check recursed without end)
   const listeners = new Set();
   /* The slots whose next read is a RETURN: this page's first of the hero, or the first after it was left (leaving). A hunt in view is never "away". */
   const returning = new Set();
@@ -485,9 +486,11 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
-    /* Before it fires: firing writes the residue, and the listeners' scan runs inside that write. */
+    /* Before it fires: the card's id is kept, so a young leave un-sees only it (cardUnread); firing writes the residue, and no scan of this
+       hero re-enters while it fires. */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
-    for (const c of now) any = fire(cs, c) || any;
+    firing.add(cs.slot);
+    try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
     if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
@@ -526,7 +529,7 @@ export function createAlertCenter(account, opts) {
   function watch(slot) {
     const cs = account.character(slot);
     if (!cs || watching.has(slot)) return;
-    const offs = [cs.subscribe((s, why) => { if (why !== 'closed') scan(s); })];
+    const offs = [cs.subscribe((s, why) => { if (why !== 'closed' && !firing.has(s.slot)) scan(s); })];
     if (cs.timeline && typeof cs.timeline.onArrive === 'function') {
       offs.push(cs.timeline.onArrive((ev) => { const c = rareOf(cs, ev, heroUnit.get(cs.slot)) || runOutOf(cs, ev); if (c && fire(cs, c)) changed(); }));
     }

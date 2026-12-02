@@ -320,10 +320,11 @@ const ARMS = {
        leader alone, so the kicked member is in no later split. */
     await db.query('delete from public.hr_rate_counters');
     /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the party's one rule is its leader's line (1093-party-rule.sql),
-       unsaid the rest hunt on; said All come home, the kicked member's end still does not send the leader home. */
-    if (await H.one(db, 'select public.hr_party_leave_together_of($1, 0, $2::uuid)', [a, pid]) !== false) p.push('CONTROL: the leader’s unsaid line does not read The rest hunt on');
-    /* ...so it is SAID (All come home): unsaid, a kick could never send anyone home and the kicked-flag mutant had nothing to move
-       (A-PARTY MISSED, next run 44863151394). */
+       unsaid All come home since 1111-party-home-together.sql (QA pass 8, the designer); even so, the kicked member's end does not
+       send the leader home. */
+    if (await H.one(db, 'select public.hr_party_leave_together_of($1, 0, $2::uuid)', [a, pid]) !== true) p.push('CONTROL: the leader’s unsaid line does not read All come home (1111)');
+    /* ...and it is SAID (All come home) as well: with the rest hunting on, a kick could never send anyone home and the kicked-flag mutant
+       had nothing to move (A-PARTY MISSED, next run 44863151394). */
     await db.query('update public.player_state set party_leave_together = true where user_id = $1 and slot = 0', [a]);
     const sb = await H.one(db, 'select id from public.hunt_sessions where instance_id = $1 and user_id = $2 and ended_at is null', [pid, b]);
     const seatB = await H.one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [pid, b]);

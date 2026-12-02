@@ -25,6 +25,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:f
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { HARNESS, harnessFail, ruleOf, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELFTEST = process.argv.includes('--selftest');
@@ -66,7 +67,7 @@ async function run(base) {
     const scene = SC.createHuntScene({ timeline: tl, book, read: readFn });
     const f = scene.frame(1000);
     drawn = (f.units || []).find((x) => x.unit === 44) || null;
-  } catch (e) { red.push('Q7-3: the scene threw ' + (e && e.message)); } finally { console.warn = was; }
+  } catch (e) { red.push(harnessFail('Q7-3 the scene', e)); } finally { console.warn = was; }   // a crash is never Q7-3's catch
   ok('Q7-3', !!drawn && /^outfit_/.test(drawn.id) && !warned.some((w) => /no sprite for unit 44/.test(w)), 'unit 44 (tank) drew ' + JSON.stringify(drawn && drawn.id) + ', warned ' + JSON.stringify(warned));
 
   /* Q7-4 */
@@ -94,7 +95,10 @@ async function run(base) {
   /* Q7-6 */
   const css = read('src/styles/hunt.css');
   const phone = css.slice(css.indexOf('@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px)'));
-  ok('Q7-6', /\n  \.ht-ground \.ht-mark \{ flex: none; white-space: nowrap; \}/.test(phone) && !/\n  \.ht-ground \{[^}]*text-overflow: ellipsis/.test(phone), 'the phone hunt bar cuts the whole ground line, depth mark and all');
+  /* the mark's own rule, read by its declarations: flex: none and nowrap keep it whole (QA pass 8 gave it a margin beside the name) */
+  const mark = (/\n  \.ht-ground \.ht-mark \{([^}]*)\}/.exec(phone) || [])[1] || '';
+  const says = (decl) => new RegExp('(?:^|;)\\s*' + decl + '\\s*(?:;|$)').test(mark);
+  ok('Q7-6', says('flex: none') && says('white-space: nowrap') && !/\n  \.ht-ground \{[^}]*text-overflow: ellipsis/.test(phone), 'the phone hunt bar cuts the whole ground line, depth mark and all (the mark reads {' + mark + '})');
   ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' · ')"), 'the after line runs its two labels together');
   ok('Q7-6', /\.hb-count \{ z-index: 2;/.test(css) && /\n  \.hb-cd-s \{ place-items: start end;/.test(phone), 'a cooling slot\'s seconds cover its count');
 
@@ -115,6 +119,8 @@ const MUTANTS = [
   ['Q7-4 the under line reads "Name, Level N"', 'src/shell/hunt-list.js', "t('hunts.seat_lv', { name: s.name, level: s.level }));   //", "t('hunts.seat_level', { name: s.name, level: s.level }));   //"],
   ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
   ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' · ')", ".filter(Boolean).join(' ')"],
+  ['Q7-6 the phone depth mark shrinks with the name', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; ', '\n  .ht-ground .ht-mark { '],
+  ['Q7-6 the phone depth mark wraps', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; white-space: nowrap; ', '\n  .ht-ground .ht-mark { flex: none; '],
   ['Q7-8 no max health line', 'src/shell/bag-model.js', '  return out.concat(vitalsSwap(id, worn, hero));', '  return out;'],
 ];
 
@@ -124,22 +130,26 @@ if (!SELFTEST) {
   console.log(red.length ? 'qa7-ui: RED, ' + red.length : 'qa7-ui: green (Q7-1, Q7-3, Q7-4, Q7-5, Q7-6, Q7-8)');
   process.exit(red.length ? 1 : 0);
 }
-let missed = 0;
+/* A mutant is caught only by ITS OWN named rule (Q7-n). A throw out of the run, a HARNESS line or a plant that does not parse is
+   HARNESS, never a catch (tests/_mutant-verdict.mjs: this loop once filed a throw into the list it scored). */
+const clean = await cleanControl(() => run(ROOT));
+console.log(clean.line);
+if (clean.code) process.exit(clean.code);
+const counts = { caught: 0, harness: 0, escaped: 0 };
 for (const [name, file, from, to] of MUTANTS) {
+  const id = name.split(' ')[0];
+  const text = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
+  if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
   const tmp = mkdtempSync(join(tmpdir(), 'qa7-'));
   try {
     cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
-    const p = join(tmp, file);
-    const src = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-    if (!src.includes(from)) { console.log('  HARNESS  ' + name + ': anchor not found'); missed++; continue; }
-    writeFileSync(p, src.replace(from, to));
-    let red;
-    try { red = await run(tmp); } catch (e) { red = ['threw ' + e.message]; }
-    const id = name.split(' ')[0];
-    const caught = red.some((r) => r.startsWith(id));
-    console.log((caught ? '  caught  ' : '  MISSED  ') + name);
-    if (!caught) missed++;
+    const plant = { [file]: text.replace(from, to) };
+    writeFileSync(join(tmp, file), plant[file]);
+    /* judged on this mutant's own rule: another rule's red is not its catch (a HARNESS line still reads as HARNESS) */
+    const v = await judgePlanted(plant, async () => (await run(tmp)).filter((r) => ruleOf(r) === id || String(r).startsWith(HARNESS)));
+    console.log(report(name, v, counts));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
-console.log(missed ? 'qa7-ui --selftest: RED, ' + missed + ' missed' : 'qa7-ui --selftest: every mutant caught');
-process.exit(missed ? 1 : 0);
+console.log(exitOf(counts) ? 'qa7-ui --selftest: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+  : 'qa7-ui --selftest: ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught, each by its own named rule');
+process.exit(exitOf(counts));

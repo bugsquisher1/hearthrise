@@ -138,8 +138,9 @@ function contract(R, cs, body, tl) {
     need('party', !m.length && p.self !== null && p.leader !== null, 'partyOf misses ' + m.join(', ') + ' self ' + p.self + ' leader ' + p.leader);
   }
   const pm = R.PS.partyMembershipOf(cs);
-  /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid the rest hunt on; and the invites out, none */
-  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === false
+  /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
+     QA pass 8); and the invites out, none */
+  need('party', !!pm && pm.seats.length === 2 && pm.me !== null && pm.leader !== null && pm.isLeader && !('tiers' in pm) && pm.leaveTogether === true
     && Array.isArray(pm.invited) && pm.invited.length === 0 && pm.seats.every((s) => s.ended === null),
     'partyMembershipOf yields ' + JSON.stringify(pm && { seats: pm.seats.length, me: pm.me, leader: pm.leader, tiers: pm.tiers, leaveTogether: pm.leaveTogether, invited: pm.invited,
       ended: pm.seats.map((s) => s.ended) }));
@@ -260,9 +261,9 @@ function contract(R, cs, body, tl) {
   need('gold_estimate', !!geg && isNum(ge.level) && ['careful', 'steady', 'bold'].every((r) => r in geg && R.GE.goldEstimateOf(cs, 'muster_barrows', r) === geg[r])
     && R.GE.goldEstimateOf(cs, 'mill_cellar', 'steady') === null,
     'goldEstimateOf yields ' + JSON.stringify(['careful', 'steady', 'bold'].map((r) => R.GE.goldEstimateOf(cs, 'muster_barrows', r))) + ' from ' + JSON.stringify(ge));
-  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, the rest hunt on), no plan ground, no seat
+  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111), no plan ground, no seat
   const co = R.CO.companyPlanOf(cs);
-  need('company', !!co && co.wearOn === true && co.falls === 'hunt_on' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
+  need('company', !!co && co.wearOn === true && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
     'companyPlanOf yields ' + JSON.stringify(co) + ' from ' + JSON.stringify(body.company));
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks

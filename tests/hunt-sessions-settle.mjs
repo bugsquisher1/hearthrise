@@ -4361,9 +4361,11 @@ const DB_ARMS = {
       await asUser(db, UIDS[2]);
       const n = await one(db, 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle Leaver', idem()]);
       if (!n || n.ok !== true) throw new Error('the leaver\'s name answered ' + JSON.stringify(n));
+      /* a member says The rest hunt on for itself: the OPPOSITE of the unsaid leader's line (All come home since 1111), so a set that
+         wrote every hero in the slot would turn the leader's line too (unsaid and true read the same, so a true here proved nothing) */
       await asUser(db, UIDS[3]);
-      const r = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
-      if (!r || r.ok !== true || r.leave_together !== true) throw new Error('the member\'s own line answered ' + JSON.stringify(r));
+      const r = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+      if (!r || r.ok !== true || r.leave_together !== false) throw new Error('the member\'s own line answered ' + JSON.stringify(r));
     } });
     /* the party's rule as the server reads it for each seat (hr_party_leave_together_of), each seat's party section and the engine's heroes */
     const rules = async () => (await q(db, 'select public.hr_party_leave_together_of(ps.user_id, 0, $2::uuid) b from public.player_state ps where ps.user_id = any($1::uuid[]) and ps.slot = 0 order by array_position($1::uuid[], ps.user_id)', [UIDS, h.party])).map((r) => r.b).join();

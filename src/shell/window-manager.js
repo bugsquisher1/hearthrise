@@ -23,7 +23,8 @@
 //            any window (Tyler 2026-10-27), held wholly inside the World (`h`, its
 //            measured height); a reopen is centred again. The phone never moves it.
 //   Esc      closes the top window; with none open it opens the `escape` row. A window open from the start
-//            (`startsOpen`, Chat) is part of the screen: Esc passes it by (its X or its icon closes it).
+//            (`startsOpen`, Chat) is part of the screen: Esc passes it by (its X or its icon closes it), unless the
+//            player opened it themselves (Enter): Esc closes what they opened.
 //   keys     each row's `key` toggles it; ignored while typing (src/utils/dom.js
 //            keyBelongsToField: a text field, or a select's arrows) or with a modifier.
 //   motion   a close waits MOTION_MS for the slide-out; none under reduced motion.
@@ -195,6 +196,7 @@ export function createWindowManager(o) {
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
+  const mine = new Set();        // startsOpen rows the player opened: Esc closes them
   let starting = false;          // openAtStart is opening: no pick, no caret
   let opener = null;             // the window a press is being handled inside (from), or null
   let returning = false;         // back() is reopening a window: its own way back is kept
@@ -272,6 +274,7 @@ export function createWindowManager(o) {
     caretWanted.delete(id);
     leaving.delete(id);
     entering.delete(id);
+    mine.delete(id);
     pages.delete(id);   // a host takes its page with it
   }
 
@@ -296,7 +299,7 @@ export function createWindowManager(o) {
     if (hostOf(id)) pages.delete(hostOf(id));
     const caret = !starting && rows.get(id).typing === true;
     if (open.includes(id) && !leaving.has(id)) {
-      if (caret) caretWanted.add(id);
+      if (caret) { caretWanted.add(id); if (rows.get(id).startsOpen) keep(id, true); }   // asked for, though it stood open
       /* raised (focus repaints), or already on top: a caret wish still needs a paint to be taken */
       const top = open[open.length - 1] === id;
       focus(id);
@@ -312,6 +315,7 @@ export function createWindowManager(o) {
     const sheets = () => open.filter((x) => !isModal(x));
     if (!isModal(id)) while (sheets().length >= MAX_OPEN) drop(sheets()[0]);
     open.push(id);
+    if (!starting && rows.get(id).startsOpen) mine.add(id);
     if (caret) caretWanted.add(id);   // after drop(id), which forgets every wish
     if (!reducedMotion() && !starting) entering.add(id);   // open at start, it is part of the screen as it comes up: no slide in (a plate placed mid-slide moved on a hover)
     if (!isPhone() && !isModal(id)) {
@@ -420,7 +424,7 @@ export function createWindowManager(o) {
   }
 
   function onEscape() {
-    const l = live().filter((id) => !rows.get(id).startsOpen);
+    const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));
     if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);
     for (const r of rows.values()) if (r.escape) return openWindow(r.id);
     return false;

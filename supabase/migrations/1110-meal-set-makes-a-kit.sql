@@ -19,7 +19,8 @@
 -- setGoods; STORE_KIT.refRestore 28,000 x 0.5 / Cooked Shrimp's 96 = 146), so a crafted use costs a fraction of the store's.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
--- hr_trade_recipes.out (1063, generated from setGoods): the goods one made set lands; 1 for every kind off the meal line.
+-- hr_trade_recipes.out (1063, generated from setGoods): the goods one made set lands; a charge (an arrow, bolt or rune) round(refCharges x
+-- split x ammoPerShot) = 1,500, a whetstone 30 (lane/kit-sizes, designer 2026-12-02: the same kit-versus-use fix); 1 for every other kind.
 -- hr_trade_job_close (1073's image, RESTATED): the roll is unchanged (hr_trade_roll, the twin of settleJob: sets made by quality, re-checked
 --   inside hr_trade_job_bound exactly as before). A made set credits `out` of its face: Plain goods to Storage, Fine and Master to
 --   company_stock, each sets x out. `out` is the recipe's at the settle (the catalogue the server holds, as the stage and the levers are).
@@ -36,7 +37,7 @@
 -- Unchanged: the caller holds the hero's lock; one read of the recipe row more.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- An INVENTORY CREDIT grows: a meal-line set lands up to `out` goods (146 at band 0, 23 at band 8). `out` is the server's catalogue row,
+-- An INVENTORY CREDIT grows: a meal-line set lands up to `out` goods (146 at band 0, 23 at band 8), a charge set 1,500 (a whetstone 30). `out` is the server's catalogue row,
 -- never a client number; the sets are the roll's, bounded exactly as before; the fee is per set and unchanged. The NPC sale of every
 -- job good is capped at its set's share (above), so goods made cannot be sold for more than their set cost. ON THE PRE-EA SECURITY LIST
 -- (inventory credit, S-27's verb).
@@ -199,7 +200,7 @@ end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ─────
 -- (a) the body is this file's; no client role reaches it; every meal-line recipe's `out` is round(refRestore x split / its face's
---     restore) of the catalogue's own numbers (Cook Shrimp 146), every other recipe's 1.
+--     restore) of the catalogue's own numbers (Cook Shrimp 146), a charge's at least 2, every other recipe's 1.
 -- (b) ★ THE RULING: a Cook Shrimp job of eight sets collected at its end lands its made sets x 146 Cooked Shrimp in Storage, the result
 --     says the goods and the sets (attempts - sets failed), the trade_out row journals the goods, and the fee charged is eight sets'.
 -- (c) a non-meal job (Catch Shrimp, a gather row) still lands one good a made set.
@@ -215,7 +216,7 @@ begin
      or has_function_privilege('authenticated', 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'execute') then
     raise exception 'meal-set-makes-a-kit §4(a): a client role reaches the settle'; end if;
   if (select out from public.hr_trade_recipes where recipe = 'meal_b0') is distinct from 146
-     or exists (select 1 from public.hr_trade_recipes r join public.hr_trade_kinds k on k.kind = r.kind where k.line is distinct from 'meal' and r.out <> 1)
+     or exists (select 1 from public.hr_trade_recipes r join public.hr_trade_kinds k on k.kind = r.kind where k.line not in ('meal', 'charge') and r.out <> 1)
      or exists (select 1 from public.hr_trade_recipes r join public.hr_trade_kinds k on k.kind = r.kind where k.line = 'meal' and r.out < 2) then
     raise exception 'meal-set-makes-a-kit §4(a): the catalogue''s set goods are %', (select jsonb_object_agg(recipe, out) from public.hr_trade_recipes where out <> 1); end if;
   begin

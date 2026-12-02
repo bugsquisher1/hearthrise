@@ -57,7 +57,7 @@
 //              it starts wants it; a minute left is work_cap with need_ms
 //   TJ-KIT     ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5, the designer's ruling; 1110-meal-set-makes-a-kit.sql): every recipe's set
 //              goods (a meal or a drink an hour of uses, every other kind 1) on both sides; at every band one set's fee a use is under the
-//              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 146 a made set
+//              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 146 a made set, a rune set 1,500
 //   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
 //              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
 //              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
@@ -115,7 +115,7 @@ const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
 const { KINDS } = await mod('src/data/trades.js');
 const { STORE_KIT, storePriceOf, storeTerms } = await mod('src/data/store-kit.js');
 const { CONSUMABLES } = await mod('src/data/consumables.js');
-const { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, storeUsePrice } = await mod('src/data/supply-basics.js');
+const { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, storeUsePrice, sheafOf } = await mod('src/data/supply-basics.js');
 const { DRINK_ITEMS } = await mod('src/data/drinks.js');
 const { one, q } = H;
 const { FIXTURES, measure } = await import('./per-player-cost.mjs');
@@ -834,12 +834,25 @@ const ARMS = {
   async 'TJ-KIT'(db) {
     const p = [];
     const rows = await q(db, 'select recipe, out from public.hr_trade_recipes');
-    let meals = 0;
+    let meals = 0, charges = 0;
     for (const r of RECIPES) {
       const k = KINDS[r.kind], c = CONSUMABLES[r.face];
-      const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount)) : 1;
+      /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing) */
+      const per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
+      const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
+        : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : 1;
       const s = rows.find((x) => x.recipe === r.id);
       if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
+      if (k.line === 'charge' && per > 0) {
+        /* (2b) a charge: one set's fee a shot under the store's shot (its use price over the sheaf) at the band's step */
+        const basic = BASIC_SUPPLIES.find((b) => b.partner === r.face);
+        if (basic) {
+          charges++;
+          const shot = storeUsePrice(basic.id, T.bandStep(r.band)) / sheafOf(basic), fee1 = T.jobFee(CAT.kinds[r.kind], r.band, 1);
+          if (!((fee1 / s.out) * per < shot)) p.push(r.id + ': one set\'s fee a shot is ' + ((fee1 / s.out) * per).toFixed(3) + ' gp, the store\'s ' + shot);
+          if (!(fee1 * per > shot)) p.push('CONTROL: ' + r.id + ' at one good a set costs ' + fee1 + ' a shot, not over the store\'s ' + shot);
+        }
+      }
       if (k.line !== 'meal') continue;
       meals++;
       /* (2) the store's use at the band's own step: the face's store partner, or the store's rule for one where none is sold */
@@ -855,6 +868,7 @@ const ARMS = {
       if ((await bid(r.face)) * s.out > cost) p.push(r.id + ': ' + s.out + ' ' + r.face + ' sell for ' + (await bid(r.face)) * s.out + ' gp, the set cost ' + cost);
     }
     if (meals < 10) p.push('CONTROL: only ' + meals + ' meal-line recipes');
+    if (charges < 20) p.push('CONTROL: only ' + charges + ' charge recipes with a store partner');
     /* (4) the settle */
     await lit(db);
     await pin(db, at('10:00'));

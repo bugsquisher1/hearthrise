@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/kit-sizes, game designer, 2026-12-02; QA pass 8: the leader's Leave hunt left the other three hunting). RULING: a party comes home together unless its leader says \"The rest hunt on\". Three anchored splices: hr_party_leave_together_of reads an unsaid leader's line as true in an open party (no party or a closed one still false); hr_company_line_set writes false (not null) for hunt_on; hr_company_falls_of reads an unsaid hero as all_home. No verb, grant, table or credit; a cascade end only stops value (1093's proof). ORDER: 1111 in its name (after 1051 and 1093, whose bodies it splices). EDGE: none (the engine reads the same boolean)."
+}

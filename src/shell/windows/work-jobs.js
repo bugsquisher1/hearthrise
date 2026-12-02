@@ -20,6 +20,7 @@ import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { TRADES } from '../../data/trades.js';
+import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
 import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords } from '../job-words.js';
@@ -32,6 +33,19 @@ import { t } from '../../render/player-text.js';
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
+/* GOODS A TRY (lane/kit-sizes): the catalogue's `out` a recipe (core/trades.js setGoods, the one source the server's hr_trade_recipes is
+   generated from). Display only: it names what a try is; every count and price on the row is the server's quote. */
+let PER = null;
+export const perTryOf = (id) => { if (!PER) PER = new Map(jobRecipes().map((r) => [r.id, r.out])); return PER.get(id) || 1; };
+
+/** WHICH ROWS SHOW (QA pass 8: a Level 7 hero's list ran to Level 81): every row the server quotes open, and of the shut ones only each
+    trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. Answers { shown, hidden }. */
+export function foldRows(rows, isOpen) {
+  const next = {};
+  for (const r of rows) if (!isOpen(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);
+  const shown = rows.filter((r) => isOpen(r) || r.rLevel <= next[r.trade]);
+  return { shown, hidden: rows.length - shown.length };
+}
 
 /** The pane's skeleton (inside the Work window, under the bought work). */
 export function jobsPaneHtml() {
@@ -41,7 +55,7 @@ export function jobsPaneHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out or at the Hearth, or the last read was refused or lost */
-    + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul></div>';
+    + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>';
 }
 
 /* A JOB IS A GENRE ROW (the work row's layout, windows.css .hw-work-row): what it makes is the row's icon, its name with the trade Level
@@ -58,10 +72,12 @@ function rowHtml(g, r) {
 /** AN OPEN ROW'S QUOTE IN WORDS (QA pass 7): the server's count is the TRIES the time left fits (1109), and `made` the goods they should
     make (a miss makes nothing, a meal set makes an hour of them), so a row says "Makes about 15 from 20 tries" when the two differ and
     "Makes 20" when they agree; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
-export function quoteWords(q, hours) {
+export function quoteWords(q, hours, per = 1) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
-  const key = about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
-  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), fee: gold(q.fee), hours });
+  const kit = about && per > 1;
+  const key = kit ? (q.fee > 0 ? 'work.job_quote_kit' : 'work.job_quote_kit_free')
+    : about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
+  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), per: whole(per), fee: gold(q.fee), hours });
   return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
 }
 
@@ -82,7 +98,7 @@ function patchRow(cs, li, r, sc, v) {
   const poor = poorOf(q, v.purse);
   const short = shortOf(r, v.held);
   const said = !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poor ? feeShort(cs, q.fee)
-    : quoteWords(q, hours);
+    : quoteWords(q, hours, perTryOf(r.id));
   patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);
@@ -131,7 +147,9 @@ export function patchJobsPane(root, ctx, sc) {
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
   text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? offWords(list.why) : ''));
-  const order = list.rows.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
+  const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok));
+  const order = fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
+  text(pane.querySelector('.hw-jobs-more'), fold.hidden > 0 ? t('work.jobs_more', { n: whole(fold.hidden) }) : '');
   rows(pane.querySelector('.hw-jobs-rows'), order, {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, rowHtml(ctx.glyphs, r)),

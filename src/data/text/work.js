@@ -71,6 +71,11 @@ export const WORK_TEXT = Object.freeze({
   /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing, a meal set makes an hour of them */
   job_quote_about: 'Makes about {made} from {count} tries · Cost {fee} · {hours}',
   job_quote_about_free: 'Makes about {made} from {count} tries · {hours}',
+  /* a try that lands a kit (a meal set 146 bites, a rune set 1,500 casts; lane/kit-sizes, QA pass 8): say what a try is */
+  job_quote_kit: 'Makes about {made} · {count} tries of {per} · Cost {fee} · {hours}',
+  job_quote_kit_free: 'Makes about {made} · {count} tries of {per} · {hours}',
+  /* the shut rows past each trade's next unlock, folded (QA pass 8: a Level 7 hero saw rows to Level 81) */
+  jobs_more: '{n} more jobs at higher Levels',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'With daily blocks',
   /* the time left fits no try of this job (1109 work_cap need_ms) */

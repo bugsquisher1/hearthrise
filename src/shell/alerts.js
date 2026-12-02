@@ -59,15 +59,15 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatEndWords } from './widgets/party-leave.js';
-import { seatBack, partyStillHunts, cameHomeLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
 import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
-import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
+import { AWAY_MIN_MS, awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
+import { workStampOf } from './away-work.js';
 import { askPastHunt } from '../session/past-hunt.js';
 import { workDoneOf, runningRunOf, jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
@@ -99,8 +99,11 @@ const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
    then runs low once more). The full-game audit's F7, 2026-11-15: "Corwen has 1 min of stamina left. Their hunt ends then, and Ilsa
    comes home too." stood on screen after the server had stopped saying it, for a hero it held eleven hours for. */
 const LIVE = /^(?:low|lowstam):/;
-/* How long the away card must have been up to count as read when the page is left. */
-const AWAY_READ_MS = 8000;
+/* How long the away card must have been up to count as read when the page is left, while its hero has something running. Over a hero AT REST it is read
+   when it is closed (QA pass 10: a reload took the card, its Needs you and its Carry on, OK never pressed): nothing it says moves, so leaving keeps it
+   for the next load, up to the shortest absence it speaks of, so one left up is never every return's card (audit 2026-11-18 A23: nine days of one). */
+const AWAY_READ_MS = 8000, AWAY_KEPT_MS = AWAY_MIN_MS;
+const atRest = (cs) => { const h = huntOf(cs); return (!h || h.ended) && !workStampOf(cs); };
 /* THE HOOK, COUNTED (designer 2026-11-10: "Your hero keeps hunting after you close the game"). Three funnel steps this centre is the one to see,
    sent as the coach's are (observability.js trackOnce: once per scope in a page load, a no-op where nothing sends). Numbers and ids only: a slot,
    a ground id, an item id, a Level, minutes. Never a name. Nothing reads them back.
@@ -134,9 +137,10 @@ const supplyWords = (id) => itemName(id);
 
 /**
  * What this character's record says happened, as candidate alerts (pure).
+ * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed) {
+function candidatesOf(cs, viewed, ownSeat) {
   /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
@@ -168,6 +172,10 @@ function candidatesOf(cs, viewed) {
      already dismissed never comes back as a side line. */
   /* A RUN GROUND, no death (no popup either: death-popup.js): the Burning Tower's Hearth spat the hero out, or Keeper Dunn carried it up
      out of the Catacombs; an ended line in the run's own words */
+  /* ONE EVENT, ONE LINE: a hero that came home while its party hunts on says it itself (its own line, its end card or its death), so the
+     party's line about its seat is told too, for every own hero (QA pass 10: two lines for one leave) */
+  const seatEnd = h.ended ? ownSeatEnd(cs) : null;
+  if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
     out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed,
@@ -186,7 +194,8 @@ function candidatesOf(cs, viewed) {
     text: cameHomeLine(h, who(cs)) });
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
-  else if (h.ended) out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
+  else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, text: seatEnd.text }
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
@@ -201,19 +210,7 @@ function candidatesOf(cs, viewed) {
         out.push({ id: 'lowstam:' + h.sessionId + ':' + s.seat, kind: 'partywarn', session: h.sessionId, text: staminaLowWords(s.name, s.staminaLowMs, who(cs), p.leaveTogether === true) });
       }
     }
-    /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1093-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
-    const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
-    /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's
-       end stays on the party section while the rest hunt on, so only the newest end is news; an older one was said when it happened */
-    const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
-    const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
-    for (const s of ends) {
-      if ((s.ended.at || '') !== newest) continue;
-      const vars = { member: s.name, why: seatEndWords(s.ended.why), name: who(cs) };
-      /* one id for the party, not the hero: every own hero in the party says the same line, and one close closes it for all (QA pass 5) */
-      out.push({ id: 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
-        text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });
-    }
+    out.push(...seatEnds(p, who(cs), ownSeat));
   }
   return out;
 }
@@ -283,17 +280,19 @@ export function createAlertCenter(account, opts) {
      until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
   const youngAway = new Map();
   let hiding = false;
-  const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < AWAY_READ_MS; };
+  const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
   function cardUnread(cs) {
     if (returning.has(cs.slot)) return true;
-    if (hiding || !cardYoung(cs)) return false;
+    if (!cardYoung(cs) || (hiding && !atRest(cs))) return false;   // hidden, a running hunt is stamped as ever; one at rest has no number to stamp
     /* only the card goes back to unread: a line closed or said since it came up stays saved (QA pass 9: the snapshot this put back lost them) */
     cs.setResidue('alerts', { off: residueOf(cs).off || [], seen: (residueOf(cs).seen || []).filter((id) => id !== youngAway.get(cs.slot).id) });
     return true;
   }
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
-  const wasSeen = (cs, id) => { const stored = residueOf(cs).seen; return seenOf(cs.slot).has(id) || (Array.isArray(stored) && stored.includes(id)); };
+  const wasSaved = (cs, id) => { const stored = residueOf(cs).seen; return Array.isArray(stored) && stored.includes(id); };
+  const wasSeen = (cs, id) => seenOf(cs.slot).has(id) || wasSaved(cs, id);
+  const ownSeatOf = (cs) => (party, seat) => account.characters().some((o) => { const m = o === cs ? null : partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
   /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
      hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
   const seenByAny = (id) => account.characters().some((o) => wasSeen(o, id));
@@ -325,6 +324,9 @@ export function createAlertCenter(account, opts) {
     if (DEDUPE.has(c.kind) && seenByAny(c.id)) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
+    /* TOLD ONCE, WHICHEVER WAY (QA pass 10: a hunt left by hand, its end card read, read "has ended · Start again" on the next load of another
+       hero): a quiet line was said by its own card, so it is saved as told like a line that was shown */
+    if (c.quiet) keepSeenByAll(cs, stored, ids);
     if (c.quiet) return false;
     if (!alertShown(cs, c.kind)) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
@@ -345,13 +347,24 @@ export function createAlertCenter(account, opts) {
       if (fade && typeof fade.unref === 'function') fade.unref();
     }
     /* `transient`: live news a reload never raises again, so it takes no place in the saved list */
-    if (!c.transient) keepSeen(cs, stored, ids);
+    if (!c.transient) keepSeenByAll(cs, stored, ids);
     return true;
   }
   /* the ids a line stood for, added to this character's saved `alerts.seen` */
   function keepSeen(cs, stored, ids) {
     const r = residueOf(cs);
     cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });
+  }
+
+  /* ...and a line any own hero of the party would say (a seat's end) is told for every open one of them at once, so a fade or a reload never brings
+     it back on another (QA pass 10: "Agnes: Died" faded on one hero and came back on the next) */
+  function keepSeenByAll(cs, stored, ids) {
+    keepSeen(cs, stored, ids);
+    const shared = ids.filter((id) => id.startsWith('partyend:'));
+    for (const o of shared.length ? account.characters() : []) {
+      const st = residueOf(o).seen;
+      if (o !== cs && o.record && !(Array.isArray(st) && st.includes(shared[0]))) keepSeen(o, st, shared);
+    }
   }
 
   /* THE HUNT A YARD TOOK OVER (post-patch audit 2026-11-18 B4): its Gold, Kills and Best find are its own tally, the server's answer for that
@@ -445,7 +458,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null);
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -550,6 +563,9 @@ export function createAlertCenter(account, opts) {
       /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5) */
       /* ...and saved for each of them, so a reload never raises it again (QA pass 8) */
       const [gone] = alerts.splice(i, 1);
+      /* the away card closed is the card read: not kept for the next load (an id taken off the saved list as the page hid goes back on) */
+      const o = gone.kind === 'away' && youngAway.delete(gone.slot) ? account.character(gone.slot) : null;
+      if (o && o.record && !wasSaved(o, gone.id)) keepSeen(o, residueOf(o).seen, [gone.id]);
       if (DEDUPE.has(gone.kind)) {
         for (const slot of watching.keys()) seenOf(slot).add(gone.id);
         for (const o of account.characters()) { const st = residueOf(o).seen; if (!(Array.isArray(st) && st.includes(gone.id))) keepSeen(o, st, [gone.id]); }

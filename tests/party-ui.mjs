@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -1070,6 +1070,80 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA10 (QA pass 10). TOLD ONCE, WHICHEVER WAY, IS TOLD.
+     a  a hunt left by hand on the hero on screen (its end card was its notice) raises no "has ended" on the next load of another hero
+     b  an own hero that leaves off screen while its party hunts on is ONE line, its own, whichever record says it first, and no line when
+        it was on screen; a reload in either order says nothing
+     c  a seat's end told while another own hero was out of the party is told for that hero too: it faded, and a reload that opens the other
+        hero first (now in the party) says nothing */
+  await t('AL-QA10', async () => {
+    const AT = '2026-12-02T16:03:11.123456+00:00';
+    const left = (env) => { env.hunt = Object.assign({}, env.hunt, { ended: true, session: Object.assign({}, env.hunt.session, { end_reason: 'left', ended_at: AT, phase: 'ended' }) }); };
+    const two = () => {
+      const srv = fakeServer();
+      srv.env[0].party.leave_together = false;
+      srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+      srv.env[1].party.self_seat = 1;
+      srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+      return srv;
+    };
+    const said = (c) => c.list().filter((x) => ['party', 'ended', 'death'].includes(x.kind)).map((x) => x.text);
+    const reload = async (srv, order) => {
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      for (const slot of order) await (await acc.open(slot)).session.load();
+      return said(centre);
+    };
+    { // a
+      const srv = fakeServer();
+      srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira', party: null, hunt: null });
+      srv.env[0].party = null;
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+      await a.load(); await b.load();
+      left(srv.env[0]);
+      await a.load();
+      if (acc.viewed !== 0 || said(centre).length) return 'a CONTROL: on screen (' + acc.viewed + ') the leave read ' + JSON.stringify(said(centre));
+      await a.flushResidue();
+      const again = await reload(srv, [1, 0]);
+      if (again.length) return 'a the next load said a hunt left by hand again: ' + JSON.stringify(again);
+    }
+    for (const first of [0, 1]) for (const viewed of [0, 1]) { // b
+      const srv = two(), acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      const cs = [(await acc.open(0)).session, (await acc.open(1)).session];
+      for (const c of cs) await c.load();
+      acc.view(viewed);
+      left(srv.env[1]);
+      for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => (m.seat === 1 ? Object.assign({}, m, { hunting: false, unit: null, ended: { why: 'left', at: AT } }) : m));
+      await cs[first].load(); await cs[1 - first].load();
+      const want = viewed === 1 ? [] : ['Mira: Left the hunt · Tyler hunts on alone'];
+      if (JSON.stringify(said(centre)) !== JSON.stringify(want)) return 'b (record ' + first + ' first, hero ' + viewed + ' on screen) one leave read ' + JSON.stringify(said(centre)) + ', want ' + JSON.stringify(want);
+      const line = centre.list().find((x) => x.kind === 'party');
+      if (line && line.slot !== 1) return 'b the line is slot ' + line.slot + '\'s, want the hero that left';
+      await cs[0].flushResidue(); await cs[1].flushResidue();
+      for (const order of [[0, 1], [1, 0]]) {
+        const again = await reload(srv, order);
+        if (again.length) return 'b a reload (' + order + ') after hero ' + viewed + ' was on screen said ' + JSON.stringify(again);
+      }
+    }
+    { // c
+      const srv = two();
+      const piet = { seat: 2, name: 'Piet', hunting: false, unit: null, ended: { why: 'died', at: AT } };
+      for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.concat([piet]);
+      const party1 = srv.env[1].party;
+      srv.env[1].party = null;
+      const acc = account(M, srv);
+      const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+      await b.load(); await a.load();
+      const centre = M.AL.createAlertCenter(acc);
+      if (said(centre).length !== 1 || !/^Piet: Died/.test(said(centre)[0])) return 'c CONTROL: the seat\'s end reads ' + JSON.stringify(said(centre));
+      await a.flushResidue(); await b.flushResidue();
+      srv.env[1].party = party1;
+      const again = await reload(srv, [1]);
+      if (again.length) return 'c the line came back on the hero that joined after it: ' + JSON.stringify(again);
+    }
+    return true;
+  });
+
   /* AL-QA8-NAME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): with two seats come home,
      the line names the one who came home last, and her older line goes when the new one comes. */
   await t('AL-QA8-NAME', async () => {
@@ -1757,7 +1831,7 @@ const PURE_MUTANTS = [
   ['the saved list drops an id with the server\'s timestamp (AL-QA9)', 'src/session/residue.js', "  return at < 1 ? id : id.slice(0, at + 1) + id.slice(at + 1).replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 120);", '  return id;'],
   ['the last hunt\'s end line stays into the next (AL-3, Brannoc 10-22)', 'src/shell/alerts.js', '|| (open && RETIRE.has(a.kind) && a.session && a.session !== open)', ''],
   ['the low alert counts the bag mid-hunt (AL-2, Brannoc 10-22)', 'src/session/item-sections.js', '  return huntBagOf(cs) || bagOf(cs);', '  return bagOf(cs);'],
-  ['a reload raises "has ended" over the hero on screen (AL-3, QA2 Pellow 10-25)', 'src/shell/alerts.js', 'account.viewed === cs.slot || account.viewed === null);', 'account.viewed === cs.slot);'],
+  ['a reload raises "has ended" over the hero on screen (AL-3, QA2 Pellow 10-25)', 'src/shell/alerts.js', 'account.viewed === cs.slot || account.viewed === null, ', 'account.viewed === cs.slot, '],
   ['a death off screen raises no line', 'src/shell/alerts.js', '    if (!viewed && !deathSeen(cs, h.sessionId)) out.push(', '    if (false) out.push('],
   ['the store paying per use still warns out of stock', 'src/shell/low-supply.js', "const storePays = !s || s.supplySource === 'store' || s.onEmpty !== 'end';", 'const storePays = false;'],
   ['a hero with no mana pool is warned about drinks', 'src/shell/low-supply.js', "const uses = (id) => kindOf(id) !== 'drink' || hero.manaMax > 0;", 'const uses = () => true;'],
@@ -1824,9 +1898,14 @@ const PURE_MUTANTS = [
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why);\n', ''],
-  ['the rest are never told a seat came home', 'src/shell/alerts.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
+  ['the rest are never told a seat came home', 'src/shell/party-end-lines.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
+  ['a quiet line is never saved as told (AL-QA10 a)', 'src/shell/alerts.js', '    if (c.quiet) keepSeenByAll(cs, stored, ids);\n', ''],
+  ['an own hero\'s leave is told by the party too (AL-QA10 b)', 'src/shell/party-end-lines.js', '=== newest && !ownSeat(p.id, s.seat))', '=== newest)'],
+  ['an own hero\'s leave says has ended, not the party\'s words (AL-QA10 b)', 'src/shell/alerts.js', "out.push(seatEnd ? { id: 'ended:'", "out.push(false ? { id: 'ended:'"],
+  ['an own hero\'s own seat end is never marked told (AL-QA10 b)', 'src/shell/alerts.js', "  if (seatEnd) out.push({ id: seatEnd.id,", "  if (false) out.push({ id: seatEnd.id,"],
+  ['a seat\'s end is told for one hero only (AL-QA10 c)', 'src/shell/alerts.js', "    for (const o of shared.length ? account.characters() : []) {", '    for (const o of []) {'],
   ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }', '{ mine.add(c.id); return false; }'],
-  ['the last hero hunting is told the rest hunt on', 'src/shell/alerts.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });", "text: t('party.seat_end_rest', vars) });"],
+  ['the last hero hunting is told the rest hunt on', 'src/shell/party-end-lines.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };", "text: t('party.seat_end_rest', vars) };"],
   ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],

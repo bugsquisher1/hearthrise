@@ -180,6 +180,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_outgrown: '{name}: {ground} outgrown',
   needs_outgrown_go: 'Go to {ground}',
   /* the top of a Danger-scale ground (src/shell/needs-you/outgrown.js, lane/r10): a label, the next open ground on the scale, a Go button */
+  /* under the card's Level XP when the hero died: the figure is what it kept (QA pass 10) */
+  card_xp_net: 'after a death cost of {xp}',
   needs_top_next: '{name}: Ready for {ground}',
   needs_top_max: '{name}: Max depth reached',
   needs_top_go: 'Go',

@@ -153,9 +153,8 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       on Bold on the blows it takes (src/core/hunt/amount.js). ONE-SIDED: at or over the entry it is 0, so every band cut on a
 //                       fresh, reference or strong company is unchanged to the bit. Why: a Level is one 0.35% step and a monster's blow is a
 //                       share of the hero's own health, so nothing else in the fight tells a Level 1 hero from a Level 97 one by more than 1.4x.
-//                       EVERY STANCE (lane/qa9-far, 2026-12-02; 12-targets section 11): on Bold alone, a Level 20 hero on Steady out-earned the
-//                       Glade at Hask's Ford (45), a Level 60 one at Krell's Hold (85), and a Level 1 club on Careful took more gold and more
-//                       gear at Muster Barrows (55) than a lone hero of its Level does, with no death. The blows it takes stay Bold's (C-3)
+//                       EVERY STANCE (12-targets section 11): with the steps on Bold alone, a Steady hero out-earned its own
+//                       ground 25 to 41 Levels up. The blows it takes stay Bold's (C-3)
 export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits and a tier's item Level (chests.js reads it) */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel } from './gear-steps.js';

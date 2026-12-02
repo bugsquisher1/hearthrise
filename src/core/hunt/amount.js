@@ -63,8 +63,8 @@ export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.
 const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
 /** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
-    ON EVERY STANCE, WHAT THE HERO DOES: its blows, its heals and its shields land that many steps weaker (lane/qa9-far, 12-targets 11).
-    ON BOLD ALONE, WHAT LANDS ON IT (underEntryTaken): Careful and Steady fall back before a death (C-3), so no blow at them is grown. */
+    On every stance its blows, heals and shields land that many steps weaker (12-targets 11); on Bold alone the blows at it land harder
+    (underEntryTaken: Careful and Steady fall back before a death, C-3). */
 export function underEntrySteps(inst, u) {
   const g = inst ? groundRow(inst.ground) : null;
   if (!g || !Number.isInteger(g.entryLevel) || !isHero(u)) return 0;

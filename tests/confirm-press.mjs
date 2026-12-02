@@ -215,13 +215,6 @@ async function checks(overrides, shots, opts = {}) {
           await page.waitForTimeout(300);
           if ((await asks()).length) fails.push('CP-MOVED the sale stands over a stack that moved: ' + JSON.stringify(await asks()));
         }
-        /* CP-WORDS: free is said as free */
-        s.env.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: false }, { tier: 2, permille: 700, price: 0, held: false }] };
-        await pushEnvelope(page, s);
-        await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-WORDS');
-        await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-WORDS');
-        const free = await asks();
-        if (free.length && (/\b0 gp/.test(free[0]) || !/Free/.test(free[0]))) fails.push('CP-WORDS Bless all with nothing to pay asks ' + JSON.stringify(free));
         /* the bag: the two-handed Equip and the sale */
         await openWin(page, 'b', 'inventory');
         const prim = () => says(page, I + '.hw-pick [data-hs-act="primary"]', I + '.hw-pick-why');
@@ -316,6 +309,20 @@ async function checks(overrides, shots, opts = {}) {
           HF.paintFace(document, c, 'outfit_knight', '12.2.3.0', [21, 21, 22, 20]);
           for (let i = 0; i < 60 && !ink(); i++) await new Promise((ok) => setTimeout(ok, 100));
           out.face = [ink1, ink(), one !== c.toDataURL()];
+          /* Bless all over two heroes (one hero's free Blessing is bought unasked): nothing to pay, the next free and one priced, priced */
+          const SV = await import('/src/shell/windows/services.js');
+          const bless = (...prices) => {
+            const two = prices.map((price, slot) => { const at = { tiers: [{ tier: 1, permille: 500, price, held: false }], held: [], permille: 0, free_until: 30 }; return { slot, status: 'open', record: { residue: {} }, read: (k) => (k === 'blessings' ? at : undefined) }; });
+            const host = document.createElement('div'); document.body.appendChild(host);
+            host.innerHTML = SV.servicesPaneHtml();
+            const sx = { doc: document, glyphs: {}, character: two[0], account: { characters: () => two }, peers: () => two, now: () => Date.now() };
+            SV.patchServicesPane(host, sx);
+            SV.actServicesPane(sx, host, 'bless-all', click, host.querySelector('[data-hs-act="bless-all"]'));
+            const q = host.querySelector('.hw-bless-confirm.is-on .hw-confirm-q');
+            host.remove();
+            return q ? q.textContent : null;
+          };
+          out.bless = [bless(0, 0), bless(0, 40), bless(40, 40)];
           el.remove(); body.remove(); c.remove();
           return threw.length ? { threw: threw[0] } : out;
         }, [FAR]).catch((e) => ({ threw: String(e).slice(0, 400) }));
@@ -329,6 +336,7 @@ async function checks(overrides, shots, opts = {}) {
           if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
           if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
+          if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Free · Used up on death', 'Bless 2 heroes? Next is free · Each priced when bought · Used up on death', 'Bless 2 heroes? Next costs 40 gp · Each priced when bought · Used up on death'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
         /* CP-PAID: the analyzer's lines are what was paid */

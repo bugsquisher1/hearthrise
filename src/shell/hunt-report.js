@@ -76,7 +76,7 @@ export function ledgerLines(d) {
   if (!d) return [];
   const out = [];
   const list = (parts) => parts.join(' · ');
-  if (Array.isArray(d.heal) && d.heal.length) out.push(t('report.ledger_heal', { list: list(d.heal.map(([src, pm]) => t('report.ledger_part', { what: what(src), pct: pct(pm) }))) }));
+  if (Array.isArray(d.heal) && d.heal.length) out.push(t(Array.isArray(d.took) && d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal', { list: list(d.heal.map(([src, pm]) => t('report.ledger_part', { what: what(src), pct: pct(pm) }))) }));
   if (Array.isArray(d.took) && d.took.length > 1) {
     out.push(t('report.ledger_took', { list: list(d.took.map(([name, seat, pm]) => t('report.ledger_part', { what: name || t('report.ledger_seat', { n: seat + 1 }), pct: pct(pm) }))) }));
   }

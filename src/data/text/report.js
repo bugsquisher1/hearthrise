@@ -23,7 +23,7 @@ export const REPORT_TEXT = Object.freeze({
   close_none: 'Never under 25% health',
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
-  ran_gold_out: 'Hunt ended · Out of gold for supplies',
+  ran_gold_out: 'Hunt ended · Gold reserve reached',
   ran_heals_out: 'Hunt ended · Out of food',
   ran_ammo_out: 'Hunt ended · Out of ammo',
   ran_runes_out: 'Hunt ended · Out of runes',
@@ -38,7 +38,8 @@ export const REPORT_TEXT = Object.freeze({
   depth_deep: 'Deepest Depth {deep} of {of}',
   fell_none: 'Never fell back',
   fell_one: 'Fell back once · {name} at {pct}% ({monster})',
-  fell_one_died: 'Fell back once · {name} killed by {monster}',
+  /* a fall at 0% is a death, never a fall back (QA pass 7: "Bold … Fell back once") */
+  fell_one_died: 'Died once · {name} killed by {monster}',
   fell_many: 'Fell back {count} times (last {name} at {pct}%, {monster})',
   fell_many_died: 'Fell back {count} times (last {name}, killed by {monster})',
   fell_many_more: 'Fell back {count}+ times (last {name} at {pct}%, {monster})',
@@ -52,6 +53,8 @@ export const REPORT_TEXT = Object.freeze({
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
   ledger_heal: 'Healing: {list}',
+  /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */
+  ledger_heal_party: 'Party healing: {list}',
   ledger_took: 'Damage taken: {list}',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
@@ -60,8 +63,8 @@ export const REPORT_TEXT = Object.freeze({
   /* THE RULES BLOCK */
   rules_head: 'What the bar did',
   fired: { one: '{what} used once', other: '{what} used {count} times' },
-  fired_dealt: { one: '{what} used once · {pct}% of damage', other: '{what} used {count} times · {pct}% of damage' },
-  fired_healed: { one: '{what} used once · {pct}% of healing', other: '{what} used {count} times · {pct}% of healing' },
+  fired_dealt: { one: '{what} used once · {pct}% of own damage', other: '{what} used {count} times · {pct}% of own damage' },
+  fired_healed: { one: '{what} used once · {pct}% of own healing', other: '{what} used {count} times · {pct}% of own healing' },
   never: '{what} never used ({why})',
   why_never_true: 'condition never met',
   why_mana: 'not enough mana',
@@ -75,8 +78,8 @@ export const REPORT_TEXT = Object.freeze({
   why_level: 'locked at this Level',
   changed: 'Slot {n} changed to {what} · {pct}% of {kind}',
   changed_was: 'Slot {n} changed to {what} · {pct}% of {kind} (was {was}%)',
-  kind_d: 'damage',
-  kind_h: 'healing',
+  kind_d: 'own damage',
+  kind_h: 'own healing',
 
   /* NEEDS YOU on the return card (designer D-2 section 2.3 rule 4: a new kind takes the band "costs progress", last in it) */
   needs_near: '{name} near death ({pct}% health, {monster})',

@@ -238,7 +238,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
     const climb = climbEnd(tw, cur, TOWER_RULES.hunt);
-    const why = climb || cur.live ? '' : reasonWords(cur, nameOf(cs), st ? st.msLeft : null, goldFloorOf(cs));
+    const why = climb || cur.live ? '' : reasonWords(cur, nameOf(cs), st ? st.msLeft : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs));
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);

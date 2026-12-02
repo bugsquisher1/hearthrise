@@ -10,7 +10,7 @@
 // field `huntSummaries`, with the death explanation (death-explain.js) taken
 // from those events. It authors no number: it reads the server's sections.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf, partyOf, analyzerOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, analyzerOf, goldFloorOf } from '../session/hunt-sections.js';
 import { roleIdOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
@@ -102,6 +102,13 @@ export function fallWordsOf(hunt) {
 export function summariesOf(cs) {
   const r = cs && cs.record && cs.record.residue;
   return r && Array.isArray(r.huntSummaries) ? r.huntSummaries : [];
+}
+
+/** The gold reserve session `session` ended at (QA pass 7: the away card said 300 gp for a hunt that ended at 99,999): its recorded card's,
+    else the server's reserve now (goldFloorOf), else null. Display only. */
+export function sessionFloorOf(cs, session) {
+  const card = session ? summariesOf(cs).find((x) => x && x.id === session) : null;
+  return card && Number.isSafeInteger(card.floor) ? card.floor : goldFloorOf(cs);
 }
 
 /** The newest deaths of the current hunt, explained (memoised on what the recorder holds). */

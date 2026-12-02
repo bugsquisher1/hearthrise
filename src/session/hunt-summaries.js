@@ -58,6 +58,8 @@ export function sanitizeSummary(v) {
     /* A Call out series' line (hunt-view/boss-loss.js seriesLine): display only, the server's count of fights and wins and what it charged. */
     series: typeof v.series === 'string' ? v.series.slice(0, 200) : null,
     train: trainOf(v.train),
+    /* the gold reserve a gold_out hunt ended at, the server's when the card was recorded (summary-model.js endedSessionOf) */
+    floor: Number.isSafeInteger(v.floor) && v.floor >= 0 ? v.floor : null,
     /* THE HUNT REPORT (GR-66, FB-7; src/hunt-view/hunt-report.js reportFacts): the server's report counters as this card keeps them */
     report: reportOf(v.report),
   };

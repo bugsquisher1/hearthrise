@@ -939,7 +939,7 @@ async function pureRules(M, base) {
     tsrv.env[0].party.members = ended('left');
     await tcs.load();
     /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Out of supplies') {
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
     }
     /* THE TRANSITION, ALL COME HOME: Mira leaves, the server ends Tyler's hunt party_member_left, naming her */
@@ -964,6 +964,31 @@ async function pureRules(M, base) {
     tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members);
     await tcs.load();
     return ruleOf(tdom, tctx) === LABEL + ':.e+e' || 'after starting again the leader reads ' + ruleOf(tdom, tctx);
+  });
+
+  /* AL-QA7 (QA pass 7: "Torva: Died · The rest hunt on" came back on every reload): two own heroes in one party hear one seat's end as one
+     line; the hero whose copy was folded into the other's still stores the id, so a reload says nothing. */
+  await t('AL-QA7', async () => {
+    const srv = fakeServer();
+    const AT = '2026-10-17T12:30:00Z';
+    const torva = { seat: 2, name: 'Torva', hunting: false, unit: null, ended: { why: 'died', at: AT } };
+    srv.env[0].party.leave_together = false;
+    srv.env[0].party.members = clone(FIXTURE.characters[0].party.members).concat([torva]);
+    srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+    srv.env[1].party.self_seat = 1;
+    srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+    await a.load(); await b.load();
+    const lines = (c) => c.list().filter((x) => x.kind === 'party').map((x) => x.text);
+    if (lines(centre).length !== 1 || !/^Torva: Died · /.test(lines(centre)[0])) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre));
+    await a.flushResidue(); await b.flushResidue();
+    const acc2 = account(M, srv);
+    const centre2 = M.AL.createAlertCenter(acc2);
+    const a2 = (await acc2.open(0)).session, b2 = (await acc2.open(1)).session;
+    await a2.load(); await b2.load();
+    return lines(centre2).length === 0 || 'a reload said it again: ' + JSON.stringify(lines(centre2));
   });
 
   /* PR-CLASS (Tyler 2026-10-31; designer's words 2026-11-02, re-said in Tyler's voice 2026-11-11): the Your party tab's line states the measured answer
@@ -1634,6 +1659,7 @@ const PURE_MUTANTS = [
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/alerts.js', '      if (s.seat === p.me || !s.ended) continue;', '      if (true) continue;'],
+  ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ if (!c.transient) keepSeen(cs, stored, ids); return false; }', 'return false;'],
   ['the last hero hunting is told the rest hunt on', 'src/shell/alerts.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });", "text: t('party.seat_end_rest', vars) });"],
   ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],

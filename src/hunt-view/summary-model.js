@@ -24,7 +24,7 @@ import { cameHomeWords } from '../data/party-words.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../data/boss-halls.js';
 import { lossLine, seriesLine } from './boss-loss.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
-import { callOf, sessionModeOfHunt } from '../session/hunt-sections.js';
+import { callOf, sessionModeOfHunt, goldFloorOf } from '../session/hunt-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from '../shell/training-words.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -199,6 +199,9 @@ export function endedSessionOf(cs) {
     fight: isObj(s.tally) && isObj(s.tally.fight) ? s.tally.fight : null,
     /* A Call out series, the server's count and bill (hr_hunt_view `call`), or null. */
     call: callOf(s.call),
+    /* THE RESERVE THAT ENDED IT (QA pass 7): a gold_out hunt keeps the server's reserve as it stood when this card was recorded, so a later
+       change of the setting never rewrites why it ended (the end card, the away card and Needs you read it here, sessionFloorOf) */
+    floor: (typeof s.end_reason === 'string' ? s.end_reason : h.end_reason) === 'gold_out' ? goldFloorOf(cs) : null,
   };
 }
 
@@ -339,6 +342,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report) {
     loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null }),
     series: seriesLine(s.call || null),
     report: report || null,
+    floor: Number.isSafeInteger(s.floor) ? s.floor : null,
   });
 }
 

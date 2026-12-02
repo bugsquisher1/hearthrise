@@ -11,6 +11,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { huntReportOf } from '../../session/report-sections.js';
 import { riskWord } from '../../core/hunt/report.js';
 import { blowLine } from '../hunt-report.js';
+import { endRead } from '../death-popup.js';
 
 export default Object.freeze({
   kind: 'near_death',
@@ -18,7 +19,7 @@ export default Object.freeze({
     const near = [];
     for (const cs of ctx.peers()) {
       const h = huntOf(cs);
-      if (!h || !h.ended || h.endReason === 'died') continue;
+      if (!h || !h.ended || h.endReason === 'died' || endRead(cs, h.sessionId)) continue;
       const r = huntReportOf(cs);
       if (!r || !r.low || riskWord(r.low.pm, r.close) !== 'near') continue;
       near.push({ cs, low: r.low });

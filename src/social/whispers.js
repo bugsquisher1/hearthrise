@@ -65,8 +65,25 @@ export class WhisperStore {
     if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) return false;
     let any = false;
     for (const row of b.lines) if (this._take(row, live === true)) any = true;
+    if (told && this._owed()) any = true;
     if (any || told) this._changed();
     return true;
+  }
+
+  /* The sign-in read (QA8): whispers that came while this page was closed. A conversation whose newest lines are TO this account
+     (not yet answered) opens with those lines unread, so the tab, its mark and the alert show at once, as a pushed one does. */
+  _owed() {
+    let any = false;
+    for (const c of this._convs.values()) {
+      let n = 0;
+      for (let i = c.lines.length - 1; i >= 0 && c.lines[i].fromId !== this._me; i--) n++;
+      if (!n || (c.open && c.unread >= n)) continue;
+      c.open = true;
+      c.unread = Math.max(c.unread, n);
+      any = true;
+    }
+    if (any) this._trim();
+    return any;
   }
 
   /* The inbox (re)joined: one re-read at a time; a join while one is out asks for one more. */

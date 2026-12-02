@@ -141,6 +141,8 @@ import { withServerLevel } from './_server-level.mjs';
 const { charXpForLevel, skillXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 /* The Risk picker's words, never typed: HS-14 reads them from the text table (src/data/text/hunts.js). */
 const { HUNTS_TEXT } = await import(pathToFileURL(join(ROOT, 'src/data/text/hunts.js')).href);
+/* HS-27's gold note names the server's cap on the reserve (QA pass 8): the number from the data, never typed */
+const { GOLD_FLOOR } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-sessions.js')).href);
 /* HS-23's numbers from the data, never typed: the fixture hero's 220 HP, the Sewer's biggest blow (pull-cycle.js biggestBlowOn, the warning's
    own read, the same for every party size since 2026-11-08), and a warned threshold in whole HP under it (a multiple of 5%: 11 HP a step). */
 const PULL_CYCLE = await import(pathToFileURL(join(ROOT, 'src/core/hunt/pull-cycle.js')).href);
@@ -422,9 +424,9 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* the server's lone-Ranger pick (3 tiles, chase off, Balanced) is live; the two it left unset are off and empty */
         if (t0.off.join() !== 'target_mode,gold_floor') fails.push('HS-27 in town the bar controls off are ' + JSON.stringify(t0.off) + ' (want only the two the server left unset: target_mode, gold_floor)');
         if (t0.dist !== '3' || t0.stance !== 'balanced' || t0.chase !== 'false' || t0.gold !== '') fails.push('HS-27 in town the panel does not show only the server\'s values: ' + JSON.stringify(t0));
-        /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), at the 12 px floor or more */
+        /* the gold to keep says what it does, in plain words under the field (Tyler 10-25), and the server's cap on it (QA pass 8), at the 12 px floor or more */
         const note = await page.evaluate((p) => { const n = document.querySelector(p + ' .is-gold + .hb-pl-note'); return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize) } : null; }, P);
-        if (!note || note.t !== 'Below this: no more supplies, hunt ends' || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
+        if (!note || note.t !== 'Below this: no more supplies, hunt ends · Max ' + GOLD_FLOOR.max.toLocaleString('en-US') || !(note.px >= 12)) fails.push('HS-27 the gold to keep has no plain-English line under it: ' + JSON.stringify(note));
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
         await until(() => s.sent('hr_action_set_options').length > before);

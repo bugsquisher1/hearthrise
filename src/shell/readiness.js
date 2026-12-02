@@ -56,7 +56,7 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   const st = staminaOf(cs);
   if (st) {
     /* How much, never a bare "Stamina left" (core-loop play 2026-10-30): the server's stamina, in hours and minutes. */
-    checks.push({ id: 'stamina', ok: st.msLeft > 0, text: st.msLeft > 0 ? t('prep.ready_stamina', { left: hoursWords(st.msLeft) }) : t('prep.ready_no_stamina') });
+    checks.push({ id: 'stamina', ok: st.msLeft > 0, text: st.msLeft > 0 ? t('prep.ready_stamina', { left: hoursWords(st.shownMs) }) : t('prep.ready_no_stamina') });
     if (!(st.msLeft > 0)) short.push(t('prep.ready_short_stamina'));
   }
   const gp = goldOf(cs);

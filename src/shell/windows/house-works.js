@@ -9,6 +9,7 @@
 // Until it has come the section stays hidden and a name is null: nothing is drawn that would have to be taken back.
 // ════════════════════════════════════════════════════════════════════════
 import { prop } from '../../render/paint.js';
+import { lateImport } from '../../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and every page would fetch the
    section. At this module's own stamp, so the body's imports are the page's own instances. */
@@ -19,7 +20,7 @@ let loading = null;
 /** Load the section once; `then` runs once it is here. A failed fetch is asked again next time. */
 export function loadWorksBody(then) {
   if (body) { if (then) then(); return Promise.resolve(body); }
-  if (!loading) loading = import(BODY_URL).then((m) => { body = m; return m; }, () => { loading = null; return null; });
+  if (!loading) loading = lateImport(BODY_URL).then((m) => { body = m; return m; }, () => { loading = null; return null; });
   return loading.then((m) => { if (m && then) then(); return m; });
 }
 

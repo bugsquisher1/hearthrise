@@ -7,6 +7,7 @@
 // src/shell/windows/house-works.js's pattern). Until the body has come the row stays hidden: nothing is drawn that would be taken back.
 // ════════════════════════════════════════════════════════════════════════
 import { prop } from '../../../render/paint.js';
+import { lateImport } from '../../../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one. At this module's own stamp. */
 const BODY_URL = new URL('./glow-body.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -16,7 +17,7 @@ let loading = null;
 /** Load the row once; `then` runs once it is here. A failed fetch is asked again next time. */
 export function loadGlowBody(then) {
   if (body) { if (then) then(); return Promise.resolve(body); }
-  if (!loading) loading = import(BODY_URL).then((m) => { body = m; return m; }, () => { loading = null; return null; });
+  if (!loading) loading = lateImport(BODY_URL).then((m) => { body = m; return m; }, () => { loading = null; return null; });
   return loading.then((m) => { if (m && then) then(); return m; });
 }
 

@@ -112,7 +112,7 @@ export function patchSheet(body, ctx, drawPortrait, asked, failed) {
   line(root, '[data-vital="regen"]', c && c.regenPct !== null ? signedPct((c.regenPct - 100) / 100) : null);
   line(root, '[data-vital="speed"]', c && c.moveSpeed !== null ? (Math.round(c.moveSpeed / 100) / 10) + ' tiles/s' : null);
   line(root, '[data-vital="cap"]', cap !== null ? whole(cap) : null);
-  line(root, '[data-vital="stamina"]', st ? hoursMinutes(st.msLeft) : null);
+  line(root, '[data-vital="stamina"]', st ? hoursMinutes(st.shownMs) : null);
   combatLedger.patch(root, ctx);
   /* The engine's numbers, only while its sheet is fresh. */
   line(root, '[data-combat="damage"]', c && c.damage ? c.damage.min + '–' + c.damage.max : null);

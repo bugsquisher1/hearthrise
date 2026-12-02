@@ -85,7 +85,7 @@ export function jobsPaneHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
-    /* every Start off, said once over the rows: the hero is out or at the Hearth, or the last read was refused or lost */
+    /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>';
 }
 
@@ -204,7 +204,7 @@ export function patchJobsPane(root, ctx, sc) {
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
-  text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? offWords(list.why) : ''));
+  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : list.off && !list.loading ? offWords(list.why) : ''));
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

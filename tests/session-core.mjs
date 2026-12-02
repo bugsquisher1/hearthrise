@@ -121,6 +121,8 @@
 //          (hr_level_block), fed a block that DISAGREES with this build's curve for the same Level XP
 //   LVL-2  no `level` block (or a broken one) draws no Level anywhere: never this build's curve as a fallback
 //   LVL-3  a hunt on screen: the pushed frame's Level replaces the load's at once, the Level XP unmoved
+//   REST-1 a hero in town rests on every screen, read or not (QA pass 10): the stamina SHOWN is the server's read at the server's clock now
+//          by the engine's own rest step, to the cap; what a gate reads is the read itself; a hunter's and a clockless one's never move
 //   WATCH-1 the server's watched mark (`watched`, 1060-watched-stamp.sql) is REPLACED by every envelope and read in the stamp's shape,
 //          each field the server's or dropped (the away card's baseline: shell-core R3w)
 //   LOOK-1 the hero you play wears its OWN party seat's look (by `self_seat`), never another seat's: in town no seat has a unit, so
@@ -2872,6 +2874,23 @@ async function rules(M) {
     if (HS.selfMemberOf(HS.partyOf(none)) !== null || LOOK.heroSprite(none) !== 'outfit_knight') return 'a party with no self seat lent the hero ' + LOOK.heroSprite(none);
     return true;
   });
+  await t('REST-1', () => {
+    const AT = Date.parse('2026-12-02T12:00:00Z'), H = 3600000;
+    const of = (stamina, now) => ({ read: (k) => (k === 'stamina' ? stamina : undefined), serverNow: () => now });
+    const s = { ms: 5.25 * H, at: '2026-12-02T12:00:00Z', max_ms: 12 * H, hunting: false };
+    const shown = (st, now) => { const r = M.HS.staminaOf(of(st, now)); return [r.msLeft / H, r.shownMs / H]; };
+    const cases = [
+      ['as it was read', shown(s, AT), [5.25, 5.25]],
+      ['in town 51 min on (5:15h to 6:06h)', shown(s, AT + 51 * 60000), [5.25, 5.25 + 51 / 60]],
+      ['rested to the cap', shown(s, AT + 20 * H), [5.25, 12]],
+      ['over the cap, bought: rest takes nothing', shown(Object.assign({}, s, { ms: 13 * H }), AT + H), [13, 13]],
+      ['in a hunt', shown(Object.assign({}, s, { hunting: true }), AT + H), [5.25, 5.25]],
+      ['no server clock yet', shown(s, null), [5.25, 5.25]],
+    ];
+    for (const [why, got, want] of cases) if (JSON.stringify(got) !== JSON.stringify(want)) return why + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+    const row = M.PS.vitalsOf(of(s, AT + 51 * 60000)).staminaMs;
+    return row === 5.25 * H + 51 * 60000 || 'All characters\' row says ' + row / H;
+  });
   await t('LVL-0', () => {
     /* THE CLASS, HELD SHUT: outside the engine (src/core) and its data, no module takes a level curve from src/core/xp.js or reads
        `level_xp`. A Level a window needs comes from character-sections.js levelOf; a skill's level from the envelope's `skills`,
@@ -2921,6 +2940,10 @@ async function viewRules(base) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
+  ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],
+  ['All characters holds the last read\'s stamina (QA pass 10)', 'src/session/party-sections.js', 'staminaMs: s ? s.shownMs : null,', 'staminaMs: s ? s.msLeft : null,'],
+  ['a hunter\'s stamina rests on screen', 'src/session/hunt-sections.js', 'const rests = s.hunting === false && ', 'const rests = '],
+  ['a gate reads the rested figure', 'src/session/hunt-sections.js', 'return { msLeft: s.ms, shownMs:', 'return { msLeft: rests ? s.ms + now - at : s.ms, shownMs:'],
   /* QA9 #1: the hero you play found by unit, so in town (no units) it wears the first town seat's look */
   ['the hero you play wears the first town seat\'s look (QA9 #1)', 'src/session/hunt-sections.js', '  return party.members.find((m) => m.seat === party.selfSeat) || null;', '  return party.members.find((m) => m.unit === party.self) || null;'],
   ['a refused priced press leaves the stale quote on screen (lane/a-quote-changed)', 'src/session/quoted-ask.js', 'if (refusedByServer(ans) && cs', 'if (false && cs'],

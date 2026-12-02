@@ -74,7 +74,7 @@ export function patchServicesPane(body, ctx) {
   /* STAMINA */
   const st = staminaOf(cs);
   const q = huntBlockOf(cs);
-  text(root.querySelector('.hw-stam-now'), st ? 'Stamina ' + hoursText(st.msLeft) + ' of ' + hoursText(st.capMs) : 'Loading stamina…');
+  text(root.querySelector('.hw-stam-now'), st ? 'Stamina ' + hoursText(st.shownMs) + ' of ' + hoursText(st.capMs) : 'Loading stamina…');
   const quote = root.querySelector('.hw-stam-quote');
   const ask = root.querySelector('[data-hs-act="stam-ask"]');
   if (!q) { text(quote, t('hud.stam_unpriced')); text(ask, t('hud.stam_buy')); }

@@ -10,6 +10,7 @@
 // devGlowOf(search, host): the GL-1 sample's flag, `?glow=<tier>` on a local host only, for the hero you play. Nothing a player sees
 // reads it; on any other host it is null.
 // ════════════════════════════════════════════════════════════════════════
+import { lateImport } from '../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one. At this module's own stamp. */
 const BODY_URL = new URL('./weapon-glow.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -27,10 +28,10 @@ export function devGlowOf(search, host) {
 
 /**
  * @param {{doc: Document, version?: string, now?: () => number, load?: () => Promise<object>}} o
- *   load: the body's module (a test's stand-in); default the import() above
+ *   load: the body's module (a test's stand-in); default src/utils/late-import.js
  */
 export function createGlowDoor(o) {
-  const load = o.load || (() => import(BODY_URL));
+  const load = o.load || (() => lateImport(BODY_URL));
   const now = o.now || (() => Date.now());
   let glow = null, pulse = 0, loading = false, failedAt = -Infinity;
   function want() {

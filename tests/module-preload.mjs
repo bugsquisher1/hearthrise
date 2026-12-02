@@ -37,12 +37,18 @@
 //   MP-7  ON NEED STAYS ON NEED (lane/boot-path-diet 2026-11-27: the town's ceiling rose ten times in two days, mostly code a hero in
 //         town never runs): no module of ON_NEED is in either half and no stylesheet of ON_NEED is linked by the page. Each loads by
 //         URL when its window opens or a viewed hunt starts (tools/lib/site-delivery.mjs RUNTIME_MODULES), never with the page.
+//   MP-8  A LATE MODULE CAN BE ASKED FOR AGAIN (lane/qa10-state, QA pass 10: one lost child file kept the Farm and the Book shut until a
+//         reload): a module the page loads makes no import() of a URL it built itself but through src/utils/late-import.js (whose own
+//         import() is the one; a JSON manifest, `with: { type: 'json' }`, is a leaf that draws stubs), and late-import's reader of a
+//         file's imports (SPEC) finds every one this file's readers find, as written and as the site minifies them.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { strip } from './_js-strip.mjs';
+import { SPEC } from '../src/utils/late-import.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = 'play.html';
@@ -76,6 +82,10 @@ export const ON_NEED = Object.freeze({
    side-effect imports, and literal dynamic import(): relative specifiers only. */
 const STATIC_RE = /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
+const LATE = 'src/utils/late-import.js';
+/* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
+const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
 
 /** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. */
@@ -157,7 +167,7 @@ export function bootWeight(boot, classic, size) {
 }
 
 /** Problems with `html`'s block and the generated `list` against the graph (`read`) at `query`; [] when they hold. */
-export function check(html, read, query, list, size) {
+export function check(html, read, query, list, size, specRe = SPEC) {
   const problems = [];
   const entry = entryOf(html);
   if (!entry) return ['MP-3 no <script type="module"> entry in ' + PAGE];
@@ -201,6 +211,16 @@ export function check(html, read, query, list, size) {
   const sheets = new Set([...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map((m) => m[1]));
   back.push(...Object.keys(ON_NEED).filter((f) => f.endsWith('.css') && sheets.has(f)));
   if (back.length) problems.push('MP-7 ' + back.join(', ') + ' now load(s) with the page, not on need (' + ON_NEED[back[0]] + '): import it by URL where it is needed, never statically or by a literal import()');
+  const inside = boot.concat(game);
+  const built = inside.filter((f) => f !== LATE && (strip(read(f)).noC.match(BUILT_RE) || []).some((m) => !/type:\s*['"]json['"]/.test(m)));
+  if (built.length) problems.push('MP-8 ' + built.join(', ') + ' import()s a URL it built: a file lost once would stay lost until a reload. Load it with lateImport (' + LATE + ')');
+  const spec = (src) => Array.from(src.matchAll(specRe), (m) => m[2].split('?')[0]);
+  const unread = graphOf(entry, read).concat(Object.keys(ON_NEED).filter((f) => f.endsWith('.js'))).filter((f) => {
+    const src = read(f), got = new Set(spec(src).map((s) => posix.normalize(posix.join(posix.dirname(f), s))));
+    return importsOf(f, src, true).some((d) => !got.has(d));
+  });
+  const min = spec(MINIFIED).join();
+  if (unread.length || min !== './chunk-A.js,./side.js,../d.js,./e.js') problems.push('MP-8 ' + LATE + ' does not read every import of ' + (unread.slice(0, 4).join(', ') || 'a minified file: ' + min));
   return problems;
 }
 
@@ -248,6 +268,9 @@ if (process.argv.includes('--selftest')) {
     ['the dynamic import not followed (the World pane)', html, (f) => (f === 'src/app/world-pane.js' ? readFile(f).replace(/import\('\.\.\/world\/world-boot\.js(?:\?v=[^']*)?'\)/, "import(name)") : readFile(f)), list, sizeOf, 'MP-5'],
     ['a new dynamic import, not in the list', html, withBoot("\nconst late = () => import('./never-listed.js" + version + "');\n"), list, sizeOf, 'MP-5'],
     ['a reader that stops at the first level', html, (f) => (f === 'src/app/boot.js' ? readFile(f) : ''), list, sizeOf, 'MP-3'],
+    ['a door that import()s its own URL again', html, (f) => (f === 'src/shell/windows/character/glow.js' ? readFile(f).replace('lateImport(BODY_URL)', 'import(BODY_URL)') : readFile(f)), list, sizeOf, 'MP-8'],
+    ['late-import blind to a bare import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from)\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g],
+    ['late-import blind to a minified import', html, readFile, list, sizeOf, 'MP-8', /\b(?:from|import)\s+(["'])(\.{1,2}\/[^"'\n]+)\1/g],
     ['a classic script added to the body, not preloaded', html.replace('<script type="module"', '<script src="src/platform/extra.js' + version + '"></script>\n<script type="module"'), readFile, list, sizeOf, 'MP-4'],
     ['a classic script preload dropped', html.replace(/<link rel="preload" as="script" href="[^"]*">\r?\n/, ''), readFile, list, sizeOf, 'MP-4'],
     /* MP-6: the class this lane removed, put back: the session's graph imported by the entry (block and list regenerated, so only the ceiling can see it) */
@@ -268,9 +291,9 @@ if (process.argv.includes('--selftest')) {
     })(),
   ];
   let bad = 0;
-  for (const [name, h, read, l, size, want] of cases) {
-    if (want !== null && h === html && read === readFile && l === list && size === sizeOf) { console.log('✗ ' + name + ' → HARNESS: the planted edit changed nothing'); bad++; continue; }
-    const got = check(h, read, version, l, size);
+  for (const [name, h, read, l, size, want, re] of cases) {
+    if (want !== null && h === html && read === readFile && l === list && size === sizeOf && !re) { console.log('✗ ' + name + ' → HARNESS: the planted edit changed nothing'); bad++; continue; }
+    const got = check(h, read, version, l, size, re);
     const ok = want === null ? got.length === 0 : got.some((g) => g.startsWith(want));
     if (!ok) bad++;
     console.log(`${ok ? '✓' : '✗'} ${name} → ${got.find((g) => want && g.startsWith(want)) || got[0] || 'GREEN'} (want ${want || 'GREEN'})`);

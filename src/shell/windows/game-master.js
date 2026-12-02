@@ -7,6 +7,7 @@
 // that opened this by hand would be told `refused` by every one of them.
 // ════════════════════════════════════════════════════════════════════════
 import { gmOf } from '../../session/character-sections.js';
+import { lateImport } from '../../utils/late-import.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and everyone's page would fetch this.
    At this module's own stamp (the site build writes one on every import), so the body's own imports are the page's instances. */
@@ -15,7 +16,7 @@ let body = null;
 let loading = null;
 
 function load(repaint) {
-  if (!loading) loading = import(BODY_URL).then((m) => { body = m; repaint(); });
+  if (!loading) loading = lateImport(BODY_URL).then((m) => { body = m; repaint(); }, () => { loading = null; });
   return loading;
 }
 

@@ -95,7 +95,7 @@ export function awayBlockOf(cs, a) {
     level: Number.isSafeInteger(f.lvTo) ? { name: t('summary.lv_name'), from: f.lvFrom, to: f.lvTo } : null,
     /* the skill the yard that took over trained, "Melee 28 to 34" (two server answers) */
     ups: tr && tr.to > tr.from ? [t('summary.skill_up', { skill: skillName(tr.skill), from: tr.from, to: tr.to })] : [],
-    figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp'), value: '+' + whole(f.xp) } : null,
+    figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp'), value: '+' + whole(f.xp), sub: netOfDeath(cs, f) } : null,
       awayGoldFig(f),
       f.kills > 0 ? { key: 'kills', label: t('summary.fig_kills'), value: whole(f.kills) } : null].filter(Boolean),
   /* A YARD'S CARD HAS ITS NUMBERS (audit 2026-11-18 A22): the skill's levels and XP over the absence, the server's */
@@ -142,6 +142,14 @@ export function awayBlockOf(cs, a) {
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
     summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };
+}
+
+/* THE CARD'S LEVEL XP IS WHAT THE HERO KEPT (two server answers), so a death in the absence is in it; the Hunt summary's is what the hunt paid
+   (QA pass 10: +53,844 here, +57,569 there, the 3,725 a death cost between them). Said under the figure, the server's row; '' with no death. */
+function netOfDeath(cs, f) {
+  const row = cs && f.deathSession ? (deathLogOf(cs) || []).find((r) => r.session === f.deathSession) : null;
+  const cost = row && row.xpLost ? /** @type {Record<string, number>} */ (row.xpLost).level : 0;
+  return cost > 0 ? t('away.card_xp_net', { xp: whole(cost) }) : '';
 }
 
 /* A DEATH DURING THE ABSENCE OFFERS ITS BLESSINGS BACK (post-patch audit 2026-11-18 B5: "3 Blessings saved 18,220 Level XP, used up" and no way

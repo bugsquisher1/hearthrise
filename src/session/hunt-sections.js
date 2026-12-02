@@ -23,6 +23,7 @@ import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
 import { sessionModeOf } from '../data/session-modes.js';
+import { staminaStep } from '../core/action-rules.js';
 import { RUNE_ON_EMPTY } from '../data/runes.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -287,12 +288,20 @@ export function isPremium(cs) {
   return !!p && p.active === true;
 }
 
-/** `stamina` (hr_stamina_view { ms, at, max_ms, hunting }): the pool at `at` and the cap, ms. */
+/**
+ * `stamina` (hr_stamina_view { ms, at, max_ms, hunting }): the pool at `at` and the cap, ms. A HERO IN TOWN RESTS, read or not (QA pass 10:
+ * All characters held 5:15h while the server said 6:06h): no answer comes while it stands there, so `shownMs` is the same read at the
+ * server's clock now, by the engine's own rest step (staminaStep, the rule hr_stamina_of reads by). Screens SAY shownMs; a gate, a price or
+ * an intent reads msLeft, the server's own word, and each envelope replaces both (CLAUDE.md §6).
+ */
 export function staminaOf(cs) {
   const s = section(cs, 'stamina');
   if (!s || num(s.ms) === null) return null;
   const at = typeof s.at === 'string' ? Date.parse(s.at) : NaN;
-  return { msLeft: s.ms, capMs: num(s.max_ms), atMs: Number.isFinite(at) ? at : null, hunting: bool(s.hunting) };
+  const now = typeof cs.serverNow === 'function' ? cs.serverNow() : NaN;
+  const rests = s.hunting === false && Number.isFinite(at) && Number.isFinite(now) && now > at && num(s.max_ms) !== null;
+  return { msLeft: s.ms, shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms, capMs: num(s.max_ms),
+    atMs: Number.isFinite(at) ? at : null, hunting: bool(s.hunting) };
 }
 
 /* A per-skill XP object summed (the analyzer's totals), or the number itself; null when neither. */

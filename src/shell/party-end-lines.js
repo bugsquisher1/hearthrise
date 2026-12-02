@@ -2,6 +2,8 @@
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
 import { partyMembershipOf } from '../session/party-sections.js';
 import { cameHomeWords } from '../data/party-words.js';
+import { seatEndWords } from './widgets/party-leave.js';
+import { t } from '../render/player-text.js';
 
 /** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
     that seat hunting again (QA pass 5: the line outlived a rejoin and a death). Pure. */
@@ -10,6 +12,33 @@ export function seatBack(cs, id, open) {
   if (!open) return true;
   const p = partyMembershipOf(cs), seat = Number(id.split(':')[2]);
   return !p || p.seats.some((s) => s.seat === seat && s.hunting);
+}
+
+/* The id of seat `s`'s end in party `p`: one for the party, not the hero: every own hero in it says the same line, and one close closes it for all (QA pass 5). */
+const seatEndId = (p, s) => 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.at || '');
+
+/** A SEAT CAME HOME AND THIS HERO (`hero`, its name; `p`, its party or null) HUNTS ON (1093-party-rule.sql: the party's rule kept the rest
+    hunting): said once, with who is left, as candidate lines. Not an own hero's seat (`ownSeat`): that hero says it itself (ownSeatEnd). Pure. */
+export function seatEnds(p, hero, ownSeat) {
+  const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
+  /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's
+     end stays on the party section while the rest hunt on, so only the newest end is news; an older one was said when it happened */
+  const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
+  const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
+  return ends.filter((s) => (s.ended.at || '') === newest && !ownSeat(p.id, s.seat)).map((s) => {
+    const vars = { member: s.name, why: seatEndWords(s.ended.why), name: hero };
+    return { id: seatEndId(p, s), kind: 'party', session: null,
+      text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
+  });
+}
+
+/** THE OWN HERO THAT CAME HOME WHILE ITS PARTY HUNTS ON (QA pass 10: "Alma's hunt ... has ended" and "Alma: Left the hunt · The rest hunt on"
+    for one leave): { id, text }, its own seat's end in the party's words, or null when its party does not hunt on. Pure. */
+export function ownSeatEnd(cs) {
+  const p = partyMembershipOf(cs), s = p && p.seats.find((x) => x.seat === p.me), on = p ? p.seats.filter((x) => x.hunting) : [];
+  if (!s || !s.ended || !on.length) return null;
+  const vars = { member: s.name, why: seatEndWords(s.ended.why), name: on[0].name };
+  return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

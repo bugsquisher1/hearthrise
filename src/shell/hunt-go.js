@@ -335,9 +335,9 @@ export function beforeLines(cs, o) {
   const st = staminaOf(cs);
   if (st && st.msLeft <= 0) out.push({ id: 'stamina', text: t('prep.go_no_stamina'), short: true });
   else if (st) {
-    const m = Math.floor(st.msLeft / 60000);
+    const m = Math.floor(st.shownMs / 60000);
     const left = (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min';
-    out.push({ id: 'stamina', text: st.msLeft < STAMINA_SAY_MS ? t('prep.go_stamina_low', { left }) : t('prep.go_stamina', { left }), short: false });
+    out.push({ id: 'stamina', text: st.shownMs < STAMINA_SAY_MS ? t('prep.go_stamina_low', { left }) : t('prep.go_stamina', { left }), short: false });
   }
   const gp = goldOf(cs);
   /* a purse already under the reserve buys nothing in the hunt (QA pass 8: Enter went ahead without a word) */

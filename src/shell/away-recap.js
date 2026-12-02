@@ -340,7 +340,7 @@ function nowFacts(cs, h, now) {
   const name = nameOf(cs) || 'Hero';
   const where = huntName(h.huntId);
   const st = staminaOf(cs);
-  const stamina = st && st.msLeft > 0 ? awayWords(st.msLeft) : null;
+  const stamina = st && st.shownMs > 0 ? awayWords(st.shownMs) : null;
   /* WHAT CAME AFTER (./after-hunt.js, designer re-read 2026-11-11 #2): the job the server put the hero back on, or how long it
      waited in town and the one thing that would have filled that time. A wait says the time itself, so "ago" is not said twice. */
   const state = h.ended && typeof cs.read === 'function' ? cs.read('state') : null;

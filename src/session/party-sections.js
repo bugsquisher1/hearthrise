@@ -194,7 +194,7 @@ export function vitalsOf(cs) {
   const s = staminaOf(cs);
   return {
     hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax,
-    staminaMs: s ? s.msLeft : null, staminaCapMs: s ? s.capMs : null,
+    staminaMs: s ? s.shownMs : null, staminaCapMs: s ? s.capMs : null,
   };
 }
 

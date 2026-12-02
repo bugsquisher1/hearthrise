@@ -91,8 +91,8 @@ export function mountContextMenu(ctx, roots, providers) {
     p.setAttribute('role', 'status');
     p.textContent = words;
     doc.body.appendChild(p);
-    p.style.left = Math.round(Math.max(8, Math.min(view.innerWidth - p.offsetWidth - 8, at.x))) + 'px';
-    p.style.top = Math.round(Math.max(8, Math.min(view.innerHeight - p.offsetHeight - 8, at.y))) + 'px';
+    p.style.left = Math.max(8, Math.min(view.innerWidth - p.offsetWidth - 8, at.x)) + 'px';
+    p.style.top = doc.querySelector('.hw-menu').style.top;   // clamped already (float-menu.js)
     view.setTimeout(() => p.remove(), DONE_SHOWN_MS);
   }
 

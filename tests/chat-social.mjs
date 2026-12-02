@@ -1407,8 +1407,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 const PURE_MUTANTS = [
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
-  ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', '    if (this._stampDue) return;
-', ''],
+  ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
   ['[ON-5] a hidden page polls for a hero that opened', 'src/social/social-session.js', 'if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS', 'if (!this._dead) this._presence(); }, OPEN_STAMP_MS'],
   ['the server pick wins over the weapon', 'src/social/chat-lines.js', "role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,", "role: str(row.from_role, 32) || (weapon ? roleForWeapon(weapon, null) : null),"],
   ['send names the sender', 'src/social/chat-store.js', "{ p_slot: cs.slot, p_kind: kind, p_body: body }", "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_name: 'Me' }"],

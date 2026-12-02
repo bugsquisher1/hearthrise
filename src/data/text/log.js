@@ -17,6 +17,10 @@ export const LOG_TEXT = Object.freeze({
   shot_dodge: '{target} dodges {who}’s shot.',
   /* A skill level that unlocks a move (abilities.js unlock): the player adds it to the action bar. */
   unlocked: 'Unlocked: {moves}',
+  /* THE COMBAT TAB WITH NO LINE (src/shell/windows/chat-combat.js combatEmptyWords): only the hero on screen streams its fight, so a hunt that
+     ended unseen has nothing logged (QA pass 9: a member's tab read No combat yet right after a shared hunt) */
+  none: 'No combat yet',
+  unviewed: 'Logged only while on screen',
   /* A HEAL THAT NAMES ITS SOURCE ({source}: src/render/source-names.js): a heal over time's tick, a Roads reaction, a leech, a share on a
      second ally. A heal that names none reads as it always has. */
   heal_with: '{who} heals {target} for {n} with {source}.',

@@ -447,10 +447,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           /* the party came home with it: no seat hunts (alerts.js partyStillHunts, QA pass 4) */
           if (s7.env[0].party && Array.isArray(s7.env[0].party.members)) s7.env[0].party.members = s7.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false }));
           const z = await fresh(s7);
-          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party ended · /.test(n.textContent)).length);
+          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · /.test(n.textContent)).length);
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');
           else {
-            await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party ended · /.test(n.textContent)), null, 4000);
+            await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000);
             if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary');
             const reads = s7.calls.length;
             await z.page.click('[data-hs-close="hunt-summary"]');

@@ -31,6 +31,9 @@ export const HEROES_TEXT = Object.freeze({
   ready_hunting: 'On a hunt',
   party_in: 'Party: {hunt}',
   party_leads: 'Party leader: {hunt}',
+  /* no ground picked yet (QA pass 9: "Party leader: a hunt") */
+  party_in_bare: 'In a party',
+  party_leads_bare: 'Party leader',
   no_party: 'No party',
   on_screen: 'On screen',
 

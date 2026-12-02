@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/styles/hunt.css src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
+// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -1195,6 +1195,19 @@ async function panelLeftovers(base) {
   const { enterOffWords } = await imp('src/shell/windows/hunts.js');
   if (enterOffWords(null) !== '' || enterOffWords({ isLeader: true }) !== '') fails.push('AW-63 Enter off reads ' + enterOffWords(null));
   if (!/^Party: Mira picks the hunt/.test(enterOffWords({ isLeader: false, leaderName: 'Mira' }))) fails.push('AW-63 a member\'s Enter reads ' + enterOffWords({ isLeader: false, leaderName: 'Mira' }));
+  /* AW-63q (QA pass 9): All characters said "Party leader: a hunt" with no ground picked, and ran its two labels together */
+  {
+    const CW = await imp('src/shell/windows/characters.js');
+    const said = [CW.partyRowWords({ isLeader: true, hunt: null }), CW.partyRowWords({ isLeader: false, hunt: null }), CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar' }), CW.partyRowWords(null)];
+    if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
+    const line = CW.partiesLine(4, 4, false);
+    if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
+    /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
+       ended with nothing logged says the log is kept on screen only */
+    const CC = await imp('src/shell/windows/chat-combat.js');
+    const empty = [CC.combatEmptyWords({ ended: true }, 0), CC.combatEmptyWords({ ended: false }, 0), CC.combatEmptyWords(null, 0), CC.combatEmptyWords({ ended: true }, 3)];
+    if (JSON.stringify(empty) !== JSON.stringify(['Logged only while on screen', 'No combat yet', 'No combat yet', 'No combat yet'])) fails.push('AW-63q the Combat tab\'s empty line reads ' + JSON.stringify(empty));
+  }
   /* AW-63b THE WAY BACK IN, AND BOLD AT THE FLOOR (party audit 2026-11-29 R-09, R-16), from the server's party seats, leave_at and Risk. */
   {
     const HW = await imp('src/shell/windows/hunts.js');
@@ -1258,6 +1271,10 @@ async function panelLeftovers(base) {
 }
 
 const MUTANTS = [
+  /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
+  ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
+  ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return count + ' · ' + t(", "  return count + ' ' + t("],
+  ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
   ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
   /* QA pass 8: the phone's Risk mark sits against the ground's name */
@@ -1421,6 +1438,7 @@ const JUDGES = {
   edgeBody: (over, file) => pureMutant(over[file]),
   'plans:': (over) => tickerMutant(over, planRules),
   'item truth:': (over) => tickerMutant(over, itemTruthRules),
+  'qa9:': (over) => tickerMutant(over, panelLeftovers),
 };
 
 async function main() {

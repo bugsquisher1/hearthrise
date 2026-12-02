@@ -174,7 +174,7 @@ function candidatesOf(cs, viewed) {
     if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
-  /* "Party ended" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
+  /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
@@ -225,7 +225,7 @@ export function seatBack(cs, id, open) {
   return !p || p.seats.some((s) => s.seat === seat && s.hunting);
 }
 
-/** Does the server's party section still show a seat hunting? Then no "Party ended" line. Pure. */
+/** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);
   return !!p && p.anyHunting;

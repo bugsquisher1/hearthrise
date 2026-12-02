@@ -262,16 +262,21 @@ ARMS['NY-TOP'] = async (X) => {
   const FORD = 'hasks_ford', SLAKE = 'the_slake', KRELL = 'krells_hold';
   const { DANGER_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/danger.js')).href);
   const top = DANGER_GROUNDS[FORD].topStep;
-  const at = (held) => hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [FORD]: held }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: held, cool: 0 } } });
-  const rowAt = (held) => X.N.needsRowsOf({ peers: () => [at(held)], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
+  const at = (held, lv = 52) => hero(0, 'Tess', 'stamina', { level: Object.assign({}, FIXTURE.level, { level: lv }), danger: { risk: 'steady', held: { [FORD]: held }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: held, cool: 0 } } });
+  const rowAt = (held, lv) => X.N.needsRowsOf({ peers: () => [at(held, lv)], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
   const row = rowAt(top);
-  if (!row || row.go !== 'ground' || row.slot !== 0 || row.hunt !== SLAKE || !/^Ready for: (The )?Slake$/.test(row.text) || row.label !== 'Go') out.push('a hero held at the top reads ' + JSON.stringify(row));
+  if (!row || row.go !== 'ground' || row.slot !== 0 || row.hunt !== SLAKE || row.text !== 'Tess: Ready for The Slake' || row.label !== 'Go') out.push('a hero held at the top reads ' + JSON.stringify(row));
   if (rowAt(top - 1)) out.push('a hero one step under the top was told it outgrew the ground');
+  /* QA pass 10: a Level 8 hero held at a ground's top read "Ready for: Coppercap Warrens" (32-50): no advice the Hunts list calls over its Level */
+  for (const lv of [8, 49]) if (rowAt(top, lv)) out.push('a Level ' + lv + ' hero was told it is ready for The Slake (Levels 50-65): ' + JSON.stringify(rowAt(top, lv)));
+  /* ...nor one under it: past The Slake and the Barrows, the next ground in range */
+  const high = rowAt(top, 78);
+  if (!high || high.hunt !== 'pyre_field') out.push('a Level 78 hero at Hask\'s Ford\'s top reads ' + JSON.stringify(high));
   /* Krell's Hold's top: the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
   const mTop = DANGER_GROUNDS[KRELL].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [KRELL]: mTop },
     playing: { hunt: KRELL, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
-  if (!mt || mt.text !== 'Max depth reached' || mt.label !== '' || mt.hunt !== null) out.push('Krell\'s Hold held at its top reads ' + JSON.stringify(mt));
+  if (!mt || mt.text !== 'Tess: Max depth reached' || mt.label !== '' || mt.hunt !== null) out.push('Krell\'s Hold held at its top reads ' + JSON.stringify(mt));
   const none = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: {}, playing: null } })], plan: null, wearOn: true });
   if (none.some((r) => r.kind === 'outgrown')) out.push('a hero with nothing held was told it outgrew a ground');
   return out;
@@ -281,7 +286,9 @@ const MUTANTS = [
   ['the top is never outgrown', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] > DANGER_GROUNDS[hunt].topStep'],
   ['outgrown a step under the top', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep - 1'],
   ['a staged ground is the next one', 'NY-TOP', 'src/session/danger-sections.js', 'if (!h || h.staged === true || ', 'if (!h || '],
-  ['the top row names no next ground', 'NY-TOP', 'src/shell/needs-you/outgrown.js', '      const next = nextScaleGround(ground);', '      const next = null;'],
+  ['the top row names no next ground', 'NY-TOP', 'src/shell/needs-you/outgrown.js', '      let next = nextScaleGround(ground);', '      let next = null;'],
+  ['the top row reads no Level (QA pass 10)', 'NY-TOP', 'src/shell/needs-you/outgrown.js', "      if (next && fitOf(cs, next) !== 'in') continue;\n", ''],
+  ['the top row stops at a ground under the hero', 'NY-TOP', 'src/shell/needs-you/outgrown.js', "      while (next && fitOf(cs, next) === 'below') next = nextScaleGround(next.hunt);\n", ''],
   ['a press the card carries is kept on its row', 'NY-HELD', 'src/shell/needs-you.js', "&& held.includes(row.go + ':' + row.slot)", '&& false'],
   ['any held move drops the press', 'NY-HELD', 'src/shell/needs-you.js', "&& held.includes(row.go + ':' + row.slot)", '&& held.length > 0'],
   ['the recruits row shows before the press is ready', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', '      if (!o || !o.ready) continue;\n', '      if (!o) continue;\n'],

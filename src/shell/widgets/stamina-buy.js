@@ -122,7 +122,7 @@ export function patchStaminaBuy(el, ctx) {
   if (!s.open) return;
   const st = staminaOf(cs), q = huntBlockOf(cs), purse = goldOf(cs);
   const why = whyNot(q, purse);
-  text(box.querySelector('.hb-buy-now'), st ? t('hud.stam_now', { left: hoursWords(st.msLeft), cap: hoursWords(st.capMs) }) : '');
+  text(box.querySelector('.hb-buy-now'), st ? t('hud.stam_now', { left: hoursWords(st.shownMs), cap: hoursWords(st.capMs) }) : '');
   if (why) s.asking = false;
   const each = covers(q).length > 1;
   text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? staminaAskWords(q)

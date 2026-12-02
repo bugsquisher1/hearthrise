@@ -2053,7 +2053,8 @@ async function selftest() {
       mkdirSync(join(base, 'src'), { recursive: true });
       cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true, filter: (s) => !skip.has(s) });
       mkdirSync(join(base, 'src/styles'), { recursive: true });
-      cpSync(join(ROOT, 'src/styles/shell.css'), join(base, 'src/styles/shell.css'));
+      /* every stylesheet load() reads (shell.css, and hunt.css since the squeezed ground name); a missing one crashed every mutant's process */
+      for (const css of ['shell.css', 'hunt.css']) cpSync(join(ROOT, 'src/styles', css), join(base, 'src/styles', css));
       for (const q of [m, ...(m.also || [])]) {
         const p = join(base, q.file);
         const src = readFileSync(p, 'utf8');

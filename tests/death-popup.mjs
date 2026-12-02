@@ -490,8 +490,11 @@ const MUTANTS = [
   ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
   ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],
   ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
-  ['closing a summary judges no line (DP-7)', 'src/shell/shell.js', 'if (ctx.alerts) ctx.alerts.rescan(ctx.character);', ''],
-  ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', 'attach(cs).closed = h.sessionId;', 'void attach(cs);'],
+  /* RETIRED 2026-12-02 'closing a summary judges no line (DP-7)' (shell.js's explicit rescan): QA pass 8 stores the close on the summary card
+     (summaryClosedBy setResidue), and every character write rescans the lines (alerts.js cs.subscribe), so dropping the explicit rescan is no
+     defect; the rule stays proven by 'a seen end stays in the lines (DP-7)'. */
+  /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */
+  ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
   ['a hero switch with the summary up stands the hunt bar in its place (DP-6)', 'src/shell/shell.js', "if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);", 'void 0;'],
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],

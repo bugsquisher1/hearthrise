@@ -5,7 +5,7 @@
 //   node tests/market-window.mjs             the tests, on the real modules
 //   node tests/market-window.mjs --selftest  every planted defect must turn a test red
 //
-// The pure half of the market window: src/shell/market-model.js, market-words.js, the
+// The pure half of the market window: src/shell/market-model.js, market-news.js, market-words.js, the
 // refusal numbers (src/session/refusal.js), the gesture's key (market-intents.js, catch-up.js)
 // and the two residue fields. The window itself is played against the real server by
 // tools/qa/market-play.mjs, and the server half is tests/market-v2.mjs and market-edge.mjs.
@@ -37,6 +37,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODEL = 'src/shell/market-model.js';
+const NEWS = 'src/shell/market-news.js';
 const WORDS = 'src/shell/market-words.js';
 const INTENTS = 'src/session/market-intents.js';
 const GESTURE = 'src/session/market-gesture.js';
@@ -50,7 +51,7 @@ async function load(base) {
      run's catalogue, before anything reads it, so the rule that keeps a premium item out of a search still has something to keep out. */
   (await import(u('src/data/items.js'))).ITEMS.w4_premium_probe = { n: 'Hearth Token', v: 100, premium: true };
   await import(u(WORDS));   // parsed even when intent-words.js is the only caller
-  return { M: await import(u(MODEL)), I: await import(u(INTENTS)), G: await import(u(GESTURE)), C: await import(u(CATCH)),
+  return { M: await import(u(MODEL)), N: await import(u(NEWS)), I: await import(u(INTENTS)), G: await import(u(GESTURE)), C: await import(u(CATCH)),
     F: await import(u(REFUSAL)), R: await import(u('src/session/residue.js')), T: await import(u('src/shell/intent-words.js')), S: await import(u(SELL)),
     W: await import(u('src/shell/windows/market/index.js')), base };
 }
@@ -62,7 +63,7 @@ const ASKS = [
 ];
 const RULES = { feeBp: 100, feeMin: 1, cutBp: 400, ttlH: 168 };
 
-async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
+async function runTests({ M, N, I, G, C, F, R, T, S, W, base }) {
   const fails = [];
   const ok = (test, cond, msg) => { if (!cond) fails.push(test + ' ' + msg); };
 
@@ -145,13 +146,13 @@ async function runTests({ M, I, G, C, F, R, T, S, W, base }) {
     { what: 'returned', item_id: 'coal', qty: 2, gold: 0, at: at(4) },
     { what: 'sold', item_id: 'coal', qty: 1, gold: 12, each: 13, at: at(-5) },
   ];
-  const n = M.noticesSince(hist, T0);
+  const n = N.noticesSince(hist, T0);
   ok('W7', n.rows.length === 3 && n.newest === T0 + 4 * 60000, 'only sold and returned, newer than the last told: ' + n.rows.length);
-  ok('W7', M.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
-  const away = M.noticeLines(n.rows, true);
+  ok('W7', N.noticesSince(hist, T0 + 4 * 60000).rows.length === 0, 'nothing is told twice');
+  const away = N.noticeLines(n.rows, true);
   ok('W7', /^While away, the Weighhouse sold 2 lots for 39 gold\. Received: 36 gold$/.test(away[0].text), 'the away line says what the seller received: ' + away[0].text);
   ok('W7', /^2 Coal unsold, back in storage$/.test(away[1].text), 'the return: ' + away[1].text);
-  const one = M.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
+  const one = N.noticeLines(n.rows.filter((x) => x.qty === 2 && x.what === 'sold'), false);
   ok('W7', /^The Weighhouse sold 2 Coal for 26 gold\. Received: 24 gold$/.test(one[0].text), 'one sale online: ' + one[0].text);
 
   /* W8 the sample, and no one-press chip from market history */
@@ -243,7 +244,7 @@ const MUTANTS = [
   { test: 'W5', file: REFUSAL, from: 'const v = n(b[k]) !== null ? b[k] : d[k];', to: 'const v = b[k];', why: 'a number one level down never reaches the words' },
   { test: 'W6', file: GESTURE, from: "r.error === 'network' || ", to: '', why: 'a dropped connection reads as a refusal, so the next press is a NEW gesture and buys twice' },
   { test: 'W6', file: CATCH, from: "if (/^market_/.test(String(body.verb))) return server.accrue(body); ", to: '', why: 'the catch-up retry takes a key the window never saw' },
-  { test: 'W7', file: MODEL, from: 'h.at > seenAt && ', to: '', why: 'every old sale is told again' },
+  { test: 'W7', file: NEWS, from: 'h.at > seenAt && ', to: '', why: 'every old sale is told again' },
   { test: 'W8', file: SELL, from: "el.getAttribute('data-chip') === 'last' ? lastAsk(sc, f.pick) : suggested(f.pick, s)", to: "el.getAttribute('data-chip') === 'last' ? s.lastEach : suggested(f.pick, s)", why: 'one press prices a good from a number a wash pair can print' },
   { test: 'W9', file: MODEL, from: "return { id: raw.item_id, listable: raw.listable === true,", to: "return { ...raw, id: raw.item_id, listable: raw.listable === true,", why: 'the row keeps whatever the read carried' },
   { test: 'W11', file: SELL, from: 'const book = jewelSuggestedAsk(id, ITEMS) ?? (ITEMS[id] && Number(ITEMS[id].v));', to: 'const book = ITEMS[id] && Number(ITEMS[id].v);', why: 'a Hallmarked ring suggests its 260 book' },

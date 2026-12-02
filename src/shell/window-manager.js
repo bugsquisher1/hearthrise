@@ -260,7 +260,8 @@ export function createWindowManager(o) {
     }
   }
 
-  function drop(id) {
+  /* `opening`: the drop before an opening of its own, whose tab wish (openTab) is that opening's */
+  function drop(id, opening = false) {
     const i = open.indexOf(id);
     if (i >= 0) open.splice(i, 1);
     if (floating.has(id)) lastAt.set(id, Object.assign({}, floating.get(id)));
@@ -268,6 +269,7 @@ export function createWindowManager(o) {
     floating.delete(id);
     slot.delete(id);
     sized.delete(id);   // a reopen reads the saved size (the grip saved it on release)
+    if (!opening) tabWanted.delete(id);   // a window whose code was still loading never took it (window-door.js)
     findWanted.delete(id);
     caretWanted.delete(id);
     leaving.delete(id);
@@ -284,7 +286,7 @@ export function createWindowManager(o) {
     const by = opener && opener !== id && live().includes(opener) ? opener : null;
     /* a page of the window the press was in: its host shows it, raised */
     if (by && (rows.get(id).pageOf || []).includes(by)) {
-      if (open.includes(id)) drop(id);
+      if (open.includes(id)) drop(id, true);
       const was = hostOf(id);
       if (was) pages.delete(was);
       pages.set(by, id);
@@ -305,7 +307,7 @@ export function createWindowManager(o) {
     }
     if (!starting && rows.get(id).startsOpen) keep(id, true);   // opened, not raised: the player's pick
     if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);
-    drop(id);
+    drop(id, true);
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
@@ -335,6 +337,7 @@ export function createWindowManager(o) {
     cameFrom.delete(id);
     entering.delete(id);
     caretWanted.delete(id);
+    tabWanted.delete(id);
     if (rows.get(id).startsOpen) keep(id, false);
     if (reducedMotion()) { drop(id); emit(); return true; }
     leaving.add(id);

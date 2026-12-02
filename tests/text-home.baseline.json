@@ -31,7 +31,7 @@
     "src/shell/intent-words.js": 33,
     "src/shell/launcher.js": 1,
     "src/shell/loot-dispatch.js": 12,
-    "src/shell/market-model.js": 39,
+    "src/shell/market-model.js": 35,
     "src/shell/market-words.js": 25,
     "src/shell/menu-providers.js": 6,
     "src/shell/press-ack.js": 1,

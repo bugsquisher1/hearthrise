@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/clan.js — THE CLAN: FIND ONE, FOUND ONE, OR SEE YOURS (lane/c-social, FB-12; chapter 06 section 2.4, MM-8 first build:
+// src/shell/windows/clan.js — THE CLAN (loaded on its first open: ./clan-door.js): FIND ONE, FOUND ONE, OR SEE YOURS (lane/c-social, FB-12; chapter 06 section 2.4, MM-8 first build:
 // the roster, the clan chat tab and the browser; supabase/migrations/1041-social-clans.sql).
 //
 // One window, two faces, chosen by the server's roster answer (src/session/clan-intents.js):

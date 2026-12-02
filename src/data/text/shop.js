@@ -129,6 +129,11 @@ export const SHOP_TEXT = Object.freeze({
   /* the arrival line (src/shell/offer-watch.js; the designer 2026-11-29, CONFLICTS.md (9)): one offer by its maker, or how many wait */
   offer_alert: '{name} offered you {qty} {item}',
   offer_alert_many: { one: '{count} trade offer for you', other: '{count} trade offers for you' },
+  /* the sale notices (src/shell/market-news.js): one sale seen as it happens, several at once, what sold while away, a stack sent home */
+  news_sold: 'The Weighhouse sold {qty} {item} for {price} gold. Received: {got} gold',
+  news_sold_lots: { one: 'The Weighhouse sold {count} lot for {price} gold. Received: {got} gold', other: 'The Weighhouse sold {count} lots for {price} gold. Received: {got} gold' },
+  news_sold_away: { one: 'While away, the Weighhouse sold {count} lot for {price} gold. Received: {got} gold', other: 'While away, the Weighhouse sold {count} lots for {price} gold. Received: {got} gold' },
+  news_back: '{qty} {item} unsold, back in storage',
   /* "My listings" and History name an offer as one (the server's `for` and `declined`, hr_market_mine) */
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: '{what} declined, returned to storage',

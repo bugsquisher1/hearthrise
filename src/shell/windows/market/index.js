@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/market/index.js — THE WEIGHHOUSE: THE PLAYER MARKET'S ONE WINDOW.
+// src/shell/windows/market/index.js — THE WEIGHHOUSE (loaded on its first open: ../market-door.js): THE PLAYER MARKET'S ONE WINDOW.
 //
 // Design: docs/planning/PRIORITY_BOARD.md "Marketplace design (2026-10-24)". Icon row
 // "Market", key M, a window on desktop and the same component as a slide-out sheet on a

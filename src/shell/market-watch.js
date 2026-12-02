@@ -12,7 +12,7 @@
 // chat's System lines. Every number is the server's; nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { marketMine } from '../session/market-intents.js';
-import { noticesSince, noticeLines } from './market-model.js';
+import { noticesSince, noticeLines } from './market-news.js';
 
 const EVERY_MS = 60 * 1000;
 

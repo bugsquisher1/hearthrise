@@ -64,9 +64,11 @@ export const HUD_TEXT = Object.freeze({
   stam_skip_limit: '{name} ({max} of {max} today)',
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
-  stam_cost: 'Price: {hours} of hunting pay at Level {level}',
-  stam_cost_party: 'Price: {hours} of hunting pay at each hero\'s Level',
-  stam_cost_mixed: 'Price: hunting pay at each hero\'s Level',
+  /* the pay is the wage (src/core/wage.js): a party of 4's hour a head at that Level, as the Hunts window's gold line says. A lone Level 1
+     hero earns about half of it (QA pass 9: "4 h of hunting pay" read as 4 h of its own 6,946 an hour), so the words name the party */
+  stam_cost: 'Price: {hours} of hunting pay at Level {level} (party of 4)',
+  stam_cost_party: 'Price: {hours} of hunting pay at each hero\'s Level (party of 4)',
+  stam_cost_mixed: 'Price: hunting pay at each hero\'s Level (party of 4)',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18). The server's total, every hero
      playing in a browser or still active with the game closed; on hover or focus, its lines by what they are doing. {n} a whole

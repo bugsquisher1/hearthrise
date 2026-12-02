@@ -19,11 +19,14 @@ import { serverNowOf } from '../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
+import { levelOf } from '../../session/character-sections.js';
 import { TRADES } from '../../data/trades.js';
+import { HUNT_INDEX } from '../../data/hunts.js';
 import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
-import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords } from '../job-words.js';
+import { fitWords } from '../hunt-list.js';
+import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -39,12 +42,40 @@ let PER = null;
 export const perTryOf = (id) => { if (!PER) PER = new Map(jobRecipes().map((r) => [r.id, r.out])); return PER.get(id) || 1; };
 
 /** WHICH ROWS SHOW (QA pass 8: a Level 7 hero's list ran to Level 81): every row the server quotes open, and of the shut ones only each
-    trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. Answers { shown, hidden }. */
-export function foldRows(rows, isOpen) {
+    trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. A shut row whose input sits
+    on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too, and
+    is never a trade's next unlock. Answers { shown, hidden }. */
+export function foldRows(rows, isOpen, isFar = () => false) {
   const next = {};
-  for (const r of rows) if (!isOpen(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);
-  const shown = rows.filter((r) => isOpen(r) || r.rLevel <= next[r.trade]);
+  const far = (r) => !isOpen(r) && isFar(r);
+  for (const r of rows) if (!isOpen(r) && !far(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);
+  const shown = rows.filter((r) => isOpen(r) || (!far(r) && r.rLevel <= next[r.trade]));
   return { shown, hidden: rows.length - shown.length };
+}
+
+/** THE COMPANY'S REACH: the highest Level among the account's heroes (a band opens on any hero's depth record, 1073 hr_trade_band_open),
+    or null when none is known yet. Display only. */
+export function reachLevel(ctx) {
+  const peers = typeof ctx.peers === 'function' ? ctx.peers() : [];
+  let top = null;
+  for (const cs of [ctx.character].concat(peers || [])) {
+    const lv = cs ? levelOf(cs) : null;
+    if (lv && (top === null || lv.level > top)) top = lv.level;
+  }
+  return top;
+}
+
+/** IS THIS SHUT ROW OUT OF REACH? Its band is shut (or its trade Level is short, with the band behind it), and the ground that opens the
+    band is one the Hunts list calls Far above level for `level` (hunt-list.js fitWords), or no ground opens it in this build. A short row
+    is never far: the server checks the band before the materials, so its band is open. Display only: every Start is the server's. */
+export function farRow(r, level) {
+  const q = r.quote;
+  if (!q || q.ok || !Number.isInteger(level) || !Number.isInteger(r.band) || r.band <= 0) return false;
+  if (q.error !== 'band_locked' && q.error !== 'rung_locked') return false;
+  const g = bandGround(r.band, Object.keys(r.inputs || {}));
+  if (!g) return true;
+  const fit = fitWords(HUNT_INDEX[g.hunt], level);
+  return !!fit && fit.tone === 'far';
 }
 
 /** The pane's skeleton (inside the Work window, under the bought work). */
@@ -69,15 +100,26 @@ function rowHtml(g, r) {
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }
 
+/* a value never breaks across a line ("9 h 59" over a lone "m", QA pass 9): its own spaces are no-break; the · between values still wraps */
+const keep = (s) => String(s).replace(/ /g, '\u00a0');
+/* A KIT'S HUNTING HOURS (lane/kit-sizes: one made set lands about one hero's hunted hour of its line): the sets the goods make, as whole
+   hours from one up, as minutes under one */
+const huntWords = (made, per) => {
+  const h = made / per;
+  return hoursWords(h >= 1 ? Math.round(h) * 3600000 : Math.max(1, Math.round(h * 60)) * 60000);
+};
+
 /** AN OPEN ROW'S QUOTE IN WORDS (QA pass 7): the server's count is the TRIES the time left fits (1109), and `made` the goods they should
-    make (a miss makes nothing, a meal set makes an hour of them), so a row says "Makes about 15 from 20 tries" when the two differ and
-    "Makes 20" when they agree; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
+    make (a miss makes nothing, a meal set makes an hour of them). A row says the goods, "Makes about 15" when the two differ and "Makes
+    20" when they agree (QA pass 9: "from 143 tries" was a word no new player reads); a kit says the hunting it covers, "Makes about 1,095
+    (8 h of hunting)"; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
 export function quoteWords(q, hours, per = 1) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
   const kit = about && per > 1;
   const key = kit ? (q.fee > 0 ? 'work.job_quote_kit' : 'work.job_quote_kit_free')
     : about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
-  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), per: whole(per), fee: gold(q.fee), hours });
+  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), hunt: kit ? keep(huntWords(q.made, per)) : '',
+    fee: keep(gold(q.fee)), hours: keep(hours) });
   return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
 }
 
@@ -88,17 +130,33 @@ const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee
    button's `disabled` and the press itself (actJobsPane) both ask this. */
 const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && !v.job && !v.off && !v.why;
 
-function patchRow(cs, li, r, sc, v) {
-  text(li.querySelector('.hw-job-name'), r.name);
-  const ins = Object.entries(r.inputs).map(([id, n]) => whole(n) + ' ' + itemNameFor(id, n));
-  text(li.querySelector('.hw-job-inputs'), ins.length ? t('work.job_inputs', { list: listWords(ins) }) : '');
+/** What one try uses (QA pass 9 B: a kit's "Uses 1 Raw Shrimp each" beside "Makes about 1,095" had no unit): a kit names the goods a try
+    lands, "Uses 1 Raw Shrimp per 146 Cooked Shrimp"; any other row "Uses 1 Copper Ore each". '' for a row that uses nothing. */
+export function inputWords(r) {
+  const ins = Object.entries(r.inputs || {}).map(([id, n]) => whole(n) + ' ' + itemNameFor(id, n));
+  if (!ins.length) return '';
+  const per = perTryOf(r.id);
+  return per > 1 ? t('work.job_inputs_kit', { list: listWords(ins), per: whole(per), item: itemNameFor(r.face, per) }) : t('work.job_inputs', { list: listWords(ins) });
+}
+
+/** The row's quote line, or null for none (QA pass 9 B: Cook Shrimp still said "Makes about 1,095" after its job took every Raw Shrimp).
+    The quotes are read while the hero is free; a job's start spends the day's work and the inputs, so while THIS hero's job runs no row
+    says a count (the line over the rows has the job), and the next read after it ends brings them back (job-quotes.js `ended`). */
+export function quoteLine(cs, r, v) {
+  if (v.job) return null;
   const q = r.quote;
   const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
+  return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perTryOf(r.id));
+}
+
+function patchRow(cs, li, r, sc, v) {
+  text(li.querySelector('.hw-job-name'), r.name);
+  text(li.querySelector('.hw-job-inputs'), inputWords(r));
+  const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
-  const short = shortOf(r, v.held);
-  const said = !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poor ? feeShort(cs, q.fee)
-    : quoteWords(q, hours, perTryOf(r.id));
+  const short = v.job ? null : shortOf(r, v.held);
+  const said = quoteLine(cs, r, v) || '';
   patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);
@@ -126,7 +184,7 @@ export function patchJobsPane(root, ctx, sc) {
   cls(line, 'is-on', !!job);
   const done = !!job && (job.due || now >= job.endsAt);
   text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
-    : t('work.job_now', { name: job.name, count: whole(job.count), left: hoursWords(Math.max(0, job.endsAt - now)) }));
+    : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
   const list = jobListOf(cs);
@@ -147,8 +205,11 @@ export function patchJobsPane(root, ctx, sc) {
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
   text(pane.querySelector('.hw-jobs-why'), v.why || (list.off && !list.loading ? offWords(list.why) : ''));
-  const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok));
-  const order = fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);
+  const reach = reachLevel(ctx);
+  const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
+  /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */
+  const kit = (r) => (perTryOf(r.id) > 1 ? 1 : 0);
+  const order = fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));
   text(pane.querySelector('.hw-jobs-more'), fold.hidden > 0 ? t('work.jobs_more', { n: whole(fold.hidden) }) : '');
   rows(pane.querySelector('.hw-jobs-rows'), order, {
     key: (r) => r.id,

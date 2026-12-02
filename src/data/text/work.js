@@ -57,8 +57,8 @@ export const WORK_TEXT = Object.freeze({
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
-  /* a job's count is its TRIES (sets): a miss under a yield of 1000 makes nothing (QA pass 7: 'makes 143' made 111) */
-  job_now: '{name}: {count} tries · Collect in {left}',
+  /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
+  job_now: '{name} · Collect in {left}',
   job_due: '{name}: done',
   job_collect: 'Collect',
   job_stop: 'Stop',
@@ -68,13 +68,15 @@ export const WORK_TEXT = Object.freeze({
   job_start: 'Start',
   job_quote: 'Makes {count} · Cost {fee} · {hours}',
   job_quote_free: 'Makes {count} · {hours}',
-  /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing, a meal set makes an hour of them */
-  job_quote_about: 'Makes about {made} from {count} tries · Cost {fee} · {hours}',
-  job_quote_about_free: 'Makes about {made} from {count} tries · {hours}',
-  /* a try that lands a kit (a meal set 146 bites, a rune set 1,500 casts; lane/kit-sizes, QA pass 8): say what a try is */
-  job_quote_kit: 'Makes about {made} · {count} tries of {per} · Cost {fee} · {hours}',
-  job_quote_kit_free: 'Makes about {made} · {count} tries of {per} · {hours}',
-  /* the shut rows past each trade's next unlock, folded (QA pass 8: a Level 7 hero saw rows to Level 81) */
+  /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing (QA pass 9: "Makes about 107 from 143
+     tries" read as jargon; "about" says a try can miss) */
+  job_quote_about: 'Makes about {made} · Cost {fee} · {hours}',
+  job_quote_about_free: 'Makes about {made} · {hours}',
+  /* a kit (a meal set 146 bites, a rune set 1,500 casts, each about one hero's hunted hour; lane/kit-sizes): the goods and the hunting
+     they cover, {hunt} like "8 h" (QA pass 9) */
+  job_quote_kit: 'Makes about {made} ({hunt} of hunting) · Cost {fee} · {hours}',
+  job_quote_kit_free: 'Makes about {made} ({hunt} of hunting) · {hours}',
+  /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs at higher Levels',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'With daily blocks',
@@ -93,6 +95,8 @@ export const WORK_TEXT = Object.freeze({
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
+  /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
+  job_inputs_kit: 'Uses {list} per {per} {item}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage · +{xp} {trade} XP',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */

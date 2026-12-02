@@ -172,6 +172,9 @@ export const HUNTS_TEXT = Object.freeze({
   /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line */
   /* the wage is the reference four's per head (src/core/wage.js), so a lone hero earns about half: the line says whose number it is (designer 2026-12-02, QA pass 7) */
   gold_about: 'Est. {gold} gold/hr each (party of 4, before supplies)',
+  /* ...for a hero under the ground's reference Level, the Level the number holds from (QA pass 9: a Level 6 four on the Thicket made
+     about 0.6 of it, MEASURED on the real engine) */
+  gold_about_from: 'Est. {gold} gold/hr each from Level {level} (party of 4, before supplies)',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

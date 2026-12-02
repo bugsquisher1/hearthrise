@@ -106,6 +106,9 @@ const ARMS = {
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null } }) !== '') out.push('a line before the section came');
     if (goldLineOf(X, { gold_estimate: GOLD }) !== '') out.push('a line before the danger section came (no Risk known)');
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line under the band floor');
+    /* QA pass 9: under the ground's reference Level (Muster Barrows' 60) the line says the Level the number holds from */
+    const young = goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: Object.assign({}, GOLD, { level: 57 }) });
+    if (young !== 'Est. 4,900 gold/hr each from Level 60 (party of 4, before supplies)') out.push('a hero under the reference Level reads ' + JSON.stringify(young));
     return out;
   },
   'GE-REPORT': async (X) => {
@@ -137,7 +140,7 @@ const ARMS = {
   },
   'GE-WORDS': async (X) => {
     const out = [];
-    const words = [X.HT.HUNTS_TEXT.gold_about, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED, 'Est. 4,900 gold/hr each (party of 4, before supplies)'];
+    const words = [X.HT.HUNTS_TEXT.gold_about, X.HT.HUNTS_TEXT.gold_about_from, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED, 'Est. 4,900 gold/hr each (party of 4, before supplies)'];
     if (words.some((w) => typeof w !== 'string' || /wage/i.test(w) || /[;—–]/.test(w) || /:\s+[a-z]/.test(w))) out.push('a line says wage or is not plain: ' + JSON.stringify(words));
     return out;
   },
@@ -150,6 +153,8 @@ const MUTANTS = [
   ['the ground is not read', 'GE-RULE', 'src/core/gold-estimate.js', '(wage(step) * GOLD_ESTIMATE.riskPm[risk] * g.gpm) / 1000000', '(wage(step) * GOLD_ESTIMATE.riskPm[risk]) / 1000'],
   ['a negative value reads as gold', 'GE-READ', 'src/session/gold-estimate-sections.js', 'Number.isSafeInteger(n) && n >= 0 ? n : null', 'typeof n === \'number\' ? n : null'],
   ['the Hunts window ignores the plan\'s Risk', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'goldEstimateOf(ctx.character, o.hunt, risk)', "goldEstimateOf(ctx.character, o.hunt, 'steady')"],
+  ['the line hides the Level its number holds from', 'GE-HUNTS', 'src/shell/windows/company-pane.js', '  const from = Number.isInteger(lv) && Number.isInteger(ref) && lv < ref;', '  const from = false;'],
+  ['the section Level is never read', 'GE-HUNTS', 'src/session/gold-estimate-sections.js', '  const lv = isObj(raw) ? raw.level : null;', '  const lv = 99;'],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],
   ['the residue drops the gold an hour', 'GE-REPORT', 'src/session/hunt-summaries.js', 'goldH: num(v.goldH)', 'goldH: null'],
   ['the return card drops the earned line', 'GE-REPORT', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session))', "''"],

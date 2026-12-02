@@ -92,7 +92,9 @@ export function bandGround(band, inputs = []) {
   /* the nearest band that has a ground: a part that also drops deeper never sends a hero past the ground that opens it */
   const first = BANDS.find((x) => x.band >= band);
   const open = first ? BANDS.filter((x) => x.band === first.band) : [];
-  for (const id of inputs) {
+  /* the rarest input first (QA pass 9: the server lists Bones before Ford Weed, and Bones drop on most grounds, so the row said "Hunt
+     Coppercap Warrens first" while its Ford Weed drops only at Hask's Ford) */
+  for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {
     const at = dropHuntsOf(id);
     const g = open.find((x) => at.includes(x.hunt));
     if (g) return g;

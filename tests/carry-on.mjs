@@ -35,7 +35,8 @@
 //   CO-APART   (1093-party-rule.sql: one rule a party, the leader's line) the account's own two in a party, browser closed: the leader
 //              runs out of stamina and the member hunts on, the leader's line unsaid (its panel reads off) or only its own line said; the
 //              leader's line said, it goes home with its leader (party_member_left)
-//   CO-APPLY   a second apply of 1051-company-start.sql (the press's owner now) moves no body and no baseline row
+//   CO-APPLY   a second apply of the press's owners in their order, 1051-company-start.sql then 1107-start-packs-the-bag.sql (which
+//              restates hr_carry_on after it), moves no body and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -89,7 +90,8 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
-const FILE = '1051-company-start.sql';
+/* The press's owners, in apply order: 1051 writes the company's functions, 1107 restates hr_carry_on after it (a retry runs both). */
+const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
@@ -500,7 +502,7 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    try { await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').replace(/\r\n/g, '\n')); }
+    try { for (const f of FILES) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
   });

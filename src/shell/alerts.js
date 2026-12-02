@@ -53,7 +53,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
 import { t } from '../render/player-text.js';
-import { ALERTS_SEEN_MAX } from '../session/residue.js';
+import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
@@ -305,8 +305,9 @@ export function createAlertCenter(account, opts) {
   function cardUnread(cs) {
     if (returning.has(cs.slot)) return true;
     if (hiding || !cardYoung(cs)) return false;
-    const y = youngAway.get(cs.slot);
-    cs.setResidue('alerts', { off: Array.isArray(y.off) ? y.off : [], seen: Array.isArray(y.seen) ? y.seen : [] });
+    /* only the card goes back to unread: a line closed or said since it came up stays saved (QA pass 9: the snapshot this put back lost them) */
+    const y = youngAway.get(cs.slot), r = residueOf(cs);
+    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(r.seen) ? r.seen : []).filter((id) => id !== y.id) });
     return true;
   }
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
@@ -335,6 +336,9 @@ export function createAlertCenter(account, opts) {
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
+    /* ONE ID, AS THE SAVED LIST KEEPS IT (residue.js alertSeenId, QA pass 9): a line whose id the residue would drop was closed for the page only */
+    c.id = alertSeenId(c.id);
+    if (Array.isArray(c.also)) c.also = c.also.map(alertSeenId);
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
@@ -482,7 +486,7 @@ export function createAlertCenter(account, opts) {
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
     /* Before it fires: firing writes the residue, and the listeners' scan runs inside that write. */
-    if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), seen: residueOf(cs).seen, off: residueOf(cs).off });
+    if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     for (const c of now) any = fire(cs, c) || any;
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);

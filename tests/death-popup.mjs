@@ -38,8 +38,10 @@
 //                  "Last hunt: Wickstead | Summary" in its place until Summary was pressed)
 //   DP-5 BAR IN TOWN  a hunt bar left standing in town (a death's summary opens by no one) keeps the Town / Home
 //                  row, clear of the bar; a running hunt hides the row (Andy 2026-11-01: no way out of the house)
-//   DP-6 HERO SWITCH  the summary closed, or still up, when the viewed hero changes: on the way back the "Last hunt"
-//                  bar stays out of town and the summary stays shut (a switch remounts the shell)
+//   DP-6 HERO SWITCH  a CLOSED summary, then a switch of the viewed hero: on the way back the "Last hunt" bar stays out of
+//                  town and the summary stays shut (a switch remounts the shell). A summary still UP at the switch is not
+//                  closed by it (QA pass 9): on the way back the bar stands as the way back to it, and the summary does not
+//                  pop open again by itself
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
 //                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
@@ -399,8 +401,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!live.ok || !running.bar) fails.push('DP-5 [' + tag + '] a running hunt showed no hunt bar: ' + JSON.stringify(running));
         else if (running.chrome || running.town || running.home) fails.push('DP-5 [' + tag + '] a running hunt still shows the Town / Home row: ' + JSON.stringify(running));
         await live.ctx.close();
-        /* DP-6 A HERO SWITCH DOESN'T BRING THE "LAST HUNT" BAR BACK (v0.2.82, played): a switch of the viewed hero remounts the shell, and "the summary was closed"
-           went with the old one. Closed then switched, or switched away with the summary up: on the way back the town stays clear, and the summary stays shut. */
+        /* DP-6 A HERO SWITCH DOESN'T BRING A CLOSED SUMMARY'S "LAST HUNT" BAR BACK (v0.2.82, played): a switch of the viewed hero remounts the shell, and "the
+           summary was closed" went with the old one. Closed then switched: on the way back the town stays clear, and the summary stays shut. Switched away
+           with the summary UP (QA pass 9: a glance at another hero lost the way back): only the player's Close closes it, so on the way back the bar stands
+           as the way back to it, and the summary does not pop open again by itself. */
         const endedHere = () => {
           const s6 = scripted(false);
           s6.env[0].state = Object.assign({}, s6.env[0].state, { active_kind: 'idle', active_id: null });
@@ -430,7 +434,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             else {
               await w.page.waitForTimeout(600);
               const back = await townView(w.page);
-              if (back.bar || back.summary || !back.home) fails.push('DP-6 [' + tag + '] [' + say + '] back on the hero the town reads ' + JSON.stringify(back));
+              /* closed: a clear town; left up: the bar is the way back (DP-5: a bar standing in town keeps the Town / Home row) */
+              if (back.bar !== !closeIt || back.summary || !back.home) fails.push('DP-6 [' + tag + '] [' + say + '] back on the hero the town reads ' + JSON.stringify(back));
             }
           }
           await w.ctx.close();
@@ -495,7 +500,8 @@ const MUTANTS = [
      defect; the rule stays proven by 'a seen end stays in the lines (DP-7)'. */
   /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */
   ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
-  ['a hero switch with the summary up stands the hunt bar in its place (DP-6)', 'src/shell/shell.js', "if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);", 'void 0;'],
+  /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
+  ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a closed summary waits out the residue debounce', 'src/hunt-view/summary-recorder.js', "if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});", 'void 0;'],
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],

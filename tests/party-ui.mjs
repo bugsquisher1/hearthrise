@@ -1023,6 +1023,47 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
+     jsonb timestamptz ("2026-12-02T16:03:11.123456+00:00"), and an id with its "+" was dropped by the saved list's sanitizer, so the close held
+     for the page only. Every alert kind's id, built from the server's own value shapes, is kept by the saved list as the centre fires it. */
+  await t('AL-QA9', async () => {
+    const srv = fakeServer();
+    const AT = '2026-12-02T16:03:11.123456+00:00';
+    const mirelle = { seat: 2, name: 'Mirelle', hunting: false, unit: null, ended: { why: 'left', at: AT } };
+    srv.env[0].party.leave_together = false;
+    srv.env[0].party.members = clone(FIXTURE.characters[0].party.members).concat([mirelle]);
+    srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+    srv.env[1].party.self_seat = 1;
+    srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+    const lines = (c) => c.list().filter((x) => x.kind === 'party');
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+    await a.load(); await b.load();
+    const line = lines(centre)[0];
+    if (!line || !/^Mirelle: Left the hunt · /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
+    centre.dismiss(line.key);
+    await a.flushResidue(); await b.flushResidue();
+    for (const order of [[0, 1], [1, 0]]) {
+      const acc2 = account(M, srv);
+      const centre2 = M.AL.createAlertCenter(acc2);
+      for (const slot of order) await (await acc2.open(slot)).session.load();
+      if (lines(centre2).length) return 'a reload (' + order + ') said the closed line again: ' + JSON.stringify(lines(centre2).map((x) => x.text));
+    }
+    /* THE SWEEP: each kind's id from the server's own shapes (uuids, notice and claim ids, timestamps with an offset), kept whole or kept safe */
+    const { sanitizeResidueField, alertSeenId } = await import(M.U('src/session/residue.js'));
+    const S = '5d1c0f2e-0000-4000-8000-000000000001';
+    const ids = ['invite:' + S, 'party:' + S, 'party:12345', 'tally:' + S, 'trained:' + S, 'ended:' + S, 'death:' + S, 'low:' + S + ':cooked_shrimp',
+      'low:' + S + ':noshot', 'lowstam:' + S + ':2', 'partyend:' + S + ':2:' + AT, 'rare:' + S + ':k_12_3', 'out:' + S + ':d_4_1', 'away:' + S + ':1764691391123',
+      'work:inner_flame_bones:1764691391123', 'job:' + S, 'title:gray_wolf_bane', 'piece:' + S, 'spell:power_strike', 'market:sold.1764691391123',
+      'offer:' + S, 'friend:' + S, 'died:' + S, 'endread:' + S];
+    for (const id of ids) {
+      const kept = sanitizeResidueField('alerts', { seen: [alertSeenId(id)] }).seen;
+      if (!kept || kept.length !== 1) return 'the saved list drops ' + id + ' (as ' + alertSeenId(id) + ')';
+    }
+    return true;
+  });
+
   /* AL-QA8-NAME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): with two seats come home,
      the line names the one who came home last, and her older line goes when the new one comes. */
   await t('AL-QA8-NAME', async () => {

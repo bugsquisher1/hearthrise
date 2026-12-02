@@ -1109,7 +1109,14 @@ async function runTests(mods) {
     over.centre.leaving();
     eq(over.of('left_with_hunt_running'), [], 'a page left with the hunt over is not the hook');
     ok(!/Odalys/.test(JSON.stringify(w.sent)), 'an event carries the hero\'s name: ' + JSON.stringify(w.sent));
-    w.centre.destroy(); had.centre.destroy(); over.centre.destroy();
+    /* R6y (QA pass 9, "forgotten on reload"): a page left while its away card is young puts only the card back to unread; a line said or
+       closed meanwhile stays in the saved list (the old snapshot put back lost it, so the next load raised it again) */
+    const young = world([]);
+    young.centre.say(young.hero, { id: 'party:n-9', kind: 'party', session: null, text: 'Bram left the party' });
+    young.centre.leaving();
+    const kept = ((young.hero.record.residue || {}).alerts || {}).seen || [];
+    ok(kept.includes('party:n-9') && !kept.includes('away:s-1:' + T0), 'R6y a young card\'s leave saved ' + JSON.stringify(kept));
+    w.centre.destroy(); had.centre.destroy(); over.centre.destroy(); young.centre.destroy();
   });
 
   /* ── R3y: A TRAINING SESSION IS NO HUNT (Tyler 2026-11-16: a yard session's away line read "You went 10 minutes without landing a

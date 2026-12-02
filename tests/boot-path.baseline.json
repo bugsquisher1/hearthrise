@@ -1012,6 +1012,12 @@
         "gzipBytes": 870367,
         "on": "2026-11-30",
         "why": "lane/gl3-glow-client (GL-3) merged on set/v0.2.144 after SW-4: the weapon glow (world/weapon-glow.js, data/world/weapon-glow-art.js) and the Glow row (character/glow-body.js with data/hall-works.js) left the town for import() on need, town lighter by about 0.3 KB gzip. Two new runtime entries make esbuild split one more shared chunk the game half loads (town 18 -> 19 files, same bytes); the game list (app/game-modules.js, on sign-in) names two small doors and the glow text, a few bytes"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 871092,
+        "on": "2026-12-02",
+        "why": "QA passes 7 and 8 merged on set/v0.2.144 (2026-12-02): their player-facing fixes (needs-you rows, party seat-end and seen-by-any alerts, the prep reserve words, the sheet lines moved to the text tables, the low-supply split out of alerts.js) run on the town screen; town measured 850.3 KB gzip before the split and 850.7 KB after"
       }
     ]
   }

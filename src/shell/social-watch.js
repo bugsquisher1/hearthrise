@@ -26,9 +26,11 @@ export function mountSocialWatch(account, alerts) {
     const up = alerts.list();
     for (const c of social.whispers.conversations()) {
       const last = c.unread > 0 ? social.whispers.lines(c.tab).at(-1) : null;
-      if (last && !up.some((a) => a.kind === 'whisper' && a.peer === c.id)) {
-        alerts.say(cs, { id: 'whisper:' + c.id + ':' + last.id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: 'Whisper from ' + c.name });
-      }
+      if (!last) continue;
+      const id = 'whisper:' + c.id + ':' + last.id, had = up.find((a) => a.kind === 'whisper' && a.peer === c.id);
+      /* a line already up stands for the newest whisper too: closing it closes what it says, for good (QA pass 10) */
+      if (had) had.id = id;
+      else alerts.say(cs, { id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: 'Whisper from ' + c.name });
     }
     for (const p of social.friends.incoming()) {
       if (told.has(p.id)) continue;

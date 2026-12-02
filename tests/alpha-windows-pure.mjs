@@ -1194,6 +1194,8 @@ async function panelLeftovers(base) {
   convs.find((c) => c.id === 'x').unread = 1;
   said.push({ id: 'l3', body: 'hello?' });
   tell();
+  said.push({ id: 'l3b', body: 'are you?' });
+  tell();
   const open3 = center.list().find((a) => a.kind === 'whisper');
   if (open3) center.dismiss(open3.key); else fails.push('AW-61 a newer whisper is not said');
   watch.destroy(); center.destroy();
@@ -1337,7 +1339,8 @@ const MUTANTS = [
   ['item truth: panel: a finished job reads working', 'src/session/account-session.js', "return a.kind === 'busy' && !fuelRunOver(read, Date.parse(body.now)) ? a.text : null;", "return a.kind === 'busy' ? a.text : null;"],
   ['item truth: panel: a run is over at once', 'src/session/hearth-sections.js', '  return nowMs - since >= coverOf(r, row) * fuelEachMs(row);', '  return true;'],
   ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
-  ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', "if (last && !up.some((a) => a.kind === 'whisper' && a.peer === c.id)) {", 'if (last) {'],
+  ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) had.id = id;\n      else alerts.say(', '      alerts.say('],
+  ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
   ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient) keepSeen', '    if (true) keepSeen'],

@@ -286,7 +286,9 @@
 /* A WINDOW TOO SHORT FOR IT UNDER BOTH COLUMNS (index.js seatFoot): the columns run the window's height, the doll beside it all, and the foot
    stands under the bag's column in the room that column keeps free at its foot, its spaces on a line of their own. */
 [data-hs-win="inventory"] .hw-inv.is-foot-beside > .hw-inv-foot { margin-top: calc(-1 * var(--hw-foot-h, 0px)); margin-left: calc(var(--hw-doll-w, 0px) + 10px); }
-[data-hs-win="inventory"] .hw-inv.is-foot-beside .hw-inv-side { padding-bottom: calc(var(--hw-foot-h, 0px) + 8px); }
+/* ...kept free by a MARGIN, so the column's scroll box ends above the foot (QA pass 5: with padding the box ran under the foot, and a long Ammo
+   slot line scrolled through Gold and Dispatch loot) */
+[data-hs-win="inventory"] .hw-inv.is-foot-beside .hw-inv-side { margin-bottom: calc(var(--hw-foot-h, 0px) + 8px); }
 .hw-inv.is-foot-beside > .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
 .hw-inv-foot > .hw-capacity .hw-capbar { min-width: 32px; }
 .hw-inv-under > .hw-value { color: var(--ink-3); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }

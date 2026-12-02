@@ -84,6 +84,7 @@ export async function rules(base) {
   const BS = await imp('src/shell/basic-setup.js');
   const B = await imp('src/shell/windows/hunt-prep/builder.js');
   const D = await imp('src/shell/prep-draft.js');
+  const DATA_HS = await imp('src/data/hunt-sessions.js');
   const H = await imp('src/session/hunt-sections.js');
   const AL = await imp('src/shell/alerts.js');
   const BA = await imp('src/shell/bar-assign.js');
@@ -92,6 +93,14 @@ export async function rules(base) {
   const { CONSUMABLES } = await imp('src/data/consumables.js');
   const { barProblem } = await imp('src/core/hunt/conditions.js');
   const serverBar = (h) => { const s = H.settingsOf(h); return Array.from({ length: 20 }, (_, i) => H.wireSlot(s.slots[i])); };
+
+  /* QA pass 5: a reserve over the server's cap is held at the cap (it went back to 300 with no word), the cap said beside the field */
+  await t('PD-GOLD-CAP', () => {
+    const { GOLD_FLOOR } = DATA_HS;
+    const got = [D.goldFloorFrom('150000'), D.goldFloorFrom('-5'), D.goldFloorFrom('1234.4'), D.goldFloorFrom(''), D.goldFloorFrom('x')];
+    if (JSON.stringify(got) !== JSON.stringify([GOLD_FLOOR.max, GOLD_FLOOR.min, 1234, null, null])) return 'a typed reserve reads ' + JSON.stringify(got);
+    return true;
+  });
 
   await t('PD-1', () => {
     const v = DATA.validate();

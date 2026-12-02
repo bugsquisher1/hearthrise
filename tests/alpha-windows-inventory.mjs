@@ -922,6 +922,15 @@ async function checks(overrides, shots, opts) {
           /* the whole bag: every free space the server's cap leaves drawn after the stacks, five whole rows in view and none cut, the foot under both columns */
           if (m.items + m.spaces !== 100 || m.spaceTaken || (height === 900 && m.rows < 5) || m.cut || !m.footUnder || !m.footHas) fails.push('AW-103 the Inventory at 1440x' + height + ' reads ' + JSON.stringify(m));
           if (height !== 900) { await ctx.close(); continue; }
+          /* QA pass 5: seated beside the doll, the bag column's scroll box ends above the foot (a margin), so a long slot line never scrolls under Gold and Dispatch */
+          const beside = await page.evaluate(() => {
+            const r = document.querySelector('[data-hs-win="inventory"] .hw-inv'), side = r.querySelector('.hw-inv-side');
+            r.classList.add('is-foot-beside'); r.style.setProperty('--hw-foot-h', '60px');
+            const c = getComputedStyle(side), got = { margin: parseFloat(c.marginBottom), padding: parseFloat(c.paddingBottom) };
+            r.classList.remove('is-foot-beside'); r.style.removeProperty('--hw-foot-h');
+            return got;
+          });
+          if (!(beside.margin >= 60) || beside.padding >= 60) fails.push('AW-103 beside the doll the bag column runs under the foot: ' + JSON.stringify(beside));
           /* a search shows its matches alone: no empty pocket says "nothing else" */
           await page.fill('[data-hs-win="inventory"] .hw-q', 'rat');
           await page.waitForTimeout(250);

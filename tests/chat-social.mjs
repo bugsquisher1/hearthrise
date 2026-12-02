@@ -1167,6 +1167,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           else {
             await page.keyboard.press('Escape');
             if (await page.evaluate(() => !!document.querySelector('.hw-menu.is-on'))) fails.push('CW-6 [' + tag + '] Esc did not close the menu');
+            /* QA pass 5: a menu that lost the focus (a right-click on a character tab) is closed by Esc first, never Esc's window (Settings) */
+            await nb.click({ button: 'right' });
+            await page.waitForTimeout(300);
+            await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(200);
+            const after = await page.evaluate(() => ({ menu: !!document.querySelector('.hw-menu.is-on'), settings: !!document.querySelector('[data-hs-win="settings"]:not(.is-leaving)') }));
+            if (after.menu || after.settings) fails.push('CW-6 [' + tag + '] Esc with the menu up but unfocused read ' + JSON.stringify(after));
           }
         }
         await page.mouse.click(2, vp.height - 2);

@@ -202,6 +202,10 @@ export function check(files) {
   const second = decl('.hs-win :is(.hw-primary, .hh-tool.is-primary).is-second');
   if (!FRAME(second) || !/border-image:\s*none/.test(second))
     fails.push('BS-3 a demoted plate (.is-second) is not the framed secondary: ' + JSON.stringify(second.trim().slice(0, 160)));
+  /* QA pass 5: an off demoted plate reads off too (the framed secondary's rule matched it, so a disabled second gift looked pressable) */
+  const secondOff = decl('.hs-win :is(.hw-primary, .hh-tool.is-primary).is-second:disabled');
+  if (!/color:\s*var\(--ink-3\)/.test(secondOff) || !/background:\s*var\(--bg-2\)/.test(secondOff))
+    fails.push('BS-3 a disabled demoted plate (.is-second:disabled) still reads as a live secondary: ' + JSON.stringify(secondOff.trim().slice(0, 160)));
   return fails;
 }
 

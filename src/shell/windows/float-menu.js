@@ -43,6 +43,8 @@ function menuEl(doc) {
     if (next) next.focus();
   });
   doc.addEventListener('pointerdown', (e) => { if (OWNER && !el.contains(e.target)) closeFloatMenu(doc); }, true);
+  /* ESC CLOSES THE OPEN MENU FIRST, wherever the focus is (QA pass 5: a character tab's menu, focus elsewhere, and Esc opened Settings) */
+  doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && OWNER) { e.preventDefault(); e.stopPropagation(); closeFloatMenu(doc); } }, true);
   doc.body.appendChild(el);
   return el;
 }

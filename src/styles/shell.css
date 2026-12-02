@@ -481,6 +481,8 @@
   border: 0; border-bottom: 2px solid var(--steel-btn); border-image: none; box-shadow: var(--steel-frame); background: var(--fill-1); color: var(--ink); filter: none;
   font-family: var(--f-ui); letter-spacing: normal; }
 .hs-win :is(.hw-primary, .hh-tool.is-primary).is-second:hover:not(:disabled) { background: var(--bg-3); }
+/* ...and off, it reads off as the plate does (QA pass 5: the Works' second gift past the day's limit kept the bright framed look) */
+.hs-win :is(.hw-primary, .hh-tool.is-primary).is-second:disabled { border-bottom-color: var(--bg-3); box-shadow: none; background: var(--bg-2); color: var(--ink-3); cursor: default; }
 .hh-tool.is-link { padding: 0 2px; border: 0; background: none; color: var(--gold-2); text-decoration: none; }
 .hh-tool.is-link:is(:hover, :focus-visible):not(:disabled) { background: none; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
 /* TAKE ME THERE (src/shell/goto.js): a link from a line that says where to get something to the window that does it. Inline in its

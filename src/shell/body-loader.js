@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/body-loader.js — A WINDOW'S CODE, FETCHED ON ITS FIRST OPEN (lane/set-reds-1202c).
 //
-// The doors (./windows/farm.js, wiki.js, talents.js) ship a few lines and fetch their window by URL the first time it opens, so the town's
+// The doors (./window-door.js, and ./windows/farm.js, wiki.js, talents.js) ship a few lines and fetch their window by URL the first time it opens, so the town's
 // boot path never carries it (tools/build-site.mjs SITE-10). One loader a door, once per page:
 //   body     the module, or null until it has come
 //   words    what the door says meanwhile: its own loading line, or that it did not load and is being asked again

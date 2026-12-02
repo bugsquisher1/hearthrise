@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/tower.js — THE BURNING TOWER: THE CLIMB DRAWN AS THE HEARTH'S CHIMNEY, AND THE HEARTH CHEST.
+// src/shell/windows/tower.js — THE BURNING TOWER (loaded on its first open: ./tower-door.js): THE CLIMB DRAWN AS THE HEARTH'S CHIMNEY, AND THE HEARTH CHEST.
 //
 // The design of record: docs/planning/PRIORITY_BOARD.md "2026-11-14 The Burning Tower" (origin/lane/d-burning-tower) §2 how a climb runs,
 // §5 (c) the chest's one menu, §8 the window's words; the look is direction A "The Chimney" (Tyler 2026-11-16, art/review/tower-mocks).

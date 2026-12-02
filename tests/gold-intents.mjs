@@ -628,8 +628,11 @@ async function run(mutate) {
     }
     const unshopped = (id) => !Object.prototype.hasOwnProperty.call(cat.SHOP_UNIT_PRICE, id);
     const LS = await import('../src/data/loot-sale.js');
+    /* a good a job makes sells for at most its set's share (catalogue.js jobCapped: a Steel Whetstone set lands many), so it is no book control */
+    const TR = await import('../src/core/trades.js');
+    const jobMade = new Set(TR.jobRecipes(TR.tradeCatalogue()).map((r) => r.face));
     const plain = Object.keys(ITEMS).find((id) => !ITEMS[id].raw && Number(ITEMS[id].v) >= 10 && unshopped(id) && !(id in LS.SALE_FIT_PM)
-      && !LB.VENDOR_GEAR_TYPES.includes(ITEMS[id].type));
+      && !LB.VENDOR_GEAR_TYPES.includes(ITEMS[id].type) && !jobMade.has(id));
     ok(plain && cat.vendorPriceOf(ITEMS, plain) === Number(ITEMS[plain].v),
       `G1-CONTROL: ${plain} is NOT raw and the server does not bid book value — the discount is `
       + 'being applied to everything, which the comparison above would not distinguish');

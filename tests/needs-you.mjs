@@ -6,7 +6,7 @@
 //   node tests/needs-you.mjs            the guard (pure Node: the real modules over the alpha envelope, no browser, no database)
 //   node tests/needs-you.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js
+// mutant-anchors: src/shell/needs-you.js src/shell/needs-you/outgrown.js src/session/danger-sections.js src/shell/needs-you/gear-choice.js src/shell/needs-you/death.js src/shell/needs-you/near-death.js src/data/hunt-after.js src/shell/needs-you/recruits.js src/shell/needs-you/cannot-start.js
 // ci-step: client-guards | Needs you on the return card - three at most, ranked, one row a kind, providers by kind
 // ci-run: node tests/needs-you.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate
@@ -22,7 +22,8 @@
 //   NY-HEROES  the real providers over four heroes' envelopes (one outgrown, one died with no Blessing on, one with better gear in its bag,
 //              one the server's plan refuses for a full bag): the card shows outgrown, cannot start, death, in that order, and one more;
 //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
-//   NY-TOP     a hero held at a Danger-scale ground's band top has outgrown it, "Go to" the next open scale ground; a step under is none
+//   NY-GOLD    a gold_out end is "{Name}: gold reserve reached (N gp)", N the server's reserve, never "out of gold" (QA pass 6)
+//   NY-TOP    a hero held at a Danger-scale ground's band top has outgrown it, "Go to" the next open scale ground; a step under is none
 //   NY-RECRUITS the account's one hero with the server's recruit press ready: "3 recruits ready · Join {Name} at Level 5" with
 //              Recruit (opens All characters); a press not ready, or no offer, is no row (Tyler RD-Q6 a, 1053-recruits.sql)
 // Exit: 0 green · 1 red · 2 harness.
@@ -121,6 +122,22 @@ const ARMS = {
     if (X.N.needsRowsOf({ peers: () => [seenWren], plan: null, wearOn: false }).some((r) => r.kind === 'death')) out.push('a seen death still nags');
     return out;
   },
+};
+
+/* NY-GOLD (QA pass 6: "Brannick: out of gold" over a purse of 20,000 with 100,000 to keep): a hunt that ended gold_out is the hero's gold
+   reserve reached, named from the server's reserve (hunt_settings.gold_floor), and the plain words before the settings have come; the
+   other ran-out ends keep their own words. Its press is still "Change the plan" (Hunt prep, where the gold to keep is set). */
+ARMS['NY-GOLD'] = async (X) => {
+  const out = [];
+  const rowOf = (p) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === 'cannot_start') || null;
+  const keep = (floor) => ({ hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: floor }) });
+  const kept = rowOf(hero(0, 'Brannick', 'gold_out', keep(100000)));
+  if (!kept || kept.text !== 'Brannick: gold reserve reached (100,000 gp)' || kept.go !== 'prep' || kept.label !== 'Change the plan') out.push('a gold_out end reads ' + JSON.stringify(kept));
+  const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
+  if (!plain || plain.text !== 'Brannick: gold reserve reached') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
+  const food = rowOf(hero(0, 'Brannick', 'heals_out', keep(100000)));
+  if (!food || food.text !== 'Brannick: out of food') out.push('a heals_out end reads ' + JSON.stringify(food));
+  return out;
 };
 
 /* NY-NEAR (lane/c-hunt-report FB-7, GR-66): the hunt report's Near death is a decision row, kind `near_death`, last in its band (after
@@ -256,6 +273,9 @@ const MUTANTS = [
   ['a hero who died is also near death', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "if (!h || !h.ended || h.endReason === 'died') continue;", 'if (!h || !h.ended) continue;'],
   ['a Close hunt is a decision', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "riskWord(r.low.pm, r.close) !== 'near'", "riskWord(r.low.pm, r.close) === 'safe'"],
   ['the highest fall is named first', 'NY-NEAR', 'src/shell/needs-you/near-death.js', 'near.sort((a, b) => a.low.pm - b.low.pm || a.cs.slot - b.cs.slot);', 'near.sort((a, b) => b.low.pm - a.low.pm || a.cs.slot - b.cs.slot);'],
+  /* QA pass 6 */
+  ['a gold_out end reads out of gold', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "  const floor = goldFloorOf(cs);\n", "  const floor = goldFloorOf(cs);\n  if (floor !== -1) return t('away.needs_ran_out', { name, thing: 'gold' });\n"],
+  ['the reserve is not named', 'NY-GOLD', 'src/shell/needs-you/cannot-start.js', "t('away.needs_gold_out', { name, gold: gold(floor) })", "t('away.needs_gold_out_plain', { name })"],
 ];
 
 async function runAll(X, only) {

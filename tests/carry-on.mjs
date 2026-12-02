@@ -31,7 +31,8 @@
 //   CO-BLESS   a death that used the ONE Blessing (1063-level-costs.sql): the plan prices it at the hero's Level (the server's price,
 //              hours of the wage), the press buys it back through hr_blessing_buy (journalled, the purse less exactly that), the hero blessed
 //   CO-LOOT    the hero's loot plan runs first (a sell rule: the stack sold, the purse up) and the hero still goes
-//   CO-WORDS   the plan in the player's words: a line a hero, Storage and the store said, a refusal named, no semicolon or dash
+//   CO-WORDS   the plan in the player's words: a line a hero, Storage and the store said, a refusal named, no semicolon or dash; a hero
+//              whose purse sits at or under its gold reserve is told no store refill comes (QA pass 6)
 //   CO-APART   (1093-party-rule.sql: one rule a party, the leader's line) the account's own two in a party, browser closed: the leader
 //              runs out of stamina and the member hunts on, the leader's line unsaid (its panel reads off) or only its own line said; the
 //              leader's line said, it goes home with its leader (party_member_left)
@@ -485,6 +486,12 @@ async function wordsArm() {
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
   const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? 'bold' : null)).map((l) => l.text);
   if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
+  /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "Short: 49 Cooked Shrimp (store refills in the hunt)" over a purse of 20,000 with
+     100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
+  const kept = S.carryLinesOf(p, null, (slot) => (slot === 0 ? 100000 : null)).map((l) => l.text);
+  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short: 5 Cooked Shrimp · Gold reserve reached \(100,000 gp\) · No store refills · Bless again: 450 gp/.test(kept[0] || '')
+      || /store refills in the hunt/.test(kept[0] || '')) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept[0]));
+  if (S.carryLinesOf(p, null, () => null)[0].text !== txt[0]) bad.push('CO-WORDS a hero the reserve does not stop lost its refill line: ' + JSON.stringify(S.carryLinesOf(p, null, () => null)[0].text));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
@@ -832,6 +839,12 @@ async function leadArm(db, M) {
     await homeAll(db, A);
     r = await as(db, A, 'select public.hr_party_lead_set(0, null, $1::uuid)', [idem()]);
     if (!r || r.ok !== true || await leader() !== 1) bad.push('CO-LEAD unpinned, the front hero did not lead again: ' + JSON.stringify(r) + ', slot ' + await leader());
+    /* a leader no longer seated is worked out again at the press (hr_party_lead_of's pick, the tank in slot 1) */
+    await q(db, 'update public.hunt_parties set leader_slot = 2 where id = $1', [party]);
+    p = await plan(db, A);
+    v = await press(db, A, p.gold);
+    if (!v || v.went !== 2 || await leader() !== 1) bad.push('CO-LEAD at the press an unseated leader was kept: slot ' + await leader() + ' (want 1): ' + JSON.stringify(v));
+    await homeAll(db, A);
     /* another account's party is never re-led */
     await heroes(db, M, B, 1);
     r = await as(db, A, 'select public.hr_hunt_party_leave(1, $1::uuid)', [idem()]);
@@ -1177,6 +1190,9 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
+  /* QA pass 6: the refill promised while the reserve stops the store */
+  { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
+    "    const kept = h.short.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
   /* THE COMPANY (1051-company-start.sql) */
   { name: 'the card presses for the hero on screen only', arm: 'four', want: /^CO-FOUR/, src: ['src/shell/carry-on.js',
     /* the press's scope is the plan's (null, the whole account, unless a hero works a job: src/shell/carry-on.js scopeFor) */

@@ -156,6 +156,16 @@ export async function moveClocks(tx, ms, how = {}) {
      hunt's are compared with: left behind, a Blessing bought just before a skip reads as bought after every window the skip
      settles and the death ignores it (audit 2026-11-15, the Barrows). Every row moves, hunting or not: order is all it keeps. */
   await tx.query(`update public.player_blessings set bought_at = bought_at - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  /* A LEVER'S HOLD is a hunt clock too (1005-lever-horizon.sql hunt_setup_holds.until; 1053-lever-gates.sql hunt_parties.hold_seat_from):
+     a setup, option or hold seat changed mid-hunt plays from the first window starting past it. Left on the wall while the hunt moved back,
+     a reserve set before a 20 minute skip kept the old one for all 20 (QA pass 6: 100,000 gp to keep, the store still bought 190 gp of
+     food). Every row moves, as every session does: order is all it keeps. */
+  if ((await tx.query(`select to_regclass('public.hunt_setup_holds') is not null as t`)).rows[0].t) {
+    await tx.query(`update public.hunt_setup_holds set until = until - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  }
+  if ((await columnsOf(tx, 'hunt_parties', ['timestamp with time zone'])).includes('hold_seat_from')) {
+    await tx.query(`update public.hunt_parties set hold_seat_from = hold_seat_from - make_interval(secs => $1::float8 / 1000) where hold_seat_from is not null`, [ms]);
+  }
   /* History moves with the clock: an open session moved behind an ended one would read as the older (played 10-31: the
      Thicket's analyzer showed the Cellar hunt that ended before it, "Hunt ended", after a skip of 25 minutes) */
   for (const s of (await tx.query(`select id from public.hunt_sessions where ended_at is not null`)).rows) {
@@ -1017,6 +1027,23 @@ async function selftest() {
     const want = Date.parse(at(1 - 30));
     if (!rows.bought.every((d) => new Date(d).getTime() === want)) fails.push('a skip left player_blessings.bought_at behind: ' + JSON.stringify(rows.bought) + ' (want ' + at(1 - 30) + ')');
     if (new Date(rows.settled).getTime() !== Date.parse(at(2 - 30))) fails.push('a skip did not move the open hunt: ' + JSON.stringify(rows.settled));
+    /* A LEVER'S HOLD MOVES WITH THE HUNT (QA pass 6, a reserve set mid-hunt): a setup hold (1005) and a party's hold seat (1053), each one
+       minute past the hunt's settled point, are still one minute past it after a skip in view and after one away (the browser closed) */
+    await pg.exec(`create table public.hunt_setup_holds (session_id int, until timestamptz, setup jsonb, primary key (session_id, until));
+      create table public.hunt_parties (id int primary key, hold_seat int, hold_seat_was int, hold_seat_from timestamptz)`);
+    const settledNow = async () => new Date((await pg.query(`select settled_to from public.hunt_sessions where id = 1`)).rows[0].settled_to).getTime();
+    const s0 = await settledNow();
+    await pg.query(`insert into public.hunt_setup_holds values (1, $1, '{"gold_floor": 300}'), (2, $1, '{}')`, [new Date(s0 + 60000).toISOString()]);
+    await pg.query(`insert into public.hunt_parties values (1, 2, 1, $1), (2, 0, null, null)`, [new Date(s0 + 60000).toISOString()]);
+    for (const [path, how] of [['in view', {}], ['away', { away: true }]]) {
+      await pg.transaction((tx) => moveClocks(tx, 20 * 60000, how));
+      const s = await settledNow();
+      const held = (await pg.query(`select until from public.hunt_setup_holds order by session_id`)).rows.map((r) => new Date(r.until).getTime() - s);
+      const seat = (await pg.query(`select hold_seat_from from public.hunt_parties order by id`)).rows.map((r) => (r.hold_seat_from === null ? null : new Date(r.hold_seat_from).getTime() - s));
+      if (s !== s0 - (path === 'in view' ? 1 : 2) * 20 * 60000 || held.some((d) => d !== 60000) || seat[0] !== 60000 || seat[1] !== null) {
+        fails.push('a skip ' + path + ' left a lever\'s hold behind the hunt (want each 60000 ms past its settled point): ' + JSON.stringify({ held, seat, moved: s0 - s }));
+      }
+    }
     /* AN ABSENCE AGES THE SERVER'S WATCHED MARK (1060-watched-stamp.sql) as it ages the page's stamp; a skip in view leaves it */
     await pg.exec(`create table public.hunt_watch (user_id int, slot int, mark jsonb, at timestamptz, away jsonb, back timestamptz)`);
     await pg.query(`insert into public.hunt_watch values (7, 0, $1, $2, null, null)`, [JSON.stringify({ s: 'x', at: T + 120000, xp: 5 }), at(2)]);
@@ -1093,7 +1120,7 @@ async function selftest() {
     if (page.some((x) => Math.abs(x - (wall() + 2 * DAY_MS)) > 2000)) fails.push('the page clock is not two days on: ' + JSON.stringify(page.map((x) => x - wall())));
   } finally { serverClock.remove(); globalThis.Date = RealDate; await pc.close(); }
   for (const f of fails) console.log('  RED  ' + f);
-  console.log(fails.length ? 'local-world --selftest: RED' : 'local-world --selftest: production refused by name; the mover moves epochs and nothing else; a skip keeps a Blessing before the window it was bought for; a day skip moves the database\'s clock, the engine\'s and the page\'s together');
+  console.log(fails.length ? 'local-world --selftest: RED' : 'local-world --selftest: production refused by name; the mover moves epochs and nothing else; a skip keeps a Blessing before the window it was bought for and a lever\'s hold past the window it holds; a day skip moves the database\'s clock, the engine\'s and the page\'s together');
   return fails.length ? 1 : 0;
 }
 

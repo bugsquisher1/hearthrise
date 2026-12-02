@@ -1584,9 +1584,9 @@ const cases = {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
-      /* (the Bold four: a Level 45 four at step 680 meets a would-be death at 10 s, the Cloak saves it and the next comes at 145 s, past its
+      /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 145 s, past its
          span of 140 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 45 : 60, four, { spanMs: risk === 'bold' ? 140000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: risk === 'bold' ? 140000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
         ...(sig ? { signature: (role, i) => sig[i] } : {}),

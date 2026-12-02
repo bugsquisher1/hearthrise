@@ -818,6 +818,16 @@
         "bytes": 3790264,
         "on": "2026-12-01",
         "why": "merge: qa2-fixes death preview (levelDeathLoss export used by the client) plus first-hunt-floor danger.js comment, both on core files the edge packs"
+      },
+      {
+        "bytes": 3791720,
+        "on": "2026-12-02",
+        "why": "lane/qa6-reserve, QA pass 6 P3: a slot passed over for another of its lane says its true wait (src/core/hunt/conditions.js notePassed, the rule_passed event type, the report's fold, data/hunt-report.js BLOCKING_REASONS), so the hunt report names the gold reserve instead of condition never met; comments trimmed to the rule first"
+      },
+      {
+        "bytes": 3793483,
+        "on": "2026-12-02",
+        "why": "set merge of far-above-danger (POWER.underEntrySteps in amount.js) and qa6-reserve (rule_passed event); each raised alone, combined +1,763 B"
       }
     ]
   }

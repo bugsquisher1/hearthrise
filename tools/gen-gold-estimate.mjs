@@ -68,6 +68,7 @@ export function rowsOf(d) {
 export function buildSql(r) {
   const topCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.top}`).join(' ');
   const floorCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.floor}`).join(' ');
+  const gpmCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.gpm}`).join(' ');
   const pmCase = r.risks.map((x) => `when '${x.risk}' then ${x.pm}`).join(' ');
   const huntList = r.grounds.map((g) => `'${g.hunt}'`).join(', ');
   const riskList = r.risks.map((x) => `'${x.risk}'`).join(', ');
@@ -117,6 +118,7 @@ declare
   v_floor int := case p_hunt ${floorCase} end;
   v_top int := case p_hunt ${topCase} end;
   v_pm int := case p_risk ${pmCase} end;
+  v_gpm int := case p_hunt ${gpmCase} end;
   v_step int := greatest(1, least(${r.stepMax}, coalesce(p_level, 1)));
   v_g bigint; v_h bigint := 1;
 begin
@@ -124,7 +126,7 @@ begin
   -- band top, times the Risk's ratio to Steady, to two significant figures; none under the band's floor (nothing measured there).
   -- Whole integers throughout, as the JS.
   if v_top is null or v_pm is null or v_step < v_floor then return null; end if;
-  v_g := public.hr_wage(least(v_step, v_top)) * v_pm / 1000;
+  v_g := public.hr_wage(least(v_step, v_top)) * v_pm * v_gpm / 1000000;
   if v_g < 100 then return greatest(0, v_g); end if;
   while v_g >= v_h * 100 loop v_h := v_h * 10; end loop;
   return (v_g + v_h / 2) / v_h * v_h;

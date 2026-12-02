@@ -445,6 +445,14 @@ export function compare(id, worn) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
   for (const [k, label, kind] of STATS) {
+    /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Ward armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
+       defense is its own weight's line, so the swap gains the one and loses the other */
+    if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
+      const va = statValue(a, k), vb = statValue(b, k);
+      if (va) out.push({ label: statLabel(a, k, label), delta: va, text: '+' + va });
+      if (vb) out.push({ label: statLabel(b, k, label), delta: -vb, text: '−' + vb });
+      continue;
+    }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
     out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });

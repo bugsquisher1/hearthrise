@@ -132,6 +132,8 @@ export const AWAY_TEXT = Object.freeze({
   carry_party: 'With party',
   carry_storage: 'From Storage: {items}',
   carry_short: 'Short: {items} (store refills in the hunt)',
+  /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
+  carry_short_reserve: 'Short: {items} · Gold reserve reached ({gold}) · No store refills',
   carry_bless: 'Bless again: {gold}',
   carry_loot: 'Loot plan first',
   carry_job_gather: 'Stops gathering',
@@ -178,7 +180,9 @@ export const AWAY_TEXT = Object.freeze({
   needs_top_go: 'Go',
   needs_bag_full: '{name}: bag full',
   needs_ran_out: '{name}: out of {thing}',
-  needs_thing_gold_out: 'gold',
+  /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
+  needs_gold_out: '{name}: gold reserve reached ({gold})',
+  needs_gold_out_plain: '{name}: gold reserve reached',
   needs_thing_heals_out: 'food',
   needs_thing_runes_out: 'runes',
   needs_thing_ammo_out: 'ammo',

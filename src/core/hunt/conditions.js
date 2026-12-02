@@ -73,7 +73,7 @@ import { sideOf, isHero, isMonster } from './sides.js';
 import { rowFor } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
-   ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once.
+   ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
    Both are keyed by STABLE rule id, never by position. */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['ruleHold', 'json'], ['ruleWait', 'json']]),
@@ -707,18 +707,24 @@ export function testSlot(inst, u, h, slot, atMs) {
  * { pick, rule, mask } or null. `act` says whether the action can happen now.
  */
 export function pickSlot(inst, u, h, rows, act, sc, lane, atMs = sc ? sc.atMs : undefined) {
-  let wait = null;
+  let wait = null, passed = null;
   for (const row of rows) {
     const t = testSlot(inst, u, h, row.slot, atMs);
     if (!t.pass) continue;
     const pick = act(row.slot, t.cx, row);
     if (pick && !pick.why) {
       if (lane && u.ruleWait && u.ruleWait[lane]) { const w = Object.assign({}, u.ruleWait); delete w[lane]; u.ruleWait = Object.keys(w).length ? w : null; }
+      /* every slot that waited ahead of the one that fired was passed over */
+      if (wait && sc && lane) { notePassed(u, wait, sc); if (passed) for (const p of passed) notePassed(u, p, sc); }
       return { pick, rule: row.rule, mask: t.mask, label: row.slot.action.id };
     }
-    if (pick && pick.why && !wait) wait = { rule: row.rule, why: pick.why, t: pick.t, label: row.slot.action.id };
+    if (pick && pick.why) {
+      const w = { rule: row.rule, why: pick.why, t: pick.t, label: row.slot.action.id };
+      if (!wait) wait = w; else if (sc && lane) (passed || (passed = [])).push(w);
+    }
   }
   if (wait && sc && lane) noteWait(u, lane, wait, sc);
+  if (passed) for (const p of passed) notePassed(u, p, sc);
   return null;
 }
 
@@ -733,6 +739,16 @@ function noteWait(u, lane, wait, sc) {
   if (cur[lane] === key) return;
   u.ruleWait = Object.assign({}, cur, { [lane]: key });
   sc.emit(makeEvent('rule_wait', sc.atMs, { u: u.id, t: Number.isInteger(wait.t) ? wait.t : u.id, rule: wait.rule, rule_label: wait.label, why: wait.why }));
+}
+
+/* A PASSED-OVER RULE (QA pass 6): a slot that waited behind the lane's reported wait, or ahead of the slot that fired, says why as
+   `rule_passed`, once per change of its own reason (kept under '#' + its rule id; a cast never resets it). The hunt report counts it. */
+function notePassed(u, wait, sc) {
+  const slot = '#' + wait.rule, key = wait.rule + ':' + wait.why;
+  const cur = u.ruleWait && typeof u.ruleWait === 'object' ? u.ruleWait : {};
+  if (cur[slot] === key) return;
+  u.ruleWait = Object.assign({}, cur, { [slot]: key });
+  sc.emit(makeEvent('rule_passed', sc.atMs, { u: u.id, rule: wait.rule, rule_label: wait.label, why: wait.why }));
 }
 
 /* THE BAR OR THE STOP RULES CHANGED MID-HUNT: the persisted state is keyed by stable

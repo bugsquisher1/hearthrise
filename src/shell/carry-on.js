@@ -4,7 +4,8 @@
 // Tyler RULED 27-1 (2026-11-20): ONE "Carry on" press for the whole account sends each hero back to what it did last (its ground, tier,
 // setup, party, Tamsin's Repeat, Blessings, loot plan), from Storage before the store; no hunt ever starts by itself. The card shows the
 // SERVER's plan for each hero before the press (hr_carry_on_plan, src/session/carry-on-intents.js), the press stays off until that plan
-// says a hero would go, and the answer replaces the plan. Nothing here counts, prices or predicts: every line is the server's plan in words.
+// says a hero would go, and the answer replaces the plan. Nothing here counts, prices or predicts: every line is the server's plan in words,
+// and a short line says no store refill when the hero's reserve, against the account's purse (both the server's), stops the store.
 //
 //   carryLinesOf(plan, riskOf) the plan's lines, one a hero, in the player's words (pure; riskOf(slot) a scale ground's Risk)
 //   renderCarry()             the away card's block (built once): its head, the lines, the press, its answer
@@ -27,11 +28,11 @@ import { t, hasText } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
 import { refusalWords, refusalText, runIntent } from './intent-words.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { huntOf, goldFloorOf } from '../session/hunt-sections.js';
 import { carryOnPlan, carryOn, setCompanyLine } from '../session/carry-on-intents.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
-import { nameOf } from '../session/item-sections.js';
+import { nameOf, goldOf } from '../session/item-sections.js';
 import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 
@@ -48,8 +49,9 @@ const playsOn = (h, riskOf) => {
 };
 
 /** The plan's lines, one a hero (busy heroes say nothing here: their own block does), in slot order. Pure. `riskOf(slot)`: that hero's
-    Risk (its danger section's), read only for a hero going back to a Danger scale ground. */
-export function carryLinesOf(plan, riskOf = null) {
+    Risk (its danger section's), read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
+    the purse sits at or under it (the store then sells nothing, so a short line is not refilled in the hunt), else null. */
+export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
   const out = [];
   for (const h of plan && Array.isArray(plan.heroes) ? plan.heroes : []) {
     const name = h.name || t('away.your_hero');
@@ -64,7 +66,8 @@ export function carryLinesOf(plan, riskOf = null) {
     const parts = [t('away.carry_go', { name, ground: huntName(h.hunt), tier: playsOn(h, riskOf) })];
     if (h.party) parts.push(t('away.carry_party'));
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
-    if (h.short.length) parts.push(t('away.carry_short', { items: itemsWords(h.short) }));
+    const kept = h.short.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;
+    if (h.short.length) parts.push(Number.isSafeInteger(kept) ? t('away.carry_short_reserve', { items: itemsWords(h.short), gold: gold(kept) }) : t('away.carry_short', { items: itemsWords(h.short) }));
     if (h.blessGold > 0) parts.push(t('away.carry_bless', { gold: gold(h.blessGold) }));
     if (h.loot) parts.push(t('away.carry_loot'));
     if (h.job && hasText('away.carry_job_' + h.job)) parts.push(t('away.carry_job_' + h.job));
@@ -132,12 +135,20 @@ export function renderCarry() {
 export function patchCarry(el, ctx) {
   const s = stateOf(ctx);
   const plan = s.said || s.plan;
+  const heroAt = (slot) => (ctx.account && typeof ctx.account.character === 'function' ? ctx.account.character(slot) : null);
   const riskOf = (slot) => {
-    const c = ctx.account && typeof ctx.account.character === 'function' ? ctx.account.character(slot) : null;
+    const c = heroAt(slot);
     const d = c ? dangerOf(c) : null;
     return d ? d.risk : null;
   };
-  const list = plan ? carryLinesOf(plan, riskOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
+  /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "store refills in the hunt" over a purse of 20,000 with 100,000 to keep): the hero's
+     reserve and the account's purse, both the server's (goldFloorOf, goldOf). Display only: nothing reads it but this line. */
+  const reserveOf = (slot) => {
+    const c = heroAt(slot);
+    const floor = c ? goldFloorOf(c) : null, purse = c ? goldOf(c) : null;
+    return floor !== null && floor > 0 && purse !== null && purse <= floor ? floor : null;
+  };
+  const list = plan ? carryLinesOf(plan, riskOf, reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
     .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
   const shown = live || (!!s.msg && list.length > 0) || s.pending;

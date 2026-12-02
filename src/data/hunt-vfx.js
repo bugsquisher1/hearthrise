@@ -53,7 +53,7 @@ export const EVENT_FX = Object.freeze({
   shield_break: null,   // a shield spent to nothing (damage.js landHit): the triggers and the report read it; the shield's own glow just ends
   floor: null,   // the Tower's stair opening: the hunt bar's floor number says it, no sprite
   danger: null,  // a pull's end on the Danger scale (src/core/hunt/danger.js): the hunt report reads it, no sprite
-  eat: null, drink: null, xp: null, xp_group: null, rule_stop: null, shot: null, rule_wait: null,
+  eat: null, drink: null, xp: null, xp_group: null, rule_stop: null, shot: null, rule_wait: null, rule_passed: null,
 });
 
 /* A BLOW THAT DID NO HARM (Tyler 2026-11-04: "the characters armor should 'spark' or something to show it missing,

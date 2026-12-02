@@ -7,14 +7,15 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js
+// mutant-anchors: src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
 //
 //   HR-FACTS     one server report, its death row and its end: the word, the lowest health with monster and blow, the close calls, what
 //                ran dry and how far in, each death's Level XP with what Blessings saved, each bar slot's uses, share of the damage or the
-//                healing, and why a slot never fired (its most frequent wait, else its condition was never true)
+//                healing, and why a slot never fired (a blocking wait: the gold reserve, none left, the skill; else its most frequent wait; else
+//                its condition was never true; QA pass 6)
 //   HR-DOORS     THE SAME BLOCK VIEWED AND CLOSED: the report read off the `hunt` section (the card recorded at the end, the hunt
 //                viewed) and off the free analyzer's session block (an earlier hunt's card read on return, the browser closed) give the
 //                same facts and the same lines; an old hunt with no report shows no block
@@ -100,6 +101,13 @@ const ARMS = {
     if (X.HR.reportFacts(null, {}) !== null || X.RS.reportFrom({}) !== null) out.push('no report made facts');
     const close = X.HR.reportFacts(X.RS.reportFrom({ low: { pm: 400, by: 'rat', blow: 'basic', at: 1 } }), {});
     if (!close || close.word !== 'close' || close.close !== 0) out.push('a fall to 40% reads ' + JSON.stringify(close));
+    /* QA pass 6: a rune spell that never fired, its store runes under the gold reserve, waiting for a target more often between: the
+       reserve is why (a blocking wait is named however often it also waited for a target), and the words say the reserve */
+    const kept = X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { waits: { e0001bb02: { no_target: 3, gold_short: 1 }, d_drink: {} } })), {});
+    const mend = kept && kept.rules.find((r) => r[0] === 'e0001bb02');
+    if (!mend || mend[4] !== 'gold_short') out.push('a slot that waited on the gold reserve and for a target reads ' + JSON.stringify(mend));
+    const said = X.W.rulesLines(kept, null).map((l) => l.text);
+    if (!said.includes('Mend never used (gold reserve reached)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
     return out;
   },
   'HR-DOORS': async (X) => {
@@ -249,6 +257,9 @@ const ARMS = {
 
 const MUTANTS = [
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
+  /* QA pass 6 */
+  ['a blocking wait loses to a more frequent wait for a target', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '  if (blocked) return blocked;\n', ''],
+  ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'gold reserve reached',", "why_gold_short: 'not enough gold',"],
   ['the healing share is read off the damage', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(healed)))];", "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(dealt)))];"],
   ['a dry stack is timed from the epoch, not the hunt', 'HR-WORDS', 'src/hunt-view/hunt-report.js', '[item, start !== null ? Math.max(0, at - start) : -1]', '[item, at]'],
   ['the free analyzer\'s report is not read', 'HR-DOORS', 'src/session/hunt-sections.js', 'report: isObj(s.report) ? s.report : ', 'report: '],

@@ -53,7 +53,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
 import { t } from '../render/player-text.js';
-import { ALERTS_SEEN_MAX } from '../session/residue.js';
+import { ALERTS_SEEN_MAX, alertSeenId } from '../session/residue.js';
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
@@ -174,7 +174,7 @@ function candidatesOf(cs, viewed) {
     if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
-  /* "Party ended" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
+  /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
@@ -225,7 +225,7 @@ export function seatBack(cs, id, open) {
   return !p || p.seats.some((s) => s.seat === seat && s.hunting);
 }
 
-/** Does the server's party section still show a seat hunting? Then no "Party ended" line. Pure. */
+/** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);
   return !!p && p.anyHunting;
@@ -306,8 +306,9 @@ export function createAlertCenter(account, opts) {
   function cardUnread(cs) {
     if (returning.has(cs.slot)) return true;
     if (hiding || !cardYoung(cs)) return false;
-    const y = youngAway.get(cs.slot);
-    cs.setResidue('alerts', { off: Array.isArray(y.off) ? y.off : [], seen: Array.isArray(y.seen) ? y.seen : [] });
+    /* only the card goes back to unread: a line closed or said since it came up stays saved (QA pass 9: the snapshot this put back lost them) */
+    const y = youngAway.get(cs.slot), r = residueOf(cs);
+    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(r.seen) ? r.seen : []).filter((id) => id !== y.id) });
     return true;
   }
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
@@ -336,6 +337,9 @@ export function createAlertCenter(account, opts) {
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
+    /* ONE ID, AS THE SAVED LIST KEEPS IT (residue.js alertSeenId, QA pass 9): a line whose id the residue would drop was closed for the page only */
+    c.id = alertSeenId(c.id);
+    if (Array.isArray(c.also)) c.also = c.also.map(alertSeenId);
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
@@ -482,8 +486,9 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
-    /* Before it fires: firing writes the residue, so the saved list is taken as it was (no scan of this hero re-enters while it fires). */
-    if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), seen: residueOf(cs).seen, off: residueOf(cs).off });
+    /* Before it fires: firing writes the residue, so no scan of this hero re-enters while it fires (a slipped seen check recursed without end);
+       the card's own id is kept as the saved list keeps it (alertSeenId, QA pass 9). */
+    if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
     try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */

@@ -54,7 +54,14 @@ export function combatHtml() {
     + '<details class="hc-more"><summary class="hh-tool is-link">' + t('controls.filter') + '</summary><span class="hc-types" role="group" aria-label="Line types">'
     + LOG_TYPES.map((lt) => '<label class="hc-type"><input type="checkbox" data-hs-act="type" data-type="' + esc(lt.id) + '" checked> ' + esc(lt.label) + '</label>').join('')
     + '</span></details></div>'
-    + '<ol class="hc-log is-combat" aria-live="off"></ol><p class="hh-empty hc-none is-combat">No combat yet</p>';
+    + '<ol class="hc-log is-combat" aria-live="off"></ol><p class="hh-empty hc-none is-combat"></p>';
+}
+
+/** The Combat tab's empty line: a hunt that ended with nothing logged ran while this hero was off screen (only the hero on screen streams its
+    fight, CLAUDE.md §6; the server keeps no fight to read back), so it says the log is kept on screen only, never "No combat yet" after a hunt
+    (QA pass 9: a party member's tab, right after a shared hunt). `logged`: lines in the log, shown or filtered. Pure. */
+export function combatEmptyWords(h, logged) {
+  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');
 }
 
 /** Patch the Combat pane inside `pane`. */
@@ -67,7 +74,8 @@ export function patchCombat(pane, ctx) {
   for (const c of pane.querySelectorAll('input[data-type]')) prop(c, 'checked', !prefs.off.has(c.getAttribute('data-type')));
   /* folded away, a filter that is off still has to say so, or its lines just seem to be missing */
   text(pane.querySelector('.hc-more summary'), prefs.off.size ? t('controls.filter_off', { count: prefs.off.size }) : t('controls.filter'));
-  const shown = cs ? logFor(cs).lines().filter((l) => !prefs.off.has(l.type) && (prefs.scope === 'party' || l.units.includes(me))) : [];
+  const all = cs ? logFor(cs).lines() : [];
+  const shown = all.filter((l) => !prefs.off.has(l.type) && (prefs.scope === 'party' || l.units.includes(me)));
   const list = pane.querySelector('.hc-log.is-combat');
   if (!PINNED.has(list)) keepPinned(list);
   const atBottom = isPinned(list);
@@ -76,6 +84,7 @@ export function patchCombat(pane, ctx) {
     build: (l) => element(ctx.doc, '<li class="hc-line is-' + esc(l.type) + (l.quiet ? ' is-quiet' : '') + '"></li>'),
     patch: (li, l) => text(li, l.text),
   });
+  text(pane.querySelector('.hc-none.is-combat'), combatEmptyWords(h, all.length));
   cls(pane.querySelector('.hc-none.is-combat'), 'is-on', !shown.length);
   if (atBottom) list.scrollTop = list.scrollHeight;
 }

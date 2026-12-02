@@ -18,24 +18,26 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   ground_warn: '{who} picked {ground}, high death risk for {name}',
 });
 
-/* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. */
+/* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. Every one is
+   the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
+   home, "Party ended · Bramwell left the hunt" read as the party breaking up; the party stands, back in town). */
 const CAME_HOME_BECAUSE = Object.freeze({
-  stamina: 'Party ended · {member} out of stamina',
-  gold_out: 'Party ended · {member} reached the gold reserve',
-  heals_out: 'Party ended · {member} out of healing food',
-  ammo_out: 'Party ended · {member} out of ammunition',
-  runes_out: 'Party ended · {member} out of runes',
-  rule: 'Party ended · {member}’s stop rule met',
-  hours: 'Party ended · {member}’s time limit reached',
-  no_fight: 'Party ended · {member} landed no hits',
+  stamina: 'Party came home · {member} out of stamina',
+  gold_out: 'Party came home · {member} reached the gold reserve',
+  heals_out: 'Party came home · {member} out of healing food',
+  ammo_out: 'Party came home · {member} out of ammunition',
+  runes_out: 'Party came home · {member} out of runes',
+  rule: 'Party came home · {member}’s stop rule met',
+  hours: 'Party came home · {member}’s time limit reached',
+  no_fight: 'Party came home · {member} landed no hits',
   /* the world's kills are the whole party's, so the line names the span, not a member */
-  no_kills: 'Party ended · No kills: ' + NO_KILL_END_MIN + ' min',
-  outgrown: 'Party ended · {member} outgrew the ground',
-  changed: 'Party ended · {member} moved to another hunt',
-  server: 'Party ended · {member}’s hunt stopped by the server',
+  no_kills: 'Party came home · No kills: ' + NO_KILL_END_MIN + ' min',
+  outgrown: 'Party came home · {member} outgrew the ground',
+  changed: 'Party came home · {member} moved to another hunt',
+  server: 'Party came home · {member}’s hunt stopped by the server',
 });
 
-/** "Party ended · Mira out of stamina" for a hero a friend's end sent home; '' for any other end. Pure. */
+/** "Party came home · Mira out of stamina" for a hero a friend's end sent home; '' for any other end. Pure. */
 export function cameHomeWords(reason, by, why, hero) {
   if (reason !== 'party_member_left' && reason !== 'party_member_died') return '';
   const line = (reason === 'party_member_left' && typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])

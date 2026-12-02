@@ -124,7 +124,7 @@ export function staminaShort(cs) {
  * does not say. `spare`: spareSupplyOf's item, or null. Pure.
  * @returns {{kind: 'went', went: string}|{kind: 'waited', idleMs: number, next: string|null, item?: string}|null}
  */
-export function afterHuntOf(st, h, nowMs, spare) {
+export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   if (!h || !h.ended || !Number.isFinite(h.endedAtMs) || !Number.isFinite(nowMs) || !RESUME_AFTER_END.includes(h.endReason)) return null;
   if (!st || typeof st !== 'object') return null;
   const ground = HUNT_INDEX[h.huntId];
@@ -142,15 +142,25 @@ export function afterHuntOf(st, h, nowMs, spare) {
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
-  return { kind: 'waited', idleMs, next: NEXT[h.endReason] || 'away.next_gather' };
+  const next = NEXT[h.endReason] || 'away.next_gather';
+  /* the party tip names the leader's switch: a hero that does not pick it is told nothing it cannot set (picksPartyRule) */
+  return { kind: 'waited', idleMs, next: next === 'away.next_party' && !leads ? null : next };
+}
+
+/** Does this hero pick its party's "If one comes home"? The leader does; a hero in no party has no rule to be told of. The party tip names that
+    switch, so only the hero that can set it reads it (QA pass 9: a member read "Tip: Party → If one comes home → The rest hunt on" after its
+    leader's Leave brought the party home under All come home, the setting the party had picked). Pure. */
+export function picksPartyRule(cs) {
+  const p = partyMembershipOf(cs);
+  return !p || p.isLeader;
 }
 
 /**
  * The after-the-hunt sentences for `name`, or '' when the server does not say (afterHuntOf). `spare` as afterHuntOf's; `free` the words of
  * the stamina-free loops open to the hero (staminaFreeOf), which the stamina end names. Pure.
  */
-export function afterHuntWords(st, h, nowMs, name, spare, free) {
-  const a = afterHuntOf(st, h, nowMs, spare);
+export function afterHuntWords(st, h, nowMs, name, spare, free, leads = true) {
+  const a = afterHuntOf(st, h, nowMs, spare, leads);
   if (!a) return '';
   if (a.kind === 'went') return t('away.after_went', { doing: a.went });
   const loops = Array.isArray(free) ? free : [];
@@ -169,5 +179,5 @@ export function afterHuntWords(st, h, nowMs, name, spare, free) {
 export function endCardAfter(cs, id) {
   const h = huntOf(cs);
   if (!h || !h.ended || h.sessionId !== id || typeof cs.read !== 'function') return '';
-  return afterHuntWords(cs.read('state'), h, serverNowOf(cs), nameOf(cs) || t('away.your_hero'), spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words));
+  return afterHuntWords(cs.read('state'), h, serverNowOf(cs), nameOf(cs) || t('away.your_hero'), spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs));
 }

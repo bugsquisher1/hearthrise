@@ -378,7 +378,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); const b = w.querySelector('[data-hs-act="again"]'); return { off: b.disabled, why: w.querySelector('.hh-intent-msg').textContent, reason: w.querySelector('.hsum-reason').textContent }; });
           if (!seen.off || seen.why !== 'Hunt again off: Party leader picks the hunt') fails.push('AW-61 a member\'s Hunt again reads ' + JSON.stringify(seen));
-          if (!/Party ended · Bramwell out of stamina/.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
+          if (!/Party came home · Bramwell out of stamina/.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
           /* the leader's own press is the party's Start, never a lone Enter */
           s.env.party = Object.assign({}, s.env.party, { self_seat: 0, leader_seat: 0 });
           await pushEnvelope(page, s);

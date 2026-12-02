@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-work.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-work.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/windows/work.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/hearth-sections.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
+// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.jssrc/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/hearth-sections.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -269,6 +269,13 @@ async function jobWordRules(base) {
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
   const boss = at(job(), { name: 'Brenna', party: seat1({}) }), member = at(null, { party: seat1({ self_seat: 1 }) });
   want('a member under the leader\'s job', JW.partyJobBlock(member, [member, boss]), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
+  /* QA pass 9: a member's Rejoin walks it alone into the hunt its party is on (hr_hunt_enter judges the caller's hero only), so the leader's
+     job never holds it; the party's start still is; the member's own job holds both */
+  const HW = await imp('src/shell/windows/hunts.js');
+  want('a member\'s Rejoin under the leader\'s job', HW.enterJobOf(member, [member, boss], null, true), '');
+  want('a member\'s Enter (the party\'s start) under the leader\'s job', HW.enterJobOf(member, [member, boss], null, false), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
+  want('a member\'s Rejoin under its own job', HW.enterJobOf(at(job(), { party: seat1({ self_seat: 1 }) }), [boss], null, true), 'Working: Catch Shrimp · Stop the job first');
+  want('a member\'s Hunt again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
   want('Burn for a hero at a job', BU.buryBlock(at(job(), { skills: { inner_flame: { xp: 0, level: 1 } }, inventory: { bones: 5 } }), BU.buryRecipeOf('bones')), 'Working: Catch Shrimp · Stop the job first');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4 h left');
@@ -805,6 +812,9 @@ const MUTANTS = [
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (false) return'],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (m) return'],
   ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
+  /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
+  ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
+  ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers) : jobBlock(cs);', '  return partyJobBlock(cs, peers);'],
   ['jobs: Burn is open for a hero at work', 'src/shell/windows/inventory/bury.js', '  if (job) return job;\n', ''],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
   ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', 'const job = buryingOf(cs) ? null : openJobOf(cs);', 'const job = null;'],

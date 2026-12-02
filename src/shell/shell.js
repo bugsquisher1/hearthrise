@@ -582,8 +582,8 @@ export function mountShell(root, o) {
     onInset(fn) { insetListeners.add(fn); fn(insetNow()); return () => insetListeners.delete(fn); },
     menu: ctx.menu,
     destroy() {
-      /* a switch of the viewed hero takes the windows with it: the summary on screen has been seen, and the bar must not stand in for it on the way back */
-      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);
+      /* a switch of the viewed hero takes the windows with it, and closes no summary: only the player's Close does (summaryClosedBy, onWm), so
+         the hunt bar's Summary stays the way back to one left open (QA pass 9: a glance at another hero lost it) */
       offDeaths(); offPlayCap(); offFaction(); offAway(); offWm(); offHud(); offMoves();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();

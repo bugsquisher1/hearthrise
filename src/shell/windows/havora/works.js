@@ -147,20 +147,24 @@ export function patchWorks(pane, ctx) {
   const room = w ? giftRoom(w, purse) : 0;
   /* the purse can't pay even the smallest gift: nothing to press, and the line under the buttons says so */
   const poor = !!w && room < (w.minGift || 1);
+  let offLine = '';
   for (const b of pane.querySelectorAll('[data-hs-act="works-give"]')) {
     const amount = Number(b.getAttribute('data-amount'));
     const short = Number.isSafeInteger(purse) ? Math.max(0, amount - purse) : 0;
     /* QA pass 2: a gift over the server's room today (w.maxGift) is refused by hr_works_give, so it is off, with the reason, not a live plate */
     const over = !!w && w.maxGift > 0 && amount > w.maxGift;
     prop(b, 'disabled', off || short > 0 || over);
-    attr(b, 'data-off-why', w && w.maxGift === 0 && !w.finished ? 'Max today: 0 gp' : off ? null : over ? giftOffWords(w) : short ? 'Need ' + gold(short) + ' more' : null);
+    const why = w && w.maxGift === 0 && !w.finished ? 'Max today: 0 gp' : off ? null : over ? giftOffWords(w) : short ? 'Need ' + gold(short) + ' more' : null;
+    attr(b, 'data-off-why', why);
+    /* QA pass 4: the day's cap on a gift stands on screen too (the why line under the buttons), never only in an attribute */
+    if (why && !offLine && (over || w.maxGift === 0)) offLine = why;
   }
   prop(pane.querySelector('[data-hs-act="works-typed"]'), 'disabled', off || poor);
   const max = pane.querySelector('.hv-works-max');
   prop(max, 'hidden', !w || w.maxGift === 0 || poor);
   text(max, w && w.maxGift && !poor ? maxWords(w, purse) : '');
   prop(max, 'disabled', off || poor);
-  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts));
+  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts) || offLine);
   const field = pane.querySelector('.hv-works-amount');
   if (field) {
     prop(field, 'disabled', off || poor);
@@ -194,6 +198,18 @@ function thanks(r, row) {
   return 'Gave ' + gold(r.amount) + '. ' + name + ' stands at ' + whole(r.total) + ' of ' + gold(r.goal) + '.';
 }
 
+/** THE GIFT'S ANSWER ON SCREEN AT ONCE (rule 11, QA pass 4: the old totals stood ~2 s after "Gave 75,000"): the works `w` with the server's
+    numbers from the give's answer `r` (total, stage, today's given and left), the rest the view's own rule (hr_town_works_view max_gift). The
+    next read replaces it. `w` unchanged when the answer is not the same project's or lacks a number. Pure. */
+export function worksAfterGift(w, r) {
+  const n = (v) => Number.isSafeInteger(v) && v >= 0;
+  if (!w || !r || r.ok !== true || r.project !== w.project || !n(r.total) || !n(r.goal) || !n(r.stage) || !n(r.amount) || !n(r.givenToday) || !Number.isSafeInteger(r.leftToday)) return w;
+  const left = Math.max(0, r.goal - r.total), leftToday = Math.max(0, r.leftToday), floor = w.minGift || 1;
+  const room = Math.min(leftToday, left);
+  return Object.freeze({ ...w, total: r.total, goal: r.goal, stage: r.stage, left, finished: left === 0, givenToday: r.givenToday, leftToday,
+    maxGift: left > 0 && room >= floor ? room : 0, gold: w.gold + r.amount, lastGift: r.amount });
+}
+
 /** One press in the window: true when it was the Works'. */
 export function actWorks(ctx, body, action, ev, tgt) {
   if (action !== 'works-give' && action !== 'works-max' && action !== 'works-typed') return false;
@@ -211,6 +227,6 @@ export function actWorks(ctx, body, action, ev, tgt) {
   /* nor does a typed gift over the purse the envelope states: the line under the buttons, said at the press */
   if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = 'Max gift: ' + gold(purse); repaint(); return true; }
   const row = rowOf(w);
-  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.stale = true; return r; }), 'Giving it…', (r) => thanks(r, row), cs);
+  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), 'Giving it…', (r) => thanks(r, row), cs);
   return true;
 }

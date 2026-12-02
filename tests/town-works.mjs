@@ -205,7 +205,7 @@ export const MUTANTS = {
   day_in_the_flow: { arm: 'TW-WINDOW', why: 'what the day leaves is cut off at the window\'s foot', js: ['src/shell/windows/havora/works.js', [["  text(root.querySelector('.hv-count[data-of=\"works\"]'), w ? todayWords(w) : '');\n", "  text(pane.querySelector('.hv-works-today'), w ? todayWords(w) : '');\n"]]] },
   gift_over_purse_on: { arm: 'TW-WINDOW', why: 'a gift the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/works.js', [["prop(b, 'disabled', off || short > 0);", "prop(b, 'disabled', off);"]]] },
   max_ignores_purse: { arm: 'TW-WINDOW', why: 'the last button offers today\'s room over a short purse', js: ['src/shell/windows/havora/works.js', [['return Number.isSafeInteger(purse) ? Math.max(0, Math.min(w.maxGift, purse)) : w.maxGift;', 'return w.maxGift;']]] },
-  purse_unsaid: { arm: 'TW-WINDOW', why: 'nothing under the buttons says why they are off', js: ['src/shell/windows/havora/works.js', [["  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts));\n", '']]] },
+  purse_unsaid: { arm: 'TW-WINDOW', why: 'nothing under the buttons says why they are off', js: ['src/shell/windows/havora/works.js', [["  text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts) || offLine);\n", '']]] },
   max_ignores_project: { arm: 'TW-WINDOW', why: 'the last button says "left today" when the project needs less', js: ['src/shell/windows/havora/works.js', [["  return w.left < w.leftToday ? 'Give the ' + gold(w.maxGift) + ' it still needs' : 'Give the ' + gold(w.maxGift) + ' left today';", "  return 'Give the ' + gold(w.maxGift) + ' left today';"]]] },
   parse_trusts_junk: { arm: 'TW-WINDOW', why: 'a broken answer reaches the window', js: ['src/session/town-intents.js', [["  if (!isObj(b) || b.ok !== true || !word(b.project) || int(b.total) === null || int(b.goal) === null || int(b.stage) === null || !Array.isArray(b.stage_at)) return null;\n", "  if (!isObj(b)) return null;\n"]]] },
   giver_names_total: { arm: 'TW-WINDOW', why: 'the intent sends more than the gift', js: ['src/session/town-intents.js', [["p_project: project, p_amount: amount, p_idem:", "p_project: project, p_amount: amount, p_total: amount, p_idem:"]]] },
@@ -925,7 +925,7 @@ const ARMS = {
     if (near.gifts[0].off !== true || near.max.words !== 'Give the 800 gp it still needs' || near.why !== 'Max gift: 900 gp') out.push('near the finish with 900 gp the window reads ' + JSON.stringify(near));
     /* QA pass 2: a gift over the server's room today ("Give 5,000 gp" with 2,000 left) is off with its reason, never a live plate the RPC refuses */
     const capped = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000);
-    if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Max today: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
+    if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Max today: 2,000 gp' || capped.why !== 'Max today: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
     const flush = await giftsOf(X, room, CAP + 5000);
     if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the ' + CAP.toLocaleString('en-US') + ' gp left today' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));
@@ -954,13 +954,18 @@ const ARMS = {
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
       if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: none yet') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));
+      /* QA pass 4: the give's answer goes on screen at once (the old totals stood ~2 s after "Gave 75,000"), the view's own max_gift rule */
+      const after = X.WK.worksAfterGift(w, { ok: true, project: w.project, amount: 3000, total: 5000, goal: GOAL, stage: 0, givenToday: 5000, leftToday: CAP - 5000 });
+      if (after.total !== 5000 || after.givenToday !== 5000 || after.leftToday !== CAP - 5000 || after.maxGift !== Math.min(CAP - 5000, GOAL - 5000) || after.gold !== 5000) out.push('the give\'s answer applies as ' + JSON.stringify(after));
+      if (X.WK.worksAfterGift(w, { ok: true, project: 'other', amount: 1, total: 1, goal: 2, stage: 0, givenToday: 1, leftToday: 1 }) !== w) out.push('another project\'s answer applied');
       for (const [n, s] of [[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [11, '11th'], [12, '12th'], [13, '13th'], [21, '21st'], [101, '101st'], [111, '111th']]) if (X.WK.placeWords(n) !== s) out.push(`place ${n} reads ${X.WK.placeWords(n)}`);
     }
     /* THE INTENT: the gift is the one number, and a fresh key every press */
     const sent = [];
-    const account = { server: { rpc: async (name, args) => { sent.push([name, args]); return { ok: true, body: { ok: true, amount: args.p_amount, total: 5, goal: 10, stage: 0 } }; } } };
+    const account = { server: { rpc: async (name, args) => { sent.push([name, args]); return { ok: true, body: { ok: true, amount: args.p_amount, total: 5, goal: 10, stage: 0, given_today: 1000, left_today: CAP - 1000 } }; } } };
     const cs = { slot: 0, status: 'open', load: async () => {} };
-    await X.TI.giveToWorks(account, cs, P, 1000);
+    const said = await X.TI.giveToWorks(account, cs, P, 1000);
+    if (said.total !== 5 || said.givenToday !== 1000 || said.leftToday !== CAP - 1000) out.push('the give\'s answer reads ' + JSON.stringify(said));
     await X.TI.giveToWorks(account, cs, P, 1000);
     if (sent.length !== 2 || sent[0][0] !== 'hr_town_works_give') out.push('the intent calls ' + JSON.stringify(sent[0]));
     else {

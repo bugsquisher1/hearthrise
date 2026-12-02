@@ -433,6 +433,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (vp.width > 1000) {
           const s7 = endedHere();
           Object.assign(s7.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'left' });
+          /* the party came home with it: no seat hunts (alerts.js partyStillHunts, QA pass 4) */
+          if (s7.env[0].party && Array.isArray(s7.env[0].party.members)) s7.env[0].party.members = s7.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false }));
           const z = await fresh(s7);
           const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party ended · /.test(n.textContent)).length);
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');

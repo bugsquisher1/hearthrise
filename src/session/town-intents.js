@@ -127,7 +127,8 @@ export function giveToWorks(account, cs, project, amount) {
       return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', verb: 'town_works', project,
         perDay: int(b.per_day), left: int(b.left), min: int(b.min) };
     }
-    if (typeof cs.load === 'function') await cs.load();
-    return { ok: true, project, amount: int(b.amount), total: int(b.total), goal: int(b.goal), stage: int(b.stage) };
+    /* the purse re-reads in the background: the answer's own numbers go on screen now (QA pass 4), the envelope's gold when it lands */
+    if (typeof cs.load === 'function') Promise.resolve(cs.load()).catch(() => {});
+    return { ok: true, project, amount: int(b.amount), total: int(b.total), goal: int(b.goal), stage: int(b.stage), givenToday: int(b.given_today), leftToday: int(b.left_today) };
   });
 }

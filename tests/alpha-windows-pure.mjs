@@ -178,7 +178,7 @@ async function planRules(base) {
       const full = (HL.rangeWords(glade, lvl, 0, 'bold', xp) || '').split('\n').pop();
       const half = (HL.rangeWords(glade, lvl, 500, 'bold', xp) || '').split('\n').pop();
       const n = (s) => Number((s.match(/−([\d,]+) Level XP/) || [, 'NaN'])[1].replace(/,/g, ''));
-      if (n(full) !== loss || n(half) !== loss - Math.floor(loss / 2) || !/with Blessings/.test(half)) fails.push('AW-25b the death preview is not the engine loss at Level ' + lvl + ': ' + JSON.stringify([full, half, loss]));
+      if (n(full) !== loss || n(half) !== loss - Math.floor(loss / 2) || !/with Blessings/.test(half) || !/^Death: about −/.test(full)) fails.push('AW-25b the death preview is not the engine loss at Level ' + lvl + ': ' + JSON.stringify([full, half, loss]));
     }
   }
   /* A PLAN THAT HAS RUN IS NOT "NOTHING SET" (designer re-read 2026-11-11: "Nothing is set to Deposit or Sell yet." right under "Sold 17 for 5,407 gp."). */

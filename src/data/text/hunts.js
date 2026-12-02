@@ -170,7 +170,8 @@ export const HUNTS_TEXT = Object.freeze({
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'New ground · Starts at Depth 1',
   /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line */
-  gold_about: 'Est. {gold} gold/hr (before supplies)',
+  /* the wage is the reference four's per head (src/core/wage.js), so a lone hero earns about half: the line says whose number it is (designer 2026-12-02, QA pass 7) */
+  gold_about: 'Est. {gold} gold/hr each (party of 4, before supplies)',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

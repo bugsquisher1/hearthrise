@@ -20,7 +20,7 @@
 //              Steady on Muster Barrows is the wage at its Level, rounded (derived, not typed); Careful under Steady under Bold; past the top it stops; under the floor, off the scale or
 //              for an unknown Risk there is none
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null
-//   GE-HUNTS   the Hunts window draws "Est. 4,900 gold/hr (before supplies)" under the Risk pick at the plan's Risk (Steady when the
+//   GE-HUNTS   the Hunts window draws "Est. 4,900 gold/hr each (party of 4, before supplies)" under the Risk pick at the plan's Risk (Steady when the
 //              plan names none, Bold's own number on Bold), and nothing before the section comes or under the floor
 //   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Coins and loot/hr: 4,812 · Supplies/hr: 950
 //              an hour. Supplies used 950 gold an hour." on a scale ground; the return card says the same, from the stored card or from the
@@ -100,9 +100,9 @@ const ARMS = {
   'GE-HUNTS': async (X) => {
     const out = [];
     const steady = goldLineOf(X, { danger: { risk: null, held: {}, playing: null }, gold_estimate: GOLD });
-    if (steady !== 'Est. 4,900 gold/hr (before supplies)') out.push('a plan with no Risk reads ' + JSON.stringify(steady));
+    if (steady !== 'Est. 4,900 gold/hr each (party of 4, before supplies)') out.push('a plan with no Risk reads ' + JSON.stringify(steady));
     const bold = goldLineOf(X, { danger: { risk: 'bold', held: {}, playing: null }, gold_estimate: GOLD });
-    if (bold !== 'Est. 6,200 gold/hr (before supplies)') out.push('Bold reads ' + JSON.stringify(bold));
+    if (bold !== 'Est. 6,200 gold/hr each (party of 4, before supplies)') out.push('Bold reads ' + JSON.stringify(bold));
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null } }) !== '') out.push('a line before the section came');
     if (goldLineOf(X, { gold_estimate: GOLD }) !== '') out.push('a line before the danger section came (no Risk known)');
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line under the band floor');
@@ -137,7 +137,7 @@ const ARMS = {
   },
   'GE-WORDS': async (X) => {
     const out = [];
-    const words = [X.HT.HUNTS_TEXT.gold_about, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED, 'Est. 4,900 gold/hr (before supplies)'];
+    const words = [X.HT.HUNTS_TEXT.gold_about, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED, 'Est. 4,900 gold/hr each (party of 4, before supplies)'];
     if (words.some((w) => typeof w !== 'string' || /wage/i.test(w) || /[;—–]/.test(w) || /:\s+[a-z]/.test(w))) out.push('a line says wage or is not plain: ' + JSON.stringify(words));
     return out;
   },

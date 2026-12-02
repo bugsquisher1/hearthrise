@@ -131,7 +131,10 @@ export const AWAY_TEXT = Object.freeze({
   carry_go: '{name}: {ground} ({tier})',
   carry_party: 'With party',
   carry_storage: 'From Storage: {items}',
-  carry_short: 'Short: {items} (store refills in the hunt)',
+  /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */
+  carry_short: 'Short: {items}',
+  /* a line the store sells (BASIC_INDEX, src/data/supply-basics.js) */
+  carry_short_store: 'Short: {items} (store refills in the hunt)',
   /* ...unless the purse sits at or under the hero's gold to keep, when the store sells nothing (src/shell/carry-on.js reserveOf): {gold} that reserve */
   carry_short_reserve: 'Short: {items} · Gold reserve reached ({gold}) · No store refills',
   carry_bless: 'Bless again: {gold}',

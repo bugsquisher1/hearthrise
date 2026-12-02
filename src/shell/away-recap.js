@@ -436,8 +436,10 @@ export function backWithNoStamp(cs) {
  * @param {object} cs
  * @param {boolean} [leaving]  the page is being left: the stamp is now, unless the last one is under LEAVE_EVERY_MS old
  * @param {(id: string) => boolean} [told]  has the line with this id been shown and read
+ * @param {boolean} [force]  ONE WINDOW FOR EVERY HERO (QA pass 8: "Away 27 min" over 339 kills for one hero and 51 for another in one hunt):
+ *   another open hero's running-hunt stamp was just renewed, so this one's is renewed with it, whatever its age (src/shell/alerts.js)
  */
-export function stampAway(cs, leaving = false, told = null) {
+export function stampAway(cs, leaving = false, told = null, force = false) {
   if (typeof cs.setResidue !== 'function') return false;
   const was = stampOf(cs);
   const work = workStampOf(cs);
@@ -462,6 +464,6 @@ export function stampAway(cs, leaving = false, told = null) {
     /* THE NIGHT AFTER (R-01, the header): past the end, a hunt that ended on its own is renewed as a running one is, so its idle line counts
        from the leave; one the player left by hand never writes again */
     if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;
-  } else if (was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;
+  } else if (!force && was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;
   return cs.setResidue('awaySeen', next);
 }

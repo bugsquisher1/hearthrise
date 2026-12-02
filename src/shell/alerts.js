@@ -339,6 +339,19 @@ export function createAlertCenter(account, opts) {
   /* No stamp over a card still being read, on screen or on the way out (a page only hidden may flicker back, so it stamps as ever); every other stamp is
      away-recap.js's own, and a line read is retired there (`told`: shown, and past the read), so it never comes back (audit 2026-11-18 A23). */
   const stampAway = (cs, leaving) => ((leaving ? cardUnread(cs) : cardYoung(cs)) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
+  /* ONE WINDOW FOR EVERY HERO (QA pass 8: "Away 27 min" over 339 kills for Tibb and 51 for Rhea in one hunt): a hero's renewed stamp renews
+     every other open hero's with it, so the next return judges them all from one moment, the card's header */
+  let aligning = false;
+  function stampAll(from) {
+    if (aligning) return;
+    aligning = true;
+    try {
+      for (const o of account.characters()) {
+        if (o === from || !watching.has(o.slot) || returning.has(o.slot) || cardYoung(o)) continue;
+        stampNow(o, false, (id) => wasSeen(o, id), true);
+      }
+    } finally { aligning = false; }
+  }
   const spells = spellWatch();
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
@@ -494,7 +507,7 @@ export function createAlertCenter(account, opts) {
     for (const c of now) any = fire(cs, c) || any;
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
-    if (!returning.has(cs.slot)) stampAway(cs);
+    if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
     /* An invite the server no longer lists (answered elsewhere, expired, its party gone) leaves the lines. */
     const live = new Set(now.filter((c) => c.kind === 'invite').map((c) => c.id));
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next

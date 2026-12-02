@@ -891,6 +891,9 @@ async function runTests(mods) {
     ok(AR.stampAway(due) === true && due.writes[0][0] === 'awaySeen' && due.writes[0][1].at === T0 + 10 * MIN && due.writes[0][1].gold === 1956
       && due.writes[0][1].xp === XP_NOW && due.writes[0][1].lv === 10,
       'a hunt on screen renews it at the shortest absence the line speaks of, with the server numbers (its Level too): ' + JSON.stringify(due.writes));
+    /* QA pass 8 (one window for every hero): renewed with another hero's stamp, a running hunt's stamp is renewed whatever its age */
+    const along = env(T0 + 5 * MIN);
+    ok(AR.stampAway(along, false, null, true) === true && along.writes[0][1].at === T0 + 5 * MIN, 'a stamp renewed with another hero is written at once: ' + JSON.stringify(along.writes));
     const fresh = env(T0 + 1000, false, 's-2');
     ok(AR.stampAway(fresh) === true && fresh.writes[0][1].s === 's-2', 'a hunt not stamped yet is stamped at once, so a killed tab still has an answer');
     const flicker = env(T0 + 30 * 1000);

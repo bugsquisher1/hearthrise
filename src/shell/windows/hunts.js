@@ -361,7 +361,7 @@ function patchPage(det, ctx, sc, v) {
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
     /* Withdraw is this hero's own bag, never the party's plan: a member's is on as the leader's is (QA pass 9 F3) */
-    before, takeOff: sc.pending,
+    before, pending: sc.pending,
     partyBlock: !follower && (r.groupFit === 'party' || (party && party.isLeader) || !!aloneWords(party, free)) ? {
       why: party ? t('hunts.party_lead', { count: party.seats.length }) : heroWords(r),
       invite: t('hunts.party_invite'),

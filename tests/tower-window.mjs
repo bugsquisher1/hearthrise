@@ -911,7 +911,16 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const armed = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
         const usesBefore = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use').length;
         if (armed !== 'Press again to unlock for good' || usesBefore !== 0) fails.push('TW-9 the menu\'s first Use reads ' + JSON.stringify([armed, usesBefore]));
-        if (armed) await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
+        /* a confirm not on screen was never given (QA pass 9 F1's sweep): the menu shut and opened again asks again, and so does the strip after it */
+        await page.keyboard.press('Escape');
+        await wait(page, () => !document.querySelector('.hw-menu.is-on'), null, 3000);
+        await page.click(POCKET, { button: 'right' });
+        await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'), null, 3000);
+        await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
+        await page.waitForTimeout(250);
+        const reopened = await page.evaluate(() => { const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'); return b ? b.textContent : null; });
+        if (reopened !== 'Press again to unlock for good' || s.calls.some((c) => c.name === 'hr_outfit_bundle_use')) fails.push('TW-9 a menu opened again used the bundle unasked, or reads ' + JSON.stringify(reopened));
+        if (reopened) await page.click('.hw-menu.is-on [data-hs-act="m-use"]');
         for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_outfit_bundle_use'); i++) await page.waitForTimeout(50);
         const sent = s.calls.filter((c) => c.name === 'hr_outfit_bundle_use');
         if (sent.length !== 1 || Object.keys(sent[0].body).sort().join() !== 'p_idem,p_item,p_slot' || sent[0].body.p_item !== 'sweeps_coat_bundle')
@@ -1058,6 +1067,7 @@ const MUTANTS = [
   ['TW-9 QA: the bundle\'s strip offers Sell', 'src/shell/windows/inventory/state.js', "  if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];\n", ''],
   ['TW-9 QA: the bundle\'s tip says sell it', 'src/shell/item-lore.js', "out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));", 'void 0;'],
   ['TW-9 QA: the menu\'s first Use shuts the menu', 'src/shell/windows/inventory/actions.js', "if (btn) { text(btn, t('bag.bundle_confirm')); attr(btn, 'data-armed', 'true'); return; }", 'void btn;'],
+  ['TW-9 a menu opened again uses the bundle unasked (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', "  if (btn ? btn.getAttribute('data-armed') !== 'true' : !askStands(st.sc, 'bundle:' + id)) st.sc.bundleArm = null;\n", ''],
   ['TW-9 QA: a super-rare sale is not named', 'src/shell/windows/inventory/state.js', "supers ? t('bag.confirm_super_rares', { count: supers }) : ''", "''"],
   ['TW-6 the bar never says Keeper', 'src/shell/widgets/tower-bar.js', "t(c.keeper ? 'tower.bar_keeper' : 'tower.bar_floor', { floor: c.floor })", "t('tower.bar_floor', { floor: c.floor })"],
 ];

@@ -46,7 +46,7 @@
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
 //                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
 //   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too" stands over the hero on screen with
-//                  that hunt's summary, and goes when the summary is closed, with no new answer from the server
+//                  that hunt's summary, and goes when the summary is closed, with no new answer from the server, and with or without a stored card to mark closed
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -440,8 +440,9 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           }
           await w.ctx.close();
         }
-        /* DP-7 */
-        if (vp.width > 1000) {
+        /* DP-7, with the summary's card kept, and with it forgotten (a page left inside the summary's read time and come back to, the browser's back-forward
+           cache: summary-recorder.js forgetUnreadSummary takes the card off the list, so the close has none to mark and writes nothing) */
+        for (const card of vp.width > 1000 ? ['kept', 'forgotten'] : []) {
           const s7 = endedHere();
           Object.assign(s7.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'left' });
           /* the party came home with it: no seat hunts (alerts.js partyStillHunts, QA pass 4) */
@@ -452,11 +453,18 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           else {
             await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000);
             if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary');
+            if (card === 'forgotten') {
+              await z.page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+              await z.page.waitForTimeout(400);
+              const puts = s7.calls.filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && Array.isArray(c.body.p_patch.huntSummaries));
+              if (!puts.length || puts[puts.length - 1].body.p_patch.huntSummaries.some((x) => x.id === s7.env[0].hunt.session_id)) fails.push('DP-7 [' + tag + '] CONTROL: the page left did not forget the summary\'s card');
+              if ((await homeLine(z.page)) !== 1 || !(await z.page.evaluate((q) => !!document.querySelector(q), SUM))) fails.push('DP-7 [' + tag + '] CONTROL: the page come back to lost its summary or its line');
+            }
             const reads = s7.calls.length;
             await z.page.click('[data-hs-close="hunt-summary"]');
             await wait(z.page, (q) => !document.querySelector(q), SUM, 3000);
             await z.page.waitForTimeout(700);
-            if ((await homeLine(z.page)) !== 0) fails.push('DP-7 [' + tag + '] the came-home line outlived its summary (' + (s7.calls.length - reads) + ' calls since the close)');
+            if ((await homeLine(z.page)) !== 0) fails.push('DP-7 [' + tag + '] [card ' + card + '] the came-home line outlived its summary (' + (s7.calls.length - reads) + ' calls since the close)');
           }
           await z.ctx.close();
         }
@@ -495,9 +503,7 @@ const MUTANTS = [
   ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
   ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],
   ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
-  /* RETIRED 2026-12-02 'closing a summary judges no line (DP-7)' (shell.js's explicit rescan): QA pass 8 stores the close on the summary card
-     (summaryClosedBy setResidue), and every character write rescans the lines (alerts.js cs.subscribe), so dropping the explicit rescan is no
-     defect; the rule stays proven by 'a seen end stays in the lines (DP-7)'. */
+  ['closing a summary judges no line (DP-7)', 'src/shell/shell.js', 'if (ctx.alerts) ctx.alerts.rescan(ctx.character);', ''],
   /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */
   ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
   /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */

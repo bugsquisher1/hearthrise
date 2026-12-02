@@ -103,9 +103,10 @@ const goLineHtml = (p) => '<button type="button" class="hw-go" role="radio" aria
  * Go as: one line per setup (`v.setups`, hunt-go.js setupsOf), the chosen one (`v.chosen`) marked; Before you
  * go (`v.before`); and the party block (`v.partyBlock`: { why, invite, bring: [{ slot, name }], none } or null).
  * `v.off` turns every control here off (a press in flight, a hunt running, a member who cannot start), but Withdraw: the hero's own bag, off
- * only while a press is in flight (`v.takeOff`; in a hunt there are no lines to withdraw on).
+ * only while a press is in flight (`v.pending`; in a hunt there are no lines to withdraw on).
  */
 export function patchGo(det, ctx, v) {
+  const pending = !!v.pending;
   rows(det.querySelector('.hw-go-list'), v.setups || [], {
     key: (p) => String(p.preset),
     build: (p) => element(ctx.doc, goLineHtml(p)),
@@ -138,7 +139,7 @@ export function patchGo(det, ctx, v) {
         patch: (b, x) => {
           text(b, t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
           attr(b, 'data-qty', String(x.qty));
-          prop(b, 'disabled', !!v.takeOff);
+          prop(b, 'disabled', pending);
         },
       });
     },

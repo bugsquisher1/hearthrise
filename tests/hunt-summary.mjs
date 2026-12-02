@@ -1178,8 +1178,9 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)));", to: '&& false));' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },
-  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
-  { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));", to: '' },
+  { test: 'T3', file: TOWN, from: "done: true, title: step.doneTitle || did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
 ];

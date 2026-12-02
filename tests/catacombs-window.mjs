@@ -22,7 +22,8 @@
 //         picked wing, the picked door and a key; a wing pressed moves the doors and the pick to that wing's own
 //   CT-3  OFF WITH WHY: the section's gate under the Level holds Enter off ("Requires Level 10") and names the seat under it; no gate
 //         from the server reads "Checking…"; a hunt running holds it off; a checkpoint list out of the server's shape is no start; a
-//         catacomb_party_level refusal says the seat's numbers and re-reads the character
+//         catacomb_party_level refusal says the seat's numbers and re-reads the character; a member
+//         held by its leader's job is offered Leave party beside the reason that names it (QA pass 9 item 7)
 //   CT-4  THE CHEST: a Catacomb key pressed opens the Chest tab on it, the key family picked; its slot says "Armor chance", a key whose armor
 //         is not in the chest says "Armor coming soon" (on the slot and on Use, which stays off and sends nothing); Use sends ONE
 //         hr_chest_open for that key; an armor answer draws the piece with its slot and weight, the reveal in its metal
@@ -332,6 +333,30 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page, 'catacomb');
       v = await tabView(page);
       if (!v || v.starts.length || v.go !== 'off' || v.why !== 'No start room available') fails.push('CT-3 a forged checkpoint list reads ' + JSON.stringify(v && [v.starts, v.go, v.why]));
+      /* A MEMBER HELD BY ITS LEADER'S JOB (QA pass 9 item 7: the door said "Leave party to go alone" with no Leave party anywhere on it): the real pane patched
+         for a member beside its leader's open hero at a job. Leave party stands beside the reason, shown only then, and its press is ONE party leave. */
+      s.catacomb = catSection();
+      await replay(page); await openTower(page, 'catacomb');
+      const held = await page.evaluate(async (sec) => {
+        const C = await import('/src/shell/windows/tower-catacombs.js?v=0.1.0'), S = await import('/src/session/catacomb-sections.js?v=0.1.0');
+        const pane = document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"]'), now = new Date().toISOString();
+        const party = (me) => ({ id: '22222222-2222-4222-8222-222222222222', max: 4, open: false, leader_seat: 0, self_seat: me, members: [{ seat: 0, name: 'Brenna' }, { seat: 1, name: 'Tyler' }] });
+        const job = { id: '11111111-1111-4111-8111-111111111111', recipe: 'fish_b0', name: 'Catch Shrimp', face: 'shrimp', trade: 'fishing', band: 0, count: 143, fee: 0, level: 1, started_at: now,
+          ends_at: new Date(Date.now() + 4 * 3600000).toISOString(), attempt_ms: 250000, due: false };
+        const hero = (secs) => ({ slot: 0, record: { version: 1 }, now: () => Date.now(), serverNow: () => Date.now(), read: (k) => secs[k] });
+        const jobs = (j) => ({ trades: { fishing: { xp: 10, level: 2 } }, job: j });
+        const boss = hero({ name: 'Brenna', trade_jobs: jobs(job), party: party(0) }), member = hero({ name: 'Tyler', trade_jobs: jobs(null), party: party(1), catacomb: sec });
+        const free = hero({ name: 'Brenna', trade_jobs: jobs(null), party: party(0) });
+        const at = (peer) => { C.patchCatacombs(pane, member, S.catacombOf(member), { pending: false }, () => [], [member, peer]);
+          const b = pane.querySelector('[data-hs-act="leave-party"]'); return [pane.querySelector('.tk-off-why').textContent, !!b && !b.hidden && b.getClientRects().length > 0]; };
+        const idle = at(free), busy = at(boss), b = pane.querySelector('[data-hs-act="leave-party"]');
+        if (b) b.click();
+        return { idle, busy };
+      }, catSection());
+      if (JSON.stringify(held.busy) !== JSON.stringify(['Party leader Brenna is working: Catch Shrimp · Leave party to go alone', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));
+      if (JSON.stringify(held.idle) !== JSON.stringify(['Party leader only', false])) fails.push('CT-3 a member with nobody at a job reads ' + JSON.stringify(held.idle));
+      for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_hunt_party_leave'); i++) await page.waitForTimeout(50);
+      if (s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length !== 1) fails.push('CT-3 Leave party sent ' + s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length + ' leaves');
       /* a hunt running holds it off */
       s.catacomb = catSection();
       s.env = Object.assign(clone(BASE_ENV), {});
@@ -528,6 +553,7 @@ const MUTANTS = [
   ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],
   ['CT-2 the wing that ran last is not picked', 'src/shell/windows/tower-catacombs.js', ' || wingRow(cat, cat.lastWing) || cat.wings[0];', ' || cat.wings[cat.wings.length - 1];'],
   ['CT-3 Enter ignores the door\'s Level', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });", "  if (false) return '';"],
+  ['CT-3 a member held by its leader\'s job has no way out (QA9)', 'src/shell/windows/tower-catacombs.js', "prop(pane.querySelector('[data-hs-act=\"leave-party\"]'), 'hidden', !leaderJobHolds(cs, peers, block));", ''],
   ['CT-3 a gate not read yet opens Enter', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate) return t('tower.off_checking');", "  if (!cat.gate) return '';"],
   ['CT-3 a seat\'s Level refusal says no numbers', 'src/shell/tower-words.js', "    if (r.error === 'catacomb_party_level' && r.who && num(r.need) && num(r.have))", "    if (false)"],
   ['CT-4 an armor key reads as a weapon chance', 'src/shell/windows/tower-chest.js', ": k.gear === 'armor' ? t('catacomb.armor_chance', { pct }) :", ': false ? \'\' :'],

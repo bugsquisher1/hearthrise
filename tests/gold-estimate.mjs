@@ -157,8 +157,8 @@ const MUTANTS = [
   ['the section Level is never read', 'GE-HUNTS', 'src/session/gold-estimate-sections.js', '  const lv = isObj(raw) ? raw.level : null;', '  const lv = 99;'],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],
   ['the residue drops the gold an hour', 'GE-REPORT', 'src/session/hunt-summaries.js', 'goldH: num(v.goldH)', 'goldH: null'],
-  ['the return card drops the earned line', 'GE-REPORT', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session))', "''"],
-  ['the report drops the earned line', 'GE-REPORT', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates) : '';", "const earned = '';"],
+  ['the return card drops the earned line', 'GE-REPORT', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', "''"],
+  ['the report drops the earned line', 'GE-REPORT', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates, r.depth) : '';", "const earned = '';"],
 ];
 
 async function runAll(X, only) {

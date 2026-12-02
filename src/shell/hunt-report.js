@@ -16,7 +16,7 @@
 // THE EARNED LINE (lane/gold-per-hour, Tyler 2026-11-22) follows the cause line on a Danger scale ground, beside the Hunts window's "About N
 // gold an hour, before supplies": "Earned 4,800 gold an hour. Supplies used 900 gold an hour.", the server's per-hour counters (the analyzer's
 // per_hour.gold, coins and loot, and per_hour.waste, store supplies) as the card stored them; the return card shows the same line.
-//   earnedLine(rates)          { goldH, wasteH } in words, '' when the server rated no hour
+//   earnedLine(rates, d)       { goldH, wasteH } in words, '' when the server rated no hour; the supplies only when no ledger line says them
 // THE LEDGER LINES (19-power-ledger L7) close the risk block on a Danger scale ground, after the earned line, and the return card shows them
 // too: "Healing: Mend 41% · Greater Mend 38% · Shelter 21%", "Damage taken: Bran 64% · Ivo 20%", "Supplies/hr at Depth 12: 4,180", the
 // server's report counters (the depth facts' `heal`, `took`, `sup`, src/hunt-view/hunt-report.js ledgerFacts).
@@ -65,7 +65,7 @@ export function riskLines(r, xpH, rates) {
   }
   const cause = causeLine(r.depth);
   if (cause) out.push({ text: cause });
-  const earned = cause ? earnedLine(rates) : '';
+  const earned = cause ? earnedLine(rates, r.depth) : '';
   if (earned) out.push({ text: earned });
   if (cause) for (const l of ledgerLines(r.depth)) out.push({ text: l });
   return out;
@@ -105,11 +105,14 @@ export function causeLine(d) {
   return parts.join(' · ');
 }
 
-/** THE EARNED LINE: the server's gold an hour (coins and loot) and its store supplies an hour, in words; '' when it rated no hour. */
-export function earnedLine(rates) {
+/** THE EARNED LINE: the server's gold an hour (coins and loot) and its store supplies an hour, in words; '' when it rated no hour. `d`: the
+    depth facts the card's ledger reads. When the ledger says the supplies an hour by depth (its `sup`, the depth held now always among them),
+    the supplies are said there and only there: one line, one number (QA pass 9: "Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"). */
+export function earnedLine(rates, d) {
   if (!rates || !Number.isFinite(rates.goldH) || rates.goldH < 0) return '';
   const g = { gold: whole(rates.goldH) };
-  return Number.isFinite(rates.wasteH) && rates.wasteH >= 0 ? t('report.earned', Object.assign(g, { supplies: whole(rates.wasteH) })) : t('report.earned_only', g);
+  const saidByDepth = !!d && Array.isArray(d.sup) && d.sup.length > 0;
+  return !saidByDepth && Number.isFinite(rates.wasteH) && rates.wasteH >= 0 ? t('report.earned', Object.assign(g, { supplies: whole(rates.wasteH) })) : t('report.earned_only', g);
 }
 
 /** The rules block's lines: slots that fired (bar order), then those that never fired, at most HUNT_REPORT.rulesShown, the change line last. */

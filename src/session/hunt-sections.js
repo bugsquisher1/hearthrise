@@ -273,6 +273,14 @@ export function partyOf(cs) {
   return { leader: int(p.leader), self: int(p.self), leaderSeat: int(p.leader_seat), selfSeat: int(p.self_seat), open: p.open !== false, members };
 }
 
+/** THIS character's own member of `party` (a partyOf read), by its SEAT, or null. Never by unit: a seat in town has no unit,
+    so `self` and every town seat's `unit` are null together and a unit match is the party's first seat in town (QA9 #1: the
+    hero you play drawn in another hero's outfit). */
+export function selfMemberOf(party) {
+  if (!party || party.selfSeat === null) return null;
+  return party.members.find((m) => m.seat === party.selfSeat) || null;
+}
+
 /** `premium`: is THIS character premium right now, as the server says. Fails safe to false. */
 export function isPremium(cs) {
   const p = section(cs, 'premium');

@@ -37,7 +37,7 @@ import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
-import { heldStep } from '../launcher-coach.js';
+import { heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
@@ -293,7 +293,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const card = huntOpen ? null : nextStepOf(ctx);
     const next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card);
-    text(next, card ? 'Next: ' + card.title : '');
+    text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(cs, sc, cur.id) : { steps: [], primary: 'again' };
     patchTown(root, ctx, sc, town);

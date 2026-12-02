@@ -72,6 +72,21 @@ function heldWords(inBag, storage) {
   return t('house.held_both', { bag: whole(inBag), storage: whole(s) });
 }
 
+/** WHERE A MATERIAL COMES FROM, in the confirmation (QA pass 7: "40 Normal Log from Torva's bag" when every log was in Storage): the
+    server takes the building hero's bag first, then the account's Storage (hr_materials_take), so the bag gives min(held, qty) and Storage
+    the rest. '40 Normal Log from Storage', '40 Normal Log from Torva's bag', or '40 Normal Log (12 from Torva's bag, 28 from Storage)'. A
+    count the server did not send is not guessed: no bag or no Storage section says the material alone. `who` the hero's name, or null. */
+export function matSource(it, bag, bank, who) {
+  const mat = t('house.mat_qty', { qty: whole(it.qty), item: itemNameFor(it.id, it.qty) });
+  if (!bag || !bank) return mat;
+  const held = (bag.find((r) => r.id === it.id) || { qty: 0 }).qty;
+  const fromBag = Math.max(0, Math.min(held, it.qty)), fromStorage = it.qty - fromBag;
+  const bagWords = who ? t('house.from_bag_named', { name: who }) : t('house.from_bag');
+  if (!fromStorage) return t('house.mat_from', { mat, from: bagWords });
+  if (!fromBag) return t('house.mat_from', { mat, from: t('house.from_storage') });
+  return t('house.mat_split', { mat, bag: whole(fromBag), from: bagWords, storage: whole(fromStorage) });
+}
+
 /* A step's cost against the building hero's bag and the account's Storage, which the server takes in that order
    ('Oak Log 40 (12 in your bag + 30 in Storage)'): [{ key, label, where, places, short }] (`where`: a short material's source, `places` the same piece by piece for its links) and whether all of it is there. A count
    the server did not send is not invented: no bag means every line is short; no Storage means the bag alone. */
@@ -224,10 +239,9 @@ renderHouse.patch = function patchHouse(body, ctx) {
   if (step) {
     text(cf.querySelector('.hw-confirm-q'), t(sc.ask.kind === 'chest' ? 'house.confirm_build' : 'house.confirm_buy', { name: step.label }));
     /* The gold is the ACCOUNT's (one purse, 2026-12-15-account-gold.sql); each material leaves this hero's bag first,
-       then the account's Storage (2027-01-10-house-from-storage.sql). */
-    const mats = step.items.map((it) => t('house.mat_qty', { qty: whole(it.qty), item: itemNameFor(it.id, it.qty) })).join(', ');
-    text(cf.querySelector('.hw-confirm-note'), !mats ? t('house.confirm_cost', { price: gold(step.gold) })
-      : who ? t('house.confirm_cost_mats_named', { price: gold(step.gold), mats, name: who }) : t('house.confirm_cost_mats', { price: gold(step.gold), mats }));
+       then the account's Storage (2027-01-10-house-from-storage.sql), so each names where it comes from (matSource). */
+    const mats = step.items.map((it) => matSource(it, bag, bank, who)).join(', ');
+    text(cf.querySelector('.hw-confirm-note'), !mats ? t('house.confirm_cost', { price: gold(step.gold) }) : t('house.confirm_cost_mats', { price: gold(step.gold), mats }));
     text(yes, t('house.pay', { price: gold(step.gold) }));
   }
   prop(yes, 'disabled', sc.pending);

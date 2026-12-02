@@ -53,9 +53,13 @@ async function run(base) {
   ok('W1', typeof far === 'string' && far.startsWith('12 Levels under\n') && /^Much higher risk, better loot$/m.test(far) && far.endsWith(lost), 'twelve Levels under reads ' + JSON.stringify(far));
   ok('W1', ![one, near, far].some((w) => /hit (you )?(far )?harder|\d+% harder/.test(w)), 'the warning claims a penalty: ' + near);
   ok('W1', at === null && HL.rangeWords(row, 70) === null && HL.rangeWords(row, null) === null, 'at / over the floor or with no level must say nothing');
-  /* W5 (designer 2026-12-01, retires B-08) a safe stance far under the floor still kills and profits since NK-1, so no line may say otherwise */
+  /* W5 (the designer, lane/qa9-far 2026-12-02; tests/far-ground.mjs plays the claim): under the entry a hero's blows land weaker on every stance,
+     so Careful and Steady name the kills, never a risk nobody runs there; Bold and no read keep the risk. No separate stance warning */
+  { const on = (level, risk) => HL.rangeWords(row, level, 0, risk).split('\n')[1];
+    for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === 'Few kills, low pay', 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
+    ok('W5', on(34, 'bold') === 'Higher risk, better loot' && on(28, 'bold') === 'Much higher risk, better loot', 'under the floor on Bold: ' + JSON.stringify([on(34, 'bold'), on(28, 'bold')])); }
   { const words = read('src/data/text/hunts.js') + read('src/shell/hunt-list.js') + read('src/shell/windows/hunts.js') + read('src/shell/windows/company-pane.js');
-    ok('W5', !/few or no kills|stance_far|stanceFarWords|hw-stance-warn/i.test(words) && !('stanceFarWords' in HL), 'a far-stance "few or no kills" line is back; NK-1 measured ~69 kills/h far under the floor'); }
+    ok('W5', !/few or no kills|stance_far|stanceFarWords|hw-stance-warn/i.test(words) && !('stanceFarWords' in HL), 'a far-stance line beside the floor warning is back'); }
   /* F4 (play gate 0e9ad42): Careful and Steady fall back before a death, so the floor warning names no death cost on them; Bold and no read do */
   ok('W6', !/Death/.test(HL.rangeWords(row, 28, 0, 'careful')) && !/Death/.test(HL.rangeWords(row, 28, 0, 'steady')) && /Death/.test(HL.rangeWords(row, 28, 0, 'bold')) && /Death/.test(HL.rangeWords(row, 28)),
     'the death line on a safe stance: ' + JSON.stringify(HL.rangeWords(row, 28, 0, 'careful')));
@@ -284,7 +288,7 @@ async function run(base) {
     AA.armAsk(sc, 'k', 'words'); sc.msg = 'newer'; AA.dropAsk(sc);
     ok('W2', sc.msg === 'newer' && sc.asked === null, 'dropping an ask took a newer line with it');
   }
-  ok('W2', /res && res\.belowRange \? '\. ' \+ ABOVE_LEVEL_WORDS/.test(win), 'a below_range enter does not repeat the warning');
+  ok('W2', /res && res\.belowRange && row \? '\. ' \+ aboveWords\(row, levelOf\(cs\), riskOn\(cs, hunt\)\)/.test(win), 'a below_range enter does not repeat the warning');
   const cs = read('src/session/character-session.js');
   ok('W3', cs.includes('ans.body.ok === true && ans.body.below_range === true) { await this.load(); return { ok: true, belowRange: true }; }'), 'CharacterSession drops the server\'s below_range');
 
@@ -333,6 +337,8 @@ const MUTANTS = [
   /* "the Warrens forgets its solo break-even" retired with the words it guarded (Tyler 2026-11-08: no ground is solo or party; the card no longer
      says "alone it pays from Level 45"). soloFrom is the advice's again since 2026-11-19 (the soloFrom mutant above): no card word, a lone hero sent there from it. */
   ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "(gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS)", 'ABOVE_LEVEL_WORDS'],
+  ['a safe stance reads the risk of Bold (QA9 far)', 'src/shell/hunt-list.js', 'if (safeRisk(risk)) return t(gap', 'if (false) return t(gap'],
+  ['a safe stance far under reads as near', 'src/shell/hunt-list.js', "t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe')", "t('hunts.above_level_safe')"],
   ['the words forget what dying costs', 'src/shell/hunt-list.js', ",\n    safe ? '' : die]", "]"],
   ['the fight reads a hero Level again (S2)', 'src/core/hunt/damage.js', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow));', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow) + (t.heroLv ? 0 : 0));'],
   ['a gap row comes back in the data (S2)', 'src/data/hunt-tuning.js', '  partyShareRangePm: 667,', '  partyShareRangePm: 667,\n  underFloorAtkPm: 50,'],

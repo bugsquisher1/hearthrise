@@ -472,12 +472,12 @@ export const WORLD = [
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four 10 skill under its line, paired against the tree and against skill-weight-off)' }),
   L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
     at: [at(DZ, 'underEntrySteps: 10 });')],
-    def: 'one-sided: each Level a hero stands under its ground\'s entryLevel adds underEntrySteps power steps against it, on its blows and on the blows it takes (src/core/hunt/amount.js blowAmount); 0 at or over the entry',
-    range: 'STATED 10 (the designer, lane/far-above-danger, 2026-12-01): a ground over a hero\'s Level is a real risk on Bold and no place to sit on Steady; 0 turns it off',
+    def: 'one-sided: each Level a hero stands under its ground\'s entryLevel adds underEntrySteps power steps against it, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount); 0 at or over the entry',
+    range: 'STATED 10 (the designer, lane/far-above-danger, 2026-12-01; every stance lane/qa9-far, 2026-12-02): a ground over a hero\'s Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off',
     touches: 'only a hero under its ground\'s entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by held-four on under-entry cells (lane/far-above-danger)'),
-    ev: 'MEASURED (lane/far-above-danger, held-four, 2 to 3 seeds: a Level 8 bow held the top of Mosslight Glade on Bold with 0 deaths, a Level 8 hammer held step 64 of Krell\'s Hold before the rule)' }),
+    ev: 'MEASURED (lane/far-above-danger, held-four, 2 to 3 seeds: a Level 8 bow held the top of Mosslight Glade on Bold with 0 deaths, a Level 8 hammer held step 64 of Krell\'s Hold before the rule; lane/qa9-far, 12-targets section 11: the own-ground and at-Level ratios)' }),
   L('danger.loot-step', 'monster-rewards', 'global', 'Loot follows depth', {
     at: [at(DZ, 'payStepLoot: 0.004, coinBelow')],
     def: 'on the scale a kill\'s own table rolls each row at its chance x dropPm / 1000 (a certainty untouched, never past one roll a kill): the pull\'s share over the reference pull\'s x (1 + LOOT_STEP)^gap, LOOT_STEP = (1 + payStepLoot)(1 + powerStep) - 1, PAY.floor under the reference, held at PAY.gapMax; so at the reference the table is as written and an hour a step deeper drops payStepLoot more (04 section 7 payStepLoot)',

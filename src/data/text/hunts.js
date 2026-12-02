@@ -43,9 +43,11 @@ export const HUNTS_TEXT = Object.freeze({
   /* Three lines (Tyler 2026-11-14): "{n} Levels under" / "Higher risk, better loot" / "Death: −6% Level XP" */
   above_level: 'Higher risk, better loot',
   far_above_level: 'Much higher risk, better loot',
+  /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
+  above_level_safe: 'Fewer kills, better loot',
+  far_above_safe: 'Few kills, low pay',
   range_under: { one: '{count} Level under', other: '{count} Levels under' },
   range_die: 'Death: −{loss}% Level XP',
-  /* A safe stance far under the floor (audit 2026-11-29b B-08: Careful 84 Levels up made no kills and spent gold until it ran out) */
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
   /* the same in the hero's own XP (QA pass 2), the unit the death notice uses; "about": the XP earned before a death raises it (QA pass 4) */

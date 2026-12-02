@@ -139,6 +139,13 @@ const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
+/** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady
+    (lane/qa9-far, 12-targets 11: under the entry every blow lands weaker, so far under it a safe hunt kills little and pays little). Pure. */
+export function aboveWords(r, level, risk) {
+  const gap = Number.isInteger(level) ? r.band[0] - level : 0;
+  if (safeRisk(risk)) return t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe');
+  return (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS);
+}
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).
     risk: the server's stance; Careful and Steady fall back before a death (CLAUDE.md §6), so on them the death line is left out. */
@@ -157,7 +164,7 @@ export function rangeWords(r, level, cutPermille, risk, levelXp) {
   /* a hero at the foot of Level 1 has no Level XP to lose (QA pass 9 F8: "Death: about −0 Level XP") */
   const die = xp === 0 ? t('hunts.range_die_none') : xp !== null ? (cut ? t('hunts.range_die_xp_blessed', { xp: whole(xp) }) : t('hunts.range_die_xp', { xp: whole(xp) }))
     : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss });
-  return [t('hunts.range_under', { count: gap }), (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS),
+  return [t('hunts.range_under', { count: gap }), aboveWords(r, level, risk),
     safe ? '' : die].filter(Boolean).join(LINES);
 }
 

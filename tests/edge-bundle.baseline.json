@@ -833,6 +833,11 @@
         "bytes": 3795118,
         "on": "2026-12-02",
         "why": "lane/qa7-work (QA pass 7 item 5): a meal-line job set lands an hour of goods; src/core/trades.js setGoods (reads data/consumables.js) and catalogue.js jobCapped share a set's vendor cap across its goods, +1.6 KB"
+      },
+      {
+        "bytes": 3795247,
+        "on": "2026-12-02",
+        "why": "set merge: qa7-work jobCapped vendor cap on top of qa7-ui/notices; +129 B combined"
       }
     ]
   }

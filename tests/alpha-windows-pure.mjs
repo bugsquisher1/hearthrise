@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
+// mutant-anchors: src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -241,6 +241,13 @@ async function planRules(base) {
         || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length) {
       fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
     }
+  }
+  /* AW-27t THE BAG TIP COMPARES MAX HEALTH (QA pass 8: only the doll passed level and the worn set, so a bag pocket's compare had no Max health or Max mana row) */
+  {
+    const { bagTipOpts } = await imp('src/shell/windows/inventory/actions.js');
+    const eq = { weapon: 'practice_sword' };
+    const o = bagTipOpts({ eq, cs: { read: (k) => (k === 'level' ? { level: 7 } : null) }, qty: new Map(), shop: null, rules: null }, 'practice_sword');
+    if (o.equipment !== eq || !('level' in o)) fails.push('AW-27t the bag tip passes no level or worn set ' + JSON.stringify(o));
   }
   /* before a hero walks away: how long this stamina lasts, game closed or not (panel 2026-11-01: 5 h 46 idle with no word before leaving) */
   const lasts = say(sess({ stamina: { ms: 3 * 3600000 + 17 * 60000, max_ms: 43200000 } }));
@@ -1219,6 +1226,8 @@ async function panelLeftovers(base) {
 const MUTANTS = [
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
   ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  /* QA pass 8: a bag pocket's compare gets no worn set */
+  ['plans: a bag tip drops the worn set', 'src/shell/windows/inventory/actions.js', '    equipment: st.eq,\n', ''],
   /* QA pass 8: a food the bag carries hides the bigger Storage stack */
   ['plans: a carried food hides the Storage stack', 'src/shell/hunt-go.js', "if (p.own && p.kind !== 'rune') p.own.stored", "if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored"],
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],

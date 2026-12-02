@@ -93,8 +93,13 @@ export function commitSeen(cs, ids) {
 
 function tipFor(ctx, st, li) {
   const id = li.getAttribute('data-item');
+  showTip(ctx.doc, li, id, bagTipOpts(st, id));
+}
+
+/** A bag pocket's tip options. The compare needs the hero's level and worn set for its Max health and Max mana rows (QA pass 8). */
+export function bagTipOpts(st, id) {
   const slot = kindOf(id) === 'gear' ? equipSlotFor(id, st.eq) : null;
-  showTip(ctx.doc, li, id, {
+  return {
     qty: st.qty.get(id) || 0,
     bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined,
     worn: slot ? (st.eq[slot] || null) : undefined,
@@ -103,8 +108,9 @@ function tipFor(ctx, st, li) {
     offers: st.shop ? st.shop.offers : null,
     skills: skillsOf(st.cs),
     level: heroLevel(st.cs),
+    equipment: st.eq,
     ground: heroGroundOf(st.cs),
-  });
+  };
 }
 
 /* ── The intents ── */

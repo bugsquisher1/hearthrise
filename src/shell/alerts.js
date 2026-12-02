@@ -58,8 +58,10 @@ import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
-import { cameHomeWords, noticeWords, staminaLowWords } from '../data/party-words.js';
+import { noticeWords, staminaLowWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
+import { seatBack, partyStillHunts, cameHomeLine } from './party-end-lines.js';
+export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
 import { lowItems } from './low-supply.js';
@@ -214,27 +216,6 @@ function candidatesOf(cs, viewed) {
     }
   }
   return out;
-}
-
-/** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
-    that seat hunting again (QA pass 5: the line outlived a rejoin and a death). Pure. */
-export function seatBack(cs, id, open) {
-  if (typeof id !== 'string' || !id.startsWith('partyend:')) return false;
-  if (!open) return true;
-  const p = partyMembershipOf(cs), seat = Number(id.split(':')[2]);
-  return !p || p.seats.some((s) => s.seat === seat && s.hunting);
-}
-
-/** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
-export function partyStillHunts(cs) {
-  const p = partyMembershipOf(cs);
-  return !!p && p.anyHunting;
-}
-
-/** A ticked hero's way home (LEAVE TOGETHER): who ended first and why, by the server's `end_by` and `end_by_why` ("A party
-    member" when it cannot say), and this hero's name. Pure; exported for tests/party-ui.mjs. */
-export function cameHomeLine(h, hero) {
-  return h ? cameHomeWords(h.endReason, h.endBy, h.endWhy, hero) : '';
 }
 
 /** This character's own unit in hunt `h`: the snapshot's, else the one an earlier read of the SAME session named

@@ -17,10 +17,11 @@ export const LOG_TEXT = Object.freeze({
   shot_dodge: '{target} dodges {who}’s shot.',
   /* A skill level that unlocks a move (abilities.js unlock): the player adds it to the action bar. */
   unlocked: 'Unlocked: {moves}',
-  /* A HEAL THAT NAMES ITS SOURCE ({source}: src/render/source-names.js): a heal over time's tick, a Roads reaction, a leech, a share on a
-     second ally. A heal that names none reads as it always has. */
+  /* EVERY HEAL NAMES ITS SOURCE ({source}: src/render/source-names.js, or a food's item name): a cast, a heal over time's tick, a Roads
+     reaction, a leech, a share on a second ally, a food. A party heal names each hero it lands on, its caster too. A heal of 0 is no line. */
   heal_with: '{who} heals {target} for {n} with {source}.',
   heal_self_with: '{who} heals for {n} with {source}.',
+  heal_party: '{who}’s {source} heals {target} for {n}.',
   /* A BODYGUARD'S SHARE (src/core/hunt/damage.js landOn): the guard takes part of a monster's blow at a back-row ally. */
   guard: '{target} guards an ally and takes {n}.',
   /* A STATUS landing or ending ({status}: its row's name, src/data/statuses.js). A harmful one affects, a helpful one is gained (a heal

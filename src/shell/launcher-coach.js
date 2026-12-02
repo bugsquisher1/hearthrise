@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { pointerCardOf } from '../session/tutorial-sections.js';
-import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow } from '../data/hunt-tutorial.js';
+import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -241,6 +241,10 @@ function noteCard(cs, from, to) {
 
 /** The card the coach shows now: the server's (pointerCardOf, with the shell's facts: ctx.account), or one still
  *  being read (above). */
+/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
+    found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
+export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');
+
 /** The held card when it is a STEP to take (the summary's Next press), null for a tip: a knowledge card only teaches, and
     "Next: Every weapon is a style" named nothing to do (first-30 play 2026-11-12). */
 export function heldStep(ctx) {

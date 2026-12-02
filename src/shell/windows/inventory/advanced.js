@@ -17,7 +17,7 @@ import { ITEMS } from '../../../data/items.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { BUFFS_DEF } from '../../../core/buffs.js';
 import { buffsOf, imbuesOf, roleOf } from '../../../session/item-sections.js';
-import { partyOf } from '../../../session/hunt-sections.js';
+import { partyOf, selfMemberOf } from '../../../session/hunt-sections.js';
 import { rows, text, cls, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
@@ -48,8 +48,7 @@ function roleWords(cs, eq) {
   const r = roleOf(cs);
   let id = r ? r.id : null;
   if (!id) {
-    const p = partyOf(cs);
-    const me = p && p.members.find((m) => m.unit === p.self);
+    const me = selfMemberOf(partyOf(cs));
     id = me ? me.role : null;
   }
   const w = eq.weapon ? itemName(eq.weapon) : null;

@@ -34,6 +34,7 @@ import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
 import { partyJobBlock } from '../job-words.js';
+import { leaveOrDisband } from '../widgets/party-panel.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords } from '../tower-words.js';
@@ -134,6 +135,7 @@ export function renderTower(ctx) {
     + afterHtml() + '<label class="tt-start-row"><span class="tt-k">' + esc(t('tower.start_head')) + '</span>'
     + '<select class="hh-select tt-start-pick" data-hs-act="floor"></select></label>'
     + '<p class="hw-why tt-off-why"></p><ul class="hw-before tt-gate"></ul>'
+    + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
     + '<button type="button" class="hh-tool is-primary tt-go" data-hs-act="tower-enter">' + esc(t('controls.enter')) + '</button></div>'
     + '</div></div></section>'
     + '<section class="hw-pane tt-pane tk-pane" data-pane="catacomb">' + catacombHtml() + '</section>'
@@ -231,6 +233,9 @@ function patchClimb(root, cs, tw, sc, peers) {
   attr(go, 'data-off-why', block || null);
   attr(go, 'data-landing', landing === null ? null : String(landing));
   text(root.querySelector('.tt-off-why'), block);
+  /* a member held by the party leader's job is offered the way out beside the reason (QA pass 8) */
+  const member = partyMembershipOf(cs);
+  prop(root.querySelector('.tt-climb-foot [data-hs-act="leave-party"]'), 'hidden', !(member && !member.isLeader && block && block === partyJobBlock(cs, peers)));
   /* while the door's Level holds Enter off, each seat under it by name and the server's Level ("Bran: Level 8") */
   const gate = towerGateOf(cs);
   const seats = gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short : [];
@@ -313,6 +318,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
     if (offered(cs, id)) { sc.tab = id; sc.msg = ''; sc.story = false; sc.scrolled = false; sc.catScrolled = false; body.scrollTop = 0; repaint(); }
     return true;
   }
+  if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
   if (action === 'story') { sc.story = !sc.story; repaint(); return true; }
   if (actChest(ctx, cs, tw, sc, action, el, repaint)) return true;
   if (sc.pending || !ctx.account) return false;

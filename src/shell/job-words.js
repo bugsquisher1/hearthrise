@@ -66,7 +66,7 @@ export function partyJobBlock(cs, peers) {
   for (const p of peers || []) {
     const job = p !== cs ? openJobOf(p) : null;
     const m = job ? partyMembershipOf(p) : null;
-    if (m && m.id === mine.id) return t('work.block_member', { who: nameOf(p) || t('away.your_hero'), name: job.name });
+    if (m && m.id === mine.id) return t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member', { who: nameOf(p) || t('away.your_hero'), name: job.name });
   }
   return '';
 }

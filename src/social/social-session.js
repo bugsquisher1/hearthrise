@@ -93,10 +93,11 @@ export class SocialSession {
        character_presence stamp is fresh (hr_frame_wanted), and the poll above names only who is open already: after a reload, a recruit or a Play
        the others had no stamp for up to friendsPollMs, so a hunt that ended in that gap told them nothing and, home and idle, nothing ever would
        (their tabs read 'Hunting' until a switch). One poll for however many open together. */
-    if (typeof this._account.subscribe === 'function') this._offs.push(this._account.subscribe((why) => { if (why === 'opened') { this._stampOpened(); this.whispers.recheck(); } }));
+    if (typeof this._account.subscribe === 'function') this._offs.push(this._account.subscribe((why) => { if (why === 'opened') this._stampOpened(); }));
   }
 
   _stampOpened() {
+    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero's open before it
     if (this._stampDue) return;
     this._stampDue = true;
     this._later(() => { this._stampDue = false; if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS);

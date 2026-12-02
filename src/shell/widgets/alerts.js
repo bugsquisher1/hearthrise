@@ -33,7 +33,7 @@ import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
-import { t as words } from '../../render/player-text.js';
+import { t } from '../../render/player-text.js';
 
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
@@ -75,7 +75,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       text(li.querySelector('.hw-alert-text'), a.msg ? a.text + ' ' + a.msg : a.text);
       const go = li.querySelector('.hw-alert-do');
-      text(go, a.pending ? 'Sending…' : seated(ctx, a) ? words('away.card_summary') : a.button);
+      text(go, a.pending ? 'Sending…' : seated(ctx, a) ? t('away.card_summary') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
@@ -106,9 +106,9 @@ async function settle(ctx, el, a, send) {
   renderAlerts.patch(el, ctx);
 }
 
-renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
+renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (ev.type !== 'click' || !ctx.alerts) return;
-  const key = t.getAttribute('data-alert');
+  const key = btn.getAttribute('data-alert');
   const a = ctx.alerts.list().find((x) => x.key === key);
   if (!a) return;
   if (action === 'alert-x') { ctx.alerts.dismiss(key); return; }

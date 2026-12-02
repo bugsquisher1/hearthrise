@@ -17,9 +17,9 @@ import { heroSprite } from '../session/hero-look.js';
  * YOUR OWN OTHER HEROES IN THE PARTY (seat -> sprite id): each wears what its own session holds from
  * the server (its `outfit` section: hero-look.js heroSprite, the look its own view draws it in), not the
  * role's default (Andy 10-21: "the other character in party/hunt shows the standard knight").
- * @param {object} cs  the viewed CharacterSession
- * @param {() => object[]} [peers]  the account's open CharacterSessions
- * @param {Map} people  partyPeopleOf(cs): seat -> { id, slot }
+ * @param {any} cs  the viewed CharacterSession
+ * @param {(() => any[]) | undefined} peers  the account's open CharacterSessions
+ * @param {Map<any, any>} people  partyPeopleOf(cs): seat -> { id, slot }
  */
 function ownLooks(cs, peers, people) {
   const out = new Map();

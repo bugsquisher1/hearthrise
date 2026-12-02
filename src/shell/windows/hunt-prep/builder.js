@@ -74,7 +74,7 @@ export function builderHtml() {
     + '<output class="hh-step-val hpb-dist"></output><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="1" aria-label="' + t('prep.farther') + '">+</button></span></div><p class="hpb-move-line"></p></div>'
     + '<div>' + head('prep.gold') + '<label class="hpb-gold">'
     + '<input type="number" class="hh-num hpb-floor" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="d-gold" aria-label="' + t('prep.keep_at_least') + '">'
-    + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p>' + t('prep.gold_line') + ' · ' + t('prep.gold_max', { gold: gold(GOLD_FLOOR.max) }) + '</p></div>'
+    + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p class="hpb-gold-line">' + t('prep.gold_line') + '</p></div>'
     + '</div>'
     + '<div class="hpb-barhead">' + head('prep.bar') + '<small class="hpb-barcount"></small>'
     + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
@@ -176,6 +176,7 @@ function patchOptions(root, sc, off) {
   const floor = root.querySelector('.hpb-floor');
   prop(floor, 'disabled', off || !d || d.goldFloor === null);
   if (d && d.goldFloor !== null && floor.ownerDocument.activeElement !== floor) prop(floor, 'value', String(d.goldFloor));
+  text(root.querySelector('.hpb-gold-line'), sc.goldCapped ? t('prep.gold_max', { gold: gold(GOLD_FLOOR.max) }) : t('prep.gold_line'));
 }
 
 /** Patch the column: the view, the draft, every control, the grid and the footer's Save buttons. */
@@ -281,6 +282,8 @@ export function actBuilder(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'd-gold' && change) {
     const n = goldFloorFrom(el.value);
     if (n !== null) d.goldFloor = n;
+    /* a number past the server's range is held at its end, and the line under the field says the cap until the next change */
+    sc.goldCapped = n !== null && n !== Math.round(Number(el.value));
     el.value = String(d.goldFloor);
     el.blur();
     touched();

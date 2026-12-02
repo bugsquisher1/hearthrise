@@ -114,6 +114,8 @@ export const PREP_TEXT = Object.freeze({
   /* THE ANSWERS. */
   saving: 'Saving…',
   saved: 'Saved {name}',
+  /* saved while the hero hunts: the hunt takes it after the server's hold (src/shell/windows/hunt-prep/builder.js savedWords) */
+  saved_live: 'Saved {name} · Applies in about 30 s',
   saved_on: 'Saved and equipped {name}',
   putting_on: 'Equipping setup…',
   swapping: 'Swapping bar…',

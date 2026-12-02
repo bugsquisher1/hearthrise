@@ -240,7 +240,17 @@ export function saveDraft(ctx, sc, repaint, andUse) {
     if (!andUse) return r;
     await settleTownActivity(cs);
     return cs.applyPreset(preset);
-  }, t('prep.saving'), () => { dropDraft(sc); return andUse ? t('prep.saved_on', { name }) : t('prep.saved', { name }); }, cs);
+  }, t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
+}
+
+const hunting = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
+
+/** The Save answer. Mid-hunt it says when the hunt takes the change (designer 2026-12-02, QA pass 6): the server plays a setup saved
+    mid-hunt from the first window past its hold (about 34 s, against the death dodge), so "Saved" alone said one thing while the hunt
+    played another. Pure. */
+export function savedWords(name, andUse, isHunting) {
+  if (andUse) return t('prep.saved_on', { name });
+  return isHunting ? t('prep.saved_live', { name }) : t('prep.saved', { name });
 }
 
 /** THE BAR IN USE WITH NO SETUP ROW: { name } when Save should also keep setup `preset` as one, else null. Only the setup in use (the server's

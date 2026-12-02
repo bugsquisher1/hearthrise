@@ -478,7 +478,7 @@ async function wordsArm() {
   const txt = lines.map((l) => l.text);
   if (lines.length !== 4 || p.heroes.length !== 5) bad.push('CO-WORDS a busy or out-of-range hero got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short: 5 Cooked Shrimp \(store refills in the hunt\) · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short: 5 Cooked Shrimp · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn: stays in town (no stamina left)' || txt[2] !== 'Tess: waiting for Marlow (party leader)' || txt[3] !== 'Dorn: unchanged') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
@@ -488,10 +488,16 @@ async function wordsArm() {
   if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
   /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "Short: 49 Cooked Shrimp (store refills in the hunt)" over a purse of 20,000 with
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
-  const kept = S.carryLinesOf(p, null, (slot) => (slot === 0 ? 100000 : null)).map((l) => l.text);
-  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short: 5 Cooked Shrimp · Gold reserve reached \(100,000 gp\) · No store refills · Bless again: 450 gp/.test(kept[0] || '')
-      || /store refills in the hunt/.test(kept[0] || '')) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept[0]));
-  if (S.carryLinesOf(p, null, () => null)[0].text !== txt[0]) bad.push('CO-WORDS a hero the reserve does not stop lost its refill line: ' + JSON.stringify(S.carryLinesOf(p, null, () => null)[0].text));
+  /* ONLY A LINE THE STORE SELLS IS REFILLED (designer 2026-12-02, QA pass 6: the store sells Salted Shrimp, never Cooked Shrimp): the
+     crafted line above promises nothing; a store line does, unless the reserve stops the store */
+  if (/store refills/.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
+  const mixed = I.planOf({ go: 1, gold: 0, heroes: [
+    { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
+  const store = S.carryLinesOf(mixed, null, () => null)[0].text;
+  if (!/ · Short: 5 Cooked Shrimp · Short: 3 Salted Shrimp \(store refills in the hunt\)$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
+  if (!/ · Short: 5 Cooked Shrimp · Short: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
+      || /store refills in the hunt/.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
@@ -1192,7 +1198,10 @@ const MUTANTS = [
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
-    "    const kept = h.short.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+    "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
+  /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
+  { name: 'a crafted short line promises a store refill', arm: 'words', want: /^CO-WORDS a crafted short line promises/, src: ['src/shell/carry-on.js',
+    "const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);", 'const crafted = [], sold = h.short;'] },
   /* THE COMPANY (1051-company-start.sql) */
   { name: 'the card presses for the hero on screen only', arm: 'four', want: /^CO-FOUR/, src: ['src/shell/carry-on.js',
     /* the press's scope is the plan's (null, the whole account, unless a hero works a job: src/shell/carry-on.js scopeFor) */

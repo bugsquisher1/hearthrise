@@ -6,10 +6,18 @@
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
 import { nameOf } from '../../session/item-sections.js';
-import { huntOf } from '../../session/hunt-sections.js';
+import { huntOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { gold } from '../../render/format.js';
 
 const RAN_OUT = Object.freeze(['gold_out', 'heals_out', 'runes_out', 'ammo_out']);
 const FULL = Object.freeze(['bag_full', 'storage_full']);
+
+/* A gold_out end is the hero's gold reserve reached: the store stops at the gold to keep, whatever the purse holds (QA pass 6: "Brannick:
+   out of gold" over a purse of 20,000 with 100,000 to keep). The reserve is the server's (hunt-sections.js goldFloorOf), the end card's words. */
+const goldOutRow = (cs, name) => {
+  const floor = goldFloorOf(cs);
+  return floor === null ? t('away.needs_gold_out_plain', { name }) : t('away.needs_gold_out', { name, gold: gold(floor) });
+};
 
 export default Object.freeze({
   kind: 'cannot_start',
@@ -23,7 +31,8 @@ export default Object.freeze({
     for (const cs of peers) {
       const h = huntOf(cs);
       if (!h || !h.ended || !RAN_OUT.includes(h.endReason)) continue;
-      return { text: t('away.needs_ran_out', { name: nameOf(cs) || t('away.your_hero'), thing: t('away.needs_thing_' + h.endReason) }),
+      const who = nameOf(cs) || t('away.your_hero');
+      return { text: h.endReason === 'gold_out' ? goldOutRow(cs, who) : t('away.needs_ran_out', { name: who, thing: t('away.needs_thing_' + h.endReason) }),
         label: t('away.needs_change_plan'), go: 'prep', slot: cs.slot };
     }
     return null;

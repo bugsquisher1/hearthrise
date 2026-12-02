@@ -265,6 +265,12 @@ const SEED = '-4611686018427387904';
    ONLY, all five scenarios: every timeline and tally hash and every kill count held, settle for settle. Cause: the stored world carries two
    new pack fields, the pull's mend book (src/core/hunt/monster-spells.js PERSISTED pack mendCap, mended: null and 0 on these grounds). No
    pinned hunt meets a mender (the Glade's Rally is a formula row, and glade-4 and glade-1-kite play off the scale), so nothing it plays moved. */
+/* RE-PINNED 2026-12-01 (lane/qa6-reserve, QA pass 6 P3: "Flame Volley never used (condition never met)"), THE BAR'S BOOKKEEPING ONLY, all
+   five scenarios: every kill count held (245 / 520 / 148 / 108 / 171). Cause: a slot that waits behind its lane's reported wait, or ahead of
+   the slot that fires, now says why once per change (src/core/hunt/conditions.js notePassed: a `rule_passed` event, its reason kept on the
+   unit's ruleWait under '#' + the rule id), and the hunt report counts it with the waits. So every world hash moved (the kept reasons), and
+   the timeline and tally at the 27 settles where a new reason was said (the event, and the report's waits in the members' share). Proof:
+   this tree with notePassed returning at once holds every one of the old pins (exit 0, 11 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

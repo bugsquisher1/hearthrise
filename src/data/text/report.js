@@ -69,7 +69,9 @@ export const REPORT_TEXT = Object.freeze({
   why_no_stock: 'none left',
   why_no_target: 'no target',
   why_out_of_range: 'out of range',
-  why_gold_short: 'not enough gold',
+  /* a store use waits while the purse and the loot it may sell sit under the gold to keep plus the price: the end card's own words for it
+     (summary.end_gold_out), never "not enough gold" over a purse of thousands (QA pass 6) */
+  why_gold_short: 'gold reserve reached',
   why_level: 'locked at this Level',
   changed: 'Slot {n} changed to {what} · {pct}% of {kind}',
   changed_was: 'Slot {n} changed to {what} · {pct}% of {kind} (was {was}%)',

@@ -16,7 +16,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-export const EVENT_VERSION = 9;
+export const EVENT_VERSION = 10;
 
 /* type → its required fields. `u` acts, `t` is acted on (unit ids). */
 export const EVENT_TYPES = Object.freeze({
@@ -81,6 +81,8 @@ export const EVENT_TYPES = Object.freeze({
   /* a rule whose conditions held but whose action could not happen (why: mana, cooldown, no_stock, no_target,
      out_of_range, gold_short, or level: a carried rune casts a version the hero's skill has not unlocked yet) */
   rule_wait: Object.freeze(['u', 't', 'rule', 'why']),
+  /* the same, for a rule passed over for another slot of its lane (conditions.js notePassed) */
+  rule_passed: Object.freeze(['u', 'rule', 'why']),
 });
 
 /* THE SERVER-ONLY EVENTS: drawn on the loot stream (`r`) the browser's prediction runs on a

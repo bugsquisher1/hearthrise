@@ -41,3 +41,5 @@ export const HUNT_REPORT = Object.freeze({
     no wait at all reads (its condition was never true). The end card reads `report.why_<id>`. */
 export const WAIT_REASONS = Object.freeze(['mana', 'cooldown', 'no_stock', 'no_target', 'out_of_range', 'gold_short', 'level']);
 export const NEVER_TRUE = 'never_true';
+/** The waits nothing in the fight lifts (the gold reserve, none left, the skill): a slot that never fired names the first it met. */
+export const BLOCKING_REASONS = Object.freeze(['gold_short', 'no_stock', 'level']);

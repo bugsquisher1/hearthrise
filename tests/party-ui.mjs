@@ -1437,14 +1437,14 @@ async function pageRules(overrides, shots) {
          for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
       if (!vp.height || vp.height > 540) {
         const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.closest('.char-tab').title, w: [d.clientWidth, d.scrollWidth] })));
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.waitForTimeout(300);
-        const narrow = await lineOf();
+        /* (a badge takes no room of the line's since QA pass 10, so two heroes' whole lines fit at 1280 px: 1024 px is the narrow strip) */
+        const narrow = [];
+        for (const [w, h] of [[1280, 800], [1024, 768]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300); narrow.push(...await lineOf()); }
         await page.setViewportSize(vp);
         await page.waitForTimeout(300);
         const wide = await lineOf();
-        if (narrow.length !== 2 || narrow[0].w[0] < 20) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 px holds ' + JSON.stringify(narrow));
-        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        if (narrow.length !== 4 || narrow.some((d) => d.w[0] < 20)) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 and 1024 px holds ' + JSON.stringify(narrow));
+        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
         if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
       }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));

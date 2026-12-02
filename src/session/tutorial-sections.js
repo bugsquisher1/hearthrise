@@ -98,8 +98,8 @@ function blessFacts(cs) {
 /* The newest death, as the death popup reads it: Level XP lost and what a Blessing kept ({ level } or null). */
 function deathFacts(cs) {
   /* the newest death a Blessing could cut: a run ground's end (the Tower spits you out, session-modes.js deathLossPm 0) is no death
-     (QA pass 7: a Tower spit-out read "Next: Bless before Bold") */
-  const d = (deathLogOf(cs) || []).find((r) => !r.hunt || sessionModeOfHunt(r.hunt).deathLossPm !== 0);
+     (QA pass 7: a Tower spit-out read "Next: Bless before Bold"); deathLogOf drops those rows at the parse (QA pass 8), the one place */
+  const d = (deathLogOf(cs) || [])[0];
   if (!d) return null;
   return { xp: nat(d.xpLost.level) ?? 0, saved: d.saved ? { level: nat(d.saved.level) ?? 0 } : null };
 }

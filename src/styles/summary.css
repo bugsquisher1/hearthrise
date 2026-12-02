@@ -141,7 +141,8 @@
 .haway-rest-head:empty { display: none; }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-msg:empty { display: none; }
-.haway-foot { justify-content: flex-end; margin: 0; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
+/* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
+.haway-foot { position: sticky; bottom: -12px; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 10px 12px 12px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .haway-foot [hidden] { display: none; }
 /* CARRY ON (../shell/carry-on.js): the account's one press above the heroes, the server's plan a hero a line; a hero that stays reads quieter */
 .haway-carry { margin: 0 2px 10px; }
@@ -203,6 +204,7 @@
   .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason { order: 0; }
   /* the steps come before the foot (the same list, stacked), so the first open step's gold press is the first thing under the reason */
   .hsum-card > .hsum-town { order: 1; }
+  .haway-foot { position: static; margin: 0; padding: 10px 0 0; background: none; }
   .hsum-foot { position: static; order: 1; margin: 0 0 8px; padding: 0; background: none; }
   /* ...after a ground outgrown the press is the foot's Go to (audit 2026-11-19 L2: at 667x375 the result alone fills the sheet), so the foot
      leads the steps and sticks to the sheet's foot, as the away card's does */

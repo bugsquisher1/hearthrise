@@ -145,7 +145,7 @@
 //   PH-38 FOUR SEATS IN VIEW (844x390, 922x423): with every seat's state and Remove up, each seat's name, HP and mana are inside the Party
 //         panel's view with no scroll, the state whole and clear of the mana, Remove on the name's line and pressable
 //   PH-39 A COACH CARD HIDDEN BY AN ALERT COMES BACK (844x390, in a hunt): while the alert stands the card under the hunt bar is hidden; the
-//         alert dismissed, the card is there again with its words
+//         alert dismissed, the card is there again with its words, and the camera has framed the fight beside it (PH-10's own measure)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1778,6 +1778,7 @@ async function cardComesBack(o, tag, fails) {
   await page.waitForTimeout(900);
   const back = await look();
   if (!back.up || !back.words) fails.push('PH-39 [' + tag + '] the alert is gone and the coach card did not come back with its words: ' + JSON.stringify(back));
+  else await coachOffFight(page, tag + ' after the alert', fails, true, HUNT.party.members.map((m) => m.unit));
 }
 
 /* ── PH-17 ── The door: no keyboard thrown up on a phone, links a thumb can hit, and the desktop keeps its focus. */
@@ -2359,6 +2360,7 @@ const MUTANTS = [
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '  .hp-line.is-sub { display: contents; }\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '  .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; height: 5px; }', '  .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; }'],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
+  ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
   ['PH-29 a seat\'s state is cut on its bar', 'src/styles/hunt.css', '  .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end;', '  .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; width: 60px; overflow: hidden;'],

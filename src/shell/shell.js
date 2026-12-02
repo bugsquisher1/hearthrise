@@ -287,8 +287,8 @@ export function mountShell(root, o) {
     stackWidgets();
     dockCoach();
     clearPlates();
+    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)
     publishInset();
-    roomForCoach();
   }
 
   /* --coach-room per host: its foot to the bar's top (or the World's foot), the phone's cap on the card. Where card and alert

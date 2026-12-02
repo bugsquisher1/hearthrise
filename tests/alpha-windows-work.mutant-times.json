@@ -98,10 +98,28 @@
   "jobs: the trade bar is drawn outside the server's Level": 3,
   "jobs: a bench row reads as a fuel": 3,
   "jobs: a gathering pointer is town work again": 3,
-  "jobs: the card names a closed ground again": 3
+  "jobs: the card names a closed ground again": 3,
+  "jobs: a member under the leader's job is not told it is the leader's": 1,
+  "jobs: a member's Rejoin is held by the leader's job": 1,
+  "jobs: a press that walks one hero in is held by the party's jobs": 1,
+  "jobs: a shut band ignores where its part drops (R-21)": 1,
+  "jobs: a quote says the tries are the goods": 1,
+  "jobs: a running job leaves the stale quotes up": 1,
+  "jobs: a kit uses its inputs each": 1,
+  "jobs: a far row is a trade's next unlock": 1,
+  "jobs: a ground Above level folds as far": 1,
+  "jobs: a short row folds as far": 1,
+  "jobs: the reach is the viewed hero only": 1,
+  "jobs: a kit forgets its hunting hours": 1,
+  "jobs: a value breaks across a line": 1,
+  "jobs: a shut band reads its inputs in the server's order": 1,
+  "jobs: a quote hides the work rule": 1,
+  "jobs: a row with less time than a try says the day is used": 1,
+  "jobs: a meal job counts its goods as tries": 1
  },
  "added": [
   "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-work.mjs --mutate tests/alpha-windows-work.mjs --local --write",
-  "2026-11-29, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-work.mjs --mutate tests/alpha-windows-work.mjs --local --write"
+  "2026-11-29, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-work.mjs --mutate tests/alpha-windows-work.mjs --local --write",
+  "2026-12-02, tools/mutant-times.mjs: GitHub run(s) 46935217796, 46931345522"
  ]
 }

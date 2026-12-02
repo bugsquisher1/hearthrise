@@ -452,6 +452,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       else {
         /* the loop error is an ErrorEvent on the window, not a console line */
         await page.evaluate(() => { window.__roLoop = 0; window.addEventListener('error', (e) => { if (/ResizeObserver/.test(e.message || '')) window.__roLoop++; }); });
+        /* in a hunt Chat stands only where the player opens it (chat-social CW-8d): Enter, then out of its field */
+        await page.keyboard.press('Enter');
+        await wait(page, () => document.querySelector('.hs-win.is-home[data-hs-win="chat"]'), null, 3000);
+        await page.keyboard.press('Escape');
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
           await page.keyboard.press(key);
           if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }

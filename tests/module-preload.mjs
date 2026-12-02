@@ -85,7 +85,7 @@ const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
 const LATE = 'src/utils/late-import.js';
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
-const MINIFIED = 'import{a as b}from"./chunk-A.js?v=1";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
+const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
 
 /** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. */

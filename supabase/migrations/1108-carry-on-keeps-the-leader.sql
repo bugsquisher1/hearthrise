@@ -7,8 +7,8 @@
 --
 -- THE BUG: the leader presses the end card's "Hunt again, all four" and another hero leads the new hunt. ROOT CAUSE: hr_carry_on step (0)
 --   re-led every own party in town to hr_party_lead_of (the pin, else the front hero by role, Level, slot), so the pressing leader lost the
---   party to the shield. THE CONTRACT: step (0) re-leads only a party with a pin (the pin holds, unchanged) or whose leader is no longer
---   seated (the front hero takes it, unchanged). hr_party_lead_set (the player's own pick) is untouched. Nothing else moves.
+--   party to the shield. THE CONTRACT: step (0) re-leads only a party with a pin (the pin holds, unchanged), whose leader is no longer
+--   seated, or whose leader has no ground to lead it to (a recruit that never hunted opened it): the front hero takes it, unchanged. hr_party_lead_set (the player's own pick) is untouched. Nothing else moves.
 -- EXPLOIT SURFACE DELTA: none (no verb, argument, grant, table or column; one fewer write). COST: one indexed read a party a press.
 -- REVERSIBLE: restate hr_carry_on from 1107-start-packs-the-bag.sql (md5 71be1f772e29b2b1ef8fc0df01ffcce7).
 -- ════════════════════════════════════════════════════════════════════════
@@ -18,7 +18,7 @@ do $mig$
 declare v_md5 text;
 begin
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on(integer[],bigint,uuid)');
-  if v_md5 is null or v_md5 not in ('71be1f772e29b2b1ef8fc0df01ffcce7', 'f93c2d27562cf0b30046a1d385d5f0f7') then
+  if v_md5 is null or v_md5 not in ('71be1f772e29b2b1ef8fc0df01ffcce7', '1a1afd24d57678b187a1a289034feb35') then
     raise exception 'PIN: hr_carry_on prosrc md5 is %, expected 1107-start-packs-the-bag.sql''s 71be1f77 or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
@@ -47,6 +47,7 @@ declare
   v_task  text;
   v_seat  text;
   v_l     record;
+  v_k     record;
   v_seats jsonb := '{}'::jsonb;
   v_out   jsonb := '[]'::jsonb;
   v_went  int := 0;
@@ -91,11 +92,13 @@ begin
   for v_id in select distinct public.hr_hunt_party_of(v_uid, s) from unnest(coalesce(v_slots, '{}'::int[])) s loop
     continue when v_id is null or not public.hr_party_is_own(v_id, v_uid)
                or exists (select 1 from public.hunt_sessions h where h.instance_id = v_id and h.ended_at is null);
-    -- CARRY-ON-KEEPS-THE-LEADER (1108): the leader who pressed keeps the party; only a pin, or a leader no longer seated, re-leads it.
-    continue when exists (select 1 from public.hunt_parties p join public.hunt_party_members m
-                            on m.party_id = p.id and m.user_id = p.leader_user and m.slot = p.leader_slot
-                           where p.id = v_id and p.lead_pin_user is null);
     select * into v_l from public.hr_party_lead_of(v_id);
+    -- CARRY-ON-KEEPS-THE-LEADER (1108): the leader who pressed keeps the party; only a pin, a leader no longer seated, or one with no
+    -- ground to lead it to (a recruit that never hunted opened it) hands it to hr_party_lead_of's pick.
+    select p.leader_user as user_id, p.leader_slot::int as slot into v_k from public.hunt_parties p
+      join public.hunt_party_members m on m.party_id = p.id and m.user_id = p.leader_user and m.slot = p.leader_slot
+     where p.id = v_id and p.lead_pin_user is null and public.hr_hero_ground_of(p.leader_user, p.leader_slot) is not null;
+    if found then v_l := v_k; end if;
     update public.hunt_parties set leader_user = v_l.user_id, leader_slot = v_l.slot
      where id = v_id and (leader_user, leader_slot) is distinct from (v_l.user_id, v_l.slot);
     -- A PARTY WITH NO GROUND YET takes its leader's (its plan's or its last hunt's), else the first member's that has one.
@@ -187,7 +190,7 @@ declare
   v jsonb; v_hunt text; v_party uuid; v_n int;
 begin
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on(integer[],bigint,uuid)'::regprocedure)
-     <> 'f93c2d27562cf0b30046a1d385d5f0f7' then raise exception 'carry-on-keeps-the-leader §2(a): hr_carry_on is not this file''s'; end if;
+     <> '1a1afd24d57678b187a1a289034feb35' then raise exception 'carry-on-keeps-the-leader §2(a): hr_carry_on is not this file''s'; end if;
   if has_function_privilege('anon', 'public.hr_carry_on(integer[],bigint,uuid)', 'execute')
      or not has_function_privilege('authenticated', 'public.hr_carry_on(integer[],bigint,uuid)', 'execute') then
     raise exception 'carry-on-keeps-the-leader §2(a): the grants are wrong'; end if;

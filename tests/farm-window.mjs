@@ -6,7 +6,7 @@
 //   node tests/farm-window.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a plant
 //                                         that does not parse or a line with no FW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/windows/farm.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
+// mutant-anchors: src/shell/body-loader.js src/shell/windows/farm.js src/shell/windows/farm-body.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus a `farm_land` section
@@ -52,6 +52,8 @@
 //         gold; ONE hr_farm_tend carries exactly that bill's crop and gold, every control off until the server answers,
 //         and the line words the answer; "Plant with: Turnip" shows the server's bill for that crop and the press sends
 //         it; each seed row says what its crop makes; with nothing to do the press is off and the bill says so
+//   FW-12 THE DOOR (src/shell/windows/farm.js, src/shell/body-loader.js, lane/set-reds-1202c): the Farm's code is fetched on the first
+//         opening, never before; a fetch that fails reads "Not loaded, trying again", and the next ask builds the field with no reload
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -173,7 +175,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const W = '[data-hs-win="farm"] ';
-  const open = async (sections, answers, viewport) => {
+  const open = async (sections, answers, viewport, before, early) => {
     const ctx = await browser.newContext({ viewport: viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
@@ -182,7 +184,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), sections), version: 1, calls: [], answers: answers || {} };
     await stub(page, s);
+    if (before) await before(page);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
+    if (early && early()) fails.push('FW-12 the Farm\'s code was asked for before its window opened');
     await page.keyboard.press('j');
     const opened = up && await wait(page, () => document.querySelector('[data-hs-win="farm"] .hw-farm'), null, 4000);
     return { ctx, page, errors, s, opened };
@@ -447,6 +451,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
+    { // FW-12
+      const asked = [];
+      const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
+        await p.route('**/farm-body.js*', (r) => { asked.push(r.request().url()); return asked.length === 1 ? r.abort() : r.continue(); });
+      }, () => asked.length);
+      const said = await wait(page, () => /^Not loaded, trying again$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
+      if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
+      if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
+      if (asked.length !== 2) fails.push('FW-12 the Farm was asked for ' + asked.length + ' times, want the failed ask and one more');
+      await ctx.close();
+    }
     { // FW-6
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('FW-6 the window did not open without the section');
@@ -464,49 +479,52 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
-  ['Harvest opens on the client clock, not the server', 'src/shell/windows/farm.js', "cls(harvest, 'is-on', !!p && p.ready);", "cls(harvest, 'is-on', !!p);"],
-  ['Harvest leaves the plot empty', 'src/shell/windows/farm.js', "harvestPlot(ctx.account, cs, plot, action === 'harvest')", "harvestPlot(ctx.account, cs, plot, false)"],
-  ['the Farm reads the hero\'s old Farming skill (1079 deletes it)', 'src/shell/windows/farm.js', "    farming: tradeLevelOf(cs, 'farming'),", "    farming: cs.read('skills').farming ? cs.read('skills').farming.level : 1,"],
-  ['the picker ignores the Farming level', 'src/shell/windows/farm.js', "st.farming < c.req ? t('farm.why_farming', { level: c.req })", "false ? t('farm.why_farming', { level: c.req })"],
+  ['Harvest opens on the client clock, not the server', 'src/shell/windows/farm-body.js', "cls(harvest, 'is-on', !!p && p.ready);", "cls(harvest, 'is-on', !!p);"],
+  ['Harvest leaves the plot empty', 'src/shell/windows/farm-body.js', "harvestPlot(ctx.account, cs, plot, action === 'harvest')", "harvestPlot(ctx.account, cs, plot, false)"],
+  ['the Farm reads the hero\'s old Farming skill (1079 deletes it)', 'src/shell/windows/farm-body.js', "    farming: tradeLevelOf(cs, 'farming'),", "    farming: cs.read('skills').farming ? cs.read('skills').farming.level : 1,"],
+  ['the picker ignores the Farming level', 'src/shell/windows/farm-body.js', "st.farming < c.req ? t('farm.why_farming', { level: c.req })", "false ? t('farm.why_farming', { level: c.req })"],
   ['the reader invents room', 'src/session/farm-sections.js', 'cap: Math.min(cap, MAX_PLOTS)', 'cap: Math.max(cap, 4)'],
   ['the reader invents a field', 'src/session/farm-sections.js', "  const raw = read(cs, 'farm_land');\n", "  const raw = read(cs, 'farm_land') || { cap: 2, plot_level: 1, plots: [] };\n"],
   ['plant names another plot', 'src/session/farm-intents.js', 'p_plot_idx: plot, p_crop: crop', 'p_plot_idx: plot + 1, p_crop: crop'],
   ['a plot\'s words stand at its left edge (v0.2.141 gate)', 'src/styles/windows.css', '.hw-plot-say { display: flex; flex-direction: column; align-items: center; text-align: center;', '.hw-plot-say { display: flex; flex-direction: column;'],
   ['a refusal reads as a generic line', 'src/data/text/farm.js', "  refused_plot_cap: 'No room for another plot',\n", ''],
-  ['the window never says the land is shared', 'src/shell/windows/farm.js', "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>'\n", ''],
-  ['a plot never says who planted it', 'src/shell/windows/farm.js', "text(li.querySelector('.hw-plot-by'), !p ? '' :", "text(li.querySelector('.hw-plot-by'), true ? '' :"],
-  ['an extra plot is not drawn', 'src/shell/windows/farm.js', '(_, i) => i).concat(extras);', '(_, i) => i);'],
-  ['an extra plot is replanted', 'src/shell/windows/farm.js', "attr(harvest, 'data-hs-act', extra || vine ? 'leave' : 'harvest');", "attr(harvest, 'data-hs-act', vine ? 'leave' : 'harvest');"],
-  ['the replant button reads plain Harvest (Tyler 10-25)', 'src/shell/windows/farm.js', "text(harvest, extra ? t('farm.harvest') : vine ?", "text(harvest, true ? t('farm.harvest') : vine ?"],
-  ['the no-replant button reads Leave it empty (Tyler 10-25)', 'src/shell/windows/farm.js', "(regrow ? t('farm.harvest_clear') : t('farm.harvest_only'))", "(regrow ? t('farm.harvest_clear') : 'Leave it empty')"],
-  ['the extra plot\'s button says replant (Tyler 10-25)', 'src/shell/windows/farm.js', "text(harvest, extra ? t('farm.harvest') : vine ?", "text(harvest, false ? t('farm.harvest') : vine ?"],
+  ['the window never says the land is shared', 'src/shell/windows/farm-body.js', "    + '<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>'\n", ''],
+  ['a plot never says who planted it', 'src/shell/windows/farm-body.js', "text(li.querySelector('.hw-plot-by'), !p ? '' :", "text(li.querySelector('.hw-plot-by'), true ? '' :"],
+  ['an extra plot is not drawn', 'src/shell/windows/farm-body.js', '(_, i) => i).concat(extras);', '(_, i) => i);'],
+  ['an extra plot is replanted', 'src/shell/windows/farm-body.js', "attr(harvest, 'data-hs-act', extra || vine ? 'leave' : 'harvest');", "attr(harvest, 'data-hs-act', vine ? 'leave' : 'harvest');"],
+  ['the replant button reads plain Harvest (Tyler 10-25)', 'src/shell/windows/farm-body.js', "text(harvest, extra ? t('farm.harvest') : vine ?", "text(harvest, true ? t('farm.harvest') : vine ?"],
+  ['the no-replant button reads Leave it empty (Tyler 10-25)', 'src/shell/windows/farm-body.js', "(regrow ? t('farm.harvest_clear') : t('farm.harvest_only'))", "(regrow ? t('farm.harvest_clear') : 'Leave it empty')"],
+  ['the extra plot\'s button says replant (Tyler 10-25)', 'src/shell/windows/farm-body.js', "text(harvest, extra ? t('farm.harvest') : vine ?", "text(harvest, false ? t('farm.harvest') : vine ?"],
   /* Report #66: a regrowing crop (tomato) said "Harvest only" and grew back. */
-  ['a regrowing crop offers Harvest only (#66)', 'src/shell/windows/farm.js', "const vine = regrow && more !== 0;", "const vine = false;"],
-  ['a tomato on its last harvest offers Harvest only (#66)', 'src/shell/windows/farm.js', "(regrow ? t('farm.harvest_clear') : t('farm.harvest_only'))", "t('farm.harvest_only')"],
-  ['a regrowing plot never says it grows back (#66)', 'src/shell/windows/farm.js', "    (!regrow ? '' :", "    (true ? '' :"],
+  ['a regrowing crop offers Harvest only (#66)', 'src/shell/windows/farm-body.js', "const vine = regrow && more !== 0;", "const vine = false;"],
+  ['a tomato on its last harvest offers Harvest only (#66)', 'src/shell/windows/farm-body.js', "(regrow ? t('farm.harvest_clear') : t('farm.harvest_only'))", "t('farm.harvest_only')"],
+  ['a regrowing plot never says it grows back (#66)', 'src/shell/windows/farm-body.js', "    (!regrow ? '' :", "    (true ? '' :"],
   ['clear sends the plain harvest (#66)', 'src/session/farm-intents.js', "rpc('hr_farm_harvest_clear', {", "rpc('hr_farm_harvest', {"],
   ['the regrow count is not the server\'s (#66)', 'src/session/farm-sections.js', 'regrowsLeft: count(p.regrows_left)', 'regrowsLeft: 4'],
   ['the reader drops the planter', 'src/session/farm-sections.js', 'byName: nameOf(p.by_name)', 'byName: null'],
   /* Discord 0.2.95: "Scrolling up and down to select new plantable seeds over and over is tedious". */
-  ['the picker closes after a plant (0.2.95)', 'src/shell/windows/farm.js', "sc.pick = nextEmpty(cs, ctx, at); return t('farm.planted_in'", "sc.pick = null; return t('farm.planted_in'"],
-  ['the picker lists crops in catalogue order (0.2.95)', 'src/shell/windows/farm.js', '}).sort((a, b) => Number(!!a.why) - Number(!!b.why));', '});'],
-  ['the picker hides while a plant is in flight (0.2.95)', 'src/shell/windows/farm.js', '(st.sc.pending || !st.land.plots.has(st.sc.pick))', '!st.land.plots.has(st.sc.pick)'],
-  ['the picker is left off screen (0.2.95)', 'src/shell/windows/farm.js', "if (sow && typeof sow.scrollIntoView === 'function')", 'if (false)'],
+  ['the picker closes after a plant (0.2.95)', 'src/shell/windows/farm-body.js', "sc.pick = nextEmpty(cs, ctx, at); return t('farm.planted_in'", "sc.pick = null; return t('farm.planted_in'"],
+  ['the picker lists crops in catalogue order (0.2.95)', 'src/shell/windows/farm-body.js', '}).sort((a, b) => Number(!!a.why) - Number(!!b.why));', '});'],
+  ['the picker hides while a plant is in flight (0.2.95)', 'src/shell/windows/farm-body.js', '(st.sc.pending || !st.land.plots.has(st.sc.pick))', '!st.land.plots.has(st.sc.pick)'],
+  ['the picker is left off screen (0.2.95)', 'src/shell/windows/farm-body.js', "if (sow && typeof sow.scrollIntoView === 'function')", 'if (false)'],
   /* Tyler 2026-11-08: "there should be a direct line to click from here and get to the shop" */
-  ['the no-seed row has no link to the Shop (11-08)', 'src/shell/windows/farm.js', ".concat(r.buy ? [' · ', r.buy] : []));", '.concat([]));'],
+  ['the no-seed row has no link to the Shop (11-08)', 'src/shell/windows/farm-body.js', ".concat(r.buy ? [' · ', r.buy] : []));", '.concat([]));'],
   ['the link opens the Shop with the seed row out of view (11-08)', 'src/shell/goto.js', '    revealInWindow(row);\n', ''],
   ['the link opens the Shop without asking for the row (11-08)', 'src/shell/shell.js', '    seekRow(wm, id, body);', '    void seekRow;'],
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
   ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if (!ownsKey(e) && wm.handleKey(e))', 'if (wm.handleKey(e))',
     [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
-  ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
+  ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */
+  ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', "import(failed ? url + (url.includes('?') ? '&' : '?') + 'try=' + failed : url)", 'import(url)'],
+  ['a failed Farm fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
+  ['the Farm is fetched before its window opens', 'src/shell/windows/farm.js', "const hostOf = (el) =>", "door.load(() => {});\nconst hostOf = (el) =>"],
   ['the tend press sends a price made on the client', 'src/shell/windows/farm-tend.js', 'gold: b.gold } : null;', 'gold: 0 } : null;'],
   ['the picked crop is not sent', 'src/shell/windows/farm-tend.js', '{ crop: b.pick ? b.pick.crop : null,', '{ crop: null,'],
   ['the bill hides the seeds it buys', 'src/shell/windows/farm-tend.js', 'for (const l of all.seeds) out.push(', 'for (const l of []) out.push('],
   ['the tend press stays on with nothing to do', 'src/shell/windows/farm-tend.js', "prop(go, 'disabled', !b.work || sc.pending);", "prop(go, 'disabled', sc.pending);"],
-  ['a seed row never says what its crop makes', 'src/shell/windows/farm.js', "text(li.querySelector('.hw-seed-makes'), cropMakes(r.id));", ''],
+  ['a seed row never says what its crop makes', 'src/shell/windows/farm-body.js', "text(li.querySelector('.hw-seed-makes'), cropMakes(r.id));", ''],
 ];
 
 async function main() {

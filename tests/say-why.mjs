@@ -33,7 +33,7 @@
 //   node tests/say-why.mjs --mutate          every planted defect must turn a NAMED rule RED; a throw, a plant that does not parse or a
 //                                            line with no SW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/windows/shop.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/services.js src/styles/windows.css
+// mutant-anchors: src/shell/windows/shop.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/session/refusal.js src/shell/intent-words.js src/shell/windows/services.js src/shell/windows/work-jobs.js src/styles/windows.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -337,8 +337,8 @@ export const REASONS = Object.freeze({
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
     /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another */
     { cond: '!startable(r, v) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
-    { cond: '!startable(r, v) || sc.pending', words: 'const short = shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from' },
-    { cond: '!startable(r, v) || sc.pending', words: 'poor ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
+    { cond: '!startable(r, v) || sc.pending', words: 'const short = v.job ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
+    { cond: '!startable(r, v) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
     { cond: '!startable(r, v) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
     { cond: '!startable(r, v) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
     { cond: '!startable(r, v) || sc.pending', words: "t('work.job_now', { name: job.name", where: 'a job runs: the line above the rows names it, with its Stop' },
@@ -448,7 +448,7 @@ export const REASONS = Object.freeze({
   ],
   /* src/app/slot-offer.js left the list with the slot offer (all four hero slots free, 1036-four-starter-slots.sql): it has no button now */
   /* Other lanes own these files right now (lane/a-v0246-followups); listed as they stand, see the report. */
-  'src/shell/windows/farm.js': [
+  'src/shell/windows/farm-body.js': [
     { cond: '!r.why', words: 'r.why', where: 'the crop row\'s own why' },
     { cond: '!verb', words: 'verb', where: 'the plot says what it needs' },
     { cond: 'st.farming < up.farming || !afford', words: "t('farm.tier_next", where: 'the tier line names the price and Farming level (OPEN: does not say which is short)' },
@@ -675,6 +675,8 @@ const MUTANTS = [
   ['the fuel run\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
     "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => {",
     "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => {"],
+  ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
+  ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],
 ];
 
 async function main() {

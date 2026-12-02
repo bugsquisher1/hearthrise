@@ -33,11 +33,12 @@
 //   CO-LOOT    the hero's loot plan runs first (a sell rule: the stack sold, the purse up) and the hero still goes
 //   CO-WORDS   the plan in the player's words: a line a hero, Storage and the store said, a refusal named, no semicolon or dash; a hero
 //              whose purse sits at or under its gold reserve is told no store refill comes (QA pass 6)
-//   CO-APART   (1093-party-rule.sql: one rule a party, the leader's line) the account's own two in a party, browser closed: the leader
-//              runs out of stamina and the member hunts on, the leader's line unsaid (its panel reads off) or only its own line said; the
-//              leader's line said, it goes home with its leader (party_member_left)
-//   CO-APPLY   a second apply of the press's owners in their order, 1051-company-start.sql then 1107-start-packs-the-bag.sql (which
-//              restates hr_carry_on after it), moves no body and no baseline row
+//   CO-APART   (1093-party-rule.sql: one rule a party, the leader's line; 1111-party-home-together.sql: unsaid, all come home) the account's
+//              own two in a party, browser closed: the leader runs out of stamina and the member goes home with it (party_member_left), the
+//              leader's line unsaid (its panel reads on) or only its own line off; the leader's line off (The rest hunt on), it hunts on
+//   CO-APPLY   a second apply of the press's owners in their order, 1051-company-start.sql, then 1107-start-packs-the-bag.sql and
+//              1108-carry-on-keeps-the-leader.sql (each restates hr_carry_on after it), then 1111-party-home-together.sql (which splices
+//              1051's hr_company_line_set), moves no body and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -55,7 +56,7 @@
 //              hr_apply's gate; a piece another going own hero holds is passed through Storage; with the line off nothing is sent, the hero
 //              goes in what it wears, and "Needs you" says better gear waits
 //   CO-LINES   the company's lines, set once for all through the client: "If one falls" all come home ticks every hero's box, the rest
-//              hunt on unsays them (S-14 a); "Wear upgrades" off reads off in every hero's section and in the plan
+//              hunt on turns them off (S-14 a; 1111: off is said, never unsaid); "Wear upgrades" off reads off in every hero's section and in the plan
 //   CO-REGEAR  "EQUIP UPGRADES AND GO BACK IN" (D-2 rule 8): two heroes out hunting, a Platebody found mid-hunt in one bag; the card offers
 //              the one press for that hero only; the press leaves (the lap passes with the world tick between the page's reads), the server
 //              dresses it (company_wear) and the Start sends it back to the same ground; the other hero's hunt never moves; the page sends
@@ -92,7 +93,7 @@ const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
 /* The press's owners, in apply order: 1051 writes the company's functions, 1107 restates hr_carry_on after it (a retry runs both). */
-const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql'];
+const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
@@ -525,6 +526,7 @@ async function applyArm(db) {
     const snap = async () => JSON.stringify([
       await q(db, `select p.oid::regprocedure::text as f, md5(replace(prosrc, chr(13), '')) as m, coalesce(p.proacl::text, '') as acl from pg_proc p
                     where p.proname in ('hr_carry_on', 'hr_carry_on_plan', 'hr_carry_on_plan_of', 'hr_carry_on_scope_ok', 'hr_carry_on_wear_ok', 'hr_company_line_set',
+                      'hr_company_falls_of', 'hr_party_leave_together_of',
                       'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set', 'hr_party_seat_own', 'hr_company_view', 'hr_company_seat_pending',
                       'hr_party_lead_of', 'hr_role_rank', 'hr_hero_ground_of', 'hr_tally_take_on_entry', 'hr_company_wear_apply') order by 1`),
       await q(db, `select proname, identity_args, grantee, note from public.hr_client_rpc_baseline
@@ -537,18 +539,18 @@ async function applyArm(db) {
   });
 }
 
-/* ── CO-APART (1025-own-heroes-apart.sql, 1093-party-rule.sql): the account's own heroes end together only if the leader's line says so ── */
+/* ── CO-APART (1093-party-rule.sql, 1111-party-home-together.sql): the account's own heroes end together unless the leader's line says the rest hunt on ── */
 async function apartArm(db, M) {
   return H.inTx(db, async () => {
     const bad = [];
-    const run = async (tick) => {   /* tick: the slot whose own line says All come home, or null */
+    const run = async (tick, on) => {   /* tick: the slot whose own line is said, or null; on: All come home (true) or The rest hunt on (false) */
       await db.query('savepoint co_apart');
       try {
         await heroes(db, M, A, 2);
         let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
         if (!r || r.ok !== true) throw new Error('own invite: ' + JSON.stringify(r));
         if (tick !== null) {
-          r = await as(db, A, 'select public.hr_party_leave_together_set($1, true, $2::uuid)', [tick, idem()]);
+          r = await as(db, A, 'select public.hr_party_leave_together_set($1, $2, $3::uuid)', [tick, on, idem()]);
           if (!r || r.ok !== true) throw new Error('tick: ' + JSON.stringify(r));
         }
         r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
@@ -564,17 +566,23 @@ async function apartArm(db, M) {
         return { ends: ends.map((e) => [e.slot, e.end_reason]), shown, said: await one(db, 'select public.hr_party_leave_together_of($1::uuid, 1, $2::uuid)', [A, party]) };
       } finally { await db.query('rollback to savepoint co_apart'); }
     };
+    const HOME = '[[0,"stamina"],[1,"party_member_left"]]', APART = '[[0,"stamina"],[1,null]]';
     const unsaid = await run(null);
-    if (JSON.stringify(unsaid.ends) !== '[[0,"stamina"],[1,null]]' || unsaid.shown !== false || unsaid.said !== false) {
-      bad.push('CO-APART unsaid, the account\'s own member ended ' + JSON.stringify(unsaid.ends) + ' (panel ' + unsaid.shown + '), want the leader home on stamina and the member hunting on');
+    if (JSON.stringify(unsaid.ends) !== HOME || unsaid.shown !== true || unsaid.said !== true) {
+      bad.push('CO-APART unsaid, the account\'s own member ended ' + JSON.stringify(unsaid.ends) + ' (panel ' + unsaid.shown + '), want it home with its leader');
     }
-    /* the member's own line is not the party's rule */
-    const own = await run(1);
-    if (JSON.stringify(own.ends) !== '[[0,"stamina"],[1,null]]' || own.shown !== false || own.said !== false) {
-      bad.push('CO-APART a member line said, the member ended ' + JSON.stringify(own.ends) + ' (panel ' + own.shown + '), want it hunting on');
+    /* the member's own line is not the party's rule: off, the opposite of the unsaid leader's line */
+    const own = await run(1, false);
+    if (JSON.stringify(own.ends) !== HOME || own.shown !== true || own.said !== true) {
+      bad.push('CO-APART a member line off, the member ended ' + JSON.stringify(own.ends) + ' (panel ' + own.shown + '), want it home with its leader');
     }
-    const ticked = await run(0);
-    if (JSON.stringify(ticked.ends) !== '[[0,"stamina"],[1,"party_member_left"]]' || ticked.shown !== true) {
+    /* THE REST HUNT ON, said by the leader: the member hunts on */
+    const off = await run(0, false);
+    if (JSON.stringify(off.ends) !== APART || off.shown !== false || off.said !== false) {
+      bad.push('CO-APART the rest hunt on, the member ended ' + JSON.stringify(off.ends) + ' (panel ' + off.shown + '), want the leader home on stamina and the member hunting on');
+    }
+    const ticked = await run(0, true);
+    if (JSON.stringify(ticked.ends) !== HOME || ticked.shown !== true) {
       bad.push('CO-APART ticked, the member ended ' + JSON.stringify(ticked.ends) + ' (panel ' + ticked.shown + '), want it home with its leader');
     }
     return bad;
@@ -811,7 +819,7 @@ async function linesArm(db, M) {
     let r = await I.setCompanyLine(account, list[0], 'if_one_falls', 'all_home');
     if (!r.ok || JSON.stringify(await boxes()) !== '[true,true]' || (CS.companyPlanOf(list[1]) || {}).falls !== 'all_home') bad.push('CO-LINES all come home: ' + JSON.stringify([r, await boxes(), CS.companyPlanOf(list[1])]));
     r = await I.setCompanyLine(account, list[1], 'if_one_falls', 'hunt_on');
-    if (!r.ok || JSON.stringify(await boxes()) !== '[null,null]' || (CS.companyPlanOf(list[0]) || {}).falls !== 'hunt_on') bad.push('CO-LINES the rest hunt on: ' + JSON.stringify([r, await boxes(), CS.companyPlanOf(list[0])]));
+    if (!r.ok || JSON.stringify(await boxes()) !== '[false,false]' || (CS.companyPlanOf(list[0]) || {}).falls !== 'hunt_on') bad.push('CO-LINES the rest hunt on: ' + JSON.stringify([r, await boxes(), CS.companyPlanOf(list[0])]));
     r = await I.setCompanyLine(account, list[0], 'wear_upgrades', 'off');
     const plan = await I.carryOnPlan(account, list[0], null);
     if (!r.ok || (CS.companyPlanOf(list[0]) || {}).wearOn !== false || (CS.companyPlanOf(list[1]) || {}).wearOn !== false || !plan.ok || plan.plan.wearOn !== false) {
@@ -1199,9 +1207,9 @@ const MUTANTS = [
     replace: "      for v_x in select e from jsonb_array_elements('[]'::jsonb) e order by (e->>'tier')::int loop" },
   { name: 'the loot plan never runs', arm: 'loot', want: /^CO-LOOT the press/, fn: FN.press,
     find: "      if coalesce((v_h->>'loot')::boolean, false) then", replace: '      if false then' },
-  { name: 'an unsaid leader\'s line reads All come home in the account\'s own party', arm: 'apart', want: /^CO-APART unsaid/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
-    find: 'where p.id = p_party and p.closed_at is null), false)', replace: 'where p.id = p_party and p.closed_at is null), true)' },
-  { name: 'the leader\'s said line is not read', arm: 'apart', want: /^CO-APART ticked/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+  { name: 'an unsaid leader\'s line reads The rest hunt on in the account\'s own party', arm: 'apart', want: /^CO-APART unsaid/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'exists (select 1 from public.hunt_parties p2 where p2.id = p_party and p2.closed_at is null))', replace: 'false)' },
+  { name: 'the leader\'s said line is not read', arm: 'apart', want: /^CO-APART the rest hunt on/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'select coalesce((select ps.party_leave_together from public.hunt_parties p', replace: 'select coalesce((select null::boolean from public.hunt_parties p' },
   { name: 'a member\'s own line is its rule (the per-hero box)', arm: 'apart', want: /^CO-APART a member line/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
@@ -1243,7 +1251,10 @@ const MUTANTS = [
   { name: 'the server picks from the browser\'s view (an empty bag)', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, src: ['supabase/functions/hr-accrue/company-wear.js',
     '    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => h.env[k], h.slot) })));', "    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => (k === 'inventory' ? {} : h.env[k]), h.slot) })));"] },
   { name: '"If one falls" writes no box', arm: 'lines', want: /^CO-LINES all come home/, fn: 'public.hr_company_line_set(text,text,uuid)',
-    find: "      update public.player_state set party_leave_together = case when p_value = 'all_home' then true end,", replace: '      update public.player_state set party_leave_together = party_leave_together,' },
+    find: 'set party_leave_together = (p_value =', replace: 'set party_leave_together = (null::text =' },
+  /* 1111: "The rest hunt on" left unsaid reads as the default, All come home */
+  { name: '"The rest hunt on" unsays the box', arm: 'lines', want: /^CO-LINES the rest hunt on/, fn: 'public.hr_company_line_set(text,text,uuid)',
+    find: 'set party_leave_together = (p_value =', replace: "set party_leave_together = (nullif(p_value, 'hunt_on') =" },
   { name: 'the leader is not worked out at the press', arm: 'lead', want: /^CO-LEAD at the press/, fn: FN.press,
     find: '    update public.hunt_parties set leader_user = v_l.user_id, leader_slot = v_l.slot\n     where id = v_id and (leader_user, leader_slot) is distinct from (v_l.user_id, v_l.slot);\n    -- A PARTY',
     replace: '    -- A PARTY' },

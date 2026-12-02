@@ -258,7 +258,8 @@ const cases = {
     const n = { name: (u) => (u === 1 ? 'Bran' : 'Barrow Pikeman'), isHero: (u) => u === 1, shoots: () => false };
     const hit = M.LOG.lineOf({ key: 'a', type: 'dmg', u: 2, t: 1, amount: 40, ability: 'basic', tr: 'last_file' }, n);
     if (!hit || !hit.text.includes('(Last File)') || hit.text.includes('last_file')) return 'the log line of a Trait-cut blow reads ' + JSON.stringify(hit && hit.text);
-    const heal = M.LOG.lineOf({ key: 'b', type: 'heal', u: 1, t: 1, amount: 30, tr: 'full_cellar,keepers_carry' }, n);
+    /* a healing Trait holds on a CAST heal, and every heal names what made it (QA pass 9): one that names nothing is no line */
+    const heal = M.LOG.lineOf({ key: 'b', type: 'heal', u: 1, t: 1, amount: 30, ability: 'circle_of_renewal', tr: 'full_cellar,keepers_carry' }, n);
     if (!heal || !heal.text.includes('(Full Cellar, Keeper\'s Carry)')) return 'the log line of a Trait-raised heal reads ' + JSON.stringify(heal && heal.text);
     const plain = M.LOG.lineOf({ key: 'c', type: 'dmg', u: 2, t: 1, amount: 40, ability: 'basic' }, n);
     if (!plain || plain.text.includes('(')) return 'a blow with no Trait reads ' + JSON.stringify(plain && plain.text);

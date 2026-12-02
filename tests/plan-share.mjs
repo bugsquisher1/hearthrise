@@ -165,7 +165,8 @@ const ARMS = {
     const saved = T.spendSuggested({}, 'shield', 'party', 40);
     ok(await call(db, A, 'hr_hero_plan_set', { p_slot: 0, p_hunt: GROUND, p_idem: idem() }), 'A plan ground');
     ok(await call(db, A, 'hr_hunt_risk_set', { p_slot: 0, p_risk: 'bold', p_idem: idem() }), 'A stance');
-    ok(await call(db, A, 'hr_company_line_set', { p_line: 'if_one_falls', p_value: 'all_home', p_idem: idem() }), 'A line');
+    /* the line B does not hold: an unsaid company reads all_home (1111-party-home-together.sql), so A's says hunt_on */
+    ok(await call(db, A, 'hr_company_line_set', { p_line: 'if_one_falls', p_value: 'hunt_on', p_idem: idem() }), 'A line');
     ok(await call(db, A, 'hr_talent_build_save', { p_slot: 0, p_hunt: GROUND, p_nodes: saved, p_idem: idem() }), 'A saved build');
     const aRows = async () => JSON.stringify(await one(db, `select jsonb_build_object('t', (select jsonb_agg(to_jsonb(x) - 'updated_at') from public.hero_talents x where user_id = $1),
       'b', (select jsonb_agg(jsonb_build_object('h', hunt_id, 'n', nodes)) from public.hero_talent_builds where user_id = $1),
@@ -181,7 +182,7 @@ const ARMS = {
     csA.close?.();
     const read = code ? C.decodePlanCode(code) : { ok: false, error: 'no code' };
     if (!read.ok) { p.push('A\'s own code is refused: ' + read.error); return p; }
-    if (read.plan.ground !== GROUND || read.plan.risk !== 'bold' || read.plan.lines.if_one_falls !== 'all_home') p.push('A\'s code holds ' + JSON.stringify(read.plan).slice(0, 200));
+    if (read.plan.ground !== GROUND || read.plan.risk !== 'bold' || read.plan.lines.if_one_falls !== 'hunt_on') p.push('A\'s code holds ' + JSON.stringify(read.plan).slice(0, 200));
     if (JSON.stringify(sorted(read.plan.nodes)) !== JSON.stringify(sorted(saved))) p.push('A\'s code does not hold the build saved for the ground');
 
     const bTalents = () => one(db, "select coalesce((select nodes::text from public.hero_talents where user_id = $1 and slot = 0), '{}')", [B]);
@@ -209,7 +210,7 @@ const ARMS = {
     await csB2.load();
     const backCode = S.shareCodeOf(csB2), backRead = backCode ? C.decodePlanCode(backCode) : { ok: false };
     const back = backRead.ok ? backRead.plan : { lines: {} };
-    if (back.ground !== GROUND || back.risk !== 'bold' || back.lines.if_one_falls !== 'all_home') p.push('B after a reload holds ' + JSON.stringify(back).slice(0, 200));
+    if (back.ground !== GROUND || back.risk !== 'bold' || back.lines.if_one_falls !== 'hunt_on') p.push('B after a reload holds ' + JSON.stringify(back).slice(0, 200));
     if (JSON.stringify(sorted(back.nodes)) !== JSON.stringify(sorted(saved))) p.push('B after a reload does not hold A\'s build for the ground');
     if (S.shareCodeOf(csB2) !== code) p.push('B\'s code after the paste is not A\'s code');
     if (await bTalents() !== bBefore) p.push('the paste moved B\'s spent points (a plan is saved, never spent)');

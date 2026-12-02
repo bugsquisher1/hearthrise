@@ -138,6 +138,9 @@ async function party(db, M, uids, { level = 60, gold: g = 200000, gear = [GEAR, 
     const j = await as(db, uid, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inviteId, idem()]);
     if (!j || j.ok !== true) throw new Error('harness: accept refused: ' + JSON.stringify(j));
   }
+  /* THE LEADER SAYS The rest hunt on (unsaid is All come home since 1111-party-home-together.sql): a room's cascade is then the room's own rule */
+  const line = await as(db, uids[0], 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+  if (!line || line.ok !== true || line.leave_together !== false) throw new Error('harness: the leader line refused: ' + JSON.stringify(line));
   return id;
 }
 

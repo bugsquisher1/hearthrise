@@ -329,6 +329,9 @@ export function createAlertCenter(account, opts) {
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
   const wasSeen = (cs, id) => { const stored = residueOf(cs).seen; return seenOf(cs.slot).has(id) || (Array.isArray(stored) && stored.includes(id)); };
+  /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
+     hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
+  const seenByAny = (id) => account.characters().some((o) => wasSeen(o, id));
   /* No stamp over a card still being read, on screen or on the way out (a page only hidden may flicker back, so it stamps as ever); every other stamp is
      away-recap.js's own, and a line read is retired there (`told`: shown, and past the read), so it never comes back (audit 2026-11-18 A23). */
   const stampAway = (cs, leaving) => ((leaving ? cardUnread(cs) : cardYoung(cs)) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
@@ -339,6 +342,7 @@ export function createAlertCenter(account, opts) {
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
+    if (DEDUPE.has(c.kind) && seenByAny(c.id)) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
     if (c.quiet) return false;
@@ -563,8 +567,12 @@ export function createAlertCenter(account, opts) {
       const i = alerts.findIndex((a) => a.key === key);
       if (i < 0) return false;
       /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5) */
-      if (DEDUPE.has(alerts[i].kind)) for (const slot of watching.keys()) seenOf(slot).add(alerts[i].id);
-      alerts.splice(i, 1);
+      /* ...and saved for each of them, so a reload never raises it again (QA pass 8) */
+      const [gone] = alerts.splice(i, 1);
+      if (DEDUPE.has(gone.kind)) {
+        for (const slot of watching.keys()) seenOf(slot).add(gone.id);
+        for (const o of account.characters()) { const st = residueOf(o).seen; if (!(Array.isArray(st) && st.includes(gone.id))) keepSeen(o, st, [gone.id]); }
+      }
       changed();
       return true;
     },

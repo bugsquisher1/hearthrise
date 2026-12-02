@@ -991,6 +991,38 @@ async function pureRules(M, base) {
     return lines(centre2).length === 0 || 'a reload said it again: ' + JSON.stringify(lines(centre2));
   });
 
+  /* AL-QA8 (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload after a close): the close of a party's line holds for every
+     own hero, the ones open when it was closed and one opened after, and survives a reload. */
+  await t('AL-QA8', async () => {
+    const srv = fakeServer();
+    const AT = '2026-10-17T12:30:00Z';
+    const piet = { seat: 2, name: 'Piet', hunting: false, unit: null, ended: { why: 'died', at: AT } };
+    srv.env[0].party.leave_together = false;
+    srv.env[0].party.members = clone(FIXTURE.characters[0].party.members).concat([piet]);
+    srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+    srv.env[1].party.self_seat = 1;
+    srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+    const lines = (c) => c.list().filter((x) => x.kind === 'party');
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session;
+    await a.load();
+    const line = lines(centre)[0];
+    if (!line || !/^Piet: Died · /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
+    centre.dismiss(line.key);
+    const b = (await acc.open(1)).session;
+    await b.load();
+    if (lines(centre).length) return 'a hero opened after the close said it again: ' + JSON.stringify(lines(centre).map((x) => x.text));
+    await a.flushResidue(); await b.flushResidue();
+    for (const order of [[0, 1], [1, 0]]) {
+      const acc2 = account(M, srv);
+      const centre2 = M.AL.createAlertCenter(acc2);
+      for (const slot of order) await (await acc2.open(slot)).session.load();
+      if (lines(centre2).length) return 'a reload (' + order + ') said it again: ' + JSON.stringify(lines(centre2).map((x) => x.text));
+    }
+    return true;
+  });
+
   /* PR-CLASS (Tyler 2026-10-31; designer's words 2026-11-02, re-said in Tyler's voice 2026-11-11): the Your party tab's line states the measured answer
      against hunting alone for that party on that ground, on every row and cell (PARTY_VS_ALONE; first-week-bands vs-alone plays it). Since one pack on
      Normal for every group (Tyler 2026-11-11) a one-class party loses a lot there, so its line says how to get more (lane/d-party-xp-cells). */

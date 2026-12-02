@@ -1688,7 +1688,7 @@ const PURE_MUTANTS = [
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],
   ['a seen end stays in the lines (AL-3, party panel 2026-11-03)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
-  ['a closed line whose id the saved list drops comes back on a reload (AL-QA9)', 'src/shell/alerts.js', '    c.id = alertSeenId(c.id);\n', ''],
+  ['a closed line whose id the saved list drops comes back on a reload (AL-QA9)', 'src/shell/alerts.js', '    c.id = alertSeenId(c.id); ', '    '],
   ['the saved list drops an id with the server\'s timestamp (AL-QA9)', 'src/session/residue.js', "  return at < 1 ? id : id.slice(0, at + 1) + id.slice(at + 1).replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 120);", '  return id;'],
   ['the last hunt\'s end line stays into the next (AL-3, Brannoc 10-22)', 'src/shell/alerts.js', '|| (open && RETIRE.has(a.kind) && a.session && a.session !== open)', ''],
   ['the low alert counts the bag mid-hunt (AL-2, Brannoc 10-22)', 'src/session/item-sections.js', '  return huntBagOf(cs) || bagOf(cs);', '  return bagOf(cs);'],

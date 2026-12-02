@@ -73,7 +73,8 @@ export function landHeal(u, t, n, sc, surge, row, piped, cast) {
     landed = got;
     t.hp = int(t.hp) + got;
     /* (the worn Traits that held on its amount, abilities.js effect: the event names them, src/core/hunt/trait-rules.js) */
-    sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(surge ? { crit: true } : {}), ...traitsField(cast && cast.tr) }));
+    /* ...and its spell, so the report's healing ledger names the spell the bar names (QA pass 8: "Healing: Heal 100%" beside "Greater Mend used 108 times") */
+    sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, ...(row && row.id ? { ability: row.id } : {}), ...(surge ? { crit: true } : {}), ...traitsField(cast && cast.tr) }));
     /* HEALING PAST FULL KEPT AS A SHIELD (a heal row's overShieldPm, High Tide): its overflow's share, under the one shield rule */
     if (row && row.overShieldPm) overflowShield(sc, u, t, cut, missing, row.overShieldPm);
     if (fx && fx.hotPm > 0 && fx.hotMs > 0) layOverTime(inst, sc, u, t, Math.floor((n * fx.hotPm) / 1000), fx.hotMs);

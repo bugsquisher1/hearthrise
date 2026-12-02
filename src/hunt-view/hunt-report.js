@@ -43,11 +43,11 @@ export function depthFacts(rep, o = {}) {
   if (!held && !deep) return null;
   const falls = rep && Array.isArray(rep.falls) ? rep.falls : [], f = falls.length ? falls[falls.length - 1] : null;
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt) };
+    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null) };
 }
 
 /* THE LEDGER'S FACTS (the header's `heal`, `took`, `sup`): shares in permille of the whole, the server's counters only. */
-function ledgerFacts(rep, hunt) {
+function ledgerFacts(rep, hunt, heldDepth = null) {
   const permille = (n, all) => Math.round((n * 1000) / all);
   const heals = Object.entries((rep && rep.heal) || {}).filter(([, n]) => n > 0), healAll = heals.reduce((a, [, n]) => a + n, 0);
   const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]);
@@ -60,7 +60,10 @@ function ledgerFacts(rep, hunt) {
     const x = at.get(d.depth) || [0, 0];
     at.set(d.depth, [x[0] + g, x[1] + ms]);
   }
-  const sup = [...at.entries()].filter(([, x]) => x[1] >= HUNT_REPORT.supMinMs).sort((a, b) => b[1][1] - a[1][1] || a[0] - b[0]).slice(0, HUNT_REPORT.supShown)
+  /* THE DEPTH THE HUNT STANDS AT IS ALWAYS ONE (QA pass 8: "Supplies/hr at Depth 2: 10" beside "Supplies/hr: 16" at Depth 12): it goes first
+     whatever its time there, then the depths held longest */
+  const sup = [...at.entries()].filter(([d, x]) => x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))
+    .sort((a, b) => Number(b[0] === heldDepth) - Number(a[0] === heldDepth) || b[1][1] - a[1][1] || a[0] - b[0]).slice(0, HUNT_REPORT.supShown)
     .sort((a, b) => a[0] - b[0]).map(([depth, [g, ms]]) => [depth, Math.round((g * 3600000) / ms)]);
   return { heal, took, sup };
 }

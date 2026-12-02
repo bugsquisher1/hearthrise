@@ -222,8 +222,12 @@ function candidatesOf(cs, viewed) {
     }
     /* A SEAT CAME HOME AND THIS HERO HUNTS ON (1093-party-rule.sql: the party's rule kept the rest hunting): said once, with who is left */
     const left = p ? p.seats.filter((s) => s.seat !== p.me && s.hunting).length : 0;
-    for (const s of p ? p.seats : []) {
-      if (s.seat === p.me || !s.ended) continue;
+    /* THE SEAT THAT JUST CAME HOME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): a seat's
+       end stays on the party section while the rest hunt on, so only the newest end is news; an older one was said when it happened */
+    const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
+    const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
+    for (const s of ends) {
+      if ((s.ended.at || '') !== newest) continue;
       const vars = { member: s.name, why: seatEndWords(s.ended.why), name: who(cs) };
       /* one id for the party, not the hero: every own hero in the party says the same line, and one close closes it for all (QA pass 5) */
       out.push({ id: 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
@@ -329,9 +333,25 @@ export function createAlertCenter(account, opts) {
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
   const wasSeen = (cs, id) => { const stored = residueOf(cs).seen; return seenOf(cs.slot).has(id) || (Array.isArray(stored) && stored.includes(id)); };
+  /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
+     hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
+  const seenByAny = (id) => account.characters().some((o) => wasSeen(o, id));
   /* No stamp over a card still being read, on screen or on the way out (a page only hidden may flicker back, so it stamps as ever); every other stamp is
      away-recap.js's own, and a line read is retired there (`told`: shown, and past the read), so it never comes back (audit 2026-11-18 A23). */
   const stampAway = (cs, leaving) => ((leaving ? cardUnread(cs) : cardYoung(cs)) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
+  /* ONE WINDOW FOR EVERY HERO (QA pass 8: "Away 27 min" over 339 kills for Tibb and 51 for Rhea in one hunt): a hero's renewed stamp renews
+     every other open hero's with it, so the next return judges them all from one moment, the card's header */
+  let aligning = false;
+  function stampAll(from) {
+    if (aligning) return;
+    aligning = true;
+    try {
+      for (const o of account.characters()) {
+        if (o === from || !watching.has(o.slot) || returning.has(o.slot) || cardYoung(o)) continue;
+        stampNow(o, false, (id) => wasSeen(o, id), true);
+      }
+    } finally { aligning = false; }
+  }
   const spells = spellWatch();
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
@@ -339,6 +359,7 @@ export function createAlertCenter(account, opts) {
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
+    if (DEDUPE.has(c.kind) && seenByAny(c.id)) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
     if (c.quiet) return false;
@@ -486,7 +507,7 @@ export function createAlertCenter(account, opts) {
     for (const c of now) any = fire(cs, c) || any;
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
-    if (!returning.has(cs.slot)) stampAway(cs);
+    if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
     /* An invite the server no longer lists (answered elsewhere, expired, its party gone) leaves the lines. */
     const live = new Set(now.filter((c) => c.kind === 'invite').map((c) => c.id));
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next
@@ -508,7 +529,7 @@ export function createAlertCenter(account, opts) {
       const added = a.kind === 'spell' && Array.isArray(a.spells) && a.spells.every((id) => movesOnBar(settingsOf(cs)).has(id));
       /* A live line goes when the server stops saying it, and its words are this read's (LIVE, above). */
       if (unsaid(a.id)) { alerts.splice(i, 1); any = true; continue; }
-      if (seatBack(cs, a.id, open)) { alerts.splice(i, 1); any = true; continue; }
+      if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
@@ -563,8 +584,12 @@ export function createAlertCenter(account, opts) {
       const i = alerts.findIndex((a) => a.key === key);
       if (i < 0) return false;
       /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5) */
-      if (DEDUPE.has(alerts[i].kind)) for (const slot of watching.keys()) seenOf(slot).add(alerts[i].id);
-      alerts.splice(i, 1);
+      /* ...and saved for each of them, so a reload never raises it again (QA pass 8) */
+      const [gone] = alerts.splice(i, 1);
+      if (DEDUPE.has(gone.kind)) {
+        for (const slot of watching.keys()) seenOf(slot).add(gone.id);
+        for (const o of account.characters()) { const st = residueOf(o).seen; if (!(Array.isArray(st) && st.includes(gone.id))) keepSeen(o, st, [gone.id]); }
+      }
       changed();
       return true;
     },

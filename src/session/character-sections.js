@@ -25,7 +25,7 @@
 //                   (src/core/xp.js, which the live prediction runs) can be a release behind the
 //                   server's, and on 2026-11-10 it said Level 20 for a hero the server fought as 19.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf, liveHpOf } from './hunt-sections.js';
+import { huntOf, liveHpOf, sessionModeOfHunt } from './hunt-sections.js';
 import { TITLE_WORDS } from '../data/titles.js';
 import { dyeKeyOf } from '../data/outfits.js';
 
@@ -167,7 +167,7 @@ const xpMap = (o) => {
   return out;
 };
 
-/** `death_log`: [{ id, atMs, hunt, session, monster, xp, xpLost, saved, blessings, levelFrom, levelTo }] newest first, or null.
+/** `death_log` (a run ground's rows dropped, above): [{ id, atMs, hunt, session, monster, xp, xpLost, saved, blessings, levelFrom, levelTo }] newest first, or null.
  *  saved: the XP a Blessing kept ({} = it kept nothing), null when no Blessing was used, undefined when the
  *  server did not say (a row from before 2026-11-07-death-popup-blessing.sql). blessings: how many the death used up, or null.
  *  levelFrom / levelTo: the hero's Level before and after the death's debit (a death can take a Level since
@@ -180,6 +180,9 @@ export function deathLogOf(cs) {
     if (!isObj(r) || nat(r.id) === null) continue;
     const at = typeof r.at === 'string' ? Date.parse(r.at) : NaN;
     if (!Number.isFinite(at)) continue;
+    /* A RUN GROUND'S END IS NO DEATH (QA pass 8: "Spat out Floor 13" beside "Death cost 0 Level XP · No Blessing active"): a ground whose
+       mode takes nothing on a fall (session-modes.js deathLossPm 0, the Tower and the Catacombs) leaves no death row anywhere. */
+    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;
     const from = nat(r.level_from), to = nat(r.level_to);
     const pair = from !== null && to !== null && from >= 1 && to >= 1 && to <= from;
     out.push({ id: r.id, atMs: at, hunt: id(r.hunt), session: typeof r.session === 'string' && SESSION.test(r.session) ? r.session : null,

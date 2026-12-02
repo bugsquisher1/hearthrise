@@ -181,7 +181,7 @@ export function mountCharacterStrip(host, o) {
     const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
     if (key() === fitKey) return;
     const read = Array.from(list.querySelectorAll('.char-tab-name, .char-tab .char-tab-doing'));
-    const cut = () => read.some((e) => e.scrollWidth > e.clientWidth + 1);
+    const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
     for (const tight of [false, true]) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);

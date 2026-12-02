@@ -14,7 +14,7 @@
 // ci-step: in-page-54 | HUD in reach, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css
+// mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides
 //
 // Three friends' panel, 2026-11-01 (art/review/player-feedback-2026-11-01/friends.txt on lane/f3-friends): below about 1550 px
@@ -423,6 +423,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         ended.s.env.stamina = Object.assign({}, ended.s.env.stamina, { ms: 3 * HOURS });
         await pushEnvelope(ended.page, ended.s);
         if (!(await wait(ended.page, () => /Stamina 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-hero')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
+        /* THE CARD ENDS ABOVE THE ACTION BAR (QA pass 10, 1440x900: it lay over the bar's right half): however long it is (a company's card, planted), its foot's press in view */
+        await ended.page.evaluate(() => { document.querySelector('[data-hs-win="away"] .haway-hero').style.minHeight = '900px'; });
+        await ended.page.setViewportSize({ width: 1440, height: 901 });
+        await ended.page.waitForTimeout(600);
+        const over = await ended.page.evaluate(() => { const w = document.querySelector('[data-hs-win="away"]').getBoundingClientRect(), b = document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect(), k = document.querySelector('[data-hs-win="away"] [data-hs-act="away-ok"]'), q = k.getBoundingClientRect();
+          return { foot: Math.round(w.bottom), bar: Math.round(b.top), tall: Math.round(w.height), ok: k.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)) }; });
+        if (over.tall < 400) fails.push('HR-7 CONTROL: the planted card is ' + over.tall + ' px tall');
+        if (over.foot > over.bar || !over.ok) fails.push('HR-7 the away card lies over the action bar, or its OK is out of reach: ' + JSON.stringify(over));
       } else fails.push('HR-7 CONTROL: a hunt that ended while away raised no card: ' + JSON.stringify(await card()));
       await ended.ctx.close();
     }
@@ -642,6 +650,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 const STOP = Symbol('first red');
 
 const MUTANTS = [
+  ['the away card rises over the bar (HR-7)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }", "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false, rise: true }"],
+  ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
   ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],
   ['a panel gets no room above the bar (HR-1)', 'src/shell/hud-room.js', 'take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));', ''],
   ['the Party panel ignores its room (HR-1)', 'src/styles/hunt.css', '.hp-party { width: 250px; max-height: var(--hs-room, none); }', '.hp-party { width: 250px; }'],

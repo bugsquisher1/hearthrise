@@ -113,7 +113,7 @@ export function mountShell(root, o) {
   const screenHud = screen.querySelector('[data-hs-hud="screen"]');
   const layer = shell.querySelector('[data-hs-layer]');
 
-  const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn));
+  const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id),
@@ -288,8 +288,8 @@ export function mountShell(root, o) {
     stackWidgets();
     dockCoach();
     clearPlates();
+    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)
     publishInset();
-    roomForCoach();
   }
 
   /* --coach-room per host: its foot to the bar's top (or the World's foot), the phone's cap on the card. Where card and alert
@@ -347,7 +347,7 @@ export function mountShell(root, o) {
       .filter((e) => { const id = e.getAttribute('data-hs-widget'); return !id || hud.isMoved(id) || hud.layoutOf(id).anchor[0] !== 'b'; })
       .map((e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; }) : [];
     for (const w of homes) {
-      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, bars, tops, DOCK_EDGE, HOME_BOTTOM, { width: b.width, height: b.height }, RESIZE_MIN.h); if (hunting && at.left !== DOCK_EDGE && aside.steps(w.getAttribute('data-hs-win'))) continue;   // never slid into the fight by itself
+      const at = homeAt({ left: DOCK_EDGE, width: w.offsetWidth }, bars, tops, DOCK_EDGE, HOME_BOTTOM, { width: b.width, height: b.height }, RESIZE_MIN.h); if (hunting && aside.steps(w.getAttribute('data-hs-win'), w.contains(doc.activeElement))) continue;   // never over the fight by itself
       if (w.style.left !== at.left + 'px') w.style.left = at.left + 'px';
       if (w.style.bottom !== at.bottom + 'px') w.style.bottom = at.bottom + 'px';
       /* No room anywhere (a wide saved Chat, a four-seat panel): its head stays in reach, over the panel, rather than a sliver no press can land on. */
@@ -427,7 +427,7 @@ export function mountShell(root, o) {
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
   const offWm = wm.subscribe(onWm), offAsks = followAsks(wm);
-  wm.openAtStart((row) => startShut(ctx, row));   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js)
+  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js)
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 

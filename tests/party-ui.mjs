@@ -1557,14 +1557,14 @@ async function pageRules(overrides, shots) {
          for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
       if (!vp.height || vp.height > 540) {
         const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.closest('.char-tab').title, w: [d.clientWidth, d.scrollWidth] })));
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.waitForTimeout(300);
-        const narrow = await lineOf();
+        /* (a badge takes no room of the line's since QA pass 10, so two heroes' whole lines fit at 1280 px: 1024 px is the narrow strip) */
+        const narrow = [];
+        for (const [w, h] of [[1280, 800], [1024, 768]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300); narrow.push(...await lineOf()); }
         await page.setViewportSize(vp);
         await page.waitForTimeout(300);
         const wide = await lineOf();
-        if (narrow.length !== 2 || narrow[0].w[0] < 20) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 px holds ' + JSON.stringify(narrow));
-        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        if (narrow.length !== 4 || narrow.some((d) => d.w[0] < 20)) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 and 1024 px holds ' + JSON.stringify(narrow));
+        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
         if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
       }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));
@@ -1988,7 +1988,7 @@ const PURE_MUTANTS = [
 ];
 const PAGE_MUTANTS = [
   /* QA pass 9 */
-  ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for', 'if (false) for'],
+  ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);', 'const cut = () => false;'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
   ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
   ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],

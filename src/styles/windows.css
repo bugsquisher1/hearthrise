@@ -410,7 +410,7 @@
    that scroller, so the lineup and the drops never slide under it. */
 .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.hw-hunts-now, .hw-hunts-reco { margin: 0 2px 8px; }
+.hw-hunts-now, .hw-hunts-reco { margin: 0 2px 4px; }
 .hw-hunts-now.is-advised { display: none; }
 .hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 286px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 12px; }
 /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
@@ -442,9 +442,9 @@
 /* The ground's name, as a place is named: Cinzel in gold (ART_DIRECTION §10). */
 .hw-hd-name { margin: 0; font-family: var(--f-display); font-size: calc(var(--t-h2) * 1.2); font-weight: 700; line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
 /* Under the level line, a dim gold rule with the small diamond at its middle (assets/ui/steel-diamond.png, x2). */
-.hw-hd-band { position: relative; margin: 2px 0 0; padding-bottom: 22px; font-size: var(--t-small); }
-.hw-hd-band::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 10px; height: 2px; background: var(--steel-rule); }
-.hw-hd-band::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 3.5 * var(--art-px)); bottom: 4px; width: calc(7 * var(--art-px)); height: calc(7 * var(--art-px));
+.hw-hd-band { position: relative; margin: 2px 0 0; padding-bottom: 18px; font-size: var(--t-small); }
+.hw-hd-band::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 8px; height: 2px; background: var(--steel-rule); }
+.hw-hd-band::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 3.5 * var(--art-px)); bottom: 2px; width: calc(7 * var(--art-px)); height: calc(7 * var(--art-px));
   background: url('../../assets/ui/steel-diamond.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 .hw-hd-who { margin: 0; font-size: var(--t-small); color: var(--ink-2); }
 /* A live event that reaches this ground (src/shell/live-events-view.js groundLines): what it adds in bold, then when it ends.
@@ -462,6 +462,8 @@
 .hw-hd-theme { margin: var(--gap) 0 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink); }
 /* Each section head is a Forged Steel head (shell.css): Cinzel in gold over a rule. */
 .hw-hd-h { margin: 18px 0 10px; }
+/* its first section follows the ground's facts closely: a 768 px screen shows its creatures whole above the bar (window-manager.js DOCK_ROOM_PX) */
+.hw-hd-head + .hw-hd-h { margin-top: 8px; }
 /* Who lives here: each creature as the world draws it (x2), in even columns, all standing at the tallest one's
    height (--stand-h, set from the drawn art) on a pixel ground shadow (assets/ui/ground-shadow.png, x2), its name
    and how common it is under it. */
@@ -631,6 +633,10 @@
 .hw-skill:focus-visible .hw-skill-all:not(:empty) { display: block; }
 
 /* ── Work: the hearth's line, the Jobs list's rows, the trades' ledger (src/shell/windows/work.js, work-jobs.js, skills.js) ── */
+.hs-win[data-hs-win="skills-trade"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hw-trade { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.hw-trade-list { min-height: 0; overflow-y: auto; }
+.hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }
 .hw-trade .hw-work-now { margin: 0 0 8px; }
 /* a trade whose XP is not inside the Level the server says draws no bar (skills.js tradeProgress): the XP alone, the row's shape kept */
 .hw-skill.is-nobar .hw-skill-bar { visibility: hidden; }
@@ -644,8 +650,9 @@
 .hw-work-row { align-items: flex-start; padding: 6px 0; }
 .hw-work-row > .hw-ico { position: relative; margin-top: 2px; }
 .hw-work-row > .hw-work-go { align-self: center; }
-.hw-work-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.hw-work-top b { flex: 1; min-width: 0; }
+/* the job's name reads whole: names that differ only at the end (Cut Chalked Earth Runes) keep it, the Level under the name where both do not fit one line */
+.hw-work-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }
 .hw-work-row .hw-line-name .hw-work-lv { flex: none; white-space: nowrap; color: var(--ink-3); }
 .hw-work-row .hw-line-name .hw-work-lv.is-short { color: var(--ink); font-weight: 700; }
 .hw-work-why { color: var(--ink-3); }

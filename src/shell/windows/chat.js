@@ -37,6 +37,7 @@ import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } fr
 import { showTip, hideTip } from './item-tip.js';
 import { standingOf } from '../item-standing.js';
 import { glyphSvg } from '../launcher.js';
+import { keylessOn, withoutKeys } from '../key-words.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc, keyBelongsToField } from '../../utils/dom.js';
 import { playerTargetOf } from '../context-menu.js';
@@ -207,10 +208,11 @@ async function doSend(ctx, body, st) {
   renderChat.patch(body, ctx);
   /* a '/' line is a command, never a chat line (QA pass 7: '/w Name msg' went out on Global) */
   const cmd = chatCommand(textNow, social.whispers.known().concat(social.friends.friends()));
-  if (cmd && cmd.kind === 'refuse') { st.sending = false; st.msg = COMMAND_WORDS[cmd.error]; renderChat.patch(body, ctx); return; }
+  const refuse = (why) => { const w = COMMAND_WORDS[why]; st.sending = false; st.msg = keylessOn(ctx) ? withoutKeys(w) : w; renderChat.patch(body, ctx); };
+  if (cmd && cmd.kind === 'refuse') { refuse(cmd.error); return; }
   const wh = cmd && cmd.kind === 'whisper' ? cmd : null;
   const tab = wh ? social.whispers.open(wh.id, wh.name) : st.tab;
-  if (wh && !tab) { st.sending = false; st.msg = COMMAND_WORDS.whisper_unknown; renderChat.patch(body, ctx); return; }
+  if (wh && !tab) { refuse('whisper_unknown'); return; }
   if (wh) st.tab = tab;
   const store = isWhisperTab(tab) ? social.whispers : social.chat;
   const r = await store.send(tab, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);

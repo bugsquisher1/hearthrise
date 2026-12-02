@@ -35,7 +35,8 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('ski
 /** The skeleton: the hearth's line, the work day, the bought work, the Jobs list, the trades, the press's answer. */
 export function renderWork() {
   const tab = (id, label) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '">' + esc(label) + '</button>';
-  return '<div class="hw-trade">'
+  /* the list scrolls, the press's answer stands under it in its own room (QA pass 10: stuck to the list's foot it lay over the rows) */
+  return '<div class="hw-trade"><div class="hw-trade-list">'
     + '<div class="hw-tabs" role="tablist">' + tab('jobs', t('work.jobs_head')) + tab('skills', t('wiki.tab_skills')) + '</div>'
     + '<div class="hw-pane" data-pane="jobs">'
     /* THE GREAT HEARTH'S FUEL RUN (the bag starts it; its Stop is here and under the bag) */
@@ -47,7 +48,7 @@ export function renderWork() {
     + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     + jobsPaneHtml()
     + hallmarkPaneHtml()
-    + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div>'
+    + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 

@@ -56,9 +56,11 @@ export function itemName(id) {
 }
 
 /** Item `id`'s name beside a count of `n`: "1 Bone", "2,530 Bones" (live v0.2.135 read "with 1 Bones").
-    An item named in the plural carries its one-form as text row item.one_<id>; any other name serves every count. */
+    An item named in the plural carries its one-form as text row item.one_<id>; a rune is named for one and takes its s beside any other
+    count (QA pass 10: "2 Blank Rune"); any other name serves every count. */
 export function itemNameFor(id, n) {
-  return n === 1 && hasText('item.one_' + id) ? t('item.one_' + id) : itemName(id);
+  if (n === 1 && hasText('item.one_' + id)) return t('item.one_' + id);
+  return n === 1 ? itemName(id) : itemName(id).replace(/ Rune$/, '$&s');
 }
 
 /* A RUNE SPELL spends any tier of its family (src/data/runes.js; src/core/hunt/abilities.js runeFor), so the screen

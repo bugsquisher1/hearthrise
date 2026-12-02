@@ -534,6 +534,10 @@ async function checks(overrides, shots, opts) {
           if (still.writes < 0) fails.push('AW-93 CONTROL: the page\'s window-fit module or ' + id + ' was not found at ' + at);
           else if (still.writes) fails.push('AW-93 at ' + at + ' ' + id + ' re-trims on a pass that moved nothing: ' + still.writes + ' DOM changes');
           if (still.trims) trimmedSeen++;
+          if (id === 'hunts' && viewport.height === 768) { // ...and above the action bar (QA pass 10: at 1024x768 in town it lay over the whole bar)
+            const over = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]').getBoundingClientRect(), b = document.querySelector('[data-hs-widget="action-bar"]').getBoundingClientRect(); return Math.round(w.bottom - b.top); });
+            if (over > 0) fails.push('AW-93 at ' + at + ' hunts lies ' + over + ' px over the action bar in town');
+          }
           if (id === 'hunts' && viewport.height > 540) { // the phone's sheet shows the list, then the page
             const card = await page.evaluate(() => { const p = document.querySelector('.hw-hd-page'), c = document.querySelector('.hw-hd-lineup > li');
               if (!p || !c) return 'no page or no creature'; const a = p.getBoundingClientRect(), b = c.getBoundingClientRect();
@@ -599,6 +603,8 @@ async function checks(overrides, shots, opts) {
         const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
         const pressOf = (k) => (k === 'escape' ? 'Escape' : k === 'enter' ? 'Enter' : k);
         for (const r of SHELL_WINDOWS.filter((x) => x.key && !x.modal)) {
+          /* Esc closes the Chat Enter opened (QA pass 10), so Chat's own close comes before Esc's own row */
+          if (r.key === 'escape') { await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2000 }).catch(() => null); await page.waitForTimeout(300); }
           await openWin(page, pressOf(r.key), r.id);
           if (!(await wait(page, (w) => document.querySelector('.hs-win[data-hs-win="' + w + '"]:not(.is-leaving)'), r.id, 1500))) { fails.push('AW-94 ' + r.key + ' did not open ' + r.id); continue; }
           const head = await page.evaluate((id) => {
@@ -706,6 +712,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-93 Hunts covers the bar on a 768 px screen', 'src/shell/window-manager.js', 'export const DOCK_ROOM_PX = 490;', 'export const DOCK_ROOM_PX = 525;'],
   ['AW-93 a docked window stops above the bar on a short World again', 'src/shell/window-manager.js', 'return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap;', 'return false && need > cap;'],
   ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
   ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],

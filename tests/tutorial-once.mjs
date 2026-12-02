@@ -70,6 +70,11 @@ export async function rules(base) {
     if (/\(Q\)/.test(said(true) || '(Q)') || !/tally → Take/.test(said(true))) fails.push('TO-6 a touch screen\'s card reads ' + JSON.stringify(said(true)));
     const goal = L.coachHtml(reader, { id: 'g', title: 'What next', text: 'x', also: ['Plant a seed on the Farm (J)', 'Level 5 (common)'] }, false, false, true);
     if (/\(J\)/.test(goal) || !/Level 5 \(common\)/.test(goal)) fails.push('TO-6 the goals under More keep a key, or lost words that are none: ' + goal.slice(-160));
+    /* ...nor a mouse's press (QA pass 10: "Right-click Liss's tab" on a phone, where it is a hold): the card, the goals under More and the chat's refusal */
+    const press = L.coachHtml(reader, { id: 'p', title: 'Hunt together', text: 'Right-click a hero\'s tab → Invite to party', also: ['Right-click your other hero\'s tab → Invite to party'] }, false, false, true).replace(/&#39;|&#x27;/g, "'");
+    if (/right-click/i.test(press) || !/Hold a hero's tab → Invite to party/.test(press) || !/Hold your other hero's tab/.test(press)) fails.push('TO-6 a touch screen is told ' + JSON.stringify(press.replace(/<[^>]*>/g, ' ').slice(0, 200)));
+    if (!/Right-click a hero/.test(L.coachHtml(reader, { id: 'p', title: 'x', text: 'Right-click a hero' }, false, false, false))) fails.push('TO-6 CONTROL: a desktop is not told to right-click');
+    if (!/keylessOn\(ctx\) \? withoutKeys\(w\) : w/.test(readFileSync(join(base, 'src/shell/windows/chat.js'), 'utf8'))) fails.push('TO-6 the chat\'s command refusals say a mouse\'s press to a phone');
     const at = (touch, phone) => K.keylessOn({ isPhone: () => phone, doc: { documentElement: { classList: { contains: () => touch } } } });
     if (at(true, false) !== true || at(false, true) !== true || at(false, false) !== false) fails.push('TO-6 a screen with no keys reads ' + [at(true, false), at(false, true), at(false, false)]);
     /* ...and both doors that draw it ask: the card by the icon row, and the one inside its window (the only card drawers shell.js has) */
@@ -115,6 +120,7 @@ const MUTANTS = [
   /* QA pass 9: the press says the card's title again, or the better-gear card loses its action words */
   ['the Next press says what happened (TO-5)', 'src/shell/launcher-coach.js', "t('summary.coach_next', { action: nextActionOf(card) })", "t('summary.coach_next', { action: card.title })", 'TO-5'],
   ['a touch screen is told the key (TO-6)', 'src/shell/key-words.js', "String(text).replace(KEY, '')", 'String(text)', 'TO-6'],
+  ['a touch screen is told to right-click (TO-6)', 'src/shell/key-words.js', ".replace(t('coach.press_mouse'), t('coach.press_touch'))", '', 'TO-6'],
   ['the phone layout counts as a screen with keys (TO-6)', 'src/shell/key-words.js', ' || !!(ctx && typeof ctx.isPhone === \'function\' && ctx.isPhone())', '', 'TO-6'],
   ['the card inside its window never asks (TO-6)', 'src/shell/launcher-coach.js', 'coachHtml(ctx.character, card, true, false, keylessOn(ctx))', 'coachHtml(ctx.character, card, true, false)', 'TO-6'],
   ['the card by the icon row never asks (TO-6)', 'src/shell/launcher-coach.js', 'restsNow(ctx, card), keylessOn(ctx))', 'restsNow(ctx, card))', 'TO-6'],

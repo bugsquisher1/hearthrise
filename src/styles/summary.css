@@ -109,7 +109,7 @@
 /* WHILE YOU WERE AWAY (src/shell/windows/away.js, UI audit 2026-11-18 #2): how long the player was away, large, then one block per hero on
    the end card's result block, the heroes parted by the dim gold rule the end card's head uses; each hero's presses at its foot, OK at the
    card's. The hero's name is a name (Cinzel, gold); what it did is plain text under the figures. */
-.haway-gone { margin: 2px 2px 10px; font-size: var(--t-h2); font-weight: 800; line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.haway-gone { margin: 0 2px 6px; font-size: var(--t-h2); font-weight: 800; line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-gone:empty { display: none; }
 .haway-heroes { margin: 0; padding: 0; list-style: none; }
 .haway-hero { padding: 10px 0 12px; border-top: 2px solid var(--steel-rule); }
@@ -141,14 +141,15 @@
 .haway-rest-head:empty { display: none; }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-msg:empty { display: none; }
-.haway-foot { justify-content: flex-end; margin: 0; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
+/* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
+.haway-foot { bottom: -12px; position: sticky; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 6px 12px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .haway-foot [hidden] { display: none; }
 /* CARRY ON (../shell/carry-on.js): the account's one press above the heroes, the server's plan a hero a line; a hero that stays reads quieter */
 .haway-carry { margin: 0 2px 10px; }
 .haway-carry[hidden] { display: none; }
 .haway-carry-head { margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink-2); }
 .haway-carry-list { margin: 0 0 4px; padding: 0; list-style: none; }
-.haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.25; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-carry-line.is-no { color: var(--ink-2); }
 .haway-carry > .haway-acts { margin: 6px 0 0; }
 .haway-carry-msg { margin: 6px 0 0; }
@@ -161,7 +162,7 @@
 .haway-line-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .haway-line-note[hidden] { display: none; }
 /* NEEDS YOU (../shell/needs-you.js): at most three decisions above Carry on, each its line and its one press */
-.haway-needs { margin: 0 2px 10px; }
+.haway-needs { margin: 0 2px 6px; }
 .haway-needs[hidden] { display: none; }
 .haway-needs-head { margin: 0 0 6px; font-size: var(--t-small); color: var(--ink-2); }
 .haway-needs-list { margin: 0; padding: 0; list-style: none; }

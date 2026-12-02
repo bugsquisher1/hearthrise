@@ -22,7 +22,7 @@
 //
 // mutant-anchors: src/render/format.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet rules
+// mutant-rule-functions: huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -135,6 +135,17 @@
 //   PH-35 THE BAG'S FOOT IN REACH (667x375, 844x390, 922x423, in town; phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px
 //         screen): as the bag's sheet opens its foot (the gold, Dispatch loot) is wholly on screen and takes a press, and stays so with the
 //         sheet scrolled to its end
+//   QA pass 10 (2026-12-02, the layout faults of player B):
+//   PH-36 FOUR HEROES IN THE STRIP (844x390, 922x423, 1366x768, 1280x800, 1024x768, in town, a badge on every hero): each hero's tab is wholly inside
+//         the strip's tabs and takes its own press, at least 44 px wide on a phone; the viewed hero's name (on a desktop every name and what it
+//         does) reads whole, its bars inside its tab; Town and Home take their own press. Where Character list gives its room to the names,
+//         All characters holds it
+//   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
+//         sheet the Risk and depth read whole inside the bar, and the coach card under that bar waits for the sheet to close
+//   PH-38 FOUR SEATS IN VIEW (844x390, 922x423): with every seat's state and Remove up, each seat's name, HP and mana are inside the Party
+//         panel's view with no scroll, the state whole and clear of the mana, Remove on the name's line and pressable
+//   PH-39 A COACH CARD HIDDEN BY AN ALERT COMES BACK (844x390, in a hunt): while the alert stands the card under the hunt bar is hidden; the
+//         alert dismissed, the card is there again with its words, and the camera has framed the fight beside it (PH-10's own measure)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -205,10 +216,12 @@ async function stub(page, s, fonts) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* PH-36: a fixture with a name a slot */
+    const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; } return e; };
     /* one hero first (Tyler RD-Q6 a): no empty slot shows beside a hero, so the creation step's door here is a hero the server holds unnamed */
     if (name === 'hr_load' && s.unnamedSlot1 && body.p_slot === 1) return json({ ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] });
-    if (name === 'hr_load') return json(s.next());
-    if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
+    if (name === 'hr_load') return json(named(s.next(), body.p_slot));
+    if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, named(s.next(), body.slot)));
     if (name === 'hr_put_client_state') { s.residue = Object.assign({}, s.residue, body.p_patch || {}); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): a case's cards read (its seeded residue coach.read) are the account's now; marks join them as a union */
     if (name === 'hr_account_coach') {
@@ -801,6 +814,9 @@ async function staminaBuy(open, fails, done) {
   if (!a.up) { fails.push('PH-9 the hunt did not mount'); await a.ctx.close(); return; }
   await a.page.click('.hb-stam-buy', { timeout: 2500 }).catch(() => null);
   await a.page.waitForTimeout(250);
+  /* the player's ask: a coach card it would stand half over waits while it is up (QA pass 10), in a hunt and in town */
+  const coachUp = () => a.page.evaluate(() => { const h = document.querySelector('.hs-hud'), p = document.createElement('div'); p.className = 'hs-pointer'; p.textContent = 'x'; h.appendChild(p); const up = p.getClientRects().length > 0; p.remove(); return up; });
+  if (await coachUp()) fails.push('PH-9 [' + tag + '] a coach card stands under the open stamina panel');
   const p0 = await panelOf(a.page);
   if (!p0.on || !p0.whole || !p0.reach || !/\+2 h for 1,880 gp/.test(p0.quote) || p0.off || p0.now !== '3 h 12 m of 10 h') fails.push('PH-9 [' + tag + '] the "+" did not open the server\'s quote whole on screen: ' + JSON.stringify(p0));
   if (!p0.premium) fails.push('PH-9 [' + tag + '] a hero without premium is not told premium raises the cap');
@@ -975,6 +991,9 @@ async function createDoor(browser, base, vp, fails) {
     await page.waitForTimeout(150);
     const d = await page.evaluate(RECT + `;(() => { const l = document.querySelector('[data-auth-go="sign-in"]'), s = document.querySelector('.auth-submit'); return [l, s].every((e) => window.__onScreen(window.__r(e))); })()`);
     if (!d) fails.push('PH-22 [' + tag + '] Create account or Back to sign in is off the screen');
+    /* the legal sentence's two links are a thumb tall (QA pass 10: 19 px), and take their own press */
+    const legal = await page.evaluate(RECT + `;(() => Array.from(document.querySelectorAll('.auth-legal .auth-link')).map((e) => ({ h: Math.round(window.__r(e).height), hits: window.__hits(e), on: window.__onScreen(window.__r(e)) })))()`);
+    if (legal.length !== 2 || legal.some((l) => l.h < 40 || !l.hits || !l.on)) fails.push('PH-22 [' + tag + '] a legal link is not a thumb\'s press: ' + JSON.stringify(legal));
     /* PH-31: sent, the answer and the way back are all that is left. */
     await page.fill('input[name=email]', 'new@example.test');
     await page.fill('input[name=password]', 'not-a-real-password');
@@ -1666,6 +1685,102 @@ async function leaveWords(page, s, ctx, tag, fails) {
   await ctx.setOffline(false);
 }
 
+/* ── PH-36 ── */
+async function fourTabs(o, tag, fails, phone) {
+  const { page } = o;
+  if (!(await wait(page, () => document.querySelectorAll('.char-tab[data-slot]').length === 4, null, 10000))) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + await page.evaluate(() => document.querySelector('.char-tabs').textContent)); return; }
+  await page.evaluate(() => document.querySelector('.char-tab[data-slot="0"]').click());
+  await wait(page, () => document.querySelector('.char-tab.is-shown[data-slot="0"]') && document.querySelector('.hs-launchers'));
+  await page.waitForTimeout(700);
+  const f = await page.evaluate(() => {
+    const whole = (e) => !!e && e.getClientRects().length > 0 && e.scrollWidth <= e.clientWidth;   // half a pixel over is an ellipsis
+    const tabs = Array.from(document.querySelectorAll('.char-tab'));
+    for (const b of tabs) { const g = b.querySelector('.char-badge'); g.textContent = '2'; g.classList.add('is-on'); }
+    const box = window.__r('.char-tabs');
+    return { box, names: tabs.map((b) => b.querySelector('.char-tab-name').textContent).join(), tabs: tabs.map((b) => { const r = window.__r(b), bars = window.__r(b.querySelector('.char-bars')), main = window.__r(b.querySelector('.char-tab-main'));
+      return { name: b.querySelector('.char-tab-name').textContent, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, hits: window.__hits(b), shown: b.classList.contains('is-shown'),
+        read: whole(b.querySelector('.char-tab-name')), doing: whole(b.querySelector('.char-tab-doing')), bars: !bars || (bars.right <= main.right + 0.5 && bars.width >= 8) }; }),
+      place: Array.from(document.querySelectorAll('.char-place .world-scene')).map((b) => window.__hits(b)),
+      tools: Array.from(document.querySelectorAll('.char-strip .char-tool')).filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-app')) };
+  });
+  if (f.tabs.length !== 4 || f.names !== 'Aldous,Wenna,Corliss,Kip') { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.names); return; }
+  for (const t of f.tabs) {
+    if (!t.in || !t.hits || (phone && t.w < 44)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s tab is under the place\'s presses, cut or too narrow: ' + JSON.stringify(t));
+    if ((!phone || t.shown) && !t.read) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s name is cut: ' + JSON.stringify(t));
+    if (!phone && (!t.doing || !t.bars)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s line is cut, or its bars run out of its tab: ' + JSON.stringify(t));
+  }
+  if (f.place.length !== 2 || f.place.some((x) => !x)) fails.push('PH-36 [' + tag + '] Town or Home cannot be pressed: ' + JSON.stringify(f.place));
+  if (!phone && !f.tools.includes('characters')) {
+    await page.click('.char-tool.is-all', { timeout: 2500 }).catch(() => null);
+    if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="characters"] .hw-account [data-app="characters"]'); return b && b.getClientRects().length; }, null, 4000))) fails.push('PH-36 [' + tag + '] neither the strip nor All characters holds Character list');
+  }
+}
+
+/* ── PH-37 ── */
+async function huntBarWords(o, tag, fails) {
+  const { page } = o;
+  const read = () => page.evaluate(() => {
+    const q = (s) => document.querySelector('.ht-bar ' + s), n = q('.ht-name'), m = q('.ht-mark');
+    n.textContent = 'Meadowbrook Thicket'; m.textContent = 'Risk Steady · Depth 9 of 20';   // the longest early ground; the next patch puts the server's back
+    const bar = window.__r('.ht-bar'), r = (e) => window.__r(e), inside = (b) => !!b && b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5;
+    /* the words themselves, whatever box holds them: a clipped or overflowing line reads wider than its box */
+    const words = (e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+    const shownIn = (e) => { const w = words(e), g = e.closest('.ht-ground').getBoundingClientRect(); return inside(w) && w.left >= g.left - 0.5 && w.right <= g.right + 0.5; };
+    const card = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer');
+    return { name: shownIn(n) && n.scrollWidth <= n.clientWidth + 1, mark: shownIn(m), squeezed: !!document.querySelector('.hs-widget.is-hunt-topbar.is-squeezed'), bar: bar && Math.round(bar.height),
+      card: !!card, cardUp: !!card && card.getClientRects().length > 0, acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b)), over: r(n) && r(m) && r(n).bottom <= r(m).top + 1 };
+  });
+  const a = await read();
+  if (!a.name || !a.mark || !a.over || a.bar > 64) fails.push('PH-37 [' + tag + '] the ground\'s name or its Risk and depth are cut on the hunt bar: ' + JSON.stringify(a));
+  if (!a.cardUp) { fails.push('PH-37 [' + tag + '] CONTROL: no coach card under the hunt bar'); return; }
+  /* (Chat's sheet: the one a hunt's card stays beside, shell-windows.js besideCoach) */
+  await page.keyboard.press('Enter');
+  await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-entering)'), null, 4000);
+  await page.waitForTimeout(500);
+  const b = await read();
+  if (!b.squeezed) { fails.push('PH-37 [' + tag + '] CONTROL: the sheet did not squeeze the hunt bar'); return; }
+  if (!b.name || !b.mark || b.acts.some((x) => !x)) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar loses words or presses: ' + JSON.stringify(b));
+  if (b.cardUp) fails.push('PH-37 [' + tag + '] beside a sheet the coach card stands under the squeezed hunt bar, over its own words');
+  await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(700);
+  if (!(await read()).cardUp) fails.push('PH-37 [' + tag + '] the sheet closed and the coach card did not come back');
+}
+
+/* ── PH-38 ── */
+async function seatsInView(o, tag, fails) {
+  const f = await o.page.evaluate(() => {
+    const body = document.querySelector('.hp-party .hh-panel-body'), b = body.getBoundingClientRect(), rows = Array.from(document.querySelectorAll('.hp-party .hp-m'));
+    const said = ['Targeted', 'Away, seat kept 7 min', 'Drinking', 'Stamina 12 min'];
+    rows.forEach((m, i) => { m.querySelector('.hp-state').textContent = said[i]; m.querySelector('.hp-kick').hidden = i === 0; });
+    body.scrollTop = 0;
+    const inView = (r) => !!r && r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 && r.left >= b.left - 0.5 && r.right <= b.right + 0.5;
+    return rows.map((m) => { const q = (s) => m.querySelector(s), r = (s) => window.__r(q(s)), n = r('.hp-name'), k = r('.hp-kick'), st = q('.hp-state'), mana = r('.hh-gauge.is-mana');
+      return { name: inView(n), hp: inView(r('.hh-gauge.is-hp')), mana: inView(mana) && mana.height >= 4, state: st.scrollWidth <= st.clientWidth + 1 && inView(window.__r(st)) && !window.__cross(window.__r(st), mana),
+        kick: !k || (Math.abs((k.top + k.bottom) / 2 - (n.top + n.bottom) / 2) < 4 && window.__hits(q('.hp-kick')) && k.left >= n.right - 0.5) }; });
+  });
+  if (f.length !== 4) { fails.push('PH-38 [' + tag + '] CONTROL: ' + f.length + ' seats'); return; }
+  f.forEach((s, i) => { if (Object.values(s).some((x) => !x)) fails.push('PH-38 [' + tag + '] seat ' + (i + 1) + ' is not whole in the Party panel\'s view: ' + JSON.stringify(s)); });
+}
+
+/* ── PH-39 ── */
+async function cardComesBack(o, tag, fails) {
+  const { page } = o;
+  const look = () => page.evaluate(() => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), t = c && c.querySelector('.hs-coach-text');
+    return { card: !!c, up: !!c && c.getClientRects().length > 0, min: !!c && c.classList.contains('is-min'), words: !!t && t.getClientRects().length > 0 && !!t.textContent.trim() && window.__onScreen(window.__r(t)),
+      alert: Array.from(document.querySelectorAll('.hw-alert')).filter((e) => e.getClientRects().length).length }; });
+  await wait(page, () => document.querySelector('.hw-alert'), null, 6000);
+  await page.waitForTimeout(900);
+  const up = await look();
+  if (!up.alert || !up.card || up.min) { fails.push('PH-39 [' + tag + '] CONTROL: no alert over an open coach card: ' + JSON.stringify(up)); return; }
+  if (up.up) { fails.push('PH-39 [' + tag + '] CONTROL: the alert hides no card here: ' + JSON.stringify(up)); return; }
+  await page.click('.hw-alert-x', { timeout: 2500 }).catch(() => null);
+  if (!(await wait(page, () => !Array.from(document.querySelectorAll('.hw-alert')).some((e) => e.getClientRects().length), null, 4000))) { fails.push('PH-39 [' + tag + '] CONTROL: the alert did not go'); return; }
+  await page.waitForTimeout(900);
+  const back = await look();
+  if (!back.up || !back.words) fails.push('PH-39 [' + tag + '] the alert is gone and the coach card did not come back with its words: ' + JSON.stringify(back));
+  else await coachOffFight(page, tag + ' after the alert', fails, true, HUNT.party.members.map((m) => m.unit));
+}
+
 /* ── PH-17 ── The door: no keyboard thrown up on a phone, links a thumb can hit, and the desktop keeps its focus. */
 async function doorRule(browser, base, vp, phone, fails) {
   const tag = tagOf(vp);
@@ -1906,6 +2021,37 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         if (d.chip < 1) fails.push('PH-11 [1440x900] the desktop lost a window\'s key chip');
       } else fails.push('PH-11 [1440x900] the town did not mount');
       await done(o, '1440x900');
+    }
+    for (const vp of run('four') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }, { width: 1366, height: 768 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }] : []) { // PH-36
+      const tag = tagOf(vp);
+      const o = await open(vp, ALPHA, (env) => { townOnly(env); twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = ['Aldous', 'Wenna', 'Corliss', 'Kip']; });
+      if (!o.up) { fails.push('PH-36 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
+      await fourTabs(o, tag, fails, vp.width < 1000);
+      await shot(o.page, 'four-heroes-' + tag);
+      await done(o, tag);
+    }
+    const newHero = (env) => { env.state = Object.assign({}, env.state, { level_xp: 0 }); };
+    if (run('barwords')) { // PH-37
+      const vp = { width: 844, height: 390 };
+      const o = await open(vp, HUNT, newHero, { settle: 1500 });
+      if (!o.up) fails.push('PH-37 [844x390] the hunt did not mount');
+      else { await huntBarWords(o, tagOf(vp), fails); await shot(o.page, 'hunt-bar-words-844x390'); }
+      await done(o, tagOf(vp));
+    }
+    for (const vp of run('seats') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-38
+      const tag = tagOf(vp);
+      const o = await open(vp, HUNT, (env) => { env.party.members.forEach((m, i) => { m.seat = i; }); for (let i = env.party.members.length; i < 4; i++) env.party.members.push(Object.assign({}, env.party.members[1], { unit: i + 1, seat: i, name: ['Brannoc', 'Fingerguns'][i - 2] })); }, { crew: 4 });
+      if (!o.up) { fails.push('PH-38 [' + tag + '] the hunt did not mount'); await o.ctx.close(); continue; }
+      await seatsInView(o, tag, fails);
+      await shot(o.page, 'four-seats-' + tag);
+      await done(o, tag);
+    }
+    if (run('comesback')) { // PH-39
+      const vp = { width: 844, height: 390 };
+      const o = await open(vp, HUNT, (env) => { newHero(env); env.party_invites = [{ id: '00000000-0000-4000-8000-000000000001', hunt: 'mill_cellar', from: 'Mira' }]; }, { settle: 1500 });
+      if (!o.up) fails.push('PH-39 [844x390] the hunt did not mount');
+      else await cardComesBack(o, tagOf(vp), fails);
+      await done(o, tagOf(vp));
     }
     for (const vp of run('slots') ? [{ width: 667, height: 375 }] : []) { // PH-13
       const tag = tagOf(vp);
@@ -2200,10 +2346,25 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
-  ['PH-29 a seat\'s state is cut beside Remove', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
+  ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
+  ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
+  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
+  ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', 'gap: 2px; width: 96px; max-width: 100%; }', 'gap: 2px; width: 96px; }'],
+  ['PH-36 a tight strip holds no way to Character list', 'src/styles/app.css', '.app:has(.char-strip.is-tight) .hw-account { display: block; }\n', ''],
+  ['PH-36 the viewed tab never gives up room', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; }'],
+  ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
+  ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; text-align: right; white-space: normal; }\n', ''],
+  ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],
+  ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '  .hp-line.is-sub { display: contents; }\n', ''],
+  ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '  .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; height: 5px; }', '  .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; }'],
+  ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
+  ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
+  ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
+  ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
+  ['PH-29 a seat\'s state is cut on its bar', 'src/styles/hunt.css', '  .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end;', '  .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; width: 60px; overflow: hidden;'],
   ['PH-9 the question stays 280 px wide', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 280px;'],
   ['PH-33 the bag\'s kinds run out of the sheet again', 'src/styles/windows.css', '  [data-hs-win="inventory"] .hw-cats { display: none; }\n', ''],
   ['PH-1 the configure sheet\'s list does not scroll', 'src/styles/hunt.css', '  .hs-win[data-hs-win="configure-action"] .ca-mid {', '  .hs-win[data-hs-win="configure-action"] .ca-mid-x {'],
@@ -2241,7 +2402,7 @@ const MUTANTS = [
   /* the card's cap is the fallback where round() or lh is missing (the words' box is the tighter cap in Chromium): undo both */
   ['PH-6 nothing caps the phone coach', 'src/styles/shell.css', '{ max-height: calc(var(--coach-room) - 20px); }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0; max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);',
     '{ }\n  .hs-pointer:not(.is-min) > .hs-coach-text {\n    grid-area: 2 / 1 / 3 / -1; padding-right: 14px;\n    min-height: 0;'],
-  ['PH-6 the coach\'s room is never measured', 'src/shell/shell.js', '    publishInset();\n    roomForCoach();\n', '    publishInset();\n'],
+  ['PH-6 the coach\'s room is never measured', 'src/shell/shell.js', '    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n', ''],
   /* re-anchored 10-25 (lane/b-widget-move-fold): the coach's own thin scrollbar left for the game's one scrollbar (app.css) */
   ['PH-6 the coach\'s words take no thumb', 'src/styles/shell.css', '    pointer-events: auto;', ''],
   ['PH-6 the coach\'s words end on a whole line', 'src/styles/shell.css', 'max-height: calc(round(down, var(--coach-room) - 76px - var(--coach-foot) - .5lh, 1lh) + .5lh);', ''],

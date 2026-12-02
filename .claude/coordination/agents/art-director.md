@@ -4050,3 +4050,18 @@ Misses: (1) I first shortened the gold note, which undid QA pass 8's words; git 
 which reversed PH-6 and made a pressed tab vanish; read the guard that holds a state before changing it. (3) Two of my new rules passed with the
 fix removed until their mutants said so. (4) My home rule would have shut the creature window a player opens mid-hunt: it shares Chat's corner.
 Seen, not changed: at 1024 px in town the character strip leaves the hero tabs no width at all.
+
+## 2026-12-02 lane/qa10-layout (QA pass 10 player B's layout faults)
+Strip: badges stand on the role glyph's corner (no room of the name's), the viewed tab is the one that shrinks, and where even the short words do
+not fit the strip is tight (place name off, Character list and Sign out in All characters). Work: names whole with the Level under them, the list is
+its own scroller and the answer stands under it, gone with the state it answered. Phone hunt bar: name over Risk and depth; beside a sheet both wrap
+whole and the coach card waits. Phone party panel: four seats in 180 px (mark, name and Remove on a line, the state on the HP bar, a thin mana bar).
+Chat: in a hunt only one the player opened stands (start-open.js ASKED, per account), Esc closes what Enter opened. DOCK_ROOM_PX 490 and the away
+card without `rise`: both end above the bar, the away foot sticky. Shots art/review/qa10-layout/before and /after (gitignored).
+Found by the real phone shot item 10 asked for, not by its test: roomForCoach ran AFTER publishInset, so a card an alert gave back was never in the
+camera's inset and lay on the hero until the next layout pass. The order is swapped and PH-39 now ends on PH-10's own measure.
+Misses: (1) scrollWidth > clientWidth + 1 hides a real ellipsis at half a pixel over (two guards used it); (2) my first PH-37 opened a sheet the coach
+card leaves anyway, so its mutant escaped until it opened Chat's (besideCoach); (3) a keep() on a raise broke the window manager's pick contract.
+Not done: Inventory at 1024 and Work at 1440 over the hero at the Cellar's east wall. Tyler 10-19 (a window never moves the World) and the 11-18 no-void
+rule leave only the camera, so it needs a ruling or more wall art east of that room.
+Seen, not changed: at 1024 px "Food: 4 gp each" widens the action bar until its right frame leaves the screen.

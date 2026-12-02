@@ -854,6 +854,24 @@ async function staminaBuy(open, fails, done) {
     if (p.premium !== premium) fails.push('PH-9 [' + tag + '] ' + label + ': the premium note ' + (premium ? 'is missing' : 'shows to a premium hero'));
     await done(o, tag);
   }
+  /* PH-9b THE QUESTION'S PRESSES ARE WHOLE (QA pass 9, 1440x900: "Buy for 217,064 gp" pushed Cancel 14 px out of the 280 px box): a six-figure
+     price on the desktop and the phone, both presses inside the box and pressable */
+  for (const big of [{ width: 1440, height: 900 }, vp]) {
+    const at = big.width + 'x' + big.height;
+    const o = await open(big, HUNT, freeHero(400000, Object.assign({}, QUOTE, { price: 217064 })));
+    if (!o.up) { fails.push('PH-9b [' + at + '] the hunt did not mount'); await o.ctx.close(); continue; }
+    await o.page.click('.hb-stam-buy', { timeout: 2500 }).catch(() => null);
+    await o.page.waitForTimeout(250);
+    await o.page.click('.hb-buy-go', { timeout: 2500 }).catch(() => null);
+    await wait(o.page, () => /\?$/.test(document.querySelector('.hb-buy-quote').textContent), null, 4000);
+    const box = await o.page.evaluate(() => {
+      const b = document.querySelector('.hb-buy').getBoundingClientRect();
+      return ['.hb-buy-go', '.hb-buy-no'].map((q) => { const e = document.querySelector(q), r = window.__r(e);
+        return { q, shown: e.getClientRects().length > 0, in: r.left >= b.left - 0.5 && r.right <= b.right + 0.5, hits: window.__hits(e), whole: e.scrollWidth <= e.clientWidth + 1 }; });
+    });
+    for (const b of box) if (!b.shown || !b.in || !b.hits || !b.whole) fails.push('PH-9b [' + at + '] ' + b.q + ' is not whole in the question: ' + JSON.stringify(b));
+    await done(o, at);
+  }
 }
 
 /* ── PH-18 to PH-24 ── THE PANEL'S SECOND READ (2026-11-01, art/review/player-feedback-2026-11-01/phone-perf.txt on lane/f2-phone-perf). */
@@ -1065,6 +1083,20 @@ async function barBesideSheet(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="inventory"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hs-win-body'), null, 4000))) { fails.push('PH-33 [' + tag + '] CONTROL: the bag did not open'); return; }
   await page.waitForTimeout(700);
+  /* PH-33b THE BAG READS AS A BAG (QA pass 9, 844x390 and 922x423: the category tabs ran out of the sheet at "Ammo & ru", and one row of
+     pockets showed above the foot with the second cut mid-icon): every category control on show is whole inside the sheet, and as the
+     sheet opens two whole rows of pockets stand above its foot */
+  const bag = await page.evaluate(() => {
+    const w = document.querySelector('[data-hs-win="inventory"]'), sheet = window.__r(w), body = window.__r(w.querySelector('.hs-win-body'));
+    const foot = w.querySelector('.hw-inv-foot'), floor = Math.min(body.bottom, foot && foot.getClientRects().length ? window.__r(foot).top : Infinity);
+    const cats = Array.from(w.querySelectorAll('.hw-cat, .hw-catpick')).filter((e) => e.getClientRects().length > 0)
+      .map((e) => { const r = window.__r(e); return { t: (e.textContent || e.value || '').trim().slice(0, 14), in: r.left >= sheet.left - 0.5 && r.right <= sheet.right + 0.5 && r.right <= innerWidth + 0.5 }; });
+    const tops = new Set(Array.from(w.querySelectorAll('.hw-pockets > *')).map(window.__r).filter((r) => r.height > 0 && r.top >= body.top - 0.5 && r.bottom <= floor + 0.5).map((r) => Math.round(r.top)));
+    return { cats, rows: tops.size };
+  });
+  const cut = bag.cats.filter((c) => !c.in);
+  if (!bag.cats.length || cut.length) fails.push('PH-33b [' + tag + '] the bag\'s categories run out of the sheet: ' + JSON.stringify(cut.length ? cut : bag.cats));
+  if (tag !== '667x375' && bag.rows < 2) fails.push('PH-33b [' + tag + '] the bag opens with ' + bag.rows + ' whole row(s) of pockets above its foot');
   const read = () => page.evaluate(() => { const sheet = window.__r('[data-hs-win="inventory"]'), bar = window.__r('.hb-bar'), grid = window.__r('.hb-grid'), press = document.querySelector('.hb-page');
     const slots = Array.from(document.querySelectorAll('.hb-slot')), shown = slots.filter((e) => { const r = window.__r(e); return r.left >= grid.left - 0.5 && r.right <= grid.right + 0.5; });
     return { sheet: sheet.left, bar: bar.right, n: slots.length, shown: shown.map((e) => Number(e.getAttribute('data-slot'))), dead: shown.filter((e) => !window.__hits(e)).length,

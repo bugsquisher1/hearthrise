@@ -93,8 +93,10 @@
 .hp-role, .hp-lv, .hp-state { font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }
 .hp-lv { margin-left: auto; }
 .hp-state:empty { display: none; }
-.hp-line.is-sub { gap: 8px; margin-top: -2px; }
-.hp-state { color: var(--gold-2); }
+.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
+/* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
+   Remove keep their line, the state takes its own under them and wraps there */
+.hp-state { color: var(--gold-2); order: 1; flex: 1 0 100%; white-space: normal; overflow: visible; }
 .hp-lead { display: none; color: var(--gold); }
 .hp-lead.is-on { display: inline-flex; }
 .hp-lead .hs-glyph { width: 14px; height: 14px; }
@@ -360,6 +362,10 @@
    be bought, the premium note for a hero without premium, Buy (the gold plate), the status line. */
 .hb-buy { display: none; position: absolute; bottom: calc(100% + 6px); width: 280px; padding: 8px 10px 10px; flex-direction: column; gap: 4px; background: var(--modal-bg); border: var(--art-2) solid transparent; border-image: url('../../assets/ui/frame-iron-thin.png') 2 / var(--art-2) stretch; image-rendering: pixelated; z-index: 3; }
 .hb-buy.is-on { display: flex; }
+/* AS WIDE AS ITS PRESSES (QA pass 9: "Buy for 217,064 gp" and Cancel ran 14 px past the 280 px box, Cancel cut at its edge): the box takes its
+   press row's width when that is wider, and its lines wrap inside it, never widening it */
+.hb-buy { width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box; }
+.hb-buy > p { width: 0; min-width: 100%; }
 .hb-buy-do { display: flex; gap: 6px; }
 .hb-buy-do > .hb-buy-go { flex: 1; }
 .hb-buy-head { display: flex; align-items: center; gap: 8px; min-height: 30px; }

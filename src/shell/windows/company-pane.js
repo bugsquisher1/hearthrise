@@ -40,9 +40,10 @@ const planRisk = (d) => (!d ? null : d.risk || DEFAULT_RISK);
 
 /** The stance pick (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
-  return '<div class="hw-stance" hidden><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '">'
-    /* its name in view (R7 art pass: three bare words under The packs, and the line under them said "Pick a Risk" with no Risk on screen) */
-    + '<span class="hw-stance-k" aria-hidden="true">' + t('hunts.head_stance') + '</span><span class="hh-segs">'
+  /* its name in view (R7 art pass: three bare words under The packs, and the line under them said "Pick a Risk" with no Risk on screen), as a
+     section head like its siblings Packs and Go as (QA pass 9: an inline label under Packs read as part of Packs) */
+  return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('hunts.head_stance') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '">'
+    + '<span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
     + '</span></span><p class="hw-stance-note"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
 }

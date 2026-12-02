@@ -215,7 +215,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const cw = card.offsetWidth || COACH_WIDE;
       const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
-         lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card folds to its title under the hunt bar (is-coach-tight). */
+         lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card waits unseen (is-coach-tight, shell.css). */
       const online = screenHud.querySelector('[data-hs-widget="online"]:not(.is-under-dock)');
       const wins = shown.filter((e) => !inCol(e)).concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')), online && online.offsetWidth ? [online] : []).map(rel)
         .filter((q) => q.left < left + cw && q.left + q.width > left && q.top + q.height > top);
@@ -230,7 +230,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     host.classList.toggle('is-coach-tight', tight);
   }
 
-  /* An alert in the docked card's column needs the room the card stands in: the card folds to its title while the alert is up (what happened
+  /* An alert in the docked card's column needs the room the card stands in: the card waits unseen while the alert is up (what happened
      to the hero outranks a tip) and opens again when it goes. Judged after dockCoach in the same pass, which left the card open to be measured. */
   function coachYields(alerts) {
     const host = coachHost();

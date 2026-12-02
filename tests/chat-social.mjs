@@ -865,6 +865,14 @@ async function fullParty(browser, base, shots) {
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await page.click('[data-app="play"][data-slot="0"]');
     if (!await wait(page, () => document.querySelectorAll('[data-hs-widget="party"] .hp-m').length === 4)) { fails.push('CW-8 the four-seat party panel did not mount'); return fails; }
+    /* CW-8b NEVER OVER THE FIGHT BY ITSELF (QA pass 9: the Chat open at start slid past the four-seat panel into the middle of the hunt):
+       the Chat nobody opened in this hunt stands in its home column or not at all, never out in the World */
+    await page.waitForTimeout(700);
+    const itself = await page.evaluate(() => {
+      const w = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), sh = document.querySelector('[data-hs-shell]');
+      return w ? Math.round(w.getBoundingClientRect().left - sh.getBoundingClientRect().left) : null;
+    });
+    if (itself !== null && itself !== 12) fails.push('CW-8b the Chat nobody opened in this hunt stands out in the World at x ' + itself + ', past the party panel');
     /* as CW-7 opens it: a press on the World's corner (nothing else focused, no window open), then Enter */
     for (let i = 0; i < 5 && await page.evaluate(() => !!document.querySelector('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])')); i++) { await page.mouse.click(2, 898); await page.keyboard.press('Escape'); await page.waitForTimeout(220); }
     await page.mouse.click(2, 898);
@@ -886,6 +894,12 @@ async function fullParty(browser, base, shots) {
     if (got.over.length) fails.push('CW-8 the chat (' + r(got.chat) + ') lies over ' + got.over.join(', ') + ' (party ' + r(got.panel) + ')');
     if (!got.inside) fails.push('CW-8 the party panel is not wholly on screen: ' + r(got.panel));
     if (!got.foot || !got.last) fails.push('CW-8 a press on the party panel\'s ' + (!got.foot ? 'foot' : 'last seat') + ' does not reach the panel');
+    /* CW-8c A CARD SHOWN SAYS SOMETHING (QA pass 9: "Depth 1 of 20", "Action bar" as titles over nothing): with no room for its words in
+       this column (is-coach-tight) an open card waits unseen; one on screen shows its words */
+    const empty = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)'))
+      .filter((p) => p.getClientRects().length > 0).filter((p) => { const w = p.querySelector(':scope > .hs-coach-text'); return !w || !w.textContent.trim() || w.getClientRects().length === 0 || w.offsetHeight < 10; })
+      .map((p) => p.getAttribute('data-tutorial')));
+    if (empty.length) fails.push('CW-8c an open coach card shows its title with no words under it: ' + empty.join(', '));
     const foot = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on'); return l && { n: l.children.length, top: Math.round(l.scrollTop), ch: l.clientHeight, sh: l.scrollHeight }; });
     if (!foot || foot.n < 16 || foot.sh <= foot.ch || foot.top + foot.ch < foot.sh - 4) fails.push('CW-9 the open chat log is not at its newest line: ' + JSON.stringify(foot));
     if (shots) await page.screenshot({ path: join(shots, 'chat-party4-1440x900.png') });
@@ -1317,8 +1331,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       /* this rule is Chat's grip, so the player turns the tips off ("Don't show tips", kept in the residue) where the card shows that
          press, and the column is the Party panel's and Chat's alone, as the rule's 40 px grow was measured. The game never moves Chat
          for the card (D-1 1.3 rule 5, lane/c-first-hour ed344328c, hud-room.js dockCoach): with no room over Chat at its home (this
-         four-seat party at 1440x900) the card folds to its title under the hunt bar (is-coach-tight), out of Chat's column, with no
-         words and no foot by design (shell.css), so there is no "Don't show tips" to press. Shown, the press must land. */
+         four-seat party at 1440x900) the card waits unseen (is-coach-tight, shell.css; CW-8c), so there is no "Don't show tips" to
+         press. Shown, the press must land. */
       /* a press on a widget the chat lies over is CW-8's red (the chat never covers a widget), never a thrown harness (rehearsal
          44866483507: under both CW-8 mutants the chat's title covered the folded tips and the 30 s click threw) */
       const pressWidget = (el) => el.click({ timeout: 3000 }).then(() => true, (e) => { fails.push('CW-8 [' + tag + '] a press on the hunt bar\'s tips did not land' + guardLines(e)); return false; });

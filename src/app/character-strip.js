@@ -38,6 +38,7 @@ import { patchRoleGlyph } from '../shell/widgets/bits.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
+import { trainingPhrase } from '../session/training-sections.js';
 
 /** The menu target under a strip event: one of this account's own characters (its tab), or null. */
 export function stripTargetOf(e) {
@@ -84,7 +85,11 @@ function patchTab(li, x, viewed, glyphs, uid) {
   cls(b, 'is-hunting', x.doing.kind === 'hunting');
   patchRoleGlyph(li.querySelector('.char-roleglyph'), x.role, glyphs);
   text(li.querySelector('.char-tab-name'), x.name);
-  text(li.querySelector('.char-tab-doing'), x.doing.text);
+  /* the whole line and its standard short word, for fitDoing to pick between (it writes the line) */
+  const d = li.querySelector('.char-tab-doing');
+  attr(d, 'data-full', x.doing.text);
+  attr(d, 'data-short', shortDoing(x.doing));
+  attr(b, 'title', x.doing.text);
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
   style(li.querySelector('.is-mana > i'), 'width', fill(v.mana, v.manaMax));
@@ -93,6 +98,15 @@ function patchTab(li, x, viewed, glyphs, uid) {
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
   attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? ', ' + x.alerts + (x.alerts === 1 ? ' alert' : ' alerts') : ''));
+}
+
+/* THE STANDARD SHORT WORD (QA pass 9: "Hunting in Meadowbrook T...", "Working: Pull T..." at 1440 px with four heroes): what a hero
+   is doing, never where (the tab's title says where). A fight is Hunting, or Training at a yard; any other line is its head, before its
+   colon or comma ("Working: Pull Turnips" Working, "In town, idle" In town, "Job done: Catch Shrimp" Job done). Exported for tests/party-ui.mjs. */
+export function shortDoing(d) {
+  if (!d || typeof d.text !== 'string') return '';
+  if (d.kind === 'hunting') return t(trainingPhrase(d.where) ? 'heroes.strip_training' : 'heroes.strip_hunting');
+  return d.text.split(/[:,]/)[0].trim();
 }
 
 /** A not-open hero's name: the server's, else its slot's number. */
@@ -160,12 +174,33 @@ export function mountCharacterStrip(host, o) {
       build: (r) => element(doc, r.open ? TAB_HTML : UNOPENED_HTML),
       patch: (li, r) => (r.open ? patchTab(li, r.x, viewed, glyphs(), o.account.userId) : patchUnopened(li, r.x, limit, full)),
     });
+    fitDoing();
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
     const waiting = all.reduce((n, x) => n + x.alerts, 0);
     text(allBadge, waiting ? String(waiting) : '');
     cls(allBadge, 'is-on', waiting > 0);
   }
+
+  /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
+     say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). Judged again only when what decides it
+     moves (the lines, the names, the strip's width, the place beside the tabs), so a still strip writes nothing. Display only. */
+  let fitKey = '';
+  function fitDoing() {
+    const ds = Array.from(list.querySelectorAll('.char-tab .char-tab-doing'));
+    const place = host.querySelector('.char-place');
+    const key = [host.clientWidth, place ? place.offsetWidth : 0, host.style.paddingRight]
+      .concat(ds.map((d) => d.getAttribute('data-full') + '/' + d.parentElement.querySelector('.char-tab-name').textContent)).join('|');
+    if (key === fitKey) return;
+    fitKey = key;
+    for (const d of ds) text(d, d.getAttribute('data-full'));
+    const cut = ds.some((d) => d.clientWidth > 0 && d.scrollWidth > d.clientWidth + 1);
+    if (cut) for (const d of ds) text(d, d.getAttribute('data-short'));
+    cls(list, 'is-short', cut);
+  }
+  /* a window resize moves the strip's width without a patch */
+  const fitOnResize = () => fitDoing();
+  win.addEventListener('resize', fitOnResize);
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */
   function say(slot, words) {
@@ -199,6 +234,6 @@ export function mountCharacterStrip(host, o) {
   return {
     patch,
     refused,
-    destroy() { win.clearTimeout(noteTimer); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
+    destroy() { win.clearTimeout(noteTimer); win.removeEventListener('resize', fitOnResize); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

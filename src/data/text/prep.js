@@ -76,6 +76,9 @@ export const PREP_TEXT = Object.freeze({
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
   gold_max: 'Held at max {gold}',
   gold_line_max: 'Below this: no more supplies, hunt ends · Max {gold}',
+  /* Hunt prep's note under its field (QA pass 9: the line above ran to 5 lines in the field's width at 1280x800 and cut the bar's
+     first row): what the reserve does, as a label; the cap is said when the player reaches it (gold_max) */
+  gold_line: 'Never spent on supplies',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',

@@ -556,6 +556,20 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const tk = sent(s, 'hr_tally_accept');
         if (tk.length !== 1 || tk[0].body.p_weight !== null || tk[0].body.p_task !== 'cellar_giant_rats') fails.push('TW-13 a first Take sent ' + JSON.stringify(tk.map((c) => c.body)));
         if (sent(s, 'hr_tally_set').length !== 1) fails.push('TW-13 the weight was asked ' + sent(s, 'hr_tally_set').length + ' times');
+        /* TW-13b HER ANSWER LIES ON NO ROW (QA pass 9: "Taken: Giant Rats" stuck to the window's foot over her board's rows): on a World
+           short enough that her window scrolls, the line the press left stands clear of every tally and board row */
+        await page.setViewportSize({ width: 1440, height: 620 });
+        await page.waitForTimeout(700);
+        const lie = await page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="tally"]'), msg = w && w.querySelector('.hh-intent-msg');
+          if (!msg || !msg.textContent.trim()) return null;
+          const body = w.querySelector('.hs-win-body'), m = msg.getBoundingClientRect();
+          const rows = Array.from(w.querySelectorAll('.ht-list > li, .ht-mine > li')).filter((li) => { const r = li.getBoundingClientRect(); return r.height > 0 && r.top < m.bottom - 1 && m.top + 1 < r.bottom; });
+          return { msg: msg.textContent, under: rows.length, scrolls: !!body && body.scrollHeight > body.clientHeight + 1 };
+        });
+        if (!lie) fails.push('TW-13b the first Take left no line to read');
+        else if (!lie.scrolls) fails.push('TW-13b CONTROL: her window does not scroll at 1440x620, so the rule reads nothing: ' + JSON.stringify(lie));
+        else if (lie.under) fails.push('TW-13b her answer "' + lie.msg + '" lies on ' + lie.under + ' of her rows');
       }
       await ctx.close();
     }

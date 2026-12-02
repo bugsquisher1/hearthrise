@@ -84,7 +84,8 @@ const csd = { slot: 2, status: 'ready', read: (k) => (k === 'danger' ? { risk: n
 const took = pane.actPlan({ character: csd, account }, sc7, () => {}, 'stance', { getAttribute: (k) => (k === 'data-risk' ? 'steady' : null) });
 for (let i = 0; i < 20 && !sent.length; i++) await new Promise((res) => setTimeout(res, 5));
 check('DC-7', took === true && sent.length === 1 && sent[0][0] === 'hr_hunt_risk_set' && sent[0][1].p_risk === 'steady', 'a Risk press sends its one intent: ' + JSON.stringify(sent));
-check('DC-7', /class="hw-stance-k"[^>]*>Risk</.test(pane.stanceHtml()), 'the pick says Risk on screen, not only to a screen reader');
+/* ...as a section head like Packs and Go as (QA pass 9: an inline "Risk" under Packs read as part of Packs) */
+check('DC-7', /^<div class="hw-stance" hidden><h4 class="hw-hd-h">Risk<\/h4>/.test(pane.stanceHtml()), 'the pick says Risk on screen in its own section head, not only to a screen reader');
 
 // DC-8 (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)" in the name's Cinzel capitals)
 const barSrc = readFileSync(new URL('../src/shell/widgets/hunt-topbar.js', import.meta.url), 'utf8');

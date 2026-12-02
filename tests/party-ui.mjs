@@ -1392,6 +1392,19 @@ async function pageRules(overrides, shots) {
       const t0 = tabs.find((x) => x.slot === '0'), t1 = tabs.find((x) => x.slot === '1');
       if (!t0 || t0.name !== 'Tyler' || t0.doing !== 'Hunting in The Sewer' || t0.badge !== '1') fails.push('UI-1 [' + tag + '] tab 0 reads ' + JSON.stringify(t0));
       if (!t1 || t1.name !== 'Druid' || t1.doing !== 'In town, idle' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
+      /* UI-1b A TAB'S LINE IS WHOLE OR ITS SHORT WORD (QA pass 9: "Hunting in Meadowbrook T...", "Working: Pull T..."): on a strip too narrow
+         for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
+      if (!vp.height || vp.height > 540) {
+        const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.getAttribute('data-full') })));
+        await page.setViewportSize({ width: 1024, height: 768 });
+        await page.waitForTimeout(300);
+        const narrow = await lineOf();
+        await page.setViewportSize(vp);
+        await page.waitForTimeout(300);
+        const wide = await lineOf();
+        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
+      }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));
       const loads = s.calls.length;
       await page.click('.char-tab[data-slot="0"]');
@@ -1418,6 +1431,18 @@ async function pageRules(overrides, shots) {
       if (!rule.shown || rule.label !== 'If one comes home' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
         fails.push('PR-8 [' + tag + '] the party panel’s rule reads ' + JSON.stringify(rule));
       }
+      /* PR-8b A SEAT'S LINE READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove): the longest state a seat says,
+         written where the panel writes it (the next patch puts the server's back), is cut nowhere and stays inside the panel */
+      const seat = await page.evaluate(() => {
+        const panel = document.querySelector('.hp-party'), pr = panel.getBoundingClientRect();
+        for (const s of panel.querySelectorAll('.hp-m .hp-state')) s.textContent = 'Away, seat kept 7 min';
+        return Array.from(panel.querySelectorAll('.hp-m')).flatMap((m) => ['.hp-name', '.hp-role', '.hp-state', '.hp-kick'].map((q) => {
+          const e = m.querySelector(q); if (!e || !e.getClientRects().length) return null;
+          const r = e.getBoundingClientRect();
+          return { q, t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1, out: r.left < pr.left - 0.5 || r.right > pr.right + 0.5 };
+        })).filter((x) => x && (x.cut || x.out));
+      });
+      if (seat.length) fails.push('PR-8b [' + tag + '] a seat\'s line is cut: ' + JSON.stringify(seat));
       await shot('party-panel');
       /* UI-2: each alert once; a re-read does not repeat them; dismiss removes one. */
       const lines = () => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert')).map((li) => li.getAttribute('data-kind')).sort().join(','));

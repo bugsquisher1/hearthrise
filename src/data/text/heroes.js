@@ -77,6 +77,9 @@ export const HEROES_TEXT = Object.freeze({
   strip_all: 'All characters',
   strip_all_title: 'All characters on one screen (O)',
   strip_all_short: 'Heroes',
+  /* a tab's short word when its whole line would be cut (character-strip.js shortDoing): what, never where */
+  strip_hunting: 'Hunting',
+  strip_training: 'Training',
   strip_characters: 'Characters',
 
   /* HERO CREATION (src/app/hero-create.js): the step's labels, the name rules, the answers. */

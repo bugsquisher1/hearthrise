@@ -1351,68 +1351,6 @@
   .mf-name { font-size: var(--t-lead); }
   .mf-home { line-height: 1.9; }
 }
-/* ── The wiki (src/shell/windows/wiki.js): an encyclopedia's pages, not cards. A page is a display heading, the monster page's
-   two-column table of facts, lines of text and small ruled tables of numbers; pages are parted by a hairline, never a box. ── */
-.wk-sec[hidden], .wk-page[hidden], .wk-sec-h[hidden] { display: none; }
-.wk-page { padding: 12px 2px 14px; border-top: 1px solid var(--steel-sep); }
-.wk-name { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--f-display); font-size: var(--t-lead); font-weight: 700; letter-spacing: .04em; color: var(--gold-2); }
-.wk-name .hs-glyph { width: 20px; height: 20px; color: var(--ink-2); }
-.wk-sub { margin: 0 0 4px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
-.wk-text { margin: 0 0 8px; font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); }
-.wk-h { margin: 10px 0 4px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
-.wk-h small, .wk-list small { font-size: var(--t-micro); font-weight: 400; color: var(--ink-3); }
-.wk-list { margin: 0; padding: 0; list-style: none; font-size: var(--t-small); line-height: 1.6; color: var(--ink); }
-.wk-drop { display: flex; justify-content: space-between; gap: 12px; }
-.wk-curve { margin: 10px 0 0; font-size: var(--t-micro); font-variant-numeric: lining-nums tabular-nums; }
-.wk-curve-h { margin: 0 0 4px; color: var(--ink-3); }
-.wk-curve dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
-.wk-curve dt { color: var(--ink-3); }
-.wk-curve dd { margin: 0; font-weight: 700; color: var(--ink); }
-.wk-table { margin: 10px 0 0; border-collapse: collapse; font-size: var(--t-micro); font-variant-numeric: lining-nums tabular-nums; }
-.wk-table th { padding: 2px 14px 2px 0; font-weight: 400; text-align: left; color: var(--ink-3); }
-.wk-table td { padding: 2px 14px 2px 0; font-weight: 700; color: var(--ink); }
-.wk-rows tr + tr td { border-top: 1px solid var(--steel-sep); }
-/* The XP tables (wiki.js xpTable): numbers set right under their headings, like any wiki's experience table; the viewed
-   hero's own Level is the gold row, marked at its left edge like the Honor Roll's viewed line. */
-.wk-xp th, .wk-xp td { padding-left: 10px; text-align: right; }
-.wk-xp tr.is-viewed td { color: var(--gold-2); }
-.wk-xp tr.is-viewed td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
-.wk-example { margin: 8px 0 0; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-small); line-height: 1.5; color: var(--ink); }
-.wk-example b { margin-right: 6px; color: var(--gold-2); }
-/* THE CHRONICLE (wiki.js chronicleHtml): a book's pages, read top to bottom. The story reads at the body's size with a book's
-   leading; a shut page keeps its title, dimmed under a lock, a line about itself and what opens it. */
-.ck-found { margin: 0 0 4px; font-size: var(--t-micro); color: var(--ink-3); }
-.ck-found[hidden] { display: none; }
-.ck-text { font-size: var(--t-body); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
-.ck-text + .ck-text { margin-top: 10px; }
-.ck-page.is-shut { padding-bottom: 10px; }
-.ck-page.is-shut .wk-name { color: var(--ink-3); }
-.ck-page.is-shut .wk-name .hs-glyph { width: 16px; height: 16px; color: var(--ink-3); }
-.ck-teaser { margin: 0 0 4px; font-size: var(--t-small); font-style: italic; color: var(--ink-2); }
-.ck-how { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; margin: 0; font-size: var(--t-micro); color: var(--ink-3); }
-.ck-band { margin-left: 8px; }
-/* THE PAGE LIST (UI audit 2026-11-18 UI-9): a book's contents under the count, two columns read down, each page's number in a fixed
-   column; a found page is a plain press in ink that turns to it, a shut one stays dim under its lock. No boxes: a contents page. */
-.ck-toc { columns: 2; column-gap: 24px; margin: 4px 0 10px; padding: 0 2px; list-style: none; font-size: var(--t-small); }
-.ck-toc[hidden] { display: none; }
-.ck-toc-row { display: flex; align-items: baseline; gap: 8px; break-inside: avoid; min-height: 28px; }
-.ck-toc-n { flex: none; width: 2ch; text-align: right; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
-.ck-toc-go { min-width: 0; min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-.ck-toc-go:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
-.ck-toc-go:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
-.ck-toc-shut { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; color: var(--ink-3); }
-.ck-toc-shut .hs-glyph { flex: none; align-self: center; width: 14px; height: 14px; }
-/* The Book's ground pages: the Hunts window's creature line, a little tighter (wiki.js monHtml), and each drop beside its icon. */
-.wk-lineup { margin: 2px 0 6px; }
-.wk-drop { align-items: center; }
-.wk-drop .hw-ico, .wk-drop .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
-.wk-drop .hw-ico + span { flex: 1; min-width: 0; }
-@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  .wk-name { font-size: var(--t-small); }
-  .wk-table th, .wk-table td { padding-right: 10px; }
-  .ck-toc { columns: 1; }
-}
 
 /* ── THE TRAINING YARD (src/shell/windows/training.js): the run while one runs, then the skill picks (sunk steel, the
    picked one outlined in gold, like the Hearth's powders), the picked skill's quote as a short ledger, and the one press

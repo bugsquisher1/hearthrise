@@ -59,6 +59,7 @@ export const AS_IS = Object.freeze({
 export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Roads map by URL on the Talents window\'s first open',
+  'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',
   'src/hunt-view/live-engine.js': 'src/session/live-link.js imports the hunt prediction\'s engine by URL when a viewed hero\'s hunt first opens',
   'src/shell/windows/house-works-body.js': 'src/shell/windows/house-works.js imports the hall works section by URL once the hall is whole or a return card names a work (lane/sw3-works-client)',
   'src/shell/windows/character/glow-body.js': 'src/shell/windows/character/glow.js imports the Weapon Glow row by URL once the server sends a hero its weapon_glow section (lane/gl3-glow-client)',

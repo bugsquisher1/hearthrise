@@ -414,6 +414,29 @@ async function pureRules(M) {
     if (chat.lines('global').length !== n0 + 1) fail('BL-2 a pushed line from a player NOT blocked was dropped');
     soc.destroy();
   }
+  // QA8: a whisper written while this page was closed comes back at sign-in as an open tab with an unread mark (so the alert shows),
+  //      not only once the player opens a whisper himself; an answered conversation stays put
+  {
+    const THIRD = 'aaaaaaaa-0000-4000-8000-0000000000e9';
+    const answers = {
+      hr_chat_recent: { ok: true, party: null, clan: null, lines: [] },
+      hr_whispers_recent: { ok: true, lines: [
+        row({ channel: undefined, to_id: UID, to_name: 'Me', body: 'you there?' }),
+        row({ channel: undefined, to_id: UID, to_name: 'Me', body: 'come hunt' }),
+        row({ channel: undefined, from_id: THIRD, from_name: 'Wren', to_id: UID, to_name: 'Me', body: 'hi' }),
+        row({ channel: undefined, from_id: UID, from_name: 'Me', to_id: THIRD, to_name: 'Wren', body: 'hello back' }),
+      ] },
+    };
+    const { acct } = fakeAccount(answers);
+    const soc = new M.store.SocialSession({ account: acct, realtime: fakeRealtime(), timers: { setTimer: () => 1, clearTimer: () => {}, later: () => {} } });
+    soc.start();
+    await tick(); await tick();
+    const conv = soc.whispers.conversations();
+    const theirs = conv.find((c) => c.id === OTHER);
+    if (!theirs || theirs.unread !== 2) fail('QA8 a whisper sent while the page was closed showed no tab or unread mark at sign-in: ' + JSON.stringify(conv));
+    if (conv.some((c) => c.id === THIRD)) fail('QA8 a conversation this account already answered reopened as unread');
+    soc.destroy();
+  }
   // WT-1: what the World picked becomes a target: a stamped player, a monster, or nothing for the ground
   {
     const mon = Object.keys((await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href)).MONSTERS)[0];

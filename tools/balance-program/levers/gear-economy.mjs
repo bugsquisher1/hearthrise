@@ -506,6 +506,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gold-estimate.mjs', 'GE-RULE: Careful under Steady under Bold, the band top and floor kept']], testReads: ['GOLD_ESTIMATE', 'goldEstimate'],
     perturb: NP('outside-hunt', 'a printed estimate, never read by a cell'),
     ev: 'MEASURED (tools/balance-program/redesign/r9/summary.txt, stance pay from a held start, Muster Barrows Levels 60 / 63 / 70: Careful / Steady 0.68 / 0.63 / 0.58, Bold / Steady 1.22 / 1.38 / 1.21 over 2.7 to 4.9 h)' }),
+  L('econ.gold-estimate-ground', 'economy', 'global', 'Each ground\'s own gold hour against the wage, as the Hunts window estimates it', {
+    at: [at('src/data/gold-estimate.js', 'groundPm: Object.freeze({')],
+    rows: rows('a ground\'s gold hour over the wage', [home('src/data/gold-estimate.js#GOLD_ESTIMATE', 'open')]),
+    def: 'the estimate is floor(wage(step) x riskPm x groundPm / 1000000) to two figures (src/core/gold-estimate.js); a ground with no row reads 1000',
+    range: 'MEASURED 0.87 to 1.18 of the wage on every scale ground; SQL twin hr_gold_estimate (generated)',
+    touches: 'display only: the estimate the Hunts window prints; no fight or purse reads it', out: [], f: [],
+    tests: [['tests/gold-estimate.mjs', 'GE-RULE: the estimate times the ground\'s own hour']], testReads: ['GOLD_ESTIMATE', 'goldEstimate'],
+    perturb: NP('outside-hunt', 'a printed estimate, never read by a cell'),
+    ev: 'MEASURED (the designer, lane/far-above-danger 2026-12-01, held-four.mjs playCells, 2 seeds x 2 h a ground at its refLevel)' }),
   L('econ.wage-step', 'economy', 'global', 'The wage\'s growth a step', {
     at: [at('src/data/wage.js', 'payStepCoin: 0.004,')],
     def: 'the wage grows (1 + payStepCoin) a step; a hero\'s Level is its step (levelStep), a good\'s band or item step is its depth',

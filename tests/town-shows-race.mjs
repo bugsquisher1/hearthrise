@@ -172,7 +172,7 @@ const clearTown = async (w) => {
   await w.db.query('delete from public.town_works_gifts');
   await w.db.query('delete from public.town_works_totals');
   await w.db.exec('alter table public.chat_messages disable trigger hr_chat_immutable');
-  await w.db.query("delete from public.chat_messages where crier or from_name = 'The Weighhouse'");
+  await w.db.query("delete from public.chat_messages where crier or from_name = 'The Weighhouse Hall'");
   await w.db.exec('alter table public.chat_messages enable trigger hr_chat_immutable');
 };
 
@@ -373,7 +373,7 @@ const RACES = {
     if (Number((await w.db.query('select count(*) n from public.player_intents where user_id = $1', [lost])).rows[0].n) > 1) out.push('the loser spent a key');
     if (Number((await w.db.query('select count(*) n from public.town_works_gifts where user_id = $1', [lost])).rows[0].n)) out.push('the loser wrote a gift');
     if (Number((await w.db.query('select count(*) n from public.account_gold_given where user_id = $1', [lost])).rows[0].n)) out.push('the loser counted on the board');
-    const said = (await w.db.query("select body from public.chat_messages where from_name = 'The Weighhouse'")).rows.map((r) => r.body);
+    const said = (await w.db.query("select body from public.chat_messages where from_name = 'The Weighhouse Hall'")).rows.map((r) => r.body);
     if (said.join() !== 'is finished.') out.push('the finish said ' + said);
     return out;
   },
@@ -394,7 +394,7 @@ const RACES = {
     if (ra.ok !== true || rb.ok !== true) out.push('the two gifts answered ' + JSON.stringify([ra, rb]));
     const total = Number((await w.db.query("select total from public.town_works_totals where project_id = 'weighhouse'")).rows[0].total);
     if (total !== ST[1] + 1500) out.push('the total reads ' + total + ': a gift was lost');
-    const rows = (await w.db.query("select from_id, body from public.chat_messages where from_name = 'The Weighhouse'")).rows;
+    const rows = (await w.db.query("select from_id, body from public.chat_messages where from_name = 'The Weighhouse Hall'")).rows;
     if (rows.length !== 1 || rows[0].body !== 'has its footings.') out.push('the stage spoke ' + JSON.stringify(rows));
     /* AS THE TOWN, ON REAL CLAIMS: the session's sub and its claims both come off for the one insert */
     if (rows[0] && rows[0].from_id !== null) out.push('the line is stamped with a giver');

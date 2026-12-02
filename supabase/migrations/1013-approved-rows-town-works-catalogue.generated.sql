@@ -36,7 +36,7 @@ alter table public.hr_town_works drop constraint if exists hr_town_works_per_act
 alter table public.hr_town_works add constraint hr_town_works_per_active_ck check (per_active between 0 and 1000000000);
 
 insert into public.hr_town_works (project_id, map_id, ord, name, min_gift, per_day, per_minute, plaque_top, stage_at, stage_lines, per_active) values
-  ('weighhouse', 'town_common', 1, 'The Weighhouse', 100, 78000, 20, 10, array[0, 25000, 75000, 150000, 250000]::bigint[], array[null, 'has its footings.', 'has its frame.', 'has its walls.', 'is finished.']::text[], 20000)
+  ('weighhouse', 'town_common', 1, 'The Weighhouse Hall', 100, 78000, 20, 10, array[0, 25000, 75000, 150000, 250000]::bigint[], array[null, 'has its footings.', 'has its frame.', 'has its walls.', 'is finished.']::text[], 20000)
 on conflict (project_id) do update set map_id = excluded.map_id, ord = excluded.ord, name = excluded.name, min_gift = excluded.min_gift, per_day = excluded.per_day,
   per_minute = excluded.per_minute, plaque_top = excluded.plaque_top, stage_at = excluded.stage_at, stage_lines = excluded.stage_lines, per_active = excluded.per_active;
 

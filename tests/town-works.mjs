@@ -237,7 +237,7 @@ const shopRows = (db, u) => q(db, "select slot, intent, gold::bigint as gold fro
 const total = async (db, project = P) => Number((await one(db, 'select total from public.town_works_totals where project_id = $1', [project])) || 0);
 const setTotal = (db, n, project = P) => (n > 0 ? db.query('insert into public.town_works_totals (project_id, total) values ($1, $2) on conflict (project_id) do update set total = excluded.total', [project, n])
   : db.query('delete from public.town_works_totals where project_id = $1', [project]));
-const lines = (db) => q(db, "select from_id, from_slot, from_name, body from public.chat_messages where channel = 'system' and from_name = 'The Weighhouse' order by created_at");
+const lines = (db) => q(db, "select from_id, from_slot, from_name, body from public.chat_messages where channel = 'system' and from_name = 'The Weighhouse Hall' order by created_at");
 const firstHunt = (db) => one(db, 'select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id order by coalesce(h.band_min, 0), g.hunt_id limit 1');
 const blockedName = async (db) => {
   const stem = await one(db, "select b.stem from public.hr_name_blocklist b where b.match = 'substring' and length(b.stem) between 3 and 12 order by length(b.stem), b.stem limit 1");
@@ -514,14 +514,14 @@ const ARMS = {
     if ((await said()).length !== 1) out.push('a gift past the stage spoke again: ' + (await said()));
     /* AS THE TOWN: no giver's id, slot or name, whoever pressed */
     const [row] = await lines(db);
-    if (row.from_id !== null || row.from_slot !== null || row.from_name !== 'The Weighhouse') out.push('the line is stamped ' + JSON.stringify(row));
-    const shown = X.CL.lineOf(await one(db, "select public.hr_chat_row(m) from public.chat_messages m where channel = 'system' and from_name = 'The Weighhouse' limit 1"));
+    if (row.from_id !== null || row.from_slot !== null || row.from_name !== 'The Weighhouse Hall') out.push('the line is stamped ' + JSON.stringify(row));
+    const shown = X.CL.lineOf(await one(db, "select public.hr_chat_row(m) from public.chat_messages m where channel = 'system' and from_name = 'The Weighhouse Hall' limit 1"));
     const words = shown && shown.parts.map((p) => p.text).join('');
-    if (words !== 'The Weighhouse has its footings.') out.push('the System tab reads ' + JSON.stringify(words));
+    if (words !== 'The Weighhouse Hall has its footings.') out.push('the System tab reads ' + JSON.stringify(words));
     /* THE SESSION COMES BACK: the verb's own answer and the next call are still this player */
     await claims(db, A);
     if (String(await one(db, 'select auth.uid()::text')) !== A) out.push('the session was lost');
-    await one(db, "select public.hr_town_notice('The Weighhouse', 'zz.')");
+    await one(db, "select public.hr_town_notice('The Weighhouse Hall', 'zz.')");
     if (String(await one(db, 'select auth.uid()::text')) !== A) out.push('a notice leaves the verb with no session');
     await claims(db, null);
     await db.query("delete from public.chat_messages where body = 'zz.'").catch(() => {});
@@ -883,7 +883,7 @@ const ARMS = {
     const want = [
       [{ error: 'works_limit', perDay: 25000 }, 'Daily limit: 25,000 gp given per account, resets at midnight UTC'],
       [{ error: 'works_over', left: 4200 }, 'Max today: 4,200 gp more'],
-      [{ error: 'works_short', left: 800 }, 'The Weighhouse needs only 800 gp more'],
+      [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
       [{ error: 'works_done' }, 'The Weighhouse finished, nothing else to build'],
     ];

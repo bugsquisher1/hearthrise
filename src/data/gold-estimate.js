@@ -23,6 +23,19 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
+// groundPm  EACH GROUND'S OWN HOUR (the designer, lane/far-above-danger, 2026-12-01; QA pass 6: the line read 13,000 on every ground). A
+//          Steady hero-hour of the mixed MID four at the ground's refLevel, from its held start (coin and loot at the store's price, before
+//          supplies), over wage(refLevel), in permille to the nearest 10. MEASURED: tools/balance-program/redesign/held-four.mjs playCells,
+//          2 seeds x 2 h a ground, holdLevel, on lane/far-above-danger's tree. Every ground reads 0.87 to 1.18 of the wage, so the wage is the
+//          right base and this is the ground's grain. A lone hero earned 0.50 to 0.87 of the four's head on the same cells (C-7's band); the
+//          line is the four's head, and says so. A ground with no row reads 1000.
 export const GOLD_ESTIMATE = Object.freeze({
   riskPm: Object.freeze({ careful: 760, steady: 1000, bold: 1190 }),
+  groundPm: Object.freeze({
+    mill_cellar: 970, meadowbrook_thicket: 1180, millrace_sewer: 1070, wickstead: 1140, mosslight_glade: 870, coppercap_warrens: 870,
+    hasks_ford: 920, the_slake: 950, muster_barrows: 880, pyre_field: 940, krells_hold: 930, carters_rest: 990, ox_road: 950,
+    wyvern_roost: 980, catacomb_flooded_wing: 910, catacomb_bone_wing: 980,
+  }),
 });
+/** A ground's own hour against the wage, permille (1000 with no row). */
+export const groundPmOf = (hunt) => (Object.prototype.hasOwnProperty.call(GOLD_ESTIMATE.groundPm, hunt) ? GOLD_ESTIMATE.groundPm[hunt] : 1000);

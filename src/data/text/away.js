@@ -155,7 +155,7 @@ export const AWAY_TEXT = Object.freeze({
   again_both: 'Hunt again, both',
   again_all_three: 'Hunt again, all three',
   again_all_four: 'Hunt again, all four',
-  again_bless: 'Bless again: {gold} · Press again to go',
+  again_bless: 'Bless again: {gold}',
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',

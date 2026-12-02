@@ -25,9 +25,10 @@ import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { partyNote } from '../hunt-list.js';
+import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { call: null, key: '', quote: null, asking: false, warned: false, fights: 1 }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1 }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 /* A quote is read again on a new ground or a new party, or once this old: the room's stamina and gold may have moved on another hero. */
 const QUOTE_STANDS_MS = 60000;
 const S = BOSS_CALL_WORDS.series;

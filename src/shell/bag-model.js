@@ -378,6 +378,13 @@ export function sellPlan(items, ids, o) {
   return { lines, total, kept, unpriced, capped, more };
 }
 
+/** A sale asked about is no longer that sale: a stack of it holds less than its line now, or the shop's bids come to another total. Pure. */
+export function saleMoved(plan, items, bids) {
+  const have = new Map((items || []).map((r) => [r.id, r.qty]));
+  const total = plan.lines.reduce((n, l) => n + (bids && bids.has(l.item) ? bids.get(l.item) : NaN) * l.qty, 0);
+  return total !== plan.total || plan.lines.some((l) => !(have.get(l.item) >= l.qty));
+}
+
 /** The bag's worth at the server's bids; `unpriced` counts the stacks it has no bid for. */
 export function bagValue(items, bids) {
   let total = 0, unpriced = 0;

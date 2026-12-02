@@ -30,7 +30,7 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
-import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds, upgradeWanted } from '../bag-model.js';
+import { kindOf, sellPlan, lootSale, lootKept, spareSale, sellQty, upgradeNeeds, upgradeWanted, saleMoved } from '../bag-model.js';
 import { isRareOnly } from '../hunt-ground-facts.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { toolEffect, rareSaleWords } from '../item-lore.js';
@@ -42,6 +42,7 @@ import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
+import { holdAsks, leaveAsks } from '../armed-ask.js';
 
 const TABS = Object.freeze([['buy', t('controls.buy')], ['sell', t('controls.sell')], ['services', 'Services']]);
 const QTYS = Object.freeze([1, 5, 10, 25, 50, 100]);
@@ -75,7 +76,7 @@ export function buyFacts(o, n, purse) {
 const QTYS_BY_KIND = Object.freeze({ gear: Object.freeze([1, 2]) });
 const SCRATCH = new WeakMap();
 /** The window's display scratch per CharacterSession (its tab, counts picked, the confirmation, the press out, the line). */
-export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { tab: 'buy', qty: {}, confirm: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }; SCRATCH.set(cs, s); } return s; };
+export const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('shop', { tab: 'buy', qty: {}, confirm: null, pending: false, msg: '', msgAt: null, wear: false, wearing: null }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton (built once per opening). */
 export function renderShop() {
@@ -189,6 +190,8 @@ function patchSell(root, st, ctx) {
   text(sb, spare.lines.length ? 'Sell spare gear for ' + gold(spare.total) : '');
   prop(sb, 'disabled', sc.pending);
   text(root.querySelector('.hw-sell-note'), sellNote(plan, kept, spare));
+  /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
+  if (sc.confirm && !sc.pending && saleMoved(sc.confirm, st.items, bids)) sc.confirm = null;
   const cf = root.querySelector('[data-pane="sell"] .hw-confirm');
   const opening = !!sc.confirm && !cf.classList.contains('is-on');
   cls(cf, 'is-on', !!sc.confirm);
@@ -210,7 +213,7 @@ renderShop.patch = function patchShop(body, ctx) {
   const st = { cs, sc: scratchOf(cs), shop: shopOf(cs), rules: rulesOf(cs), items, gold: goldOf(cs), qty: new Map(items.map((r) => [r.id, r.qty])) };
   /* a press that asked for a tab (R: Services; the coach's next step) shows it */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('shop') : null;
-  if (want && TABS.some(([id]) => id === want) && want !== st.sc.tab) { st.sc.tab = want; st.sc.confirm = null; st.sc.msg = ''; st.sc.msgAt = null; st.sc.wear = false; }
+  if (want && TABS.some(([id]) => id === want) && want !== st.sc.tab) { st.sc.tab = want; leaveAsks('shop'); st.sc.msg = ''; st.sc.msgAt = null; st.sc.wear = false; }
   const root = body.querySelector('.hw-shop');
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === st.sc.tab));
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === st.sc.tab);
@@ -256,7 +259,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (sc.tab === 'services' && actServicesPane(ctx, body, action, ev, el)) return true;
   /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04). */
-  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); sc.confirm = null; sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; repaint(); return true; }
+  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; repaint(); return true; }
   if (action === 'buy') {
     const offer = el.getAttribute('data-offer');
     const o = shop ? shop.offers.find((x) => x.offer === offer) : null;
@@ -279,6 +282,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   }
   if (action === 'confirm-no') { sc.confirm = null; repaint(); return true; }
   if (action === 'confirm-yes' && sc.confirm) {
+    if (saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null)) { sc.confirm = null; repaint(); return true; }
     const lines = sc.confirm.lines;
     sc.confirm = null;
     sc.msgAt = null;

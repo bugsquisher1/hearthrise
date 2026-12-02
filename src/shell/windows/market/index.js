@@ -25,6 +25,7 @@ import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
 import { ledgerHtml, patchLedger, actLedger } from './ledger.js';
 import { t } from '../../../render/player-text.js';
+import { leaveAsks } from '../../armed-ask.js';
 
 /** The skeleton (built once per opening). An opening reads the server again. */
 export function renderMarket(ctx) {
@@ -79,6 +80,7 @@ renderMarket.act = function actMarket(ctx, body, action, ev, el) {
   if (ev.type === 'click' && action === 'tab') {
     sc.tab = el.getAttribute('data-tab');
     sc.msg = '';
+    leaveAsks('market');
     hideTip(ctx.doc);
     repaint();
     readTab(ctx, cs, sc);

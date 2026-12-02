@@ -133,6 +133,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
   lead_solo: 'Pick a hunt, then Enter',
   off_follower: 'Party: {leader} picks the hunt',
+  /* the leader home while its party hunts on (QA pass 10 F13): no other ground starts till every seat is in */
+  off_party_out: 'Party still hunting {ground}',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
   off_outgrown: 'Outgrown at Level {level} · Pick a harder ground',
@@ -182,6 +184,10 @@ export const HUNTS_TEXT = Object.freeze({
   telling: 'Notifying party…',
   party_warned: 'Party warned · Press Enter anyway to go',
   enter_anyway_hint: 'Press Enter anyway to go',
+  /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
+  plan_anyway_hint: 'Press Set anyway to plan it',
+  /* one press sending heroes to their own grounds (src/shell/go-ask.js groupAskOf): {who} is seats_under's line */
+  ask_ground: '{ground}: {who}',
   gathering: 'Gathering the party for {ground}…',
   party_on_way: 'Party heading to {ground}',
   setting_off: 'Setting off for {ground}…',

@@ -17,6 +17,7 @@ import { whole, gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent } from '../../intent-words.js';
+import { holdAsks } from '../../armed-ask.js';
 
 const NAMES = Object.freeze(Object.fromEntries(WEAPON_GLOW.gold.map((g) => [g.id, g.name])));
 const ORDER = Object.freeze(WEAPON_GLOW.gold.map((g) => g.id));
@@ -42,7 +43,7 @@ const SKELETON = '<h3 class="hs-sub">' + esc(t('glow.head')) + '</h3>'
   + '<button type="button" class="hh-tool" data-hs-act="glow-no">' + esc(t('controls.cancel')) + '</button></div></div>'
   + '<p class="hh-intent-msg gw-msg" role="status" aria-live="polite"></p>';
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { ask: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('character', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 
 /**
  * What the row shows, from the server's section `w` (weaponGlowOf), the purse (null unknown) and whether a press is out. Pure.

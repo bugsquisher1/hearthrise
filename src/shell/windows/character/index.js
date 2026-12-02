@@ -39,6 +39,7 @@ import { titlesHtml, patchTitles, actTitles } from './titles.js';
 import { factionHtml, patchFaction, actFaction, factionShown, FACTION_TAB } from './faction.js';
 import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
+import { leaveAsks } from '../../armed-ask.js';
 
 const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', FACTION_TAB], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
@@ -140,7 +141,7 @@ renderCharacter.act = function actCharacter(ctx, body, action, ev, t) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
-  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; sc.fxAsk = null; repaint(); return true; }
+  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
   if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, t, repaint)) return true;
   if (sc.tab === 'outfit' && actOutfit(ctx, sc, action, ev, t, repaint)) return true;
   if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, t, repaint)) return true;

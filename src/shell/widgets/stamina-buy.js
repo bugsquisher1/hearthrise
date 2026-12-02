@@ -37,7 +37,7 @@ import { t } from '../../render/player-text.js';
 
 const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) / 3600000);
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
-const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = { open: false, pending: false, msg: '', off: null, asking: false }; STATE.set(el, s); } return s; };
+const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = { open: false, pending: false, msg: '', off: null, asking: null }; STATE.set(el, s); } return s; };
 
 /* A block's price in hours of hunting pay at its hero's Level for the day's block n: the rule the server prices by (time-blocks.js).
    Words only, the gold is always the server's. */
@@ -123,9 +123,10 @@ export function patchStaminaBuy(el, ctx) {
   const st = staminaOf(cs), q = huntBlockOf(cs), purse = goldOf(cs);
   const why = whyNot(q, purse);
   text(box.querySelector('.hb-buy-now'), st ? t('hud.stam_now', { left: hoursWords(st.msLeft), cap: hoursWords(st.capMs) }) : '');
-  if (why) s.asking = false;
+  /* the question is the one asked: another price or another hero covered takes it back (QA pass 10 F4) */
+  if (s.asking && (why || staminaAskWords(q) !== s.asking)) s.asking = null;
   const each = covers(q).length > 1;
-  text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? staminaAskWords(q)
+  text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? s.asking
     : t(each ? 'hud.stam_quote_party' : q.party ? 'hud.stam_quote_one' : 'hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
   text(box.querySelector('.hb-buy-for'), q && q.available && !s.asking ? forWords(q) : '');
   text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(q));
@@ -149,7 +150,7 @@ function setOpen(ctx, el, open, repaint) {
   const s = stateOf(el);
   if (s.off) { s.off(); s.off = null; }
   s.open = open;
-  s.asking = false;
+  s.asking = null;
   if (open) {
     s.msg = '';
     /* the quote is the hero's last read, and town rest lowers it by the minute: opening reads it again (one hr_load, single-flight) */
@@ -170,17 +171,18 @@ export function actStaminaBuy(ctx, el, action, ev, repaint) {
   const s = stateOf(el);
   if (action === 'stam-buy') { setOpen(ctx, el, !s.open, repaint); return true; }
   if (action === 'stam-close') { setOpen(ctx, el, false, repaint); return true; }
-  if (action === 'stam-no') { s.asking = false; repaint(); return true; }
+  if (action === 'stam-no') { s.asking = null; repaint(); return true; }
   if (action !== 'stam-go') return false;
   const cs = ctx.character, q = huntBlockOf(cs);
   if (s.pending || whyNot(q, goldOf(cs))) { repaint(); return true; }
   /* The question is asked at the price the server quotes NOW: town rest moves it while the panel sits open (QA 2026-11-14) */
   if (!s.asking) {
     s.pending = true; s.msg = ''; repaint();
-    answerWithin(() => cs.load()).then(() => { s.pending = false; s.asking = s.open; repaint(); });
+    answerWithin(() => cs.load()).then(() => { const now = huntBlockOf(cs); s.pending = false; s.asking = s.open && now ? staminaAskWords(now) : null; repaint(); });
     return true;
   }
-  s.asking = false;
+  if (staminaAskWords(q) !== s.asking) { s.asking = null; repaint(); return true; }
+  s.asking = null;
   s.pending = true;
   s.msg = t('hud.stam_buying');
   repaint();

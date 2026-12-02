@@ -11,11 +11,12 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { huntFor } from '../../core/hunt-spawn.js';
 import { refusalText } from '../intent-words.js';
 import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline, gmSay, gmStop, gmUnban, gmUnmute } from '../../session/gm-intents.js';
+import { holdAsks } from '../armed-ask.js';
 
 const MUTE_MINUTES = Object.freeze([[15, '15 minutes'], [60, '1 hour'], [1440, '1 day'], [10080, '1 week']]);
 const STATES = new WeakMap();
 /* Per account, not per open: closing the window keeps who was being looked at. */
-const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account, { heroes: null, hero: null, pending: false, confirm: null, said: '' }); return STATES.get(ctx.account); };
+const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { heroes: null, hero: null, pending: false, confirm: null, said: '' }, { confirm: null })); return STATES.get(ctx.account); };
 
 const SKELETON = '<section class="gm-part"><h3 class="hs-sub">Who\'s playing</h3>'
   + '<button type="button" class="hh-tool" data-hs-act="gm-online">Refresh</button>'

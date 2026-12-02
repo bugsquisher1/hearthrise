@@ -36,7 +36,7 @@
 // open doll slot and the "new" marks. No key here is a walk key: selling is
 // Delete, so W, A, S and D always reach the World (Tyler 10-18).
 // ════════════════════════════════════════════════════════════════════════
-import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, cookOf } from '../../bag-model.js';
+import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, cookOf, saleMoved } from '../../bag-model.js';
 import { assignToBar, barKind, barIndexOf, barKeyLabel, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
@@ -50,7 +50,7 @@ import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market/state.js';
-import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock } from './state.js';
+import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
@@ -65,7 +65,7 @@ import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-b
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
-import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
+import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
 
@@ -153,9 +153,9 @@ function wear(st, repaint, slot, id, at) {
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
   const dropped = handsDropped(slot, ops, st.eq);
-  if (dropped && !askStands(sc, 'hands:' + slot + ':' + id)) {
+  if (dropped && !askStands(sc, handsKey(slot, id))) {
     sc.menu = null;
-    armAsk(sc, 'hands:' + slot + ':' + id, t('bag.unequips_hands', { item: itemName(dropped) }), at || null);
+    armAsk(sc, handsKey(slot, id), t('bag.unequips_hands', { item: itemName(dropped) }), at || null);
     repaint();
     return Promise.resolve({ ok: false, error: 'armed' });
   }
@@ -264,6 +264,7 @@ function askSell(st, ids, label, repaint) {
 function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
+  if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null)) { st.sc.confirm = null; repaint(); return; }
   const cs = st.cs;
   const lines = c.plan.lines;
   st.sc.confirm = null;
@@ -524,6 +525,8 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
      Ctrl: once a selection stands (the long-press menu's Select starts one) a tap toggles, as a phone's file list does. */
   pressSelect(sc, id, st.shown, { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
   sc.menu = null;
+  /* ...and so is a question asked about the one before (QA pass 10 F4) */
+  dropAsk(sc);
   /* The last press's result is old news once another stack is in hand (newcomer panel 2026-11-03: "Put on 1 piece." over the Bones' Burn all). */
   if (!sc.pending && !sc.msgAt) sc.msg = '';
   commitSeen(st.cs, [id]);
@@ -552,7 +555,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type !== 'click') return false;
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
-    case 'tab': sc.tab = el.getAttribute('data-tab'); sc.menu = null; sc.confirm = null; hideTip(ctx.doc); repaint(); return true;
+    case 'tab': sc.tab = el.getAttribute('data-tab'); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': setPref(st.cs, 'cat', el.getAttribute('data-cat')); return true;
     case 'primary': if (cur) doPrimary(st, cur, repaint); return true;
     case 'more': if (cur) { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, cur, { x: r.left, y: r.bottom + 4 }, repaint); } return true;

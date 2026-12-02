@@ -27,9 +27,10 @@ import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { hallmarkPaneHtml, patchHallmarkPane, actHallmarkPane } from './hallmark-pane.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
 import { buryLine, buryingOf, stopBury } from './inventory/bury.js';
+import { holdAsks, leaveAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '', tab: 'jobs' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs' }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton: the hearth's line, the work day, the bought work, the Jobs list, the trades, the press's answer. */
 export function renderWork() {
@@ -89,7 +90,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderWork.patch(body, ctx);
-  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
+  if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('skills-trade'); repaint(); return true; }
   if (action === 'work-stop') {
     if (buryingOf(cs)) stopBury(cs, sc, (fn, busy, done) => runIntent(sc, repaint, fn, busy, done, cs));
     return true;

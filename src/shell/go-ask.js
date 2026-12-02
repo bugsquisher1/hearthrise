@@ -1,0 +1,109 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/go-ask.js — THE ONE ASK BEFORE A HERO WALKS INTO A HUNT, WHICHEVER PRESS TAKES IT THERE.
+//
+// QA pass 10 F3 (P1): Hunts asks "Enter anyway" over a ground above the hero's Level, and the end card's Hunt again walked the same hero back
+// into the same ground unasked: one press, dead again 7 s later (Level 6, the Pyre Field, Bold). The floor is a warning, never a gate (Tyler
+// 2026-11-04 UTC), so the warning is all there is, and every way in gives it by this one rule (enterAskOf): whoever would walk in under the
+// ground's floor Level is named, at the server's Levels, and the press asks once. The ways in:
+//   Hunts         Enter, Enter with party, Rejoin (windows/hunts.js); Set as next hunt (windows/company-pane.js), the plan a Carry on follows
+//   The end card  Hunt again, alone, as the leader, back into the party's hunt, "all four" (windows/hunt-summary.js, carry-on.js againAll)
+//   An alert      Start again (widgets/alerts.js)
+//   The return    a hero's Hunt again, Carry on, Equip upgrades and go back in (windows/away.js, carry-on.js)
+// Go on alone and Go to <ground> open Hunts on that ground and send nothing; a called room and a keyed hall ask on their own panel
+// (boss-call-pane.js, boss-hall-pane.js); a climb, a descent and a training session take nothing for a death.
+//   enterAskOf(o)               the rule, for one hero's press (and its party's, when it leads one)
+//   goAskOf(cs, hunt, how)      the same ask for a press away from the ground's page: the page's own facts stand in its words
+//   planAskOf(cs, hunt)         ...of Set as next hunt
+//   groupAskOf(heroes)          the same rule over heroes going to their own grounds in one press
+//   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send
+// Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
+// ════════════════════════════════════════════════════════════════════════
+import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
+import { riskOn } from '../session/danger-sections.js';
+import { huntName } from '../session/party-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { blessingsOf, nameOf } from '../session/item-sections.js';
+import { t } from '../render/player-text.js';
+
+let ROWS = null;
+const rowOf = (hunt) => (ROWS || (ROWS = new Map(huntRows().map((r) => [r.hunt, r])))).get(hunt) || null;
+
+/**
+ * THE HEROES ENTER WOULD LEAVE IN TOWN (party audit 2026-11-29 R-12: a hero with three recruits idle pressed Enter on the Sewer and went in
+ * alone, the page never offering Bring): a hero in no party (the server's) beside this account's open heroes in no party; '' otherwise. Pure.
+ */
+export function aloneWords(party, free) {
+  if (party || !Array.isArray(free) || !free.length) return '';
+  return t('hunts.alone_left', { names: free.map((f) => f.name).join(', ') });
+}
+
+/* What a warning covered: this ground and these seats. Someone who sits down under the floor afterwards has not been told. */
+const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();
+
+/**
+ * THE ONE ASK A PRESS MAKES before it goes to ground `o.r`, or null: one function for the press (what it asks) and its button (whether it reads
+ * Enter anyway), so the two can never disagree (QA pass 9 F1: a leader alone under the floor armed a key the page never looked for, and the
+ * button read "Enter with party" over an armed confirm). A leader's OTHER seats under the floor hear it first (`tell`: hr_hunt_party_warn goes
+ * with the ask); heroes of this account left idle in town are named beside Bring (R-12; never a Rejoin); a hero above whom the ground stands reads
+ * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
+ * @returns {{ key: string, words: string, tell: boolean }|null}
+ */
+export function enterAskOf(o) {
+  const { r, party, level } = o;
+  if (!r || (party && !party.isLeader && !o.rejoining)) return null;
+  const lead = party && !o.rejoining ? party : null;
+  /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
+  const under = lead ? seatsUnder(r, lead, level).under : [];
+  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
+  const alone = o.rejoining ? '' : aloneWords(party, o.free);
+  if (alone) return { key: r.hunt + ':alone', words: alone + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
+  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+}
+
+/* The Level the server states for this hero, or null. */
+const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
+
+/** The ask of a press away from the ground's page (Hunt again, Start again): the rule's, its words carrying the facts the page shows (how far
+    under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's. `how`: { party, rejoining }. */
+export function goAskOf(cs, hunt, how = {}) {
+  const r = rowOf(hunt), level = levelIn(cs), risk = riskOn(cs, hunt);
+  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining }) : null;
+  if (!ask || ask.tell) return ask;
+  const blessed = blessingsOf(cs), lv = levelOf(cs);
+  const facts = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null).split('\n');
+  return Object.assign(ask, { words: facts.concat(ask.words).join(' · ') });
+}
+
+/** The ask of Set as next hunt, the plan a Carry on follows: the same rule, its press named. */
+export function planAskOf(cs, hunt) {
+  const ask = enterAskOf({ r: rowOf(hunt), party: null, level: levelIn(cs), risk: riskOn(cs, hunt), free: [], rejoining: false });
+  return ask ? { key: ask.key + ':plan', words: t('hunts.plan_anyway_hint'), tell: false } : null;
+}
+
+/** Heroes going to their own grounds in one press, [{ slot, name, level, hunt, risk }]: each ground names who stands under its floor, or null. Pure. */
+export function groupAskOf(heroes) {
+  const by = new Map();
+  for (const h of heroes) {
+    const r = rowOf(h.hunt);
+    if (!r || !rangeWords(r, h.level)) continue;
+    if (!by.has(h.hunt)) by.set(h.hunt, { r, risk: h.risk, seats: [] });
+    by.get(h.hunt).seats.push(h);
+  }
+  if (!by.size) return null;
+  const list = [...by.entries()];
+  return { key: 'go:' + list.map(([hunt, g]) => hunt + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
+    words: list.map(([hunt, g]) => t('hunts.ask_ground', { ground: huntName(hunt), who: underWords(g.r, g.seats, g.risk) })).concat(t('hunts.enter_anyway_hint')).join(' · ') };
+}
+
+/** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
+export function goerOf(account, slot, hunt) {
+  const cs = account && typeof account.character === 'function' ? account.character(slot) : null;
+  const row = cs || !account || typeof account.lastRoster !== 'function' ? null : (account.lastRoster() || []).find((r) => r.slot === slot);
+  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: cs ? riskOn(cs, hunt) : null };
+}
+
+/** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground. */
+export function carryAskOf(account, plan) {
+  return groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
+    .map((h) => Object.assign(goerOf(account, h.slot, h.hunt), h.name ? { name: h.name } : {})));
+}

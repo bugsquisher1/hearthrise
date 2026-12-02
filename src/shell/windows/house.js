@@ -36,10 +36,11 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { DUMMY_HTML, patchDummy, actDummy } from './house-dummy.js';
 import { WORKS_HTML, patchWorks, actWorks } from './house-works.js';
+import { holdAsks } from '../armed-ask.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']);
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { ask: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 
 /* What a room rung does, in words (src/data/perks.js is the engine's own table): a rate as a percent, a count as a count. */
 const pc = (v) => Math.round(v * 100);
@@ -230,7 +231,8 @@ renderHouse.patch = function patchHouse(body, ctx) {
     },
   });
   /* THE CONFIRMATION: the full price, and who pays it. */
-  const step = sc.ask ? stepOf(home, chests, sc.ask) : null;
+  const asked = sc.ask ? stepOf(home, chests, sc.ask) : null, step = asked && asked.gold === sc.ask.gold ? asked : null;
+  /* ...and at the gold it was asked at (armed-ask.js) */
   if (sc.ask && !step) sc.ask = null;
   const cf = root.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!step);
@@ -273,7 +275,8 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
   if (actWorks(ctx, action, repaint)) return true;
   if (action === 'house-ask') {
     const kind = el.getAttribute('data-kind'), id = el.getAttribute('data-id');
-    if (id && (kind === 'home' || kind === 'chest')) { sc.ask = { kind, id }; sc.msg = ''; repaint(); }
+    const step = id && (kind === 'home' || kind === 'chest') ? stepOf(homeOf(cs), chestsOf(cs), { kind, id }) : null;
+    if (step) { sc.ask = { kind, id, gold: step.gold }; sc.msg = ''; repaint(); }
     return true;
   }
   if (action === 'house-no') { sc.ask = null; repaint(); return true; }
@@ -281,7 +284,7 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
     const ask = sc.ask;
     const step = stepOf(homeOf(cs), chestsOf(cs), ask);
     sc.ask = null;
-    if (!step) { repaint(); return true; }
+    if (!step || step.gold !== ask.gold) { repaint(); return true; }
     if (ask.kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, ask.id, step.gold), t('house.building'), () => t('house.built', { name: step.label }));
     else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id), t('house.buying'), () => t('house.bought', { name: step.label }));
     return true;

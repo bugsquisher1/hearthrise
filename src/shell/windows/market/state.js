@@ -13,6 +13,7 @@ import { rulesOf, summaryOf, asksOf, listingOf, historyRowOf, offersOf, MARKET_T
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
 import { refusalText } from '../../intent-words.js';
+import { holdAsks } from '../../armed-ask.js';
 
 const SCRATCH = new WeakMap();
 /* Items for sale are a page of at most 50 a read, keyset by id: the whole catalogue is about a dozen pages. */
@@ -26,11 +27,11 @@ const FRESH_MS = 60000;
 export function marketScratch(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
-    s = { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false,
+    s = holdAsks('market', { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false,
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '' },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
-      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } };
+      offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() } }, { buyAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;

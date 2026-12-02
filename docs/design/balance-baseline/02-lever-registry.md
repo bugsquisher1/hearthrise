@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 7 | 6 | 0 | 0 | 1 | 2 | 5 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 35 | 14 | 9 | 4 | 8 | 5 | 20 | 24 |
+| Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 19 | 10 | 0 | 2 | 7 | 2 | 9 | 11 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
-| Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **243** | 136 | 29 | 51 | 27 | 27 | 134 | 138 |
+| Economy sources and sinks | 51 | 38 | 2 | 11 | 0 | 0 | 45 | 38 |
+| **All** | **245** | 138 | 29 | 51 | 27 | 27 | 136 | 139 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 728 (in 256 files, 16628 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 729 (in 256 files, 16646 typed numbers) |
 | Claimed by a lever | 303 |
-| Claimed by a not-a-lever reason | 425 |
+| Claimed by a not-a-lever reason | 426 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -283,6 +283,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.readiness` Pulls on readiness | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.ref-step` A ground's reference step, band and kill rate | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | Monster XP and loot values | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
+| not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (lane/far-above-danger) |
 | not-in-runs | `danger.wounds` A fall back keeps the wounds | Regeneration | played by every scale cell that falls back. The matrix reads it through the engine, never as a knob |
 | not-in-runs | `econ.training` Training yard pay and fee | Economy sources and sinks | the matrix plays hunts, not the yard |
 | not-in-runs | `econ.training-items` Training items | Economy sources and sinks | the engine reads it and cell.mjs could play it, but no matrix RUN plays that mode (the Tower, the Catacombs, scaled hunts, boss halls and calls, the yard, live events) |
@@ -311,6 +312,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.block-rule-reserve` The standing block rule's purse reserve | Economy sources and sinks | a purse rule, never read by a cell. Tools/balance-program/redesign/sinks/ledger.mjs models it |
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.faction-stock` The quartermasters' stock (the two sides' pieces) | Economy sources and sinks | a piece is claimed or bought in town, never by a cell |
+| outside-hunt | `econ.gold-estimate-ground` Each ground's own gold hour against the wage, as the Hunts window estimates it | Economy sources and sinks | a printed estimate, never read by a cell |
 | outside-hunt | `econ.gold-estimate-risk` A Risk's gold an hour against Steady, as the Hunts window estimates it | Economy sources and sinks | a printed estimate, never read by a cell |
 | outside-hunt | `econ.hall-works` Hall Works price | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.hearth` The Hearth: fuels and burns | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

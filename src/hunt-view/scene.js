@@ -41,7 +41,7 @@
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
-import { outfitSprite } from '../data/hunt-outfits.js';
+import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
@@ -179,7 +179,9 @@ export function createHuntScene(o) {
   const fresh = () => o.read();
   let read = fresh();
 
-  const isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero';
+  /* a hero's unit book kind is its role (QA pass 7: 'no sprite for unit 44 (tank)', a party member the snapshot and the seats did not name yet) */
+  const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; };
+  const isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
   const isBoss = (u) => !!(read.units.get(u) || {}).boss;
   /* S9: the server instant the frame being drawn shows (null before the timeline has a clock), and whether the
      snapshot holds monster `u` dead at an instant the screen has reached. */
@@ -193,7 +195,7 @@ export function createHuntScene(o) {
   const kindOf = (u) => (read.units.get(u) || {}).kind || (typeof tl.kindOf === 'function' ? tl.kindOf(u) : null) || null;
   const spriteOf = (u) => {
     if (u === read.viewed && read.look) return read.look;
-    if (isHero(u)) { const m = read.heroes.get(u); return (m && m.look) || outfitSprite(m && m.outfit, m && m.role); }
+    if (isHero(u)) { const m = read.heroes.get(u); return (m && m.look) || outfitSprite(m && m.outfit, (m && m.role) || roleKind(u)); }
     const kind = kindOf(u);
     /* A called boss wears his own art (monster-art.js): the one place a kind becomes a sprite. */
     return (kind && HUNT_ART_ALIAS[kind]) || kind;

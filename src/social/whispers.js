@@ -138,6 +138,9 @@ export class WhisperStore {
       .map((c) => ({ tab: whisperTab(c.id), id: c.id, name: c.name, unread: c.unread }));
   }
 
+  /** Every player a conversation was ever held with this page, open or not: [{ id, name }] (a '/w Name' resolves among these). */
+  known() { return Array.from(this._convs.values()).map((c) => ({ id: c.id, name: c.name })); }
+
   lines(tab) { const c = this._convs.get(String(tab).slice(WHISPER.prefix.length)); return c ? c.lines : []; }
   nameOf(tab) { const c = this._convs.get(String(tab).slice(WHISPER.prefix.length)); return c ? c.name : null; }
 

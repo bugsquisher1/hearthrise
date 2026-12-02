@@ -268,7 +268,7 @@
 .hw-inv-cols { display: flex; align-items: flex-start; gap: 10px; }
 .hw-inv-side { flex: 1; min-width: 0; }
 .hw-inv-grid { min-height: 186px; padding: 4px; background: var(--surf-sunken); box-shadow: var(--hw-well); }
-.hw-cats.is-off, .hw-tools.is-off { display: none; }
+.hw-cats.is-off, .hw-tools.is-off, .hw-tools[hidden] { display: none; }
 /* The worn set's armor weights, beside the doll under the bag (doll.js patchWeights): a label, then one plain line. */
 .hw-weights { display: none; margin: 6px 0 0; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; cursor: help; }
 .hw-weights.is-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }

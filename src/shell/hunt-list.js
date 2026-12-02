@@ -200,7 +200,7 @@ export function outgrownWords(r, seats, party) {
 /** "Sorrel (Level 9) and Oren (Level 12) are under this ground's Level 16." or '' for nobody. Pure. */
 export function underWords(r, seats) {
   if (!seats.length) return '';
-  const names = seats.map((s) => t('hunts.seat_level', { name: s.name, level: s.level }));
+  const names = seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level }));   // 'Brennick (5), Torva (5)' (QA pass 7)
   const who = names.join(', ');
   return t('hunts.seats_under', { count: names.length, who, level: r.band[0] });
 }

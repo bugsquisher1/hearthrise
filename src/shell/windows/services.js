@@ -27,7 +27,7 @@ import { whole, gold, hoursWords as hoursText } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
-import { blessAll } from '../bless-all.js';
+import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { timeRuleHtml, patchTimeRule, actTimeRule } from './time-rule-pane.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
@@ -60,8 +60,8 @@ export function servicesPaneHtml() {
 
 /** Why Bless all is off, in words, or ''. Left out when the answer line already says the same words (play gate 0e9ad42 F7: one
     Blessing bought read "Blessed" twice). Pure. */
-export function blessAllWhy(b, missing, sc, allShort) {
-  const why = !b || !b.tiers.length ? '' : !missing ? t('shop.bless_all_on', { count: b.tiers.length }) : missing < 2 ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short') : '';
+export function blessAllWhy(b, missing, sc, allShort, shown = missing >= 2) {
+  const why = !b || !b.tiers.length ? '' : !missing ? t('shop.bless_all_on', { count: b.tiers.length }) : !shown ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short') : '';
   return why && why === sc.msg ? '' : why;
 }
 
@@ -120,22 +120,27 @@ export function patchServicesPane(body, ctx) {
   /* BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): shown while two or more are missing, off as the next
      tier's own button would be. No total is said: each tier is priced by the server as it is bought (../bless-all.js, the summary's Bless too). */
   const all = root.querySelector('[data-hs-act="bless-all"]');
-  const missing = b ? b.tiers.filter((x) => !x.held).length : 0;
-  const allShort = purse !== null && !!next && purse < next.price;
+  /* every hero on the account (QA pass 7): shown while two tiers are missing in all, or any other hero lacks one */
+  const want = heroesToBless(heroesOf(ctx), cs);
+  const missing = want.reduce((n, w) => n + w.missing, 0);
+  const others = want.filter((w) => w.cs !== cs).length;
+  const shown = missing >= 2 || others > 0;
+  const first = want.length ? want[0].next : null;
+  const allShort = purse !== null && !!first && purse < first.price;
   text(all, t('shop.bless_all'));
-  prop(all.parentNode, 'hidden', missing < 2);
-  prop(all, 'disabled', missing < 2 || sc.pending || allShort);
+  prop(all.parentNode, 'hidden', !shown);
+  prop(all, 'disabled', !shown || sc.pending || allShort);
   /* why it is off, in words on screen (phones have no hover): all on, short of gold for the next one, or a purchase under way */
-  const allWhy = blessAllWhy(b, missing, sc, allShort);
+  const allWhy = blessAllWhy(b, missing, sc, allShort, shown);
   text(root.querySelector('.hw-bless-all-why'), allWhy);
   prop(root.querySelector('.hw-bless-all-why'), 'hidden', !allWhy);
   /* THE BLESSING'S CONFIRMATION: the asked tier must still be the next one, priced by the server now; else the question goes */
-  const askRow = sc.blessAsk === null || !next ? null : sc.blessAsk === 'all' ? (missing >= 2 ? next : null) : (next.tier === sc.blessAsk ? next : null);
+  const askRow = sc.blessAsk === null || !next ? null : sc.blessAsk === 'all' ? (shown ? first : null) : (next.tier === sc.blessAsk ? next : null);
   if (sc.blessAsk !== null && (!askRow || (!sc.pending && purse !== null && purse < askRow.price))) sc.blessAsk = null;
   const bcf = root.querySelector('.hw-bless-confirm');
   cls(bcf, 'is-on', sc.blessAsk !== null);
   if (sc.blessAsk !== null) {
-    text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk === 'all' ? t('shop.bless_all_ask', { price: gold(askRow.price) })
+    text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk === 'all' ? t(others ? 'shop.bless_heroes_ask' : 'shop.bless_all_ask', { count: want.length, price: gold(askRow.price) })
       : t('shop.bless_ask', { name: blessName(b, askRow.tier), price: gold(askRow.price) }));
     text(bcf.querySelector('[data-hs-act="bless-yes"]'), sc.blessAsk === 'all' ? t('shop.bless_all') : t('shop.bless_for', { price: gold(askRow.price) }));
   }
@@ -166,7 +171,7 @@ export function actServicesPane(ctx, body, action, ev, el) {
   if (action === 'bless' || action === 'bless-yes') {
     const b = blessingsOf(cs);
     const tier = action === 'bless' ? Number(el.getAttribute('data-tier')) : sc.blessAsk;
-    if (action === 'bless-yes' && tier === 'all') { sc.blessAsk = null; return blessAllNow(sc, repaint, cs); }
+    if (action === 'bless-yes' && tier === 'all') { sc.blessAsk = null; return blessAllNow(sc, repaint, cs, ctx); }
     const row = b && b.tiers.find((x) => x.tier === tier);
     if (!row || row.held) { sc.blessAsk = null; repaint(); return true; }
     /* a paid tier asks first (audit B-10); a free one, or the confirmation's own press, buys */
@@ -176,18 +181,22 @@ export function actServicesPane(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'bless-all') {
-    const b = blessingsOf(cs);
-    const next = b ? b.tiers.find((x) => !x.held) : null;
-    if (next && next.price > 0) { sc.blessAsk = 'all'; sc.msg = ''; repaint(); return true; }
-    return blessAllNow(sc, repaint, cs);
+    const want = heroesToBless(heroesOf(ctx), cs);
+    const next = want.length ? want[0].next : null;
+    if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk = 'all'; sc.msg = ''; repaint(); return true; }
+    if (!next) { repaint(); return true; }
+    return blessAllNow(sc, repaint, cs, ctx);
   }
   return false;
 }
 
-function blessAllNow(sc, repaint, cs) {
-  runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => {
+const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []);
+
+function blessAllNow(sc, repaint, cs, ctx) {
+  let heroes = 1;
+  runIntent(sc, repaint, () => blessEveryHero(heroesOf(ctx), cs).then((r) => ((heroes = (r && r.heroes) || 1), r)), t('shop.bless_all_busy'), () => {
     const b = blessingsOf(cs);
-    return b ? t('shop.bless_all_done', { count: b.tiers.length }) : '';
+    return heroes > 1 ? t('shop.bless_heroes_done', { count: heroes }) : b ? t('shop.bless_all_done', { count: b.tiers.length }) : '';
   });
   return true;
 }

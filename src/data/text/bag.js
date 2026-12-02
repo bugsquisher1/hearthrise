@@ -9,6 +9,8 @@
 
 export const BAG_TEXT = Object.freeze({
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's), the item card's stat names */
+  stat_max_hp: 'Max health',
+  stat_max_mana: 'Max mana',
   stat_melee_plus: 'Melee skill',
   stat_ranged_plus: 'Ranged skill',
   stat_magic_plus: 'Magic skill',

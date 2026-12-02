@@ -48,6 +48,7 @@ import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
 import { t } from '../render/player-text.js';
 import { weightOf } from '../core/upgrade-pick.js';
+import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { bandOf } from '../core/drops.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
 
@@ -441,7 +442,7 @@ export function statLines(id) {
 
 /** The change wearing `id` instead of `worn` makes, stat by stat: [{ label, delta, text }]. An attribute only one of the two carries is
     a whole gain or a whole loss (Kingstooth against the Iron Sword: "+10% Damage to Vermin monsters"). */
-export function compare(id, worn) {
+export function compare(id, worn, hero) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = [];
   for (const [k, label, kind] of STATS) {
@@ -465,6 +466,24 @@ export function compare(id, worn) {
     const d = baneValue(a, c) - baneValue(b, c);
     if (Math.abs(d) > 1e-9) out.push({ label: baneLabel(c), delta: d, text: (d > 0 ? '+' : '−') + pctWords(Math.abs(d)) });
   }
+  return out.concat(vitalsSwap(id, worn, hero));
+}
+
+/* WHAT A SWAP DOES TO MAX HEALTH AND MANA (QA pass 7: Studded vs a worn Platebody said nothing of the health the heavy piece gave): heavy
+   pieces raise max health, light ones max mana (src/core/vitals.js, the engine's formula), so with the hero's Level and worn set known the
+   compare says each change. Nothing without them. Pure. */
+function vitalsSwap(id, worn, hero) {
+  const it = ITEMS[id];
+  if (!hero || !Number.isInteger(hero.level) || !it || !it.slot) return [];
+  const eq = hero.equipment || {};
+  const slot = (worn && Object.keys(eq).find((k) => eq[k] === worn)) || equipSlotFor(id, eq);
+  if (!slot) return [];
+  const now = armourWeights(eq, ITEMS), then = armourWeights(Object.assign({}, eq, { [slot]: id }), ITEMS);
+  const hp = maxHpFor(hero.level, then.heavy) - maxHpFor(hero.level, now.heavy);
+  const mp = maxManaFor(hero.level, then.light) - maxManaFor(hero.level, now.light);
+  const out = [];
+  if (hp) out.push({ label: t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
+  if (mp) out.push({ label: t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
   return out;
 }
 

@@ -25,7 +25,8 @@
 // Enter while it is open: window-manager.js takeCaret); Chat open at start
 // (src/shell/start-open.js) leaves the caret in the World.
 // ════════════════════════════════════════════════════════════════════════
-import { CHAT_TABS, WHISPER, SLOW_MODE_WORDS } from '../../data/chat-channels.js';
+import { CHAT_TABS, WHISPER, SLOW_MODE_WORDS, COMMAND_WORDS } from '../../data/chat-channels.js';
+import { chatCommand } from '../../social/chat-commands.js';
 import { refusalWords } from '../intent-words.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
@@ -204,8 +205,14 @@ async function doSend(ctx, body, st) {
   st.sending = true;
   st.msg = '';
   renderChat.patch(body, ctx);
-  const store = isWhisperTab(st.tab) ? social.whispers : social.chat;
-  const r = await store.send(st.tab, textNow, social.chat.draft.links);
+  /* a '/' line is a command, never a chat line (QA pass 7: '/w Name msg' went out on Global) */
+  const cmd = chatCommand(textNow, social.whispers.known().concat(social.friends.friends()));
+  if (cmd && cmd.kind === 'refuse') { st.sending = false; st.msg = COMMAND_WORDS[cmd.error]; renderChat.patch(body, ctx); return; }
+  const tab = cmd ? social.whispers.open(cmd.id, cmd.name) : st.tab;
+  if (cmd && !tab) { st.sending = false; st.msg = COMMAND_WORDS.whisper_unknown; renderChat.patch(body, ctx); return; }
+  if (cmd) st.tab = tab;
+  const store = isWhisperTab(tab) ? social.whispers : social.chat;
+  const r = await store.send(tab, cmd ? cmd.body : textNow, cmd ? [] : social.chat.draft.links);
   st.sending = false;
   if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
   else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? SLOW_MODE_WORDS.wait(r.waitS) : refusalWords(r.error);

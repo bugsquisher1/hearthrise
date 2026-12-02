@@ -72,6 +72,9 @@ export const SHOP_TEXT = Object.freeze({
   bless_name: { one: 'Blessing', other: 'Blessing {n}' },
   bless_gained: { one: 'Blessed', other: '{name} gained' },
   bless_all_short: 'Not enough gold for the next Blessing',
+  /* Bless all over every hero on the account (QA pass 7) */
+  bless_heroes_ask: { one: 'Bless 1 hero? Costs {price} · Used up on death', other: 'Bless {count} heroes? Next costs {price} · Each priced when bought · Used up on death' },
+  bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
   block_quote: '+{hours} for {price} · Blocks today: {n} of {max} · Price rises per block',
   block_quote_short: '+{hours} for {price} · Need {short} more · Blocks today: {n} of {max}',

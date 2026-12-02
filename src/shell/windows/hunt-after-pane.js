@@ -37,7 +37,7 @@ export function patchAfter(det, ctx, v) {
   });
   if (pick.value !== c.picked) pick.value = c.picked;
   prop(pick, 'disabled', !!v.off || !!v.now);
-  text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);
+  text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' · ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
 }
 
 /** The control's change: the choice the data lists, sent as it is. `send(fn)` runs it as the window's one intent. */

@@ -27,3 +27,32 @@ export async function blessAll(cs) {
     r = got;
   }
 }
+
+/** Every hero on the account with a Blessing still to buy, the viewed hero first (QA pass 7: Bless all pressed with this
+    hero blessed blessed nobody else). A hero whose Blessings the client has not read is left out, never guessed. Pure.
+    @returns {Array<{cs:object, missing:number, next:{tier:number, price:number}}>} */
+export function heroesToBless(heroes, viewed) {
+  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);
+  if (viewed) list.unshift(viewed);
+  const out = [];
+  for (const h of list) {
+    const b = blessingsOf(h);
+    const left = b ? b.tiers.filter((x) => !x.held) : [];
+    if (left.length) out.push({ cs: h, missing: left.length, next: left[0] });
+  }
+  return out;
+}
+
+/** Bless every hero in turn (blessAll each: one server purchase a tier, priced by its envelope). Stops at the first
+    refusal, its words the answer. @returns {Promise<{ok:boolean, error?:string, heroes?:number}>} */
+export async function blessEveryHero(heroes, viewed) {
+  const todo = heroesToBless(heroes, viewed);
+  if (!todo.length) return { ok: false, error: 'blessing_held' };
+  let done = 0;
+  for (const w of todo) {
+    const r = await blessAll(w.cs);
+    if (!r || !r.ok) return r || { ok: false, error: 'network' };
+    done += 1;
+  }
+  return { ok: true, heroes: done };
+}

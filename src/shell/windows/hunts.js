@@ -138,7 +138,7 @@ export function boldFloorWords(r, risk, party, level) {
   const at = seats.filter((s) => s.level === r.band[0]);
   if (!at.length) return '';
   if (!party) return t('hunts.bold_floor_you', { level: r.band[0] });
-  return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => s.name).join(', ') });
+  return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })).join(', ') });
 }
 
 /**
@@ -437,13 +437,15 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     /* A seat under this ground's floor hears it first: the first press tells them and arms "Enter anyway", the second goes (panel 2026-11-01, designer's list).
        A leader alone under it has already read the words on this page: the press only arms. */
     const row = huntRows().find((x) => x.hunt === hunt);
-    const low = row ? seatsUnder(row, lead) : { under: [] };
-    if (low.under.length && sc.warned !== warnKey(hunt, low.under)) {
+    /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
+    const low = row ? seatsUnder(row, lead, levelOf(cs)) : { under: [] };
+    const others = low.under.filter((s) => s.seat !== lead.me);
+    if (others.length && sc.warned !== warnKey(hunt, low.under)) {
       runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'),
         () => underWords(row, low.under) + ' · ' + t('hunts.party_warned'), cs).then(() => { sc.warned = warnKey(hunt, low.under); repaint(); });
       return true;
     }
-    if (!low.under.length && row && rangeWords(row, levelOf(cs)) && sc.warned !== warnKey(hunt, [])) {
+    if (!others.length && row && rangeWords(row, levelOf(cs)) && sc.warned !== warnKey(hunt, [])) {
       sc.warned = warnKey(hunt, []);
       sc.msg = t('hunts.enter_anyway_hint');
       repaint();

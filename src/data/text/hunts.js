@@ -54,6 +54,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
   away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',
+  /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
+  seat_lv: '{name} ({level})',
   seats_under: { one: 'Under Level {level} (death risk): {who}', other: 'Under Level {level} (death risk): {who}' },
   share_you: 'Level XP share: {pct}% (far under Level {top})',
   share_seat: '{name}\'s Level XP share: {pct}% (far under Level {top})',

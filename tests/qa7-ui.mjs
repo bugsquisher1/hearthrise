@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/qa7-ui.mjs — QA PASS 7'S UI FINDINGS, ONE ARM EACH, ON THE REAL CLIENT MODULES (no browser, no DB).
+//
+//   node tests/qa7-ui.mjs             the arms
+//   node tests/qa7-ui.mjs --selftest  every planted defect must turn its arm red
+//
+// ci-step: client-guards | QA pass 7 - Bless all blesses every hero, a tank unit is drawn, the leader in the party ask, /w whispers, phone hunt bar, max health in the compare
+// ci-run: node tests/qa7-ui.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+//
+// mutant-anchors: src/shell/bless-all.js src/hunt-view/scene.js src/shell/windows/hunts.js src/shell/hunt-list.js src/social/chat-commands.js src/shell/windows/chat.js src/shell/bag-model.js src/styles/hunt.css src/shell/windows/hunt-after-pane.js
+//
+// ARMS
+//   Q7-1  Bless all over the account: a blessed viewed hero and an unblessed other one buys the other's Blessing; the button's why
+//         speaks while it is off with one tier missing on another hero
+//   Q7-3  a hero unit named only by the live unit book ("tank") is drawn as a hero, never "no sprite for unit N (tank)"
+//   Q7-4  the party's Enter ask names the leader too, each seat "Brennick (5)"; Bold's floor line the same
+//   Q7-5  "/w Name msg" is a whisper to a known player, never a Global line; an unknown name or a bare "/w" is refused with a hint
+//   Q7-6  the phone hunt bar keeps its depth mark whole; the after line has a stop between its labels; a slot's count sits over the
+//         cooling veil and the phone's seconds sit clear of it
+//   Q7-8  a heavy body swapped for a medium one says the max health it loses
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SELFTEST = process.argv.includes('--selftest');
+
+async function run(base) {
+  const red = [];
+  const ok = (id, cond, msg) => { if (!cond) red.push(id + ': ' + msg); };
+  const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Math.random());
+  const read = (p) => readFileSync(join(base, p), 'utf8').replace(/\r\n/g, '\n');
+
+  /* Q7-1 */
+  const BA = await imp('src/shell/bless-all.js');
+  const hero = (name, held) => {
+    const h = { name, bought: [], blessings: { permille: 100, tiers: [{ tier: 1, permille: 100, price: 50, held }] } };
+    h.read = (k) => (k === 'blessings' ? h.blessings : undefined);
+    h.buyBlessing = async (tier, price) => { h.bought.push([tier, price]); h.blessings = { permille: 100, tiers: [{ tier: 1, permille: 100, price: 50, held: true }] }; return { ok: true }; };
+    return h;
+  };
+  const viewed = hero('Brennick', true), torva = hero('Torva', false);
+  const want = BA.heroesToBless([viewed, torva], viewed);
+  ok('Q7-1', want.length === 1 && want[0].cs === torva, 'the heroes to bless are ' + JSON.stringify(want.map((w) => w.cs.name)));
+  const r = await BA.blessEveryHero([viewed, torva], viewed);
+  ok('Q7-1', r.ok === true && r.heroes === 1 && torva.bought.length === 1 && viewed.bought.length === 0, 'Bless all with this hero blessed answered ' + JSON.stringify(r) + ', Torva bought ' + JSON.stringify(torva.bought));
+  const SV = await imp('src/shell/windows/services.js');
+  ok('Q7-1', SV.blessAllWhy({ tiers: [{ tier: 1 }] }, 1, { msg: '', pending: false }, true, true) !== '', 'Bless all off for gold with one hero to bless says no why');
+
+  /* Q7-3 */
+  const SC = await imp('src/hunt-view/scene.js');
+  const warned = [];
+  const was = console.warn;
+  console.warn = (m) => warned.push(String(m));
+  let drawn = null;
+  try {
+    const sprite = { anims: { idle: { fps: 4, frames: 1 }, walk: { fps: 8, frames: 4 } } };
+    const book = { sprite: (id) => (/^outfit_/.test(id) ? sprite : null), clip: () => null, clipOf: () => null, frames: () => 1, has: () => false };
+    const tl = { units: () => [44], positionAt: () => ({ x: 3, y: 3, hx: 0, hy: 1, moving: false, d: 0, since: 0 }), kindOf: (u) => (u === 44 ? 'tank' : null),
+      clientAt: () => 0, tileMs: 400, hpAt: () => null };
+    const readFn = () => ({ units: new Map(), heroes: new Map(), people: new Map(), viewed: 7, look: null, fx: null, shown: () => true, names: false, tower: null, level: null });
+    const scene = SC.createHuntScene({ timeline: tl, book, read: readFn });
+    const f = scene.frame(1000);
+    drawn = (f.units || []).find((x) => x.unit === 44) || null;
+  } catch (e) { red.push('Q7-3: the scene threw ' + (e && e.message)); } finally { console.warn = was; }
+  ok('Q7-3', !!drawn && /^outfit_/.test(drawn.id) && !warned.some((w) => /no sprite for unit 44/.test(w)), 'unit 44 (tank) drew ' + JSON.stringify(drawn && drawn.id) + ', warned ' + JSON.stringify(warned));
+
+  /* Q7-4 */
+  const HL = await imp('src/shell/hunt-list.js');
+  const party = { me: 0, seats: [{ seat: 0, name: 'Brennick', level: 5 }, { seat: 1, name: 'Torva', level: 5 }] };
+  const row = { hunt: 'x', band: [8, 20] };
+  const under = HL.seatsUnder(row, party, 5).under;
+  const words = HL.underWords(row, under);
+  ok('Q7-4', /: Brennick \(5\), Torva \(5\)$/.test(words), 'the under line reads ' + JSON.stringify(words));
+  const HW = await imp('src/shell/windows/hunts.js');
+  const bold = HW.boldFloorWords({ band: [5, 20] }, 'bold', party, 5);
+  ok('Q7-4', /Brennick \(5\), Torva \(5\)/.test(bold), 'Bold\'s line reads ' + JSON.stringify(bold));
+  ok('Q7-4', read('src/shell/windows/hunts.js').includes('seatsUnder(row, lead, levelOf(cs))'), 'the party\'s Enter ask leaves the leader out (seatsUnder without the leader\'s Level)');
+
+  /* Q7-5 */
+  const CC = await imp('src/social/chat-commands.js');
+  const known = [{ id: '11111111-1111-4111-8111-111111111111', name: 'Wren' }];
+  const w = CC.chatCommand('/w wren hello there', known);
+  ok('Q7-5', w && w.kind === 'whisper' && w.id === known[0].id && w.body === 'hello there', '"/w wren hello there" read as ' + JSON.stringify(w));
+  ok('Q7-5', CC.chatCommand('hello', known) === null, 'a plain line read as a command');
+  const no = CC.chatCommand('/w Nobody hi', known), bare = CC.chatCommand('/w', known);
+  ok('Q7-5', no && no.kind === 'refuse' && bare && bare.kind === 'refuse', 'an unknown name or a bare /w was not refused: ' + JSON.stringify([no, bare]));
+  ok('Q7-5', read('src/shell/windows/chat.js').includes('const cmd = chatCommand(textNow'), 'the chat field sends a "/" line without reading it as a command');
+
+  /* Q7-6 */
+  const css = read('src/styles/hunt.css');
+  const phone = css.slice(css.indexOf('@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px)'));
+  ok('Q7-6', /\n  \.ht-ground \.ht-mark \{ flex: none; white-space: nowrap; \}/.test(phone) && !/\n  \.ht-ground \{[^}]*text-overflow: ellipsis/.test(phone), 'the phone hunt bar cuts the whole ground line, depth mark and all');
+  ok('Q7-6', read('src/shell/windows/hunt-after-pane.js').includes("t('away.after_hunting')].filter(Boolean).join(' · ')"), 'the after line runs its two labels together');
+  ok('Q7-6', /\.hb-count \{ z-index: 2;/.test(css) && /\n  \.hb-cd-s \{ place-items: start end;/.test(phone), 'a cooling slot\'s seconds cover its count');
+
+  /* Q7-8 */
+  const BM = await imp('src/shell/bag-model.js');
+  const d = BM.compare('studded_body', 'iron_platebody', { level: 20, equipment: { body: 'iron_platebody' } });
+  const weights = d.filter((x) => / armor$/.test(x.label)).length;
+  const hp = d.find((x) => x.label === 'Max health');
+  ok('Q7-8', weights === 2 && !!hp && hp.delta < 0, 'Studded vs a worn Iron Platebody reads ' + JSON.stringify(d));
+  ok('Q7-8', read('src/shell/windows/item-tip.js').includes('{ level: opt.level, equipment: opt.equipment }'), 'the tooltip does not hand the compare the hero');
+  return red;
+}
+
+const MUTANTS = [
+  ['Q7-1 Bless all blesses only the viewed hero', 'src/shell/bless-all.js', '  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);', '  const list = [];'],
+  ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
+  ['Q7-4 the party ask drops the leader', 'src/shell/windows/hunts.js', 'seatsUnder(row, lead, levelOf(cs))', 'seatsUnder(row, lead)'],
+  ['Q7-4 the under line reads "Name, Level N"', 'src/shell/hunt-list.js', "t('hunts.seat_lv', { name: s.name, level: s.level }));   //", "t('hunts.seat_level', { name: s.name, level: s.level }));   //"],
+  ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
+  ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' · ')", ".filter(Boolean).join(' ')"],
+  ['Q7-8 no max health line', 'src/shell/bag-model.js', '  return out.concat(vitalsSwap(id, worn, hero));', '  return out;'],
+];
+
+if (!SELFTEST) {
+  const red = await run(ROOT);
+  for (const r of red) console.log('  RED  ' + r);
+  console.log(red.length ? 'qa7-ui: RED, ' + red.length : 'qa7-ui: green (Q7-1, Q7-3, Q7-4, Q7-5, Q7-6, Q7-8)');
+  process.exit(red.length ? 1 : 0);
+}
+let missed = 0;
+for (const [name, file, from, to] of MUTANTS) {
+  const tmp = mkdtempSync(join(tmpdir(), 'qa7-'));
+  try {
+    cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
+    const p = join(tmp, file);
+    const src = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+    if (!src.includes(from)) { console.log('  HARNESS  ' + name + ': anchor not found'); missed++; continue; }
+    writeFileSync(p, src.replace(from, to));
+    let red;
+    try { red = await run(tmp); } catch (e) { red = ['threw ' + e.message]; }
+    const id = name.split(' ')[0];
+    const caught = red.some((r) => r.startsWith(id));
+    console.log((caught ? '  caught  ' : '  MISSED  ') + name);
+    if (!caught) missed++;
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+console.log(missed ? 'qa7-ui --selftest: RED, ' + missed + ' missed' : 'qa7-ui --selftest: every mutant caught');
+process.exit(missed ? 1 : 0);

@@ -131,7 +131,7 @@ export function mountShell(root, o) {
     alerts: opts.alerts || null,
     goTo: opts.goTo || null,
     isPhone: () => phoneMq.matches, reducedMotion,
-    now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || at - passAt > PASS_STALE_MS || at < passAt) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
+    now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
 

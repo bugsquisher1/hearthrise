@@ -56,7 +56,7 @@ import { TownPresence } from './town-presence.js';
 import { SCENE_MAPS } from '../data/world/maps/index.js';
 import { levelOf, outfitOf } from './character-sections.js';
 import { heroSprite } from './hero-look.js';
-import { assignmentOf, partyClaimsOf, behindClaims, heroesBehind } from './party-sections.js';
+import { assignmentOf } from './party-sections.js';
 import { fuelRunOver } from './hearth-sections.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
@@ -142,6 +142,9 @@ function newIdem() {
 function huntOpenIn(h) {
   return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
 }
+/* The party a hero's record seats it in (the server's id), or null; and whether its record still holds a hunt (a party end's re-read). */
+const partyIdOf = (cs) => { const p = cs.read('party'); return p && typeof p.id === 'string' ? p.id : null; };
+const stillHunting = (cs) => huntOpenIn(cs.read('hunt'));
 
 /** The owned slots an envelope's `hero_slots` names, bounded to the server's range. Pure. */
 function ownedSlots(heroSlots, cfg = SESSION_CONFIG) {
@@ -178,7 +181,6 @@ export class AccountSession {
     this._channel = o.channel || null;
     this._timers = o.timers || {};
     this._nudges = new Map();
-    this._nudgeIf = new Map();   // slot -> a nudge's "still wanted?" check (a mate's read), dropped when the server's own nudge comes
     this._chars = new Map();
     this._towns = new Map();
     this._listeners = new Set();
@@ -435,17 +437,16 @@ export class AccountSession {
       if (climb !== undefined && c !== null && c !== climb) for (const o of this._chars.keys()) if (o !== slot) this._nudged(o);
       climb = c;
     });
-    /* A PARTY MATE'S NEWER READ SAYS ANOTHER OF THIS ACCOUNT'S HEROES IS BEHIND (party-sections.js heroesBehind; QA pass 9 shot 42: two
-       unviewed heroes read "Hunting" 30 s after "All come home" brought them home). Only a CHANGED party read looks; each hero it names
-       re-reads once, coalesced, and only if it is still behind when the nudge fires, so a mate's own read that lands first costs nothing. */
-    let claims = null;
+    /* A PARTY HUNT THAT ENDS reaches the account's OTHER open heroes in it (QA pass 9 shot 42: "All come home" ended four hunts, and the two
+       heroes neither shown nor asking read "Hunting in The Sewer" 30 s on: unviewed, a hero asks nothing, so a push it missed was its only
+       word). This hero's hunt closing re-reads, once and coalesced, every other open hero of its party whose record still holds a hunt then. */
+    let hunted = false, party = null;
     cs.subscribe((s) => {
-      if (!s.record || !uid) return;
-      const prev = claims, cur = partyClaimsOf(s, uid);
-      claims = cur;
-      for (const o of heroesBehind(prev, cur, (k) => this._mine(k, uid))) {
-        this._nudged(o, () => { const m = this._mine(o, uid); return !!m && behindClaims(Object.assign({ slot: o }, m.claims), m.hunting, claims, prev.party); });
-      }
+      if (!s.record) return;
+      const on = huntOpenIn(s.read('hunt')), was = party;
+      party = partyIdOf(s) || (on ? null : was);
+      if (hunted && !on && party) for (const [o, c] of this._chars) if (o !== slot && partyIdOf(c) === party) this._nudged(o, stillHunting);
+      hunted = on;
     });
     /* THE SERVER NO LONGER HOLDS A HERO THIS TAB WAS PLAYING: it closes here, and nothing it had pending reaches whatever hero stands in that slot
        next (CharacterSession.close drops it). A first read's empty answer has no record yet, and _open itself answers that one. */
@@ -525,21 +526,16 @@ export class AccountSession {
   /* THE SERVER SAYS THIS HERO'S PARTY CHANGED (an invite, a member, the leader's Start, a kick): a hero idle in town asks
      nothing on its own, so another player's move reaches its screen only this way. One re-read, however many came. */
   _nudged(slot, still) {
-    if (this._nudges.has(slot)) { if (!still) this._nudgeIf.delete(slot); return; }   // the server's own nudge reads whatever else came
-    if (still) this._nudgeIf.set(slot, still);
+    const n = this._nudges.get(slot);
+    if (n) { if (!still) n.still = null; return; }   // coalesced; the server's own nudge reads whatever the first one asked
     const set = this._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
-    this._nudges.set(slot, set(() => {
-      const ask = this._nudgeIf.get(slot);
-      this._nudges.delete(slot); this._nudgeIf.delete(slot);
+    const m = { still: still || null };
+    this._nudges.set(slot, m);
+    set(() => {
+      this._nudges.delete(slot);
       const cs = this._chars.get(slot);
-      if (cs && cs.status !== 'closed' && (!ask || ask())) cs.load();
-    }, SESSION_CONFIG.nudgeMs));
-  }
-
-  /* An open hero's own party word and whether its record holds a hunt (heroesBehind's view of it), or null. */
-  _mine(slot, uid) {
-    const cs = this._chars.get(slot);
-    return cs && cs.record ? { claims: partyClaimsOf(cs, uid), hunting: assignmentOf(cs).kind === 'hunting' } : null;
+      if (cs && cs.status !== 'closed' && (!m.still || m.still(cs))) cs.load();   // `still`: only while its record still says so
+    }, SESSION_CONFIG.nudgeMs);
   }
 
   _sharedChanged(kind, from) {

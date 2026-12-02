@@ -120,34 +120,6 @@ export function partyPeopleOf(cs) {
   return out;
 }
 
-/* WHAT ONE HERO'S READ SAYS OF THE ACCOUNT'S OTHER HEROES (QA pass 9 shot 42: "All come home" ended four hunts, and the two
-   heroes neither shown nor asking read "Hunting in The Sewer" for 30 s while the town showed them home). An unviewed hero asks
-   nothing of its own (character-session.js _armHuntPoll), so a push it missed leaves every line its tab and the All characters
-   row draw stale. Its party mates' answers name it: { at, party, seats: Map(own slot -> hunting) }. Pure. */
-export function partyClaimsOf(cs, uid) {
-  const p = partyMembershipOf(cs), people = partyPeopleOf(cs), seats = new Map();
-  for (const s of p ? p.seats : []) { const who = people.get(s.seat); if (who && who.id === uid && Number.isInteger(who.slot) && who.slot !== cs.slot) seats.set(who.slot, s.hunting); }
-  const now = Date.parse(read(cs, 'now'));
-  return { at: Number.isFinite(now) ? now : null, party: p ? p.id : null, seats };
-}
-const sameClaims = (a, b) => a.party === b.party && a.seats.size === b.seats.size && Array.from(a.seats).every(([k, v]) => b.seats.get(k) === v);
-
-/** Does hero `x` (its own claims and hunt) hold an older word than `cur`, a mate's newer read, says of it? Pure. */
-export function behindClaims(x, hunting, cur, prevParty) {
-  if (!x || (x.at !== null && cur.at !== null && x.at >= cur.at)) return false;
-  if (cur.seats.has(x.slot)) return x.party !== cur.party || hunting !== cur.seats.get(x.slot);
-  return x.party !== null && x.party === prevParty && x.party !== cur.party;   // it still holds the party this read left
-}
-
-/** The account's heroes a mate's CHANGED party read says are behind: its old and new seats, each read once (account-session.js). Pure. */
-export function heroesBehind(prev, cur, mineOf) {
-  if (!prev || sameClaims(prev, cur)) return [];
-  return Array.from(new Set([...prev.seats.keys(), ...cur.seats.keys()])).filter((slot) => {
-    const m = mineOf(slot);
-    return !!m && behindClaims(Object.assign({ slot }, m.claims), m.hunting, cur, prev.party);
-  });
-}
-
 /** `party_invites`: invites waiting for THIS character, or null when the server sends none. */
 export function invitesOf(cs) {
   const v = read(cs, 'party_invites');

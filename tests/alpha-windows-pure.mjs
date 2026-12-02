@@ -242,6 +242,13 @@ async function planRules(base) {
       fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
     }
   }
+  /* AW-27u A PURSE UNDER THE RESERVE IS SAID AT ENTER (QA pass 8: Enter went ahead with gold below the reserve without a word) */
+  {
+    const bar = { preset: 0, presets: [], slots: [slot('consume', 'salted_shrimp', null)], store: STORE, gold_floor: 300 };
+    const g = (gp) => (beforeLines(sess({ hunt_settings: bar, state: { gold: gp } })).find((l) => l.id === 'gold') || {});
+    const under = g(120), over = g(5000);
+    if (!under.short || !/under your 300 gp reserve/.test(under.text || '') || over.short || /reserve/.test(over.text || '')) fails.push('AW-27u the gold line under the reserve reads ' + JSON.stringify([under, over]));
+  }
   /* AW-27t THE BAG TIP COMPARES MAX HEALTH (QA pass 8: only the doll passed level and the worn set, so a bag pocket's compare had no Max health or Max mana row) */
   {
     const { bagTipOpts } = await imp('src/shell/windows/inventory/actions.js');
@@ -1226,6 +1233,8 @@ async function panelLeftovers(base) {
 const MUTANTS = [
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
   ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  /* QA pass 8: a purse under the reserve enters without a word */
+  ['plans: a purse under the reserve is not said', 'src/shell/hunt-go.js', 'const under = paysStore', 'const under = false && paysStore'],
   /* QA pass 8: a bag pocket's compare gets no worn set */
   ['plans: a bag tip drops the worn set', 'src/shell/windows/inventory/actions.js', '    equipment: st.eq,\n', ''],
   /* QA pass 8: a food the bag carries hides the bigger Storage stack */

@@ -23,7 +23,7 @@
 //                       characters that sit in no party (own characters join at once,
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, staminaOf, huntOf } from '../session/hunt-sections.js';
+import { settingsOf, staminaOf, huntOf, goldFloorOf } from '../session/hunt-sections.js';
 import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -340,8 +340,12 @@ export function beforeLines(cs, o) {
     out.push({ id: 'stamina', text: st.msLeft < STAMINA_SAY_MS ? t('prep.go_stamina_low', { left }) : t('prep.go_stamina', { left }), short: false });
   }
   const gp = goldOf(cs);
+  /* a purse already under the reserve buys nothing in the hunt (QA pass 8: Enter went ahead without a word) */
+  const keep = goldFloorOf(cs);
+  const under = paysStore && gp !== null && gp > 0 && keep !== null && gp < keep;
   if (paysStore && gp !== null) {
-    out.push(gp > 0 ? { id: 'gold', text: t('prep.go_gold', { gold: gold(gp) }), short: false }
+    out.push(under ? { id: 'gold', text: t('prep.go_gold_under', { gold: gold(gp), keep: gold(keep) }), short: true }
+      : gp > 0 ? { id: 'gold', text: t('prep.go_gold', { gold: gold(gp) }), short: false }
       : { id: 'gold', text: t('prep.go_no_gold'), short: true });
   }
   const bless = blessingWords(blessingsOf(cs));

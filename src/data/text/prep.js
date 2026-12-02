@@ -73,9 +73,9 @@ export const PREP_TEXT = Object.freeze({
   gold: 'Gold reserve',
   keep_at_least: 'Gold reserve, gp',
   gold_word: 'gp',
-  gold_line: 'Below this: no more supplies, hunt ends',
   /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
-  gold_max: 'Max {gold}',
+  gold_max: 'Held at max {gold}',
+  gold_line_max: 'Below this: no more supplies, hunt ends · Max {gold}',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',
@@ -172,6 +172,7 @@ export const PREP_TEXT = Object.freeze({
   go_stamina_low: 'Stamina: {left} left',
   go_stamina: 'Stamina: {left}',
   go_gold: 'Gold: {gold}',
+  go_gold_under: 'Gold: {gold}, under your {keep} reserve (no supplies bought)',
   go_no_gold: 'Gold: none (hunt ends when supplies run out)',
   /* EVERY HERO'S CHECKLIST (src/shell/readiness.js). {n} the slot, 1 first. */
   ready_character: 'Character {n}',

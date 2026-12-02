@@ -187,6 +187,8 @@ export function patchJobsPane(root, ctx, sc) {
     : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
+  /* an answer goes with the state it answered (QA pass 10: "Job started" stood beside the finished job's "Last job") */
+  if ((job && !done ? [t('work.job_collected'), t('work.job_stopped')] : [t('work.job_started')]).includes(sc.msg)) sc.msg = '';
   const list = jobListOf(cs);
   const last = list.last;
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];

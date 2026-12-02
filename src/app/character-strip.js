@@ -169,19 +169,28 @@ export function mountCharacterStrip(host, o) {
   }
 
   /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
-     say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). Judged again only when what decides it
-     moves (the lines, names and badges, and the room: the strip less its place, tools and launchers, none of which the lines move), so a
-     still strip writes nothing. The room moves after a patch too (a hunt takes the place away, the launchers come), hence the observer. */
+     say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). A HERO'S NAME OUTRANKS WORDS FOUND
+     ELSEWHERE (QA pass 10: four heroes at 1024 px were four icons): where the short words do not fit either, the strip is tight (app.css
+     .is-tight: the place's name goes, its switch lights it, and Character list and Sign out stand in All characters, as on a phone). Judged
+     again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
+     too (a hunt takes the place away, the launchers come), hence the observer. */
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
   let fitKey = '';
   function fitDoing() {
     const tabs = Array.from(list.querySelectorAll('.char-tab')), line = (b) => b.querySelector('.char-tab-doing');
-    const key = [host.clientWidth, host.style.paddingRight, list.childElementCount, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
-    if (key === fitKey) return;
-    fitKey = key;
-    for (const b of tabs) text(line(b), b.title);
-    /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
-    if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+    const key = () => [host.clientWidth, host.style.paddingRight, list.childElementCount, ...beside.map((e) => e.offsetWidth), ...tabs.map((b) => b.getAttribute('aria-label'))].join();
+    if (key() === fitKey) return;
+    const read = Array.from(list.querySelectorAll('.char-tab-name, .char-tab .char-tab-doing'));
+    const cut = () => read.some((e) => e.scrollWidth > e.clientWidth + 1);
+    for (const tight of [false, true]) {
+      cls(host, 'is-tight', tight);
+      for (const b of tabs) text(line(b), b.title);
+      if (!cut()) break;
+      /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
+      for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      if (!cut()) break;
+    }
+    fitKey = key();
   }
   const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); fitDoing(); }) : null;
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);

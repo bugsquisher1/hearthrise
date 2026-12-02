@@ -124,6 +124,9 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const r of STARTER_PICKS) if (!new RegExp('data-hero-set="' + r.set + '"[^>]*aria-label="' + r.name + '[^"]*"').test(how)) out.push(`H-C4 the ${r.name} button has no accessible name`);
   if (/aria-pressed="true"/.test(how)) out.push('H-C4 a way to fight is picked for the player before they pick');
   if (!/data-hero-set="club"[^>]*>.*?Good first hero/.test(how)) out.push('H-C4 the Club does not carry the Good first hero mark');
+  /* QA pass 8: the Staff card said a bare "Uses runes" beside "Uses mana and drinks"; it names what the rune is for, like the wand's */
+  const staff = STARTER_PICKS.find((r) => r.set === 'healer');
+  if (!staff || /^Uses runes/.test(staff.cost || '') || !/heal uses 1 Water rune/.test(staff.cost || '')) out.push('H-C4 the Staff card cost reads ' + JSON.stringify(staff && staff.cost));
   /* H-C5 (QA audit 2026-11-18 N8): "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran two lines together, and its numbers were
      typed in the copy. The lead ends its last sentence, and the step says nothing of slots: that is the Characters screen's line (art review 2026-11-21 #4). */
   const lead = (/<p class="hero-how-lead">([^<]*)<\/p>/.exec(how) || [])[1] || '';
@@ -144,9 +147,9 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (/Plate Harness|Starting outfit/.test(start(null))) out.push('H-C7 before a pick the step names an outfit: ' + start(null));
   if (!/Fur Wraps/.test(start('club')) || !/Grove Robe/.test(start('healer'))) out.push('H-C7 a pick names another outfit: ' + start('club') + ' / ' + start('healer'));
   for (const g of BASE_REGIONS) {
-    if (!/other outfits/.test(region(g, 'healer'))) out.push('H-C7 the Staff legend for ' + g + ' legend reads ' + JSON.stringify(region(g, 'healer')));
+    if (!/ \(hidden\)$/.test(region(g, 'healer'))) out.push('H-C7 the Staff legend for ' + g + ' legend reads ' + JSON.stringify(region(g, 'healer')));
   }
-  if (region('head', 'tank') !== 'Head: Plume' || region('legs', 'tank') !== 'Legs: Pants (other outfits)') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('legs', 'tank'));
+  if (region('head', 'tank') !== 'Head: Plume' || region('legs', 'tank') !== 'Legs: Pants (hidden)') out.push('H-C7 the plate legends read ' + region('head', 'tank') + ' / ' + region('legs', 'tank'));
   /* H-C8 (playtest 2026-12-01): every legend names its piece, before a pick too (it read "Legs: other outfits") */
   for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {
     if (!/^\w+: [A-Z]/.test(region(g, set)) || /^\w+: other/.test(region(g, set))) out.push('H-C8 a legend names no piece: ' + region(g, set));

@@ -53,9 +53,6 @@ export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleS
    2026-11-19), the other four none. `cost`: the D-1 cost line. The wand's {gold} is C1's net gold to Level 5, rounded to 25,
    100 until C1 reads (PLAYED once: 251 gold spent on runes and drinks against 146 earned), and {purse} the account kit's gold. */
 const SLOW_ALONE = 'Best in a party. Slow alone.';
-/* THE KIT IS CRAFTED (Tyler's supplies ruling, 20-v030-the-roads.md 1.4; lane/first-hour-rewrite): runes are made in town, and the store's are
-   the fallback a hunt buys as it casts. No price is typed here: the store prices at the buyer's step (src/data/store-kit.js). */
-const RUNE_STORE = 'Uses runes. Make them in town, or the store sells them as you cast.';
 /** @param {string} set @param {string} name @param {string} does @param {string} uses @param {{ tag?: string, mark?: string, cost?: string }} [more] */
 const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
 export const STARTER_PICKS = Object.freeze([
@@ -69,7 +66,10 @@ export const STARTER_PICKS = Object.freeze([
      number is said until one is measured */
   pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
     cost: 'Each Fireball uses 1 rune and some mana. Make runes in town, or the store sells them as you cast.' }),
-  pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', { tag: SLOW_ALONE, cost: RUNE_STORE }),
+  pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', { tag: SLOW_ALONE,
+    /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
+       THE KIT IS CRAFTED (20-v030-the-roads.md 1.4): runes are made in town, the store's the fallback a hunt buys as it casts */
+    cost: 'Each heal uses 1 Water rune and some mana. Make runes in town, or the store sells them as you cast.' }),
 ]);
 /* Heroes two to four are RECRUITS (Tyler RD-Q6 a, 2026-11-22): their jobs are src/data/recruits.js RECRUITS.jobs, the server's to pick. */
 

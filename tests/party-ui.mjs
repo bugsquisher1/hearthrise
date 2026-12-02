@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/windows/party-roster.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/windows/inventory/bury.js
+// mutant-anchors: src/shell/windows/party-roster.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -1157,7 +1157,7 @@ async function pureRules(M, base) {
     const cs = (await acc.open(0)).session;
     const lines = () => centre.list().filter((a) => a.kind === 'party' || a.kind === 'partywarn');
     const warnLine = lines().find((a) => a.kind === 'partywarn');
-    if (!warnLine || !/^Bramwell picked Mosslight Glade, high death risk for Tyler$/.test(warnLine.text)) return 'the ground warning reads ' + JSON.stringify(warnLine);
+    if (!warnLine || !/^Bramwell picked Mosslight Glade, above Tyler’s Level$/.test(warnLine.text)) return 'the ground warning reads ' + JSON.stringify(warnLine);
     if (lines().length !== 1) return 'an unknown kind raised a line: ' + JSON.stringify(lines().map((a) => a.text));
     await cs.load();
     if (lines().length !== 1) return 'a re-read repeated a notice: ' + lines().length;
@@ -1583,6 +1583,40 @@ async function pageRules(overrides, shots) {
         s.env[0].party.members.pop();
         mira.level = hadLevel;
         await pushEnvelope(page, s, 0);
+        /* UI-ASK (QA pass 9 F1, P1, played: a Level 10 leader alone in its party, the Pyre Field, Bold; "Press Enter anyway to go", Hunts closed and opened, the
+           ground picked again: no note, the button read "Enter with party", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
+           anyway; a warning that left the screen was never given, so the next press asks again and starts nothing. */
+        const all = s.env[0].party.members;
+        s.env[0].party.members = all.filter((m) => m.seat === s.env[0].party.self_seat);
+        s.env[0].level = { xp: 0, level: 1, into: 0, need: 100 };   // this fixture sends no Level of its own
+        await pushEnvelope(page, s, 0);
+        const HARD = W + '.hw-hunt[data-hunt="krells_hold"] .hw-hunt-name';
+        const ask = () => page.evaluate((q) => [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent].join('|'), W);
+        const starts = sent(s, 'hr_hunt_party_start').length;
+        await page.click(HARD);
+        await page.waitForTimeout(150);
+        if ((await ask()) !== 'Enter with party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
+        for (const how of ['the first time', 'a close and a reopen', 'another ground and back']) {
+          if (how === 'a close and a reopen') {
+            await page.click('[data-hs-win="hunts"] [data-hs-close="hunts"]');
+            await wait(page, () => !document.querySelector('[data-hs-win="hunts"]'), null, 4000);
+            if (!(await openWin(page, 'h', 'hunts'))) { fails.push('UI-ASK [' + tag + '] H did not open Hunts again'); break; }
+            await page.click(HARD);
+          } else if (how === 'another ground and back') { await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name'); await page.click(HARD); }
+          await page.waitForTimeout(150);
+          if (how !== 'the first time' && (await ask()) !== 'Enter with party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
+          await page.click(go);
+          await page.waitForTimeout(250);
+          if ((await ask()) !== 'Enter anyway|Press Enter anyway to go') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
+          if (sent(s, 'hr_hunt_party_start').length !== starts) { fails.push('UI-ASK [' + tag + '] ' + how + ' one press walked the leader in, the warning gone'); break; }
+        }
+        s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Tyler', error: 'away' }] });
+        await page.click(go);
+        await page.waitForTimeout(500);
+        if (sent(s, 'hr_hunt_party_start').length !== starts + 1) fails.push('UI-ASK [' + tag + '] the armed press started ' + (sent(s, 'hr_hunt_party_start').length - starts) + ' times');
+        s.env[0].party.members = all;
+        delete s.env[0].level;
+        await pushEnvelope(page, s, 0);
       }
       /* UI-4: the command centre lists both characters. */
       if (!(await openWin(page, 'o', 'characters'))) fails.push('UI-4 [' + tag + '] O did not open the command centre');
@@ -1791,10 +1825,12 @@ const PAGE_MUTANTS = [
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
-  ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (others.length && sc.warned !== warnKey(hunt, low.under)) {', 'if (false) {'],
+  ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
   ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', "const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();", "const warnKey = (hunt) => hunt;"],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
-  ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "(armed ? t('controls.enter_anyway') : t('controls.enter_with_party'))", "t('controls.enter_with_party')"],
+  ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? t('controls.enter_anyway') : ", 'text(enter, '],
+  ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
+  ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', !!now);"],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],

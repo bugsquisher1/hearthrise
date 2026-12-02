@@ -453,6 +453,22 @@ async function checks(overrides, shots, opts) {
             await page.waitForTimeout(200);
             const armed = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { label: w.querySelector('.hw-hunt-enter').textContent, said: w.querySelector('.hh-intent-msg').textContent }; });
             if (armed.label !== 'Enter anyway' || armed.said !== 'Press Enter anyway to go' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
+            /* AW-63c A WARNING NOT ON SCREEN WAS NEVER GIVEN (QA pass 9 F1): another ground and back, then a close and a reopen, each takes the note away, so
+               the next press asks again and still sends nothing */
+            const pressAgain = async (how) => {
+              const before = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return [w.querySelector('.hw-hunt-enter').textContent, w.querySelector('.hh-intent-msg').textContent].join('|'); });
+              if (before !== 'Enter|') fails.push('AW-63c after ' + how + ' Enter and its note read ' + JSON.stringify(before));
+              await page.click('[data-hs-win="hunts"] .hw-hunt-enter');
+              await page.waitForTimeout(200);
+              if (s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63c after ' + how + ' one press walked in, the warning gone');
+            };
+            await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="wickstead"]');
+            await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="coppercap_warrens"]');
+            await page.waitForTimeout(150);
+            await pressAgain('another ground and back');
+            await page.click('[data-hs-win="hunts"] [data-hs-close="hunts"]');
+            await wait(page, () => !document.querySelector('[data-hs-win="hunts"]'), null, 4000);
+            if (await openWin(page, 'h', 'hunts')) { await page.waitForTimeout(200); await pressAgain('a close and a reopen'); } else fails.push('AW-63c H did not open Hunts again');
           }
         }
       }

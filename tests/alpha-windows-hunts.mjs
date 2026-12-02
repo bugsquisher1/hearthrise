@@ -797,6 +797,21 @@ async function checks(overrides, shots, opts) {
           /* the press answers in the window's own words, and the window is free again */
           const said = await wait(page, (w) => /^Withdrew 40 Cooked Trout/.test((document.querySelector(w + '.hh-intent-msg') || {}).textContent || ''), W, 6000);
           if (!said) fails.push('AW-27s Withdraw answered ' + JSON.stringify(await page.evaluate((w) => (document.querySelector(w + '.hh-intent-msg') || {}).textContent, W)));
+          /* QA pass 9 F3: a party MEMBER's Withdraw is on too (its own bag, nothing of the leader's), while its Go as stays the leader's word; it was off
+             with no reason beside it. A press in flight still turns it off. */
+          s.env.party = { id: '0a47c0de-0000-4000-a000-00000000f003', members: [{ seat: 0, name: 'Bramwell', hunting: false }, { seat: 1, name: 'Tyler', hunting: false }], self_seat: 1, leader_seat: 0, max: 4 };
+          await pushEnvelope(page, s);
+          const member = await page.evaluate((a) => { const b = document.querySelector(a.take), e = document.querySelector(a.w + '.hw-hunt-detail .hw-hunt-enter'); return [b ? b.disabled : null, e ? e.disabled : null].join(); }, { take, w: W });
+          if (member !== 'false,true') fails.push('AW-27m a party member\'s Withdraw and Enter are (off, off) ' + member + ', want false,true');
+          else {
+            await page.click(take);
+            const flying = await page.evaluate((q) => document.querySelector(q).disabled, take);
+            for (let i = 0; i < 40 && sent(s, 'hr_bank_move').length < 2; i++) await page.waitForTimeout(100);
+            if (sent(s, 'hr_bank_move').length !== 2 || !flying) fails.push('AW-27m a member\'s Withdraw sent ' + (sent(s, 'hr_bank_move').length - 1) + ' moves, off in flight: ' + flying);
+            await wait(page, (w) => /^Withdrew 40 Cooked Trout/.test((document.querySelector(w + '.hh-intent-msg') || {}).textContent || ''), W, 6000);
+          }
+          delete s.env.party;
+          await pushEnvelope(page, s);
         }
         /* The page's own modules (a planted defect in them is what is served): a fresh hero's starter bar (the designer's
            walk-through row 4) and Bring your heroes (this account's other open heroes in no party). */
@@ -1058,6 +1073,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   /* QA pass 7: food only Storage holds (a Cook job's meals) */
+  ['AW-27m a party member may not withdraw (QA9 F3)', 'src/shell/windows/hunt-detail.js', "prop(b, 'disabled', !!v.takeOff);", "prop(b, 'disabled', !!v.off);"],
   ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "rows(li.querySelector('.hw-before-do'), Array.isArray(l.take) ? l.take : [], {", "rows(li.querySelector('.hw-before-do'), [], {"],
   ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
@@ -1099,7 +1115,7 @@ const MUTANTS = [
   ['prep builder: Clear leaves the bar', 'src/shell/windows/hunt-prep/builder.js', "  if (action === 'clear' && click) { d.slots = clearedBar(); sc.cleared = true;", "  if (action === 'clear' && click) { sc.cleared = true;"],
   ['prep builder: the setup in use is read from the server', 'src/session/preset-read.js', '  if (live && live.preset === preset) return { ok: true, set: live, live: true, name: null };\n', ''],
   ['prep builder: the read asks for another number', 'src/session/preset-read.js', "{ p_slot: cs.slot, p_preset: preset }", "{ p_slot: cs.slot, p_preset: preset + 1 }"],
-  ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', "if (above && rangeWords(above, levelOf(cs)) && sc.warned !== warnKey(hunt, []) && sc.warned !== hunt + ':alone') {", 'if (false) {'],
+  ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
   ['the Shop lists supplies again', 'src/data/supply-basics.js', "export const SHOP_SOLD_KINDS = Object.freeze(['tool', 'gear', 'seed']);", "export const SHOP_SOLD_KINDS = Object.freeze(['food', 'drink', 'ammo', 'tool', 'gear', 'seed']);"],
   /* AW-25 Outgrown only past a ground's endsAtLevel (lane/d-first-day-reds): never on every ground under the hero, never lost on the Cellar */
   ['hunts: AW-25 Outgrown leaks to every ground under the hero', 'src/shell/hunt-list.js', 'if (Number.isInteger(r.endsAt) && level >= r.endsAt) return', 'if (level > r.band[1]) return'],

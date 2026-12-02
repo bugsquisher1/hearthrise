@@ -9,7 +9,7 @@
 // ci-run: node tests/qa7-ui.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
 //
-// mutant-anchors: src/shell/bless-all.js src/hunt-view/scene.js src/shell/windows/hunts.js src/shell/hunt-list.js src/social/chat-commands.js src/shell/windows/chat.js src/shell/bag-model.js src/styles/hunt.css src/shell/windows/hunt-after-pane.js
+// mutant-anchors: src/shell/bless-all.js src/hunt-view/scene.js src/shell/windows/hunts.js src/shell/hunt-list.js src/social/chat-commands.js src/shell/windows/chat.js src/shell/bag-model.js src/styles/hunt.css src/shell/windows/hunt-after-pane.js src/shell/windows/inventory/doll.js
 //
 // ARMS
 //   Q7-1  Bless all over the account: a blessed viewed hero and an unblessed other one buys the other's Blessing; the button's why
@@ -19,7 +19,7 @@
 //   Q7-5  "/w Name msg" is a whisper to a known player, never a Global line; an unknown name or a bare "/w" is refused with a hint
 //   Q7-6  the phone hunt bar keeps its depth mark whole; the after line has a stop between its labels; a slot's count sits over the
 //         cooling veil and the phone's seconds sit clear of it
-//   Q7-8  a heavy body swapped for a medium one says the max health it loses
+//   Q7-8  a heavy body swapped for a medium one says the max health it loses, in the tooltip and in the doll's list of fits (QA pass 9 F2)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -80,7 +80,8 @@ async function run(base) {
   const HW = await imp('src/shell/windows/hunts.js');
   const bold = HW.boldFloorWords({ band: [5, 20] }, 'bold', party, 5);
   ok('Q7-4', /Brennick \(5\), Torva \(5\)/.test(bold), 'Bold\'s line reads ' + JSON.stringify(bold));
-  ok('Q7-4', read('src/shell/windows/hunts.js').includes('seatsUnder(row, lead, levelOf(cs))'), 'the party\'s Enter ask leaves the leader out (seatsUnder without the leader\'s Level)');
+  const asked = HW.enterAskOf({ r: row, party: Object.assign({ isLeader: true }, party), level: 5, risk: null, free: [], rejoining: false });
+  ok('Q7-4', !!asked && /: Brennick \(5\), Torva \(5\) · /.test(asked.words), 'the party\'s Enter ask leaves the leader out: ' + JSON.stringify(asked));
 
   /* Q7-5 */
   const CC = await imp('src/social/chat-commands.js');
@@ -109,13 +110,23 @@ async function run(base) {
   const hp = d.find((x) => x.label === 'Max health');
   ok('Q7-8', weights === 2 && !!hp && hp.delta < 0, 'Studded vs a worn Iron Platebody reads ' + JSON.stringify(d));
   ok('Q7-8', read('src/shell/windows/item-tip.js').includes('{ level: opt.level, equipment: opt.equipment }'), 'the tooltip does not hand the compare the hero');
+  /* QA pass 9 F2: the doll's list compared with no hero, so it said nothing of Max health or Max mana */
+  const DL = await imp('src/shell/windows/inventory/doll.js');
+  const bag = [{ id: 'studded_body', qty: 1 }, { id: 'adept_body', qty: 1 }], wore = { body: 'iron_platebody' };
+  const row8 = (level) => { const f = DL.fitsFor('body', bag, wore, level); return Object.fromEntries(f.map((x) => [x.id, x.delta.map((v) => v.label)])); };
+  const listed = row8(20), blind = DL.fitsFor('body', bag, wore, null);
+  ok('Q7-8', (listed.studded_body || []).includes('Max health') && (listed.adept_body || []).includes('Max mana'), 'the doll lists ' + JSON.stringify(listed));
+  ok('Q7-8', DL.fitsFor('body', bag, wore, 20).map((x) => x.id).join() === blind.map((x) => x.id).join(), 'the vitals reorder the doll\'s list');
+  ok('Q7-8', read('src/shell/windows/inventory/doll.js').includes('fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null)'), 'the doll does not hand its list the hero\'s Level');
   return red;
 }
 
 const MUTANTS = [
+  ['Q7-8 the doll\'s list compares with no hero (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'delta: compare(f.id, eq[slot] || null, hero) }));', 'delta: compare(f.id, eq[slot] || null) }));'],
+  ['Q7-8 the doll is handed no Level (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'bagOf(st.cs) || [], eq, lv ? lv.level : null)', 'bagOf(st.cs) || [], eq, null)'],
   ['Q7-1 Bless all blesses only the viewed hero', 'src/shell/bless-all.js', '  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);', '  const list = [];'],
   ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
-  ['Q7-4 the party ask drops the leader', 'src/shell/windows/hunts.js', 'seatsUnder(row, lead, levelOf(cs))', 'seatsUnder(row, lead)'],
+  ['Q7-4 the party ask drops the leader', 'src/shell/windows/hunts.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],
   ['Q7-4 the under line reads "Name, Level N"', 'src/shell/hunt-list.js', "t('hunts.seat_lv', { name: s.name, level: s.level }));   //", "t('hunts.seat_level', { name: s.name, level: s.level }));   //"],
   ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
   ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' · ')", ".filter(Boolean).join(' ')"],

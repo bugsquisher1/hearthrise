@@ -40,6 +40,7 @@ import { TRADE_LEVERS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validat
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
 import { CONSUMABLES } from '../data/consumables.js';
+import { ITEMS } from '../data/items.js';
 import { GEAR_STEPS, DANGER } from '../data/danger.js';
 import { wage, powSquare } from '../data/wage.js';
 import { createRng } from './rng.js';
@@ -156,17 +157,30 @@ export function huntedUnits(stream, pm, cat = null) {
 }
 
 /**
- * A SET'S GOODS (QA pass 7 item 5; the game designer's ruling, CONFLICTS 2026-12-02 lane/reserve-rulings): how many of its face one made
- * set lands. A kit kind is valued as one hunted hour of its line for one hero, while the bar eats its face one use at a time, so a
- * MEAL-LINE set (a meal or a drink) lands the uses that hour eats: round(refRestore x the kind's split / the face's own restore), never
- * under one (Cook Shrimp: round(28,000 x 0.5 / 96) = 146 Cooked Shrimp). So one set's fee a use stays under the store's use price at
- * every band (tests/trade-jobs.mjs TJ-KIT). Every other kind lands one good a set. `kindId` a KINDS id, `face` the recipe's good.
+ * A SET'S GOODS (QA pass 7 item 5; the game designer's rulings, CONFLICTS 2026-12-02 lane/reserve-rulings and lane/kit-sizes): how many
+ * of its face one made set lands. A kit kind is valued as one hunted hour of its line for one hero, while the hunt spends its face one
+ * use at a time, so a set lands the USES that hour spends, THE SAME COUNT AT EVERY BAND (lane/kit-sizes: a heal's size grows with its band
+ * as the hero's pool does, so an hour is about as many bites deep or shallow; the count is read at the reference hero's band, REF_BAND):
+ *   a meal or a drink   round(refRestore x split / the restore of the kind's REF_BAND face)   (Cook: 51 a set, Press: 36)
+ *   a charge            round(refCharges x split x its face's ammoPerShot)                      (an arrow, bolt or rune 1,500; a whetstone 30)
+ * never under one; a face the hunt never spends (the free rung, no ammoPerShot) and every other kind land one good a set. So one set's fee
+ * a use stays under the store's use at every band (tests/trade-jobs.mjs TJ-KIT). `kindId` a KINDS id, `face` the recipe's good.
  */
+export const REF_BAND = 3;
 export function setGoods(kindId, face) {
   const k = KINDS[kindId];
-  const c = CONSUMABLES[face];
-  if (!k || k.line !== 'meal' || !c || !(c.amount > 0)) return 1;
-  return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount));
+  if (!k) return 1;
+  if (k.line === 'meal') {
+    const c = CONSUMABLES[face], ref = CONSUMABLES[faceOf(kindId, REF_BAND)] || c;
+    if (!c || !ref || !(ref.amount > 0)) return 1;
+    return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / ref.amount));
+  }
+  if (k.line === 'charge') {
+    const per = Number(ITEMS[face] && ITEMS[face].ammoPerShot);
+    if (!(per > 0)) return 1;
+    return Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per));
+  }
+  return 1;
 }
 
 /** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue, out }, `out` the

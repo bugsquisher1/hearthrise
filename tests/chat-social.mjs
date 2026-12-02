@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -1490,6 +1490,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
+  ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
+  ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
+  ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],
+  ['[WR-1] a newer whisper is read with the old one', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = this._readAt(c.id) && Infinity;'],
+  ['[WR-1] one hero alone keeps the mark', 'src/social/whispers.js', 'for (const cs of this._heroes()) cs.setResidue(', 'for (const cs of this._heroes().slice(0, 1)) cs.setResidue('],
+  ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
+  ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],

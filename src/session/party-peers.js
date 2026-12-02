@@ -20,7 +20,7 @@ export class PartyPeers {
     this._heroes = o.heroes;
     this._later = o.later;
     this._tell = o.tell;
-    this._held = new Map();    // slot -> { cs, section, was, at, id, key, sits, me }: its newest read of its party, and the one before it, when that was another
+    this._held = new Map();    // slot -> { cs, section, was, at, id, key, sits, me }: its newest read of its party, and the one it left
     this._asked = new Map();   // slot -> the last disagreement it was re-read for
   }
 
@@ -31,7 +31,8 @@ export class PartyPeers {
     if (had && had.cs === cs && had.section === section) return;
     const mine = partyMarkOf(cs);
     if (!mine) return;
-    this._held.set(cs.slot, Object.assign({ cs, section, was: had && had.id && had.id !== mine.id ? had : null }, mine));
+    const was = !had || had.id === mine.id ? had && had.was : had.id ? { id: had.id, me: had.me } : null;   // the party it left, and its seat there
+    this._held.set(cs.slot, Object.assign({ cs, section, was }, mine));
     for (const o of this._heroes()) { this._ask(o, cs); this._ask(cs, o); }
     if (had && had.key !== mine.key) this._tell({ slot: cs.slot, at: mine.at, key: mine.key });
   }

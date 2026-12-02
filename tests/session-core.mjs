@@ -1559,8 +1559,9 @@ async function rules(M) {
     const NAMES = ['Aldric', 'Bertha', 'Cole'];
     const party = (self, seats, o = {}) => Object.assign({ id: X, hunt: null, max: 4, leader_seat: 0, self_seat: self, leave_together: true, invited: [],
       members: seats.map((n) => ({ seat: n, name: NAMES[n], weapon: 'sword', hunting: false })) }, o);
-    /* the server's own clock, as each read is answered */
-    const says = (p) => Object.defineProperty(env(++v, Object.assign(said(4), { party: p })), 'now', { enumerable: true, get: () => new Date(clock += 10).toISOString() });
+    /* the server's own clock, and its own words, as each read is answered */
+    const says = (p) => Object.defineProperties(env(++v, said(4)), { now: { enumerable: true, get: () => new Date(clock += 10).toISOString() },
+      party: { enumerable: true, get: () => (p ? JSON.parse(JSON.stringify(p)) : p) } });
     const by = { 0: says(party(0, [0])), 1: says(null), 2: says(null) };
     const posted = [], due = [];
     let hear = null;
@@ -1576,6 +1577,7 @@ async function rules(M) {
     const press = async (who, after) => {
       for (const [n, p] of Object.entries(after)) by[n] = says(p);
       await acc.character(who).load();
+      await acc.character(who).load();   // ...and said again before the wait is over (a hello after the press)
       due.splice(0, due.length, ...due.filter((d) => d.ms === CFG.SESSION_CONFIG.nudgeMs));   // only the short wait: nothing else here re-reads a hero
       const before = [0, 1, 2].map(loads);
       await settle();
@@ -1594,6 +1596,10 @@ async function rules(M) {
     if (r !== '1,0,1' || acc.character(2).read('party') !== null) return 'hero 2 was kicked by hero 1: ' + r;
     r = await press(1, { 0: party(0, [0]), 1: null });
     if (r !== '1,0,0' || seats(0) !== 1) return 'hero 1 left: ' + r + ', hero 0 lists ' + seats(0);
+    r = await press(1, { 0: party(0, [0, 1]), 1: party(1, [0, 1]) });
+    if (r !== '1,0,0') return 'hero 1 came back: ' + r;
+    r = await press(1, { 0: party(0, [0]), 1: party(0, [0], { id: X.replace('f6', 'f7') }) });
+    if (r !== '1,0,0' || seats(0) !== 1) return 'hero 1 left for a party of its own: ' + r + ', hero 0 lists ' + seats(0);
     r = await press(0, { 0: party(0, [0]) });
     if (r !== '0,0,0') return 'the same party said again re-read ' + r;
     r = await press(1, { 0: party(0, [0, 1]), 1: party(1, [0, 1], { invited: ['Only hero 1 hears this'] }) });
@@ -3131,6 +3137,7 @@ const MUTANTS = [
   /* PEERS-1 (QA pass 10 F6: a second own hero's Join never reached the viewed hero's list) */
   ['PEERS-1 a party change reaches the hero that pressed alone', 'src/session/account-session.js', '    cs.subscribe((s) => this._partyPeers.note(s));\n', ''],
   ['PEERS-1 a hero that left tells nobody it sat with', 'src/session/party-peers.js', 'return left || (a.id', 'return (a.id'],
+  ['PEERS-1 a hero that left is forgotten at its next read', 'src/session/party-peers.js', 'had.id === mine.id ? had && had.was :', 'had.id === mine.id ? null :'],
   ['PEERS-1 the same words re-read', 'src/session/party-peers.js', '(a.id === b.id && a.key !== b.key)', '(a.id === b.id)'],
   ['PEERS-1 two heroes go round', 'src/session/party-peers.js', '    if (!what || this._asked.get(cs.slot) === what) return;', '    if (!what) return;'],
   ['PEERS-1 the newer read is thrown away for the older', 'src/session/party-peers.js', 'a.at >= b.at || !a.id', 'a.at <= b.at || !a.id'],

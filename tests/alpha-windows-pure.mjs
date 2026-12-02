@@ -227,6 +227,21 @@ async function planRules(base) {
   const sess = (o) => { const e = Object.assign({ hunt_settings: { preset: 0, presets: [], slots: [], store: STORE }, state: { gold: 500 }, inventory: {},
     stamina: { ms: 28800000, at: '2026-10-22T00:00:00Z', max_ms: 28800000 }, equipment: { weapon: 'practice_sword' } }, o); return { read: (k) => e[k] }; };
   const say = (cs, o) => beforeLines(cs, o).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
+  /* AW-27s FOOD IN STORAGE (QA pass 7: a Cook job's meals land in Storage and a hunt packs only the bag, so Before you go said "no Cooked
+     Shrimp left" while Storage held them): a food the bar names that only Storage holds says where it is and offers Withdraw (the line's
+     `take`, the server's `bank` count); a stack in the bag needs none, and nothing anywhere still says none left */
+  {
+    const bar = (n) => ({ preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', n), slot('consume', 'salted_shrimp', null)], store: STORE });
+    const food = (cs) => beforeLines(cs).find((l) => l.id === 'food') || {};
+    const stored = food(sess({ hunt_settings: bar(0), inventory: {}, bank: { cooked_shrimp: 40 } }));
+    const carried = food(sess({ hunt_settings: bar(12), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
+    const none = food(sess({ hunt_settings: bar(0), inventory: {}, bank: {} }));
+    if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
+        || !/^Food: 12 Cooked Shrimp, then Salted Shrimp/.test(carried.text || '') || (carried.take || []).length
+        || !/^Food: no Cooked Shrimp left, then Salted Shrimp/.test(none.text || '') || (none.take || []).length) {
+      fails.push('AW-27s the food line with Storage reads ' + JSON.stringify([stored, carried, none]));
+    }
+  }
   /* before a hero walks away: how long this stamina lasts, game closed or not (panel 2026-11-01: 5 h 46 idle with no word before leaving) */
   const lasts = say(sess({ stamina: { ms: 3 * 3600000 + 17 * 60000, max_ms: 43200000 } }));
   if (!lasts.includes('Stamina: 3 h 17 min')) fails.push('AW-27 a long stamina reads ' + JSON.stringify(lasts));
@@ -1202,6 +1217,9 @@ async function panelLeftovers(base) {
 }
 
 const MUTANTS = [
+  /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
+  ['plans: a food in Storage says none left', 'src/shell/hunt-go.js', "    if (p.own && p.kind !== 'rune' && !(p.own.n > 0)) p.own.stored = stored.get(p.own.id) || 0;\n", ''],
+  ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],
   ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(t('item.plant_it'));\n", ''],

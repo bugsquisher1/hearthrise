@@ -24,7 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { itemIconHtml, actionIconHtml, factionIconHtml } from '../widgets/bits.js';
+import { itemIconHtml, actionIconHtml, factionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
@@ -33,7 +33,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { residentsOf, scarceSetOf, raresOf, bigPullParts, lootOf } from '../hunt-ground-facts.js';
 import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-sprite.js';
-import { chance, listWords, sepHtml, withSeps } from '../../render/format.js';
+import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format.js';
 import { gotoAttr, patchParts } from '../goto.js';
 import { factsTarget } from './monster.js';
 import { t } from '../../render/player-text.js';
@@ -126,8 +126,21 @@ export function patchGo(det, ctx, v) {
   text(det.querySelector('.hw-go-note'), chosen && !chosen.inUse ? t('hunts.go_puts_on', { setup: chosen.name }) : '');
   rows(det.querySelector('.hw-before'), v.before || [], {
     key: (l) => l.id,
-    build: () => element(ctx.doc, '<li class="hw-before-line"></li>'),
-    patch: (li, l) => { text(li, l.text); cls(li, 'is-short', l.short); },
+    build: () => element(ctx.doc, '<li class="hw-before-line"><span class="hw-before-text"></span><span class="hw-before-do"></span></li>'),
+    patch: (li, l) => {
+      text(li.querySelector('.hw-before-text'), l.text);
+      cls(li, 'is-short', l.short);
+      /* a food or drink the bar names that only the account's Storage holds (hunt-go.js supplyWords `take`): Withdraw moves it to this bag */
+      rows(li.querySelector('.hw-before-do'), Array.isArray(l.take) ? l.take : [], {
+        key: (x) => x.item,
+        build: (x) => element(ctx.doc, '<button type="button" class="hh-tool is-link hw-before-take" data-hs-act="take-storage" data-item="' + esc(x.item) + '"></button>'),
+        patch: (b, x) => {
+          text(b, t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
+          attr(b, 'data-qty', String(x.qty));
+          prop(b, 'disabled', !!v.off);
+        },
+      });
+    },
   });
   const pb = det.querySelector('.hw-hd-party');
   prop(pb, 'hidden', !v.partyBlock);

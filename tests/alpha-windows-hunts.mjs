@@ -778,6 +778,26 @@ async function checks(overrides, shots, opts) {
         const b1 = await before();
         if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 2 Cooked Trout. Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Stamina: 30 min left | !Gold: none (hunt ends when supplies run out)')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
+        /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
+           the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */
+        s.env.hunt_settings = clone(s.env.hunt_settings);
+        s.env.hunt_settings.slots[2].count = 0;
+        s.env.inventory = Object.assign({}, s.env.inventory, { cooked_trout: 0 });
+        s.env.bank = Object.assign({}, s.env.bank || {}, { cooked_trout: 40 });
+        await pushEnvelope(page, s);
+        const b2 = await before();
+        const take = W + '.hw-before-take[data-item="cooked_trout"]';
+        if (!/Food: 40 Cooked Trout in Storage/.test(b2) || !(await page.$(take))) fails.push('AW-27s food only Storage holds reads ' + JSON.stringify(b2));
+        else {
+          await page.click(take);
+          for (let i = 0; i < 40 && !sent(s, 'hr_bank_move').length; i++) await page.waitForTimeout(100);
+          const mv = sent(s, 'hr_bank_move');
+          if (mv.length !== 1 || mv[0].body.p_item !== 'cooked_trout' || mv[0].body.p_qty !== 40 || mv[0].body.p_dir !== 'withdraw' || mv[0].body.p_slot !== 0)
+            fails.push('AW-27s Withdraw sent ' + JSON.stringify(mv.map((c) => c.body)));
+          /* the press answers in the window's own words, and the window is free again */
+          const said = await wait(page, (w) => /^Withdrew 40 Cooked Trout/.test((document.querySelector(w + '.hh-intent-msg') || {}).textContent || ''), W, 6000);
+          if (!said) fails.push('AW-27s Withdraw answered ' + JSON.stringify(await page.evaluate((w) => (document.querySelector(w + '.hh-intent-msg') || {}).textContent, W)));
+        }
         /* The page's own modules (a planted defect in them is what is served): a fresh hero's starter bar (the designer's
            walk-through row 4) and Bring your heroes (this account's other open heroes in no party). */
         const own = await page.evaluate(async (STORE) => {
@@ -1037,6 +1057,9 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  /* QA pass 7: food only Storage holds (a Cook job's meals) */
+  ['AW-27s the Withdraw press is never drawn', 'src/shell/windows/hunt-detail.js', "rows(li.querySelector('.hw-before-do'), Array.isArray(l.take) ? l.take : [], {", "rows(li.querySelector('.hw-before-do'), [], {"],
+  ['AW-27s Withdraw moves nothing', 'src/shell/windows/hunts.js', "    runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),", "    runIntent(sc, repaint, async () => ({ ok: true }), t('bag.store_taking'),"],
   /* QA audit 2026-11-18 N9, N11 and the UI audit's bag items */
   ['AW-25L the card lists materials only again', 'src/shell/windows/hunt-detail.js', '  const loot = lootOf(r.hunt), all =', '  const loot = lootOf(r.hunt).filter((x) => /gel|bones|wheat|fang|jelly|thread/.test(x.id)), all ='],
   /* v0.2.141 gate P3: the prep checklist under its foot */

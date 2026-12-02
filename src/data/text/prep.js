@@ -142,6 +142,11 @@ export const PREP_TEXT = Object.freeze({
   carry_none: 'Nothing to carry in',
   carry_line: '{have} in backpack, {inHunt} in hunt',
   carry_press: 'Carry {n}',
+  /* A FOOD OR DRINK THE BAR NAMES, NONE CARRIED, SOME IN STORAGE (QA pass 7: a job's goods land in Storage and a hunt packs the bag):
+     Before you go says where it is (src/shell/hunt-go.js supplyWords) and offers to move it into this hero's bag (one Storage move, the
+     Storage window's own word: bag.store_taking / store_took say the press) */
+  in_storage: '{n} {item} in Storage',
+  withdraw_storage: 'Withdraw {n} {item}',
 
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.

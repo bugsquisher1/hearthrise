@@ -15,7 +15,9 @@
 //   jobListOf(cs)       { loading, off, why, rows, last, stock }   loading: nothing answered yet and nothing refused. off: the last ask was
 //                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
 //     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
-//     quote             { ok: true, count, countCap, fee, lenMs, level }, or the refusal { ok: false, error, fee?, need?, ... }, or null
+//     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
+//                       or null. count is the SETS the time left fits (1109), made the goods they should make (the server's "about"), ruleMs
+//                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods
 //   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
 //                       an answer to an ask sent before that press never takes it back
 // Nothing here works a quote out, and no price is read from it: hr_trade_job_start prices the job again under the hero's lock.
@@ -44,10 +46,13 @@ function quoteOf(q, at) {
   if (q.ok === true) {
     if (!count(q.count) || count(q.fee) === null) return null;
     const ends = ms(q.ends_at);
-    return { ok: true, count: q.count, countCap: count(q.count_cap), fee: q.fee, lenMs: ends !== null && at !== null ? Math.max(0, ends - at) : count(q.spent_ms), level: count(q.level) };
+    /* the time the job takes: to its end at the hero's stop, plus what the standing work rule's blocks carry past it (1109 rule_ms) */
+    const rule = count(q.rule_ms) ?? 0;
+    return { ok: true, count: q.count, countCap: count(q.count_cap), fee: q.fee, made: count(q.made), ruleMs: rule,
+      lenMs: ends !== null && at !== null ? Math.max(0, ends - at) + rule : count(q.spent_ms), level: count(q.level) };
   }
   return { ok: false, error: typeof q.error === 'string' ? q.error : 'refused', level: count(q.level), need: count(q.need), band: count(q.band),
-    itemId: id(q.item_id), countCap: count(q.count_cap), count: count(q.count), fee: count(q.fee) };
+    itemId: id(q.item_id), countCap: count(q.count_cap), count: count(q.count), fee: count(q.fee), leftMs: count(q.left_ms), needMs: count(q.need_ms) };
 }
 
 function rowsOf(list, at) {
@@ -66,7 +71,8 @@ function lastOf(l, rows) {
   if (!r || !id(l.recipe)) return null;
   return { id: typeof l.id === 'string' ? l.id : null, recipe: l.recipe, trade: (rows.find((x) => x.id === l.recipe) || { trade: null }).trade, name: typeof l.name === 'string' ? l.name : l.recipe, face: id(l.face), settledAt: ms(l.settled_at),
     end: typeof r.end === 'string' ? r.end : null, attempts: count(r.attempts) ?? 0, plain: count(r.plain) ?? 0, fine: count(r.fine) ?? 0,
-    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0 };
+    master: count(r.master) ?? 0, returned: count(r.returned) ?? 0, refunded: count(r.refunded) ?? 0, xp: count(r.xp) ?? 0,
+    sets: count(r.sets), out: count(r.out) ?? 1 };
 }
 
 function stockOf(o) {

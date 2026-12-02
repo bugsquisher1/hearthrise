@@ -20,7 +20,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { whole, gold } from '../render/format.js';
+import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
@@ -32,11 +32,13 @@ const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 /** WHY A JOB MADE FEWER THAN ITS COUNT (played 2026-11-28: 'Turnip Juice 16 for 1,808 gp' gave 14 and said nothing). The quote's count is the
     sets the job works; under 1000 yield a miss loses its set (1063 hr_trade_roll, 09 section 6), and a stop or the day's end leaves sets
     unstarted, which the server hands back with their fee (1073 hr_trade_job_close). Both from the server's result (job-quotes.js lastOf):
-    failed = attempts less every good made, not started = its refunded sets. '' when the job made its count. */
+    failed = attempts less the sets made (the result's `sets`: a meal set lands an hour of goods, 1110-meal-set-makes-a-kit.sql, so the goods
+    are not the sets; a result before it has no `sets` and one good a set), not started = its refunded sets. '' when the job made its count. */
 export function shortfallWords(r) {
   if (!r) return '';
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
-  const failed = Math.max(0, n(r.attempts) - n(r.plain) - n(r.fine) - n(r.master)), unstarted = n(r.refunded);
+  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : n(r.plain) + n(r.fine) + n(r.master);
+  const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
   return [failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
     .filter(Boolean).join(' · ');
 }
@@ -125,6 +127,8 @@ export function shutWords(cs, r) {
   if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
   if (q.error === 'band_locked') return bandWords(r.band, Object.keys(r.inputs || {}));
   if (q.error === 'short_inputs') return t('work.job_short');
+  /* work left, but under one try of this job (1109 need_ms): how much it needs and how much is left */
+  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return t('work.job_time_short', { need: hoursWords(q.needMs), left: hoursWords(q.leftMs) });
   if (q.error === 'work_cap') return t('work.job_day_used');
   if (q.error === 'insufficient_gold' && q.fee !== null) return feeShort(cs, q.fee);
   return t('work.job_shut');

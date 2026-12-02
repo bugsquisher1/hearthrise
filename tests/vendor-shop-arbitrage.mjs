@@ -216,7 +216,8 @@ export function findJobArbitrage({ items = ITEMS, offers = GOLD_OFFERS, vendorPr
     const planted = { ...items, [r.face]: { ...(items[r.face] || { n: r.face }), v: PLANTED_BOOK, raw: false } };
     goods.add(r.face);
     for (const [how, its] of [['as shipped', items], ['book planted at ' + PLANTED_BOOK, planted]]) {
-      const inputs = cost(its), sale = vendorPriceOf(its, r.face);
+      /* ONE SET's goods (r.out: a meal-line set is an hour of uses, src/core/trades.js setGoods; QA pass 7 item 5) share its inputs and work */
+      const inputs = cost(its), sale = vendorPriceOf(its, r.face) * Math.max(1, r.out || 1);
       if (sale > inputs + work) bad.push({ recipe: r.id, face: r.face, how, sale, inputs, work });
     }
   }
@@ -344,6 +345,10 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
     ['M11 the work paid twice the floor', '    let bound = r.workBid;', '    let bound = r.workBid * 2;'],
   ];
   for (const [why, find, repl] of JOB_MUTANTS) if (!jobCaught((await mutantCatalogue(find, repl)).vendorPriceOf)) fails.push(why + ': not caught');
+  // M13 (lane/qa7-work, QA pass 7 item 5) — a set's goods are not shared out: one Cooked Shrimp keeps its whole set's cap, so a Cook Shrimp
+  //      set (146 goods at 2 g) sells for 292 g against a 1 g shrimp and 90 g of work. The arm must name Cook Shrimp as shipped.
+  const m13 = await mutantCatalogue('    cap = Math.min(cap, Math.floor(bound / Math.max(1, r.out || 1)));', '    cap = Math.min(cap, bound);');
+  if (!findJobArbitrage({ vendorPriceOf: m13.vendorPriceOf }).bad.some((b) => b.recipe === 'meal_b0' && b.how === 'as shipped')) fails.push('M13 a set\'s goods each keep the whole set\'s cap: not caught');
   // M12 — src/core/trades.js workBid prices the good's WHOLE work (its store bid) instead of the work its job adds: the cap then lets a
   //      bar carry its ore's work twice. Planted in a sibling copy of the core module that a patched catalogue imports.
   const m12 = await mutantCatalogue("import { jobSaleBounds } from '../../../src/core/trades.js';", "import { jobSaleBounds } from '../../../src/core/__CORE__';",
@@ -351,7 +356,7 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
   if (!jobCaught(m12.vendorPriceOf)) fails.push('M12 workBid on the whole good\'s work (src/core/trades.js): not caught');
 
   for (const f of fails) console.log(`  ✗ ${f}`);
-  console.log(`vendor-shop-arbitrage --selftest: control + 12 mutants on ${target.id} (${item}) and bar_b3, ${fails.length} failure(s)`);
+  console.log(`vendor-shop-arbitrage --selftest: control + 13 mutants on ${target.id} (${item}) and bar_b3, ${fails.length} failure(s)`);
   return fails.length ? 1 : 0;
 }
 

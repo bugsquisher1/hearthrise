@@ -33,7 +33,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random, no Math.log or Math.pow: multiplications, one division and Math.round.
 // ============================================================
 
-import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../../data/danger.js';
+import { DANGER, DANGER_GROUNDS, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
@@ -62,6 +62,14 @@ export const refMana = (level) => VITALS.manaBase + VITALS.manaPerLevel * (Math.
 
 const groundRow = (ground) => (ground && own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null);
 const refLevelOf = (ground) => { const g = groundRow(ground); return g && Number.isInteger(g.refLevel) ? g.refLevel : null; };
+/** THE STEPS UNDER THE ENTRY (data/danger.js POWER.underEntrySteps): a hero's Levels under its ground's entryLevel x the lever, 0 at or over it.
+    BOLD ONLY: Careful and Steady fall back before a death (C-3) and already sit at the floor far above, earning under their own ground;
+    Bold is the stance that holds on, so it is the one that pays for the gap, both on its blows and on the blows it takes. */
+export function underEntrySteps(inst, u) {
+  const g = inst && inst.world && inst.world.risk === 'bold' ? groundRow(inst.ground) : null;
+  if (!g || !Number.isInteger(g.entryLevel) || !isHero(u)) return 0;
+  return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);
+}
 
 /** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for. */
 export const stepsOn = (inst) => !!inst && dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
@@ -177,7 +185,7 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
-      gap = (offensePm(source) - R) / 1000;
+      gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c));
     }
     /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
@@ -187,7 +195,7 @@ export function blowAmount(inst, c) {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
     const L = lvOf(target);
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(L) / refHealth(L0));
-    gap = (R - defensePm(target, c.ward)) / 1000;
+    gap = (R - defensePm(target, c.ward)) / 1000 + underEntrySteps(inst, target);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
     /* the hero's resistance to this blow's element: a held gain for the hero, a weakness a whole cost */
     const e = stepsOf(1000 / Math.max(1, c.el));

@@ -39,7 +39,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
-  return { GE: await u('src/core/gold-estimate.js'), W: await u('src/core/wage.js'), GES: await u('src/session/gold-estimate-sections.js'),
+  return { GED: await u('src/data/gold-estimate.js'), GE: await u('src/core/gold-estimate.js'), W: await u('src/core/wage.js'), GES: await u('src/session/gold-estimate-sections.js'),
     PANE: await u('src/shell/windows/company-pane.js'), SM: await u('src/hunt-view/summary-model.js'), HSUM: await u('src/session/hunt-summaries.js'),
     HSEC: await u('src/session/hunt-sections.js'), RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'),
     REP: await u('src/shell/hunt-report.js'), REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
@@ -74,7 +74,9 @@ const ARMS = {
   'GE-RULE': async (X) => {
     const out = [];
     const e = (r, L) => X.GE.goldEstimate(M, r, L);
-    { const want = X.GE.roundAbout(X.W.wage(63)); if (e('steady', 63) !== want) out.push('Level 63 Steady reads ' + e('steady', 63) + ', want ' + want + ' (wage(63) = ' + X.W.wage(63) + ')'); }
+    { const gpm = X.GED.groundPmOf(M), want = X.GE.roundAbout(Math.floor((X.W.wage(63) * gpm) / 1000)); if (e('steady', 63) !== want) out.push('Level 63 Steady reads ' + e('steady', 63) + ', want ' + want + ' (wage(63) = ' + X.W.wage(63) + ' x ' + gpm + ' permille, the ground\'s own hour)'); }
+    /* QA pass 6: the line read the same gold on every ground. Two grounds a Level 20 hero can both stand on read their own hours */
+    { const a = X.GE.goldEstimate('wickstead', 'steady', 17), b = X.GE.goldEstimate('mosslight_glade', 'steady', 17); if (!(a > b)) out.push('Level 17 Steady reads ' + a + ' on Wickstead and ' + b + ' on Mosslight Glade, want each ground its own hour (1140 and 870 permille)'); }
     if (!(e('careful', 63) < e('steady', 63) && e('steady', 63) < e('bold', 63))) out.push('the Risks are out of order: ' + [e('careful', 63), e('steady', 63), e('bold', 63)]);
     if (e('steady', 76) !== e('steady', 75) || e('steady', 4000) !== e('steady', 75) || e('steady', 74) > e('steady', 75)) out.push('past the band top it does not stop: ' + [e('steady', 74), e('steady', 75), e('steady', 76), e('steady', 4000)]);
     if (e('steady', 54) !== null || e('steady', 1) !== null || e('steady', 55) === null) out.push('the band floor is not kept: ' + [e('steady', 1), e('steady', 54), e('steady', 55)]);
@@ -144,7 +146,8 @@ const ARMS = {
 const MUTANTS = [
   ['the band top is not kept', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.min(levelStep(level), g.top)', 'levelStep(level)'],
   ['the band floor is not kept', 'GE-RULE', 'src/core/gold-estimate.js', ' || levelStep(level) < g.floor) return null;', ') return null;'],
-  ['the Risk is not read', 'GE-RULE', 'src/core/gold-estimate.js', '(wage(step) * GOLD_ESTIMATE.riskPm[risk]) / 1000', 'wage(step)'],
+  ['the Risk is not read', 'GE-RULE', 'src/core/gold-estimate.js', '(wage(step) * GOLD_ESTIMATE.riskPm[risk] * g.gpm) / 1000000', '(wage(step) * g.gpm) / 1000'],
+  ['the ground is not read', 'GE-RULE', 'src/core/gold-estimate.js', '(wage(step) * GOLD_ESTIMATE.riskPm[risk] * g.gpm) / 1000000', '(wage(step) * GOLD_ESTIMATE.riskPm[risk]) / 1000'],
   ['a negative value reads as gold', 'GE-READ', 'src/session/gold-estimate-sections.js', 'Number.isSafeInteger(n) && n >= 0 ? n : null', 'typeof n === \'number\' ? n : null'],
   ['the Hunts window ignores the plan\'s Risk', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'goldEstimateOf(ctx.character, o.hunt, risk)', "goldEstimateOf(ctx.character, o.hunt, 'steady')"],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],

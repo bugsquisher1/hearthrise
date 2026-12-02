@@ -6,7 +6,7 @@
 //
 //   none     under the ground's band floor (src/data/hunts.js band[0]): nothing measured there, and the window already warns
 //   step     = min(levelStep(L), the ground's band top)          (src/core/wage.js levelStep; src/data/hunts.js band[1])
-//   gold     = floor(wage(step) x riskPm / 1000)                 (src/core/wage.js wage; src/data/gold-estimate.js riskPm)
+//   gold     = floor(wage(step) x riskPm x groundPm / 1000000)    (src/core/wage.js wage; src/data/gold-estimate.js riskPm, groundPm)
 //   estimate = gold rounded to two significant figures, halves up (4,886 is 4,900; 640 is 640; 12,345 is 12,000)
 //
 // WHY THE STEP IS THE HERO'S LEVEL, NOT THE HELD DANGER STEP. The wage is the Steady reference hour at a step of 04's absolute unit, where a
@@ -27,7 +27,7 @@
 import { wage, levelStep } from './wage.js';
 import { DANGER_GROUNDS } from '../data/danger.js';
 import { HUNTS } from '../data/hunts.js';
-import { GOLD_ESTIMATE } from '../data/gold-estimate.js';
+import { GOLD_ESTIMATE, groundPmOf } from '../data/gold-estimate.js';
 
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -37,7 +37,7 @@ export function estimateGrounds() {
   const byId = new Map(HUNTS.map((h) => [h.id, h]));
   return Object.keys(DANGER_GROUNDS).sort().flatMap((hunt) => {
     const h = byId.get(hunt), b = h && Array.isArray(h.band) ? h.band : [];
-    return Number.isSafeInteger(b[0]) && Number.isSafeInteger(b[1]) && b[0] >= 0 && b[1] >= Math.max(1, b[0]) ? [{ hunt, floor: b[0], top: b[1] }] : [];
+    return Number.isSafeInteger(b[0]) && Number.isSafeInteger(b[1]) && b[0] >= 0 && b[1] >= Math.max(1, b[0]) ? [{ hunt, floor: b[0], top: b[1], gpm: groundPmOf(hunt) }] : [];
   });
 }
 
@@ -55,5 +55,5 @@ export function goldEstimate(hunt, risk, level) {
   const g = estimateGrounds().find((x) => x.hunt === hunt);
   if (!g || !own(GOLD_ESTIMATE.riskPm, risk) || levelStep(level) < g.floor) return null;
   const step = Math.min(levelStep(level), g.top);
-  return roundAbout(Math.floor((wage(step) * GOLD_ESTIMATE.riskPm[risk]) / 1000));
+  return roundAbout(Math.floor((wage(step) * GOLD_ESTIMATE.riskPm[risk] * g.gpm) / 1000000));
 }

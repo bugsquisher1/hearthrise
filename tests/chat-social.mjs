@@ -1020,7 +1020,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         const gift = await page.evaluate(async () => {
           const { renderHavora } = await import(new URL('src/shell/windows/havora/index.js', location.href).href);
           const { patchWorks } = await import(new URL('src/shell/windows/havora/works.js', location.href).href);
-          const view = { ok: true, project: 'weighhouse', name: 'The Weighhouse', total: 0, goal: 1000000, left: 1000000, stage: 0, stage_at: [0, 100000, 300000, 600000, 1000000], finished: false,
+          const view = { ok: true, project: 'weighhouse', name: 'The Weighhouse Hall', total: 0, goal: 1000000, left: 1000000, stage: 0, stage_at: [0, 100000, 300000, 600000, 1000000], finished: false,
             min_gift: 100, per_day: 25000, given_today: 0, left_today: 25000, max_gift: 25000, last_gift: null, gold: 0, place: null, plaque: [] };
           const one = async (purse, more) => {
             const win = document.createElement('div');

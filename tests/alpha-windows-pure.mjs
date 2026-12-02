@@ -672,6 +672,13 @@ async function planRules(base) {
       if (BM.statLines('dawn_platelegs').some((s) => /^resistPm/.test(s.key))) fails.push('AW-21 a piece with no resistance shows a resistance line');
       /* QA pass 3: an armor piece's defense names its weight's line, as upgrade-plan.js DEF_LINES says it ("+1 Dodge armor"), never "Defense" */
       if (line('leather_gloves', 'defB') !== 'Dodge armor +' + IT0.leather_gloves.defB) fails.push('AW-21 Leather Gloves\' defense reads ' + line('leather_gloves', 'defB') + ', not Dodge armor');
+      /* QA pass 6: a light body against a medium one gains its Ward and loses the Dodge, never "-1 Ward armor" (bag-model.js compare) */
+      {
+        const body = (w) => Object.keys(IT0).find((id) => IT0[id].slot === 'body' && IT0[id].defB > 0 && BM.statLines(id).some((x) => x.key === 'defB' && x.label === w + ' armor'));
+        const lt = body('Ward'), md = body('Dodge');
+        const cmp = lt && md ? BM.compare(lt, md).filter((x) => / armor$/.test(x.label)).map((x) => x.text + ' ' + x.label).join(', ') : 'no pair';
+        if (cmp !== '+' + IT0[lt].defB + ' Ward armor, −' + IT0[md].defB + ' Dodge armor') fails.push('AW-21 a light body against a medium one reads ' + cmp);
+      }
       /* QA pass 3: a shield over a two-handed weapon names the weapon it takes off (the bag asks first); a one-hander takes nothing off */
       const club = { weapon: 'practice_club' }, sword = { weapon: 'iron_sword' };
       if (BM.handsDropped('shield', BM.equipOps('shield', 'coppercap_shield', club), club) !== 'practice_club') fails.push('AW-21 a shield over a two-handed weapon names no weapon it takes off');

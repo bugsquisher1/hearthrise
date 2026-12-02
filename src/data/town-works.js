@@ -42,8 +42,10 @@ const stage = (atHoursPm, art, label, line) => Object.freeze({ atHoursPm, at: go
 
 export const TOWN_WORKS = Object.freeze({
   weighhouse: Object.freeze({
-    name: 'The Weighhouse', about: 'Havora is raising the Weighhouse on the east bank. Every gift goes toward the building, and the biggest givers go on its plaque.',
-    aboutDone: 'Havora raised the Weighhouse on the east bank, and the biggest givers stand on its plaque.',
+    /* THE HALL, NOT THE MARKET (QA pass 6, lane/far-above-danger): the Market window is the Weighhouse and trades from day one (CONFLICTS F2), so
+       the Works raise the Weighhouse's stone hall, and the traders work from stalls on the bank until it stands */
+    name: 'The Weighhouse Hall', about: 'The Weighhouse trades from stalls on the east bank while Havora raises its hall. Every gift goes toward the building, and the biggest givers go on its plaque.',
+    aboutDone: 'Havora raised the Weighhouse Hall on the east bank, and the biggest givers stand on its plaque.',
     map: 'town_common', hoursPm: Object.freeze({ minGift: 8, perDay: 6000, perActive: 1547 }), minGift: gold(8), perDay: gold(6000), perMinute: 20,
     /* AN ACCOUNT'S DAY (the designer, lane/a29-sinks 2026-11-29, audit R-08): 6 hours of wage (78,000), about 40% of what a four-hero account
        nets in a Level 10-20 hunting day (tools/balance-sim/sink-band.mjs: about 4,500 a hero-hour, 10 h, four heroes). At 25,000 a rich account

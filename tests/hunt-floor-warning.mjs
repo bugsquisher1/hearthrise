@@ -55,7 +55,7 @@ async function run(base) {
   ok('W1', at === null && HL.rangeWords(row, 70) === null && HL.rangeWords(row, null) === null, 'at / over the floor or with no level must say nothing');
   /* W5 (the designer, lane/qa9-far 2026-12-02; tests/far-ground.mjs plays the claim): under the entry a hero's blows land weaker on every stance,
      so Careful and Steady name the kills, never a risk nobody runs there; Bold and no read keep the risk. No separate stance warning */
-  { const on = (level, risk) => HL.rangeWords(row, level, 0, risk).split('\n')[1];
+  { const on = (level, risk) => (HL.rangeWords(row, level, 0, risk) || '').split('\n')[1];
     for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === 'Few kills, low pay', 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
     ok('W5', on(34, 'bold') === 'Higher risk, better loot' && on(28, 'bold') === 'Much higher risk, better loot', 'under the floor on Bold: ' + JSON.stringify([on(34, 'bold'), on(28, 'bold')])); }
   { const words = read('src/data/text/hunts.js') + read('src/shell/hunt-list.js') + read('src/shell/windows/hunts.js') + read('src/shell/windows/company-pane.js');

@@ -141,6 +141,8 @@
     "node tests/drop-formula.mjs": "economy-selftests",
     "node tests/econ-levers.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/econ-levers.mjs --mutate": "economy-selftests",
+    "node tests/far-ground.mjs --keep-world": "economy-selftests",
+    "node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world": "economy-selftests",
     "node tests/flame-rules.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/flame-rules.mjs --mutate": "economy-selftests",
     "node tools/gen-flame-temper.mjs --check": "economy-selftests",

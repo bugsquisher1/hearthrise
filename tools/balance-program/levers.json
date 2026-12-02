@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "e6fd107e0f0ae611",
+ "authored": "587b1da59be8deb9",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -3931,7 +3931,7 @@
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/effect-readers.mjs"
     ],
-    "mentionCount": 30,
+    "mentionCount": 31,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8048,9 +8048,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8217,9 +8217,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8298,9 +8298,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8515,14 +8515,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs",
-     "tests/mutation-safety.mjs"
+     "tests/leaderboard-server-source.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9346,14 +9346,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs",
-     "tests/mutation-safety.mjs"
+     "tests/leaderboard-server-source.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9423,14 +9423,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs",
-     "tests/mutation-safety.mjs"
+     "tests/leaderboard-server-source.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9454,8 +9454,8 @@
      "binding": "POWER"
     }
    ],
-   "definition": "one-sided: each Level a hero stands under its ground's entryLevel adds underEntrySteps power steps against it, on its blows and on the blows it takes (src/core/hunt/amount.js blowAmount); 0 at or over the entry",
-   "range": "STATED 10 (the designer, lane/far-above-danger, 2026-12-01): a ground over a hero's Level is a real risk on Bold and no place to sit on Steady; 0 turns it off",
+   "definition": "one-sided: each Level a hero stands under its ground's entryLevel adds underEntrySteps power steps against it, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount); 0 at or over the entry",
+   "range": "STATED 10 (the designer, lane/far-above-danger, 2026-12-01; every stance lane/qa9-far, 2026-12-02): a ground over a hero's Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off",
    "touches": "only a hero under its ground's entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit",
    "outcomes": [
     "dps",
@@ -9492,14 +9492,14 @@
     "mentions": [
      "tests/bands.mjs",
      "tests/bestiary-trophy.mjs",
+     "tests/far-ground.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
      "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs",
-     "tests/mutation-safety.mjs"
+     "tests/leaderboard-server-source.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9509,7 +9509,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (lane/far-above-danger, held-four, 2 to 3 seeds: a Level 8 bow held the top of Mosslight Glade on Bold with 0 deaths, a Level 8 hammer held step 64 of Krell's Hold before the rule)"
+   "evidence": "MEASURED (lane/far-above-danger, held-four, 2 to 3 seeds: a Level 8 bow held the top of Mosslight Glade on Bold with 0 deaths, a Level 8 hammer held step 64 of Krell's Hold before the rule; lane/qa9-far, 12-targets section 11: the own-ground and at-Level ratios)"
   },
   {
    "id": "danger.loot-step",
@@ -12109,9 +12109,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12184,9 +12184,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12260,9 +12260,9 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs",
-     "tests/flame-settle-db.mjs"
+     "tests/far-ground.mjs"
     ],
-    "mentionCount": 35,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13831,10 +13831,11 @@
    "tests": {
     "asserts": [],
     "mentions": [
+     "tests/hunt-screen.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/prep-defaults.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {

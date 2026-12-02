@@ -42,10 +42,14 @@
   "AW-29 the pick resets after a hunt": 8,
   "AW-25b a pick by hand is replaced by the advice": 8,
   "AW-105 the outgrown card leads with a greyed Hunt again again": 5,
-  "AW-105 a phone stacks the Go to press under the steps": 9
+  "AW-105 a phone stacks the Go to press under the steps": 9,
+  "AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)": 12,
+  "AW-71 the same card keeps its first title (play-fix-state 2026-11-28)": 38,
+  "AW-71 the folded card keeps its first title": 39
  },
  "added": [
   "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-return.mjs --mutate tests/alpha-windows-return.mjs --local --write",
-  "2026-11-20, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-return.mjs --mutate --only=AW-105"
+  "2026-11-20, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-return.mjs --mutate --only=AW-105",
+  "2026-12-02, tools/mutant-times.mjs: GitHub run(s) 46952658889, 46935217796, 46931345522"
  ]
 }

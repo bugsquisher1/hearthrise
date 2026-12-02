@@ -198,6 +198,7 @@ async function load(base) {
     HS: await u(FN + '/hunt-settle.js'),
     LE: await u('src/hunt-view/live-engine.js'),
     HSD: await u('src/data/hunt-sessions.js'),
+    DG: (await u('src/data/danger.js')).DANGER_GROUNDS,
     TL: await u('src/hunt-view/timeline.js'),
     HT: await u('src/core/hunt-track.js'),
     HG: await u('src/core/hunt-ground.js'),
@@ -1806,7 +1807,7 @@ function rules(M) {
   if (M.STALL) ((M) => { /* LV-NOKILLS A HUNT THAT LANDS BLOWS BUT NEVER KILLS GOES HOME, viewed and with the browser closed (the game designer's B-08,
        2026-11-29): a lone Level 1 tank on Careful in the Wyvern Roost swings, falls back before every kill and never dies (measured, the
        end off: no kill in 3 h). PLAYED ON THE STALL AS IT WAS BEFORE NK-1 (M.STALL, stallOf: a fall back heals the pack at once): on the
-       shipped rule the pack keeps its wounds and that tank kills (LV-WOUNDS), so no real ground stalls this way; the end is the net. A lone hero, so the browser holds no peer row that goes stale as a partner's skills rise (a pair viewed
+       shipped rule the pack keeps its wounds and a tank of the ground's Level kills (LV-WOUNDS); far under it this end is the net (12-targets 11). A lone hero, so the browser holds no peer row that goes stale as a partner's skills rise (a pair viewed
        from one seat diverged there, and run() restarts only on a matched commit). Browser closed: the server's 16 s commits end it
        `no_kills` at its hunt start + NO_KILL_END_MIN, never no_fight, and one long commit ends it at the same instant. Viewed: every commit
        before the end matches the prediction, and the browser's engine stops too. Fed and paid for, so no supply end comes first.
@@ -1838,7 +1839,8 @@ function rules(M) {
     ok('LV-NOKILLS', before.length > 30 && off.length === 0 && v.E.ended(), 'viewed: ' + off.length + ' of ' + before.length + ' commits did not match the prediction (' + off.slice(0, 3).map((x) => (x.t - T0) + ':' + x.v).join(', ') + '), the browser ended ' + v.E.ended());
   })(M.STALL);
   { /* LV-WOUNDS A FALL BACK KEEPS THE PACK'S WOUNDS, viewed and with the browser closed (the game designer's NK-1, 2026-11-30;
-       docs/design/redesign/12-targets.md section 10): LV-NOKILLS' tank on the shipped rule. It falls back every minute or so; the pack it broke
+       docs/design/redesign/12-targets.md section 10): LV-NOKILLS' tank on the shipped rule, at the ground's entry Level (under it its blows land weaker, 12-targets 11:
+       a Level 1 there kills nothing). It falls back every minute or two; the pack it broke
        off walks home holding its HP until DANGER.woundsMs after (pull-cycle.js breakOff, the pack's persisted woundsUntil) and the tank
        comes back to finish it, so it kills (on the stall it killed nothing in 3 h). Browser closed: the server's 16 s commits see fall backs
        that hold the wounds (a pack_reset naming `until`) and kills, and one long commit kills the same. Viewed: every commit matches the
@@ -1846,7 +1848,7 @@ function rules(M) {
     const SPAN = 12 * 60000;
     const HUNT = 'wyvern_roost';
     const lone = () => {
-      const mi = memberOf(M, 'a', 0, 'tank', 1);
+      const mi = memberOf(M, 'a', 0, 'tank', M.DG[HUNT].entryLevel);
       mi.huntId = HUNT; mi.gold = 1e9;
       mi.huntSession = Object.assign({}, mi.huntSession, { bag: { cooked_shrimp: { loaded: 5000, left: 5000, essential: true } } });
       mi.hero = Object.assign(M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: ['tank'] }), { lead: true, risk: 'careful', danger: 0 });
@@ -1863,7 +1865,7 @@ function rules(M) {
     const longKills = long ? kills(long) : -1;
     console.log('  LV-WOUNDS: browser closed, ' + held + ' fall backs held their wounds and ' + killed + ' kills (one long commit: ' + longKills + '); viewed, '
       + v.verdicts.length + ' commits, ' + off.length + ' off');
-    ok('LV-WOUNDS', held >= 3 && killed > 0, 'browser closed: a Careful Level 1 tank in the Wyvern Roost held the wounds of ' + held + ' fall backs and killed ' + killed + ' in ' + SPAN / 60000 + ' min, want 3+ held and a kill');
+    ok('LV-WOUNDS', held >= 3 && killed > 0, 'browser closed: a Careful tank at the Wyvern Roost, its entry Level, held the wounds of ' + held + ' fall backs and killed ' + killed + ' in ' + SPAN / 60000 + ' min, want 3+ held and a kill');
     ok('LV-WOUNDS', longKills === killed, 'browser closed: one long commit killed ' + longKills + ', the 16 s commits ' + killed);
     ok('LV-WOUNDS', v.verdicts.length > 30 && off.length === 0, 'viewed: ' + off.length + ' of ' + v.verdicts.length + ' commits did not match the prediction (' + off.slice(0, 3).map((x) => (x.t - T0) + ':' + x.v).join(', ') + ')');
   }

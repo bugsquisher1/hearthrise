@@ -8,7 +8,8 @@
 //                (weightGear), half that under the base (weightGearBelow); armor reads a plain blow and ward an elemental one
 //   scale        04 section 14's scale test, the pipeline's half: at a gap of 0 a heal and a monster's blow are the same SHARE of the
 //                reference health at Levels 30, 300 and 3,000 (rounded once: within one point)
-//   under        (lane/far-above-danger) a hero under its ground's entry Level reads POWER.underEntrySteps a Level against it, both ways
+//   under        (lane/far-above-danger) a hero under its ground's entry Level reads POWER.underEntrySteps a Level against it: on its blows and its heals on
+//                every stance (lane/qa9-far), on the blows it takes on Bold alone
 //   exact        stepsOf and ratioOf are exact inverses on whole steps, with no logarithm (the browser and the edge agree)
 //   conditional  D-8 multipliers are steps: a weapon answer, a crit's mean, a mark, held to conditionalStepsMax together in the gear slice;
 //                a resistance a whole cost; Tempering in its own slice
@@ -135,10 +136,10 @@ const cases = {
     }
     return null;
   },
-  /* UNDER THE ENTRY (lane/far-above-danger): each Level a hero stands under its ground's entryLevel is POWER.underEntrySteps steps against it,
-     on its blow and on the blow it takes; at the entry and over it nothing moves */
+  /* UNDER THE ENTRY (lane/far-above-danger, lane/qa9-far): each Level a hero stands under its ground's entryLevel is POWER.underEntrySteps steps
+     against its blows and its heals on every stance, and on Bold alone on the blows it takes; at the entry and over it nothing moves */
   under(M) {
-    const A = M.amount, inst = instOn('bold', M), steady = instOn('steady', M), { POWER, DANGER_GROUNDS } = M.dangerData;
+    const A = M.amount, inst = instOn('bold', M), { POWER, DANGER_GROUNDS } = M.dangerData;
     const E = DANGER_GROUNDS[G].entryLevel, K = POWER.underEntrySteps;
     if (!(Number.isInteger(E) && K > 0)) return 'CONTROL: no entry Level or no lever';
     const R = A.refRatingPm({ id: G });
@@ -151,10 +152,19 @@ const cases = {
     const L = E - 8, base = Math.round((A.offensePm(at(L)) - R) / 1000);
     if (steps(at(L), rat) !== base - 8 * K) return 'a hero 8 Levels under the entry deals ' + steps(at(L), rat) + ' steps, want ' + (base - 8 * K);
     const take = Math.round((R - A.defensePm(at(L))) / 1000);
-    const ts = {}, td = {};
-    A.blowAmount(steady, { source: rat, target: at(L), mean: 1000, el: 1000, rng: LOW, trace: ts });
-    A.blowAmount(steady, { source: at(L), target: rat, mean: 1000, el: 1000, rng: LOW, trace: td });
-    if (ts.steps !== take || td.steps !== base) return 'on Steady a hero under the entry reads ' + td.steps + ' / ' + ts.steps + ' steps, want its gaps ' + base + ' / ' + take + ' (Bold only)';
+    for (const risk of ['careful', 'steady']) {
+      const safe = instOn(risk, M), ts = {}, td = {};
+      A.blowAmount(safe, { source: rat, target: at(L), mean: 1000, el: 1000, rng: LOW, trace: ts });
+      A.blowAmount(safe, { source: at(L), target: rat, mean: 1000, el: 1000, rng: LOW, trace: td });
+      if (td.steps !== base - 8 * K) return 'on ' + risk + ' a hero 8 Levels under the entry deals ' + td.steps + ' steps, want ' + (base - 8 * K);
+      if (ts.steps !== take) return 'on ' + risk + ' a blow at a hero under the entry reads ' + ts.steps + ' steps, want its gap ' + take + ' (grown on Bold alone)';
+    }
+    for (const [risk, lv] of [['steady', L], ['bold', L], ['steady', E]]) {
+      const th = {};
+      A.healAmount(instOn(risk, M), at(lv), 1000, { rng: LOW, trace: th });
+      const want = Math.round((A.offensePm(at(lv)) - 1000 * lv) / 1000) - Math.max(0, E - lv) * K;
+      if (th.steps !== want) return 'on ' + risk + ' a Level ' + lv + ' hero (entry ' + E + ') heals at ' + th.steps + ' steps, want ' + want;
+    }
     const tb = {};
     A.blowAmount(inst, { source: rat, target: at(L), mean: 1000, el: 1000, rng: LOW, trace: tb });
     if (tb.steps !== take + 8 * K) return 'on Bold a hero 8 Levels under the entry takes ' + tb.steps + ' steps, want ' + (take + 8 * K);
@@ -390,8 +400,10 @@ const pathCases = {
 const mutants = [
   { name: 'no step under the entry', case: 'under', edits: [[A, 'return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);', 'return 0;']] },
   { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '/ 1000 - underEntrySteps(inst, source);', '/ 1000;']] },
-  { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntrySteps(inst, target);', '/ 1000;']] },
-  { name: 'the entry steps on every stance', case: 'under', edits: [[A, "inst && inst.world && inst.world.risk === 'bold' ? groundRow", 'inst ? groundRow']] },
+  { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntryTaken(inst, target);', '/ 1000;']] },
+  { name: 'a blow at a hero under the entry is grown on every stance', case: 'under', edits: [[A, "(inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0)", 'underEntrySteps(inst, u)']] },
+  { name: 'the entry steps on Bold alone', case: 'under', edits: [[A, 'const g = inst ? groundRow(inst.ground) : null;', "const g = inst && inst.world.risk === 'bold' ? groundRow(inst.ground) : null;"]] },
+  { name: 'a heal reads no step under the entry', case: 'under', edits: [[A, ' / 1000 - underEntrySteps(inst, u);', ' / 1000;']] },
   { name: 'the entry steps read over the entry too', case: 'under', edits: [[A, 'Math.max(0, g.entryLevel - lvOf(u))', '(g.entryLevel - lvOf(u))']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },
   { name: 'an imbuement reads no monster role', case: 'imbue', edits: [[A, '{ role: other ? roleIdOf(inst, other) : null,', '{ role: null,']] },

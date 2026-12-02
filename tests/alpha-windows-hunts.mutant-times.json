@@ -73,9 +73,15 @@
   "AW-28 Find a party searches every ground": 14,
   "AW-28 the party path shows on every ground": 13,
   "AW-28 Bring your heroes offers a hero already in a party": 7,
-  "AW-25b the pick never follows the advice once set": 9
+  "AW-25b the pick never follows the advice once set": 9,
+  "AW-27m a party member may not withdraw (QA9 F3)": 11,
+  "AW-27s the Withdraw press is never drawn": 10,
+  "AW-27s Withdraw moves nothing": 14,
+  "AW-28 Invite a player opens nothing": 20,
+  "hunts: AW-28b Bring your heroes names a hero that is hunting": 1
  },
  "added": [
-  "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-hunts.mjs --mutate tests/alpha-windows-hunts.mjs --local --write"
+  "2026-11-19, tools/mutant-times.mjs: measured here (win32), node tests/alpha-windows-hunts.mjs --mutate tests/alpha-windows-hunts.mjs --local --write",
+  "2026-12-02, tools/mutant-times.mjs: GitHub run(s) 46952658889, 46935217796, 46931345522"
  ]
 }

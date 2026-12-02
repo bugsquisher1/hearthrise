@@ -6,7 +6,7 @@
 //   node tests/tower-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`TW-4 …`)
 //   node tests/tower-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
-// mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/shell/death-popup.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css
+// mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/session/character-sections.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css
 //
 // THE QA GATE (2026-11-17): the Town menu's Burning Tower line (only with the section) and one re-read each opening (TW-1, TW-2); the Story
 // folds on a tab press and greets with Keeper Rowe (TW-2); the chest's "Weapon chance: 16%" (TW-4); a free fall upsells no Blessing and no
@@ -94,7 +94,7 @@ function section(o = {}) {
     chest: { on: true, dry: o.dry ?? 5, opens: 12, per_call: 20, own_pm: 500, own_family: 'bow', warmth_pm: o.warmth ?? 1200,
       week_ends: new Date(Date.now() + 3 * DAY).toISOString(), cinders: { bag: 300, storage: 100, ring: 0 },
       ...(o.families === null ? {} : { families: o.families || [fam('tower', o.opened ?? 2)] }),
-      keys: KEYS.map(([key, item, name, from, pm, cin, salts, sq, food, fq, plus]) => ({ key, item, name, from, family: 'tower', skill_plus: plus,
+      keys: KEYS.map(([key, item, name, from, pm, cin, salts, sq, food, fq, plus]) => ({ key, item, name, from: o.from ? o.from[key] : from, family: 'tower', skill_plus: plus,
         held: held[key] || { bag: 0, storage: 0, ring: 0 }, base_pm: pm, chance_ppm: key === 'bronze' ? (o.chance ?? 326400) : 96000, stokes_default: key === 'bronze' ? (o.stokes ?? 1) : 0,
         stokes: [{ n: 1, pm: 1700, cost: 3 * cin }, { n: 2, pm: 2500, cost: 7 * cin }, { n: 3, pm: 3300, cost: 12 * cin }],
         inside: { tower_cinders: cin, [salts]: sq, [food]: fq }, ready: o.notReady ? false : true,
@@ -335,6 +335,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const folded = await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-story').hidden
           && document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on'), null, 3000);
         if (!folded) fails.push('TW-2 the Story stays drawn after a tab press');
+      }
+      /* THE FIRST KEY STANDS FOUR LANDINGS UP (QA pass 10): with the game's own rows a best of 16 says Next key at the Bronze landing, never at Floor 20 */
+      s.tower = section({ best: 16, checkpoints: [0, 10], from: { bronze: 40, silver: 80 } });
+      await replay(page); await openTower(page);
+      {
+        const w = await climbView(page), at = (f) => (w && w.labels.find((l) => l.floor === f)) || {};
+        if (!w || w.next !== 'Bronze Key | Floor 40 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || w.pips !== '0000000000' || at(40).tag !== 'Next key' || at(20).tag !== '' || at(20).words !== '20')
+          fails.push('TW-2 a best of 16 under a first key at Floor 40 reads ' + JSON.stringify(w && [w.next, w.pips, at(20), at(40)]));
       }
       /* YOUR PARTY on the tower at the server's bests; the field (rank, rivals) only when the server sends one */
       s.tower = section({ party: [{ seat: 1, name: 'Mira', floor: 21, outfit: 'ranger' }] });
@@ -966,6 +974,20 @@ async function checks(overrides, shots, { arm = null } = {}) {
   /* the drawn climb's rows: a seat or rival with no name or floor is dropped; a field with no rank is no field; best_before kept as sent */
   const p = read(section({ party: [{ seat: 1, name: 'Mira', floor: 21 }, { seat: 2, floor: 9 }, { seat: 3, name: 'X', floor: -1 }], field: { above: [{ name: 'Bram', floor: 63 }] } }));
   if (p.party.map((x) => x.name + x.floor).join() !== 'Mira21' || p.field !== null) fails.push('TW-2 the parser keeps a hero or a field the server did not state: ' + JSON.stringify([p.party, p.field]));
+  /* TW-2 THE NEXT KEY IS A LANDING THAT GIVES ONE (QA pass 10: a best of 0 said Next key at Floor 10, a best of 16 at Floor 20, and neither has a
+     key), on the game's own key rows (src/data/chests.js): the first is Bronze, at its `from`; past the top landing there is none */
+  {
+    const { CHEST_KEYS } = await import(pathToFileURL(join(ROOT, 'src/data/chests.js')).href);
+    const ST = await import(pathToFileURL(join(ROOT, 'src/shell/tower-stage.js')).href);
+    const at = (best) => { const s = section({ best, checkpoints: [0] }); s.chest.keys.forEach((k) => { k.from = (CHEST_KEYS.find((x) => x.id === k.key) || {}).from; }); return read(s); };
+    const first = CHEST_KEYS[0].from, tag = (tw) => ST.climbLabels(tw, 0).filter((l) => l.tag === 'Next key').map((l) => l.floor + ' ' + l.word).join();
+    if (!(first > 20)) fails.push('TW-2 CONTROL: the first key stands at Floor ' + first);
+    for (const [best, want] of [[0, first], [16, first], [first - 1, first], [first, first + 10], [300, null]]) {
+      const tw = at(best), got = P.nextKeyLanding(tw);
+      if (got !== want || (want !== null && !P.keyForLanding(tw, got))) fails.push('TW-2 from a best of ' + best + ' the next key is at Floor ' + got + ', want ' + want);
+      if (tag(tw) !== (want === null ? '' : want + ' Bronze')) fails.push('TW-2 from a best of ' + best + ' the tower says Next key at "' + tag(tw) + '"');
+    }
+  }
   const lb = (bb) => read(section({ last: { session: SID, start: 21, top: 32, floors: 12, keys: [], best_before: bb } })).last.bestBefore;
   /* the board's place: an exact rank or a depth (over), never both and never neither; a climb's board needs its passed count, and names nobody when it passed nobody */
   const fld = (f) => read(section({ field: f })).field;
@@ -1018,7 +1040,8 @@ const MUTANTS = [
   ['TW-7 Use is on at the family\'s weekly cap', 'src/shell/windows/tower-chest.js', "  if (f && f.openedWeek >= f.maxWeek) return t('tower.off_week', { max: f.maxWeek });", '  if (false) return \'\';'],
   ['TW-7 one family\'s week holds another\'s keys', 'src/session/tower-sections.js', 'tw.chest.families.find((f) => f.family === k.family)', 'tw.chest.families.find(() => true)'],
   ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
-  ['TW-6 the death popup opens in the Tower', 'src/shell/death-popup.js', '  if (runRulesOf(h.huntId)) return null;', '  if (false) return null;'],
+  /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
+  ['TW-6 the death popup opens in the Tower', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
   ['TW-6 a Tower fall says died', 'src/hunt-view/summary-recorder.js', "  if (!run) return undefined;", '  return undefined;'],
   /* the full-game sweep's A20: a picked key another tab spent is quietly swapped for one the player did not pick */
   ['TW-4 a picked key that ran out is swapped for another (A20)', 'src/shell/windows/tower-chest.js',
@@ -1035,7 +1058,8 @@ const MUTANTS = [
   ['TW-2 the dark starts under the best', 'src/shell/tower-stage.js', '  let from = best;', '  let from = best - 2;'],
   ['TW-2 a landing at or under the best is drawn dark', 'src/shell/tower-stage.js', '(above <= 0 ? 0 : DARK.find', '(above < -5 ? 0 : DARK.find'],
   ['TW-2 a landing wears the wrong key\'s metal', 'src/shell/tower-stage.js', 'row: L === 0 ? PLAIN : landingRow(keyForLanding(tw, L))', 'row: L === 0 ? PLAIN : landingRow(keyForLanding(tw, L + 10))'],
-  ['TW-2 the next key is the page\'s guess', 'src/shell/windows/tower.js', '  const k = next <= tw.rules.floorTop ? keyForLanding(tw, next) : null;', '  const k = next <= tw.rules.floorTop ? keyForLanding(tw, next + every) : null;'],
+  ['TW-2 the next key stands on a landing with none (QA pass 10)', 'src/session/tower-sections.js', 'if (keyForLanding(tw, l)) return l;', 'return l;'],
+  ['TW-2 the next key is the page\'s guess', 'src/shell/windows/tower.js', '  const k = next === null ? null : keyForLanding(tw, next);', '  const k = next === null ? null : keyForLanding(tw, next + every);'],
   ['TW-2 the party is not on the tower', 'src/shell/windows/tower.js', '  const seats = tw.party.map(', '  const seats = [].map('],
   ['TW-2 a rank is said with no field', 'src/shell/windows/tower.js', "  prop(rank, 'hidden', !tw.field);", "  prop(rank, 'hidden', false);"],
   ['TW-4 the chest sits over the fire', 'src/shell/windows/tower-chest.js', '`--tr-cx:${px(C.x)}`', '`--tr-cx:${px(F.x)}`'],

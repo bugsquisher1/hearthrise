@@ -16,10 +16,11 @@ export function stripHtml() {
   return '<div class="hw-hd-near" hidden><p class="hw-hd-near-head"></p><ul class="hw-hd-near-list"></ul></div>';
 }
 
-/** Is this character's own party (the server's party section) set on `hunt`? The server's list counts only OTHER parties. */
+/** Is this character's own party hunting `hunt` now? The server's `party.hunt` is the ground it LAST took (it stands between hunts: "Your party is
+    at The Sewer" with all four home, QA pass 10), so a seat must be out too. The server's list counts only OTHER parties. */
 export function ownPartyAt(cs, hunt) {
   const m = cs ? partyMembershipOf(cs) : null;
-  return !!m && m.hunt === hunt;
+  return !!m && m.hunt === hunt && m.anyHunting;
 }
 
 /** The strip's head: the other parties the server counted, and this one's own party when it is set here. Pure but for the words. */

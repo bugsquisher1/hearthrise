@@ -11,7 +11,10 @@
 //   send(tab, text, links) ONE hr_whisper_send(p_slot, p_target, p_body); the
 //                         server refuses across a block, either way, as
 //                         `unavailable` (it never says who blocked whom)
-//   load()                hr_whispers_recent once, on sign-in
+//   load()                hr_whispers_recent once, on sign-in: a conversation left unanswered opens with what was not READ yet
+//   recheck()             a hero opened: the read marks it holds may be newer than any held before
+// HOW FAR EACH CONVERSATION WAS READ is the player's, kept in the residue field `whisperRead` ({ other id: ms }) of every open hero, the
+// newest any open hero holds counting (player-switch.js's rule). Read is: drawn on screen, or its tab closed. Display state only.
 // Incoming whispers arrive pushed to this account's private inbox topic
 // (src/social/realtime.js); every (re)join of it re-reads hr_whispers_recent and
 // ADDS what the socket missed, so a blip loses nothing.
@@ -70,20 +73,50 @@ export class WhisperStore {
     return true;
   }
 
-  /* The sign-in read (QA8): whispers that came while this page was closed. A conversation whose newest lines are TO this account
-     (not yet answered) opens with those lines unread, so the tab, its mark and the alert show at once, as a pushed one does. */
+  /* The lines at a conversation's end that are TO this account (not yet answered) and newer than its read mark. */
+  _waiting(c) {
+    const at = this._readAt(c.id);
+    let n = 0;
+    for (let i = c.lines.length - 1; i >= 0 && c.lines[i].fromId !== this._me && c.lines[i].at > at; i--) n++;
+    return n;
+  }
+
+  /* The sign-in read (QA8): whispers that came while this page was closed. A conversation with waiting lines opens with those
+     unread, so the tab, its mark and the alert show at once, as a pushed one does. */
   _owed() {
     let any = false;
     for (const c of this._convs.values()) {
-      let n = 0;
-      for (let i = c.lines.length - 1; i >= 0 && c.lines[i].fromId !== this._me; i--) n++;
+      const n = this._waiting(c);
       if (!n || (c.open && c.unread >= n)) continue;
+      c.owed = !c.open;
       c.open = true;
       c.unread = Math.max(c.unread, n);
       any = true;
     }
     if (any) this._trim();
     return any;
+  }
+
+  recheck() {
+    let any = false;
+    for (const c of this._convs.values()) {
+      const n = c.unread ? this._waiting(c) : 0;
+      if (n >= c.unread) continue;
+      c.unread = n;
+      if (!n && c.owed) c.open = false;
+      any = true;
+    }
+    if (any) this._changed();
+  }
+
+  /* THE READ MARK (QA10: a read or closed whisper came back on every reload until it was answered, and then on the other side). */
+  _heroes() { const a = this._account; return typeof a.characters === 'function' ? a.characters().filter((cs) => cs.record) : []; }
+  _marks(cs) { return (cs.record.residue && cs.record.residue.whisperRead) || {}; }
+  _readAt(id) { return this._heroes().reduce((at, cs) => Math.max(at, this._marks(cs)[id] || 0), 0); }
+  _markRead(c) {
+    const last = c.lines[c.lines.length - 1];
+    if (!last || last.fromId === this._me || last.at <= this._readAt(c.id)) return;
+    for (const cs of this._heroes()) cs.setResidue('whisperRead', Object.assign({}, this._marks(cs), { [c.id]: last.at }));
   }
 
   /* The inbox (re)joined: one re-read at a time; a join while one is out asks for one more. */
@@ -177,6 +210,7 @@ export class WhisperStore {
     if (!c || !c.open) return false;
     c.open = false;
     c.unread = 0;
+    this._markRead(c);
     this._changed();
     return true;
   }
@@ -185,6 +219,7 @@ export class WhisperStore {
   view(tab, open) {
     this._screen = { tab, open: !!open, at: this._now() };
     const c = open && isWhisperTab(tab) ? this._convs.get(tab.slice(WHISPER.prefix.length)) : null;
+    if (c) this._markRead(c);
     if (c && c.unread) { c.unread = 0; this._changed(); }
   }
 

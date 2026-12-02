@@ -9,7 +9,12 @@
 //   See the hunt                 show that character
 //   Start again                  that character's restart INTENT; the button
 //                                is off until the server answered, and the
-//                                alert goes once it has
+//                                alert goes once it has. A hero in a party has
+//                                none (the server's restart is a lone hero's,
+//                                always refused to a seat): its line opens that
+//                                hunt's summary, whose Hunt again is the party's
+//   Open your party              the Party window, on the hero on screen when it
+//                                sits in that party, else on the one that heard
 //   Share                        a rare find's card (src/shell/share-card.js),
 //                                copied or saved; display only, no intent
 //   Join / No thanks             a party invite's answer, that character's
@@ -26,6 +31,9 @@ import { glyphSvg } from '../launcher.js';
 import { refusalWords, playCapOf } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyPeersOf } from '../../session/party-intents.js';
+import { t as words } from '../../render/player-text.js';
 
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
@@ -38,6 +46,9 @@ const SHARE_WORDS = Object.freeze({
 export function renderAlerts() {
   return '<section class="hw-alerts is-empty" aria-label="Alerts"><p class="hw-alerts-more"></p><ol class="hw-alert-list" aria-live="polite"></ol></section>';
 }
+
+/* Start again on a hero that sits in a party: no restart to send. */
+const seated = (ctx, a) => a.action === 'restart' && !!partyMembershipOf(ctx.peers().find((p) => p.slot === a.slot));
 
 function alertRow(ctx) {
   return element(ctx.doc, '<li class="hw-alert"><span class="hw-alert-glyph" aria-hidden="true"></span>'
@@ -64,7 +75,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     patch: (li, a) => {
       text(li.querySelector('.hw-alert-text'), a.msg ? a.text + ' ' + a.msg : a.text);
       const go = li.querySelector('.hw-alert-do');
-      text(go, a.pending ? 'Sending…' : a.button);
+      text(go, a.pending ? 'Sending…' : seated(ctx, a) ? words('away.card_summary') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
@@ -118,6 +129,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
   if (action !== 'alert-do') return;
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
+  if (seated(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
   if (a.action !== 'restart') {
     ctx.alerts.dismiss(key);
     /* a private message opens on its own conversation */
@@ -126,7 +138,9 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
     if (a.action === 'titles' && ctx.wm && ctx.character && ctx.character.slot === a.slot) { ctx.wm.openTab('character', 'titles'); return; }
     /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
-    if (ctx.goTo) ctx.goTo(a.slot, OPENS[a.action] || null);
+    /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */
+    const here = a.action === 'party' && ctx.character && partyPeersOf(ctx.account, ctx.character).some((o) => o.slot === a.slot);
+    if (ctx.goTo) ctx.goTo(here ? ctx.character.slot : a.slot, OPENS[a.action] || null);
     return;
   }
   await settle(ctx, el, a, (cs) => cs.restartHunt(a.session));

@@ -116,6 +116,8 @@ export class LiveLink {
     this._short = 0;
     this._reseeded = null;
     this._joining = false;
+    /* The hero units the server's poses listed while a prediction was held (_lost). */
+    this._posed = new Set();
     /** What the live view did (tools: the world stage's data-live): each commit's verdict, every restart. */
     this.stats = { match: 0, diverged: 0, unknown: 0, reseeds: 0, catchUps: 0, starves: 0, failures: 0, refreshes: 0 };
     this._wasStalled = false;
@@ -180,7 +182,18 @@ export class LiveLink {
   off() {
     if (this.engine.running() || this.engine.stalled() || this._joining) { this.engine.stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
-    this._pending = null;
+    this._pending = null; this._posed.clear();
+  }
+
+  /* A HERO THAT LEFT (QA pass 10: a member gone home fought on in the prediction for up to a poll): the server's pose listed it and no longer
+     does, and a pushed frame carries no check that would say so. Asked once a unit: the start point without it comes at once (askDelayMs). */
+  _lost(pose) {
+    const units = pose && Array.isArray(pose.units) ? pose.units.filter((p) => p && p.side === 'hero').map((p) => p.u) : [];
+    const g = /** @type {any} */ (this.engine), run = units.length && (g.running() || g.stalled()) && typeof g.heroUnits === 'function' ? g.heroUnits() : [];
+    const gone = run.filter((x) => this._posed.has(x.unit) && !units.includes(x.unit));
+    for (const x of gone) this._posed.delete(x.unit);
+    for (const u of run.length ? units : []) this._posed.add(u);
+    return gone.length > 0;
   }
 
   /*
@@ -208,6 +221,7 @@ export class LiveLink {
     const before = this.engine.seededUntil();
     this._take(body);
     if (this._fail()) return;
+    if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
     const now = this._tl.serverNowAt(this._now());

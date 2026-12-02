@@ -86,6 +86,9 @@
 //          taught card by except a weapon's own first move
 //   ACC-FARM the farm land is the account's: hero 0 plants and hero 1 (open beside it) sees the plot
 //          at once; hero 1 harvests it as itself (its slot) and hero 0 sees it gone
+//   PEERS-1 ONE PARTY, EVERY OWN HERO IN IT (party-peers.js, QA pass 10): whichever verb moved it (a join, a leave, a kick, the rule, the
+//          leader), an open own hero whose read of that party is older and other is re-read once; nothing differs, nobody is read; two
+//          heroes the server tells different things never go round; a second tab hears a party that changed, and a forged word reads nothing
 //   TOWER-1 a hero's climb that ends (a new tower.last) re-reads every other open hero once (the board is everyone's); a first read
 //          and the same last climb again read nobody
 //   ACC-3  the closed-game answer (403 hr_closed) is noticed, never retried as play
@@ -1548,6 +1551,66 @@ async function rules(M) {
     if (due.length !== 2) return 'a later nudge armed nothing';
     hub.send(topic, { t: 'state', frame: 6, env: env(6, said(4)) });
     return acc.character(1).record.version === 6 || 'a real frame no longer reaches the session (version ' + acc.character(1).record.version + ')';
+  });
+  /* ONE PARTY, EVERY OWN HERO IN IT (QA pass 10 F6: hero 1 pressed Join and the viewed hero 0's party list lacked it for over a minute). */
+  await t('PEERS-1', async () => {
+    const X = 'aaaaaaaa-0000-4000-8000-0000000000f6';
+    let clock = Date.parse('2026-12-02T12:00:00Z'), v = 5;
+    const NAMES = ['Aldric', 'Bertha', 'Cole'];
+    const party = (self, seats, o = {}) => Object.assign({ id: X, hunt: null, max: 4, leader_seat: 0, self_seat: self, leave_together: true, invited: [],
+      members: seats.map((n) => ({ seat: n, name: NAMES[n], weapon: 'sword', hunting: false })) }, o);
+    /* the server's own clock, as each read is answered */
+    const says = (p) => Object.defineProperty(env(++v, Object.assign(said(4), { party: p })), 'now', { enumerable: true, get: () => new Date(clock += 10).toISOString() });
+    const by = { 0: says(party(0, [0])), 1: says(null), 2: says(null) };
+    const posted = [], due = [];
+    let hear = null;
+    const srv = fakeServer(by);
+    const tm = { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), timers: tm,
+      tabBus: { post: (m) => posted.push(m), listen: (fn) => { hear = fn; }, close: () => {} } });
+    for (const n of [0, 1, 2]) await acc.open(n);
+    const loads = (n) => srv.calls.filter(([c, a]) => c === 'hr_load' && a.p_slot === n).length;
+    const settle = async () => { for (let i = 0; i < 12 && due.length; i++) { const run = due.splice(0); for (const d of run) d.fn(); await new Promise((r) => setImmediate(r)); } };
+    const seats = (n) => ((acc.character(n).read('party') || {}).members || []).length;
+    /* one hero's press is answered (`after` is what the server now tells each hero); every other hero's read is what is judged */
+    const press = async (who, after) => {
+      for (const [n, p] of Object.entries(after)) by[n] = says(p);
+      await acc.character(who).load();
+      due.splice(0, due.length, ...due.filter((d) => d.ms === CFG.SESSION_CONFIG.nudgeMs));   // only the short wait: nothing else here re-reads a hero
+      const before = [0, 1, 2].map(loads);
+      await settle();
+      return [0, 1, 2].map((n) => loads(n) - before[n]).join();
+    };
+    due.length = 0;
+    let r = await press(1, { 0: party(0, [0, 1]), 1: party(1, [0, 1]) });
+    if (r !== '1,0,0' || seats(0) !== 2) return 'hero 1 joined: re-reads by hero ' + r + ', hero 0 lists ' + seats(0) + ' (want 1,0,0 and 2)';
+    r = await press(2, { 0: party(0, [0, 1, 2]), 1: party(1, [0, 1, 2]), 2: party(2, [0, 1, 2]) });
+    if (r !== '1,1,0' || seats(0) !== 3 || seats(1) !== 3) return 'hero 2 joined: ' + r + ', lists ' + [seats(0), seats(1)];
+    r = await press(0, { 0: party(0, [0, 1, 2], { leave_together: false }), 1: party(1, [0, 1, 2], { leave_together: false }), 2: party(2, [0, 1, 2], { leave_together: false }) });
+    if (r !== '0,1,1' || acc.character(2).read('party').leave_together !== false) return 'the rule moved: ' + r;
+    r = await press(0, { 0: party(0, [0, 1, 2], { leader_seat: 1 }), 1: party(1, [0, 1, 2], { leader_seat: 1 }), 2: party(2, [0, 1, 2], { leader_seat: 1 }) });
+    if (r !== '0,1,1') return 'the leader moved: ' + r;
+    r = await press(1, { 0: party(0, [0, 1], { leader_seat: 1 }), 1: party(1, [0, 1], { leader_seat: 1 }), 2: null });
+    if (r !== '1,0,1' || acc.character(2).read('party') !== null) return 'hero 2 was kicked by hero 1: ' + r;
+    r = await press(1, { 0: party(0, [0]), 1: null });
+    if (r !== '1,0,0' || seats(0) !== 1) return 'hero 1 left: ' + r + ', hero 0 lists ' + seats(0);
+    r = await press(0, { 0: party(0, [0]) });
+    if (r !== '0,0,0') return 'the same party said again re-read ' + r;
+    r = await press(1, { 0: party(0, [0, 1]), 1: party(1, [0, 1], { invited: ['Only hero 1 hears this'] }) });
+    if (r.split(',').reduce((n, x) => n + Number(x), 0) > 3) return 'two heroes told different things went round: ' + r;
+    /* ANOTHER TAB of this login: told once when a party changed; a later, other word re-reads that hero once; an older, same or forged one reads nothing */
+    const told = posted.filter((m) => m.party && m.party.slot === 1);
+    if (!told.length || typeof told[0].party.key !== 'string' || told.some((m) => 'v' in m)) return 'the tab told ' + JSON.stringify(told.slice(0, 2));
+    const before = loads(0), mine = told[told.length - 1].party;
+    for (const m of [{ party: { slot: 0, at: 1, key: 'older' } }, { party: { slot: 1, at: mine.at + 1e6, key: mine.key } }, { party: 7 }, { party: { slot: 'x', at: NaN, key: 3 } }]) hear(m);
+    due.splice(0, due.length, ...due.filter((d) => d.ms === CFG.SESSION_CONFIG.nudgeMs));
+    await settle();
+    if (loads(0) !== before) return 'old, same or forged party news read the server';
+    hear({ party: { slot: 0, at: clock + 5000, key: 'newer' } });
+    hear({ party: { slot: 0, at: clock + 5000, key: 'newer' } });
+    due.splice(0, due.length, ...due.filter((d) => d.ms === CFG.SESSION_CONFIG.nudgeMs));
+    await settle();
+    return loads(0) === before + 1 || 'newer party news from another tab read hero 0 ' + (loads(0) - before) + ' times, want once';
   });
   /* THE TOWER'S BOARD (2027-04-30-tower-board.sql) is every hero's (QA gate 2026-11-17: rank and rivals stood stale until a reload): a climb
      that ENDS (a new `tower.last.session` in a hero's envelope) re-reads every OTHER open hero once, coalesced as a nudge; a hero's first read
@@ -3065,6 +3128,15 @@ const MUTANTS = [
   /* NUDGE (2027-02-11-party-nudge.sql) */
   ['a party nudge never re-reads the hero', 'src/session/account-session.js', "(m && m.t === 'nudge' ? this._nudged(slot) : onMsg(m))", 'onMsg(m)'],
   ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.has(slot)) return;\n', ''],
+  /* PEERS-1 (QA pass 10 F6: a second own hero's Join never reached the viewed hero's list) */
+  ['PEERS-1 a party change reaches the hero that pressed alone', 'src/session/account-session.js', '    cs.subscribe((s) => this._partyPeers.note(s));\n', ''],
+  ['PEERS-1 a hero that left tells nobody it sat with', 'src/session/party-peers.js', 'return left || (a.id', 'return (a.id'],
+  ['PEERS-1 the same words re-read', 'src/session/party-peers.js', '(a.id === b.id && a.key !== b.key)', '(a.id === b.id)'],
+  ['PEERS-1 two heroes go round', 'src/session/party-peers.js', '    if (!what || this._asked.get(cs.slot) === what) return;', '    if (!what) return;'],
+  ['PEERS-1 the newer read is thrown away for the older', 'src/session/party-peers.js', 'a.at >= b.at || !a.id', 'a.at <= b.at || !a.id'],
+  ['PEERS-1 the party rule is no news', 'src/session/party-sections.js', 'p.holdSeat, p.leaveTogether, p.invited', 'p.holdSeat, p.invited'],
+  ['PEERS-1 another tab is told nothing', 'src/session/party-peers.js', '    if (had && had.key !== mine.key) this._tell(', '    if (false) this._tell('],
+  ['PEERS-1 old party news from a tab reads the server', 'src/session/party-peers.js', 'a && a.at < m.at && a.key !== m.key', 'a && a.key !== m.key'],
   /* TOWER-1 (QA gate 2026-11-17: the board's rank and rivals stood stale) */
   ['TOWER-1 a climb that ends re-reads nobody', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (false) for'],
   ['TOWER-1 a first read re-reads the others', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (c !== null && c !== climb) for'],

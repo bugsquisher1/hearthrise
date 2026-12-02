@@ -258,6 +258,15 @@ function sanitizeSwitch(v) {
 const valuePick = (sw) => (v) => (isObj(v) && Number.isSafeInteger(v.v) && v.v >= sw.min && v.v <= sw.max && (v.v - sw.min) % sw.step === 0
   && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined);
 
+/* The whispers read (src/social/whispers.js): other player -> the instant (ms) of the newest of their lines read; the newest marks kept. */
+const WHISPER_READ_MAX = 32;
+const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function sanitizeWhisperRead(v) {
+  const rows = isObj(v) ? Object.entries(v).filter(([id, at]) => USER_ID.test(id) && Number.isSafeInteger(at) && at > 0) : [];
+  rows.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return Object.fromEntries(rows.slice(0, WHISPER_READ_MAX));
+}
+
 /** field -> sanitizer. The keys ARE the allowlist. */
 const SANITIZERS = Object.freeze({
   hudLayout: sanitizeHudLayout,     // display preference: the HUD layout (show, fade, place, fold); gates and spends nothing
@@ -285,6 +294,7 @@ const SANITIZERS = Object.freeze({
   fxMonster: valuePick(FX_ALPHA_ROW.monster), // display preference: the same for the monsters' hits and spells; gates and spends nothing
   fxMarks: valuePick(FX_ALPHA_ROW.marks),     // display preference: how strong the danger marks fill, never under half; gates and spends nothing
   tips: sanitizeSwitch,             // display preference: whether the coach's cards and the town criers show, one for every hero (src/data/tips.js); gates and spends nothing
+  whisperRead: sanitizeWhisperRead, // display state: how far each private conversation was read, one for every hero (src/social/whispers.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
 });
 

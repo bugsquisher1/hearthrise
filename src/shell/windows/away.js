@@ -19,6 +19,7 @@
 // ("Wear upgrades", "If one falls") sit in the Carry on block (../carry-on.js pressLine).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName } from '../widgets/bits.js';
@@ -116,7 +117,8 @@ export function awayBlockOf(cs, a) {
     when = [now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next].filter(Boolean).join(' · ');
     stamina = now.stamina ? t('away.card_stamina', { time: now.stamina }) : '';
     ground = outgrownOf(cs) ? outgrownGroundOf(cs) : null;
-    if (restartable(f.hunt) && a.session && !outgrownOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
+    /* a seat's next hunt is its party's to start (the server refuses its restart always): the Hunt summary, whose Hunt again is the party's */
+    if (restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
     else if (ground) { go = 'ground'; label = t('summary.go_ground', { ground: ground.name }); }
     else { go = 'summary'; label = t('away.card_summary'); }
     /* STAMINA SHORT (audit 2026-11-19 L4, the day-2 return: 1 h 9 min of 12 h and one press, Hunt again on the same ground): the loops this

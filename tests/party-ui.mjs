@@ -21,6 +21,11 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
+//         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
+//         always, F12): its button is the Hunt summary; a lone hero's is the restart still
+//   FOLLOW (QA pass 10 F17) the one who walks in front follows nobody: the leader's bar reads Nearest and offers no Follow, in town and in a
+//         hunt (the server's pull leader there); every other seat's reads Follow with the name of the one it follows
 //   PI-1  PARTY CONTROLS ARE INTENT-ONLY: each party verb is ONE rpc naming only the slot,
 //         ids, a seat or a name (never a user id, never a number of the server's); the record
 //         moves only from the re-read; a refusal re-reads at most once (A20); a malformed one sends nothing
@@ -135,6 +140,7 @@ async function load(base, gen = 0) {
     PI: await import(u('src/session/party-intents.js')),
     PP: await import(u('src/shell/widgets/party-panel.js')),
     SI: await import(u('src/shell/widgets/settings-intent.js')),
+    WA: await import(u('src/shell/widgets/alerts.js')),
     PRO: await import(u('src/shell/windows/party-roster.js')),
     PCX: await import(u('src/data/party-class-xp.js')),
     IW: await import(u('src/shell/intent-words.js')),
@@ -440,6 +446,27 @@ async function pureRules(M, base) {
     return ended() === 0 || 'the last hunt\'s "Start again" line stayed up in the next hunt';
   });
 
+  await t('AL-PARTY', async () => {
+    const X = '11111111-0000-4000-8000-0000000000a7', SID = '22222222-0000-4000-8000-0000000000a7';
+    const at = (slot, id) => ({ slot, status: 'ready', restarts: [], read: (k) => (k === 'party' && id ? { id, hunt: 'mill_cellar', max: 4, leader_seat: 0, self_seat: slot,
+      members: [0, 1, 2].map((seat) => ({ seat, name: 'H' + seat, weapon: 'sword', hunting: false })) } : undefined),
+    restartHunt(session) { this.restarts.push(session); return Promise.resolve({ ok: true }); } });
+    const press = async (heroes, viewed, alert) => {
+      const went = [], gone = [];
+      const ctx = { character: heroes[viewed], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+        alerts: { list: () => [alert], dismiss: (k) => gone.push(k), mark: () => {} } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};   // the press's own repaint (this fake has no page)
+      try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => alert.key }); } finally { M.WA.renderAlerts.patch = keep; }
+      return [went.join(), gone.length, heroes.map((h) => h.restarts.length).join('')].join(' | ');
+    };
+    const line = { key: 'k', kind: 'party', action: 'party', slot: 1, session: null }, ended = { key: 'k', kind: 'ended', action: 'restart', slot: 1, session: SID };
+    const got = [await press([at(0, X), at(1, X), at(2, null)], 0, line), await press([at(0, X), at(1, X), at(2, null)], 2, line),
+      await press([at(0, X), at(1, X), at(2, null)], 0, ended), await press([at(0, X), at(1, null), at(2, null)], 0, ended)];
+    const want = ['0:hunt-party | 1 | 000', '1:hunt-party | 1 | 000', '1:hunt-summary | 1 | 000', ' | 1 | 010'];
+    return JSON.stringify(got) === JSON.stringify(want) || 'the presses did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
   await t('PI-1', async () => {
     const srv = fakeServer();
     const cs = new M.C.CharacterSession({ slot: 1, uid: UID, server: srv, ...timers });
@@ -591,6 +618,22 @@ async function pureRules(M, base) {
     const none = { read: () => undefined };
     const duo = { read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }] } : undefined) };
     if (M.SI.soloOf(none, null) !== true || M.SI.soloOf(duo, null) !== false) return 'soloOf reads ' + [M.SI.soloOf(none, null), M.SI.soloOf(duo, null)];
+    /* FOLLOW: what one hero's bar shows of a stored "follow" */
+    const bar = (party) => {
+      const opt = { hidden: null, textContent: '' };
+      const sel = { tagName: 'SELECT', value: '', disabled: null, getAttribute: (n) => (n === 'data-opt' ? 'target_mode' : null) };
+      const on = new Set();
+      const root = { hasAttribute: () => false, querySelector: () => opt, querySelectorAll: (q) => (q === '[data-opt]' ? [sel] : []),
+        classList: { contains: (n) => on.has(n), toggle: (n, v) => { if (v) on.add(n); else on.delete(n); } } };
+      M.SI.patchControls(root, { read: (k) => (k === 'party' ? party : k === 'hunt_settings' ? { preset: 0, target_mode: 'follow' } : undefined) });
+      return sel.value + (opt.hidden ? '' : ' / ' + opt.textContent);
+    };
+    const trio = (o) => Object.assign({ id: '00000000-0000-4000-8000-000000000001', hunt: null, max: 4, leader_seat: 0, leader: null, self: null,
+      members: [['Ann', 11], ['Bo', 12], ['Cy', 13]].map(([name, unit], seat) => ({ seat, name, weapon: 'sword', unit: o.units && o.units.includes(seat) ? unit : null, hunting: !!o.units && o.units.includes(seat) })) }, o);
+    const bars = [bar(trio({ self_seat: 0 })), bar(trio({ self_seat: 1 })), bar(trio({ self_seat: 0, leader: 11, self: 11, units: [0, 1, 2] })),
+      bar(trio({ self_seat: 2, leader: 11, self: 13, units: [0, 1, 2] })), bar(trio({ self_seat: 1, leader: 12, self: 12, units: [1, 2] })), bar(trio({ self_seat: 2, leader: 12, self: 13, units: [1, 2] }))];
+    if (JSON.stringify(bars) !== JSON.stringify(['nearest', 'follow / Follow Ann', 'nearest', 'follow / Follow Ann', 'nearest', 'follow / Follow Bo'])) {
+      return 'FOLLOW: in town the leader and a member, in a hunt the leader and a member, then the two left once the leader went home read ' + JSON.stringify(bars); }
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'not_leader' };
     const btn = { getAttribute: (n) => (n === 'data-seat' ? '2' : null) };
@@ -1749,6 +1792,13 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
+  ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
+  ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
+  ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (seated(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
+  ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' && !!partyMembershipOf(", "a.action === 'restart' && !partyMembershipOf("],
+  ['a leader\'s Target reads Follow the leader (FOLLOW)', 'src/shell/widgets/settings-intent.js', ' || (!!lead && lead.seat === party.selfSeat);', ';'],
+  ['the one in front is the party leader at home (FOLLOW)', 'src/shell/widgets/settings-intent.js', '(party.leader !== null && party.members.find((m) => m.unit === party.leader)) || ', ''],
   ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],

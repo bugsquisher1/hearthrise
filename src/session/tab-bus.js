@@ -4,8 +4,9 @@
 // Two tabs on one hero: a buy or a sell in tab A answered A with the new envelope, and tab B kept the old gold and bag until its own next
 // press (the server refused that press correctly: no dupe, but the browser said one thing while the server said another, CLAUDE.md §6).
 // Each tab now tells the login's other tabs the SERVER VERSIONS it was just told: { slot, v } (the hero's envelope version) and { p } (the
-// account purse's wallet version). A tab that holds an older version of either asks the server once (AccountSession._nudged, coalesced);
-// it never applies anything a message carries. A forged message can cost one coalesced read, never a number.
+// account purse's wallet version), and { party } when a hero's party changed (no version moves for one: party-peers.js heard). A tab that
+// holds an older one asks the server once (AccountSession._nudged, coalesced); it never applies anything a message carries. A forged
+// message can cost one coalesced read, never a number.
 //
 //   createTabBus(win, uid)   a BroadcastChannel for this login's tabs on this device, or null where there is none
 //   heardNews(msg, held)     what a heard message asks of this tab: { slot } to re-read, or null. Pure.

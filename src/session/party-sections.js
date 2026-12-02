@@ -101,6 +101,18 @@ export function partyMembershipOf(cs) {
   };
 }
 
+/** What one hero's newest read says of its party, against the account's other heroes' reads of it: { id, at, key, sits, me } (`at`: the answer's
+    server instant, ms; `key`: who sits, leads, hunts and is asked, and the party's rules, never a number that ticks; `sits`: its seats as
+    words, `me` this hero's), id null outside a party. Null before a read. Pure. */
+export function partyMarkOf(cs) {
+  const at = Date.parse(String(read(cs, 'now'))), p = partyMembershipOf(cs);
+  if (!Number.isFinite(at)) return null;
+  if (!p) return { at, id: null, key: '', sits: [], me: null };
+  const seat = (s) => s.seat + ':' + s.name;
+  return { at, id: p.id, sits: p.seats.map(seat), me: seat(p.seats.find((s) => s.seat === p.me)),
+    key: JSON.stringify([p.hunt, p.leader, p.holdSeat, p.leaveTogether, p.invited, p.seats.map((s) => [s.seat, s.name, s.weapon, s.role, s.hunting])]) };
+}
+
 /**
  * `party_people` (2026-10-25-social.sql hr_social_party_view): who sits in each
  * seat of this character's party, with the SERVER's account id, as the player

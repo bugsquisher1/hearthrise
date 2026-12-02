@@ -229,7 +229,7 @@ function ownUnitOf(h, known) {
 /* How long a finished job's line waits for the server's result before it is said without one. */
 const JOB_RESULT_MS = 8000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
-const DEDUPE = new Set(['ended', 'death', 'party']);
+const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
 
 /** The rare-drop alert for one arriving timeline event, or null. */
 function rareOf(cs, ev, known) {

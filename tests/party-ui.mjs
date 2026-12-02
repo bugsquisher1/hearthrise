@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/windows/party-roster.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/windows/inventory/bury.js
+// mutant-anchors: src/shell/windows/party-roster.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/windows/inventory/bury.js src/styles/hunt.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -1395,14 +1395,15 @@ async function pageRules(overrides, shots) {
       /* UI-1b A TAB'S LINE IS WHOLE OR ITS SHORT WORD (QA pass 9: "Hunting in Meadowbrook T...", "Working: Pull T..."): on a strip too narrow
          for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
       if (!vp.height || vp.height > 540) {
-        const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.getAttribute('data-full') })));
-        await page.setViewportSize({ width: 1024, height: 768 });
+        const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.closest('.char-tab').title, w: [d.clientWidth, d.scrollWidth] })));
+        await page.setViewportSize({ width: 1280, height: 800 });
         await page.waitForTimeout(300);
         const narrow = await lineOf();
         await page.setViewportSize(vp);
         await page.waitForTimeout(300);
         const wide = await lineOf();
-        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        if (narrow.length !== 2 || narrow[0].w[0] < 20) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 px holds ' + JSON.stringify(narrow));
+        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 px a tab\'s line is cut: ' + JSON.stringify(narrow));
         if (wide.some((d) => d.t !== d.full || d.cut)) fails.push('UI-1b [' + tag + '] back at full width the tabs read ' + JSON.stringify(wide));
       }
       if (!(await quietHuntPoll(page, s, 0))) fails.push(harnessFail('[' + tag + '] UI-1’s quiet moment', new Error('no moment in 20 s with character 0’s next re-read 1.5 s off')));
@@ -1435,7 +1436,8 @@ async function pageRules(overrides, shots) {
          written where the panel writes it (the next patch puts the server's back), is cut nowhere and stays inside the panel */
       const seat = await page.evaluate(() => {
         const panel = document.querySelector('.hp-party'), pr = panel.getBoundingClientRect();
-        for (const s of panel.querySelectorAll('.hp-m .hp-state')) s.textContent = 'Away, seat kept 7 min';
+        /* the fullest row a leader sees: the longest role, a state, and Remove */
+        for (const m of panel.querySelectorAll('.hp-m')) { m.querySelector('.hp-role').textContent = 'Melee (shield)'; m.querySelector('.hp-state').textContent = 'Away, seat kept 7 min'; m.querySelector('.hp-kick').hidden = false; }
         return Array.from(panel.querySelectorAll('.hp-m')).flatMap((m) => ['.hp-name', '.hp-role', '.hp-state', '.hp-kick'].map((q) => {
           const e = m.querySelector(q); if (!e || !e.getClientRects().length) return null;
           const r = e.getBoundingClientRect();
@@ -1770,6 +1772,9 @@ const PURE_MUTANTS = [
   ['not ready names nobody', 'src/shell/intent-words.js', "    return 'Nobody went in. ' + listWords(why, Infinity) + '.';", "    return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
+  /* QA pass 9 */
+  ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for', 'if (false) for'],
+  ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],

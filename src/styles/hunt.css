@@ -89,14 +89,15 @@
 .hp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .hp-line { display: flex; align-items: baseline; gap: 6px; }
 .hp-name { flex: 0 1 auto; min-width: 4em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-role, .hp-state { overflow: hidden; text-overflow: ellipsis; }
-.hp-role, .hp-lv, .hp-state { font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }
+.hp-role { overflow: hidden; text-overflow: ellipsis; }
+.hp-role, .hp-lv, .hp-state { font-size: var(--t-micro); color: var(--ink-3); }
+.hp-role, .hp-lv { white-space: nowrap; }
 .hp-lv { margin-left: auto; }
 .hp-state:empty { display: none; }
 .hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
 /* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
    Remove keep their line, the state takes its own under them and wraps there */
-.hp-state { color: var(--gold-2); order: 1; flex: 1 0 100%; white-space: normal; overflow: visible; }
+.hp-state { color: var(--gold-2); order: 1; flex: 1 0 100%; }
 .hp-lead { display: none; color: var(--gold); }
 .hp-lead.is-on { display: inline-flex; }
 .hp-lead .hs-glyph { width: 14px; height: 14px; }
@@ -120,11 +121,6 @@
 .hp-hold-warn { margin: 4px 0 0; font-size: var(--t-micro); color: var(--red); }
 .hp-hold-warn:empty { display: none; }
 /* "Leave if anyone leaves the hunt or dies" (party-leave.js): the viewer's own row only, under its gauges; it wraps in the phone's 200 px board. */
-.hp-together { display: flex; align-items: flex-start; gap: 6px; margin-top: 3px; font-size: var(--t-micro); line-height: 1.3; color: var(--ink-2); cursor: pointer; }
-.hp-together[hidden] { display: none; }
-.hp-together input { flex: none; margin: 2px 0 0; accent-color: var(--gold); }
-.hp-together input:disabled { cursor: default; }
-.hp-together input:disabled + .hp-together-text { color: var(--ink-3); }
 .hp-foot { margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--steel-sep); font-size: var(--t-micro); color: var(--ink-3); }
 .hp-party.is-empty .hp-foot { display: none; }
 .hp-acts { display: flex; gap: 6px; margin-top: 8px; }
@@ -360,11 +356,10 @@
 .hb-stam-buy:focus-visible > i { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 /* Its panel, from the bar over the stamina line: what one refill gives and its price (the server's quote), why it cannot
    be bought, the premium note for a hero without premium, Buy (the gold plate), the status line. */
-.hb-buy { display: none; position: absolute; bottom: calc(100% + 6px); width: 280px; padding: 8px 10px 10px; flex-direction: column; gap: 4px; background: var(--modal-bg); border: var(--art-2) solid transparent; border-image: url('../../assets/ui/frame-iron-thin.png') 2 / var(--art-2) stretch; image-rendering: pixelated; z-index: 3; }
+.hb-buy { display: none; position: absolute; bottom: calc(100% + 6px); width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 8px 10px 10px; flex-direction: column; gap: 4px; background: var(--modal-bg); border: var(--art-2) solid transparent; border-image: url('../../assets/ui/frame-iron-thin.png') 2 / var(--art-2) stretch; image-rendering: pixelated; z-index: 3; }
 .hb-buy.is-on { display: flex; }
 /* AS WIDE AS ITS PRESSES (QA pass 9: "Buy for 217,064 gp" and Cancel ran 14 px past the 280 px box, Cancel cut at its edge): the box takes its
    press row's width when that is wider, and its lines wrap inside it, never widening it */
-.hb-buy { width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box; }
 .hb-buy > p { width: 0; min-width: 100%; }
 .hb-buy-do { display: flex; gap: 6px; }
 .hb-buy-do > .hb-buy-go { flex: 1; }
@@ -858,7 +853,7 @@ label.st-line { cursor: pointer; }
   .ca-head { min-height: 24px; background: var(--bg-0); }
   .ca-head .ca-c[data-c="1"], .ca-row .ca-c[data-c="1"] { display: none; }
   .ca-ico, .ca-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); } /* whole pixels: 28 drew 16-px art at 0.875x */
-  .ca-token, .ca-step, .ca-cfg .hh-tool, .ca-form .hh-tool { min-height: 40px; }
+  .ca-token, .ca-step, .ca-form .hh-tool { min-height: 40px; }
   .ca-foot { flex: none; position: static; min-height: 48px; margin: 0 -8px; align-items: center; }
   /* a phone's press on a slot opens this, and a player may have meant to use it (QA 2026-11-04): the bar is idle by ruling, so the foot says so */
   .ca-self { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--t-micro); color: var(--ink-2); }

@@ -4036,3 +4036,17 @@ three tiny keys (sticks; two big keys read), a checker dither for wet leather (n
 Lessons: (1) a 45 degree head drawn in lattice coordinates (p = dy - dx, q = -(dx + dy)) gives clean pixel edges for free, a float
 polygon never does; (2) a tube on the vertical reads as clothing, on the diagonal with a dark open end it reads as worn metal;
 (3) a bronze tube with green patches reads as a mossy log until it gets one bright shine line.
+
+## 2026-12-02 lane/qa9-layout (QA pass 9's nine layout faults)
+Chat steps aside in a hunt whose party panel leaves its column no room (start-open.js createHomeAside: shut without the player's pick, back at
+its home in town, Enter opens it); a coach card with no room in its column is a strip under the hunt bar (title, words, presses in a line),
+never a bare title; a seat's state has its own line; the strip's tabs read whole or all say their short word; Risk has a section head; Tamsin's
+answer stands under her words; the stamina question is as wide as its presses; the phone bag's kinds are one select, so two rows show.
+Hunt prep (AW-101): the note's length was not the cause. One foot line had to clear two columns (window-fit.js), the setups' presses pushed the cut
+to 125 px against a 124 px cap and the trim gave up; the setups column now stands still (sticky), so only the builder's rows count.
+Weight: 0.9 KB gzip off sign-in by cutting tokens.css's dead --bb-*, --sc-* and --scene-* families (kept --scene-lit); about 100 more unused
+tokens are still there. Shots art/review/qa9-layout/before and /after (gitignored, the base commit against the lane).
+Misses: (1) I first shortened the gold note, which undid QA pass 8's words; git log -S before cutting a line. (2) I first hid the tight coach card,
+which reversed PH-6 and made a pressed tab vanish; read the guard that holds a state before changing it. (3) Two of my new rules passed with the
+fix removed until their mutants said so. (4) My home rule would have shut the creature window a player opens mid-hunt: it shares Chat's corner.
+Seen, not changed: at 1024 px in town the character strip leaves the hero tabs no width at all.

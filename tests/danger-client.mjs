@@ -124,5 +124,10 @@ const savedTown = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: nul
 const savedOut = pane.stanceSavedWords({ risk: 'steady', held: {}, playing: { hunt: M, from: 'steady' } }, 'bold');
 check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOut), 'the saved line reads ' + JSON.stringify([savedTown, savedOut]));
 
+// DC-13 (QA pass 6): after a Bold death the server notches the open hunt to Steady; the pick and depth on that ground are the hunt's now
+const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
+check('DC-13', notched.pressed.join() === 'steady' && /Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
+  'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
+
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');
 process.exit(fails ? 1 : 0);

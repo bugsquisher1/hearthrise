@@ -89,7 +89,9 @@ export function regionWords(g, set) {
     `picked`: the set pressed, or null (the first hero has none until the player picks). Pure. */
 export function pickCardsHtml(picked) {
   return '<div class="hero-ways" role="group" aria-label="' + t('heroes.create_pick') + '">'
-    + STARTER_PICKS.map((r) => '<button type="button" class="hero-way" data-hero-set="' + r.set + '" aria-pressed="' + (picked === r.set) + '">'
+    + STARTER_PICKS.map((r) => '<button type="button" class="hero-way" data-hero-set="' + r.set + '" aria-pressed="' + (picked === r.set) + '"'
+      /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
+      + ' aria-label="' + esc(r.name + ', ' + r.does) + '">'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
       + '<span class="hero-way-does">' + esc(r.does) + sepHtml() + esc(r.uses) + '</span>'
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')

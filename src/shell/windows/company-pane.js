@@ -55,18 +55,22 @@ export function patchStance(det, ctx, o) {
   const on = onScale(o.hunt);
   prop(box, 'hidden', !on);
   if (!on) return;
-  const d = dangerOf(ctx.character), risk = planRisk(d);
+  const d = dangerOf(ctx.character), plan = planRisk(d);
+  /* QA pass 6: on the ground being hunted, the pick and the depth are the server's NOW (a Bold death notches the open hunt to Steady,
+     the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
+  const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : null;
+  const risk = live ? live.risk : plan;
   for (const b of box.querySelectorAll('[data-risk]')) {
     attr(b, 'aria-pressed', String(!!risk && risk === b.getAttribute('data-risk')));
     prop(b, 'disabled', !d || o.pending || o.follower);
   }
-  const later = !!d && !!d.playing && d.playing.hunt === o.hunt && risk !== d.playing.from;
+  const later = !!live && plan !== live.risk;
   /* every reason the pick is off is said on the line under it (say-why SW-2): a member's Risk is its leader's, and before the server's
      section comes the pick is being read; a press out says Sending… on the page's line. A plan with no Risk reads the default's line (R5). */
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
-    : t('hunts.stance_line_' + risk) + (later ? ' · ' + t('hunts.stance_next') : ''));
-  const held = d ? depthOf(o.hunt, d.held[o.hunt]) : null;
-  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t('hunts.depth_held', held) : t('hunts.depth_new'));
+    : t('hunts.stance_line_' + risk) + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
+  const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
+  text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
   const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;
   text(box.querySelector('.hw-stance-gold'), gold === null ? '' : t('hunts.gold_about', { gold: whole(gold) }));
 }

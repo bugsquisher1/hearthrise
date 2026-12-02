@@ -116,6 +116,9 @@ const ARMS = {
     const onGear = X.N.needsRowsOf({ peers: () => [peers[2]], plan: null, wearOn: true }).find((r) => r.kind === 'gear_choice');
     if (onGear) out.push('with the line on, plain gear is still a decision: ' + JSON.stringify(onGear));
     if (on.more > off.more) out.push('the line on made more rows: ' + JSON.stringify(on));
+    /* QA pass 6: a death already seen (the residue's died:<session>) is no longer a row */
+    const seenWren = Object.assign({}, peers[1], { record: { residue: { alerts: { seen: ['died:' + FIXTURE.hunt.session_id] } } } });
+    if (X.N.needsRowsOf({ peers: () => [seenWren], plan: null, wearOn: false }).some((r) => r.kind === 'death')) out.push('a seen death still nags');
     return out;
   },
 };

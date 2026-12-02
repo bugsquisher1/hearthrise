@@ -316,7 +316,7 @@ function patchPage(det, ctx, sc, v) {
   const cs = ctx.character;
   patchGround(det, ctx, r, { level, size, bests: v.bests, worn: wornWeightOf(equipmentOf(cs) || {}), allLoot: sc.allLoot === r.hunt, repaint: () => ctx.refresh('hunts') });
   /* the floor is a warning (Tyler 2026-11-04 UTC): this hero's own gap, and a leader's every seat's too. The first press of Enter arms the one confirm (renderHunts.act). */
-  const under = party && !follower ? seatsUnder(r, party).under : [];
+  const under = party && !follower ? seatsUnder(r, party, level).under : [];
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
   const blessed = blessingsOf(cs);
   const risk = riskOn(cs, r.hunt);

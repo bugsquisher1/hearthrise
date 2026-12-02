@@ -134,6 +134,7 @@ async function load(base, gen = 0) {
     ROLES: await import(u('src/data/hunt-roles.js')),
     PI: await import(u('src/session/party-intents.js')),
     PP: await import(u('src/shell/widgets/party-panel.js')),
+    SI: await import(u('src/shell/widgets/settings-intent.js')),
     PRO: await import(u('src/shell/windows/party-roster.js')),
     PCX: await import(u('src/data/party-class-xp.js')),
     IW: await import(u('src/shell/intent-words.js')),
@@ -584,6 +585,12 @@ async function pureRules(M, base) {
     M.PP.renderPartyPanel.patch(el, view);
     if (!node('[data-hs-act="expand"]').hidden) return '"DPS and HPS" shows while nobody hunts';
     if (node('[data-hs-act="leave"]').hidden || node('[data-hs-act="disband"]').hidden) return 'the leader in town has no Leave / Disband';
+    /* QA pass 6: Disband's Sure? reset before a player could read it; it stands as long as the other confirms (10 s) */
+    if (!(M.PP.DISBAND_ARMED_MS >= 10000)) return 'Disband Sure? resets after ' + M.PP.DISBAND_ARMED_MS + ' ms';
+    /* QA pass 6: after a disband a lone hero's Target stayed on Follow the leader; alone it reads Nearest and Follow is off */
+    const none = { read: () => undefined };
+    const duo = { read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }] } : undefined) };
+    if (M.SI.soloOf(none, null) !== true || M.SI.soloOf(duo, null) !== false) return 'soloOf reads ' + [M.SI.soloOf(none, null), M.SI.soloOf(duo, null)];
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'not_leader' };
     const btn = { getAttribute: (n) => (n === 'data-seat' ? '2' : null) };

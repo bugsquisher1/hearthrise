@@ -49,6 +49,12 @@ const RULE_OPTIONS = '<optgroup label="Loot plan">' + LOOT_CHOICES.filter((c) =>
 /* The keys actions.js and selection.js read are listed behind the window's ? (src/data/shell-windows.js helpKeys, the bag.key_* rows). */
 
 /** The toolbar across the window (tabs, search, sort, categories). */
+/** The Sell-a-category press: "Sell all junk"; on the All tab plain "Sell all" (QA pass 6: it read "Sell all all"). Pure. */
+export function sellCatWords(cat) {
+  const label = (BAG_CATS.find(([id]) => id === cat) || [])[1] || '';
+  return cat === 'all' || !label ? t('controls.sell_all') : t('controls.sell_all_cat', { category: label.toLowerCase() });
+}
+
 export function toolbarHtml(g) {
   return '<div class="hw-inv-head"><div class="hw-tabs" role="tablist">'
     + '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="bag" aria-selected="true">Bag</button>'
@@ -219,9 +225,8 @@ export function patchTools(root, st, ctx) {
   whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
-  const catLabel = (BAG_CATS.find(([id]) => id === prefs.cat) || [])[1] || '';
   cls(cb, 'is-on', prefs.cat !== 'all');
-  text(cb, t('controls.sell_all_cat', { category: catLabel.toLowerCase() }));
+  text(cb, sellCatWords(prefs.cat));
   prop(cb, 'disabled', sc.pending || !st.shop || !st.shown.length);
   /* Select outgrown (audit F18): the outgrown gear becomes the selection, so Sell selected (or Deposit) takes it in one press */
   const ob = tools.querySelector('[data-hs-act="select-outgrown"]');

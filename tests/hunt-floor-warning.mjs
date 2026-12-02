@@ -204,6 +204,10 @@ async function run(base) {
   const low = HL.seatsUnder(glade, seats);
   ok('G3', low.under.map((s) => s.name).join() === 'Sorrel', 'seatsUnder reads ' + JSON.stringify(low));
   ok('G3', HL.underWords(glade, low.under) === 'Under Level 16 (death risk): Sorrel, Level 9' && HL.underWords(glade, []) === '', 'the warning reads ' + HL.underWords(glade, low.under));
+  /* QA pass 6: the page's line lists EVERY hero under the floor, the leader too (a Level 5 leader was left off) */
+  const all = HL.seatsUnder(glade, seats, 5);
+  ok('G3', all.under.map((s) => s.name).join() === 'Wren,Sorrel', 'the page lists the leader too: ' + JSON.stringify(all));
+  ok('G3', /seatsUnder\(r, party, level\)/.test(read('src/shell/windows/hunts.js')), 'the page passes this hero Level');
   /* The Hunts window is the list (hunts.js) and the picked ground's page (hunt-detail.js, master-detail 2026-10-22). */
   const win = read('src/shell/windows/hunts.js') + read('src/shell/windows/hunt-detail.js');
   /* G9 AN OUTGROWN GROUND IS NEVER OFFERED (blind playthrough 2026-11-19, P1, played: a Level 5 leader with a Level 1 friend saw the Mill Cellar

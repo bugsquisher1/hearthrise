@@ -12,7 +12,8 @@ export const HUD_TEXT = Object.freeze({
   hp: 'Health',
   hp_k: 'HP',
   hp_rate: 'Health regen per second',
-  hp_rate_rest: '+{rate}/s rest',
+  /* QA pass 6: "rest" read wrong in a fight; the rate is the between-fights one, said in the title */
+  hp_rate_rest: '+{rate}/s regen',
   hp_rate_fight: 'Health regen between fights, {rate} in a fight',
   mana: 'Mana',
   mana_k: 'MP',

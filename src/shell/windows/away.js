@@ -24,7 +24,7 @@ import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName } from '../widgets/bits.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { awayNowOf } from '../away-recap.js';
-import { deathWords, blessingsMissing } from '../death-popup.js';
+import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { spanWords, staminaFreeOf, staminaShort } from '../after-hunt.js';
@@ -270,7 +270,11 @@ async function regearPress(ctx, body, slots) {
 const NEEDS_OPENS = Object.freeze({ ground: 'hunts', bless: 'shop', prep: 'hunt-prep', bag: 'inventory', recruits: 'characters' });
 
 /* Every away line is read: the card closing (OK, the close, Esc) or a press that leaves it. */
-function dismissAll(ctx) { for (const a of linesOf(ctx)) ctx.alerts.dismiss(a.key); }
+function dismissAll(ctx) {
+  for (const a of linesOf(ctx)) ctx.alerts.dismiss(a.key);
+  /* its Needs you death row too, once read (QA pass 6) */
+  for (const cs of ctx.peers()) seeLastDeath(cs);
+}
 
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;

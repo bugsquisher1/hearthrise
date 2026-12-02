@@ -85,6 +85,12 @@ function dismissDeath(cs, session) {
   if (ok && typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});
 }
 
+/** The away card was read (closed): this hero's last death is seen, so its Needs you row does not nag on every return (QA pass 6: 27 h later). */
+export function seeLastDeath(cs) {
+  const h = huntOf(cs);
+  if (h && h.ended && h.endReason === 'died' && h.sessionId && !deathSeen(cs, h.sessionId)) dismissDeath(cs, h.sessionId);
+}
+
 /* WHY, SO A DEATH TEACHES (Tyler 2026-11-04: dying is the price of a big risk, and the monsters are simply stronger): how far under this ground the hero stood, then what would have helped.
    The Level is the server's: the death row's `levelFrom`, the Level the hero died at (a death can take a Level since Tyler 2026-11-09, so
    the hero's Level now may be lower), else the hero's own Level on a row from before the server named it. A row from an older hunt,

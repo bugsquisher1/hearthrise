@@ -193,7 +193,8 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
-const DISBAND_ARMED_MS = 5000;
+/* Sure? stands as long as the game's other two-press confirms (inventory/outfit-bundle.js ARM_MS; QA pass 6: it reset too soon) */
+export const DISBAND_ARMED_MS = 10000;
 /** Disband's word: "Sure?" while a first press has armed it. */
 export const disbandWord = (sc) => (sc.disbandArmed ? 'Sure?' : 'Disband');
 

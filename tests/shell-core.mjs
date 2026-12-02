@@ -1184,7 +1184,7 @@ async function runTests(mods) {
     ok(nextOf('ammo_out').includes('Tip: pack more ammo'), 'out of ammo: ' + nextOf('ammo_out'));
     ok(nextOf('runes_out').includes('Tip: pack more runes'), 'out of runes: ' + nextOf('runes_out'));
     ok(nextOf('gold_out').includes('Tip: lower the gold reserve or pack supplies'), 'out of gold: ' + nextOf('gold_out'));
-    ok(nextOf('died').includes(PT.t('away.next_gather')), 'a death points at When the hunt ends: ' + nextOf('died'));
+    ok(nextOf('died').includes(PT.t('away.next_died')) && !nextOf('died').includes(PT.t('away.next_gather')), 'a death points at a safer Risk (QA pass 6): ' + nextOf('died'));
     /* never a guess: the player's own end, a pointer moved since the end, a job started later, a state that has not said */
     ok(!/Waited in town|Then: /.test(nextOf('left')), 'leaving is the player\'s own choice and resumes nothing: ' + nextOf('left'));
     ok(!/Waited in town|Then: /.test((AR.awayRecapOf(wrenna(NOW, idleSince(END + 2 * H))) || {}).text || ''), 'idle since long after the end: something happened between');
@@ -1206,7 +1206,10 @@ async function runTests(mods) {
   t('R3n out of stamina, the next line names the yard and the jobs', () => {
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000)), 's-1'), STAMINA_NEXT, 'the stamina end');
     eq(AH.endCardAfter(wrenna(END + MIN, idleSince(END + 8000), 'died'), 's-1'),
-      PT.t('away.next_gather'), 'a death keeps the When the hunt ends line');
+      PT.t('away.next_died'), 'a death names the safer Risk (QA pass 6)');
+    /* QA pass 6: the summary's coach press read "Next: Defeated", a word and no step; the death card's title is the step */
+    const card = /step\('first_death', '([^']*)'/.exec(readFileSync(new URL('../src/data/hunt-tutorial.js', import.meta.url), 'utf8'));
+    ok(!!card && card[1] !== 'Defeated' && /Bless/.test(card[1]), 'the death card names its step: ' + (card && card[1]));
     ok(PT.t('away.next_gather').includes(PT.t('away.when_ends')), 'the tip names the hunt page\'s own control: ' + PT.t('away.next_gather'));
   });
   /* R3p (post-140 audit C1): a party end the party's rule chose (1093-party-rule.sql: the leader's "If one comes home") fell to the

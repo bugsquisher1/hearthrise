@@ -158,11 +158,13 @@ export const HUNTS_TEXT = Object.freeze({
   stance_line_bold: 'Pushes deeper · Better pay · Can die',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',
+  stance_next_is: 'Next hunt: {stance}',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
   stance_reading: 'Loading Risk…',
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
+  depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'New ground · Starts at Depth 1',
   /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line */

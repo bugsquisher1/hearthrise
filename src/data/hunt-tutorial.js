@@ -300,7 +300,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('stamina_low', 'Stamina low',
     t('coach.stamina_low'),
     'hud_vitals', READ, { reactive: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
-  step('first_death', 'Defeated',
+  step('first_death', 'Get a Blessing',
     'Shop → Services → Bless',
     'services', { kind: 'blessed' }, { reactive: true, when: [IN_TOWN, { kind: 'died' }, { kind: 'below_free' }],
       inWindow: 'Press Bless', hooks: TO_BLESS }),

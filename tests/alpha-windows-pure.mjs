@@ -448,7 +448,9 @@ async function planRules(base) {
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');
   if (picked !== 'Iron Boots|an Iron Helm') fails.push('AW-27 her pick reads ' + picked);
   /* While fueling the picked stack, its pocket and the work line count alike (the panel 2026-11-01: "×15 · 14 being used" by a pocket of 1). */
-  const { pickCountWords } = await imp('src/shell/windows/inventory/grid.js');
+  const { pickCountWords, sellCatWords } = await imp('src/shell/windows/inventory/grid.js');
+  /* QA pass 6: the All tab's press read "Sell all all" */
+  if (sellCatWords('all') !== 'Sell all' || sellCatWords('junk') !== 'Sell all junk') fails.push('AW-27 the sell press reads ' + JSON.stringify([sellCatWords('all'), sellCatWords('junk')]));
   if (pickCountWords(15, -14) !== '×1, 14 being used' || pickCountWords(100, 5) !== '×100, 5 more on the way' || pickCountWords(7, 0) !== '×7') fails.push('AW-27 the picked stack reads ' + pickCountWords(15, -14));
   const { factsOf } = await imp('src/shell/action-facts.js');
   const { ABILITIES } = await imp('src/data/abilities.js');

@@ -5,7 +5,7 @@
 // in flight and until the section says the server has the thing:
 //   the work block  (the Work window, under its work-day line) the next 2 h of town work today as the server prices it: Buy opens a
 //                   confirmation with that price; one press sends ONE hr_time_buy('work', price), refused if the price moved
-//   the rule        (the Work window for town work, the Shop's Services for hunting) "Buy daily: Off 1 2 ..." up to the kind's cap: one
+//   the rule        (the Work window for town work, the Shop's Services for hunting) "Blocks to buy daily: Off 1 2 ..." up to the kind's cap: one
 //                   press sends ONE hr_time_auto_set. Off by default; the server's sweep buys the blocks, never this window
 // ════════════════════════════════════════════════════════════════════════
 import { workBlockOf, timeRuleOf } from '../../session/time-sections.js';
@@ -20,7 +20,7 @@ import { t } from '../../render/player-text.js';
 /* The most blocks any kind sells a day (src/data/time-blocks.js: work 4): the rule's buttons past a kind's own cap stay hidden. */
 const MOST = 4;
 
-/** The rule's line for `kind`: "Buy daily" and its Off / 1 / 2 ... buttons (hidden until the server sends the rule). */
+/** The rule's line for `kind`: "Blocks to buy daily" and its Off / 1 / 2 ... buttons (hidden until the server sends the rule). */
 export function timeRuleHtml(kind) {
   const segs = ['0'].concat(Array.from({ length: MOST }, (_, i) => String(i + 1)));
   return '<p class="hs-note hw-time-rule" data-kind="' + esc(kind) + '" hidden>' + esc(t('work.rule_label')) + ' <span class="hh-segs" role="group" aria-label="'

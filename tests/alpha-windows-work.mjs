@@ -222,6 +222,10 @@ async function jobsRules(base) {
   if (!closed.length) fails.push('AW-J1 no item drops only on a closed ground: the case proves nothing');
   const said = closed.filter((id) => L.sourcesOf(id).some((x) => /aren.t open|not open/i.test(x) || /^Dropped by/.test(x)));
   if (said.length) fails.push('AW-J1 the card names a closed ground for ' + said.slice(0, 3).join(', '));
+  /* QA pass 6: "Buy daily " named no thing to buy, and "Makes 10 for 1,130 gp" read as a value: the label names the blocks, the fee says Cost */
+  const W = (await imp('src/data/text/work.js')).WORK_TEXT;
+  if (!/block/i.test(W.rule_label) || /\s$/.test(W.rule_label)) fails.push('AW-J1 the daily rule reads ' + JSON.stringify(W.rule_label));
+  if (!/Cost \{fee\}/.test(W.job_quote) || / for \{fee\}/.test(W.job_quote)) fails.push('AW-J1 the job quote reads ' + JSON.stringify(W.job_quote));
   return fails;
 }
 

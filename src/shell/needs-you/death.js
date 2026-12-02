@@ -9,7 +9,7 @@ import { whole } from '../../render/format.js';
 import { nameOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
-import { blessingsMissing } from '../death-popup.js';
+import { blessingsMissing, deathSeen } from '../death-popup.js';
 
 export default Object.freeze({
   kind: 'death',
@@ -19,6 +19,8 @@ export default Object.freeze({
     for (const cs of ctx.peers()) {
       const h = huntOf(cs);
       if (!h || !h.ended || h.endReason !== 'died' || blessingsMissing(cs) !== true) continue;
+      /* read once (the popup's OK or the away card closed), it stops asking (QA pass 6: "Needs you" 27 h later) */
+      if (deathSeen(cs, h.sessionId)) continue;
       const row = (deathLogOf(cs) || []).find((d) => d.session === h.sessionId) || null;
       /* the Level XP (the row's xpLost.level, the death card's): the row's `xp` sums the skills in too (QA pass 4) */
       dead.push({ cs, xp: row && row.xp !== null ? (/** @type {Record<string, number>} */ (row.xpLost)).level || 0 : null });

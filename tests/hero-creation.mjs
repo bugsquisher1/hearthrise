@@ -120,6 +120,8 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
     out.push('H-C4 the creation step does not say the weapon, not a class, sets how the hero fights');
   if (/nothing to pick/i.test(how)) out.push('H-C4 the creation step still says there is nothing to pick (M-02: the player picks a way to fight)');
   for (const r of STARTER_PICKS) if (!how.includes('data-hero-set="' + r.set + '"') || !how.includes(r.name)) out.push(`H-C4 the creation step leaves out ${r.name}`);
+  /* QA pass 6: each way's button carries its own accessible name (its weapon) */
+  for (const r of STARTER_PICKS) if (!new RegExp('data-hero-set="' + r.set + '"[^>]*aria-label="' + r.name + '[^"]*"').test(how)) out.push(`H-C4 the ${r.name} button has no accessible name`);
   if (/aria-pressed="true"/.test(how)) out.push('H-C4 a way to fight is picked for the player before they pick');
   if (!/data-hero-set="club"[^>]*>.*?Good first hero/.test(how)) out.push('H-C4 the Club does not carry the Good first hero mark');
   /* H-C5 (QA audit 2026-11-18 N8): "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran two lines together, and its numbers were

@@ -15,9 +15,10 @@
 //
 // Controls are marked `data-opt="<key>"`; buttons carry `data-val`.
 // ════════════════════════════════════════════════════════════════════════
-import { TARGET_MODES, HUNT_STANCES, HERO_DISTANCE } from '../../data/rule-subjects.js';
+import { TARGET_MODES, HUNT_STANCES, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
 import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
 import { answerWithin } from '../bar-draft.js';
@@ -67,6 +68,9 @@ export function patchControls(root, cs) {
   const s = settingsOf(cs);
   const party = partyOf(cs);
   const pending = root.hasAttribute('data-pending');
+  /* ALONE THERE IS NO LEADER TO FOLLOW (QA pass 6: after a disband the bar still said Follow the leader): the engine fights a lone
+     hero's "follow" as its own nearest (core/hunt/targeting.js), so the bar says Nearest and offers no Follow */
+  const solo = soloOf(cs, party);
   for (const el of root.querySelectorAll('[data-opt]')) {
     const key = el.getAttribute('data-opt');
     const v = s ? valueOf(s, key, cs) : null;
@@ -74,7 +78,7 @@ export function patchControls(root, cs) {
     /* A field shows the server's value, in flight too (nothing new shows before the server confirms); only a
        field the player is typing in, with nothing in flight, is left alone. */
     if (el.tagName === 'INPUT') { if (v !== null && (pending || el.ownerDocument.activeElement !== el)) prop(el, 'value', String(v)); }
-    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(v)); }
+    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(solo && key === 'target_mode' && v === 'follow' ? DEFAULT_TARGET_MODE : v)); }
     else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));
     else if (key === 'chase') attr(el, 'aria-pressed', String(v === true));
   }
@@ -85,8 +89,15 @@ export function patchControls(root, cs) {
   /* "Follow the leader" names the leader when there is one (HS-02), never on the leader's own bar (play pass 11-28). */
   const follow = root.querySelector('select[data-opt="target_mode"] option[value="follow"]');
   const lead = party && party.members.find((m) => m.seat === party.leaderSeat);
+  prop(follow, 'disabled', solo);
   if (follow) text(follow, lead && party.members.length > 1 && party.selfSeat !== party.leaderSeat ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
   cls(root, 'is-pending', pending);
+}
+
+/** No other hero to follow: no hunt party of two or more and no town party of two or more. Pure over the server's sections. */
+export function soloOf(cs, party) {
+  const town = partyMembershipOf(cs);
+  return !(party && party.members.length > 1) && !(town && town.seats.length > 1);
 }
 
 /* CONFIGURABLE IN TOWN (Tyler 2026-10-25: "people don't want to go into a hunt to configure their bar"). The server

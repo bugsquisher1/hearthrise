@@ -59,7 +59,9 @@ const MOVED_AFTER_MS = 10 * 60 * 1000;
 const NEXT = Object.freeze({ hours: 'away.next_longer', heals_out: 'away.next_food', ammo_out: 'away.next_ammo', runes_out: 'away.next_runes', gold_out: 'away.next_gold',
   stamina: 'away.next_stamina', party_member_left: 'away.next_party', party_member_died: 'away.next_party',
   /* a ground outgrown (src/data/hunt-grounds.js endsAtLevel): the way on is a harder ground, which the summary names and Hunts tags */
-  outgrown: 'away.next_outgrown' });
+  outgrown: 'away.next_outgrown',
+  /* a death (QA pass 6: "set When the hunt ends" was no next step): only Bold can die, so the way on is a safer Risk */
+  died: 'away.next_died' });
 /* A training session's: its cap reached, start it again; the purse's end and every other say it all already. */
 const TRAIN_NEXT = Object.freeze({ hours: 'away.next_train_again' });
 const TOWN_KINDS = Object.freeze(['artisan', 'training']);   // a fuel run at the Great Hearth, a training session (no gathering node since 09 4.17)

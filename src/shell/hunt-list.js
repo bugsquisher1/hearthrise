@@ -169,8 +169,11 @@ export function deathXpPreview(levelXp, cutPermille = 0) {
  * THE LEADER'S PICK, BEFORE IT GOES (panel 2026-11-01: a leader's Glade killed a Level 9 unasked; the floor stays a warning, Tyler
  * 10-18, and the pick the leader's, 10-20): the OTHER seats standing under this ground's floor, by the server's levels. Display only.
  */
-export function seatsUnder(r, party) {
-  const under = (party ? party.seats : []).filter((s) => s.seat !== party.me && Number.isInteger(s.level) && s.level < r.band[0]);
+export function seatsUnder(r, party, myLevel) {
+  /* `myLevel` given (the page's line, QA pass 6: a Level 5 leader was left off "Under Level 85"): every seat, this hero at its own server Level */
+  const mine = Number.isInteger(myLevel);
+  const under = (party ? party.seats : []).map((s) => (mine && s.seat === party.me ? { ...s, level: myLevel } : s))
+    .filter((s) => (mine || s.seat !== party.me) && Number.isInteger(s.level) && s.level < r.band[0]);
   return { under };
 }
 

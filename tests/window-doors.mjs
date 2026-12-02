@@ -18,6 +18,7 @@
 //              stands on that stack, with no reload and nothing the page held fetched again; shut and opened again it is the window,
 //              at once. The alert's Open Trade as a first open lands on the Trade tab, its offer drawn
 //   WD-SHUT    a window shut before its code came keeps no wish: the Market opens on Browse with no stack picked, the Tower on Climb
+//   WD-ASK     a Market buy that asked is unasked once the window was shut: a window behind a door holds its asks where the shell ends them
 //   WD-TOWER   the Town menu's Hearth Chest is the Tower's first open: tower-stage.js lost once, then the Chest tab; the menu's Burning
 //              Tower line on the open window; nothing held fetched again
 //   WD-CARD    a climb's end card lost once: the summary says so and its presses stand, then the card is drawn; Open chest lands on the
@@ -151,6 +152,29 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    { // WD-ASK: the market's answers ride the envelope (the stub's every answer is the envelope)
+      const item = { item_id: 'copper_ore', listable: true, floor: 1, ceiling: 100, lowest: 12, for_sale: 5, last_each: null, last_at: null };
+      const { ctx, page, up } = await open({ mutateEnv: (e) => { inTown(e); Object.assign(e, { rules: { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 300, ttl_h: 168, max_listings: 20, max_lists_per_day: 40 },
+        items: [item], item, asks: [{ each: 12, qty: 5, listings: [{ id: LIST.id, qty: 5, mine: false }] }], listings: [], history: [] }); } });
+      const BUY = '[data-hs-win="market"] [data-hs-act="mk-buy"]';
+      const words = () => page.evaluate((q) => { const b = document.querySelector(q); return b ? b.textContent : null; }, BUY);
+      const ready = () => wait(page, (q) => { const b = document.querySelector(q); return b && !b.disabled && b.getClientRects().length > 0; }, BUY, 8000);
+      if (!up || !(await openWin(page, 'm', 'market')) || !(await ready())) fails.push('HARNESS WD-ASK the Market shows no Buy: ' + JSON.stringify(await words()));
+      else {
+        const first = await words();
+        await page.click(BUY);
+        await page.waitForTimeout(300);
+        const asked = await words();
+        if (asked === first) fails.push('HARNESS WD-ASK a Buy did not ask: ' + JSON.stringify(first));
+        await page.click('[data-hs-win="market"] [data-hs-close]');
+        await wait(page, () => !document.querySelector('[data-hs-win="market"]'), null, 2000);
+        await openWin(page, 'm', 'market');
+        await ready();
+        const again = await words();
+        if (again !== first) fails.push('WD-ASK a Buy asked for, shut and opened again reads ' + JSON.stringify(again) + ', want ' + JSON.stringify(first));
+      }
+      await ctx.close();
+    }
     { // WD-TOWER
       const { ctx, page, up, errors } = await open({ mutateEnv: withTower });
       if (!up) fails.push('HARNESS WD-TOWER the screen did not mount');
@@ -229,6 +253,7 @@ const MUTANTS = [
   ['WD-MARKET a failed fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
   ['WD-SHUT a tab asked for outlives its window', 'src/shell/window-manager.js', '    if (!opening) tabWanted.delete(id);', '    void opening;'],
   ['WD-SHUT the stack asked for outlives its tab', 'src/shell/windows/market/state.js', "if (stack && want === 'sell')", 'if (stack)'],
+  ['WD-ASK the Market holds its asks under another window\'s name', 'src/shell/windows/market/state.js', "holdAsks('market', {", "holdAsks('weighhouse', {"],
   ['WD-TOWER the door draws no window once its code came', 'src/shell/window-door.js', '    win().patch(el, ctx);\n', ''],
   ['WD-CARD the card is never asked for', 'src/shell/windows/climb-card-door.js', '    card.load(again);\n', ''],
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],

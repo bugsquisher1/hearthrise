@@ -271,6 +271,9 @@ const SEED = '-4611686018427387904';
    unit's ruleWait under '#' + the rule id), and the hunt report counts it with the waits. So every world hash moved (the kept reasons), and
    the timeline and tally at the 27 settles where a new reason was said (the event, and the report's waits in the members' share). Proof:
    this tree with notePassed returning at once holds every one of the old pins (exit 0, 11 mutants caught). */
+/* RE-PINNED 2026-12-02 (lane/qa8-notices, QA pass 8 P3: "Healing: Heal 100%" beside "Greater Mend used 108 times"), TIMELINE AND TALLY ONLY:
+   every world hash and every kill count held (245 / 520 / 148 / 108 / 171). Cause: a cast heal event names its spell (src/core/hunt/heal-rules.js
+   landHeal `ability: row.id`), so the heal events and the report ledger heal-by-source keys move; no HP, blow or roll moves. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

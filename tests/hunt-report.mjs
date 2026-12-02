@@ -205,14 +205,15 @@ const ARMS = {
   },
   'HR-LEDGER': async (X) => {
     const out = [];
-    /* Muster Barrows: the buckets 600 and 630 read at their middles (B600, B630, depthAt); the bucket 650 held 5 minutes is left out, and Cooked Shrimp, a fourth source, out of the line but not of the shares */
+    /* Muster Barrows: the bucket 600 reads at its middle (B600, depthAt), the bucket 630 at the step the hunt stands at (632, its own "Held Depth");
+       the bucket 650 held 5 minutes is left out, and Cooked Shrimp, a fourth source, out of the line but not of the shares */
     const LEDGER = Object.assign({}, SCALE, { heal: { mend: 410, greater_mend: 300, shelter: 190, cooked_shrimp: 100 }, took: { 0: 640, 1: 360 },
       sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, seats: { 0: 'Bran', 1: 'Ash' } });
     const csOf = (sections, cards) => ({ slot: 0, read: (k) => sections[k], record: { residue: { huntSummaries: cards || [] } } });
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
-    const LINES = ['Party healing: Mend 41% · Greater Mend 30% · Shelter 19%', 'Damage taken: Bran 64% · Ash 36%', `Supplies/hr at Depth ${B600}: 4,000`, `Supplies/hr at Depth ${B630}: 4,180`];
+    const LINES = ['Party healing: Mend 41% · Greater Mend 30% · Shelter 19%', 'Damage taken: Bran 64% · Ash 36%', `Supplies/hr at Depth ${B600}: 4,000`, `Supplies/hr at Depth ${D632}: 4,180`];
     const got = X.W.ledgerLines(viewed);
     if (JSON.stringify(got) !== JSON.stringify(LINES)) out.push('the ledger reads ' + JSON.stringify(got) + '\n      want ' + JSON.stringify(LINES));
     /* the browser closed: the free analyzer's session block carries the same report */
@@ -238,6 +239,12 @@ const ARMS = {
     /* QA pass 8: the depth the hunt stands at is said, however briefly held ("Supplies/hr at Depth 2" beside a hunt at Depth 12) */
     const here = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 655 }));
     if (!here.some((l) => l.includes(`Depth ${B650}:`))) out.push('the depth the hunt stands at is left out: ' + JSON.stringify(here));
+    /* QA pass 9 F5: a hunt that never left Depth 1 read "Supplies/hr at Depth 2" (a bucket spans two depths of a short band and its middle was
+       taken for where the hunt stood): the bucket the hunt stands in reads the depth it stands at, and none reads past the deepest reached */
+    const CELLAR = 'mill_cellar', first = (o) => X.HR.depthFacts(X.RS.reportFrom({ deep: 0, sup: { 0: [160, 3600000] } }), Object.assign({ hunt: CELLAR, risk: 'steady' }, o)).sup.map((x) => x[0]);
+    if (depthAt(CELLAR, 5) === 1) out.push('harness: the Cellar\'s first bucket no longer spans two depths');
+    if (first({ step: 0 }).join() !== '1') out.push('a hunt that stood at Depth 1 says its supplies at Depth ' + first({ step: 0 }));
+    if (first({}).join() !== '1') out.push('a hunt whose deepest was Depth 1 says its supplies at Depth ' + first({}));
     /* QA pass 9: the supplies an hour are said ONCE. With the ledger's depth lines on the card the earned line is coins and loot only, on the
        end card and the return card ("Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"); with no depth line it keeps its supplies */
     const RATES = { goldH: 4812, wasteH: 4170 };
@@ -311,6 +318,8 @@ const MUTANTS = [
   /* THE LEDGER (19-power-ledger L7) */
   ['the healing shares are of the shown sources only', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.map(([src, n]) => [src, permille(n, healAll)])', '.map(([src, n], _i, a) => [src, permille(n, a.reduce((x, y) => x + y[1], 0))])'],
   ['the seats are not named by the server', 'HR-LEDGER', 'src/session/report-sections.js', 'took: tookOf(raw.took, raw.seats)', 'took: tookOf(raw.took, null)'],
+  ['the supplies read past the deepest depth reached', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.min(mid, top)', 'mid'],
+  ['the bucket the hunt stands in reads its middle', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'heldStep !== null && heldStep >= step && heldStep < step + HUNT_REPORT.supStep', 'false'],
   ['a depth held a moment is said', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))', 'x[1] > 0)'],
   ['the supplies are an hour of the whole hunt', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.round((g * 3600000) / ms)', 'Math.round(g)'],
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],

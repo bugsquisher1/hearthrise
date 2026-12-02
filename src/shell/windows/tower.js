@@ -33,7 +33,7 @@ import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
-import { partyJobBlock } from '../job-words.js';
+import { partyJobBlock, leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
@@ -234,8 +234,7 @@ function patchClimb(root, cs, tw, sc, peers) {
   attr(go, 'data-landing', landing === null ? null : String(landing));
   text(root.querySelector('.tt-off-why'), block);
   /* a member held by the party leader's job is offered the way out beside the reason (QA pass 8) */
-  const member = partyMembershipOf(cs);
-  prop(root.querySelector('.tt-climb-foot [data-hs-act="leave-party"]'), 'hidden', !(member && !member.isLeader && block && block === partyJobBlock(cs, peers)));
+  prop(root.querySelector('.tt-climb-foot [data-hs-act="leave-party"]'), 'hidden', !leaderJobHolds(cs, peers, block));
   /* while the door's Level holds Enter off, each seat under it by name and the server's Level ("Bran: Level 8") */
   const gate = towerGateOf(cs);
   const seats = gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short : [];

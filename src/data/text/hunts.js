@@ -49,6 +49,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
   /* the same in the hero's own XP (QA pass 2), the unit the death notice uses; "about": the XP earned before a death raises it (QA pass 4) */
+  range_die_none: 'Death: No Level XP to lose',
   range_die_xp: 'Death: about −{xp} Level XP',
   range_die_xp_blessed: 'Death: about −{xp} Level XP (with Blessings)',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
@@ -56,6 +57,7 @@ export const HUNTS_TEXT = Object.freeze({
   seat_level: '{name}, Level {level}',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
+  seats_under_safe: { one: 'Under Level {level}: {who}', other: 'Under Level {level}: {who}' },
   seats_under: { one: 'Under Level {level} (death risk): {who}', other: 'Under Level {level} (death risk): {who}' },
   share_you: 'Level XP share: {pct}% (far under Level {top})',
   share_seat: '{name}\'s Level XP share: {pct}% (far under Level {top})',

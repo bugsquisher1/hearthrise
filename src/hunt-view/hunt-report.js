@@ -43,19 +43,22 @@ export function depthFacts(rep, o = {}) {
   if (!held && !deep) return null;
   const falls = rep && Array.isArray(rep.falls) ? rep.falls : [], f = falls.length ? falls[falls.length - 1] : null;
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null) };
+    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
 
 /* THE LEDGER'S FACTS (the header's `heal`, `took`, `sup`): shares in permille of the whole, the server's counters only. */
-function ledgerFacts(rep, hunt, heldDepth = null) {
+function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   const permille = (n, all) => Math.round((n * 1000) / all);
   const heals = Object.entries((rep && rep.heal) || {}).filter(([, n]) => n > 0), healAll = heals.reduce((a, [, n]) => a + n, 0);
   const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]);
   const took0 = ((rep && rep.took) || []).filter((x) => x[1] > 0), tookAll = took0.reduce((a, x) => a + x[1], 0);
   const took = took0.slice().sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([seat, n, name]) => [name || '', seat, permille(n, tookAll)]);
-  const at = new Map();
+  /* A BUCKET SPANS MORE THAN ONE DEPTH OF A SHORT BAND, and its middle is not where the hunt was (QA pass 9: "Supplies/hr at Depth 2" on a hunt that never
+     left Depth 1): the bucket the hunt stands in reads the step it stands at, any other its middle, never past the deepest step reached */
+  const at = new Map(), top = rep && Number.isSafeInteger(rep.deep) ? rep.deep : Infinity;
   for (const [step, g, ms] of (rep && rep.sup) || []) {
-    const d = depthOf(hunt, step + Math.floor(HUNT_REPORT.supStep / 2));
+    const here = heldStep !== null && heldStep >= step && heldStep < step + HUNT_REPORT.supStep, mid = step + Math.floor(HUNT_REPORT.supStep / 2);
+    const d = depthOf(hunt, here ? heldStep : Math.max(step, Math.min(mid, top)));
     if (!d) continue;
     const x = at.get(d.depth) || [0, 0];
     at.set(d.depth, [x[0] + g, x[1] + ms]);

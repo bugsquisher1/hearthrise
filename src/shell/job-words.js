@@ -6,6 +6,7 @@
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
 //   jobBlock(cs)             why this hero can't go anywhere: its job, or ''
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
+//   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
@@ -70,6 +71,12 @@ export function partyJobBlock(cs, peers) {
     if (m && m.id === mine.id) return t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member', { who: nameOf(p) || t('away.your_hero'), name: job.name });
   }
   return '';
+}
+
+/** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */
+export function leaderJobHolds(cs, peers, block) {
+  const mine = partyMembershipOf(cs);
+  return !!mine && !mine.isLeader && !!block && block === partyJobBlock(cs, peers);
 }
 
 /** The job that holds ONE press: a party Start (`party`: the leader's press walks every seat in) by any own seat's job (partyJobBlock); a

@@ -112,7 +112,7 @@ export function townSteps(o) {
   const out = [];
   const add = (step) => {
     if (step.count > 0) out.push(Object.assign(step, { done: false }));
-    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));
+    else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));
   };
   /* equip: the plan's picks, ONE delta */
   const plan = o && o.plan;
@@ -159,6 +159,8 @@ export function townSteps(o) {
   const does = Number.isSafeInteger(top) && top > 0 ? t('summary.bless_does', { pct: Math.round(top / 10) + '%' }) : '';
   const price = cost > 0 ? t('summary.bless_cost', { total: gold(cost) }) : t('summary.bless_free', { level: b && b.freeUntil !== null ? b.freeUntil : '' });
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
+    /* one Blessing's row reads as a state, so once it is on it says the new one, never the one it was pressed in (QA pass 9: "Not blessed · Done") */
+    doneTitle: b && b.tiers.length === 1 && !missing.length ? t('summary.bless_on') : '',
     words: !offer ? '' : [does, price].filter(Boolean).join(' · '),
     verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier) });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.

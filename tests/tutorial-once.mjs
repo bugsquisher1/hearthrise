@@ -10,12 +10,14 @@
 //   TO-2  a second hero, at the same point, is never shown a card the first was taught: the coach starts it further on
 //   TO-3  a card about a weapon's own first move (a bar card) is still shown to the second hero
 //   TO-4  a hero with no account coach (no recorder) is shown the whole chain, as before
+//   TO-6  a screen with no keys (touch, the phone layout) is told no window key: the coach's "Tamsin's tally (Q)" drops its key there, and only there
+//         (QA pass 9 F8)
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
 //
-// mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/account-coach.js src/data/hunt-tutorial.js
+// mutant-anchors: src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/key-words.js src/session/account-coach.js src/data/hunt-tutorial.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -58,6 +60,24 @@ export async function rules(base) {
     const words = L.nextPressWords(card), action = words.replace(/^Next: /, '');
     if (!words.startsWith('Next: ') || !NEXT_VERBS.has(action.split(' ')[0])) fails.push('TO-5 the summary\'s Next press reads "' + words + '" for ' + card.id + ': it names what happened, not what to do');
   }
+  /* TO-6 */
+  {
+    const K = await imp('src/shell/key-words.js');
+    const rats = T.HUNT_TUTORIAL.find((r) => r.id === 'tamsins_rats');
+    const reader = { read: () => null, record: { residue: { coach: { read: [] } } } };
+    const said = (keyless) => (/<span class="hs-coach-text">([^<]*)</.exec(L.coachHtml(reader, rats, false, false, keyless)) || [])[1];
+    if (!/\(Q\)/.test(said(false) || '')) fails.push('TO-6 CONTROL: a desktop\'s card names no key: ' + said(false));
+    if (/\(Q\)/.test(said(true) || '(Q)') || !/tally → Take/.test(said(true))) fails.push('TO-6 a touch screen\'s card reads ' + JSON.stringify(said(true)));
+    const goal = L.coachHtml(reader, { id: 'g', title: 'What next', text: 'x', also: ['Plant a seed on the Farm (J)', 'Level 5 (common)'] }, false, false, true);
+    if (/\(J\)/.test(goal) || !/Level 5 \(common\)/.test(goal)) fails.push('TO-6 the goals under More keep a key, or lost words that are none: ' + goal.slice(-160));
+    const at = (touch, phone) => K.keylessOn({ isPhone: () => phone, doc: { documentElement: { classList: { contains: () => touch } } } });
+    if (at(true, false) !== true || at(false, true) !== true || at(false, false) !== false) fails.push('TO-6 a screen with no keys reads ' + [at(true, false), at(false, true), at(false, false)]);
+    /* ...and both doors that draw it ask: the card by the icon row, and the one inside its window (the only card drawers shell.js has) */
+    const cs6 = hero(0, null), phone = Object.assign(ctx(cs6, 0), { isPhone: () => true, doc: { documentElement: { classList: { contains: () => false } } } });
+    if (/\(Q\)/.test(L.windowCoachHtml(phone, Object.assign({}, rats, { textIn: null })))) fails.push('TO-6 the card inside its window names a key on a phone');
+    if (/ \([A-Z]\)/.test(L.pointerFor(phone, false).replace(/<[^>]*>/g, ''))) fails.push('TO-6 the card by the icon row names a key on a phone: ' + L.pointerFor(phone, false).replace(/<[^>]*>/g, ''));
+    if (/\bcoachHtml\(/.test(readFileSync(join(base, 'src/shell/shell.js'), 'utf8'))) fails.push('TO-6 shell.js draws a card that never asks whether the screen has keys');
+  }
   const gear = T.HUNT_TUTORIAL.find((r) => r.id === 'equip_upgrades');
   if (!gear || L.nextPressWords(gear) !== 'Next: Equip upgrades') fails.push('TO-5 the better-gear card\'s Next press reads ' + JSON.stringify(gear && L.nextPressWords(gear)));
   if (L.nextPressWords(null) !== '') fails.push('TO-5 no step still says ' + JSON.stringify(L.nextPressWords(null)));
@@ -94,6 +114,10 @@ const MUTANTS = [
   ['a bar card is taught for every hero (TO-3)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;', 'TO-3'],
   /* QA pass 9: the press says the card's title again, or the better-gear card loses its action words */
   ['the Next press says what happened (TO-5)', 'src/shell/launcher-coach.js', "t('summary.coach_next', { action: nextActionOf(card) })", "t('summary.coach_next', { action: card.title })", 'TO-5'],
+  ['a touch screen is told the key (TO-6)', 'src/shell/key-words.js', "String(text).replace(KEY, '')", 'String(text)', 'TO-6'],
+  ['the phone layout counts as a screen with keys (TO-6)', 'src/shell/key-words.js', ' || !!(ctx && typeof ctx.isPhone === \'function\' && ctx.isPhone())', '', 'TO-6'],
+  ['the card inside its window never asks (TO-6)', 'src/shell/launcher-coach.js', 'coachHtml(ctx.character, card, true, false, keylessOn(ctx))', 'coachHtml(ctx.character, card, true, false)', 'TO-6'],
+  ['the card by the icon row never asks (TO-6)', 'src/shell/launcher-coach.js', 'restsNow(ctx, card), keylessOn(ctx))', 'restsNow(ctx, card))', 'TO-6'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
 ];
 

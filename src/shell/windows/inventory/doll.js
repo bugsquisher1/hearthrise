@@ -127,8 +127,12 @@ export function slotLineHtml() {
 
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
    style it fights in, the hero's own style first). */
-function fitsFor(slot, bag, eq) {
-  return sortFits(slot, bag.filter((r) => fitsSlot(r.id, slot)).map((r) => ({ id: r.id, qty: r.qty, delta: compare(r.id, eq[slot] || null) })), eq[slot] || null);
+export function fitsFor(slot, bag, eq, level) {
+  const hero = Number.isInteger(level) ? { level, equipment: eq } : null;
+  const fits = sortFits(slot, bag.filter((r) => fitsSlot(r.id, slot)).map((r) => ({ id: r.id, qty: r.qty, delta: compare(r.id, eq[slot] || null) })), eq[slot] || null);
+  /* each row says the Max health and Max mana the swap moves too (QA pass 9 F2: the tooltip said it, the doll's list did not); the order stays the
+     gear's own stats, as a hundred health is not a hundred armor */
+  return fits.map((f) => ({ ...f, delta: compare(f.id, eq[slot] || null, hero) }));
 }
 
 /** Patch the worn slots from the server's `equipment`. */
@@ -181,9 +185,9 @@ export function patchSlotLine(root, st, ctx) {
   attr(wr.querySelector('button'), 'data-off-why', locked ? lockWhy : null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
   whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : lockWhy, said);
-  const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
+  const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
   rows(line.querySelector('.hw-fits'), fits, {
     key: (f) => f.id,
     build: (f) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(f.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, f.id) + '</span>'

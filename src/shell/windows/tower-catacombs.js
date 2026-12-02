@@ -30,7 +30,7 @@ import { text, cls, attr, prop, rows, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
-import { partyJobBlock } from '../job-words.js';
+import { partyJobBlock, leaderJobHolds } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords, keyFamilyWord } from '../tower-words.js';
@@ -105,6 +105,8 @@ export function catacombHtml() {
     + afterHtml() + '<label class="tt-start-row"><span class="tt-k">' + esc(t('catacomb.start_head')) + '</span>'
     + '<select class="hh-select tk-start-pick" data-hs-act="cat-door"></select></label>'
     + '<p class="hw-why tk-off-why"></p><ul class="hw-before tk-gate"></ul>'
+    /* a member held by the leader's job: the way out beside the reason that names it (QA pass 9 item 7, as the Climb door's: tower.js takes the press) */
+    + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
     + '<button type="button" class="hh-tool is-primary tk-go" data-hs-act="cat-enter">' + esc(t('controls.enter')) + '</button></div>'
     + '</div></div>';
 }
@@ -294,6 +296,7 @@ export function patchCatacombs(pane, cs, cat, sc, before, peers) {
   attr(go, 'data-wing', w ? w.wing : null);
   attr(go, 'data-landing', door === null ? null : String(door));
   text(pane.querySelector('.tk-off-why'), block);
+  prop(pane.querySelector('[data-hs-act="leave-party"]'), 'hidden', !leaderJobHolds(cs, peers, block));
   /* while the door's Level holds Enter off, each seat under it by name and the server's Level ("Bran: Level 8") */
   const gate = cat.gate;
   const short = gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short : [];

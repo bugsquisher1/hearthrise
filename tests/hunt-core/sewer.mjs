@@ -2320,7 +2320,7 @@ const mutants = [
   { name: 'Cash in folds to its bare title in a hunt', case: 'coach-rests-in-a-hunt',
     edits: [['src/shell/launcher-coach.js', '  if (card.holdOpen) return false;\n', '']] },
   { name: 'the coach never rests in a hunt', case: 'coach-rests-in-a-hunt',
-    edits: [['src/shell/launcher-coach.js', "return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card)) : '';", "return card ? coachHtml(cs, card) : '';"]] },
+    edits: [['src/shell/launcher-coach.js', "return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card), keylessOn(ctx)) : '';", "return card ? coachHtml(cs, card) : '';"]] },
   { name: 'the first hunt\'s lessons wall Cash in again', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', "lesson_time: (p, f) => f.charLevel < HUNT_INDEX[p.hunt].band[0] || reached(f, p.hunt),", 'lesson_time: () => true,']] },
   { name: 'a bow with nothing loaded says nothing', case: 'first-hour-never-walls',

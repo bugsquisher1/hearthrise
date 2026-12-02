@@ -29,6 +29,7 @@ import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { partyGroundFor } from './hunt-list.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
+import { keylessOn, withoutKeys } from './key-words.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -49,7 +50,7 @@ export function pointerFor(ctx, hunting) {
   const offer = offerCardHtml(cs);
   if (offer) return offer;
   const card = heldCard(ctx);
-  return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card)) : '';
+  return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card), keylessOn(ctx)) : '';
 }
 
 /**
@@ -284,8 +285,10 @@ const ALSO_OPEN = new WeakMap();
  *  own box (.hs-coach-text): on a phone a long card scrolls there, under its title and its dash (shell.css). `inWin`:
  *  drawn inside the window the card points into, where it says its words for there (card.textIn: "Press Enter",
  *  never "Open Hunts" over the open Hunts, board 2026-10-25 #20). */
-export function coachHtml(cs, card, inWin, rest) {
+export function coachHtml(cs, card, inWin, rest, keyless) {
   if (inWin && card.textIn) card = Object.assign({}, card, { text: card.textIn });
+  /* a screen with no keys is told no key (key-words.js; QA pass 9 F8) */
+  if (keyless) card = Object.assign({}, card, { text: withoutKeys(card.text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also });
   const folded = coachFoldOf(cs, card);
   const fresh = folded.fresh, min = folded.min || !!rest || (!!inWin && RESTED.get(cs) === coachWindow(card));
   /* Close (x): only where a read finishes the card and this client can record it; it records the read. */
@@ -318,6 +321,9 @@ export function coachHtml(cs, card, inWin, rest) {
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
     + foot + '</p>';
 }
+
+/** The held card as it stands inside the window it points into. */
+export const windowCoachHtml = (ctx, card) => coachHtml(ctx.character, card, true, false, keylessOn(ctx));
 
 /* A one-line card shows at least this much of its words (px), or it is no line: the card stands whole. */
 const LINE_WORDS_MIN_PX = 120;

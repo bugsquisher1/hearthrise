@@ -51,6 +51,7 @@ export const SUMMARY_TEXT = Object.freeze({
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
   bless_none: 'Not blessed',
+  bless_on: 'Blessed',
   /* what a Blessing does (L03, retention R6): {pct} the cut with every tier on, the server's top tier */
   bless_does: 'Death XP loss −{pct} · Used up on death',
   bless_free: 'Free until Level {level}',

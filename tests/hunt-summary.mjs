@@ -635,6 +635,9 @@ async function runTests(M) {
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
     const one = steps({ blessings: { tiers: [{ tier: 1, price: 0, held: false, permille: 750 }], freeUntil: 30 } }).steps.find((s) => s.id === 'bless');
     eq(one && [one.title, one.verb], ['Not blessed', 'Bless'], 'one Blessing reads Not blessed, its press Bless');
+    /* QA pass 9 F4: once pressed and on, the done row said the state it was pressed in ("Not blessed · Done") */
+    const on = steps({ blessings: { tiers: [{ tier: 1, price: 90, held: true, permille: 300 }], freeUntil: null }, did: new Map([['bless', 'Not blessed']]) }).steps.find((s) => s.id === 'bless');
+    eq(on && [on.done, on.title], [true, 'Blessed'], 'a Blessing bought from the card reads Blessed, done');
     /* one sale's worth of lines: 70 planned stacks sell 64 now, the rest on the next press */
     const many = Array.from({ length: 70 }, (_, i) => ({ id: 'stack_' + i, qty: 1 }));
     const r70 = steps({ bag: many, rules: { locked: new Set(), loot: Object.fromEntries(many.map((x) => [x.id, 'sell'])) }, bids: new Map(many.map((x) => [x.id, 3])) });

@@ -19,6 +19,7 @@ import { rows, text, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { keylessOn, withoutKeys } from '../key-words.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { sideName, sideMotto, faceOf, said, waitWords, spanWords } from '../faction-words.js';
 
@@ -55,7 +56,8 @@ function dismiss(cs) {
 const TERMS = Object.freeze(['cost', 'limits', 'rewards', 'lock', 'swap']);
 
 /** The skeleton (built once per opening). */
-export function renderFactionJoin() {
+export function renderFactionJoin(ctx) {
+  const later = t('factions.later');
   return '<div class="hfx-join"><p class="hfx-lead">' + esc(t('factions.join_lead')) + '</p>'
     + '<p class="hfx-terms">' + TERMS.map((k) => '<span data-term="' + k + '"></span>').join('<br>') + '</p>'
     + '<div class="hfx-confirm" hidden><p class="hfx-name hfx-confirm-q"></p><p class="hfx-terms"><span class="hfx-confirm-a"></span><br><span class="hfx-confirm-b"></span></p>'
@@ -63,7 +65,7 @@ export function renderFactionJoin() {
     + '<button type="button" class="hh-tool is-link" data-hs-act="fx-join-back">' + esc(t('factions.press_back')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<ul class="hfx-sides"></ul>'
-    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(t('factions.later')) + '</small>'
+    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(keylessOn(ctx) ? withoutKeys(later) : later) + '</small>'
     + '<button type="button" class="hh-tool" data-hs-act="fx-not-now">' + esc(t('factions.not_now')) + '</button></div></div>';
 }
 

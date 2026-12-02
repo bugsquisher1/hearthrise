@@ -49,7 +49,7 @@ import { createHudRoom } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headHtml, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
-import { actCoach, heldCard, coachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen } from './launcher-coach.js';
+import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
@@ -414,7 +414,7 @@ export function mountShell(root, o) {
     const card = cs ? heldCard(ctx) : null;
     const win = coachWindow(card);
     for (const slot of layer.querySelectorAll('[data-hs-win] > .hs-win-coach')) {
-      placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? coachHtml(cs, card, true) : '');
+      placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');
       fitCoachLine(slot);
     }
     const id = card ? card.id : null;

@@ -15,7 +15,8 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   disbanded: '{who} closed the party',
   left: '{who} left the party',
   dropped: '{who} lost their party seat (away too long)',
-  ground_warn: '{who} picked {ground}, high death risk for {name}',
+  /* the notice carries no Risk, so its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
+  ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
 
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. Every one is

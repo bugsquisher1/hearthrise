@@ -36,6 +36,7 @@ import { nameOf, goldOf } from '../session/item-sections.js';
 import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
+import { armAsk, askStands, dropAsk } from './armed-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -268,8 +269,9 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   if (!read.ok) { sc.msg = refusalWords(read.error); repaint(); return; }
   const plan = read.plan;
   const bill = 'gold:' + plan.gold + ':' + slots.join();
-  if (plan.gold > 0 && sc.billed !== bill) { sc.billed = bill; sc.msg = t('away.again_bless', { gold: gold(plan.gold) }); repaint(); return; }
-  sc.billed = null;
+  /* the bill was said, and still stands on screen (armed-ask.js): the next press pays it */
+  if (plan.gold > 0 && !askStands(sc, bill)) { armAsk(sc, bill, t('away.again_bless', { gold: gold(plan.gold) })); repaint(); return; }
+  dropAsk(sc);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
   await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),
     (r) => (r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none'))

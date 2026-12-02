@@ -54,6 +54,8 @@ import { climbCardHtml, patchClimbCard } from '../tower-end-card.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
+import { riskOn } from '../../session/danger-sections.js';
+import { armAsk, askStands, dropAsk } from '../armed-ask.js';
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
    page (src/data/boss-halls.js), and an old hunt that kept no settings. */
@@ -454,17 +456,18 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   return false;
 };
 
-/* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js): a seat under the ground's floor hears it on the first press, the second goes. */
+/* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js): a seat under the ground's floor hears it on the first press, the second goes
+   while those words still stand (armed-ask.js). */
 function leadAgain(ctx, cs, sc, repaint, hunt) {
   const party = partyMembershipOf(cs);
   const row = huntRows().find((x) => x.hunt === hunt);
   const low = row ? seatsUnder(row, party) : { under: [] };
-  const warned = hunt + ':' + low.under.map((s) => s.seat).join();
-  if (low.under.length && sc.warned !== warned) {
+  const warned = 'again:' + hunt + ':' + low.under.map((s) => s.seat).join();
+  if (low.under.length && !askStands(sc, warned)) {
     runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), 'Telling the party…',
-      () => underWords(row, low.under) + ', party warned', cs).then(() => { sc.warned = warned; repaint(); });
+      () => underWords(row, low.under, riskOn(cs, hunt)) + ', party warned', cs).then(() => { armAsk(sc, warned, sc.msg); repaint(); });
     return;
   }
-  sc.warned = null;
+  dropAsk(sc);
   runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), 'Gathering the party for ' + huntName(hunt) + '…', () => 'Party heading to ' + huntName(hunt), cs);
 }

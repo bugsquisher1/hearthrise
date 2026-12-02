@@ -4,6 +4,7 @@
 //   dangerOf(cs)          { risk, held: { hunt: step }, playing: null | { hunt, from, risk, start, step, cool } }, or null when the server
 //                         sent none. `risk` is the plan's stance (null: none, the tier path); `playing.from` the stance the open hunt froze,
 //                         `playing.risk` the stance it stands at now (a death settles it one notch safer).
+//   riskOn(cs, hunt)      the Risk this hero plays on a scale ground (the server's plan; no pick = the default); null off the scale or with no section
 //   onScale(hunt)         the ground plays the scale (src/data/danger.js DANGER_GROUNDS); everywhere else the tier path is unchanged
 //   depthOf(hunt, step)   { depth, of }: the step as "Depth N of 20" on the ground's band (src/core/bands.js depthAt: cut evenly in absolute steps, 12-targets.md 3.1), never the raw step (Tyler 2026-11-22: "is it going
 //                         to be easy for players to understand?"); null off the scale or for a step that is not a number
@@ -13,7 +14,7 @@
 // A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6): nothing here is a gate the server trusts, and a missing section
 // reads as unknown (null), never a default.
 // ════════════════════════════════════════════════════════════════════════
-import { DANGER_GROUNDS, RISKS, DEPTHS } from '../data/danger.js';
+import { DANGER_GROUNDS, RISKS, DEPTHS, DEFAULT_RISK } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { depthAt } from '../core/bands.js';
 
@@ -63,6 +64,12 @@ export function nextScaleGround(hunt) {
 export function dangerOf(cs) {
   const raw = cs && typeof cs.read === 'function' ? cs.read('danger') : undefined;
   return parseDanger(raw);
+}
+
+/** The Risk this hero plays on a scale ground, the server's (no pick = the default), or null off the scale or before the section comes. */
+export function riskOn(cs, hunt) {
+  const d = onScale(hunt) ? dangerOf(cs) : null;
+  return d ? d.risk || DEFAULT_RISK : null;
 }
 
 /** The same read over a raw section object. */

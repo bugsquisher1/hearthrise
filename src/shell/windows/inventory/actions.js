@@ -65,6 +65,7 @@ import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-b
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
+import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
 
@@ -152,12 +153,13 @@ function wear(st, repaint, slot, id, at) {
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
   const dropped = handsDropped(slot, ops, st.eq);
-  if (dropped && sc.handsArm !== slot + ':' + id) {
-    sc.handsArm = slot + ':' + id;
-    say(st, repaint, t('bag.unequips_hands', { item: itemName(dropped) }), at);
+  if (dropped && !askStands(sc, 'hands:' + slot + ':' + id)) {
+    sc.menu = null;
+    armAsk(sc, 'hands:' + slot + ':' + id, t('bag.unequips_hands', { item: itemName(dropped) }), at || null);
+    repaint();
     return Promise.resolve({ ok: false, error: 'armed' });
   }
-  sc.handsArm = null;
+  dropAsk(sc);
   const said = id ? styleWords(st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {
@@ -224,10 +226,14 @@ function goCook(st, id) {
 function doBundle(st, id, repaint, btn) {
   const why = bundleUseBlock(st.cs, id);
   if (why) { say(st, repaint, why, 'pick:' + id); return; }
+  /* ...and the ask still on screen where this press is (QA pass 9 F1's sweep: a menu closed and opened again, or the strip after the menu, used it
+     for good with nothing asked): the menu's own button, or the strip's line */
+  if (btn ? btn.getAttribute('data-armed') !== 'true' : !askStands(st.sc, 'bundle:' + id)) st.sc.bundleArm = null;
   if (!armBundle(st.sc, id)) {
     if (btn) { text(btn, t('bag.bundle_confirm')); attr(btn, 'data-armed', 'true'); return; }
-    say(st, repaint, t('bag.bundle_confirm'), 'pick:' + id); return;
+    st.sc.menu = null; armAsk(st.sc, 'bundle:' + id, t('bag.bundle_confirm'), 'pick:' + id); repaint(); return;
   }
+  dropAsk(st.sc);
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
 }
 

@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -150,10 +150,10 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
-    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online };
+    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res };
 }
 
 /* ── PURE ── */
@@ -437,6 +437,58 @@ async function pureRules(M) {
     if (!theirs || theirs.unread !== 2) fail('QA8 a whisper sent while the page was closed showed no tab or unread mark at sign-in: ' + JSON.stringify(conv));
     if (conv.some((c) => c.id === THIRD)) fail('QA8 a conversation this account already answered reopened as unread');
     soc.destroy();
+  }
+  // WR-1 (QA pass 10 F1): a whisper READ, or whose tab was closed, or drawn as it came, is not unread again on a reload; it was on every one until
+  //       it was answered, and then on the other side. One never seen still is; a newer line is; the mark is every open hero's, and one a hero
+  //       opened later holds counts too
+  {
+    const at = (n) => '2026-12-02T10:00:' + String(n).padStart(2, '0') + 'Z';
+    const FIRST = row({ channel: undefined, to_id: UID, to_name: 'Me', body: 'you there?', created_at: at(1) });
+    const MORE = row({ channel: undefined, to_id: UID, to_name: 'Me', body: 'and?', created_at: at(9) });
+    const hero = (slot, saved) => ({ slot, read: () => undefined, record: { residue: saved ? { whisperRead: saved } : {} }, subscribe: () => () => {},
+      setResidue(k, v) { this.record = { residue: Object.assign({}, this.record.residue, { [k]: M.res.sanitizeResidueField(k, v) }) }; return true; } });
+    const sign = async (heroes, lines) => {
+      const { acct } = fakeAccount({ hr_chat_recent: { ok: true, party: null, clan: null, lines: [] }, hr_whispers_recent: { ok: true, lines } });
+      const rt = fakeRealtime(), opened = [];
+      acct.characters = () => heroes;
+      acct.subscribe = (fn) => { opened.push(fn); return () => {}; };
+      const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, later: () => {} } });
+      soc.start();
+      await tick(); await tick();
+      return { soc, rt, heroes, open: (h) => { heroes.push(h); for (const fn of opened) fn('opened', h.slot); }, unread: () => soc.whispers.conversations().reduce((n, c) => n + c.unread, 0), shown: () => soc.whispers.conversations().length };
+    };
+    const saved = (heroes) => heroes.map((h) => hero(h.slot, h.record.residue.whisperRead));
+    const tab = M.wh.whisperTab(OTHER);
+    const a = await sign([hero(0), hero(1)], [FIRST]);
+    if (a.unread() !== 1) fail('WR-1 a whisper received while away shows ' + a.unread() + ' unread at sign-in');
+    const again = await sign(saved(a.heroes), [FIRST]);
+    if (again.unread() !== 1) fail('WR-1 a whisper never seen is not unread at the next sign-in');
+    a.soc.whispers.view(tab, true);
+    if (!a.heroes.every((h) => (h.record.residue.whisperRead || {})[OTHER] === Date.parse(at(1)))) fail('WR-1 a read whisper marks ' + JSON.stringify(a.heroes.map((h) => h.record.residue)));
+    const back = await sign(saved(a.heroes), [FIRST]);
+    if (back.unread() || back.shown()) fail('WR-1 a read whisper came back on a reload: ' + JSON.stringify(back.soc.whispers.conversations()));
+    const one = await sign([saved(a.heroes)[1]], [FIRST]);
+    if (one.unread()) fail('WR-1 the read mark is one hero\'s alone');
+    const newer = await sign(saved(a.heroes), [FIRST, MORE]);
+    if (newer.unread() !== 1) fail('WR-1 a newer whisper shows ' + newer.unread() + ' unread, want the one not read');
+    newer.soc.whispers.close(tab);
+    const shut = await sign(saved(newer.heroes), [FIRST, MORE]);
+    if (shut.unread() || shut.shown()) fail('WR-1 a whisper whose tab was closed came back on a reload');
+    /* drawn as it came: the conversation is on screen when the push lands */
+    const live = await sign([hero(0)], []);
+    live.soc.whispers.open(OTHER, 'Bramble');
+    live.soc.whispers.view(tab, true);
+    live.rt.pushW(MORE);
+    live.soc.whispers.view(tab, true);
+    const after = await sign(saved(live.heroes), [MORE]);
+    if (after.unread() || after.shown()) fail('WR-1 a whisper read as it came is unread after a reload');
+    /* a hero opened later brings a newer mark */
+    const late = await sign([hero(0)], [FIRST]);
+    late.open(hero(1, { [OTHER]: Date.parse(at(1)) }));
+    if (late.unread() || late.shown()) fail('WR-1 a hero opened later with a newer mark left the whisper unread');
+    const kept = M.res.sanitizeResidueField('whisperRead', Object.assign({ nope: 5, [OTHER]: 7 }, Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), 100 + i]))));
+    if (Object.keys(kept).length !== 32 || kept.nope || kept[OTHER]) fail('WR-1 the saved marks are not bounded to the newest 32 players: ' + Object.keys(kept).length);
+    for (const x of [a, again, back, one, newer, shut, live, after, late]) x.soc.destroy();
   }
   // WT-1: what the World picked becomes a target: a stamped player, a monster, or nothing for the ground
   {
@@ -1438,6 +1490,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
+  ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
+  ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
+  ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],
+  ['[WR-1] a newer whisper is read with the old one', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = this._readAt(c.id) && Infinity;'],
+  ['[WR-1] one hero alone keeps the mark', 'src/social/whispers.js', 'for (const cs of this._heroes()) cs.setResidue(', 'for (const cs of this._heroes().slice(0, 1)) cs.setResidue('],
+  ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
+  ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],

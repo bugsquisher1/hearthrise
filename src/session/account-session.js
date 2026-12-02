@@ -57,6 +57,7 @@ import { SCENE_MAPS } from '../data/world/maps/index.js';
 import { levelOf, outfitOf } from './character-sections.js';
 import { heroSprite } from './hero-look.js';
 import { assignmentOf } from './party-sections.js';
+import { PartyPeers } from './party-peers.js';
 import { fuelRunOver } from './hearth-sections.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
@@ -191,6 +192,10 @@ export class AccountSession {
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;
     this._told = new Map();   // slot -> the envelope version last told the other tabs
+    /* a party change one own hero was told reaches every other own hero of that party (party-peers.js) */
+    this._partyPeers = new PartyPeers({ heroes: () => this._chars.values(),
+      later: (fn) => (this._timers.setTimer || setTimeout)(() => { if (!this._ending) fn(); }, SESSION_CONFIG.nudgeMs),
+      tell: (party) => { if (this._bus) this._bus.post({ party }); } });
     if (this._bus) this._bus.listen((m) => this._heardTab(m));
     this.viewed = null;
     this._purse = null;
@@ -231,6 +236,7 @@ export class AccountSession {
 
   /* Another tab was told a newer version: the hero it names (or, for a newer wallet, the shown one) asks the server once. */
   _heardTab(msg) {
+    if (msg && msg.party) { if (!this._ending) this._partyPeers.heard(msg.party); return; }
     const behind = () => {
       if (this._ending) return null;
       const shown = this._chars.has(this.viewed) ? this.viewed : (this._chars.keys().next().value ?? null);
@@ -412,6 +418,7 @@ export class AccountSession {
     cs.accountStorage = () => this._storage;
     cs.subscribe((s) => this._noteStorage(s));
     cs.subscribe((s) => this._tellTabs(s));
+    cs.subscribe((s) => this._partyPeers.note(s));
     /* ...and so is what the coach has taught (account-coach.js): read once a login, shared by every hero. (The heroes still to come are the
        server's `recruits` section now, read by back-in-town.js partyToMake, Tyler RD-Q6 a.) */
     Object.assign(cs, { accountCoach: this.coach });
@@ -530,6 +537,7 @@ export class AccountSession {
     const cs = this._chars.get(slot);
     if (!cs) return false;
     this._chars.delete(slot);
+    this._partyPeers.forget(slot);
     const town = this._towns.get(slot);
     if (town) { this._towns.delete(slot); town.destroy(); }
     cs.close();

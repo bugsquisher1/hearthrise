@@ -557,8 +557,13 @@ async function runTests(mods) {
   });
   t('PS1 the presence strip counts the viewer own party on its ground (QA pass 4: a joiner read "No other party" beside its own)', () => {
     const P = '00000000-0000-4000-8000-000000000001';
-    const cs = (hunt) => ({ read: (k) => (k === 'party' ? { id: P, hunt, self_seat: 1, leader_seat: 0, members: [{ unit: 'a', seat: 0, name: 'Ann' }, { unit: 'b', seat: 1, name: 'Bo' }] } : undefined) });
+    const cs = (hunt, out = true) => ({ read: (k) => (k === 'party' ? { id: P, hunt, self_seat: 1, leader_seat: 0, members: [{ unit: 'a', seat: 0, name: 'Ann', hunting: out }, { unit: 'b', seat: 1, name: 'Bo', hunting: false }] } : undefined) });
+    /* QA pass 10 F12: the server keeps a party's last ground between hunts; with every seat home its party is at no ground */
+    ok(PS.ownPartyAt(cs('sewer', false), 'sewer') === false, 'a party all home still reads as at its last ground');
     ok(PS.ownPartyAt(cs('sewer'), 'sewer') === true && PS.ownPartyAt(cs('mill_cellar'), 'sewer') === false && PS.ownPartyAt({ read: () => undefined }, 'sewer') === false, 'own party read');
+    const there = { total: 2, parties: [{ name: 'Ann', size: 2 }, { name: 'Zed', size: 1 }] };
+    eq([PS.othersOf(there, cs('sewer'), true).total, PS.othersOf(there, cs('sewer'), true).parties.map((p) => p.name), PS.othersOf(there, cs('sewer'), false).total], [1, ['Zed'], 2],
+      'its own party, led by Ann and listed by the server, counts as another');
     eq(PS.headWords(0, 'The Sewer', true), 'Your party is at The Sewer', 'alone with its own party');
     eq(PS.headWords(2, 'The Sewer', true), '3 parties are at The Sewer, yours included', 'its own and two others');
     eq(PS.headWords(0, 'The Sewer', false), 'No other party hunting The Sewer', 'nobody');
@@ -1701,6 +1706,9 @@ async function runTests(mods) {
       eq(loops(card({ env: { party: { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
         members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } })),
       [WORK, 'farm:Farm'], 'in a party: no yard (training is solo)');
+      /* QA pass 10 F12: the server refuses a seat's restart always ("Party hunts one ground, leave it to change"): its press is the Hunt summary */
+      eq(card({ env: { party: { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
+        members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } }).go, 'summary', 'in a party: the press is the Hunt summary, never a refused restart');
       /* another end with stamina short: the line of its own heads the presses */
       const hours = card({ reason: 'hours' });
       eq([hours.rest && hours.rest.head, loops(hours)], ['No stamina needed', ['train:Training Yard', WORK, 'farm:Farm']], 'a time limit with stamina short');
@@ -1848,6 +1856,10 @@ const MUTANTS = [
   { test: 'W15b', file: WM_FILE, from: 'const l = live().filter((id) => !rows.get(id).startsOpen);', to: 'const l = live();' },
   { test: 'W15b', file: WM_FILE, from: 'return r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id);', to: 'return toggle(r.id);' },
   { test: 'W15b', file: WM_FILE, from: '    if (rows.get(id).startsOpen) keep(id, false);\n', to: '' },
+  { test: 'R3s', file: 'src/shell/windows/away.js', from: ' && !partyMembershipOf(cs)) {', to: ') {' },
+  /* PS1: a party between hunts is at no ground (QA pass 10 F12) */
+  { test: 'PS1', file: 'src/shell/presence-strip.js', from: ' && m.anyHunting;', to: ';' },
+  { test: 'PS1', file: 'src/shell/presence-strip.js', from: 's.parties.filter((p) => p.name !== lead)', to: 's.parties.slice()' },
   /* R4b: Chat's open-at-start pick is a residue field the allowlist keeps (lane/a-chat-opens) */
   { test: 'R4b', file: 'src/session/residue.js', from: '  chatOpen: sanitizeSwitch,', to: '  chatOpenGone: sanitizeSwitch,' },
   /* R3f: when the hunt ends (lane/c-hunt-itinerary) */

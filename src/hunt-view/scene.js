@@ -36,6 +36,8 @@
 //      held of it: drawn standing on a current frame it falls there, else it is gone (S7).
 //      Switched back to a hero, the monsters killed meanwhile stood (at their last drawn
 //      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
+//   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
+//      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
 //   S10 THE ANIMATION HOOK (clip-hook.js H1-H4): a standing unit swings on its own blow event,
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
@@ -59,6 +61,7 @@ import { createClipHook, struckBy } from './clip-hook.js';
 import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
+import { heroesOf, createRoster } from './hero-roster.js';
 
 export const SCENE_TIMING = Object.freeze({
   deathFadeMs: 400,     // VW-05: colour to a grey corpse
@@ -75,27 +78,6 @@ const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 const OFFSETS = Object.freeze([[0, 0], [7, -4], [-7, -4], [0, -9]]);
 const NAME_DY = -14, BIG_DY = -18, LEVEL_DY = -30;
 
-/**
- * YOUR OWN OTHER HEROES IN THE PARTY (seat -> sprite id): each wears what its own session holds from
- * the server (its `outfit` section: hero-look.js heroSprite, the look its own view draws it in), not the
- * role's default (Andy 10-21: "the other character in party/hunt shows the standard knight").
- * @param {object} cs  the viewed CharacterSession
- * @param {() => object[]} [peers]  the account's open CharacterSessions
- * @param {Map} people  partyPeopleOf(cs): seat -> { id, slot }
- */
-function ownLooks(cs, peers, people) {
-  const out = new Map();
-  if (typeof peers !== 'function' || !cs || typeof cs.uid !== 'string' || !people.size) return out;
-  const me = cs.uid.toLowerCase();
-  const open = peers() || [];
-  for (const [seat, who] of people) {
-    if (String(who.id).toLowerCase() !== me || who.slot === cs.slot) continue;
-    const peer = open.find((x) => x && x !== cs && x.slot === who.slot);
-    if (peer) out.set(seat, heroSprite(peer));
-  }
-  return out;
-}
-
 /* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
 const openHeroes = (cs, peers) => {
   const all = typeof peers === 'function' ? peers() || [] : [];
@@ -111,19 +93,9 @@ export function readHunt(cs, peers) {
   const h = huntOf(cs);
   const p = partyOf(cs);
   const people = partyPeopleOf(cs);
-  const looks = ownLooks(cs, peers, people);
-  const heroes = new Map();
-  for (const m of p ? p.members : []) if (m.unit !== null) heroes.set(m.unit, looks.has(m.seat) ? Object.assign({}, m, { look: looks.get(m.seat) }) : m);
-  /* THE LIVE VIEW knows every hero of the instance before the snapshot does (its own units): each
-     is the party member of its seat, so every member is drawn as a hero from the first swing. */
   /* (a prediction out of seeds still names its heroes: heroUnits() is [] only with no prediction at all) */
   const live = cs && cs.live && typeof cs.live.heroUnits === 'function' ? cs.live.heroUnits() : [];
-  for (const x of live) {
-    if (x.unit === null || heroes.has(x.unit)) continue;
-    const m = p ? p.members.find((y) => y.seat === x.seat) : null;
-    heroes.set(x.unit, Object.assign({}, m || { name: 'Hero', seat: x.seat, role: x.role }, { unit: x.unit, role: (m && m.role) || x.role },
-      looks.has(x.seat) ? { look: looks.get(x.seat) } : null));
-  }
+  const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
   const selfLive = live.find((x) => x.self);
   return {
     units: h ? h.units : new Map(),
@@ -176,7 +148,8 @@ export function createHuntScene(o) {
   /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
-  const fresh = () => o.read();
+  const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
+  const fresh = () => roster(o.read());
   let read = fresh();
 
   const roleKind = (u) => { const k = kindOf(u); return k && Object.prototype.hasOwnProperty.call(ROLE_OUTFIT, k) ? k : null; }, isHero = (u) => read.heroes.has(u) || (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;
@@ -187,7 +160,11 @@ export function createHuntScene(o) {
   const serverDead = (u) => {
     const r = read.units.get(u);
     return !!r && r.alive === false && r.side !== 'hero' && shownAt !== null && Number.isFinite(read.poseAtMs) && shownAt >= read.poseAtMs;
-  };  const roleOf = (u) => (read.heroes.get(u) ? read.heroes.get(u).role : isHero(u) ? null : 'monster');
+  };
+  /* S11: a hero the hunt no longer holds, on a screen that has reached a snapshot which does hold heroes. */
+  const left = (u) => isHero(u) && u !== read.viewed && !read.here.has(u) && !dead.has(u) && shownAt !== null && Number.isFinite(read.poseAtMs)
+    && shownAt >= read.poseAtMs && Array.from(read.units.values()).some((r) => r.side === 'hero');
+  const roleOf = (u) => (read.heroes.get(u) ? read.heroes.get(u).role : isHero(u) ? null : 'monster');
   /* A monster's kind: the snapshot's, else the timeline's unit book (a corpse played after the
      snapshot dropped it). Unknown is null and the unit is not drawn (never a stub box). */
   const kindOf = (u) => (read.units.get(u) || {}).kind || (typeof tl.kindOf === 'function' ? tl.kindOf(u) : null) || null;
@@ -432,7 +409,7 @@ export function createHuntScene(o) {
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       /* VW-07: shown only when not full. */
       if (hpPct !== null && (hpPct < 1 || (mpPct !== null && mpPct < 1))) { out.bar = hpPct; out.barKind = 'pct'; if (mpPct !== null) out.mana = mpPct; }
-      if (hero) out.plate = { text: (m && m.name) || 'Hero', title: u === read.viewed ? read.title : null, kind: u === read.viewed ? 'self' : 'peer' };
+      if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? 'Hero' : null), title: u === read.viewed ? read.title : null, kind: u === read.viewed ? 'self' : 'peer' };
       /* WHO THIS IS, for the player menu (a right-click on the sprite): the server's party_people by seat. */
       if (hero && m && u !== read.viewed) {
         const who = Number.isInteger(m.seat) ? read.people.get(m.seat) : null;
@@ -492,6 +469,7 @@ export function createHuntScene(o) {
     drawnAt = now;
     standing.clear();
     for (const u of ids) {
+      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11
       const d = unitAt(u, now);
       if (!d) {
         /* S8: a corpse that has lain its time is finished: forgotten here and by the timeline */

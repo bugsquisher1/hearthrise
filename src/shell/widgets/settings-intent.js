@@ -71,7 +71,7 @@ export function patchControls(root, cs) {
   const pending = root.hasAttribute('data-pending');
   /* ALONE THERE IS NO LEADER TO FOLLOW (QA pass 6: after a disband the bar still said Follow the leader): the engine fights a lone
      hero's "follow" as its own nearest (core/hunt/targeting.js), so the bar says Nearest and offers no Follow */
-  const solo = soloOf(cs, party);
+  const lead = leadOf(cs, party), alone = soloOf(cs, party) || (!!lead && lead.seat === party.selfSeat);
   for (const el of root.querySelectorAll('[data-opt]')) {
     const key = el.getAttribute('data-opt');
     const v = s ? valueOf(s, key, cs) : null;
@@ -79,7 +79,7 @@ export function patchControls(root, cs) {
     /* A field shows the server's value, in flight too (nothing new shows before the server confirms); only a
        field the player is typing in, with nothing in flight, is left alone. */
     if (el.tagName === 'INPUT') { if (v !== null && (pending || el.ownerDocument.activeElement !== el)) prop(el, 'value', String(v)); }
-    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(solo && key === 'target_mode' && v === 'follow' ? DEFAULT_TARGET_MODE : v)); }
+    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(alone && key === 'target_mode' && v === 'follow' ? DEFAULT_TARGET_MODE : v)); }
     else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));
     else if (key === 'chase') attr(el, 'aria-pressed', String(v === true));
   }
@@ -87,12 +87,18 @@ export function patchControls(root, cs) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
     text(out, v === null ? '–' : v);
   }
-  /* "Follow the leader" names the leader when there is one (HS-02), never on the leader's own bar (play pass 11-28). */
+  /* "Follow the leader" names the leader when there is one (HS-02). THE LEADER FOLLOWS NOBODY EITHER (QA pass 10: forming a party turned its
+     leader's Nearest into Follow the leader): the engine fights its "follow" as its own nearest too (targeting.js followed), so it reads Nearest */
   const follow = root.querySelector('select[data-opt="target_mode"] option[value="follow"]');
-  const lead = party && party.members.find((m) => m.seat === party.leaderSeat);
-  prop(follow, 'hidden', solo);
-  if (follow) text(follow, lead && party.members.length > 1 && party.selfSeat !== party.leaderSeat ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
+  prop(follow, 'hidden', alone);
+  if (follow) text(follow, lead && !alone ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
   cls(root, 'is-pending', pending);
+}
+
+/** The member a "follow" hero follows: in a hunt the one who walks in front (the server's pull leader), in town the party's leader; null alone. Pure. */
+export function leadOf(cs, party) {
+  if (!party || soloOf(cs, party)) return null;
+  return (party.leader !== null && party.members.find((m) => m.unit === party.leader)) || party.members.find((m) => m.seat === party.leaderSeat) || null;
 }
 
 /** No other hero to follow: no hunt party of two or more and no town party of two or more. Pure over the server's sections. */

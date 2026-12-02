@@ -1111,6 +1111,30 @@ async function nodeRules(M) {
     }
   }
 
+  { // LV-38 A MEMBER WHO LEFT IS ASKED ABOUT AT ONCE (QA pass 10: a pushed frame that dropped it carries no check, so the prediction fought on
+    // with it until the next poll, 15 s): a pose that stops listing a hero it listed asks for the start point, once; a hero no pose has
+    // listed yet (it just joined) asks nothing.
+    const { LiveLink } = await import(pathToFileURL(join(M.base, 'src/session/live-link.js')).href + V);
+    const T0 = LIVE_H.T0;
+    const srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)]);
+    let clock = T0;
+    const link = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    link.from({ hunt_live: srv.live('a'), hunt_server_now_ms: T0 });
+    for (; clock <= T0 + 9000; clock += 16) link.advance(clock);
+    const ids = link.engine.heroUnits().map((x) => x.unit);
+    const frame = (list) => link.from({ hunt: { pose: { at_ms: clock, units: list.map((u) => ({ u, side: 'hero', x: 1, y: 1 })) } } });
+    frame([ids[0]]);
+    ok('LV-38', ids.length === 2 && ids.every(Number.isInteger) && link.running(), 'CONTROL: two heroes must be running, got ' + JSON.stringify(ids));
+    ok('LV-38', !link.want, 'a hero no pose has listed yet asked for a start point');
+    frame(ids);
+    ok('LV-38', !link.want, 'a pose listing both asked for a start point');
+    frame([ids[0]]);
+    ok('LV-38', link.want, 'a pose that stopped listing a hero asked nothing');
+    link.want = false;
+    frame([ids[0]]);
+    ok('LV-38', !link.want, 'the same hero gone was asked about twice');
+  }
+
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
     // to each JS engine (V8's Math.hypot differs from the rounded root on a third of integer pairs; roles.js's kite
     // compared two of them), so a Firefox prediction cannot leave the edge's V8 on one. sqrt and the rounders are exact.
@@ -1804,6 +1828,10 @@ async function pageRules() {
 }
 
 const MUTANTS = [
+  /* QA pass 10 F5: the prediction fought on with a member who left (LV-38) */
+  ['a member who left is asked about at the next poll (LV-38)', 'src/session/live-link.js', '    if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }\n', '', /^LV-38: a pose that stopped/],
+  ['a member who left is asked about at every frame (LV-38)', 'src/session/live-link.js', '    for (const x of gone) this._posed.delete(x.unit);\n', '', /^LV-38: the same hero/],
+  ['a member who just joined is asked about (LV-38)', 'src/session/live-link.js', 'this._posed.has(x.unit) && !units.includes(x.unit)', '!units.includes(x.unit)', /^LV-38: a hero no pose/],
   /* Live v0.2.114 ("1 / 415" after a reload): the snapshot's HP is the base a server window ends at (LV-36). */
   ["the snapshot's HP is never booked (LV-36)", 'src/hunt-view/timeline.js', '    noteUnits(rows, pose.at_ms);\n', '', /^LV-36: browser closed/],
   /* Smoke 11-06 (150/150 at Level 4): every hunt readout's max HP is the server's latest, never the playback book's (LV-35). */

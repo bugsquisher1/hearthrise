@@ -97,6 +97,7 @@ export class SocialSession {
   }
 
   _stampOpened() {
+    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero's open before it
     if (this._stampDue) return;
     this._stampDue = true;
     this._later(() => { this._stampDue = false; if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS);

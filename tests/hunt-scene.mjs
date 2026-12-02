@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -71,6 +71,10 @@
 //         is named; turned on in Settings it is put with the residue, and after a reload every LIVING monster wears its name
 //         (bits.js monsterName) as a plate that gives way in a crowd (core/plates.js), the boss keeps its own; a corpse is
 //         never named; turned off, no name from the next frame
+//   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
+//         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
+//         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
+//         drops it; a hero the live view knows first is drawn, and an unnamed one wears no "Hero"
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -690,10 +694,68 @@ async function rules(M) {
     const dead = named(v.at(gone), gone);
     ok('SC-19', !dead.some((p) => p.text === 'Giant Rat') && dead.some((p) => p.text === 'Hive Queen'), 'a dead monster\'s name hides: ' + JSON.stringify(dead.map((p) => p.text)));
   }
+  { // SC-20: a member who left
+    const THEM = '99999999-8888-4777-8666-555555555555', colors = { head: 1, body: 2, legs: 3, feet: 4 };
+    const first = envelope(7, S0);
+    first.party.members[1].outfit = { id: 'witch', colors: {} };
+    first.party_people = [{ seat: 1, user: THEM, slot: 2, name: 'Mira', colors }];
+    const seatNow = { 'its seat is its own still': (e) => { e.party.members[1].unit = null; },
+      'its seat is another hero\'s': (e) => { Object.assign(e.party.members[1], { unit: null, name: 'Newcomer', outfit: { id: 'ranger', colors: {} } }); e.party_people = [{ seat: 1, user: THEM, slot: 3, name: 'Newcomer' }]; },
+      'it left the party': (e) => { e.party.members.splice(1, 1); e.party_people = []; } };
+    for (const [how, change] of Object.entries(seatNow)) {
+      const next = clone(first);
+      next.version = 8; next.hunt_server_now_ms = S0 + 500; next.hunt_track = []; next.hunt_events = [];
+      next.hunt.pose = { at_ms: S0 + 2200, units: next.hunt.pose.units.filter((p) => p.u !== 2) };
+      change(next);
+      const clock = { t: C0 };
+      const cs = session(M, clock, [first, next]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const was = v.at(at(S0 + 100)).units.find((d) => d.unit === 2);
+      clock.t = C0 + 500;
+      await cs.load();
+      const now = v.at(at(S0 + 900)).units.find((d) => d.unit === 2);
+      const drawn = (d) => d && JSON.stringify([d.id, d.plate && d.plate.text, d.dye]);
+      ok('SC-20', was && was.id === 'outfit_witch' && was.plate.text === 'Mira' && was.dye === '1.2.3.4', 'CONTROL: the ranger must be drawn as Mira the witch, got ' + drawn(was));
+      ok('SC-20', drawn(now) === drawn(was), how + ': before the screen reaches its leave it must be drawn as it was, got ' + drawn(now) + ' after ' + drawn(was));
+      const gone = v.at(at(S0 + 2300));
+      ok('SC-20', !gone.units.some((d) => d.unit === 2) && gone.hero && gone.hero.unit === 1, how + ': past the snapshot that dropped it, it must not be drawn (and the hero on screen must): ' + JSON.stringify(gone.units.map((d) => [d.unit, d.plate && d.plate.text])));
+      ok('SC-20', !cs.timeline.units().includes(2), how + ': the timeline must drop a hero who left');
+    }
+    /* the prediction alone runs it on (a pushed frame dropped it): its name stands until the screen is there, then it goes; a newcomer it alone knows is drawn, unnamed and never "Hero" */
+    const next = clone(first);
+    next.version = 8; next.hunt_server_now_ms = S0 + 500; next.hunt_track = [{ u: 9, x: 9, y: 9, atMs: S0 + 200 }]; next.hunt_events = [];
+    next.hunt_units = { 9: ['ranger', 100, 100] }; next.hunt_from_ms = S0 + 200;
+    next.hunt.pose = { at_ms: S0 + 2200, units: next.hunt.pose.units.filter((p) => p.u !== 2) };
+    next.party.members.splice(1, 1);
+    const clock = { t: C0 };
+    const cs = session(M, clock, [first, next]);
+    await cs.load();
+    let live = [];
+    const scene = M.S.createHuntScene({ timeline: cs.timeline, book: M.book, read: () => M.S.readHunt({ slot: cs.slot, uid: cs.uid, record: cs.record, read: (k) => cs.read(k), live: { heroUnits: () => live } }) });
+    scene.frame(at(S0 + 100));
+    clock.t = C0 + 500;
+    await cs.load();
+    live = [{ unit: 2, seat: 1, role: 'ranger', self: false }, { unit: 9, seat: 3, role: 'ranger', self: false }];
+    const mid = scene.frame(at(S0 + 900)).units, late = scene.frame(at(S0 + 2300)).units;
+    const text = (list, u) => { const d = list.find((x) => x.unit === u); return d ? (d.plate ? d.plate.text : '') : null; };
+    ok('SC-20', text(mid, 2) === 'Mira', 'a member the prediction alone still runs is drawn under its name, got ' + text(mid, 2));
+    ok('SC-20', text(late, 2) === null, 'a member the prediction alone still runs goes when the screen reaches the server\'s word');
+    ok('SC-20', text(late, 9) === '', 'a hero the live view knows first is drawn with no made-up name, got ' + text(late, 9));
+  }
   return fails;
 }
 
 const MUTANTS = [
+  /* SC-20 (QA pass 10 F5: a member who left stood as "Hero" in the default outfit) */
+  ['a member who left is drawn on (SC-20)', 'src/hunt-view/scene.js', '      if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11\n', ''],
+  ['a member who left goes before the screen is there (SC-20)', 'src/hunt-view/scene.js', "    && shownAt >= read.poseAtMs && Array.from", '    && Array.from'],
+  ['a member who left loses its name and look (SC-20)', 'src/hunt-view/hero-roster.js', '      read.heroes.set(u, Object.assign({}, m, k.as, { seat }));', '      void seat;'],
+  ['a member who left loses its colors (SC-20)', 'src/hunt-view/hero-roster.js', '      if (k.who) read.people.set(seat, k.who);', ''],
+  ['a seat\'s newcomer lends its name to the one who left (SC-20)', 'src/hunt-view/hero-roster.js', '      if (m && !m.seated) continue;', '      if (m) continue;'],
+  ['the prediction keeps a member the server let go (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'here.add(u);'],
+  ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
+  ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? 'Hero' : null), title:", "(m && m.name) || 'Hero', title:"],
   ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
   ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],

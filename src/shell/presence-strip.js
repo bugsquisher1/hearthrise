@@ -16,10 +16,19 @@ export function stripHtml() {
   return '<div class="hw-hd-near" hidden><p class="hw-hd-near-head"></p><ul class="hw-hd-near-list"></ul></div>';
 }
 
-/** Is this character's own party (the server's party section) set on `hunt`? The server's list counts only OTHER parties. */
+/** Is this character's own party hunting `hunt` now? The server's `party.hunt` is the ground it LAST took (it stands between hunts: "Your party is
+    at The Sewer" with all four home, QA pass 10), so a seat must be out too. The server's list counts only OTHER parties. */
 export function ownPartyAt(cs, hunt) {
   const m = cs ? partyMembershipOf(cs) : null;
-  return !!m && m.hunt === hunt;
+  return !!m && m.hunt === hunt && m.anyHunting;
+}
+
+/** The server's answer with this character's own party off it: it counts a party as OTHER when no hero of this account is in the hunt itself
+    ("2 parties are at The Sewer, yours included" for the one party there, its own two heroes home). Pure. */
+export function othersOf(s, cs, own) {
+  const lead = own ? partyMembershipOf(cs).leaderName : null;
+  const parties = s.parties.filter((p) => p.name !== lead);
+  return { total: s.total - (s.parties.length - parties.length), parties };
 }
 
 /** The strip's head: the other parties the server counted, and this one's own party when it is set here. Pure but for the words. */
@@ -36,8 +45,9 @@ export function patchStrip(det, ctx, hunt, repaint) {
   box.hidden = !s;
   if (!s) return;
   const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;
-  text(box.querySelector('.hw-hd-near-head'), headWords(s.total, ground, ownPartyAt(ctx.character, hunt)));
-  rows(box.querySelector('.hw-hd-near-list'), s.parties, {
+  const own = ownPartyAt(ctx.character, hunt), other = othersOf(s, ctx.character, own);
+  text(box.querySelector('.hw-hd-near-head'), headWords(other.total, ground, own));
+  rows(box.querySelector('.hw-hd-near-list'), other.parties, {
     key: (p) => p.name,
     build: () => element(ctx.doc, '<li class="hw-hd-near-row"></li>'),
     patch: (li, p) => {

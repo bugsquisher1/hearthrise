@@ -154,7 +154,7 @@ export const GAME_MODULES = Object.freeze([
   'src/shell/windows/character/deaths.js', 'src/shell/windows/character/faction.js',
   'src/shell/windows/character/glow.js', 'src/shell/windows/character/index.js',
   'src/shell/windows/character/outfit-looks.js', 'src/shell/windows/character/outfit.js',
-  'src/shell/windows/character/sheet.js', 'src/shell/windows/character/state.js',
+  'src/shell/windows/character/sheet.js', 'src/shell/windows/character/sheet-ask.js', 'src/shell/windows/character/state.js',
   'src/shell/windows/character/talents.js', 'src/shell/windows/character/titles.js', 'src/shell/windows/characters.js',
   'src/shell/windows/chat-combat.js', 'src/shell/windows/chat-crier.js', 'src/shell/windows/chat.js',
   'src/shell/windows/clan.js', 'src/shell/windows/company-pane.js', 'src/shell/windows/configure-action.js',

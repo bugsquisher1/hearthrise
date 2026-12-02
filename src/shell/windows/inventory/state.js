@@ -110,8 +110,8 @@ export function eatBlock(cs, id) {
   return Number.isFinite(v.hp) && Number.isFinite(v.hpMax) && v.hpMax > 0 && v.hp >= v.hpMax ? REFUSAL_WORDS.already_full : '';
 }
 
-/** Equip's word for `id` in `slot`: Equip anyway while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
-export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, id)) ? 'controls.equip_anyway' : 'controls.equip');
+/** Equip's word for `id` in `slot`: Sure? while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
+export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, id)) ? 'controls.sure' : 'controls.equip');
 /** The ask a two-handed swap makes: this stack, into this slot. */
 export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;
 

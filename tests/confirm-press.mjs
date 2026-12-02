@@ -20,7 +20,7 @@
 //   CP-LEAVE  F4: closed and opened again (at once, inside the slide-out, too) the Shop's stamina and Bless all, its sale, the bag's sale and its
 //             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
 //   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
-//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Equip anyway
+//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
@@ -230,12 +230,12 @@ async function checks(overrides, shots, opts = {}) {
         if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
         if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
-        if (!/^Equip anyway \| Unequips .*Press Equip anyway/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        if (!/^Sure\? \| Unequips .*Press Sure\? to equip$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
         for (const ms of [30, 500]) {
           await reopen(page, 'inventory', 'b', ms);
           await page.waitForTimeout(150);
           if (!/^Equip \|/.test(await prim()) && (await prim()).trim() !== '|') fails.push('CP-LEAVE the two-handed Equip, the bag closed and opened after ' + ms + ' ms, reads ' + JSON.stringify(await prim()));
-          if (!/Equip/.test(await prim())) await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
+          if (!/Equip|Sure/.test(await prim())) await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
           await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-LEAVE', { ms: 500 });
           if (equips()) { fails.push('CP-LEAVE one press of Equip after a reopen took the shield off'); break; }
           await apart(page);
@@ -366,7 +366,7 @@ const MUTANTS = [
   ['CP-MOVED the stamina question stands at any price', 'src/shell/windows/services.js', '(!canStam || staminaAskWords(q) !== sc.confirm)', '!canStam'],
   ['CP-MOVED the sale stands over a stack that moved', 'src/shell/bag-model.js', '  return total !== plan.total || plan.lines.some((l) => !(have.get(l.item) >= l.qty));', '  return total !== plan.total;'],
   ['CP-WORDS free costs 0 gp', 'src/shell/windows/services.js', "const cost = free ? t('shop.bless_cost_free') : !price ? t('shop.bless_cost_next_free') :", "const cost ="],
-  ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.equip_anyway' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
+  ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],

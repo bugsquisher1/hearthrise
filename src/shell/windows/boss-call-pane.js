@@ -154,7 +154,8 @@ export function patchCall(det, ctx, v) {
     sc.asking = true;
     sc.at = now;
     const asked = key;
-    readCall(ctx.account, cs, call.id).then((q) => { if (sc.key === asked) sc.quote = q; }, () => null)
+    /* ...and a fight at another price is another question (armed-ask.js): the warning goes */
+    readCall(ctx.account, cs, call.id).then((q) => { if (sc.key === asked) { if (sc.quote && q && q.price !== sc.quote.price) sc.warned = false; sc.quote = q; } }, () => null)
       .finally(() => { sc.asking = false; ctx.refresh('hunts'); });
   }
   const q = sc.quote;

@@ -2040,7 +2040,7 @@ const MUTANTS = [
   /* R3p-member (QA pass 9): the party tip is the leader's switch, never told to a member */
   { test: 'R3p', file: 'src/shell/after-hunt.js', from: "next: next === 'away.next_party' && !leads ? null : next };", to: 'next };' },
   /* R6y (QA pass 9): a young away card's leave un-sees only the card */
-  { test: 'R6', file: 'src/shell/alerts.js', from: '.filter((id) => id !== y.id) });', to: '.filter(() => false) });' },
+  { test: 'R6', file: 'src/shell/alerts.js', from: '.filter((id) => id !== youngAway.get(cs.slot).id) });', to: '.filter(() => false) });' },
   { test: 'R3t', file: 'src/shell/after-hunt.js', from: "  if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };\n", to: '' },
   { test: 'R3d', file: 'src/shell/after-hunt.js', from: 'a.idleMs >= WAITED_FROM_MS ?', to: 'true ?' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "  if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };\n", to: '' },

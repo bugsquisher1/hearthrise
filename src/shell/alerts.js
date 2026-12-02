@@ -307,8 +307,7 @@ export function createAlertCenter(account, opts) {
     if (returning.has(cs.slot)) return true;
     if (hiding || !cardYoung(cs)) return false;
     /* only the card goes back to unread: a line closed or said since it came up stays saved (QA pass 9: the snapshot this put back lost them) */
-    const y = youngAway.get(cs.slot), r = residueOf(cs);
-    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(r.seen) ? r.seen : []).filter((id) => id !== y.id) });
+    cs.setResidue('alerts', { off: residueOf(cs).off || [], seen: (residueOf(cs).seen || []).filter((id) => id !== youngAway.get(cs.slot).id) });
     return true;
   }
   const seenOf = (slot) => { let s = seen.get(slot); if (!s) { s = new Set(); seen.set(slot, s); } return s; };
@@ -338,8 +337,7 @@ export function createAlertCenter(account, opts) {
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
     /* ONE ID, AS THE SAVED LIST KEEPS IT (residue.js alertSeenId, QA pass 9): a line whose id the residue would drop was closed for the page only */
-    c.id = alertSeenId(c.id);
-    if (Array.isArray(c.also)) c.also = c.also.map(alertSeenId);
+    c.id = alertSeenId(c.id); if (Array.isArray(c.also)) c.also = c.also.map(alertSeenId);
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
@@ -486,8 +484,7 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
-    /* Before it fires: the card's id is kept, so a young leave un-sees only it (cardUnread); firing writes the residue, and no scan of this
-       hero re-enters while it fires. */
+    /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
     try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }

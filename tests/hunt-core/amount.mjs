@@ -8,6 +8,7 @@
 //                (weightGear), half that under the base (weightGearBelow); armor reads a plain blow and ward an elemental one
 //   scale        04 section 14's scale test, the pipeline's half: at a gap of 0 a heal and a monster's blow are the same SHARE of the
 //                reference health at Levels 30, 300 and 3,000 (rounded once: within one point)
+//   under        (lane/far-above-danger) a hero under its ground's entry Level reads POWER.underEntrySteps a Level against it, both ways
 //   exact        stepsOf and ratioOf are exact inverses on whole steps, with no logarithm (the browser and the edge agree)
 //   conditional  D-8 multipliers are steps: a weapon answer, a crit's mean, a mark, held to conditionalStepsMax together in the gear slice;
 //                a resistance a whole cost; Tempering in its own slice
@@ -113,7 +114,8 @@ const cases = {
   scale(M) {
     const A = M.amount, inst = instOn('steady', M), L0 = refL(M), R = A.refRatingPm({ id: G });
     const shares = [];
-    for (const L of [30, 300, 3000]) {
+    /* (60, not 30: a hero under the ground's entry Level reads POWER.underEntrySteps, case `under`; Muster's entry is 55) */
+    for (const L of [60, 300, 3000]) {
       /* a hero at Level L, its kit and skill at its Level (a gap of 0 on its own heal) */
       const healer = heroAt(L, 1000 * L);
       const heal = A.healAmount(inst, healer, 1000, { rng: LOW }) / A.refHealth(L);
@@ -126,11 +128,30 @@ const cases = {
       shares.push([L, heal, hit, 1 / A.refHealth(L)]);
     }
     for (const [L, heal, hit, pt] of shares) {
-      if (Math.abs(heal - shares[0][1]) > pt + 1 / A.refHealth(30)) return 'a heal at a gap of 0 is ' + heal + ' of the reference health at Level ' + L + ', ' + shares[0][1] + ' at 30';
+      if (Math.abs(heal - shares[0][1]) > pt + 1 / A.refHealth(60)) return 'a heal at a gap of 0 is ' + heal + ' of the reference health at Level ' + L + ', ' + shares[0][1] + ' at 60';
       /* (a monster's row number is a share of the ground's Level's health: at Level L it reads that share of L's) */
       const want = (1000 * (M.amountData.pressurePm / 1000) * ((1000 - M.amountData.rollSpreadPm) / 1000)) / A.refHealth(L0);
       if (Math.abs(hit - want) > pt) return 'a monster\'s blow at a gap of 0 is ' + hit + ' of the hero\'s reference health at Level ' + L + ', want ' + want;
     }
+    return null;
+  },
+  /* UNDER THE ENTRY (lane/far-above-danger): each Level a hero stands under its ground's entryLevel is POWER.underEntrySteps steps against it,
+     on its blow and on the blow it takes; at the entry and over it nothing moves */
+  under(M) {
+    const A = M.amount, inst = instOn('steady', M), { POWER, DANGER_GROUNDS } = M.dangerData;
+    const E = DANGER_GROUNDS[G].entryLevel, K = POWER.underEntrySteps;
+    if (!(Number.isInteger(E) && K > 0)) return 'CONTROL: no entry Level or no lever';
+    const R = A.refRatingPm({ id: G });
+    const steps = (from, to) => { const t = {}; A.blowAmount(inst, { source: from, target: to, mean: 1000, el: 1000, rng: LOW, trace: t }); return t.steps; };
+    const at = (L) => heroAt(L, 1000 * L);
+    for (const L of [E, E + 20]) {
+      const want = Math.round((A.offensePm(at(L)) - R) / 1000);
+      if (steps(at(L), rat) !== want) return 'a Level ' + L + ' hero (entry ' + E + ') reads ' + steps(at(L), rat) + ' steps, not its rating gap ' + want;
+    }
+    const L = E - 8, base = Math.round((A.offensePm(at(L)) - R) / 1000);
+    if (steps(at(L), rat) !== base - 8 * K) return 'a hero 8 Levels under the entry deals ' + steps(at(L), rat) + ' steps, want ' + (base - 8 * K);
+    const take = Math.round((R - A.defensePm(at(L))) / 1000);
+    if (steps(rat, at(L)) !== take + 8 * K) return 'a hero 8 Levels under the entry takes ' + steps(rat, at(L)) + ' steps, want ' + (take + 8 * K);
     return null;
   },
   exact(M) {
@@ -361,6 +382,10 @@ const pathCases = {
   },
 };
 const mutants = [
+  { name: 'no step under the entry', case: 'under', edits: [[A, 'return Math.max(0, g.entryLevel - lvOf(u)) * (POWER.underEntrySteps || 0);', 'return 0;']] },
+  { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '(offensePm(source) - R) / 1000 - underEntrySteps(inst.ground, source);', '(offensePm(source) - R) / 1000;']] },
+  { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '(R - defensePm(target, c.ward)) / 1000 + underEntrySteps(inst.ground, target);', '(R - defensePm(target, c.ward)) / 1000;']] },
+  { name: 'the entry steps read over the entry too', case: 'under', edits: [[A, 'Math.max(0, g.entryLevel - lvOf(u))', '(g.entryLevel - lvOf(u))']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },
   { name: 'an imbuement reads no monster role', case: 'imbue', edits: [[A, '{ role: other ? roleIdOf(inst, other) : null,', '{ role: null,']] },
   { name: 'an imbuement reads no element', case: 'imbue', edits: [[A, 'element: c.element || null, convert }, u.heroLv)', 'element: null, convert }, u.heroLv)']] },

@@ -1225,7 +1225,7 @@ const MUTANTS = [
     "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },
   /* designer 2026-12-02: a crafted line the store never sells is promised a refill */
   { name: 'a bill that left the screen is paid on one press (QA9 F1 sweep)', arm: 'words', want: /^CO-WORDS a bill that left the screen/, src: ['src/shell/carry-on.js',
-    'if (plan.gold > 0 && !askStands(sc, bill)) {', 'if (plan.gold > 0 && !(sc.asked && sc.asked.key === bill)) {'] },
+    'if (key && !askStands(sc, key)) {', 'if (key && !(sc.asked && sc.asked.key === key)) {'] },
   { name: 'a crafted short line promises a store refill', arm: 'words', want: /^CO-WORDS a crafted short line promises/, src: ['src/shell/carry-on.js',
     "const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);", 'const crafted = [], sold = h.short;'] },
   /* THE COMPANY (1051-company-start.sql) */

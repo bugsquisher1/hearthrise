@@ -220,14 +220,22 @@ async function rules(M) {
     body = clone(FIXTURE); body.version += 7;
     body.shop = { offers: [], bids: { rat_tail: 6 } };
     body.hunt_analyzer.hero.supplies.store = { salted_shrimp: 3, nothing_sold_here: 2 };
+    body.hunt_analyzer.hero.supplies.store_gold = 999;
     await cs.load();
     {
       const v = M.H.analyzerOf(cs).hero;
       const line = (l, k) => l.find((x) => x.item === k);
       ok('SEC-5', line(v.loot, 'rat_tail').value === 6 * FIXTURE.hunt_analyzer.hero.loot.rat_tail, 'a loot row at the shop\'s bid reads ' + JSON.stringify(line(v.loot, 'rat_tail')));
       ok('SEC-5', line(v.loot, 'slime_gel').value === null, 'a loot row with no bid reads ' + JSON.stringify(line(v.loot, 'slime_gel')));
-      ok('SEC-5', line(v.supplies, 'salted_shrimp').gold === 3 * 14, 'a store row at the store\'s price reads ' + JSON.stringify(line(v.supplies, 'salted_shrimp')));
-      ok('SEC-5', line(v.supplies, 'nothing_sold_here').gold === null, 'a store row with no price reads ' + JSON.stringify(line(v.supplies, 'nothing_sold_here')));
+      /* the store's lines say gold only where they come to what was paid (QA pass 10 F10); else none, and the whole is one row */
+      ok('SEC-5', line(v.supplies, 'salted_shrimp').gold === null && line(v.supplies, 'nothing_sold_here').gold === null && v.storePaid === 999,
+        'store rows that do not come to the 999 paid read ' + JSON.stringify([v.supplies, v.storePaid]));
+    }
+    {
+      const an = clone(FIXTURE.hunt_analyzer);
+      Object.assign(an.hero.supplies, { store: { salted_shrimp: 3 }, store_gold: 3 * 14 });
+      const v = M.H.analyzerFrom(cs, an).hero, row = v.supplies.find((x) => x.item === 'salted_shrimp');
+      ok('SEC-5', row.gold === 3 * 14 && v.storePaid === null, 'a store row at the store price, what was paid, reads ' + JSON.stringify([row, v.storePaid]));
     }
     /* The party's kills: a monster dies once (blind playtest 2026-10-31: 1,710 for 855), though every hero present is credited it. */
     body = clone(FIXTURE); body.version += 8;
@@ -462,6 +470,7 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a store line says its own sum over what was paid (SEC-5)', 'src/session/hunt-sections.js', 'gold: exact ? b.at :', 'gold: b.at !== null ? b.at :'],
   ['the away stamp reads the eased playback clock (TL-9)', 'src/hunt-view/timeline.js', '    lastM = m;\n', ''],
   ['the log names no spell (LOG-6)', 'src/hunt-view/combat-log.js', "    case 'spell': return line(", "    case 'spell_x': return line("],
   ['a shooter\'s blow reads as a hit (LOG-9)', 'src/hunt-view/combat-log.js', "      if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot',", "      if (false) return line('taken', t('log.shot',"],

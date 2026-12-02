@@ -99,7 +99,7 @@ async function selftest() {
     made.push(dir);
     cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true, filter: (p) => !/[\\/]src[\\/]vendor([\\/]|$)/.test(p.slice(ROOT.length)) });
     for (const f of readdirSync(ROOT)) if (/\.html$/.test(f) || f === 'CHANGELOG.md') cpSync(join(ROOT, f), join(dir, f));
-    for (const f of ['tests/module-preload.mjs', 'tools/lib/version-stamp.mjs']) { mkdirSync(dirname(join(dir, f)), { recursive: true }); cpSync(join(ROOT, f), join(dir, f)); }
+    for (const f of ['tests/module-preload.mjs', 'tests/_js-strip.mjs', 'tools/lib/version-stamp.mjs']) { mkdirSync(dirname(join(dir, f)), { recursive: true }); cpSync(join(ROOT, f), join(dir, f)); }
     if (state) for (const [rel, text] of Object.entries(walkSync(dir))) writeFileSync(join(dir, rel), state === 'bare' ? stripFile(rel, text) : stampFile(rel, text, from));
     return dir;
   };

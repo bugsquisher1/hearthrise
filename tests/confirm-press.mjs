@@ -5,7 +5,7 @@
 //   node tests/confirm-press.mjs                          the rules
 //   node tests/confirm-press.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
 //
-// ci-step: client-guards | Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
+// ci-step: in-page-21 | Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //

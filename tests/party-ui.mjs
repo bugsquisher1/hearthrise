@@ -988,7 +988,13 @@ async function pureRules(M, base) {
     const centre2 = M.AL.createAlertCenter(acc2);
     const a2 = (await acc2.open(0)).session, b2 = (await acc2.open(1)).session;
     await a2.load(); await b2.load();
-    return lines(centre2).length === 0 || 'a reload said it again: ' + JSON.stringify(lines(centre2));
+    if (lines(centre2).length) return 'a reload said it again: ' + JSON.stringify(lines(centre2));
+    /* ...and the folded hero reloaded ALONE says nothing: no other hero is open to have seen it (QA pass 8's seen-by-any), so its own
+       saved list must hold the id (the fold is the seen-by-any branch since QA pass 8: both heroes hear the same partyend id) */
+    const acc3 = account(M, srv);
+    const centre3 = M.AL.createAlertCenter(acc3);
+    await (await acc3.open(1)).session.load();
+    return lines(centre3).length === 0 || 'the folded hero reloaded alone said it again: ' + JSON.stringify(lines(centre3));
   });
 
   /* AL-QA8 (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload after a close): the close of a party's line holds for every
@@ -1711,7 +1717,7 @@ const PURE_MUTANTS = [
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/alerts.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
-  ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ if (!c.transient) keepSeen(cs, stored, ids); return false; }', 'return false;'],
+  ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }', '{ mine.add(c.id); return false; }'],
   ['the last hero hunting is told the rest hunt on', 'src/shell/alerts.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });", "text: t('party.seat_end_rest', vars) });"],
   ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],

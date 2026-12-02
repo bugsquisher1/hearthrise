@@ -273,7 +273,7 @@ async function runTests(mods) {
 
   t('W15b a window open from the start (Chat): desktop only, no slide, no caret, no pick; Esc passes it by; its key gives the caret', () => {
     const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', startsOpen: 'chatOpen', typing: true },
-      { id: 'bag', label: 'Bag', key: 'b', width: 400 }, { id: 'settings', label: 'Settings', key: 'escape', width: 380, escape: true }];
+      { id: 'bag', label: 'Bag', key: 'b', width: 400 }, { id: 'settings', label: 'Settings', key: 'escape', width: 380, escape: true }, { id: 'map', label: 'Map', key: 'm', width: 40 }];
     const make = (phone) => {
       const picks = [];
       const wm = WM.createWindowManager({ windows: rows, isPhone: () => phone, world: () => ({ width: 1440, height: 860 }), reducedMotion: () => false,
@@ -296,6 +296,14 @@ async function runTests(mods) {
     wm.close('chat');
     wm.open('chat');
     eq(picks, ['chat:false', 'chat:true'], 'the player\'s close and open are the picks the host keeps');
+    wm.handleKey(key('Escape'));
+    eq(wm.openIds(), ['settings'], 'Esc closes Settings or the Chat the player opened, the top one first');
+    /* back in town after a hunt (start-open.js): it stands UNDER what the player has open, and takes no place of theirs */
+    wm.close('settings'); wm.open('bag');
+    eq([wm.openAtStart(() => false), wm.openIds()], [['chat'], ['chat', 'bag']], 'opened by itself it goes under the bag');
+    const full = make(false).wm;
+    full.open('bag'); full.open('settings'); full.open('chat'); full.close('chat'); full.open('map');
+    eq([full.openAtStart(() => false), full.openIds()], [[], ['bag', 'settings', 'map']], 'with the most windows open already it opens none and closes none');
   });
 
   t('W16 a link opens its window on its tab and asks for its row', () => {
@@ -1819,6 +1827,9 @@ const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
   /* W15b: a window open from the start (lane/a-chat-opens) */
   { test: 'W15b', file: WM_FILE, from: '    if (isPhone()) return [];\n', to: '' },
+  { test: 'W15b', file: WM_FILE, from: 'if (starting) open.unshift(id); else open.push(id);', to: 'open.push(id);' },
+  { test: 'W15b', file: WM_FILE, from: ' && open.length < MAX_OPEN && !(isShut', to: ' && !(isShut' },
+  { test: 'W15b', file: WM_FILE, from: '    if (!starting && rows.get(id).startsOpen) mine.add(id);\n', to: '' },
   { test: 'W15b', file: WM_FILE, from: 'if (!reducedMotion() && !starting) entering.add(id);', to: 'if (!reducedMotion()) entering.add(id);' },
   { test: 'W15b', file: WM_FILE, from: 'const caret = !starting && rows.get(id).typing === true;', to: 'const caret = rows.get(id).typing === true;' },
   { test: 'W15b', file: WM_FILE, from: 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', to: 'const l = live();' },

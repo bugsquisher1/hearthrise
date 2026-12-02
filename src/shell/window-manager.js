@@ -313,7 +313,7 @@ export function createWindowManager(o) {
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
     const sheets = () => open.filter((x) => !isModal(x));
     if (!isModal(id)) while (sheets().length >= MAX_OPEN) drop(sheets()[0]);
-    open.push(id);
+    if (starting) open.unshift(id); else open.push(id);   // opened by itself it stands under what the player has open (back in town: under the summary)
     if (!starting && rows.get(id).startsOpen) mine.add(id);
     if (caret) caretWanted.add(id);   // after drop(id), which forgets every wish
     if (!reducedMotion() && !starting) entering.add(id);   // open at start, it is part of the screen as it comes up: no slide in (a plate placed mid-slide moved on a hover)
@@ -514,12 +514,13 @@ export function createWindowManager(o) {
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-  /** The shell mounts: open every startsOpen row the player has not shut (isShut(row)), desktop only. The ids it opened. */
+  /** The shell mounts, or a hunt is over: open every startsOpen row the player has not shut (isShut(row)), desktop only, never at the cost of
+      a window the player has open. The ids it opened. */
   function openAtStart(isShut) {
     if (isPhone()) return [];
     const out = [];
     starting = true;
-    try { for (const r of rows.values()) if (r.startsOpen && !isOpen(r.id) && !(isShut && isShut(r)) && openWindow(r.id)) out.push(r.id); } finally { starting = false; }
+    try { for (const r of rows.values()) if (r.startsOpen && !isOpen(r.id) && open.length < MAX_OPEN && !(isShut && isShut(r)) && openWindow(r.id)) out.push(r.id); } finally { starting = false; }
     return out;
   }
 

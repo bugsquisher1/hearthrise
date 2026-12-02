@@ -225,11 +225,21 @@ function candidatesOf(cs, viewed) {
     for (const s of p ? p.seats : []) {
       if (s.seat === p.me || !s.ended) continue;
       const vars = { member: s.name, why: seatEndWords(s.ended.why), name: who(cs) };
-      out.push({ id: 'partyend:' + h.sessionId + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
+      /* one id for the party, not the hero: every own hero in the party says the same line, and one close closes it for all (QA pass 5) */
+      out.push({ id: 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.at || ''), kind: 'party', session: null,
         text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) });
     }
   }
   return out;
+}
+
+/** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
+    that seat hunting again (QA pass 5: the line outlived a rejoin and a death). Pure. */
+export function seatBack(cs, id, open) {
+  if (typeof id !== 'string' || !id.startsWith('partyend:')) return false;
+  if (!open) return true;
+  const p = partyMembershipOf(cs), seat = Number(id.split(':')[2]);
+  return !p || p.seats.some((s) => s.seat === seat && s.hunting);
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party ended" line. Pure. */
@@ -494,6 +504,7 @@ export function createAlertCenter(account, opts) {
       const added = a.kind === 'spell' && Array.isArray(a.spells) && a.spells.every((id) => movesOnBar(settingsOf(cs)).has(id));
       /* A live line goes when the server stops saying it, and its words are this read's (LIVE, above). */
       if (unsaid(a.id)) { alerts.splice(i, 1); any = true; continue; }
+      if (seatBack(cs, a.id, open)) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
@@ -547,6 +558,8 @@ export function createAlertCenter(account, opts) {
     dismiss(key) {
       const i = alerts.findIndex((a) => a.key === key);
       if (i < 0) return false;
+      /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5) */
+      if (DEDUPE.has(alerts[i].kind)) for (const slot of watching.keys()) seenOf(slot).add(alerts[i].id);
       alerts.splice(i, 1);
       changed();
       return true;

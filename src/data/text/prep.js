@@ -74,6 +74,8 @@ export const PREP_TEXT = Object.freeze({
   keep_at_least: 'Gold reserve, gp',
   gold_word: 'gp',
   gold_line: 'Below this: no more supplies, hunt ends',
+  /* the server's cap on the reserve (GOLD_FLOOR.max), said beside the field so a bigger number is held there visibly */
+  gold_max: 'Max {gold}',
 
   /* THE ACTION BAR GRID. */
   bar: 'Action bar',

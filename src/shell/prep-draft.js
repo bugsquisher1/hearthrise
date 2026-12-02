@@ -18,7 +18,7 @@
 //   dropPlan(bar, from, to) a drag's drop: onto an empty slot it moves, onto a filled one they swap
 //   clearedBar()            twenty empty slots
 //   stepDistance(d, by)     the distance one tile closer or farther, inside HERO_DISTANCE
-//   goldFloorOk(n)          a whole number of gold the server takes (GOLD_FLOOR)
+//   goldFloorFrom(raw)      a typed reserve held inside GOLD_FLOOR, or null
 // ════════════════════════════════════════════════════════════════════════
 import { wireSlot } from '../session/hunt-sections.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
@@ -115,7 +115,10 @@ export function stepDistance(d, by) {
   return Math.max(HERO_DISTANCE.min, Math.min(HERO_DISTANCE.max, d.distance + by));
 }
 
-/** Is `n` a gold floor the server takes: a whole number inside GOLD_FLOOR. */
-export function goldFloorOk(n) {
-  return Number.isSafeInteger(n) && n >= GOLD_FLOOR.min && n <= GOLD_FLOOR.max;
+/** A typed gold reserve as the server takes it: rounded and held inside GOLD_FLOOR (QA pass 5: 150,000 silently went back to 300, so
+    the field now shows the server's cap instead); null for no number. Pure. */
+export function goldFloorFrom(raw) {
+  const n = Math.round(Number(raw));
+  if (raw === '' || raw === null || !Number.isFinite(n)) return null;
+  return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, n));
 }

@@ -27,9 +27,20 @@ import { openHall } from '../../session/boss-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { prizeSlices } from '../../core/drops.js';
 import { partyNote } from '../hunt-list.js';
+import { HUNT_ROLES } from '../../data/hunt-roles.js';
+import { t } from '../../render/player-text.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { hall: null, warned: false }; SCRATCH.set(cs, s); } return s; };
+
+/** The hall's tip lines, then the party it would take as the server's seats say, each role from that hero's own kit (QA pass 5: a ranger
+    read as "a hammer"). Pure; exported for tests. */
+export function tipLines(hall, party) {
+  /* the measured four is advice, never a reading of this party: "Party: ..." reads "Recommended: ..." */
+  const out = ((hall && hall.bars) || []).map((x) => (x.startsWith('Party: ') ? t('hunts.hall_recommended', { who: x.slice(7) }) : x));
+  const roles = party && party.seats.length > 1 ? party.seats.map((s) => (HUNT_ROLES[s.role] || {}).label).filter(Boolean) : [];
+  return roles.length ? out.concat(t('hunts.hall_your_party', { roles: roles.join(', ') })) : out;
+}
 
 /** {Boss}, {boss}, {key}, {hall}, {minutes}, {guard} and {haste} in one of the table's lines, for hall `hall`. */
 export function hallWords(line, hall) {
@@ -133,7 +144,7 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
   text(bars, advice);
   prop(bars, 'hidden', !advice);
   /* the measured good bar as label lines, one change each ("Everyone: Eat under 75%"): tuning is the way through (Tyler 2026-11-14) */
-  rows(box.querySelector('.hw-hall-tips'), hall.bars || [], { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
+  rows(box.querySelector('.hw-hall-tips'), tipLines(hall, v.party), { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
   /* this hero's bar, then every hero of this account in the same party (their bars are in this browser; another account's are not projected
      to it, CLAUDE.md §2 live-engine rule, so a seat of another account is the server's to flag: handed to Systems) */
   /* ...the bar in use only when it is the bar that walks in: with another setup picked under Go as, its own bar goes (hunts.js asChosen) and

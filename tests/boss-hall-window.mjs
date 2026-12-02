@@ -226,6 +226,12 @@ async function checks(overrides) {
     /* Labels (lane/d-labels-sweep, Tyler 2026-11-14 "Those are much better"): the food floor, then the "What wins" label over the tips. */
     if (pn.shrimp.bars !== 'Requires Salted Lobster or better on every bar What wins'
       || pn.shrimp.tips !== 'Healer: Greater Mend under 85%|Everyone: Eat under 75%' || pn.shrimp.food !== 'Slot 1: Salted Shrimp too weak here · Use Salted Lobster') fails.push('BH-1 the hall\'s food and bar lines read ' + JSON.stringify(pn.shrimp));
+    /* QA pass 5: the hall's measured four reads as advice, and the party it would take is named from each seat's own kit (a ranger is a Ranger) */
+    {
+      const P = await import(new URL('../src/shell/windows/boss-hall-pane.js', import.meta.url).href);
+      const got = P.tipLines({ bars: ['Party: a tank, a healer, a hammer and a mage'] }, { seats: [{ role: 'tank' }, { role: 'healer' }, { role: 'ranger' }, { role: 'mage' }] });
+      if (got.join('|') !== 'Recommended: a tank, a healer, a hammer and a mage|Your party: Melee (shield), Healer, Ranger, Mage') fails.push('BH-1 the hall reads the party as ' + JSON.stringify(got));
+    }
     /* the hall's door says it in the one weak-food rule's words, naming the slot (the full-game audit's A25: "Change that slot" named none) */
     if (pn.peer.food !== 'Mender\'s slot 1: Salted Shrimp too weak here · Use Salted Lobster') fails.push('BH-1 a party hero\'s weak food reads ' + JSON.stringify(pn.peer));
     if (pn.lobster.food !== null || !pn.plainBars) fails.push('BH-1 the food line shows on Salted Lobster, or a hall with no advice shows a bar line: ' + JSON.stringify([pn.lobster, pn.plainBars]));
@@ -294,7 +300,7 @@ const MUTANTS = [
   { name: 'the hall\'s floor speaks under its band (139 audit B2)', file: 'src/shell/windows/boss-hall-pane.js', from: 'weakFoodOf(settingsOf(p), hallFloor(hall, lv.level))', to: 'weakFoodOf(settingsOf(p), hall.storeFloor)', want: /BH-1/ },
   { name: 'the hall judges the bar on now while another setup goes in', file: 'src/shell/windows/boss-hall-pane.js', from: 'hall.storeFloor && !v.other ? foodShortWords(', to: 'hall.storeFloor ? foodShortWords(', want: /BH-1/ },
   { name: 'the food line reads only the viewed hero\'s bar', file: 'src/shell/windows/boss-hall-pane.js', from: '    if (theirs) out.push(theirs);', to: '    if (false) out.push(theirs);', want: /BH-1/ },
-  { name: 'the hall lists none of the changes that win', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-tips'), hall.bars || [],", to: "rows(box.querySelector('.hw-hall-tips'), [],", want: /BH-1/ },
+  { name: 'the hall lists none of the changes that win', file: 'src/shell/windows/boss-hall-pane.js', from: "rows(box.querySelector('.hw-hall-tips'), tipLines(hall, v.party),", to: "rows(box.querySelector('.hw-hall-tips'), [],", want: /BH-1/ },
   { name: 'the hall never says what wins', file: 'src/shell/windows/boss-hall-pane.js', from: "  prop(bars, 'hidden', !advice);", to: "  prop(bars, 'hidden', true);", want: /BH-1/ },
   { name: 'the page never says where a key comes from', file: 'src/data/boss-halls.js', from: "none: 'Requires {key}{source}'", to: "none: 'Requires {key}'", want: /BH-1/ },
   { name: 'a member holding a key is not told it counts', file: 'src/shell/windows/boss-hall-pane.js', from: '(keys > 0 ? W.memberKey : held || W.refused.hall_leader)', to: '(held || W.refused.hall_leader)', want: /BH-1/ },

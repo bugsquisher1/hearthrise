@@ -918,6 +918,19 @@ async function pureRules(M, base) {
     if (JSON.stringify(partyLines()) !== JSON.stringify(['Mira: Left the hunt · Tyler hunts on alone'])) return 'the rest were told ' + JSON.stringify(partyLines());
     await tcs.load();
     if (partyLines().length !== 1) return 'a re-read told the rest again: ' + JSON.stringify(partyLines());
+    /* QA pass 5: Mira back in the hunt drops the line; a second leave's line closes on its close and stays closed */
+    tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members);
+    await tcs.load();
+    if (partyLines().length) return 'the line outlived Mira rejoining: ' + JSON.stringify(partyLines());
+    tsrv.env[0].party.members = ended('left').map((m) => (m.ended ? Object.assign({}, m, { ended: { why: 'left', at: '2026-10-17T12:40:00Z' } }) : m));
+    await tcs.load();
+    const again = centre.list().find((a) => a.kind === 'party');
+    if (!again || !centre.dismiss(again.key)) return 'CONTROL: the second leave raised no line';
+    await tcs.load();
+    if (partyLines().length) return 'the closed line came back: ' + JSON.stringify(partyLines());
+    if (!M.AL.seatBack({ read: () => undefined }, 'partyend:x:1:', null)) return 'the line outlives its own hunt';
+    tsrv.env[0].party.members = ended('left');
+    await tcs.load();
     /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
     if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Out of supplies') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));

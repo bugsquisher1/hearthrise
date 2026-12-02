@@ -26,10 +26,11 @@ import { itemName } from '../../widgets/bits.js';
 import { setupsOf } from '../../hunt-go.js';
 import { settleTownActivity } from '../../../session/party-intents.js';
 import { readPreset } from '../../../session/preset-read.js';
-import { draftFrom, draftKey, isDirty, rebaseDraft, optionsOf, clearedBar, stepDistance, goldFloorOk } from '../../prep-draft.js';
+import { draftFrom, draftKey, isDirty, rebaseDraft, optionsOf, clearedBar, stepDistance, goldFloorFrom } from '../../prep-draft.js';
 import { sortBar } from '../../bar-sort.js';
 import { basicBar, basicSetupOf } from '../../basic-setup.js';
 import { t } from '../../../render/player-text.js';
+import { gold } from '../../../render/format.js';
 import { gridHtml, patchGrid, actGrid } from './grid.js';
 
 /** Throw the draft away: the next patch builds it again from the server's row. */
@@ -73,7 +74,7 @@ export function builderHtml() {
     + '<output class="hh-step-val hpb-dist"></output><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="1" aria-label="' + t('prep.farther') + '">+</button></span></div><p class="hpb-move-line"></p></div>'
     + '<div>' + head('prep.gold') + '<label class="hpb-gold">'
     + '<input type="number" class="hh-num hpb-floor" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="d-gold" aria-label="' + t('prep.keep_at_least') + '">'
-    + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p>' + t('prep.gold_line') + '</p></div>'
+    + '<span class="hb-label">' + t('prep.gold_word') + '</span></label><p>' + t('prep.gold_line') + ' · ' + t('prep.gold_max', { gold: gold(GOLD_FLOOR.max) }) + '</p></div>'
     + '</div>'
     + '<div class="hpb-barhead">' + head('prep.bar') + '<small class="hpb-barcount"></small>'
     + '<button type="button" class="hh-tool" data-hs-act="sort">' + t('controls.sort') + '</button><button type="button" class="hh-tool" data-hs-act="clear">' + t('controls.clear') + '</button></div>'
@@ -278,8 +279,9 @@ export function actBuilder(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'd-chase' && click) { if (d.chase !== null) d.chase = !d.chase; touched(); return true; }
   if (action === 'd-dist' && click) { d.distance = stepDistance(d, Number(el.getAttribute('data-val'))); touched(); return true; }
   if (action === 'd-gold' && change) {
-    const n = Math.round(Number(el.value));
-    if (goldFloorOk(n)) d.goldFloor = n;
+    const n = goldFloorFrom(el.value);
+    if (n !== null) d.goldFloor = n;
+    el.value = String(d.goldFloor);
     el.blur();
     touched();
     return true;

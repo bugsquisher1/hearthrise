@@ -63,7 +63,7 @@
 //              there), the ground's Setup (Go as starts on it; a Setup never saved is refused), the leader pinned and unpinned (the shield
 //              leads again); each answer's envelope is taken with no second read; a forged slot never goes out
 //   CO-LEAD    THE LEADER (D-2 2.2): hr_role_rank's order is src/data/hunt-roles.js ROLE_ORDER (one row decides both); at the press a
-//              party of own heroes is led by its front hero (the shield), and a pinned leader holds; another account's party is never re-led
+//              party of own heroes keeps the leader who pressed (1108; an unpin hands it to the front hero), and a pinned leader holds; another account's party is never re-led
 //   CO-PENDING THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql; QA local world: Bryn invites the hunting Wren, "Wren joins at
 //              the next Start", Bryn's Enter with party goes alone and Wren never joined). Bryn's Enter with party while Wren hunts goes
 //              alone and Wren stays planned. BROWSER CLOSED (the world tick ends the hunts), then the next press: Enter with party takes
@@ -91,7 +91,7 @@ const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
 /* The press's owners, in apply order: 1051 writes the company's functions, 1107 restates hr_carry_on after it (a retry runs both). */
-const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql'];
+const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
@@ -817,7 +817,8 @@ async function leadArm(db, M) {
     const leader = async () => Number(await one(db, 'select leader_slot from public.hunt_parties where id = $1', [party]));
     let p = await plan(db, A);
     let v = await press(db, A, p.gold);
-    if (!v || v.went !== 2 || await leader() !== 1) bad.push('CO-LEAD at the press the party is led by slot ' + await leader() + ' (want the shield, 1): ' + JSON.stringify(v && v.heroes));
+    /* QA pass 5 (1108): the pressing leader keeps the party, the shield does not take it at the press */
+    if (!v || v.went !== 2 || await leader() !== 0) bad.push('CO-LEAD at the press the party is led by slot ' + await leader() + ' (want the leader who pressed, 0): ' + JSON.stringify(v && v.heroes));
     /* pinned: hero 0 leads and holds through the next press */
     await homeAll(db, A);
     r = await as(db, A, 'select public.hr_party_lead_set(1, 0, $1::uuid)', [idem()]);

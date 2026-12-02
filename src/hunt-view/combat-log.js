@@ -120,7 +120,7 @@ export function lineOf(ev, n) {
       if (!(Number.isInteger(ev.amount) && ev.amount > 0)) return null;
       /* EVERY HEAL NAMES WHAT MADE IT (QA pass 9: "Tessaly heals for 6.", a food's tick): a cast, a Mending tick, a reaction or a leech (its
          `ability`), a monster's mend (its `spell`), a food (its `item`, src/core/hunt/consumables.js). The engine names one on every heal
-         (tests/hunt-event-names.mjs EN-LOG); a heal it could not name would be no line, never an unnamed one */
+         (tests/hunt-event-names.mjs EN-HEAL); a heal it could not name would be no line, never an unnamed one */
       const id = typeof ev.ability === 'string' && ev.ability ? ev.ability : typeof ev.spell === 'string' && ev.spell ? ev.spell : null;
       const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;
       if (!src) return null;

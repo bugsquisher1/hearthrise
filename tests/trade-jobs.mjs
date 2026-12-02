@@ -57,7 +57,7 @@
 //              it starts wants it; a minute left is work_cap with need_ms
 //   TJ-KIT     ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5, the designer's ruling; 1110-meal-set-makes-a-kit.sql): every recipe's set
 //              goods (a meal or a drink an hour of uses, every other kind 1) on both sides; at every band one set's fee a use is under the
-//              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 51 a made set (the same uses at every band), a rune set 1,500
+//              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 146 a made set, a rune set 1,500
 //   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
 //              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
 //              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
@@ -112,7 +112,7 @@ const { workStopMs } = await mod('src/core/work-day.js');
 const { imbueRecipe } = await mod('src/core/imbue.js');
 const { ITEMS } = await mod('src/data/items.js');
 const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
-const { KINDS, faceOf } = await mod('src/data/trades.js');
+const { KINDS } = await mod('src/data/trades.js');
 const { STORE_KIT, storePriceOf, storeTerms } = await mod('src/data/store-kit.js');
 const { CONSUMABLES } = await mod('src/data/consumables.js');
 const { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, storeUsePrice, sheafOf } = await mod('src/data/supply-basics.js');
@@ -234,7 +234,7 @@ async function landed(db, uid, job) {
     work: (await q(db, 'select work_day::text as d, work_ms::text as ms from public.player_state where user_id = $1 and slot = 0', [uid]))[0] };
 }
 /* What settleJob says the job lands, at its true end (its count's time, or the day's stop): the GOODS, each made set its recipe's `out`
-   (1110-meal-set-makes-a-kit.sql, core/trades.js setGoods: a Cook Shrimp set is 51 Cooked Shrimp), and the sets made beside them. */
+   (1110-meal-set-makes-a-kit.sql, core/trades.js setGoods: a Cook Shrimp set is 146 Cooked Shrimp), and the sets made beside them. */
 function expected(job, elapsedMs) {
   const s = T.settleJob(CAT.kinds[job.kind], job.rung, job.level, { count: job.count, elapsedMs, seed: Number(job.seed) });
   const out = (RECIPES.find((r) => r.id === job.recipe) || { out: 1 }).out;
@@ -830,18 +830,17 @@ const ARMS = {
      (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), every other kind 1, the server's row
      the same; (2) THE RULING'S TEST: at every band one set's fee a use is under the store's use price there (with one good a set it is
      far over: the control); (3) no set's goods sell to the NPC for more than the set's fee and inputs (the server's vendor values);
-     (4) the settle: a Cook Shrimp job lands 51 a made set, a Catch Shrimp job one */
+     (4) the settle: a Cook Shrimp job lands 146 a made set, a Catch Shrimp job one */
   async 'TJ-KIT'(db) {
     const p = [];
     const rows = await q(db, 'select recipe, out from public.hr_trade_recipes');
     let meals = 0, charges = 0;
     for (const r of RECIPES) {
       const k = KINDS[r.kind], c = CONSUMABLES[r.face];
-      /* lane/kit-sizes: the same uses at every band, read at REF_BAND's face (a meal), or a charge's shots by its ammoPerShot */
-      const refC = k.line === 'meal' ? CONSUMABLES[faceOf(r.kind, T.REF_BAND)] : null, per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
-      const want = k.line === 'meal' && c && refC && refC.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / refC.amount))
+      /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing) */
+      const per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
+      const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
         : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : 1;
-      if (k.line === 'meal' && r.band === 0 && want >= 100) p.push('CONTROL: a band 0 ' + r.id + ' set lands ' + want + ', the Level 60 hour, not its own band\'s');
       const s = rows.find((x) => x.recipe === r.id);
       if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
       if (k.line === 'charge' && per > 0) {
@@ -890,7 +889,7 @@ const ARMS = {
       const s = T.settleJob(CAT.kinds[job.kind], job.rung, job.level, { count: job.count, elapsedMs: endMs - new Date(job.started_at).getTime(), seed: Number(job.seed) });
       const out = RECIPES.find((x) => x.id === recipe).out;
       const gain = (await bank(db, u, item)) - b0;
-      if (!r || r.out !== out || r.sets !== s.plain + s.fine + s.master || r.plain !== s.plain * out || gain !== s.plain * out || !(recipe !== 'meal_b0' || (s.plain > 0 && out === 51))) {
+      if (!r || r.out !== out || r.sets !== s.plain + s.fine + s.master || r.plain !== s.plain * out || gain !== s.plain * out || !(recipe !== 'meal_b0' || (s.plain > 0 && out === 146))) {
         p.push(recipe + ' landed ' + js(r) + ' (Storage +' + gain + '), settleJob made ' + js({ plain: s.plain }) + ' sets of ' + out);
       }
       await pin(db, new Date(endMs + 2 * MIN).toISOString());

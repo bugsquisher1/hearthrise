@@ -159,21 +159,21 @@ export function huntedUnits(stream, pm, cat = null) {
 /**
  * A SET'S GOODS (QA pass 7 item 5; the game designer's rulings, CONFLICTS 2026-12-02 lane/reserve-rulings and lane/kit-sizes): how many
  * of its face one made set lands. A kit kind is valued as one hunted hour of its line for one hero, while the hunt spends its face one
- * use at a time, so a set lands the USES that hour spends, THE SAME COUNT AT EVERY BAND (lane/kit-sizes: a heal's size grows with its band
- * as the hero's pool does, so an hour is about as many bites deep or shallow; the count is read at the reference hero's band, REF_BAND):
- *   a meal or a drink   round(refRestore x split / the restore of the kind's REF_BAND face)   (Cook: 51 a set, Press: 36)
- *   a charge            round(refCharges x split x its face's ammoPerShot)                      (an arrow, bolt or rune 1,500; a whetstone 30)
+ * use at a time, so a set lands the USES that hour spends, on the same basis the store prices a use (store-kit.js storeTerms):
+ *   a meal or a drink   round(refRestore x split / its face's restore)       (Cook Shrimp 146, Cooked Moonfish 23)
+ *   a charge            round(refCharges x split x its face's ammoPerShot)   (an arrow, bolt or rune 1,500; a whetstone 30; lane/kit-sizes)
  * never under one; a face the hunt never spends (the free rung, no ammoPerShot) and every other kind land one good a set. So one set's fee
- * a use stays under the store's use at every band (tests/trade-jobs.mjs TJ-KIT). `kindId` a KINDS id, `face` the recipe's good.
+ * a use stays under the store's use at every band (tests/trade-jobs.mjs TJ-KIT). The band 0 meal count is NOT a flood (lane/kit-sizes,
+ * designer 2026-12-02): a lone Level 1 hero eats 90 to 175 Cooked Shrimp of healing an hour (start-kit.js HERO_KIT, measured), so 146 is
+ * about that hero's own hour. `kindId` a KINDS id, `face` the recipe's good.
  */
-export const REF_BAND = 3;
 export function setGoods(kindId, face) {
   const k = KINDS[kindId];
   if (!k) return 1;
   if (k.line === 'meal') {
-    const c = CONSUMABLES[face], ref = CONSUMABLES[faceOf(kindId, REF_BAND)] || c;
-    if (!c || !ref || !(ref.amount > 0)) return 1;
-    return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / ref.amount));
+    const c = CONSUMABLES[face];
+    if (!c || !(c.amount > 0)) return 1;
+    return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount));
   }
   if (k.line === 'charge') {
     const per = Number(ITEMS[face] && ITEMS[face].ammoPerShot);

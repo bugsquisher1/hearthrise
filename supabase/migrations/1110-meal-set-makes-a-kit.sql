@@ -15,13 +15,12 @@
 -- ── THE BUG (QA pass 7, the designer's ruling) ───────────────────────────────
 -- Cooking does not pay. The trade catalogue prices one Cooked Shrimp as a meal KIT (half a kit-hour of the meal line: V 452 gp, fee 113
 -- at jobFee 0.25), while the bar eats it one bite at a time like a 3 gp Salted Shrimp. RULING: one Cook set makes one kit, that is
--- the uses one reference hour spends, the SAME COUNT AT EVERY BAND (lane/kit-sizes, designer 2026-12-02: a heal grows with its band as
--- the hero's pool does): a meal or a drink round(refRestore x split / the restore of its kind's band 3 face), Cook 51 and Press 36 a set;
--- an arrow, bolt or rune round(refCharges x split x ammoPerShot) = 1,500, a whetstone 30 (src/core/trades.js setGoods). So a crafted use
--- costs a fraction of the store's at every band (tests/trade-jobs.mjs TJ-KIT).
+-- round(the meal line's restore in a reference hour x the kind's split / the item's own restore) of its face (src/core/trades.js
+-- setGoods; STORE_KIT.refRestore 28,000 x 0.5 / Cooked Shrimp's 96 = 146), so a crafted use costs a fraction of the store's.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
--- hr_trade_recipes.out (1063, generated from setGoods): the goods one made set lands; 1 for every kind off the meal and charge lines.
+-- hr_trade_recipes.out (1063, generated from setGoods): the goods one made set lands; a charge (an arrow, bolt or rune) round(refCharges x
+-- split x ammoPerShot) = 1,500, a whetstone 30 (lane/kit-sizes, designer 2026-12-02: the same kit-versus-use fix); 1 for every other kind.
 -- hr_trade_job_close (1073's image, RESTATED): the roll is unchanged (hr_trade_roll, the twin of settleJob: sets made by quality, re-checked
 --   inside hr_trade_job_bound exactly as before). A made set credits `out` of its face: Plain goods to Storage, Fine and Master to
 --   company_stock, each sets x out. `out` is the recipe's at the settle (the catalogue the server holds, as the stage and the levers are).
@@ -30,7 +29,7 @@
 --   Unchanged: the fee (a set's, burned at the start; nothing new is charged), the inputs, returned and refunded sets, the fee refund,
 --   the XP, the work day, the end reasons, the locks.
 -- THE VENDOR (src/core/trades.js jobSaleBounds, supabase/functions/hr-accrue/catalogue.js jobCapped): one good sells for at most
---   floor((the floor's pay for its job's work + its inputs' sale) / out). Without it 51 Cooked Shrimp at 3 gp would pay 153 gp for a set
+--   floor((the floor's pay for its job's work + its inputs' sale) / out). Without it 146 Cooked Shrimp at 2 gp would pay 292 gp for a set
 --   that cost a 113 gp fee and one shrimp. tests/vendor-shop-arbitrage.mjs and tests/trade-jobs.mjs TJ-KIT hold it.
 -- REFUSAL CODES NEW: none.
 --
@@ -38,7 +37,7 @@
 -- Unchanged: the caller holds the hero's lock; one read of the recipe row more.
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- An INVENTORY CREDIT grows: a meal-line set lands up to `out` goods (51 a meal, 36 a drink), a charge set up to 1,500. `out` is the server's catalogue row,
+-- An INVENTORY CREDIT grows: a meal-line set lands up to `out` goods (146 at band 0, 23 at band 8), a charge set 1,500 (a whetstone 30). `out` is the server's catalogue row,
 -- never a client number; the sets are the roll's, bounded exactly as before; the fee is per set and unchanged. The NPC sale of every
 -- job good is capped at its set's share (above), so goods made cannot be sold for more than their set cost. ON THE PRE-EA SECURITY LIST
 -- (inventory credit, S-27's verb).
@@ -201,8 +200,8 @@ end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ─────
 -- (a) the body is this file's; no client role reaches it; every meal-line recipe's `out` is round(refRestore x split / its face's
---     restore at band 3) of the catalogue's own numbers (Cook Shrimp 51), a charge's at least 2, every other recipe's 1.
--- (b) ★ THE RULING: a Cook Shrimp job of eight sets collected at its end lands its made sets x 51 Cooked Shrimp in Storage, the result
+--     restore) of the catalogue's own numbers (Cook Shrimp 146), a charge's at least 2, every other recipe's 1.
+-- (b) ★ THE RULING: a Cook Shrimp job of eight sets collected at its end lands its made sets x 146 Cooked Shrimp in Storage, the result
 --     says the goods and the sets (attempts - sets failed), the trade_out row journals the goods, and the fee charged is eight sets'.
 -- (c) a non-meal job (Catch Shrimp, a gather row) still lands one good a made set.
 do $chk$
@@ -216,7 +215,7 @@ begin
   if has_function_privilege('anon', 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', 'execute') then
     raise exception 'meal-set-makes-a-kit §4(a): a client role reaches the settle'; end if;
-  if (select out from public.hr_trade_recipes where recipe = 'meal_b0') is distinct from 51
+  if (select out from public.hr_trade_recipes where recipe = 'meal_b0') is distinct from 146
      or exists (select 1 from public.hr_trade_recipes r join public.hr_trade_kinds k on k.kind = r.kind where k.line not in ('meal', 'charge') and r.out <> 1)
      or exists (select 1 from public.hr_trade_recipes r join public.hr_trade_kinds k on k.kind = r.kind where k.line = 'meal' and r.out < 2) then
     raise exception 'meal-set-makes-a-kit §4(a): the catalogue''s set goods are %', (select jsonb_object_agg(recipe, out) from public.hr_trade_recipes where out <> 1); end if;
@@ -249,11 +248,11 @@ begin
     v_roll := public.hr_trade_roll(v_job.kind, v_job.rung, v_job.level, false, 0, 1000, v_job.count, v_ms, v_job.seed);
     v := public.hr_trade_job_close(c_u, 0, now(), false);
     v_bank := coalesce((select qty from public.account_bank where user_id = c_u and item_id = 'cooked_shrimp'), 0);
-    if coalesce(v->>'ok', '') <> 'true' or (v->>'attempts')::int <> 8 or (v->>'out')::int <> 51
+    if coalesce(v->>'ok', '') <> 'true' or (v->>'attempts')::int <> 8 or (v->>'out')::int <> 146
        or (v->>'sets')::bigint <> (v_roll->>'plain')::bigint + (v_roll->>'fine')::bigint + (v_roll->>'master')::bigint
-       or (v->>'plain')::bigint <> (v_roll->>'plain')::bigint * 51 or v_bank <> (v_roll->>'plain')::bigint * 51
+       or (v->>'plain')::bigint <> (v_roll->>'plain')::bigint * 146 or v_bank <> (v_roll->>'plain')::bigint * 146
        or coalesce((select sum(qty) from public.player_ledger where user_id = c_u and meta->>'reason' = 'trade_out' and meta->>'job' = v_job.id::text), 0)
-          <> ((v_roll->>'plain')::bigint + (v_roll->>'fine')::bigint + (v_roll->>'master')::bigint) * 51
+          <> ((v_roll->>'plain')::bigint + (v_roll->>'fine')::bigint + (v_roll->>'master')::bigint) * 146
        or (select gold from public.account_wallet where user_id = c_u) <> v_g - v_fee then
       raise exception 'meal-set-makes-a-kit §4(b): the settle answered % with % Cooked Shrimp in Storage (roll %)', v, v_bank, v_roll; end if;
 

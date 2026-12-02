@@ -868,6 +868,8 @@ async function runTests(mods) {
       && !/ h \d+ min ago|\d{3,} h /.test(week.text) && !/[a-z]: [A-Z]|\w: Level/.test(week.text), 'a week away: ' + JSON.stringify(week && week.text));
     eq(AH.spanWords(48 * 3600000), '48 h 0 min', 'two days to the minute still reads in hours');
     eq(AH.spanWords(48 * 3600000 + 60000), '2 days', 'past two days, whole days');
+    /* QA pass 9 shot 48: an 80 s hunt's summary read "Kills 5 in 0 min": under a minute says seconds */
+    eq([AH.spanWords(50000), AH.spanWords(59999), AH.spanWords(60000)].join(' | '), '50 s | 59 s | 1 min', 'a span under a minute reads in seconds, never 0 min');
     /* N7 (QA audit 2026-11-18, assumed): a week card counting the 8 h the player had already seen. Ruled out: a return to a hunt still running
        renews the stamp on the first stampAway after the card is read (alerts.js holds it AWAY_READ_MS, 8 s), not ten minutes later, so a tab
        killed a minute after the return leaves the return's stamp, and the next line counts from there (played on the local world: 168 h, Level 8 to 9). */
@@ -1981,6 +1983,8 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp, lv: lv.level,', to: 'xp: lv.xp,' },
   /* N6 (QA audit 2026-11-18): a week reads in days, and the hunt "ended ... ago" */
   { test: 'R3', file: 'src/shell/after-hunt.js', from: '  if (ms > SPAN_DAYS_OVER_MS) return', to: '  if (false) return' },
+  /* QA pass 9 shot 48: "in 0 min" */
+  { test: 'R3', file: 'src/shell/after-hunt.js', from: "  if (!(ms >= 60000)) return t('away.span_seconds'", to: "  if (false) return t('away.span_seconds'" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "t('away.card_ended_ago', { time: f.ago })", to: "t('away.card_ended') + ' ' + f.ago" },
   { test: 'R3b', file: 'src/shell/away-work.js', from: 'const from = Number.isSafeInteger(was.sl) && was.sl >= 1 ? was.sl : null;', to: 'const from = sk.level - 1;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: '{ sx: sk.xp, sl: sk.level }', to: '{ sx: sk.xp }' },

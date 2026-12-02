@@ -257,6 +257,16 @@ async function checks() {
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
           return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
         if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));
+        /* ONE SHARED SECOND (GitHub in-page-2 flake: "6s" beside "7s"): the window repaints on its own between two ticks (here a press of its
+           own Cancel) a whole second after the bar was drawn; it reads the tick's second, as the bar did, never its own. Synchronous: no tick runs. */
+        const shared = await page.evaluate(() => {
+          const perf = window.performance, real = perf.now;
+          const bar = (document.querySelector('.ht-leaving') || {}).textContent || '';
+          perf.now = () => real.call(perf) + 1000;
+          try { document.querySelector('[data-hs-win="training"] [data-hs-act="gear-no"]').click(); } finally { perf.now = real; }
+          return { bar, why: document.querySelector('[data-hs-win="training"] .tw-stop-why').textContent };
+        });
+        if (!shared.bar || shared.bar !== shared.why) fails.push('TR-9 a repaint between ticks read its own second: ' + JSON.stringify(shared));
         /* the server closes it: the hunt section ends and the yard's end card takes the screen (the summary's Training Yard card), no Stop left pending */
         s.hunt = Object.assign({}, s.hunt, { ended: true });
         s.training = SECTION({ last_stop: { reason: 'left', skill: 'melee', at: iso(Date.now()) } });

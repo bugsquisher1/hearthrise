@@ -66,8 +66,8 @@ import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { startShut, keepStart } from './start-open.js';
 
-/* The components' display clock: session timers and the timeline's due events (parity SH-05, DOM 4 Hz). */
-const DISPLAY_TICK_MS = 250;
+/* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
+const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
 /* How far a press on a window's head must travel before it is a drag (a click never floats a window). */
 const DRAG_SLOP_PX = 5;
 /* The widgets the coach card hangs under (launcher.js: the icon row in town, the hunt bar in a hunt). */
@@ -131,7 +131,7 @@ export function mountShell(root, o) {
     alerts: opts.alerts || null,
     goTo: opts.goTo || null,
     isPhone: () => phoneMq.matches, reducedMotion,
-    now: () => host.performance.now(), passNow() { if (passAt === null) { passAt = host.performance.now(); Promise.resolve().then(() => { passAt = null; }); } return passAt; }, // TR-9: one instant per paint pass (bar and window agree)
+    now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || at - passAt > PASS_STALE_MS || at < passAt) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
 
@@ -443,7 +443,7 @@ export function mountShell(root, o) {
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */
-  function patchComponents() {
+  function patchComponents() { passAt = host.performance.now();   // TR-9: the shared second moves first
     /* The coach FIRST, while the page is still laid out from the last frame: its ring asks what is on screen
        (launcher-coach.js shown, getClientRects), and asked after the patches below it forced a whole layout inside the
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is

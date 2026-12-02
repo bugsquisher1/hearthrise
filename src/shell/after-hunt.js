@@ -71,7 +71,9 @@ export const SPAN_DAYS_OVER_MS = 48 * 3600 * 1000;
 /** "1 h 58 min", "25 min"; over two days, "7 days" (whole days, rounded down). */
 export function spanWords(ms) {
   if (ms > SPAN_DAYS_OVER_MS) return t('away.span_days', { count: Math.floor(ms / (24 * 3600 * 1000)) });
-  const m = Math.max(0, Math.floor(ms / 60000));
+  /* under a minute says seconds (QA pass 9 shot 48: an 80 s hunt's summary read "Kills 5 in 0 min") */
+  if (!(ms >= 60000)) return t('away.span_seconds', { count: Math.max(0, Math.floor(ms / 1000) || 0) });
+  const m = Math.floor(ms / 60000);
   return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
 }
 

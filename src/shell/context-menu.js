@@ -24,8 +24,6 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 
 const LONG_PRESS_MS = 500;
-/* How long a finished action's answer stays on the menu before it closes. */
-const DONE_SHOWN_MS = 3000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The player an element names (data-hs-player-id / -name / -slot), or null. */
@@ -106,9 +104,10 @@ export function mountContextMenu(ctx, roots, providers) {
         /* The press answers at once (panel 2026-11-01: an invite on a slow signal read as nothing having happened). */
         say('Sending…');
         Promise.resolve(e.run(target, ui)).then((r) => {
-          /* Done: the answer shows a moment, then the menu leaves by itself (blind playtest 2026-10-31: it stayed up over
-             the game after "Tally joined your party."). A refusal or a look stays until the player closes it. */
-          if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), DONE_SHOWN_MS); return; }
+          /* Done: the menu leaves at once (blind playtest 2026-10-31: it stayed up over the game after "Tally joined your party."; QA
+             pass 9 shot 35: the three seconds it held "Wrenna joined the party" still read as stuck open). What the pick did shows where
+             it lives (the strip's tab, the party). A refusal or a look stays, as words, until the player closes it. */
+          if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); return; }
           if (r && typeof r.say === 'string') { say(r.say); btn.disabled = false; return; }
           if (r && r.ok === false) { say(refusalWords(r.error)); btn.disabled = false; return; }
           closeFloatMenu(doc);

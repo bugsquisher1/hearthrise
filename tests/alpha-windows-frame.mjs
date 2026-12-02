@@ -599,6 +599,8 @@ async function checks(overrides, shots, opts) {
         const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
         const pressOf = (k) => (k === 'escape' ? 'Escape' : k === 'enter' ? 'Enter' : k);
         for (const r of SHELL_WINDOWS.filter((x) => x.key && !x.modal)) {
+          /* Esc closes the Chat Enter opened (QA pass 10), so Chat's own close comes before Esc's own row */
+          if (r.key === 'escape') { await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2000 }).catch(() => null); await page.waitForTimeout(300); }
           await openWin(page, pressOf(r.key), r.id);
           if (!(await wait(page, (w) => document.querySelector('.hs-win[data-hs-win="' + w + '"]:not(.is-leaving)'), r.id, 1500))) { fails.push('AW-94 ' + r.key + ' did not open ' + r.id); continue; }
           const head = await page.evaluate((id) => {

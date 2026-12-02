@@ -958,6 +958,8 @@ label.st-line { cursor: pointer; }
   /* The analyzer is the player's ask: while it shows, the coach card under the hunt bar waits (it would lie over
      the analyzer's head and its close); it comes back when the analyzer closes. */
   .app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer { display: none; }
+  /* ...and so is the stamina panel, which stood half over the card (QA pass 10, 844x390) */
+  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }
   /* Summary and Leave are not one thumb apart (panel 2026-11-01: 7 px, "I wanted Summary"). */
   .ht-bar [data-hs-act="leave"] { margin-left: 10px; }
 }

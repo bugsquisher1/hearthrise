@@ -11,7 +11,7 @@
 //   sends (the press, else the wing the server says ran last, else the first).
 //   THE VAULT DOORS, top to bottom: the entrance (room 1), then a door every `door_every` rooms with the key it gives in this wing (the
 //   server's own key rows), to two doors past the deepest reached. A door the record reaches is a press that picks the start after it (the
-//   wing's checkpoints, the ONE list the server checks); the picked one says Start, the first past the best says Next key; one past the
+//   wing's checkpoints, the ONE list the server checks); the picked one says Start, the first past the best that gives a key says Next key; one past the
 //   record is dim and no press. The Start Room select on the foot is the same pick.
 //   THE COLUMN: Deepest Room and the two boards' places (Rank alone, Party Rank), the keys (every family's week, the Catacomb keys held, a
 //   press opens the Chest tab on one), the last descent, the party's deepest rooms, what a descent pays, Before entering, and the foot.
@@ -19,7 +19,7 @@
 // and says why above it, for what the screen already knows (a hunt, a seat that does not lead, the door's Level from the section's `gate`
 // with each seat under it, a wing or a door the server did not list); the server still judges, and a refusal re-reads the character.
 // ════════════════════════════════════════════════════════════════════════
-import { catacombOf, wingRow, keyForDoor } from '../../session/catacomb-sections.js';
+import { catacombOf, wingRow, keyForDoor, nextKeyDoor } from '../../session/catacomb-sections.js';
 import { startDescent } from '../../session/tower-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -127,7 +127,7 @@ function labelRows(host, list) {
   });
 }
 
-/* THE WINGS: one slot a wing, the key its next door gives, its name and the hero's deepest room in it; the picked gold. */
+/* THE WINGS: one slot a wing, its next key, its name and the hero's deepest room in it; the picked gold. */
 function patchWings(host, cat, picked, pending) {
   rows(host, cat.wings, {
     key: (w) => w.wing,
@@ -135,7 +135,7 @@ function patchWings(host, cat, picked, pending) {
       + '<img class="tk-wing-ico" alt="" width="32" height="32" decoding="async"><span class="tk-wing-words"><b class="tk-wing-name"></b>'
       + '<span class="tk-wing-best"></span></span></button>'),
     patch: (b, w) => {
-      const k = keyForDoor(cat, w, (Math.floor(w.best / cat.rules.doorEvery) + 1) * cat.rules.doorEvery);
+      const next = nextKeyDoor(cat, w), k = next === null ? null : keyForDoor(cat, w, next);
       const ico = b.querySelector('.tk-wing-ico');
       prop(ico, 'hidden', !k);
       if (k) attr(ico, 'src', PIXEL_DIR + k.item + '.png');
@@ -147,16 +147,16 @@ function patchWings(host, cat, picked, pending) {
   });
 }
 
-/* THE VAULT DOORS of the picked wing: the entrance, then every door to two past the deepest reached (never past the server's last room). */
+/* THE VAULT DOORS of the picked wing: the entrance, then every door to two past the deepest reached and to the next key's (never past the server's last room). */
 function doorList(cat, w, door) {
   const every = cat.rules.doorEvery, reach = Math.max(w.best, w.record || 0, door || 0);
-  const last = Math.min(Math.floor(cat.rules.roomTop / every) * every, (Math.floor(reach / every) + DOORS_PAST) * every);
+  const last = Math.min(Math.floor(cat.rules.roomTop / every) * every, Math.max((Math.floor(reach / every) + DOORS_PAST) * every, nextKeyDoor(cat, w) || 0));
   const out = [0];
   for (let d = every; d <= last; d += every) out.push(d);
   return out;
 }
 function patchDoors(host, cat, w, door, pending) {
-  const next = (Math.floor(w.best / cat.rules.doorEvery) + 1) * cat.rules.doorEvery;
+  const next = nextKeyDoor(cat, w);
   rows(host, doorList(cat, w, door), {
     key: (d) => String(d),
     build: (d) => element(host.ownerDocument, '<button type="button" class="tk-door" data-hs-act="cat-door-pick" data-landing="' + d + '">'

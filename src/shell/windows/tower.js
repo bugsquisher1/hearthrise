@@ -19,7 +19,7 @@
 // under it, Tyler 2026-11-18; a checkpoint the server did not list); the server still judges
 // (hr_tower_start), and a refusal re-reads the character so the list on screen is the server's again.
 // ════════════════════════════════════════════════════════════════════════
-import { towerOf, keyForLanding } from '../../session/tower-sections.js';
+import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sections.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
@@ -177,10 +177,10 @@ export function towerBeforeLines(cs, tw) {
     .flatMap((l) => l.text.split('. ').map((text, i) => ({ id: l.id + (i ? ':' + i : ''), text, short: l.short })));
 }
 
-/* NEXT KEY: the key the first landing past the best gives (the server's key row), its floor, and a tick a floor climbed toward it. */
+/* NEXT KEY: the first landing past the best that gives a key (the server's key rows), its floor, and a tick a floor climbed of its last ten. */
 function patchNext(root, tw) {
-  const every = tw.rules.landingEvery, next = (Math.floor(tw.bestFloor / every) + 1) * every;
-  const k = next <= tw.rules.floorTop ? keyForLanding(tw, next) : null;
+  const every = tw.rules.landingEvery, next = nextKeyLanding(tw);
+  const k = next === null ? null : keyForLanding(tw, next);
   const box = root.querySelector('.tt-next');
   prop(box, 'hidden', !k);
   if (!k) return;

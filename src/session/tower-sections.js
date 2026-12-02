@@ -221,6 +221,14 @@ export function keyForLanding(tw, landing) {
   return best;
 }
 
+/** The first landing past the hero's best that gives a key, or null (QA pass 10: "Next key" stood on Floor 10 and Floor 20, whose Keepers hold
+    none: the first key is the server's lowest row's, Floor 40). Pure. */
+export function nextKeyLanding(tw) {
+  const every = tw.rules.landingEvery;
+  for (let l = (Math.floor(tw.bestFloor / every) + 1) * every; l <= tw.rules.floorTop; l += every) if (keyForLanding(tw, l)) return l;
+  return null;
+}
+
 /** The week of the family a key belongs to (chests opened, the cap, keys held, the limit), or null while the server sends none. Pure. */
 export const familyRow = (tw, k) => (tw && tw.chest && k && k.family ? tw.chest.families.find((f) => f.family === k.family) || null : null);
 

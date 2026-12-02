@@ -879,6 +879,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 | Level 60, Pyre Field (10) | 1.05 -> 0.73 | 1.57 -> 0.70 | 1.02 -> 1.02 |
 
 - **The QA leads, read back.** Level 1 club on Steady in Pyre Field: 0 deaths, Level 8 in 2.5 h, ten pieces of the ground's tier (QA read one). It was slower than its own ground in XP (the hours table reaches Level 8 in 0.7 h) and in gold, so the XP and gold were in band there. The drops were not. Level 1 staff on Bold in the Glade: Depth 20, 0 deaths, Level 7. Reproduced (3 seeds, 0 deaths, Depth 16 held, 20 at best). Now 1 death in 6 h of three seeds and Depth 11 to 16: a real risk 15 Levels under, and 31 under it dies in minutes.
+- **QA pass 10 player A, read back** (Level 7, 3 seeds x 2 h, before -> now): the ranger on Careful at Pyre Field 0.61 -> 0.08 of its own XP, 0.34 -> -0.22 of its gold, gear 0.45 -> 0.02 of an at-Level hero's. The tank at Mosslight Glade on Careful 0.98 -> 0.76 of its XP (Steady 1.04 -> 0.77), 0.58 -> 0.40 of its gold. The Sewer four reads 31,026 XP an hour a head on both sides, its own ground (it opens at 5), so nothing there moved.
 - **Was a far ground ever the best choice? Yes.** In gold at Muster Barrows from Level 1 to 10 (Careful: the club 1.46 to 1.61, the sword 1.48 to 1.63 and the mage 1.39 to 1.63 of their own ground; the bow and the staff never over 0.71), and in XP and gold from Level 20 up (Hask's Ford, Krell's Hold, Pyre Field). It took a Level 44 hero to the top band's gear 41 Levels early.
 - **Could a Level 1 hero take drops far above it? Yes,** at 0.36 to 1.32 of an at-Level lone hero's rate with no risk. Now 0.01 to 0.29 at 31 Levels or more under, and 0.51 at 15 under on Steady (the Glade's iron).
 - **A four** (the starter tank, bow, mage and staff, 1 seed, 2 h): Level 1 at Muster Barrows on Careful 20,346 -> 6,158 net an hour a party against 25,196 at the Sewer, its own ground, which does not move.
@@ -919,3 +920,15 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 **Next patch, not now:** three looks, cottage (to the Farmstead), manor (Stonecross Manor) and castle (Ironvale Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
 
 **Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the Hearthside Homestead (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads Hearthside Homestead. Nothing else on the screen is named by this change.
+
+## 14. Where the Tower's first key stands (2026-12-02, designer, lane/qa9-far; QA pass 10 player A)
+
+**How it plays:** a new company climbs the Tower for its best floor and its checkpoints. The first key is on Floor 40, a Bronze one, and the Tower says so from the first climb: "Next Key, Bronze Key, Floor 40", and "Next key" stands beside that landing on the drawing.
+
+**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 80, Gold 120, Platinum 140). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
+
+**Fixed** (client, `tests/tower-window.mjs` TW-2 and its mutant, `tests/catacombs-window.mjs` CT-1): "Next key" and the Next Key box read the first landing past the best that GIVES a key on the server's own rows (`nextKeyLanding`), where they read the next landing whether it gave one or not (a best of 0 said Floor 10, a best of 16 said Floor 20). The same class in the Catacombs' doors (`nextKeyDoor`). The page test's fixture held a Bronze key at Floor 10, which is why it was green, so the new cases read the game's own rows.
+
+**Not touched, Tyler's locked text.** The Story says "One key every ten floors, the good ones higher up". That holds from Floor 40 up and reads as a promise for Floor 10. Proposed, for his word only: "One key every ten floors once you get up high enough, the good ones higher up".
+
+**Walk-through:** step 1, a Level 10 hero opens the Tower (`TOWER_RULES.minLevel` 10): Best Floor is blank, Next Key reads Bronze Key, Floor 40. Step 2, it clears Floor 16: the checkpoint is Floor 11, the box still reads Floor 40, the drawing tags the 40 landing. Step 3, it clears Floor 40: the Keeper hands one Bronze Key (`keyForLanding(40)`), and Next Key reads Bronze Key, Floor 50.

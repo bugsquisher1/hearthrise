@@ -118,3 +118,10 @@ export function keyForDoor(cat, w, door) {
   for (const k of wingKeys(cat, w)) if (k.from <= door && (!best || k.from > best.from)) best = k;
   return best;
 }
+
+/** The first vault door past the hero's deepest room in a wing that gives a key, or null (the Tower's nextKeyLanding, QA pass 10). Pure. */
+export function nextKeyDoor(cat, w) {
+  const every = cat.rules.doorEvery;
+  for (let d = (Math.floor(w.best / every) + 1) * every; d <= cat.rules.roomTop; d += every) if (keyForDoor(cat, w, d)) return d;
+  return null;
+}

@@ -4,7 +4,7 @@
 // The Climb tab's tower and the end card's (art: tools/world-art/tower-window-art.mjs, where it sits: src/data/tower-art.js). One course
 // of the hearth's own stack repeats up a scrolling stage; a landing every `landing_every` floors is an iron band with its key's lock plate
 // (the key is the server's row, keyForLanding: the art only colours it); the floors above the hero's best fall into the dark in four steps
-// (no blur, only over the stones); gold ticks count the floors to the next key; heroes stand beside it at their best floors (you, your
+// (no blur, only over the stones); gold ticks count the floors to the next landing; heroes stand beside it at their best floors (you, your
 // party, and the field's rivals when the server sends a field). Every floor here is the `tower` section's (src/session/tower-sections.js):
 // the stage works none out. A landing the server lists as a checkpoint is a press (data-hs-act="floor-pick"): the window still sends
 // only a checkpoint the server listed (tower.js landingPicked), and the server still judges it (hr_tower_start).
@@ -15,7 +15,7 @@
 import { TOWER_ART, SCALE } from '../data/tower-art.js';
 import { CHEST_KEYS } from '../data/chests.js';
 import { OUTFITS } from '../data/hunt-outfits.js';
-import { keyForLanding } from '../session/tower-sections.js';
+import { keyForLanding, nextKeyLanding } from '../session/tower-sections.js';
 import { rows, text, cls, attr, prop, style, element } from '../render/paint.js';
 import { t, hasText } from '../render/player-text.js';
 import { whole } from '../render/format.js';
@@ -42,7 +42,7 @@ export const metalWord = (key) => (!key ? '' : hasText('tower.metal_' + key.key)
  * THE STAGE'S MODEL. `tw` the section; `o`:
  *   heroes  [{ who: 'you'|'party'|'rival', name, floor, sprite }] the markers (the server's floors)
  *   labels  [{ key, floor, n, word, tag, tone, pick, pickable }] what each labelled floor says (climbLabels / the end card's)
- *   ticks   true: the floors to the next key past the best
+ *   ticks   true: the floors to the next landing past the best
  *   run     [start, top] | null: a climb drawn up the stack (the end card)
  *   lo, hi  the floors shown (default 0 .. the highest hero + HEADROOM, on a landing, never past the server's floor_top)
  * Pure.
@@ -80,10 +80,10 @@ const darkStep = (above) => (above <= 0 ? 0 : DARK.find(([n]) => above <= n)[1])
 
 /**
  * THE CLIMB TAB'S LABELS: every landing shown, its floor and metal; the picked checkpoint says "Start N" (the floor the climb starts on),
- * the first landing past the best "Next key"; a landing the server lists as a checkpoint is a press. Pure.
+ * the first landing past the best that gives a key "Next key"; a landing the server lists as a checkpoint is a press. Pure.
  */
 export function climbLabels(tw, picked) {
-  const every = tw.rules.landingEvery, next = (Math.floor(tw.bestFloor / every) + 1) * every;
+  const every = tw.rules.landingEvery, next = nextKeyLanding(tw);
   const out = [];
   for (let L = 0; L <= tw.rules.floorTop; L += every) {
     const key = L ? keyForLanding(tw, L) : null;

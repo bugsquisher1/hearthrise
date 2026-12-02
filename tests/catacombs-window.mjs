@@ -538,6 +538,16 @@ async function checks(overrides, shots, { arm = null } = {}) {
     if (C.catacombOf(cs(undefined)) !== null || C.catacombOf(cs(null)) !== null) fails.push('CT-1 the reader reads a tab out of no section');
     const one = C.catacombOf(cs(Object.assign(catSection(), { wings: [{ wing: 'Bone!', hunt: BONE, name: 'Bone Wing', best: 1, checkpoints: [0] }, catSection().wings[1]] })));
     if (!one || one.wings.map((w) => w.wing).join() !== 'flooded' || one.lastWing !== null) fails.push('CT-1 the reader keeps a forged wing: ' + JSON.stringify(one && one.wings));
+    /* the next key is a door that gives one (QA pass 10, the Tower's nextKeyLanding): on the game's own rows the first stands at Room 40 */
+    const { CATACOMB_KEYS } = await import(new URL('../src/data/chests.js', import.meta.url).href);
+    const sec = catSection();
+    for (const k of sec.chest.keys) { const own = CATACOMB_KEYS.find((x) => x.item === k.item); if (own) k.from = own.from; }
+    const cat = C.catacombOf(cs(sec)), w0 = cat.wings.find((w) => w.hunt === BONE);
+    const first = Math.min(...CATACOMB_KEYS.filter((k) => k.ground === BONE).map((k) => k.from));
+    for (const [best, want] of [[0, first], [16, first], [first, first + cat.rules.doorEvery]]) {
+      const got = C.nextKeyDoor(cat, Object.assign({}, w0, { best }));
+      if (!(first > 20) || got !== want) fails.push('CT-1 from Room ' + best + ' the next key is at door ' + got + ', want ' + want);
+    }
   }
   return fails;
 }

@@ -20,6 +20,7 @@
 //         the re-read is in flight, and clears once the envelope is applied
 //   IP-2  ONE PRESS, ONE ASK: a second click on a control whose ask is in flight
 //         reaches no handler
+//         (a question is answered by a press of its own, never the rest of a double-click or a held key: tests/confirm-press.mjs CP-TWICE)
 //   IP-3  A REFUSAL SAYS WHY: a refused purchase leaves `is-refused` on the button,
 //         no pending state, and the window's message line carries the reason
 //   IP-4  NO FALSE PENDING: a press that sends nothing (open a confirmation) is

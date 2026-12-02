@@ -7560,6 +7560,12 @@ jobs:
         run: |
           node tests/client-boot-pure.mjs
           node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      # tests/confirm-press.mjs
+      - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/confirm-press.mjs
+          node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
       # tests/flame-client.mjs
       - name: Inner Flame in the browser - the flame section's reader and the return card's line
         if: ${{ !cancelled() }}

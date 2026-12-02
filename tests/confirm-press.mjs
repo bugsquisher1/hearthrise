@@ -1,0 +1,378 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/confirm-press.mjs — A QUESTION IS ASKED BEFORE, ANSWERED ON PURPOSE, AND GONE ONCE LEFT (QA pass 10 F3, F4, F15; the portraits F9, the paid supplies F10).
+//
+//   node tests/confirm-press.mjs                          the rules
+//   node tests/confirm-press.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
+//
+// ci-step: client-guards | Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
+// ci-run: node tests/confirm-press.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
+//
+// mutant-anchors: src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
+//
+// The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
+//   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
+//             and send nothing; the second press sends ONE intent; in range each still goes on the first
+//   CP-AWAY   F3 on the surfaces of heroes not on screen, the real modules on the real DOM: the alert's Start again, the return card's Hunt again, Carry on
+//             and Equip upgrades each ask, naming who stands under which floor; the next press goes
+//   CP-TWICE  F15: a double-click on any of them answers nothing, and a held key is no second press
+//   CP-LEAVE  F4: closed and opened again (at once, inside the slide-out, too) the Shop's stamina and Bless all, its sale, the bag's sale and its
+//             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
+//   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
+//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Equip anyway
+//   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
+//   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
+//   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
+import { ROOT } from './_client-harness.mjs';
+
+const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
+const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
+const SERVICES = {
+  time_blocks: { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 2, bought: 1, per_day: 2, level: 10 } },
+  blessings: { held: [1], permille: 320, free_until: 30, tiers: [{ tier: 1, permille: 320, price: 110, held: true }, { tier: 2, permille: 630, price: 165, held: false }, { tier: 3, permille: 950, price: 220, held: false }] },
+};
+/* The fixture hero, home from a hunt on `ground`. */
+const homeFrom = (ground) => (e) => {
+  Object.assign(e, clone(SERVICES));
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: ground, ended: true, session: { id: e.hunt.session_id, hunt: ground, end_reason: 'left', preset: 0, entered_at: '2026-10-25T00:00:00Z', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+  e.company = { wear_upgrades: false, if_one_falls: 'all_home', heroes: 1 };
+  e.party = null;
+  e.equipment = Object.assign({}, e.equipment, { shield: 'practice_shield' });
+};
+
+// ── the pure rules ──────────────────────────────────────────────────────────
+/* CP-SWEEP: the modules whose markup draws a confirm, or that arm one, and the shared panes each window's scratch holds for. */
+const HELD_BY = Object.freeze({
+  'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
+  'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
+  'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
+  'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
+  'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
+});
+const ASKS = /class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
+export function sweep(read, files) {
+  const out = [];
+  let asking = 0;
+  for (const f of files) {
+    if (!ASKS.test(read(f).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''))) continue;
+    asking++;
+    const by = HELD_BY[f] || f;
+    if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
+  }
+  if (asking < 18) out.push('CP-SWEEP CONTROL: only ' + asking + ' modules ask');
+  return out;
+}
+function windowFiles(dir = 'src/shell/windows', out = []) {
+  for (const n of readdirSync(join(ROOT, dir)).sort()) { const p = dir + '/' + n; if (statSync(join(ROOT, p)).isDirectory()) windowFiles(p, out); else if (p.endsWith('.js')) out.push(p); }
+  return out;
+}
+
+async function pureRules(over = {}) {
+  const fails = [];
+  const read = (f) => (over[f] !== undefined ? over[f] : readFileSync(join(ROOT, f), 'utf8'));
+  fails.push(...sweep(read, windowFiles()));
+  return fails;
+}
+
+// ── the page rules ──────────────────────────────────────────────────────────
+async function checks(overrides, shots, opts = {}) {
+  return pageRun(overrides, shots, opts, () => pureRules(), async ({ fails, open, shot }) => {
+    const S = '[data-hs-win="hunt-summary"] ', H = '[data-hs-win="hunts"] ', SHOP = '[data-hs-win="shop"] ', I = '[data-hs-win="inventory"] ';
+    const press = async (page, sel, rule, o = {}) => { try { await (o.dbl ? page.dblclick(sel, { timeout: 2500 }) : page.click(sel, { timeout: 2500 })); await page.waitForTimeout(o.ms || 250); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
+    const says = (page, btn, line) => page.evaluate(([b, l]) => [b, l].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; }).join(' | '), [btn, line]);
+    /* close by its X and open again by its key: at once (the slide-out still running) or after it */
+    const reopen = async (page, id, key, ms) => {
+      await page.click('[data-hs-close="' + id + '"]');
+      await page.waitForTimeout(ms);
+      await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await page.keyboard.press(key);
+      await page.waitForTimeout(400);   // a window opened again inside its slide-out is drawn by the display tick
+      return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-built]'), id, 4000);
+    };
+    /* two presses a moment apart, not a double-click */
+    const apart = (page) => page.waitForTimeout(650);
+
+    /* ── the end card, Hunts, the plan ── */
+    {
+      const { ctx, page, errors, s, up } = await open({ mutateEnv: homeFrom(FAR) });
+      if (!up) fails.push('CP-GO CONTROL: the page did not mount');
+      else {
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) { await openWin(page, 'l', 'hunt-summary'); }
+        const said = () => says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg');
+        const entered = () => sent(s, 'hr_hunt_enter').length;
+        if (await said() !== 'Hunt again | ') fails.push('CP-GO CONTROL: the end card reads ' + JSON.stringify(await said()));
+        /* CP-TWICE first: a double-click asks, and answers nothing */
+        await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
+        if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
+        const asked = await said();
+        if (!/^Enter anyway \| \d+ Levels under · .*Press Enter anyway to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        await shot(page, 'again-asked');
+        /* CP-LEAVE: closed and opened, at once and after the slide-out */
+        for (const ms of [30, 500]) {
+          if (!(await reopen(page, 'hunt-summary', 'l', ms))) { fails.push('CP-LEAVE CONTROL: L did not open the summary'); break; }
+          await page.waitForTimeout(200);
+          if (await said() !== 'Hunt again | ') fails.push('CP-LEAVE Hunt again, closed and opened after ' + ms + ' ms, reads ' + JSON.stringify(await said()));
+          await press(page, S + '[data-hs-act="again"]', 'CP-LEAVE');
+          if (entered()) { fails.push('CP-LEAVE one press of Hunt again after a reopen walked in'); break; }
+          await apart(page);
+        }
+        await press(page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
+        if (entered() !== 1) fails.push('CP-GO the answer to Hunt again sent ' + entered() + ' hr_hunt_enter');
+        /* Hunts: Enter, and Set as next hunt, each asked by name, neither answering the other */
+        if (await openWin(page, 'h', 'hunts')) {
+          const before = entered();
+          await press(page, H + '.hw-hunt[data-hunt="' + FAR + '"] .hw-hunt-name', 'CP-GO');
+          const enter = () => says(page, H + '.hw-hunt-enter', H + '.hh-intent-msg'), plan = () => says(page, H + '[data-hs-act="plan-here"]', H + '.hh-intent-msg');
+          await press(page, H + '.hw-hunt-enter', 'CP-TWICE', { dbl: true, ms: 700 });
+          if (entered() !== before) fails.push('CP-TWICE a double-click on Enter walked the hero in');
+          if (!/^Enter anyway \| /.test(await enter())) fails.push('CP-GO Enter over a ground above the hero reads ' + JSON.stringify(await enter()));
+          await apart(page);
+          /* (the plan's press shows on a ground the hero did not hunt last) */
+          await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
+          await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anyway | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          await apart(page);
+          await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
+          if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');
+          await apart(page);
+          await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
+          await apart(page);
+          await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO', { ms: 600 });
+          if (sent(s, 'hr_hero_plan_set').length !== 1) fails.push('CP-GO the answer to Set as next hunt sent ' + sent(s, 'hr_hero_plan_set').length);
+          /* the held key: Enter (the keyboard's) kept down on the focused button asks, and goes no further */
+          await press(page, H + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name', 'CP-TWICE');
+          await press(page, H + '.hw-hunt[data-hunt="' + FAR + '"] .hw-hunt-name', 'CP-TWICE');
+          await page.focus(H + '.hw-hunt-enter');
+          await page.keyboard.down('Enter'); await page.waitForTimeout(120); await page.keyboard.down('Enter'); await page.waitForTimeout(60); await page.keyboard.down('Enter'); await page.keyboard.up('Enter');
+          await page.waitForTimeout(500);
+          if (entered() !== before) fails.push('CP-TWICE a held Enter key walked the hero in');
+        } else fails.push('CP-GO H did not open Hunts');
+        if (errors.length) fails.push('CP-GO console errors: ' + errors.join(' | ').slice(0, 300));
+      }
+      await ctx.close();
+      /* in range: Hunt again goes on the first press, as ever */
+      const near = await open({ mutateEnv: (e) => { homeFrom(IN)(e); e.state.level_xp = charXpForLevel(20); } });
+      if (near.up) {
+        if (!(await wait(near.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(near.page, 'l', 'hunt-summary');
+        await press(near.page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
+        if (sent(near.s, 'hr_hunt_enter').length !== 1) fails.push('CP-GO CONTROL: Hunt again on a ground in the hero\'s range sent ' + sent(near.s, 'hr_hunt_enter').length);
+      }
+      await near.ctx.close();
+    }
+
+    /* ── the Shop and the bag ── */
+    {
+      const { ctx, page, s, up } = await open({ mutateEnv: homeFrom(NEAR) });
+      if (!up) fails.push('CP-LEAVE CONTROL: the page did not mount');
+      else {
+        const asks = () => page.evaluate((q) => [...document.querySelectorAll(q + '.hw-confirm.is-on')].map((x) => x.querySelector('.hw-confirm-q').textContent), SHOP);
+        const bought = () => sent(s, 'hr_time_buy').length + sent(s, 'hr_blessing_buy').length;
+        await openWin(page, 'r', 'shop');
+        for (const [name, act, yes, re] of [['the stamina block', 'stam-ask', 'stam-yes', /1,400 gp/], ['Bless all', 'bless-all', 'bless-yes', /^Bless/]]) {
+          await press(page, SHOP + '[data-hs-act="' + act + '"]', 'CP-LEAVE');
+          if (!re.test((await asks())[0] || '')) fails.push('CP-LEAVE CONTROL: ' + name + ' asks ' + JSON.stringify(await asks()));
+          for (const ms of [30, 500]) {
+            await reopen(page, 'shop', 'r', ms);
+            await page.waitForTimeout(150);
+            if ((await asks()).length) { fails.push('CP-LEAVE ' + name + ' still stands armed, the Shop closed and opened after ' + ms + ' ms: ' + JSON.stringify(await asks())); break; }
+            await press(page, SHOP + '[data-hs-act="' + act + '"]', 'CP-LEAVE');
+          }
+          await press(page, SHOP + '.hw-tab[data-tab="buy"]', 'CP-LEAVE');
+          await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-LEAVE');
+          if ((await asks()).length) fails.push('CP-LEAVE ' + name + ' still stands armed, its tab left and opened');
+          await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); }, SHOP + '[data-hs-act="' + yes + '"]');
+          await page.waitForTimeout(300);
+          if (bought()) { fails.push('CP-LEAVE ' + name + ' was bought with its question gone'); break; }
+        }
+        /* CP-MOVED: the price the server quotes moves under the question */
+        await press(page, SHOP + '[data-hs-act="stam-ask"]', 'CP-MOVED');
+        s.env.time_blocks.hunt.price = 2100;
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(300);
+        if ((await asks()).length) fails.push('CP-MOVED the stamina question stands at another price: ' + JSON.stringify(await asks()));
+        await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); }, SHOP + '[data-hs-act="stam-yes"]');
+        await page.waitForTimeout(300);
+        if (bought()) fails.push('CP-MOVED a moved price was paid on one press');
+        /* the sale, its stack gone from under it */
+        await press(page, SHOP + '.hw-tab[data-tab="sell"]', 'CP-MOVED');
+        const row = await page.evaluate((q) => { const b = document.querySelector(q + '.hw-sell-list [data-hs-act="sell"]:not([disabled])'); return b ? b.getAttribute('data-item') : null; }, SHOP);
+        if (!row) fails.push('CP-MOVED CONTROL: nothing to sell');
+        else {
+          await press(page, SHOP + '.hw-sell-list [data-hs-act="sell"][data-item="' + row + '"]', 'CP-MOVED');
+          if (!(await asks()).length) fails.push('CP-MOVED CONTROL: the sale does not ask');
+          const had = s.env.inventory[row];
+          s.env.inventory[row] = had > 1 ? had - 1 : 0;
+          await pushEnvelope(page, s);
+          await page.waitForTimeout(300);
+          if ((await asks()).length) fails.push('CP-MOVED the sale stands over a stack that moved: ' + JSON.stringify(await asks()));
+        }
+        /* CP-WORDS: free is said as free */
+        s.env.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: false }, { tier: 2, permille: 700, price: 0, held: false }] };
+        await pushEnvelope(page, s);
+        await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-WORDS');
+        await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-WORDS');
+        const free = await asks();
+        if (free.length && (/\b0 gp/.test(free[0]) || !/Free/.test(free[0]))) fails.push('CP-WORDS Bless all with nothing to pay asks ' + JSON.stringify(free));
+        /* the bag: the two-handed Equip and the sale */
+        await openWin(page, 'b', 'inventory');
+        const prim = () => says(page, I + '.hw-pick [data-hs-act="primary"]', I + '.hw-pick-why');
+        const equips = () => sent(s, 'hr-accrue', 'equip').length;
+        await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-WORDS');
+        if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
+        await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
+        if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
+        if (!/^Equip anyway \| Unequips .*Press Equip anyway/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        for (const ms of [30, 500]) {
+          await reopen(page, 'inventory', 'b', ms);
+          await page.waitForTimeout(150);
+          if (!/^Equip \|/.test(await prim()) && (await prim()).trim() !== '|') fails.push('CP-LEAVE the two-handed Equip, the bag closed and opened after ' + ms + ' ms, reads ' + JSON.stringify(await prim()));
+          if (!/Equip/.test(await prim())) await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
+          await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-LEAVE', { ms: 500 });
+          if (equips()) { fails.push('CP-LEAVE one press of Equip after a reopen took the shield off'); break; }
+          await apart(page);
+        }
+        /* another stack in hand and back: asked again */
+        await press(page, '.hw-pocket[data-item="steel_sword"]', 'CP-LEAVE');
+        await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
+        if (!/^Equip \|/.test(await prim())) fails.push('CP-LEAVE the two-handed Equip, another stack picked between, reads ' + JSON.stringify(await prim()));
+      }
+      await ctx.close();
+    }
+
+    /* ── the heroes not on screen: the alert, the return card, the portrait; the real modules on the real page's DOM ── */
+    {
+      const { ctx, page, up } = await open({ mutateEnv: homeFrom(NEAR) });
+      if (!up) fails.push('CP-AWAY CONTROL: the page did not mount');
+      else {
+        const got = await page.evaluate(async ([far]) => {
+          const AL = await import('/src/shell/widgets/alerts.js'), AW = await import('/src/shell/windows/away.js');
+          const sid = '5d1c0f2e-0000-4000-8000-0000000000f1', sent = [];
+          const sections = { hunt: { session_id: sid, hunt_id: far, ended: true, hero: {}, session: { id: sid, hunt: far, end_reason: 'left', preset: 0, phase: 'ended' } }, level: { xp: 900, level: 6, into: 1, need: 99 }, name: 'Bevis' };
+          const cs = { slot: 1, status: 'open', record: { residue: {} }, read: (k) => sections[k], timeline: null, serverNow: () => Date.now(), async load() {}, setResidue() {}, restartHunt: async (x) => { sent.push('restart:' + x); return { ok: false, error: 'network' }; } };
+          const alert = { key: 'a1', slot: 1, kind: 'ended', session: sid, action: 'restart', button: 'Start again', text: 'Bevis’s hunt has ended.', msg: '', pending: false, glyph: 'uiHourglass' };
+          const away = { key: 'a2', slot: 1, kind: 'away', session: sid, action: 'show', button: 'See the hunt', msg: '', pending: false, at: 0, ended: true, said: '', facts: { name: 'Bevis', hunt: far, idle: true, place: 'x' } };
+          const list = [alert, away];
+          const plan = { ok: true, go: 1, gold: 0, heroes: [{ slot: 1, state: 'go', name: 'Bevis', hunt: far }] };
+          const account = { characters: () => [cs], character: (n) => (n === 1 ? cs : null), lastRoster: () => [], server: { rpc: async (name) => { sent.push(name); return { ok: true, body: name === 'hr_carry_on' ? Object.assign({}, plan, { went: 1 }) : plan }; } } };
+          const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
+            alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
+            wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+          const out = {}, threw = [];
+          window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
+          const click = { type: 'click' };
+          /* the alert */
+          const el = document.createElement('div'); document.body.appendChild(el);
+          el.innerHTML = AL.renderAlerts(ctx); AL.renderAlerts.patch(el, ctx);
+          const go = () => el.querySelector('[data-hs-act="alert-do"]');
+          await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
+          out.alert = [go().textContent, el.querySelector('.hw-alert-text').textContent, sent.length];
+          await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
+          out.alertSent = sent.splice(0);
+          /* the return card */
+          const body = document.createElement('div'); document.body.appendChild(body);
+          body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
+          const ago = () => body.querySelector('.haway-hero [data-hs-act="away-go"]');
+          AW.renderAway.act(ctx, body, 'away-go', click, ago());
+          await new Promise((ok) => setTimeout(ok, 50));
+          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-hero .haway-msg').textContent, sent.length];
+          AW.renderAway.act(ctx, body, 'away-go', click, ago());
+          await new Promise((ok) => setTimeout(ok, 50));
+          out.awaySent = sent.splice(0);
+          /* Carry on, its plan read as the card opens */
+          AW.renderAway.follow(ctx, () => AW.renderAway.patch(body, ctx));
+          await new Promise((ok) => setTimeout(ok, 80));
+          sent.splice(0);
+          const carry = () => body.querySelector('[data-hs-act="away-carry"]');
+          AW.renderAway.act(ctx, body, 'away-carry', click, carry());
+          await new Promise((ok) => setTimeout(ok, 50));
+          out.carry = [carry().textContent, body.querySelector('.haway-carry-msg').textContent, sent.slice()];
+          AW.renderAway.act(ctx, body, 'away-carry', click, carry());
+          await new Promise((ok) => setTimeout(ok, 80));
+          out.carrySent = sent.splice(0);
+          /* Equip upgrades and go back in */
+          const need = document.createElement('button'); need.setAttribute('data-slot', '1'); need.setAttribute('data-go', 'regear'); need.setAttribute('data-slots', '1');
+          AW.renderAway.act(ctx, body, 'away-need', click, need);
+          await new Promise((ok) => setTimeout(ok, 50));
+          out.regear = [body.querySelector('.haway-needs-msg').textContent, sent.slice()];
+          /* a portrait in a hero's colors */
+          const HF = await import('/src/shell/hero-face.js');
+          const c = document.createElement('canvas'); c.width = 22; c.height = 20; document.body.appendChild(c);
+          const ink = () => Array.from(c.getContext('2d').getImageData(0, 0, 22, 20).data).filter((v, i) => i % 4 === 3 && v > 0).length;
+          HF.paintFace(document, c, 'outfit_knight', null, [21, 21, 22, 20]);
+          out.faceBare = ink();
+          HF.paintFace(document, c, 'outfit_knight', '4.9.3.0', [21, 21, 22, 20]);
+          for (let i = 0; i < 60 && !ink(); i++) await new Promise((ok) => setTimeout(ok, 100));
+          const one = c.toDataURL();
+          const ink1 = ink();
+          HF.paintFace(document, c, 'outfit_knight', '12.2.3.0', [21, 21, 22, 20]);
+          for (let i = 0; i < 60 && !ink(); i++) await new Promise((ok) => setTimeout(ok, 100));
+          out.face = [ink1, ink(), one !== c.toDataURL()];
+          el.remove(); body.remove(); c.remove();
+          return threw.length ? { threw: threw[0] } : out;
+        }, [FAR]).catch((e) => ({ threw: String(e).slice(0, 400) }));
+        if (got.threw) fails.push('HARNESS CP-AWAY threw: ' + got.threw);
+        else {
+          const floor = HUNT_INDEX[FAR].band[0];
+          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press Enter anyway to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
+          if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
+          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press Enter anyway to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
+          if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt again sent ' + JSON.stringify(got.awaySent));
+          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
+          if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
+          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
+          if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
+        }
+        /* CP-PAID: the analyzer's lines are what was paid */
+        const paid = await page.evaluate(async () => {
+          const HS = await import('/src/session/hunt-sections.js');
+          const cs = (store, gold, rows) => ({ read: (k) => (k === 'hunt_settings' ? { preset: 0, presets: [], slots: [], store: rows } : undefined), a: { hunt_ms: 1, hero: { kills: 1, xp: {}, supplies: { own: { cooked_shrimp: 2 }, store, store_gold: gold } } } });
+          const row = (id, price) => ({ id, kind: 'heal', partner: 'cooked_shrimp', heals: 1, mana: 0, price });
+          const of = (c) => { const v = HS.analyzerFrom(c, c.a).hero; return { lines: v.supplies.filter((x) => x.source === 'store').map((x) => x.gold), total: v.storePaid }; };
+          const rows = [row('salted_shrimp', 4), row('thin_turnip_juice', 10)];
+          return { moved: of(cs({ salted_shrimp: 217, thin_turnip_juice: 42 }, 1163, rows)), exact: of(cs({ salted_shrimp: 10, thin_turnip_juice: 2 }, 60, rows)), one: of(cs({ salted_shrimp: 386 }, 1270, rows)) };
+        });
+        if (JSON.stringify(paid) !== '{"moved":{"lines":[null,null],"total":1163},"exact":{"lines":[40,20],"total":null},"one":{"lines":[1270],"total":null}}') fails.push('CP-PAID the supplies used read ' + JSON.stringify(paid));
+      }
+      await ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
+  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
+  ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', '    if (ask && !askStands(sc, ask.key)) {', '    if (false) {'],
+  ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
+  ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', "  if (ask && !askStands(asks, ask.key + ':' + a.key)) {", '  if (false) {'],
+  ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
+  ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],
+  ['CP-AWAY Equip upgrades goes unasked', 'src/shell/windows/away.js', '  if (ask && !askStands(st, ask.key)) {', '  if (false) {'],
+  ['CP-TWICE a double-click answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
+  ['CP-TWICE a held key answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!(e.detail > 1)) first ='],
+  ['CP-LEAVE a close keeps the ask', 'src/shell/shell.js', 'offAsks = followAsks(wm);', 'offAsks = () => {};'],
+  ['CP-LEAVE the spoken ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    Object.assign(sc, rest);'],
+  ['CP-LEAVE the drawn ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    dropAsk(sc);'],
+  ['CP-LEAVE a Shop tab keeps the ask', 'src/shell/windows/shop.js', "sc.tab = el.getAttribute('data-tab'); leaveAsks('shop');", "sc.tab = el.getAttribute('data-tab'); sc.confirm = null;"],
+  ['CP-MOVED the stamina question stands at any price', 'src/shell/windows/services.js', '(!canStam || staminaAskWords(q) !== sc.confirm)', '!canStam'],
+  ['CP-MOVED the sale stands over a stack that moved', 'src/shell/bag-model.js', '  return total !== plan.total || plan.lines.some((l) => !(have.get(l.item) >= l.qty));', '  return total !== plan.total;'],
+  ['CP-WORDS free costs 0 gp', 'src/shell/windows/services.js', "const how = free ? 'free' : want[0].next.price === 0 ? 'next' : 'paid',", "const how = 'paid',"],
+  ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.equip_anyway' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
+  ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
+  ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
+  ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],
+];
+/* the structural rule is judged on the planted text, never the page */
+const JUDGES = { 'CP-SWEEP': (over) => pureRules(over) };
+
+const G = { guard: 'tests/confirm-press.mjs', green: 'every way into a hunt asks once, a confirm ends with its window, its price and its target, and a double-click answers nothing',
+  pure: () => pureRules(), checks, mutants: MUTANTS, companion: {}, judges: JUDGES };
+process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

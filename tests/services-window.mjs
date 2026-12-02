@@ -205,11 +205,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 const MUTANTS = [
   ['the confirm sends a price of its own', 'src/shell/windows/services.js', "cs.buyTime('hunt', q.price)", "cs.buyTime('hunt', q.price - 1)"],
   ['Buy sends without a confirmation', 'src/shell/windows/services.js',
-    "if (q && q.available) { sc.confirm = true; sc.msg = ''; repaint(); } return true; }",
+    "if (q && q.available) { sc.confirm = staminaAskWords(q); sc.msg = ''; repaint(); } return true; }",
     "if (q && q.available) runIntent(sc, repaint, () => cs.buyTime('hunt', q.price), 'x'); return true; }"],
   ['any missing tier can be bought', 'src/shell/windows/services.js', "prop(btn, 'disabled', r.held || !next || next.tier !== r.tier || sc.pending", "prop(btn, 'disabled', r.held || sc.pending"],
   ['a paid Blessing buys on one press (SV-12)', 'src/shell/windows/services.js', "if (action === 'bless' && row.price > 0)", "if (false)"],
-  ['Bless all buys on one press (SV-12)', 'src/shell/windows/services.js', "if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk = 'all';", "if (false) { sc.blessAsk = 'all';"],
+  ['Bless all buys on one press (SV-12)', 'src/shell/windows/services.js', "if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk =", "if (false) { sc.blessAsk ="],
   ['Bless all buys one tier (SV-11)', 'src/shell/bless-all.js', '    r = got;\n', '    return got;\n'],
   ['the stamina control is on with no quote', 'src/shell/windows/services.js', 'const canStam = !!q && q.available && !sc.pending', 'const canStam = !sc.pending'],
   ['the Shop writes its own line over the Services answer (IP-3, v0.2.46)', 'src/shell/windows/shop.js',

@@ -24,6 +24,7 @@ import { cameHomeWords } from '../data/party-words.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../data/boss-halls.js';
 import { lossLine, seriesLine } from './boss-loss.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
+import { runRulesOf } from '../data/tower.js';
 import { callOf, sessionModeOfHunt, goldFloorOf } from '../session/hunt-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from '../shell/training-words.js';
@@ -73,11 +74,18 @@ const ms = (v) => { if (typeof v === 'number' && Number.isFinite(v)) return v; c
    row, hr_hunt_forfeit): what was lost and why, never "by the server" (2026-11-17-hunt-density-home.sql). */
 export const FORFEIT_WORDS = Object.freeze({ server: t('summary.forfeit_server'), left: t('summary.forfeit_left') });
 
+/** A RUN KILLS NOBODY (QA pass 10 F11): how another member's fall in a climb or a descent brought the party home, in the run's own words
+    ("Party came home · Beryl spat out · No XP lost"), for the end card and the alert alike; '' for any other end or ground. Pure. */
+export function runHomeWords(reason, by, hunt) {
+  const run = reason === 'party_member_died' ? runRulesOf(hunt) : null;
+  return run ? t(run.family === 'catacomb' ? 'catacomb.alert_home' : 'tower.alert_home', { member: (by && String(by)) || t('party.a_member') }) : '';
+}
+
 /** The plain-words end reason (`forfeit`: the server forfeited the hunt's last window); an unknown name still reads as a sentence.
     LEAVE TOGETHER: a hero sent home by another member's end names that member (`by`, the server's end_by), what ended it
     (`why`, end_by_why) and itself (`hero`), "Mira ran out of stamina, so Oren came home too." (party-words.js cameHomeWords). */
 export function endWords(reason, forfeit, by, hero, why, hunt) {
-  if (typeof by === 'string' && by && (reason === 'party_member_left' || reason === 'party_member_died')) return cameHomeWords(reason, by, why, hero);
+  if (typeof by === 'string' && by && (reason === 'party_member_left' || reason === 'party_member_died')) return runHomeWords(reason, by, hunt) || cameHomeWords(reason, by, why, hero);
   /* A TRAINING SESSION (src/data/training.js) is no hunt: the Training window's own label ("Defense training ended: max session
      reached"), never "The hunt reached its time limit." or "You left the hunt." */
   const train = hunt ? trainedBy(hunt) : null;

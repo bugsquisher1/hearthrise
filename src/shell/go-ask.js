@@ -64,7 +64,8 @@ export function enterAskOf(o) {
 const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
 /** The ask of a press away from the ground's page (Hunt again, Start again): the rule's, its words carrying the facts the page shows (how far
-    under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's. `how`: { party, rejoining }. */
+    under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
+    @param {{ party?: object|null, rejoining?: boolean }} [how] */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = riskOn(cs, hunt);
   const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining }) : null;

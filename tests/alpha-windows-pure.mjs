@@ -1214,10 +1214,16 @@ async function panelLeftovers(base) {
     const left = { isLeader: false, leaderName: 'Brenna', hunt: 'mill_cellar', me: 1, seats: [{ seat: 0, name: 'Brenna', level: 3, hunting: true }, { seat: 1, name: 'Corin', level: 3, hunting: false }] };
     const rj = HW.rejoinOf(left, null);
     if (rj !== 'mill_cellar' || HW.enterOffWords(left, rj, 'mill_cellar') !== '' || HW.enterOffWords(left, rj, 'meadowbrook_thicket') === '') fails.push('AW-63b a member who left the party hunt has no Rejoin: ' + rj);
-    if (HW.rejoinOf({ ...left, seats: left.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.rejoinOf(left, { huntId: 'mill_cellar' }) !== null || HW.rejoinOf({ ...left, isLeader: true }, null) !== null) fails.push('AW-63b Rejoin offered with nobody out, while hunting, or to the leader');
+    if (HW.rejoinOf({ ...left, seats: left.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.rejoinOf(left, { huntId: 'mill_cellar' }) !== null) fails.push('AW-63b Rejoin offered with nobody out, while hunting, or to the leader');
     if (!/^Leaving Mill Cellar$/.test(HW.leadWords({ now: { huntId: 'mill_cellar' }, leaving: true })) || !/Rejoin/.test(HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: left }))) fails.push('AW-63b the lead line reads ' + HW.leadWords({ now: { huntId: 'mill_cellar' }, leaving: true }));
     const free = [{ slot: 1, name: 'Kett' }, { slot: 2, name: 'Mott' }];
-    if (!/Kett, Mott/.test(HW.aloneWords(null, free)) || HW.aloneWords(left, free) !== '' || HW.aloneWords(null, []) !== '') fails.push('AW-63b Enter alone beside idle recruits reads ' + HW.aloneWords(null, free));
+    const { aloneWords } = await imp('src/shell/go-ask.js');
+    if (!/Kett, Mott/.test(aloneWords(null, free)) || aloneWords(left, free) !== '' || aloneWords(null, []) !== '') fails.push('AW-63b Enter alone beside idle recruits reads ' + aloneWords(null, free));
+    /* ...and the leader's way back (QA pass 10 F13: home while its party hunted on, it read a live Enter with party, refused "Party still hunting"): Rejoin on the
+       ground the party is on, Enter off with its why on any other; a leader whose party is all home starts as ever */
+    const lead = { ...left, isLeader: true };
+    if (HW.rejoinOf(lead, null) !== 'mill_cellar' || HW.enterOffWords(lead, 'mill_cellar', 'mill_cellar') !== '' || HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket') !== 'Party still hunting Mill Cellar'
+      || HW.rejoinOf({ ...lead, seats: lead.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.enterOffWords(lead, null, 'meadowbrook_thicket') !== '') fails.push('AW-63b a leader home from its party\'s hunt reads ' + JSON.stringify([HW.rejoinOf(lead, null), HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket')]));
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };
     if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death drops Brenna (5), Dalla (5) under Level 5' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== '') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));

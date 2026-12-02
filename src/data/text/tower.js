@@ -168,4 +168,6 @@ export const TOWER_TEXT = Object.freeze({
   fell: '{name} was spat out',
   fell_blow: 'The last blow',
   alert_spat: '{name}: spat out of the Burning Tower · No XP lost',
+  /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
+  alert_home: 'Party came home · {member} spat out · No XP lost',
 });

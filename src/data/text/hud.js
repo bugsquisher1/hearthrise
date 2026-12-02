@@ -168,4 +168,5 @@ export const HUD_TEXT = Object.freeze({
   an_per_hour: '{n} an hour',
   an_next_in: 'next level in {time}',
   an_from_bag: 'from bag',
+  an_store_paid: 'Store total',
 });

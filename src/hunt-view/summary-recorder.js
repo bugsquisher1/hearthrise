@@ -10,8 +10,8 @@
 // field `huntSummaries`, with the death explanation (death-explain.js) taken
 // from those events. It authors no number: it reads the server's sections.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf, partyOf, analyzerOf, goldFloorOf } from '../session/hunt-sections.js';
-import { roleIdOf } from '../session/party-sections.js';
+import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf } from '../session/hunt-sections.js';
+import { roleIdOf, partyMembershipOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
 import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, atStart, levelLine, standingLine, trainedIn } from './summary-model.js';
@@ -20,7 +20,7 @@ import { trainingOf } from '../session/training-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { levelOf, deathLogOf } from '../session/character-sections.js';
-import { skillLevelsOf } from '../session/item-sections.js';
+import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { runRulesOf } from '../data/tower.js';
 import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
@@ -29,13 +29,20 @@ import { dangerOf } from '../session/danger-sections.js';
 
 const ATTACHED = new WeakMap();
 
+/* Did another hero share this hunt: the report's own seats, else the party the hero sits in as the card is made; null when the server says neither. */
+function inParty(cs, rep) {
+  if (rep && rep.took.length > 1) return true;
+  const p = partyMembershipOf(cs);
+  return p ? p.seats.length > 1 : cs.read('party') === undefined ? null : false;
+}
+
 /* THE HUNT REPORT'S FACTS for session `s` (./hunt-report.js): the server's report counters `rep` (report-sections.js), the death log's rows
    for this session, its end and its start, and on the Danger scale the Risk and step it stood at: an ended session's own (risk_end /
    danger_end), an open one's the `danger` section's playing hunt. The same for a hunt viewed and closed: every input is a server number. */
 function factsOf(cs, rep, s) {
   const p = !s.ended ? (dangerOf(cs) || {}).playing : null, live = p && p.hunt === s.hunt ? p : null;
   return reportFacts(rep, { deaths: (deathLogOf(cs) || []).filter((d) => d.session === s.id), reason: s.reason, enteredMs: s.enteredMs,
-    hunt: s.hunt, risk: live ? live.risk : s.riskEnd, step: live ? live.step : s.dangerEnd });
+    hunt: s.hunt, risk: live ? live.risk : s.riskEnd, step: live ? live.step : s.dangerEnd, skills: skillsOf(cs), party: inParty(cs, rep), role: (settingsOf(cs) || {}).role || null });
 }
 
 /** THE DEPTH AND CAUSE FACTS OF ONE SESSION for the return card (../shell/windows/away.js): the stored card's when it has one, else the open

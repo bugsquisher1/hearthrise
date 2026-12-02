@@ -261,7 +261,7 @@ async function run(base) {
   /* THE ONE ASK (QA pass 9 F1, P1: a leader alone under the floor armed a key the page never looked for, so the button stayed "Enter with party" over an armed
      confirm; the window closed, the note went, the flag stayed, and one press walked it in). One function says what Enter asks, for the press and the page, and
      the ask stands only while its own words are the line's (src/shell/armed-ask.js). tests/party-ui.mjs UI-ASK plays it. */
-  const HW = await import(pathToFileURL(join(base, 'src/shell/windows/hunts.js')).href + '?t=' + Math.random());
+  const HW = await import(pathToFileURL(join(base, 'src/shell/go-ask.js')).href + '?t=' + Math.random());
   const AA = await import(pathToFileURL(join(base, 'src/shell/armed-ask.js')).href + '?t=' + Math.random());
   const g16 = { hunt: 'mosslight_glade', band: [16, 31] };
   const asks = (o) => HW.enterAskOf(Object.assign({ r: g16, party: null, level: 10, risk: 'bold', free: [], rejoining: false }, o));
@@ -338,11 +338,11 @@ const MUTANTS = [
   ['a gap row comes back in the data (S2)', 'src/data/hunt-tuning.js', '  partyShareRangePm: 667,', '  partyShareRangePm: 667,\n  underFloorAtkPm: 50,'],
   ['the warning claims a penalty again', 'src/data/text/hunts.js', "above_level: 'Higher risk, better loot'", "above_level: 'More XP and better loot, but its monsters hit harder'"],
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
-  ['a lone hero walks in with no confirm press', 'src/shell/windows/hunts.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
+  ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
-  ['the summary keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/hunt-summary.js', '!askStands(sc, warned)', 'sc.warned !== warned'],
-  ['the two-hands equip keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', "!askStands(sc, 'hands:' + slot + ':' + id)", "sc.handsArm !== slot + ':' + id"],
-  ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/windows/hunts.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],
+  ['the summary keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/hunt-summary.js', '!ask || askStands(sc, ask.key)', '!ask || sc.warned === ask.key'],
+  ['the two-hands equip keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', '!askStands(sc, handsKey(slot, id))', "sc.handsArm !== slot + ':' + id"],
+  ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],
   ['a safe stance is warned of a death (QA9 F6)', 'src/shell/hunt-list.js', "safeRisk(risk) ? 'hunts.seats_under_safe' : 'hunts.seats_under'", "'hunts.seats_under'"],
   ['the member is told of a death risk its leader may not have taken (QA9 F6)', 'src/data/party-words.js', 'above {name}’s Level', 'high death risk for {name}'],
   ['a hero with no Level XP reads "about −0" (QA9 F8)', 'src/shell/hunt-list.js', "xp === 0 ? t('hunts.range_die_none') : ", ''],

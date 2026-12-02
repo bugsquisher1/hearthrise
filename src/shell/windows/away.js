@@ -188,7 +188,7 @@ renderAway.patch = function patchAway(body, ctx) {
   /* ...each row's words, and its press only where the hero's own block below does not carry the same move (needs-you.js pressHeld) */
   const held = list.map((a) => { const b = awayBlockOf(heroOf(ctx, a), a); return b.go ? b.go + ':' + a.slot : ''; }).filter(Boolean);
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
-    Object.assign({}, needStateOf(ctx), { held, armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' }));
+    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
   const longest = list.reduce((m, a) => Math.max(m, a.facts && Number.isFinite(a.facts.gone) ? a.facts.gone : 0), 0);
   text(root.querySelector('.haway-gone'), longest > 0 ? t('away.card_gone', { time: spanWords(longest) }) : '');
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && awayBlockOf(ctx.character, a).summary) : null;
@@ -268,6 +268,8 @@ function againAsked(ctx, a) {
   armAsk(s, ask.key + ':' + a.key, ask.words, a.key);
   return true;
 }
+/* what its press reads while its ask stands (../needs-you.js `armed`) */
+const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
 /* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
 const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
 async function regearPress(ctx, body, slots) {

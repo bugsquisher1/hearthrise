@@ -79,7 +79,10 @@ function blessAskWords(ctx, cs, what) {
   const want = heroesToBless(heroesOf(ctx), cs);
   if (!want.length) return '';
   const many = want.some((w) => w.cs !== cs), free = want.every((w) => w.left.every((x) => x.price === 0));
-  return t((many ? 'shop.bless_heroes_ask' : 'shop.bless_all_ask') + (free ? '_free' : want[0].next.price === 0 ? '_next_free' : ''), { count: want.length, price: gold(want[0].next.price) });
+  const how = free ? 'free' : want[0].next.price === 0 ? 'next' : 'paid', n = { count: want.length, price: gold(want[0].next.price) };
+  if (how === 'free') return many ? t('shop.bless_heroes_ask_free', n) : t('shop.bless_all_ask_free', n);
+  if (how === 'next') return many ? t('shop.bless_heroes_ask_next_free', n) : t('shop.bless_all_ask_next_free', n);
+  return many ? t('shop.bless_heroes_ask', n) : t('shop.bless_all_ask', n);
 }
 
 /** Patch the tab in place (the Shop's patch, while its Services tab shows). */

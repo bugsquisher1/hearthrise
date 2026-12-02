@@ -838,6 +838,8 @@
     "node tools/mutant-gate.mjs node tests/button-system.mjs --selftest": "client-guards",
     "node tests/client-boot-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate": "client-guards",
+    "node tests/confirm-press.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate": "client-guards",
     "node tests/flame-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate": "client-guards",
     "node tools/gen-gold-estimate.mjs --check": "client-guards",

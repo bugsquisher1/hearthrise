@@ -58,7 +58,7 @@ export function pressHeld(row, held) {
   return !!row && !!row.go && Number.isInteger(row.slot) && Array.isArray(held) && held.includes(row.go + ':' + row.slot);
 }
 
-/** The block as the providers read now. Returns how many rows show. */
+/** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js). */
 export function patchNeeds(el, ctx, st) {
   const { shown, more } = rankNeeds(needsRowsOf(ctx));
   const pending = !!(st && st.pending);

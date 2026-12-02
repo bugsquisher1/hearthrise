@@ -355,13 +355,26 @@ function viewOf(v, price) {
        ANALYZER_RATE_AFTER_MS of wall time (2026-11-06-hunt-analyzer-min-window.sql). */
     rated: isObj(v.per_hour),
     perHour: { levelXp: num(ph.xp), rawLevelXp: num(ph.raw_xp), trainingXp: num(ph.training_xp), goldAndLoot: num(ph.gold), waste: num(ph.waste), balance: num(ph.balance) },
-    /* A line's gold: its count at the server's own price (the store's, hr_hunt_basic_supplies; the shop's bid), the same
-       prices the totals are made of. No price sent (the shop bids only on what the bag holds): null, the row's dash. */
-    supplies: rowsOf(sup.own, ([item, n]) => ({ item, source: 'own', count: n, gold: 0 }))
-      .concat(rowsOf(sup.store, ([item, n]) => ({ item, source: 'store', count: n, gold: price.store(item) === null ? null : price.store(item) * n }))),
+    /* A loot line's gold: its count at the shop's bid, the price the total is made of. No price sent (the shop bids only on what the bag
+       holds): null, the row's dash. */
+    ...suppliesOf(sup, price),
     loot: rowsOf(v.loot, ([item, n]) => ({ item, count: n, value: price.bid(item) === null ? null : price.bid(item) * n })),
     takenByMonster: counts(tk.byMonster), takenByElement: counts(tk.byElement),
     dealtByAbility: counts(dl.byAbility), dealtByElement: counts(dl.byElement),
+  };
+}
+
+/* SUPPLIES USED, IN WHAT WAS PAID (QA pass 10 F10: 1,544 gp on the lines beside a Supplies cost of 1,270; a store price rises with the hero, and the
+   lines were the counts at today's). The server counts each item and the gold of them all (`store_gold`): a line says its gold when the counts at
+   the store's prices come to exactly what was paid, or when it is the only line; else the lines say none and `storePaid` is the whole, one row. */
+function suppliesOf(sup, price) {
+  const paid = num(sup.store_gold);
+  const bought = rowsOf(sup.store, ([item, n]) => ({ item, count: n, at: price.store(item) === null ? null : price.store(item) * n }));
+  const exact = paid !== null && bought.every((b) => b.at !== null) && bought.reduce((s, b) => s + b.at, 0) === paid;
+  return {
+    supplies: rowsOf(sup.own, ([item, n]) => ({ item, source: 'own', count: n, gold: 0 }))
+      .concat(bought.map((b) => ({ item: b.item, source: 'store', count: b.count, gold: exact ? b.at : bought.length === 1 ? paid : null }))),
+    storePaid: !exact && bought.length > 1 ? paid : null,
   };
 }
 

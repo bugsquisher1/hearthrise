@@ -31,7 +31,7 @@
 //   DP-2 AWAY      the hero died while the browser was closed: the first load opens the
 //                  popup with the server's cost; Hunt summary closes it, opens the hunt
 //                  summary and stores the dismissal
-//   DP-3 OLDER ROW a death row from before the server half (no `saved`, no `session`) still
+//   DP-3 OLDER ROW a death row the server says nothing of a Blessing on (no `saved`: past its ledger's 30 days) still
 //                  opens the popup with its cost and says nothing about a Blessing
 //   DP-4 RELOAD IN TOWN  an ordinary end opens its summary; closed, the hunt bar leaves town. A reload
 //                  brings neither back and the Town / Home strip stands (the panel 2026-11-01, twice:
@@ -92,7 +92,7 @@ async function pure(base) {
   /* DP-9b (QA pass 2, 922x423): a sheet over a RUNNING hunt left only the timer. No rule behind a window hides the ground or its depth mark. */
   const huntCss = await readFile(join(base, 'src/styles/hunt.css'), 'utf8');
   if (/\.hs-win[^{]*\.ht-(ground|mark|name)\s*\{[^}]*display:\s*none/.test(huntCss)) fails.push('DP-9 behind a window the hunt bar hides its ground or depth');
-  const { deathWords } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
+  const { deathWords, deathPopupOf } = await import(pathToFileURL(join(base, 'src/shell/death-popup.js')).href);
   const { deathLogOf } = await import(pathToFileURL(join(base, 'src/session/character-sections.js')).href);
   const csOf = (rows) => ({ read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? rows : null), record: { residue: {} } });
   const words = (r) => { const cs = csOf([r]); return deathWords(cs, { session: SESSION, row: deathLogOf(cs)[0] }); };
@@ -102,6 +102,16 @@ async function pure(base) {
     const kept = deathLogOf(csOf([Object.assign({}, ROW, { hunt: run, xp: 0, xp_lost: {} }), ROW]));
     if (kept.length !== 1 || kept[0].hunt !== ROW.hunt) fail(fails, 'DP-0r a ' + run + ' end stays in the death log: ' + JSON.stringify(kept.map((r) => r.hunt)));
   }
+  /* ...so the popup opens on this hunt's own row alone: a Tower fall never brings back the last real death, and a row that names no session is
+     nobody's (the server names every row's, hr_death_log_view) */
+  for (const [what, last] of [['the last real death', Object.assign({}, ROW, { session: '0a0a0a0a-0000-4000-8000-00000000dead' })], ['a row with no session', Object.assign({}, ROW, { session: null })]]) {
+    const rows = [Object.assign({}, ROW, { id: 778, hunt: 'the_burning_tower', xp: 0, xp_lost: {} }), last];
+    const hunt = { session_id: SESSION, hunt_id: 'the_burning_tower', ended: true, session: { end_reason: 'died' } };
+    const popup = deathPopupOf({ read: (k) => (k === 'name' ? 'Tyler' : k === 'death_log' ? rows : k === 'hunt' ? hunt : null), record: { residue: {} } });
+    if (popup) fail(fails, 'DP-0r a Tower fall opens the death popup on ' + what + ': ' + JSON.stringify(popup.row.hunt));
+  }
+  const own = deathPopupOf({ read: (k) => (k === 'death_log' ? [ROW] : k === 'hunt' ? { session_id: SESSION, hunt_id: ROW.hunt, ended: true, session: { end_reason: 'died' } } : null), record: { residue: {} } });
+  if (!own || own.row.id !== ROW.id) fail(fails, 'DP-0r CONTROL: the hunt\'s own death row opens no popup');
   const w = words(ROW);
   for (const k of Object.keys(WANT)) if (w[k] !== WANT[k]) fail(fails, 'DP-0 ' + k + ' reads ' + JSON.stringify(w[k]) + ', want ' + JSON.stringify(WANT[k]));
   const old = Object.assign({}, ROW); delete old.saved;
@@ -336,11 +346,11 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (!seenOf(s2).includes(SEEN)) fails.push('DP-2 [' + tag + '] Hunt summary did not store the dismissal');
         }
         await c.ctx.close();
-        /* DP-3 AN OLDER SERVER: a death row with no `saved` key (before 2026-11-07-death-popup-blessing.sql) says
+        /* DP-3 AN OLDER ROW: a death row with no `saved` key (past the ledger's 30 days, hr_death_log_view) says
            nothing about a Blessing; every other line is still the row's. */
-        const older = clone(ROW); delete older.saved; delete older.session; delete older.blessings; delete older.level_from; delete older.level_to;
+        const older = clone(ROW); delete older.saved; delete older.blessings; delete older.level_from; delete older.level_to;
         const d = await fresh(scripted(true, older));
-        if (!d.ok || !(await popWaits(d.page))) fails.push('DP-3 [' + tag + '] an older server\'s death row opened no popup');
+        if (!d.ok || !(await popWaits(d.page))) fails.push('DP-3 [' + tag + '] an older death row opened no popup');
         else {
           await d.page.waitForTimeout(300);
           const r = await popRead(d.page);
@@ -488,6 +498,8 @@ const MUTANTS = [
   ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', '  const gap = (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at;', '  const gap = band[0] - at;'],
   ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
   ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],
+  ['a Tower fall opens the popup on the last real death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row) return null;'],
+  ['a row that names no session is this hunt\'s death (DP-0r)', 'src/shell/death-popup.js', '  if (!row || row.session !== h.sessionId) return null;', '  if (!row || (row.session !== null && row.session !== h.sessionId)) return null;'],
   ['the dismissal is not kept', 'src/shell/death-popup.js', '{ const s = showing; showing = null; dismissDeath(cs, s); }', '{ showing = null; }'],
   ['the cost is not the row\'s', 'src/shell/death-popup.js', "t('death.lost', { xp: xpWords(row.xpLost) })", "t('death.lost', { xp: xpWords({ level: row.xp }) })"],
   ['the press after Blessings were used up still reads "Blessings" (DP-1, audit 2026-11-18 A3)', 'src/shell/death-popup.js', "    bless: t(used ? 'death.bless_again' : 'death.bless'),", "    bless: t('death.bless'),"],

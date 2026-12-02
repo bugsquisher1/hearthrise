@@ -26,7 +26,6 @@ import { huntName } from '../session/party-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { MONSTERS } from '../data/monsters.js';
-import { runRulesOf } from '../data/tower.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { whole } from '../render/format.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
@@ -65,13 +64,11 @@ export function deathSeen(cs, session) {
 export function deathPopupOf(cs) {
   const h = huntOf(cs);
   if (!h || !h.ended || h.endReason !== 'died' || deathSeen(cs, h.sessionId)) return null;
-  /* A RUN GROUND (src/data/tower.js RUN_GROUNDS): nobody dies there and it costs nothing. The Burning Tower's Hearth spits you out (the
-     board's §1), and in the Unmarked Catacombs Keeper Dunn carries you up (2027-05-08-catacombs.sql). The run's end card says so. */
-  if (runRulesOf(h.huntId)) return null;
   const log = deathLogOf(cs);
   const row = log && log[0];
-  /* The newest row must be THIS hunt's death (a row with no session is an older server's: the newest). */
-  if (!row || (row.session !== null && row.session !== h.sessionId)) return null;
+  /* The newest row must be THIS hunt's death: every row names its session (hr_death_log_view). A run ground's end (the Tower spits you out,
+     the Catacombs carry you up; it costs nothing) has no row: deathLogOf drops it at the parse, the one place that says so for every surface. */
+  if (!row || row.session !== h.sessionId) return null;
   return { session: h.sessionId, row };
 }
 

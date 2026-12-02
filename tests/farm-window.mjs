@@ -6,7 +6,7 @@
 //   node tests/farm-window.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a plant
 //                                         that does not parse or a line with no FW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/shell/windows/farm.js src/shell/windows/farm-body.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
+// mutant-anchors: src/shell/body-loader.js src/shell/windows/farm.js src/shell/windows/farm-body.js src/shell/windows/farm-tend.js src/session/farm-sections.js src/session/farm-intents.js src/shell/goto.js src/shell/shell.js src/styles/windows.css
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus a `farm_land` section
@@ -52,6 +52,8 @@
 //         gold; ONE hr_farm_tend carries exactly that bill's crop and gold, every control off until the server answers,
 //         and the line words the answer; "Plant with: Turnip" shows the server's bill for that crop and the press sends
 //         it; each seed row says what its crop makes; with nothing to do the press is off and the bill says so
+//   FW-12 THE DOOR (src/shell/windows/farm.js, src/shell/body-loader.js, lane/set-reds-1202c): the Farm's code is fetched on the first
+//         opening, never before; a fetch that fails reads "Not loaded, trying again", and the next ask builds the field with no reload
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -173,7 +175,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const W = '[data-hs-win="farm"] ';
-  const open = async (sections, answers, viewport) => {
+  const open = async (sections, answers, viewport, before, early) => {
     const ctx = await browser.newContext({ viewport: viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
@@ -182,7 +184,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), sections), version: 1, calls: [], answers: answers || {} };
     await stub(page, s);
+    if (before) await before(page);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
+    if (early && early()) fails.push('FW-12 the Farm\'s code was asked for before its window opened');
     await page.keyboard.press('j');
     const opened = up && await wait(page, () => document.querySelector('[data-hs-win="farm"] .hw-farm'), null, 4000);
     return { ctx, page, errors, s, opened };
@@ -447,6 +451,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
+    { // FW-12
+      const asked = [];
+      const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
+        await p.route('**/farm-body.js*', (r) => { asked.push(r.request().url()); return asked.length === 1 ? r.abort() : r.continue(); });
+      }, () => asked.length);
+      const said = await wait(page, () => /^Not loaded, trying again$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
+      if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
+      if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
+      if (asked.length !== 2) fails.push('FW-12 the Farm was asked for ' + asked.length + ' times, want the failed ask and one more');
+      await ctx.close();
+    }
     { // FW-6
       const { ctx, page, opened } = await open({});
       if (!opened) fails.push('FW-6 the window did not open without the section');
@@ -502,6 +517,9 @@ const MUTANTS = [
     [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */
+  ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', "import(failed ? url + (url.includes('?') ? '&' : '?') + 'try=' + failed : url)", 'import(url)'],
+  ['a failed Farm fetch still reads Loading', 'src/shell/body-loader.js', "t(failed ? 'controls.load_failed' : loading)", 't(loading)'],
+  ['the Farm is fetched before its window opens', 'src/shell/windows/farm.js', "const hostOf = (el) =>", "door.load(() => {});\nconst hostOf = (el) =>"],
   ['the tend press sends a price made on the client', 'src/shell/windows/farm-tend.js', 'gold: b.gold } : null;', 'gold: 0 } : null;'],
   ['the picked crop is not sent', 'src/shell/windows/farm-tend.js', '{ crop: b.pick ? b.pick.crop : null,', '{ crop: null,'],
   ['the bill hides the seeds it buys', 'src/shell/windows/farm-tend.js', 'for (const l of all.seeds) out.push(', 'for (const l of []) out.push('],

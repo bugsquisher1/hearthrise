@@ -7,14 +7,12 @@
 // Until it has come the door says it is loading: nothing is drawn that would have to be taken back.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { t } from '../../render/player-text.js';
+import { text } from '../../render/paint.js';
+import { bodyLoader } from '../body-loader.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and every page would fetch the
    Book. At this module's own stamp (the site build writes one on every import), so the body's imports are the page's own instances. */
-const BODY_URL = new URL('./wiki-body.js', import.meta.url).href + new URL(import.meta.url).search;
 const SHEET_URL = new URL('../../styles/book.css', import.meta.url).href + new URL(import.meta.url).search;
-let body = null;
-let loading = null;
 
 /* The Book's stylesheet, once per page: resolves when it has applied (no page is built unstyled), rejects when it failed (and is taken
    away, so the next opening asks again). No document (a test in Node): nothing to load. */
@@ -38,30 +36,31 @@ function sheet() {
   });
 }
 
-function load(then) {
-  if (!loading) loading = Promise.all([import(BODY_URL), sheet()]).then(([m]) => { body = m; then(); }, () => { loading = null; });
-  return loading;
-}
+const door = bodyLoader(new URL('./wiki-body.js', import.meta.url).href + new URL(import.meta.url).search, 'wiki.loading', sheet);
 
 const hostOf = (el) => el.querySelector('[data-wk-door]');
 
 /** The door: one host the Book is built into once it has loaded, saying so until then. */
 export function renderWiki() {
-  return '<div data-wk-door><p class="hh-empty is-on">' + esc(t('wiki.loading')) + '</p></div>';
+  return '<div data-wk-door><p class="hh-empty is-on">' + esc(door.words()) + '</p></div>';
 }
 
 renderWiki.patch = function patchWiki(el, ctx) {
   const host = hostOf(el);
   if (!host) return;
-  if (!body) { load(() => { if (el.isConnected) renderWiki.patch(el, ctx); }); return; }
+  if (!door.body) {
+    text(host.querySelector('p'), door.words());
+    door.load(() => { if (el.isConnected) renderWiki.patch(el, ctx); });
+    return;
+  }
   /* built once per opening, as the Book always was */
-  if (!host.hasAttribute('data-wk-built')) { host.innerHTML = body.renderWiki(ctx); host.setAttribute('data-wk-built', ''); }
-  body.renderWiki.patch(el, ctx);
+  if (!host.hasAttribute('data-wk-built')) { host.innerHTML = door.body.renderWiki(ctx); host.setAttribute('data-wk-built', ''); }
+  door.body.renderWiki.patch(el, ctx);
 };
 
 renderWiki.events = Object.freeze(['input']);
 
 renderWiki.act = function actWiki(ctx, el, action, ev, target) {
   const host = hostOf(el);
-  return body && host && host.hasAttribute('data-wk-built') ? body.renderWiki.act(ctx, el, action, ev, target) : false;
+  return door.body && host && host.hasAttribute('data-wk-built') ? door.body.renderWiki.act(ctx, el, action, ev, target) : false;
 };

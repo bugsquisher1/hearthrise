@@ -885,7 +885,7 @@ const ARMS = {
       [{ error: 'works_over', left: 4200 }, 'Max today: 4,200 gp more'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
-      [{ error: 'works_done' }, 'The Weighhouse finished, nothing else to build'],
+      [{ error: 'works_done' }, 'The Weighhouse Hall finished, nothing else to build'],
     ];
     for (const [r, words] of want) if (R(r) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */

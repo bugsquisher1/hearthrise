@@ -1690,7 +1690,7 @@ const PAGE_MUTANTS = [
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
-  ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (low.under.length && sc.warned !== warnKey(hunt, low.under)) {', 'if (false) {'],
+  ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (others.length && sc.warned !== warnKey(hunt, low.under)) {', 'if (false) {'],
   ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', "const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();", "const warnKey = (hunt) => hunt;"],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "(armed ? t('controls.enter_anyway') : t('controls.enter_with_party'))", "t('controls.enter_with_party')"],

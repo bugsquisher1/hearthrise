@@ -19,11 +19,12 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { CLAN_RULES } from '../../data/clans.js';
+import { holdAsks } from '../armed-ask.js';
 
 const STATE = new WeakMap();
 const stateOf = (body) => {
   let s = STATE.get(body);
-  if (!s) { s = { roster: null, list: null, query: '', pending: false, msg: '', asked: false, leaving: false }; STATE.set(body, s); }
+  if (!s) { s = holdAsks('clan', { roster: null, list: null, query: '', pending: false, msg: '', read: false, leaving: false }, { leaving: false }); STATE.set(body, s); }
   return s;
 };
 
@@ -81,7 +82,7 @@ async function load(ctx, body, st) {
 renderClan.patch = function patchClan(body, ctx) {
   const st = stateOf(body);
   if (!ctx.account) return;
-  if (!st.asked) { st.asked = true; load(ctx, body, st); }
+  if (!st.read) { st.read = true; load(ctx, body, st); }
   const r = st.roster;
   const mine = !!(r && r.clan);
   cls(body.querySelector('.hcl-none'), 'is-on', !!r && !mine);

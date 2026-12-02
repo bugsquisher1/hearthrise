@@ -30,6 +30,7 @@ import { ITEMS } from '../../../data/items.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
+import { holdAsks, askStands } from '../../armed-ask.js';
 
 const SCRATCH = new WeakMap();
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -39,10 +40,10 @@ const SORT_IDS = new Set(BAG_SORTS.map(([id]) => id));
 export function scratchOf(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
-    s = { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
+    s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it */
-      sellPiece: null };
+      sellPiece: null }, { confirm: null, planCopy: null, sellPiece: null, bundleArm: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -109,11 +110,17 @@ export function eatBlock(cs, id) {
   return Number.isFinite(v.hp) && Number.isFinite(v.hpMax) && v.hpMax > 0 && v.hp >= v.hpMax ? REFUSAL_WORDS.already_full : '';
 }
 
+/** Equip's word for `id` in `slot`: Sure? while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
+export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, id)) ? 'controls.sure' : 'controls.equip');
+/** The ask a two-handed swap makes: this stack, into this slot. */
+export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;
+
 /** The one primary action for a stack: [verb, label], or null. */
 export function primaryOf(st, id) {
   if (!id || !st.qty.has(id)) return null;
   const k = kindOf(id);
-  if (k === 'gear') return equipSlotFor(id, st.eq) ? ['equip', t('controls.equip')] : null;
+  /* a press that has asked about the other hand reads its answer (actions.js wear; QA pass 10 F4: it still said Equip over the ask) */
+  if (k === 'gear') { const s = equipSlotFor(id, st.eq); return s ? ['equip', equipWord(st.sc, s, id)] : null; }
   if (k === 'food') return ['eat', 'Eat'];
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', 'Put on the bar'];
   const br = buryRecipeOf(id);

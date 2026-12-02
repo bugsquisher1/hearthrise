@@ -19,6 +19,7 @@ import { keyForLanding, nextKeyLanding } from '../session/tower-sections.js';
 import { rows, text, cls, attr, prop, style, element } from '../render/paint.js';
 import { t, hasText } from '../render/player-text.js';
 import { whole } from '../render/format.js';
+import { paintFace } from './hero-face.js';
 
 /** CSS px a floor climbs (the art's PPF at the window's one density). */
 export const PX = TOWER_ART.PPF * SCALE;
@@ -30,6 +31,8 @@ const LBL_H = 22;                       /* a label's first line: two never overl
 const DARK = Object.freeze([[3, 1], [8, 2], [14, 3], [Infinity, 4]]);
 const PLAIN = CHEST_KEYS.length;        /* landings.png's plain band (the foot, a key with no metal) */
 const HEADS = Object.freeze(Object.values(OUTFITS));
+/* the same head in a hero frame (heads.png's own crop of it: tools/world-art/tower-window-art.mjs drawHeads, the 64 px frame) */
+const HEAD_CROP = Object.freeze([Math.floor(64 / 2) - Math.floor(TOWER_ART.HEAD_W / 2), TOWER_ART.HEAD_TOP, TOWER_ART.HEAD_W, TOWER_ART.HEAD_H]);
 
 /** The landing row a key's art is drawn on, by its id (CHEST_KEYS order), else the plain band. Pure. */
 export const landingRow = (key) => { const i = key ? CHEST_KEYS.findIndex((k) => k.id === key.key) : -1; return i < 0 ? PLAIN : i; };
@@ -40,7 +43,8 @@ export const metalWord = (key) => (!key ? '' : hasText('tower.metal_' + key.key)
 
 /**
  * THE STAGE'S MODEL. `tw` the section; `o`:
- *   heroes  [{ who: 'you'|'party'|'rival', name, floor, sprite }] the markers (the server's floors)
+ *   heroes  [{ who: 'you'|'party'|'rival', name, floor, sprite, dye }] the markers (the server's floors; `dye` the hero's colors as the look's
+ *           key, null: drawn as the art is)
  *   labels  [{ key, floor, n, word, tag, tone, pick, pickable }] what each labelled floor says (climbLabels / the end card's)
  *   ticks   true: the floors to the next landing past the best
  *   run     [start, top] | null: a climb drawn up the stack (the end card)
@@ -155,13 +159,14 @@ export function patchStage(stage, m) {
   });
   rows(shaft.querySelector('.tt-mks'), m.marks, {
     key: (h) => h.who + ':' + h.name,
-    build: () => element(doc, '<span class="tt-mk"><span class="tt-mk-who"><b></b><span></span></span><span class="tt-mk-well"><span class="tt-head"></span></span><i class="tt-mk-line"></i></span>'),
+    build: () => element(doc, '<span class="tt-mk"><span class="tt-mk-who"><b></b><span></span></span><span class="tt-mk-well"><span class="tt-head"><canvas class="tt-face" width="' + TOWER_ART.HEAD_W + '" height="' + TOWER_ART.HEAD_H + '"></canvas></span></span><i class="tt-mk-line"></i></span>'),
     patch: (el, h) => {
       attr(el, 'data-who', h.who);
       style(el, 'top', h.y + 'px');
       text(el.querySelector('b'), h.name);
       text(el.querySelector('.tt-mk-who span'), h.floor > 0 ? t('tower.mark_floor', { floor: whole(h.floor) }) : '');
       style(el.querySelector('.tt-head'), '--tr-hi', String(headIndex(h.sprite)));
+      paintFace(doc, el.querySelector('.tt-face'), h.sprite, h.dye || null, HEAD_CROP);
     },
   });
 }

@@ -46,7 +46,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent } from '../intent-words.js';
-import { armAsk, askStands, dropAsk } from '../armed-ask.js';
+import { armAsk, askStands, dropAsk, holdAsks } from '../armed-ask.js';
+import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
 import { huntRows, packWords, rangeWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { nextStepUp } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
@@ -67,7 +68,7 @@ import { riskOn } from '../../session/danger-sections.js';
 
 const SCRATCH = new WeakMap();
 /* `paged`: on a phone, the picked ground's page is open in place of the list. */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pick: null, auto: false, pending: false, msg: '', paged: false }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { pick: null, auto: false, pending: false, msg: '', paged: false }); SCRATCH.set(cs, s); } return s; };
 
 /** Pick a hunt in this character's Hunts window (the World's door does, before it opens the window). */
 export function pickHunt(cs, hunt) {
@@ -99,6 +100,8 @@ function levelOf(cs) {
  */
 export function enterOffWords(party, rejoin = null, hunt = null) {
   if (party && !party.isLeader && !(rejoin && rejoin === hunt)) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
+  /* the leader home from a hunt its party is still out on (QA pass 10 F13): the server starts no other ground (party_hunting) till every seat is in */
+  if (party && rejoin && rejoin !== hunt) return t('hunts.off_party_out', { ground: huntName(rejoin) });
   return '';
 }
 
@@ -112,13 +115,13 @@ export function enterJobOf(cs, peers, now, back) {
 }
 
 /**
- * THE GROUND A MEMBER CAN GO BACK INTO (party audit 2026-11-29 R-09: a member who left read "Hunting: Mill Cellar" and had no way back), or
- * null: a seat that is not the leader, with no hunt of its own open, whose party's ground (the server's `party.hunt`) another seat is still
- * hunting (the server's seat `hunting`). hr_hunt_enter takes it back in (2027-02-20-party-leader-starts.sql: a member joins a hunt the party
- * is on). Pure.
+ * THE GROUND A SEAT CAN GO BACK INTO (party audit 2026-11-29 R-09: a member who left read "Hunting: Mill Cellar" and had no way back; QA pass
+ * 10 F13: a leader who left read a live "Enter with party", refused "Party still hunting"), or null: a seat, the leader's too, with no hunt of
+ * its own open, whose party's ground (the server's `party.hunt`) another seat is still hunting (the server's seat `hunting`). hr_hunt_enter
+ * takes it back in (2027-02-20-party-leader-starts.sql: a member joins a hunt the party is on; the leader is never held). Pure.
  */
 export function rejoinOf(party, now) {
-  if (!party || party.isLeader || now || !party.hunt) return null;
+  if (!party || now || !party.hunt) return null;
   const mine = party.seats.find((s) => s.seat === party.me);
   if (mine && mine.hunting) return null;
   return party.seats.some((s) => s.seat !== party.me && s.hunting) ? party.hunt : null;
@@ -148,38 +151,6 @@ export function boldFloorWords(r, risk, party, level) {
   if (!at.length) return '';
   if (!party) return t('hunts.bold_floor_you', { level: r.band[0] });
   return t('hunts.bold_floor', { level: r.band[0], who: at.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })).join(', ') });
-}
-
-/**
- * THE HEROES ENTER WOULD LEAVE IN TOWN (party audit 2026-11-29 R-12: a hero with three recruits idle pressed Enter on the Sewer and went in
- * alone, the page never offering Bring): a hero in no party (the server's) beside this account's open heroes in no party; '' otherwise. Pure.
- */
-export function aloneWords(party, free) {
-  if (party || !Array.isArray(free) || !free.length) return '';
-  return t('hunts.alone_left', { names: free.map((f) => f.name).join(', ') });
-}
-
-/* What a warning covered: this ground and these seats. Someone who sits down under the floor afterwards has not been told. */
-const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();
-
-/**
- * THE ONE ASK ENTER MAKES before it goes to ground `o.r`, or null: one function for the press (what it asks) and the page (whether the button
- * reads Enter anyway), so the two can never disagree (QA pass 9 F1: a leader alone under the floor armed a key the page never looked for, and the
- * button read "Enter with party" over an armed confirm). A leader's OTHER seats under the floor hear it first (`tell`: hr_hunt_party_warn goes
- * with the ask); heroes of this account left idle in town are named beside Bring (R-12; never a Rejoin); a hero above whom the ground stands reads
- * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
- * @returns {{ key: string, words: string, tell: boolean }|null}
- */
-export function enterAskOf(o) {
-  const { r, party, level } = o;
-  if (!r || (party && !party.isLeader && !o.rejoining)) return null;
-  const lead = party && !o.rejoining ? party : null;
-  /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
-  const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
-  const alone = o.rejoining ? '' : aloneWords(party, o.free);
-  if (alone) return { key: r.hunt + ':alone', words: alone + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
-  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
 /* The setup Enter goes as: the one picked under Go as while the server still lists it, else the ground's own (the server's pointer,
@@ -370,7 +341,11 @@ function patchPage(det, ctx, sc, v) {
   });
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, ctx, { off: sc.pending, now: !!now });
-  patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending });
+  /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
+  const back = !!rejoin && rejoin === r.hunt;
+  const ask = now ? null : enterAskOf({ r, party, level, risk, free, rejoining: back }), plan = planAskOf(cs, r.hunt);
+  if (sc.asked && !sc.pending && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
+  patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending });
   const working = !!partyJobBlock(cs, ctx.peers());
@@ -378,10 +353,6 @@ function patchPage(det, ctx, sc, v) {
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
-  const back = !!rejoin && rejoin === r.hunt;
-  /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it */
-  const ask = now ? null : enterAskOf({ r, party, level, risk, free, rejoining: back });
-  if (sc.asked && !sc.pending && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
   const armed = !!ask && askStands(sc, ask.key);
   text(enter, armed ? t('controls.enter_anyway') : back ? t('hunts.rejoin') : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */

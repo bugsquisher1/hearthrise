@@ -25,9 +25,10 @@ import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { partyNote } from '../hunt-list.js';
+import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { call: null, key: '', quote: null, asking: false, warned: false, fights: 1 }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1 }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 /* A quote is read again on a new ground or a new party, or once this old: the room's stamina and gold may have moved on another hero. */
 const QUOTE_STANDS_MS = 60000;
 const S = BOSS_CALL_WORDS.series;
@@ -153,7 +154,8 @@ export function patchCall(det, ctx, v) {
     sc.asking = true;
     sc.at = now;
     const asked = key;
-    readCall(ctx.account, cs, call.id).then((q) => { if (sc.key === asked) sc.quote = q; }, () => null)
+    /* ...and a fight at another price is another question (armed-ask.js): the warning goes */
+    readCall(ctx.account, cs, call.id).then((q) => { if (sc.key === asked) { if (sc.quote && q && q.price !== sc.quote.price) sc.warned = false; sc.quote = q; } }, () => null)
       .finally(() => { sc.asking = false; ctx.refresh('hunts'); });
   }
   const q = sc.quote;

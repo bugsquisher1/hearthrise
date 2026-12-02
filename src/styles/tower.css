@@ -75,6 +75,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-mk[data-who="you"] .tt-mk-well { outline: 2px solid var(--gold); outline-offset: -2px; }
 .tt-head { --tr-hi: 0; width: var(--tr-hw); height: var(--tr-hh); image-rendering: pixelated;
   background: url('../../assets/ui/tower/heads.png') calc(var(--tr-hi) * -1 * var(--tr-hw)) 0 / calc(var(--tr-heads) * var(--tr-hw)) var(--tr-hh) no-repeat; }
+/* the same head in the hero's own colors, over the plain one (src/shell/hero-face.js) */
+.tt-face { display: block; width: var(--tr-hw); height: var(--tr-hh); image-rendering: pixelated; }
 .tt-mk-line { position: absolute; left: 100%; top: 50%; width: 12px; height: 2px; margin-top: -1px; background: var(--tr-mk); }
 
 /* THE COLUMN: Best Floor, Next Key and its ticks, what a climb pays, the Start Floor and Enter on the foot */

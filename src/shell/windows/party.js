@@ -28,6 +28,7 @@ import { runIntent } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
 import { t } from '../../render/player-text.js';
+import { holdAsks } from '../armed-ask.js';
 
 const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);
 
@@ -36,7 +37,7 @@ const SCRATCH = new WeakMap();
 /** The Party window's scratch for one character: the intent in flight, its answer, the open tab. */
 function partyScratch(cs) {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { pending: false, msg: '', tab: null, tabFor: undefined }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('hunt-party', { pending: false, msg: '', tab: null, tabFor: undefined }, { disbandArmed: false }); SCRATCH.set(cs, s); }
   return s;
 }
 

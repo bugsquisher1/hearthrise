@@ -349,6 +349,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await replay(page); await openTower(page);
       let v = await climbView(page);
       if (!v || v.marks.join() !== 'you:Tyler:Floor 27,party:Mira:Floor 21' || v.rank !== null) fails.push('TW-2 a party with no field reads ' + JSON.stringify(v && [v.marks, v.rank]));
+      /* EACH IN ITS OWN COLORS (QA pass 10 F9: every Melee hero was the knight's plain face): the hero's by its `outfit`, a seat's by the party's people row */
+      s.env.outfit = { worn: 'knight', owned: ['knight'], base: { head: 4, body: 9, legs: 3, feet: 0 } };
+      s.env.party_people = [{ seat: 1, user: '00000000-0000-4000-8000-0000000000b1', slot: 0, name: 'Mira', colors: { head: 1, body: 2, legs: 3, feet: 4 } }];
+      await replay(page); await openTower(page);
+      await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-mk[data-who="party"] .tt-face[data-face-of]'), null, 3000);
+      const faces = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="tower"] .tt-mk')).map((m) => m.getAttribute('data-who') + ':' + m.querySelector('.tt-face').getAttribute('data-face-of')));
+      if (faces.join() !== 'you:outfit_knight|4.9.3.0,party:outfit_ranger|1.2.3.4') fails.push('TW-2 the markers\' faces read ' + JSON.stringify(faces));
+      delete s.env.outfit; delete s.env.party_people;
       s.tower = section({ party: [{ seat: 1, name: 'Mira', floor: 21, outfit: 'ranger' }], field: { rank: 14, above: [{ name: 'Bram', floor: 63, outfit: 'berserker' }], below: [{ name: 'Ode', floor: 25 }] } });
       await replay(page); await openTower(page);
       v = await climbView(page);
@@ -788,7 +796,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const ended = Object.assign(clone(hunt), { ended: true, session_id: SID, session: Object.assign({}, hunt.session || {}, { end_reason: 'died', ended_at: new Date().toISOString() }) });
       /* no Blessing held, all three free at this Level: a hunt's card would offer Bless I, II and III and the death coach */
       const BLESS = { held: [], permille: 0, free_until: 30, tiers: [1, 2, 3].map((tier) => ({ tier, permille: 250 * tier, price: 0, held: false })) };
-      s.env = Object.assign(clone(BASE_ENV), { hunt: ended, blessings: BLESS, death_log: [{ id: 1, at: new Date().toISOString(), hunt: 'the_burning_tower', session: SID, monster: 'rat', xp: 0, xp_lost: 0, saved: 0 }] });
+      s.env = Object.assign(clone(BASE_ENV), { hunt: ended, outfit: { worn: 'knight', owned: ['knight'], base: { head: 4, body: 9, legs: 3, feet: 0 } }, blessings: BLESS, death_log: [{ id: 1, at: new Date().toISOString(), hunt: 'the_burning_tower', session: SID, monster: 'rat', xp: 0, xp_lost: 0, saved: 0 }] });
       /* the climb's place on the board when it ended (2027-04-30-tower-board.sql last.board): #12, three heroes passed, the best of them Bram */
       const BOARD = { rank: 12, passed: 3, name: 'Bram' };
       const last = (bestBefore) => ({ session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 1, best_before: bestBefore, board: BOARD });
@@ -812,6 +820,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       const card = await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows .tt-row'), null, 8000);
       let got = await cardOf();
+      /* the card's hero in its own colors (QA pass 10 F9) */
+      const face = await page.evaluate(() => { const c = document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-face'); return c ? c.getAttribute('data-face-of') : 'none'; });
+      if (face !== 'outfit_knight|4.9.3.0') fails.push('TW-6 the end card\'s face reads ' + JSON.stringify(face));
       /* the run drawn: 21 to 32 up the stack (12 floors at 8 CSS px), the hero at the top, New Best over the old best, the key's landing */
       if (!card || !got || got.rows.join(' | ') !== 'Best Floor: 32 (+5) | Rank: #12 (+3) | Passed: Bram | Floors cleared: 21 to 32 | Spat out: Floor 33 | XP lost: None | Key limit reached: 1 not dropped'
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
@@ -1002,6 +1013,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
+  ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
+  ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
   /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
   ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],
   ['TW-2 a hero\'s marker says a bare floor number again', 'src/shell/tower-stage.js', "h.floor > 0 ? t('tower.mark_floor', { floor: whole(h.floor) }) : ''", 'whole(h.floor)'],

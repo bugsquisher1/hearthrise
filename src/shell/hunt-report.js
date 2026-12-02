@@ -30,7 +30,8 @@
 import { rows, text, cls, element } from '../render/paint.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
-import { itemName, monsterName, abilityName } from './widgets/bits.js';
+import { itemName, monsterName, abilityName, skillName } from './widgets/bits.js';
+import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { spanWords } from './after-hunt.js';
 import { nameOf, sourceName } from '../render/source-names.js';
 import { HUNT_REPORT } from '../data/hunt-report.js';
@@ -115,13 +116,16 @@ export function earnedLine(rates, d) {
   return !saidByDepth && Number.isFinite(rates.wasteH) && rates.wasteH >= 0 ? t('report.earned', Object.assign(g, { supplies: whole(rates.wasteH) })) : t('report.earned_only', g);
 }
 
+/* Why a slot never fired, in words: a move above the hero's skill names the level it waits for. */
+const whyWords = (uses, why) => (why === 'unlock' && ABILITIES[uses] ? t('report.why_unlock', { skill: skillName(abilitySkill(ABILITIES[uses])), level: ABILITIES[uses].unlock }) : t('report.why_' + why));
+
 /** The rules block's lines: slots that fired (bar order), then those that never fired, at most HUNT_REPORT.rulesShown, the change line last. */
 export function rulesLines(r, prev) {
   if (!r) return [];
   const bar = r.rules.slice().sort((a, b) => a[2] - b[2]);
   const fired = bar.filter((x) => x[3] > 0).map(([, uses, , n, , kind, pm]) => (kind && pm >= 0
     ? t(kind === 'd' ? 'report.fired_dealt' : 'report.fired_healed', { count: n, what: what(uses), pct: pct(pm) }) : t('report.fired', { count: n, what: what(uses) })));
-  const never = bar.filter((x) => x[3] === 0).map(([, uses, , , why]) => t('report.never', { what: what(uses), why: t('report.why_' + why) }));
+  const never = bar.filter((x) => x[3] === 0).map(([, uses, , , why]) => t('report.never', { what: what(uses), why: whyWords(uses, why) }));
   const out = fired.concat(never).slice(0, HUNT_REPORT.rulesShown).map((s) => ({ text: s }));
   const ch = changedSlot(r, prev);
   if (ch && ch.kind && ch.nowPm >= 0) {

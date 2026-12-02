@@ -22,7 +22,9 @@
 //   Back                 Hunts, Market (was Back to the list), Settings (was All settings), Gathering and crafting
 //                        (was All skills), Create a hero (was Back to your characters)
 //   Take / Abandon       Tamsin's tally: take a task, drop one (was Give up)
-//   Enter                Hunts: Enter, Enter anyway, Enter with party (was Start with party / Start anyway)
+//   Enter                Hunts: Enter, Enter anyway, Enter with party (was Start with party / Start anyway); every press into a hunt
+//                        that asks first answers with Enter anyway (src/shell/go-ask.js), Set as next hunt with Set anyway
+//   Sure?                the second press of Equip (a two-handed swap) and of Disband
 //   Leave party          the party panel, Hunts
 //   Buy / Sell           Shop tabs, the House, the bag, the Market, the loot plan
 //   Deposit / Withdraw   Storage (was Store / Take), the loot plan (was Deposit in storage)
@@ -60,11 +62,14 @@ export const CONTROLS_TEXT = Object.freeze({
   retry: 'Retry',
   /* a window's code did not come (src/shell/body-loader.js): asked again every few seconds */
   load_failed: 'Not loaded, trying again',
+  loading: 'Loading…',
   take: 'Take',
   abandon: 'Abandon',
   enter: 'Enter',
   enter_anyway: 'Enter anyway',
   enter_with_party: 'Enter with party',
+  set_anyway: 'Set anyway',
+  sure: 'Sure?',
   leave_party: 'Leave party',
   buy: 'Buy',
   sell: 'Sell',

@@ -246,8 +246,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 const MUTANTS = [
   ['the chest is sent at a price of its own', 'src/shell/windows/house.js', 'buildChest(ctx.account, cs, ask.id, step.gold)', 'buildChest(ctx.account, cs, ask.id, step.gold - 1)'],
   ['Build sends without a confirmation', 'src/shell/windows/house.js',
-    "if (id && (kind === 'home' || kind === 'chest')) { sc.ask = { kind, id }; sc.msg = ''; repaint(); }",
-    "if (id && kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, id, 3000), 'x');"],
+    "if (step) { sc.ask = { kind, id, gold: step.gold }; sc.msg = ''; repaint(); }",
+    "if (step && kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, id, 3000), 'x');"],
   ['a short purse or bag still buys', 'src/shell/windows/house.js', "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('controls.buy'), isNext && afford && !sc.pending);",
     "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('controls.buy'), isNext && !sc.pending);"],
   ['a room the home has not opened is offered', 'src/shell/windows/house.js', 'const buyable = open && useful && n && !gated;', 'const buyable = useful && n;'],

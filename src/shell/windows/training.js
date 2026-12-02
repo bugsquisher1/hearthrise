@@ -32,6 +32,7 @@ import { skillWord, timeWords, endedWords } from '../training-words.js';
 import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
+import { holdAsks } from '../armed-ask.js';
 
 /* The ground a training session runs on (src/data/hunts.js, the server half): its hunt is the run, not "out hunting". */
 const YARD_GROUND = 'training_yard';
@@ -42,7 +43,7 @@ const STOP_SINCE = new WeakMap();
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { skill: null, where: 'yard', pending: false, msg: '', ask: null }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('training', { skill: null, where: 'yard', pending: false, msg: '', ask: null }, { ask: null }); SCRATCH.set(cs, s); }
   return s;
 };
 

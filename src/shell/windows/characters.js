@@ -36,10 +36,11 @@ import { menuProvidersOf } from '../menu-providers.js';
 import { t } from '../../render/player-text.js';
 import { rowOffered } from '../launcher.js';
 import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
+import { holdAsks } from '../armed-ask.js';
 
 /* The rename panel's scratch, per viewed character: which hero, the typed name, the confirm step. */
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { slot: null, typed: '', confirm: false, pending: false, msg: '', inviting: false, partyMsg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('characters', { slot: null, typed: '', confirm: null, pending: false, msg: '', inviting: false, partyMsg: '' }, { confirm: null }); SCRATCH.set(cs, s); } return s; };
 const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
 /* Why a hero can't be renamed now, by the server's reason (else heroes.rename_cant). */
 const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_today: 'heroes.rename_today' });
@@ -150,11 +151,13 @@ function patchRow(li, x, ctx) {
   prop(inv, 'disabled', scratchOf(ctx.character).inviting || (!!can && can.entry.off));
 }
 
+const renameAsk = (name, typed, q) => t('heroes.confirm_q', { name, typed, price: gold(q.price) });
+
 /** The rename panel: the chosen hero's quote, the account's gold, the typed name and the confirm step. */
 function patchRename(root, ctx, peers) {
   const sc = scratchOf(ctx.character);
   const target = sc.slot === null ? null : peers.find((cs) => cs.slot === sc.slot) || null;
-  if (!target) { sc.slot = null; sc.confirm = false; }
+  if (!target) { sc.slot = null; sc.confirm = null; }
   const panel = root.querySelector('.hw-rename');
   cls(panel, 'is-on', !!target);
   if (!target) return;
@@ -167,17 +170,18 @@ function patchRename(root, ctx, peers) {
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
     : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
   const can = !!q && q.available && !short && !sc.pending;
-  if (sc.confirm && !can) sc.confirm = false;
+  /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
+  if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;
   const ask = panel.querySelector('[data-hs-act="rename-ask"]');
   text(ask, q ? t('heroes.rename_price', { price: gold(q.price) }) : t('controls.rename'));
-  prop(ask, 'disabled', !can || sc.confirm);
-  prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending || sc.confirm);
+  prop(ask, 'disabled', !can || !!sc.confirm);
+  prop(panel.querySelector('.hw-rename-in'), 'disabled', sc.pending || !!sc.confirm);
   const cf = panel.querySelector('.hw-confirm');
-  cls(cf, 'is-on', sc.confirm);
+  cls(cf, 'is-on', !!sc.confirm);
   const yes = panel.querySelector('[data-hs-act="rename-yes"]');
-  cls(yes, 'is-on', sc.confirm);
+  cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
-    text(cf.querySelector('.hw-confirm-q'), t('heroes.confirm_q', { name, typed: sc.typed, price: gold(q.price) }));
+    text(cf.querySelector('.hw-confirm-q'), sc.confirm);
     text(cf.querySelector('.hw-confirm-note'), t('heroes.confirm_note', { name }));
     text(yes, t('heroes.pay', { price: gold(q.price) }));
   }
@@ -224,26 +228,28 @@ renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
   }
   if (action === 'rename') {
     if (sc.pending) return true;
-    sc.slot = Number(el.getAttribute('data-slot')); sc.confirm = false; sc.msg = '';
+    sc.slot = Number(el.getAttribute('data-slot')); sc.confirm = null; sc.msg = '';
     body.querySelector('.hw-rename-in').value = '';
     repaint();
     return true;
   }
-  if (action === 'rename-close') { if (!sc.pending) { sc.slot = null; sc.confirm = false; sc.msg = ''; repaint(); } return true; }
-  if (action === 'rename-no') { sc.confirm = false; repaint(); return true; }
+  if (action === 'rename-close') { if (!sc.pending) { sc.slot = null; sc.confirm = null; sc.msg = ''; repaint(); } return true; }
+  if (action === 'rename-no') { sc.confirm = null; repaint(); return true; }
   const target = sc.slot === null ? null : ctx.peers().find((cs) => cs.slot === sc.slot) || null;
   if (action === 'rename-ask' && target) {
     const n = cleanName(body.querySelector('.hw-rename-in').value);
     if (n.length < 3 || n.length > 20) { sc.msg = t('heroes.name_length'); repaint(); return true; }
     if (n === summaryOf(target).name) { sc.msg = t('heroes.name_same'); repaint(); return true; }
-    sc.typed = n; sc.confirm = true; sc.msg = '';
+    const q = renameOf(target);
+    if (!q || !q.available) { repaint(); return true; }
+    sc.typed = n; sc.confirm = renameAsk(summaryOf(target).name, n, q); sc.msg = '';
     repaint();
     return true;
   }
   if (action === 'rename-yes' && sc.confirm && target) {
-    const q = renameOf(target);
-    sc.confirm = false;
-    if (!q || !q.available) { repaint(); return true; }
+    const q = renameOf(target), asked = sc.confirm;
+    sc.confirm = null;
+    if (!q || !q.available || renameAsk(summaryOf(target).name, sc.typed, q) !== asked) { repaint(); return true; }
     const n = sc.typed;
     runIntent(sc, repaint, () => target.renameHero(n, q.price), t('heroes.renaming'), () => {
       body.querySelector('.hw-rename-in').value = '';

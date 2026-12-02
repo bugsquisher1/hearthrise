@@ -23,10 +23,10 @@ import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sect
 import { startClimb } from '../../session/tower-intents.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
-import { partyMembershipOf } from '../../session/party-sections.js';
+import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { towerGateOf } from '../../session/gate-sections.js';
 import { nameOf } from '../../session/item-sections.js';
-import { heroSprite } from '../../session/hero-look.js';
+import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
@@ -101,8 +101,10 @@ export function enterBlock(cs, tw, landing, peers) {
 function climbHeroes(cs, tw) {
   const party = partyMembershipOf(cs);
   const roleOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s ? s.role : null; };
-  const you = { who: 'you', name: nameOf(cs) || t('away.your_hero'), floor: tw.run && tw.run.floor !== null ? tw.run.floor : tw.bestFloor, sprite: heroSprite(cs) };
-  const seats = tw.party.map((p) => ({ who: 'party', name: p.name, floor: p.floor, sprite: outfitSprite(p.outfit, roleOf(p.seat)) }));
+  const you = { who: 'you', name: nameOf(cs) || t('away.your_hero'), floor: tw.run && tw.run.floor !== null ? tw.run.floor : tw.bestFloor, sprite: heroSprite(cs), dye: heroDye(cs) };
+  /* each in its own colors, the party's people row's (QA pass 10 F9: two Melee heroes were one face); the field's rows send no colors */
+  const people = partyPeopleOf(cs), dyeOf = (seat) => { const x = people.get(seat); return x ? x.dye : null; };
+  const seats = tw.party.map((p) => ({ who: 'party', name: p.name, floor: p.floor, sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }));
   const field = tw.field ? tw.field.above.concat(tw.field.below).map((r) => ({ who: 'rival', name: r.name, floor: r.floor, sprite: outfitSprite(r.outfit, null) })) : [];
   return [you].concat(seats, field);
 }

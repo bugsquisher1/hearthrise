@@ -22,7 +22,14 @@
 //                 `is-refused` on the control for REFUSED_MS. Its words are the
 //                 component's own message line (refusalText), never a guess,
 //                 and that line, refusal or result, never covers the control
-//                 (clearOfAnswer): the next press of a stack lands on the stack.
+//                 (clearOfAnswer): the next press of a stack lands on the stack;
+//   A QUESTION    takes a press of its own (QA pass 10 F15: a double-click on
+//                 Enter asked and answered it, and a hero went in under a
+//                 warning nobody read). The rest of a double-click, and a held
+//                 Enter key, is swallowed when the control reads other words
+//                 than at the gesture's first press ("Enter" to "Enter
+//                 anyway"; a count or a price that moved is not a question),
+//                 or lands on a confirm that opened under the pointer.
 //
 // Display state only: it predicts no number and gates nothing the server owns
 // (CLAUDE.md §6); the control's own disabled state stays the component's.
@@ -33,6 +40,10 @@ const CONTROL = 'button, select, input, textarea, [data-hs-act], [role="button"]
 /* How long the refused mark stays on a control. */
 export const REFUSED_MS = 1600;
 const PRESS_EVENTS = Object.freeze(['click', 'change', 'drop', 'keydown']);
+/* A confirm's own box (the windows' .hw-confirm and their like). */
+const CONFIRM = '[role="alertdialog"], [class*="confirm"]';
+/* What a button asks or does, in its words: never its figures (a stepper, a stack's count, a total). */
+const wordsOf = (el) => (el.tagName === 'BUTTON' ? el.textContent.replace(/[\d.,\s]+/g, ' ').trim() : '');
 
 /* A window's answer stands at the foot of what shows (windows.css), so it may land on the control just pressed: the
    list moves up from under it, and the player sees the press and its answer together. */
@@ -61,6 +72,7 @@ export function mountPressAck(doc, ledger, o) {
   const refusedTimers = new WeakMap();
   const owner = new Map();   // ask id -> its press
   let armed = null;          // the press whose event is still being handled
+  let first = null;          // the first press of the gesture under way: its control, and the words it read
 
   const mark = (el, on) => {
     if (on) sending.add(el); else sending.delete(el);
@@ -82,6 +94,15 @@ export function mountPressAck(doc, ledger, o) {
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
+    }
+    /* the rest of a double-click (detail past 1), or a held key, is the same gesture: it answers no question its first press raised */
+    if (e.type === 'click' || e.type === 'keydown') {
+      if (!(e.detail > 1) && !e.repeat) first = { el: t, words: wordsOf(t) };
+      else if (first && (t === first.el ? wordsOf(t) !== first.words : !!t.closest(CONFIRM))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
     }
     const press = { el: t, open: 0, refused: false, settling: false };
     armed = press;

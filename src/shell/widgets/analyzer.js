@@ -190,9 +190,11 @@ function patchView(root, v, ctx, premium) {
         text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
       }, ctx);
     } else if (s.list === 'supplies') {
-      patchList(sec.querySelector('.ha-list'), v.supplies, (it) => it.item + ':' + it.source, (li, it) => {
-        text(li.querySelector('.ha-name'), itemName(it.item) + (it.source === 'own' ? ' (own)' : ' (store)'));
-        text(li.querySelector('.ha-count'), '×' + whole(it.count));
+      /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */
+      const lines = v.storePaid === null || v.storePaid === undefined ? v.supplies : v.supplies.concat({ item: null, source: 'paid', count: null, gold: v.storePaid });
+      patchList(sec.querySelector('.ha-list'), lines, (it) => it.item + ':' + it.source, (li, it) => {
+        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (it.source === 'own' ? ' (own)' : ' (store)'));
+        text(li.querySelector('.ha-count'), it.source === 'paid' ? '' : '×' + whole(it.count));
         text(li.querySelector('.ha-val'), it.source === 'own' ? t('hud.an_from_bag') : orBlank(it.gold));
       }, ctx);
     } else if (s.list === 'loot') {

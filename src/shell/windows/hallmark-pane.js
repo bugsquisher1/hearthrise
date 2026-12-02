@@ -24,7 +24,8 @@ import { whereToGet } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 
 /* A row's key: its kind (h a Hallmark, r a reforge) and its pair, so the one confirmation knows which verb it asks for. */
-const keyOf = (kind) => (o) => kind + ':' + o.from + '>' + o.to;
+/* (its gold too: an ask is of one price, armed-ask.js) */
+const keyOf = (kind) => (o) => kind + ':' + o.from + '>' + o.to + '@' + o.gold;
 const benchName = (skill) => (SKILLS_DEF[skill] ? SKILLS_DEF[skill].name : skill);
 const perkName = (p) => (JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p);
 const pctOf = (pm) => (Math.round(pm) / 10) + '%';

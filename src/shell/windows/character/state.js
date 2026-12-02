@@ -8,13 +8,15 @@
 // outfit is the server's `outfit` section until Save's answer re-reads it.
 // ════════════════════════════════════════════════════════════════════════
 
+import { holdAsks } from '../../armed-ask.js';
+
 const SCRATCH = new WeakMap();
 
 /** This character's Character-window scratch (made on first use). */
 export function scratchOf(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
-    s = { tab: 'sheet', pending: false, msg: '',
+    s = holdAsks('character', { tab: 'sheet', pending: false, msg: '',
       /* the sheet ask: one per opening (due → asking → done), then one per stale version, never two at once */
       opening: 'due', sheetAsked: null, sheetAsking: false,
       /* the outfit draft (null = not started: follow the server) */
@@ -23,7 +25,7 @@ export function scratchOf(cs) {
       price: null, priceAsking: false, priceAskedAt: 0,
       openDeath: null,
       /* the Faction tab's open confirm: 'swap' or 'cancel' while it asks, else null (faction.js) */
-      fxAsk: /** @type {string|null} */ (null) };
+      fxAsk: /** @type {string|null} */ (null) }, { fxAsk: null });
     SCRATCH.set(cs, s);
   }
   return s;

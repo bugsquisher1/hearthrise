@@ -18,7 +18,7 @@
 // action is ONE intent with the controls off until the server answers
 // (actions.js). Patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
-import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds } from '../../bag-model.js';
+import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved } from '../../bag-model.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { usePlaces, wherePlaces } from '../../item-lore.js';
 import { patchParts, placeLink } from '../../goto.js';
@@ -245,6 +245,8 @@ export function patchTools(root, st, ctx) {
   text(valEl, !st.shop ? 'Loading shop prices…' : !val ? 'Value –' : 'Worth: ' + gold(val.total));
   attr(valEl, 'title', val && val.unpriced ? 'Worth at the shop\'s prices, ' + val.unpriced + ' unpriced' : null);
 
+  /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */
+  if (sc.confirm && !sc.pending && saleMoved(sc.confirm.plan, st.items, st.shop ? st.shop.bids : null)) sc.confirm = null;
   const cf = root.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!sc.confirm);
   if (sc.confirm) {

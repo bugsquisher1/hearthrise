@@ -16,9 +16,10 @@ import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { skillWord } from '../training-words.js';
+import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { ask: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const homeName = (id) => ((PROPERTY_TIERS.find((p) => p.id === id) || {}).name) || id;
 
 /** The section's skeleton, inside the House's. */

@@ -36,6 +36,7 @@ import { readinessOf, readinessLine } from '../readiness.js';
 import { t } from '../../render/player-text.js';
 import { setupsHtml, patchSetups, actSetups } from './hunt-prep/setups.js';
 import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from './hunt-prep/builder.js';
+import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
 /* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
@@ -43,7 +44,7 @@ const SCRATCH = new WeakMap();
    the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. */
 export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null }, { arming: null, armingEquipped: false }); SCRATCH.set(cs, s); }
   return s;
 };
 

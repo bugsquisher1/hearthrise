@@ -26,6 +26,10 @@ import { glyphSvg } from '../launcher.js';
 import { refusalWords, playCapOf } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
+import { huntOf } from '../../session/hunt-sections.js';
+import { asksFirst, askUp, dropAsk } from '../armed-ask.js';
+import { goAskOf } from '../go-ask.js';
+import { t } from '../../render/player-text.js';
 
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
@@ -33,6 +37,16 @@ const SHARE_WORDS = Object.freeze({
   copied: 'Card copied', shared: 'Card shared', saved: 'Card saved to downloads',
   cancelled: '', card_failed: 'Card failed',
 });
+
+/* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
+   shell (another hero on screen) holds none. The server restarts the hero alone, on the ground of the hunt that ended. */
+const ASKS = new WeakMap();
+const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = { msg: '', msgAt: null, asked: null }; ASKS.set(el, s); } return s; };
+const askOf = (ctx, a) => {
+  const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
+  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  return ask && { key: ask.key + a.key, words: ask.words };
+};
 
 /** The skeleton (built once). */
 export function renderAlerts() {
@@ -51,6 +65,8 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here */
   const list = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').slice(0, ALERTS_SHOWN) : [];
   cls(el.querySelector('.hw-alerts'), 'is-empty', !list.length);
+  const asks = asksOf(el);
+  if (asks.asked && !list.some((a) => a.key === asks.msgAt)) dropAsk(asks);
   text(el.querySelector('.hw-alerts-more'), list.length > 1 ? (list.length - 1) + ' more' : '');
   rows(el.querySelector('.hw-alert-list'), list, {
     key: (a) => a.key,
@@ -62,9 +78,10 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       return li;
     },
     patch: (li, a) => {
-      text(li.querySelector('.hw-alert-text'), a.msg ? a.text + ' ' + a.msg : a.text);
+      const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
+      text(li.querySelector('.hw-alert-text'), msg ? a.text + ' ' + msg : a.text);
       const go = li.querySelector('.hw-alert-do');
-      text(go, a.pending ? 'Sending…' : a.button);
+      text(go, a.pending ? 'Sending…' : armed ? t('controls.enter_anyway') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
@@ -95,9 +112,9 @@ async function settle(ctx, el, a, send) {
   renderAlerts.patch(el, ctx);
 }
 
-renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
+renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (ev.type !== 'click' || !ctx.alerts) return;
-  const key = t.getAttribute('data-alert');
+  const key = btn.getAttribute('data-alert');
   const a = ctx.alerts.list().find((x) => x.key === key);
   if (!a) return;
   if (action === 'alert-x') { ctx.alerts.dismiss(key); return; }
@@ -129,5 +146,6 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, t) {
     if (ctx.goTo) ctx.goTo(a.slot, OPENS[a.action] || null);
     return;
   }
+  if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) { renderAlerts.patch(el, ctx); return; }
   await settle(ctx, el, a, (cs) => cs.restartHunt(a.session));
 };

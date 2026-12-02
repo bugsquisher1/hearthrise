@@ -26,6 +26,7 @@
 import { riskWord } from '../core/hunt/report.js';
 import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
+import { ABILITIES, abilitySkill, partyOnly } from '../data/abilities.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -84,6 +85,19 @@ function whyNever(w) {
   return best || NEVER_TRUE;
 }
 
+/* WHAT KEPT A MOVE FROM EVER BEING TRIED, when the move's own row says so (QA pass 10 F14: Spring Tide, Magic 20 on a hero at 8, read "not enough
+   mana"; Undertow, Solo only in a party, "condition never met"). The engine asks a slot its mana before its Level, and never asks an alone or a
+   party row in the wrong company, so its counters say the one or nothing; the row's own rule, against the server's skills and party, is the reason:
+   '' when neither holds it. An alone or a party row the counters say waited was asked, so it is theirs. */
+function heldBack(uses, w, o) {
+  const r = Object.prototype.hasOwnProperty.call(ABILITIES, uses) ? ABILITIES[uses] : null;
+  if (!r) return '';
+  if (r.unlock && o.skills && (o.skills[abilitySkill(r)] || { level: 1 }).level < r.unlock) return 'unlock';
+  if (isObj(w)) return '';
+  if (r.alone && o.party === true) return 'alone';
+  return o.party === false && partyOnly(r, o.role) ? 'party_only' : '';
+}
+
 /* A slot's share of the hero's damage (`d`) or healing (`h`) in permille, by what it uses; ['', -1] when it did neither. */
 function shareOf(uses, dealt, healed) {
   const sum = (m) => Object.values(m || {}).reduce((n, x) => n + (nat(x) || 0), 0);
@@ -95,9 +109,11 @@ function shareOf(uses, dealt, healed) {
 /**
  * The facts one summary keeps.
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep  the session's report, or null
- * @param {{ deaths?: object[], reason?: string|null, enteredMs?: number|null, hunt?: string|null, risk?: string|null, step?: number|null }} o
+ * @param {{ deaths?: object[], reason?: string|null, enteredMs?: number|null, hunt?: string|null, risk?: string|null, step?: number|null,
+ *   skills?: object|null, party?: boolean|null, role?: string|null }} o
  *   deaths: the death log's rows of this session (character-sections.js deathLogOf), reason: the session's end, enteredMs: its start,
- *   hunt / risk / step: the ground and the Risk and Danger step it stood at (depthFacts)
+ *   hunt / risk / step: the ground and the Risk and Danger step it stood at (depthFacts); skills / party / role: the server's skill levels,
+ *   whether another hero shared the hunt and the hero's role (heldBack)
  * @returns {object|null}
  */
 export function reportFacts(rep, o = {}) {
@@ -111,7 +127,7 @@ export function reportFacts(rep, o = {}) {
   const rules = (rep.bar || []).map(([rule, uses, place]) => {
     const fired = nat(rep.fired[rule]) || 0;
     const [kind, sharePm] = shareOf(uses, rep.dealt || {}, rep.healed || {});
-    return [rule, uses, place, fired, fired > 0 ? '' : whyNever(rep.waits[rule]), kind, sharePm];
+    return [rule, uses, place, fired, fired > 0 ? '' : heldBack(uses, rep.waits[rule], o) || whyNever(rep.waits[rule]), kind, sharePm];
   });
   const low = rep.low ? [rep.low.pm, rep.low.by, rep.low.blow] : null;
   return { word: riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, dry,

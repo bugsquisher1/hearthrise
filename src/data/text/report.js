@@ -76,6 +76,10 @@ export const REPORT_TEXT = Object.freeze({
      (summary.end_gold_out), never "not enough gold" over a purse of thousands (QA pass 6) */
   why_gold_short: 'gold reserve reached',
   why_level: 'locked at this Level',
+  /* the move's own row keeps it (src/hunt-view/hunt-report.js heldBack): its skill level, or the company it casts in */
+  why_unlock: 'requires {skill} {level}',
+  why_alone: 'solo only',
+  why_party_only: 'party only',
   changed: 'Slot {n} changed to {what} · {pct}% of {kind}',
   changed_was: 'Slot {n} changed to {what} · {pct}% of {kind} (was {was}%)',
   kind_d: 'own damage',

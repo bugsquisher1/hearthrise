@@ -31,6 +31,7 @@ import { gearLocked, GEAR_HUNT_WORDS } from '../../gear-gate.js';
 import { busyWords } from '../../training-words.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { equipWord } from './state.js';
 import { showTip } from '../item-tip.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
@@ -204,6 +205,7 @@ export function patchSlotLine(root, st, ctx) {
       const need = needOf(f.id, skills, lv ? lv.level : null);
       const short = !!need && need.short;
       text(li.querySelector('.hw-fit-need'), short ? need.text : '');
+      text(li.querySelector('button'), equipWord(sc, sc.slot, f.id));
       prop(li.querySelector('button'), 'disabled', sc.pending || locked || short);
       attr(li.querySelector('button'), 'data-off-why', short ? need.text : locked ? lockWhy : null);
     },

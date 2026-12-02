@@ -18,6 +18,7 @@ import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
+import { holdAsks } from '../armed-ask.js';
 
 const NAMES = Object.freeze(HALL_WORKS.rows.map((r) => r.name));
 /** The name of work `n` (from 0), or null past the last row (the door's workName, ./house-works.js). */
@@ -35,7 +36,7 @@ const SKELETON = '<h3 class="hs-sub">' + esc(t('house.works_head')) + ' <small c
   + '<button type="button" class="hh-tool" data-hs-act="works-no">' + esc(t('controls.cancel')) + '</button></div></div>'
   + '<p class="hh-intent-msg hk-msg" role="status" aria-live="polite"></p>';
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { ask: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 
 /**
  * What the section shows, from the server's section `w` (hallWorksOf), the works' names, the purse (null unknown) and whether a press

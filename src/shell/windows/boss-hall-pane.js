@@ -29,9 +29,10 @@ import { prizeSlices } from '../../core/drops.js';
 import { partyNote } from '../hunt-list.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
+import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { hall: null, warned: false }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 
 /** The hall's tip lines, then the party it would take as the server's seats say, each role from that hero's own kit (QA pass 5: a ranger
     read as "a hammer"). Pure; exported for tests. */

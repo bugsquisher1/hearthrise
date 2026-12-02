@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -902,6 +902,9 @@ async function pureRules(M, base) {
     if (left !== 'Party came home · Mira left the hunt' || fell !== 'Party came home · Mira died' || anon !== 'Party came home · A party member left the hunt') {
       return 'the came-home lines read ' + JSON.stringify([left, fell, anon]);
     }
+    /* A RUN KILLS NOBODY (QA pass 10 F11: "Party came home · Beryl died" beside Beryl's own "spat out of the Burning Tower · No XP lost") */
+    const run = ['the_burning_tower', 'unmarked_bone_wing', 'mill_cellar'].map((huntId) => M.AL.cameHomeLine({ huntId, endReason: 'party_member_died', endBy: 'Beryl' }, 'Alma'));
+    if (run[0] !== 'Party came home · Beryl spat out · No XP lost' || run[1] !== 'Party came home · Beryl carried out · No XP lost' || M.SM.endWords('party_member_died', false, 'Beryl', 'Alma', null, 'the_burning_tower') !== run[0] || run[2] !== 'Party came home · Beryl died' || M.AL.cameHomeLine({ huntId: 'the_burning_tower', endReason: 'party_member_left', endBy: 'Beryl' }, 'Alma') !== 'Party came home · Beryl left the hunt') return 'a climb\'s fall brings the party home as ' + JSON.stringify(run);
     const sum = [M.SM.endWords('party_member_left', false, 'Mira', 'Tyler'), M.SM.endWords('party_member_died', false, 'Mira', 'Tyler')];
     if (sum[0] !== left || sum[1] !== fell) return 'the summary says ' + JSON.stringify(sum);
     /* THE TRANSITION, THE REST HUNT ON, on the fixture's hunting party (Tyler seat 0 leads, Mira seat 1) */
@@ -1907,9 +1910,11 @@ const PURE_MUTANTS = [
   ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }', '{ mine.add(c.id); return false; }'],
   ['the last hero hunting is told the rest hunt on', 'src/shell/party-end-lines.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };", "text: t('party.seat_end_rest', vars) };"],
   ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
+  ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runRulesOf(hunt) : null", 'null'],
+  ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
-  ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', 'return cameHomeWords(reason, by, why, hero);', 'return cameHomeWords(reason, by, null, hero);'],
+  ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],
   ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/alerts.js', 'if (s.seat !== p.me && s.hunting && s.staminaLowMs !== null) {', 'if (false) {'],
   ['a friends-row invite that worked says nothing (PR-TRUTH)', 'src/shell/windows/friends.js', "r && typeof r.done === 'string' ? r.done\n", "false ? ''\n"],
@@ -1941,7 +1946,7 @@ const PAGE_MUTANTS = [
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
   ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
-  ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', "const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();", "const warnKey = (hunt) => hunt;"],
+  ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();", "const warnKey = (hunt) => hunt;"],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? t('controls.enter_anyway') : ", 'text(enter, '],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],

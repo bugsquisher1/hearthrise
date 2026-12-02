@@ -8,7 +8,8 @@
 //   THE PLAN'S GROUND   "Go here at the next Start" (hr_hero_plan_set): the next Start sends this hero (or its own party) here instead of where
 //                       it hunted last. Pressed again it is undone. The server's `company` section says which ground the plan holds.
 //   planHtml()                        the press (built once, in the page's foot)
-//   patchPlan(det, ctx, o)            { hunt, pending }: its words and whether it is on
+//   patchPlan(det, ctx, o)            { hunt, pending, armed }: its words and whether it is on; `armed` its ask stands (a ground above the hero
+//                                     asks here as Enter does: go-ask.js planAskOf, QA pass 10 F3)
 //   actPlan(ctx, sc, repaint, action, el)  the page's presses (PLAN_ACTS: both lines and the Risk); true when the action was this pane's
 //   goAsOf(cs, hunt)                  the ground's own Setup (null: none), Go as's starting row
 //   THE STANCE  on a ground of the Danger scale (danger-sections.js onScale; Muster Barrows for now) the stance pick and the depth this hero
@@ -30,6 +31,8 @@ import { setRisk } from '../../session/danger-intents.js';
 import { goldEstimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { whole } from '../../render/format.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
+import { asksFirst } from '../armed-ask.js';
+import { planAskOf } from '../go-ask.js';
 
 /** The stance's plain word (Careful, Steady, Bold). */
 export const stanceName = (id) => t('hunts.stance_' + id);
@@ -107,7 +110,7 @@ export function patchPlan(det, ctx, o) {
   attr(b, 'data-hunt', o.hunt);
   attr(b, 'aria-pressed', here ? 'true' : 'false');
   cls(b, 'is-on', here);
-  text(b, here ? t('hunts.plan_set') : t('hunts.plan_here'));
+  text(b, here ? t('hunts.plan_set') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
   prop(b, 'disabled', !co || o.pending);
 }
 
@@ -123,6 +126,7 @@ export function actPlan(ctx, sc, repaint, action, el) {
     const co = companyPlanOf(cs);
     if (!hunt || !co) return true;
     const undo = co.planHunt === hunt;
+    if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
       () => (undo ? t('hunts.plan_undone') : t('hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;

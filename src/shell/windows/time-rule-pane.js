@@ -72,7 +72,8 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   }
   text(ask, q.available ? t('work.block_buy', { hours: hoursWords(q.blockMs), price: gold(q.price) }) : t('work.block_buy_off'));
   const can = q.available && !sc.pending && (purse === null || purse >= q.price);
-  if (sc.wblockConfirm && !can) sc.wblockConfirm = false;
+  /* the question is the one asked (armed-ask.js): another price takes it back */
+  if (sc.wblockConfirm && (!can || blockAskWords(q) !== sc.wblockConfirm)) sc.wblockConfirm = null;
   prop(ask, 'disabled', !can || !!sc.wblockConfirm);
   /* NO DEAD BUY (audit 2026-11-29 R-10): a block the server will not sell today shows its reason line alone, never a button that does nothing */
   attr(ask, 'hidden', q.available ? null : '');
@@ -81,23 +82,25 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   const yes = pane.querySelector('[data-hs-act="wblock-yes"]');
   cls(yes, 'is-on', !!sc.wblockConfirm);
   if (sc.wblockConfirm) {
-    text(cf.querySelector('.hw-confirm-q'), t('work.block_ask', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
+    text(cf.querySelector('.hw-confirm-q'), sc.wblockConfirm);
     text(yes, t('work.block_yes', { price: gold(q.price) }));
   }
   prop(yes, 'disabled', sc.pending);
   patchTimeRule(pane, cs, sc, 'work');
 }
 
+const blockAskWords = (q) => t('work.block_ask', { hours: hoursWords(q.blockMs), price: gold(q.price) });
+
 /** A press on the work block or a rule line (the window routes its clicks here first); true when handled. */
 export function actTimeRule(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
-  if (action === 'wblock-ask') { const q = workBlockOf(cs); if (q && q.available) { sc.wblockConfirm = true; sc.msg = ''; repaint(); } return true; }
-  if (action === 'wblock-no') { sc.wblockConfirm = false; repaint(); return true; }
+  if (action === 'wblock-ask') { const q = workBlockOf(cs); if (q && q.available) { sc.wblockConfirm = blockAskWords(q); sc.msg = ''; repaint(); } return true; }
+  if (action === 'wblock-no') { sc.wblockConfirm = null; repaint(); return true; }
   if (action === 'wblock-yes') {
     const q = workBlockOf(cs);
-    const was = !!sc.wblockConfirm;
-    sc.wblockConfirm = false;
-    if (!was || !q || !q.available) { repaint(); return true; }
+    const was = sc.wblockConfirm;
+    sc.wblockConfirm = null;
+    if (!was || !q || !q.available || blockAskWords(q) !== was) { repaint(); return true; }
     runIntent(sc, repaint, () => cs.buyTime('work', q.price), t('work.block_buying'), () => t('work.block_done'), cs);
     return true;
   }

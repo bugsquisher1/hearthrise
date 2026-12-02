@@ -58,7 +58,7 @@ export function pressHeld(row, held) {
   return !!row && !!row.go && Number.isInteger(row.slot) && Array.isArray(held) && held.includes(row.go + ':' + row.slot);
 }
 
-/** The block as the providers read now. Returns how many rows show. */
+/** The block as the providers read now. Returns how many rows show. `st.armed`: what the Equip upgrades press reads while its ask stands (away.js). */
 export function patchNeeds(el, ctx, st) {
   const { shown, more } = rankNeeds(needsRowsOf(ctx));
   const pending = !!(st && st.pending);
@@ -71,7 +71,7 @@ export function patchNeeds(el, ctx, st) {
     patch: (li, r) => {
       text(li.querySelector('.haway-need-text'), r.text);
       const b = li.querySelector('[data-hs-act="away-need"]');
-      text(b, pending ? t('heroes.sending') : r.label || '');
+      text(b, pending ? t('heroes.sending') : st && st.armed && r.go === 'regear' ? st.armed : r.label || '');
       prop(b, 'hidden', !r.label || pressHeld(r, held));
       prop(b, 'disabled', pending);
       attr(b, 'data-go', r.go || null);

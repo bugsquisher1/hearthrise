@@ -42,6 +42,8 @@ import { piecesFoundIn } from '../../session/piece-sections.js';
 import { pieceName, traitWords, standingWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
+import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
+import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
@@ -194,7 +196,7 @@ renderAway.patch = function patchAway(body, ctx) {
   /* ...each row's words, and its press only where the hero's own block below does not carry the same move (needs-you.js pressHeld) */
   const held = list.map((a) => { const b = awayBlockOf(heroOf(ctx, a), a); return b.go ? b.go + ':' + a.slot : ''; }).filter(Boolean);
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
-    Object.assign({}, needStateOf(ctx), { held }));
+    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
   const longest = list.reduce((m, a) => Math.max(m, a.facts && Number.isFinite(a.facts.gone) ? a.facts.gone : 0), 0);
   text(root.querySelector('.haway-gone'), longest > 0 ? t('away.card_gone', { time: spanWords(longest) }) : '');
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && awayBlockOf(ctx.character, a).summary) : null;
@@ -229,7 +231,7 @@ renderAway.patch = function patchAway(body, ctx) {
       text(li.querySelector('.haway-when'), b.when);
       text(li.querySelector('.haway-stamina'), b.stamina);
       const go = li.querySelector('[data-hs-act="away-go"]');
-      text(go, a.pending ? t('heroes.sending') : b.label);
+      text(go, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : b.label);
       attr(go, 'data-go', b.go);
       prop(go, 'disabled', !!a.pending);
       /* ONE gold press on the card: the first hero's next move */
@@ -245,7 +247,7 @@ renderAway.patch = function patchAway(body, ctx) {
         build: () => { const btn = element(ctx.doc, '<button type="button" class="hh-tool" data-hs-act="away-free"></button>'); btn.setAttribute('data-alert', a.key); return btn; },
         patch: (el, l) => { text(el, l.label); attr(el, 'data-go', l.go); prop(el, 'disabled', !!a.pending); },
       });
-      text(li.querySelector('.haway-msg'), a.msg || '');
+      text(li.querySelector('.haway-msg'), againArmed(ctx, a) ? againAsks(ctx).msg : a.msg || '');
     },
   });
   /* the foot's copy of the first hero's press (shown on a phone only): its words, its go, its alert, off while that ask is out */
@@ -253,7 +255,7 @@ renderAway.patch = function patchAway(body, ctx) {
   const pending = !!(first && first.pending);   // that hero's ask is out: the press says "Sending…", as the row's does
   const footGo = root.querySelector('.haway-foot-go');
   prop(footGo, 'hidden', !first || carry);
-  text(footGo, !first ? '' : pending ? t('heroes.sending') : lead.label);
+  text(footGo, !first ? '' : pending ? t('heroes.sending') : againArmed(ctx, first) ? t('controls.enter_anyway') : lead.label);
   attr(footGo, 'data-alert', first ? first.key : null);
   attr(footGo, 'data-go', lead ? lead.go : null);
   prop(footGo, 'disabled', pending);
@@ -261,10 +263,25 @@ renderAway.patch = function patchAway(body, ctx) {
 
 /* THE NEEDS YOU PRESS THAT STAYS ON THE CARD (regear): its state for this card, and the press. */
 const NEED = new WeakMap();
-const needStateOf = (ctx) => { let s = NEED.get(ctx); if (!s) { s = { pending: false, msg: '' }; NEED.set(ctx, s); } return s; };
+const needStateOf = (ctx) => { let s = NEED.get(ctx); if (!s) { s = holdAsks('away', { pending: false, msg: '' }); NEED.set(ctx, s); } return s; };
+/* A HERO'S OWN PRESSES ASK WHAT ENTER ASKS (QA pass 10 F3, ../go-ask.js): its Hunt again on its own row, Equip upgrades and go back in on the card's
+   line, each said once and answered by the next press while the words stand. */
+const AGAIN = new WeakMap();
+const againAsks = (ctx) => { let s = AGAIN.get(ctx); if (!s) { s = holdAsks('away', { msg: '', msgAt: null }); AGAIN.set(ctx, s); } return s; };
+const againArmed = (ctx, a) => { const s = againAsks(ctx); return s.msgAt === a.key && askUp(s); };
+function againAsked(ctx, a) {
+  const cs = heroOf(ctx, a), h = cs ? huntOf(cs) : null;
+  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  return asksFirst(againAsks(ctx), ask && { key: ask.key + a.key, words: ask.words }, a.key);
+}
+/* what its press reads while its ask stands (../needs-you.js `armed`) */
+const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
+/* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
+const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
 async function regearPress(ctx, body, slots) {
   const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
   if (st.pending || !cs || !ctx.account || !slots.length) return;
+  if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
   st.pending = true; st.msg = '';
   renderAway.patch(body, ctx);
   let r;
@@ -323,7 +340,7 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     return true;
   }
   const go = action === 'away-summary' ? 'summary' : el.getAttribute('data-go');
-  if (go === 'again') { restart(ctx, body, a); return true; }
+  if (go === 'again') { if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a); return true; }
   /* the next ground after a ground outgrown: Hunts on that ground, the hero on screen's (as the summary's Go to does, ../goto.js); another hero's is shown first */
   if (go === 'ground') {
     const hunt = awayBlockOf(heroOf(ctx, a), a).ground;

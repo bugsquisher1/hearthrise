@@ -22,12 +22,13 @@ import { t } from '../../render/player-text.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { sideName, sideMotto, faceOf, said, waitWords, spanWords } from '../faction-words.js';
+import { holdAsks } from '../armed-ask.js';
 
 /** The dismissal id in the residue's alerts.seen. */
 const JOIN_SEEN = 'faction:join';
 const SCRATCH = new WeakMap();
 /* pending/msg: the one Join in flight and its answer; ask: the side whose Join is asking for a Confirm, else null */
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '', ask: /** @type {string|null} */ (null) }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('faction-join', { pending: false, msg: '', ask: /** @type {string|null} */ (null) }, { ask: null }); SCRATCH.set(cs, s); } return s; };
 const alertsOf = (cs) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts; return r && typeof r === 'object' ? r : {}; };
 /* "Not now" on this page: an envelope that lands before the residue put can't bring the prompt back. */
 const DISMISSED = new WeakSet();

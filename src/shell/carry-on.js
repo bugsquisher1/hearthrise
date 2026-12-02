@@ -14,7 +14,7 @@
 //   pressCarry(ctx, refresh)  THE PRESS: the plan's gold, the heroes it will stop a job for; a hero that went has its away line read
 //   ownPartyOf(ctx, cs)       the slots of a party the account fills alone, led by `cs` (two or more), or null: the end card's case
 //   againAllWords(n)          "Hunt again, both" / "all three" / "all four"
-//   againAll(ctx, cs, sc, repaint, slots)  the end card's press for that party: the plan first, a Blessing bill said once, then the press
+//   againAll(ctx, cs, sc, repaint, slots)  the end card's press for that party: the plan first, a Blessing bill and a ground above a hero said once, then the press
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2): the press is the ONE Start. When the company's "Wear upgrades"
 // line is on (the server's plan says so), the press first asks the server to dress the going heroes (carry-on-intents.js companyWear: the
 // SERVER's pick, src/core/upgrade-pick.js over each hero's own hr_state_of, put on through hr_apply's gate; a piece another going hero holds
@@ -36,7 +36,8 @@ import { nameOf, goldOf } from '../session/item-sections.js';
 import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
-import { armAsk, askStands, dropAsk } from './armed-ask.js';
+import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
+import { carryAskOf } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -100,7 +101,7 @@ const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state 
 const STATE = new WeakMap();
 function stateOf(ctx) {
   let s = STATE.get(ctx);
-  if (!s) { s = { plan: null, scope: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }; STATE.set(ctx, s); }
+  if (!s) { s = holdAsks('away', { plan: null, scope: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }); STATE.set(ctx, s); }
   return s;
 }
 /* Each hero's hunt as the envelope says it: a hunt that starts or ends changes what one press would do. */
@@ -156,6 +157,9 @@ export function patchCarry(el, ctx) {
   const list = plan ? carryLinesOf(plan, riskOf, reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
     .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
+  /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */
+  const ask = live ? carryAskOf(ctx.account, s.plan) : null;
+  if (s.asked && !(ask && ask.key === s.asked.key)) dropAsk(s);
   const shown = live || (!!s.msg && list.length > 0) || s.pending;
   prop(el, 'hidden', !shown);
   rows(el.querySelector('.haway-carry-list'), shown ? list : [], {
@@ -178,7 +182,7 @@ export function patchCarry(el, ctx) {
   prop(note, 'hidden', !why);
   text(note, why);
   const press = el.querySelector('[data-hs-act="away-carry"]');
-  text(press, s.pending ? t('heroes.sending') : t('away.carry_press'));
+  text(press, s.pending ? t('heroes.sending') : askUp(s) ? t('controls.enter_anyway') : t('away.carry_press'));
   prop(press, 'disabled', s.pending || !live);
   text(el.querySelector('.haway-carry-msg'), s.msg);
   return live || s.pending;
@@ -205,7 +209,7 @@ async function readPlan(ctx, refresh) {
 export function followCarry(ctx, refresh, opened) {
   const s = stateOf(ctx);
   /* a card that opens again offers nothing until the server's plan for NOW lands (a plan from an earlier open may be stale) */
-  if (opened) { s.msg = ''; s.said = null; s.key = null; s.plan = null; }
+  if (opened) { s.msg = ''; s.said = null; s.key = null; s.plan = null; dropAsk(s); }
   const key = keyOf(ctx);
   if (key === s.key || s.pending) return;
   s.key = key;
@@ -216,6 +220,9 @@ export function followCarry(ctx, refresh, opened) {
 export async function pressCarry(ctx, refresh, dismissSlots) {
   const s = stateOf(ctx), cs = pressFrom(ctx), plan = s.plan;
   if (!ctx.account || !cs || !plan || !(plan.go > 0) || s.pending) return;
+  const ask = carryAskOf(ctx.account, plan);
+  if (ask && !askStands(s, ask.key)) { armAsk(s, ask.key, ask.words); refresh(); return; }
+  dropAsk(s);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
   const wear = wearFor(ctx, plan);
   s.pending = true; s.msg = ''; s.said = null;
@@ -268,9 +275,14 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   const read = await carryOnPlan(ctx.account, cs, slots);
   if (!read.ok) { sc.msg = refusalWords(read.error); repaint(); return; }
   const plan = read.plan;
-  const bill = 'gold:' + plan.gold + ':' + slots.join();
-  /* the bill was said, and still stands on screen (armed-ask.js): the next press pays it */
-  if (plan.gold > 0 && !askStands(sc, bill)) { armAsk(sc, bill, t('away.again_bless', { gold: gold(plan.gold) })); repaint(); return; }
+  /* the bill and whoever would walk in under the floor are said once, together, and still stand on screen (armed-ask.js): the next press goes */
+  const danger = carryAskOf(ctx.account, plan);
+  const key = [plan.gold > 0 ? 'gold:' + plan.gold + ':' + slots.join() : '', danger ? danger.key : ''].filter(Boolean).join('|');
+  if (key && !askStands(sc, key)) {
+    armAsk(sc, key, [plan.gold > 0 ? t('away.again_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).join(' · '));
+    repaint();
+    return;
+  }
   dropAsk(sc);
   const jobs = plan.heroes.filter((h) => h.state === 'go' && h.job).map((h) => ctx.account.character(h.slot)).filter(Boolean);
   await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan)), t('heroes.sending'),

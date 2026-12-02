@@ -24,7 +24,7 @@ import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
-import { packFor, huntRows, seatsUnder, underWords } from '../hunt-list.js';
+import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
@@ -54,8 +54,8 @@ import { climbCardHtml, patchClimbCard } from '../tower-end-card.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
-import { riskOn } from '../../session/danger-sections.js';
-import { armAsk, askStands, dropAsk } from '../armed-ask.js';
+import { armAsk, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
+import { goAskOf } from '../go-ask.js';
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
    page (src/data/boss-halls.js), and an old hunt that kept no settings. */
@@ -77,7 +77,7 @@ const nextStepOf = (ctx) => heldStep(ctx);
 observeSessions(attach);
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, items: [] } }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, items: [] } }); SCRATCH.set(cs, s); } return s; };
 /* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads
    Done and stays saying what it did. Display only. */
 const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.did.clear(); sc.did.set(id, d); } return d; };
@@ -282,7 +282,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const trainAgain = !!cur.train;
     /* THE LEADER OF A PARTY THE ACCOUNT FILLS ALONE: "Hunt again, all four" is Carry on for that party's heroes (21-combat change 9, ../carry-on.js) */
     const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
-    text(go, trainAgain ? t('training.card_again') : own ? againAllWords(own.length) : t('controls.hunt_again'));
+    /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
+    const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
+    if (sc.asked && !sc.pending && !own && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : t('controls.hunt_again'));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
     const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
@@ -450,24 +453,32 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     const own = how === 'party' ? ownPartyOf(ctx, cs) : null;
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter') runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), 'Setting out…', () => 'Setting out…', cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), 'Setting out…', () => 'Setting out…', cs);
     return true;
   }
   return false;
 };
 
-/* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js): a seat under the ground's floor hears it on the first press, the second goes
-   while those words still stand (armed-ask.js). */
-function leadAgain(ctx, cs, sc, repaint, hunt) {
+/* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
+   carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
+function againAsk(cs, hunt, how) {
   const party = partyMembershipOf(cs);
-  const row = huntRows().find((x) => x.hunt === hunt);
-  const low = row ? seatsUnder(row, party) : { under: [] };
-  const warned = 'again:' + hunt + ':' + low.under.map((s) => s.seat).join();
-  if (low.under.length && !askStands(sc, warned)) {
-    runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), 'Telling the party…',
-      () => underWords(row, low.under, riskOn(cs, hunt)) + ', party warned', cs).then(() => { armAsk(sc, warned, sc.msg); repaint(); });
-    return;
-  }
-  dropAsk(sc);
+  return goAskOf(cs, hunt, { party, rejoining: !!party && how === 'enter' });
+}
+
+/* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while
+   this press only asked. */
+function askedFirst(ctx, cs, sc, repaint, hunt, how) {
+  if (sc.pending) return true;
+  const ask = againAsk(cs, hunt, how);
+  if (!ask || askStands(sc, ask.key)) { dropAsk(sc); return false; }
+  if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then(() => { armAsk(sc, ask.key, sc.msg); repaint(); });
+  else { armAsk(sc, ask.key, ask.words); repaint(); }
+  return true;
+}
+
+/* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */
+function leadAgain(ctx, cs, sc, repaint, hunt) {
+  if (askedFirst(ctx, cs, sc, repaint, hunt, 'party')) return;
   runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), 'Gathering the party for ' + huntName(hunt) + '…', () => 'Party heading to ' + huntName(hunt), cs);
 }

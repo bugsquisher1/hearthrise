@@ -56,7 +56,7 @@ export const BAG_TEXT = Object.freeze({
   /* the first press arms the use (a tradeable item, used for good): the second unlocks it */
   bundle_confirm: 'Press again to unlock for good',
   /* a shield over a two-handed weapon (or the reverse) takes the other hand off: the first press says which (inventory/actions.js wear) */
-  unequips_hands: 'Unequips {item} (two-handed). Press again to equip',
+  unequips_hands: 'Unequips {item} (two-handed) · Press Sure? to equip',
   bundle_busy: 'Unpacking…',
   bundle_used: 'Outfit unlocked: {outfit}',
   /* The Storage window (src/shell/windows/storage.js). Its Expand reads the server's offer (hr_bag_expand_view). */

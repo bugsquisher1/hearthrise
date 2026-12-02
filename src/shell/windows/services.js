@@ -29,12 +29,15 @@ import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { timeRuleHtml, patchTimeRule, actTimeRule } from './time-rule-pane.js';
+import { holdAsks } from '../armed-ask.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 /* A Blessing's name: "Blessing" when the server sells one, "Blessing II" among several (lane/level-costs, 2026-11-22). */
 const blessName = (b, tier) => t('shop.bless_name', { count: b && b.tiers ? b.tiers.length : 0, n: ROMAN[tier] || String(tier) });
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { confirm: false, blessAsk: null, pending: false, msg: '' }; SCRATCH.set(cs, s); } return s; };
+/* A CONFIRM IS THE QUESTION IT ASKED (QA pass 10 F4): `confirm` the stamina block's, in words (price and heroes), `blessAsk` { what, q }; another price, another hero
+   covered, and it goes. Leaving the Shop, or this tab, ends both (armed-ask.js). */
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('shop', { confirm: null, blessAsk: null, pending: false, msg: '' }, { confirm: null, blessAsk: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The tab's skeleton (built once per opening of the Shop, inside its pane). */
 export function servicesPaneHtml() {
@@ -65,6 +68,22 @@ export function blessAllWhy(b, missing, sc, allShort, shown = missing >= 2) {
   return why && why === sc.msg ? '' : why;
 }
 
+/* THE QUESTION BEFORE A BLESSING, from the server's prices now: one tier's, or Bless all's over every hero it would bless ('' with nobody to bless). Free is
+   said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free"); all free when every hero asked for has only free ones left. */
+function blessAskWords(ctx, cs, what) {
+  const b = blessingsOf(cs);
+  if (what !== 'all') {
+    const row = b && b.tiers.find((x) => x.tier === what);
+    return row ? t('shop.bless_ask', { name: blessName(b, row.tier), price: gold(row.price) }) : '';
+  }
+  const want = heroesToBless(heroesOf(ctx), cs);
+  if (!want.length) return '';
+  const many = want.some((w) => w.cs !== cs), free = want.every((w) => w.left.every((x) => x.price === 0));
+  const one = want.length === 1 && want[0].left.length === 1, price = want[0].next.price;
+  const cost = free ? t('shop.bless_cost_free') : !price ? t('shop.bless_cost_next_free') : t(one ? 'shop.bless_cost_one' : 'shop.bless_cost', { price: gold(price) });
+  return t(many ? 'shop.bless_heroes_ask' : 'shop.bless_all_ask', { count: want.length, cost });
+}
+
 /** Patch the tab in place (the Shop's patch, while its Services tab shows). */
 export function patchServicesPane(body, ctx) {
   const cs = ctx.character;
@@ -88,14 +107,14 @@ export function patchServicesPane(body, ctx) {
     text(ask, t('hud.stam_go_plus', { hours: hoursText(q.blockMs), price: gold(q.price) }));
   }
   const canStam = !!q && q.available && !sc.pending && (purse === null || purse >= q.price);
-  prop(ask, 'disabled', !canStam || sc.confirm);
-  if (sc.confirm && !canStam) sc.confirm = false;
+  if (sc.confirm && (!canStam || staminaAskWords(q) !== sc.confirm)) sc.confirm = null;
+  prop(ask, 'disabled', !canStam || !!sc.confirm);
   const cf = root.querySelector('.hw-confirm');
-  cls(cf, 'is-on', sc.confirm);
+  cls(cf, 'is-on', !!sc.confirm);
   const yes = root.querySelector('[data-hs-act="stam-yes"]');
-  cls(yes, 'is-on', sc.confirm);
+  cls(yes, 'is-on', !!sc.confirm);
   if (sc.confirm && q) {
-    text(cf.querySelector('.hw-confirm-q'), staminaAskWords(q));
+    text(cf.querySelector('.hw-confirm-q'), sc.confirm);
     text(yes, 'Buy for ' + gold(q.price));
   }
   prop(yes, 'disabled', sc.pending);
@@ -135,14 +154,15 @@ export function patchServicesPane(body, ctx) {
   text(root.querySelector('.hw-bless-all-why'), allWhy);
   prop(root.querySelector('.hw-bless-all-why'), 'hidden', !allWhy);
   /* THE BLESSING'S CONFIRMATION: the asked tier must still be the next one, priced by the server now; else the question goes */
-  const askRow = sc.blessAsk === null || !next ? null : sc.blessAsk === 'all' ? (shown ? first : null) : (next.tier === sc.blessAsk ? next : null);
-  if (sc.blessAsk !== null && (!askRow || (!sc.pending && purse !== null && purse < askRow.price))) sc.blessAsk = null;
+  const what = sc.blessAsk ? sc.blessAsk.what : null;
+  const askRow = what === null || !next && what !== 'all' ? null : what === 'all' ? (shown ? first : null) : (next.tier === what ? next : null);
+  /* ...and in the words it asked (a purchase of its own in flight moves them: it ends by its answer) */
+  if (what !== null && (!askRow || (!sc.pending && ((purse !== null && purse < askRow.price) || blessAskWords(ctx, cs, what) !== sc.blessAsk.q)))) sc.blessAsk = null;
   const bcf = root.querySelector('.hw-bless-confirm');
   cls(bcf, 'is-on', sc.blessAsk !== null);
   if (sc.blessAsk !== null) {
-    text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk === 'all' ? t(others ? 'shop.bless_heroes_ask' : 'shop.bless_all_ask', { count: want.length, price: gold(askRow.price) })
-      : t('shop.bless_ask', { name: blessName(b, askRow.tier), price: gold(askRow.price) }));
-    text(bcf.querySelector('[data-hs-act="bless-yes"]'), sc.blessAsk === 'all' ? t('shop.bless_all') : t('shop.bless_for', { price: gold(askRow.price) }));
+    text(bcf.querySelector('.hw-confirm-q'), sc.blessAsk.q);
+    text(bcf.querySelector('[data-hs-act="bless-yes"]'), what === 'all' ? t('shop.bless_all') : t('shop.bless_for', { price: gold(askRow.price) }));
   }
   prop(bcf.querySelector('[data-hs-act="bless-yes"]'), 'disabled', sc.pending);
   /* THE HUNTING BLOCK'S "BUY DAILY" RULE (under the stamina block's controls) */
@@ -158,24 +178,26 @@ export function actServicesPane(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => patchServicesPane(body, ctx);
   if (action === 'time-rule') return actTimeRule(ctx, action, el, sc, repaint);
-  if (action === 'stam-ask') { const q = huntBlockOf(cs); if (q && q.available) { sc.confirm = true; sc.msg = ''; repaint(); } return true; }
-  if (action === 'stam-no') { sc.confirm = false; repaint(); return true; }
+  if (action === 'stam-ask') { const q = huntBlockOf(cs); if (q && q.available) { sc.confirm = staminaAskWords(q); sc.msg = ''; repaint(); } return true; }
+  if (action === 'stam-no') { sc.confirm = null; repaint(); return true; }
   if (action === 'stam-yes' && sc.confirm) {
-    const q = huntBlockOf(cs);
-    sc.confirm = false;
-    if (!q || !q.available) { repaint(); return true; }
+    const q = huntBlockOf(cs), asked = sc.confirm;
+    sc.confirm = null;
+    if (!q || !q.available || staminaAskWords(q) !== asked) { repaint(); return true; }
     runIntent(sc, repaint, () => cs.buyTime('hunt', q.price), t('hud.stam_buying'), () => t('hud.stam_done'));
     return true;
   }
   if (action === 'bless-no') { sc.blessAsk = null; repaint(); return true; }
   if (action === 'bless' || action === 'bless-yes') {
     const b = blessingsOf(cs);
-    const tier = action === 'bless' ? Number(el.getAttribute('data-tier')) : sc.blessAsk;
+    const asked = sc.blessAsk;
+    if (action === 'bless-yes' && (!asked || blessAskWords(ctx, cs, asked.what) !== asked.q)) { sc.blessAsk = null; repaint(); return true; }
+    const tier = action === 'bless' ? Number(el.getAttribute('data-tier')) : asked.what;
     if (action === 'bless-yes' && tier === 'all') { sc.blessAsk = null; return blessAllNow(sc, repaint, cs, ctx); }
     const row = b && b.tiers.find((x) => x.tier === tier);
     if (!row || row.held) { sc.blessAsk = null; repaint(); return true; }
     /* a paid tier asks first (audit B-10); a free one, or the confirmation's own press, buys */
-    if (action === 'bless' && row.price > 0) { sc.blessAsk = tier; sc.msg = ''; repaint(); return true; }
+    if (action === 'bless' && row.price > 0) { sc.blessAsk = { what: tier, q: blessAskWords(ctx, cs, tier) }; sc.msg = ''; repaint(); return true; }
     /* the question stays up while it is in flight and after a refusal (its button carries the pending and refused marks); a success closes it */
     runIntent(sc, repaint, () => cs.buyBlessing(tier, row.price), 'Blessing…', () => (sc.blessAsk = null, t('shop.bless_gained', { count: b.tiers.length, name: blessName(b, tier) })));
     return true;
@@ -183,7 +205,7 @@ export function actServicesPane(ctx, body, action, ev, el) {
   if (action === 'bless-all') {
     const want = heroesToBless(heroesOf(ctx), cs);
     const next = want.length ? want[0].next : null;
-    if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk = 'all'; sc.msg = ''; repaint(); return true; }
+    if (want.some((w) => w.next.price > 0) || want.length > 1) { sc.blessAsk = { what: 'all', q: blessAskWords(ctx, cs, 'all') }; sc.msg = ''; repaint(); return true; }
     if (!next) { repaint(); return true; }
     return blessAllNow(sc, repaint, cs, ctx);
   }

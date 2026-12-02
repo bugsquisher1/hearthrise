@@ -9,7 +9,7 @@
 // ci-run: node tests/qa7-ui.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
 //
-// mutant-anchors: src/shell/bless-all.js src/hunt-view/scene.js src/shell/windows/hunts.js src/shell/hunt-list.js src/social/chat-commands.js src/shell/windows/chat.js src/shell/bag-model.js src/styles/hunt.css src/shell/windows/hunt-after-pane.js src/shell/windows/inventory/doll.js
+// mutant-anchors: src/shell/bless-all.js src/hunt-view/scene.js src/shell/windows/hunts.js src/shell/go-ask.js src/shell/hunt-list.js src/social/chat-commands.js src/shell/windows/chat.js src/shell/bag-model.js src/styles/hunt.css src/shell/windows/hunt-after-pane.js src/shell/windows/inventory/doll.js
 //
 // ARMS
 //   Q7-1  Bless all over the account: a blessed viewed hero and an unblessed other one buys the other's Blessing; the button's why
@@ -80,7 +80,7 @@ async function run(base) {
   const HW = await imp('src/shell/windows/hunts.js');
   const bold = HW.boldFloorWords({ band: [5, 20] }, 'bold', party, 5);
   ok('Q7-4', /Brennick \(5\), Torva \(5\)/.test(bold), 'Bold\'s line reads ' + JSON.stringify(bold));
-  const asked = HW.enterAskOf({ r: row, party: Object.assign({ isLeader: true }, party), level: 5, risk: null, free: [], rejoining: false });
+  const asked = (await imp('src/shell/go-ask.js')).enterAskOf({ r: row, party: Object.assign({ isLeader: true }, party), level: 5, risk: null, free: [], rejoining: false });
   ok('Q7-4', !!asked && /: Brennick \(5\), Torva \(5\) · /.test(asked.words), 'the party\'s Enter ask leaves the leader out: ' + JSON.stringify(asked));
 
   /* Q7-5 */
@@ -126,7 +126,7 @@ const MUTANTS = [
   ['Q7-8 the doll is handed no Level (QA9 F2)', 'src/shell/windows/inventory/doll.js', 'bagOf(st.cs) || [], eq, lv ? lv.level : null)', 'bagOf(st.cs) || [], eq, null)'],
   ['Q7-1 Bless all blesses only the viewed hero', 'src/shell/bless-all.js', '  const list = (Array.isArray(heroes) ? heroes : []).filter((h) => h && h !== viewed);', '  const list = [];'],
   ['Q7-3 a role-named unit is not a hero', 'src/hunt-view/scene.js', "|| (read.units.get(u) || {}).side === 'hero' || roleKind(u) !== null;", "|| (read.units.get(u) || {}).side === 'hero';"],
-  ['Q7-4 the party ask drops the leader', 'src/shell/windows/hunts.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],
+  ['Q7-4 the party ask drops the leader', 'src/shell/go-ask.js', 'lead ? seatsUnder(r, lead, level).under', 'lead ? seatsUnder(r, lead).under'],
   ['Q7-4 the under line reads "Name, Level N"', 'src/shell/hunt-list.js', "t('hunts.seat_lv', { name: s.name, level: s.level }));   //", "t('hunts.seat_level', { name: s.name, level: s.level }));   //"],
   ['Q7-5 any line is chat', 'src/social/chat-commands.js', "  if (!s.startsWith('/')) return null;", '  return null;'],
   ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' · ')", ".filter(Boolean).join(' ')"],

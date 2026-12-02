@@ -26,7 +26,12 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
   market_paused_line: 'Trading paused for security review, listings safe',
   bless_ask: 'Buy {name} for {price}? · Used up on death',
-  bless_all_ask: 'Bless all? Next costs {price} · Each priced when bought · Used up on death',
+  bless_all_ask: 'Bless all? {cost} · Used up on death',
+  /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
+  bless_cost: 'Next costs {price} · Each priced when bought',
+  bless_cost_one: 'Costs {price}',
+  bless_cost_free: 'Free',
+  bless_cost_next_free: 'Next is free · Each priced when bought',
   market_closed_head: 'Trading paused',
   market_closed_body: 'Security review before launch · Listings safe (take them back in My listings)',
   /* Open, with nothing for sale: what goes here and how to put something up. */
@@ -73,7 +78,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_gained: { one: 'Blessed', other: '{name} gained' },
   bless_all_short: 'Not enough gold for the next Blessing',
   /* Bless all over every hero on the account (QA pass 7) */
-  bless_heroes_ask: { one: 'Bless 1 hero? Costs {price} · Used up on death', other: 'Bless {count} heroes? Next costs {price} · Each priced when bought · Used up on death' },
+  bless_heroes_ask: { one: 'Bless 1 hero? {cost} · Used up on death', other: 'Bless {count} heroes? {cost} · Used up on death' },
   bless_heroes_done: 'Blessed {count} heroes',
   /* A bought hunting block in the Services tab (1058-hunting-blocks.sql, the `time_blocks` section): 2 h each, dearer each time, a daily cap. */
   block_quote: '+{hours} for {price} · Blocks today: {n} of {max} · Price rises per block',

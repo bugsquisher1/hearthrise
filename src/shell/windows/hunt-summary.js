@@ -28,7 +28,7 @@ import { packFor, huntRows, seatsUnder, underWords } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
-import { partyJobBlock } from '../job-words.js';
+import { pressJobBlock } from '../job-words.js';
 import { observeSessions } from '../../session/character-session.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
@@ -37,7 +37,7 @@ import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
-import { heldStep } from '../launcher-coach.js';
+import { heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
@@ -281,8 +281,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* THE LEADER OF A PARTY THE ACCOUNT FILLS ALONE: "Hunt again, all four" is Carry on for that party's heroes (21-combat change 9, ../carry-on.js) */
     const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
     text(go, trainAgain ? t('training.card_again') : own ? againAllWords(own.length) : t('controls.hunt_again'));
-    /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start */
-    const job = huntOpen || trainAgain ? '' : partyJobBlock(cs, ctx.peers());
+    /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
+       party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
+    const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
     prop(go, 'disabled', sc.pending || huntOpen || !again || !route.how || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
@@ -292,7 +293,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const card = huntOpen ? null : nextStepOf(ctx);
     const next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card);
-    text(next, card ? 'Next: ' + card.title : '');
+    text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(cs, sc, cur.id) : { steps: [], primary: 'again' };
     patchTown(root, ctx, sc, town);
@@ -443,7 +444,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if (cur && cur.train) { ctx.show('training'); return true; }
     const args = huntAgainOf(cur);
     const how = args ? againRoute(partyMembershipOf(cs), args.hunt).how : null;
-    if (how && partyJobBlock(cs, ctx.peers())) { repaint(); return true; }
+    if (how && pressJobBlock(cs, ctx.peers(), how === 'party')) { repaint(); return true; }
     const own = how === 'party' ? ownPartyOf(ctx, cs) : null;
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);

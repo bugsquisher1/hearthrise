@@ -138,6 +138,16 @@ const sanitizeMarketSeen = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
 export const ALERTS_SEEN_MAX = 64;
 const ALERT_ID = /^[a-z]{1,8}:[A-Za-z0-9_:.-]{1,120}$/;
 
+/** An alert id as the saved list keeps it (src/shell/alerts.js fire, every line's one id): the body's characters outside ALERT_ID's set read
+    '_' and it is cut to its length, so an id built from a server string is kept, never dropped by sanitizeAlerts (QA pass 9: a seat's end
+    id carried the server's timestamp, "+00:00", so its close was never saved and every reload raised it again). A storable id comes back as
+    it is; one with no kind prefix cannot be kept and comes back as it is. Pure. */
+export function alertSeenId(id) {
+  if (typeof id !== 'string' || ALERT_ID.test(id)) return id;
+  const at = id.indexOf(':');
+  return at < 1 ? id : id.slice(0, at + 1) + id.slice(at + 1).replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 120);
+}
+
 /** The alerts' display state: the kinds switched off, and the event ids already shown (newest last). */
 function sanitizeAlerts(v) {
   const out = {};

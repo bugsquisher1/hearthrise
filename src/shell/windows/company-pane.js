@@ -27,9 +27,9 @@ import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js'
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk } from '../../session/danger-intents.js';
-import { goldEstimateOf } from '../../session/gold-estimate-sections.js';
+import { goldEstimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { whole } from '../../render/format.js';
-import { DEFAULT_RISK } from '../../data/danger.js';
+import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 
 /** The stance's plain word (Careful, Steady, Bold). */
 export const stanceName = (id) => t('hunts.stance_' + id);
@@ -73,7 +73,12 @@ export function patchStance(det, ctx, o) {
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
   const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;
-  text(box.querySelector('.hw-stance-gold'), gold === null ? '' : t('hunts.gold_about', { gold: whole(gold) }));
+  /* the estimate is the four's hour at the ground's reference Level (src/data/gold-estimate.js groundPm); under it a four earns less
+     (QA pass 9, measured: a Level 6 four on Meadowbrook Thicket made 0.61 of it), so the line says the Level it holds from */
+  const lv = goldEstimateLevelOf(ctx.character), ref = (DANGER_GROUNDS[o.hunt] || {}).refLevel;
+  const from = Number.isInteger(lv) && Number.isInteger(ref) && lv < ref;
+  text(box.querySelector('.hw-stance-gold'), gold === null ? ''
+    : from ? t('hunts.gold_about_from', { gold: whole(gold), level: whole(ref) }) : t('hunts.gold_about', { gold: whole(gold) }));
 }
 
 /** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero is out hunting, since a running hunt keeps

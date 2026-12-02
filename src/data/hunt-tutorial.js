@@ -150,8 +150,14 @@ export function coachIcon(card, open) {
 
 const MORE = ['ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
+/* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
-  ...Object.fromEntries(MORE.filter((k) => more && more[k] !== undefined).map((k) => [k, freeze(more[k])])) });
+  ...Object.fromEntries(MORE.filter((k) => more && more[k] !== undefined).map((k) => [k, freeze(more[k])])),
+  ...(Object.hasOwn(NEXT_ACTION, id) ? { next: NEXT_ACTION[id] } : {}) });
+
+/** WHAT THE SUMMARY'S NEXT PRESS SAYS for `card` ("Next: Equip upgrades"): its action, a verb first. A card whose title names what happened
+    ("Better gear found", QA pass 9) has its own action words (NEXT_ACTION); one whose title is already an action ("Sell junk") says that. */
+export const nextActionOf = (card) => (card ? card.next || card.title : null);
 
 /* The task Tamsin's card names: a solo task on the solo ground (tally-tasks.js). */
 const WOLVES = tallyTask('thicket_gray_wolves');
@@ -241,6 +247,35 @@ const SERVICES_TAB = '[data-hs-win="shop"] .hw-tab[data-tab="services"]';
 /* ...after the hunt summary's Back in town Bless row, the shallowest doorway (ringPlan rings the deepest on screen first: the Shop's own controls
    when the Shop is open, else the summary's row while that card shows, else the Shop's icon) */
 const TO_BLESS = ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="bless"]', SERVICES_TAB, '[data-hs-win="shop"] [data-hs-act="bless"]:not([disabled])'];
+
+/* THE NEXT PRESS'S ACTION for each card whose title says what happened, not what to do (nextActionOf; QA pass 9: "Next: Better gear found"
+   beside Hunt again). Every card the press can name opens on a verb (tests/tutorial-once.mjs TO-5). */
+const NEXT_ACTION = Object.freeze({
+  tamsins_rats: t('coach.next_tamsins_rats'),
+  to_the_cellar: t('coach.next_enter', { ground: HUNT_INDEX[CELLAR].name }),
+  load_shot: t('coach.next_load_shot'),
+  load_shot_hunt: t('coach.next_load_shot'),
+  tamsin_owes: t('coach.next_tamsin_owes'),
+  talent_point: t('coach.next_talent_point'),
+  stamina_low: t('coach.next_stamina_low'),
+  first_eat: t('coach.next_first_eat'),
+  first_drink: t('coach.next_first_drink'),
+  job_due: t('coach.next_job_due'),
+  equip_upgrades: t('coach.next_equip_upgrades'),
+  storage: t('coach.next_storage'),
+  no_defense: t('coach.next_no_defense'),
+  back_down: t('coach.next_enter', { ground: HUNT_INDEX[CELLAR].name }),
+  spell_runes: t('coach.next_spell_runes'),
+  food_order: t('coach.next_food_order'),
+  rats_count: t('coach.next_rats_count', RATS_WORDS),
+  earn_the_thicket: t('coach.next_earn_the_thicket', RATS_WORDS),
+  go_below: t('coach.next_enter_party', { ground: HUNT_INDEX[KING.hunt].name }),
+  tamsins_task: t('coach.next_tamsins_task'),
+  into_the_thicket: t('coach.next_enter', { ground: HUNT_INDEX[THICKET].name }),
+  tamsin_pays: t('coach.next_tamsin_pays'),
+  harvest_juice: t('coach.next_harvest_juice'),
+  bless_paid: t('coach.next_bless_paid'),
+});
 
 export const HUNT_TUTORIAL = Object.freeze([
   /* ── THE WEAPON IS THE STYLE, ONCE HOME FROM THE FIRST HUNT (designer 2026-11-12, first-30 play: before any hunt it sent a new

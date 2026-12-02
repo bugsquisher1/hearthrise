@@ -82,6 +82,7 @@ async function load(base) {
   return { walk, town, home, steer, store, mapc, nullb, book, bookm, manifests, tables, rows, maps, terrain, stations, layouts, perks, camera, facing, choreo,
     residue: (await import(pathToFileURL(join(base, 'src/session/residue.js')).href)).RESIDUE_FIELDS,
     homeSec: await imp('src/session/home-sections.js'),
+    tiers: await imp('src/data/homestead-tiers.js'),
     pane: await imp('src/app/world-pane.js'),
     bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8') };
 }
@@ -226,14 +227,20 @@ function check(M) {
     const r3 = M.home.furnish('home_cottage', { kitchen: 3 }, null);
     const r0 = M.home.furnish('home_cottage', {}, null);
     ok('F', got(r2) === want(2) && got(r3) === want(3), 'Kitchen 2 then 3 must show exactly those rungs\' pieces');
-    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'kitchen' && p.x === kitchen[0][0].x && p.y === kitchen[0][0].y),
-      'Kitchen {} must show no kitchen piece and its signpost on the first piece\'s tile');
+    const cellar = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.cellar.rungs;
+    ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'cellar' && p.x === cellar[0][0].x && p.y === cellar[0][0].y),
+      'an empty home shows no kitchen piece, and an unbuilt Cellar its signpost on the first piece\'s tile');
+    /* QA pass 9 shot 73: the Kitchen's sign opened a House screen with no Kitchen. A held room (HELD_HOME_ROOMS: no rung sells) has no
+       signpost; one with a rung bought before it was held still shows that rung. */
+    const signs = r0.filter((p) => p.ref && p.ref.sign).map((p) => p.ref.sign);
+    const heldSigns = signs.filter((r) => M.tiers.HELD_HOME_ROOMS.includes(r));
+    ok('F', heldSigns.length === 0 && signs.length > 0, 'a held room has no signpost in the home (the House screen sells none of it): ' + heldSigns.join(', '));
     const ws = M.walk.createWalkScene(cottage, { at: [7, 6], sprites: M.book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: M.rows });
     const blocked = (props) => M.home.maskWith(cottage, props, M.book.sprites, M.terrain.OPEN_CLASSES)[2 * cottage.w + 7];
     const seq = [{ kitchen: 2 }, { kitchen: 3 }, {}].map((rooms, i) => ws.frame(ENV({ rooms }), i * 10));
     ok('F', got(seq[0].props) === want(2) && got(seq[1].props) === want(3) && got(seq[2].props) === '',
       'a live home must REPLACE its furniture on each envelope: ' + seq.map((f) => got(f.props)).join(' | '));
-    ok('F', blocked(seq[1].props) === 1 && blocked(seq[2].props) === 1 && blocked([]) === 0, 'the hearth (or its signpost) blocks a step; an empty home does not');
+    ok('F', blocked(seq[1].props) === 1 && blocked(seq[2].props) === 0 && blocked([]) === 0, 'the hearth blocks a step; the held Kitchen unbuilt (no signpost) and an empty home do not');
     for (const [room, lv] of Object.entries(M.perks.ROOM_PERKS)) {
       const def = M.layouts.ROOM_LAYOUTS.home_cottage.rooms[room];
       ok('F', def && def.rungs.length === lv.length, 'room ' + room + ' needs one layout entry per rung (' + lv.length + '), has ' + (def ? def.rungs.length : 'none'));
@@ -264,7 +271,7 @@ function check(M) {
     ok('F', env.tier === 1 && got(fromServer) === want(2) && fromServer.some((p) => p.ref && p.ref.room === 'library' && p.id === lib.id && p.x === lib.x && p.y === lib.y),
       'the server\'s home section (Kitchen 2, Library 1) must furnish those rungs: ' + JSON.stringify(env.rooms));
     ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'cellar' && p.plate && p.plate.text === 'Cellar'), 'an unbuilt room\'s signpost carries the server\'s room name');
-    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'forge' && p.plate && p.plate.text === 'Forge'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
+    ok('F', fromServer.some((p) => p.ref && p.ref.sign === 'garden' && p.plate && p.plate.text === 'Garden'), 'a room the section does not name reads its shop name, never its id (QA pass 8)');
     const none = M.home.homeEnv(M.homeSec.homeOf({ read: () => undefined }));
     ok('F', none.tier === null && Object.keys(none.rooms).length === 0, 'no home section is no rooms and an unknown property rung');
     const caption = (props) => props.filter((p) => p.plate && p.plate.text === M.home.EMPTY_WALL && p.ref && p.ref.room === 'trophy').length;
@@ -555,6 +562,7 @@ function plantIn(dir, rel, edits) {
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
   ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
+  ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],
   ['R', 'the roof lifts for the first unit inside', 'src/world/core/compose.js', [['const heroId = heroBuilding(map.buildings, hero);', 'const heroId = heroBuilding(map.buildings, (state.units || []).find((u) => heroBuilding(map.buildings, u)) || hero);']]],
   ['R', 'a walker drawn where the server put it, hedge or not', 'src/world/town-scene.js', [['const at = standOn(map, [w.x, w.y]);', 'const at = [w.x, w.y];']]],
   ['C', 'the overlap grid blind to trees and props', 'src/world/core/map-compile.js', [["    if (!s || s.layer === 'decal') continue;\n    const air", "    if (!s || s.layer !== 'decal') continue;\n    const air"]]],

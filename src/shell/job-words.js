@@ -6,6 +6,7 @@
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
 //   jobBlock(cs)             why this hero can't go anywhere: its job, or ''
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
+//   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
 //   startJobBlock(cs)        why this hero can start no job: it hunts, trains, fuels the Great Hearth, or ''
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
@@ -71,6 +72,13 @@ export function partyJobBlock(cs, peers) {
   return '';
 }
 
+/** The job that holds ONE press: a party Start (`party`: the leader's press walks every seat in) by any own seat's job (partyJobBlock); a
+    press that walks this hero in alone (a solo Enter, a member's Rejoin or Hunt again into the hunt its party is on: hr_hunt_enter judges the
+    caller's hero only, 1106-party-pending-start.sql) by its own job alone (QA pass 9: a member's Rejoin was off under the leader's job). */
+export function pressJobBlock(cs, peers, party) {
+  return party ? partyJobBlock(cs, peers) : jobBlock(cs);
+}
+
 /** Why this hero can start no job now, or ''. */
 export function startJobBlock(cs) {
   const h = huntOf(cs);
@@ -92,7 +100,9 @@ export function bandGround(band, inputs = []) {
   /* the nearest band that has a ground: a part that also drops deeper never sends a hero past the ground that opens it */
   const first = BANDS.find((x) => x.band >= band);
   const open = first ? BANDS.filter((x) => x.band === first.band) : [];
-  for (const id of inputs) {
+  /* the rarest input first (QA pass 9: the server lists Bones before Ford Weed, and Bones drop on most grounds, so the row said "Hunt
+     Coppercap Warrens first" while its Ford Weed drops only at Hask's Ford) */
+  for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {
     const at = dropHuntsOf(id);
     const g = open.find((x) => at.includes(x.hunt));
     if (g) return g;

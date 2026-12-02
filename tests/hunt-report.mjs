@@ -30,7 +30,8 @@
 //   HR-LEDGER    THE LEDGER LINES (19-power-ledger L7): the server's report `heal`, `took` (with hr_hunt_view's `seats` names) and `sup`
 //                read the same off the `hunt` section and the free analyzer (browser closed): "Healing: Mend 41% · Greater Mend 30% ·
 //                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 13: 4,180" (a depth held under supMinMs left out), on
-//                the end card's risk block, through the residue and on the return card; a seat with no name reads "Seat N"; none off the scale
+//                the end card's risk block, through the residue and on the return card; a seat with no name reads "Seat N"; none off the scale;
+//                the supplies an hour said once: beside the depth lines the earned line is "Coins and loot/hr" alone (QA pass 9)
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -237,6 +238,19 @@ const ARMS = {
     /* QA pass 8: the depth the hunt stands at is said, however briefly held ("Supplies/hr at Depth 2" beside a hunt at Depth 12) */
     const here = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 655 }));
     if (!here.some((l) => l.includes(`Depth ${B650}:`))) out.push('the depth the hunt stands at is left out: ' + JSON.stringify(here));
+    /* QA pass 9: the supplies an hour are said ONCE. With the ledger's depth lines on the card the earned line is coins and loot only, on the
+       end card and the return card ("Supplies/hr: 2,832" beside "Supplies/hr at Depth 2: 2,830"); with no depth line it keeps its supplies */
+    const RATES = { goldH: 4812, wasteH: 4170 };
+    const said = (ls) => ls.filter((l) => /Supplies\/hr/.test(l));
+    const endCard = X.W.riskLines(f, null, RATES).map((l) => l.text);
+    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2)) || !endCard.includes('Coins and loot/hr: 4,812'))
+      out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot/hr: 4,812")');
+    const rated = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f, goldH: RATES.goldH, wasteH: RATES.wasteH });
+    const ret = X.AWAY.awayBlockOf(csOf({}, [rated]), { session: 's7', facts: { hunt: MUSTER } });
+    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2).length || !ret.cause.endsWith(' · Coins and loot/hr: 4,812'))
+      out.push('the return card says the supplies ' + JSON.stringify(said([ret.cause, ...ret.ledger])) + ' beside ' + JSON.stringify(ret.cause));
+    const noSup = X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: {} })), { hunt: MUSTER, risk: 'steady', step: 632 });
+    if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot/hr: 4,812 · Supplies/hr: 4,170') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
     if (X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: 'the_burning_tower', risk: 'steady', step: 632 }).depth !== null) out.push('a tier ground has a ledger');
     /* a forged residue: shares past a whole, a depth past the band */
     const forged = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: Object.assign({}, f, { depth: Object.assign({}, f.depth, { heal: [['mend', 5000]], sup: [[99, 5], [14, 4180]] }) }) });
@@ -302,6 +316,10 @@ const MUTANTS = [
   ['the residue drops the ledger', 'HR-LEDGER', 'src/session/hunt-summaries.js', "heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),", 'heal: [],'],
   ['the return card shows no ledger', 'HR-LEDGER', 'src/shell/windows/away.js', 'const ledger = depthWords ? ledgerLines(depth) : [];', 'const ledger = [];'],
   ['the end card shows no ledger', 'HR-LEDGER', 'src/shell/hunt-report.js', '  if (cause) for (const l of ledgerLines(r.depth)) out.push({ text: l });', ''],
+  /* QA pass 9: the whole hunt's supplies an hour beside the depth line's */
+  ['the supplies are said twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', '  const saidByDepth = !!d && Array.isArray(d.sup) && d.sup.length > 0;', '  const saidByDepth = false;'],
+  ['the end card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates, r.depth) : '';", "const earned = cause ? earnedLine(rates) : '';"],
+  ['the return card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', 'earnedLine(earnRatesOf(cs, a.session))'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

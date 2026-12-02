@@ -60,7 +60,7 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
-import { partyJobBlock } from '../job-words.js';
+import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { planHtml, patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance } from './company-pane.js';
 import { dangerOf, onScale } from '../../session/danger-sections.js';
 import { DEFAULT_RISK } from '../../data/danger.js';
@@ -100,6 +100,15 @@ function levelOf(cs) {
 export function enterOffWords(party, rejoin = null, hunt = null) {
   if (party && !party.isLeader && !(rejoin && rejoin === hunt)) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
   return '';
+}
+
+/**
+ * THE JOB THAT HOLDS THIS PAGE'S ENTER, or '': none while this hero hunts; a Rejoin (`back`: the ground its party hunts on without it) walks this
+ * hero in alone (hr_hunt_enter judges the caller's hero only), so only its own job holds it, never its leader's (QA pass 9: Rejoin sat dim under
+ * "Party leader Bramwell is working" while the server would take it); any other Enter is a party's start (job-words.js pressJobBlock). Pure.
+ */
+export function enterJobOf(cs, peers, now, back) {
+  return now ? '' : pressJobBlock(cs, peers, !back);
 }
 
 /**
@@ -167,10 +176,11 @@ function chosenOf(sc, setups, pointer) {
 /**
  * ENTER AS THE CHOSEN SETUP (A #1): ONE press. A town activity is settled first (what it earned is paid);
  * when the chosen setup is not the one on, ONE hr_hunt_preset_apply puts it on (the server wears its gear
- * and switches the bar) and a refusal stops there, in words; then `go()` (hr_hunt_enter, or the leader's start).
+ * and switches the bar) and a refusal stops there, in words; then `go()` (hr_hunt_enter, or the leader's start). `party` false: the press walks
+ * this hero in alone (a member's Rejoin), so only its own job holds it (job-words.js pressJobBlock).
  */
-async function asChosen(cs, sc, peers, go) {
-  if (partyJobBlock(cs, peers)) return { ok: false, error: 'trade_job_open' };
+async function asChosen(cs, sc, peers, go, party = true) {
+  if (pressJobBlock(cs, peers, party)) return { ok: false, error: 'trade_job_open' };
   await settleTownActivity(cs);
   const s = settingsOf(cs);
   const want = chosenOf(sc, setupsOf(cs), goAsOf(cs, sc.pick));
@@ -359,7 +369,7 @@ function patchPage(det, ctx, sc, v) {
      Cellar and the refusal blamed the friend), by the server's Levels */
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
-  const job = now ? '' : partyJobBlock(cs, ctx.peers());
+  const job = enterJobOf(cs, ctx.peers(), now, back);
   const off = now ? '' : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
@@ -484,7 +494,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     }
     sc.warned = null;
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */
-    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange ? '. ' + ABOVE_LEVEL_WORDS : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), (preset) => cs.enterHunt(hunt, packFor(bagOf(cs)), preset), !rejoining), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange ? '. ' + ABOVE_LEVEL_WORDS : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

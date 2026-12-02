@@ -11,7 +11,7 @@
 // PURE ESM: reads a CharacterSession's sections, never a global.
 // ════════════════════════════════════════════════════════════════════════
 import { outfitSprite } from '../data/hunt-outfits.js';
-import { partyOf } from './hunt-sections.js';
+import { partyOf, selfMemberOf } from './hunt-sections.js';
 import { roleOf } from './item-sections.js';
 import { outfitOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
@@ -31,8 +31,8 @@ export function heroGlow(cs) {
 /** The sprite id of this character's hero: the hunt's outfit sprite, failing safe to the knight's. */
 export function heroSprite(cs) {
   if (!cs) return outfitSprite(null, null);
-  const p = partyOf(cs);
-  const me = p && p.members.find((m) => m.unit === p.self);
+  /* its OWN seat (by seat: in town no seat has a unit, so a unit match was the first seat's look) */
+  const me = selfMemberOf(partyOf(cs));
   const worn = roleOf(cs);
   const chosen = outfitOf(cs);
   return outfitSprite((chosen && chosen.worn) || (me && me.outfit), (me && me.role) || (worn && worn.id));

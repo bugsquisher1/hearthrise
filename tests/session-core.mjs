@@ -123,6 +123,8 @@
 //   LVL-3  a hunt on screen: the pushed frame's Level replaces the load's at once, the Level XP unmoved
 //   WATCH-1 the server's watched mark (`watched`, 1060-watched-stamp.sql) is REPLACED by every envelope and read in the stamp's shape,
 //          each field the server's or dropped (the away card's baseline: shell-core R3w)
+//   LOOK-1 the hero you play wears its OWN party seat's look (by `self_seat`), never another seat's: in town no seat has a unit, so
+//          the server's `self` and every town seat's `unit` are null together (QA9 #1: Corwin drawn in Bramwell's, then Mirelle's look)
 //   LVL-4  the browser closed: the stamp keeps the server's Level, and the return line names the two
 //          Levels the server said (the hunt ran on the server meanwhile)
 //   SKL-1  a skill's bar (fill, pending segment, 'N XP to L+1', 'Mastered') draws the envelope's `skill_levels` cell
@@ -167,6 +169,7 @@ async function load(base) {
     AWAY: await import(u('src/shell/away-recap.js')),
     /* the server's watched mark (WATCH-1) */
     HS: await import(u('src/session/hunt-sections.js')),
+    LOOK: await import(u('src/session/hero-look.js')),
     ITEMS: (await import(u('src/data/items.js'))).ITEMS,
     LEVEL_REQ: (await import(u('src/data/gear-tiers.js'))).LEVEL_REQ,
     /* a skill's bar (SKL-1, SKL-2) */
@@ -349,7 +352,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, AC, S, AU, NB, AR, SI, CFG, TP, HSX, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, C, A, AC, S, AU, NB, AR, SI, CFG, TP, HSX, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2847,6 +2850,28 @@ async function rules(M) {
     }
     return true;
   });
+  await t('LOOK-1', () => {
+    /* QA9 #1: one account, four heroes in one party, in town. No seat stands in the world, so every seat's `unit` and the party's `self` are
+       null; a unit match took the first town seat's look for the hero you play. Each seat wears its own outfit here; the viewed one is seat 3. */
+    const csOf = (party) => { const rec = E.applyEnvelope(null, env(1, { party })).record; return { slot: 0, read: (k) => rec.data[k], record: { residue: {} } }; };
+    const seat = (s, name, outfit, unit) => ({ unit, seat: s, hunting: unit !== null, name, level: 5, weapon: null, outfit: { id: outfit, colors: {} } });
+    const party = (units, selfSeat) => ({ id: 'p-1', leader: units[0], self: units[selfSeat], leader_seat: 0, self_seat: selfSeat, members: [
+      seat(0, 'Bramwell', 'berserker', units[0]), seat(1, 'Tessaly', 'knight', units[1]), seat(2, 'Mirelle', 'druid', units[2]), seat(3, 'Corwin', 'ranger', units[3])] });
+    const cases = [
+      ['all four in town (the reload)', [null, null, null, null]],
+      ['two hunting, two in town (the second sighting)', [11, 12, null, null]],
+      ['all four hunting (the hunt viewed)', [11, 12, 13, 14]],
+    ];
+    for (const [why, units] of cases) {
+      const cs = csOf(party(units, 3));
+      const look = LOOK.heroSprite(cs), me = HS.selfMemberOf(HS.partyOf(cs));
+      if (look !== 'outfit_ranger' || !me || me.name !== 'Corwin') return why + ': Corwin (seat 3) is drawn in ' + look + ' and read as ' + (me && me.name);
+    }
+    /* no seat of its own named: no party look at all (the role or the knight's), never the first seat's */
+    const none = csOf(Object.assign(party([null, null, null, null], 3), { self_seat: null }));
+    if (HS.selfMemberOf(HS.partyOf(none)) !== null || LOOK.heroSprite(none) !== 'outfit_knight') return 'a party with no self seat lent the hero ' + LOOK.heroSprite(none);
+    return true;
+  });
   await t('LVL-0', () => {
     /* THE CLASS, HELD SHUT: outside the engine (src/core) and its data, no module takes a level curve from src/core/xp.js or reads
        `level_xp`. A Level a window needs comes from character-sections.js levelOf; a skill's level from the envelope's `skills`,
@@ -2896,6 +2921,8 @@ async function viewRules(base) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
+  /* QA9 #1: the hero you play found by unit, so in town (no units) it wears the first town seat's look */
+  ['the hero you play wears the first town seat\'s look (QA9 #1)', 'src/session/hunt-sections.js', '  return party.members.find((m) => m.seat === party.selfSeat) || null;', '  return party.members.find((m) => m.unit === party.self) || null;'],
   ['a refused priced press leaves the stale quote on screen (lane/a-quote-changed)', 'src/session/quoted-ask.js', 'if (refusedByServer(ans) && cs', 'if (false && cs'],
   /* the full-game sweep's A20 (two tabs): every refusal of a hero's own ask (a sell, a move, a priced press) re-reads, in _settled */
   ['a refusal of the hero\'s own ask leaves the screen behind the server (A20; lane/a-quote-changed)', 'src/session/character-session.js',

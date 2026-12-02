@@ -843,6 +843,11 @@
         "bytes": 3796217,
         "on": "2026-12-02",
         "why": "QA8 merge: trades.js kit-size rule (a set lands an hour of uses, charge sets) and heal-rules naming the cast spell; +970 B"
+      },
+      {
+        "bytes": 3796225,
+        "on": "2026-12-02",
+        "why": "QA9 merge: party-words.js come-home lines (all come home together) reached by the edge; +8 B"
       }
     ]
   }

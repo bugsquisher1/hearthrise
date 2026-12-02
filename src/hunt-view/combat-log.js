@@ -116,12 +116,18 @@ export function lineOf(ev, n) {
     case 'miss': if (!n.isHero(ev.u) && shot(n, ev.u)) return Object.assign(line('taken', t(ev.dodge === true ? 'log.shot_dodge' : 'log.shot_miss', { who: a, target: b })), { quiet: true });
       return Object.assign(ev.dodge === true ? line('taken', b + ' dodges ' + a + '’s blow.') : line(n.isHero(ev.u) ? 'dealt' : 'taken', a + ' misses ' + b + '.'), { quiet: true });
     case 'heal': {
-      /* a heal that names its source (a Mending tick, a reaction, a leech, a monster's mend: its `spell`) says it */
+      /* A HEAL THAT HEALED NOTHING IS NO NEWS (QA pass 9: "Mirelle heals for 0 with Circle of Renewal", a party heal landing on a hero at full) */
+      if (!(Number.isInteger(ev.amount) && ev.amount > 0)) return null;
+      /* EVERY HEAL NAMES WHAT MADE IT (QA pass 9: "Tessaly heals for 6.", a food's tick): a cast, a Mending tick, a reaction or a leech (its
+         `ability`), a monster's mend (its `spell`), a food (its `item`, src/core/hunt/consumables.js). The engine names one on every heal
+         (tests/hunt-event-names.mjs EN-HEAL); a heal it could not name would be no line, never an unnamed one */
       const id = typeof ev.ability === 'string' && ev.ability ? ev.ability : typeof ev.spell === 'string' && ev.spell ? ev.spell : null;
-      const src = id ? sourceName(id) : null;
-      if (src && ev.u === ev.t) return line('heal', t('log.heal_self_with', { who: a, n: ev.amount, source: src }));
-      if (src) return line('heal', t('log.heal_with', { who: a, target: b, n: ev.amount, source: src }));
-      return line('heal', ev.u === ev.t ? a + ' heals for ' + ev.amount + '.' : a + ' heals ' + b + ' for ' + ev.amount + '.');
+      const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;
+      if (!src) return null;
+      /* A PARTY HEAL names each hero it lands on, its caster too ("Mirelle's Circle of Renewal heals Mirelle for 12"), never "heals for 12" */
+      if (id && Object.hasOwn(ABILITIES, id) && ABILITIES[id].target === 'party') return line('heal', t('log.heal_party', { who: a, target: b, n: ev.amount, source: src }));
+      if (ev.u === ev.t) return line('heal', t('log.heal_self_with', { who: a, n: ev.amount, source: src }));
+      return line('heal', t('log.heal_with', { who: a, target: b, n: ev.amount, source: src }));
     }
     /* A kill's XP is LEVEL XP (xp-share.js); a skill's own level-up names the skill (Tyler 2026-10-22: say which XP). */
     case 'xp': return line('xp', a + ' gains ' + ev.amount + ' Level XP.');

@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/windows/party-roster.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/windows/inventory/bury.js src/styles/hunt.css
+// mutant-anchors: src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/windows/inventory/bury.js src/styles/hunt.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -899,7 +899,7 @@ async function pureRules(M, base) {
     const left = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: 'Mira' }, 'Tyler');
     const fell = M.AL.cameHomeLine({ endReason: 'party_member_died', endBy: 'Mira' }, 'Tyler');
     const anon = M.AL.cameHomeLine({ endReason: 'party_member_left', endBy: null }, 'Tyler');
-    if (left !== 'Party ended · Mira left the hunt' || fell !== 'Party ended · Mira died' || anon !== 'Party ended · A party member left the hunt') {
+    if (left !== 'Party came home · Mira left the hunt' || fell !== 'Party came home · Mira died' || anon !== 'Party came home · A party member left the hunt') {
       return 'the came-home lines read ' + JSON.stringify([left, fell, anon]);
     }
     const sum = [M.SM.endWords('party_member_left', false, 'Mira', 'Tyler'), M.SM.endWords('party_member_died', false, 'Mira', 'Tyler')];
@@ -948,15 +948,15 @@ async function pureRules(M, base) {
     await tcs.load();
     tsrv.env[0].hunt.ended = true;
     tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Mira', ended_at: AT, phase: 'ended' });
-    /* QA pass 4: while the server's party section still shows a seat hunting, no "Party ended" line (three stacked while the party still hunted) */
+    /* QA pass 4: while the server's party section still shows a seat hunting, no "Party came home" line (three stacked while the party still hunted) */
     tsrv.env[0].party.members = tsrv.env[0].party.members.map((m, i) => Object.assign({}, m, { hunting: i > 0 }));
     await tcs.load();
-    if (centre.list().some((a) => /^Party ended/.test(a.text))) return 'a "Party ended" line while the party still hunts: ' + JSON.stringify(centre.list().map((a) => a.text));
+    if (centre.list().some((a) => /^Party came home/.test(a.text))) return 'a "Party came home" line while the party still hunts: ' + JSON.stringify(centre.list().map((a) => a.text));
     tsrv.env[0].party.members = tsrv.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
     await tcs.load();
-    if (centre.list().filter((a) => /^Party ended/.test(a.text)).length !== 1) return 'the "Party ended" line stacked: ' + JSON.stringify(centre.list().map((a) => a.text));
+    if (centre.list().filter((a) => /^Party came home/.test(a.text)).length !== 1) return 'the "Party came home" line stacked: ' + JSON.stringify(centre.list().map((a) => a.text));
     const line = centre.list().find((a) => a.session === tsrv.env[0].hunt.session_id && a.kind === 'ended');
-    if (!line || line.text !== 'Party ended · Mira left the hunt') return 'the way home reads ' + JSON.stringify(centre.list().map((a) => [a.kind, a.text]));
+    if (!line || line.text !== 'Party came home · Mira left the hunt') return 'the way home reads ' + JSON.stringify(centre.list().map((a) => [a.kind, a.text]));
     if (M.SM.endedSessionOf(tcs) === null || M.SM.endedSessionOf(tcs).by !== 'Mira') return 'the summary\'s session names ' + JSON.stringify(M.SM.endedSessionOf(tcs) && M.SM.endedSessionOf(tcs).by);
     if (ruleOf(tdom, tctx) !== LABEL + ':.e+e' || !/Mira:In town$/.test(states())) return 'back in town the board reads ' + ruleOf(tdom, tctx) + ' / ' + states();
     /* the party starts again together: a new hunt, every seat hunting, the rule still as set */
@@ -1029,6 +1029,47 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
+     jsonb timestamptz ("2026-12-02T16:03:11.123456+00:00"), and an id with its "+" was dropped by the saved list's sanitizer, so the close held
+     for the page only. Every alert kind's id, built from the server's own value shapes, is kept by the saved list as the centre fires it. */
+  await t('AL-QA9', async () => {
+    const srv = fakeServer();
+    const AT = '2026-12-02T16:03:11.123456+00:00';
+    const mirelle = { seat: 2, name: 'Mirelle', hunting: false, unit: null, ended: { why: 'left', at: AT } };
+    srv.env[0].party.leave_together = false;
+    srv.env[0].party.members = clone(FIXTURE.characters[0].party.members).concat([mirelle]);
+    srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+    srv.env[1].party.self_seat = 1;
+    srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+    const lines = (c) => c.list().filter((x) => x.kind === 'party');
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+    await a.load(); await b.load();
+    const line = lines(centre)[0];
+    if (!line || !/^Mirelle: Left the hunt · /.test(line.text)) return 'CONTROL: the seat\'s end reads ' + JSON.stringify(lines(centre).map((x) => x.text));
+    centre.dismiss(line.key);
+    await a.flushResidue(); await b.flushResidue();
+    for (const order of [[0, 1], [1, 0]]) {
+      const acc2 = account(M, srv);
+      const centre2 = M.AL.createAlertCenter(acc2);
+      for (const slot of order) await (await acc2.open(slot)).session.load();
+      if (lines(centre2).length) return 'a reload (' + order + ') said the closed line again: ' + JSON.stringify(lines(centre2).map((x) => x.text));
+    }
+    /* THE SWEEP: each kind's id from the server's own shapes (uuids, notice and claim ids, timestamps with an offset), kept whole or kept safe */
+    const { sanitizeResidueField, alertSeenId } = await import(M.U('src/session/residue.js'));
+    const S = '5d1c0f2e-0000-4000-8000-000000000001';
+    const ids = ['invite:' + S, 'party:' + S, 'party:12345', 'tally:' + S, 'trained:' + S, 'ended:' + S, 'death:' + S, 'low:' + S + ':cooked_shrimp',
+      'low:' + S + ':noshot', 'lowstam:' + S + ':2', 'partyend:' + S + ':2:' + AT, 'rare:' + S + ':k_12_3', 'out:' + S + ':d_4_1', 'away:' + S + ':1764691391123',
+      'work:inner_flame_bones:1764691391123', 'job:' + S, 'title:gray_wolf_bane', 'piece:' + S, 'spell:power_strike', 'market:sold.1764691391123',
+      'offer:' + S, 'friend:' + S, 'died:' + S, 'endread:' + S];
+    for (const id of ids) {
+      const kept = sanitizeResidueField('alerts', { seen: [alertSeenId(id)] }).seen;
+      if (!kept || kept.length !== 1) return 'the saved list drops ' + id + ' (as ' + alertSeenId(id) + ')';
+    }
+    return true;
+  });
+
   /* AL-QA8-NAME (QA pass 8: "Brenna: Left the hunt · Rhea hunts on alone" named a hero who left hours before): with two seats come home,
      the line names the one who came home last, and her older line goes when the new one comes. */
   await t('AL-QA8-NAME', async () => {
@@ -1091,11 +1132,11 @@ async function pureRules(M, base) {
     if (after[0] !== 'tank,ranger' || after[1] !== 'tank,ranger' || after[2] !== thicketSaid) return 'a swap to a bow reads ' + JSON.stringify(after) + ', the measured line is ' + JSON.stringify(thicketSaid);
     /* (2) WHY A FRIEND CAME HOME, on both surfaces. */
     const why = (r, by, w) => M.AL.cameHomeLine({ endReason: r, endBy: by, endWhy: w }, 'Wrenna');
-    if (why('party_member_left', 'Bramwell', 'stamina') !== 'Party ended · Bramwell out of stamina') return 'a stamina end reads ' + why('party_member_left', 'Bramwell', 'stamina');
-    if (why('party_member_left', 'Bramwell', 'left') !== 'Party ended · Bramwell left the hunt') return 'a plain leave reads ' + why('party_member_left', 'Bramwell', 'left');
-    if (why('party_member_died', 'Bramwell', 'died') !== 'Party ended · Bramwell died') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
-    if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Party ended · Bramwell left the hunt') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
-    if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party ended · Bramwell out of stamina') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
+    if (why('party_member_left', 'Bramwell', 'stamina') !== 'Party came home · Bramwell out of stamina') return 'a stamina end reads ' + why('party_member_left', 'Bramwell', 'stamina');
+    if (why('party_member_left', 'Bramwell', 'left') !== 'Party came home · Bramwell left the hunt') return 'a plain leave reads ' + why('party_member_left', 'Bramwell', 'left');
+    if (why('party_member_died', 'Bramwell', 'died') !== 'Party came home · Bramwell died') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
+    if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Party came home · Bramwell left the hunt') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
+    if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party came home · Bramwell out of stamina') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
     if (M.SM.endedSessionOf({ read: (k) => (k === 'hunt' ? { session_id: 's', ended: true, session: { id: 's', end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'stamina', ended_at: '2026-10-17T12:30:00Z' } } : null) }).why !== 'stamina') return 'the ended session drops end_by_why';
     /* (3) THE NOTICES: every kind's words; then one line, once, on the server's id. One notice in the centre at a time, since the mutant
        "an alert fires on every read" recurses through setResidue, and two lines rotating in `seen` never settle: it would hang, not go red. */
@@ -1502,8 +1543,11 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(700);
         const io = sent(s, 'hr_hunt_party_invite_own').slice(before);
         if (io.length !== 1 || Object.keys(io[0].body).sort().join() !== 'p_idem,p_other_slot,p_slot' || io[0].body.p_slot !== 0 || io[0].body.p_other_slot !== 1) fails.push('UI-7 [' + tag + '] Invite sent ' + JSON.stringify(io.map((c) => c.body)));
-        /* A finished action's menu leaves by itself once its answer has shown (blind playtest 2026-10-31: it stayed up). */
-        if (!(await wait(page, () => !document.querySelector('.hw-menu.is-on'), null, 5000))) fails.push('UI-7 [' + tag + '] the menu stayed open after the invite: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('.hw-menu') || {}).innerText)));
+        /* A finished action's menu leaves AT ONCE (blind playtest 2026-10-31: it stayed up; QA pass 9 shot 35: three seconds of "Wrenna joined
+           the party" still read as stuck open) and a line on the page says what it did. The answer came inside the 700 ms above. */
+        const told = await page.evaluate(() => Array.from(document.querySelectorAll('.char-strip-note.is-on')).map((e) => e.textContent).join());
+        if (!/joined the party|joins at the next Start/.test(told)) fails.push('UI-7 [' + tag + '] the finished invite says ' + JSON.stringify(told));
+        if (await page.evaluate(() => !!document.querySelector('.hw-menu.is-on'))) fails.push('UI-7 [' + tag + '] the menu stayed open after the invite: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('.hw-menu') || {}).innerText)));
       }
       const m0 = await menuIds(0);
       if (!m0.includes('party-leave') || m0.includes('party-invite')) fails.push('UI-7 [' + tag + '] tab 0 offers ' + JSON.stringify(m0));
@@ -1674,6 +1718,8 @@ const PURE_MUTANTS = [
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
   ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],
   ['a seen end stays in the lines (AL-3, party panel 2026-11-03)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
+  ['a closed line whose id the saved list drops comes back on a reload (AL-QA9)', 'src/shell/alerts.js', '    c.id = alertSeenId(c.id); ', '    '],
+  ['the saved list drops an id with the server\'s timestamp (AL-QA9)', 'src/session/residue.js', "  return at < 1 ? id : id.slice(0, at + 1) + id.slice(at + 1).replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 120);", '  return id;'],
   ['the last hunt\'s end line stays into the next (AL-3, Brannoc 10-22)', 'src/shell/alerts.js', '|| (open && RETIRE.has(a.kind) && a.session && a.session !== open)', ''],
   ['the low alert counts the bag mid-hunt (AL-2, Brannoc 10-22)', 'src/session/item-sections.js', '  return huntBagOf(cs) || bagOf(cs);', '  return bagOf(cs);'],
   ['a reload raises "has ended" over the hero on screen (AL-3, QA2 Pellow 10-25)', 'src/shell/alerts.js', 'account.viewed === cs.slot || account.viewed === null);', 'account.viewed === cs.slot);'],
@@ -1775,6 +1821,8 @@ const PAGE_MUTANTS = [
   /* QA pass 9 */
   ['a cut tab keeps its whole line (UI-1b)', 'src/app/character-strip.js', 'if (tabs.some((b) => line(b).scrollWidth > line(b).clientWidth + 1)) for', 'if (false) for'],
   ['a seat\'s state shares the role\'s line and is cut (PR-8b)', 'src/styles/hunt.css', '.hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }', '.hp-line.is-sub { gap: 8px; margin-top: -2px; }\n.hp-line.is-sub > .hp-state { order: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; overflow: hidden !important; }'],
+  ['a finished pick says nothing once its menu has left (UI-7)', 'src/shell/context-menu.js', "closeFloatMenu(doc, owner); told(r.done, at); return;", "closeFloatMenu(doc, owner); return;"],
+  ['a finished pick holds the menu open a while (UI-7, QA pass 9 shot 35)', 'src/shell/context-menu.js', "if (r && typeof r.done === 'string') { closeFloatMenu(doc, owner); told(r.done, at); return; }", "if (r && typeof r.done === 'string') { say(r.done); view.setTimeout(() => closeFloatMenu(doc, owner), 3000); return; }"],
   ['a hero in no party has no way to invite (UI-17)', 'src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", "cls(root.querySelector('.hw-invite-name'), 'is-on', !!mine);"],
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],

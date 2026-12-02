@@ -130,7 +130,7 @@ export function awayBlockOf(cs, a) {
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
   const depth = told && cs && a.session ? depthFactsOf(cs, a.session) : null, depthWords = causeLine(depth);
-  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session))].filter(Boolean).join(' · ') : '';
+  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' · ') : '';
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];
   return { name: f.name || '', place: a.work ? '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,

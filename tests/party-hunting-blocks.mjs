@@ -423,7 +423,7 @@ const ARMS = {
       const wren0 = staminaOf(acc.character(0)).msLeft;
       const panel = await panelOf(acc, 1);
       let l = panel.read();
-      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn · ' + g(p1) + ' each', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL,
+      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn · ' + g(p1) + ' each', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)',
         skip: '', go: 'Buy +2 h each for ' + g(2 * p1) };
       for (const [k, v] of Object.entries(want)) if (l[k] !== v) p.push(`Bryn's panel ${k} reads "${l[k]}", want "${v}"`);
       /* Buy asks first, naming both; the second press sends ONE hr_time_buy at the total */
@@ -444,18 +444,18 @@ const ARMS = {
       /* the day's second, both at n 2: one price each again, and the price says 6 h */
       panel.repaint();
       l = panel.read();
-      if (l.for !== 'For Wren and Bryn · ' + g(p2) + ' each' || l.cost !== 'Price: 6 h of hunting pay at Level ' + LEVEL) p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
+      if (l.for !== 'For Wren and Bryn · ' + g(p2) + ' each' || l.cost !== 'Price: 6 h of hunting pay at Level ' + LEVEL + ' (party of 4)') p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
       /* Tess, seated with another account's hero: her own block, and Marlow named */
       const tess = await panelOf(acc, 2);
       const t = tess.read();
-      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL, skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
+      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)', skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
       for (const [k, v] of Object.entries(wantT)) if (t[k] !== v) p.push(`Tess's panel ${k} reads "${t[k]}", want "${v}"`);
       /* a hero alone: one block at her Level, no party lines */
       await db.query('delete from public.hunt_party_members where user_id = $1 and slot = 2', [A]);
       await acc.character(2).load();
       tess.repaint();
       const alone = tess.read();
-      if (alone.quote !== 'One block: +2 h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== 'Price: 4 h of hunting pay at Level ' + LEVEL) {
+      if (alone.quote !== 'One block: +2 h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)') {
         p.push('Tess alone reads ' + JSON.stringify(alone));
       }
     } finally { await acc.signOut().catch(() => {}); }

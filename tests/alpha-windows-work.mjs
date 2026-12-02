@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-work.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-work.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/windows/work.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/hearth-sections.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
+// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.jssrc/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/session/hearth-sections.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -269,6 +269,13 @@ async function jobWordRules(base) {
   const seat1 = (o) => Object.assign(party('22222222-2222-4222-8222-222222222222'), o);
   const boss = at(job(), { name: 'Brenna', party: seat1({}) }), member = at(null, { party: seat1({ self_seat: 1 }) });
   want('a member under the leader\'s job', JW.partyJobBlock(member, [member, boss]), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
+  /* QA pass 9: a member's Rejoin walks it alone into the hunt its party is on (hr_hunt_enter judges the caller's hero only), so the leader's
+     job never holds it; the party's start still is; the member's own job holds both */
+  const HW = await imp('src/shell/windows/hunts.js');
+  want('a member\'s Rejoin under the leader\'s job', HW.enterJobOf(member, [member, boss], null, true), '');
+  want('a member\'s Enter (the party\'s start) under the leader\'s job', HW.enterJobOf(member, [member, boss], null, false), 'Party leader Brenna is working: Catch Shrimp · Leave party to go alone');
+  want('a member\'s Rejoin under its own job', HW.enterJobOf(at(job(), { party: seat1({ self_seat: 1 }) }), [boss], null, true), 'Working: Catch Shrimp · Stop the job first');
+  want('a member\'s Hunt again into its party\'s hunt under the leader\'s job', JW.pressJobBlock(member, [member, boss], false), '');
   want('Burn for a hero at a job', BU.buryBlock(at(job(), { skills: { inner_flame: { xp: 0, level: 1 } }, inventory: { bones: 5 } }), BU.buryRecipeOf('bones')), 'Working: Catch Shrimp · Stop the job first');
   /* ...the bag says it (nothing runs unseen), its press the job's row */
   want('the bag\'s line', BU.buryLine(busy), 'Working: Catch Shrimp · 4 h left');
@@ -309,19 +316,48 @@ async function jobWordRules(base) {
      they differ (a miss makes nothing; a meal set makes an hour of goods), the time counts the work rule's blocks when the server says so,
      and a row with less time than one try says how much it needs (the quote said "Makes 143" with 1 h 26 m left, and made 18) */
   const WJ = await imp('src/shell/windows/work-jobs.js');
-  want('a quote whose tries can miss', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 15 from 20 tries · Cost 2,260 gp · 1 h 26 m');
-  want('a gather quote', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 0, ruleMs: 0 }, '1 h 26 m'), 'Makes about 15 from 20 tries · 1 h 26 m');
-  want('a meal quote, an hour of goods a set', WJ.quoteWords({ ok: true, count: 20, made: 2190, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 2,190 from 20 tries · Cost 2,260 gp · 1 h 26 m');
-  /* AW-J2k QA PASS 8 (lane/kit-sizes): a kit try says what a try is, and the shut rows past each trade's next unlock fold away */
-  want('a kit quote says what a try is', WJ.quoteWords({ ok: true, count: 10, made: 1095, fee: 1130, ruleMs: 0 }, '1 h', 146), 'Makes about 1,095 · 10 tries of 146 · Cost 1,130 gp · 1 h');
+  /* AW-J2w QA PASS 9: a row says the goods, never the tries ("Makes about 107 from 143 tries"), and no value breaks across a line
+     ("9 h 59" over a lone "m"): a value's own spaces are no-break (U+00A0) */
+  const nb = (x) => x.replace(/ /g, '\u00a0');
+  want('a quote whose tries can miss', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 15 · Cost ' + nb('2,260 gp') + ' · ' + nb('1 h 26 m'));
+  want('a gather quote', WJ.quoteWords({ ok: true, count: 20, made: 15, fee: 0, ruleMs: 0 }, '9 h 59 m'), 'Makes about 15 · ' + nb('9 h 59 m'));
+  want('a meal quote, an hour of goods a set', WJ.quoteWords({ ok: true, count: 20, made: 2190, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes about 2,190 · Cost ' + nb('2,260 gp') + ' · ' + nb('1 h 26 m'));
+  /* AW-J2k QA PASSES 8 AND 9 (lane/kit-sizes, lane/qa9-design): a kit says the hunting it covers (its sets, each about one hero's hunted
+     hour), and the shut rows past each trade's next unlock fold away */
+  want('a kit quote says the hunting it covers', WJ.quoteWords({ ok: true, count: 10, made: 1095, fee: 1130, ruleMs: 0 }, '41 m', 146), 'Makes about 1,095 (' + nb('8 h') + ' of hunting) · Cost ' + nb('1,130 gp') + ' · ' + nb('41 m'));
+    /* AW-J2s QA PASS 9 B: a kit's inputs name the goods a try lands, and while this hero's job runs no row says a count read before it */
+  want('a kit\'s inputs', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'Uses 1 Raw Shrimp per 146 Cooked Shrimp');
+  want('a plain row\'s inputs', WJ.inputWords({ id: 'bar_b0', face: 'bronze_bar', inputs: { copper_ore: 1 } }), 'Uses 1 Copper Ore each');
+  {
+    const open = { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', band: 0, rLevel: 1, face: 'cooked_shrimp', inputs: { shrimp: 1 }, quote: { ok: true, count: 10, made: 1095, fee: 0, ruleMs: 0, lenMs: 2460000 } };
+    want('a row while this hero\'s job runs', WJ.quoteLine(purse(0), open, { job: { recipe: 'meal_b0' }, purse: 0 }), null);
+    want('the same row with no job', WJ.quoteLine(purse(0), open, { job: null, purse: 0 }), 'Makes about 1,095 (' + nb('8 h') + ' of hunting) · ' + nb('41 m'));
+  }
+  want('a kit under an hour of hunting', WJ.quoteWords({ ok: true, count: 1, made: 110, fee: 0, ruleMs: 0 }, '4 m', 146), 'Makes about 110 (' + nb('45 m') + ' of hunting) · ' + nb('4 m'));
   if (WJ.perTryOf('meal_b0') !== 146 || WJ.perTryOf('bar_b0') !== 1) fails.push('AW-J2k goods a try read ' + WJ.perTryOf('meal_b0') + ' / ' + WJ.perTryOf('bar_b0'));
   {
     const rr = (id, trade, rLevel, ok) => ({ id, trade, rLevel, quote: { ok } });
     const f = WJ.foldRows([rr('a', 'cooking', 1, true), rr('b', 'cooking', 11, false), rr('c', 'cooking', 21, false), rr('d', 'cooking', 81, false), rr('e', 'smithing', 1, false), rr('f', 'smithing', 11, false)], (r) => r.quote.ok);
     if (f.shown.map((r) => r.id).join() !== 'a,b,e' || f.hidden !== 3) fails.push('AW-J2k the fold shows ' + f.shown.map((r) => r.id).join() + ' hiding ' + f.hidden + ', want a,b,e hiding 3');
+    /* AW-J2r QA PASS 9: a shut row whose ground is far above every hero folds and is never its trade's next unlock (five imbuements at
+       Artificing 1 stood in a Level 6 hero's list) */
+    const g = WJ.foldRows([rr('a', 'artificing', 1, false), rr('b', 'artificing', 1, false), rr('c', 'artificing', 11, false), rr('d', 'cooking', 1, true)], (r) => r.quote.ok, (r) => r.id !== 'c');
+    if (g.shown.map((r) => r.id).join() !== 'c,d' || g.hidden !== 2) fails.push('AW-J2r the far fold shows ' + g.shown.map((r) => r.id).join() + ' hiding ' + g.hidden + ', want c,d hiding 2');
   }
-  want('a quote that cannot miss', WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes 20 · Cost 2,260 gp · 1 h 26 m');
-  want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3 h 26 m'), 'Makes about 37 from 49 tries · Cost 5,537 gp · 3 h 26 m · With daily blocks');
+  {
+    const imb = (error, o) => ({ id: 'imbuement_fire_ward', trade: 'artificing', band: 2, rLevel: 1, inputs: { bones: 4, ford_weed: 5 }, quote: { ok: false, error }, ...o });
+    want('an imbuement far above a Level 6 hero', WJ.farRow(imb('band_locked'), 6), true);
+    want('an imbuement a Level 40 hero can reach', WJ.farRow(imb('band_locked'), 40), false);
+    want('a trade Level short, its band far', WJ.farRow(imb('rung_locked'), 6), true);
+    want('a short row (its band is open)', WJ.farRow(imb('short_inputs'), 6), false);
+    want('a band 0 row', WJ.farRow(imb('band_locked', { band: 0 }), 1), false);
+    want('a row with no Level known', WJ.farRow(imb('band_locked'), null), false);
+    const hero = (level) => ({ read: (k) => (k === 'level' && level ? { xp: 10, level, into: 1, need: 5 } : undefined) });
+    want('the company\'s reach is its highest hero', WJ.reachLevel({ character: hero(6), peers: () => [hero(6), hero(40), hero(null)] }), 40);
+    want('no hero Level known', WJ.reachLevel({ character: hero(null) }), null);
+  }
+  want('a quote that cannot miss', WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 2260, ruleMs: 0 }, '1 h 26 m'), 'Makes 20 · Cost ' + nb('2,260 gp') + ' · ' + nb('1 h 26 m'));
+  want('a quote the work rule carries', WJ.quoteWords({ ok: true, count: 49, made: 37, fee: 5537, ruleMs: 7200000 }, '3 h 26 m'), 'Makes about 37 · Cost ' + nb('5,537 gp') + ' · ' + nb('3 h 26 m') + ' · With daily blocks');
   want('a row with less time than a try', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap', needMs: 251000, leftMs: 60000 })), 'Needs 4 m of town work, 1 m left');
   want('a meal job\'s misses are sets, not goods', JW.shortfallWords({ attempts: 20, plain: 2190, fine: 0, master: 0, sets: 15, refunded: 0 }), '5 failed');
   const ground = JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 }, { band: 2 }));
@@ -331,6 +367,9 @@ async function jobWordRules(base) {
      never another ground of that band (a Fire Ward said "Hunt Coppercap Warrens first" while its Ford Weed dropped at Hask's Ford) */
   want('a shut imbuement names its part\'s ground', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 },
     { id: 'imbuement_fire_ward', trade: 'artificing', band: 2, inputs: { ford_weed: 5, bones: 4 } })), 'Hunt Hask\'s Ford first');
+  /* ...whatever order the server lists its inputs in (QA pass 9: Bones first read "Hunt Coppercap Warrens first") */
+  want('a shut imbuement, its Bones listed first', JW.shutWords(purse(0), row({ ok: false, error: 'band_locked', band: 2 },
+    { id: 'imbuement_fire_ward', trade: 'artificing', band: 2, inputs: { bones: 4, ford_weed: 5 } })), 'Hunt Hask\'s Ford first');
   const short = JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 1 });
   if (!short || short.head !== 'Needs 2 Copper Ore, have 1' || short.places.length !== 1 || !/Mining/.test(short.places[0].words) || !short.places[0].place) fails.push('AW-J2 a short row reads ' + JSON.stringify(short));
   if (JW.shortOf(row({ ok: false, error: 'short_inputs' }), { copper_ore: 2 }) || JW.shortOf(row({ ok: true, count: 1, fee: 0 }), {})) fails.push('AW-J2 a row that is not short names a material');
@@ -541,7 +580,7 @@ async function checks(overrides, shots, opts) {
         if (trades.length !== 9 || !trades.includes('cooking:3') || !trades.includes('smithing:5')) fails.push('AW-22 the trades read ' + JSON.stringify(trades));
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'Uses 1 Raw Shrimp each' || !/^Makes 10 · \d+ h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'Uses 1 Raw Shrimp per 146 Cooked Shrimp' || !/^Makes 10 · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
         const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
         if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
         if (shots) await shot(page, 'work-1440x900-jobs');
@@ -588,14 +627,14 @@ async function checks(overrides, shots, opts) {
         if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
         const running = await jobLine();
-        if (!running || !running.on || !/^Cook Shrimp: 10 tries · Collect in \d+ h( \d+ m)?$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
+        if (!running || !running.on || !/^Cook Shrimp · Collect in \d+\u00a0h(\u00a0\d+\u00a0m)?$/.test(running.text) || !running.collect || running.stop) fails.push('AW-22 the running job reads ' + JSON.stringify(running));
         if (!(await jobRow()) || !(await jobRow()).off) fails.push('AW-22 a second Start is on while a job runs');
         if (!(await reloadAndPlay(page))) fails.push('AW-22 the reload did not come back');
         else {
           await openWin(page, 'g', 'skills-trade');
           await page.waitForTimeout(300);
           const back = await jobLine();
-          if (!back || !back.on || !/^Cook Shrimp: 10 tries · /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
+          if (!back || !back.on || !/^Cook Shrimp · Collect in /.test(back.text)) fails.push('AW-22 after a reload the job reads ' + JSON.stringify(back));
           /* Stop: ONE hr_trade_job_end, early; the server lands what is done and the line says the last job */
           await page.click(W + ' [data-hs-act="tjob-stop"]');
           await page.waitForTimeout(900);
@@ -727,8 +766,8 @@ const MUTANTS = [
   ['AW-22 a Start the purse can\'t pay is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && ', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && '],
   ['AW-22 a shut row\'s Start is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && ', 'const startable = (r, v) => !!r.quote && '],
   ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', "    if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }", '    if (!r || !r.quote) return true;'],
-  ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', " : poor ? feeShort(cs, q.fee)\n", '\n'],
-  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = shortOf(r, v.held);', '  const short = null;'],
+  ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) : ', ' : '],
+  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],
   ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "v.why || (list.off && !list.loading ? offWords(list.why) : '')", 'v.why'],
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
@@ -736,7 +775,7 @@ const MUTANTS = [
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
   ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }', 'settleSpentBench(p, fuelSpentAtMs(p)); }'],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
-  ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel);', 'fold.shown.slice();'],
+  ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl, !day ? '' : leftMs > 0", "  text(dayEl, true ? '' : leftMs > 0"],
@@ -773,6 +812,9 @@ const MUTANTS = [
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (false) return'],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', 'if (m && m.id === mine.id) return', 'if (m) return'],
   ['jobs: a member under the leader\'s job is not told it is the leader\'s', 'src/shell/job-words.js', "t(!mine.isLeader && m.isLeader ? 'work.block_leader' : 'work.block_member',", "t('work.block_member',"],
+  /* QA pass 9: a member's Rejoin and Hunt again walk it in alone, so the leader's job never holds them */
+  ['jobs: a member\'s Rejoin is held by the leader\'s job', 'src/shell/windows/hunts.js', "  return now ? '' : pressJobBlock(cs, peers, !back);", "  return now ? '' : pressJobBlock(cs, peers, true);"],
+  ['jobs: a press that walks one hero in is held by the party\'s jobs', 'src/shell/job-words.js', '  return party ? partyJobBlock(cs, peers) : jobBlock(cs);', '  return partyJobBlock(cs, peers);'],
   ['jobs: Burn is open for a hero at work', 'src/shell/windows/inventory/bury.js', '  if (job) return job;\n', ''],
   ['jobs: the bag hides the job', 'src/shell/windows/inventory/bury.js', '  const job = openJobOf(cs);\n  const now', '  const job = null;\n  const now'],
   ['jobs: the bag\'s job line has a dead Stop', 'src/shell/windows/inventory/bury.js', 'const job = buryingOf(cs) ? null : openJobOf(cs);', 'const job = null;'],
@@ -792,6 +834,16 @@ const MUTANTS = [
   ['jobs: a short row says no place', 'src/shell/job-words.js', 'places: wherePlaces(id).slice(0, 1)', 'places: []'],
   /* QA pass 7: the tries, what they make, the rule's time, a row with less time than a try, a meal job's misses */
   ['jobs: a quote says the tries are the goods', 'src/shell/windows/work-jobs.js', '  const about = Number.isSafeInteger(q.made) && q.made !== q.count;', '  const about = false;'],
+  /* QA pass 9: the far fold, the company's reach, a kit's hunting hours, a value kept on one line, the rarest input names the ground */
+  ['jobs: a running job leaves the stale quotes up', 'src/shell/windows/work-jobs.js', '  if (v.job) return null;\n', ''],
+  ['jobs: a kit uses its inputs each', 'src/shell/windows/work-jobs.js', '  return per > 1 ? t(\'work.job_inputs_kit\'', '  return false ? t(\'work.job_inputs_kit\''],
+  ['jobs: a far row is a trade\'s next unlock', 'src/shell/windows/work-jobs.js', '  const far = (r) => !isOpen(r) && isFar(r);', '  const far = () => false;'],
+  ['jobs: a ground Above level folds as far', 'src/shell/windows/work-jobs.js', "  return !!fit && fit.tone === 'far';", '  return !!fit;'],
+  ['jobs: a short row folds as far', 'src/shell/windows/work-jobs.js', "  if (q.error !== 'band_locked' && q.error !== 'rung_locked') return false;\n", ''],
+  ['jobs: the reach is the viewed hero only', 'src/shell/windows/work-jobs.js', '    if (lv && (top === null || lv.level > top)) top = lv.level;', '    if (lv && top === null) top = lv.level;'],
+  ['jobs: a kit forgets its hunting hours', 'src/shell/windows/work-jobs.js', '  return hoursWords(h >= 1 ? Math.round(h) * 3600000 : ', '  return hoursWords(h >= 0 ? Math.round(h) * 3600000 : '],
+  ['jobs: a value breaks across a line', 'src/shell/windows/work-jobs.js', "const keep = (s) => String(s).replace(/ /g, '\\u00a0');", 'const keep = (s) => String(s);'],
+  ['jobs: a shut band reads its inputs in the server\'s order', 'src/shell/job-words.js', 'for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {', 'for (const id of inputs) {'],
   ['jobs: a quote hides the work rule', 'src/shell/windows/work-jobs.js', "  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;", '  return words;'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],

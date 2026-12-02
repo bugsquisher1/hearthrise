@@ -27,6 +27,8 @@ export const AWAY_TEXT = Object.freeze({
   next_train_again: 'Tip: start training again',
   /* A span over two days (after-hunt.js spanWords): whole days, rounded down. */
   span_days: { one: '{count} day', other: '{count} days' },
+  /* A span under a minute (after-hunt.js spanWords): whole seconds, never "0 min". */
+  span_seconds: '{count} s',
   /* THE AWAY CARD (away-recap.js, away-work.js), one sentence a fact (QA audit 2026-11-18 N6: "Away 176 h 2 min: Wren hunted ...: Level 5 to 10"
      ran three clauses together on colons). {time} "2 h 5 min" or "7 days"; {who} what the hero did ("Wren hunted Mill Cellar"); {facts} the
      server's differences, "Level 5 to 10, +1,200 Level XP, 40 kills". */

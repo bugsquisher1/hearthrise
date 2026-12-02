@@ -151,4 +151,28 @@ export const COACH_TEXT = Object.freeze({
   offer_works: 'Your purse is filling up. Gold can build the next work on your hall.',
   offer_works_price: 'Next work · {price} · Keeps a reserve',
   offer_works_save: 'Save for the next work',
+  /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
+     found", QA pass 9) names the action here, a verb first; a card whose title is already one ("Sell junk") needs none. {ground} a hunting
+     ground, {label} and {count} Tamsin's task, {level} the Level that opens the Thicket (tests/tutorial-once.mjs TO-5) */
+  next_tamsins_rats: 'Take Tamsin\'s task',
+  next_enter: 'Enter {ground}',
+  next_enter_party: 'Enter {ground} with your party',
+  next_load_shot: 'Load arrows on your bar',
+  next_tamsin_owes: 'Collect from Tamsin',
+  next_talent_point: 'Spend your talent points',
+  next_stamina_low: 'Buy a hunting block',
+  next_first_eat: 'Cook more food',
+  next_first_drink: 'Brew your own drinks',
+  next_job_due: 'Collect your job',
+  next_equip_upgrades: 'Equip upgrades',
+  next_storage: 'Deposit stacks in Storage',
+  next_no_defense: 'Buy and wear Leather Gloves',
+  next_spell_runes: 'Pick a rune for your spell',
+  next_food_order: 'Move your own food first',
+  next_rats_count: 'Kill {count} {label}',
+  next_earn_the_thicket: 'Hunt here to Level {level}',
+  next_tamsins_task: 'Take Tamsin\'s next task',
+  next_tamsin_pays: 'Finish Tamsin\'s task',
+  next_harvest_juice: 'Harvest your turnips',
+  next_bless_paid: 'Buy a Blessing',
 });

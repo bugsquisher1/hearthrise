@@ -271,8 +271,8 @@ export const END_REASON_COPY = Object.freeze({
   floor_time: Object.freeze({ one: 'Time up · Floor not cleared' }),
   /* LEAVE TOGETHER (Tyler 2026-10-22): `{member}` the party member whose hunt ended first (the server's
      hunt.session.end_by; "A party member" when it cannot say), `{name}` this hero. */
-  party_member_died: Object.freeze({ one: 'Party ended · {member} died' }),
-  party_member_left: Object.freeze({ one: 'Party ended · {member} left the hunt' }),
+  party_member_died: Object.freeze({ one: 'Party came home · {member} died' }),
+  party_member_left: Object.freeze({ one: 'Party came home · {member} left the hunt' }),
   /* the ground's endsAtLevel reached (src/data/hunt-grounds.js): a label, like the others */
   outgrown: Object.freeze({ one: 'Ground outgrown' }),
   heals_out: Object.freeze({ one: 'Out of healing food' }),

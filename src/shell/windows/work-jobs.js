@@ -45,7 +45,7 @@ export const perTryOf = (id) => { if (!PER) PER = new Map(jobRecipes().map((r) =
     trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. A shut row whose input sits
     on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too, and
     is never a trade's next unlock. Answers { shown, hidden }. */
-export function foldRows(rows, isOpen, isFar = () => false) {
+export function foldRows(rows, isOpen, isFar = (_r) => false) {
   const next = {};
   const far = (r) => !isOpen(r) && isFar(r);
   for (const r of rows) if (!isOpen(r) && !far(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);

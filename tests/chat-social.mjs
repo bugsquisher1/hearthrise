@@ -487,6 +487,10 @@ async function pureRules(M) {
         || lines() !== '["Hunting 3","Tower 1","Gathering 2","Crafting 4","Training 5","Feeding the Hearth 1,000","In town 207"]') {
       fail('ON-1 every line reads ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
     }
+    /* QA pass 8: a count the tick has not stamped yet never reads under this account's own open heroes */
+    answer = { online: 0, online_by: BY({}) };
+    poll(); for (let i = 0; i < 5; i++) await tick();
+    if (M.online.onlineWords(soc.online.shown()) !== '2 online') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()));
     answer = { online: null, online_by: null };
     poll(); for (let i = 0; i < 5; i++) await tick();
     if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
@@ -953,7 +957,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           host.innerHTML = W.renderOnline();
           document.body.appendChild(host);
           const read = () => ({ n: host.querySelector('.hs-online-n').textContent, lines: Array.from(host.querySelector('.hs-online-by').children).map((c) => c.textContent) });
-          const as = (count, by) => { W.renderOnline.patch(host, { doc: document, account: { social: { online: { count, by } } } }); return read(); };
+          const as = (count, by) => { W.renderOnline.patch(host, { doc: document, account: { social: { online: { count, by, shown: () => count } } } }); return read(); };
           const out = [as(null, null), as(14, { hunting: 3, tower: 0, gathering: 2, crafting: 0, training: 0, hearth: 0, town: 9 }), as(null, null)];
           host.remove();
           return out;
@@ -1391,6 +1395,7 @@ const PURE_MUTANTS = [
   ['a poll asks the count apart again', 'src/social/social-session.js', "    return this.online.take(read ? ans.body.online : null, read ? ans.body.online_by : null);", "    await this._account.server.rpc('hr_players_online', { p_slots: this.online.slots() });\n    return this.online.take(read ? ans.body.online : null, read ? ans.body.online_by : null);"],
   /* ON-1 (Tyler 2026-11-18): the total and its lines are one reading of the server's answer */
   ['lines that do not add up to the total are shown (ON-1)', 'src/social/players-online.js', '  return sum === online ? { n: online, by: Object.freeze(lines) } : null;', '  return { n: online, by: Object.freeze(lines) };'],
+  ['the counter reads under the own open heroes (ON-1, QA pass 8)', 'src/social/players-online.js', 'Math.max(this.count, this.slots().length)', 'this.count'],
   ['a line at 0 is listed (ON-1)', 'src/social/players-online.js', 'ONLINE_LINES.filter((id) => by[id] > 0)', 'ONLINE_LINES.filter((id) => by[id] >= 0)'],
   ['the poll drops the lines (ON-1)', 'src/social/social-session.js', 'read ? ans.body.online_by : null);', 'null);'],
   ['the online ask names only the viewed character', 'src/social/social-session.js',

@@ -400,7 +400,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
   if (step === 'sell') {
     const lines = s.lines, fresh = s.fresh || [];
-    runIntent(sc, repaint, () => sellOut(cs, sc, cur.id, lines), t('summary.selling'),
+    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (townOf(cs, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && fresh.length) sc.sold = { id: cur.id, items: fresh.slice() };
@@ -428,18 +428,18 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
 }
 
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
-   vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused. */
+   vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
+   `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */
 const SALES_PER_PRESS = 8;
-async function sellOut(cs, sc, id, first) {
+export async function sellOut(send, leftOf, first) {
   const named = new Set(first.map((l) => l.item));
   let lines = first, paid = 0, r = null;
   for (let i = 0; i < SALES_PER_PRESS && lines.length; i++) {
-    const a = await cs.edgeIntent('vendor_sell_many', { lines });
+    const a = await send(lines);
     if (!a || !a.ok) return r ? Object.assign({}, r, { paid }) : a;
     r = a;
     paid += Number.isSafeInteger(a.paid) ? a.paid : 0;
-    const left = townOf(cs, sc, id).steps.find((x) => x.id === 'sell' && !x.done);
-    lines = left ? left.lines.filter((l) => named.has(l.item)) : [];
+    lines = (leftOf() || []).filter((l) => named.has(l.item));
   }
   return r ? Object.assign({}, r, Number.isSafeInteger(r.paid) ? { paid } : {}) : { ok: false, error: 'nothing_to_sell' };
 }

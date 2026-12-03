@@ -23,6 +23,7 @@
 //   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
 //   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
 //             does not age, a new question starts again
+//   CP-BLESS  QA pass 11 F4: the end card's Bless asks before gold, by its own button and line
 //   CP-ROOM   QA pass 11 F1 (P1: a Steady hero lost 170,019 Level XP in a called room whose panel said "Cost: no gold"): a called room and a keyed hall say what a
 //             death takes before the press and inside the confirm, on a safe Risk too, in the engine's own number with the server's Blessing cut
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
@@ -153,6 +154,19 @@ async function checks(overrides, shots, opts = {}) {
         }
         await press(page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
         if (entered() !== 1) fails.push('CP-GO the answer to Hunt again sent ' + entered() + ' hr_hunt_enter');
+        /* CP-BLESS: the end card's Bless asks before gold, as Services does (QA pass 11 F4: 14,635 gp on one press) */
+        const B = S + '[data-hs-act="town"][data-step="bless"]', blessed = () => sent(s, 'hr_blessing_buy').length;
+        await apart(page);
+        if (!(await wait(page, (q) => { const e = document.querySelector(q); return e && !e.hidden && !e.disabled; }, B, 4000))) fails.push('CP-BLESS CONTROL: the end card offers no Bless');
+        else {
+          await press(page, B, 'CP-BLESS', { ms: 400 });
+          const q = await says(page, B, S + '.hh-intent-msg');
+          if (blessed() || !/^Sure\? \| Bless for 385 gp\? · Used up on death$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
+          await apart(page);
+          await press(page, B, 'CP-BLESS', { ms: 500 });
+          if (!blessed()) fails.push('CP-BLESS the answer to Bless sent nothing');
+        }
         /* Hunts: Enter, and Set as next hunt, each asked by name, neither answering the other */
         if (await openWin(page, 'h', 'hunts')) {
           const before = entered();
@@ -472,6 +486,8 @@ const MUTANTS = [
   ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
+  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (key && !askStands(sc, key)) { armAsk(', 'if (false) { armAsk('],
+  ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
   ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "rows(box.querySelector('.hw-room-die'), die,", "rows(box.querySelector('.hw-room-die'), [],"],
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "die.join('\\n')", "''"],
   ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "rows(box.querySelector('.hw-room-die'), die,", "rows(box.querySelector('.hw-room-die'), [],"],

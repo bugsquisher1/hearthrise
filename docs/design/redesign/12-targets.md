@@ -949,7 +949,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 |---|---|---|
 | A ground on Careful or Steady | Nobody (C-3) | None to say |
 | A ground on Bold, under its entry | Yes | Said (the page's warning, and every ask away from it) |
-| A ground on Bold, in range | Yes | **Now said** in Before entering, beside the Blessings. The page said only "Can die" |
+| A ground on Bold, in range | Yes | **Now said** under the Risk, beside Bold. The page said only "Can die" |
 | A ground on Bold, at its entry Level | Yes, and a Level with it | Said ("Bold: a death drops you under Level N") |
 | Hunt again, Start again, Carry on, Rejoin, Set as next hunt | As their ground | Under the entry the ask says it (go-ask.js). In range the Risk and its cost were read on the page and are remembered |
 | A called room (Rat King, Chief Coppercap) | Any Risk | **Now said**, panel and confirm |
@@ -1032,7 +1032,7 @@ Section 13's smallest honest option is built: the signpost on the lane with the 
 | "N online" counts heroes | The count is heroes (Tyler 2026-11-18), so it says "4 heroes online". **OP-1 (SPEC):** `hr_players_online_counts` adds `players`, the distinct accounts in the same population, the poll sends it beside `online`, and the line reads "1 player online" with the hero lines on hover. Counts only, no client write |
 | "Heroes at once: up to 4", one hero | "Heroes: 1 of 4 · Recruit more at Level 5", then "... in All characters" |
 | The coach asks for Tamsin's tally mid-hunt | Only in town, where Take is on |
-| Training Sword asks 250,000 gp of a smaller purse | Buy is off, "250,000 gold, need 61,000 more" |
+| Training Sword asks 250,000 gp of a smaller purse | The row says "250,000 gold, need 61,000 more", and Buy answers "Not enough gold (need 250,000, have 189,000)" and asks nothing |
 | "Sell junk for 7,209" left 345 | One sale takes 1,000 of a stack. The press sells on until what it named is gone |
 | The Deaths tab's one total | One unit for a death everywhere: Level XP. The opened row lists the skills |
 | The Catacombs' end card and "Great Hearth" | "Rooms cleared: 1 to 7". Hunt again off names the menu's word, "Start: Burning Tower → Catacombs" |

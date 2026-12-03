@@ -402,7 +402,7 @@ async function run(base) {
 
 /* CONTROLS: plants that must leave every arm GREEN, so the mutant built on them is caught for its own slip. */
 const CONTROLS = [
-  ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 60;', 'export const TIE_PM = 61;'],
+  ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 100;', 'export const TIE_PM = 101;'],
 ];
 const MUTANTS = [
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],

@@ -249,8 +249,8 @@ export function fitsGroup(r, partySize, level = null) {
   return (Number(partySize) || 1) >= 2 || r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);
 }
 
-/* TWO GROUNDS THIS CLOSE PAY THE SAME, permille (the measure's own noise): the higher floor is the pick. */
-export const TIE_PM = 60;
+/* TWO GROUNDS THIS CLOSE PAY THE SAME, permille of a reference hour (the noise of an hour, and one pays XP where the other pays gold): the higher floor is the pick. */
+export const TIE_PM = 100;
 /* MOVING ON IS NEVER A PAY CUT (12-targets C-11): a company is sent off a ground that still takes it only where the next pays this much of it, permille. */
 export const MOVE_ON_PM = 1100;
 /** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then to the

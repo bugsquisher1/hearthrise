@@ -18,8 +18,8 @@
 //
 //   GE-RULE    the estimate is the measured rows (src/data/ground-pay.js; tests/ground-advice.mjs plays them): the row itself at a measured Level, straight between
 //              two, none under the floor, past the last measured Level, off the scale or for no role; a company that opens deeper reads its hold's row, held at
-//              both ends; three heroes the mean of two and four; a bar of its own half way to the played one, a hero at a time; the pick's number is its
-//              next two hours; two figures
+//              both ends; three heroes the mean of two and four; a bar of its own half way to the played one, a hero at a time, and no number shown where that
+//              is not within a quarter of both; the pick's number is its next two hours; two figures
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null; a pay under zero is a pay
 //   GE-HUNTS   the Hunts window draws "Est. 31,000 Level XP/h · 10,000 gold/h each (before supplies)" under the Risk pick: no "each" alone, "On Steady: " on the
 //              other two Risks (it was measured on Steady), and nothing before the section comes or where nobody measured
@@ -90,7 +90,12 @@ const ARMS = {
     const two = at({ size: 2 }), three = at({ size: 3 }), four = at({});
     if (!same(three, ['xp', 'gold', 'net'].map((k) => Math.trunc((two[k] + four[k]) / 2)))) out.push('three heroes read ' + JSON.stringify(three) + ', between two ' + JSON.stringify(two) + ' and four ' + JSON.stringify(four));
     const mine = at({ own: 4 }), one = at({ own: 1 });
-    if (!same(mine, [0, 1, 2].map((k) => rows[0][1 + k] + Math.trunc(own[k] / 2))) || !same(one, [0, 1, 2].map((k) => rows[0][1 + k] + Math.trunc(own[k] / 8)))) out.push('bars of their own read ' + JSON.stringify([mine, one]) + ' over ' + JSON.stringify(four) + ', the played bar adds ' + own);
+    const half = (n) => [0, 1, 2].map((k) => rows[0][1 + k] + Math.trunc(Math.trunc((own[0][1 + k] * n) / 4) / 2));
+    if (!same(mine, half(4)) || !same(one, half(1))) out.push('bars of their own read ' + JSON.stringify([mine, one]) + ' over ' + JSON.stringify(four) + ', the played bar adds ' + own[0]);
+    /* (the Barrows' played bar is worth two fifths of its gold again and more, so a whole company's own bars are no number anyone is sure of; one of four is) */
+    const unsure = X.GE.estimate(M, { level: rows[0][0], size: 4, role: null, own: 4, open: floor });
+    if (!(5 * own[0][2] > 2 * rows[0][2])) out.push('CONTROL: the Barrows\' played bar adds ' + own[0][2] + ' to ' + rows[0][2]);
+    if (four.sure !== true || one.sure !== true || mine.sure !== false || !unsure || unsure.xp !== null || unsure.gold !== null || !Number.isInteger(unsure.pay)) out.push('a company nobody is sure of is shown ' + JSON.stringify(unsure) + ' (sure ' + [four.sure, one.sure, mine.sure] + ')');
     const p = rows.find((r) => r[1] + 20 < r[4]), c = { level: p[0], me: p[0] + 4, size: 4, role: null, own: 0, open: floor }, e = X.GE.estimate(M, c), me = c.me;
     const wantXp = X.GE.roundAbout(Math.floor(((X.XP.charXpForLevel(me + 1) - X.XP.charXpForLevel(me)) * p[1]) / (X.DG.hoursForLevel(me) * 1000))), wantGold = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * p[2]) / 1000));
     if (!e || e.open !== floor || e.pay !== Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4) || e.xp !== wantXp || e.gold !== wantGold) out.push('the window is sent ' + JSON.stringify(e) + ', want ' + JSON.stringify({ open: floor, pay: Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4), xp: wantXp, gold: wantGold }));
@@ -162,12 +167,13 @@ const ARMS = {
 const MUTANTS = [
   ['a hero under the floor is paid', 'GE-RULE', 'src/core/gold-estimate.js', 'c.level < floor || ', ''],
   ['a Level nobody measured is paid', 'GE-RULE', 'src/core/gold-estimate.js', ' || c.level > rows[rows.length - 1][0]) return null;', ') return null;'],
-  ['the reader steps between Levels', 'GE-RULE', 'src/core/gold-estimate.js', 'const at = (k) => lerp(a[k], b[k], n, d);', 'const at = (k) => a[k];'],
+  ['the reader steps between Levels', 'GE-RULE', 'src/core/gold-estimate.js', 'return (k) => lerp(a[k], b[k], n, d);', 'return (k) => a[k];'],
   ['every company reads its hold (QA pass 12)', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.max(0, c.open - from));', 'span);'],
   ['a new company and an old one read the same hour', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.max(0, c.open - from));', '0);'],
   ['three heroes read the pair', 'GE-RULE', 'src/core/gold-estimate.js', "size === 3 ? ['pair', 'four'] : size === 2", 'size >= 2'],
-  ['every bar is the played one (QA pass 12)', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.trunc((mine[k] * c.own) / (2 * c.size))', 'mine[k]'],
-  ['a bar of its own reads the given one', 'GE-RULE', 'src/core/gold-estimate.js', ' + Math.trunc((mine[k] * c.own) / (2 * c.size))', ''],
+  ['every bar is the played one (QA pass 12)', 'GE-RULE', 'src/core/gold-estimate.js', 'return v + Math.trunc(more / 2);', 'return v + more;'],
+  ['a bar of its own reads the given one', 'GE-RULE', 'src/core/gold-estimate.js', 'return v + Math.trunc(more / 2);', 'return v;'],
+  ['an hour nobody is sure of is shown', 'GE-RULE', 'src/core/gold-estimate.js', 'if (k < 2 && !(5 * more <= 2 * v && -4 * more <= v)) sure = false;', ''],
   ['the pick reads the first hour alone', 'GE-RULE', 'src/core/gold-estimate.js', 'Math.trunc((p.xp + p.net + h.xp + h.net) / 4)', 'Math.trunc((p.xp + p.net) / 2)'],
   ['the XP is the lowest hero\'s', 'GE-RULE', 'src/core/gold-estimate.js', 'Number.isInteger(c.me) ? c.me : c.level', 'c.level'],
   ['a negative value reads as pay', 'GE-READ', 'src/session/gold-estimate-sections.js', 'const nat = (n) => Number.isSafeInteger(n) && n >= 0;', "const nat = (n) => typeof n === 'number';"],

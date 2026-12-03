@@ -378,7 +378,7 @@ const cases = {
          offer, so the mutant that sells a slot past an empty one escaped once its plant could load) */
       ['the purse is there, the recruits ready', 18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
       ['the Warrens fifteen Levels up, unwalked', 17, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Next step up: Coppercap Warrens, Level 32'],
-      ['sixteen Levels under names no dare', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Mosslight Glade'],
+      ['sixteen Levels under names no dare', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
       ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
       ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
       /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
@@ -1601,10 +1601,10 @@ const cases = {
     }
     if (next && !html.includes(next.name)) return 'the what-next line does not name ' + next.name + ': ' + html;
     /* THE PARTY PITCH, NOT A PARTY WALL (playtest 2026-10-24): a solo hero hears of the party ground its Level fits and
-       how to make a party; a hero in a party does not. The ground is the one the Hunts window's party advice picks (lane/a-party-coach-card): at
-       Level 16 it named the Sewer, where a four earns 52.4k a head against the Glade's 93.6k and the window sends that party to the Glade. */
+       how to make a party; a hero in a party does not. The ground is the one the Hunts window's party advice picks, where a pair is measured to earn
+       the most (src/data/ground-pay.js, 12-targets 21: at Level 16 Wickstead 745 of the reference hour, the Sewer 675, the Glade 590). */
     const pg = M.hl.partyGroundFor(L), pitch = 'Find a party for ' + (pg && M.HUNTS[pg] ? M.HUNTS[pg].name : '(none)');
-    if (pitch !== 'Find a party for Mosslight Glade' || !html.includes(pitch) || html.includes('Find a party for The Sewer')) return 'a solo Level ' + L + ' hero hears ' + JSON.stringify(pitch) + ', not the party advice\'s ground: ' + html;
+    if (pitch !== 'Find a party for Wickstead' || !html.includes(pitch) || html.includes('Find a party for The Sewer')) return 'a solo Level ' + L + ' hero hears ' + JSON.stringify(pitch) + ', not the party advice\'s ground: ' + html;
     const partyEnv = { ...sewerEnv, party: { id: '0a47c0de-0000-4000-a000-00000000aa01', members: [{ seat: 0, name: 'Mira' }, { seat: 1, name: 'Tyler' }], self_seat: 0, leader_seat: 0 } };
     const withParty = renderLaunchers({ character: { read: (k) => partyEnv[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
     if (withParty.includes('make a second hero')) return 'a hero in a party is told to make a party: ' + withParty;

@@ -944,7 +944,7 @@ const MUTANTS = [
   { name: 'the drop table is never kept at the kill rate it was written for', case: 'rowskept', edits: [['src/core/hunt/danger.js', ' * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);', ' * depthRatio(ground, s, LOOT_STEP);']] },
   { name: 'a kill under the floor pays the thin pull\'s coin', case: 'underfloor', edits: [['src/core/hunt/danger.js', '  dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));\n', '']] },
   { name: 'a kill under the floor drops the thin pull\'s table', case: 'underfloor', edits: [['src/core/hunt/danger.js', '/ pullAt(n, paidOn(ground, s))) * depthRatio', '/ pullAt(n, s)) * depthRatio']] },
-  { name: 'the floor\'s share reads the reference\'s pull', case: 'underfloor', edits: [['src/core/hunt/danger.js', 'return row ? Math.max(s, row.floorStep) : s;', 'return row ? Math.max(s, row.refStep) : s;']] },
+  { name: 'the floor\'s share reads the reference\'s pull', case: 'rowskept', edits: [['src/core/hunt/danger.js', 'return row ? Math.max(s, row.floorStep) : s;', 'return row ? Math.max(s, row.refStep) : s;']] },
   { name: 'rows are kept upside down', case: 'rowskept', edits: [['src/core/hunt/danger.js', 'row.rowsKillsHead / refKillsOf(ground)', 'refKillsOf(ground) / row.rowsKillsHead']] },
   /* (lane/monster-roles-ford-wings) a formula ground's loot reads the as-built pull, not the one it fights */
   { name: 'a formula ground\'s loot follows the as-built pull', case: 'loot', edits: [['src/core/hunt/danger.js', '  dial.dropPm = dropPmAt(ground, s, nf);\n', '']] },

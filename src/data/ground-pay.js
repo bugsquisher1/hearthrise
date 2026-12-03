@@ -37,7 +37,7 @@ export const GROUND_PAY = Object.freeze({
   catacomb_flooded_wing: row([[150, 750], [160, 740], [170, 730]], [[150, 810], [160, 860], [170, 850]]),
   catacomb_bone_wing: row([[165, 760], [175, 780], [185, 720]], [[165, 890], [175, 850], [185, 870]]),
 });
-export const TIE_PM = 50;
+export const TIE_PM = 60;
 export const MOVE_ON_PM = 1100;
 const ALONE_GOLD_PM = Object.freeze({
   mill_cellar: 520, millrace_sewer: 610, meadowbrook_thicket: 620, wickstead: 450, mosslight_glade: 570, coppercap_warrens: 530,

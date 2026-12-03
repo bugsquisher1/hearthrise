@@ -57,6 +57,7 @@ import { settingsOf } from './hunt/roles.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
+import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
@@ -349,8 +350,8 @@ export function simulateHuntInstance(inst, ctx) {
   let fresh = false;
   /* A BOSS ROOM (src/core/hunt/boss-room.js: a called room or a keyed hall): its limit from the party's first swing (one instant for every member however the windows were cut), and ONE
      FIGHT: whatever ends one hero's ends everyone's, box ticked or not (the box is the hero's own word for a hunt, and this isn't one). CALL OUT (src/data/boss-calls.js) alone pays
-     only his drops, on his kill: only a called room hands the rewards its call (hunt-rewards.js calledSwing); a hall pays like any ground. */
-  const room = roomOf(ctx.ground);
+     only his drops, on his kill: only a called room hands the rewards its call (hunt-rewards.js calledSwing); a hall pays like any ground. ITS RISK: room-fall.js. */
+  const room = roomOf(ctx.ground), roomFall = roomFallOf(ctx.ground, members.map((m) => m.hero));
   const call = ctx.ground && ctx.ground.call ? BOSS_CALLS[ctx.ground.call] : null;
   /* A CALLED ROOM'S TIME SPENDS NO STAMINA (Tyler 2026-11-14: each FIGHT costs stamina, charged by the server as it starts,
      2027-04-24-boss-call-series.sql): no pool is drained or proposed here, so none can end a fight; the same for every member, never stored.
@@ -509,9 +510,9 @@ export function simulateHuntInstance(inst, ctx) {
       if (tw) play.monsters = towerMonsters(world.towerFloor, tw);
       const r = stepSwing(world, { atMs, swingMs: tick, rng: createRng(seedOf(ctx, 's', sw)),
         ground, grid: ctx.grid, heroes, tier: scale, ...(monsOf(!!scale) ? { monsters: monsOf(!!scale) } : {}),
-        ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }) });
-      seen(r.events);
-      for (const t of r.track) track.push(t);
+        ...(typeof ctx.xpMultOf === 'function' ? { xpMultOf: ctx.xpMultOf } : {}), ...(fullPay ? {} : { xpPm: pay.xpPm }), ...(roomFall ? { room: roomFall } : {}) });
+      if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;
+      seen(r.events); for (const t of r.track) track.push(t);
       for (const e of r.events) worldEvents.push(e);
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
@@ -560,7 +561,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {
+    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

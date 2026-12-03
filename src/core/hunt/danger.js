@@ -328,19 +328,23 @@ export function marginPm(inst) {
   return w.low >= 1000 ? w.low : marginOf(w.low, w.lowHero, holderSeat(inst));
 }
 
+/** Hero `u`'s HP now: { pm, seat, hs (the holder's seat), margin (as a stance reads it) }; a boss room's too (room-fall.js). */
+export function hurtOf(inst, u) {
+  /* (a living hero reads at least 1: 0 is a death, and a hero left standing at 1 HP of 1,500 is no death: fall-save.js, lane/signatures-batch-4) */
+  const pm = u.maxHp > 0 ? (u.hp > 0 ? Math.max(1, Math.floor((u.hp * 1000) / u.maxHp)) : 0) : 0;
+  const seat = Number.isSafeInteger(u.seat) && u.seat >= 0 ? u.seat : null, hs = holderSeat(inst);
+  return { pm, seat, hs, margin: marginOf(pm, seat, hs) };
+}
 /** THE MARGIN (damage.js landHit, after every blow that lands on a hero): the lowest HP any hero reached in this pull, and who reached
     it by whose blow (`source`, the dealer: a monster names its kind; none, or not a monster, names nothing). The hero is named by its
     seat (combat-sim.js syncUnit writes it at every boundary, never persisted), the identity the server keeps after the hero has gone. */
 export function noteHurt(inst, u, source) {
   const w = inst.world;
   if (!dangerOn(w) || !isHero(u)) return;
-  /* (a living hero reads at least 1: 0 is a death, and a hero left standing at 1 HP of 1,500 is no death: fall-save.js, lane/signatures-batch-4) */
-  const pm = u.maxHp > 0 ? (u.hp > 0 ? Math.max(1, Math.floor((u.hp * 1000) / u.maxHp)) : 0) : 0;
-  const seat = Number.isSafeInteger(u.seat) && u.seat >= 0 ? u.seat : null;
-  const hs = holderSeat(inst);
-  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;
+  const { pm, seat, hs, margin } = hurtOf(inst, u);
+  if (margin >= marginOf(w.low, w.lowHero, hs)) return;
   w.low = pm;
-  w.lowHero = Number.isSafeInteger(u.seat) && u.seat >= 0 ? u.seat : null;
+  w.lowHero = seat;
   w.lowBy = isMonster(source) && typeof source.kind === 'string' ? source.kind : '';
 }
 

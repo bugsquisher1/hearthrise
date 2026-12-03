@@ -62,6 +62,7 @@ import { leechOn } from './imbue-leech.js';
 import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
+import { roomSave, roomHurt } from './room-fall.js';
 
 /* A store shot's share of its partner's ammo bonus, permille. */
 const BASIC_SHOT_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
@@ -226,7 +227,8 @@ function guardFor(inst, target, source) {
  * which the analyzer tally reads. abilities.js lands its hits here too.
  */
 export function landHit(inst, sc, source, target, amount, element, ability, crit) {
-  if (!target || !target.alive) return { dmg: 0, absorbed: 0, killed: false };
+  /* (a boss room's party that fell back: no blow after it, room-fall.js) */
+  if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
      zero, so a hero with no medium armour draws nothing. A status tick is not a blow (`dot`). */
@@ -252,6 +254,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     : markPm || dealtPm ? Object.assign({}, ability, { mult }) : ability;
   /** @type {{ dmg: number, killed: boolean, absorbed?: number, guard?: { u: any, n: number }, traits?: string[] }} */
   const r = hurt(inst, target, amount, source, element, tag, sc.rng);
+  roomSave(inst, target, r);
   /* A FALL-BACK SAVE (fall-save.js, lane/signatures-batch-4: Hearth Mason's Cloak): a blow that would kill a hero, with a worn save ready on
      its side, leaves it at 1 HP and breaks the pull off below; a hunt with no such Signature reads one empty list */
   const saved = r.killed && isHero(target) && saversOf(inst).length ? saveFall(inst, sc, target, r) : null;
@@ -277,6 +280,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   sc.emit(makeEvent('dmg', sc.atMs, { u, t: target.id, amount: r.dmg,
     ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}), ...(ability && ability.follow ? { follow: true } : {}),
     ...(ability && ability.dot ? { dot: true } : {}), ...(burn > 0 ? { burn } : {}), ...(lee && lee.mana ? { back: lee.mana } : {}), ...(vit || {}), ...traitsField(r.traits), ...(saved ? { saved: saved.id } : {}) }));
+  if (r.dmg > 0) roomHurt(inst, sc, target, source);
   if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
      blow, shell or not, and is spent now; a tick is no blow */
@@ -384,6 +388,7 @@ function followThrough(inst, sc, u, t, amount, crit) {
 /** Attack hook: every living unit whose swing is due swings, in id order. */
 export function resolveAttacks(inst, sc) {
   for (const u of inst.world.units) {
+    if (inst.fell) return;
     if (!u.alive) continue;
     if (u.swingLeftMs > 0) u.swingLeftMs = Math.max(0, u.swingLeftMs - sc.dtMs);
     /* A BOSS'S RAMP counts his fight (boss-phases.js rampTick: only a row with a ramp, only while he holds a target) */

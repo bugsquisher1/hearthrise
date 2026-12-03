@@ -78,10 +78,12 @@ function stepWorld(world, swingCtx, track, events) {
      monsters: the ONE door to a monster's row (combat-sim.js huntPlayOf), the catalogue when the settle names none. */
   /* indexed / ix: the sub-step's unit lists, read once (unit-index.js), dropped at every sub-step and by every writer. */
   /* xpPm: the session mode's share of a kill's XP (session-modes.js sessionPayOf, handed by combat-sim.js only when it is not the whole kill), read by
-     the split (xp-share.js); absent, the whole kill, as every hunt. */
+     the split (xp-share.js); absent, the whole kill, as every hunt.
+     room: a boss room's fall back (room-fall.js), only in one on a Risk that falls back. fell: it did, in this swing. */
   /** @type {Record<string, any>} */
   const inst = { world, ground: swingCtx.ground, grid: swingCtx.grid, occ: null, atMs: 0, heroes: swingCtx.heroes || null, tier: swingCtx.tier || null, makeUnit,
-    monsters: swingCtx.monsters || MONSTERS, indexed: true, ix: null, ...(Number.isInteger(swingCtx.xpPm) ? { xpPm: swingCtx.xpPm } : {}) };
+    monsters: swingCtx.monsters || MONSTERS, indexed: true, ix: null, ...(Number.isInteger(swingCtx.xpPm) ? { xpPm: swingCtx.xpPm } : {}),
+    room: swingCtx.room || null, fell: false };
   const atMs = Number(swingCtx.atMs);
   if (!Number.isInteger(atMs)) throw new Error('world-step: atMs must be an integer');
   /* xpMultOf: the per-hero XP multiplier hook (xp-share.js; server-read, absent = 1). */
@@ -102,22 +104,23 @@ function stepWorld(world, swingCtx, track, events) {
     inst.ix = null;
     occupancy(inst);
     /* a hook's moments set off the heroes' reactions (react-queue.js), drained before the next hook (reactions.js): none queued, none run */
-    for (const hook of SUBSTEP) { hook(inst, sc); if (inst.reactQ) drainReactions(inst, sc); }
-    if (heroes.some((u) => !u.alive)) break;
+    for (const hook of SUBSTEP) { hook(inst, sc); if (inst.reactQ) drainReactions(inst, sc); if (inst.fell) break; }
+    if (inst.fell || heroes.some((u) => !u.alive)) break;
   }
   world.swing += 1;
+  return inst.fell;
 }
 
 /**
  * ONE SWING of the instance: the world's sub-steps from `swingCtx.atMs`. A
  * solo hunt is a party of one (spec §1.1): there is no single-foe swing and no
- * second path. Answers the swing's `track` and world `events`; every value a
+ * second path. Answers the swing's `track`, world `events` and whether a boss room's party `fell` back in it (room-fall.js); every value a
  * swing moves (XP, gold, drops, falls, supplies) is read off those events by
  * the span (src/core/combat-sim.js) through src/core/hunt-rewards.js.
  */
 export function stepSwing(world, swingCtx) {
   if (!world) throw new Error('stepSwing: a hunt swing needs its instance world');
   const track = []; const events = [];
-  stepWorld(world, swingCtx, track, events);
-  return { track, events };
+  const fell = stepWorld(world, swingCtx, track, events);
+  return { track, events, fell };
 }

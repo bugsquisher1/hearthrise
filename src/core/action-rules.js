@@ -278,6 +278,8 @@ const at = (ms, t) => ms !== null && ms !== undefined && Number.isFinite(Number(
 const END_CHECKS = Object.freeze({
   /* The hero was killed this span (combat-sim.js die): the hunt ends at the next boundary. */
   died: (hs) => hs.died === true,
+  /* A BOSS ROOM on Careful or Steady (room-fall.js, BR-1): the party fell back this span, for everyone; a flag of the span, never stored. */
+  fell_back: (hs) => hs.fellBack === true,
   /* CALL OUT (src/data/boss-calls.js): the called boss fell this span (combat-sim.js); a flag of the span, never stored. Ahead of the party ends: a kill and a death in one swing is
      still a kill, for everyone the death didn't take. */
   boss_felled: (hs) => hs.bossFelled === true,

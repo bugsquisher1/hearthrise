@@ -7,14 +7,16 @@
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick (browser closed, the `fire` door) and the viewed hello (hunt viewed, the
 // `viewed` door) through tools/settle-cost.mjs, the real engine, a Level 60 four of steel on Muster Barrows on Steady (trait-pieces-db's),
-// each hero its own account, every fire at 12,000 milli-points when its hunt begins.
+// each hero its own account, every fire at 12,000 milli-points when its hunt begins
+// (FS-2: at the top of a luck step).
 //   FS-1 DARK: with the switches as applied (off) the read says no `flame`, the edge proposes no claim, a hunt freezes no luck, burns no
 //        Remains and leaves the fire as it was; a commit that carries a claim anyway is refused flame_dark.
 //   FS-2 THE DEFAULT STOKE RULE, BOTH PATHS: with inner_flame and trait_drops lit, the closed and the viewed hunt from one anchor store the
 //        SAME fires (height, Flame XP, carry, Level) and the same Remains burned for every hero; Keep full (the default) burns some and keeps
 //        every fire under its room; each hero's bag holds exactly what the same hunt on Off holds less what it burned (the gross is the net
 //        plus the burn, never more); each hero's hunt journal names its burn; the read hands each hero the luck its hunt froze as it began,
-//        after its fire moved; on Off nothing burns and the fire only burns down.
+//        after its fire moved to other luck (CONTROL: every fire's luck at the end, on both doors, differs from the frozen one, so a read of the
+//        fire as it is now is seen); on Off nothing burns and the fire only burns down.
 //   FS-5 THE DROPS AT THE FROZEN LUCK, BOTH PATHS: Rare hours planted short, every fire full when its hunt begins: the closed and the viewed
 //        hunt store the same pieces and pity, and the pity differs from the same hunt on an empty fire (the luck reached the roll).
 //   FS-3 THE CUT: the same closed hunt settled in 45-second windows stores the same fires, burns and bags as in 90-second windows.
@@ -31,6 +33,7 @@ import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
 import { FLAME_FUEL } from '../src/data/inner-flame.js';
+import { luckPm } from '../src/core/inner-flame.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { GROUND_PACKS } from '../src/data/grounds/index.js';
 import { foldedPacks } from '../tools/pack/whole.mjs';
@@ -40,6 +43,10 @@ const MUSTER = 'muster_barrows';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
 const HELD = 20;
 const START_MPTS = 12000;
+/* FS-2's start: the last height of its luck step from 1,500 up (the step 44 milli-points wide, a minute's decay 3), so a fire a few Remains feed
+   leaves its step upward. At 12,000 the step is 91 wide and the burn and the decay nearly cancel: once Muster's drops under the floor fell
+   (qa11-design2) the fires ended 24 to 42 under the start, at the start's own luck, and the read of the fire as it is now looked frozen. */
+const STEP_MPTS = (() => { let h = 1500; while (luckPm(h + 1) === luckPm(h)) h++; return h; })();
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
 /* the fuel the server holds: 1069 (tools/gen-flame-temper.mjs) renders the whole view, the scale grounds of the packs it folds, so a
    staged pack's Remains (the Roost's dragon bones and scale) burn only once that pack ships (lane/flame-temper-shipped-packs) */
@@ -117,13 +124,13 @@ async function bothPaths(boot, o = {}) {
   const problems = [];
   const edge = o.edits && o.edits.length ? plant(o.edits, ['supabase/functions/hr-accrue']) : null;
   try {
-    const closed = await door((await boot()).db, 'fire', { lit: true, edgeRoot: edge && edge.root });
-    const viewed = await door((await boot()).db, 'viewed', { lit: true, edgeRoot: edge && edge.root });
-    const off = await door((await boot()).db, 'fire', { lit: true, keep: 'off', edgeRoot: edge && edge.root });
+    const closed = await door((await boot()).db, 'fire', { lit: true, start: STEP_MPTS, edgeRoot: edge && edge.root });
+    const viewed = await door((await boot()).db, 'viewed', { lit: true, start: STEP_MPTS, edgeRoot: edge && edge.root });
+    const off = await door((await boot()).db, 'fire', { lit: true, keep: 'off', start: STEP_MPTS, edgeRoot: edge && edge.root });
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['Off', off]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await stored(closed.db), b = await stored(viewed.db), z = await stored(off.db);
     const burned = a.hunts.reduce((n, h) => n + Number(h.units), 0);
-    EVIDENCE.push('FS-2 Keep full burned ' + burned + ' Remains over ' + a.hunts.length + ' hunts; fires ' + a.fires.map((f) => f.h).join('/') + ' mpts from ' + START_MPTS + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER') + '; Off fires ' + z.fires.map((f) => f.h).join('/'));
+    EVIDENCE.push('FS-2 Keep full burned ' + burned + ' Remains over ' + a.hunts.length + ' hunts; fires ' + a.fires.map((f) => f.h).join('/') + ' mpts from ' + STEP_MPTS + '; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER') + '; Off fires ' + z.fires.map((f) => f.h).join('/'));
     if (canon(a) !== canon(b)) problems.push('FS-2 the doors stored different fires:\n      closed ' + canon(a).slice(0, 400) + '\n      viewed ' + canon(b).slice(0, 400));
     if (!(burned > 0) || a.hunts.length !== 4) problems.push('FS-2 CONTROL: Keep full burned ' + burned + ' Remains over ' + a.hunts.length + ' frozen hunts');
     const room = Number(await one(closed.db, 'select public.hr_flame_room_mpts(1)'));
@@ -141,13 +148,20 @@ async function bothPaths(boot, o = {}) {
     const unfold = (await closed.db.query(`select l.id from public.player_ledger l where l.meta ? 'flame'
         and coalesce((public.hr_ledger_meta_plan(public.hr_ledger_fold_model(l.kind, l.intent), l.meta)->>'ok')::boolean, false) is not true`)).rows;
     if (unfold.length || !a.journal.length) problems.push('FS-2 ' + unfold.length + ' of ' + a.journal.length + ' burning hunt rows cannot fold into their hour');
-    if (z.hunts.some((h) => Number(h.units) !== 0) || z.journal.length || z.fires.some((f) => !(Number(f.h) < START_MPTS) || !(Number(f.p) > 0))) problems.push('FS-2 Off burned or did not burn down: ' + canon(z).slice(0, 300));
+    if (z.hunts.some((h) => Number(h.units) !== 0) || z.journal.length || z.fires.some((f) => !(Number(f.h) < STEP_MPTS) || !(Number(f.p) > 0))) problems.push('FS-2 Off burned or did not burn down: ' + canon(z).slice(0, 300));
     /* the luck each hunt rolls at is the one it froze as it began, after its fire moved */
-    const want = Number(await one(closed.db, 'select public.hr_flame_luck_pm($1)', [START_MPTS]));
+    const want = Number(await one(closed.db, 'select public.hr_flame_luck_pm($1)', [STEP_MPTS]));
     const read = await one(closed.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [closed.users[0]]);
     if (!read || !Array.isArray(read.instance.flame) || JSON.stringify(read.instance.flame) !== JSON.stringify([...FUEL].sort())) problems.push('FS-2 a lit read says flame ' + JSON.stringify(read && read.instance.flame));
     for (const m of (read && read.members) || []) if (!m.drops || m.drops.luck_pm !== want) { problems.push('FS-2 the read hands luck ' + canon(m.drops) + ', the hunt froze ' + want); break; }
-    if (a.hunts.some((h) => h.luck_pm !== want) || a.fires.every((f) => Number(f.h) === START_MPTS) || !(want > 0)) problems.push('FS-2 the frozen luck is not the start fire\'s (' + want + '): ' + canon(a.hunts.map((h) => h.luck_pm)));
+    if (a.hunts.some((h) => h.luck_pm !== want) || a.fires.every((f) => Number(f.h) === STEP_MPTS) || !(want > 0)) problems.push('FS-2 the frozen luck is not the start fire\'s (' + want + '): ' + canon(a.hunts.map((h) => h.luck_pm)));
+    /* CONTROL: every fire ends at other luck than it froze, or a read of the fire as it is now hands the frozen number and nothing above sees it */
+    for (const [name, r, s] of [['browser closed', closed, a], ['hunt viewed', viewed, b]]) {
+      const now = [];
+      for (const f of s.fires) now.push(Number(await one(r.db, 'select public.hr_flame_luck_pm($1)', [f.h])));
+      EVIDENCE.push('FS-2 ' + name + ': luck frozen ' + s.hunts.map((h) => h.luck_pm).join('/') + ', at the end ' + now.join('/'));
+      if (now.length !== 4 || now.some((l) => l === want)) problems.push('FS-2 CONTROL: ' + name + ': the luck at the end (' + now.join('/') + ', fires ' + s.fires.map((f) => f.h).join('/') + ') must differ from the frozen one (' + want + ', fire ' + STEP_MPTS + ') for every hero');
+    }
   } finally { if (edge) edge.done(); }
   return problems;
 }
@@ -247,6 +261,9 @@ const MUTANTS = [
     find: "if p_m is null or not (p_m ? 'flame') then return p_m->'delta'; end if;", repl: "return p_m->'delta';", want: /^FS-2/, test: bothPaths },
   { name: 'the roller reads the fire as it is now', fn: 'public.hr_trait_drops_of(uuid,integer)',
     find: "'luck_pm', coalesce(v_l, 0));", repl: "'luck_pm', public.hr_flame_luck_pm(coalesce((select f.height_mpts from public.company_flame f where f.user_id = p_user), 0)));", want: /^FS-2/, test: bothPaths },
+  /* the luck no longer reads the height: frozen and now are one number, which only FS-2's control sees */
+  { name: 'every height gives one luck', fn: 'public.hr_flame_luck_pm(bigint)',
+    find: 'greatest(0, coalesce(p_height, 0)) + r.luck_half_mpts', repl: 'greatest(1, coalesce(p_height, 0)) * 30', want: /^FS-2 CONTROL: (browser closed|hunt viewed): the luck at the end/, test: bothPaths },
   { name: 'a hunt freezes no luck', fn: 'public.hr_flame_session_freeze()',
     find: "if not public.hr_flag_on('inner_flame') then return null; end if;", repl: 'return null;', want: /^FS-2/, test: bothPaths },
   { name: 'the walk ignores the stoke rule', fn: 'public.hr_flame_settle(uuid,text,jsonb)',

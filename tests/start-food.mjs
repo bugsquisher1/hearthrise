@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/start-food.mjs — THE BAR A HERO NEVER TOUCHED BUYS THE STORE FOOD OF ITS LEVEL, AND A BAR THAT BUYS LESS IS TOLD
+//   (the designer, lane/pace-20plus, 2026-12-03; docs/design/redesign/12-targets.md 22.8; src/core/store-food.js; 1120-start-food.sql).
+//
+// Every store food costs the same a point of health, so a Level 45 hero on Salted Shrimp (12% of its health a bite) had no choice made for it, only its
+// healing capped: the four earned 0.60 of a reference hour at the Ford on it and 0.79 on Salted Lobster.
+//   SF-RULE   at every Level to 400 the food heals START_FOOD_PM of the bare health and nothing weaker does, or it is the strongest; it never steps back
+//   SF-BAR    the engine's bar (conditions.js heroSlots, through hunt-spawn.js heroSetup): an empty stored bar buys that food, its own food and its drink
+//             unmoved; a bar that holds anything keeps what it names
+//   SF-PLAY   BOTH PATHS, the real settle: a lone Level 45 club at Hask's Ford with an empty bar, the hunt viewed (10 s windows) and closed (10 min
+//             windows), eats Salted Lobster and no other store food, and no hero dies. CONTROL: a bar stored on Salted Shrimp eats that
+//   SF-SQL    the server's twin: hr_start_food is storeFoodAt at every Level to 400, and the bar hr_hunt_settings_view shows a hero made by the real verb names
+//             it at each Level it steps (what the player sees is what the settle runs); a stored bar is unmoved
+//   SF-SAID   the client's one weak-food rule (src/shell/weak-food.js) reads the same food in every open ground's band, under it nothing, and the Basic setup
+//             buys it; a new food slot starts under the start bar's own 60% (CONSUMABLE_RULES.foodBelowPct: under 50% a lone hero climbed no depth)
+//
+//   node tests/start-food.mjs            the guard (about 20 s past the replay's cache)
+//   node tests/start-food.mjs --mutate   planted rules, bars and SQL bodies must each turn their own arm red
+// ci-step: db-replay-8 | Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
+// ci-run: node tests/start-food.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
+// mutant-anchors: none — every mutant is a planted function or a live SQL body on a booted replay, never a file
+// Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
+// ════════════════════════════════════════════════════════════════════════
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './_is-main.mjs';
+import { bootReplay, closeReplays } from './schema-replay.mjs';
+import { loadPlay } from './hunt-core/fixtures/play-ground.mjs';
+import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
+import { START_BAR, START_FOOD_PM } from '../src/data/start-kit.js';
+import { CONSUMABLE_RULES } from '../src/data/consumables.js';
+import { HUNT_INDEX } from '../src/data/hunts.js';
+import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { maxHpFor } from '../src/core/vitals.js';
+import { storeFoodAt } from '../src/core/store-food.js';
+import { heroSetup } from '../src/core/hunt-spawn.js';
+import { groundFloor } from '../src/shell/weak-food.js';
+import { basicBar } from '../src/shell/basic-setup.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const FOODS = BASIC_SUPPLIES.filter((b) => b.kind === 'heal');
+const healOf = (id) => (FOODS.find((f) => f.id === id) || { heals: -1 }).heals;
+const LEVELS = Array.from({ length: 400 }, (_, i) => i + 1);
+const STEPS = LEVELS.filter((L) => L === 1 || storeFoodAt(L) !== storeFoodAt(L - 1));
+const foodIn = (list, id) => { const s = (list || []).map((r) => r.slot || r).find((x) => x && x.id === id); return s ? s.action.id : null; };
+
+/** SF-RULE on a rule (level -> food id). Pure. */
+export function ruleRed(at) {
+  const out = [];
+  for (const L of LEVELS) {
+    const id = at(L), need = maxHpFor(L, 0) * START_FOOD_PM, heals = healOf(id);
+    const enough = FOODS.filter((f) => f.heals * 1000 >= need);
+    if (enough.length ? heals * 1000 < need || enough.some((f) => f.heals < heals) : FOODS.some((f) => f.heals > heals)) out.push(`SF-RULE a Level ${L} hero (${maxHpFor(L, 0)} HP) buys ${id}`);
+    else if (L > 1 && healOf(at(L)) < healOf(at(L - 1))) out.push(`SF-RULE Level ${L} steps back to ${id}`);
+  }
+  if (new Set(LEVELS.map(at)).size < 3) out.push('SF-RULE CONTROL: the rule names fewer than three foods');
+  return out;
+}
+
+/** SF-BAR on a bar builder (stored, level -> the engine's rows). Pure. */
+export function barRed(rows) {
+  const out = [];
+  for (const L of [1, 14, 15, 34, 35, 72, 73, 110]) {
+    const r = rows([], L);
+    if (foodIn(r, 'd_food_store') !== storeFoodAt(L)) out.push(`SF-BAR an untouched bar at Level ${L} buys ${foodIn(r, 'd_food_store')}, want ${storeFoodAt(L)}`);
+    for (const id of ['d_food', 'd_drink']) if (foodIn(r, id) !== foodIn(START_BAR, id)) out.push(`SF-BAR the starter bar's ${id} moved to ${foodIn(r, id)} at Level ${L}`);
+  }
+  const own = rows([{ id: 'mine', action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }], 85);
+  if (foodIn(own, 'mine') !== 'salted_shrimp' || foodIn(own, 'd_food_store')) out.push('SF-BAR a stored bar does not keep the food it names');
+  return out;
+}
+
+/** SF-PLAY's reading: the store foods a hero bought in an hour of hunts, by path. */
+async function playFoods() {
+  const { run } = await loadPlay(ROOT);
+  const shrimp = START_BAR.map((s) => JSON.parse(JSON.stringify(s)));
+  const buy = (bar, windowMs) => {
+    const x = run('hasks_ford', 45, ['melee_dps'], { spanMs: 30 * 60000, windowMs, bar, bag: () => ({}), fullSet: true, holdLevel: true, plan: { risk: 'steady', danger: DANGER_GROUNDS.hasks_ford.floorStep } });
+    const ids = {};
+    for (const b of Object.values(x.totals.buys)) for (const [id, n] of Object.entries(b)) if (healOf(id) > 0) ids[id] = (ids[id] || 0) + n;
+    return { ids, deaths: x.falls };
+  };
+  return { viewed: buy(() => [], 10000), closed: buy(() => [], 600000), control: buy(() => shrimp, 600000) };
+}
+export function playRed(p) {
+  const out = [], want = storeFoodAt(45);
+  for (const k of ['viewed', 'closed']) {
+    const ids = Object.keys(p[k].ids);
+    if (ids.length !== 1 || ids[0] !== want) out.push(`SF-PLAY the hunt ${k}: an untouched bar at Level 45 bought ${JSON.stringify(p[k].ids)}, want only ${want}`);
+    if (p[k].deaths) out.push(`SF-PLAY the hunt ${k}: ${p[k].deaths} death(s) on Steady`);
+  }
+  if (!p.control.ids.salted_shrimp || p.control.ids[want]) out.push('SF-PLAY CONTROL: a bar stored on Salted Shrimp bought ' + JSON.stringify(p.control.ids));
+  return out;
+}
+
+const HERO = '00000000-0000-4000-8000-00000057f00d';
+async function sqlRed(db) {
+  const out = [], one = async (q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
+  const rows = (await db.query('select l, public.hr_start_food(l) as f from unnest($1::int[]) l', [LEVELS])).rows;
+  const bad = rows.filter((r) => r.f !== storeFoodAt(r.l));
+  if (rows.length !== LEVELS.length || bad.length) out.push(`SF-SQL hr_start_food is not storeFoodAt at ${bad.length} of ${rows.length} Levels (Level ${bad[0] && bad[0].l}: ${bad[0] && bad[0].f})`);
+  const view = async () => (await one('select public.hr_hunt_settings_view($1, 0)->\'slots\'', [HERO])) || [];
+  await db.exec('begin');
+  try {
+    await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [HERO]);
+    await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'start-food') on conflict do nothing`, [HERO]);
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [HERO]);
+    if ((await one('select public.hr_create_character(0)->>\'ok\'')) !== 'true') throw Object.assign(new Error('hr_create_character refused'), { harness: true });
+    for (const L of STEPS) {
+      await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [HERO, L]);
+      const v = await view();
+      if (foodIn(v, 'd_food_store') !== storeFoodAt(L)) out.push(`SF-SQL the bar a Level ${L} hero is shown buys ${foodIn(v, 'd_food_store')}, the engine's ${storeFoodAt(L)}`);
+      for (const id of ['d_food', 'd_drink']) if (foodIn(v, id) !== foodIn(START_BAR, id)) out.push(`SF-SQL the shown bar's ${id} reads ${foodIn(v, id)}`);
+    }
+    await db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots) values ($1, 0, public.hr_hunt_active_set($1, 0), 'Mine', $2::jsonb)
+      on conflict (user_id, slot, preset) do update set slots = excluded.slots`, [HERO, JSON.stringify([{ id: 'mine', action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }])]);
+    const v = await view();
+    if (!v.some((s) => s && s.action && s.action.id === 'salted_shrimp') || foodIn(v, 'd_food_store')) out.push('SF-SQL a stored bar is shown as ' + JSON.stringify(v.map((s) => s && s.action && s.action.id)));
+  } finally { await db.exec('rollback'); }
+  return out;
+}
+
+/** SF-SAID: the words' floor and the Basic setup. Pure. */
+export function saidRed(floor, basic, pct = CONSUMABLE_RULES.foodBelowPct) {
+  const out = [];
+  for (const g of Object.keys(DANGER_GROUNDS).filter((x) => HUNT_INDEX[x] && HUNT_INDEX[x].staged !== true)) {
+    const [lo, hi] = HUNT_INDEX[g].band;
+    for (const L of [lo, hi]) if (floor(g, L) !== storeFoodAt(L)) out.push(`SF-SAID ${g} at Level ${L} says ${floor(g, L)}, want ${storeFoodAt(L)}`);
+    if (lo > 1 && floor(g, lo - 1) !== null) out.push(`SF-SAID ${g} speaks under its band (${lo - 1})`);
+    if (floor(g, null) !== null) out.push(`SF-SAID ${g} speaks with no Level sent`);
+  }
+  for (const L of [1, 45, 85]) {
+    const bar = basic({ discipline: 'club', skills: null, carried: [], level: L }).filter(Boolean), got = bar.filter((s) => healOf(s.action.id) > 0);
+    if (got.length !== 1 || got[0].action.id !== storeFoodAt(L)) out.push(`SF-SAID the Basic setup at Level ${L} buys ${got.map((s) => s.action.id).join(', ')}, want ${storeFoodAt(L)}`);
+  }
+  const own = START_BAR.find((s) => s.id === 'd_food_store').conditions[0].value;
+  if (pct !== own) out.push(`SF-SAID a new food slot eats under ${pct}%, the start bar under ${own}%`);
+  return out;
+}
+
+const setupRows = (stored, level) => heroSetup({ weaponType: 'club', options: {}, bar: stored, level }).slots;
+const sqlSwap = async (db, sig, from, to) => {
+  const def = Object.values((await db.query('select replace(pg_get_functiondef($1::regprocedure), chr(13), \'\')', [sig])).rows[0])[0];
+  if (def.split(from).length !== 2) throw Object.assign(new Error(`mutant anchor held ${def.split(from).length - 1} times in ${sig}`), { harness: true });
+  await db.exec(def.replace(from, to));
+  return () => db.exec(def);
+};
+
+async function guard() {
+  const { db } = await bootReplay({});
+  const red = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...playRed(await playFoods()), ...await sqlRed(db), ...saidRed(groundFloor, basicBar)];
+  for (const r of red) console.error('✗ ' + r);
+  if (!red.length) console.log(`✓ start food: SF-RULE, SF-BAR, SF-PLAY (both paths), SF-SQL, SF-SAID (${STEPS.map((L) => storeFoodAt(L).replace('salted_', '') + ' from ' + L).join(', ')})`);
+  return red.length ? 1 : 0;
+}
+
+async function mutate() {
+  const { db } = await bootReplay({});
+  const misses = [];
+  const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
+  const clean = [...ruleRed(storeFoodAt), ...barRed(setupRows), ...await sqlRed(db), ...saidRed(groundFloor, basicBar)];
+  if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
+  want('Salted Shrimp at every Level', ruleRed(() => 'salted_shrimp'), 'SF-RULE');
+  want('a food one step too strong', ruleRed((L) => (FOODS[Math.min(FOODS.length - 1, FOODS.findIndex((f) => f.id === storeFoodAt(L)) + 1)] || FOODS[0]).id), 'SF-RULE');
+  want('the engine places the Level 1 bar at every Level', barRed((s) => setupRows(s, 1)), 'SF-BAR');
+  want('a stored bar is overwritten', barRed((s, L) => (s.length ? setupRows([], L) : setupRows(s, L))), 'SF-BAR');
+  const p = await playFoods();
+  want('the closed hunt still buys Salted Shrimp', playRed({ ...p, closed: p.control }), 'SF-PLAY');
+  want('the viewed hunt dies on it', playRed({ ...p, viewed: { ...p.viewed, deaths: 1 } }), 'SF-PLAY');
+  want('the words keep the old floors (only the Barrows and the Hold speak)', saidRed((g, L) => (['muster_barrows', 'krells_hold'].includes(g) ? groundFloor(g, L) : null), basicBar), 'SF-SAID');
+  want('the words speak under a band', saidRed((g, L) => (Number.isInteger(L) ? storeFoodAt(L) : null), basicBar), 'SF-SAID');
+  want('the Basic setup buys the first food', saidRed(groundFloor, (o) => basicBar({ ...o, level: undefined })), 'SF-SAID');
+  want('a new food slot eats under 50%', saidRed(groundFloor, basicBar, 50), 'SF-SAID');
+  for (const [name, sig, from, to] of [
+    ['the server asks for a fifth of the health', 'public.hr_start_food(integer)', '* 250 as need', '* 200 as need'],
+    ['the server names the strongest food that heals enough', 'public.hr_start_food(integer)', 'else b.heals end', 'else -b.heals end'],
+    ['the view shows the Level 1 food', 'public.hr_hunt_settings_view(uuid,integer)', 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
+    ['the view writes every slot\'s item', 'public.hr_hunt_settings_view(uuid,integer)', `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
+  ]) { const back = await sqlSwap(db, sig, from, to); want(name, await sqlRed(db), 'SF-SQL'); await back(); }
+  console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
+  return misses.length ? 1 : 0;
+}
+
+if (isMain(import.meta.url)) {
+  let code = 2;
+  try { code = await (process.argv.includes('--mutate') ? mutate() : guard()); } catch (e) { console.error('start-food: HARNESS: ' + (e && e.stack || e)); code = 2; }
+  await closeReplays();
+  process.exit(code);
+}

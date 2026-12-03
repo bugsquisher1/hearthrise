@@ -47,8 +47,8 @@ export const ROWS = Object.freeze([
 ]);
 /* FG-6's cells: [the hero's Level, the far ground, the Risk, what its line must say, [style, the new hero's bar?] x 2] */
 export const WORDS = Object.freeze([
-  [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [30, 'hasks_ford', 'careful', 'low', ['hammer', true], ['mage', false]],
-  [30, 'muster_barrows', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
+  [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [29, 'hasks_ford', 'careful', 'can', ['hammer', true], ['hammer', false]],
+  [69, 'krells_hold', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
   [30, 'pyre_field', 'careful', 'loses', ['hammer', true], ['hammer', false]], [40, 'pyre_field', 'careful', 'loses', ['hammer', true], ['bow', false]],
   [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],
   [5, 'coppercap_warrens', 'steady', 'loses', ['bow', true], ['bow', false]],
@@ -134,8 +134,8 @@ export function mutants(w) {
     ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
     ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],
     ['a ground that loses gold paid', 'FG-6', plant((m) => { m[wordKey(WORDS[4], 0)].net = 900; })],
-    ['a ground that pays lost', 'FG-6', plant((m) => { m[wordKey(WORDS[1], 1)].net = -900; })],
-    ['a ground that can lose always pays', 'FG-6', plant((m) => { m[wordKey(WORDS[2], 1)].net = 900; })],
+    ['a ground that pays lost', 'FG-6', plant((m) => { m[wordKey(WORDS[0], 1)].net = -900; })],
+    ['a ground that can lose always pays', 'FG-6', plant((m) => { m[wordKey(WORDS[2], 0)].net = 900; })],
     ['a word cell was never played', 'FG-6', plant((m) => { delete m[wordKey(WORDS[0], 0)]; })],
     ['the closed hunt plays another hunt', 'FG-4', plant((m) => { m[key(ROWS[2], 'closed')].kills += 1; })],
   ];

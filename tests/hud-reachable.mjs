@@ -80,7 +80,9 @@ import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
+import { STATION_BY_ID } from '../src/data/world/stations.js';
 
+const HEARTH = STATION_BY_ID.hearth_square.stands[0];
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const LOAD_MS = 20000;
@@ -123,6 +125,9 @@ async function stub(page, s) {
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
     /* The server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does). */
+    /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
+    if (s.env.atHearth && /^hr_town_(here|view)$/.test(name)) return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
+      me: { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 } });
     if (name === 'hr_put_client_state') { s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch); return json({ ok: true }); }
     return json({ ok: true });
   });
@@ -300,6 +305,20 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           if (at === '1440x900' && f.tight) fails.push('HR-16 1440x900: a seat lost its lines with the room for them');
         }
       } else fails.push('HR-16 CONTROL: no party of 4');
+      await ctx.close();
+    }
+
+    { // HR-19 Chat's home leaves the hero its ground
+      const { ctx, page } = await open((env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }, { width: 1280, height: 720 });
+      const up = await wait(page, ([x, y]) => { const t = window.__world && window.__world.stats(); return t && t.walk && t.walk.cell[0] === x && t.walk.cell[1] === y && document.querySelector('[data-hs-win="chat"]') && window.__world.heroAt(); }, HEARTH);
+      if (!up) fails.push('HR-19 CONTROL: no hero on the Hearth\'s stand with Chat open');
+      else {
+        await settle(page);
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(() => ({ x: window.__world.heroAt().x, right: document.querySelector('[data-hs-win="chat"]').getBoundingClientRect().right }));
+        if (r.x > 620) fails.push('HR-19 CONTROL: the Hearth leans no camera here, the hero is drawn at ' + Math.round(r.x));
+        if (r.right > r.x - 24) fails.push('HR-19 Chat ends at ' + Math.round(r.right) + ', on the hero drawn at ' + Math.round(r.x));
+      }
       await ctx.close();
     }
 
@@ -539,7 +558,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const p = window.__world.heroAt(), box = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; };
         const el = document.querySelector('[data-hs-widget="alerts"]'), list = el.querySelector('.hw-alert-list'), l = box(list), chat = document.querySelector('[data-hs-win="chat"]');
         const lines = Array.from(list.children).map(box);
-        return { x: p && p.x, hero: p && { left: p.x - 48, top: p.y - 80, right: p.x + 48, bottom: p.y + 44 }, hidden: getComputedStyle(el).visibility === 'hidden', list: l, chat: chat && box(chat), n: lines.length,
+        return { hero: p && { left: p.x - 48, top: p.y - 80, right: p.x + 48, bottom: p.y + 44 }, hidden: getComputedStyle(el).visibility === 'hidden', list: l, chat: chat && box(chat), n: lines.length,
           whole: lines.filter((q) => q.bottom <= l.bottom + 1).length, cut: lines.filter((q) => q.top < l.bottom - 1 && q.bottom > l.bottom + 1).length,
           more: (() => { const m = el.querySelector('.hw-alerts-more'); return m.getClientRects().length ? m.textContent : ''; })() };
       };
@@ -556,7 +575,6 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(700);   // the count of what waits is the display tick's
           const r = await page.evaluate(read);
           if (!r.hero || !r.chat) { fails.push('HR-15 CONTROL ' + at + ': ' + JSON.stringify([!!r.hero, !!r.chat])); continue; }
-          if (w === 1280 && r.chat.right > r.x - 24) fails.push('HR-19 ' + at + ': Chat ends at ' + Math.round(r.chat.right) + ', on the hero drawn at ' + Math.round(r.x));
           if (r.hidden) fails.push('HR-15 ' + at + ': the alerts wait hidden in town');
           if (crossing(r.list, r.hero)) fails.push('HR-15 ' + at + ': an alert lies on the hero: ' + JSON.stringify([r.list, r.hero]));
           if (crossing(r.list, r.chat) || r.list.left > 40 || r.list.bottom > r.chat.top) fails.push('HR-15 ' + at + ': the alerts do not stand in the left column over Chat: ' + JSON.stringify([r.list, r.chat]));

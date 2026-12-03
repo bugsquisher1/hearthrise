@@ -10,10 +10,11 @@ import { readSinks } from '../../session/town-intents.js';
 import { text, cls, prop } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { refusalText, refusalWords } from '../intent-words.js';
+import { refusalText, refusalWords, paysFirst, payWord } from '../intent-words.js';
+import { holdAsks } from '../armed-ask.js';
 
 const STATE = new WeakMap();
-const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { open: false, quote: null, asking: false, stale: true, pending: false, msg: '' }; STATE.set(body, s); } return s; };
+const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('chat', { open: false, quote: null, asking: false, stale: true, pending: false, msg: '' }); STATE.set(body, s); } return s; };
 
 /** "Cry it: 1,000 gp". Pure. */
 export function cryWords(price) {
@@ -64,12 +65,12 @@ export function patchCrier(body, ctx, global) {
   /* the server's quote says a mute stands: both presses are off and the line says why, before any press */
   const muted = !!(q && q.mutedUntil);
   const cry = body.querySelector('.hc-cry');
-  text(cry, q && q.price === null ? CRIER.done : cryWords(q ? q.price : null));
+  text(cry, q && q.price === null ? CRIER.done : payWord(s, 'cry', q ? q.price : null, cryWords(q ? q.price : null)));
   prop(cry, 'disabled', s.pending || !q || q.price === null || muted);
   const again = body.querySelector('.hc-again');
   const last = q && q.lastLine;
   prop(again, 'hidden', !last);
-  if (last) { text(again, 'Again: ' + last); again.title = last; }
+  if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last)); again.title = last; }
   prop(again, 'disabled', s.pending || !q || q.price === null || muted);
   /* one line under the buttons: the server's answer while it stands, what the Crier does otherwise */
   text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : q ? CRIER.note(q) : 'Asking the Crier…'));
@@ -79,6 +80,7 @@ async function press(ctx, body, words, viaDraft) {
   const s = stateOf(body);
   const social = ctx.account && ctx.account.social;
   if (!social || s.pending || !s.quote || s.quote.price === null || s.quote.mutedUntil) return;
+  if (paysFirst(s, ctx.character, viaDraft ? 'cry' : 'again', s.quote.price)) { ctx.refresh('chat'); return; }
   s.pending = true; s.msg = ''; ctx.refresh('chat');
   const links = viaDraft ? social.chat.draft.links : [];
   const r = await social.chat.cry(words, links, s.quote.price);

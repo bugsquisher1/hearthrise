@@ -11,7 +11,7 @@
 // stays off until the server answered; after a change the roster is read again, so every number on screen is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import { readRoster, browse, found, join, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
-import { refusalWords } from '../intent-words.js';
+import { refusalWords, paysFirst, payWord } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -46,12 +46,12 @@ export function renderClan() {
     + '<section class="hcl-none">'
     + '<h3 class="hs-sub">' + esc(t('clan.none_title')) + '</h3><p class="hcl-explain">' + esc(t('clan.none_explain')) + '</p>'
     + '<h3 class="hs-sub hcl-inv-head">' + esc(t('clan.invites_head')) + '</h3><ul class="hcl-list is-invites"></ul>'
-    + '<div class="hcl-line"><input type="text" class="hcl-q" data-hs-act="q" maxlength="24" autocomplete="off" aria-label="' + esc(t('clan.search_label'))
+    + '<div class="hcl-line"><input type="text" class="hcl-field hcl-q" data-hs-act="q" maxlength="24" autocomplete="off" aria-label="' + esc(t('clan.search_label'))
     + '" placeholder="' + esc(t('clan.search_hint')) + '"><button type="button" class="hh-tool" data-hs-act="search">' + esc(t('clan.search_go')) + '</button></div>'
     + '<h3 class="hs-sub">' + esc(t('clan.list_head')) + '</h3><ul class="hcl-list is-clans"></ul><p class="hh-empty hcl-empty"></p>'
     + '<h3 class="hs-sub">' + esc(t('clan.found_head')) + '</h3>'
-    + '<div class="hcl-found"><input type="text" class="hcl-fname" maxlength="' + CLAN_RULES.nameMax + '" autocomplete="off" aria-label="' + esc(t('clan.found_name'))
-    + '" placeholder="' + esc(t('clan.found_name')) + '"><input type="text" class="hcl-ftag" maxlength="' + CLAN_RULES.tagMax + '" autocomplete="off" aria-label="'
+    + '<div class="hcl-found"><input type="text" class="hcl-field hcl-fname" maxlength="' + CLAN_RULES.nameMax + '" autocomplete="off" aria-label="' + esc(t('clan.found_name'))
+    + '" placeholder="' + esc(t('clan.found_name')) + '"><input type="text" class="hcl-field hcl-ftag" maxlength="' + CLAN_RULES.tagMax + '" autocomplete="off" aria-label="'
     + esc(t('clan.found_tag')) + '" placeholder="' + esc(t('clan.found_tag_hint')) + '">'
     + '<label class="hcl-check"><input type="checkbox" class="hcl-fopen" checked> ' + esc(t('clan.found_open')) + '</label>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="found"></button></div>'
@@ -60,7 +60,7 @@ export function renderClan() {
     + '<h3 class="hcl-title"><span class="hcl-tag"></span><b class="hcl-name"></b></h3><p class="hcl-count"></p>'
     + '<h3 class="hs-sub">' + esc(t('clan.roster_head')) + '</h3><ul class="hcl-list is-roster"></ul><p class="hh-empty hcl-alone">' + esc(t('clan.only_you')) + '</p>'
     + '<div class="hcl-admin"><h3 class="hs-sub">' + esc(t('clan.invite_head')) + '</h3>'
-    + '<div class="hcl-line"><input type="text" class="hcl-who" data-hs-act="who" maxlength="40" autocomplete="off" aria-label="' + esc(t('clan.invite_hint'))
+    + '<div class="hcl-line"><input type="text" class="hcl-field hcl-who" data-hs-act="who" maxlength="40" autocomplete="off" aria-label="' + esc(t('clan.invite_hint'))
     + '" placeholder="' + esc(t('clan.invite_hint')) + '"><button type="button" class="hh-tool" data-hs-act="invite">' + esc(t('clan.invite_go')) + '</button></div>'
     + '<h3 class="hs-sub hcl-out-head">' + esc(t('clan.invited_head')) + '</h3><ul class="hcl-list is-invited"></ul>'
     + '<button type="button" class="hh-tool" data-hs-act="policy"></button></div>'
@@ -124,7 +124,7 @@ function patchNone(body, ctx, st, r) {
   text(empty, st.query ? t('clan.list_no_match') : t('clan.list_empty'));
   const go = body.querySelector('[data-hs-act="found"]');
   const quoted = r.price !== null;   // the founding price is the server's (hr_clan_roster): until it says one, the press says it waits
-  text(go, quoted ? t('clan.found_go', { gold: whole(r.price) }) : t('clan.found_wait'));
+  text(go, quoted ? payWord(st, 'found', r.price, t('clan.found_go', { gold: whole(r.price) })) : t('clan.found_wait'));
   prop(go, 'disabled', st.pending || !quoted);
   prop(body.querySelector('[data-hs-act="search"]'), 'disabled', st.pending);
 }
@@ -213,10 +213,11 @@ renderClan.act = function actClan(ctx, body, action, ev, el) {
     const c = (r && r.invites.concat(st.list || []).find((x) => x.id === id)) || null;
     settle(ctx, body, st, join(ctx.account, id), () => (c ? t('clan.joined', { name: c.name }) : ''));
   } else if (action === 'found') {
+    if (!r || r.price === null || paysFirst(st, ctx.character, 'found', r.price)) { renderClan.patch(body, ctx); return true; }
     const name = field('.hcl-fname').value.trim();
     const tag = field('.hcl-ftag').value.trim();
     const policy = field('.hcl-fopen').checked ? 'open' : 'invite';
-    settle(ctx, body, st, found(ctx.account, ctx.character, name, tag, policy, r ? r.price : null), () => t('clan.found_done', { name }));
+    settle(ctx, body, st, found(ctx.account, ctx.character, name, tag, policy, r.price), () => t('clan.found_done', { name }));
   } else if (action === 'invite') ask();
   else if (action === 'revoke') settle(ctx, body, st, revoke(ctx.account, id), '');
   else if (action === 'kick') settle(ctx, body, st, kick(ctx.account, id), '');

@@ -70,6 +70,8 @@ export const CONTROLS_TEXT = Object.freeze({
   enter_with_party: 'Enter with party',
   set_anyway: 'Set anyway',
   sure: 'Sure?',
+  /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
+  pay_ask: 'Pay {price}? · Gold left: {left}',
   leave_party: 'Leave party',
   buy: 'Buy',
   sell: 'Sell',

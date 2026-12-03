@@ -21,7 +21,8 @@ import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { runIntent, refusalText, refusalWords } from '../../intent-words.js';
+import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
+import { holdAsks } from '../../armed-ask.js';
 import { busyWords } from '../../training-words.js';
 import { WORKS_TAB, worksHtml, patchWorks, actWorks } from './works.js';
 import { fireHtml, patchFire } from '../../hearth-fire.js';
@@ -33,7 +34,7 @@ const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: the tab, the server's last read, the powder picked (null: the server's last), the read in flight. */
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { tab: 'hearth', sinks: null, pick: null, asking: false, askedAt: -Infinity, stale: true, pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('havora', { tab: 'hearth', sinks: null, pick: null, asking: false, askedAt: -Infinity, stale: true, pending: false, msg: '' }); SCRATCH.set(cs, s); }
   return s;
 };
 
@@ -124,8 +125,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   const buyPowder = root.querySelector('[data-hs-act="powder"]');
   const buyRound = root.querySelector('[data-hs-act="round"]');
   const pPrice = s ? s.powder.price : null, rPrice = s ? s.round.price : null;
-  text(buyPowder, s && pPrice === null ? 'No more powders today' : throwWords(picked, pPrice));
-  text(buyRound, s && rPrice === null ? 'No more rounds today' : roundWords(rPrice));
+  text(buyPowder, s && pPrice === null ? 'No more powders today' : payWord(sc, 'powder', pPrice, throwWords(picked, pPrice)));
+  text(buyRound, s && rPrice === null ? 'No more rounds today' : payWord(sc, 'round', rPrice, roundWords(rPrice)));
   const pWhy = showBlock(cs, 'town_powder', pPrice), rWhy = showBlock(cs, 'town_round', rPrice);
   prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);
   prop(buyRound, 'disabled', sc.pending || rPrice === null || !!rWhy);
@@ -172,12 +173,14 @@ renderHavora.act = function actHavora(ctx, body, action, ev, t) {
   if (action === 'powder' && sc.sinks.powder.price !== null) {
     const show = pickedOf(sc);
     const price = sc.sinks.powder.price;
+    if (paysFirst(sc, cs, 'powder', price)) { repaint(); return true; }
     runIntent(sc, repaint, () => throwPowder(ctx.account, cs, show, price).then(after), 'Throwing it…',
       (r) => (r.behind ? 'Paid ' + gold(r.price) + '. Queued after: ' + ((ITEMS[r.behind] && ITEMS[r.behind].n) || 'named fuel') : 'Paid ' + gold(r.price) + ', heading to the fire'), cs);
     return true;
   }
   if (action === 'round' && sc.sinks.round.price !== null) {
     const price = sc.sinks.round.price;
+    if (paysFirst(sc, cs, 'round', price)) { repaint(); return true; }
     runIntent(sc, repaint, () => standRound(ctx.account, cs, price).then(after), 'Calling for drinks…',
       (r) => 'Paid ' + gold(r.price) + '. Look up over Hearth Square.', cs);
     return true;

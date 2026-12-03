@@ -20,8 +20,9 @@
 //              Steady on Muster Barrows is the wage at its Level, rounded (derived, not typed); Careful under Steady under Bold; past the top it stops; under the floor, off the scale or
 //              for an unknown Risk there is none
 //   GE-READ    the section reads exactly what the server sent, and a missing, negative, fractional or string value reads null
-//   GE-HUNTS   the Hunts window draws "Est. 4,900 gold/hr each (party of 4, before supplies)" under the Risk pick at the plan's Risk (Steady when the
-//              plan names none, Bold's own number on Bold), and nothing before the section comes or under the floor
+//   GE-HUNTS   the Hunts window draws "Party of 4, Level 63, Depth 10: Est. 4,900 gold/hr each (before supplies)" under the Risk pick at the plan's Risk
+//              (Steady when the plan names none, Bold's own number on Bold), a hero alone its share of it (QA pass 11 A11), and nothing before the
+//              section comes or under the floor
 //   GE-REPORT  the end card keeps the server's per-hour gold and supplies through the residue, and its risk block ends on "Coins and loot/hr: 4,812 · Supplies/hr: 950
 //              an hour. Supplies used 950 gold an hour." on a scale ground; the return card says the same, from the stored card or from the
 //              analyzer while it reads that session; none off the scale, none for an unrated hunt
@@ -43,7 +44,7 @@ async function load(root) {
     PANE: await u('src/shell/windows/company-pane.js'), SM: await u('src/hunt-view/summary-model.js'), HSUM: await u('src/session/hunt-summaries.js'),
     HSEC: await u('src/session/hunt-sections.js'), RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'),
     REP: await u('src/shell/hunt-report.js'), REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
-    HT: await u('src/data/text/hunts.js'), RT: await u('src/data/text/report.js') };
+    DS: await u('src/session/danger-sections.js'), DD: await u('src/data/danger.js'), GP: await u('src/data/ground-pay.js'), HT: await u('src/data/text/hunts.js'), RT: await u('src/data/text/report.js') };
 }
 
 const M = 'muster_barrows';
@@ -99,16 +100,24 @@ const ARMS = {
   },
   'GE-HUNTS': async (X) => {
     const out = [];
+    /* whose hour it is: the four, its Level and the depth it holds (danger-sections.js depthOf of the ground's reference step) */
+    const OWNER = (lv) => 'Party of 4, Level ' + lv + ', Depth ' + X.DS.depthOf(M, X.DD.DANGER_GROUNDS[M].refStep).depth + ': ';
+    const ALONE = ' · Alone: About ' + Math.round(X.GP.aloneGoldPm(M) / 100) * 10 + '%';
     const steady = goldLineOf(X, { danger: { risk: null, held: {}, playing: null }, gold_estimate: GOLD });
-    if (steady !== 'Est. 4,900 gold/hr each (party of 4, before supplies)') out.push('a plan with no Risk reads ' + JSON.stringify(steady));
+    if (steady !== OWNER(63) + 'Est. 4,900 gold/hr each (before supplies)' + ALONE) out.push('a plan with no Risk reads ' + JSON.stringify(steady));
     const bold = goldLineOf(X, { danger: { risk: 'bold', held: {}, playing: null }, gold_estimate: GOLD });
-    if (bold !== 'Est. 6,200 gold/hr each (party of 4, before supplies)') out.push('Bold reads ' + JSON.stringify(bold));
+    if (bold !== OWNER(63) + 'Est. 6,200 gold/hr each (before supplies)' + ALONE) out.push('Bold reads ' + JSON.stringify(bold));
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null } }) !== '') out.push('a line before the section came');
     if (goldLineOf(X, { gold_estimate: GOLD }) !== '') out.push('a line before the danger section came (no Risk known)');
     if (goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: UNDER }) !== '') out.push('a line under the band floor');
     /* QA pass 9: under the ground's reference Level (Muster Barrows' 60) the line says the Level the number holds from */
     const young = goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: Object.assign({}, GOLD, { level: 57 }) });
-    if (young !== 'Est. 4,900 gold/hr each from Level 60 (party of 4, before supplies)') out.push('a hero under the reference Level reads ' + JSON.stringify(young));
+    if (young !== OWNER(60) + 'Est. 4,900 gold/hr each (before supplies)' + ALONE) out.push('a hero under the reference Level reads ' + JSON.stringify(young));
+    /* QA pass 11 A11: a hero alone is told its share of the four's hour, measured; one in a party of two or more is not, and a ground nobody measured says none */
+    const seats = (n) => ({ id: '11111111-0000-4000-8000-00000000000a', hunt: M, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: 63, weapon: 'shield', hunting: false })) });
+    const inParty = goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: GOLD, party: seats(4) });
+    const byItself = goldLineOf(X, { danger: { risk: 'steady', held: {}, playing: null }, gold_estimate: GOLD, party: seats(1) });
+    if (inParty !== OWNER(63) + 'Est. 4,900 gold/hr each (before supplies)' || byItself !== steady) out.push('a party reads ' + JSON.stringify([inParty, byItself]));
     return out;
   },
   'GE-REPORT': async (X) => {
@@ -140,7 +149,7 @@ const ARMS = {
   },
   'GE-WORDS': async (X) => {
     const out = [];
-    const words = [X.HT.HUNTS_TEXT.gold_about, X.HT.HUNTS_TEXT.gold_about_from, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED, 'Est. 4,900 gold/hr each (party of 4, before supplies)'];
+    const words = [X.HT.HUNTS_TEXT.gold_about, X.HT.HUNTS_TEXT.gold_alone, X.RT.REPORT_TEXT.earned, X.RT.REPORT_TEXT.earned_only, EARNED];
     if (words.some((w) => typeof w !== 'string' || /wage/i.test(w) || /[;—–]/.test(w) || /:\s+[a-z]/.test(w))) out.push('a line says wage or is not plain: ' + JSON.stringify(words));
     return out;
   },
@@ -153,7 +162,9 @@ const MUTANTS = [
   ['the ground is not read', 'GE-RULE', 'src/core/gold-estimate.js', '(wage(step) * GOLD_ESTIMATE.riskPm[risk] * g.gpm) / 1000000', '(wage(step) * GOLD_ESTIMATE.riskPm[risk]) / 1000'],
   ['a negative value reads as gold', 'GE-READ', 'src/session/gold-estimate-sections.js', 'Number.isSafeInteger(n) && n >= 0 ? n : null', 'typeof n === \'number\' ? n : null'],
   ['the Hunts window ignores the plan\'s Risk', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'goldEstimateOf(ctx.character, o.hunt, risk)', "goldEstimateOf(ctx.character, o.hunt, 'steady')"],
-  ['the line hides the Level its number holds from', 'GE-HUNTS', 'src/shell/windows/company-pane.js', '  const from = Number.isInteger(lv) && Number.isInteger(ref) && lv < ref;', '  const from = false;'],
+  ['the line hides the Level its number holds from', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'level: whole(Math.max(ref, lv || 0))', 'level: whole(lv || 0)'],
+  ['a hero alone reads the four\'s hour as its own', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'const party = partyMembershipOf(ctx.character), share = party && party.seats.length > 1 ? null : aloneGoldPm(o.hunt);', 'const share = null;'],
+  ['a party is told what a hero alone makes', 'GE-HUNTS', 'src/shell/windows/company-pane.js', 'share = party && party.seats.length > 1 ? null : aloneGoldPm(o.hunt);', 'share = aloneGoldPm(o.hunt);'],
   ['the section Level is never read', 'GE-HUNTS', 'src/session/gold-estimate-sections.js', '  const lv = isObj(raw) ? raw.level : null;', '  const lv = 99;'],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],
   ['the residue drops the gold an hour', 'GE-REPORT', 'src/session/hunt-summaries.js', 'goldH: num(v.goldH)', 'goldH: null'],

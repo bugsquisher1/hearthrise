@@ -27,7 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_GROUNDS, underFloorSharePm, groundOfHunt } from '../data/hunt-grounds.js';
 import { PARTY } from '../data/party.js';
-import { groundPay, MOVE_ON_PM } from '../data/ground-pay.js';
+import { groundPay, TIE_PM, MOVE_ON_PM } from '../data/ground-pay.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
@@ -260,8 +260,8 @@ const levelsWords = (lo, hi) => (lo === hi ? t('hunts.level_one', { level: lo })
  * THE ONE RECOMMENDATION (the Hunts window's default pick; tests/core-loop.mjs plays it), from the
  * rows alone. `levels` is the hero's Level, or every known Level in its party; `partySize` 1 = alone.
  * Among the grounds that suit the group (fitsGroup), a hero alone: the highest floor first. A PARTY: THE ONE THAT PAYS IT MOST AT ITS LEVEL, MEASURED
- * (src/data/ground-pay.js; QA pass 11 A10: the list said the Sewer, Needs you Wickstead and the coach the Glade, and the two paid less), a tie to the
- * higher floor:
+ * (src/data/ground-pay.js; QA pass 11 A10: the list said the Sewer, Needs you Wickstead and the coach the Glade, and the two paid less), a tie (TIE_PM)
+ * to the higher floor, then to the ground built for a party:
  *   1. one whose band holds every level;  2. one whose band holds the lowest level;
  *   3. none holds it: the nearest one BELOW the lowest level. The note says so plainly: when a ground
  *      built otherwise holds the Level, it names THAT ground as right for the Level (the list reads
@@ -285,7 +285,11 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), bests =
   if (!lv.length) return { row: rows[0] || null, note: null };
   const lo = Math.min(...lv), hi = Math.max(...lv);
   const payOf = (r) => (group ? groundPay(r.hunt, partySize, lo) || 0 : 0);
-  const best = (l) => l.slice().sort((x, y) => payOf(y) - payOf(x) || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
+  const partyFirst = (x, y) => (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0);
+  const best = (l) => {
+    const top = Math.max(...l.map(payOf));
+    return l.filter((r) => payOf(r) >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || partyFirst(x, y) || (x.name < y.name ? -1 : 1))[0] || null;
+  };
   const holds = (r, from, to) => r.band[0] <= from && to <= r.band[1];
   const fit = rows.filter((r) => fitsGroup(r, partySize, lo));
   const sure = best(fit.filter((r) => holds(r, lo, hi))) || best(fit.filter((r) => holds(r, lo, lo)));

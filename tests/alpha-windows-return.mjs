@@ -746,7 +746,7 @@ const MUTANTS = [
   /* QA pass 11 B */
   ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.hs-win .haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
-  ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', 'const show = () => showAnswer(body, el); show();', 'const show = () => {}; show();'],
+  ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
   ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, Array', 'return panels.concat(Array'],
   ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],
   ['AW-103 the foot stands beside the doll again', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; } [data-hs-win="inventory"] .hw-inv > .hw-inv-foot { order: -1; }'],

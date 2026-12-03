@@ -255,7 +255,7 @@ export const TIE_PM = 50;
 export const MOVE_ON_PM = 1100;
 /* A GROUND OUTGROWN GIVES WAY (12-targets 22.9; QA pass 13: 80 hours of bronze drops): past its band's top it is recommended only where no ground
    further along the road pays this much of the best, permille. The next band's gear is the rest of the hour. */
-export const NEXT_BAND_PM = 800;
+export const NEXT_BAND_PM = 750;
 /** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then to the
     ground built for a party, then by name. Null where no row has a number. Pure. */
 export function bestPaid(rows, pays) {

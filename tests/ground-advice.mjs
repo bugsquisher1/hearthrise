@@ -44,7 +44,7 @@ import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.m
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
-export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.75;
+export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.7;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };

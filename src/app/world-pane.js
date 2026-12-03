@@ -149,7 +149,7 @@ export async function mountWorldPane(host, character, o) {
 
   const inHunt = () => !!character.read('hunt') || !!view()._huntId;
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
-    alerts: opts.alerts, goTo: opts.goTo });
+    alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });
   const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
   /* ONE REPAINT PER TASK (tests/perf-budget.mjs; live v0.2.23, Andy in Firefox): an answer emits, and
      its listeners emit again inside it (an alert writes its residue, the summary recorder its list), so

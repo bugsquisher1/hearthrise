@@ -585,6 +585,8 @@ export async function bootWorld(panel, opts) {
     step: () => step(0),
     stats: () => Object.assign({ running, frames, scene: scene && scene.map, kind: scene && scene.kind, hunt: lastHunt, walk: walkStats() }, backend.snapshot()),
     screenOf: (x, y) => backend.screenOf(x, y),
+    /** The client point over the viewed hero in town or at home, or null (a hunt's camera frames its own). */
+    heroAt: () => (lastWalk && scene && scene.kind !== 'hunt' ? backend.screenOf(lastWalk.hero.x, lastWalk.hero.y) : null),
     /**
      * The shell's docked windows: the strips of the stage they cover, in CSS px
      * ({left, right, top, bottom}; null when none). The camera frames the rest

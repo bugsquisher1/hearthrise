@@ -87,7 +87,7 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
  * @param {() => boolean} [o.inHunt]   true while a hunt runs ('hunt' widgets)
  * @param {() => object[]} [o.peers]   every CharacterSession this account has open (hunt prep reads each one)
  * @param {object} [o.account]         the AccountSession (the item finder's account-wide read)
- * @param {object} [o.alerts]          the account's alert centre (src/shell/alerts.js)
+ * @param {object} [o.alerts]          the account's alert centre (src/shell/alerts.js); o.heroAt: where the World draws the hero in town (page px)
  * @param {(slot: number, win?: string|null) => void} [o.goTo]  show another open character (and open a window there)
  * @param {Window} [o.host]            defaults to window
  */
@@ -312,9 +312,9 @@ export function mountShell(root, o) {
   }
 
   /* Every panel ends above the floor and the screen's plates clear what they would cover (./hud-room.js). */
-  /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow), in page px. */
-  const heroAt = () => { if (!fightOn(opts)) return null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
-  const { roomForStack, liftMoved, clearPlates, dockCoach } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt });
+  /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow); in town, where the World draws it. Page px. */
+  const heroAt = () => { if (!fightOn(opts)) return opts.heroAt ? opts.heroAt() : null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
+  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt });
   /* A widget that stacks sits under the widgets it names (./widget-stack.js). */
   const stackWidgets = createWidgetStack({ hud, worldHud, screenHud });
 
@@ -448,9 +448,9 @@ export function mountShell(root, o) {
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
     for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);
-    coach(true);
-    followSummary();
+    coach(true); followSummary();
     if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
+    if (heroUnder()) placeWidgets();
     /* The Work window or the bag watches the town work: the viewed character re-reads at townPollMs (town-poll.js). */
     if (ctx.character && (wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);
     /* A fuel run the server's own numbers say is spent (report #68) or a job past its end is read again for EVERY open character, watched or not. */

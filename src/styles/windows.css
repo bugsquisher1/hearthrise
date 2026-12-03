@@ -1039,8 +1039,10 @@
   .hw-account { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
   .hw-account .hh-tool { min-height: var(--tap); }
 }
-/* What waits behind the one alert a phone shows (above): a quiet count on the card's top edge. */
-.hw-alerts-more { display: none; position: absolute; bottom: 100%; right: 0; margin: 0; padding: 0 6px; background: var(--bg-2); font-size: var(--t-micro); color: var(--ink-2); }
+/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count at the card's foot, in the
+   room left of its presses (QA pass 11: on the card's top edge it lay on the hero at 844x390). */
+.hw-alerts-more { display: none; position: absolute; bottom: 10px; left: 22px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
+.is-alerts[data-shown] .hw-alerts-more:not(:empty) { display: block; }
 
 /* ── Report a problem (src/shell/windows/report.js): one text box, the details ride along ── */
 .rp { display: flex; flex-direction: column; gap: 8px; }

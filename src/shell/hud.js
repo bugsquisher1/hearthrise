@@ -307,6 +307,26 @@ export function slideClear(r, way, boxWidth, gap) {
 }
 
 /**
+ * WHERE THE ALERTS STAND (QA pass 11: they stood mid-height beside Chat, where the town's camera keeps the hero). In their own column (`home`), as low
+ * as it goes (on Chat's head, else on the bar), with as many of the newest lines as fit there; where none fits, right of what holds the column, as low
+ * as it goes, at their own width and then the narrow one. Never on `hero` (a rect, or null) while a place clears it. `rows`: the stack's height with its
+ * first line, its first two, ...; rects {left, top, width, height}. Returns {left, top, width, height, rows} or null. Pure.
+ */
+export function alertSpot({ rows, widths, home, ceil, floor, way, hero, boxWidth, gap }) {
+  for (const obst of hero ? [way.concat(hero), way] : [way]) {
+    for (const own of [true, false]) for (const width of own ? widths.slice(0, 1) : widths) for (let n = rows.length; n; n--) {
+      const height = Math.min(rows[n - 1], floor - ceil);
+      const tops = [floor - height, ceil].concat(obst.map((q) => q.top - gap - height)).filter((y) => y >= ceil && y <= floor - height).sort((a, b) => b - a);
+      for (const y of tops) {
+        const top = Math.floor(y), left = slideClear({ left: home, top, width, height }, obst, boxWidth, gap);
+        if (left !== null && (!own || left === home)) return { left, top, width, height, rows: n };
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * A HOME WINDOW SITS ABOVE THE BAR (Chat at the bottom-left, Tyler 10-22): where its column crosses a
  * bottom bar (1440x900: the bar spans 235..1205), it stands `gap` above that bar instead of at its home
  * `bottom`, and is never taller than the room left above it. Returns {bottom, max} in the box's px

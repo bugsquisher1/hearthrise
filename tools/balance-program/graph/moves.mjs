@@ -252,7 +252,4 @@ export const LEVER_MOVES = Object.freeze({
   'econ.tool-wear': [['-sink.other', 'a longer tool life buys fewer tools and rents fewer hours (trades.js toolLifeMs, toolRentPerHour)']],
   'econ.stream-cover': [['+sink.other', 'a higher cover burns more hunted parts and remains a kit-hour (trades.js tradeCatalogue hunted)']],
   'econ.trade-kinds': [['~sink.other', 'which goods exist and what each is made from decide which streams a hunted hour feeds']],
-  /* THE GOLD ESTIMATE (src/data/gold-estimate.js, lane/gold-per-hour): a printed number only; no fight, purse or clock reads it */
-  'econ.gold-estimate-risk': [],
-  'econ.gold-estimate-ground': [],
 });

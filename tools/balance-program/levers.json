@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "d7307712db883733",
+ "authored": "6a49a9a1289f124e",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 245,
+  "levers": 243,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -82,12 +82,12 @@
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
-   "economy": 51,
+   "economy": 49,
    "consumables": 9,
    "party": 6
   },
   "byClass": {
-   "global": 138,
+   "global": 136,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 77,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 41,
+   "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 6,
    "not-playable:not-in-runs": 45,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 139,
+   "asserted": 137,
    "mentioned only": 85,
    "none": 21
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 737,
-  "typed": 16857,
-  "files": 258,
-  "lever": 305,
+  "bindings": 736,
+  "typed": 21129,
+  "files": 257,
+  "lever": 304,
   "notLever": 432,
   "unclaimed": 0
  },
@@ -7333,16 +7333,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
-     "tests/danger-db.mjs",
-     "tests/early-pace.mjs"
+     "tests/danger-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7412,16 +7412,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
-     "tests/danger-db.mjs",
-     "tests/early-pace.mjs"
+     "tests/danger-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7488,16 +7488,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
-     "tests/danger-db.mjs",
-     "tests/early-pace.mjs"
+     "tests/danger-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7558,16 +7558,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
-     "tests/danger-db.mjs",
-     "tests/early-pace.mjs"
+     "tests/danger-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7627,16 +7627,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
      "tests/danger-client.mjs",
-     "tests/danger-db.mjs",
-     "tests/early-pace.mjs"
+     "tests/danger-db.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 36,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8043,16 +8043,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8212,16 +8212,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8293,16 +8293,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10742,7 +10742,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 66,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11561,7 +11561,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11636,7 +11636,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11735,7 +11735,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12039,7 +12039,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12105,16 +12105,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12180,16 +12180,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12256,16 +12256,16 @@
      }
     ],
     "mentions": [
+     "tests/_ground-pays.mjs",
      "tests/_off-scale.mjs",
      "tests/balance-guard.mjs",
      "tests/bands.mjs",
      "tests/content-coherence.mjs",
      "tests/danger-client.mjs",
      "tests/danger-db.mjs",
-     "tests/drop-formula.mjs",
-     "tests/far-ground.mjs"
+     "tests/drop-formula.mjs"
     ],
-    "mentionCount": 41,
+    "mentionCount": 43,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14242,7 +14242,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 66,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14898,110 +14898,6 @@
    },
    "flags": [],
    "evidence": "MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows from a held start, 6 seeds x 8 h, seeds 1000-1005: tools/balance-program/redesign/econ/after-muster-L60.json): 16,276 / 16,562 / 17,143 gold an hour at Levels 60 / 63 / 70 against wage 16,365 / 16,563 / 17,032 (0.99 / 1.00 / 1.01); was 4,797 / 4,906 / 5,055 at 3,800 (lane/w-wage)"
-  },
-  {
-   "id": "econ.gold-estimate-risk",
-   "category": "economy",
-   "name": "A Risk's gold an hour against Steady, as the Hunts window estimates it",
-   "sites": [
-    {
-     "file": "src/data/gold-estimate.js",
-     "line": 33,
-     "text": "riskPm: Object.freeze({ careful: 760, steady: 1000, bold: 1190 }),",
-     "binding": "GOLD_ESTIMATE"
-    }
-   ],
-   "definition": "the Hunts window's \"About N gold an hour, before supplies\" on a scale ground = floor(wage(min(Level, band top)) x riskPm / 1000) to two figures (src/core/gold-estimate.js); Steady is 1000 by definition (the wage is a Steady hour)",
-   "range": "12-targets.md C-5: Careful 0.55x to 0.70x of Steady; Bold above Steady in a watched session, under it over a day (C-4). gen-gold-estimate refuses Steady off 1000 and any ratio outside 1 to 5000. SQL twin hr_gold_estimate (1060, generated)",
-   "touches": "display only: the estimate the Hunts window prints; no fight or purse reads it",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/gold-estimate.mjs",
-      "what": "GE-RULE: Careful under Steady under Bold, the band top and floor kept",
-      "reads": [
-       "GOLD_ESTIMATE",
-       "goldEstimate"
-      ]
-     }
-    ],
-    "mentions": [
-     "tests/gold-estimate.mjs"
-    ],
-    "mentionCount": 1,
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "a printed estimate, never read by a cell",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "MEASURED (tools/balance-program/redesign/r9/summary.txt, stance pay from a held start, Muster Barrows Levels 60 / 63 / 70: Careful / Steady 0.68 / 0.63 / 0.58, Bold / Steady 1.22 / 1.38 / 1.21 over 2.7 to 4.9 h)"
-  },
-  {
-   "id": "econ.gold-estimate-ground",
-   "category": "economy",
-   "name": "Each ground's own gold hour against the wage, as the Hunts window estimates it",
-   "sites": [
-    {
-     "file": "src/data/gold-estimate.js",
-     "line": 34,
-     "text": "groundPm: Object.freeze({",
-     "binding": "GOLD_ESTIMATE"
-    }
-   ],
-   "definition": "the estimate is floor(wage(step) x riskPm x groundPm / 1000000) to two figures (src/core/gold-estimate.js); a ground with no row reads 1000",
-   "range": "MEASURED 0.87 to 1.18 of the wage on every scale ground; SQL twin hr_gold_estimate (generated)",
-   "touches": "display only: the estimate the Hunts window prints; no fight or purse reads it",
-   "outcomes": [],
-   "formulas": [],
-   "reach": {
-    "feeds": 0,
-    "closure": 0
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/gold-estimate.mjs",
-      "what": "GE-RULE: the estimate times the ground's own hour",
-      "reads": [
-       "GOLD_ESTIMATE",
-       "goldEstimate"
-      ]
-     }
-    ],
-    "mentions": [
-     "tests/gold-estimate.mjs"
-    ],
-    "mentionCount": 1,
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "a printed estimate, never read by a cell",
-    "existingPatches": []
-   },
-   "rows": {
-    "what": "a ground's gold hour over the wage",
-    "homes": [
-     "src/data/gold-estimate.js#GOLD_ESTIMATE"
-    ]
-   },
-   "flags": [],
-   "evidence": "MEASURED (the designer, lane/far-above-danger 2026-12-01, held-four.mjs playCells, 2 seeds x 2 h a ground at its refLevel)"
   },
   {
    "id": "econ.wage-step",
@@ -17223,28 +17119,12 @@
    "why": "a builder of the printed lines"
   },
   {
-   "at": "src/data/ground-pay.js#row",
-   "why": "the GROUND_PAY row builder: its number is the party size 4 as a key"
-  },
-  {
    "at": "src/data/ground-pay.js#GROUND_PAY",
-   "why": "the MEASURED pay each ground gives a party, the Hunts list's advice (12-targets 21; tests/ground-advice.mjs plays it again); no fight, purse or gate reads it"
+   "why": "the MEASURED hour each ground pays a company on the given bar (12-targets 22.5; tools/balance-program/redesign/ground-pay.mjs writes it, tests/ground-advice.mjs plays it again); no fight, purse or gate reads it"
   },
   {
-   "at": "src/data/ground-pay.js#TIE_PM",
-   "why": "the advice's tie (the measure's own noise); display"
-  },
-  {
-   "at": "src/data/ground-pay.js#MOVE_ON_PM",
-   "why": "C-11's 1.1x, the advice's own threshold to say move on; display"
-  },
-  {
-   "at": "src/data/ground-pay.js#ALONE_GOLD_PM",
-   "why": "a measured share the Hunts window prints beside the gold estimate; display"
-  },
-  {
-   "at": "src/data/ground-pay.js#groundPay",
-   "why": "the party size 4 as a key"
+   "at": "src/data/ground-pay.js#GROUND_PAY_OWN",
+   "why": "the MEASURED difference a recorded player's bar makes to it; display, as GROUND_PAY"
   },
   {
    "at": "src/data/party-class-xp.js#row",
@@ -17523,12 +17403,28 @@
    "why": "Tyler's ruled block rules of 2026-11-22 (2 h blocks, x1.5; 2 hunting and 4 town-work blocks a day): time-blocks.js validate refuses a TIME_BLOCKS row that moves them; the prices are the levers (econ.hunt-block, econ.work-block)"
   },
   {
-   "at": "src/core/gold-estimate.js#goldEstimate",
-   "why": "the unit: riskPm x groundPm are two permilles, so their product divides by 1000000; the levers are econ.gold-estimate-risk and econ.gold-estimate-ground"
+   "at": "src/core/gold-estimate.js#roundAbout",
+   "why": "display rounding of the Hunts window's estimate to two significant figures (a power of ten): no fight, purse or clock reads it"
   },
   {
-   "at": "src/core/gold-estimate.js#roundAbout",
-   "why": "display rounding of the Hunts window's gold estimate to two significant figures (a power of ten): no fight, purse or clock reads it"
+   "at": "src/core/gold-estimate.js#shapesOf",
+   "why": "the measured party sizes 3 and 4 as keys"
+  },
+  {
+   "at": "src/core/gold-estimate.js#shapePay",
+   "why": "the measured row's columns, and the two fifths and the quarter an own bar may differ by before no number is shown (within 25% of both ends); display"
+  },
+  {
+   "at": "src/core/gold-estimate.js#PAST_HOLD",
+   "why": "a step past every hold (DANGER.stepMax): the row's own hold is read; display"
+  },
+  {
+   "at": "src/core/gold-estimate.js#payPm",
+   "why": "the three permilles a row holds; display"
+  },
+  {
+   "at": "src/core/gold-estimate.js#estimate",
+   "why": "the mean of four permilles (two hours, Level XP and gold); display"
   },
   {
    "at": "src/core/trades.js#UH",
@@ -18596,10 +18492,6 @@
     "·"
    ],
    "typed": 3,
-   "bindings": 1
-  },
-  "src/data/gold-estimate.js#GOLD_ESTIMATE": {
-   "pin": "open",
    "bindings": 1
   },
   "src/data/trades.js#BASE_KINDS": {

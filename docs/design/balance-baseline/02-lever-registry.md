@@ -39,15 +39,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
-| Economy sources and sinks | 51 | 38 | 2 | 11 | 0 | 0 | 45 | 38 |
-| **All** | **245** | 138 | 29 | 51 | 27 | 27 | 136 | 139 |
+| Economy sources and sinks | 49 | 36 | 2 | 11 | 0 | 0 | 43 | 36 |
+| **All** | **243** | 136 | 29 | 51 | 27 | 27 | 134 | 137 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 737 (in 258 files, 16857 typed numbers) |
-| Claimed by a lever | 305 |
+| Top-level bindings in the rule code that hold a typed number | 736 (in 257 files, 21129 typed numbers) |
+| Claimed by a lever | 304 |
 | Claimed by a not-a-lever reason | 432 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
@@ -312,8 +312,6 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.block-rule-reserve` The standing block rule's purse reserve | Economy sources and sinks | a purse rule, never read by a cell. Tools/balance-program/redesign/sinks/ledger.mjs models it |
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.faction-stock` The quartermasters' stock (the two sides' pieces) | Economy sources and sinks | a piece is claimed or bought in town, never by a cell |
-| outside-hunt | `econ.gold-estimate-ground` Each ground's own gold hour against the wage, as the Hunts window estimates it | Economy sources and sinks | a printed estimate, never read by a cell |
-| outside-hunt | `econ.gold-estimate-risk` A Risk's gold an hour against Steady, as the Hunts window estimates it | Economy sources and sinks | a printed estimate, never read by a cell |
 | outside-hunt | `econ.hall-works` Hall Works price | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.hearth` The Hearth: fuels and burns | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.hero-slots` Hero slots | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

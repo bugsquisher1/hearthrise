@@ -8,6 +8,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const BAG_TEXT = Object.freeze({
+  /* a named fuel's burn the server had already made, asked about again (its figures are not kept) */
+  fuel_burned: 'Burned in the Great Hearth',
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's), the item card's stat names */
   stat_max_hp: 'Max health',
   stat_max_mana: 'Max mana',

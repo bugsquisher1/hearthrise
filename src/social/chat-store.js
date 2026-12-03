@@ -299,7 +299,7 @@ export class ChatStore {
     this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
     if (b.line && this._take(b.line, false)) this._changed();
     if (typeof cs.load === 'function') await cs.load();
-    return { ok: true, price: int(b.price), n: int(b.n), perDay: int(b.per_day) };
+    return { ok: true, price: int(b.price) ?? price, n: int(b.n), perDay: int(b.per_day) };
   }
 
   /** A player was blocked: their lines leave every tab now. */

@@ -11,7 +11,7 @@
 // ci-run: node tests/client-boot-pure.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
 //
-// mutant-anchors: src/app/slot-offer.js src/session/account-session.js src/session/server.js src/app/legal-reader.js src/session/tab-bus.js
+// mutant-anchors: src/app/slot-offer.js src/app/character-list.js src/session/account-session.js src/session/roster-read.js src/session/server.js src/app/legal-reader.js src/session/tab-bus.js src/session/page-away.js src/net/connection.js src/shell/launcher-coach.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // WHY (architecture audit item 8; lane/c-rules-in-node 2026-11-20). tests/client-boot.mjs was the second most expensive guard CI
@@ -29,6 +29,11 @@
 //   B-11 FOUR HERO SLOTS (Tyler 2026-11-21; 1036-four-starter-slots.sql): the line over the roster says how many play at once and
 //        how many heroes are still to make, from the server's limit and roster; no slot is for sale, so the account holds no offer
 //   B-9r ONE HERO FIRST (Tyler RD-Q6 a): the characters screen lists the heroes and no empty slot beside them; no hero: its first slot alone
+//   B-9u AN ANSWER THAT DID NOT COME IS NOT "NO HERO" (QA pass 13 P1): no answer, a server error or a rate limit leaves a slot unknown: no empty
+//        slot, no Create, what the server last said stands, the card says it asks again, and the account's own next read (backed off, at
+//        once when the server is reached again) is the truth; a hero's first read is asked again before its open fails; one open a slot
+//   B-9b BACK ONLINE: the server out of reach, then back, every open hero re-reads once (a viewed hunter settles), bounded however the network flickers;
+//        the page's line says which: no connection, slow, or a press being checked
 //   B-7  ADMISSION: the door's answer is the server's word, in, closed, or unanswered: a failed read is never a no
 //   B-17 THE AWAY STAMP OUTLIVES THE PAGE: a put asked to outlive it goes on a keepalive fetch (one under the browser's 64 KB cap)
 //   B-20 THE LEGAL PAGES: the reader draws only what its rules allow (every character escaped, https and mailto links, the
@@ -46,7 +51,7 @@ const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).hr
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { TB: await imp('src/session/tab-bus.js'), A: await imp('src/session/account-session.js'), SO: await imp('src/app/slot-offer.js'), S: await imp('src/session/server.js'),
+  return { CL: await imp('src/app/character-list.js'), CN: await imp('src/net/connection.js'), LC: await imp('src/shell/launcher-coach.js'), TB: await imp('src/session/tab-bus.js'), A: await imp('src/session/account-session.js'), SO: await imp('src/app/slot-offer.js'), S: await imp('src/session/server.js'),
     LR: await imp('src/app/legal-reader.js') };
 }
 
@@ -159,6 +164,88 @@ async function pure(base) {
     if (JSON.stringify(named) !== '[0,1]') fails.push('B-9r a hero and an unnamed one list slots ' + JSON.stringify(named));
   }
 
+  { // B-9u an answer that did not come is not "no hero"
+    const LOST = [{ ok: false, status: 0, error: 'network', closed: false }, { ok: false, status: 500, body: { message: 'boom' }, error: 'network', closed: false },
+      { ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }];
+    const tick = () => new Promise((r) => setImmediate(r));
+    const card = (rows) => M.CL.characterListHtml({ roster: rows, open: new Set(), email: 'a@b.c', stated: 4, limit: 4, note: '', failed: '' });
+    for (const lost of LOST) {
+      const waits = [];
+      const acct = accountOf(M, { heroes: { 0: 'Tester', 1: 'Fennick' }, slots: [0, 1, 2, 3], purse: 5, goldV: 1, ladder: {}, more: { timers: { setTimer: (fn, ms) => { waits.push({ fn, ms }); return waits.length; }, clearTimer: () => {} } } });
+      const said = acct.server.rpc;
+      let down = () => true;
+      acct.server = { ...acct.server, rpc: async (name, args) => (name === 'hr_load' && down(args.p_slot) ? lost : said(name, args)) };
+      let told = 0;
+      acct.subscribe((why) => { if (why === 'roster') told++; });
+      let rows = await acct.roster();
+      const what = lost.error || lost.body.error;
+      if (rows.some((r) => !r.unknown || r.exists) || M.SO.rowsShown(rows).length) fails.push('B-9u ' + what + ': the first read unanswered reads as ' + JSON.stringify(rows) + ' and shows ' + JSON.stringify(M.SO.rowsShown(rows)));
+      if (/data-app="create"|Empty slot/.test(card(rows)) || !/No answer from the server/.test(card(rows))) fails.push('B-9u ' + what + ': the card offers a hero, or says nothing: ' + card(rows));
+      if (acct.lastRoster() !== null || told) fails.push('B-9u ' + what + ': an unanswered read was kept as the roster');
+      if (waits.length !== 1 || !(waits[0].ms > 0 && waits[0].ms <= 2000)) fails.push('B-9u ' + what + ': the read is not asked again by itself soon: ' + JSON.stringify(waits.map((w) => w.ms)));
+      if (!waits.length) continue;
+      await acct.roster();
+      if (waits.length !== 1) fails.push('B-9u ' + what + ': two reads wait to ask again');
+      down = () => false;
+      waits[0].fn(); await tick(); await tick(); await tick();
+      if (told !== 1 || acct.lastRoster().some((r) => r.unknown) || acct.lastRoster().filter((r) => r.exists).length !== 2) fails.push('B-9u ' + what + ': answered again, the roster is ' + JSON.stringify(acct.lastRoster()) + ' (told ' + told + ')');
+      /* one slot's answer lost: that hero stands as it was, the others are the server's now, and no slot is counted as a hero still to make */
+      down = (slot) => slot === 1;
+      rows = await acct.roster();
+      const it = rows.find((r) => r.slot === 1);
+      if (!it.unknown || !it.exists || it.name !== 'Fennick' || rows.find((r) => r.slot === 0).unknown) fails.push('B-9u ' + what + ': one slot unanswered reads ' + JSON.stringify(rows.map((r) => [r.slot, r.name, r.exists, !!r.unknown])));
+      if (!/Fennick/.test(card(rows)) || /Empty slot|Heroes at once|Heroes:/.test(card(rows))) fails.push('B-9u ' + what + ': the card over it reads ' + card(rows));
+      if (acct.notOpen().map((r) => r.name).join() !== 'Tester,Fennick') fails.push('B-9u ' + what + ': the strip dropped the hero: ' + JSON.stringify(acct.notOpen()));
+      if (M.LC.coachFactsOf({ record: null, read: () => undefined, slot: 0 }, acct).slotsOwned !== null) fails.push('B-9u ' + what + ': the coach counts a slot it does not know');
+      /* reached again: asked at once, not at the end of the wait */
+      down = () => false;
+      const before = waits.length;
+      acct.backOnline(); await tick(); await tick(); await tick();
+      if (acct.lastRoster().some((r) => r.unknown) || before < 2) fails.push('B-9u ' + what + ': the server reached again did not ask at once');
+    }
+    { /* the server's own "no character" IS an empty slot */
+      const acct = accountOf(M, { heroes: {}, slots: [0, 1, 2, 3], purse: 0, goldV: 0, ladder: {} });
+      const rows = await acct.roster();
+      if (!/data-app="create"/.test(card(rows)) || rows.some((r) => r.unknown)) fails.push('B-9u a new account cannot make its first hero: ' + card(rows));
+    }
+    { /* a hero's first read is asked again before its open fails, one open a slot */
+      const acct = accountOf(M, { heroes: { 0: 'Tester' }, slots: [0], purse: 5, goldV: 1, ladder: {}, more: { timers: { setTimer: (fn, ms) => { if (ms <= 8000) setImmediate(fn); return 1; }, clearTimer: () => {} } } });
+      const said = acct.server.rpc;
+      let lose = 2, asks = 0;
+      acct.server = { ...acct.server, rpc: async (name, args) => { if (name !== 'hr_load') return said(name, args); asks++; return lose-- > 0 ? LOST[0] : said(name, args); } };
+      const [one, two] = await Promise.all([acct.open(0), acct.open(0).then((r) => Object.assign({ at: r.session && r.session.status }, r))]);
+      if (!one.ok || !two.ok || one.session !== two.session || two.at !== 'ready') fails.push('B-9u a hero whose first read was lost twice did not open: ' + JSON.stringify([one.ok, two.ok, one.reason]));
+      lose = 99;
+      acct.close(0);
+      asks = 0;
+      const no = await acct.open(0);
+      if (no.ok || no.reason !== 'error' || asks < 3 || asks > 8) fails.push('B-9u a server that never answers: the open ended ' + JSON.stringify(no) + ' after ' + asks + ' asks');
+    }
+  }
+
+  { // B-9b back online
+    const reads = [], waits = [];
+    let now = 50000;
+    const acct = accountOf(M, { heroes: { 0: 'Tester', 1: 'Fennick' }, slots: [0, 1], purse: 5, goldV: 1, ladder: {}, reads, more: { timers: { setTimer: (fn, ms) => { waits.push({ fn, ms }); return 1; }, clearTimer: () => {}, now: () => now } } });
+    await acct.roster();
+    await acct.open(0); await acct.open(1);
+    const loads = () => reads.filter((x) => x === 'hr_load').length;
+    const tick = () => new Promise((r) => setImmediate(r));
+    const before = loads();
+    acct.backOnline(); await tick(); await tick();
+    if (loads() !== before + 2) fails.push('B-9b two open heroes re-read ' + (loads() - before) + ' times, want once each');
+    for (let i = 0; i < 20; i++) { now += 50; acct.backOnline(); await tick(); }
+    if (loads() > before + 4) fails.push('B-9b a network that flickers read ' + (loads() - before) + ' times');
+    /* the page's one line */
+    const seen = [];
+    const c = M.CN.connection;
+    const off = c.subscribe((s) => seen.push(s));
+    const id = c.asked(); c.failed(id); c.hold(true); c.hold(false); c.online(); c.hold(true); c.hold(false);
+    off();
+    if (seen.join() !== 'lost,held,lost,ok,held,ok') fails.push('B-9b the page line went ' + seen.join());
+    for (const k of ['lost', 'slow', 'held']) if (!M.CN.CONNECTION_WORDS[k]) fails.push('B-9b no words for ' + k);
+  }
+
   { // B-7 Check again is the server's word: in, closed, or unanswered (a failed read is not a no)
     const said = async (ans) => {
       const a = accountOf(M, { heroes: { 0: 'Tester' }, slots: [0], purse: 0, goldV: 0, ladder: {} });
@@ -181,8 +268,24 @@ const MUTANTS = [
   ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],
   /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero, the first one alone before any */
-  ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  return held.length ? held : all.slice(0, 1);', '  return all;'],
-  ['an account with no hero sees no slot to make one in (B-9r)', 'src/app/slot-offer.js', '  return held.length ? held : all.slice(0, 1);', '  return held;'],
+  ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return all;'],
+  ['an account with no hero sees no slot to make one in (B-9r)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return held;'],
+  /* an answer that did not come is not "no hero" (B-9u, QA pass 13) */
+  ['a failed load reads as no hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true });', 'heroOf(null));'],
+  ['a rate limited read reads as no hero (B-9u)', 'src/session/roster-read.js', "  return !!b && (b.ok === true || b.error === 'no_character' || b.error === 'needs_name');", '  return !!b;'],
+  ['an unanswered slot shows as the empty one (B-9u)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return held.length ? held : all.slice(0, 1);'],
+  ['an unanswered slot forgets its hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true })', 'heroOf(null), { unknown: true })'],
+  ['an unanswered roster is never asked again (B-9u)', 'src/session/account-session.js', '    if (this._rosterWaits || this._ending) return;', '    if (this) return;'],
+  ['the card says nothing of a read the server did not answer (B-9u)', 'src/app/character-list.js', "    + (unsure ? line(t('slots.no_answer'), true) + WAIT_BAR : '')", ''],
+  ['the heroes still to make are counted over an unanswered slot (B-9u)', 'src/app/character-list.js', 'const play = !unsure && shown', 'const play = shown'],
+  ['the coach counts an unanswered slot as one to fill (B-9u)', 'src/shell/launcher-coach.js', 'rows && !rows.some((r) => r.unknown) ? rows.length : null', 'rows ? rows.length : null'],
+  ['one lost first read fails the open (B-9u)', 'src/session/account-session.js', 'for (let n = 0; n < FIRST_READ_TRIES && ', 'for (let n = 0; n < 0 && '],
+  ['a second press opens the hero twice over (B-9u)', 'src/session/account-session.js', '    if (!this._opening.has(slot)) this._opening.set', '    this._opening.set'],
+  ['the server reached again asks nothing at once (B-9u)', 'src/session/account-session.js', '    this._again.wake();\n    for (const cs of', '    for (const cs of'],
+  ['a screen from before the outage stands (B-9b)', 'src/session/account-session.js', '    for (const cs of this._chars.values()) backOnline(cs);', ''],
+  ['a flickering network floods the reads (B-9b)', 'src/session/page-away.js', 'backHello(cs); else cs.resync();', 'backHello(cs); else cs.load();'],
+  ['a press being checked says nothing (B-9b)', 'src/net/connection.js', "  const shown = () => (held > 0 ? 'held' : state());", '  const shown = () => state();'],
+  ['an old failure outlives the network coming back (B-9b)', 'src/net/connection.js', '    online() { lostUntil = 0; check(); },', '    online() { check(); },'],
   /* a second tab hears the server move (B-22, audit 2026-11-29 R-22) */
   ['a tab tells its other tabs nothing (B-22)', 'src/session/account-session.js', '    this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });', '    void v;'],
   ['a tab behind reads nothing on the news (B-22)', 'src/session/account-session.js', '    set(() => { const news = behind(); if (news) this._nudged(news.slot); },', '    set(() => {},'],
@@ -197,5 +300,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/client-boot-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the boot\'s pure rules hold (B-20, B-17, B-11, B-7)' })
+  green: 'the boot\'s pure rules hold (B-20, B-17, B-11, B-9, B-7)' })
   .then((code) => process.exit(code));

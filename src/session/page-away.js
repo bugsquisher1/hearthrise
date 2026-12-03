@@ -20,6 +20,13 @@ export async function backHello(cs) {
   if (!took && !cs._closed && cs._viewed && cs._huntOpen()) { cs.liveLink.missed(); cs._armHuntPoll(); }
 }
 
+/** THE SERVER CAN BE REACHED AGAIN (AccountSession.backOnline): what the screen holds may be from before it was gone, so ONE catch-up, a
+    viewed hunter's settle, anyone else's bounded re-read (read-gate.js resync: a network that flickers never floods it). @param {any} cs */
+export function backOnline(cs) {
+  if (cs._closed || cs._away) return;
+  if (cs._huntOpen() && cs._viewed) backHello(cs); else cs.resync();
+}
+
 /** @param {object} cs  the CharacterSession  @param {boolean} away */
 export function pageAway(cs, away) {
   if (cs._closed || cs._away === away) return;

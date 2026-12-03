@@ -7,6 +7,19 @@
 
 export const SLOTS_TEXT = Object.freeze({
   /* The line over the roster (labels, Tyler 2026-11-14). {most} how many heroes can play at once, {count} the empty slots. */
+  /* the card's own words (src/app/character-list.js) */
+  title: 'Characters',
+  signed_in: 'Signed in as {email}.',
+  unnamed: 'Unnamed hero',
+  empty: 'Empty slot',
+  level: 'Level {level}',
+  name_hero: 'Name hero',
+  create_hero: 'Create hero',
+  loading: 'Loading characters…',
+  /* a read the server did not answer, or not yet */
+  no_answer: 'No answer from the server. Trying again…',
+  still_loading: 'Still loading. The server is slow to answer…',
+  open_lost: 'No answer from the server, press Play again',
   play_one: 'Heroes at once: 1',
   play_up_to: 'Heroes at once: up to {most}',
   /* one hero: the rest come in one press (RECRUITS.atLevel), in the game's All characters */

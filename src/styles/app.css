@@ -104,6 +104,11 @@
   font-family: var(--f-display); font-weight: 700; font-size: var(--t-lead); line-height: 1.15; letter-spacing: .12em; color: var(--gold-2);
 }
 .auth-lead { margin: 0; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
+/* a wait on the server: a thin bar that moves until it answers (the loading shell's own bar) */
+.auth-wait { margin: 0; height: 4px; overflow: hidden; background: var(--line); }
+.auth-wait i { display: block; width: 25%; height: 100%; background: var(--gold); animation: auth-wait 1.2s linear infinite alternate; }
+@keyframes auth-wait { to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .auth-wait i { animation: none; } }
 .auth-field { display: flex; flex-direction: column; gap: 4px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); letter-spacing: .04em; color: var(--ink-2); }
 /* A sunk field: a well one art px deep (--steel-well), never a hairline box. */
 .auth-field input {

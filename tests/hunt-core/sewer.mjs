@@ -2593,7 +2593,7 @@ const mutants = [
   { name: 'a read-on-sight card is marked at once', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', '  if (now - s.since < readMs(card)) return false;\n', '']] },
   { name: 'the slots owned are the heroes, not the slots', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'slotsOwned: rows ? rows.length : null,', 'slotsOwned: rows ? rows.filter((r) => r.exists).length : null,']] },
+    edits: [['src/shell/launcher-coach.js', 'slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,', 'slotsOwned: rows ? rows.filter((r) => r.exists).length : null,']] },
   { name: 'a hero out hunting counts as in town for a party', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', 'open: true, hunting: huntOpenOf(c) });', 'open: true, hunting: false });']] },
   { name: 'one press of − sends the player to Save before the card\'s goal HP', case: 'coach-ring',

@@ -8,8 +8,13 @@
 //                         the bridge names the reporter from the token, stores and rate-limits)
 //   intents               the account's asks in flight (src/session/intent-ledger.js):
 //                         its callers track each intent; the link only carries it
-// Every answer is { ok, status, body, closed } and never a throw: a network
-// failure is { ok:false, status:0, error:'network' }.
+// Every answer is { ok, status, body, closed } and never a throw: one that never
+// came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
+// status:0, error:'network' }, and a call the browser could not send (offline) is
+// error 'offline'. An INTENT (a call that carries its key) whose answer is lost is
+// asked about under that same key until the server says what it did
+// (src/session/press-keys.js, handed in as o.press: the sign-in screen sends no
+// intent and never loads it).
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, a
 // signed-in account that is not on the allowlist is refused by every Data-API
@@ -91,6 +96,10 @@ export async function readLegal(path, base, doFetch) {
 }
 
 const KEEPALIVE_MAX_BYTES = 60000;
+/* A call out this long is cut off: its answer is lost, not late (a hung call held a press, or the first load, for ever). */
+const ANSWER_MS = 20000;
+/* Keyed, but no press: each puts its own state again on its own clock and nothing on screen waits on it. */
+const BACKGROUND = new Set(['hr_put_client_state', 'hr_account_coach']);
 
 const STALE_CODES = new Set(['PGRST202', '42883', 'unknown_verb', 'version_conflict']);
 
@@ -99,6 +108,12 @@ function looksStale(status, body) {
   if (!body || typeof body !== 'object' || status === 0) return false;
   const code = typeof body.code === 'string' ? body.code : typeof body.error === 'string' ? body.error : '';
   return STALE_CODES.has(code) || /_mismatch$/.test(code);
+}
+
+/** Did the answer get lost, so the server may have acted? A 5xx carrying a SQLSTATE is the database's own word: its transaction
+    rolled back. Pure. */
+export function lostAnswer(ans) {
+  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500 && !(ans.body && /^[0-9A-Z]{5}$/.test(ans.body.code));
 }
 
 /**
@@ -110,19 +125,24 @@ function looksStale(status, body) {
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
- * @param {object} [o.watch]      told of each ask, answer and network failure (src/net/connection.js): the words only
+ * @param {object} [o.watch]      told of each ask, answer, network failure and press being asked about (src/net/connection.js): the words only
+ * @param {() => boolean} [o.offline]  does the browser say it has no network at all
+ * @param {(o: object) => any} [o.press]  createPressKeys: what keeps one press one key until its answer is known
  */
 export function createServerLink(o) {
   const base = String(o.url || '').replace(/\/+$/, '');
   const doFetch = o.fetch || ((...a) => globalThis.fetch(...a));
+  const offline = o.offline || (() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
   let banned = false;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
-  const send = (path, payload, jwt, keep) => {
+  const send = (path, payload, jwt, keep, signal) => {
     const body = JSON.stringify(payload || {});
     return doFetch(base + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: o.publishableKey, Authorization: 'Bearer ' + jwt },
       body,
+      signal,
       /* the browser refuses a keepalive body over 64 KB outright: a larger one goes as a plain fetch while the page lasts */
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
@@ -135,33 +155,44 @@ export function createServerLink(o) {
     let jwt = keep && o.held ? held() : null;
     if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
     if (!jwt) return { ok: false, status: 0, error: 'no_token', closed: false };
-    let res;
+    let res, body = null, cut = false;
     const ask = o.watch ? o.watch.asked() : 0;
+    const unsent = offline();
+    const ender = new AbortController();
+    const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));
+    if (timer.unref) timer.unref();   // under node (the tests) it must not hold the process open
     try {
-      res = await send(path, payload, jwt, keep);
+      res = await send(path, payload, jwt, keep, ender.signal);
       if (res.status === 401 && o.renew) {
         let next = null;
         try { next = await o.renew(jwt); } catch (e) { next = null; }
-        if (next && next !== jwt) res = await send(path, payload, next, keep);
+        if (next && next !== jwt) res = await send(path, payload, next, keep, ender.signal);
       }
-    } catch (e) {
+      try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off on its way is no answer
+    } catch (e) { cut = true; }
+    clearTimeout(timer);
+    if (cut) {
       if (o.watch) o.watch.failed(ask);
-      return { ok: false, status: 0, error: 'network', closed: false };
+      return { ok: false, status: 0, error: !res && unsent ? 'offline' : 'network', closed: false };
     }
     if (o.watch) o.watch.answered(ask);
-    let body = null;
-    try { body = await res.json(); } catch (e) { body = null; }
+    if (res.status < 500) keys.wake();
     const closed = isClosedAnswer(res.status, body);
     if (closed && body.code === BANNED_CODE) banned = true;
     if (o.stale && !closed && looksStale(res.status, body)) { try { o.stale(); } catch (e) { /* the check reports itself */ } }
-    return { ok: res.ok && !closed, status: res.status, body, closed, error: res.ok ? null : raisedCode(body) || 'http_' + res.status };
+    return { ok: res.ok && !closed, status: res.status, body, closed, error: res.ok ? null : raisedCode(body) || (lostAnswer({ status: res.status, body }) ? 'network' : 'http_' + res.status) };
   }
   return Object.freeze({
     rpc: (name, args, opt) => {
       if (!/^[a-z_][a-z0-9_]*$/.test(String(name))) return Promise.resolve({ ok: false, status: 0, error: 'bad_rpc', closed: false });
-      return post('/rest/v1/rpc/' + name, args, !!(opt && opt.keepalive));
+      const path = '/rest/v1/rpc/' + name;
+      if (args && typeof args.p_idem === 'string' && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));
+      return post(path, args, !!(opt && opt.keepalive));
     },
-    accrue: (body) => post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body),
+    accrue: (asked) => {
+      const ask = (body) => post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body);
+      return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
+    },
     report: (body) => post('/functions/v1/bug-report-bridge', body),
     intents: createIntentLedger(),
     /** The server named this account banned (the door's own word): the closed screen says so instead of "not on the list yet". */

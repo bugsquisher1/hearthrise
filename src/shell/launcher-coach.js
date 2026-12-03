@@ -157,7 +157,7 @@ export function coachFactsOf(cs, account) {
     /* the cards another hero of this account was taught: passed by too (an account lesson is taught once, chapter 08 section 2.6) */
     taught: taughtElsewhere(cs, HUNT_TUTORIAL),
     roster,
-    slotsOwned: rows ? rows.length : null,
+    slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,   // a slot the server did not answer for may hold a hero
     playLimit: account && typeof account.statedLimit === 'function' ? account.statedLimit() : null,
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,

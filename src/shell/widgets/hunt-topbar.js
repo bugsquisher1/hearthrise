@@ -15,7 +15,7 @@ import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/h
 import { text, prop, attr } from '../../render/paint.js';
 import { clock, whole } from '../../render/format.js';
 import { track } from '../../net/observability.js';
-import { refusalText } from '../intent-words.js';
+import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
 import { connection } from '../../net/connection.js';
 import { t } from '../../render/player-text.js';
@@ -157,6 +157,6 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   renderHuntTopbar.patch(el, ctx);
   const r = await ctx.character.leaveHunt();
   attr(btn, 'data-pending', null);
-  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : t('hud.leave_failed', { why: refusalText(r) }));
+  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
   renderHuntTopbar.patch(el, ctx);
 };

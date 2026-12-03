@@ -1073,7 +1073,7 @@ const PURE_MUTANTS = [
   ['an unviewed character has no body after a boot', 'src/session/account-session.js', '    this._towns.get(slot).stand();\n', ''],
   ['the presence has no town to stand in', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')), town: SCENE_MAPS.town,", "busy: () => huntOpenIn(cs.read('hunt')),"],
   ['left mid-hunt, a character never stands in town again', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n', '    if (!this._map) return;\n'],
-  ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._open(slot)));\n', '    void want;\n'],
+  ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));\n', '    void want;\n'],
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
   ['an ended hunt section is an open hunt', 'src/session/account-session.js', " && h.ended !== true;\n}", ';\n}'],

@@ -149,7 +149,7 @@ export function namedBlock(cs, id) {
 export function burnNamed(account, cs, id, send) {
   /* a refusal reads through intent-words.js refusalText (the verb's own words, the server's numbers) */
   return send(() => burnNamedFuel(account, cs, id), 'Fueling the Great Hearth…',
-    (r) => '+' + whole(r.xp || 0) + ' ' + skillName(FLAME) + ' XP');
+    (r) => (r.xp === null ? t('bag.fuel_burned') : '+' + whole(r.xp || 0) + ' ' + skillName(FLAME) + ' XP'));
 }
 
 /**

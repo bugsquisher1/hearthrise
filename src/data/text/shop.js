@@ -8,6 +8,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SHOP_TEXT = Object.freeze({
+  /* a Works gift the server had already taken, asked about again (its totals are not kept) */
+  works_gave: 'Gave {gold}',
   /* Equip upgrades (src/shell/upgrade-plan.js): the way of fighting, and the sheet line each part of a set's def moves. */
   style_melee: 'Melee',
   style_ranged: 'Ranged',

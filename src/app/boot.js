@@ -50,7 +50,6 @@ import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { mountSocialWatch } from '../shell/social-watch.js';
 import { createSocialRealtime } from '../social/realtime.js';
-import { escapeHtml as esc } from '../utils/dom.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
@@ -61,7 +60,6 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { lowerFirst } from '../render/format.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 
@@ -71,6 +69,9 @@ function createdAtOf(auth) {
   const at = s && s.user ? Date.parse(s.user.created_at) : NaN;
   return Number.isFinite(at) ? at : null;
 }
+
+/* How long the roster's read may take before its line says the server is slow to answer. */
+const SLOW_LOAD_MS = 4000;
 
 const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
@@ -142,6 +143,8 @@ function startApp(win) {
   let creating = null;
   let rosterSlots = [];   // the account's existing characters, as the roster last read them
   let roster = [];        // the roster rows the characters screen shows (the server's, as last read)
+  let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
+  let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
 
   const recovering = /type=recovery/.test(win.location.hash);
@@ -236,19 +239,26 @@ function startApp(win) {
        link carries THIS login's token only (auth.tokensFor), never another account's a later sign-in left on the device */
     const tokens = auth.tokensFor(auth.userId());
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
-    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection,
+    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
     account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
       else if (why === 'viewed' && strip) showPane();
+      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);
       else if (why === 'hero-gone') showCharacters();   // a tab left open while the server let that hero go: the list, not a dead game
     });
     account.setPageHidden(doc.hidden);   // opened behind another tab: visibilitychange has nothing to say yet
     alerts = G.createAlertCenter(account);
     /* Every press answers at once (src/shell/press-ack.js); ?debug=live adds the corner (live-overlay.js). */
-    watchers = [mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), mountSocialWatch(account, alerts),
+    /* the server out of reach, then back: every open hero re-reads at once (the line over the page says each) */
+    let gone = false;
+    const offLine = connection.subscribe((s) => {
+      if (s === 'lost' || s === 'held') gone = true;
+      else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
+    });
+    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
@@ -267,47 +277,44 @@ function startApp(win) {
     clear();
     obs.screen('characters');
     root.className = 'app is-auth';
-    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card"><h1 class="auth-title">Characters</h1>'
-      + '<p class="auth-lead" role="status">Loading characters…</p></div></main>';
+    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card">' + G.loadingCardHtml() + '</div></main>';
     raiseBackdrop(root, win);
     const a = account;
     const seq = paneSeq;
+    const late = win.setTimeout(() => { if (seq === paneSeq) root.querySelector('.auth-lead').textContent = G.askWords('slow'); }, SLOW_LOAD_MS);
     const read = await a.roster();
+    win.clearTimeout(late);
     timing.read();
     /* a row stays pressable while the list re-reads: that press's screen wins */
     if (a !== account || a.closedGame || seq !== paneSeq) return;
+    await drawCharacters(read, { note, was, returning, seq });
+  }
+
+  /* The list as the server last said it (character-list.js); one with a slot it did not answer for is drawn again by the account's next
+     read (AccountSession.roster), which a reload's own heroes wait for too. */
+  async function drawCharacters(read, ask) {
+    const a = account, { note, was, returning, seq } = ask;
+    const unsure = read.some((r) => r.unknown);
+    waiting = null;
+    openWhy = null;
     roster = read;
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
     /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
-    if (roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
-    if (was && await play(was.viewed, was.slots)) return;
-    if (!was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
-    if (a !== account || a.closedGame) return;
-    const open = new Set(a.characters().map((c) => c.slot));
-    /* Each hero by name and Level (the server's); the whole row is the press. ONE HERO FIRST (Tyler RD-Q6 a): an empty slot shows only
-       while the account has no hero, and only its first; the rest of the company comes in one press at Level 5 (slot-offer.js rowsShown). */
-    const shown = G.rowsShown(roster);
-    const rows = shown.map((r) => '<li class="char-row' + (r.exists ? '' : ' is-empty') + '">'
-      + '<button type="button" class="char-pick" ' + (r.exists ? 'data-app="play"' : 'data-app="create"') + ' data-slot="' + r.slot + '">'
-      /* the hero's own figure (roster-faces.js draws it), an empty well for a slot with none (UI audit 2026-11-18) */
-      + (r.exists ? '<canvas class="char-face" data-face="' + r.slot + '" width="42" height="45" aria-hidden="true"></canvas>' : '<span class="char-face" aria-hidden="true"></span>')
-      + '<span class="char-name"><b>' + (r.exists ? esc(r.name || 'Unnamed hero') : r.unnamed ? 'Unnamed hero' : 'Empty slot') + '</b>'
-      + (r.exists && r.level ? ' <small class="char-level">Level ' + r.level + (r.doing ? ', ' + esc(lowerFirst(r.doing)) : '') + '</small>' : '') + '</span> '
-      + '<span class="char-go">' + (r.exists ? (open.has(r.slot) ? 'Show' : 'Play') : r.unnamed ? 'Name hero' : 'Create hero') + '</span>'
-      + '</button></li>').join('');
-    /* the server's play-at-once limit, never a client fallback (board 2026-10-25 #8: an empty account read "One can play
-       at a time." because the server had not said yet); unsaid, nothing is said */
-    const playLine = rosterSlots.length ? G.playLineOf(a.statedLimit(), a.limit(), shown) : '';
-    root.querySelector('.auth-card').innerHTML = '<h1 class="auth-title">Characters</h1>'
-      + '<p class="auth-lead">Signed in as ' + esc(auth.email() || 'you') + '.</p>' + (playLine ? '<p class="auth-lead">' + playLine + '</p>' : '')
-      + '<section class="whats-new" hidden></section>'
-      + '<ul class="char-list">' + (rows || '<li class="char-row">No server response, reload the page</li>') + '</ul>'
-      + '<p class="auth-message' + (note ? ' is-good' : '') + '" role="status" aria-live="polite">' + esc(note || '') + '</p>'
-      + '<p class="auth-links"><button type="button" class="auth-link" data-app="sign-out">Sign out</button></p>';
+    if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
+    if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;
+    if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
+    if (a !== account || a.closedGame || seq !== paneSeq) return;
+    /* the read it waited for came while a hero was being opened over the old one: drawn from it */
+    const now = unsure ? a.lastRoster() : null;
+    if (now && !now.some((r) => r.unknown)) { await drawCharacters(now, Object.assign({}, ask, { was: null })); return; }
+    if (unsure) waiting = ask;
+    root.querySelector('.auth-card').innerHTML = G.characterListHtml({ roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
+      stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' });
     ringCharacters(a, root.querySelector('.auth-card'));
     /* WHAT'S NEW (src/app/whats-new.js): once an account, from the account coach's server-held reads; display only */
     G.paintWhatsNew(root.querySelector('.whats-new'), a, { createdAtMs: createdAtOf(auth) }).catch(() => { /* display only: no card */ });
-    G.drawRosterFaces(root.querySelector('.char-list'), roster).catch(() => { /* display only: the wells stay empty */ });
+    const list = root.querySelector('.char-list');
+    if (list) G.drawRosterFaces(list, roster).catch(() => { /* display only: the wells stay empty */ });
     timing.drawn('characters');
   }
 
@@ -352,9 +359,10 @@ function startApp(win) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
+      openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? 'Heroes at once: ' + r.limit + '. Close one first.'
-        : 'Character failed to load, try again soon';
+        : r.reason === 'error' ? G.askWords('open') : 'Character failed to load, try again soon';
       return false;
     }
     if (a !== account) return false;

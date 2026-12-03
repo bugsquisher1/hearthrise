@@ -902,7 +902,7 @@ const MUTANTS = [
   ['a dispatch that sold nothing is a sale', 'src/net/observability.js', 'r.dispatch.sold && r.dispatch.sold.stacks > 0', 'r.dispatch'],
   ['first_gear_equipped is never sent', 'src/net/observability.js', "else if (e.verb === 'equip') once(", 'else if (false) once('],
   ['a refused ask counts as a step', 'src/net/observability.js', "const r = kind === 'end' && e.result && e.result.ok ? e.result : null;", "const r = kind === 'end' && e.result ? e.result : null;"],
-  ['signup_done is never sent', 'src/app/boot.js', "if (roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');", ''],
+  ['signup_done is never sent', 'src/app/boot.js', "if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');", ''],
   ['the coach\'s cards are never reported', 'src/shell/launcher-coach.js', 'if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c);', ''],
   /* OB-16: the player's switch; each is caught by the node arm, so no browser run is spent on it */
   ['the recorder ignores the player\'s switch', 'src/net/observability.js', ' && replayWanted(Array.from(watched.keys())) === true;', ';'],

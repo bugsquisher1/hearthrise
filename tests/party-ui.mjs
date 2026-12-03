@@ -551,7 +551,7 @@ async function pureRules(M, base) {
     /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
     const rpc = srv.rpc;
     for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned · Too many changes, try again in a minute'],
-      [{ ok: false, status: 0, error: 'network', closed: false }, 'Party not warned · No connection, nothing changed']]) {
+      [{ ok: false, status: 0, error: 'network', closed: false }, 'No answer from the server']]) {
       srv.calls.length = 0;
       srv.rpc = async (n, args) => (n === 'hr_hunt_party_warn' ? (srv.calls.push([n, args]), answer) : rpc(n, args));
       const w = await M.PI.warnPartyGround(acc, c0, 'krells_hold');

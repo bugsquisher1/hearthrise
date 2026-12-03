@@ -236,7 +236,7 @@ async function jobWordRules(base) {
   const JW = await imp('src/shell/job-words.js');
   const IW = await imp('src/shell/intent-words.js');
   const PS = await imp('src/session/party-sections.js');
-  const AS = await imp('src/session/account-session.js');
+  const AS = await imp('src/session/roster-read.js');
   const TP = await imp('src/session/town-poll.js');
   const TN = await imp('src/shell/town-news.js');
   const AW = await imp('src/shell/away-work.js');

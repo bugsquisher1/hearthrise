@@ -253,6 +253,9 @@ export function fitsGroup(r, partySize, level = null) {
 export const TIE_PM = 50;
 /* MOVING ON IS NEVER A PAY CUT (12-targets C-11): a company is sent off a ground that still takes it only where the next pays this much of it, permille. */
 export const MOVE_ON_PM = 1100;
+/* A GROUND OUTGROWN GIVES WAY (12-targets 22.9; QA pass 13: 80 hours of bronze drops): past its band's top it is recommended only where no ground
+   further along the road pays this much of the best, permille. The next band's gear is the rest of the hour. */
+export const NEXT_BAND_PM = 800;
 /** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then to the
     ground built for a party, then by name. Null where no row has a number. Pure. */
 export function bestPaid(rows, pays) {
@@ -268,7 +271,7 @@ const stillDrops = (r, level) => !!DANGER_GROUNDS[r.hunt] && level < DANGER_GROU
  * THE ONE RECOMMENDATION (12-targets 22.5): WHICH GROUND PAYS THIS COMPANY MOST IN ITS NEXT HOURS, its Level XP and its gold, on its own bar, from the depth
  * it opens at. `pays` is the server's answer ({ hunt: permille }, every ground its lowest Level may enter, not only the bands that hold it: QA pass 12 read
  * a Level 20 four sent to 34,957 XP an hour past 56,395), that still drops gear for it (stillDrops), and for a hero alone no hall built for a party (fitsGroup: its
- * own page says 2+ players). A ground it has outgrown pays it less by itself (PAY.levelSteps, 27 F-1b). The list, its tag, Next ground, Needs you and the coach all read this one pick.
+ * own page says 2+ players). A ground it has outgrown gives way to the next (NEXT_BAND_PM) and pays it less by itself (PAY.levelSteps, 27 F-1b). The list, its tag, Next ground, Needs you and the coach all read this one pick.
  * A ground any of them has outgrown (its endsAt: the door refuses it) is never named. WITH NO NUMBER (no section yet, a Level nobody measured) nothing is
  * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level, a
  * party's tie to the ground built for one, else the nearest below). Advice only: every ground stays enterable, the server decides.
@@ -279,8 +282,12 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), pays = 
   if (!lv.length) return { row: rows[0] || null, said: false };
   const lo = Math.min(...lv), top = Math.max(...lv), group = (Number(partySize) || 1) >= 2;
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
-  const fit = on.filter((r) => fitsGroup(r, partySize, lo)), paid = bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);
-  if (paid) return { row: paid, said: true };
+  const fit = on.filter((r) => fitsGroup(r, partySize, lo)), can = fit.filter((r) => stillDrops(r, lo) && pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
+  if (best) {
+    const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
+    const next = lo > best.band[1] ? can.filter((r) => r.band[1] > best.band[1] && pays[r.hunt] * 1000 >= enough).sort((x, y) => y.band[0] - x.band[0] || pays[y.hunt] - pays[x.hunt])[0] : null;
+    return { row: next || best, said: true };
+  }
   const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0) || (x.name < y.name ? -1 : 1))[0];
   const holds = (from, to) => (r) => r.band[0] <= from && to <= r.band[1];
   return { row: high(fit.filter(holds(lo, top)), 0) || high(fit.filter(holds(lo, lo)), 0) || high(fit.filter((r) => r.band[1] < lo), 1) || high(on.filter(holds(lo, lo)), 0) || on[0] || null, said: false };
@@ -321,8 +328,8 @@ export const adviceLevels = (level, party) => (party ? party.seats.map((s) => (s
 export function nextGroundFrom(hunt, advice, rows = huntRows()) {
   const was = rows.find((r) => r.hunt === hunt);
   if (!was || !advice || !advice.row || !(advice.row.band[0] > was.band[0])) return null;
-  const out = Number.isInteger(was.endsAt) && Math.max(...advice.levels) >= was.endsAt, pays = advice.pays;
-  return out || (advice.said && !(Object.hasOwn(pays, hunt) && pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM)) ? advice.row : null;
+  const out = Number.isInteger(was.endsAt) && Math.max(...advice.levels) >= was.endsAt, past = advice.said && Math.min(...advice.levels) > was.band[1], pays = advice.pays;
+  return out || past || (advice.said && !(Object.hasOwn(pays, hunt) && pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM)) ? advice.row : null;
 }
 
 /**

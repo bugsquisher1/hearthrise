@@ -79,6 +79,8 @@ import { sanitizeSummaries } from './hunt-summaries.js';
 import { DEPOT_BASE_STACKS, STORAGE_CHESTS } from '../data/homestead-tiers.js';
 
 const ITEM_ID = /^[a-z0-9_]{1,64}$/;
+/* A { id: whole number } map's rows whose id fits `id`, each at least `min`. */
+const countsOf = (v, id, min) => Object.entries(isObj(v) ? v : {}).filter(([k, n]) => id.test(k) && Number.isSafeInteger(n) && n >= min);
 export const BAG_SEEN_MAX = 512;
 /* The storage's marks hold one row per stack the fullest depot can hold (every chest built), so a full
    depot never loses a mark to the cap (src/shell/storage-model.js would re-add it on every paint). */
@@ -168,10 +170,10 @@ function sanitizeAwaySeen(v) {
      hunt had spent with its coins `gold` (the analyzer's `waste`), so the return says the gold the purse kept */
   for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'f']) if (Number.isSafeInteger(v[k]) && v[k] >= 0) out[k] = v[k];
   /* h: the stamped hunt's ground, k: the skill sx / sl are of (a training session's, or the yard its hunt goes on to) */
-  for (const k of ['h', 'k']) if (typeof v[k] === 'string' && /^[a-z0-9_]{1,64}$/.test(v[k])) out[k] = v[k];
+  for (const k of ['h', 'k']) if (typeof v[k] === 'string' && ITEM_ID.test(v[k])) out[k] = v[k];
   /* b: the gear and Rares the hunt had found, in one key order (the server's jsonb keeps its own); more than AWAY_FINDS is no baseline at all */
-  const b = isObj(v.b) ? Object.entries(v.b).filter(([k, n]) => /^[a-z0-9_]{1,64}$/.test(k) && Number.isSafeInteger(n) && n > 0).sort() : null;
-  if (b && b.length <= AWAY_FINDS) out.b = Object.fromEntries(b);
+  const b = countsOf(v.b, ITEM_ID, 1);
+  if (isObj(v.b) && b.length <= AWAY_FINDS) out.b = Object.fromEntries(b.sort());
   return out;
 }
 
@@ -180,22 +182,10 @@ function sanitizeAwaySeen(v) {
 const HUNT_START_SKILLS = 32, HUNT_START_SIDES = 4;
 function sanitizeHuntStart(v) {
   if (!isObj(v) || typeof v.s !== 'string' || !/^[A-Za-z0-9_:.-]{1,64}$/.test(v.s) || !Number.isSafeInteger(v.lv) || v.lv < 1) return {};
-  const sk = {};
-  let n = 0;
-  for (const [id, lv] of Object.entries(isObj(v.sk) ? v.sk : {})) {
-    if (!/^[a-z_]{1,32}$/.test(id) || !Number.isSafeInteger(lv) || lv < 1) continue;
-    sk[id] = lv;
-    if (++n >= HUNT_START_SKILLS) break;
-  }
+  const sk = Object.fromEntries(countsOf(v.sk, /^[a-z_]{1,32}$/, 1).slice(0, HUNT_START_SKILLS));
   /* fx: the server's standing per side as the hunt began (the `factions` section's), for the card's standing line (summary-model.js standingLine) */
-  const fx = {};
-  let m = 0;
-  for (const [side, ms] of Object.entries(isObj(v.fx) ? v.fx : {})) {
-    if (!/^[a-z0-9_]{1,32}$/.test(side) || !Number.isSafeInteger(ms) || ms < 0) continue;
-    fx[side] = ms;
-    if (++m >= HUNT_START_SIDES) break;
-  }
-  return m ? { s: v.s, lv: v.lv, sk, fx } : { s: v.s, lv: v.lv, sk };
+  const fx = countsOf(v.fx, /^[a-z0-9_]{1,32}$/, 0).slice(0, HUNT_START_SIDES);
+  return fx.length ? { s: v.s, lv: v.lv, sk, fx: Object.fromEntries(fx) } : { s: v.s, lv: v.lv, sk };
 }
 
 /* A resizable window's size (src/shell/window-sizes.js): window id -> [width, height] in CSS px. The window

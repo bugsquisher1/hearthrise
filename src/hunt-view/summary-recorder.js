@@ -23,7 +23,7 @@ import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
-import { reportFacts, fallsSince } from './hunt-report.js';
+import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
 
 const ATTACHED = new WeakMap();
@@ -38,18 +38,18 @@ function inParty(cs, rep) {
 /* THE HUNT REPORT'S FACTS for session `s` (./hunt-report.js): the server's report counters `rep` (report-sections.js), the death log's rows
    for this session, its end and its start, and on the Danger scale the Risk and step it stood at: an ended session's own (risk_end /
    danger_end), an open one's the `danger` section's playing hunt. The same for a hunt viewed and closed: every input is a server number. */
-function factsOf(cs, rep, s) {
+function factsOf(cs, rep, s, since) {
   const p = !s.ended ? (dangerOf(cs) || {}).playing : null, live = p && p.hunt === s.hunt ? p : null;
-  return reportFacts(rep, { deaths: (deathLogOf(cs) || []).filter((d) => d.session === s.id), reason: s.reason, enteredMs: s.enteredMs,
+  return reportFacts(rep, { since, deaths: (deathLogOf(cs) || []).filter((d) => d.session === s.id), reason: s.reason, enteredMs: s.enteredMs,
     hunt: s.hunt, risk: live ? live.risk : s.riskEnd, from: live ? live.from : null, step: live ? live.step : s.dangerEnd, skills: skillsOf(cs), party: inParty(cs, rep), role: (settingsOf(cs) || {}).role || null });
 }
 
-/** THE DEPTH AND CAUSE FACTS OF ONE SESSION for the return card (../shell/windows/away.js): the stored card's when it has one, else the open
-    hunt's own read now (the server's report and `danger` section). Null off the scale or for a session this hero's section no longer holds. */
+/** THE DEPTH AND CAUSE FACTS OF ONE SESSION for the return card (../shell/windows/away.js): the newest hunt's own read now (the server's report and
+    `danger` section), its falls the ones after the server's time `since` (the absence's); an older hunt's stored card. Null off the scale or for neither. */
 export function depthFactsOf(cs, session, since) {
-  const card = summariesOf(cs).find((x) => x.id === session), s = endedSessionOf(cs), now = s && s.id === session ? huntReportOf(cs) : null;
-  const f = card ? card.report : now ? factsOf(cs, now, s) : null, d = f ? f.depth || null : null;
-  return d && now && since !== undefined ? { ...d, ...fallsSince(now.falls, since) } : d;
+  const s = endedSessionOf(cs), rep = s && s.id === session ? huntReportOf(cs) : null, card = summariesOf(cs).find((x) => x.id === session);
+  const f = rep ? factsOf(cs, rep, s, since) : card && card.report;
+  return f ? f.depth || null : null;
 }
 
 /** THE GOLD AN HOUR ONE SESSION EARNED for the return card (lane/gold-per-hour): { goldH, wasteH }, the server's per-hour coins and loot and

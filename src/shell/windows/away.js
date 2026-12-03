@@ -83,8 +83,7 @@ const OPENS = Object.freeze({ bag: 'inventory', show: null, work: 'skills-trade'
 /* THE GOLD THE PURSE KEPT (audit 2026-11-18 A6: "+6,182 gold" while the purse rose 1,843): the coins less the store's supplies, the end card's
    own reading (../result-block.js goldFig); none when the line has no store spend to set against the coins (../away-recap.js says no gold then).
    A yard that took over from the hunt billed the same purse: `yard`, out of the Gold and said under it (post-140 audit C3). */
-const awayGoldFig = (f) => goldFig(Number.isFinite(f.gold) && Number.isFinite(f.looted) && Number.isFinite(f.paid)
-  ? { net: f.gold, coins: f.looted, spent: f.paid, yard: Number.isFinite(f.yard) ? f.yard : null } : null, null);
+const awayGoldFig = (f) => goldFig({ net: f.gold, coins: f.looted, spent: f.paid, yard: f.yard }, null);
 
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
@@ -153,10 +152,13 @@ export function awayBlockOf(cs, a) {
     summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };
 }
 
+/* The death the line names, the server's row, or nothing. */
+const deathRowOf = (cs, f) => (cs && f.deathSession ? (deathLogOf(cs) || []).find((r) => r.session === f.deathSession) : null);
+
 /* THE CARD'S LEVEL XP IS WHAT THE HERO KEPT (two server answers), so a death in the absence is in it; the Hunt summary's is what the hunt paid
    (QA pass 10: +53,844 here, +57,569 there, the 3,725 a death cost between them). Said under the figure, the server's row; '' with no death. */
 function netOfDeath(cs, f) {
-  const row = cs && f.deathSession ? (deathLogOf(cs) || []).find((r) => r.session === f.deathSession) : null;
+  const row = deathRowOf(cs, f);
   const cost = row && row.xpLost ? /** @type {Record<string, number>} */ (row.xpLost).level : 0;
   return cost > 0 ? t('away.card_xp_net', { xp: whole(cost) }) : '';
 }
@@ -165,7 +167,7 @@ function netOfDeath(cs, f) {
    back to them; the next hunt ran unblessed). The death popup's own press ("Bless again" once the death used them, ../death-popup.js), while the
    server says the hero lacks one; '' otherwise. The death is the server's row for the session the line names (`deathSession`). */
 function blessOf(cs, f) {
-  const row = cs && f.deathSession ? (deathLogOf(cs) || []).find((r) => r.session === f.deathSession) : null;
+  const row = deathRowOf(cs, f);
   return row && blessingsMissing(cs) === true ? deathWords(cs, { session: f.deathSession, row }).bless : '';
 }
 
@@ -201,13 +203,14 @@ renderAway.patch = function patchAway(body, ctx) {
   cls(root, 'is-carry', carry);
   /* what needs a decision, from the server's projection: the heroes' envelopes and the server's Carry on plan */
   /* ...each row's words, and its press only where the hero's own block below does not carry the same move (needs-you.js pressHeld) */
-  const held = list.map((a) => { const b = awayBlockOf(heroOf(ctx, a), a); return b.go ? b.go + ':' + a.slot : ''; }).filter(Boolean);
+  const blocks = new Map(list.map((a) => [a, awayBlockOf(heroOf(ctx, a), a)]));
+  const held = list.map((a) => blocks.get(a).go + ':' + a.slot);
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
     Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
   /* ONE SPAN A CARD, or each hero's own on its line (QA pass 11: "Away 10 h 23 min" over a hero's 30 min): the head says one only for all of them */
   const spans = list.map(goneOf), longest = Math.max(0, ...spans), one = longest - Math.min(...spans) < ONE_SPAN_MS;
   text(root.querySelector('.haway-gone'), one && longest > 0 ? awayFor(longest) : '');
-  const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && awayBlockOf(ctx.character, a).summary) : null;
+  const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);
   attr(sum, 'data-alert', mine ? mine.key : null);
@@ -215,7 +218,7 @@ renderAway.patch = function patchAway(body, ctx) {
     key: (a) => a.key,
     build: (a) => { const li = heroRow(ctx); for (const b of li.querySelectorAll('button')) b.setAttribute('data-alert', a.key); return li; },
     patch: (li, a) => {
-      const b = awayBlockOf(heroOf(ctx, a), a);
+      const b = blocks.get(a);
       text(li.querySelector('.haway-name'), b.name);
       text(li.querySelector('.haway-place'), [b.place, one ? '' : awayFor(goneOf(a))].filter(Boolean).join(' · '));
       patchResult(li.querySelector('.hres'), b.result);
@@ -259,7 +262,7 @@ renderAway.patch = function patchAway(body, ctx) {
     },
   });
   /* the foot's copy of the first hero's press (shown on a phone only): its words, its go, its alert, off while that ask is out */
-  const first = list[0] || null, lead = first ? awayBlockOf(heroOf(ctx, first), first) : null;
+  const first = list[0] || null, lead = blocks.get(first);
   const pending = !!(first && first.pending);   // that hero's ask is out: the press says "Sending…", as the row's does
   const footGo = root.querySelector('.haway-foot-go');
   prop(footGo, 'hidden', !first || carry);

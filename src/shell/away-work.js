@@ -126,7 +126,7 @@ export function awayWorkLineOf(cs, was, awayWords, last = null) {
   const out = heldIn(cs, row.item) < row.need ? ', out of ' + itemName(row.item) : '';
   const tail = still ? ' · ' + t('away.work_how_bench') : ' · Stopped' + when + out;
   const name = nameOf(cs) || 'Hero';
-  const who = name + ' fed the Great Hearth with ' + itemName(row.item), facts = t('away.card_facts', { facts: parts.join(', ') }) + tail;
+  const who = name + ' fed the Great Hearth with ' + itemName(row.item), facts = parts.join(', ') + tail;
   return {
     id: 'away:' + was.s.slice(0, 64) + ':' + was.at, kind: 'away', session: null, work: was.s, still,
     /* a run still burning: its press is the window that stops it (windows/away.js OPENS.work) */

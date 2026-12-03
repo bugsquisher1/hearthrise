@@ -16,7 +16,7 @@
 //   planAskOf(cs, hunt)         ...of Set as next hunt
 //   groupAskOf(heroes)          the same rule over heroes going to their own grounds in one press
 //   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send
-//   leadOf(account, slot, joins) whose Risk a hero plays: the one rule the ask and Carry on's lines (carry-on.js) both read
+//   leadRisk(account, slot, hunt, joins)  the Risk a hero plays, its party's leader's: the one rule the ask and Carry on's lines (carry-on.js) read
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
@@ -101,8 +101,8 @@ export function groupAskOf(heroes) {
 
 /* THE RISK A HERO'S PARTY PLAYS IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
    Steady party): the seat's leader as the server seats it, or the partner its pending seat joins. One of this account's heroes' own section; another
-   account's leader's Risk is not here, so it is not said (null here). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
-export function leadOf(account, slot, joins) {
+   account's leader's Risk is not here, so it is not said (undefined). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
+function leadOf(account, slot, joins) {
   const all = account && typeof account.characters === 'function' ? account.characters() : [];
   let c = all.find((o) => o.slot === slot) || null;
   if (c && joins && !partyMembershipOf(c)) c = all.find((o) => nameOf(o) === joins) || c;
@@ -110,12 +110,17 @@ export function leadOf(account, slot, joins) {
   return !p || p.isLeader ? c : all.find((o) => { const m = partyMembershipOf(o); return !!m && m.id === p.id && m.isLeader; }) || null;
 }
 
-/** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on).
-    Its Risk is its leader's (leadOf), so the ask never says another than the card's line. */
+/** The Risk a hero plays on `hunt` by that rule; undefined where its leader is another account's. The ask and the card's lines both read it. */
+export function leadRisk(account, slot, hunt, joins) {
+  const c = leadOf(account, slot, joins);
+  return c ? riskOn(c, hunt) : undefined;
+}
+
+/** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
 export function goerOf(account, slot, hunt, joins) {
   const cs = account && typeof account.character === 'function' ? account.character(slot) : null;
   const row = cs || !account || typeof account.lastRoster !== 'function' ? null : (account.lastRoster() || []).find((r) => r.slot === slot);
-  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: riskOn(leadOf(account, slot, joins), hunt) };
+  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: leadRisk(account, slot, hunt, joins) };
 }
 
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground. */

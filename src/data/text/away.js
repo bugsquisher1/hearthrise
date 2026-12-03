@@ -30,10 +30,8 @@ export const AWAY_TEXT = Object.freeze({
   /* A span under a minute (after-hunt.js spanWords): whole seconds, never "0 min". */
   span_seconds: '{count} s',
   /* THE AWAY CARD (away-recap.js, away-work.js), one sentence a fact (QA audit 2026-11-18 N6: "Away 176 h 2 min: Wren hunted ...: Level 5 to 10"
-     ran three clauses together on colons). {time} "2 h 5 min" or "7 days"; {who} what the hero did ("Wren hunted Mill Cellar"); {facts} the
-     server's differences, "Level 5 to 10, +1,200 Level XP, 40 kills". */
+     ran three clauses together on colons). {time} "2 h 5 min" or "7 days"; {who} what the hero did ("Wren hunted Mill Cellar"). */
   card_head: 'Away {time} · {who}',
-  card_facts: '{facts}',
   card_hunted: '{name} hunted {ground}',
   /* ...when the yard took over from a hunt whose ground neither the stamp nor a death row names (a stamp from an older build) */
   card_hunted_off: '{name} went hunting',

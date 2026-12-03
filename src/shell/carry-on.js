@@ -7,7 +7,7 @@
 // says a hero would go, and the answer replaces the plan. Nothing here counts, prices or predicts: every line is the server's plan in words,
 // and a short line says no store refill when the hero's reserve, against the account's purse (both the server's), stops the store.
 //
-//   carryLinesOf(plan, riskOf) the plan's lines, one a hero, in the player's words (pure; riskOf(slot) a scale ground's Risk)
+//   carryLinesOf(plan, riskOf) the plan's lines, one a hero, in the player's words (pure; riskOf(slot, hunt, joins) a scale ground's Risk)
 //   renderCarry()             the away card's block (built once): its head, the lines, the press, its answer
 //   patchCarry(el, ctx)       the block as the plan stands; `live` (a press is on offer) for the card's one gold press
 //   followCarry(ctx, refresh) the plan is read as the card opens and again when a hero's hunt starts or ends (its key)
@@ -33,11 +33,11 @@ import { carryOnPlan, carryOn, setCompanyLine } from '../session/carry-on-intent
 import { companyPlanOf } from '../session/company-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
-import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
+import { onScale } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
-import { carryAskOf, leadOf } from './go-ask.js';
+import { carryAskOf, leadRisk } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -47,13 +47,12 @@ const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(
    Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */
 const playsOn = (h, riskOf) => {
   if (!onScale(h.hunt)) return '';
-  const r = typeof riskOf === 'function' ? riskOf(h.slot) : null;
-  if (r === undefined) return '';
-  return t('hunts.stance_' + (STANCE_IDS.includes(r) ? r : DEFAULT_RISK));
+  const r = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null;
+  return r === undefined ? '' : t('hunts.stance_' + (r || DEFAULT_RISK));
 };
 
-/** The plan's lines, one a hero (busy heroes say nothing here: their own block does), in slot order. Pure. `riskOf(slot)`: that hero's
-    Risk (its danger section's), read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
+/** The plan's lines, one a hero (busy heroes say nothing here: their own block does), in slot order. Pure. `riskOf(slot, hunt, joins)`:
+    the Risk that hero plays, read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
     the purse sits at or under it (the store then sells nothing, so a short line is not refilled in the hunt), else null. */
 export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
   const out = [];
@@ -134,7 +133,7 @@ export const carryPlanFor = (ctx) => stateOf(ctx).said || stateOf(ctx).plan;
 
 /** The block (built once). */
 export function renderCarry() {
-  return '<section class="haway-carry" hidden><p class="haway-carry-head">' + t('away.carry_head') + '</p>' + linesHtml() + '<ul class="haway-carry-list"></ul>'
+  return '<section class="haway-carry" data-hs-lead hidden><p class="haway-carry-head">' + t('away.carry_head') + '</p>' + linesHtml() + '<ul class="haway-carry-list"></ul>'
     + '<div class="haway-acts"><button type="button" class="hh-tool is-primary" data-hs-act="away-carry" disabled>' + t('away.carry_press') + '</button></div>'
     + '<p class="hh-intent-msg haway-carry-msg" role="status" aria-live="polite"></p></section>';
 }
@@ -144,12 +143,6 @@ export function patchCarry(el, ctx) {
   const s = stateOf(ctx);
   const plan = s.said || s.plan;
   const heroAt = (slot) => (ctx.account && typeof ctx.account.character === 'function' ? ctx.account.character(slot) : null);
-  const joinsOf = (slot) => ((plan ? plan.heroes.find((h) => h.slot === slot) : null) || {}).joins || null;
-  const riskOf = (slot) => {
-    const c = leadOf(ctx.account, slot, joinsOf(slot));
-    const d = c ? dangerOf(c) : null;
-    return c ? (d ? d.risk : null) : undefined;
-  };
   /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "store refills in the hunt" over a purse of 20,000 with 100,000 to keep): the hero's
      reserve and the account's purse, both the server's (goldFloorOf, goldOf). Display only: nothing reads it but this line. */
   const reserveOf = (slot) => {
@@ -157,7 +150,7 @@ export function patchCarry(el, ctx) {
     const floor = c ? goldFloorOf(c) : null, purse = c ? goldOf(c) : null;
     return floor !== null && floor > 0 && purse !== null && purse <= floor ? floor : null;
   };
-  const list = plan ? carryLinesOf(plan, riskOf, reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
+  const list = plan ? carryLinesOf(plan, leadRisk.bind(null, ctx.account), reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
     .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
   /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */

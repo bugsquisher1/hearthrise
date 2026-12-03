@@ -114,7 +114,7 @@ function shareOf(uses, dealt, healed) {
 /**
  * The facts one summary keeps.
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep  the session's report, or null
- * @param {{ deaths?: object[], reason?: string|null, enteredMs?: number|null, hunt?: string|null, risk?: string|null, step?: number|null,
+ * @param {{ deaths?: object[], reason?: string|null, enteredMs?: number|null, hunt?: string|null, risk?: string|null, from?: string|null, step?: number|null,
  *   skills?: object|null, party?: boolean|null, role?: string|null }} o
  *   deaths: the death log's rows of this session (character-sections.js deathLogOf), reason: the session's end, enteredMs: its start,
  *   hunt / risk / step: the ground and the Risk and Danger step it stood at (depthFacts); skills / party / role: the server's skill levels,

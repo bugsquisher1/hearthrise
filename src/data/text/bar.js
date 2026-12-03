@@ -209,7 +209,7 @@ export const BAR_TEXT = Object.freeze({
   col_mana: 'Mana',
   col_per_mana: 'g per mana',
   col_damage: 'Damage',
-  col_per_shot: 'g per {n} shots',
+  col_per_shot: 'g / {n} shots',
   col_cooldown: 'Cooldown',
   col_rune: 'Rune',
   /* the name column's head where its run has no name of its own (Spells; a run's name heads it: Food, Drink) */

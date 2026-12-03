@@ -793,7 +793,7 @@ const MUTANTS = [
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
   ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 380,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
-  ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', "itemName(id).replace(/ Rune$/, '$&s')", 'itemName(id)'],
+  ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id))', 'itemName(id)'],
   ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],
   ['AW-22 the answer lies on the rows', 'src/styles/windows.css', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }\n', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { margin-top: -30px; }\n'],
   ['AW-22 Stopped stands beside its job\'s result', 'src/shell/windows/work-jobs.js', '  if (last && last.id === sc.ended && ', '  if (false && '],

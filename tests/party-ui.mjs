@@ -2068,11 +2068,11 @@ const PURE_MUTANTS = [
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-QA12 (QA pass 12) */
-  ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (!!roomOfHunt(h.huntId) &&', '|| (false &&'],
-  ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(!!roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],
+  ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
+  ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],
   ['a room\'s deaths are one line (AL-QA12)', 'src/shell/party-end-lines.js', "h.endReason !== 'died' && ", ''],
-  ['the hero on screen is not who says it (AL-QA12)', 'src/shell/party-end-lines.js', 'o.slot === viewed ? -1 : o.slot', 'o.slot'],
-  ['the line said first is not taken back for the hero on screen (AL-QA12)', 'src/shell/alerts.js', 'toldByParty(account.character(a.slot), account.characters(), alertShown, account.viewed)', 'toldByParty(account.character(a.slot), account.characters(), alertShown)'],
+  ['the hero on screen is not who says it (AL-QA12)', 'src/shell/party-end-lines.js', '(o.slot === account.viewed || o.slot < cs.slot)', 'o.slot < cs.slot'],
+  ['the line said first is not taken back for the hero on screen (AL-QA12)', 'src/shell/alerts.js', 'if (a.own && toldByParty(', 'if (a.own && !roomOfHunt((huntOf(account.character(a.slot)) || {}).huntId) && toldByParty('],
   /* AL-QA11 (QA pass 11) */
   ['a hero home is offered a hunt to see (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : false;'],
   ['a hero still hunting is offered its summary (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : !!h;'],

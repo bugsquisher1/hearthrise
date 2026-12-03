@@ -294,7 +294,10 @@ ARMS['NY-TOP'] = async (X) => {
   const FORD = 'hasks_ford', SLAKE = 'the_slake', KRELL = 'krells_hold';
   const { DANGER_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/danger.js')).href);
   const top = DANGER_GROUNDS[FORD].topStep;
-  const at = (held, lv = 52) => hero(0, 'Tess', 'stamina', { level: Object.assign({}, FIXTURE.level, { level: lv }), danger: { risk: 'steady', held: { [FORD]: held }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: held, cool: 0 } } });
+  /* the server's pays (the `gold_estimate` section): what the advice reads, and nothing else */
+  const pays = (lv, o) => ({ gold_estimate: { level: lv, grounds: Object.fromEntries(Object.entries(o).map(([h, pay]) => [h, { open: 0, pay, xp: 1000, gold: 1000 }])) } });
+  const PAYS = { 8: { wickstead: 600 }, 49: { [FORD]: 600, coppercap_warrens: 500 }, 52: { [FORD]: 600, [SLAKE]: 700 }, 78: { [FORD]: 600, [SLAKE]: 650, muster_barrows: 500, pyre_field: 720 } };
+  const at = (held, lv = 52) => hero(0, 'Tess', 'stamina', { ...pays(lv, PAYS[lv]), level: Object.assign({}, FIXTURE.level, { level: lv }), danger: { risk: 'steady', held: { [FORD]: held }, playing: { hunt: FORD, from: 'steady', risk: 'steady', start: 0, step: held, cool: 0 } } });
   const rowAt = (held, lv) => X.N.needsRowsOf({ peers: () => [at(held, lv)], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
   const row = rowAt(top);
   if (!row || row.go !== 'ground' || row.slot !== 0 || row.hunt !== SLAKE || row.text !== 'Tess: Ready for The Slake' || row.label !== 'Go') out.push('a hero held at the top reads ' + JSON.stringify(row));
@@ -304,15 +307,15 @@ ARMS['NY-TOP'] = async (X) => {
   /* ...nor one under it: past The Slake and the Barrows, the next ground in range */
   const high = rowAt(top, 78);
   if (!high || high.hunt !== 'pyre_field') out.push('a Level 78 hero at Hask\'s Ford\'s top reads ' + JSON.stringify(high));
-  /* QA pass 11 A10: a four of the Sewer at 15, held at its top, read "Ready for Wickstead", which paid it less; the Hunts list's own measure sends it nowhere. A
-     hero alone at 15 there is still sent up, and a four at 24 (past the Sewer's band) to nothing that pays it less */
+  /* QA pass 11 A10: a four of the Sewer at 15, held at its top, read "Ready for Wickstead", which paid it less. What pays it 1.1 of the Sewer is a move, a tie or
+     less is none, and no number is no row */
   const SEWER = 'millrace_sewer', sTop = DANGER_GROUNDS[SEWER].topStep;
-  const seated = (lv, n) => X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { level: Object.assign({}, FIXTURE.level, { level: lv }),
-    danger: { risk: 'steady', held: { [SEWER]: sTop }, playing: { hunt: SEWER, from: 'steady', risk: 'steady', start: 0, step: sTop, cool: 0 } },
-    ...(n > 1 ? { party: { id: '11111111-0000-4000-8000-00000000000a', hunt: SEWER, max: 4, open: true, self_seat: 0, leader_seat: 0, members: Array.from({ length: n }, (_, i) => ({ seat: i, name: 'H' + i, level: lv, weapon: 'shield', hunting: true })) } } : {}) })],
+  const seated = (o) => X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { ...(o ? pays(15, o) : {}), level: Object.assign({}, FIXTURE.level, { level: 15 }),
+    danger: { risk: 'steady', held: { [SEWER]: sTop }, playing: { hunt: SEWER, from: 'steady', risk: 'steady', start: 0, step: sTop, cool: 0 } } })],
     plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
-  if (seated(15, 4)) out.push('a four of the Sewer at 15 was told ' + JSON.stringify(seated(15, 4)));
-  if (!seated(15, 1) || seated(15, 1).hunt !== 'wickstead') out.push('a hero alone at 15 held at the Sewer\'s top reads ' + JSON.stringify(seated(15, 1)));
+  if (seated({ [SEWER]: 700, wickstead: 690 }) || seated({ [SEWER]: 700, wickstead: 765 })) out.push('a company of the Sewer was sent to the same pay or less: ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 765 })));
+  if (!seated({ [SEWER]: 700, wickstead: 775 }) || seated({ [SEWER]: 700, wickstead: 775 }).hunt !== 'wickstead') out.push('a company that earns 1.1 of the Sewer in Wickstead reads ' + JSON.stringify(seated({ [SEWER]: 700, wickstead: 775 })));
+  if (seated(null) || seated({})) out.push('a company the server sent no pay is told ' + JSON.stringify(seated(null) || seated({})));
   /* Krell's Hold's top: the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
   const mTop = DANGER_GROUNDS[KRELL].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [KRELL]: mTop },
@@ -329,7 +332,8 @@ const MUTANTS = [
   ['a staged ground is the next one', 'NY-TOP', 'src/session/danger-sections.js', 'if (!h || h.staged === true || ', 'if (!h || '],
   ['the top row names no next ground', 'NY-TOP', 'src/shell/needs-you/outgrown.js', '      const next = nextOf(cs, ground);\n', '      const next = null;\n'],
   ['the top row is the next ground up the scale, whatever it pays (QA passes 10 and 11)', 'NY-TOP', 'src/shell/needs-you/outgrown.js', '      const next = nextOf(cs, ground);\n', '      const next = nextScaleGround(ground);\n'],
-  ['the top row reads this hero and not its party', 'NY-TOP', 'src/shell/needs-you/outgrown.js', 'p ? p.seats.length : 1, undefined', '1, undefined'],
+  ['the top row sends a company to less pay', 'NY-TOP', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
+  ['the top row reads no pay the server sent', 'NY-TOP', 'src/session/gold-estimate-sections.js', '.map(([h, g]) => [h, g.pay])) : null;', '.map(([h]) => [h, 1000])) : null;'],
   ['a press the card carries is kept on its row', 'NY-HELD', 'src/shell/needs-you.js', "&& held.includes(row.go + ':' + row.slot)", '&& false'],
   ['any held move drops the press', 'NY-HELD', 'src/shell/needs-you.js', "&& held.includes(row.go + ':' + row.slot)", '&& held.length > 0'],
   ['the recruits row shows before the press is ready', 'NY-RECRUITS', 'src/shell/needs-you/recruits.js', '      if (!o || !o.ready) continue;\n', '      if (!o) continue;\n'],

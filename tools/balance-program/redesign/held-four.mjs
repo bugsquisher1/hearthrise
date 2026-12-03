@@ -77,7 +77,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
     const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
       ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}) };
-    for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + s } });
+    for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + (c.seedBase || 0) + s } });
   }
   const { out, errors } = await pool(root, jobs, workers);
   if (errors.length) throw new Error('held-four: the simulator failed:\n  ' + errors.join('\n  '));

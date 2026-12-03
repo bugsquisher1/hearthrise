@@ -48,8 +48,9 @@ import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
-import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
-import { nextStepUp } from '../../data/hunt-tutorial.js';
+import { estimateOf } from '../../session/gold-estimate-sections.js';
+import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { gearStep } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
@@ -190,7 +191,7 @@ function carriedWords(lines) {
 export function renderHunts(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; dropAsk(sc); }
   return '<div class="hw-hunts">'
-    + '<p class="hs-note hw-hunts-now"></p><p class="hs-note hw-hunts-reco" hidden></p>'
+    + '<p class="hs-note hw-hunts-now"></p>'
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
     /* The page scrolls in its own box and Enter stands below it (windows.css), never over the lineup or the drops. */
     + '<section class="hw-hunt-detail" aria-label="' + t('hunts.win_page') + '"><div class="hw-hd-page">' + detailHtml()
@@ -239,10 +240,10 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const party = partyMembershipOf(cs);
   const size = party ? party.seats.length : 1;
   const follower = !!party && !party.isLeader;
-  /* The advice reads the server's levels: this hero's, or every seat's in its party (the party's levels pick). */
   /* This hero's personal bests, the server's (hunt_bests); null = the server sent none, the lines stay empty. */
   const bests = huntBestsOf(cs);
-  const rec = recommendation(adviceLevels(level, party), size, list, bests);
+  /* THE ONE RECOMMENDATION (hunt-list.js): the server's levels, and the pay it sends for this company on every ground */
+  const rec = adviceOf(cs, list) || { ...recommendation([], size, list), levels: [] };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
@@ -257,19 +258,12 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* a hero at the yard is training, not hunting there (post-140 audit C7: "Hunting in Training Yard. Leave to switch hunts"): its press is Stop */
   const trains = now ? trainingPhrase(now.huntId) : null;
   const leaving = !!now && typeof cs.leaveAt === 'function' && cs.leaveAt() !== null;
-  text(nowEl, leadWords({ trains, now, leaving, rejoin, follower, party }));
+  const said = now || rejoin || follower ? '' : adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size);
+  text(nowEl, said || leadWords({ trains, now, leaving, rejoin, follower, party }));
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
-  /* No ground built for this group holds its level: said plainly (the pick is the nearest below). */
-  const reco = root.querySelector('.hw-hunts-reco');
-  const advice = !now && !follower && rec.note ? rec.note : '';
-  text(reco, advice);
-  prop(reco, 'hidden', !advice);
-  /* The advice speaks for the how-to while it shows (a hero past its first grounds): its line goes to the page, so the first
-     row of creatures stands whole on a short screen (Tyler 2026-11-11, 1014x652). */
-  cls(nowEl, 'is-advised', !now && !follower && !party && !!advice);
-  /* The advice's two tags: the safe ground, and the harder one above it (the lowest Level in a party, who the warning is for). */
-  const step = nextStepUp(list, party ? Math.min(...party.seats.map((s) => (s.seat === party.me ? level : s.level)).filter(Number.isInteger)) : level, !party);
+  /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
+  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? rec.row.hunt : null);
   rows(root.querySelector('.hw-hunt-list'), list, {
     key: (r) => r.hunt,
     build: (r) => element(ctx.doc, lineHtml(r, ctx.glyphs)),

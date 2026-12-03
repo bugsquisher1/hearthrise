@@ -22,15 +22,16 @@
 // THE PARTY'S BLOCK (audit R-06, 1090-party-hunting-blocks.sql): a hero seated with others of its
 // account buys for every one of them that can take one. The panel says exactly that: who it is
 // for and at what price each (the server's), who it does not cover and why (another player's
-// hero, a hero with its two bought, a full bank), and what a block is priced at (its hours of
-// hunting pay at the hero's Level, src/data/time-blocks.js, the rule the server prices by).
+// hero, a hero with its two bought, a full bank), and how many hours of ITS OWN hunting pay the
+// price is (12-targets 22.5: the server's estimate for the ground the Hunts window recommends it).
 // ════════════════════════════════════════════════════════════════════════
 import { STAMINA_MAX_MS } from '../../data/hunt-sessions.js';
-import { TIME_BLOCKS } from '../../data/time-blocks.js';
 import { staminaOf, isPremium } from '../../session/hunt-sections.js';
 import { huntBlockOf, goldOf } from '../../session/item-sections.js';
 import { text, cls, attr, prop } from '../../render/paint.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
+import { estimateOf } from '../../session/gold-estimate-sections.js';
+import { adviceOf } from '../hunt-list.js';
 import { refusalWords } from '../intent-words.js';
 import { answerWithin } from '../bar-draft.js';
 import { holdAsks } from '../armed-ask.js';
@@ -40,10 +41,7 @@ const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) 
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
 const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = holdAsks('stamina', { open: false, pending: false, msg: '', off: null, asking: null }, { asking: null }); STATE.set(el, s); } return s; };
 
-/* A block's price in hours of hunting pay at its hero's Level for the day's block n: the rule the server prices by (time-blocks.js).
-   Words only, the gold is always the server's. */
-const HUNT = TIME_BLOCKS.hunt, SEATS = 5;
-const payMs = (n) => Math.round((HUNT.blockMin / 60) * (HUNT.priceHourPm / 1000) * Math.pow(HUNT.growthNum / HUNT.growthDen, Math.max(0, n - 1)) * 3600000);
+const SEATS = 5;
 const heroName = (h) => h.name || t('hud.stam_hero');
 const covers = (q) => (q && q.party ? q.heroes : []);
 const SKIP_KEY = Object.freeze({ other_player: 'hud.stam_skip_other', stamina_full: 'hud.stam_skip_full', block_limit: 'hud.stam_skip_limit' });
@@ -78,14 +76,11 @@ function skipWords(q) {
   return sk.length ? t('hud.stam_skip', { list: listWords(sk.map((x) => t(SKIP_KEY[x.why], { name: heroName(x), max: whole(q.perDay) })), SEATS) }) : '';
 }
 
-/* What a block is priced at: "Price: 4 h of hunting pay at Level 18" (the day's second 6 h); heroes of two Levels, or at two counts, say so. */
-function costWords(q) {
-  if (!q || !q.available) return '';
-  const hs = q.party ? covers(q) : [{ n: q.boughtToday + 1, level: q.level }];
-  const ns = new Set(hs.map((h) => h.n)), lvs = new Set(hs.map((h) => h.level));
-  const n = ns.size === 1 ? [...ns][0] : null, lv = lvs.size === 1 ? [...lvs][0] : null;
-  if (!n) return t('hud.stam_cost_mixed');
-  return lv ? t('hud.stam_cost', { hours: hoursWords(payMs(n)), level: whole(lv) }) : t('hud.stam_cost_party', { hours: hoursWords(payMs(n)) });
+/* "Price: About 6 h of hunting pay in Wickstead": the price over this company's own gold an hour on the ground the advice sends it to, both the server's; '' with
+   no estimate to say it by. */
+function costWords(cs, q) {
+  const n = !q || !q.available ? 0 : q.party ? covers(q).length : 1, a = n ? adviceOf(cs) : null, est = a && a.said ? estimateOf(cs, a.row.hunt) : null;
+  return a && est && est.gold > 0 ? t('hud.stam_cost', { hours: hoursWords(Math.max(1, Math.round(q.price / (est.gold * n))) * 3600000), ground: a.row.name }) : '';
 }
 
 /** The "+" after the stamina timer (inside the hub's stamina line). */
@@ -130,7 +125,7 @@ export function patchStaminaBuy(el, ctx) {
   text(box.querySelector('.hb-buy-quote'), !(q && q.available) ? '' : s.asking ? s.asking
     : t(each ? 'hud.stam_quote_party' : q.party ? 'hud.stam_quote_one' : 'hud.stam_quote', { hours: hoursWords(q.blockMs), price: gold(q.price) }));
   text(box.querySelector('.hb-buy-for'), q && q.available && !s.asking ? forWords(q) : '');
-  text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(q));
+  text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(cs, q));
   text(box.querySelector('.hb-buy-day'), q ? t('hud.stam_day', { n: whole(q.boughtToday), max: whole(q.perDay) }) : '');
   text(box.querySelector('.hb-buy-why'), why || '');
   text(box.querySelector('.hb-buy-skip'), skipWords(q));

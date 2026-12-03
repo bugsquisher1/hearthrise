@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/gen-gold-estimate.mjs — GENERATE THE SERVER'S GOLD-AN-HOUR ESTIMATE AND ITS SECTION (lane/gold-per-hour, systems, 2026-11-22;
-//   Tyler 2026-11-22: "About N gold an hour, before supplies" on each Danger scale ground).
+// tools/gen-gold-estimate.mjs — GENERATE THE SERVER'S ANSWER TO "WHAT DOES AN HOUR HERE PAY THIS COMPANY" (the designer, lane/qa12-advice, 2026-12-03;
+//   docs/design/redesign/12-targets.md 22.5; the Hunts window's line since lane/gold-per-hour, 2026-11-22).
 //
-// src/core/gold-estimate.js is the one rule; src/data/gold-estimate.js (a Risk's ratio to Steady), src/data/danger.js DANGER_GROUNDS (which
-// grounds are on the scale) and src/data/hunts.js (each ground's band top) are its numbers, and src/core/wage.js's wage its base (the server
-// twin hr_wage, 1058-hunting-blocks-catalogue.generated.sql). This writes OUT_NAME whole:
-//   hr_gold_estimate(hunt, risk, level)     internal, the twin of gold-estimate.js goldEstimate, its numbers inline (no table)
-//   hr_gold_estimate_view(user, slot)       the `gold_estimate` section: { level, grounds: { <hunt>: { <risk>: gold } } }
-// with a self-check pinning the twin to the JS at every scale ground x Risk x PIN_LEVELS, and null off the scale.
+// src/core/gold-estimate.js is the one rule and src/data/ground-pay.js its measured rows. This writes OUT_NAME whole:
+//   hr_ground_pay_rows(hunt, shape)                          internal, the rows inline (no table)
+//   hr_ground_pay(hunt, size, role, level, open, own)        internal, the twin of gold-estimate.js payPm
+//   hr_gold_estimate_view(user, slot)                        the `gold_estimate` section, restated: { level, grounds: { <hunt>: { open, pay, xp, gold } } }
+// with a self-check pinning the twin to the JS, executing the section on a probe hero, and comparing its opening step with hr_danger_freeze's.
+// hr_gold_estimate(hunt, risk, level) (1060, the wage times a Risk and a veteran four's ground) has no reader left and is dropped.
 //
-// A ground joins DANGER_GROUNDS (R10's lane and later) -> --check is red until this is re-run: the estimate never silently skips one.
+// A ground opens, or a row is measured again -> --check is red until this is re-run.
 // THE FORWARD-FILE RULE: OUT_NAME is regenerated in place only while its sidecar says STAGED; once applied, new rows are a new sequence file.
 //
 //   node tools/gen-gold-estimate.mjs            write OUT_NAME
@@ -19,8 +19,9 @@
 //
 // mutant-anchors: none — --selftest plants defects in an in-memory copy of the data; no tracked file is patched
 //
-// REFUSES (throws, nothing written): a Risk ratio that is not a whole permille in [1, 5000], no Steady at 1000 (the wage IS a Steady hour),
-// a Risk the scale's stances do not name, a Risk word that is not [a-z_], no scale ground, and an estimate at the last step past a safe integer.
+// REFUSES (throws, nothing written): a ground id or a shape that is not a lower-case word, an open scale ground with no row or with a shape missing, a row that
+// is not eight whole numbers (an own bar's seven), Levels that do not climb or start under the ground's floor, a hold under the ground's floor step, a permille outside
+// [-1000, 4000], and a ground that is not on the scale.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,159 +30,265 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1060-gold-estimate-catalogue.generated.sql';
+export const OUT_NAME = '1119-ground-pay.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
-/* the Levels the twin is pinned at: the first, the scale's band edges, the wage's reference Levels, either side of a band top, far past it */
-export const PIN_LEVELS = Object.freeze([1, 10, 40, 54, 55, 60, 63, 70, 74, 75, 76, 200, 4000, 5000]);
+export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [est, data, danger, wageCore] = await Promise.all([imp('src/core/gold-estimate.js'), imp('src/data/gold-estimate.js'), imp('src/data/danger.js'),
-    imp('src/core/wage.js')]);
-  return { grounds: est.estimateGrounds(), riskPm: data.GOLD_ESTIMATE.riskPm, risks: Object.keys(danger.RISKS), stepMax: danger.DANGER.stepMax,
-    wage: wageCore.wage, goldEstimate: est.goldEstimate };
+  const [est, data, danger, hunts] = await Promise.all([imp('src/core/gold-estimate.js'), imp('src/data/ground-pay.js'), imp('src/data/danger.js'), imp('src/data/hunts.js')]);
+  const onScale = Object.keys(danger.DANGER_GROUNDS);
+  return { pay: data.GROUND_PAY, own: data.GROUND_PAY_OWN, onScale, open: onScale.filter((g) => hunts.HUNT_INDEX[g] && hunts.HUNT_INDEX[g].staged !== true),
+    floorStep: Object.fromEntries(onScale.map((g) => [g, danger.DANGER_GROUNDS[g].floorStep])),
+    floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm };
 }
+
+const whole = (v) => Number.isSafeInteger(v);
 
 /** The resolved rows and pins, refused on a defect. */
 export function rowsOf(d) {
-  const problems = [];
-  const risks = Object.keys(d.riskPm || {});
-  for (const r of risks) {
-    if (!/^[a-z_]{1,16}$/.test(r)) problems.push('risk ' + JSON.stringify(r) + ' is not a lower-case word');
-    if (!d.risks.includes(r)) problems.push('risk ' + r + ' is no stance of the scale (src/data/danger.js RISKS)');
-    const pm = d.riskPm[r];
-    if (!Number.isSafeInteger(pm) || pm < 1 || pm > 5000) problems.push('risk ' + r + ' pays ' + pm + ' permille, want a whole number in [1, 5000]');
+  const problems = [], out = [];
+  for (const g of d.open) if (!d.pay[g]) problems.push('the open ground ' + g + ' has no measured row (tools/balance-program/redesign/ground-pay.mjs)');
+  for (const g of Object.keys(d.pay).sort()) {
+    if (!/^[a-z0-9_]{1,64}$/.test(g)) { problems.push('ground ' + JSON.stringify(g) + ' is not a lower-case word'); continue; }
+    if (!d.onScale.includes(g) || !whole(d.floorLevel[g])) { problems.push('ground ' + g + ' is not on the scale'); continue; }
+    for (const s of Object.keys(d.pay[g])) if (!SHAPES.includes(s)) problems.push(g + ': no shape ' + JSON.stringify(s));
+    for (const s of SHAPES) {
+      const rows = d.pay[g][s], own = d.own[g] && d.own[g][s];
+      if (!Array.isArray(rows) || !rows.length) { problems.push(g + ' ' + s + ' has no row'); continue; }
+      if (!Array.isArray(own) || !own.length || own.some((o, i) => !Array.isArray(o) || o.length !== 7 || o.some((v) => !whole(v) || v < -2000 || v > 4000) || (i > 0 && o[0] <= own[i - 1][0]))) problems.push(g + ' ' + s + ': its own bar is not seven whole numbers a Level');
+      rows.forEach((r, i) => {
+        if (!Array.isArray(r) || r.length !== 8 || r.some((v) => !whole(v))) { problems.push(g + ' ' + s + ': a row is not eight whole numbers: ' + JSON.stringify(r)); return; }
+        if (r[0] < d.floorLevel[g] || (i > 0 && r[0] <= rows[i - 1][0])) problems.push(g + ' ' + s + ': Levels do not climb from the floor at ' + r[0]);
+        if (r[7] < d.floorStep[g]) problems.push(g + ' ' + s + ' holds step ' + r[7] + ', under its floor ' + d.floorStep[g]);
+        if (r.slice(1, 7).some((v) => v < -1000 || v > 4000)) problems.push(g + ' ' + s + ': a pay outside [-1000, 4000] permille: ' + JSON.stringify(r));
+      });
+      out.push({ hunt: g, shape: s, own: (own || []).flat(), flat: [d.floorLevel[g], d.floorStep[g], ...rows.flat()], levels: rows.map((r) => r[0]), hold: rows.map((r) => r[7]) });
+    }
   }
-  if (d.riskPm && d.riskPm.steady !== 1000) problems.push('Steady must be 1000 permille (the wage is a Steady hour), got ' + (d.riskPm && d.riskPm.steady));
-  for (const r of d.risks) if (!risks.includes(r)) problems.push('the stance ' + r + ' has no ratio (src/data/gold-estimate.js riskPm)');
-  if (!d.grounds.length) problems.push('no scale ground with a band top');
-  const maxPm = Math.max(0, ...risks.map((r) => d.riskPm[r]));
-  if (!(d.wage(d.stepMax) * maxPm < Number.MAX_SAFE_INTEGER)) problems.push('the estimate at the last step passes a safe integer');
+  if (!out.length) problems.push('no ground is measured');
   if (problems.length) throw new Error('gen-gold-estimate: ' + problems.join('; '));
-  const rk = risks.slice().sort();
   const pins = [];
-  for (const g of d.grounds) for (const r of rk) for (const L of PIN_LEVELS) pins.push({ hunt: g.hunt, risk: r, L, gold: d.goldEstimate(g.hunt, r, L) });
-  return { grounds: d.grounds, risks: rk.map((r) => ({ risk: r, pm: d.riskPm[r] })), pins, stepMax: d.stepMax };
+  for (const r of out) {
+    const lo = r.flat[0], first = r.levels[0], last = r.levels[r.levels.length - 1], mid = Math.floor((first + last) / 2);
+    for (const [L, open] of [[lo - 1, 0], [lo, r.flat[1]], [mid, r.hold[0] - 7], [last, 4000], [last + 1, 4000]]) if (L >= 1) {
+      const c = r.shape === 'four' ? { size: 4, role: null, own: open > 3999 ? 3 : 0 } : r.shape === 'pair' ? { size: 2, role: null, own: 1 } : { size: 1, role: r.shape, own: open > 3999 ? 1 : 0 };
+      const p = d.payPm(r.hunt, { ...c, level: L, open });
+      pins.push({ hunt: r.hunt, ...c, L, open, want: p ? [p.xp, p.gold, p.net, p.sure ? 1 : 0] : null });
+    }
+    if (r.shape === 'pair') { const c = { size: 3, role: null, own: 2 }, p = d.payPm(r.hunt, { ...c, level: mid, open: r.hold[0] - 7 }); pins.push({ hunt: r.hunt, ...c, L: mid, open: r.hold[0] - 7, want: p ? [p.xp, p.gold, p.net, p.sure ? 1 : 0] : null }); }
+  }
+  return { rows: out, pins, grounds: [...new Set(out.map((r) => r.hunt))] };
 }
 
 export function buildSql(r) {
-  const topCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.top}`).join(' ');
-  const floorCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.floor}`).join(' ');
-  const gpmCase = r.grounds.map((g) => `when '${g.hunt}' then ${g.gpm}`).join(' ');
-  const pmCase = r.risks.map((x) => `when '${x.risk}' then ${x.pm}`).join(' ');
-  const huntList = r.grounds.map((g) => `'${g.hunt}'`).join(', ');
-  const riskList = r.risks.map((x) => `'${x.risk}'`).join(', ');
-  const pinValues = r.pins.map((p) => `    ('${p.hunt}', '${p.risk}', ${p.L}, ${p.gold === null ? 'null' : p.gold}::bigint)`).join(',\n');
+  const rowCase = r.rows.flatMap((x) => [`    when '${x.hunt} ${x.shape}' then '{${x.flat.join(',')}}'::int[]`, `    when '${x.hunt} ${x.shape} own' then '{${x.own.join(',')}}'::int[]`]).join('\n');
+  const pinValues = r.pins.map((p) => `    ('${p.hunt}', ${p.size}, ${p.role ? `'${p.role}'` : 'null'}, ${p.L}, ${p.open}, ${p.own}, ${p.want ? `'{${p.want.join(',')}}'` : 'null'}::int[])`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
--- Hearthrise — ABOUT HOW MUCH GOLD AN HOUR EACH SCALE GROUND PAYS  (GENERATED — DO NOT EDIT)
+-- Hearthrise — WHAT AN HOUR OF A GROUND PAYS THIS COMPANY  (GENERATED — DO NOT EDIT)
 --
---   Generated by tools/gen-gold-estimate.mjs from src/core/gold-estimate.js (goldEstimate), src/data/gold-estimate.js (riskPm),
---   src/data/danger.js (DANGER_GROUNDS, RISKS) and src/data/hunts.js (each ground's band top). Any hand edit FAILS
---   \`node tools/gen-gold-estimate.mjs --check\`.
+--   Generated by tools/gen-gold-estimate.mjs from src/core/gold-estimate.js (payPm, estimate) and src/data/ground-pay.js (the measured rows).
+--   Any hand edit FAILS \`node tools/gen-gold-estimate.mjs --check\`.
 --
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
--- WHAT (lane/gold-per-hour, systems-engineer, 2026-11-22; Tyler 2026-11-22): the Hunts window's "About N gold an hour, before supplies"
--- on each Danger scale ground, computed here, never in the browser (CLAUDE.md §6).
---   hr_gold_estimate(hunt, risk, level)  internal, the twin of goldEstimate: floor(hr_wage(min(Level, the band top)) x risk permille / 1000),
---                                        to two significant figures, halves up; null under the band floor, off the scale (${r.grounds.length} ground${r.grounds.length === 1 ? '' : 's'}:
---                                        ${r.grounds.map((g) => g.hunt + ' Levels ' + g.floor + '-' + g.top).join(', ')}) or for a Risk with no ratio
---                                        (${r.risks.map((x) => x.risk + ' ' + x.pm).join(', ')}). Pinned at ${r.pins.length} values (§3).
---   SECTION \`gold_estimate\` (hr_gold_estimate_view): { level, grounds: { <hunt>: { <risk>: gold } } }, every ground that is both in this
---                                        file and in the server's own scale catalogue (hr_danger_grounds); null with no hero or no ground.
--- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window's line under the Risk pick). Nothing that moves value.
--- ORDER: 1060 in its name, after 1055 (hr_danger_grounds) and 1058-hunting-blocks-catalogue.generated.sql (hr_wage). Idempotent: every
--- function restated, the section row upserted, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
--- EDGE: none. CLIENT: the line rides the release after this applies; before it, the section is absent and the line is not drawn.
--- EXPLOIT SURFACE: none added. Two internal functions, revoked from every client role; the section is a read of the hero's own Level.
--- No value moves, nothing crosses to another player.
--- COST: one hr_level_of and one PK probe of hr_danger_grounds a ground, per envelope: a few microseconds; no rows written.
--- REVERSIBLE: delete the section row; drop the two functions.
+-- WHAT (lane/qa12-advice, designer, 2026-12-03; docs/design/redesign/12-targets.md 22.5, RC-1 to RC-4): the Hunts window's Level XP and gold an hour, and
+-- the number every recommendation picks by, for THIS company: its heroes, its lowest Level, the bar it plays, and the step the server would open its hunt at.
+--   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (${r.grounds.length} grounds x ${SHAPES.length} shapes), flat: the floor Level, the floor step, then eight
+--                                                      numbers a measured Level; <shape> own: seven a Level, what a recorded player's bar adds
+--   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm: { xp, gold, net, sure } permille of a reference hour, or null where nobody
+--                                                      measured. Pinned at ${r.pins.length} values (§3)
+--   SECTION \`gold_estimate\` (hr_gold_estimate_view, RESTATED from 1060): { level, grounds: { <hunt>: { open, pay, xp, gold } } }: the step the hunt would
+--                                                      open at (hr_danger_freeze's own rule: the least over the seats), the pick's permille, and about
+--                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
+--                                                      bar of its own nobody could be sure of. null with no hero or no ground
+--   hr_gold_estimate(hunt, risk, level)                DROPPED (1060's; nothing reads it)
+-- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window, Next ground, Needs you, the coach). Nothing that moves value.
+-- ORDER: 1119 in its name, after 1060-gold-estimate-catalogue.generated.sql (the section it restates), 1061 (floor_step, hr_danger_hours_for), 1105 and
+-- 1117-boss-room-risk.sql (hr_danger_freeze's start rule, executed here). Idempotent: functions restated, a second apply is byte-identical. No begin/commit.
+-- EDGE: none. CLIENT: rides this release; before it applies the section has no \`xp\`, so the window draws no line and recommends nothing.
+-- EXPLOIT SURFACE: none added. Internal functions revoked from every client role; the section reads the hero's own party's Levels, weapons, moves and
+-- held steps and answers permille and rounded figures of them. No value moves, nothing a client typed reaches another player.
+-- COST: per envelope, the party's seats (at most 5: a Level, a role and a set each), one pass of hr_danger_grounds and one array read a ground. No row written.
+-- REVERSIBLE: re-apply 1060; drop hr_ground_pay and hr_ground_pay_rows.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
 do $mig$
 begin
-  if to_regprocedure('public.hr_wage(integer)') is null then
-    raise exception 'PRECONDITION: the wage first (1058-hunting-blocks-catalogue.generated.sql, hr_wage)'; end if;
-  if to_regclass('public.hr_danger_grounds') is null then
-    raise exception 'PRECONDITION: the Danger scale catalogue first (1055-danger-scale-danger-catalogue.generated.sql, hr_danger_grounds)'; end if;
-  if to_regprocedure('public.hr_level_of(uuid,integer)') is null or to_regclass('public.hr_state_sections') is null
-     or to_regclass('public.player_state') is null then
-    raise exception 'PRECONDITION: a helper this file calls is missing (hr_level_of, hr_state_sections, player_state)'; end if;
+  if to_regprocedure('public.hr_gold_estimate_view(uuid,integer)') is null or not exists (select 1 from public.hr_state_sections where key = 'gold_estimate' and fn = 'hr_gold_estimate_view') then
+    raise exception 'PRECONDITION: the section first (1060-gold-estimate-catalogue.generated.sql)'; end if;
+  if to_regprocedure('public.hr_wage(integer)') is null or to_regprocedure('public.hr_danger_hours_for(integer)') is null or to_regprocedure('public.hr_char_xp_for_level(integer)') is null
+     or to_regprocedure('public.hr_level_of(uuid,integer)') is null or to_regprocedure('public.hr_hunt_role_of(uuid,integer)') is null
+     or to_regprocedure('public.hr_hunt_party_of(uuid,integer)') is null or to_regprocedure('public.hr_hunt_active_set(uuid,integer)') is null then
+    raise exception 'PRECONDITION: a helper this file calls is missing'; end if;
+  if to_regclass('public.hr_hunt_role_rules') is null or to_regclass('public.hunt_density') is null or to_regclass('public.hunt_party_members') is null
+     or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_danger_grounds' and column_name = 'floor_step') then
+    raise exception 'PRECONDITION: a table this file reads is missing (hr_hunt_role_rules, hunt_density, hunt_party_members, hr_danger_grounds.floor_step: 1061)'; end if;
 end $mig$;
 
--- ── §1 THE ESTIMATE'S SQL TWIN (internal) ────────────────────────────────────
-create or replace function public.hr_gold_estimate(p_hunt text, p_risk text, p_level int)
-returns bigint language plpgsql immutable set search_path = public, pg_catalog as $fn$
+-- ── §1 THE ROWS AND THE TWIN (internal) ──────────────────────────────────────
+create or replace function public.hr_ground_pay_rows(p_hunt text, p_shape text)
+returns int[] language sql immutable parallel safe set search_path = public, pg_catalog as $fn$
+  -- GROUND PAY (${OUT_NAME}; src/data/ground-pay.js): [floor Level, floor step], then [Level, xp, gold, net from Depth 1, xp, gold, net from its own
+  -- hold, the step that opens at] a measured Level; own: [Level, the six a recorded player''s bar adds] a Level. Permille of a reference hour (xp: the hours table's; gold: the wage's).
+  select case p_hunt || ' ' || p_shape
+${rowCase}
+    end;
+$fn$;
+
+create or replace function public.hr_ground_pay(p_hunt text, p_size int, p_role text, p_level int, p_open int, p_own int)
+returns int[] language plpgsql immutable set search_path = public, pg_catalog as $fn$
 declare
-  v_floor int := case p_hunt ${floorCase} end;
-  v_top int := case p_hunt ${topCase} end;
-  v_pm int := case p_risk ${pmCase} end;
-  v_gpm int := case p_hunt ${gpmCase} end;
-  v_step int := greatest(1, least(${r.stepMax}, coalesce(p_level, 1)));
-  v_g bigint; v_h bigint := 1;
+  v_shape text; v_shapes text[]; r int[]; o int[]; n int; i int; a int; b int; k int; d int; m int; c int; e int; w int; v int; v_span int; v_deep int; f int; g int; v_more int; v_sum int[] := '{0,0,0}'; v_sure int := 1;
 begin
-  -- ABOUT THE GOLD AN HOUR (${OUT_NAME}; src/core/gold-estimate.js goldEstimate): the wage at the hero's Level held to the ground's
-  -- band top, times the Risk's ratio to Steady, to two significant figures; none under the band's floor (nothing measured there).
-  -- Whole integers throughout, as the JS.
-  if v_top is null or v_pm is null or v_step < v_floor then return null; end if;
-  v_g := public.hr_wage(least(v_step, v_top)) * v_pm * v_gpm / 1000000;
-  if v_g < 100 then return greatest(0, v_g); end if;
-  while v_g >= v_h * 100 loop v_h := v_h * 10; end loop;
-  return (v_g + v_h / 2) / v_h * v_h;
+  -- GROUND PAY (${OUT_NAME}; src/core/gold-estimate.js payPm): the Level straight between two measured ones, the depth straight between a company that
+  -- opens at the floor and one at its own hold, a bar of its own half way to the played one a hero, sure where that is within a quarter of both. Whole
+  -- integers throughout, as the JS.
+  v_shapes := case when p_size >= 4 then array['four'] when p_size = 3 then array['pair', 'four'] when p_size = 2 then array['pair'] else array[p_role] end;
+  foreach v_shape in array v_shapes loop
+    r := public.hr_ground_pay_rows(p_hunt, v_shape); o := public.hr_ground_pay_rows(p_hunt, v_shape || ' own');
+    if r is null or p_level < r[1] or p_level > r[array_length(r, 1) - 7] then return null; end if;
+    n := (array_length(r, 1) - 2) / 8; i := 0;
+    while i < n - 1 and r[2 + 8 * (i + 1) + 1] <= p_level loop i := i + 1; end loop;
+    a := 2 + 8 * i; b := 2 + 8 * least(i + 1, n - 1);
+    k := greatest(0, p_level - r[a + 1]); d := greatest(1, r[b + 1] - r[a + 1]);
+    m := array_length(o, 1) / 7; i := 0;
+    while i < m - 1 and o[7 * (i + 1) + 1] <= p_level loop i := i + 1; end loop;
+    c := 7 * i; e := 7 * least(i + 1, m - 1);
+    w := greatest(0, p_level - o[c + 1]); v := greatest(1, o[e + 1] - o[c + 1]);
+    v_span := greatest(1, r[a + 8] + (r[b + 8] - r[a + 8]) * k / d - r[2]);
+    v_deep := least(v_span, greatest(0, p_open - r[2]));
+    for j in 1..3 loop
+      f := r[a + 1 + j] + (r[b + 1 + j] - r[a + 1 + j]) * k / d;
+      g := r[a + 4 + j] + (r[b + 4 + j] - r[a + 4 + j]) * k / d;
+      f := f + (g - f) * v_deep / v_span;
+      v_more := o[c + 1 + j] + (o[e + 1 + j] - o[c + 1 + j]) * w / v;
+      g := o[c + 4 + j] + (o[e + 4 + j] - o[c + 4 + j]) * w / v;
+      v_more := (v_more + (g - v_more) * v_deep / v_span) * p_own / p_size;
+      if j < 3 and not (5 * v_more <= 2 * f and -4 * v_more <= f) then v_sure := 0; end if;
+      v_sum[j] := v_sum[j] + f + v_more / 2;
+    end loop;
+  end loop;
+  return array[v_sum[1] / array_length(v_shapes, 1), v_sum[2] / array_length(v_shapes, 1), v_sum[3] / array_length(v_shapes, 1), v_sure];
+end $fn$;
+
+-- Whole gold or XP to two significant figures, halves up (src/core/gold-estimate.js roundAbout).
+create or replace function public.hr_round_about(p_n bigint)
+returns bigint language plpgsql immutable set search_path = public, pg_catalog as $fn$
+declare v_h bigint := 1;
+begin
+  if p_n < 100 then return greatest(0, p_n); end if;
+  while p_n >= v_h * 100 loop v_h := v_h * 10; end loop;
+  return (p_n + v_h / 2) / v_h * v_h;
 end $fn$;
 
 -- ── §2 THE SECTION ───────────────────────────────────────────────────────────
 create or replace function public.hr_gold_estimate_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
-declare v_lv int; v_out jsonb := '{}'::jsonb; v_h text;
+declare v_pid uuid; v_lv int; v_low int; v_n int; v_own int; v_role text; v_rate numeric; v_wage bigint; v_margin int; v_out jsonb := '{}'::jsonb; g record; p int[]; h int[];
 begin
-  -- THE SECTION \`gold_estimate\` (${OUT_NAME}): each scale ground's estimate at every Risk for this hero's Level. The client picks the
-  -- plan's Risk and draws the number; it computes nothing.
+  -- THE SECTION \`gold_estimate\` (${OUT_NAME}; 12-targets 22.5): what an hour of each ground pays THIS company. Its heroes: the party's seats, or this one. Its
+  -- Level: the lowest. Its bar: how many heroes play a move their role's given bar (hr_hunt_role_rules) does not hold. Its depth: the step hr_danger_freeze
+  -- would open at (1105, 1117: the least over the seats of the held step less the margin, or the ground's floor). The client computes nothing.
   if not exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot) then return null; end if;
+  v_pid := public.hr_hunt_party_of(p_user, p_slot);
   v_lv := greatest(1, coalesce(public.hr_level_of(p_user, p_slot), 1));
-  for v_h in select g.hunt_id from public.hr_danger_grounds g where g.hunt_id in (${huntList}) order by g.hunt_id loop
-    v_out := v_out || jsonb_build_object(v_h, (select jsonb_object_agg(k.risk, public.hr_gold_estimate(v_h, k.risk, v_lv) order by k.risk)
-                                                 from unnest(array[${riskList}]) k(risk)));
+  v_role := public.hr_hunt_role_of(p_user, p_slot);
+  select count(*), min(greatest(1, coalesce(public.hr_level_of(s.user_id, s.slot), 1))),
+         count(*) filter (where exists (
+           select 1 from public.player_action_sets a cross join lateral jsonb_array_elements(a.slots) e
+            where a.user_id = s.user_id and a.slot = s.slot and a.preset = public.hr_hunt_active_set(s.user_id, s.slot) and e->'action'->>'type' = 'ability'
+              and not exists (select 1 from public.hr_hunt_role_rules q where q.role = s.role and q.slot->'action'->>'id' = e->'action'->>'id')))
+    into v_n, v_low, v_own
+    from (select m.user_id, m.slot, public.hr_hunt_role_of(m.user_id, m.slot) as role from public.hunt_party_members m where m.party_id = v_pid
+          union select p_user, p_slot, v_role) s;
+  select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
+  v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000);
+  v_wage := public.hr_wage(v_low);
+  for g in
+    select d.hunt_id, greatest(0, coalesce(min(case when k.danger_held is null then coalesce(d.floor_step, 0) else k.danger_held - coalesce(v_margin, 0) end), 0))::int as open
+      from public.hr_danger_grounds d
+      cross join (select m.user_id, m.slot from public.hunt_party_members m where m.party_id = v_pid union select p_user, p_slot) s
+      left join public.hunt_density k on k.user_id = s.user_id and k.slot = s.slot and k.hunt_id = d.hunt_id
+     group by d.hunt_id order by d.hunt_id
+  loop
+    p := public.hr_ground_pay(g.hunt_id, v_n, v_role, v_low, g.open, v_own);
+    continue when p is null;
+    -- the pick's number is its next two hours: the one from where it opens, then the one from its own hold (${'`'}4000${'`'}: past every hold, the row's end)
+    h := public.hr_ground_pay(g.hunt_id, v_n, v_role, v_low, 4000, v_own);
+    v_out := v_out || jsonb_build_object(g.hunt_id, jsonb_build_object('open', g.open, 'pay', (p[1] + p[3] + h[1] + h[3]) / 4,
+      'xp', case when p[4] = 1 then public.hr_round_about(floor(v_rate * p[1])::bigint) end, 'gold', case when p[4] = 1 then public.hr_round_about(v_wage * p[2] / 1000) end));
   end loop;
   return case when v_out = '{}'::jsonb then null else jsonb_build_object('level', v_lv, 'grounds', v_out) end;
 end $fn$;
+drop function if exists public.hr_gold_estimate(text, text, int);
 do $mig$
 declare v_sig text; v_role text;
 begin
-  foreach v_sig in array array['public.hr_gold_estimate(text,text,integer)', 'public.hr_gold_estimate_view(uuid,integer)'] loop
+  foreach v_sig in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)',
+                               'public.hr_gold_estimate_view(uuid,integer)'] loop
     execute format('revoke execute on function %s from public, anon, authenticated, service_role', v_sig);
     foreach v_role in array array['hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke execute on function %s from %I', v_sig, v_role); end if;
     end loop;
   end loop;
 end $mig$;
-insert into public.hr_state_sections (key, fn, note) values
-  ('gold_estimate', 'hr_gold_estimate_view', '${OUT_NAME}: about the gold an hour each Danger scale ground pays this hero before supplies, { level, grounds: { <hunt_id>: { <risk>: gold } } }')
-  on conflict (key) do update set fn = excluded.fn, note = excluded.note;
+update public.hr_state_sections set note = '${OUT_NAME}: what an hour of each Danger scale ground pays this company, { level, grounds: { <hunt_id>: { open, pay, xp, gold } } }'
+ where key = 'gold_estimate';
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4) ──────────────────────────────────────────────
--- The twin answers the JS at every pinned ground x Risk x Level, null off the scale and for an unknown Risk; no client role runs either
--- function; the section is registered to its function.
+-- The twin answers the JS at every pin and null off the scale; no client role runs a function; the section, executed on a probe hero, opens every ground at
+-- the step hr_danger_freeze does, reads its own company and nobody else's, and says nothing at a Level nobody measured. Every probe row rolled back.
 do $mig$
-declare v_r record; v_p bigint;
+declare v_r record; v_p int[]; v_f text; v_u constant uuid := '000000c0-0000-4000-a000-00000001f119'; v jsonb; v2 jsonb; v_g text; v_floor int; v_margin int; v_top int;
 begin
   for v_r in select * from (values
-${pinValues}) p(hunt, risk, l, gold) loop
-    v_p := public.hr_gold_estimate(v_r.hunt, v_r.risk, v_r.l);
-    if v_p is distinct from v_r.gold then
-      raise exception 'VERIFY(a): % on % at Level % is % in SQL, % in src/core/gold-estimate.js', v_r.hunt, v_r.risk, v_r.l, v_p, v_r.gold; end if;
+${pinValues}) p(hunt, size, role, l, open, own, want) loop
+    v_p := public.hr_ground_pay(v_r.hunt, v_r.size, v_r.role, v_r.l, v_r.open, v_r.own);
+    if v_p is distinct from v_r.want then
+      raise exception 'VERIFY(a): % for % (%) at Level % from step %, % own: % in SQL, % in src/core/gold-estimate.js', v_r.hunt, v_r.size, v_r.role, v_r.l, v_r.open, v_r.own, v_p, v_r.want; end if;
   end loop;
-  if public.hr_gold_estimate('the_burning_tower', 'steady', 60) is not null or public.hr_gold_estimate(${huntList.split(', ')[0]}, 'reckless', 60) is not null then
-    raise exception 'VERIFY(b): an estimate off the scale or for an unknown Risk'; end if;
-  if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
-              where has_function_privilege(g.r, 'public.hr_gold_estimate(text,text,integer)', 'execute')
-                 or has_function_privilege(g.r, 'public.hr_gold_estimate_view(uuid,integer)', 'execute')) then
-    raise exception 'VERIFY(c): a client role runs the estimate'; end if;
-  if not exists (select 1 from public.hr_state_sections where key = 'gold_estimate' and fn = 'hr_gold_estimate_view') then
-    raise exception 'VERIFY(d): the gold_estimate section is not registered'; end if;
-  raise notice 'gen-gold-estimate: % ground(s), % Risks, % pins; all green', ${r.grounds.length}, ${r.risks.length}, ${r.pins.length};
+  if public.hr_ground_pay('the_burning_tower', 4, null, 60, 0, 0) is not null or public.hr_ground_pay('${r.rows[0].hunt}', 1, 'nobody', ${r.rows[0].levels[0]}, 0, 0) is not null then
+    raise exception 'VERIFY(b): a pay off the scale or for no role'; end if;
+  if public.hr_round_about(4886) <> 4900 or public.hr_round_about(640) <> 640 or public.hr_round_about(12345) <> 12000 or public.hr_round_about(99) <> 99 or public.hr_round_about(4850) <> 4900 then
+    raise exception 'VERIFY(c): two figures read wrong'; end if;
+  if to_regprocedure('public.hr_gold_estimate(text,text,integer)') is not null then raise exception 'VERIFY(d): the old estimate still stands'; end if;
+  foreach v_f in array array['public.hr_ground_pay_rows(text,text)', 'public.hr_ground_pay(text,integer,text,integer,integer,integer)', 'public.hr_round_about(bigint)', 'public.hr_gold_estimate_view(uuid,integer)'] loop
+    if exists (select 1 from unnest(array['anon', 'authenticated']) g(r) where has_function_privilege(g.r, v_f, 'execute')) then raise exception 'VERIFY(e): a client role runs %', v_f; end if;
+  end loop;
+  begin
+    perform set_config('request.jwt.claim.sub', v_u::text, true);
+    insert into auth.users (id) values (v_u) on conflict (id) do nothing;
+    insert into public.profiles (id, display_name) values (v_u, 'Probe Pay') on conflict (id) do update set display_name = excluded.display_name;
+    insert into public.hr_access_allowlist (user_id, note) values (v_u, '${OUT_NAME} probe') on conflict (user_id) do nothing;
+    v := public.hr_create_character(0);
+    if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY(f): hr_create_character refused: %', v; end if;
+    v_g := 'wickstead';
+    select d.floor_step into v_floor from public.hr_danger_grounds d where d.hunt_id = v_g;
+    select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
+    update public.player_state set level_xp = public.hr_char_xp_for_level(12) where user_id = v_u and slot = 0;
+    v := public.hr_gold_estimate_view(v_u, 0);
+    v_p := public.hr_ground_pay(v_g, 1, public.hr_hunt_role_of(v_u, 0), 12, v_floor, 0);
+    if v_p is null or (v->>'level')::int is distinct from 12 or (v->'grounds'->v_g->>'open')::int is distinct from v_floor
+       or (v->'grounds'->v_g->>'gold')::bigint is distinct from public.hr_round_about(public.hr_wage(12) * v_p[2] / 1000) or not (v->'grounds'->v_g->>'xp')::bigint > 0
+       or (v->'grounds'->v_g->>'pay')::int is null or v->'grounds' ? 'muster_barrows' then
+      raise exception 'VERIFY(f): a new Level 12 hero reads % (the twin %)', v, v_p; end if;
+    insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values (v_u, 0, v_g, 0, v_floor + v_margin + 60)
+      on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held;
+    v2 := public.hr_gold_estimate_view(v_u, 0);
+    if (v2->'grounds'->v_g->>'open')::int is distinct from v_floor + 60 then raise exception 'VERIFY(g): a hold of % opens at % (margin %)', v_floor + v_margin + 60, v2->'grounds'->v_g->>'open', v_margin; end if;
+    if not (v2->'grounds'->v_g->>'xp')::bigint >= (v->'grounds'->v_g->>'xp')::bigint then raise exception 'VERIFY(g): a deeper opening pays less: % then %', v->'grounds'->v_g, v2->'grounds'->v_g; end if;
+    select max(x.lv) into v_top from (values ${[...new Set(r.rows.map((x) => x.levels[x.levels.length - 1]))].map((L) => `(${L})`).join(', ')}) x(lv);
+    update public.player_state set level_xp = public.hr_char_xp_for_level(v_top + 1) where user_id = v_u and slot = 0;
+    if public.hr_gold_estimate_view(v_u, 0) is not null then raise exception 'VERIFY(h): a Level nobody measured reads %', public.hr_gold_estimate_view(v_u, 0); end if;
+    if public.hr_gold_estimate_view(v_u, 3) is not null then raise exception 'VERIFY(h): an empty slot reads an estimate'; end if;
+    raise exception 'ROLLBACK_PROBE';
+  exception when others then
+    if sqlerrm <> 'ROLLBACK_PROBE' then raise; end if;
+  end;
+  if exists (select 1 from auth.users where id = v_u) then raise exception 'VERIFY(i): the probe stayed'; end if;
+  raise notice 'gen-gold-estimate: % rows, % pins; all green', ${r.rows.length}, ${r.pins.length};
 end $mig$;
 `;
 }
@@ -192,23 +299,26 @@ async function selftest() {
   const base = await load(ROOT);
   const bites = [];
   const plant = (name, patch) => {
-    const d = { ...base, riskPm: { ...base.riskPm }, grounds: base.grounds.slice(), risks: base.risks.slice() };
+    const d = { ...base, pay: JSON.parse(JSON.stringify(base.pay)), own: JSON.parse(JSON.stringify(base.own)), open: base.open.slice(), onScale: base.onScale.slice() };
     patch(d);
     try { rowsOf(d); bites.push(name + ': NOT refused'); } catch { /* refused */ }
   };
-  plant('Steady off 1000', (d) => { d.riskPm.steady = 1100; });
-  plant('a ratio of no gold', (d) => { d.riskPm.careful = 0; });
-  plant('a ratio that is not whole', (d) => { d.riskPm.bold = 1270.5; });
-  plant('a ratio past the bound', (d) => { d.riskPm.bold = 9000; });
-  plant('a Risk no stance names', (d) => { d.riskPm.reckless = 1500; });
-  plant('a stance with no ratio', (d) => { delete d.riskPm.careful; });
-  plant('a Risk word that is no word', (d) => { d.riskPm["x';--"] = 900; d.risks.push("x';--"); });
-  plant('no scale ground', (d) => { d.grounds = []; });
-  plant('an estimate past a safe integer', (d) => { d.wage = () => Number.MAX_SAFE_INTEGER; });
+  plant('an open ground with no row', (d) => { delete d.pay.wickstead; });
+  plant('a shape missing', (d) => { delete d.pay.wickstead.ranger; });
+  plant('a shape nobody plays', (d) => { d.pay.wickstead.archer = d.pay.wickstead.ranger; });
+  plant('a row of seven', (d) => { d.pay.wickstead.four[0].pop(); });
+  plant('a row that is not whole', (d) => { d.pay.wickstead.four[0][1] = 670.5; });
+  plant('Levels that fall', (d) => { d.pay.wickstead.four[1][0] = d.pay.wickstead.four[0][0]; });
+  plant('a Level under the floor', (d) => { d.pay.wickstead.four[0][0] = 7; });
+  plant('a hold under the floor step', (d) => { d.pay.muster_barrows.four[0][7] = 1; });
+  plant('a pay past the bound', (d) => { d.pay.wickstead.four[0][1] = 9000; });
+  plant('an own bar of six numbers', (d) => { d.own.wickstead.four[0].pop(); });
+  plant('a ground off the scale', (d) => { d.pay.the_burning_tower = d.pay.wickstead; });
+  plant("a ground that is no word", (d) => { d.pay["x';--"] = d.pay.wickstead; });
   const sql = buildSql(rowsOf(base));
-  if (!/VERIFY\(a\)/.test(sql) || !/'gold_estimate', 'hr_gold_estimate_view'/.test(sql)) bites.push('the twin is not pinned or the section is not registered');
+  if (!/VERIFY\(a\)/.test(sql) || !/hr_gold_estimate_view/.test(sql)) bites.push('the twin is not pinned or the section is not restated');
   if (bites.length) { console.error('gen-gold-estimate --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-gold-estimate --selftest: 9 refusals bite, the twin is pinned and the section registered');
+  console.log('gen-gold-estimate --selftest: 12 refusals bite, the twin is pinned and the section restated');
 }
 
 if (isMain(import.meta.url)) {

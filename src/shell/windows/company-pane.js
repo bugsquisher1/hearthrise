@@ -17,20 +17,19 @@
 //               (danger-intents.js setRisk), sent before Start, marked only from the server's `danger` section. Never the raw step.
 //   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending, die }: the pick, built once and patched; hidden off the scale. `die`: what a
 //               death takes on Bold in the hero's range (hunt-list.js boldDieWords), '' for none
-// THE GOLD LINE (lane/gold-per-hour, Tyler 2026-11-22) under the depth: "About 4,900 gold an hour, before supplies." at the plan's Risk, the
-//   server's number (the `gold_estimate` section, gold-estimate-sections.js); none until it comes or under the ground's floor.
+// THE HOUR'S LINE (12-targets 22.5) under the depth: "Est. 31,000 Level XP/h · 10,000 gold/h each (before supplies)": what THIS company makes there on Steady
+//   from the depth it opens at, the server's numbers (the `gold_estimate` section); no line until they come, or where nobody measured its Level.
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { aloneGoldPm } from '../../data/ground-pay.js';
 import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js';
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk } from '../../session/danger-intents.js';
-import { goldEstimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
+import { estimateOf, goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { whole } from '../../render/format.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
 import { asksFirst } from '../armed-ask.js';
@@ -82,14 +81,9 @@ export function patchStance(det, ctx, o) {
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
-  const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;
-  /* the estimate is the four's hour at the ground's reference Level and held depth (src/data/gold-estimate.js groundPm); under either a four earns
-     less (QA pass 9, measured: a Level 6 four on Meadowbrook Thicket made 0.61 of it) and a hero alone less still, so the line says whose hour it is */
-  const ref = (DANGER_GROUNDS[o.hunt] || {}).refLevel;
-  const at = Number.isInteger(ref) ? depthOf(o.hunt, DANGER_GROUNDS[o.hunt].refStep) : null;
-  const party = partyMembershipOf(ctx.character), share = party && party.seats.length > 1 ? null : aloneGoldPm(o.hunt);
-  text(box.querySelector('.hw-stance-gold'), gold === null || !at ? '' : t('hunts.gold_about', { gold: whole(gold), level: whole(Math.max(ref, lv || 0)), depth: at.depth })
-    + (share === null ? '' : ' · ' + t('hunts.gold_alone', { pct: Math.round(share / 100) * 10 })));
+  /* ...on Steady, the Risk it was measured on: the other two say so */
+  const est = risk ? estimateOf(ctx.character, o.hunt) : null, party = partyMembershipOf(ctx.character);
+  text(box.querySelector('.hw-stance-gold'), est ? t(risk === 'steady' ? 'hunts.est_hour' : 'hunts.est_steady', { xp: whole(est.xp), gold: whole(est.gold), each: party && party.seats.length > 1 ? t('hunts.est_each') : '' }) : '');
 }
 
 /** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero is out hunting, since a running hunt keeps

@@ -75,19 +75,10 @@ export const HUNTS_TEXT = Object.freeze({
   share_you: 'Level XP share: {pct}% (far under Level {top})',
   share_seat: '{name}\'s Level XP share: {pct}% (far under Level {top})',
 
-  /* The advice: the ground at the Level and why, then the easier pick on its own line. */
   level_one: 'Level {level}',
   levels_range: 'Levels {lo}–{hi}',
-  no_ground: 'No good hunt for {levels} yet',
-  nearest_below: 'Nearest below: {ground} (Levels {lo}–{hi})',
-  /* A ground whose band holds the Level but is built tough (Tyler 2026-11-11: "no good hunt" over a row reading "In your range" was a lie). */
-  right_but_tough: '{ground}: right for {levels}, tough monsters',
-  right_easier: '{ground}: right for {levels}',
-  /* the same, when the server's best alone there lost gold (hunt_bests balanceH < 0) */
-  right_but_lost: '{ground}: right for {levels}, lost {gold}/h solo',
-  easier: 'Easier: {easier} (Levels {lo}–{hi})',
   tag_right_level: 'Recommended',
-  tag_next_step: 'Next step up',
+  tag_next_step: 'Better gear',
 
   /* This hero's bests. */
   best_rate: '{xp} Level XP/h, balance {gold}/h',
@@ -191,12 +182,12 @@ export const HUNTS_TEXT = Object.freeze({
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'New ground · Starts at Depth 1',
-  /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line, and WHOSE HOUR IT IS (QA pass 11
-     A11: "Est. 13,000 gold/hr each (party of 4)" was the only figure a lone Level 1 saw, and it made 6,932): a four at Level {level} and Depth {depth},
-     where the reference company holds (src/data/gold-estimate.js groundPm) */
-  gold_about: 'Party of 4, Level {level}, Depth {depth}: Est. {gold} gold/hr each (before supplies)',
-  /* ...and what a hero alone makes of it, measured (src/data/ground-pay.js ALONE_GOLD_PM), where this hero hunts alone */
-  gold_alone: 'Alone: About {pct}%',
+  /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
+  est_hour: 'Est. {xp} Level XP/h · {gold} gold/h{each} (before supplies)',
+  est_steady: 'On Steady: Est. {xp} Level XP/h · {gold} gold/h{each} (before supplies)',
+  est_each: ' each',
+  /* the recommendation with both its numbers, over the list */
+  advice: 'Recommended: {ground} · Est. {xp} Level XP/h · {gold} gold/h{each}',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

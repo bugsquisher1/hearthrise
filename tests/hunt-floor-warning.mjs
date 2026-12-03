@@ -17,13 +17,12 @@
 //       no margin; hr_hunt_enter_for answers below_range from hr_hunt_below_range. The executed proof is that file's own self-check in the chain replay.
 //   S2  NOTHING IN THE FIGHT READS IT (Tyler 2026-11-04: "They are just simply harder"): no gap row in the data, no Level in damage.js or combat.js; hunt-core/damage.mjs
 //       same-blow-at-any-level plays it. The only reader of a unit's Level is the party's level share (xp-share.js), which Tyler is deciding on separately.
-//   G1  the ONE recommendation (src/shell/hunt-list.js recommendedHunt) prefers a ground that suits the group
-//       (fitsGroup: a lone hero any ground not built for a party, a party its measured line)
-//   G8  a party is sent where it is measured to pay: a four at 16, 25 and 28 to the Glade (no note), a four at 13 and a pair at 15
-//       to the Sewer; Wickstead (under alone on every tier) never suits a party; a tie of floors goes to the higher measured line
-//   G2  a ground with a hall built for a party (forParty: the Rat King) is a party ground: a lone hero
-//       is never recommended one; past every solo band the pick is the nearest solo ground below
-//       and the Hunts window says so plainly; a party is recommended by its seats' levels
+//   G1  the road by Level (recommendedHunt, where nothing is measured) suits the group (fitsGroup: a lone hero any ground not built for a party)
+//   G8  THE ONE RECOMMENDATION (12-targets 22.5; QA pass 12 A 5): the ground the server's numbers pay this company most, over every ground its Level may
+//       enter that still drops gear for it, new company and returning one; a hero alone is never sent to a party's hall; nothing said with no number; the
+//       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
+//   G2  a ground with a hall built for a party (forParty: the Rat King) is a party ground: a lone hero is never sent to one; past every solo band the window
+//       opens on the nearest solo ground below; a party is read by its seats' levels
 //   G2b a party ground's card never offers it alone below its measured break-even (designer
 //       2026-10-21, CONFLICTS item 2): the Warrens reads "Best with 2 to 4, and alone it pays from Level 45"
 //       and every ground reads "Players: 1 to N" (the size the server allows)
@@ -32,6 +31,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, re
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { paysFor } from './_ground-pays.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELFTEST = process.argv.includes('--selftest');
@@ -90,22 +90,13 @@ async function run(base) {
   for (let lv = 1; lv <= top; lv++) {
     const r = HL.recommendation(lv, 1, rows);
     if (!r.row || !HL.fitsGroup(r.row, 1, lv)) { ok('G2', false, 'a lone Level-' + lv + ' hero is recommended ' + (r.row && r.row.hunt)); break; }
-    const inBand = r.row.band[0] <= lv && lv <= r.row.band[1];
-    /* G7 (Tyler 2026-11-11): "no good hunt" only when NO ground holds the Level; a ground that does (its row reads "In your range") is named right for it */
-    const held = rows.filter((g) => g.band[0] <= lv && lv <= g.band[1]).sort((x, y) => y.band[0] - x.band[0])[0];
-    const said = held ? held.name + ': right for Level ' + lv + ', tough monsters · Easier: ' + r.row.name + ' (Levels ' + r.row.band[0] + '–' + r.row.band[1] + ')'
-      : 'No good hunt for Level ' + lv + ' yet. Nearest below: ' + r.row.name;
-    if (!inBand && !(r.row.band[1] < lv && typeof r.note === 'string' && r.note.startsWith(said))) {
-      ok('G2', false, 'a lone Level-' + lv + ' hero is sent to ' + r.row.hunt + ' [' + r.row.band + '] with the note ' + JSON.stringify(r.note)); break;
-    }
-    if (inBand && r.note !== null) { ok('G2', false, 'a fitting ground still carries a note at Level ' + lv); break; }
   }
   /* the pair's top seat at the party ground's own top, read from the data (the Sewer 5-25 -> 5-19, 12-targets 8.3): 12 and 20 held one
      ground until the re-cut, and now none holds both */
   const hallRow = rows.find((r) => r.hunt === halls[0]), pair = [12, hallRow ? hallRow.band[1] : NaN];
   ok('G2', !!hallRow && hallRow.band[0] <= pair[0] && pair[0] < pair[1], 'the party ground ' + halls[0] + ' does not hold Level 12 under its top: ' + (hallRow && hallRow.band));
   const duo = HL.recommendation(pair, 2, rows);
-  ok('G2', !!duo.row && HL.fitsGroup(duo.row, 2) && duo.row.band[0] <= pair[0] && pair[1] <= duo.row.band[1] && duo.note === null, 'a party at Levels ' + pair.join(' and ') + ' is recommended ' + (duo.row && duo.row.hunt));
+  ok('G2', !!duo.row && HL.fitsGroup(duo.row, 2) && duo.row.band[0] <= pair[0] && pair[1] <= duo.row.band[1], 'a party at Levels ' + pair.join(' and ') + ' is recommended ' + (duo.row && duo.row.hunt));
   /* G4: where a hero alone's advice stands (level-curve reads it), and a pair's first ground is the Sewer. THE WARRENS FITS A LONE HERO FROM ITS
      soloFrom (hunt-grounds.js; the advice reads it, src/shell/hunt-list.js fitsGroup), and that is 45 again (designer ruling 2026-11-19, the board's
      "2026-11-19 Two rulings for v0.2.142": from 36 the lone road reached Level 50 in 123 h against the ruled 168), so no lone Level under it is sent
@@ -113,90 +104,94 @@ async function run(base) {
   const lone = (lv) => HL.recommendation(lv, 1, rows);
   const warrens = rows.find((r) => r.hunt === 'coppercap_warrens') || {};
   const soloAt = warrens.soloFrom;
-  ok('G4', Number.isInteger(soloAt) && lone(soloAt - 1).row.hunt === 'mosslight_glade' && lone(soloAt - 1).note === 'Coppercap Warrens: right for Level ' + (soloAt - 1) + ', tough monsters · Easier: Mosslight Glade (Levels 16–31)'
-    && !/party|one hero|solo/i.test(lone(soloAt - 1).note || ''), 'a lone Level ' + (soloAt - 1) + ' reads ' + JSON.stringify(Number.isInteger(soloAt) && lone(soloAt - 1).note));
+  ok('G4', Number.isInteger(soloAt) && lone(soloAt - 1).row.hunt === 'mosslight_glade', 'a lone Level ' + (soloAt - 1) + ' opens on ' + JSON.stringify(Number.isInteger(soloAt) && lone(soloAt - 1).row.hunt));
   ok('G4', Number.isInteger(soloAt) && HL.fitsGroup(warrens, 1, soloAt) && !HL.fitsGroup(warrens, 1, soloAt - 1) && !HL.fitsGroup(warrens, 1, null),
     'the Warrens fits a lone hero at ' + [soloAt - 1, soloAt, null].map((lv) => lv + ': ' + HL.fitsGroup(warrens, 1, lv)).join(', ') + ' (from its soloFrom ' + soloAt + ' only)');
   const sentEarly = [];
   for (let lv = 32; lv < 45; lv++) if (lone(lv).row.hunt === 'coppercap_warrens') sentEarly.push(lv);
   ok('G4', sentEarly.length === 0, 'a lone hero under 45 is sent to the Warrens at Levels ' + sentEarly.join(', ') + ' (the ruled pace: alone from 45)');
-  const under = soloAt - 2;
-  const lostThere = HL.recommendation(under, 1, rows, { minMs: 600000, grounds: { coppercap_warrens: { solo: { xpH: 9000, balanceH: -1250 }, party: null } } });
-  const wonThere = HL.recommendation(under, 1, rows, { minMs: 600000, grounds: { coppercap_warrens: { solo: { xpH: 9000, balanceH: 800 }, party: null } } });
-  ok('G7', lostThere.note === 'Coppercap Warrens: right for Level ' + under + ', lost 1,250 gp/h solo · Easier: Mosslight Glade (Levels 16–31)'
-    && (wonThere.note || '').startsWith('Coppercap Warrens: right for Level ' + under + ', tough monsters · ') && !/no good hunt/i.test(lostThere.note + wonThere.note) && (HL.recommendation(top + 5, 1, rows).note || '').startsWith('No good hunt for Level ' + (top + 5) + ' yet · '),
-    'a lone Level ' + under + ' reads ' + JSON.stringify([lostThere.note, wonThere.note]));
-  const sewerPair = HL.recommendation([12, 12], 2, rows);
-  /* (12-targets 21: a pair's advice is its measured pay, and the Thicket's is the pair's best from 5 to 15) */
-  ok('G4', sewerPair.row.hunt === 'meadowbrook_thicket', 'a pair at Level 12 is sent to ' + sewerPair.row.hunt);
-  /* G4 THE SEWER FROM 5 (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): a fresh four or pair at the Thicket's floor is sent below, where a four earns about
-     1.6x the same heroes alone in the Thicket; a hero alone at 5 is still sent to the Thicket ("a fresh solo melee should be starting in the thicket", 10-21). */
-  for (const [levels, size, want] of [[[5, 5, 5, 5], 4, 'millrace_sewer'], [[5, 5], 2, 'meadowbrook_thicket'], [[7, 6, 5, 5], 4, 'millrace_sewer'], [[5], 1, 'meadowbrook_thicket'], [[4, 4, 4, 4], 4, 'mill_cellar']]) {
-    const got = HL.recommendation(levels, size, rows).row.hunt;
-    ok('G4', got === want, 'a group of ' + size + ' at ' + levels.join('/') + ' is sent to ' + got + ', wanted ' + want);
-  }
-  /* G8 A PARTY IS SENT WHERE IT IS MEASURED TO PAY, BY ONE MEASURE (the designer, lane/qa11-design2, 12-targets 21; src/data/ground-pay.js, played again by
-     tests/ground-advice.mjs). QA pass 11 A10: a Level 14 to 16 four earned 39,799 XP an hour in the Sewer, 33,588 in Wickstead and 21,227 in the Glade, and
-     read three grounds: the list "Recommended" the Sewer, Needs you "Ready for Wickstead", the coach "Next step up: Mosslight Glade" */
-  for (const [lv, size, want] of [[16, 4, 'wickstead'], [25, 4, 'mosslight_glade'], [28, 4, 'mosslight_glade'], [20, 2, 'mosslight_glade'], [13, 4, 'meadowbrook_thicket'], [15, 2, 'meadowbrook_thicket'], [19, 4, 'millrace_sewer'], [60, 4, 'muster_barrows']]) {
-    const got = HL.recommendation(Array(size).fill(lv), size, rows);
-    ok('G8', !!got.row && got.row.hunt === want && got.note === null, 'a group of ' + size + ' at ' + lv + ' is sent to ' + (got.row && got.row.hunt) + (got.note ? ' (' + got.note + ')' : '') + ', wanted ' + want);
-  }
-  const gladeRow = rows.find((r) => r.hunt === 'mosslight_glade'), wick = rows.find((r) => r.hunt === 'wickstead');
-  ok('G8', !!gladeRow && !!wick && rows.every((r) => HL.fitsGroup(r, 4) && HL.fitsGroup(r, 2)) && HL.fitsGroup(gladeRow, 1) && HL.fitsGroup(wick, 1) && !HL.fitsGroup({ ...gladeRow, hunt: 'no_such_ground' }, 4),
-    'a party suits every ground measured for one, and no other: ' + rows.filter((r) => !HL.fitsGroup(r, 4)).map((r) => r.hunt).join(', '));
-  const GP = await import(pathToFileURL(join(base, 'src/data/ground-pay.js')).href + '?t=' + Math.random());
-  const inBand = (lv) => rows.filter((r) => r.band[0] <= lv && lv <= r.band[1] && !(Number.isInteger(r.endsAt) && lv >= r.endsAt));
+  /* G8 THE ONE RECOMMENDATION (12-targets 22.5; tests/ground-advice.mjs plays the table). QA pass 12 A: a Level 20 four was sent to the Glade (34,957 XP an
+     hour) past Wickstead (56,395), a three of 19 to the Sewer past its own Wickstead record, a Level 14 read the Glade on the list and Coppercap Warrens
+     from the coach, and a four of 17 "Next step up Coppercap" over "Next ground: Glade". */
+  const hwSrc = read('src/shell/windows/hunts.js');
+  const { DANGER_GROUNDS, GEAR_STEPS } = await import(pathToFileURL(join(base, 'src/data/danger.js')).href);
+  const advice = async (lv, size, more = {}) => { const pays = await paysFor(base, { level: lv, size, ...more }); return { ...HL.recommendation(Array(size).fill(lv), size, rows, pays), levels: Array(size).fill(lv), pays }; };
+  const stepOf = (a, lv) => STEP.gearStep(rows, lv, a.said ? a.row.hunt : null);
   const sent = [];
-  let pushed = 0, stepped = 0;
-  for (const size of [2, 3, 4]) for (let lv = 5; lv <= top; lv++) {
-    const at = Array(size).fill(lv), rec = HL.recommendation(at, size, rows).row, most = Math.max(...inBand(lv).map((r) => GP.groundPay(r.hunt, size, lv)));
-    if (rec && inBand(lv).length && GP.groundPay(rec.hunt, size, lv) < most - GP.TIE_PM) sent.push(size + ' at ' + lv + ' sent to ' + rec.hunt + ', which pays ' + GP.groundPay(rec.hunt, size, lv) + ' of ' + most);
-    /* off every ground they hunt: the summary's Next ground and Needs you's Ready for are one reader, and it never sends them to less pay */
-    for (const was of rows) {
-      const next = HL.nextGroundFrom(was.hunt, at, size, rows), out = Number.isInteger(was.endsAt) && lv >= was.endsAt;
-      if (!next || out) continue;
-      pushed++;
-      if (GP.groundPay(next.hunt, size, lv) * 1000 < GP.groundPay(was.hunt, size, lv) * GP.MOVE_ON_PM) sent.push(size + ' at ' + lv + ' moved on from ' + was.hunt + ' to ' + next.hunt + ', which pays ' + GP.groundPay(next.hunt, size, lv) + ' of ' + GP.groundPay(was.hunt, size, lv));
+  let said = 0, moved = 0, stayed = 0;
+  for (const size of [1, 2, 3, 4]) for (const role of size === 1 ? ['tank', 'melee_dps', 'ranger', 'mage', 'healer'] : [null]) for (let lv = 2; lv <= 110; lv += lv < 24 ? 1 : 7) {
+    for (const held of [{}, Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([h, g]) => [h, g.topStep]))]) {
+      const a = await advice(lv, size, { role, held }), who = (size === 1 ? role : size) + ' at ' + lv;
+      if (!a.said) { sent.push(who + ' is sent nowhere'); continue; }
+      said++;
+      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv) && lv < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps);
+      const top = Math.max(...may.map((r) => a.pays[r.hunt]));
+      if (!may.some((r) => r.hunt === a.row.hunt) || a.pays[a.row.hunt] < top - HL.TIE_PM) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
+      for (const was of rows) {
+        const next = HL.nextGroundFrom(was.hunt, a, rows), out = Number.isInteger(was.endsAt) && lv >= was.endsAt;
+        if (!next) { stayed++; continue; }
+        if (next.hunt !== a.row.hunt) sent.push(who + ' is moved on to ' + next.hunt + ', the list says ' + a.row.hunt);
+        if (out) continue;
+        moved++;
+        if (Object.hasOwn(a.pays, was.hunt) && a.pays[next.hunt] * 1000 < a.pays[was.hunt] * HL.MOVE_ON_PM) sent.push(who + ' is moved on from ' + was.hunt + ' to less pay');
+      }
+      /* ...and the gear: a ground whose gear beats the advised one's, or none */
+      const step = stepOf(a, lv);
+      if (step && (!(DANGER_GROUNDS[step.hunt].gearLevel > DANGER_GROUNDS[a.row.hunt].gearLevel) || step.band[0] - lv > 15)) sent.push(who + ' is told of better gear in ' + step.hunt + ' over ' + a.row.hunt);
     }
-    const step = size === 4 ? STEP.nextStepUp(rows, lv, false) : null;
-    if (step) { stepped++; const f = step.band[0], best = Math.max(...inBand(f).map((r) => GP.groundPay(r.hunt, 4, f))); if (GP.groundPay(step.hunt, 4, f) < best) sent.push('a four at ' + lv + ' told the next step up is ' + step.hunt + ', ' + GP.groundPay(step.hunt, 4, f) + ' of ' + best + ' at its floor'); }
   }
-  ok('G8', !sent.length && pushed > 20 && stepped > 5, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: pushed ' + pushed + ', stepped ' + stepped));
-  const qa = [14, 15, 16].map((lv) => [HL.nextGroundFrom('millrace_sewer', [lv, lv, lv, lv], 4, rows), (STEP.nextStepUp(rows, lv, false) || {}).hunt]);
-  ok('G8', qa.every(([n, s]) => n === null && s !== 'mosslight_glade'), 'the QA four of the Sewer at 14 to 16 is sent to ' + JSON.stringify(qa.map(([n, s]) => [n && n.hunt, s])));
-  /* ...and the coach's lines: its Next step up, its Next ground and its Risk card read the same table (played: the card said Meadowbrook Thicket, the list the Sewer) */
-  const goal = (lv, inParty) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
-    visited: new Set(['mill_cellar', 'meadowbrook_thicket', 'millrace_sewer', 'wickstead']), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, partyGround: HL.partyGroundFor(lv, 4) }); return g ? [g.text].concat(g.also).join(' | ') : ''; };
-  ok('G8', [14, 15].every((lv) => !/Next step up/.test(goal(lv, true)) && /Next ground: Mosslight Glade, Level 20\+/.test(goal(lv, true)) && /Next step up: Mosslight Glade, Level 16/.test(goal(lv, false))), 'the coach tells a four at 14 and 15 ' + JSON.stringify([14, 15].map((lv) => goal(lv, true))) + ' and a hero alone ' + JSON.stringify(goal(14, false)));
-  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty) => (STEP.cardFor(risk, { charLevel: 5, inParty, partyGround: HL.partyGroundFor(5, 4) }) || {}).text;
-  ok('G8', riskSays(true) === 'Hunts → The Sewer → Risk' && riskSays(false) === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true) + ' and a hero alone to ' + riskSays(false));
-  ok('G8', (HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows) || {}).hunt === 'millrace_sewer', 'a four out of the Cellar at 5 is sent to ' + JSON.stringify(HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows)));
+  ok('G8', !sent.length && said > 300 && moved > 20 && stayed > 1000, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: said ' + said + ', moved ' + moved + ', stayed ' + stayed));
+  const wickHeld = { wickstead: DANGER_GROUNDS.wickstead.topStep }, four15 = await advice(15, 4), four20 = await advice(20, 4, { held: wickHeld }), three19 = await advice(19, 3, { held: wickHeld });
+  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'wickstead' && three19.row.hunt === 'wickstead' && (await advice(60, 4)).row.band[0] >= 45,
+    'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
+  ok('G8', (await advice(8, 4)).row.hunt === 'wickstead' && (await advice(5, 1, { role: 'melee_dps' })).row.hunt === 'meadowbrook_thicket', 'a four at 8 and a fresh club at 5 are sent to ' + (await advice(8, 4)).row.hunt + ' and ' + (await advice(5, 1, { role: 'melee_dps' })).row.hunt);
+  /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
+  const mute = { ...HL.recommendation([20, 20], 2, rows, null), levels: [20, 20], pays: null };
+  ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
+    && (HL.nextGroundFrom('mill_cellar', mute, rows) || {}).hunt === mute.row.hunt && HL.recommendation(111, 1, rows, await paysFor(base, { level: 111 })).said === false, 'with no number it says ' + JSON.stringify(mute));
+  /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
+  ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h each' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h'
+    && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
+  ok('G8', HL.recommendation([], 1, rows, {}).said === false && !HL.bestPaid(rows, {}) && !HL.bestPaid(rows, null), 'a hero whose Level the server has not said is sent somewhere');
+  /* ...and the coach names the list's own grounds: Better gear, Find a party, the Risk card; never a ground ahead of the better gear while that is new */
+  const goal = (lv, advised, inParty, visited = []) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
+    visited: new Set(visited), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, advised }); return g ? [g.text].concat(g.also) : []; };
+  for (const lv of [5, 9, 14, 17, 20, 33, 47, 60]) for (const size of [1, 4]) {
+    const a = await advice(lv, size), name = (h) => rows.find((r) => r.hunt === h).name, step = stepOf(a, lv), lines = goal(lv, a.row.hunt, size > 1, [a.row.hunt]);
+    const gear = lines.filter((l) => /^Better gear: /.test(l)), ahead = lines.filter((l) => /^Next ground: /.test(l)), pitch = lines.filter((l) => /^Find a party for /.test(l));
+    ok('G8', gear.join() === (step ? 'Better gear: ' + name(step.hunt) + ', Level ' + step.band[0] : ''), size + ' at ' + lv + ': the coach says ' + JSON.stringify(gear) + ', the list tags ' + (step && step.hunt));
+    ok('G8', pitch.join() === (size > 1 ? '' : 'Find a party for ' + name(a.row.hunt)), size + ' at ' + lv + ' reads ' + JSON.stringify(pitch) + ', the list recommends ' + a.row.hunt);
+    ok('G8', ahead.length <= 1 && (!step || ahead.every((l) => Number((/Level (\d+)/.exec(l) || [])[1]) < step.band[0])), size + ' at ' + lv + ': the coach says ' + JSON.stringify(ahead) + ' past ' + (step && step.hunt));
+  }
+  ok('G8', goal(14, 'wickstead', false, ['wickstead']).some((l) => l === 'Better gear: Mosslight Glade, Level 16') && !goal(14, 'wickstead', false, ['wickstead']).some((l) => /Coppercap/.test(l)) && !goal(17, 'wickstead', true, ['wickstead']).some((l) => /Coppercap/.test(l)),
+    'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
+  const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
+  ok('G8', STEP.gearStep(faraway, 39, 'hasks_ford') === null && STEP.gearStep(faraway, 40, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than fifteen Levels up, or in the first Levels');
+  ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
+  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
+  ok('G8', riskSays(true, 'millrace_sewer') === 'Hunts → The Sewer → Risk' && riskSays(false, 'millrace_sewer') === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
-  const rec22 = HL.recommendation(22, 1, rows);
+  const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;
   ok('G5', open(null) === 'mosslight_glade', 'no hunt yet opens on ' + open(null));
   ok('G5', open({ huntId: 'coppercap_warrens', endReason: 'left' }) === 'coppercap_warrens', 'a hero home from the Warrens opens on ' + open({ huntId: 'coppercap_warrens', endReason: 'left' }));
   ok('G5', open({ huntId: 'coppercap_warrens', endReason: null }) === 'coppercap_warrens', 'a hero in the Warrens opens on ' + open({ huntId: 'coppercap_warrens', endReason: null }));
   ok('G5', open({ huntId: 'coppercap_warrens', endReason: 'died' }) === 'mosslight_glade', 'a hero the Warrens killed opens on ' + open({ huntId: 'coppercap_warrens', endReason: 'died' }));
   ok('G5', open({ huntId: 'wickstead', endReason: 'left' }) === 'mosslight_glade', 'a hero who has outgrown its last ground opens on ' + open({ huntId: 'wickstead', endReason: 'left' }));
-  /* G6: the list's two tags, on the advice and the ground above it; a note means the advice's band doesn't hold, so no Fits. */
+  /* G6: the list's two tags, on the advice and the ground whose gear beats it. */
   /* the lines below are the BASE world's advice (the literal anchor); a ground pack (src/data/grounds) is read without, so a new
      ground above the top can't turn "nothing above" red outside its lane (lane/b-ground-pack phase 2) */
   const { GROUND_PACKS } = await import(pathToFileURL(join(base, 'src/data/grounds/index.js')).href + '?t=' + Math.random());
   const packIds = new Set(GROUND_PACKS.map((p) => p.id));
   const baseRows = rows.filter((r) => !packIds.has(r.hunt));
-  const tagged = (lv) => { const rec = HL.recommendation(lv, 1, baseRows), step = STEP.nextStepUp(baseRows, lv, true); return baseRows.filter((r) => HL.adviceTag(r, rec, step, false)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step, false)).join(); };
-  ok('G6', tagged(1) === 'mill_cellar:Recommended', 'Level 1 reads ' + tagged(1));
-  ok('G6', tagged(11) === 'wickstead:Recommended,mosslight_glade:Next step up', 'Level 11 reads ' + tagged(11));
-  ok('G6', tagged(17) === 'mosslight_glade:Recommended,coppercap_warrens:Next step up', 'Level 17 reads ' + tagged(17));
-  ok('G6', tagged(16) === 'mosslight_glade:Recommended', 'Level 16 (16 under the Warrens) reads ' + tagged(16));
-  ok('G6', tagged(35) === '', 'Level 35 alone, with a note and nothing above, reads ' + tagged(35));
-  /* G6 A PARTY READS THE LEVEL TAG, NEVER A PARTY CLAIM (lane/d-party-pace, the full-game sweep's A1: "Recommended for the party" sat on the Mill Cellar,
-     where the Party window says a four earns 60% under solo). Four friends at Level 1 and at 11 read what a hero alone reads. */
-  const partyTagged = (lv) => { const rec = HL.recommendation([lv, lv, lv, lv], 4, baseRows), step = STEP.nextStepUp(baseRows, lv, true); return baseRows.filter((r) => HL.adviceTag(r, rec, step, true)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step, true)).join(); };
-  ok('G6', partyTagged(1) === 'mill_cellar:Recommended', 'four friends at Level 1 read ' + partyTagged(1));
-  ok('G6', !/party/i.test(partyTagged(1) + partyTagged(11) + partyTagged(17)), 'a party\'s tags claim a party ground: ' + [partyTagged(1), partyTagged(11), partyTagged(17)].join(' | '));
+  const tagged = async (lv, size = 1) => { const pays = await paysFor(base, { level: lv, size }), rec = HL.recommendation(Array(size).fill(lv), size, baseRows, pays), step = STEP.gearStep(baseRows, lv, rec.row.hunt);
+    return baseRows.filter((r) => HL.adviceTag(r, rec, step)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step)).join(); };
+  ok('G6', await tagged(1) === 'mill_cellar:Recommended', 'Level 1 reads ' + await tagged(1));
+  ok('G6', await tagged(11) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 11 reads ' + await tagged(11));
+  ok('G6', await tagged(17) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 17 reads ' + await tagged(17));
+  /* G6 A PARTY READS THE LEVEL TAG, NEVER A PARTY CLAIM (lane/d-party-pace, the full-game sweep's A1: "Recommended for the party" sat on the Mill Cellar) */
+  const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
+  ok('G6', parties[0] === 'mill_cellar:Recommended' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
   const war = rows.find((r) => r.hunt === 'coppercap_warrens');
   ok('G2', !!war && HL.heroWords(war) === 'Players: 1 to 4', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
   ok('G2', rows.every((r) => !/party|one hero|solo/i.test(HL.heroWords(r))), 'a ground is labelled solo or party: ' + rows.map((r) => HL.heroWords(r)).join(' | '));
@@ -286,8 +281,7 @@ async function run(base) {
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
     'the advice\'s Levels are not every seat\'s: ' + JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })));
-  ok('G2', win.includes('recommendation(adviceLevels(level, party), size, list, bests)')
-    && win.includes('<p class="hs-note hw-hunts-reco" hidden></p>') && win.includes('text(reco, advice);'), 'the Hunts window does not recommend by the party\'s levels or never says the note');
+  ok('G2', win.includes('const rec = adviceOf(cs, list) ||') && win.includes('adviceTag(r, rec, step)') && win.includes('gearStep(list, Math.min(...rec.levels),'), 'the Hunts window does not read the one advice');
   ok('W2', win.includes("text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));") && win.includes('<p class="hw-hunt-warn"></p>')
     && win.includes("text(det.querySelector('.hw-hd-who'), heroWords(r));"),
     'the Hunts line does not draw rangeWords');
@@ -412,29 +406,24 @@ async function run(base) {
 
 /* CONTROLS: plants that must leave every arm GREEN, so the mutant built on them is caught for its own slip. */
 const CONTROLS = [
-  ['two grounds that pay the same are one pay (a tie of one permille)', 'src/data/ground-pay.js', 'wickstead: row([[8, 660], [13, 750], [18, 740]], [[8, 840], [13, 960], [18, 980]]),', 'wickstead: row([[8, 660], [13, 750], [18, 740]], [[8, 840], [13, 960], [18, 979]]),'],
+  ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
-  ['the advice keeps a ground the leader has outgrown', 'src/shell/hunt-list.js', 'rows = top === null ? rows : rows.filter(', 'rows = true ? rows : rows.filter('],
+  ['the advice keeps a ground the leader has outgrown', 'src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
   ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', 'enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);', "enterOffWords(party, rejoin, r.hunt) || job || '';"],
   ['an outgrown seat reads "is not ready"', 'src/shell/intent-words.js', ": x.error === 'outgrown'\n", ": x.error === 'never'\n"],
   ['the leader is left out of who outgrew it', 'src/shell/hunt-list.js', 'level: s.seat === party.me ? level : s.level, me:', 'level: s.seat === party.me ? null : s.level, me:'],
-  ['the recommendation ignores the group', 'src/shell/hunt-list.js', 'const fit = rows.filter((r) => fitsGroup(r, partySize, lo));', 'const fit = rows;'],
+  ['the recommendation ignores the group', 'src/shell/hunt-list.js', 'const fit = on.filter((r) => fitsGroup(r, partySize, lo)),', 'const fit = on,'],
   ['a lone hero is never sent to a party ground past its soloFrom (the Glade to 44 again)', 'src/shell/hunt-list.js',
-    "  if (n < 2) return r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);", "  if (n < 2) return r.groupFit !== 'party';"],
+    " || r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);", " || r.groupFit !== 'party';"],
   ['the window forgets the harder ground the hero chose', 'src/shell/hunt-list.js', 'return was && advised && was.band[0] > advised.band[0] ? was : advised;', 'return advised;'],
   ['the window re-opens on the ground that killed the hero', 'src/shell/hunt-list.js', "const was = last && last.endReason !== 'died' ? list.find((r) => r.hunt === last.huntId) : null;", 'const was = last ? list.find((r) => r.hunt === last.huntId) : null;'],
   ['a hall built for a party leaves its ground solo (the Sewer)', 'src/shell/hunt-list.js', "groupFit: g.pockets.some((p) => p.forParty) ? 'party' : g.groupFit,", 'groupFit: g.groupFit,'],
-  ['the gap falls back to a party ground in band', 'src/shell/hunt-list.js', "    return { row: below, note: [t(key,", "    return { row: inBand, note: [t(key,"],
-  ['the gap is not said', 'src/shell/hunt-list.js', "    if (!inBand) return { row: below, note: [t('hunts.no_ground',", "    if (!inBand) return { row: below, note: null && [t('hunts.no_ground',"],
-  ['"no good hunt" over a ground in range again (Tyler 2026-11-11)', 'src/shell/hunt-list.js', "    if (!inBand) return { row: below,", "    if (inBand || !inBand) return { row: below,"],
-  ['the server\'s loss alone is not said', 'src/shell/hunt-list.js', "const key = lost ? 'hunts.right_but_lost' :", "const key = lost && false ? 'hunts.right_but_lost' :"],
-  ['a party is recommended by its own hero\'s level', 'src/shell/windows/hunts.js', 'recommendation(adviceLevels(level, party), size, list, bests)', 'recommendation(level, size, list, bests)'],
+  ['a party is recommended by its own hero\'s level', 'src/shell/windows/hunts.js', 'const rec = adviceOf(cs, list) ||', 'const rec ='],
   ['a ground says who it is for again (Tyler 2026-11-08: no ground is solo or party)', 'src/shell/hunt-list.js', "  return r.heroes > 1 ? t('hunts.heroes_up_to', { max: r.heroes }) : t('hunts.heroes_one');", "  return r.band[0] >= 32 ? t('hunts.heroes_one') : r.heroes > 1 ? t('hunts.heroes_up_to', { max: r.heroes }) : t('hunts.heroes_one');"],
   ['the warning words are dropped', 'src/shell/hunt-list.js', "  if (!Number.isInteger(level) || level >= r.band[0]) return null;\n  const gap", "  return null;\n  const gap"],
-  ['the note sends a lone hero to bring a party again', 'src/data/text/hunts.js', "right_but_tough: '{ground}: right for {levels}, tough monsters',", "right_but_tough: '{ground}: right for {levels}, bring a party',"],
   /* "the Warrens forgets its solo break-even" retired with the words it guarded (Tyler 2026-11-08: no ground is solo or party; the card no longer
      says "alone it pays from Level 45"). soloFrom is the advice's again since 2026-11-19 (the soloFrom mutant above): no card word, a lone hero sent there from it. */
   ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "far ? FAR_WORDS : ABOVE_LEVEL_WORDS", 'ABOVE_LEVEL_WORDS'],
@@ -475,17 +464,22 @@ const MUTANTS = [
   ['the gate keeps a hard floor', 'supabase/migrations/2027-02-24-risk-no-level-block.sql', "  -- SECURITY C2: every spawn's OWN gate", "  if public.hr_level_of(p_user, p_slot) < 1 then perform 1; end if;\n  -- SECURITY C2: every spawn's OWN gate"],
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
-  ['a party\'s advice is the highest floor again (the Glade at 16)', 'src/shell/hunt-list.js', 'const best = (l) => (group ? bestPaid', 'const best = (l) => (false ? bestPaid'],
-  ['a party is moved on to less pay (Ready for Wickstead)', 'src/shell/hunt-list.js', 'there * 1000 < here * MOVE_ON_PM ? null : rec.row;', 'false ? null : rec.row;'],
-  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', '>= 2 && !out && here !== null', '>= 2 && here !== null'],
-  ['the next step up pays a party less (the Glade at 14)', 'src/data/hunt-tutorial.js', 'return paysParty(rows, best) ? best : null;', 'return best;'],
-  ['the coach\'s next ground is the next floor up, whatever it pays a party', 'src/data/hunt-tutorial.js', 'return { hunt: r.hunt, level: L }; }', 'return { hunt: r.hunt, level: r.band[0] }; }'],
-  ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.partyGround) - Number(a.id === f.partyGround) : 0) || ', ''],
-  ['a tie leaves the ground built for a party (the Sewer at 5)', 'src/data/ground-pay.js', "|| Number(y.groupFit === 'party') - Number(x.groupFit === 'party') ||", '||'],
-  ['a ground nobody measured is a party\'s', 'src/shell/hunt-list.js', 'return groundPay(r.hunt, n, Number.isInteger(level) ? level : r.band[0]) !== null;', 'return true;'],
+  ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', "  if (paid) return { row: paid, said: true };\n", ''],
+  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => stillDrops(r, lo) && lo <= r.band[1]), pays);'],
+  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit, pays);'],
+  ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
+  ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
+  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || (advice.said', 'return (advice.said'],
+  ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
+  ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
+  ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
+  ['the advice names no number', 'src/shell/hunt-list.js', 'return a && a.said && est ? t(', 'return false ? t('],
+  ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
+  ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
+  ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
-  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.row && !rec.note && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
-    "export function adviceTag(r, rec, step, party) {\n  if (rec && rec.row && !rec.note && rec.row.hunt === r.hunt) return party ? 'Recommended for the party' : t('hunts.tag_right_level');"],
+  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
+    "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
 ];
 
 if (SELFTEST) {

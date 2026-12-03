@@ -47,7 +47,7 @@ import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
-import { nextGroundFrom, adviceLevels } from './hunt-list.js';
+import { nextGroundFrom, adviceOf } from './hunt-list.js';
 import { itemName } from './widgets/bits.js';
 import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -235,15 +235,12 @@ export function outgrownGroundOf(cs) {
   return g ? { hunt: g.row.hunt, name: g.row.name } : null;
 }
 
-/* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom), read for the server's Levels: this hero's, or its
-   party's seats (the Hunts window's own advice, hunt-list.js adviceLevels), or null. */
+/* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom: the Hunts window's own advice) and the Levels it was read for, or null. */
 function groundOf(cs, h) {
-  const lv = levelOf(cs), party = partyMembershipOf(cs);
-  if (!h || !h.ended || !lv) return null;
-  const levels = [].concat(adviceLevels(lv.level, party)).filter(Number.isInteger);
+  const advice = h && h.ended ? adviceOf(cs) : null;
   /* a huntRows() row (recommendation types it a bare object) */
-  const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (nextGroundFrom(h.huntId, levels, party ? party.seats.length : 1, undefined, huntBestsOf(cs)));
-  return row ? { row, levels } : null;
+  const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && nextGroundFrom(h.huntId, advice));
+  return row && advice ? { row, levels: advice.levels } : null;
 }
 
 /**

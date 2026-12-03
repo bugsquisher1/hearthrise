@@ -1059,7 +1059,7 @@ Section 13's smallest honest option is built: the signpost on the lane with the 
 
 **Ruled: the engine's count is the target, the words were wrong.** A store charge sells a sheaf of 2 (8.9.1, S-42). Your own rune or arrow is one use each. No engine, price or server change. The cost line, the shop rune list, the Ammo table's head, Before you go, Hunt prep, the Tower's and the Catacombs' and both creation cards read `CHARGE_SHEAF`. The report's supplies count buys, as the purse does.
 
-### 21.2 One recommendation, one measure (A10)
+### 21.2 One recommendation, one measure (A10; the measure and the candidates are replaced by 22.6)
 
 **How it plays:** the Hunts list, the summary's Next ground, Needs you's "Ready for" and the coach's lines name one ground for your party, the one that pays it most. None of them sends a party to less pay.
 
@@ -1076,7 +1076,7 @@ Section 13's smallest honest option is built: the signpost on the lane with the 
 - **Do Wickstead and the Glade pay a four what they should at 14 to 16? In Level XP yes** (C7's 0.8 to 1.2 of the table, Wickstead at its edge), in gold Wickstead yes and the Glade low (0.92 of the wage gross at 16, 0.83 at 24). QA's lower numbers are the first hours there: a first hunt climbs from the floor, its Sewer stood at its hold.
 - **The cause is F-1 (27), not these two rows.** A four past a ground's reference holds above it and is paid for the steps, so the ground it has outgrown pays 1.0 to 1.2 of the table and the next one's floor cannot reach C-11's 1.1. **The dial is stage 6's:** the pay gap reads the hero's Level (27 S-5). Second, the Glade's coin: `DANGER_GROUNDS.mosslight_glade.coinPm` 7,900 to about 9,200, with `coppercap_warrens` 3,900 to about 4,700 and `meadowbrook_thicket` 38,800 to about 34,000, re-cut together by `tools/new-ground.mjs` on the econ set (NG-8's 0.95 to 1.05 reads 0.83, 0.80 and 1.12 today). Money, so not set alone here. Carter's Rest (staged) reads 1.31 and wants the same pass before it opens.
 
-### 21.3 Whose hour the estimate is (A11)
+### 21.3 Whose hour the estimate is (A11; replaced by 22.6, GE-2 is built there)
 
 **Ruled:** the line says it: "Party of 4, Level 10, Depth 11: Est. 16,000 gold/hr each (before supplies)", and a hero alone reads " · Alone: About 60%", measured (0.45 to 0.72 of the estimate by ground). **GE-2 (SPEC, server):** `hr_gold_estimate_view` sends `alone` beside `grounds`, and both read the three measured Levels of `ground-pay.js` (gross) where `groundPm` reads one, so a Level 5 four in the Thicket reads 11,000 and not 16,000 (measured 11,274). `src/core/gold-estimate.js`, `tools/gen-gold-estimate.mjs` (1060, still STAGED, regenerated in place), envelope-contract and the pins. Backend-architect, small, display only.
 
@@ -1151,6 +1151,17 @@ On Steady every ground but the Glade can lose from 10 under. A ground with no ro
 
 **Found, for the next balance pass (C-5).** At the entry a LONE hero on Careful makes more gold than on Steady in its first hour in 45 of 72 cells (nine grounds, four ways, both bars, 2 seeds), XP 0.95 of it. C-5's 0.55 to 0.70 is a four's at its hold. An hour from the floor is all that was read.
 
+**C-5's dial, measured (2026-12-03, lane/qa12-advice; NOT set).** Read again on the given bar (ten grounds, four ways, 2 seeds x 1 h): Careful nets more in 18 of 40, grosses more in 8, at 0.93 of the XP and 0.89 of the gross. It is the food bill: Careful's is 0.5 to 0.8 of Steady's. And where both fall under Depth 1 (the Barrows hold step 220 to 265 of a floor of 520) the pay stops falling and the fight does not.
+
+| Dial tried | Lone Careful nets more in | What else it moves (the four from its held start, Careful over Steady in gold, ten grounds) |
+|---|---|---|
+| none | 18 of 40 | 0.50 to 1.04 |
+| `RISKS.careful.cleanPm` 650 to 800 | 18 | 0.54 to 0.94 |
+| `fallPm` 450 to 550, `cleanPm` 650 to 750 | 23 | 0.50 to 0.89 |
+| `PAY.coinBelow` 0.012 to 0.020, `coinFloor` 0.40 to 0.25 | 13 | 0.39 to 1.03 (four grounds under C-5's 0.55), and a lone hero's gross 0.81 of Steady's |
+
+No Risk line fixes it, and the coin floor is C-6's and C-7's. The dial is the store bill's, `SUPPLY_BASICS`' food against a lone hero's pay (EL-KIT): it wants its own pass with C-6 and C-7 read beside it.
+
 ### 22.3 The Tally's hours (TL-2, replaces section 17's counts and times)
 
 **How it plays:** Tamsin's board reads "12 Turncoats · Level 8 · 1.5–2.5 h (0.5 h party)". The first number is the quickest way to fight, the second the slowest, for a hero who has just reached the ground.
@@ -1185,7 +1196,7 @@ On Steady every ground but the Glade can lose from 10 under. A ground with no ro
 - **The recommendation:** Wickstead is the shield's best ground at 8, 10 and 14 (31,465 XP an hour at 10; the Thicket 25,419, the Sewer 21,904, the Glade 19,170).
 - **The target it meets:** every way alone earns at least 0.6 of the best way's Level XP at a floor to Level 32.
 
-### 22.5 QA pass 12 player A, items 5 and 6: why the advice and the estimate miss play (measured, NOT built)
+### 22.5 QA pass 12 player A, items 5 and 6: why the advice and the estimate miss play (measured; BUILT in 22.6)
 
 The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1 h), a head an hour, Level XP and gold before supplies. Player A's reads sit beside the first column:
 
@@ -1201,3 +1212,47 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 3. **The band.** The pick asks first which bands hold the Level, so at 20 Wickstead (8 to 18) is never compared, and it pays a four 1.5 times the Glade.
 
 **Ruled, for the next lane:** RC-1 the three tables are re-measured on the given bar (`held-four.mjs` `startBar`), two rows a ground, from Depth 1 and from the hold. RC-2 a party's pay reads the depth it would open at: the server's held step less the start margin, straight between the two rows. RC-3 a party's candidates are every ground its lowest Level may enter and has not outgrown by the door, not only the bands that hold it; the pick, "Next step up", "Next ground" and the list's tag all call the one rule at the one Level. RC-4 the estimate is the same rows' gold before supplies at the depth it would open at, a four's a head, and alone by the hero's own way, or it is not shown. Stage 6's pay gap (21.2) is what would make the next ground pay more. Until it lands the advice says the truth.
+
+### 22.6 What an hour pays THIS company, and the one recommendation (BUILT 2026-12-03, designer, lane/qa12-advice; RC-1 to RC-4)
+
+**How it plays:** you pick Wickstead and the page reads "Est. 38,000 Level XP/h · 9,400 gold/h (before supplies)". It is your hour: your heroes, your lowest Level, your bar, from the Depth this hunt opens at. The list tags the ground that pays you most "Recommended", and the coach, Needs you, the end card's Next ground and the party pitch name that same ground. A second tag, "Better gear", is the ground whose gear beats what drops there. Two questions, one name each.
+
+**One source.** The server answers it (`gold_estimate`, `1119-ground-pay.generated.sql`, STAGED): for every ground the company may enter, the step it would open at (`hr_danger_freeze`'s own rule, the least over the seats), about its Level XP and gold an hour a head, and the pick's number. The browser holds no table and picks by nothing else (`src/shell/hunt-list.js` `adviceOf`). `tests/ground-advice.mjs` GA-ONE holds every screen to it.
+
+**The rows** (`src/data/ground-pay.js`, written by `tools/balance-program/redesign/ground-pay.mjs`): eleven open grounds, 21 Levels to 110 and past each band's top, seven shapes (the starter four, the pair, each role alone), two bars, from Depth 1 and from the company's OWN hold after that hour, 1 h x 2 seeds a cell, 4,928 hours played. Three heroes read between two and four.
+
+**Ruled on the way:**
+- **The pick is the next two hours:** the one from where it opens, then the one from its own hold. A new ground is not marked down for its first climb alone.
+- **Within 50 permille of each other two grounds pay the same** and the higher floor is the pick. At 100 a Level 8 club was sent from 14,000 gold an hour to 9,400 at the same XP.
+- **A ground whose gear is two tiers under the Level is never recommended** (RC-3 amended). Measured, NO ground past Wickstead pays a company more at any Level to 110, the staff alone excepted: F-1 at full size. The plain truth sends a Level 60 four to the Thicket for good. Its page still shows what it pays. The rule goes when stage 6's pay gap lands.
+- **A hero alone is never sent to a hall built for a party** (its page says 2+ players).
+- **"Better gear" replaces "Next step up":** the pull up the road is the gear, because the pay is not there yet. The best tier its Level may enter, else the nearest ahead within fifteen. The coach's "Next ground" never names a ground past it while it is new.
+- **A bar of its own** stands between the given one and a recorded player's, so it is told the middle, and nothing is shown where the middle is not within a quarter of both (the pick still reads it).
+- **Careful and Bold** read "On Steady: Est. ...": it was measured on Steady.
+- **Past Level 110, or with no row: nothing is said.** No tag, no line, no name.
+- **Stamina** reads "Price: About 6 h of hunting pay in Wickstead": the price over the same number.
+
+**MEASURED, told against played** (the real engine, other seeds than the table's, 2 seeds x 1 h): seventeen cells within 11% (`tests/ground-advice.mjs`). Over the 2,464 given-bar cells of the two seed files every Level XP and all but one gold stand within 25% of the line; on a played bar every XP and 99% of gold where a line is shown (none is in 26% of those cells).
+
+| Company (QA pass 12's read) | The line said | Now told | QA made |
+|---|---|---|---|
+| Four, 15, the Thicket, Depth 1 | 16,000 | 32,000 XP, 10,000 gold | 28,539, 8,668 |
+| Four, 15, Wickstead, Depth 9 | 16,000 | 38,000, 10,000 | 36,704, 9,595 |
+| Four, 20, the Glade, Depth 1 | 12,000 | 37,000, 7,700 | 34,957, 7,217 |
+| Four, 20, Wickstead, Depth 13 | 16,000 | 59,000, 11,000 | 56,395, 9,664 |
+| Recommended: a four at 15, a three at 19, a four at 20, each by its own holds | The Thicket, the Sewer, the Glade | Wickstead, Wickstead, Wickstead | |
+| A lone club at 14: what is next | The Glade on the list, Coppercap Warrens from the coach | Better gear: Mosslight Glade, on both | |
+
+**PLAYED** on a local world, two fresh accounts from Level 1, an hour a cell, in the practice kit (nothing found was put on). A club: the Thicket at 5, told 42,000 and 8,400, made 43,264 and 10,461. Wickstead at 8, told 38,000 and 9,400, made 33,570 and 10,243. Its four at 9 in Wickstead, told 25,000 and 9,500, made 22,109 and 8,573. A shield: the Thicket at 5, told 31,000 and 6,000, made 25,485 and 5,008, and again from Depth 10 at 7, told 31,000 and 7,200, made 24,248 and 6,444 (1.28 of the XP, the one read outside a quarter: the rows wear the kit of the Level, it wore the practice one). Its four at 8 in Wickstead, told 31,000 and 9,000, made 25,572 and 7,953. The list, its tag, the line over it and the page named the same ground each time.
+
+**Found, for stage 6 (F-1, the largest balance hole on the set).** A four on the given bar, half Level XP over the table and half net gold over the wage, from Depth 1:
+
+| Level | Wickstead (8-18) | The Thicket (5-15) | Its own band's ground |
+|---|---|---|---|
+| 20 | 664 | 665 | Glade 487 |
+| 32 | 727 | 736 | Warrens 484 |
+| 45 | 733 | 715 | Ford 493 |
+| 60 | 762 | 742 | Slake 577, Barrows 413 |
+| 85 | 772 | 774 | Krell's Hold 455 |
+
+**Not measured:** Careful and Bold as their own rows, a party of three (the mean of two and four), one-style fours, axes apart from the hammer, Talents, Traits and Signatures, staged grounds (each is measured when it opens: `tools/gen-gold-estimate.mjs` refuses an open ground with no row).

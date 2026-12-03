@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/ground-advice.mjs — WHAT THE HUNTS LIST SAYS A GROUND PAYS A PARTY IS WHAT THE ENGINE PAYS IT (the designer, lane/qa11-design2, 2026-12-02;
-// docs/design/redesign/12-targets.md section 21; QA pass 11 A10; src/data/ground-pay.js, read by src/shell/hunt-list.js and src/data/hunt-tutorial.js).
+// tests/ground-advice.mjs — WHAT A GROUND SAYS IT PAYS A COMPANY IS WHAT THE ENGINE PAYS THAT COMPANY, ON THE BAR IT HAS, FROM THE DEPTH IT OPENS AT
+// (the designer, lane/qa12-advice, 2026-12-03; docs/design/redesign/12-targets.md 22.5; src/data/ground-pay.js, src/core/gold-estimate.js, whose SQL twin
+// tools/gen-gold-estimate.mjs pins, and src/shell/hunt-list.js, the one recommendation).
 //
-// QA: a Level 14 to 16 four earned 39,799 XP an hour in the Sewer, 33,588 in Wickstead and 21,227 in the Glade, and three screens named three grounds.
-// Every screen reads one table now (tests/hunt-floor-warning.mjs G8, tests/needs-you.mjs NY-TOP hold the readers). This holds the table.
-//   GA-SHAPE  every Danger scale ground has a row for 2 and for 4: whole permille at three Levels or two, climbing from its band's floor to its top (the Mill
-//             Cellar's from 2, its first Level has no room for the sim's held Level), and the reader is straight between them and held past them
-//   GA-PLAY   three of its cells, the QA four's own grounds (the starter tank, bow, mage and staff at Level 16, where the Sewer, Wickstead and the Glade all
-//             hold it), played again on the real settle: each pays within OFF_PM of its row, and the Glade pays the least of the three by more than a tie, as the list says
+// The advice was built twice from a table that fed its own guard: a veteran's bar from a held depth, replayed as a veteran's bar from a held depth. QA read
+// "Est. 16,000 each" and made 9,995. So this plays cells the table was NOT written from (other seeds), as a player meets them, and reads them back through
+// the rule the server runs.
+//   GA-NEW    a company that opens a ground for the first time, the given bar, Depth 1: the starter four (15 and 20 and 60), the pair, each role alone. Level XP
+//             and gold before supplies each within OFF of the estimate
+//   GA-BACK   a company that comes back to its own hold: the same
+//   GA-OWN    a company on a bar of its own (a recorded player's): within OFF_OWN, what the line promises
+//   GA-PICK   the recommendation the client makes of it (hunt-list.js over the estimate's pays) is never a ground the played cells pay less than another by more
+//             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12: sent to the Glade, 34,957 past 56,395)
+//   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
+//             that names a ground reads hunt-list.js adviceOf or advisedHunt
 //
-//   node tests/ground-advice.mjs            the guard (3 cells x 2 seeds x 1 h, about 20 s)
+//   node tests/ground-advice.mjs            the guard (17 cells x 2 seeds x 1 h, under a minute)
 //   node tests/ground-advice.mjs --mutate   planted tables and readings must each turn their own arm red
-// ci-step: economy-selftests | Ground advice - the Hunts list's one measure of what a ground pays a party is what the engine pays
+// ci-step: economy-selftests | Ground advice - what a ground says it pays a company is what the engine pays it, on its bar, from the depth it opens at
 // ci-run: node tests/ground-advice.mjs --keep-world
 // ci-run: node tools/mutant-gate.mjs node tests/ground-advice.mjs --mutate --reuse-world
 // mutant-anchors: none — every mutant is a planted table or reading in memory, never a file
@@ -21,74 +27,112 @@
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { storeUsePrice } from '../src/data/supply-basics.js';
-import { DANGER_GROUNDS } from '../src/data/danger.js';
-import { HUNT_INDEX } from '../src/data/hunts.js';
-import { GROUND_PAY, TIE_PM, MOVE_ON_PM, groundPay } from '../src/data/ground-pay.js';
-import { depthStep, wage, levelStep } from '../src/core/wage.js';
-import { playCells, tableRate } from '../tools/balance-program/redesign/held-four.mjs';
+import { DANGER, DANGER_GROUNDS } from '../src/data/danger.js';
+import { GROUND_PAY } from '../src/data/ground-pay.js';
+import { payPm, estimate } from '../src/core/gold-estimate.js';
+import { recommendation, huntRows } from '../src/shell/hunt-list.js';
+import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const LEVEL = 16, FOUR = ['tank', 'bow', 'mage', 'healer'], PLAYED = ['millrace_sewer', 'wickstead', 'mosslight_glade'];
-/* a cell is 2 seeds of an hour; the table's own spread between two such readings is under 60 */
-export const OFF_PM = 120;
+/* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
+export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110;
+const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
+const SIZE = { four: 4, pair: 2 };
+const floorOf = (g) => DANGER_GROUNDS[g].floorStep;
+/* the step a four of `L` opens at on `g` once it has held it: its row's own hold */
+const holdOf = (g, L, shape = 'four') => { const r = GROUND_PAY[g][shape]; return (r.find((x) => x[0] >= L) || r[r.length - 1])[7]; };
+export const CELLS = Object.freeze([
+  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead'].map((g) => ['GA-NEW', g, 15, 'four', 'given', floorOf(g)]),
+  ...['millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'mosslight_glade'].map((g) => ['GA-NEW', g, 20, 'four', 'given', floorOf(g)]),
+  ['GA-NEW', 'muster_barrows', 60, 'four', 'given', floorOf('muster_barrows')],
+  ['GA-NEW', 'wickstead', 12, 'pair', 'given', floorOf('wickstead')],
+  ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 10, s, 'given', floorOf('wickstead')]),
+  ['GA-NEW', 'mosslight_glade', 20, 'mage', 'given', floorOf('mosslight_glade')],
+  ['GA-BACK', 'wickstead', 20, 'four', 'given', holdOf('wickstead', 20)],
+  ['GA-BACK', 'the_slake', 60, 'four', 'given', holdOf('the_slake', 60)],
+  ['GA-OWN', 'wickstead', 20, 'four', 'own', holdOf('wickstead', 20)],
+]);
+const keyOf = ([, g, L, shape, bar, start]) => [g, L, shape, bar, start].join(' ');
 
-/** The played cells' pay, permille of the reference hour (half Level XP over the hours table, half net gold over the wage): { [ground]: pm }. */
+/** The played cells: { [key]: { xpPm, grPm, netPm } }. */
 async function measure() {
-  const got = await playCells(ROOT, PLAYED.map((g) => ({ id: g, ground: g, L: LEVEL, styles: FOUR, risk: 'steady', hours: 1, seeds: 2, holdLevel: true, windowMs: 30000 })));
-  const table = await tableRate(ROOT, LEVEL), w = wage(levelStep(LEVEL));
-  return Object.fromEntries(PLAYED.map((g) => {
-    const x = got[g];
-    const bills = x.seats.map((seat, i) => {
-      const held = Number.isFinite(x.heldSeeds[i]) ? x.heldSeeds[i] : DANGER_GROUNDS[g].floorStep;
-      return seat.reduce((a, s) => a + Object.entries(s.buysPerH).reduce((b, [id, n]) => b + n * (storeUsePrice(id, depthStep(g, held)) || 0), 0), 0) / seat.length;
-    });
-    const net = x.incomeHeadH - bills.reduce((a, b) => a + b, 0) / bills.length;
-    return [g, Math.round(500 * x.xpHeadH / table + 500 * net / w)];
-  }));
+  const cells = CELLS.map((c) => ({ ...cellOf(c[1], c[2], c[3], c[4], c[5], { seeds: 2, seedBase: SEED }), id: keyOf(c) }));
+  const got = await playCells(ROOT, cells);
+  return Object.fromEntries(await Promise.all(cells.map(async (c) => [c.id, await readCell(c, got[c.id])])));
 }
 
-/** The verdict on the table `pay` (its rows), the reader `read` and the played world `w`: [why]. Pure. */
-export function judge(pay, read, w) {
+/** The company a cell is, as the server reads it. */
+const companyOf = ([, , L, shape, bar, start]) => ({ level: L, size: SIZE[shape] || 1, role: SIZE[shape] ? null : shape, own: bar === 'own' ? SIZE[shape] || 1 : 0, open: start });
+
+/** The verdict on the reader `pay` (gold-estimate.js payPm), the advice `advise` and the played world `w`: [why]. Pure. */
+export function judge(pay, advise, w, files = sourceFiles()) {
   const red = [];
-  for (const g of Object.keys(DANGER_GROUNDS)) {
-    const [lo, hi] = HUNT_INDEX[g].band, r = pay[g];
-    if (!r) { red.push(`GA-SHAPE ${g} has no row`); continue; }
-    for (const n of [2, 4]) {
-      const p = r[n];
-      if (!Array.isArray(p) || p.length < 2 || p.some(([L, v], i) => !Number.isInteger(L) || !Number.isInteger(v) || v < 200 || v > 2000 || (i > 0 && L <= p[i - 1][0]))) { red.push(`GA-SHAPE ${g} for ${n}: ${JSON.stringify(p)}`); continue; }
-      const from = p[0][0], to = p[p.length - 1][0];
-      if (g === 'mill_cellar' ? from !== 2 || to > hi : from !== lo || to !== hi) red.push(`GA-SHAPE ${g} for ${n} is read from Level ${from} to ${to}, its band is ${lo} to ${hi}`);
-      const mid = Math.floor((p[0][0] + p[1][0]) / 2), want = Math.round(p[0][1] + ((p[1][1] - p[0][1]) * (mid - p[0][0])) / (p[1][0] - p[0][0]));
-      if (read(g, n, p[0][0]) !== p[0][1] || read(g, n, to) !== p[p.length - 1][1] || read(g, n, 1) !== p[0][1] || read(g, n, 999) !== p[p.length - 1][1] || read(g, n, mid) !== want) red.push(`GA-SHAPE ${g} for ${n} is not read straight between its Levels and held past them`);
+  for (const c of CELLS) {
+    const got = w[keyOf(c)], est = pay(c[1], companyOf(c)), off = c[0] === 'GA-OWN' ? OFF_OWN : OFF;
+    if (!got || !Number.isFinite(got.xpPm)) { red.push(c[0] + ' ' + keyOf(c) + ' was never played'); continue; }
+    if (!est) { red.push(c[0] + ' ' + keyOf(c) + ' is told nothing'); continue; }
+    for (const [what, e, p] of [['Level XP', est.xp, got.xpPm], ['gold', est.gold, got.grPm]]) if (Math.abs(e - p) > off * p) red.push(`${c[0]} ${keyOf(c)}: told ${e} of the reference hour's ${what}, played ${p}`);
+  }
+  for (const [who, L, held] of [['a new four at 15', 15, {}], ['a new four at 20', 20, {}], ['a four at 20 home from Wickstead', 20, { wickstead: holdOf('wickstead', 20) + DANGER.startMargin }]]) {
+    const said = advise(L, held), played = {};
+    for (const c of CELLS) if (c[2] === L && c[3] === 'four' && c[4] === 'given') {
+      const start = c[1] in held ? held[c[1]] - DANGER.startMargin : floorOf(c[1]);
+      if (c[5] === start && w[keyOf(c)]) played[c[1]] = Math.round((w[keyOf(c)].xpPm + w[keyOf(c)].netPm) / 2);
     }
-    if (read(g, 3, lo) !== read(g, 4, lo) || read(g, 1, lo) !== null) red.push(`GA-SHAPE ${g}: three heroes do not read the four's row, or one reads a party's`);
+    const best = Math.max(...Object.values(played));
+    if (!said) red.push('GA-PICK ' + who + ' is sent nowhere');
+    else if (!(said in played)) red.push('GA-PICK ' + who + ' is sent to ' + said + ', which no cell played');
+    else if (played[said] < best - PICK_OFF) red.push(`GA-PICK ${who} is sent to ${said}, which paid ${played[said]} of ${JSON.stringify(played)}`);
   }
-  if (read('no_such_ground', 4, 10) !== null) red.push('GA-SHAPE a ground nobody measured pays ' + read('no_such_ground', 4, 10));
-  if (!(TIE_PM >= 20 && TIE_PM <= 100 && MOVE_ON_PM >= 1050)) red.push(`GA-SHAPE the tie ${TIE_PM} and the move ${MOVE_ON_PM} are not a small tie and C-11's 1.1x`);
-  for (const g of PLAYED) {
-    if (!Number.isFinite(w[g])) { red.push(`GA-PLAY ${g} was never played`); continue; }
-    if (Math.abs(w[g] - read(g, 4, LEVEL)) > OFF_PM) red.push(`GA-PLAY a Level ${LEVEL} four in ${g} is paid ${w[g]} of the reference hour, the list reads ${read(g, 4, LEVEL)}`);
+  for (const [f, s] of Object.entries(files)) {
+    if (f !== 'src/core/gold-estimate.js' && /from '[^']*data\/ground-pay\.js|from '\.\/ground-pay\.js/.test(s)) red.push('GA-ONE ' + f + ' reads the table itself');
+    if (/\b(nextStepUp|partyGroundFor|goldEstimateOf|aloneGoldPm)\b/.test(s)) red.push('GA-ONE ' + f + ' names a retired advice');
   }
-  if (!(w.mosslight_glade < w.millrace_sewer - TIE_PM && w.mosslight_glade < w.wickstead - TIE_PM)) red.push(`GA-PLAY the Glade no longer pays a Level ${LEVEL} four least (${PLAYED.map((g) => g + ' ' + w[g]).join(', ')}): the list, the next step up and the rows move with it`);
+  for (const [f, reads] of [['src/shell/windows/hunts.js', /adviceOf\(cs, list\)/], ['src/shell/needs-you/outgrown.js', /nextGroundFrom\(ground, adviceOf\(cs\)\)/], ['src/shell/back-in-town.js', /adviceOf\(cs\)/],
+    ['src/shell/launcher-coach.js', /advised: advisedHunt\(cs\)/], ['src/shell/widgets/stamina-buy.js', /adviceOf\(cs\)/]]) if (!reads.test(files[f] || '')) red.push('GA-ONE ' + f + ' does not read the one advice');
   return red;
 }
 
-export function mutants(w) {
-  const copy = (f) => { const p = JSON.parse(JSON.stringify(GROUND_PAY)); f(p); return p; };
-  const reader = (p) => (g, n, L) => { const r = n >= 2 && p[g]; if (!r) return null; const q = r[n > 2 ? 4 : 2]; if (L <= q[0][0]) return q[0][1]; for (let i = 1; i < q.length; i++) if (L <= q[i][0]) return Math.round(q[i - 1][1] + ((q[i][1] - q[i - 1][1]) * (L - q[i - 1][0])) / (q[i][0] - q[i - 1][0])); return q[q.length - 1][1]; };
-  const on = (f) => { const p = copy(f); return [p, reader(p), w]; };
+/* every module under src/, by its repo path */
+function sourceFiles(dir = 'src', out = {}) {
+  for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+    if (e.isDirectory()) sourceFiles(dir + '/' + e.name, out);
+    else if (e.name.endsWith('.js')) out[dir + '/' + e.name] = readFileSync(join(ROOT, dir, e.name), 'utf8').replace(/\r\n/g, '\n');
+  }
+  return out;
+}
+
+/** The ground a four is recommended, off `est`'s pays, as hunt-list.js picks it. */
+const adviseBy = (est) => (L, held) => {
+  const pays = {};
+  for (const h of Object.keys(GROUND_PAY)) { const e = est(h, { level: L, size: 4, role: null, own: 0, open: h in held ? held[h] - DANGER.startMargin : floorOf(h) }); if (e) pays[h] = e.pay; }
+  const rec = recommendation(Array(4).fill(L), 4, huntRows(), pays);
+  return rec.said ? rec.row.hunt : null;
+};
+const advise = adviseBy(estimate);
+
+export function mutants(w, files) {
+  const moved = (f) => (h, c) => { const p = payPm(h, c); return p && f(h, c, p); };
   return [
-    ['a scale ground with no row', 'GA-SHAPE', on((p) => { delete p.pyre_field; })],
-    ['a row that stops short of its band', 'GA-SHAPE', on((p) => { p.wickstead[4].pop(); })],
-    ['a lone hero reads a party\'s row', 'GA-SHAPE', [GROUND_PAY, (g, n, L) => groundPay(g, Math.max(2, n), L), w]],
-    ['the reader steps between Levels', 'GA-SHAPE', [GROUND_PAY, (g, n, L) => { const r = GROUND_PAY[g] && n >= 2 ? GROUND_PAY[g][n > 2 ? 4 : 2] : null; return r ? (r.filter((x) => x[0] <= L).pop() || r[0])[1] : null; }, w]],
-    ['the Glade listed as the Sewer pays', 'GA-PLAY', on((p) => { p.mosslight_glade[4] = [[16, 1000], [24, 1000], [31, 1000]]; })],
-    ['Wickstead pays half of its row', 'GA-PLAY', [GROUND_PAY, groundPay, { ...w, wickstead: Math.round(w.wickstead / 2) }]],
-    ['a cell was never played', 'GA-PLAY', [GROUND_PAY, groundPay, { ...w, millrace_sewer: undefined }]],
+    /* THE TABLE QA FOUND, PLANTED: a veteran's bar, a held depth, and both */
+    ['a veteran\'s bar is every company\'s (QA pass 12)', 'GA-NEW', [(h, c) => payPm(h, { ...c, own: c.size * 2 }), advise, w, files]],
+    ['every company opens at its hold (QA pass 12)', 'GA-NEW', [(h, c) => payPm(h, { ...c, open: 4000 }), advise, w, files]],
+    ['a veteran\'s bar from a hold, the table the advice was built on twice', 'GA-NEW', [(h, c) => payPm(h, { ...c, own: c.size * 2, open: 4000 }), advise, w, files]],
+    ['a company back at its hold is told its first hour', 'GA-BACK', [(h, c) => payPm(h, { ...c, open: 0 }), advise, w, files]],
+    ['a bar of its own is told the given one\'s hour', 'GA-OWN', [(h, c) => (c.own ? moved((_, __, p) => ({ ...p, xp: Math.round(p.xp * 0.75), gold: Math.round(p.gold * 0.75) }))(h, c) : payPm(h, c)), advise, w, files]],
+    ['a lone hero is told a four\'s hour', 'GA-NEW', [(h, c) => payPm(h, { ...c, size: 4, role: null }), advise, w, files]],
+    ['nobody is told anything', 'GA-NEW', [() => null, advise, w, files]],
+    ['a cell was never played', 'GA-NEW', [payPm, advise, { ...w, [keyOf(CELLS[0])]: undefined }, files]],
+    ['Wickstead pays half of its row', 'GA-NEW', [payPm, advise, Object.fromEntries(Object.entries(w).map(([k, x]) => [k, k.startsWith('wickstead') ? { xpPm: x.xpPm / 2, grPm: x.grPm / 2, netPm: x.netPm / 2 } : x])), files]],
+    ['a Level 20 is sent to the Glade', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mosslight_glade' : advise(L, held)), w, files]],
+    ['only the bands that hold the Level are compared', 'GA-PICK', [payPm, adviseBy((h, c) => { const r = huntRows().find((x) => x.hunt === h); return r && c.level <= r.band[1] ? estimate(h, c) : null; }), w, files]],
+    ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
+    ['the client loads the table again', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/hunt-list.js': files['src/shell/hunt-list.js'] + "\nimport { GROUND_PAY } from '../data/ground-pay.js';" }]],
+    ['the coach reads another answer', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/launcher-coach.js': files['src/shell/launcher-coach.js'].replace('advised: advisedHunt(cs)', "advised: 'wickstead'") }]],
   ];
 }
 
@@ -98,21 +142,21 @@ async function main() {
   if (argv.includes('--reuse-world')) { try { w = JSON.parse(readFileSync(WORLD_FILE, 'utf8')); } catch { w = null; } }
   if (!w) w = await measure();
   if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
-  const red = judge(GROUND_PAY, groundPay, w);
-  console.log(PLAYED.map((g) => `  Level ${LEVEL} four in ${g.padEnd(16)} played ${w[g]}, the list reads ${groundPay(g, 4, LEVEL)}`).join('\n'));
+  const files = sourceFiles(), red = judge(payPm, advise, w, files);
+  for (const c of CELLS) { const e = payPm(c[1], companyOf(c)), p = w[keyOf(c)]; if (e && p) console.log(`  ${c[0].padEnd(8)} ${keyOf(c).padEnd(42)} told ${e.xp} and ${e.gold}, played ${p.xpPm} and ${p.grPm} (${(e.xp / p.xpPm).toFixed(2)}, ${(e.gold / p.grPm).toFixed(2)})`); }
   if (!argv.includes('--mutate')) {
     for (const x of red) console.error('  ✗ ' + x);
-    console.log(red.length ? `ground-advice: ${red.length} red` : `ground-advice: green (${Object.keys(GROUND_PAY).length} grounds, 3 cells played)`);
+    console.log(red.length ? `ground-advice: ${red.length} red` : `ground-advice: green (${CELLS.length} cells played, ${Object.keys(GROUND_PAY).length} grounds)`);
     process.exit(red.length ? 1 : 0);
   }
   if (red.length) { console.error('HARNESS: the measured world is red before a plant: ' + red[0]); process.exit(2); }
   let missed = 0;
-  for (const [name, arm, args] of mutants(w)) {
+  for (const [name, arm, args] of mutants(w, files)) {
     const got = judge(...args), caught = got.some((x) => x.startsWith(arm));
     if (!caught) missed++;
     console.log((caught ? '  caught  ' : '  MISSED  ') + arm + ' ' + name + (caught ? '' : ': ' + JSON.stringify(got)));
   }
-  console.log(missed ? `ground-advice --mutate: ${missed} missed` : `ground-advice --mutate: ${mutants(w).length} of ${mutants(w).length} caught`);
+  console.log(missed ? `ground-advice --mutate: ${missed} missed` : `ground-advice --mutate: ${mutants(w, files).length} of ${mutants(w, files).length} caught`);
   process.exit(missed ? 1 : 0);
 }
 if (isMain(import.meta.url)) main().catch((e) => { console.error('HARNESS: ' + (e && e.stack || e)); process.exit(2); });

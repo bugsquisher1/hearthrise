@@ -125,7 +125,7 @@ export const COACH_TEXT = Object.freeze({
   goal_recruits: { one: 'Open All characters and recruit 1 hero', other: 'Open All characters and recruit {count} heroes' },
   goal_slot: 'Buy a {nth} hero slot for {gold}',
   goal_top_up: 'Press + beside stamina: {hours} h for {gold}',
-  goal_step_up: 'Next step up: {ground}, Level {level}',
+  goal_step_up: 'Better gear: {ground}, Level {level}',
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
   goal_deed: 'Buy the {deed} in the House',

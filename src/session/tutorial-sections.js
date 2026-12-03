@@ -81,8 +81,8 @@ function shellFacts(sh) {
     roster, slotsOwned: nat(o.slotsOwned), playLimit: nat(o.playLimit), sellable: nat(o.sellable),
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     back: typeof o.back === 'string' ? o.back : null,
-    /* the ground the Hunts window's party advice picks at this hero's Level (src/shell/hunt-list.js partyGroundFor), or null */
-    partyGround: typeof o.partyGround === 'string' && ID.test(o.partyGround) ? o.partyGround : null,
+    /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
+    advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
   };
 }
 
@@ -264,7 +264,7 @@ export function pointerCardOf(cs, sh) {
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits,
-    training: trainingRunOf(cs), partyGround: f.partyGround });
+    training: trainingRunOf(cs), advised: f.advised });
 }
 
 /* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next

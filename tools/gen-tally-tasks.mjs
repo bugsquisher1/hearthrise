@@ -182,8 +182,8 @@ export function buildSql(D) {
 -- "Keep this task" when it pays, reads the row. Executed below. Touches no function
 -- body, grant or policy. MONEY SURFACE (gold and an item per claim; a lower count pays
 -- sooner, three pays a day cap it), on the pre-EA Security list. No begin/commit.
--- COST: no new row or column; these tables are ${TALLY_TASKS.length + pieces.length + mats.length + tiers.length + 1} catalogue rows (a task 80 to 110 B, a piece or
--- a tier 60 to 80 B) at any player count, read by primary key on a take or a pay and
+-- COST: no new row or column; these tables are ${TALLY_TASKS.length + pieces.length + mats.length + tiers.length + 1} catalogue rows (a task 87 B, a piece
+-- 70, a material 62, a tier 50, measured) at any player count, read by key on a take or a pay and
 -- never by a settle that kills nothing. No held row moves, so nothing a hero holds is
 -- written by the apply.
 -- ════════════════════════════════════════════════════════════════════════

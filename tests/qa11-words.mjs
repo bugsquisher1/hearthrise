@@ -134,7 +134,7 @@ async function pure(base) {
     const lost = [{ xp: 281201, xpLost: { level: 270536, melee: 10665 } }, { xp: 40, xpLost: { melee: 40 } }, { xp: 0, xpLost: {} }, { xp: null, xpLost: {} }].map(DT.lostWords);
     if (lost.join(' | ') !== '270,536 Level XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
     const ON = await imp('src/social/players-online.js');
-    if (ON.onlineWords(1) !== '1 hero online' || ON.onlineWords(4) !== '4 heroes online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
+    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     const SO = await imp('src/app/slot-offer.js'), { RECRUITS } = await imp('src/data/recruits.js');
     if (SO.RECRUIT_LEVEL !== RECRUITS.atLevel) fails.push('QW-UNIT the Characters line names Level ' + SO.RECRUIT_LEVEL + ', the recruit press opens at ' + RECRUITS.atLevel);
     const line = (...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level })));
@@ -185,7 +185,7 @@ const MUTANTS = [
   ['QW-HOME the dummy stands unbought', 'src/world/home-scene.js', "training.dummy && training.dummy.owned.length", "training.dummy"],
   ['QW-HOME a crate opens the House', 'src/data/world/house-layouts.js', "{ chest: 'storage', dummy", "{ dummy"],
   ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: whole(level) }) :", "return"],
-  ['QW-UNIT heroes read as players', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
+  ['QW-UNIT players read as a bare number', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "if (held.length === 1 && rows.length === 1 && most > 1)", "if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
   ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'SALES_PER_PRESS * sellQty(Infinity)', 'sellQty(Infinity)'],

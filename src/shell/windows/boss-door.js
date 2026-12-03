@@ -9,8 +9,8 @@ import { bodyLoader } from '../body-loader.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
 
-const here = (name) => bodyLoader(new URL(name, import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
-const call = here('./boss-call-pane.js'), hall = here('./boss-hall-pane.js');
+const call = bodyLoader(new URL('./boss-call-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const hall = bodyLoader(new URL('./boss-hall-pane.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
 
 /* A panel's place on the page, hidden for a ground that has none. */
 const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-on" role="status"></p></div>';

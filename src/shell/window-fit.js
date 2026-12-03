@@ -11,9 +11,8 @@
 //      whenever its content needs more, at any height. A floating window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
-//   3. A WHOLE ROW AT THE FOOT. As it opens (never once the player has scrolled or pressed in it, nor while a list they were shown
-//      stands scrolled: `kept`) a scroll region shows no row cut through: it ends on the top of the row its foot line crosses
-//      (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
+//   3. A WHOLE ROW AT THE FOOT. As it opens (never while the player has it scrolled, nor once they have pressed in it: `held`) a
+//      scroll region shows no row cut through: it ends on the top of the row its foot line crosses (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
 //      the line crosses that is repeated beside its like (a list's line, a bag's slot, a creature grid's card, a
 //      paragraph among paragraphs), so no window lists its rows. A section head whose section starts below the foot line goes with it (QA pass 11:
 //      an "Enemies" with no enemies), and where that is more than the region may give up, the row stays, its top in view. Display only: nothing here reads or writes the game.
@@ -25,37 +24,22 @@ import { overBar } from './window-manager.js';
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
 const MORE = '--hs-row-more';
-/* The scroll regions a player has scrolled, pressed in or wheeled over: their height is theirs from then on. */
+/* The scroll regions a player has pressed in, and those that stand scrolled: a pass leaves their height as it is.
+   A LIST THAT STANDS SCROLLED IS HELD, WHATEVER SCROLLED IT (GitHub run 47041810311, AW-65: a press's answer slid Storage's stack 2 px from under
+   the hand). One scrolled with no press in it (Tab, a link's row) was fitted afresh by the next repaint: where it stood its last rows end whole, so
+   it was handed back the room it gave up at rest, and a list at its end slid by that room (Storage 6 px, Shop 24, the Market 35, Hunts 39). Back
+   at its top it is let go: a pass there moves no row. */
 const held = new WeakSet();
-const HOLD = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-const watched = new WeakSet();
+const HOLD = ['pointerdown', 'keydown', 'scroll'];
 function watch(frame, view) {
-  if (watched.has(frame)) return;
-  watched.add(frame);
   /* A TAB GIVES THE REGION BACK: what it holds next is another pane's, so the height the player kept for this one is measured afresh (the Work
      window's Skills, opened from a Jobs list trimmed to a whole row, kept that list's height and cut its last row 21 px short at 922x423) */
   const take = (ev) => {
-    const tab = !!ev.target.closest && !!ev.target.closest('[role="tab"]');
-    for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) { held.delete(a); shown.delete(a); } else if (a.hasAttribute && scrolls(a, view)) held.add(a); }
+    if (ev.type === 'scroll') { held[ev.target.scrollTop ? 'add' : 'delete'](ev.target); return; }
+    const tab = ev.target.closest('[role="tab"]');
+    for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) held.delete(a); else if (scrolls(a, view)) held.add(a); }
   };
   for (const type of HOLD) frame.addEventListener(type, take, { passive: true, capture: true });
-}
-/* A LIST THAT STANDS SCROLLED KEEPS ITS HEIGHT (GitHub run 47041810311, AW-65: a press's answer slid Storage's stack 2 px from under the hand). A
-   region scrolled with no press in it (Tab, a link's row) was fitted afresh by the next repaint: where it stood its last rows end whole, so it was
-   handed back the room it gave up at rest, and a list at its end slid by that room (Storage 6 px, Shop 24, the Market 35, Hunts 39). So a region
-   the player has been SHOWN (a frame painted since a pass fitted it, the view this size) is fitted again only once it is back at its top; until
-   then a pass leaves its height as it was. */
-const shown = new WeakMap();
-const sizeOf = (view) => view.innerWidth + 'x' + view.innerHeight;
-const kept = (e, view) => held.has(e) || (e.scrollTop > 0 && shown.get(e) === sizeOf(view));
-/* ...and AN ANSWER THAT LEAVES TAKES NO ROOM WITH IT: while a list stands scrolled, a line that has spoken keeps the box it stood in,
-   empty (only a line with words is painted: windows.css), or a list at its end slid down by the line when its words aged off. */
-function keepLines(frame, scrolled) {
-  for (const m of frame.querySelectorAll('.hh-intent-msg')) {
-    const h = scrolled && m.textContent ? m.offsetHeight : 0;
-    if (h > (parseFloat(m.style.minHeight) || 0)) m.style.cssText = 'display:block;box-sizing:border-box;min-height:' + h + 'px;min-width:min(100%,' + m.offsetWidth + 'px)';
-    else if (!scrolled && m.style.minHeight) m.style.cssText = '';
-  }
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */
 const CUT_MIN_PX = 4;
@@ -64,10 +48,10 @@ const CUT_MIN_PX = 4;
    scrolling, and a phone's ground page keeps its room to read (tests/phone-touch.mjs PH-25). */
 const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
-const FLOW_OUT = /^(sticky|absolute|fixed)$/;
+const FLOW_OUT = /sticky|absolute|fixed/;
 /* A part of the window (a pane, a box of the Tower's column, a page of the Book) is looked into, never a row (QA pass 11: the Tower at 1366x768, a
    pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). */
-const PART = /^(SECTION|ARTICLE)$/;
+const PART = /SECTION|ARTICLE/;
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
@@ -118,8 +102,7 @@ function holdInside(w, layer, gap) {
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */
 function clearTrims(root) {
-  const view = root.ownerDocument.defaultView;
-  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!kept(e, view)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
+  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
 }
 
 /* WHAT A PASS MEASURES, as the last pass left it: the view, the frame's box, and each scroll region's content, size, scroll and hold. While
@@ -139,29 +122,30 @@ function passInputs(frame, view) {
 export function trimEnds(frame) {
   if (!frame || frame.classList.contains('is-sized')) return;   // a window the player sized (Chat) keeps the size it was given
   const view = frame.ownerDocument.defaultView;
-  watch(frame, view);
+  if (!lastPass.has(frame)) watch(frame, view);
   if (lastPass.get(frame) === passInputs(frame, view)) return;   // nothing the pass measures has moved: its trims stand, nothing is written
-  const fitted = [];
+  let stands = false;
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {
+    if (held.has(s)) { if (s.scrollTop) stands = true; continue; }   // a held region keeps its height: nothing moves under the hand
     if (!scrolls(s, view)) continue;
-    fitted.push(s);
-    if (kept(s, view)) continue;   // a region the player has touched, or that stands scrolled, keeps its height: nothing moves under the hand
     const at = restCut(s, view);
     if (at) shrink(at.el, at.cut, view, at.el === s);
   }
-  keepLines(frame, fitted.some((s) => s.scrollTop > 0 && kept(s, view)));
+  /* AN ANSWER THAT LEAVES TAKES NO ROOM WITH IT: while a list stands scrolled, a line that has spoken keeps the box it stood in, empty (only
+     a line with words is painted: windows.css), or a list at its end slid down by the line when its words aged off */
+  for (const m of frame.querySelectorAll('.hh-intent-msg')) {
+    if (!stands) m.removeAttribute('style');
+    else if (m.offsetHeight && m.textContent) m.style.cssText = 'display:block;min-width:min(100%,' + m.offsetWidth + 'px);min-height:' + m.offsetHeight + 'px';
+  }
   lastPass.set(frame, passInputs(frame, view));
-  const size = sizeOf(view);
-  view.requestAnimationFrame(() => view.setTimeout(() => { for (const s of fitted) shown.set(s, size); }, 0));
 }
 
 /* Does `e` scroll on y, with more than it shows? */
 function scrolls(e, view) {
-  if (!e.clientHeight || e.scrollHeight <= e.clientHeight + 1 || /^(TEXTAREA|SELECT|INPUT)$/.test(e.tagName)) return false;
-  const oy = view.getComputedStyle(e).overflowY;
-  return oy === 'auto' || oy === 'scroll';
+  if (!e.clientHeight || e.scrollHeight <= e.clientHeight + 1 || /TEXTAREA|SELECT|INPUT/.test(e.tagName)) return false;
+  return /auto|scroll/.test(view.getComputedStyle(e).overflowY);
 }
 
 /* The boxes laid out inside `node`: its children, a `display: contents` child's own children in its place. */
@@ -179,17 +163,15 @@ function ownWords(el) {
   return !/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && Array.prototype.some.call(el.childNodes, (n) => n.nodeType === 3 && n.textContent.trim() !== '');
 }
 
-/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that
+/* `el` gives up `cut` px of its height (a max height; the shell's boxes are border-box, shell.css), marked so the next pass starts from its CSS. A list that
    rests on its rows shares what its `own` rows cost it among the ones it shows whole instead. */
 function shrink(el, cut, view, own) {
-  const cs = view.getComputedStyle(el);
-  if (own && /^y/.test(cs.scrollSnapType)) {
+  if (own && /^y/.test(view.getComputedStyle(el).scrollSnapType)) {
     const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + CUT_MIN_PX;
     const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
     if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }
   }
-  const box = cs.boxSizing === 'border-box' ? el.offsetHeight : el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  el.style.maxHeight = Math.max(0, Math.floor(box - cut)) + 'px';
+  el.style.maxHeight = Math.floor(el.offsetHeight - cut) + 'px';
   el.setAttribute(TRIM, '');
 }
 
@@ -197,15 +179,14 @@ function shrink(el, cut, view, own) {
    `el` is `s`, or the nested scroll region the line crosses (it ends at the line; its own rows are its own pass). */
 function restCut(s, view) {
   const r = s.getBoundingClientRect();
-  const edge = r.top + s.clientTop;                  // the region's visible top, in the view
-  const origin = edge;                               // rows as they stand in view now (at rest, or where the window scrolled them, the pick)
+  const origin = r.top + s.clientTop;                // the region's visible top, in the view; rows as they stand in it now (at rest, or at the window's pick)
   /* rule 2: a foot stuck to the region's bottom (Enter, Save, Send: sticky, three levels deep at most) takes its own room */
   let line = s.clientHeight;
   for (const f of s.querySelectorAll(':scope > *, :scope > * > *, :scope > * > * > *')) {
     const fs = view.getComputedStyle(f);
     if (fs.position !== 'sticky' || fs.bottom === 'auto') continue;
     const q = f.getBoundingClientRect();
-    if (q.height && q.bottom >= edge + s.clientHeight - 2) line = Math.min(line, q.top - edge);
+    if (q.height && q.bottom >= origin + s.clientHeight - 2) line = Math.min(line, q.top - origin);
   }
   /* rule 3: the rows the line crosses, in every column it crosses (a builder's two columns, a list beside a page). A row is
      a box repeated beside its like (a list's line, a grid's card, a paragraph among paragraphs; same tag, same first class):
@@ -214,20 +195,18 @@ function restCut(s, view) {
   const share = s.clientHeight * ROW_SHARE;
   const ok = (cut) => cut <= share && (cut <= share / 2 || s.clientHeight - cut >= READ_MIN_PX);
   let nested = null;
-  const need = (node, depth) => {
+  const need = (node) => {
     let most = 0;
-    if (depth > 12) return 0;
     const kids = boxesIn(node, view);
     for (const k of kids) {
       if (FLOW_OUT.test(view.getComputedStyle(k).position)) continue;
       const q = k.getBoundingClientRect();
-      if (!q.height) continue;
       const t = q.top - origin, b = q.bottom - origin;
       if (!(t < line - CUT_MIN_PX && b > line + CUT_MIN_PX)) continue;
-      if (scrolls(k, view)) { if (!kept(k, view) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
+      if (scrolls(k, view)) { if (!held.has(k) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
       const whole = Math.ceil(line - t);
       if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
-      const inner = need(k, depth + 1);
+      const inner = need(k);
       if (inner) { most = Math.max(most, inner); continue; }
       if (ownWords(k)) {
         const rs = view.getComputedStyle(k);
@@ -241,7 +220,7 @@ function restCut(s, view) {
   /* a cut in one column moves the line for the others: cut again until no row crosses it */
   let cut = 0;
   for (let pass = 0; pass < 4; pass++) {
-    const more = need(s, 0);
+    const more = need(s);
     if (nested) return nested;
     if (more <= CUT_MIN_PX) break;
     cut += more;

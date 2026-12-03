@@ -1042,12 +1042,6 @@
         "gzipBytes": 837526,
         "on": "2026-12-03",
         "why": "a cut locked in"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 837765,
-        "on": "2026-12-03",
-        "why": "lane/set-reds-1203c (GitHub run 47041810311, AW-65): +239 B gzip to town for window-fit.js's scrolled-list rule (a list that stands scrolled keeps its height, a line that has spoken keeps its room); it runs on every window's layout pass, so no import() can carry it. Sign-in is unchanged (137,095 B)"
       }
     ]
   }

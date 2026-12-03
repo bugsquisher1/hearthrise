@@ -187,12 +187,7 @@ function fitWells(root) {
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;
   WATCHED.add(root);
-  let queued = false;
-  const ro = new view.ResizeObserver(() => {
-    if (queued) return;
-    queued = true;
-    view.requestAnimationFrame(() => { queued = false; if (root.isConnected) fit(); else ro.disconnect(); });
-  });
+  const ro = new view.ResizeObserver(() => view.requestAnimationFrame(() => { if (root.isConnected) fit(); else ro.disconnect(); }));   // one call a frame, whatever it watches
   ro.observe(frame);
   if (frame.parentElement) ro.observe(frame.parentElement);
 }

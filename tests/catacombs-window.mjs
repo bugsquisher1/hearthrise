@@ -31,6 +31,9 @@
 //         again (its start is the Catacombs tab), and "What happened" says "was carried up" (the Tower's "spat out" stays the Tower's)
 //   CT-6  THE PHONE (922x423): the Tower window a sheet inside the screen, the Catacombs tab's wings, doors and Enter inside it, nothing
 //         overflowing sideways, no text under 12 px
+//   CT-8  THE TAB ABOVE THE BAR, IN ONE FACE (QA pass 11: the Descent rows lay wholly under the sticky door, and the vault doors stood in the browser's
+//         own font): at 1440x900 and 1366x768 the window ends above the bar and keeps at least 460 px, Enter whole in view; every wing, door and key
+//         press has the window's face, the chest's keys too; scrolled to its end, every Descent row stands whole over the door
 //   CT-7  THE WINGS' ROOMS: a descent watched routes to the Catacombs' own map (src/world/hunt-maps.js RUN_MAPS, the vault lane/a-catacomb-art
 //         painted), while the staged 165-185 hunting ground on that map and its monsters route nowhere and every shipped map stays first
 // ════════════════════════════════════════════════════════════════════════
@@ -199,7 +202,7 @@ const notLabels = (page) => page.evaluate(() => {
     .map((e) => e.textContent.trim()).filter((l) => /\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l));
 });
 
-const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7'];
+const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];
 const armOf = (name) => ARMS.find((a) => name.startsWith(a + ' ')) || null;
 const STOP = Symbol('first red');
 
@@ -503,6 +506,46 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (errors.length) fails.push('CT-6 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+    if (runs('CT-8')) { // CT-8
+      const { ctx, page, errors } = await open({ width: 1440, height: 900 }, { catacomb: catSection({ held: { bone_bronze: { bag: 2, storage: 0, ring: 0 } },
+        party: [{ seat: 1, name: 'Torrinvald Holtstead', best: { bone: 4, flooded: 0 } }] }) });
+      for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+        const at = vp.width + 'x' + vp.height;
+        await page.setViewportSize(vp);
+        const shut = await page.$('[data-hs-win="tower"] .hs-win-head .hs-close');
+        if (shut) { await shut.click(); await wait(page, () => !document.querySelector('[data-hs-win="tower"]')); }
+        if (!(await openTower(page, 'catacomb'))) { fails.push('CT-8 [' + at + '] the Catacombs tab never opened'); continue; }
+        await page.waitForTimeout(600);
+        const r = await page.evaluate(async () => {
+          const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), v = q(body), bar = q(document.querySelector('.hb-bar'));
+          const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length);
+          const face = getComputedStyle(body).fontFamily, go = q(w.querySelector('.tk-go'));
+          const presses = shown('.tk-wing, .tk-door, .tk-key'), odd = Array.from(w.querySelectorAll('.tk-wing, .tk-door, .tk-key, .tc-pick')).filter((e) => getComputedStyle(e).fontFamily !== face).map((e) => e.className);
+          const out = { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: go.height > 0 && go.top >= v.top && go.bottom <= v.bottom + 1, presses: presses.length, keys: w.querySelectorAll('.tc-pick').length, odd };
+          out.door = q(w.querySelector('.tk-foot')).height / v.height;
+          /* as it opens, no head of the column stands over the door with its rows under it */
+          const low = q(w.querySelector('.tk-foot')).top;
+          out.alone = shown('.tk-side h3').filter((h) => q(h).top >= v.top && q(h).top < low && !Array.from(h.parentElement.querySelectorAll('.tt-row, .tk-fam, .tt-best')).some((e) => e.getClientRects().length && q(e).bottom <= low + 1)).map((h) => h.textContent);
+          body.scrollTop = body.scrollHeight;
+          await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const foot = q(w.querySelector('.tk-foot')), rows = shown('.tk-rules-box .tt-row');
+          out.rows = rows.length;
+          out.hid = rows.filter((e) => { const b = q(e); return !(b.height > 0 && b.top >= v.top - 1 && b.bottom <= foot.top + 1); }).map((e) => e.textContent);
+          return out;
+        });
+        if (!(r.bar > 0) || r.bottom > r.bar || r.h < 460) fails.push('CT-8 [' + at + '] the window is ' + r.h + ' px, ends at ' + r.bottom + ' with the bar at ' + r.bar);
+        if (!r.go) fails.push('CT-8 [' + at + '] Enter is not whole in the window\'s view');
+        if (r.door > 0.45) fails.push('CT-8 [' + at + '] the door takes ' + Math.round(r.door * 100) + '% of the window');
+        if (r.alone.length) fails.push('CT-8 [' + at + '] a head with its rows under the door: ' + JSON.stringify(r.alone));
+        if (!(r.presses > 6) || !r.keys) fails.push('CT-8 CONTROL [' + at + '] ' + r.presses + ' presses, ' + r.keys + ' chest keys');
+        else if (r.odd.length) fails.push('CT-8 [' + at + '] not in the window\'s face: ' + JSON.stringify(Array.from(new Set(r.odd))));
+        if (!(r.rows > 3)) fails.push('CT-8 CONTROL [' + at + '] ' + r.rows + ' Descent rows');
+        else if (r.hid.length) fails.push('CT-8 [' + at + '] the Descent rows under the door: ' + JSON.stringify(r.hid));
+        if (shots) await page.screenshot({ path: join(shots, 'catacombs-above-bar-' + at + '.png') });
+      }
+      if (errors.length) fails.push('CT-8 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
     /* THE WINGS' ROOMS (src/world/hunt-maps.js RUN_MAPS), read as the page loads them: a descent watched draws the Catacombs' own map, its
        painted vault; the staged 165-185 hunting ground on that map and its monsters route nowhere (the pack is not served), and no
        shipped map moves */
@@ -579,6 +622,10 @@ const MUTANTS = [
   ['CT-6 a long key name runs under Open chest on the phone', 'src/styles/tower.css', '  .tk-key-open { flex-basis: 100%; padding-left: calc(var(--icon-1) + 8px); }\n', ''],
   ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
   ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
+  ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; }\n', ''],
+  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
+  ['CT-8 the door\'s boxes stand one under the other, over the column', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot { display: grid;'],
+  ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
   ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],
   ['CT-7 the staged hunting ground routes to its map', 'src/world/hunt-maps.js', '{ hunts: Object.freeze(m.hunts.filter((h) => runRulesOf(h))) }', '{ hunts: m.hunts }'],
   ['CT-5 Hunt again offered on a descent','src/shell/windows/hunt-summary.js', '    const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);', '    const again = cur.hunt === TOWER_RULES.hunt ? null : huntAgainOf(cur);'],

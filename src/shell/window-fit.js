@@ -15,7 +15,7 @@
 //      foot line crosses (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
 //      the line crosses that is repeated beside its like (a list's line, a bag's slot, a creature grid's card, a
 //      paragraph among paragraphs), so no window lists its rows. A section head whose section starts below the foot line goes with it (QA pass 11:
-//      an "Enemies" with no enemies). Display only: nothing here reads or writes the game.
+//      an "Enemies" with no enemies), and where that is more than the region may give up, the row stays, its top in view. Display only: nothing here reads or writes the game.
 // mutant-anchors: tests/alpha-windows.mjs AW-90
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
@@ -224,7 +224,7 @@ function restCut(s, view) {
     let n = h.nextElementSibling;
     while (n && !n.getClientRects().length) n = n.nextElementSibling;
     const q = h.getBoundingClientRect(), t = q.top - origin;
-    if (n && q.height && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX && cut + line - t <= share) { cut += Math.ceil(line - t); line = t; }
+    if (n && q.height && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }
   }
-  return cut > CUT_MIN_PX ? { el: s, cut } : null;
+  return cut > CUT_MIN_PX && ok(cut) ? { el: s, cut } : null;
 }

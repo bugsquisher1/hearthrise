@@ -735,8 +735,8 @@ async function checks(overrides, shots, opts) {
           const WF = await import('/src/shell/window-fit.js'), win = host.querySelector('.hs-win'), $ = (q) => body.querySelector(q).getBoundingClientRect();
           host.style.cssText = 'position:fixed;left:200px;top:0;width:420px;height:1200px;z-index:999';
           win.style.cssText = 'position:absolute;left:0;top:0;width:420px;display:flex;flex-direction:column';
-          const whole = win.offsetHeight, need = $('[data-hs-act="away-carry"]').bottom + body.scrollTop + body.querySelector('.haway-foot').offsetHeight, dock = [];
-          for (const cap of [Math.round(need) + 120, Math.round(need) - 20]) {
+          const whole = win.offsetHeight, need = $('[data-hs-lead]').bottom - win.getBoundingClientRect().top + body.scrollTop + body.querySelector('.haway-foot').offsetHeight, dock = [];
+          for (const cap of [Math.round(need) + 40, Math.round(need) - 20]) {
             WF.fitDocked(host, [{ left: 0, top: cap + 24, width: 420, height: 170 }], 12);
             dock.push({ cap, over: win.getAttribute('data-hs-over'), bottom: win.getBoundingClientRect().bottom, press: $('[data-hs-act="away-carry"]').bottom, foot: $('.haway-foot').top });
           }

@@ -59,7 +59,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, olderPick } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, olderPick, toldByParty } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -138,10 +138,11 @@ const supplyWords = (id) => itemName(id);
 /**
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
+ * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat) {
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean}} Candidate */
+function candidatesOf(cs, viewed, ownSeat, told) {
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -178,10 +179,10 @@ function candidatesOf(cs, viewed, ownSeat) {
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed,
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
-    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
+    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
   /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
@@ -195,7 +196,7 @@ function candidatesOf(cs, viewed, ownSeat) {
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
@@ -459,7 +460,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -498,6 +499,7 @@ export function createAlertCenter(account, opts) {
     forget(cs, unsaid);
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
+      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
@@ -562,8 +564,7 @@ export function createAlertCenter(account, opts) {
     dismiss(key) {
       const i = alerts.findIndex((a) => a.key === key);
       if (i < 0) return false;
-      /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5) */
-      /* ...and saved for each of them, so a reload never raises it again (QA pass 8) */
+      /* a closed line is closed for every hero that would say it (DEDUPE kinds: the next hero's copy stood behind it, QA pass 5), and saved for each of them, so a reload never raises it again (QA pass 8) */
       const [gone] = alerts.splice(i, 1);
       /* the away card closed is the card read: not kept for the next load (an id taken off the saved list as the page hid goes back on) */
       const o = gone.kind === 'away' && youngAway.delete(gone.slot) ? account.character(gone.slot) : null;

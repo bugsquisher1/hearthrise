@@ -185,7 +185,7 @@ function patchInput(body, ctx, social, st) {
   const whisper = isWhisperTab(st.tab);
   const row = ROW[st.tab];
   const can = !!social && (whisper || !!(row && row.send));
-  const place = whisper ? WHISPER.placeholder(social.whispers.nameOf(st.tab) || 'them') : row ? row.placeholder : '';
+  const place = whisper ? WHISPER.placeholder(social.whispers.nameOf(st.tab) + '’s player') : row ? row.placeholder : '';
   attr(field, 'placeholder', place);
   attr(field, 'aria-label', place);
   prop(field, 'disabled', !can);

@@ -67,7 +67,7 @@
 // and every non-local browser request is refused and listed. It never reads ~/.supabase-token.
 //
 // NOT COVERED: a minute skip or wait never crosses a UTC day key (use a day skip); the pg_cron jobs other than the tick, the
-// Hearth's and the trade jobs' minute (world.cron runs one by name), in a skip or a day skip alike; pushes authorize nobody (any joined
+// Hearth's and the trade jobs' minute and Global chat's batch (world.cron runs one by name), in a skip or a day skip alike; pushes authorize nobody (any joined
 // topic hears its frames); bug reports are kept in memory; emails (a new account is confirmed at once); Sentry
 // and PostHog; PostgREST table reads (the client makes none); true concurrency (PGlite is one backend).
 // mutant-anchors: none — --selftest plants its own values; a manual tool, not a CI guard
@@ -692,6 +692,10 @@ export async function openWorld(o = {}) {
       jobsAt = Date.now();
       await db.query((await db.query(`select command from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].command);
     }
+    /* GLOBAL CHAT'S BATCH (1041 hr-chat-global, pg_cron every 5 s in production): unsent here, a Global line reached another page only on its
+       next load (QA pass 11; the same harness gap). Its own cron command, with each fire's drain. */
+    const chat = (await db.query(`select command from cron.job where jobname = 'hr-chat-global'`)).rows[0];
+    if (chat) await db.query(chat.command);
     const { rows } = await db.query(`delete from net.http_request_queue returning headers, convert_from(body, 'UTF8') as body`);
     const answers = [];
     for (const r of rows) {

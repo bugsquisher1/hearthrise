@@ -49,7 +49,7 @@ export const CRIER = Object.freeze({
   note: (q) => 'Goes to everyone online, in gold. ' + q.n + ' of ' + q.perDay + ' today.',
 });
 
-/* A whisper conversation's tab: id 'w:<user id>', the other player's name as the label. */
+/* A whisper conversation's tab: id 'w:<user id>', one of the other player's heroes as the label (it reaches the player on any of them, so the field says so: windows/chat.js). */
 export const WHISPER = Object.freeze({ prefix: 'w:', placeholder: (name) => 'Message ' + name + '…' });
 
 /* The client mirrors the server's body rules so a refusal is rare, never so it can be skipped. */

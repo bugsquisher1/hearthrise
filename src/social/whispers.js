@@ -13,6 +13,9 @@
 //                         `unavailable` (it never says who blocked whom)
 //   load()                hr_whispers_recent once, on sign-in: a conversation left unanswered opens with what was not READ yet
 //   recheck()             a hero opened: the read marks it holds may be newer than any held before
+//   heard({ id, at })     another tab of this login read one (the tab bus)
+// A CONVERSATION IS WITH THE PLAYER, whichever hero each has on screen, and its tab keeps ONE name: the hero it was opened on, or whoever
+// wrote while it was shut (QA pass 11: a line sent renamed it to the hero the other player had on screen, the server's to_name). A renamed hero's follows.
 // HOW FAR EACH CONVERSATION WAS READ is the player's, kept in the residue field `whisperRead` ({ other id: ms }) of every open hero, the
 // newest any open hero holds counting (player-switch.js's rule). Read is: drawn on screen, or its tab closed. Display state only.
 // Incoming whispers arrive pushed to this account's private inbox topic
@@ -116,7 +119,16 @@ export class WhisperStore {
   _markRead(c) {
     const last = c.lines[c.lines.length - 1];
     if (!last || last.fromId === this._me || last.at <= this._readAt(c.id)) return;
-    for (const cs of this._heroes()) cs.setResidue('whisperRead', Object.assign({}, this._marks(cs), { [c.id]: last.at }));
+    this._keepMark(c.id, last.at);
+    if (this._account.tellTabs) this._account.tellTabs({ read: { id: c.id, at: last.at } });
+  }
+  _keepMark(id, at) { for (const cs of this._heroes()) cs.setResidue('whisperRead', Object.assign({}, this._marks(cs), { [id]: at })); }
+
+  /** Another tab of this login read a conversation up to `at` (QA pass 11: its dot and its alert stayed here until a reload). */
+  heard(m) {
+    if (!UUID.test(m.id) || !Number.isSafeInteger(m.at) || m.at <= this._readAt(m.id)) return;
+    this._keepMark(m.id, m.at);
+    this.recheck();
   }
 
   /* The inbox (re)joined: one re-read at a time; a join while one is out asks for one more. */
@@ -152,7 +164,7 @@ export class WhisperStore {
     c.lines.sort((x, y) => x.at - y.at);
     while (c.lines.length > CHAT_LIMITS.linesPerTab) this._ids.delete(c.lines.shift().id);
     c.last = Math.max(c.last, l.at);
-    if (live && !mine) {
+    if (live && !mine && l.at > this._readAt(other)) {
       c.open = true;
       const s = this._screen;
       if (!(s.open && s.tab === whisperTab(other) && this._now() - s.at < 1000)) c.unread++;

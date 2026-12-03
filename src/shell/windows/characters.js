@@ -66,11 +66,11 @@ function inviteEntry(ctx, x) {
 }
 
 /** The skeleton (built once per opening). */
-/** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground the server names, the bare label with none picked
-    (QA pass 9: "Party leader: a hunt"), "No party" outside one. Pure. */
+/** A hero's party label: "Party leader: Mill Cellar" / "Party: Mill Cellar" with the ground a seat hunts now, the bare label with none picked
+    (QA pass 9: "Party leader: a hunt") or all home (the server's `hunt` is the ground it LAST took: QA pass 11), "No party" outside one. Pure. */
 export function partyRowWords(party) {
   if (!party) return t('heroes.no_party');
-  if (!party.hunt) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');
+  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');
   return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
 }
 

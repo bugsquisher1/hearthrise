@@ -191,6 +191,8 @@ export function patchJobsPane(root, ctx, sc) {
   if ((job && !done ? [t('work.job_collected'), t('work.job_stopped')] : [t('work.job_started')]).includes(sc.msg)) sc.msg = '';
   const list = jobListOf(cs);
   const last = list.last;
+  /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
+  if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];
   if (last && last.fine) made.push(t('work.job_last_fine', { n: whole(last.fine) }));
   if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
@@ -233,11 +235,13 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   }
   if (action === 'tjob-collect') {
     if (!s.job) return true;
+    sc.ended = s.job.id;
     runIntent(sc, repaint, () => endTradeJob(ctx.account, cs, false), t('work.job_collecting'), () => t('work.job_collected'), cs);
     return true;
   }
   if (action === 'tjob-stop') {
     if (!s.job) return true;
+    sc.ended = s.job.id;
     runIntent(sc, repaint, () => endTradeJob(ctx.account, cs, true), t('work.job_stopping'), () => t('work.job_stopped'), cs);
     return true;
   }

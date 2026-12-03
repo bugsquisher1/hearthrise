@@ -133,7 +133,6 @@ export class WhisperStore {
   _conv(id, name) {
     let c = this._convs.get(id);
     if (!c) { c = { id, name: name || 'Adventurer', lines: [], unread: 0, open: false, last: 0 }; this._convs.set(id, c); }
-    else if (name) c.name = name;
     return c;
   }
 
@@ -147,6 +146,7 @@ export class WhisperStore {
     const other = mine ? l.toId : l.fromId;
     if (!other) return false;
     const c = this._conv(other, mine ? l.toName : l.name);
+    if (!mine && !c.open) c.name = l.name;
     this._ids.add(l.id);
     c.lines.push(l);
     c.lines.sort((x, y) => x.at - y.at);
@@ -166,10 +166,9 @@ export class WhisperStore {
     const c = this._convs.get(mine ? l.toId : l.fromId);
     const held = c && c.lines.find((x) => x.id === l.id);
     if (!held || (held.name === l.name && held.toName === l.toName)) return false;
+    if (!mine && c.name === held.name) c.name = l.name;
     held.name = l.name;
     held.toName = l.toName;
-    const last = c.lines[c.lines.length - 1];
-    if (last === held) c.name = mine ? l.toName : l.name;
     return true;
   }
 
@@ -198,6 +197,7 @@ export class WhisperStore {
   open(id, name) {
     if (typeof id !== 'string' || !UUID.test(id) || id === this._me) return null;
     const c = this._conv(id, name);
+    if (name) c.name = name;
     c.open = true;
     c.last = c.last || Date.now();
     this._trim();

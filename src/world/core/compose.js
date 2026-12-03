@@ -618,7 +618,8 @@ export function composeFrame(map, book, state, view, tables, T) {
       blend: s.blend === 'add' ? 'add' : 'over', angle: 0 };
     /* AN OBJECT STANDING ON ART (the Hearth Chest on the Hearth's ledge, lane/fix137-hearth-chest-art): its manifest ellipse at its foot,
        drawn just under it here (the floor's shadow mask lies under every sprite, so under the ledge it stands on); one rule, one alpha */
-    if (e.blend === 'over' && s.shadow && s.shadow.kind === 'ellipse') e.shade = ellipseShadow(s.shadow, px, py);
+    /* ...and a thing of its own under a tap, over the art it stands on (QA pass 11: a tap on the chest was a tap on the Great Hearth) */
+    if (e.blend === 'over' && s.shadow && s.shadow.kind === 'ellipse') Object.assign(e, { shade: ellipseShadow(s.shadow, px, py), tx: a.x, ty: a.y });
     effects.push(e);
   }
   /* EFFECTS ({ id, x, y in tiles, age ms, lift, on, angle? }): a vfx clip centred at its anchor

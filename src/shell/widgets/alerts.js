@@ -6,7 +6,7 @@
 // happened, ONE button for the next action, and a close. Built once; each
 // alert is a keyed row, patched in place.
 //   Open the bag / Buy supplies  show that character and open the window
-//   See the hunt                 show that character
+//   See the hunt                 show that character; its hunt over, that hunt's summary
 //   Start again                  that character's restart INTENT; the button
 //                                is off until the server answered, and the
 //                                alert goes once it has. A hero in a party has
@@ -60,8 +60,12 @@ export function renderAlerts() {
   return '<section class="hw-alerts is-empty" aria-label="Alerts"><p class="hw-alerts-more"></p><ol class="hw-alert-list" aria-live="polite"></ol></section>';
 }
 
-/* Start again on a hero that sits in a party: no restart to send. */
-const seated = (ctx, a) => a.action === 'restart' && !!partyMembershipOf(ctx.peers().find((p) => p.slot === a.slot));
+/* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
+   supply: QA pass 11): the line opens that hunt's summary. */
+const toSummary = (ctx, a) => {
+  const cs = ctx.peers().find((p) => p.slot === a.slot), h = huntOf(cs);
+  return a.action === 'restart' ? !!partyMembershipOf(cs) : a.action === 'show' && !!h && h.ended;
+};
 
 function alertRow(ctx) {
   return element(ctx.doc, '<li class="hw-alert"><span class="hw-alert-glyph" aria-hidden="true"></span>'
@@ -91,7 +95,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       text(li.querySelector('.hw-alert-text'), msg ? a.text + ' ' + msg : a.text);
       const go = li.querySelector('.hw-alert-do');
-      text(go, a.pending ? 'Sending…' : seated(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
+      text(go, a.pending ? 'Sending…' : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button);
       prop(go, 'disabled', a.pending || (a.action === 'restart' && !a.session));
       const no = li.querySelector('.hw-alert-no');
       prop(no, 'hidden', !a.decline);
@@ -145,7 +149,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (action !== 'alert-do') return;
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
-  if (seated(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
+  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
   if (a.action !== 'restart') {
     ctx.alerts.dismiss(key);
     /* a private message opens on its own conversation */

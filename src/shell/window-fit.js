@@ -159,7 +159,7 @@ function ownWords(el) {
 function shrink(el, cut, view, own) {
   const cs = view.getComputedStyle(el);
   if (own && /^y/.test(cs.scrollSnapType)) {
-    const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + 1;
+    const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + CUT_MIN_PX;
     const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
     if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }
   }

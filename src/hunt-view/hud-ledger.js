@@ -14,6 +14,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { ABILITIES } from '../data/abilities.js';
+import { MONSTERS } from '../data/monsters.js';
+import { REVEAL_BANDS } from '../data/loot-bands.js';
 
 /* How many swings are kept: past the flush (90 s = 45 swings) and a save that comes late. */
 const KEEP_GAINS = 256;
@@ -97,7 +99,67 @@ function playedAt(ledger, base, t) {
   }
   const used = base.at > from.at ? {} : less(from.used, base.used);
   if (base.at <= from.at) for (const m of played) if (m.item) used[m.item] = (used[m.item] || 0) + 1;
-  return { heroes, used, bought: base.at > from.at ? {} : less(from.bought, base.bought) };
+  const bought = base.at > from.at ? {} : less(from.bought, base.bought);
+  return { heroes, used, bought, supplied: (/** @type {any} */ hero, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(hero, { used, bought }, price) };
+}
+
+/** What a kind's kills are worth on average to one hero there (`share`: 1 / the heroes there a kill, summed; `coin`: the same times each
+    swing's coin multiple, the Danger scale's dial): { gold, loot } at the shop's bids. */
+function worth(kind, share, coin, bid) {
+  const row = MONSTERS[kind];
+  if (!row) return { gold: 0, loot: 0 };
+  const gold = Array.isArray(row.gp) ? coin * (Number(row.gp[0]) + Number(row.gp[1])) / 2 : 0;
+  let loot = 0;
+  for (const d of row.drops || []) {
+    if (REVEAL_BANDS.includes(d.band)) continue;   // a rare piece is the server's reveal, saved at once
+    const b = bid(d.id);
+    if (b !== null) loot += share * Math.min(1, Math.max(0, Number(d.ch) || 0)) * b;
+  }
+  return { gold, loot };
+}
+
+/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, gold, lootValue }. Pure. */
+export function gainsFigures(g, bid) {
+  if (!g) return null;
+  let kills = 0, gold = 0, loot = 0;
+  for (const n of Object.values(g.kills || {})) kills += n;
+  const coin = g.coin || g.share || {};
+  for (const [kind, x] of Object.entries(g.share || {})) { const w = worth(kind, x, Number(coin[kind]) || 0, bid); gold += w.gold; loot += w.loot; }
+  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, gold: Math.floor(gold), lootValue: Math.floor(loot) };
+  return Object.assign(f, { gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
+}
+
+/* The hub's vitals with the XP ring filled by the gains (heroVitalsOf's into / need); never a whole ring before the save says the Level. */
+function ringWith(v, f) {
+  if (!v || !(v.need > 0) || v.into === null) return v;
+  return { ...v, xpPct: Math.max(0, Math.min(0.999, (v.into + f.levelXp) / v.need)) };
+}
+
+/* The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with coin and loot). */
+function gainedHero(hero, f) {
+  const add = (v, d) => (v === null || v === undefined ? v : v + d);
+  return Object.assign({}, hero, { kills: add(hero.kills, f.kills), levelXp: add(hero.levelXp, f.levelXp), gold: add(hero.gold, f.gold),
+    lootValue: add(hero.lootValue, f.lootValue), balance: add(hero.balance, f.gold + f.lootValue) });
+}
+
+/* The analyzer's supply rows with what was played since the save: own uses, and store buys at the store's own price (the server's). */
+function suppliesWith(rows, since, price) {
+  const out = rows.map((r) => ({ ...r }));
+  const add = (item, source, n, gold) => {
+    const r = out.find((x) => x.item === item && x.source === source);
+    if (r) Object.assign(r, { count: r.count + n, gold: r.gold === null || gold === null ? null : r.gold + gold });
+    else out.push({ item, source, count: n, gold });
+  };
+  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);
+  for (const [id, n] of Object.entries(since.bought)) add(id, 'store', n, price(id) === null ? null : price(id) * n);
+  return out;
+}
+/* The analyzer's hero with the supplies played since the save: the rows, Supplies cost and the balance (a new object). */
+function suppliedHero(hero, since, price) {
+  let cost = 0;
+  for (const [id, n] of Object.entries(since.bought)) cost += n * (price(id) || 0);
+  return Object.assign({}, hero, { supplies: suppliesWith(hero.supplies, since, price), waste: hero.waste === null ? null : hero.waste + cost,
+    storePaid: Number.isFinite(hero.storePaid) ? hero.storePaid + cost : hero.storePaid, balance: hero.balance === null ? null : hero.balance - cost });
 }
 
 /**
@@ -112,6 +174,6 @@ export function hudGainsSince(ledger, atMs) {
   let base = ledger[0];
   for (const r of ledger) { if (r.at <= atMs) base = r; else break; }
   const top = ledger[ledger.length - 1];
-  return { lx: Math.max(0, top.lx - base.lx), kills: less(top.kills, base.kills), share: less(top.share, base.share),
-    coin: less(top.coin || top.share, base.coin || base.share), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) };
+  const g = { lx: Math.max(0, top.lx - base.lx), kills: less(top.kills, base.kills), share: less(top.share, base.share), coin: less(top.coin || top.share, base.coin || base.share) };
+  return Object.assign(g, { figures: (/** @type {(id: string) => (number | null)} */ bid) => gainsFigures(g, bid), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) });
 }

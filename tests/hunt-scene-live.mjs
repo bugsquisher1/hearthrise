@@ -1190,7 +1190,7 @@ async function nodeRules(M) {
       if (f.hero && f.hero.bar !== undefined && f.hero.bar < 1 && !(f.hero.mana >= 0 && f.hero.mana <= 1)) off.bar++;
       for (const [k, n] of [['mana', v.mana], ['mateMana', other && other.mana]]) { if (full.has(k) && n < full.get(k) && first[k] === undefined) first[k] = cs.now(); full.set(k, Math.max(n ?? 0, full.get(k) ?? 0)); }
       for (const [k, moved] of [['hp', bar && bar.hp < bar.maxHp && v.hp < bar.maxHp], ['food', food && food.qty < START]]) if (moved && first[k] === undefined) first[k] = cs.now();
-      if (first.row === undefined && M.HUDP.suppliedHero({ supplies: [], waste: 0, balance: 0 }, since, cs).supplies.some((x) => x.item === 'cooked_shrimp' && x.count > 0)) first.row = cs.now();
+      if (first.row === undefined && M.HUDP.heroNow(cs, { supplies: [], waste: 0, balance: 0 }).supplies.some((x) => x.item === 'cooked_shrimp' && x.count > 0)) first.row = cs.now();
       rows = since; cost = v.mana;
     }, { env: unsaved, clears: true });
     const stats = cs.liveStats();
@@ -2035,22 +2035,22 @@ const MUTANTS = [
   ['a waiting prediction takes the server window too (LV-10)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.liveLink.joining()) {', /^LV-10/],
   ["the last hunt's units are kept (LV-9)", 'src/session/character-session.js', 'if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }', '', /^LV-9/],
   /* LV-39 (QA pass 11 B): the HUD before the first save */
-  ['the hero\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', 'unit: me && Number.isInteger(me.unit) ? me.unit : int(hero.unit),', 'unit: int(hero.unit),', /^LV-39: the HP orb/],
-  ['a mate\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', "  const x = livesOf(cs).find((y) => y.seat === seat);\n", '  const x = null;\n', /^LV-39: a mate's row/],
-  ['mana waits for the save (LV-39)', 'src/session/character-sections.js', ', play ? { mana: cappedAt(play.mana, hero.manaMax) } : null);', ');', /^LV-39: (the mana moved|mana read)/],
-  ['a mate\'s mana waits for the save (LV-39)', 'src/shell/widgets/party-panel.js', '{ unit, mana: play.mana, ', '{ unit, ', /^LV-39: (mana read|the mateMana moved)/],
+  ['the hero\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-39: the HP orb/],
+  ['a mate\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-39: a mate's row/],
+  ['mana waits for the save (LV-39)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-39: (the mana moved|mana read)/],
+  ['a mate\'s mana waits for the save (LV-39)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-39: (mana read|the mateMana moved)/],
   ['the prediction keeps no hero between swings (LV-39)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-39/],
-  ['food counts the save\'s stock, not the uses played since (LV-39)', 'src/shell/hud-predict.js', 'qty: stockNow(l.qty, since.used, l.id)', 'qty: l.qty', /^LV-39: the (food|HUD)/],
+  ['food counts the save\'s stock, not the uses played since (LV-39)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-39: the (food|HUD)/],
   ['a use counts only at its swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'for (const m of played) if (m.item)', 'for (const m of played) if (false)', /^LV-39: the (food|row) moved/],
   ['a save\'s own uses are taken off twice (LV-39)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-39: a save that already holds/],
   ['mana drops only at the swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-39: the (mana|mateMana) moved/],
-  ['the analyzer names no supply before the save (LV-39)', 'src/shell/hud-predict.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-39: the row moved/],
-  ['the boss bar looks for him in the pose alone (LV-39b)', 'src/shell/widgets/boss-bar.js', "new Set(tl && typeof tl.units === 'function' ? tl.units() : [])", 'new Set()', /^LV-39b: the boss bar/],
+  ['the analyzer names no supply before the save (LV-39)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-39: the row moved/],
+  ['the boss bar looks for him in the pose alone (LV-39b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-39b: the boss bar/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */
   ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', '    const live = liveHpOf(cs, hero.unit, hero.hpMax);', '    const live = null;', /^LV-15/],
-  ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', 'mana: hero.mana !== null ? hero.mana : hero.manaMax, manaMax', 'mana: hero.mana, manaMax', /^LV-15c/],
+  ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', '?? hero.mana ?? hero.manaMax, manaMax', '?? hero.mana, manaMax', /^LV-15c/],
   /* r09: the panel's own row reads heroVitalsOf; the commit's HP is the roster row's m.hp. */
   ["the party panel reads the last commit's HP (LV-15, live v0.2.22)", 'src/shell/widgets/party-panel.js', 'level: v.level, hp: v.hp, hpMax: v.hpMax', 'level: v.level, hp: m.hp, hpMax: m.hpMax', /^LV-15/],
   ["the party panel reads a party-mate's last-commit HP (LV-15b)", 'src/shell/widgets/party-panel.js', 'const live = m.hunting ? liveHpOf(cs, m.unit, m.hpMax) : null;', 'const live = null;', /^LV-15b/],

@@ -40,7 +40,7 @@ const counts = (v) => {
 
 /** A pool never reads over its max (QA pass 4, 11: 604/591 after a death took a Level, the max fell before the HP was next written): the
     server's max is the cap, both numbers the server's. */
-export const cappedAt = (v, max) => (Number.isFinite(v) && Number.isFinite(max) && v > max ? max : v);
+export const cappedAt = (v, max) => (max !== null && v > max ? max : v);
 
 function section(cs, key) {
   const v = cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
@@ -83,8 +83,9 @@ export function sessionModeOfHunt(huntId) {
   return sessionModeOf(g && g.mode);
 }
 
-/* THE HEROES THE SCREEN PLAYS (the running prediction's, src/hunt-view/live-engine.js heroUnits): [{ unit, seat, self }], [] with none. */
-const livesOf = (cs) => { const l = cs && cs.live; return l && typeof l.heroUnits === 'function' ? l.heroUnits() : []; };
+/** THE HEROES THE SCREEN PLAYS (the running prediction's, src/hunt-view/live-engine.js heroUnits; one out of seeds names its own still):
+    [{ unit, seat, self, role }], [] with none. */
+export const livesOf = (cs) => cs?.live?.heroUnits?.() ?? [];
 
 /**
  * WHICH UNIT A MEMBER IS, BEFORE THE FIRST SAVE TOO (QA pass 11 B, 7 of 7: HP, mana, food, cooldowns and the boss bar stood full for 28 to 97 s
@@ -92,18 +93,13 @@ const livesOf = (cs) => { const l = cs && cs.live; return l && typeof l.heroUnit
  * so the sections name no unit while the prediction already plays them all on the canvas: its own seat book names them until a save does. The
  * server's unit wins the moment it names one. Which unit is whose, never a number, and nothing is spent by it.
  */
-export function unitOfSeat(cs, unit, seat) {
-  if (unit !== null) return unit;
-  const x = livesOf(cs).find((y) => y.seat === seat);
-  return x && Number.isInteger(x.unit) ? x.unit : null;
-}
+export const unitOfSeat = (cs, unit, seat) => unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;
 
 /** `hunt`: the session (and why it ended), the viewed hero's vitals and the instance's units (who is who). */
 export function huntOf(cs) {
   const h = section(cs, 'hunt');
   if (!h || !str(h.session_id)) return null;
   const hero = isObj(h.hero) ? h.hero : {};
-  const me = int(hero.unit) === null && !bool(h.ended) ? livesOf(cs).find((x) => x.self) : null;
   return {
     sessionId: h.session_id,
     huntId: str(h.hunt_id),
@@ -123,8 +119,8 @@ export function huntOf(cs) {
     /* the server instant the pose's units stand at (its last commit), or null */
     poseAtMs: isObj(h.pose) ? int(h.pose.at_ms) : null,
     hero: {
-      unit: me && Number.isInteger(me.unit) ? me.unit : int(hero.unit), name: str(hero.name), level: int(hero.level),
-      hp: cappedAt(num(hero.hp), num(hero.hp_max)), hpMax: num(hero.hp_max), mana: num(hero.mana), manaMax: num(hero.mana_max),
+      unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null), name: str(hero.name), level: int(hero.level),
+      hp: num(hero.hp), hpMax: num(hero.hp_max), mana: num(hero.mana), manaMax: num(hero.mana_max),
       shield: num(hero.shield),
       xpPct: num(hero.xp_pct), regenPm: int(hero.regen_pm),
       /* PER SECOND, the rates the engine runs while the hunt fights (src/core/hunt/pull-cycle.js
@@ -264,10 +260,8 @@ const outfitIdOf = (o) => (isObj(o) && typeof o.id === 'string' && OUTFIT_ID.tes
  * Level 4 while the server fought at 180 (local-world smoke, 11-06). The HP is the playback's, never above that max.
  */
 export function liveHpOf(cs, unit, serverMax) {
-  const tl = cs && cs.timeline;
-  if (!Number.isInteger(unit) || !tl || typeof tl.hpAt !== 'function' || typeof cs.now !== 'function') return null;
-  const r = tl.hpAt(unit, cs.now());
-  if (!(r && Number.isFinite(r.hp) && Number.isFinite(r.maxHp) && r.maxHp > 0)) return null;
+  const r = cs?.now ? cs.timeline?.hpAt?.(unit, cs.now()) : null;
+  if (!(Number.isFinite(r?.hp) && r.maxHp > 0)) return null;
   const maxHp = Number.isFinite(serverMax) && serverMax > 0 ? serverMax : r.maxHp;
   return { hp: Math.min(r.hp, maxHp), maxHp };
 }
@@ -277,17 +271,12 @@ export function liveHpOf(cs, unit, serverMax) {
  * prediction's swings (src/hunt-view/hud-ledger.js), or null (no prediction, no such hero, nothing played yet). As liveHpOf above, for what the
  * timeline holds no event of: the envelope's is the last save's, up to a flush (90 s) old. Display only; no prediction and the envelope shows.
  */
-export function liveHeroOf(cs, unit) {
-  const g = Number.isInteger(unit) ? playedSince(cs, 0) : null;
-  return g && g.heroes[unit] ? g.heroes[unit] : null;
-}
+export const liveHeroOf = (cs, unit) => playedSince(cs, 0)?.heroes[unit] || null;
 
 /** What the prediction has played at the instant shown: { heroes, used, bought } (hud-ledger.js playedAt; used and bought since `savedMs`), or null. */
 export function playedSince(cs, savedMs) {
-  const l = cs && cs.live, tl = cs && cs.timeline;
-  if (!l || typeof l.gainsSince !== 'function' || !tl || typeof tl.delayMs !== 'function' || typeof cs.now !== 'function') return null;
-  const now = tl.serverNowAt(cs.now()), g = Number.isFinite(now) ? l.gainsSince(savedMs) : null;
-  return g && typeof g.playedAt === 'function' ? g.playedAt(now - tl.delayMs()) : null;
+  const g = cs?.live?.gainsSince?.(savedMs), tl = cs?.timeline;
+  return g?.playedAt ? g.playedAt(tl.serverNowAt(cs.now()) - tl.delayMs()) : null;
 }
 
 /* A party member. `unit` is its hero in the hunt instance, null while the party is in town (it is
@@ -362,9 +351,9 @@ const trainingOf = (m) => (isObj(m) ? Object.entries(m).filter(([k]) => k !== 'l
 const etaMs = (r) => { const h = isObj(r) ? num(r.eta_h) : null; return h !== null && h > 0 ? Math.round(h * 3600000) : null; };
 
 /* The prices a character's envelope states: the store's a use (`hunt_settings.store`), the shop's bid (`shop.bids`). */
-/** The shop's bid for an item (the analyzer's loot prices), or null: the HUD prediction prices kills' drops by it (src/shell/hud-predict.js). */
-export const bidOf = (cs) => pricesOf(cs).bid;
-function pricesOf(cs) {
+/** { bid(id) (the shop's, the analyzer's loot prices), store(id) (a use's), each null when not sent }: the HUD prediction prices kills' drops and
+    store buys by them (src/shell/hud-predict.js). */
+export function pricesOf(cs) {
   const shop = section(cs, 'shop');
   const bids = shop && isObj(shop.bids) ? shop.bids : {};
   const set = section(cs, 'hunt_settings');

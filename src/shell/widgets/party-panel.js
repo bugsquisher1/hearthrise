@@ -115,10 +115,7 @@ export function stateWords(m) {
 }
 
 /* The live engine's tank turns for this character's hunt (null: no engine, or it runs no world). */
-function turnsOf(cs) {
-  const live = cs && cs.live;
-  return live && typeof live.tankTurns === 'function' ? live.tankTurns() : null;
-}
+const turnsOf = (cs) => cs?.live?.tankTurns?.() ?? null;
 
 const NO_HUNT = { mana: null, manaMax: null, dps: null, dealt: null, hps: null, healed: null, eating: false, drinking: false, aggro: false };
 
@@ -162,11 +159,10 @@ export function liveRoster(cs, r) {
   const turns = all && all.size > 1 ? all : null;   // a lone tank always holds: nothing to explain
   const healer = r.members.some((m) => m.role === 'healer');
   const members = r.members.map((was) => {
-    const unit = was.hunting ? unitOfSeat(cs, Number.isInteger(was.unit) ? was.unit : null, was.seat) : was.unit;
-    const play = was.hunting ? liveHeroOf(cs, unit) : null;
-    const row = play ? Object.assign({}, was, { unit, mana: play.mana, eating: play.eating, drinking: play.drinking, aggro: play.aggro }) : Object.assign({}, was, { unit });
-    const holdIn = turns && Number.isInteger(row.unit) && turns.has(row.unit) ? turns.get(row.unit) : undefined;
-    const m = holdIn === undefined ? row : Object.assign({}, row, { holdIn, turn: turnWords(holdIn, healer) });
+    const unit = was.hunting ? unitOfSeat(cs, was.unit, was.seat) : was.unit;
+    const row = { ...was, unit, ...liveHeroOf(cs, unit) };
+    const holdIn = turns?.get(unit);
+    const m = holdIn === undefined ? row : { ...row, holdIn, turn: turnWords(holdIn, healer) };
     if (m.seat === r.selfSeat) {
       const v = heroVitalsOf(cs);
       return Object.assign({}, m, { level: v.level, hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax });

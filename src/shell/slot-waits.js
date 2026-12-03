@@ -107,7 +107,7 @@ export function whyFacts(cs) {
   const v = heroVitalsOf(cs);
   return {
     /* the hero's mana is the one its orb shows (heroVitalsOf), so a slot never says "not enough" beside a full orb */
-    set: settingsOf(cs), bag: carriedOf(cs), hero: hero ? Object.assign({}, hero, { mana: v.mana }) : null, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
+    set: settingsOf(cs), bag: carriedOf(cs), hero: hero && { ...hero, mana: v.mana }, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,
@@ -115,10 +115,10 @@ export function whyFacts(cs) {
     healed: (!!settingsOf(cs) && settingsOf(cs).role === 'healer') || (!!p && p.members.some((m) => m.role === 'healer')),
     /* Does the hero hunt alone (an alone spell's gate)? The running prediction's own world when one runs (live-engine.js
        alone: the engine's aloneIn, so a party whose others went home reads alone, as the server does), else the server's party. */
-    alone: hero && live && typeof live.alone === 'function' && live.alone(hero.unit) !== null ? live.alone(hero.unit) : !(p && p.members.length > 1),
+    alone: (hero ? live?.alone?.(hero.unit) : null) ?? !(p && p.members.length > 1),
     /* (Bug #61: the viewed tank holds every engaged monster, so its Challenge slot reads "Holding".) */
-    holding: !!hero && !!live && typeof live.holdsPack === 'function' && live.holdsPack(hero.unit),
-    test: hero && live && typeof live.slotTester === 'function' ? live.slotTester(hero.unit) : null,
+    holding: !!hero && !!live?.holdsPack?.(hero.unit),
+    test: hero ? live?.slotTester?.(hero.unit) ?? null : null,
   };
 }
 

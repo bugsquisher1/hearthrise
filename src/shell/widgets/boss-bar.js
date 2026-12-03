@@ -30,34 +30,33 @@ export function renderBossBar() {
 
 /* Unit `u`'s HP in permille at the instant shown, from the timeline's book, else the pose's row `x`; null before either has it. */
 function pmOf(cs, u, x) {
-  const played = cs.timeline && typeof cs.timeline.hpAt === 'function' ? cs.timeline.hpAt(u, cs.now()) : null;
+  const played = cs.timeline?.hpAt?.(u, cs.now());
   const hp = played ? played.hp : x ? x.hp : NaN, max = played ? played.maxHp : x ? x.hpMax : 0;
   return Number.isFinite(hp) && max > 0 ? Math.max(0, Math.min(1000, Math.round((hp * 1000) / max))) : null;
 }
 
-/* EVERY UNIT THE INSTANT SHOWN HOLDS, [unit, kind, pose row | undefined]: the timeline's own (the canvas draws these), then the pose's. Before
+/* EVERY UNIT THE INSTANT SHOWN HOLDS, { kind, row, pm, x (its pose row, or undefined) }: the timeline's own (the canvas draws these), then the pose's. Before
    the first save of a hunt, and for anything spawned since the last, the pose lists nothing while the canvas already plays the fight (QA pass
    11 B: "100%" for 28 to 48 s of a one minute fight). */
 function shownUnits(cs, h) {
-  const tl = cs.timeline, ids = new Set(tl && typeof tl.units === 'function' ? tl.units() : []);
-  for (const u of h.units.keys()) ids.add(u);
-  return Array.from(ids, (u) => { const x = h.units.get(u); return [u, (x && x.kind) || (tl && typeof tl.kindOf === 'function' ? tl.kindOf(u) : null), x]; });
+  const tl = cs.timeline;
+  return Array.from(new Set([...(tl?.units?.() || []), ...h.units.keys()]), (u) => {
+    const x = h.units.get(u), kind = x?.kind || tl?.kindOf?.(u);
+    return { kind, x, row: MONSTERS[kind], pm: pmOf(cs, u, x) };
+  });
 }
 
 /* His HP in permille at the instant shown, or null before the world has shown him: the one standing, if an older one's corpse still lies. */
 function bossPmOf(cs, h, monster) {
-  let pm = null;
-  for (const [u, kind, x] of shownUnits(cs, h)) if (kind === monster) { const v = pmOf(cs, u, x); if (v !== null && (pm === null || v > pm)) pm = v; }
-  return pm;
+  const pms = shownUnits(cs, h).flatMap((e) => (e.kind === monster && e.pm !== null ? e.pm : []));
+  return pms.length ? Math.max(...pms) : null;
 }
 
 /* A GROUND'S BOSS BEING FOUGHT: the standing boss with lines (monsters.js `phases`) the instant shown has hurt, the lowest if two. */
 function groundBossOf(cs, h) {
   let best = null;
-  for (const [u, kind, x] of shownUnits(cs, h)) {
-    const row = x && (x.side !== 'monster' || x.alive === false) ? null : MONSTERS[kind];
-    if (!row || row.boss !== true || !row.phases) continue;
-    const pm = pmOf(cs, u, x);
+  for (const { kind, x, row, pm } of shownUnits(cs, h)) {
+    if ((x && (x.side !== 'monster' || x.alive === false)) || !row?.boss || !row.phases) continue;
     if (pm === null || pm <= 0 || pm >= 1000) continue;
     if (!best || pm < best.pm) best = { monster: kind, name: row.name, pm };
   }
@@ -74,10 +73,8 @@ function bossOf(cs, h) {
 
 /* A NAMED ADD standing at the instant shown (the timeline's units: one the live view placed may not be in the pose yet): { name, pm, row }. */
 function namedAddOf(cs, h) {
-  for (const [u, kind, x] of shownUnits(cs, h)) {
-    const row = kind ? MONSTERS[kind] : null;
+  for (const { row, pm } of shownUnits(cs, h)) {
     if (!isNamedAdd(row)) continue;
-    const pm = pmOf(cs, u, x);
     if (pm !== null && pm > 0) return { name: row.name, pm, row };
   }
   return null;
@@ -87,8 +84,8 @@ function namedAddOf(cs, h) {
 function flareOf(cs, monster, ph, raging) {
   const h = ph && ph.hasten;
   const sp = h ? spellRow(h.spell) : null;
-  const live = cs.live && typeof cs.live.spellWait === 'function' ? cs.live.spellWait(monster, h ? h.spell : '') : null;
-  const shown = cs.timeline && typeof cs.timeline.serverNowAt === 'function' ? cs.timeline.serverNowAt(cs.now()) : null;
+  const live = cs.live?.spellWait?.(monster, h ? h.spell : '');
+  const shown = cs.timeline?.serverNowAt?.(cs.now());
   if (!sp || !live || !Number.isFinite(shown)) return null;
   const cd = raging ? Math.floor((sp.cdMs * h.cdPm) / 1000) : sp.cdMs;
   if (live.casting !== null) return { name: sp.n, s: 0, casting: true, fill: 1000 };

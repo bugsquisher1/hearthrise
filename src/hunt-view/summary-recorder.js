@@ -85,7 +85,7 @@ function vitalsOf(cs, u) {
   const p = partyOf(cs);
   if (!p) return { self: null, others: [] };
   /* as the screen plays it, the last save's only without a prediction (hunt-sections.js liveHeroOf): a save can be 90 s old */
-  const all = p.members.map((m) => { const unit = unitOfSeat(cs, m.unit, m.seat); return Object.assign({}, m, { unit }, liveHeroOf(cs, unit)); });
+  const all = p.members.map((m) => { const unit = unitOfSeat(cs, m.unit, m.seat); return { ...m, unit, ...liveHeroOf(cs, unit) }; });
   const self = all.find((m) => m.unit === u);
   return {
     self: self ? { mana: self.mana, manaMax: self.manaMax } : null,

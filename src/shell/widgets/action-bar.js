@@ -190,7 +190,7 @@ function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
 /* The bar's facts, the hero's stock as the screen plays it (../hud-predict.js: the saved bag less the uses played since; display only). */
 function factsNow(cs) {
   const since = suppliesSince(cs);
-  return Object.assign(whyFacts(cs), { bag: carriedNow(cs, since), used: since ? since.used : null });
+  return { ...whyFacts(cs), bag: carriedNow(cs, since), used: since?.used };
 }
 
 /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */

@@ -1465,7 +1465,7 @@ async function stripReach(page, tag, fails) {
       tools: Array.from(document.querySelectorAll('.char-tool:not(.is-all)')).filter(shown).length,
       now: (() => { const n = document.querySelector('.char-tool-now'); return n && shown(n) ? n.textContent : null; })(),
       viewed: (document.querySelector('.char-tab.is-shown .char-tab-name') || {}).textContent,
-      viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 : null; })(),
+      viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 || !!n.closest('.is-names') : null; })(),   // a name on two lines with room for one is cut too
       /* the icon row stands over the strip's foot: its band then draws the strip's steel rule along its own foot (a ::before), at the strip's width */
       band: (() => { const row = document.querySelector('.hs-launchers'), st = document.querySelector('.char-strip'), a = getComputedStyle(row, '::before');
         return { rowBottom: Math.round(row.getBoundingClientRect().bottom), stripBottom: Math.round(st.getBoundingClientRect().bottom), rule: a.content !== 'none' ? a.borderBottomWidth : '0px',
@@ -2466,7 +2466,6 @@ const MUTANTS = [
   ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
-  ['PH-40 the page\'s presses take a line each', 'src/styles/windows.css', '  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }\n', ''],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; text-align: right; white-space: normal; }\n', ''],

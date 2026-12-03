@@ -600,6 +600,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (m.sliver.length) fails.push('TW-12 [' + at + '] the stage\'s top cuts through ' + JSON.stringify(m.sliver));
         if (shots) await page.screenshot({ path: join(shots, 'tower-names-' + at + '.png') });
       }
+      /* the stage's own rule: a label (its tag hangs to 34 px under its floor) the opening scroll would cut is scrolled past whole */
+      const past = await page.evaluate(async () => {
+        const v = document.querySelector('script[type=module][src*="?v="]')?.src.split('?v=')[1] || '';
+        const TS = await import('/src/shell/tower-stage.js?v=' + v), st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), h = st.clientHeight;
+        TS.scrollToFloor(st, { labels: [{ y: 120, tag: 'Next key' }, { y: 400 }], y: () => 130 + h * 0.45, H: 2000 }, 5);
+        return st.scrollTop;
+      });
+      if (Math.abs(past - 154) > 1) fails.push('TW-12 the opening scroll stops inside a label: at ' + past + ', not 154');
       /* four heroes on floor 1, where the shaft ends */
       await page.setViewportSize({ width: 1440, height: 900 });
       s.tower = section({ best: 1, checkpoints: [0], party: HOLTS.map((p) => Object.assign({}, p, { floor: 1 })) });

@@ -797,6 +797,7 @@ async function runTests(M) {
     /* audit 2026-11-18 A12: on a phone "Hunt again" kept a hero in the Mill Cellar all night after Level 5 and the summary never said so */
     const { levelBlock } = await import(pathToFileURL(join(ROOT, 'tests/_server-level.mjs')).href);
     const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+    const { sectionFor } = await import(pathToFileURL(join(ROOT, 'tests/_ground-pays.mjs')).href);
     /* the hero home from `hunt` at the SERVER's Level `lv` (its level block; level_xp left as the fixture's, so a Level read off it is wrong) */
     const home = async (hunt, lv, party) => {
       const e = clone(FIX);
@@ -807,6 +808,8 @@ async function runTests(M) {
       delete e.hunt_events;
       e.level = levelBlock(charXpForLevel(lv));
       e.party = party || null;
+      /* what the server says each ground pays this company (12-targets 22.5): its lowest Level, its seats */
+      e.gold_estimate = await sectionFor(M.ROOT, { level: party ? Math.min(...party.members.map((m) => m.level)) : lv, me: lv, size: party ? party.members.length : 1 });
       const cs = sessionOn([], () => e);
       ok(await cs.load(), 'the envelope applied');
       return TN.townStepsOf(cs, new Map());
@@ -1145,14 +1148,14 @@ const MUTANTS = [
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
   { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && s.id !== 'buy' && s.id !== 'ground');", to: "const first = out.find((s) => !s.done && s.id !== 'buy');" },
-  { test: 'T6', file: TOWN, from: 'const levels = [].concat(adviceLevels(lv.level, party)).filter(Number.isInteger);', to: 'const levels = [lv.level];' },
+  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: advice.levels.slice(0, 1) }' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
   /* audit 2026-11-19 L2: the chores went back ahead of the next ground on an outgrown card (its gold row under the sticky foot) */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return", to: "  if (o && o.outgrown && !first && out.some((s) => s.id === 'ground')) return" },
   { test: 'T6', file: MODEL, from: "  if (summary.reason === 'outgrown') return null;\n", to: '' },
   { test: 'T6', file: MODEL, from: "if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });", to: '' },
-  { test: 'T6', file: HLIST, from: 'rec.row.hunt === hunt || !(rec.row.band[0] > was.band[0])) return null;', to: 'rec.row.hunt === hunt) return null;' },
+  { test: 'T6', file: HLIST, from: '!(advice.row.band[0] > was.band[0])) return null;', to: 'false) return null;' },
   { test: 'T5', file: NEXT, from: "(Number(!!a.replaces) - Number(!!b.replaces)) || ", to: '' },
   { test: 'T5', file: NEXT, from: "x.kind === 'gear' && x.price <= o.purse && ", to: "x.kind === 'gear' && " },
   { test: 'T5', file: NEXT, from: "if (!d || !d.hasHome || ", to: "if (!d || " },

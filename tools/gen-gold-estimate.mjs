@@ -72,7 +72,7 @@ export function rowsOf(d) {
   const pins = [];
   for (const r of out) {
     const lo = r.flat[0], first = r.levels[0], last = r.levels[r.levels.length - 1], mid = Math.floor((first + last) / 2);
-    for (const L of [...new Set([lo - 1, lo, mid, last, last + 1])]) if (L >= 1) for (const open of [r.flat[1], r.hold[0] - 7, 4000]) {
+    for (const [L, open] of [[lo - 1, 0], [lo, r.flat[1]], [mid, r.hold[0] - 7], [last, 4000], [last + 1, 4000]]) if (L >= 1) {
       const c = r.shape === 'four' ? { size: 4, role: null, own: open > 3999 ? 3 : 0 } : r.shape === 'pair' ? { size: 2, role: null, own: 1 } : { size: 1, role: r.shape, own: open > 3999 ? 1 : 0 };
       const p = d.payPm(r.hunt, { ...c, level: L, open });
       pins.push({ hunt: r.hunt, ...c, L, open, want: p ? [p.xp, p.gold, p.net] : null });

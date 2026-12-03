@@ -242,7 +242,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* This hero's personal bests, the server's (hunt_bests); null = the server sent none, the lines stay empty. */
   const bests = huntBestsOf(cs);
   /* THE ONE RECOMMENDATION (hunt-list.js): the server's levels, and the pay it sends for this company on every ground */
-  const rec = adviceOf(cs, list) || recommendation([], size, list);
+  const rec = adviceOf(cs, list) || { ...recommendation([], size, list), levels: [] };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
@@ -261,7 +261,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
-  const step = gearStep(list, rec.levels ? Math.min(...rec.levels) : level, rec.said ? rec.row.hunt : null);
+  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? rec.row.hunt : null);
   rows(root.querySelector('.hw-hunt-list'), list, {
     key: (r) => r.hunt,
     build: (r) => element(ctx.doc, lineHtml(r, ctx.glyphs)),

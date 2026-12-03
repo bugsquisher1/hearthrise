@@ -13,7 +13,7 @@
 //
 //   import { playCells, tableRate } from './held-four.mjs';
 //   const out = await playCells(ROOT, [{ id, ground, L, styles, risk, start, hours, seeds }], { workers });
-//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, incomeHeadH, storeHeadH, heldSeeds, seats }
+//   out[id] = { xpHeadH, xpHeadHSeeds, deaths, held, killsH, killsBy, incomeHeadH, storeHeadH, heldSeeds, seats }  (killsBy: monster -> kills an hour)
 // (seats: each seed's heroes, { style, incomePerH, buysPerH, eatsPerH }: the reads a supply band prices, tests/lone-ranged.mjs)
 // PURE ESM; Node only (it forks the simulator's worker).
 // ════════════════════════════════════════════════════════════════════════
@@ -60,7 +60,8 @@ function pool(root, jobs, n) {
  * Play every cell `seeds` times and read each one's Level XP a head an hour (the party's, over the whole hunt).
  * A cell: { id, ground, L, styles, risk, start?, hours, seeds, gear?, maxIl?, windowMs? }. maxIl: no seat wears a piece over that item Level (a ground
  * inside one gear tier measured in its own kit, 29-tuning-pass.md 7.5, as v1-climb.mjs --max-il). windowMs: the settle's cut (cell.mjs windowOf;
- * absent, 10 s alone and 30 s in a party), so a guard plays one hunt viewed and closed. Throws on any worker error (a harness fault, never a verdict).
+ * absent, 10 s alone and 30 s in a party), so a guard plays one hunt viewed and closed. startBar: every seat plays the bar a new hero is given
+ * (start-kit.js START_BAR and its way's own moves, no rune spell) and holds no Talents: what QA pass 12 found heroes on, where the played bar is a veteran's. Throws on any worker error (a harness fault, never a verdict).
  */
 export async function playCells(root, cells, { workers = Math.max(1, Math.min(8, cpus().length - 1)) } = {}) {
   const { loadGridData, buildCell } = await imp(root, 'tools/balance-program/progression-grid.mjs');
@@ -75,7 +76,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     /* c.holdLevel (lane/scale-early-grounds): the four stays at Level L all the cell (tools/balance-sim/cell.mjs holdLevel), so its pay is read
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
     const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
-      ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}) };
+      ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}) };
     for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + s } });
   }
   const { out, errors } = await pool(root, jobs, workers);
@@ -89,6 +90,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     res[c.id] = {
       xpHeadH: mean(xs), xpHeadHSeeds: xs.map(Math.round),
       killsH: mean(seeds.map((r) => r.party.killsPerH)),
+      killsBy: Object.fromEntries([...new Set(seeds.flatMap((r) => Object.keys(r.party.killsByPerH)))].map((k) => [k, mean(seeds.map((r) => r.party.killsByPerH[k] || 0))])),
       /* gold a head an hour: coin and sold loot in, the store out (cell.mjs incomePerH, storePerH), over the seats */
       incomeHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.incomePerH, 0) / r.heroes.length)),
       coinHeadH: mean(seeds.map((r) => r.heroes.reduce((a, h) => a + h.coinPerH, 0) / r.heroes.length)),

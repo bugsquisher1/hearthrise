@@ -202,7 +202,7 @@ async function pure(base) {
     const once = M.TW.onceWords(new Set(['adept_helmet']));
     if (!/^Adept Hat: paid once/.test(once) || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelWords({ task: 'cellar_giant_rats', bandMin: 1 }), poachers = M.TW.rowLevelWords({ task: 'glade_poachers', bandMin: 16 });
-    if (rats !== 'Level 1 · 5 m hunt' || poachers !== 'Level 16 · 2 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
+    if (rats !== 'Level 1 · 5 m hunt' || poachers !== 'Level 16 · 1.5–2.5 h (0.5 h party)') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)

@@ -27,8 +27,8 @@
 //     finished over that pays the next day
 //   · "Keep this task" takes it again the moment it pays
 //
-// A task is an evening's goal for a four and about 2 h for a lone hero, measured (12-targets
-// section 17, TL-1), the gold a share of an hour of wage (below). Postgres gets
+// A task is an evening's goal for a four and at most 2.5 h for a lone hero, whichever way it fights, so three fit
+// in a 10 h day, measured (12-targets sections 17 and 22, TL-2), the gold a share of an hour of wage (below). Postgres gets
 // hr_tally_tasks / hr_tally_pieces / hr_tally_materials GENERATED from this file
 // by `node tools/gen-tally-tasks.mjs` (`--check` fails the build on drift).
 //
@@ -74,9 +74,10 @@ export const TALLY_RULES = Object.freeze({
      count     kills to finish
      gold      what she pays (into the account purse)
      party     true: the ground is built for a party (the board says so)
-     soloPm, fourPm  how long the count takes a lone hero and a party of four, thousandths of an hour, what her board says (QA pass 11 F3: "1 h
-               hunt" over 200 wolves, 137 after 6.7 h alone). MEASURED on the real engine (12-targets section 17: each ground's entry Level, Steady from
-               a held start, 2 h x 2 seeds, a lone hammer, bow and mage averaged, and the starter four), to the half hour. Display only: no pay reads them
+     soloPm, fourPm  how long the count takes a lone hero, [the quickest way, the slowest], and a party of four, thousandths of an hour, what her
+               board says (QA pass 12: "2 h" over 20 Turncoats, 3.5 h for a lone shield: the tank and the staff were never in it). MEASURED on the
+               real engine, tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
+               bar, Steady from Depth 1, 2 h x 2 seeds, all six ways, the starter four an hour), to the half hour, 6 minutes' grace. Display only
      piecesFrom (optional) a hunt id: her pieces on this task are that ground's Scarce set, not its own (the Glade: lane/b-rulings-1102)
      materials her pick once every Scarce piece of the ground is given, in turn: [{ item, qty }] */
 /* a ground on the scale pays the wage at its refLevel, so her gold there is a share of the task's hours of it; off the scale, its measured gold */
@@ -100,7 +101,7 @@ export const TALLY_TASKS = Object.freeze([
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
   row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, gold: 25, hoursPm: 90, party: false,
     materials: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
-  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000, fourPm: 500,
+  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 45, gold: 480, party: false, soloPm: [1500, 2500], fourPm: 500,
     materials: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }] }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
@@ -108,17 +109,17 @@ export const TALLY_TASKS = Object.freeze([
      first picks here are the Iron Platebody and Platelegs (its Scarce rows), worn at 15: a goal for Levels 8-14. */
   /* piecesFrom the Glade (lane/scale-grounds-sweep): Wickstead drops bronze since 12-targets 8.3, so her Wickstead pieces are iron's, the hand-up a tier
      over the ground's own as the Glade's are the Warrens' */
-  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 20, gold: 780, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'mosslight_glade',
+  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 12, gold: 780, party: false, soloPm: [1500, 2500], fourPm: 500, piecesFrom: 'mosslight_glade',
     materials: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }] }),
   /* The designer's Sewer materials (2026-10-23). */
-  row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, gold: 1020, party: true, soloPm: 1500, fourPm: 500,
+  row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, gold: 1020, party: true, soloPm: [1000, 1500], fourPm: 1000,
     materials: [{ item: 'silk_thread', qty: 3 }, { item: 'copper_ore', qty: 8 }, { item: 'bone_chips', qty: 3 }] }),
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
-  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 35, gold: 920, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'coppercap_warrens',
+  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 24, gold: 920, party: false, soloPm: [1500, 2500], fourPm: 500, piecesFrom: 'coppercap_warrens',
     materials: [{ item: 'magic_essence', qty: 2 }, { item: 'bone_chips', qty: 4 }, { item: 'copper_ore', qty: 4 }] }),
-  row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, gold: 1090, party: true, soloPm: 1500, fourPm: 500,
+  row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, gold: 1090, party: true, soloPm: [1000, 2000], fourPm: 500,
     materials: [{ item: 'copper_ore', qty: 8 }, { item: 'coal', qty: 4 }, { item: 'iron_ore', qty: 3 }] }),
   /* THE BARROW MARCH (designer 2026-11-15, lane/d-audit-balance-2; the playthrough audit's F28: at Level 87 her board offered nothing above the
      Warrens' Level 32). One task a March ground, five rows, which is the sample and the set. MEASURED on the real settle
@@ -134,15 +135,15 @@ export const TALLY_TASKS = Object.freeze([
      Her materials are what the March's own crafts take: Grave Dust for the tempering salts worn gear asks for from Level 45
      (src/data/temper.js), Big Bones and Coal for the forge. The Gatekeeper is the Hold's Hall Key carrier, so her task there counts the
      monster a hero is already hunting. */
-  row({ id: 'ford_fordsunk', hunt: 'hasks_ford', monster: 'fordsunk', label: 'Fordsunk', count: 40, gold: 2560, party: false, soloPm: 2000, fourPm: 500,
+  row({ id: 'ford_fordsunk', hunt: 'hasks_ford', monster: 'fordsunk', label: 'Fordsunk', count: 30, gold: 2560, party: false, soloPm: [1500, 2500], fourPm: 500,
     materials: [{ item: 'grave_dust', qty: 6 }, { item: 'bone_chips', qty: 8 }, { item: 'big_bones', qty: 6 }] }),
-  row({ id: 'slake_mudlarks', hunt: 'the_slake', monster: 'mudlark', label: 'Mudlarks', count: 45, gold: 3040, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'muster_barrows',
+  row({ id: 'slake_mudlarks', hunt: 'the_slake', monster: 'mudlark', label: 'Mudlarks', count: 32, gold: 3040, party: false, soloPm: [1500, 2500], fourPm: 500, piecesFrom: 'muster_barrows',
     materials: [{ item: 'grave_dust', qty: 8 }, { item: 'coal', qty: 8 }, { item: 'copper_ore', qty: 10 }] }),
-  row({ id: 'barrows_barrow_knights', hunt: 'muster_barrows', monster: 'muster_knight', label: 'Barrow Knights', count: 30, gold: 3400, party: true, soloPm: 2000, fourPm: 500,
+  row({ id: 'barrows_barrow_knights', hunt: 'muster_barrows', monster: 'muster_knight', label: 'Barrow Knights', count: 25, gold: 3400, party: true, soloPm: [1500, 2500], fourPm: 500,
     materials: [{ item: 'grave_dust', qty: 10 }, { item: 'big_bones', qty: 8 }, { item: 'bone_chips', qty: 10 }] }),
-  row({ id: 'pyre_stokers', hunt: 'pyre_field', monster: 'stoker', label: 'Stokers', count: 35, gold: 3880, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'krells_hold',
+  row({ id: 'pyre_stokers', hunt: 'pyre_field', monster: 'stoker', label: 'Stokers', count: 28, gold: 3880, party: false, soloPm: [1500, 2500], fourPm: 500, piecesFrom: 'krells_hold',
     materials: [{ item: 'grave_dust', qty: 12 }, { item: 'coal', qty: 12 }, { item: 'big_bones', qty: 10 }] }),
-  row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 20, gold: 4290, party: false, soloPm: 2000, fourPm: 500,
+  row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 15, gold: 4290, party: false, soloPm: [1500, 2500], fourPm: 500,
     materials: [{ item: 'grave_dust', qty: 14 }, { item: 'coal', qty: 14 }, { item: 'rune_ore', qty: 6 }] }),
 ]);
 

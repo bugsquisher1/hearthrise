@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/tally-hours.mjs — HER BOARD'S HOURS ARE THE HOURS (the designer, lane/qa12-design, 2026-12-03; docs/design/redesign/12-targets.md
+// section 22; src/data/tally-tasks.js soloPm, fourPm).
+//
+// QA pass 11 read "1 h hunt" over 200 wolves and pass 12 "2 h" over 20 Turncoats that took a lone shield over 3.5 h, so the estimate broke twice:
+// it was typed once and then measured on a best hero. Here three rows are played on the real engine (tools/balance-program/redesign/
+// held-four.mjs): the ground's entry Level, its floor kit, the bar a new hero is given, Steady from Depth 1.
+//   TH-1  alone, the slowest way to fight (the shield) takes no longer than the board's longer time, and the quickest no less than its shorter
+//   TH-2  a four of the starter ways takes no longer than the board's party time
+//   TH-3  three of them fit in a lone hero's 10 h day, whichever way it fights
+// Each to 6 minutes (GRACE_H): the board says half hours.
+//
+//   node tests/tally-hours.mjs            the guard (9 cells, about half a minute)
+//   node tests/tally-hours.mjs --mutate   planted rows and readings must each turn their own arm red
+// ci-step: economy-selftests | Tally hours - Tamsin's board says the hours a lone hero and a four really take
+// ci-run: node tests/tally-hours.mjs --keep-world
+// ci-run: node tools/mutant-gate.mjs node tests/tally-hours.mjs --mutate --reuse-world
+// mutant-anchors: none — every mutant is a planted row or a planted reading of the measured world, never a file
+// Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
+// ════════════════════════════════════════════════════════════════════════
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { isMain } from './_is-main.mjs';
+import { TALLY_TASKS, TALLY_RULES } from '../src/data/tally-tasks.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/* [task, the quickest lone way measured, the slowest] */
+export const ROWS = Object.freeze([['thicket_gray_wolves', 'axes', 'tank'], ['wickstead_turncoats', 'hammer', 'tank'], ['glade_poachers', 'axes', 'tank']]);
+export const GRACE_H = 0.1, DAY_H = 10;
+const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
+const WORLD_FILE = join(tmpdir(), 'hr-tally-hours-world.json');
+
+/** The measured world: { [task:quick|slow|four]: kills of the task's monster an hour }. */
+export async function measure() {
+  const cells = [];
+  for (const [id, quick, slow] of ROWS) {
+    const task = TALLY_TASKS.find((x) => x.id === id), ground = Object.keys(HUNT_GROUNDS).find((g) => HUNT_GROUNDS[g].hunt === task.hunt);
+    const add = (what, styles, hours, seeds) => cells.push({ id: id + ':' + what, monster: task.monster, ground, L: DANGER_GROUNDS[ground].entryLevel, gear: 'low', styles, risk: 'steady', start: DANGER_GROUNDS[ground].floorStep, hours, seeds, startBar: true });
+    add('quick', [quick], 2, 2); add('slow', [slow], 2, 2); add('four', FOUR, 1, 1);
+  }
+  const got = await playCells(ROOT, cells), w = {};
+  for (const c of cells) w[c.id] = got[c.id].killsBy[c.monster] || 0;
+  return w;
+}
+
+/** The verdict of the rows on a world: { lines, red: [why] }. Pure. */
+export function judge(w, tasks = TALLY_TASKS) {
+  const lines = [], red = [], h = (n) => n.toFixed(2);
+  for (const [id] of ROWS) {
+    const task = tasks.find((x) => x.id === id), at = (what) => w[id + ':' + what];
+    if (!task || !['quick', 'slow', 'four'].every((x) => at(x) > 0)) { red.push('TH-1 ' + id + ': CONTROL, a cell killed none of its monster'); continue; }
+    const hours = (what) => task.count / at(what), [lo, hi] = task.soloPm.map((x) => x / 1000), four = task.fourPm / 1000;
+    lines.push(`  ${String(task.count).padStart(3)} ${task.label.padEnd(16)} alone ${h(hours('quick'))} to ${h(hours('slow'))} h (board ${lo} to ${hi}), a four ${h(hours('four'))} h (board ${four})`);
+    if (hours('slow') > hi + GRACE_H) red.push(`TH-1 ${id}: the slowest way takes ${h(hours('slow'))} h alone, the board says ${hi}`);
+    if (hours('quick') < lo - GRACE_H) red.push(`TH-1 ${id}: the quickest way takes ${h(hours('quick'))} h alone, the board says ${lo}`);
+    if (hours('four') > four + GRACE_H) red.push(`TH-2 ${id}: a four takes ${h(hours('four'))} h, the board says ${four}`);
+    if (hours('slow') * TALLY_RULES.paidPerDay > DAY_H) red.push(`TH-3 ${id}: ${TALLY_RULES.paidPerDay} of them take the slowest way ${h(hours('slow') * TALLY_RULES.paidPerDay)} h of a ${DAY_H} h day`);
+  }
+  return { lines, red };
+}
+
+/* ── the proof ── */
+export function mutants(w) {
+  const plant = (f) => { const m = { ...w }; f(m); return m; };
+  const rows = (id, f) => TALLY_TASKS.map((x) => (x.id === id ? { ...x, ...f } : x));
+  const T = 'wickstead_turncoats', two = rows(T, { count: 20, soloPm: [2000, 2000] });
+  return [
+    ['QA pass 12\'s own row: 20 Turncoats, 2 h', ['TH-1', 'TH-3'], judge(w, two)],
+    ['a board time no lone hero is that slow for', ['TH-1'], judge(w, rows(T, { soloPm: [2500, 3000] }))],
+    ['a party time twice too short', ['TH-2'], judge(w, rows(T, { fourPm: 250 }))],
+    ['200 wolves', ['TH-1', 'TH-2', 'TH-3'], judge(w, rows('thicket_gray_wolves', { count: 200 }))],
+    ['a shield that kills a third as fast', ['TH-1', 'TH-3'], judge(plant((m) => { m[T + ':slow'] /= 3; }))],
+    ['a four that kills as one hero does', ['TH-2'], judge(plant((m) => { m[T + ':four'] = m[T + ':quick']; }))],
+    ['a cell was never played', ['TH-1'], judge(plant((m) => { delete m[T + ':slow']; }))],
+  ];
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  let w = null;
+  if (argv.includes('--reuse-world')) { try { w = JSON.parse(readFileSync(WORLD_FILE, 'utf8')); } catch { w = null; } }
+  if (!w) w = await measure();
+  if (argv.includes('--keep-world')) writeFileSync(WORLD_FILE, JSON.stringify(w));
+  const v = judge(w);
+  console.log(v.lines.join('\n'));
+  if (!argv.includes('--mutate')) {
+    for (const x of v.red) console.error('  ✗ ' + x);
+    console.log(v.red.length ? `tally-hours: ${v.red.length} red` : `tally-hours: green (${ROWS.length} rows)`);
+    process.exit(v.red.length ? 1 : 0);
+  }
+  if (v.red.length) { console.error('HARNESS: the measured world is red before a plant: ' + v.red[0]); process.exit(2); }
+  let missed = 0;
+  for (const [name, arms, m] of mutants(w)) {
+    const hit = new Set(m.red.map((x) => x.slice(0, 4))), caught = m.red.length > 0 && arms.every((a) => hit.has(a)) && [...hit].every((a) => arms.includes(a));
+    if (!caught) missed++;
+    console.log((caught ? '  caught  ' : '  MISSED  ') + arms.join('+') + ' ' + name + (caught ? '' : ': ' + JSON.stringify(m.red)));
+  }
+  console.log(missed ? `tally-hours --mutate: ${missed} missed` : `tally-hours --mutate: ${mutants(w).length} of ${mutants(w).length} caught`);
+  process.exit(missed ? 1 : 0);
+}
+if (isMain(import.meta.url)) main().catch((e) => { console.error('HARNESS: ' + (e && e.stack || e)); process.exit(2); });

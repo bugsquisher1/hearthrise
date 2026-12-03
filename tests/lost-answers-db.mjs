@@ -6,7 +6,7 @@
 //   node tests/lost-answers-db.mjs                    the arms
 //   node tests/lost-answers-db.mjs --mutate           every planted defect must turn an arm RED
 //
-// ci-step: client-guards | Lost answers on the replayed chain - the reply dropped after the real RPC or engine verb acted is one charge under one key
+// ci-step: db-replay-17 | Lost answers on the replayed chain - the reply dropped after the real RPC or engine verb acted is one charge under one key
 // ci-run: node tests/lost-answers-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
 //

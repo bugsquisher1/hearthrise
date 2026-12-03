@@ -220,6 +220,9 @@ export class ChatStore {
     if (this._offAlerts) this._offAlerts();
     const take = () => {
       let any = false;
+      /* a line said first and taken back for another hero's (alerts.js takenBack): one end, one line */
+      const gone = alerts.takenBack ? alerts.takenBack() : new Set(), sys = this._lines.get('system');
+      for (let i = sys.length - 1; i >= 0 && gone.size; i--) if (gone.has(sys[i].id.slice(6))) { this._ids.delete(sys[i].id); sys.splice(i, 1); any = true; }
       for (const a of alerts.list().slice().reverse()) {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);

@@ -127,7 +127,7 @@ function patchRow(li, x, ctx) {
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
   /* What the red count is waiting for: the newest of this hero's alerts, in its own words (panel 2026-11-01). */
-  const wait = x.alerts && ctx.alerts ? ctx.alerts.list().find((a) => a.slot === x.slot) : null;
+  const wait = x.alerts && ctx.alerts ? ctx.alerts.list().find((a) => a.slot === x.slot && !a.log) : null;
   text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');
   patchGauge(li.querySelector('.is-hp'), v.hp, v.hpMax, v.hp === null ? t('heroes.hp_unknown') : whole(v.hp) + ' / ' + whole(v.hpMax));
   patchGauge(li.querySelector('.is-mana'), v.mana, v.manaMax, v.mana === null ? t('heroes.mana_unknown') : whole(v.mana) + ' / ' + whole(v.manaMax));

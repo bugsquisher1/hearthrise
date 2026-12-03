@@ -82,10 +82,11 @@ export function farRow(r, level) {
 /** The pane's skeleton (inside the Work window, under the bought work). */
 export function jobsPaneHtml() {
   return '<div class="hw-jobs" hidden>'
-    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span>'
+    /* one box, always there: the running job's line, or the last one's result (QA pass 13: a Start pushed every row down by it) */
+    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span><p class="hs-note hw-jobs-last"></p>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
-    + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
+    + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>';
 }
@@ -158,7 +159,10 @@ function patchRow(cs, li, r, sc, v) {
   const poor = poorOf(q, v.purse);
   const short = v.job ? null : shortOf(r, v.held);
   const said = quoteLine(cs, r, v) || '';
-  patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
+  /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
+  const quote = li.querySelector('.hw-job-quote');
+  cls(quote, 'is-quiet', !!v.job);
+  if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);
   cls(li, 'is-locked', !(q && q.ok) || poor);
@@ -182,10 +186,11 @@ export function patchJobsPane(root, ctx, sc) {
   const now = Number.isFinite(srv) ? srv : Date.now();
   const job = s.job;
   const line = pane.querySelector('.hw-jobs-now');
-  cls(line, 'is-on', !!job);
   const done = !!job && (job.due || now >= job.endsAt);
   text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
     : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
+  cls(line, 'is-on', !!job);
+  for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
   /* an answer goes with the state it answered (QA pass 10: "Job started" stood beside the finished job's "Last job") */
@@ -199,7 +204,7 @@ export function patchJobsPane(root, ctx, sc) {
   if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
   const short = shortfallWords(last);
   const lastRecipe = last ? list.rows.find((r) => r.id === last.recipe) : null;
-  text(pane.querySelector('.hw-jobs-last'), !last || job ? '' : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
+  text(pane.querySelector('.hw-jobs-last'), job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
     name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
     xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : ''));
   /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut

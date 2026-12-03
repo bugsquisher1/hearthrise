@@ -59,7 +59,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, pickOver, toldByParty } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -135,10 +135,11 @@ export function setAlertShown(cs, kind, on) {
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
+ * @param {boolean} log  the card of the hero on screen says its end (party-end-lines.js onCard): a System line, no toast and no badge
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told, home) {
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean}} Candidate */
+function candidatesOf(cs, viewed, ownSeat, told, home, log) {
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -178,21 +179,21 @@ function candidatesOf(cs, viewed, ownSeat, told, home) {
     out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
-    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true,
+    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
   /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
-  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
-    : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, text: cameHomeLine(h, who(cs)) });
-  else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession,
+  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, log, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
+    : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, log, text: cameHomeLine(h, who(cs)) });
+  else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, log,
     text: cameHomeLine(h, who(cs)) });
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
@@ -264,6 +265,7 @@ export function createAlertCenter(account, opts) {
   const benchSeen = new Map();       // slot -> the first read this page saw of the fuel run running now (town-news.js runningRunOf)
   const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
   const alerts = [];                 // newest first
+  const taken = new Set();           // the ids said first and taken back for another hero's line
   const seen = new Map();            // slot -> Set of ids shown on this page
   const watching = new Map();        // slot -> [unsubscribe]
   const firing = new Set();          // slots whose scan is firing: its own seen-list write re-enters no scan (a slipped seen check recursed without end)
@@ -454,7 +456,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat);
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -492,7 +494,9 @@ export function createAlertCenter(account, opts) {
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
-      if (a.own && toldByParty(account.character(a.slot), account, alertShown) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      const told = a.own && toldByParty(account.character(a.slot), account, alertShown);
+      if (told) taken.add(a.id);   // ...and out of the System tab: the party's line is there (QA pass 13: two for one death)
+      if (told || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
@@ -553,8 +557,9 @@ export function createAlertCenter(account, opts) {
     say(cs, c) { if (fire(cs, c)) changed(); },
     /** The alerts on screen, newest first. */
     list: () => alerts.slice(),
+    takenBack: () => taken,
     /** How many alerts one character has waiting (the strip's badge). */
-    countFor: (slot) => alerts.filter((a) => a.slot === slot).length,
+    countFor: (slot) => alerts.filter((a) => a.slot === slot && !a.log).length,
     dismiss(key) {
       const i = alerts.findIndex((a) => a.key === key);
       if (i < 0) return false;

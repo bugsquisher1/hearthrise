@@ -196,7 +196,9 @@ export function followDeaths(ctx) {
   let showing = null;
   const check = () => {
     const d = deathPopupOf(cs);
-    if (!d || ctx.wm.isOpen('death')) return;
+    /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
+    const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === cs.slot && !!a.facts && a.facts.deathSession === d.session);
+    if (!d || told || ctx.wm.isOpen('death')) return;
     showing = d.session;
     ctx.wm.open('death');
   };

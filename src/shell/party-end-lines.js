@@ -8,7 +8,7 @@ import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
 import { runRulesOf } from '../data/tower.js';
 import { roomOfHunt } from '../data/boss-halls.js';
-import { runHomeWords } from '../hunt-view/summary-model.js';
+import { runHomeWords, endWords } from '../hunt-view/summary-model.js';
 
 /** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
     that seat hunting again (QA pass 5: the line outlived a rejoin and a death). Pure. */
@@ -56,6 +56,22 @@ export function pickOver(a, now) {
   const far = (c) => c.kind === 'partywarn' && c.id.startsWith('party:');
   const pick = far(a) ? now.find(far) : null;
   return far(a) && (!pick || pick.id !== a.id);
+}
+
+/** Why hunt `h` ended, short, for the line of a hero not on screen (QA pass 13: "Dov's hunt ... has ended" and no reason). Pure. */
+export function whyEnded(h) {
+  const w = seatEndWords(h.endReason, h.huntId);
+  return w === t('party.seat_home') ? endWords(h.endReason, false, null, null, null, h.huntId) : w;
+}
+
+/** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
+    say `cs`'s end? Its own does, and its party's whose seats come home together (the server's `leave_together`; a boss room ends for all). The line is
+    then the System tab's alone (alerts.js `log`). Pure. */
+export function onCard(cs, account) {
+  const v = account.viewed === null ? cs : account.character(account.viewed);
+  if (!v || v === cs) return v === cs;
+  const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
+  return !!h && !!k && !!p && !!q && p.id === q.id && h.huntId === k.huntId && (k.ended ? k.endedAtMs === h.endedAtMs : p.leaveTogether === true || !!roomOfHunt(h.huntId));
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

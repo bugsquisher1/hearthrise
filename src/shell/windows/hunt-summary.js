@@ -18,8 +18,8 @@
 // Built once, patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
-import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { whole, gold, listWords } from '../../render/format.js';
+import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
@@ -137,6 +137,20 @@ export function resultOf(cur) {
   };
 }
 
+/**
+ * A BOSS DOWN: WHO GOT WHAT (QA pass 13: a winner's card with no loot while the Rat Tail went to a mate's bag). Under this hero's own finds, what each
+ * other hero of the account took from the same fight (its own card: the same room, ended at the same moment), and that this one took none. Lines; []
+ * for a fight not won and any hunt but a boss room's.
+ */
+export function roomFinds(ctx, cs, cur) {
+  if (cur.reason !== 'boss_felled' || !roomOfHunt(cur.hunt)) return [];
+  const mates = ctx.peers().filter((p) => p !== cs).flatMap((p) => {
+    const won = sanitizeSummaries(summariesOf(p)).find((s) => s.hunt === cur.hunt && s.reason === cur.reason && Math.abs(s.at - cur.at) < 60000);
+    return won && won.loot.length ? [t('summary.mate_loot', { name: nameOf(p), items: listWords(won.loot.map(([it, n]) => t('item.qty_item', { qty: whole(n), item: itemNameFor(it, n) })), Infinity) })] : [];
+  });
+  return cur.loot.length ? mates : [t('summary.no_find', { name: nameOf(cs) }), ...mates];
+}
+
 /** The bag is at the server's cap and the server sells a next rung. */
 function bagFull(cs) {
   const g = bagExpandOf(cs), bag = bagOf(cs);
@@ -157,7 +171,7 @@ export function renderHuntSummary() {
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, right under why it ended */
     + riskHtml()
     /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight) */
-    + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-loot"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
        the window grows to its content, so they are in view as it opens. */
@@ -272,8 +286,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     }
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     const loot = cur.loot.map(([it, n]) => ({ it, n }));
-    cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length > 0);
+    const finds = roomFinds(ctx, cs, cur);
+    cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length > 0);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
+    lines(root.querySelector('.hsum-mates'), ctx.doc, finds);
     const sup = cur.supplies.map(([it, src, n]) => ({ it, n, from: src === 'store' ? 'store' : 'bag' }));
     cls(root.querySelector('.hsum-h-sup'), 'is-on', sup.length > 0);
     itemLines(root.querySelector('.hsum-sup'), ctx, sup);
@@ -349,7 +365,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="pick" data-id="' + s.id.replace(/[^a-z0-9-]/gi, '') + '">' + t('controls.show') + '</button></li>'),
     patch: (el, s) => {
       text(el.querySelector('b'), groundTitle(s));
-      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null ? whole(s.kills) + ' kills' : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(s.reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
+      text(el.querySelector('small'), [s.live ? t('summary.live_row') : dayTime(s.at), s.kills !== null && !(callOfHunt(s.hunt) && !s.kills) ? whole(s.kills) + ' kills' : ''].filter(Boolean).join(', ') + (s.reason ? '. ' + endWords(s.reason, s.forfeit, s.by, nameOf(cs), s.why, s.hunt).split('. ')[0].replace(/\.$/, '') : ''));
     },
   });
 };

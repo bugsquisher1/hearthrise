@@ -102,6 +102,10 @@
 /* Its well and gold bar are the Forged Steel confirmation's (shell.css). */
 .hw-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
 .hw-confirm.is-on { display: block; }
+/* A QUESTION MOVES NO ROW (QA pass 13): where rows stand under it, it lies over them, at its press; the Shop's sale under its stuck tabs. */
+.hw-shop > .hw-pane, .hw-services, .hw-work-blocks { position: relative; }
+.hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
+.hw-sell-ask > .hw-confirm, .hw-services > .hw-confirm:not(.hw-bless-confirm), .hw-work-blocks > .hw-confirm { position: absolute; left: 0; right: 0; z-index: 1; margin: 0; }
 .hw-confirm-q { margin: 0; font-weight: 700; color: var(--ink); white-space: pre-line; }
 .hw-confirm-note { margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-2); white-space: pre-line; }
 .hw-confirm-note:empty { display: none; }
@@ -174,6 +178,9 @@
 .hw-pocket.is-locked .hw-lock { display: block; }
 .hw-barkey { position: absolute; left: 1px; top: -1px; font-size: var(--t-micro); font-weight: 700; line-height: 1; color: var(--gold-2); paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
 .hw-barkey:empty { display: none; }
+/* the Level or skill a pocket's piece still asks of this hero (pockets.js patchNeed) */
+.hw-need { position: absolute; left: 1px; bottom: 1px; font-size: var(--t-micro); font-weight: 800; line-height: 1; color: var(--red); paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); pointer-events: none; }
+.hw-pocket.is-locked .hw-need { left: 14px; }
 .hw-pick { display: none; align-items: center; gap: 8px; min-height: 56px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .hw-pick.is-on { display: flex; }
 .hw-pick-ico { width: 40px; height: 40px; display: grid; place-items: center; }
@@ -666,6 +673,12 @@
 .hw-work-row .hw-line-name .hw-work-lv.is-short { color: var(--ink); font-weight: 700; }
 .hw-work-why { color: var(--ink-3); }
 .hw-work-why:empty, .hw-job-inputs:empty { display: none; }
+/* a job's start and end move no row: its line, the why and each quote keep their room (QA pass 13) */
+.hw-jobs-now { display: flex; box-sizing: border-box; min-height: 46px; }
+.hw-jobs-now > :is(p, span):empty { display: none; }
+.hw-jobs-now > p { flex: 1; margin: 0; }
+.hw-jobs-why:is(:empty, *) { display: block; min-height: 1lh; }
+.hw-job-quote.is-quiet { visibility: hidden; }
 .hw-work-row.is-on .hw-line-name b, .hw-work-row.is-on .hw-work-why { color: var(--gold-2); }
 .hw-work-row.is-locked .hw-ico { opacity: .5; }
 

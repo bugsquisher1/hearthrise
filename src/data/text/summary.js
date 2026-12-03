@@ -110,6 +110,10 @@ export const SUMMARY_TEXT = Object.freeze({
   /* a death in a mode that takes nothing for one (the Burning Tower spits you out: session-modes.js deathLossPm 0) */
   end_spat: 'Spat out, no XP lost',
   died_in: '{name} died in {ground}',
+  /* a boss down, under Top loot: this hero's bag took nothing, and what another hero of the party took ("Ida: 1 Rat Tail") */
+  no_find: 'No find for {name}',
+  mate_loot: '{name}: {items}',
+  ended_in: '{name}’s hunt in {ground} has ended · {why}',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
   end_fell_back: 'Fell back',
   end_fell_at: 'Fell back, {name} at {pct}% ({monster})',

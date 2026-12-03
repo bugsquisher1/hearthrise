@@ -1158,7 +1158,7 @@ const MUTANTS = [
   ['TW-5 the phone\'s door squeezed into two columns', 'src/styles/tower.css', '  .tt-foot, .tt-foot.tc-foot { display: block; position: static;', '  .tt-foot, .tt-foot.tc-foot { position: static;'],
   ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
   ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],
-  ['TW-12 a hidden pane makes the shown one a row', 'src/shell/window-fit.js', '.filter((k) => k.getClientRects().length);', ';'],
+  ['TW-12 a pane among its hidden ones is a row', 'src/shell/window-fit.js', '!PART.test(k.tagName) && kids.some(', 'kids.some('],
   ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;', 'white-space: nowrap;'],
   ['TW-12 a name on two lines runs into the next', 'src/shell/tower-stage.js', 'const MK_H = 50; ', 'const MK_H = 44; '],
   ['TW-12 the phone\'s names lose their room', 'src/styles/tower.css', '  .tt-stage { --tr-col-x: 132px; }', '  .tt-stage { --tr-col-x: 110px; }'],

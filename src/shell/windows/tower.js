@@ -121,13 +121,13 @@ export function renderTower(ctx) {
     + '<section class="hw-pane tt-pane" data-pane="climb">'
     + '<p class="tt-now" hidden></p>'
     + '<div class="tt-climb">' + stageHtml('tt-climb-stage', true)
-    + '<div class="tt-side">'   /* a box's own class first: the window's whole-row rule (window-fit.js) cuts between a box's rows, never a whole box */
-    + '<section class="tt-best-box tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.best_head')) + '</h3>'
+    + '<div class="tt-side">'
+    + '<section class="tt-box tt-best-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.best_head')) + '</h3>'
     + '<p class="tt-best"><b class="tt-big"></b><span class="tt-rank" hidden><span class="tt-k">' + esc(t('tower.rank')) + '</span><b class="tt-v"></b></span></p></section>'
-    + '<section class="tt-next tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
+    + '<section class="tt-box tt-next"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
     + '<div class="tt-next-row"><span class="tt-key-well"><img class="tt-key-ico" alt="" width="32" height="32" decoding="async"></span>'
     + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
-    + '<section class="tt-rules-box tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
+    + '<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
     + '</div></section></div></div>'
     /* THE DOOR, on the foot under the tower and its column, read whole and never scrolled away from the press it is for (the Catacombs' foot, 2026-11-18):

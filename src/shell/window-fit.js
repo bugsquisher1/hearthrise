@@ -47,6 +47,9 @@ const CUT_MIN_PX = 4;
 const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
 const FLOW_OUT = /^(sticky|absolute|fixed)$/;
+/* A part of the window (a pane, a box of the Tower's column, a page of the Book) is looked into, never a row (QA pass 11: the Tower at 1366x768, a
+   pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). */
+const PART = /^(SECTION|ARTICLE)$/;
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
@@ -189,7 +192,7 @@ function restCut(s, view) {
   const need = (node, depth) => {
     let most = 0;
     if (depth > 12) return 0;
-    const kids = boxesIn(node, view).filter((k) => k.getClientRects().length);   // a hidden pane is no like of the shown one (QA pass 11: the Tower at 1366x768 was cut to its tabs)
+    const kids = boxesIn(node, view);
     for (const k of kids) {
       if (FLOW_OUT.test(view.getComputedStyle(k).position)) continue;
       const q = k.getBoundingClientRect();
@@ -198,7 +201,7 @@ function restCut(s, view) {
       if (!(t < line - CUT_MIN_PX && b > line + CUT_MIN_PX)) continue;
       if (scrolls(k, view)) { if (!held.has(k) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
       const whole = Math.ceil(line - t);
-      if (kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
+      if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
       const inner = need(k, depth + 1);
       if (inner) { most = Math.max(most, inner); continue; }
       if (ownWords(k)) {

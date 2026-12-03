@@ -97,8 +97,8 @@ export const SUMMARY_TEXT = Object.freeze({
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
      the second press. {name} the hero, {ground} the ground outgrown, {count} the recruits, {level} the Level they arrive at */
-  party_line: { one: '{name}: {ground} outgrown · {count} recruit ready (Level {level}) · Sewer: full party recommended',
-    other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: full party recommended' },
+  party_line: { one: '{name}: {ground} outgrown · {count} recruit ready (Level {level}) · Sewer: party recommended',
+    other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: party recommended' },
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   alone_to: 'Go on alone to {ground}',
@@ -114,6 +114,10 @@ export const SUMMARY_TEXT = Object.freeze({
   /* a death in a mode that takes nothing for one (the Burning Tower spits you out: session-modes.js deathLossPm 0) */
   end_spat: 'Spat out, no XP lost',
   died_in: '{name} died in {ground}',
+  /* a boss down, under Top loot: this hero's bag took nothing, and what another hero of the party took ("Ida: 1 Rat Tail") */
+  no_find: 'No find for {name}',
+  mate_loot: '{name}: {items}',
+  ended_in: '{name}’s hunt in {ground} has ended · {why}',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
   end_fell_back: 'Fell back',
   end_fell_at: 'Fell back, {name} at {pct}% ({monster})',
@@ -166,4 +170,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Hunt again off, beside it: why (a hero at a job, src/shell/job-words.js) */
   again_off: 'Hunt again off: {why}',
   again_outgrown: 'Ground outgrown',
+  /* a called boss room's, whole: its one door is the ground's page */
+  again_unsaved: 'Hunt settings not saved',
+  again_call: 'Fight again: {ground} → Call out',
 });

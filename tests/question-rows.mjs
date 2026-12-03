@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/question-rows.mjs — A QUESTION AND AN ANSWER MOVE NO ROW (QA pass 13, player A, 3 times).
+//
+//   node tests/question-rows.mjs                          the rules
+//   node tests/question-rows.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
+//
+// ci-step: in-page-21 | A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
+// ci-run: node tests/question-rows.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
+//
+// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js
+//
+// The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
+//   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
+//             row moves, and the question stands whole in the window, under its tabs, with its Sell in reach
+//   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it)
+//   QR-START  a job's Start and its Stop moved the list 35 to 68 px (the running line, the why and the quotes came and went): no row moves
+//   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
+// ════════════════════════════════════════════════════════════════════════
+import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
+
+const block = (kind) => ({ kind, available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 4, level: 10 });
+const town = (e) => {
+  for (const k of ['hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+  e.hunt = Object.assign({}, e.hunt, { ended: true, session: { id: e.hunt.session_id, hunt: e.hunt.hunt_id, end_reason: 'left', preset: 0, entered_at: '2026-10-25T00:00:00Z', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40, gold: 90000 });
+  e.inventory = Object.assign({}, e.inventory, { shrimp: 30, bones: 5, rat_tail: 9, slime_gel: 4, small_fang: 3, wheat: 6, copper_ore: 8, normal_logs: 5 });
+  e.work_day = { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false };
+  e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
+  /* a second row under the first, so a quote that went would move it */
+  e.trade_jobs.recipes.push({ id: 'imbuement_fire_ward', name: 'Make Fire Ward', trade: 'artificing', kind: 'imbuement', band: 0, face: 'fire_ward', r_level: 1, inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
+  e.time_blocks = { hunt: block('hunt'), work: block('work') };
+  e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 320, price: 110, held: false }, { tier: 2, permille: 630, price: 165, held: false }] };
+};
+const SIZES = [['desk', { width: 1440, height: 900 }], ['phone', { width: 844, height: 390 }]];
+const WIN = (id) => '[data-hs-win="' + id + '"] ';
+
+async function checks(overrides, shots, opts = {}) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
+    /* every row's top and what moved between two reads, by its own words */
+    const tops = (page, q) => page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && !e.closest('.hw-confirm')).map((e, i) => [i + ' ' + (e.querySelector('b') || e).textContent.slice(0, 24), Math.round(e.getBoundingClientRect().top)]), q);
+    const moved = (a, b) => { const m = new Map(a); return b.filter(([k, y]) => m.has(k) && Math.abs(m.get(k) - y) > 1).map(([k, y]) => k + ' ' + (y - m.get(k)) + ' px'); };
+    /* pressed where it stands: no scroll of the press's own */
+    const tap = (page, q, n = 0) => page.evaluate(([sel, i]) => { const b = document.querySelectorAll(sel)[i]; if (!b || b.disabled) return false; b.click(); return true; }, [q, n]);
+    const holds = async (page, rule, what, q, press) => {
+      const a = await tops(page, q);
+      if (!a.length) { fails.push(rule + ' CONTROL: ' + what + ' has no row'); return; }
+      if (!(await press())) { fails.push(rule + ' CONTROL: ' + what + ' could not be pressed'); return; }
+      await page.waitForTimeout(700);
+      const m = moved(a, await tops(page, q));
+      if (m.length) fails.push(rule + ' ' + what + ' moved ' + m.length + ' row(s): ' + m.slice(0, 3).join(', '));
+    };
+    for (const [tag, viewport] of SIZES) {
+      const { ctx, page, s, errors, up } = await open({ viewport, mutateEnv: town });
+      if (!up) { fails.push('QR-SELL [' + tag + '] CONTROL: the page did not mount'); await ctx.close(); continue; }
+      { // QR-SELL
+        const W = WIN('shop'), list = W + '.hw-sell-list li', body = W + '.hs-win-body';
+        await openWin(page, 'v', 'shop');
+        await page.click(W + '.hw-tab[data-tab="sell"]');
+        await page.waitForTimeout(400);
+        for (const [what, at] of [['the sale of the first stack', 0], ['the sale of a stack scrolled to', 1]]) {
+          if (at) { await page.evaluate((q) => { const b = document.querySelector(q); b.scrollTop = Math.min(90, b.scrollHeight); }, body); await page.waitForTimeout(250); }
+          await holds(page, 'QR-SELL', '[' + tag + '] ' + what, list, () => tap(page, list + ' [data-hs-act="sell"]:not([disabled])', at ? 3 : 0));
+          const r = await page.evaluate((q) => {
+            const box = (x) => { const e = document.querySelector(q + x); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
+            const c = box('[data-pane="sell"] .hw-confirm'), t = box('.hw-tabs'), b = box('.hs-win-body'), y = box('[data-hs-act="confirm-yes"]');
+            if (!c || !y) return 'is not drawn';
+            const hit = document.elementFromPoint(y.left + y.width / 2, y.top + y.height / 2);
+            return c.top < t.bottom - 3 ? 'stands ' + Math.round(t.bottom - c.top) + ' px under the tabs' : c.bottom > b.bottom + 1 ? 'ends under the window\'s foot' : !hit || !hit.closest('[data-hs-act="confirm-yes"]') ? 'has its Sell covered' : '';
+          }, W);
+          if (r) fails.push('QR-SELL [' + tag + '] the question of ' + what + ' ' + r);
+          await shot(page, 'question-rows-sell-' + tag + at);
+          await tap(page, W + '[data-hs-act="confirm-no"]');
+          await page.waitForTimeout(250);
+        }
+      }
+      { // QR-ASK
+        const W = WIN('shop'), under = W + '.hw-services > *:not(.hw-confirm), ' + W + '.hw-bless li';
+        await page.click(W + '.hw-tab[data-tab="services"]');
+        await page.waitForTimeout(400);
+        await holds(page, 'QR-ASK', '[' + tag + '] the stamina block\'s question', under, () => tap(page, W + '[data-hs-act="stam-ask"]'));
+        await openWin(page, 'g', 'skills-trade');
+        await wait(page, (w) => document.querySelectorAll(w + '.hw-job').length > 0, WIN('skills-trade'));
+        await page.waitForTimeout(500);
+        await holds(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', WIN('skills-trade') + '.hw-job', () => tap(page, WIN('skills-trade') + '[data-hs-act="wblock-ask"]'));
+        await tap(page, WIN('skills-trade') + '[data-hs-act="wblock-no"]');
+        await page.waitForTimeout(300);
+      }
+      { // QR-START: the server takes the job, then ends it (the stub moves its own record, as hr_trade_job_start and _end do)
+        const W = WIN('skills-trade');
+        s.onCall = (name, b) => {
+          const tj = s.env.trade_jobs;
+          if (name === 'hr_trade_job_start') tj.job = { id: '11111111-1111-4111-8111-111111111111', recipe: b.p_recipe, name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: b.p_count, fee: b.p_fee,
+            started_at: s.env.now, ends_at: new Date(Date.parse(s.env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+          if (name === 'hr_trade_job_end') { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
+        };
+        const quote = () => page.evaluate((w) => { const q = [...document.querySelectorAll(w + '.hw-job-quote')].find((e) => e.textContent); return q ? getComputedStyle(q).visibility : null; }, W);
+        if (await quote() !== 'visible') fails.push('QR-START [' + tag + '] CONTROL: no quote stands before a job: ' + await quote());
+        await holds(page, 'QR-START', '[' + tag + '] a job\'s Start', W + '.hw-job', () => tap(page, W + '[data-hs-act="work-go"]:not([disabled])'));
+        if (sent(s, 'hr_trade_job_start').length !== 1) fails.push('QR-START [' + tag + '] CONTROL: Start sent ' + sent(s, 'hr_trade_job_start').length);
+        await wait(page, (w) => document.querySelector(w + '.hw-jobs-now.is-on'), W, 3000);
+        if (await quote() === 'visible') fails.push('QR-START [' + tag + '] a quote still reads while the job runs');
+        await shot(page, 'question-rows-job-' + tag);
+        await holds(page, 'QR-START', '[' + tag + '] a job\'s Stop', W + '.hw-job', () => tap(page, W + '[data-hs-act="tjob-stop"]'));
+      }
+      if (tag === 'desk') { // QR-ENTER
+        s.onCall = null;
+        const hunting = clone(s.env);
+        await openWin(page, 'q', 'tally');
+        await page.keyboard.press('h');
+        await wait(page, () => document.querySelector('[data-hs-win="hunts"] [data-hs-built]'), null, 3000);
+        await page.click(WIN('hunts') + '.hw-hunt[data-hunt="meadowbrook_thicket"]');
+        await page.waitForTimeout(400);
+        if (!(await page.$(WIN('tally')))) fails.push('QR-ENTER CONTROL: Tamsin\'s board is not open');
+        Object.assign(s.env, { hunt: Object.assign({}, hunting.hunt, { ended: false, hunt_id: 'meadowbrook_thicket', session: { id: hunting.hunt.session_id, hunt: 'meadowbrook_thicket', phase: 'hunt', entered_at: s.env.now } }),
+          state: Object.assign({}, hunting.state, { active_kind: 'combat', active_id: 'meadowbrook_thicket' }) });
+        await tap(page, WIN('hunts') + '.hw-hunt-enter');
+        await page.waitForTimeout(400);
+        await pushEnvelope(page, s);
+        const gone = await wait(page, () => !document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)') && !document.querySelector('[data-hs-win="tally"]:not(.is-leaving)'), null, 4000);
+        if (!gone) fails.push('QR-ENTER after Enter ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('[data-hs-win]:not(.is-leaving)')].map((e) => e.getAttribute('data-hs-win')), msg: (document.querySelector('[data-hs-win="hunts"] .hh-intent-msg') || {}).textContent }))));
+      }
+      if (errors.length) fails.push('QR [' + tag + '] console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
+  ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
+  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 40px; }\n', '  .hw-sell-ask { top: 20px; }\n'],
+  ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
+  ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
+  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', '  if (!v.job) patchParts(quote, short ?', '  patchParts(quote, short ?'],
+  ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
+  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],
+  ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); });", ' });'],
+];
+
+const G = { guard: 'tests/question-rows.mjs', green: 'a question, its answer and a job\'s start move no row, and Enter clears Tamsin\'s board', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

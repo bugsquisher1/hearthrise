@@ -86,7 +86,7 @@ function gearBuy(o) {
   const gains = p.gains.slice(0, 2).concat((p.costs || []).slice(0, 1)).map((g) => g.text).join(", ");
   return { kind: 'gear', title: t('summary.buy_gear', { item: itemName(p.id), price: gold(price.get(p.id)) }),
     words: gains ? (p.replaces ? t('summary.buy_gear_better', { gains, worn: itemName(p.replaces) })
-      : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).toLowerCase() })) : '',
+      : t('summary.buy_gear_empty', { gains, slot: ((EQUIP_SLOT_META[p.slot] || {}).label || p.slot).replace(/ \d$/, '').toLowerCase() })) : '',
     icon: p.id, place: { kind: 'shop', item: p.id } };
 }
 

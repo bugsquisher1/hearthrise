@@ -147,7 +147,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     odds: Object.freeze({ always: 'every win', pct: '{pct}% a win' }),
     /* While the fights run (the hunt's own line) and once they are over (the summary): the server's count of fights and wins, and what it charged. */
     now: 'Fight {fight} of {fights}',
-    done: Object.freeze({ one: 'Won {won} of 1 fight', other: 'Won {won} of {fought} fights' }),
+    done: Object.freeze({ won: 'Fight won', lost: 'Fight lost', other: 'Won {won} of {fought} fights' }),
     paid: 'Paid {stamina} min of stamina and {gold} gp',
     paidFree: 'Paid {stamina} min of stamina',
     /* Why a series ended short of its count when the hero could not pay another fight (the session's own end reason, the server's:
@@ -203,9 +203,9 @@ export const BOSS_CALL_WORDS = Object.freeze({
   /* THE LOSING LINE (src/hunt-view/boss-loss.js): three labels, one a line: where it was lost, what this hero's bar did there, what answers it.
      {pct} his HP at the end; {n} the server's count. */
   loss: Object.freeze({
-    fell: Object.freeze({ first: 'Lost before his adds, boss at {pct}%', adds: 'Lost during his adds, boss at {pct}%', enrage: 'Lost after his enrage, boss at {pct}%' }),
-    time: Object.freeze({ first: 'Time up before his adds, boss at {pct}%', adds: 'Time up during his adds, boss at {pct}%', enrage: 'Time up after his enrage, boss at {pct}%' }),
-    fact: Object.freeze({ challenge: 'Challenge casts: {n}', heals: 'Heals cast: {n}', area: 'Area slot casts: {n}', ate: 'Food eaten: {n}' }),
+    fell: Object.freeze({ first: 'Lost with the boss at {pct}% HP', adds: 'Lost with adds alive, boss at {pct}% HP', enrage: 'Lost with the boss enraged at {pct}% HP' }),
+    time: Object.freeze({ first: 'Time up, boss at {pct}% HP', adds: 'Time up, adds alive, boss at {pct}% HP', enrage: 'Time up, boss enraged at {pct}% HP' }),
+    fact: Object.freeze({ challenge: 'Challenge casts: {n}', heals: 'Heals cast: {n}', area: 'Area attacks cast: {n}', ate: 'Food eaten: {n}' }),
     /* Lost before his adds: what the party lacked, named off its own roles (boss-loss.js lackOf); a party with both is told nothing (QA pass 12:
        "Bring a healer" to a party that had two). */
     lacks: Object.freeze({ healer: 'Tip: Bring a healer', tank: 'Tip: Bring a tank', both: 'Tip: Bring a tank and a healer' }),

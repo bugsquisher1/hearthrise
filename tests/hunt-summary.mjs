@@ -180,7 +180,7 @@ async function runTests(M) {
     const card = SUM.sanitizeSummaries([{ id: 'sess-room', hunt: 'millrace_sewer_called', at: 1, reason: 'fell_back', ms: 1, report: facts }])[0];
     eq(card.report.fell, ['Bram', 217, 'rat_king_called'], 'the card keeps it');
     eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back, Bram at 21% (Rat King)', 'Fell back'], 'the end card');
-    eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost before his adds, boss at 94%', 'the losing line reads it as a loss');
+    eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost with the boss at 94% HP', 'the losing line reads it as a loss');
   });
 
   const entry = (i, over) => Object.assign({ id: 'sess-' + i, hunt: 'mill_cellar', at: 1000 + i, reason: 'left', ms: 60000, kills: i, xp: 10, gold: 5, died: 0,
@@ -384,7 +384,7 @@ async function runTests(M) {
       return (M.REC.summariesOf(cs)[0] || {}).loss;
     };
     const seats = (...w) => ({ id: '7f000000-0000-4000-a000-000000000001', leader_seat: 0, self_seat: 0, max: 4, members: w.map((weapon, seat) => ({ seat, name: 'H' + seat, weapon, hunting: false })) });
-    const lead = 'Lost before his adds, boss at 99%\nFood eaten: 4';
+    const lead = 'Lost with the boss at 99% HP\nFood eaten: 4';
     eq(await card(seats('shield', 'staff', 'shield', 'staff')), lead, 'a party with a tank and a healer is told nothing');
     eq(await card(seats('shield', 'bow')), lead + '\nTip: Bring a healer', 'a party with no healer');
     eq(await card(seats('shield', null)), lead, 'a seat whose role the server did not say');
@@ -891,11 +891,11 @@ async function runTests(M) {
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [5, 15] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Brenna has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a full party.', 'Recruit your party', 'navProfile',
+      ['party', '3 recruits ready', 'Brenna has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.', 'Recruit your party', 'navProfile',
         { kind: 'recruits' }, 'Go on alone to Meadowbrook Thicket'],
       'the first Level 5 with the recruits ready: Recruit your party, then Go on alone');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
-      'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: full party recommended', 'a later ground says the recruits\' Level');
+      'Brenna: Meadowbrook Thicket outgrown · 3 recruits ready (Level 8) · Sewer: party recommended', 'a later ground says the recruits\' Level');
     eq(partyCard(null).primary, 'ground', 'CONTROL: with no recruit press ready the next ground is the press');
     /* audit 2026-11-29 R-12: a one-hero account hunting in a full party of four still has the server's recruit offer, and its card said
        "Recruit your party" and "Go on alone to The Sewer". A hero in a party of two or more is offered neither */

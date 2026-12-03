@@ -45,8 +45,8 @@
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
 //                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
-//   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too" stands over the hero on screen with
-//                  that hunt's summary, and goes when the summary is closed, with no new answer from the server, and with or without a stored card to mark closed
+//   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too", of a hero it ended off screen, stands
+//                  once that hero is shown with its summary (none beside the summary of the hero on screen: QA pass 13), and goes when the summary is closed, with no new answer from the server, and with or without a stored card to mark closed
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -453,16 +453,29 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         /* DP-7, with the summary's card kept, and with it forgotten (a page left inside the summary's read time and come back to, the browser's back-forward
            cache: summary-recorder.js forgetUnreadSummary takes the card off the list, so the close has none to mark and writes nothing) */
         for (const card of vp.width > 1000 ? ['kept', 'forgotten'] : []) {
-          const s7 = endedHere();
-          Object.assign(s7.env[0].hunt.session, { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'left' });
-          /* the party came home with it: no seat hunts (alerts.js partyStillHunts, QA pass 4) */
-          if (s7.env[0].party && Array.isArray(s7.env[0].party.members)) s7.env[0].party.members = s7.env[0].party.members.map((m) => Object.assign({}, m, { hunting: false }));
-          const z = await fresh(s7);
+          const s7 = scripted(false);
           const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · /.test(n.textContent)).length);
+          const cameHome = (env) => {
+            env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
+            env.hunt.ended = true;
+            env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'left', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' });
+            /* the party came home with it: no seat hunts (alerts.js partyStillHunts, QA pass 4) */
+            if (env.party && Array.isArray(env.party.members)) env.party.members = env.party.members.map((m) => Object.assign({}, m, { hunting: false }));
+          };
+          /* the hero on screen: its summary is the notice, and no line stands beside it (QA pass 13: card, toast and System line for one end) */
+          if (card === 'kept') {
+            const s7b = scripted(false); cameHome(s7b.env[0]);
+            const y = await fresh(s7b);
+            if (!y.ok || !(await wait(y.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the hunt ended on screen opened no summary');
+            else { await y.page.waitForTimeout(700); if ((await homeLine(y.page)) !== 0) fails.push('DP-7 [' + tag + '] a came-home line stands beside the summary that says it'); }
+            await y.ctx.close();
+          }
+          const z = await fresh(s7);
+          /* it ends while another hero is on screen, so its line stands; then its hero is shown, and its summary opens */
+          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');
           else {
-            await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000);
-            if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary');
+            if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary of a hero it ended off screen');
             if (card === 'forgotten') {
               await z.page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
               await z.page.waitForTimeout(400);
@@ -514,6 +527,7 @@ const MUTANTS = [
   ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,'],
   ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
   ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],
+  ['a way home is a line beside the summary that says it (DP-7)', 'src/shell/widgets/alerts.js', '.filter((a) => !a.log)', ''],
   ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
   ['closing a summary judges no line (DP-7)', 'src/shell/shell.js', 'if (ctx.alerts) ctx.alerts.rescan(ctx.character);', ''],
   /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */

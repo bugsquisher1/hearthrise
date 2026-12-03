@@ -5,7 +5,7 @@
 // shape of a body, three across and five down, each a small 36 px pocket with
 // the piece's 32 px icon at ×1 (a Rare or Signature in its standout frame; an empty slot shows its
 // ghost glyph):
-//     amulet   helmet   cape
+//     necklace helmet   cape
 //     weapon   body     offhand
 //     ring     legs     ring
 //     gloves   boots    earrings
@@ -41,7 +41,7 @@ import { gold } from '../../../render/format.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
-  ['necklace', 'Amulet', 'uiAmulet'], ['helmet', 'Helmet', 'uiHelm'], ['cape', 'Cape', 'uiCape'],
+  ['necklace', 'Necklace', 'uiAmulet'], ['helmet', 'Helmet', 'uiHelm'], ['cape', 'Cape', 'uiCape'],
   ['weapon', 'Weapon', 'uiSword'], ['body', 'Body', 'uiBody'], ['shield', 'Offhand', 'uiShield'],
   ['ring1', 'Ring', 'uiRing'], ['pants', 'Legs', 'uiLegs'], ['ring2', 'Ring', 'uiRing'],
   ['gloves', 'Gloves', 'uiGloves'], ['boots', 'Boots', 'uiBoots'], ['earrings', 'Earrings', 'uiGem'],

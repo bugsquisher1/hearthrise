@@ -23,6 +23,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { awayNowOf } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
@@ -219,7 +220,7 @@ renderAway.patch = function patchAway(body, ctx) {
     prop(el, 'disabled', !!a.pending);
   };
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
-    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
+    Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx), regearNow(ctx)));
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
@@ -239,7 +240,7 @@ renderAway.patch = function patchAway(body, ctx) {
       prop(best, 'hidden', !b.best);
       const ico = best.querySelector('.hsum-ico');
       if (ico.getAttribute('data-ico') !== (b.best || '')) { ico.setAttribute('data-ico', b.best || ''); ico.innerHTML = b.best ? itemIconHtml(ctx.glyphs, b.best) : ''; }
-      text(best.querySelector('b'), b.best ? itemName(b.best) : '');
+      text(best.querySelector('b'), b.best ? withNeed(heroOf(ctx, a), b.best, itemName(b.best)) : '');
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
         build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b></span></li>'),
@@ -295,11 +296,20 @@ function againAsked(ctx, a) {
 const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.enter_anyway') : '' });
 /* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
 const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
+/** WHILE IT RUNS, what it is doing and by when (QA pass 13: "Sending…" for 35 s): the heroes come home at the server's leave instants, the last of them
+    counted down, then they are dressed and go (`st.home`: home once this press, so the new hunt is not another way home). `st`: the press's state. */
+export function regearWords(st, heroes) {
+  const out = st.home ? [] : heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
+  if (!out.length) { st.home = true; return { busy: t('away.regear_going'), msg: t('away.regear_dress') }; }
+  const s = Math.max(0, ...out.map((h) => (h.leaveCountdown() || {}).s || 0));
+  return { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') };
+}
+const regearNow = (ctx) => { const st = needStateOf(ctx); return st.pending && st.slots ? regearWords(st, st.slots.map((slot) => ctx.account.character(slot))) : {}; };
 async function regearPress(ctx, body, slots) {
   const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
   if (st.pending || !cs || !ctx.account || !slots.length) return;
   if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
-  st.pending = true; st.msg = '';
+  st.pending = true; st.msg = ''; st.slots = slots; st.home = false;
   renderAway.patch(body, ctx);
   let r;
   try { r = await regear(ctx.account, cs, slots); } catch (e) { r = { ok: false, error: 'network' }; }

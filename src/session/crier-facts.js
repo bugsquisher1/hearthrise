@@ -33,7 +33,7 @@ export function crierFactsOf(cs) {
     storage_unused: !!bank && bank.length === 0,
     /* a worn piece on a slot whose first Temper rank this hero's Level opens and has never bought (the server's temper_steps; dark: false) */
     untempered: !!temper && Object.values(temper).some((r) => r.itemLevel !== null && r.rank === 0 && r.cap > 0),
-    no_task: !!tally && tally.held.length === 0,
+    no_task: !!tally && tally.held.length === 0 && tally.recent.length === 0,   // once she has paid this hero she calls no one to a board it knows (QA pass 13)
     task_open: open && task && ground ? { label: task.label, count: open.target - open.kills, ground, hunt: open.hunt } : false,
   };
 }

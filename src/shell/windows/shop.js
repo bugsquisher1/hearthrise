@@ -37,7 +37,7 @@ import { toolEffect, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
-import { gearLockWhy } from '../gear-gate.js';
+import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
 import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
 import { t } from '../../render/player-text.js';
@@ -89,11 +89,12 @@ export function renderShop() {
       + '<ul class="hw-ledger hw-buy-list" data-kind="' + kind + '"></ul>').join('')
     + '<p class="hh-empty hw-buy-none">No prices yet</p>' + upgradeLineHtml() + '</section>'
     + '<section class="hw-pane" data-pane="sell">'
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
-    /* the confirmation beside the press, never under the list (the coach rings its Sell: data-coach-hook) */
-    + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
+    /* the confirmation lies over the two presses, under the stuck tabs wherever the list is scrolled, and moves no row (QA pass 13: it pushed them 91 to
+       147 px, so another stack's Sell stood under the cursor); the coach rings its Sell: data-coach-hook */
+    + '<div class="hw-sell-ask"><div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes" data-coach-hook="sell-confirm"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div></div>'
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="sell-loot"></button><button type="button" class="hh-tool" data-hs-act="sell-spare" hidden></button></div><p class="hw-sell-note"></p>'
     + '<ul class="hw-ledger hw-sell-list"></ul><p class="hh-empty hw-sell-none">Nothing to sell</p></section>'
     + '<section class="hw-pane" data-pane="services">' + servicesPaneHtml() + '</section>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
@@ -125,7 +126,9 @@ function patchBuy(root, st, ctx) {
         const does = toolEffect(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
-        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need ? ', ' + need : '')
+        /* what this hero cannot wear yet, on the row: buying it is still allowed */
+        const mine = rowNeed(st.cs, o.item);
+        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need ? ', ' + need : '') + (!need && mine ? ', ' + mine : '')
           + (short ? ', need ' + gold(short) + ' more' : ''));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
@@ -173,7 +176,7 @@ function patchSell(root, st, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="sell" data-item="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
       const isLocked = locked.has(r.id);
-      text(li.querySelector('small'), '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : ''));
+      text(li.querySelector('small'), withNeed(st.cs, r.id, '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : '')));
       const b = li.querySelector('button');
       /* One sale takes up to the server's limit of a stack: a bigger stack's button says how many, so its price adds up. */
       const take = sellQty(r.qty);

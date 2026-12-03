@@ -25,6 +25,7 @@
 import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, actionIconHtml, factionIconHtml, itemNameFor } from '../widgets/bits.js';
+import { rowNeed, withNeed } from '../gear-gate.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
@@ -273,7 +274,8 @@ export function patchGround(det, ctx, r, o) {
          backwards): "Helmets: Leather, Bronze, Apprentice", "Helmets and boots: Studded, Iron, Adept · Iron Sword" */
       const slots = listWords(e.slots, Infinity), weapons = listWords(e.weapons, Infinity);
       text(li.querySelector('.hw-hd-set-lines'), slots ? slots.charAt(0).toUpperCase() + slots.slice(1) : weapons);
-      text(li.querySelector('.hw-hd-set-what'), slots ? (e.lines.length ? ': ' + e.lines.join(', ') : '') + (weapons ? ' · ' + weapons : '') : '');
+      const need = rowNeed(ctx.character, e.item);
+      text(li.querySelector('.hw-hd-set-what'), (slots ? (e.lines.length ? ': ' + e.lines.join(', ') : '') + (weapons ? ' · ' + weapons : '') : '') + (need ? ' · ' + need : ''));
       text(li.querySelector('.hw-hd-odds'), chance(e.chance));
     },
   });
@@ -288,7 +290,7 @@ export function patchGround(det, ctx, r, o) {
       + '<b class="hw-hd-rare-name"></b><small class="hw-hd-rare-by"></small><span class="hw-hd-odds"></span></li>'),
     patch: (li, x) => {
       text(li.querySelector('.hw-hd-rare-name'), x.name);
-      text(li.querySelector('.hw-hd-rare-by'), listWords(x.carriers));
+      text(li.querySelector('.hw-hd-rare-by'), withNeed(ctx.character, x.id, listWords(x.carriers)));
       text(li.querySelector('.hw-hd-odds'), chance(x.chance));
       prop(li, 'hidden', !shown.has(x.id));
     },
@@ -302,7 +304,7 @@ export function patchGround(det, ctx, r, o) {
       + '<b class="hw-hd-rare-name"></b><small class="hw-hd-rare-by"></small><span class="hw-hd-odds"></span></li>'),
     patch: (li, x) => {
       text(li.querySelector('.hw-hd-rare-name'), x.name);
-      text(li.querySelector('.hw-hd-rare-by'), x.carrier.name);
+      text(li.querySelector('.hw-hd-rare-by'), withNeed(ctx.character, x.id, x.carrier.name));
       text(li.querySelector('.hw-hd-odds'), chance(x.chance));
       cls(li, 'is-trophy', x.trophy);
     },

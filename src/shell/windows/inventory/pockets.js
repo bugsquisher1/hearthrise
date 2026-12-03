@@ -15,6 +15,8 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { rowNeed } from '../../gear-gate.js';
+import { ITEMS } from '../../../data/items.js';
 
 /** A corner count in four characters: 1.4k, 12k, 1.2kk, rounded DOWN (a stack never reads more than it holds; format.js short rounds). Pure. */
 export function cornerCount(qty) {
@@ -27,7 +29,14 @@ export function cornerCount(qty) {
 export function pocketHtml(id, glyphs, act) {
   return '<li class="hw-pocket is-' + kindOf(id) + '" role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(itemName(id)) + '">'
     + '<span class="hw-ico">' + itemIconHtml(glyphs, id) + '</span>'
-    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small></li>';
+    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-barkey hw-need"></small></li>';
+}
+
+/** What this hero is short of to wear the pocket's item (gear-gate.js rowNeed): its number in the corner, the words (", Requires Level 10") for its name. */
+export function patchNeed(li, cs, id) {
+  const need = rowNeed(cs, id);
+  text(li.querySelector('.hw-need'), need ? String(ITEMS[id].reqLv) : '');
+  return need ? ', ' + need : '';
 }
 
 /** The count in the corner: nothing for a single item, short above ten thousand; on a phone's 36 px pocket, above 999 (UI audit

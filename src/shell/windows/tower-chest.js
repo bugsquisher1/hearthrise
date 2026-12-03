@@ -35,6 +35,7 @@ import { busyWords } from '../training-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { itemName, itemIconHtml, revealInWindow } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
 import { ppmWords, familyWord, keyFamilyWord, timesWords, lootList } from '../tower-words.js';
 import { metalWord } from '../tower-stage.js';
 
@@ -246,7 +247,7 @@ function armorWords(slot, weight) {
    gold with its type and bonus, each armor piece with its slot and weight, then every other item with its count, the keys used when more
    than one. */
 const SHOWN = new WeakMap();
-function patchResult(pane, r, tw) {
+function patchResult(pane, r, tw, cs) {
   const host = pane.querySelector('.tt-result'), slot = pane.querySelector('.tc-reveal-slot');
   prop(host, 'hidden', !r);
   if (!r) { SHOWN.delete(host); slot.innerHTML = ''; cls(pane.querySelector('.tc-scene'), 'is-open', false); return; }
@@ -270,7 +271,7 @@ function patchResult(pane, r, tw) {
   /* each find's icon through the one item icon (bits.js itemIconHtml): the Chest is three Signatures' home, so its haul wears their frame */
   const glyphs = (pane.ownerDocument.defaultView || {}).HR_GLYPHS;
   const well = (id, name, sub, found) => '<div class="tc-loot-item' + (found ? ' tt-found-row' : '') + '">' + itemIconHtml(glyphs, id)
-    + '<span><b class="' + (found ? 'tt-found' : 'tc-loot-name') + '">' + esc(name) + '</b><span class="tc-loot-sub">' + esc(sub) + '</span></span></div>';
+    + '<span><b class="' + (found ? 'tt-found' : 'tc-loot-name') + '">' + esc(name) + '</b><span class="tc-loot-sub">' + esc(withNeed(cs, id, sub)) + '</span></span></div>';
   pane.querySelector('.tc-loot').innerHTML = finds.map((o) => well(o.bundle, itemName(o.bundle), t('tower.super_rare'), true)).join('')
     + weapons.map((o) => well(o.weapon, itemName(o.weapon),
     [o.family ? familyWord(o.family) : '', k && k.skillPlus !== null ? t('tower.plus', { plus: k.skillPlus }) : ''].filter(Boolean).join(' '), true)).join('')
@@ -321,7 +322,7 @@ export function patchChest(pane, cs, tw, sc) {
   const short = !!st && c.cindersAll !== null && c.cindersAll < st.cost;
   prop(pane.querySelector('.tc-stoke-short'), 'hidden', !short);
   text(pane.querySelector('.tc-stoke-short'), short ? t('tower.stoke_short') : '');
-  patchResult(pane, sc.result, tw);
+  patchResult(pane, sc.result, tw, cs);
   const block = useBlock(cs, tw, k);
   const all = useAllCount(tw, k);
   const use = pane.querySelector('.tc-use'), useAll = pane.querySelector('.tc-use-all');

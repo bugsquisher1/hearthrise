@@ -28,7 +28,6 @@
 /* The controls (.hh-tool, .hh-seg, .hh-select, .hh-num) are shell.css's: THE CONTROLS and ONE BUTTON SYSTEM. */
 .hh-intent-msg { margin: 0; min-height: 0; font-size: var(--t-micro); color: var(--ink-3); }
 .hh-intent-msg:empty { display: none; }
-.is-pending .hh-intent-msg { color: var(--ink-2); }
 .hh-empty { display: none; margin: 0; color: var(--ink-3); }
 /* THE DOT BETWEEN A LINE'S PARTS (format.js sepHtml). Its text, glued to the part before it, is a reader's and a copy's
    at 0 px; the eye's dot is a 2 px fill on the one space where the line may break. A break drops that space, the box
@@ -661,7 +660,6 @@ label.st-line { cursor: pointer; }
 /* Help's notes (how the game works) are read, not set: the heading and its text always show. */
 .st-row.is-note .st-label { display: block; margin: 0; font-family: var(--f-label); font-weight: 700; color: var(--ink); }
 .st-row.is-note .st-help { display: block; color: var(--ink-2); }
-.st-row input[type="checkbox"], .st-row input[type="range"] { accent-color: var(--gold); }
 .st-select { min-height: 32px; }
 .st-help { display: none; margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.4; }
 .st-row:hover .st-help, .st-row:focus-within .st-help { display: block; }

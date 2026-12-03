@@ -18,6 +18,7 @@ import { whole } from '../../../render/format.js';
 import { ITEMS } from '../../../data/items.js';
 import { jewelSuggestedAsk } from '../../../data/jewelry.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { withNeed } from '../../gear-gate.js';
 import { bagOf, bankOf, shopOf, rulesOf as bagRulesOf, nameOf, presetsOf, goldOf } from '../../../session/item-sections.js';
 import { refusalText } from '../../intent-words.js';
 import { marketList } from '../../../session/market-intents.js';
@@ -193,7 +194,7 @@ export function patchSell(v) {
       const on = f.pick === r.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
-      text(li.querySelector('small'), sellRowWords(sc.known.get(r.id) || null, shop && shop.bids.has(r.id) ? shop.bids.get(r.id) : null, r.qty, sc.closed));
+      text(li.querySelector('small'), withNeed(cs, r.id, sellRowWords(sc.known.get(r.id) || null, shop && shop.bids.has(r.id) ? shop.bids.get(r.id) : null, r.qty, sc.closed)));
     },
   });
   text(pane.querySelector('.hw-mk-kept'), !shown.length && !kept.length ? (source === 'storage' ? 'Storage empty' : 'Bag empty')

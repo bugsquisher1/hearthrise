@@ -13,6 +13,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { withNeed } from '../../gear-gate.js';
 import { bankOf, goldOf } from '../../../session/item-sections.js';
 import { sendOffer, declineOffer, OFFER_NAME_MAX } from '../../../session/offer-intents.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
@@ -79,14 +80,14 @@ function patchRows(v, list, sel, mine) {
     patch: (li, o) => {
       const words = { name: o.who, qty: whole(o.qty), each: whole(o.each), left: leftWords(o.expiresAt, now) };
       if (mine) {
-        text(li.querySelector('small'), t('shop.offer_out_row', words));
+        text(li.querySelector('small'), withNeed(cs, o.item, t('shop.offer_out_row', words)));
         prop(li.querySelector('[data-hs-act="of-cancel"]'), 'disabled', sc.pending);
         return;
       }
       const take = li.querySelector('[data-hs-act="of-take"]');
       /* a purse that cannot pay the offer: the offer's own line says how much it needs, and Take is off */
       const short = purse !== null && purse < o.qty * o.each ? t('shop.offer_take_short', { need: whole(o.qty * o.each) }) : '';
-      text(li.querySelector('small'), short ? t('shop.offer_in_row_short', { ...words, need: whole(o.qty * o.each) }) : t('shop.offer_in_row', words));
+      text(li.querySelector('small'), withNeed(cs, o.item, short ? t('shop.offer_in_row_short', { ...words, need: whole(o.qty * o.each) }) : t('shop.offer_in_row', words)));
       prop(take, 'disabled', v.off || !!short);
       attr(take, 'data-off-why', v.offWhy || short || null);
       prop(li.querySelector('[data-hs-act="of-decline"]'), 'disabled', sc.pending);

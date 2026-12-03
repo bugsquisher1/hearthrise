@@ -61,6 +61,7 @@ export const WORK_TEXT = Object.freeze({
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
   job_now: '{name} · Collect in {left}',
   job_due: '{name}: done',
+  job_none: 'No job running',
   job_collect: 'Collect',
   job_stop: 'Stop',
   /* the two presses' tooltips: Collect waits for the end, Stop is the early exit */
@@ -94,12 +95,12 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Fee {fee}',
   job_fee_short: 'Fee {fee} · Need {short} more',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'One job at a time · Collect or stop this one first',
+  jobs_one: 'One job at a time · Stop this one first',
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
-  job_inputs_kit: 'Uses {list} per {per} {item}',
+  job_inputs_kit: 'A batch of {per} {item} uses {list}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage · +{xp} {trade} XP',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */

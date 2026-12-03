@@ -23,9 +23,10 @@ import { levelOf } from '../../session/character-sections.js';
 import { TRADES } from '../../data/trades.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { jobRecipes } from '../../core/trades.js';
-import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
+import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
+import { withNeed } from '../gear-gate.js';
 import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -81,10 +82,11 @@ export function farRow(r, level) {
 /** The pane's skeleton (inside the Work window, under the bought work). */
 export function jobsPaneHtml() {
   return '<div class="hw-jobs" hidden>'
-    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span>'
+    /* one box, always there: the running job's line, or the last one's result (QA pass 13: a Start pushed every row down by it) */
+    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
-    + '<p class="hs-note hw-jobs-last" role="status"></p><p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
+    + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>';
 }
@@ -151,13 +153,16 @@ export function quoteLine(cs, r, v) {
 
 function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
-  text(li.querySelector('.hw-job-inputs'), inputWords(r));
+  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, inputWords(r)));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
   const short = v.job ? null : shortOf(r, v.held);
   const said = quoteLine(cs, r, v) || '';
-  patchParts(li.querySelector('.hw-job-quote'), short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
+  /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
+  const quote = li.querySelector('.hw-job-quote');
+  style(quote, 'visibility', v.job ? 'hidden' : '');
+  if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
   cls(li, 'is-off', !(q && q.ok) || poor);
   cls(li, 'is-locked', !(q && q.ok) || poor);
@@ -181,10 +186,11 @@ export function patchJobsPane(root, ctx, sc) {
   const now = Number.isFinite(srv) ? srv : Date.now();
   const job = s.job;
   const line = pane.querySelector('.hw-jobs-now');
-  cls(line, 'is-on', !!job);
   const done = !!job && (job.due || now >= job.endsAt);
   text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
     : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
+  cls(line, 'is-on', !!job);
+  for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
   /* an answer goes with the state it answered (QA pass 10: "Job started" stood beside the finished job's "Last job") */
@@ -198,7 +204,7 @@ export function patchJobsPane(root, ctx, sc) {
   if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
   const short = shortfallWords(last);
   const lastRecipe = last ? list.rows.find((r) => r.id === last.recipe) : null;
-  text(pane.querySelector('.hw-jobs-last'), !last || job ? '' : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
+  text(pane.querySelector('.hw-jobs-last'), job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
     name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
     xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : ''));
   /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut
@@ -208,7 +214,7 @@ export function patchJobsPane(root, ctx, sc) {
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
   const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
-  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : list.off && !list.loading ? offWords(list.why) : ''));
+  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : list.off && !list.loading ? offWords(list.why) : '') || '\u00a0');   // a no-break space holds its line
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

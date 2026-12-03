@@ -64,7 +64,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
      (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
   room_die: 'Can die (no fall back)',
-  room_safe: 'Falls back under {pct}% health (tank {tank}%) · No deaths',
+  room_safe: 'Falls back under {pct}% health ({tank}% for the tank) · No deaths',
   room_leader: 'Can die only on Bold',
   room_warned: 'Party warned',
   seat_level: '{name}, Level {level}',
@@ -112,7 +112,7 @@ export const HUNTS_TEXT = Object.freeze({
   head_go_as: 'Go as',
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as next hunt',
-  plan_set: 'Next hunt · Undo',
+  plan_set: 'Undo next hunt',
   plan_saved: 'Next Start: {ground}',
   plan_undone: 'Next Start: last hunt',
   setup_saved: 'Setup set to {ground}',
@@ -126,6 +126,7 @@ export const HUNTS_TEXT = Object.freeze({
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
   lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
+  lead_room: 'Your party is in {ground} · No way in until the fight ends',
   rejoin: 'Rejoin',
   /* R-12: own heroes in no party that Enter alone would leave behind */
   alone_left: 'Staying in town: {names} · Bring them to hunt together',

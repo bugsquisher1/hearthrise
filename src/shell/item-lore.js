@@ -330,13 +330,13 @@ export { reqHave };
 
 /**
  * The item's requirement in words, against the server's numbers when they are known (`skills`: the server's skills
- * section, `level`: the hero's Level): { text, short } (short = below it), or null when it has none.
+ * section, `level`: the hero's Level): { text, brief (what it asks alone), short (below it) }, or null when it has none.
  */
 export function needOf(id, skills, level) {
   const it = ITEMS[id];
   if (!it || !it.reqSkill || !(it.reqLv > 1)) return null;
   const have = reqHave(it.reqSkill, skills, level);
-  return { text: needWords(it.reqSkill, it.reqLv, have), short: have !== null && have < it.reqLv };
+  return { text: needWords(it.reqSkill, it.reqLv, have), brief: needWords(it.reqSkill, it.reqLv, null), short: have !== null && have < it.reqLv };
 }
 
 /** needOf when the hero is under the requirement, else null: nothing is claimed before the server has sent the number. */

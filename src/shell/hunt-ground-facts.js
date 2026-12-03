@@ -217,6 +217,7 @@ export function scarceSetOf(hunt, worn) {
   const mix = g ? killMixOf(g) : new Map();
   return [...tiers.values()].sort((a, b) => a.tier - b.tier).map((e) => { const slots = Object.keys(SLOT_WORDS).filter((sl) => e.slots.has(sl)).map((sl) => SLOT_WORDS[sl]); return {
     tier: e.tier,
+    item: [...e.rows.values()][0][0].id,   // one of them: a tier asks one Level
     lines: order.map((w) => [...e.weights].find((c) => ARMOUR_WEIGHT[c] === w)).filter(Boolean).map((c) => armourLineWord(c, e.tier)),
     slots,
     weapons: e.weapons,

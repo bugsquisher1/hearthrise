@@ -33,7 +33,7 @@ const minutes = (ms) => { const m = ms / 60000; return Number.isInteger(m) ? Str
 export function seriesLine(c) {
   if (!c || !Number.isInteger(c.fight) || !Number.isInteger(c.won)) return null;
   const S = BOSS_CALL_WORDS.series;
-  const done = (c.fight === 1 ? S.done.one : S.done.other).replace('{won}', String(c.won)).replace('{fought}', String(c.fight));
+  const done = (c.fight > 1 ? S.done.other : c.won ? S.done.won : S.done.lost).replace('{won}', String(c.won)).replace('{fought}', String(c.fight));
   if (!Number.isFinite(c.paidStaminaMs) || !Number.isFinite(c.paidGold)) return done + '.';
   const paid = (c.paidGold === 0 ? S.paidFree : S.paid).replace('{stamina}', minutes(c.paidStaminaMs)).replace('{gold}', whole(c.paidGold));
   return done + '. ' + paid + '.';

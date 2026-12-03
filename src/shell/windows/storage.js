@@ -56,7 +56,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_CATS, BAG_SORTS, view } from '../bag-model.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent } from '../intent-words.js';
-import { pocketHtml, patchCount } from './inventory/pockets.js';
+import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
 import { showTip, hideTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
@@ -140,7 +140,7 @@ function patchSide(root, ctx, side, list, shown, off, depot, grow, spaces) {
     patch: (li, r) => {
       if (r.space !== undefined) return;
       patchCount(li, r.qty);
-      attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: itemName(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') }));
+      attr(li, 'aria-label', t(side === 'bank' ? 'bag.store_aria_take' : 'bag.store_aria_put', { item: itemName(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '') + patchNeed(li, ctx.character, r.id) }));
       attr(li, 'aria-disabled', String(off));
       attr(li, 'draggable', 'false');
     },

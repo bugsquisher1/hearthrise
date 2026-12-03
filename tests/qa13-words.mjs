@@ -1,0 +1,214 @@
+#!/usr/bin/env node
+// mutant-rule-functions: pure
+// ════════════════════════════════════════════════════════════════════════
+// tests/qa13-words.mjs — A ROW SAYS WHAT ITS PIECE ASKS, AND ONE END IS ONE LINE (QA pass 13, player A).
+//
+//   node tests/qa13-words.mjs                          the rules
+//   node tests/qa13-words.mjs --mutate [--only <words>]   every planted defect must turn a rule RED
+//
+// ci-step: client-guards | QA pass 13 words - what a piece asks on its row, Rejoin's ground, one line an end, a boss room's finds, the regear countdown, plain words
+// ci-run: node tests/qa13-words.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/qa13-words.mjs --mutate
+//
+// mutant-anchors: src/shell/ src/hunt-view/boss-loss.js src/session/crier-facts.js src/social/chat-store.js src/data/text/
+// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
+//
+//   QX-NEED     a Level 5 hero paid 780 gp for two Level 10 pieces the Shop named on hover alone: every window that draws an item's row says what it asks of the
+//               viewed hero, from the server's Level and skills, and only while the hero is short; the Shop's own row (the seed's needs stay the server's)
+//   QX-REJOIN   the Party window's Rejoin opens Hunts on the party's ground whatever it showed last, a member's other grounds say why, and a boss room takes nobody back
+//   QX-END      a party's way home is the card and ONE System line: no toast, no badge; a death said first on its own hero leaves the System tab for the party's line
+//   QX-WHY      a hunt that ends on a hero off screen says why
+//   QX-ROOM     a boss down says what this hero found, or that it found nothing, and what the account's other heroes took from the same fight; a lost one says nothing
+//   QX-POPUP    a death the away card tells opens no popup over it; any other does
+//   QX-REGEAR   Equip upgrades and go back in counts down to the server's leave, and is not "coming home" again once the heroes are back out
+//   QX-CRIER    Tamsin calls no hero she has paid to a board it knows
+//   QX-WORDS    the pass's odd words, as they read now
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { runPureGuard, ROOT } from './_pure-guard.mjs';
+
+const GUARD = 'tests/qa13-words.mjs';
+const FIXTURE = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
+const U = (n) => '00000000-0000-4000-8000-00000000000' + n;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+/* The files that draw an item's icon and need no line of their own: the word by word reason. */
+const NO_ROW = Object.freeze({
+  'src/shell/widgets/bits.js': 'the icon itself',
+  'src/shell/widgets/vitals-hub.js': 'the food in the bar',
+  'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
+  'src/shell/windows/inspect.js': 'what another player wears',
+  'src/shell/windows/tally.js': 'Tamsin\'s reward',
+  'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',
+  'src/shell/windows/inventory/doll.js': 'the fits line (needOf), its Equip off with it',
+});
+
+async function pure(base) {
+  const fails = [];
+  const imp = (f) => import(pathToFileURL(join(base, f)).href);
+  const is = (rule, got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(rule + ' ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+  const cs = (o) => ({ slot: 0, read: (k) => o[k], record: { residue: {} }, serverNow: () => 0, ...(o.more || {}) });
+  const lv = (level) => ({ xp: 100, level, into: 1, need: 10 });
+
+  { // QX-NEED
+    const G = await imp('src/shell/gear-gate.js');
+    const at = (level, skills) => cs({ level: level === null ? undefined : lv(level), skills });
+    is('QX-NEED', [G.rowNeed(at(5), 'banded_signet'), G.rowNeed(at(10), 'banded_signet'), G.rowNeed(at(null), 'banded_signet'), G.rowNeed(at(5), 'copper_ring'), G.rowNeed(at(5), null)],
+      ['Requires Level 10', '', '', '', ''], 'a Level 10 ring to a Level 5, a Level 10 and an unread hero, a Level 1 ring, no item');
+    is('QX-NEED', [G.rowNeed(at(60, { magic: { xp: 1, level: 7 } }), 'scored_earth_rune'), G.rowNeed(at(1, { magic: { xp: 1, level: 8 } }), 'scored_earth_rune')], ['Requires Magic 8', ''], 'a rune to Magic 7 and 8');
+    is('QX-NEED', [G.withNeed(at(5), 'banded_signet', '390 gp each'), G.withNeed(at(10), 'banded_signet', '390 gp each'), G.withNeed(at(5), 'banded_signet')], ['390 gp each · Requires Level 10', '390 gp each', 'Requires Level 10'], 'a row\'s words');
+    /* the sweep: a window that draws an item's row and asks nothing of the gate is a new row with no word */
+    const walk = (d) => readdirSync(join(base, d)).flatMap((f) => { const p = d + '/' + f; return statSync(join(base, p)).isDirectory() ? walk(p) : [p]; });
+    const mute = walk('src/shell').filter((f) => f.endsWith('.js') && !NO_ROW[f]).filter((f) => { const s = readFileSync(join(base, f), 'utf8'); return s.includes('itemIconHtml(') && !/(withNeed|rowNeed|patchNeed|needOf)\(/.test(s.replace(/^import .*$/gm, '')); });
+    is('QX-NEED', mute, [], 'a window that draws items and never says what one asks');
+    const shop = readFileSync(join(base, 'src/shell/windows/shop.js'), 'utf8');
+    if (!shop.includes("(!need && mine ? ', ' + mine : '')") || !shop.includes("prop(b, 'disabled', st.sc.pending || !!need || short > 0)")) fails.push('QX-NEED the Shop\'s Buy row reads no need of the hero\'s, or its Buy is off for one');
+  }
+
+  { // QX-REJOIN
+    const PR = await imp('src/shell/windows/party-roster.js'), H = await imp('src/shell/windows/hunts.js');
+    const seat = (n, hunting) => ({ seat: n, name: 'Ab'[n] || 'Cc', weapon: 'sword', unit: hunting ? n + 1 : null, hunting, level: 14 });
+    const hero = (hunt, out) => cs({ name: 'Maren', level: lv(14), party: { id: U(7), hunt, max: 4, leader_seat: 0, self_seat: 1, members: [seat(0, out), seat(1, false)] } });
+    const went = [];
+    const press = (c) => { const ctx = { character: c, wm: { goTo: (id, o) => { went.push([id, (o && o.tab) || null]); return true; } }, show: (id) => went.push([id, 'shown']), account: { characters: () => [c] } }; PR.actRoster(ctx, 'party-hunts', () => {}, {}, null); };
+    press(hero('wickstead', true)); press(hero('wickstead', false));
+    is('QX-REJOIN', went, [['hunts', 'wickstead'], ['hunts', null]], 'the Party window\'s press while the party is out, and home');
+    const party = { isLeader: false, leaderName: 'Orrin', me: 1, hunt: 'wickstead', seats: [{ seat: 0, hunting: true }, { seat: 1, hunting: false }] };
+    is('QX-REJOIN', [H.enterOffWords(party, 'wickstead', 'wickstead'), H.enterOffWords(party, 'wickstead', 'meadowbrook_thicket'), H.enterOffWords(party, null, 'meadowbrook_thicket')],
+      ['', 'Party still hunting Wickstead', 'Party: Orrin picks the hunt'], 'a member\'s Enter on the party\'s ground, on another, and with the party home');
+    is('QX-REJOIN', [H.rejoinOff('wickstead'), H.rejoinOff(null), H.rejoinOff('krells_hold_hall'), H.leadWords({ rejoin: 'krells_hold_hall', party }), H.leadWords({ rejoin: 'wickstead', party })],
+      ['', '', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is hunting Wickstead · Rejoin to go back'], 'a party in a boss room');
+  }
+
+  { // QX-END, QX-WHY: the real account session, alert centre and chat
+    const A = await imp('src/session/account-session.js'), AL = await imp('src/shell/alerts.js'), CT = await imp('src/social/chat-store.js');
+    const run = async ({ viewed, order, why = 'died', ground = 'mill_cellar', solo = false, all = false }) => {
+      const st = { env: {}, v: 1 };
+      for (const n of [0, 1, 2]) { st.env[n] = Object.assign(clone(FIXTURE.characters[0]), { name: ['Torva', 'Sol', 'Sabe'][n] }); if (solo) st.env[n].party = null; else Object.assign(st.env[n].party, { self_seat: n, leave_together: true, members: [0, 1, 2].map((s) => Object.assign({}, st.env[n].party.members[s % 2], { seat: s, name: ['Torva', 'Sol', 'Sabe'][s], unit: s + 1 })) }); st.env[n].hunt = Object.assign({}, st.env[n].hunt, { session_id: U(n), hunt_id: ground }); }
+      const next = (n) => Object.assign(clone(st.env[n]), { version: ++st.v, client_state: {} });
+      const srv = { rpc: async (name, args) => ({ ok: true, status: 200, body: name === 'hr_load' ? next(args.p_slot) : { ok: true } }), accrue: async (b) => ({ ok: true, status: 200, body: next(b.slot) }) };
+      const acc = new A.AccountSession({ auth: { userId: () => U(9), token: () => 'jwt', signOut: async () => {} }, server: srv, tab: { get: () => null, set: () => {}, remove: () => {} }, channel: null, timers: { setTimer: () => 0, clearTimer: () => {} } });
+      const centre = AL.createAlertCenter(acc);
+      const chat = new CT.ChatStore({ account: acc, server: srv, realtime: null, later: () => {}, now: () => 0 });
+      const heroes = [];
+      for (const n of [0, 1, 2]) { heroes[n] = (await acc.open(n)).session; await heroes[n].load(); }
+      acc.view(viewed);
+      chat.followAlerts(centre);
+      const rare = [0, 1, 2].map((n) => centre.countFor(n));   // the fixture's own rare drop, a hero
+      const AT = '2026-12-03T06:52:00.5+00:00';
+      for (const n of solo ? [1] : [0, 1, 2]) {
+        const e = st.env[n];
+        if (all) { e.hunt = Object.assign({}, e.hunt, { ended: true, session: Object.assign({}, e.hunt.session, { phase: 'ended', ended_at: AT, end_reason: why }) }); e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null })); continue; }
+        if (!solo) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+        e.hunt = Object.assign({}, e.hunt, { ended: true, session: Object.assign({}, e.hunt.session, { phase: 'ended', ended_at: AT }, n === 1 ? { end_reason: why } : { end_reason: 'party_member_' + (why === 'died' ? 'died' : 'left'), end_by: 'Sol', end_by_why: why }) });
+      }
+      for (const n of order) await heroes[n].load();
+      for (const n of order) await heroes[n].load();
+      const ends = (a) => ['ended', 'death', 'party'].includes(a.kind);
+      return { toasts: centre.list().filter((a) => ends(a) && !a.log).map((a) => a.text), badges: [0, 1, 2].map((n) => centre.countFor(n) - rare[n]),
+        system: chat.lines('system').map((l) => l.parts.map((p) => p.text).join('')).filter((s) => !s.startsWith('Rare drop')) };
+    };
+    for (const order of [[0, 1, 2], [1, 0, 2], [2, 1, 0]]) for (const viewed of [0, 2]) {
+      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Party came home · Sol died'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Party came home · Sol left the hunt'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+    }
+    /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
+    for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Gold reserve reached'], ['outgrown', 'Ground outgrown at Level 5'], ['heals_out', 'Out of supplies']]) {
+      const r = await run({ viewed: 0, order: [1], why, solo: true });
+      is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar has ended · ' + said], ['Sol’s hunt in Mill Cellar has ended · ' + said]], 'a hero off screen whose hunt ended ' + why);
+    }
+  }
+
+  { // QX-ROOM
+    const S = await imp('src/shell/windows/hunt-summary.js');
+    const card = (o) => ({ id: U(1), hunt: 'millrace_sewer_called', at: 1e12, reason: 'boss_felled', kills: 0, xp: 0, gold: 0, loot: [], supplies: [], bag: [], deaths: [], ...o });
+    const hero = (name, cards) => ({ slot: 0, read: (k) => (k === 'name' ? name : undefined), record: { residue: { huntSummaries: cards } } });
+    const me = hero('Orrin', []), ida = hero('Ida', [card({ id: U(2), at: 1e12 + 900, loot: [['rat_tail', 1], ['bones', 2]] })]), kett = hero('Kett', [card({ id: U(3), loot: [] })]), old = hero('Wren', [card({ id: U(4), at: 1e12 - 3600000, loot: [['rat_tail', 1]] })]);
+    const ctx = { peers: () => [me, ida, kett, old] };
+    is('QX-ROOM', S.roomFinds(ctx, me, card({})), ['No find for Orrin', 'Ida: 1 Rat Tail and 2 Bones'], 'a winner with no find');
+    is('QX-ROOM', S.roomFinds(ctx, me, card({ loot: [['crown_shard', 1]] })), ['Ida: 1 Rat Tail and 2 Bones'], 'a winner with one');
+    is('QX-ROOM', [S.roomFinds(ctx, me, card({ reason: 'fell_back' })), S.roomFinds(ctx, me, card({ hunt: 'mill_cellar' }))], [[], []], 'a lost fight and a ground');
+  }
+
+  { // QX-POPUP
+    const D = await imp('src/shell/death-popup.js');
+    const hero = cs({ name: 'Brenn', hunt: { ended: true, session: { id: U(1), hunt: 'mill_cellar', end_reason: 'died', phase: 'ended' }, session_id: U(1), hunt_id: 'mill_cellar' },
+      death_log: [{ id: 1, at: '2026-12-03T06:00:00Z', hunt: 'mill_cellar', session: U(1), monster: 'rat', xp: 5, xp_lost: { level: 5 }, saved: null }], more: { subscribe: () => () => {} } });
+    const opened = (list) => { const o = []; D.followDeaths({ character: hero, alerts: list ? { list: () => list } : null, wm: { isOpen: () => false, open: (id) => o.push(id), subscribe: () => () => {} } }); return o.join(); };
+    const away = (o) => [{ kind: 'away', slot: 0, facts: { deathSession: U(1) }, ...o }];
+    is('QX-POPUP', [opened([]), opened(null), opened(away({})), opened(away({ slot: 1 })), opened(away({ facts: { deathSession: U(2) } }))], ['death', 'death', '', 'death', 'death'], 'a death with no card, the card that tells it, another hero\'s card, another death\'s');
+  }
+
+  { // QX-REGEAR
+    const W = await imp('src/shell/windows/away.js');
+    const out = (s) => ({ read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: false, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => (s === null ? null : { phase: 'counting', s }) });
+    const home = { read: (k) => (k === 'hunt' ? { hunt_id: 'mill_cellar', session_id: U(1), ended: true, session: { id: U(1) }, hero: {} } : undefined), leaveCountdown: () => null };
+    const st = {};
+    const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
+    is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
+      ['Coming home… | Home in 34 s · Then equips and goes back in', 'Coming home… | Coming home · Then equips and goes back in', 'Going back in… | Home · Equipping and going back in', 'Going back in… | Home · Equipping and going back in'],
+      'the leave counted down, one home, all home, and back out');
+  }
+
+  { // QX-CRIER
+    const C = await imp('src/session/crier-facts.js');
+    const tally = (recent) => ({ level: lv(5), tally: { per_day: 3, held_max: 3, paid_today: recent.length, held: [], order: [], recent, day_ends_at: null } });
+    const paid = { claim: U(5), at: '2026-12-03T06:00:00Z', task: 'cellar_giant_rats', gold: 420, item: 'bronze_helm', qty: 1, pick: 'item' };
+    is('QX-CRIER', [C.crierFactsOf(cs(tally([]))).no_task, C.crierFactsOf(cs(tally([paid]))).no_task], [true, false], 'the board\'s call to a new hero, and to one she paid');
+  }
+
+  { // QX-WORDS
+    const BL = await imp('src/hunt-view/boss-loss.js'), WJ = await imp('src/shell/windows/work-jobs.js'), DO = await imp('src/shell/windows/inventory/doll.js'), RD = await imp('src/shell/room-death.js');
+    const { t } = await imp('src/render/player-text.js');
+    const series = (o) => BL.seriesLine({ fights: 1, fight: 1, won: 0, paidGold: 0, paidStaminaMs: 120000, ...o });
+    is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2 min of stamina.', 'Fight won. Paid 2 min of stamina.', 'Won 2 of 3 fights. Paid 2 min of stamina.'], 'a called room\'s fights');
+    const lost = (pm, reason = 'fell_back') => BL.lossLine({ hunt: 'millrace_sewer_called', reason, fight: { boss_pm: pm, fired: {} }, role: 'melee_dps' }).split('\n').slice(0, 2).join(' / ');
+    is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
+    is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
+    is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
+    is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_set')], ['Melee 8 within 1 hour', 'Undo next hunt'], 'the training pace and the plan\'s press');
+    if (/(\d+\.\d+)%/.test(t('hunts.room_safe', { pct: 45, tank: 31 })) || !/Math\.floor\(RISKS/.test(readFileSync(join(base, 'src/shell/room-death.js'), 'utf8')) || !RD) fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
+    const NB = readFileSync(join(base, 'src/shell/next-buy.js'), 'utf8');
+    if (!NB.includes(".replace(/ \\d$/, '').toLowerCase()")) fails.push('QX-WORDS the next buy names "ring 1", a slot no window shows');
+    const css = readFileSync(join(base, 'src/styles/app.css'), 'utf8');
+    if (!/input\[type="checkbox"\][^{]*\{[^}]*color-scheme: dark/.test(css)) fails.push('QX-WORDS an unticked box is the browser\'s white');
+    const SUM = readFileSync(join(base, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    if (!SUM.includes('!(callOfHunt(s.hunt) && !s.kills)')) fails.push('QX-WORDS a called room in Earlier hunts reads "0 kills"');
+    is('QX-WORDS', t('summary.again_call', { ground: 'The Sewer' }), 'Fight again: The Sewer → Call out', 'a called room\'s way back');
+  }
+  return fails;
+}
+
+const MUTANTS = [
+  ['QX-NEED a piece the hero can wear says what it asks', 'src/shell/gear-gate.js', 'return need && need.short ? need.brief : \'\';', "return need ? need.brief : '';"],
+  ['QX-NEED a row says what the hero has too', 'src/shell/gear-gate.js', 'return need && need.short ? need.brief', 'return need && need.short ? need.text'],
+  ['QX-NEED a rune asks the hero\'s Level', 'src/shell/gear-gate.js', 'return needOf(id, skillsOf(cs), lv ? lv.level : null);', 'return needOf(id, null, lv ? lv.level : null);'],
+  ['QX-NEED the Shop\'s Buy row says nothing', 'src/shell/windows/shop.js', " + (!need && mine ? ', ' + mine : '')", ''],
+  ['QX-NEED a window\'s rows say nothing', 'src/shell/windows/monster.js', 'withNeed(cs, d.id, bandWord(d.band))', 'bandWord(d.band)'],
+  ['QX-REJOIN Rejoin opens the ground last seen', 'src/shell/windows/party-roster.js', "ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) });", "ctx.wm.goTo('hunts', {});"],
+  ['QX-REJOIN a member\'s other ground names its leader', 'src/shell/windows/hunts.js', 'if (party && rejoin && rejoin !== hunt) return', 'if (party && party.isLeader && rejoin && rejoin !== hunt) return'],
+  ['QX-REJOIN a boss room offers Rejoin', 'src/shell/windows/hunts.js', '(rejoin && !huntRows().some((r) => r.hunt === rejoin) ?', '(false ?'],
+  ['QX-END the card\'s line is a toast too', 'src/shell/party-end-lines.js', 'p.id !== q.id || h.huntId !== k.huntId) return \'\';', 'true) return \'\';'],
+  ['QX-END the hero on screen toasts its own way home', 'src/shell/party-end-lines.js', "return v ? 'own' : '';", "return '';"],
+  ['QX-END a stamina end said first stays', 'src/shell/alerts.js', "&& onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)", '&& false'],
+  ['QX-END a line taken back stays in System', 'src/social/chat-store.js', "i >= 0 && gone.size; i--", 'false; i--'],
+  ['QX-END a line in System counts on the badge', 'src/shell/alerts.js', 'alerts.filter((a) => a.slot === slot && !a.log).length', 'alerts.filter((a) => a.slot === slot).length'],
+  ['QX-WHY an end off screen says no reason', 'src/data/text/summary.js', "has ended · {why}'", "has ended'"],
+  ['QX-WHY a ground outgrown reads Came home', 'src/shell/party-end-lines.js', "return w === t('party.seat_home') ? endWords(", "return false ? endWords("],
+  ['QX-ROOM a winner with no find says nothing', 'src/shell/windows/hunt-summary.js', "return cur.loot.length ? mates : [t('summary.no_find'", "return true ? mates : [t('summary.no_find'"],
+  ['QX-ROOM an older win\'s finds are this one\'s', 'src/shell/windows/hunt-summary.js', ' && Math.abs(s.at - cur.at) < 60000', ''],
+  ['QX-ROOM a lost fight reads no find', 'src/shell/windows/hunt-summary.js', "cur.reason !== 'boss_felled' || ", ''],
+  ['QX-POPUP the popup opens over the card that tells it', 'src/shell/death-popup.js', 'if (!d || told ||', 'if (!d ||'],
+  ['QX-POPUP any away card silences a death', 'src/shell/death-popup.js', ' && a.facts.deathSession === d.session)', ')'],
+  ['QX-REGEAR no countdown', 'src/shell/windows/away.js', "s ? t('away.regear_in', { s })", "false ? t('away.regear_in', { s })"],
+  ['QX-REGEAR back out reads coming home', 'src/shell/windows/away.js', 'st.home ? [] : heroes', 'heroes'],
+  ['QX-CRIER a paid hero is called to the board', 'src/session/crier-facts.js', ' && tally.recent.length === 0', ''],
+  ['QX-WORDS one fight counts itself', 'src/hunt-view/boss-loss.js', 'c.fight > 1 ? S.done.other :', 'true ? S.done.other :'],
+  ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', 'Necklace',", "['necklace', 'Amulet',"],
+  ['QX-WORDS a tank falls back at 31.5%', 'src/shell/room-death.js', 'Math.floor(RISKS[risk].fallPm * HOLDER.linePm / 10000)', 'RISKS[risk].fallPm * HOLDER.linePm / 10000'],
+];
+
+process.exit(await runPureGuard({ guard: GUARD, green: 'a row says what its piece asks, Rejoin opens the party\'s ground, an end is one line, a boss down says who got what, and the pass\'s words read plainly',
+  pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));

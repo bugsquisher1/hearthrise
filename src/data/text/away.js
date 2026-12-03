@@ -197,6 +197,12 @@ export const AWAY_TEXT = Object.freeze({
   needs_gear_choose: 'Choose',
   needs_gear_hunting: { one: 'Better gear unworn: {count} hero hunting', other: 'Better gear unworn: {count} heroes hunting' },
   needs_regear: 'Equip upgrades and go back in',
+  /* ...while it runs: {s} the seconds to the server's leave instant */
+  regear_busy: 'Coming home…',
+  regear_in: 'Home in {s} s · Then equips and goes back in',
+  regear_soon: 'Coming home · Then equips and goes back in',
+  regear_going: 'Going back in…',
+  regear_dress: 'Home · Equipping and going back in',
   /* the recruit press (src/shell/needs-you/recruits.js, 1053-recruits.sql): {count} the recruits, {name} the first hero, {level} their Level */
   needs_recruits: { one: '{count} recruit ready · Joins {name} at Level {level}', other: '{count} recruits ready · Join {name} at Level {level}' },
   needs_recruits_go: 'Recruit',

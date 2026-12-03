@@ -35,6 +35,7 @@ import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, clock, hoursMinutes } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
+import { rowNeed } from '../gear-gate.js';
 import { ANALYZER_RATE_AFTER_MS } from '../../data/hunt-sessions.js';
 import { glyphSvg } from '../launcher.js';
 import { foldButtonHtml } from '../widget-move.js';
@@ -202,6 +203,7 @@ function patchView(root, v, ctx, premium) {
         text(li.querySelector('.ha-name'), itemName(it.item));
         text(li.querySelector('.ha-count'), '×' + whole(it.count));
         text(li.querySelector('.ha-val'), orBlank(it.value));
+        text(li.querySelector('.ha-eta'), rowNeed(ctx.character, it.item));
       }, ctx);
     } else {
       const items = Object.entries(v[s.map]).sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n }));

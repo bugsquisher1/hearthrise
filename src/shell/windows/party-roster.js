@@ -29,7 +29,7 @@ import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
-import { rejoinOf } from './hunts.js';
+import { rejoinOf, rejoinOff } from './hunts.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
 import { patchRoleGlyph } from '../widgets/bits.js';
@@ -161,13 +161,14 @@ export function patchRoster(root, ctx, sc, p) {
   text(root.querySelector('[data-hs-act="disband"]'), disbandWord(sc));
   patchOff(root.querySelector('[data-hs-act="leave"]'), leaveOff(r), sc.pending);
   patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
-  prop(hunts, 'disabled', sc.pending);
+  patchOff(hunts, rejoinOff(back), sc.pending);
   patchRule(root, ruleView(r), sc.pending);
 }
 
 /** The tab's controls. True when the action was the tab's. */
 export function actRoster(ctx, action, repaint, sc, el) {
-  if (action === 'party-hunts') { ctx.show('hunts'); return true; }
+  /* Rejoin opens on the party's ground whatever line the Hunts window last showed (QA pass 13); Pick hunt, as it was left */
+  if (action === 'party-hunts') { const h = huntOf(ctx.character); ctx.wm.goTo('hunts', { tab: rejoinOf(partyMembershipOf(ctx.character), h && !h.ended ? h : null) }); return true; }
   if (ruleAct(ctx, ctx.character, sc, repaint, action, ruleView(rosterOf(ctx.character)))) return true;
   if (action === 'lead-pin' || action === 'lead-unpin') {
     const slot = action === 'lead-pin' && el ? Number(el.getAttribute('data-slot')) : null;

@@ -71,7 +71,7 @@ export function patchNeeds(el, ctx, st) {
     patch: (li, r) => {
       text(li.querySelector('.haway-need-text'), r.text);
       const b = li.querySelector('[data-hs-act="away-need"]');
-      text(b, pending ? t('heroes.sending') : st && st.armed && r.go === 'regear' ? st.armed : r.label || '');
+      text(b, pending ? st.busy || t('heroes.sending') : st && st.armed && r.go === 'regear' ? st.armed : r.label || '');
       prop(b, 'hidden', !r.label || pressHeld(r, held));
       prop(b, 'disabled', pending);
       attr(b, 'data-go', r.go || null);

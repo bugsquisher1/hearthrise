@@ -1213,8 +1213,10 @@ async function panelLeftovers(base) {
   /* AW-63q (QA pass 9): All characters said "Party leader: a hunt" with no ground picked, and ran its two labels together */
   {
     const CW = await imp('src/shell/windows/characters.js');
-    const said = [CW.partyRowWords({ isLeader: true, hunt: null }), CW.partyRowWords({ isLeader: false, hunt: null }), CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar' }), CW.partyRowWords(null)];
-    if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
+    const said = [CW.partyRowWords({ isLeader: true, hunt: null }), CW.partyRowWords({ isLeader: false, hunt: null }), CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar', anyHunting: true }), CW.partyRowWords(null),
+      /* (QA pass 11) all home, the ground the party LAST took is not where it is: "Party leader: The Sewer" with four heroes idle in town */
+      CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar', anyHunting: false }), CW.partyRowWords({ isLeader: false, hunt: 'mill_cellar', anyHunting: false })];
+    if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party', 'Party leader', 'In a party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
     const line = CW.partiesLine(4, 4, false);
     if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that

@@ -229,9 +229,9 @@ export class AccountSession {
   /* A hero's record moved to a new server version: tell this login's other tabs the version (and the wallet's), once a version. */
   _tellTabs(cs) {
     const v = cs.record ? cs.record.version : null;
-    if (v === null || this._told.get(cs.slot) === v) return;
+    if (!this._bus || v === null || this._told.get(cs.slot) === v) return;
     this._told.set(cs.slot, v);
-    this.tellTabs({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });
+    this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });
   }
 
   /** Tell this login's other tabs (tab-bus.js). */

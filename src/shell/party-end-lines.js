@@ -59,12 +59,12 @@ export function partyStillHunts(cs) {
 }
 
 /** ONE END, ONE LINE (QA pass 11: "Party came home · Torr Holt spat out" over "Torr Holt: spat out of the Burning Tower"): is `cs`'s own end said by an own hero
-    it brought home (the server's `end_by`, on the same ground at the same time)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
+    it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
 export function toldByParty(cs, heroes, shows) {
   const h = huntOf(cs), me = nameOf(cs);
   return !!h && h.ended && heroes.some((o) => {
     const k = huntOf(o);
-    return !!k && k.endBy === me && k.huntId === h.huntId && Math.abs(k.endedAtMs - h.endedAtMs) < 60000 && shows(o, k.endReason === 'party_member_died' ? 'death' : 'ended');
+    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, k.endReason === 'party_member_died' ? 'death' : 'ended');
   });
 }
 

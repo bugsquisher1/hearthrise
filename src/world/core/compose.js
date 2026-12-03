@@ -652,6 +652,18 @@ export function composeFrame(map, book, state, view, tables, T) {
     plates, bars, floats, target, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T) };
 }
 
+/**
+ * The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own
+ * shade, the Hearth Chest), then the standing sprites, then the decals. A showing roof hides what is below it. Pure.
+ */
+export function hitsUnder(list, X, Y) {
+  const under = (d) => X >= d.x && X < d.x + d.w && Y >= d.y && Y < d.y + d.h;
+  if (list.raised.some((d) => d.kind === 'roof' && d.alpha > 0.5 && under(d))) return [];
+  return list.fx.filter((d) => d.shade && under(d)).concat(list.sprites.filter(under).reverse(), list.decals.filter(under).reverse())
+    .filter((d) => d.kind !== 'wall' && d.kind !== 'stub' && d.kind !== 'door' && d.kind !== 'life')
+    .map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }));
+}
+
 /* VW-07: an HP bar's tone by how full it is. */
 function barTone(pct) { return pct > 0.6 ? 'high' : pct > 0.3 ? 'mid' : 'low'; }
 

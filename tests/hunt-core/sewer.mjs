@@ -408,7 +408,7 @@ const cases = {
     /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
     if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
     const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
-    if (![walked.text, ...walked.also].includes('Next ground: Coppercap Warrens, Level 32+ with a party')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
+    if (![walked.text, ...walked.also].includes('Next ground: Coppercap Warrens, Level 32+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
     const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
     if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 8+') || ![five.text, ...five.also].includes('Better gear: Mosslight Glade, Level 16')) return 'at 5 it reads ' + JSON.stringify(five);
     /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */

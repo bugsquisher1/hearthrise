@@ -249,8 +249,8 @@ export function fitsGroup(r, partySize, level = null) {
   return (Number(partySize) || 1) >= 2 || r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);
 }
 
-/* TWO GROUNDS THIS CLOSE PAY THE SAME, permille of a reference hour (the noise of an hour, and one pays XP where the other pays gold): the higher floor is the pick. */
-export const TIE_PM = 100;
+/* TWO GROUNDS THIS CLOSE PAY THE SAME, permille of a reference hour (the noise of an hour): the higher floor is the pick. */
+export const TIE_PM = 50;
 /* MOVING ON IS NEVER A PAY CUT (12-targets C-11): a company is sent off a ground that still takes it only where the next pays this much of it, permille. */
 export const MOVE_ON_PM = 1100;
 /** THE PICK: of `rows`, the one `pays` says pays this company most (src/session/gold-estimate-sections.js paysOf), a tie to the higher floor, then to the
@@ -270,18 +270,18 @@ const stillDrops = (r, level) => !!DANGER_GROUNDS[r.hunt] && level < DANGER_GROU
  * a Level 20 four sent to 34,957 XP an hour past 56,395), that still drops gear for it (stillDrops), and for a hero alone no hall built for a party (fitsGroup: its
  * own page says 2+ players). The list, its tag, Next ground, Needs you and the coach all read this one pick.
  * A ground any of them has outgrown (its endsAt: the door refuses it) is never named. WITH NO NUMBER (no section yet, a Level nobody measured) nothing is
- * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level, else
- * the nearest below). Advice only: every ground stays enterable, the server decides.
+ * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level, a
+ * party's tie to the ground built for one, else the nearest below). Advice only: every ground stays enterable, the server decides.
  * @returns {{ row: object|null, said: boolean }}
  */
 export function recommendation(levels, partySize = 1, rows = huntRows(), pays = null) {
   const lv = [].concat(levels).filter(Number.isInteger);
   if (!lv.length) return { row: rows[0] || null, said: false };
-  const lo = Math.min(...lv), top = Math.max(...lv);
+  const lo = Math.min(...lv), top = Math.max(...lv), group = (Number(partySize) || 1) >= 2;
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
   const fit = on.filter((r) => fitsGroup(r, partySize, lo)), paid = bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);
   if (paid) return { row: paid, said: true };
-  const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0];
+  const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0) || (x.name < y.name ? -1 : 1))[0];
   const holds = (from, to) => (r) => r.band[0] <= from && to <= r.band[1];
   return { row: high(fit.filter(holds(lo, top)), 0) || high(fit.filter(holds(lo, lo)), 0) || high(fit.filter((r) => r.band[1] < lo), 1) || high(on.filter(holds(lo, lo)), 0) || on[0] || null, said: false };
 }

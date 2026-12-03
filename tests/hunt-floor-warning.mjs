@@ -402,7 +402,7 @@ async function run(base) {
 
 /* CONTROLS: plants that must leave every arm GREEN, so the mutant built on them is caught for its own slip. */
 const CONTROLS = [
-  ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 100;', 'export const TIE_PM = 101;'],
+  ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
@@ -470,7 +470,7 @@ const MUTANTS = [
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
-  ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
+  ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",

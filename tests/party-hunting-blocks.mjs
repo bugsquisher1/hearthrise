@@ -516,7 +516,7 @@ const MUTANTS = [
   { arm: 'PB-PANEL', want: /Buy asks/, name: 'Buy asks for one hero\'s block when it buys the party\'s',
     src: ['src/shell/widgets/stamina-buy.js', "  if (!q.party) return t('hud.stam_ask', { hours, price });", "  return t('hud.stam_ask', { hours, price });"] },
   { arm: 'PB-PANEL', want: /cost reads/, name: 'the panel never says what a block is priced at',
-    src: ['src/shell/widgets/stamina-buy.js', "  text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(q));", "  text(box.querySelector('.hb-buy-cost'), '');"] },
+    src: ['src/shell/widgets/stamina-buy.js', "  text(box.querySelector('.hb-buy-cost'), s.asking ? '' : costWords(cs, q));", "  text(box.querySelector('.hb-buy-cost'), '');"] },
   { arm: 'PB-PANEL', want: /quote reads|for reads/, name: 'the client reads no party in the section',
     src: ['src/session/item-sections.js', '  const party = q.party === true;', '  const party = false;'] },
   { arm: 'PB-PANEL', want: /Wren/, name: 'the account never hands the other heroes their envelopes',

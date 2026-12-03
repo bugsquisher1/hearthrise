@@ -212,7 +212,7 @@
    with a gold rule along its top edge (--steel-rule, a window heading's rule); the slots are wells sunk into it
    (--steel-well, one art px deep). The plate is opaque so the world never reads through the wells.
    A DESKTOP NEVER GIVES WAY TO THE PHONE (Tyler 10-25): the phone has its own arrangement under the phone query. */
-.hb-bar { --hb-well: clamp(40px, 10.15625vw - 62px, 68px); position: relative; display: flex; align-items: center; gap: 4px; padding: 2px 4px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
+.hb-bar { --hb-well: clamp(40px, 10.15625vw - 62px, 68px); position: relative; display: flex; align-items: center; gap: 4px; padding: 2px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
 /* Slots | hub | slots | fight panel: the markup puts the hub first (the phone's order), the desktop orders it between. */
 .hb-grid { display: contents; }
 .hb-grid > .hb-slots:first-child { order: 1; }
@@ -251,7 +251,7 @@
 /* THE FIGHT PANEL at the far right (Tyler 10-19, 10-25): the setup, its target, stance, chase and distance, each in
    view; the sliders fold out what does not fit (the gold to keep) above the bar's end. A groove cut down the plate
    (bar-socket.png's shadowed wall) parts it from the slots. */
-.hb-plaque { position: relative; align-self: stretch; width: 232px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; border-left: var(--art-2) solid transparent; border-image: url('../../assets/ui/bar-socket.png') 2 / 0 0 0 var(--art-2) stretch; image-rendering: pixelated; }
+.hb-plaque { position: relative; align-self: stretch; width: 228px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 6px; border-left: var(--art-2) solid transparent; border-image: url('../../assets/ui/bar-socket.png') 2 / 0 0 0 var(--art-2) stretch; image-rendering: pixelated; }
 .hb-pl-row { display: flex; align-items: center; gap: 6px; min-height: 30px; }
 .hb-pl-more { display: contents; }
 .hb-pl-fold { position: absolute; right: -16px; bottom: calc(100% + 20px); width: 284px; display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 10px; z-index: 3;
@@ -306,9 +306,9 @@
 .hb-tip .is-warn { color: var(--gold-2); }
 
 /* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ──
-   One width whatever it says (QA pass 11: "Food: 4 gp each" pushed the bar off a 1024 screen), 75 px a side for its longest words, its type at the UI
+   One width whatever it says (QA pass 11: "Food: 4 gp each" pushed the bar off a 1024 screen), 79 px a side for its longest words, its type at the UI
    face's size in any fallback face. */
-.hb-hub { display: grid; grid-template-columns: min(75px, 50vw - 432px) 120px min(75px, 50vw - 432px); grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 2px; row-gap: 2px; align-self: stretch; justify-items: center; }
+.hb-hub { display: grid; grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px); grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 2px; row-gap: 2px; align-self: stretch; justify-items: center; }
 /* THE RING (Tyler 10-25: "the circle just needs to be smoothed out"; his call overrides the pixel-only rule for it):
    one smooth vector ring on its own 120-unit grid (vitals-hub.js), flat token colours, no ticks, no glow, no gradient.
    Steel bezel, a dark gauge channel with HP filling red up its left and mana blue up its right, the XP ring filling
@@ -337,7 +337,7 @@
 .hb-read.is-hp { grid-area: hp; align-items: flex-end; justify-self: end; }
 .hb-read.is-mana { grid-area: mp; align-items: flex-start; justify-self: start; }
 .hb-read-k { font-size: var(--t-micro); font-weight: 700; color: var(--ink-3); }
-.hb-read-v { font-size: var(--t-small); font-weight: 700; }
+.hb-read-v { font-size: var(--t-micro); font-weight: 700; }
 .hb-read.is-hp .hb-read-v { color: var(--hud-hp-ink); }
 .hb-read.is-mana .hb-read-v { color: var(--hud-mana-ink); }
 .hb-read-r { font-size: var(--t-micro); color: var(--ink-3); }
@@ -765,7 +765,6 @@ label.st-line { cursor: pointer; }
   .hb-lv { font-size: var(--t-body); }
   .hb-read { flex-direction: row; gap: 4px; }
   .hb-read.is-hp, .hb-read.is-mana { align-items: baseline; justify-self: start; align-self: auto; }
-  .hb-read-v { font-size: var(--t-micro); }
   .hb-read-r { display: none; }
   .hb-stam { align-self: auto; justify-self: start; line-height: 1.15; }
   .hb-buy-go, .hb-buy .hh-tool { min-height: 40px; }

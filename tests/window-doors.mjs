@@ -337,9 +337,9 @@ const MUTANTS = [
   ['WD-TOWER the door draws no window once its code came', 'src/shell/window-door.js', '    win().patch(el, ctx);\n', ''],
   ['WD-CARD the card is never asked for', 'src/shell/windows/climb-card-door.js', '    card.load(again);\n', ''],
   ['WD-TRAIN the yard loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training.js';"],
-  ['WD-TRAIN the yard\'s door names another window', 'src/shell/windows/training-door.js', "windowDoor('training',", "windowDoor('havora',"],
+  ['WD-TRAIN the yard\'s door fetches a file that is not there', 'src/shell/windows/training-door.js', "new URL('./training.js'", "new URL('./train.js'"],
   ['WD-HAVORA the window forgets the tab it was opened on', 'src/shell/windows/havora/index.js', "  if (want && TABS.some((t) => t.id === want)) { sc.tab = want; sc.msg = ''; }\n", ''],
-  ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', './havora/index.js', './havora/window.js'],
+  ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */

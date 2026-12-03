@@ -729,7 +729,7 @@ const MUTANTS = [
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    if (open && !up) dismissAll(ctx);\n', ''],
   ['the card\'s press stays in the hero\'s row on a phone, under a held sheet\'s foot (HR-13)', 'src/styles/summary.css', '  .haway-foot > .haway-foot-go:not([hidden]) { display: revert; }\n', ''],
   ['the hero\'s row keeps its press beside the foot\'s on a phone (HR-13)', 'src/styles/summary.css', '  .haway-hero:first-child .haway-acts > [data-hs-act="away-go"] { display: none; }\n', ''],
-  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(75px, 50vw - 432px) 120px min(75px, 50vw - 432px);', 'grid-template-columns: auto 120px auto;'],
+  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px);', 'grid-template-columns: auto 120px auto;'],
   ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],
   ['a phone\'s bar runs to the screen\'s edge (HR-14)', 'src/styles/hunt.css', 'max-width: calc(100vw - 18px); border-width', 'max-width: calc(100vw - 8px); border-width'],
   ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', "if (set) attr(nm.querySelector('.hs-name'), 'title', t('heroes.rename_head', { name: set.name }));", ''],

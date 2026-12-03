@@ -58,13 +58,14 @@ export function huntGains(cs) {
   return at === null ? null : gainsFigures(eng.gainsSince(at), bidOf(cs));
 }
 
-/* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant), or null out of a hunt. */
+/* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant, else the hunt's own start:
+   nothing is saved of it yet), or null out of a hunt. */
 function savedAt(cs) {
   const h = huntOf(cs);
   if (!h || h.ended) return null;
   const a = analyzerOf(cs);
   const at = a && Number.isFinite(a.settledMs) ? a.settledMs : h.poseAtMs;
-  return Number.isFinite(at) ? at : null;
+  return Number.isFinite(at) ? at : Number.isFinite(h.huntFromMs) ? h.huntFromMs : null;
 }
 
 /** The viewer's supplies since its last save, as the screen plays them: { used, bought } ({ item: count }; own uses, store buys), or null. */

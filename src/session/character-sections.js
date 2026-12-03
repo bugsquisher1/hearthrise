@@ -125,13 +125,14 @@ export function heroVitalsOf(cs) {
   const h = huntOf(cs);
   const hero = h && !h.ended ? h.hero : null;
   if (hero) {
-    const live = liveHpOf(cs, hero.unit, hero.hpMax), play = liveHeroOf(cs, hero.unit);
+    const live = liveHpOf(cs, hero.unit, hero.hpMax);
+    const play = liveHeroOf(cs, hero.unit);
     /* Until the first settle builds the instance's world the server sends the hero's max mana (hr_vitals_of) but
        no `mana`: a new instance's hero starts FULL (src/core/hunt-spawn.js), so the pool reads full, never "–"
        for the hunt's first ~10 s (Fingerguns + Pellow 10-25). The next envelope with the world replaces it. */
     const hpMax = live ? live.maxHp : hero.hpMax;
     return Object.assign(out, { hunting: true, hp: cappedAt(live ? live.hp : hero.hp, hpMax), hpMax,
-      mana: cappedAt(play ? play.mana : hero.mana !== null ? hero.mana : hero.manaMax, hero.manaMax), manaMax: hero.manaMax });
+      mana: hero.mana !== null ? hero.mana : hero.manaMax, manaMax: hero.manaMax }, play ? { mana: cappedAt(play.mana, hero.manaMax) } : null);
   }
   const st = read(cs, 'state');
   const v = read(cs, 'vitals');

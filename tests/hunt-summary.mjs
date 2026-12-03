@@ -763,7 +763,7 @@ async function runTests(M) {
     eq(off && [off.kind, off.title, off.icon, off.place], ['find', 'Next upgrade: Coppercap Shield (shield)', 'coppercap_shield', { kind: 'hunt', hunt: 'coppercap_warrens' }], 'the shield its Level wears, and where it drops');
     eq(buy({ level: 12, skills: { defense: { level: 12, xp: 0 }, melee: { level: 12, xp: 0 } }, shop: shop() }).icon, 'ironbound_shield', 'a Level 12 tank: the Glade\'s');
     eq(buy({ shop: shop(), equipment: kept }), null, 'a shield of its tier: nothing');
-    eq(buy({ purse: 199, equipment: kept }), null, 'past the purse, nothing');
+    eq([buy({ purse: 199 }).kind, buy({ purse: 199, equipment: kept })], ['find', null], 'past the purse: never the Shop's piece');
     eq(buy({ equipment: { ...tank, shield: 'ironbound_shield' } }).kind, 'find', 'what is worn already is not bought again');
     eq(buy({ shop: shop(['ironbound_shield', 200, 'tool']), equipment: kept }), null, 'only the Shop\'s gear');
     /* THE PLAN'S WEIGHT RULE, AND WHERE THE HERO'S WEIGHT COMES FROM (the full-game audit's A11, 2026-11-18: Next buy sold Leather Gloves, medium, to

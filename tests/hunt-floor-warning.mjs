@@ -156,6 +156,9 @@ async function run(base) {
   /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
   ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h each' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h'
     && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
+  /* the road's own line (12-targets 22.9): past a band, the next that pays NEXT_BAND_PM of the best, and never one that pays less */
+  const road = (glade) => HL.recommendation([20, 20], 2, rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
+  ok('G8', road(HL.NEXT_BAND_PM) === 'mosslight_glade' && road(HL.NEXT_BAND_PM - 1) === 'wickstead', 'the road at the line: ' + JSON.stringify([road(HL.NEXT_BAND_PM), road(HL.NEXT_BAND_PM - 1)]));
   ok('G8', HL.recommendation([], 1, rows, {}).said === false && !HL.bestPaid(rows, {}) && !HL.bestPaid(rows, null), 'a hero whose Level the server has not said is sent somewhere');
   /* ...and the coach names the list's own grounds: Better gear, Find a party, the Risk card; never a ground ahead of the better gear while that is new */
   const goal = (lv, advised, inParty, visited = []) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),

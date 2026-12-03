@@ -26,8 +26,8 @@
 //           and the analyzer reports folded window by window hold the same falls and deepest step for every hero.
 //   level   (lane/f1-pay-gap, 27 F-1b) THE GAP READS THE HERO'S LEVEL: on every scale ground a hero at the row's refLevel is paid as the step says,
 //           each Level over it (from the entry up) takes PAY.levelSteps off its gap and each under it adds them, XP and coin alike, inside the
-//           ceilings and floors; under the entry nothing moves; one tier past the band's top a kill at Depth 20 pays under the table and goes on
-//           falling; no hero of any Level at any step is paid over the two server bounds; drops read no Level; and in play two heroes of two Levels
+//           ceilings and floors; under the entry nothing moves; past the band's top a kill at Depth 20 pays every Level less, and two tiers past under
+//           the table; no hero of any Level at any step is paid over the two server bounds; drops read no Level; and in play two heroes of two Levels
 //           in one party are each paid by their own, the same viewed and closed.
 //   floor   (lane/r9) THE PAY FLOOR: under the reference step a kill pays down to PAY.floor of the table and never less, XP and coin.
 //   power   (lane/r9) THE POWER STEP: the snapshot's gear part (the gear table: item Level x slot weight) rides the unit and the frozen
@@ -522,9 +522,10 @@ const CASES = {
           if (D.levelShareXp(L, s, gid) > D.levelShareXp(L, PAY.gapMax, { id: '__ceiling__' }) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
       }
-      /* F-1: one tier past the band's top, a company pinned at Depth 20 is paid under the table, and under that a Level later, to the floors */
-      const top = M.hunts.HUNT_INDEX[id].band[1], at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L);
-      if (!(at(top + GEAR_STEPS.tierSteps) < 1)) return id + ' at Depth 20 pays a Level ' + (top + GEAR_STEPS.tierSteps) + ' x' + at(top + GEAR_STEPS.tierSteps) + ' of the table, one tier past its band';
+      /* F-1: past its band's top every Level is paid less at Depth 20, to the floors, and two tiers past it under the table whoever is pinned there (played, a
+         company is under it one tier past: tests/ground-advice.mjs GA-OUT) */
+      const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L);
+      if (!(at(two) < 1)) return id + ' at Depth 20 pays a Level ' + two + ' x' + at(two) + ' of the table, two tiers past its band';
       for (let L = top; L < top + 60; L++) {
         if (!(at(L + 1) < at(L) || at(L) === PAY.floor)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less than a Level ' + L;
         if (!(D.coinDepthRatio(gid, row.topStep, L + 1) < D.coinDepthRatio(gid, row.topStep, L) || D.coinDepthRatio(gid, row.topStep, L) === PAY.coinFloor)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less coin';
@@ -1072,7 +1073,7 @@ const MUTANTS = [
   { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level)', 'PAY.levelSteps * (level - row.refLevel)']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0) + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0)) + levelGap(row, level);']] },
-  { name: 'a Level is worth one step (under the table one tier on, no more)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 3 });', 'levelSteps: 1 });']] },
+  { name: 'a Level is worth one step (under the table one tier on, no more)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2 });', 'levelSteps: 1 });']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: share * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */

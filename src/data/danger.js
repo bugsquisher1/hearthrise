@@ -94,17 +94,8 @@ export const DANGER = Object.freeze({
 // table, and if Careful misses 0.55x to 0.70x of Steady the floor moves, not the stances): under the reference step the depth ratio falls
 // to PAY.floor and no further, for XP and coin alike, so a shallower stance's cost is its kills an hour, not twice. The floor raises only
 // what a kill pays UNDER the reference step: the most a kill can pay (the gap ceiling, hr_danger_level_xp_max) is unchanged.
-//   floor 0.5   MEASURED (v1-climb.mjs from a held start, lane/r9): see the lever row danger.pay-floor. 12-targets' starting 0.85 would put
-//               Careful OVER Steady (a Careful pull is smaller and falls faster: R4 read Careful at ~1.1x the reference kills an hour)
-//   coinPm 7000  THE SCALE'S COIN LEVEL (lane/econ-levers, 2026-11-22): a scale kill's coin is its row's roll x coinPm / 1000, before the
-//               pull's share and the depth ratio, set TOGETHER with the wage (src/data/wage.js) and the store's basics (src/data/store-kit.js) so a
-//               whole-gold store use can price a Steady four's kit at 0.2 to 0.3 of its pay. The coin ratio a step is the wage's payStepCoin
-//               (0.4%): the engine's own 0.7% coin ratio is retired, one coin ratio a step (04 section 11). Evidence:
-//               tools/balance-program/redesign/econ/.
-//   coinPm 6400  RE-SET (lane/ledger-l10, 19-power-ledger L10, 2026-11-22): the coin ratio is now an HOUR's (danger.js COIN_STEP: a pull a
-//               step deeper also pays its own length back), so the Steady four at Level 60, holding 619 over the reference 590 on this tree,
-//               read 1.094 of wage(60) at 7000; at 6400 it reads 1.014 (Level 63 1.022), the anchor back in band. Measured: v1-climb.mjs
-//               base/levels/high from the econ starts, 6 seeds x 8 h, before and after (CONFLICTS 2026-11-22 L10 names what stays out of band).
+//   coinPm      THE SCALE'S COIN LEVEL: a scale kill's coin is its row's roll x coinPm / 1000, before the pull's share and the depth ratio (an HOUR's, the
+//               wage's payStepCoin: danger.js COIN_STEP), set TOGETHER with the wage (src/data/wage.js) and the store's basics (src/data/store-kit.js)
 //   payStepLoot 0.4%  LOOT FOLLOWS DEPTH (lane/foundations-block, 2026-11-23; 04 section 7 payStepLoot, 26 rank 6): an hour a step deeper
 //               drops payStepLoot more of the kill's own table, as coin pays payStepCoin more (src/core/hunt/danger.js dangerDial dropPm: each
 //               row's chance x the pull's share over the reference pull's x the depth ratio at LOOT_STEP, PAY.floor under the reference, a row
@@ -120,13 +111,13 @@ export const DANGER = Object.freeze({
 //               A lone hero kills as many a head as a four's seat, so the four's only edge is the depth it holds; at the wage's 0.4% a lone
 //               hero's gold read 0.85 to 1.10 of the four's head; at 1.2% alone reads 0.46 to 0.81 on 15 of 16 grounds (0.8% left Krell's Hold
 //               at 0.85). Careful over Steady in gold reads 0.51 to 0.75 (C-5 0.55 to 0.70). Evidence: tests/party-pay.mjs (header).
-//   levelSteps 3  THE GAP READS THE HERO'S LEVEL (F-1b, lane/f1-pay-gap, 2026-12-03; 27 section 3, 04 section 7: payStep ^ (monster step - hero Level)).
+//   levelSteps 2  THE GAP READS THE HERO'S LEVEL (F-1b, lane/f1-pay-gap, 2026-12-03; 27 section 3, 04 section 7: payStep ^ (monster step - hero Level)).
 //               From a ground's entryLevel up, each Level of a hero over the row's refLevel takes this many steps off the gap its own XP and coin are
-//               paid by, and each Level under it adds them, between the ceilings and floors above. So the company that holds what its Level holds earns the
-//               table at every Level of the band, and past its top the ground fades. Drops read no Level: a ground's table is the ground's.
-//               3: a step of strength is 2.2 to 5.2 own steps (src/data/bands.js's bridge, median 3.3), and 3 is the least whole number that pays under
-//               the table one tier past every band's top (27 section 5). Under the entry nothing moves (12-targets 11)
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });
+//               paid by, and each Level under it adds them, between the ceilings and floors above: past its band a ground fades, and it pays the company that
+//               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
+//               2: the most whole steps that keep the reference company at its band's top inside C7's 0.8 (3 reads 0.77 to 0.80 on five grounds), and
+//               the least that keep every company's best-paying ground within a gear tier of it (1 leaves a Level 60 four in the Thicket)
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's

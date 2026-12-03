@@ -121,17 +121,17 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
-  ('coppercap_warrens', 80, 25, 1062, 5069),
+  ('coppercap_warrens', 80, 25, 1062, 4940),
   ('hasks_ford', 590, 535, 1426, 6001),
   ('krells_hold', 40, 0, 1062, 6081),
   ('meadowbrook_thicket', 110, 0, 1062, 43911),
   ('mill_cellar', 60, 0, 1062, 155084),
   ('millrace_sewer', 60, 0, 1062, 10410),
-  ('mosslight_glade', 60, 0, 1062, 11721),
+  ('mosslight_glade', 60, 0, 1062, 11122),
   ('muster_barrows', 610, 520, 1426, 6105),
   ('pyre_field', 50, 0, 1062, 4545),
-  ('the_slake', 100, 45, 1062, 6863),
-  ('wickstead', 80, 0, 1062, 29109);
+  ('the_slake', 100, 45, 1062, 6661),
+  ('wickstead', 80, 0, 1062, 28040);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)

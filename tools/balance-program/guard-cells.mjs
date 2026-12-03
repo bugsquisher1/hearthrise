@@ -67,9 +67,9 @@ export const LINES = Object.freeze([
     parts: { level10: { target: [null, 6], keep: [null, 7] }, step: { target: [null, 2], keep: [null, 2.5] } } },
   /* G7 RE-AIMED (lane/econ-followups, 2026-11-22): was "a ground never pays a lone in-range hero less gold (in) than the one before" on the
      eight tier points, played. On the scale moving on is 12-targets C-11: depth 1 of the next ground pays at least 1.1x depth 20 of the last.
-     READ FROM DATA (src/data/danger.js DANGER_GROUNDS in gearLevel order, PAY, src/data/wage.js): a hold's coin in the wage's unit is
-     wage(gearLevel) x max(PAY.floor, (1 + payStepCoin) ^ min(step - refStep, gapMax)), the engine's coin rule on the wage the ground's
-     reference depth was calibrated to. One scale ground today: printed n/a until R10 opens a second (its proof plants one). keep: under
+     READ FROM DATA (src/data/danger.js DANGER_GROUNDS in gearLevel order, PAY, src/data/wage.js) at the Level a company crosses over, the next
+     ground's entry (lane/f1-pay-gap, K-6): a hold's coin in the wage's unit is wage(refLevel) x the engine's coin ratio on the gap with the Level's
+     steps in it. MEASURED handovers, an hour opened at Depth 1 over the hour held at the last ground's top: 27 F-1b (Warrens 1.03, Ford 1.09). One scale ground today: printed n/a until R10 opens a second (its proof plants one). keep: under
      1.0 the next ground's first depth pays less than this ground's top (a pay cut for moving on). */
   { id: 'G7', words: 'The next scale ground pays more from its first depth: depth 1 / the last ground\'s depth 20 (C-11)', on: 'consecutive Danger scale grounds by base item Level, read from data', target: [1.1, null], keep: [1.0, null], turnsRedIn: 'R10 (12-targets C-11)', mode: 'report' },
   { id: 'G8', words: 'Deadly costs gold and never loses it: net a hero-hour, Krell-kit four', on: 'Levels 50, 80, 105', target: [3000, 8000], keep: [0, null], turnsRedIn: 'L16 (re-read L32)', mode: 'report', gate: 'gold' },

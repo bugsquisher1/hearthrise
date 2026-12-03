@@ -29,7 +29,6 @@ import { PARTY } from '../data/party.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { SESSION_LIMITS } from '../data/hunt-sessions.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
@@ -260,15 +259,11 @@ export function bestPaid(rows, pays) {
   return on.filter((r) => pays[r.hunt] >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || Number(y.groupFit === 'party') - Number(x.groupFit === 'party') || (x.name < y.name ? -1 : 1))[0] || null;
 }
 
-/* A GROUND WHOSE GEAR IS TWO TIERS UNDER THE LEVEL IS NEVER RECOMMENDED (12-targets 22.6): a company past a ground's reference is paid for the depth it holds
-   over it (27 F-1), so Wickstead pays a Level 60 four more than any ground of its own and drops nothing it can wear. Its page still says what it pays. */
-const stillDrops = (r, level) => !!DANGER_GROUNDS[r.hunt] && level < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps;
-
 /**
  * THE ONE RECOMMENDATION (12-targets 22.5): WHICH GROUND PAYS THIS COMPANY MOST IN ITS NEXT HOURS, its Level XP and its gold, on its own bar, from the depth
  * it opens at. `pays` is the server's answer ({ hunt: permille }, every ground its lowest Level may enter, not only the bands that hold it: QA pass 12 read
- * a Level 20 four sent to 34,957 XP an hour past 56,395), that still drops gear for it (stillDrops), and for a hero alone no hall built for a party (fitsGroup: its
- * own page says 2+ players). The list, its tag, Next ground, Needs you and the coach all read this one pick.
+ * a Level 20 four sent to 34,957 XP an hour past 56,395), and for a hero alone no hall built for a party (fitsGroup: its own page says 2+ players). A ground it
+ * has outgrown pays it less by itself (PAY.levelSteps, 27 F-1b), so no gear rule stands here. The list, its tag, Next ground, Needs you and the coach all read this one pick.
  * A ground any of them has outgrown (its endsAt: the door refuses it) is never named. WITH NO NUMBER (no section yet, a Level nobody measured) nothing is
  * recommended (`said` false, no tag): the row is only where the window opens, the road by Level (the highest floor whose band holds the lowest Level, a
  * party's tie to the ground built for one, else the nearest below). Advice only: every ground stays enterable, the server decides.
@@ -279,7 +274,7 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), pays = 
   if (!lv.length) return { row: rows[0] || null, said: false };
   const lo = Math.min(...lv), top = Math.max(...lv), group = (Number(partySize) || 1) >= 2;
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
-  const fit = on.filter((r) => fitsGroup(r, partySize, lo)), paid = bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);
+  const fit = on.filter((r) => fitsGroup(r, partySize, lo)), paid = bestPaid(fit, pays);
   if (paid) return { row: paid, said: true };
   const high = (l, i) => l.slice().sort((x, y) => y.band[i] - x.band[i] || y.band[0] - x.band[0] || (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0) || (x.name < y.name ? -1 : 1))[0];
   const holds = (from, to) => (r) => r.band[0] <= from && to <= r.band[1];

@@ -495,9 +495,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by tests/party-pay.mjs on the held-four reader'),
     ev: 'MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)' }),
   L('danger.pay-level', 'monster-rewards', 'global', 'The pay gap reads the hero\'s Level', {
-    at: [at(DZ, 'coinFloor: 0.4, levelSteps: 3 });')],
+    at: [at(DZ, 'coinFloor: 0.4, levelSteps: 2 });')],
     def: 'from a ground\'s entryLevel up, each Level of a hero over the row\'s refLevel takes levelSteps own steps off the gap its Level XP and its share of the coin are paid by, and each Level under it adds them (src/core/hunt/danger.js levelGap, inside gapOf\'s ceilings and the pay floors); drops read no Level, and under the entry nothing moves',
-    range: 'whole steps, 3: a step of strength is 2.2 to 5.2 own steps (src/data/bands.js\'s bridge on the grounds past tier 0, median 3.3); under 3 a ground\'s Depth 20 still pays over the hours table one tier past its band (27 section 5: Muster 100 steps over 35 Levels, the Sewer 75 over 27), over 3 the reference company at a band\'s top Level falls under C7\'s 0.8',
+    range: 'whole steps, 2 (1 to 3): at 3 the reference company at its band\'s top reads 0.77 to 0.80 of the hours table on five grounds (C7\'s 0.8), at 1 a Level 60 four is paid most in the Thicket. 0 is F-1',
     touches: 'Level XP and coin by the hero\'s Level against the ground\'s: which ground pays a company most, and the pace inside a band. Never a fight, a drop or a server ceiling but the coin\'s at a ground\'s entry Level (tools/gen-danger.mjs)', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22', 'C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'level: the rule at every ground, step and Level, the bounds, one tier past every band\'s top, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs'),

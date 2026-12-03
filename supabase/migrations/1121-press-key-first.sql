@@ -37,8 +37,8 @@
 --
 -- EDGE: either order: the engine asks hr_press_decided only for a refused press and keeps the refusal on 42883 (no such function); this file alone changes no engine answer.
 -- CLIENT: src/session/edge-intents.js reads a replay's `decided` for the words.
--- ORDER: 1121 in its name, after 1041-social-clans.sql (hr_clan_found) and 1092-market-reserved.sql (hr_offer_send, hr_offer_decline),
---   whose images §0 pins. After apply: live-hash-drift --live --write (the six bodies move, hr_press_decided is new).
+-- ORDER: 1121 in its name, after 1032-approved-cuts.sql (link 25 of the detector allows hr_press_decided; tools/derive-grant-hygiene.mjs
+--   press_decided), 1041-social-clans.sql (hr_clan_found) and 1092-market-reserved.sql (hr_offer_send, hr_offer_decline), whose images §0 pins. After apply: live-hash-drift --live --write (the six bodies move, hr_press_decided is new).
 -- COST (100x players): nothing on an accepted press. A refused keyed engine press pays one primary-key read. No table, column or row.
 -- REVERSIBLE: restate the six bodies from §0's pre-images, drop hr_press_decided.
 -- ════════════════════════════════════════════════════════════════════════
@@ -48,6 +48,10 @@
 do $mig$
 declare v_r record; v_md5 text;
 begin
+  -- the detector already allows the grant §1 makes (1032's link 25): without it the grant would read engine_execute_outside_allowlist
+  if strpos((select prosrc from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure),
+            '''hr_press_decided(uuid,integer,uuid,text)''') = 0 then
+    raise exception 'PRECONDITION: hr_assert_grant_hygiene''s c_engine_allow lacks hr_press_decided(uuid,integer,uuid,text): apply 1032-approved-cuts.sql (link 25) first'; end if;
   for v_r in select * from (values
     ('public.hr_clan_found(integer,text,text,text,bigint,uuid)', '0c0365818df90b6d422b3daff815e719', '0c983691fb79140a47d30336e116132f'),
     ('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', 'eeb8a7ca9db98629f077e93d84245487', 'b696cd70ab4a30052d6d3c1f2e9c3ea3'),

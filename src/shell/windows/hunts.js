@@ -58,7 +58,7 @@ import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
 import { rowLines } from '../live-events-view.js';
-import { patchParts, clearWayIn } from '../goto.js';
+import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
@@ -225,8 +225,17 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const list = huntRows();
   const h = huntOf(cs);
   const now = h && !h.ended ? h : null;
-  /* the way in, cleared (goto.js clearWayIn), after an Enter pressed here. Opening it again while hunting keeps it open (it says where the hero is). */
-  if (sc.closeOnHunt && now) { sc.closeOnHunt = false; clearWayIn(ctx, 'hunts'); }
+  /* THE WAY IN, CLEARED (designer playtest 2026-10-24: after Enter this window stayed over the hunt, on the phone the
+     whole sheet, and the two cards that explain the fight were never seen): once the SERVER's hunt section says the
+     hero is hunting after an Enter pressed here, the window closes and the hunt is in view. Opening it again while
+     hunting keeps it open (it says where the hero is). */
+  /* ...AND THE WINDOW WHOSE LINK OPENED IT (QA audit 2026-11-18 N12: the Tally stayed over the hunt after Enter from its link): its work is done once the hunt runs. */
+  if (sc.closeOnHunt && now) {
+    sc.closeOnHunt = false;
+    const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;
+    /* never Chat at its home (a crier's link): it is the player's corner, not a step on the way, and its close would be their pick */
+    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); });
+  }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);
   const size = party ? party.seats.length : 1;

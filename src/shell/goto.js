@@ -14,7 +14,6 @@
 //   placesParts(places)      places as sentences, each a link: "Made with Crafting 21. Sold at the shop."
 //   patchParts(el, parts)    a line of words and links (strings, and { words, target } pieces), rewritten only when it changed
 //   followGoto(ctx, el)      a pressed link: goTo, then repaint that window
-//   clearWayIn(ctx, id)      a door's window and the one whose link opened it close as the hunt entered there runs
 //   seekRow(wm, id, body)    after a repaint: the row a link asked for, once it is drawn and shown, into view and ringed
 //   ownsKey(ev)              Enter on a focused link presses it (the shell's Enter opens Chat everywhere else)
 // Display only: a link sends nothing; the window it opens reads the server's numbers as it always does.
@@ -94,13 +93,6 @@ export function followGoto(ctx, el) {
   if (!g || el.disabled || !ctx || !ctx.wm || typeof ctx.wm.goTo !== 'function' || !ctx.wm.goTo(g.win, g)) return false;
   if (typeof ctx.refresh === 'function') ctx.refresh(g.win);
   return true;
-}
-
-/** THE WAY IN, CLEARED (designer playtest 2026-10-24; QA audit 2026-11-18 N12): once the SERVER says a hunt entered from window `id` runs, `id` closes and
-    so does the window whose link opened it (the Tally), so the fight is in view. Never Chat at its home (a crier's link): the player's corner, its close their pick. */
-export function clearWayIn(ctx, id) {
-  const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo(id) : null;
-  queueMicrotask(() => { ctx.wm.close(id); if (by && by !== id && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); });
 }
 
 /** Enter on a focused link is the link's (a button presses on Enter), never the shell's Chat key. */

@@ -136,8 +136,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     el.classList.toggle('is-tight', phone || room < PARTY_FRAME_PX + n * SEAT_PX + (n > 1 ? PARTY_FOOT_PX : 0));
     const body = list.parentElement, b = body.getBoundingClientRect(), fold = Math.floor(b.top + body.clientHeight - body.scrollTop - list.getBoundingClientRect().bottom);
     let next = list.nextElementSibling;
-    while (next && !next.offsetHeight) next = next.nextElementSibling;
-    const v = next && body.scrollHeight > body.clientHeight + 1 && fold > 0 && fold < next.offsetHeight + SEAT_GAP_PX ? fold + 'px' : '';
+    while (next && !next.getClientRects().length) next = next.nextElementSibling;
+    const v = next && body.scrollHeight > body.clientHeight + 1 && fold > 0 && fold < next.getBoundingClientRect().height + SEAT_GAP_PX ? fold + 'px' : '';
     if (list.style.marginBottom !== v) list.style.marginBottom = v;
   }
 

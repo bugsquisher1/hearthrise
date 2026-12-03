@@ -35,7 +35,6 @@ import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
 import { partyJobBlock, leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
-import { clearWayIn } from '../goto.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords } from '../tower-words.js';
@@ -258,7 +257,11 @@ renderTower.patch = function patchTower(body, ctx) {
   const sc = scratchOf(cs);
   /* THE WAY IN, CLEARED, as the Hunts window's is (QA pass 13: at 1280x720 the window lay over the climb it had started, its tabs and Enter row cut) */
   const out = huntOf(cs), hunting = !!out && !out.ended;
-  if (sc.closeOnHunt && hunting) { sc.closeOnHunt = false; clearWayIn(ctx, 'tower'); }
+  if (sc.closeOnHunt && hunting) {
+    sc.closeOnHunt = false;
+    const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('tower') : null;   // ...and the window whose link opened it (Havora's Hearth tab)
+    queueMicrotask(() => { ctx.wm.close('tower'); if (by && by !== 'tower') ctx.wm.close(by); });
+  }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('tower') : null;
   if (want && offered(cs, want)) { sc.tab = want; sc.msg = ''; sc.story = false; }
   /* THE CATACOMBS TAB only while the server sends its section: switched off, the tab is gone and the window shows the Climb */

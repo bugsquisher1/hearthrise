@@ -1110,7 +1110,7 @@ const MUTANTS = [
   ['TW-6 a kind\'s lowest landing is not kept', 'src/shell/tower-words.js', ' had.from = Math.min(had.from, m.landing); }', ' }'],
   /* TW-11, When the hunt ends at the door (lane/d-catacomb-gold-platinum, the designer's ruling 2026-11-18) */
   ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + afterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
-  ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "    patchAfter(root.querySelector('[data-pane=\"' + sc.tab + '\"]'), ctx, { off: sc.pending, now: !!(h && !h.ended) });", "    void h;"],
+  ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });\n", ''],
   ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after') return actAfter(", "  if (action === 'after-x') return actAfter("],
   /* TW-10, the door's Level (lane/c-entry-gates) */
   ['TW-10 Enter ignores the door\'s Level', 'src/shell/windows/tower.js', "  if (!gate.ok) return t('tower.off_level', { level: gate.need });", '  if (false) return \'\';'],
@@ -1190,7 +1190,7 @@ const MUTANTS = [
   ['TW-2 N2: the Hearth Chest has no Town menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
   ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],
   ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')", ''],
-  ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!(h && !h.ended) && typeof cs.load === 'function') cs.load();", 'void h;'],
+  ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!hunting && typeof cs.load === 'function') cs.load();", ''],
   ['TW-2 QA: the Story stays over a tab', 'src/shell/windows/tower.js', "sc.msg = ''; sc.story = false; sc.scrolled = false;", "sc.msg = ''; sc.scrolled = false;"],
   ['TW-4 QA: the chest\'s chance is a bare number', 'src/shell/windows/tower-chest.js', ": t('tower.weapon_chance', { pct }));", ': pct);'],
   ['TW-6 QA: a party member leaving says nothing', 'src/shell/tower-words.js', "Object.hasOwn(END_WORDS, card.reason)) rows.push(", 'false) rows.push('],

@@ -497,7 +497,7 @@ export function mountShell(root, o) {
   function inWin(e, fn) { const w = e.target.closest && e.target.closest('.hs-win'); return w ? wm.from(w.getAttribute('data-hs-win'), fn) : fn(); }
 
   /* ── Input ── */
-  function onClick(e) { focus.run(e.isTrusted && !e.detail, () => inWin(e, () => press(e))); }
+  function onClick(e) { inWin(e, () => press(e)); }
   function press(e) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
@@ -552,8 +552,8 @@ export function mountShell(root, o) {
   function onSizeClass() { wm.resize(); hud.reload(); }
   function onResize() { paintWindows(); paintWidgets(); }
 
-  shell.addEventListener('click', onClick);
-  screen.addEventListener('click', onClick);
+  const clicked = (e) => focus.run(e.isTrusted && !e.detail, () => onClick(e));   // no pointer: a key pressed it (./window-focus.js)
+  for (const box of [shell, screen]) box.addEventListener('click', clicked);
   for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);

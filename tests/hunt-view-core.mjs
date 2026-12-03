@@ -477,7 +477,7 @@ const MUTANTS = [
   ['a spell hit reads its id (LOG-6)', 'src/render/source-names.js', '  const spell = spellRow(id);\n', '  const spell = null;\n'],
   ['an event is delivered twice', 'src/hunt-view/timeline.js', '      if (seen.has(k)) continue;\n', ''],
   ['the clock offset jumps to each batch', 'src/hunt-view/timeline.js', 'offset = offset === null ? m : offset + (m - offset) * cfg.skew;', 'offset = m;'],
-  ['a new envelope clears the timeline', 'src/session/character-session.js', '  _play(body) {\n', '  _play(body) {\n    this.timeline = createTimeline();\n'],
+  ['a new envelope clears the timeline', 'src/session/character-session.js', '  _play(body, asked) {\n', '  _play(body, asked) {\n    this.timeline = createTimeline();\n'],
   ['a gap invents motion', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / (cur.dur || cfg.tileMs));', 'const f = (t - cur.atMs) / (cur.dur || cfg.tileMs);'],
   ['a pose teleports', 'src/hunt-view/timeline.js', 'const at = last ? Math.max(pose.at_ms, last.atMs + cfg.tileMs) : pose.at_ms;', 'if (a) a.length = 0;\n      const at = pose.at_ms;'],
   ['the timeline lands in the record', 'src/session/envelope.js', '!TIMELINE_KEYS.includes(k) && ', ''],

@@ -49,7 +49,7 @@ import { refusalOf } from './refusal.js';
 import { afterRefusal } from './quoted-ask.js';
 import { catchUpLink, newIdem } from './catch-up.js';
 import { envelopeOf } from './time-intents.js';
-import { pageAway } from './page-away.js';
+import { pageAway, backHello } from './page-away.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
@@ -141,7 +141,7 @@ export class CharacterSession {
     for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record = withResidue(this._record, f, v);
     this._status = 'ready';
     this.receivedAt = this._now();
-    this._play(body);
+    this._play(body, why === 'hello');
     this._emit(why);
     this._armHuntPoll(why === FRAME_EVENT);
     return true;
@@ -169,7 +169,7 @@ export class CharacterSession {
     if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave's close (setAway)
     if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only a pending leave's close
     const ms = Math.max(this._pace.waitMs(), pollDelayMs(this.read('hunt'), this.liveLink, close));
-    if (deferred) this._poll.defer(ms); else this._poll.arm(ms);
+    if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);   // a frame brings no start point: an ask for one waits for none
   }
 
   /** Shown or not (AccountSession.view). Viewed again it asks ONE settle at once (the server's state, a start point). */
@@ -180,7 +180,7 @@ export class CharacterSession {
     if (!this._viewed) this.liveLink.off();
     else if (this._huntOpen()) this.liveLink.join(this.read('hunt').pose);   // the server's snapshot at once, eased forward (live-link.js)
     this._armHuntPoll();
-    if (this._viewed) this.hello();
+    if (this._viewed) backHello(this);
   }
 
   /** The page went away, or came back (AccountSession.setPageHidden; page-away.js). */
@@ -207,7 +207,7 @@ export class CharacterSession {
   /* The answer's timeline goes to the playback buffer; the snapshot's pose reconciles it gently.
      While the live engine runs, the server's windows only JUDGE the prediction (hunt_check) and
      restart it (hunt_live); its steps and events are already on screen from the engine. */
-  _play(body) {
+  _play(body, asked) {
     /* ONE HUNT AT A TIME (timeline.js T10): a new session is a new instance whose unit ids start again
        at 1, so the last hunt's steps go (drawn on, they put a unit in the new ground's wall and slid it
        across the map) and a prediction of the old instance stops. */
@@ -215,7 +215,7 @@ export class CharacterSession {
     const sid = h0 && typeof h0.session_id === 'string' && h0.ended !== true ? h0.session_id : null;
     if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }
     if (sid !== null) this._huntSid = sid;
-    this._liveFrom(body);
+    this._liveFrom(body, asked);
     /* ONE POSITION SOURCE: while a prediction exists (even one out of seeds) or a view JOINS (a hero switch, live-link.js
        join), the server's window never writes the same units (its steps are the past, played over the prediction's:
        two sources bouncing one hero). Only its SERVER-ONLY events (a party's rare roll) come from it. */
@@ -240,7 +240,7 @@ export class CharacterSession {
   }
 
   /* THE LIVE VIEW (src/session/live-link.js): reads every answer while a hunt is open. */
-  _liveFrom(body) { if (this._huntOpen() && this._viewed) this.liveLink.from(body); else this.liveLink.off(); }
+  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else this.liveLink.off(); }
 
   /** The frame loop's step: run the live engine to the server's clock now (the viewed character). */
   liveAdvance(clientNow) { return this.liveLink.advance(clientNow); }
@@ -498,6 +498,7 @@ export class CharacterSession {
        wholeFreshMs before this ask left (the join right after the roster's read). Older in town it is always read: a party invite moves no version. */
     const v = ans.ok && ans.body ? ans.body.version : null, held = this._huntOpen() || this._askedAt - this._wholeMs <= SESSION_CONFIG.wholeFreshMs;
     if (Number.isSafeInteger(v) && ans.body.accrued !== true && held && v <= this._wholeAt) return false;
+    if (ans.ok && ans.body && ans.body.accrued !== true && this.liveLink.want) this.liveLink.missed();   // the read that follows is no ask (live-link.js from)
     if (ans.ok && ans.body && ans.body.accrued !== true) return this.load();
     if (ans.ok && this._take(ans.body, 'hello')) return true;
     this._answerFailed(ans);

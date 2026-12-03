@@ -215,19 +215,25 @@ export class LiveLink {
     return true;
   }
 
-  /** One server answer while a hunt is open. */
-  from(body) {
+  /**
+   * One server answer while a hunt is open. `asked`: it answers this character's own engine ask (character-session.js hello).
+   * ONLY AN ASK'S ANSWER COUNTS AGAINST THE NEXT ONE (_tries, _short). A pushed frame or a plain read never carries a start point or
+   * seeds, so counted they backed the ask off to a whole poll (every mate's settle pushes a frame) and it was put off again at the next
+   * frame: a page reloaded while a mate's leave was pending asked three times in 8 s, then not for 41 (QA pass 11).
+   */
+  from(body, asked) {
     this._need();
     this.hold(body.hunt && body.hunt.pose);   // joining: the answer's snapshot forgets what the server no longer lists
     const before = this.engine.seededUntil();
     this._take(body);
     if (this._fail()) return;
+    if (asked === true && this.want) this._tries++;
     if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
     const now = this._tl.serverNowAt(this._now());
     if (after !== null && (before === null || after > before)) this._short = 0;
-    else if (after !== null && now !== null && after - now < SESSION_CONFIG.liveRefillMs) this._short++;
+    else if (asked === true && after !== null && now !== null && after - now < SESSION_CONFIG.liveRefillMs) this._short++;
   }
 
   _take(body) {
@@ -240,7 +246,7 @@ export class LiveLink {
     if ((body.hunt_live || body.hunt_check) && Number.isSafeInteger(ms)) this._tl.ingest({ serverNowMs: ms }, this._now());
     const now = this._tl.serverNowAt(this._now());
     if (body.hunt_live) {
-      this.want = false;
+      this.want = false; this._tries = 0;
       /* the engine still on its way: the newest start point waits for it (_arm) */
       if (!this._armed) { this._pending = body.hunt_live; return; }
       /* Not started, or out of seeds: (re)start from the server's world. A start point from an older
@@ -281,7 +287,6 @@ export class LiveLink {
          off to the ordinary poll (askDelayMs). Never give up while the hunt is open: a view that
          stopped asking stayed on the server-paced playback a whole poll behind (v0.2.20 start delay). */
       this.want = true;
-      this._tries++;
     }
   }
 
@@ -323,8 +328,17 @@ export class LiveLink {
   /** A setup intent the server took mid-hunt: ask for a start point at once (it carries the new setup). */
   ask() { if (this.engine.running() || this.engine.stalled()) { this.want = true; this._tries = 0; } }
 
-  /** An ask that brought no answer at all: the next one waits twice as long (askDelayMs). */
-  missed() { if (this.want) this._tries++; else if (this.engine.running()) this._short++; }
+  /**
+   * An ask that brought no answer at all (none sent, refused, lost): the next one waits twice as long (askDelayMs). A view that joins or ran
+   * dry wants its start point whether or not an answer told it so: left to the ordinary poll it stood for up to 16 s more.
+   */
+  missed() {
+    if (this.joining() || this._dry()) this.want = true;
+    if (this.want) this._tries++; else if (this.engine.running()) this._short++;
+  }
+
+  /* Out of seeds: the prediction stands and only a start point moves it (an ENDED one waits for the server's end). */
+  _dry() { return this.engine.stalled() && !this.engine.ended(); }
 
   /**
    * THE LOOK-AHEAD KEPT FULL: how soon to ask (ms) so the next combat seeds arrive before the
@@ -427,7 +441,7 @@ export class LiveLink {
     if (this._fail()) return n;
     if (n > 0) this._judgeHeld();
     const dry = this.engine.stalled();
-    if (dry && !this._wasStalled) this.stats.starves++;
+    if (dry && !this._wasStalled) { this.stats.starves++; if (this._dry()) { this.want = true; this._asked?.(); } }   // out of seeds: the start point is asked now
     this._wasStalled = dry;
     return n;
   }

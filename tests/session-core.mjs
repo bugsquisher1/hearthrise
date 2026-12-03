@@ -3141,7 +3141,7 @@ const MUTANTS = [
   ['a leave inside the channel callback recurses', 'src/session/character-session.js', "    const leave = this._leave;\n    this._leave = null;\n    if (leave) { try { leave(); } catch (e) { /* already gone */ } }", "    if (this._leave) { try { this._leave(); } catch (e) { /* already gone */ } this._leave = null; }"],
   ['a dropped channel is never re-joined', 'src/session/character-session.js', "this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));", "this._retry = null;"],
   ['a version gap asks the engine', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    if (f.env && this._record && f.env.version > this._record.version + 1) this.hello();\n    return f.env !== null && this._take(f.env, FRAME_EVENT);'],
-  ['a frame does not defer the re-read', 'src/session/character-session.js', '    if (deferred) this._poll.defer(ms); else this._poll.arm(ms);', '    this._poll.arm(ms);'],
+  ['a frame does not defer the re-read', 'src/session/character-session.js', '    if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);', '    this._poll.arm(ms);'],
   ['the defer keeps the earlier re-read', 'src/session/hunt-poll.js', '    this.stop();\n    this.arm(ms);', '    this.arm(ms);'],
   ['an open hunt is never re-read', 'src/session/character-session.js', "    this._emit(why);\n    this._armHuntPoll(why === FRAME_EVENT);", "    this._emit(why);"],
   ['a frame does not mark the record whole', 'src/session/character-session.js', 'this._record = r.record; this._wholeAt = r.record.version;', 'this._record = r.record; if (why !== FRAME_EVENT) this._wholeAt = r.record.version;'],
@@ -3176,11 +3176,11 @@ const MUTANTS = [
   ['an unviewed hero asks the engine', 'src/session/character-session.js', 'const engine = this._viewed || this.leaveAt() !== null;', 'const engine = true;'],
   /* 11-19 server audit row 5: the unviewed minute's hr_load is gone; planted back, VIEW-3 and HUNT-4 see its calls */
   ['an unviewed hero reads itself every minute again', 'src/session/character-session.js', "    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only a pending leave's close\n", "    if (!this._viewed) { this._poll.arm(Math.max(this._pace.waitMs(), Math.min(60000, close ?? Infinity))); return; }\n"],
-  ['a switch asks nothing of the newly viewed hero', 'src/session/character-session.js', '    if (this._viewed) this.hello();\n', ''],
+  ['a switch asks nothing of the newly viewed hero', 'src/session/character-session.js', '    if (this._viewed) backHello(this);\n', ''],
   /* AWAY-TAB (old-laptop player 10-31) */
   ['a page away goes on re-reading', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave\'s close (setAway)\n', ''],
   ['a page away keeps the push channels', 'src/session/page-away.js', '    cs._dropChannel();\n', ''],
-  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) cs.hello(); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
+  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
   ['a page back never joins its channel', 'src/session/page-away.js', '  const joined = cs.connect();\n', '  const joined = false;\n'],
   ['a pending leave waits for the page to come back', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }', '    if (this._away) return;'],
   ['a glance at another tab goes away at once', 'src/session/account-session.js', '}, this.config.awayAfterMs);', '}, 0);'],
@@ -3197,7 +3197,7 @@ const MUTANTS = [
   /* ASK-4 (lane/c-watched-settle-cost: the floor's answer without the character) */
   ['a slim floor answer is taken at any version', 'src/session/hunt-ask.js', ' && !body.state && body.version === wholeAt;', ' && !body.state;'],
   ['the ask never says which version it holds', 'src/session/hunt-ask.js', 'const b = huntOpen && Number.isSafeInteger(wholeAt) && wholeAt >= 0 ? { slot, have: wholeAt } : { slot };', 'const b = { slot };'],
-  ['a slim floor answer\'s start point is dropped', 'src/session/hunt-ask.js', "  cs._play(Object.assign({}, body, { hunt: cs.read('hunt') }));\n", ''],
+  ['a slim floor answer\'s start point is dropped', 'src/session/hunt-ask.js', "  cs._play(Object.assign({}, body, { hunt: cs.read('hunt') }), true);\n", ''],
   /* ASK-5 (lane/c-settle-flush): the confirm, each half planted away */
   ['the ask never confirms (every viewed poll saves)', 'src/session/hunt-ask.js', 'return huntOpen && confirm === true ? { ...b, confirm: true } : b;', 'return b;'],
   ['every hunter\'s ask confirms (the catch-up saves nothing)', 'src/session/hunt-ask.js', 'return huntOpen && confirm === true ? { ...b, confirm: true } : b;', 'return huntOpen ? { ...b, confirm: true } : b;'],
@@ -3230,7 +3230,7 @@ const MUTANTS = [
   ['a login\'s calls carry whatever session the tab holds', 'src/net/auth.js', '(t && uid && userOf(session) === uid && tokenOf(session) === t ? t : null)', '(t && uid && tokenOf(session) === t ? t : null)'],
   ['the account follows whoever the auth holds', 'src/session/account-session.js', '  get userId() { return this.uid; }', '  get userId() { return this.auth.userId(); }'],
   ['a failed live ask re-arms at once, forever', 'src/session/character-session.js', 'if (!took && engine) this.liveLink.missed();', ''],
-  ['the live ask gives up after two tries', 'src/session/live-link.js', '      this.want = true;\n      this._tries++;', '      this.want = this._tries < 2;\n      if (this.want) this._tries++;'],
+  ['the live ask gives up after two tries', 'src/session/live-link.js', '      this.want = true;\n    }\n  }\n', '      this.want = this._tries < 2;\n    }\n  }\n'],
   /* STORE-1 (Andy 10-26): the account Storage is the newest any hero read; a refusal re-reads ONCE; reads are bounded */
   ['another hero keeps its stale Storage', 'src/session/account-session.js', '    this._storage = next;\n', ''],
   ['another hero is not re-rendered for a new Storage', 'src/session/account-session.js', "if (other !== cs && typeof other.noteStorage === 'function') other.noteStorage();", 'void other;'],

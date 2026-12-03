@@ -40,7 +40,7 @@ export function confirmedAnswer(body, wholeAt) {
 export function takeSlim(cs, body) {
   if (body.state) return cs._take(body, 'hello');
   cs.receivedAt = cs._now();
-  cs._play(Object.assign({}, body, { hunt: cs.read('hunt') }));
+  cs._play(Object.assign({}, body, { hunt: cs.read('hunt') }), true);
   cs._emit('hello');
   cs._armHuntPoll();
   return true;

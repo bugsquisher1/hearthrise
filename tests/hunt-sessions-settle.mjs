@@ -229,6 +229,8 @@
 //              fire, never one per member, the rest the next fire's.
 //   LEAVE-FLOOR  a mate's pending leave holds back no start point (QA pass 11): viewed, an ask inside the floor is answered one until
 //              the leave's instant comes, then it settles at once and the leaver goes; the browser closed, the same rows.
+//   END-FLOOR  a hunt's end on screen is looked for inside the floor (QA pass 12): viewed, an ask that says so (`end`) lands the end there
+//              and nothing else; with no end there, or not asked so, it writes nothing; the browser closed, the same rows.
 //   VIEWED-ENVELOPE  the hunt viewed: a landed settle reads no envelope beside
 //              the commit's projection (which names every member's frozen-row key
 //              at its window's start: hunt_check.peers); an early answer reads the
@@ -351,6 +353,7 @@ async function loadEdge(root) {
     /* the engine's own spells (noCasts turns its switch off for an arm whose subject is not the spells) */
     SPELLS: await import(u('src/data/monster-spells.js') + V),
     HS: await import(u(join(FN, 'hunt-settle.js'))),
+    REQ: await import(u(join(FN, 'request.js'))),
     AC: await import(u(join(FN, 'accrual.js'))),
     SEED: await import(u(join(FN, 'hunt-seed.js'))),
     TR: await import(u(join(FN, 'tick-reads.js'))),
@@ -4412,6 +4415,62 @@ const DB_ARMS = {
     if (canon(viewed) !== canon(closed)) problems.push(`the leave landed differently viewed and closed ${firstDiff(canon(closed), canon(viewed))}`);
     return problems;
   }),
+  /* END-FLOOR (QA pass 12: a boss room's end stood 2.8 to 13.8 s; hunt-settle.js askOf 'look'): a hero dies a few seconds after a save, inside the
+     floor. VIEWED: the page asks `end` (request.js readConfirm) once its prediction played it. Before the death's swing the look runs the engine
+     and writes nothing (its answer the check, no event, no loot); once the swing is under way it lands the end. The same ask without `end`, and
+     one from a door that is not viewed, stay inside the floor; a pending leave that is not due makes no look write. BROWSER CLOSED: the tick's
+     windows write the same rows, whatever looks came between. */
+  'END-FLOOR': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const A = (o) => M.HS.askOf({ nowMs: 10000, fromMs: 4000, minMs: 15000, members: [{ session: {} }], enabled: true, ...o });
+    for (const [want, o] of [['floor', {}], ['look', { end: true }], ['floor', { end: 'x' }], ['early', { end: true, nowMs: 4000 }], ['settle', { end: true, nowMs: 19000 }],
+      ['settle', { end: true, members: [{ session: { leave_at_ms: 9000 } }] }], ['look', { end: true, members: [{ session: { leave_at_ms: 11000 } }] }]]) {
+      if (A(o) !== want) problems.push(`askOf ${JSON.stringify(o)} answered ${A(o)}, not ${want}`);
+    }
+    for (const [want, c] of [[true, true], ['end', 'end'], [false, 'END'], [false, 1], [false, null], [false, { end: true }], [false, undefined]]) {
+      const got = M.REQ.parseIntent({ slot: 0, confirm: c }).confirm;
+      if (got !== want) problems.push(`confirm ${JSON.stringify(c)} was read as ${JSON.stringify(got)}`);
+    }
+    const BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const onClock = { clock: pinNow };
+    await pinNow(BASE);
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('wolf'), hp: null, fromMs: BASE });
+    const look = () => snapshot(db, h.sid, UIDS[0]);
+    const base = makeExec(db);
+    const seen = [];
+    const exec = async (sql, p) => { seen.push(String(sql)); return base(sql, p); };
+    const commits = () => seen.filter((s) => s.includes('hr_hunt_apply_instance(')).length;
+    const ask = async (t, o) => { await pinNow(t); seen.length = 0;
+      return M.HS.settleHunt({ exec, user: UIDS[0], slot: 0, mode: 'settle', bucket: null, project: true, live: true, end: true, grounds: groundsOf(M), atMs: t, ...o }); };
+    const at = async (fn) => { await db.query('savepoint ef'); try { return await fn(); } finally { await db.query('rollback to savepoint ef'); } };
+    const same = (s) => JSON.stringify([s.events, s.death_xp, s.level_xp, s.session.end_reason, s.session.ended_at]);
+    const control = await at(async () => { await run(db, M, h.from, ticksOf(90000, SPAN_MS), onClock); return look(); });
+    const E = Date.parse(control.session.ended_at), deathAt = Date.parse((((control.events) || []).find((e) => e[0] === 'death') || [])[1]);
+    if (control.session.end_reason !== 'died' || !(deathAt - h.from > 60000)) return [...problems, `CONTROL: the hero ended ${control.session.end_reason} ${deathAt - h.from} ms in`];
+    /* the death's swing starts at the boundary before it; the last save lands 6 s ahead of that boundary, so every ask below is inside the floor */
+    const swing = deathAt - ((deathAt - h.from) % 2000), save = swing - 6000;
+    const before = () => run(db, M, h.from, (f) => [...ticksOf(10000, SPAN_MS)(f).filter((t) => t < save), save], onClock);
+    const early = await at(async () => { await before(); const was = canon(await look()); const v = await ask(swing - 1000); return { v, commits: commits(), moved: canon(await look()) !== was }; });
+    if (early.v.outcome !== 'confirmed' || early.commits !== 0 || early.moved) problems.push(`a look with no end there answered ${early.v.outcome}/${early.v.reason} with ${early.commits} commit(s)${early.moved ? ', rows moved' : ''}`);
+    if (!early.v.body.hunt_check || early.v.body.hunt_events || early.v.body.hunt_track || early.v.body.hunt_live) problems.push('a look with no end there answered ' + Object.keys(early.v.body).join());
+    for (const [what, o] of [['not asked so', { end: undefined }], ['a confirm', { end: undefined, confirm: true }], ['a door that is not viewed', { live: undefined }]]) {
+      const v = await at(async () => { await before(); const r = await ask(deathAt + 100, o); return { r, n: commits() }; });
+      if (v.r.reason !== 'below_min_span' || v.n !== 0) problems.push(`the death inside the floor, ${what}: ${v.r.outcome}/${v.r.reason}, ${v.n} commit(s)`);
+    }
+    const leave = await at(async () => { await before();
+      await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::double precision / 1000) where id = $1', [h.sid, swing + 30000]);
+      const v = await ask(swing - 1000); return { v, n: commits() }; });
+    if (leave.v.outcome !== 'confirmed' || leave.n !== 0) problems.push(`a look while a leave pends answered ${leave.v.outcome}/${leave.v.reason} with ${leave.n} commit(s)`);
+    /* VIEWED: the look that wrote nothing, then the one the page sends with the death on screen */
+    const viewed = await at(async () => { await before(); await ask(swing - 1000); const v = await ask(deathAt + 100); return Object.assign(await look(), { v, n: commits() }); });
+    if (viewed.v.outcome !== 'paid' || viewed.n !== 1 || viewed.v.ended !== 'died') problems.push(`a look at the death answered ${viewed.v.outcome}/${viewed.v.reason} (ended ${viewed.v.ended}) with ${viewed.n} commit(s)`);
+    if (Date.parse(viewed.session.ended_at) !== E) problems.push(`the look ended the hunt at ${viewed.session.ended_at}, not ${control.session.ended_at}`);
+    if (same(viewed) !== same(control)) problems.push(`viewed and closed wrote other rows: ${firstDiff(same(control), same(viewed))}`);
+    const closed = await at(async () => { await before(); await ask(swing - 1000); await run(db, M, h.from, () => [save + 90000], onClock); return look(); });
+    if (same(closed) !== same(control)) problems.push(`the browser closed after a look wrote other rows: ${firstDiff(same(control), same(closed))}`);
+    return problems;
+  }),
   /* PARTY-LEAVE (1093-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
      PATHS: a party of four accounts, seat 3 (a member) says its OWN line on, which moves nothing. (a) The leader has said nothing:
      every seat reads the rest hunt on (the helper, each party section, each engine hero); a forged cascade end for seat 3 is
@@ -5874,6 +5933,20 @@ const MUTANTS = [
     from: "  if (ask === 'early' && !(o.live === true && typeof inst.world === 'string')) return notDue();", to: "  if (ask === 'early') return notDue();" },
   { arm: 'LEAVE-FLOOR', name: '[stall] the floor\'s answer leaves a pending leave out of a held character', file: join(FN, 'hunt-settle.js'),
     from: '    const env = held && !pending ?', to: '    const env = held ?' },
+  { arm: 'END-FLOOR', name: '[hall-end] an end on screen waits out the floor', file: join(FN, 'hunt-settle.js'),
+    from: "end === true ? 'look' : 'floor';", to: "'floor';" },
+  { arm: 'END-FLOOR', name: '[hall-end] every ask inside the floor looks', file: join(FN, 'hunt-settle.js'),
+    from: 'end: o.end === true && o.live === true });', to: 'end: true });' },
+  { arm: 'END-FLOOR', name: '[hall-end] a look from a door that is not viewed', file: join(FN, 'hunt-settle.js'),
+    from: 'end: o.end === true && o.live === true });', to: 'end: o.end === true });' },
+  { arm: 'END-FLOOR', name: '[hall-end] a look that found no end writes', file: join(FN, 'hunt-settle.js'),
+    from: '    if (plan.look && !endsIn(p.out)) return confirmed(o, plan, p.out, peers);\n', to: '' },
+  { arm: 'END-FLOOR', name: '[hall-end] a look answers the check alone, the end there or not', file: join(FN, 'hunt-settle.js'),
+    from: '    if (plan.look && !endsIn(p.out))', to: '    if (plan.look)' },
+  { arm: 'END-FLOOR', name: '[hall-end] the parser drops the end', file: join(FN, 'request.js'),
+    from: "return c === true || c === 'end' ? c : false;", to: 'return c === true;' },
+  { arm: 'END-FLOOR', name: '[hall-end] the parser takes any confirm', file: join(FN, 'request.js'),
+    from: "return c === true || c === 'end' ? c : false;", to: 'return c;' },
   { arm: 'VIEWED-ENVELOPE', name: '[settle-cost] a viewed early answer carries no envelope', file: join(FN, 'hunt-settle.js'),
     from: '    if (o.project !== true) return null;\n    if (memo === undefined) {', to: '    return null;\n    if (memo === undefined) {' },
   { arm: 'VIEWED-ENVELOPE', name: '[settle-cost] the tick door reads an envelope for its early answer', file: join(FN, 'hunt-settle.js'),

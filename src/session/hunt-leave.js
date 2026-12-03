@@ -32,6 +32,16 @@ export function pendingLeaveAt(h, ask) {
 }
 
 /**
+ * WHEN THE CLOCK ENDS AN UNVIEWED HERO'S HUNT (ms): its pending leave (`leaveAt`, or null) or its stamina running out, by the server's own pool
+ * (`st`: hr_stamina_view { ms, at, hunting }, spent 1:1 on every swing), whichever is first; null for neither. It has no poll, so its one ask
+ * goes then (QA pass 11: its end waited for the tick's 90 s flush). A swing past the pool, where the hunt ends.
+ */
+export function clockEndAt(leaveAt, st) {
+  const at = st && typeof st === 'object' && st.hunting === true && Number.isFinite(st.ms) ? Date.parse(st.at) + st.ms + SESSION_CONFIG.leaveRetryMs : NaN;
+  return Number.isFinite(at) && (leaveAt === null || at < leaveAt) ? at : leaveAt;
+}
+
+/**
  * The pending leave as the hunt bar shows it. 'counting' with s >= 1 whole
  * seconds to leave_at (never 0, never negative); 'now' from leave_at until a
  * leaveLateMs past it (the closing settle is being asked); 'asked' while the

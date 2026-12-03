@@ -47,6 +47,10 @@
 //          pay" at the version just read whole and asks no second hr_load (baseline 2026-11-10: two a hero, eight for
 //          four). A version the server moved, a roster answer wholeFreshMs old by the time the ask leaves, and a
 //          re-join later all still read
+//   ASK-6  A HUNT'S END IS ASKED WHEN IT IS ON SCREEN (QA pass 12): the ask says `confirm: 'end'`, a pushed frame never puts it off,
+//          a save asked behind it asks its own, and one asked behind a confirm goes after it as the end's
+//   CLOCK-END an unviewed hero's stamina running out is asked once, when it does (QA pass 11: up to 90 s late on its owner's other
+//          pages); never before, never with the page away, and a hero on screen keeps its own poll
 //   HELLO-1 an idle settle answer ({accrued:false}) is never applied as the character: the full read follows
 //   HUNT-1 while the server holds a hunt open the character asks the hunter's settle every huntPollMs
 //          (attended): the track reaches the timeline; the envelope that says it ended stops the asking
@@ -1065,6 +1069,90 @@ async function rules(M) {
     whole = true; ver = 13; saveVer = null; calls.length = 0;
     await cs.hello(true); await settle();
     return (calls.join(',') === 'confirm' && cs.record.version === 13) || 'a confirm carrying the character whole was not applied: ' + calls.join(',') + ' at ' + cs.record.version;
+  });
+  /* ASK-6 (lane/qa12-hallend): the end a live view played (live-link.js _noteEnd) asks the engine's floor to look for it. */
+  await t('ASK-6', async () => {
+    const asked = [], landed = [], timersOn = [];
+    let ver = 10, gate = null;
+    const hunt = { session_id: 'h1', hunt_id: 'mill_cellar', ended: false, pose: { units: [] } };
+    const srv = {
+      rpc: async () => ({ ok: true, status: 200, body: env(ver, { hunt }), closed: false }),
+      accrue: async (b) => { const kind = b.confirm === undefined ? 'save' : b.confirm; asked.push(kind); if (gate) await gate;
+        if (kind === 'save') await new Promise((r) => setImmediate(r));   // a save answers a turn later
+        landed.push(kind);
+        return { ok: true, status: 200, body: Object.assign(env(++ver, { hunt }), { accrued: true, settled: true }), closed: false }; },
+    };
+    let now = 0;
+    const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, now: () => now,
+      setTimer: (fn, ms) => { timersOn.push({ fn, at: now + ms, live: true }); return timersOn.length; }, clearTimer: (id) => { if (timersOn[id - 1]) timersOn[id - 1].live = false; } });
+    await cs.load();
+    const settle = () => new Promise((r) => setImmediate(r));
+    const due = () => timersOn.filter((x) => x.live).map((x) => x.at - now);
+    /* the prediction's end is on screen: want, and the end's own kind (live-link.js), as _noteEnd leaves them */
+    const L = cs.liveLink;
+    L.from = () => {};
+    const end = () => { L._end = now + 2000; L.want = true; L._tries = 0; cs._armHuntPoll(); };
+    cs._poll.stop(); end();
+    if (Math.min(...due()) > CFG.SESSION_CONFIG.liveAskMs) return 'an end on screen is asked ' + due().join() + ' ms later';
+    cs.onFrame({ t: 'state', frame: 99, env: env(++ver, { hunt }) });
+    if (Math.min(...due()) > CFG.SESSION_CONFIG.liveAskMs) return 'a pushed frame put the end\'s ask off to ' + due().join() + ' ms';
+    asked.length = 0;
+    await cs._huntPoll(); await settle();
+    if (asked.join() !== 'end') return 'the poll of an ended view asked ' + asked.join();
+    /* a save asked behind an end's ask (a refused verb's catch-up) may not ride it: a look may save nothing */
+    let open; gate = new Promise((r) => { open = r; }); asked.length = landed.length = 0;
+    const a = cs.hello('end'), b = cs.hello(); gate = null; open();
+    await a; await b;
+    if (asked.join() !== 'end,save' || landed.join() !== 'end,save') return 'a save asked while an end was asked rode it (answered before its own landed): ' + asked.join() + ' / ' + landed.join();
+    await settle();
+    /* an end behind a confirm is asked after it, as the end's */
+    gate = new Promise((r) => { open = r; }); asked.length = 0;
+    const c = cs.hello(true), d = cs.hello('end'); gate = null; open();
+    await c; await d; await settle();
+    if (asked.join() !== 'true,end') return 'an end asked while a confirm was out went as ' + asked.join();
+    /* in town nothing of it goes */
+    hunt.ended = true; await cs.load(); asked.length = 0;
+    await cs.hello('end'); await settle();
+    return asked.join() === 'save' || 'a hero in town asked the engine ' + asked.join();
+  });
+  /* CLOCK-END (lane/qa12-hallend, QA pass 11): an unviewed hero has no poll, so the one end its record names (stamina, spent 1:1) is asked
+     when it comes. The closed half is the tick's, which lands the same end (tests/hunt-sessions-settle.mjs END-FLOOR). */
+  await t('CLOCK-END', async () => {
+    const S0 = Date.parse('2031-01-01T00:00:00Z'), iso = (ms) => new Date(ms).toISOString();
+    const make = async (viewed, st) => {
+      const calls = [], armed = [];
+      let now = 0, ver = 1;
+      const cut = { ended: false };
+      const body = () => env(++ver, { now: iso(S0 + now), stamina: st, hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended: cut.ended, session: { id: 'h1', leave_at: null } } });
+      const srv = { rpc: async (n) => { calls.push(n); return { ok: true, status: 200, body: body(), closed: false }; },
+        accrue: async (b) => { calls.push('accrue:' + b.confirm); cut.ended = true; return { ok: true, status: 200, body: Object.assign({ accrued: true }, body()), closed: false }; } };
+      const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, viewed, now: () => now,
+        setTimer: (fn, ms) => { armed.push({ fn, at: now + ms, live: true }); return armed.length; }, clearTimer: (id) => { if (armed[id - 1]) armed[id - 1].live = false; } });
+      await cs.load();
+      calls.length = 0;
+      const run = async (to) => { for (;;) { const next = armed.filter((x) => x.live && x.at <= to).sort((x, y) => x.at - y.at)[0]; if (!next) break;
+        now = Math.max(now, next.at); next.live = false; next.fn(); for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); } now = to; };
+      return { cs, calls, run, armed };
+    };
+    const left = 40 * 60000, st = { ms: left, at: iso(S0), hunting: true };
+    const u = await make(false, st);
+    await u.run(left);
+    if (u.calls.length) return 'an unviewed hero asked before its stamina ran out: ' + u.calls.join();
+    await u.run(left + 5000);
+    if (u.calls.join() !== 'accrue:end') return 'an unviewed hero\'s stamina ran out and it asked ' + JSON.stringify(u.calls);
+    await u.run(left + 600000);
+    if (u.calls.length !== 1) return 'its end was asked more than once: ' + u.calls.join();
+    /* the server still says it hunts (its pool was filled): at most the closing asks, then the tick's */
+    const town = await make(false, { ms: left, at: iso(S0), hunting: false });
+    await town.run(left + 600000);
+    if (town.calls.length) return 'a hero whose pool does not drain was asked about: ' + town.calls.join();
+    const away = await make(false, st);
+    away.cs.setAway(true);
+    await away.run(left + 5000);
+    if (away.calls.some((c) => c.startsWith('accrue'))) return 'a page away asked the engine at a stamina end: ' + away.calls.join();
+    const none = await make(false, undefined);
+    await none.run(left + 600000);
+    return none.calls.length === 0 || 'a hero with no pool in its record was asked about: ' + none.calls.join();
   });
   await t('HELLO-1', async () => {
     const calls = [];
@@ -3184,7 +3272,7 @@ const MUTANTS = [
   ['a hello is sent over the budget', 'src/session/character-session.js', "    if (this._pace.waitMs() > 0) { if (!this._huntOpen()) this._pace.owe(() => this.hello()); return Promise.resolve(false); }\n", ''],
   ['an ask spends no budget', 'src/session/ask-pacer.js', '  sent() { this._fill(); this._tokens -= 1; }', '  sent() { this._fill(); }'],
   ['an ask over the budget is dropped, never owed', 'src/session/ask-pacer.js', '    this._owed = this._set(() => { this._owed = null; fn(); }, this.waitMs());', '    void fn;'],
-  ['two hellos in flight', 'src/session/character-session.js', '    if (this._asking) { if (confirm !== true && this._confirming) return this._asking.then(() => this.hello()); this._again = true; return this._asking; }', ''],
+  ['two hellos in flight', 'src/session/character-session.js', '    if (this._asking) { if (confirm !== true && this._confirming) return this._asking.then(() => this.hello(confirm)); this._again = true; return this._asking; }', ''],
   ['an ask made while one is out is lost', 'src/session/character-session.js', ' this._again = true; return this._asking; }', ' return this._asking; }'],
   ['a refusal is asked again at once', 'src/session/character-session.js', '{ this._pace.hold(SESSION_CONFIG.liveRefillMs); if (!this._huntOpen())', '{ if (!this._huntOpen())'],
   ['a refused gap in town is never caught up', 'src/session/character-session.js', 'if (!this._huntOpen()) this._pace.owe(() => this.hello()); }', '}'],
@@ -3206,10 +3294,10 @@ const MUTANTS = [
   ['TOWER-1 a first read re-reads the others', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (c !== null && c !== climb) for'],
   ['TOWER-1 every envelope re-reads the others', 'src/session/account-session.js', 'if (climb !== undefined && c !== null && c !== climb) for', 'if (climb !== undefined && c !== null) for'],
   /* VIEW-3 (perf audit 10-23, Part 2: unviewed sessions off the live view) */
-  ['an unviewed hero re-reads at the live pace', 'src/session/character-session.js', "    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only a pending leave's close\n", ''],
-  ['an unviewed hero asks the engine', 'src/session/character-session.js', 'const engine = this._viewed || this.leaveAt() !== null;', 'const engine = true;'],
+  ['an unviewed hero re-reads at the live pace', 'src/session/character-session.js', "    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only its clock's end\n", ''],
+  ['an unviewed hero asks the engine', 'src/session/character-session.js', 'engine = this._viewed || this.leaveAt() !== null || (at !== null && at <= this.serverNow());', 'engine = true;'],
   /* 11-19 server audit row 5: the unviewed minute's hr_load is gone; planted back, VIEW-3 and HUNT-4 see its calls */
-  ['an unviewed hero reads itself every minute again', 'src/session/character-session.js', "    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only a pending leave's close\n", "    if (!this._viewed) { this._poll.arm(Math.max(this._pace.waitMs(), Math.min(60000, close ?? Infinity))); return; }\n"],
+  ['an unviewed hero reads itself every minute again', 'src/session/character-session.js', "    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only its clock's end\n", "    if (!this._viewed) { this._poll.arm(Math.max(this._pace.waitMs(), Math.min(60000, close ?? Infinity))); return; }\n"],
   ['a switch asks nothing of the newly viewed hero', 'src/session/character-session.js', '    if (this._viewed) backHello(this);\n', ''],
   /* AWAY-TAB (old-laptop player 10-31) */
   ['a page away goes on re-reading', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave\'s close (setAway)\n', ''],
@@ -3233,10 +3321,21 @@ const MUTANTS = [
   ['the ask never says which version it holds', 'src/session/hunt-ask.js', 'const b = huntOpen && Number.isSafeInteger(wholeAt) && wholeAt >= 0 ? { slot, have: wholeAt } : { slot };', 'const b = { slot };'],
   ['a slim floor answer\'s start point is dropped', 'src/session/hunt-ask.js', "  cs._play(Object.assign({}, body, { hunt: cs.read('hunt') }), true);\n", ''],
   /* ASK-5 (lane/c-settle-flush): the confirm, each half planted away */
-  ['the ask never confirms (every viewed poll saves)', 'src/session/hunt-ask.js', 'return huntOpen && confirm === true ? { ...b, confirm: true } : b;', 'return b;'],
-  ['every hunter\'s ask confirms (the catch-up saves nothing)', 'src/session/hunt-ask.js', 'return huntOpen && confirm === true ? { ...b, confirm: true } : b;', 'return huntOpen ? { ...b, confirm: true } : b;'],
-  ['the viewed poll never confirms', 'src/session/character-session.js', 'this.hello(this._viewed && this.liveLink.confirming())', 'this.hello()'],
-  ['a save asked behind a confirm rides it', 'src/session/character-session.js', 'if (confirm !== true && this._confirming) return this._asking.then(() => this.hello()); ', ''],
+  ['the ask never confirms (every viewed poll saves)', 'src/session/hunt-ask.js', "return huntOpen && (confirm === true || confirm === 'end') ? { ...b, confirm } : b;", 'return b;'],
+  ['every hunter\'s ask confirms (the catch-up saves nothing)', 'src/session/hunt-ask.js', "return huntOpen && (confirm === true || confirm === 'end') ? { ...b, confirm } : b;", 'return huntOpen ? { ...b, confirm: true } : b;'],
+  ['the viewed poll never confirms', 'src/session/character-session.js', "this.hello(this._viewed ? this.liveLink.confirming() : 'end')", 'this.hello()'],
+  ['a save asked behind a confirm rides it', 'src/session/character-session.js', 'if (confirm !== true && this._confirming) return this._asking.then(() => this.hello(confirm)); ', ''],
+  /* ASK-6 and CLOCK-END (lane/qa12-hallend): a hunt's end asked when it is on screen, and an unviewed hero's clock */
+  ['ASK-6 an end goes as a plain save', 'src/session/hunt-ask.js', "(confirm === true || confirm === 'end') ? { ...b, confirm } : b;", "(confirm === true) ? { ...b, confirm } : b;"],
+  ['ASK-6 a save behind an end rides it', 'src/session/character-session.js', 'this._confirming = !!confirm;', 'this._confirming = confirm === true;'],
+  ['ASK-6 an end behind a confirm goes as a save', 'src/session/character-session.js', 'this._asking.then(() => this.hello(confirm));', 'this._asking.then(() => this.hello());'],
+  ['ASK-6 the poll of an ended view confirms', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return '],
+  ['CLOCK-END an unviewed hero\'s stamina end waits for the tick', 'src/session/character-session.js', "clockEndAt(this.leaveAt(), this.read('stamina')); }", 'this.leaveAt(); }'],
+  ['CLOCK-END its stamina end is a plain read', 'src/session/character-session.js', ' || (at !== null && at <= this.serverNow());', ';'],
+  ['CLOCK-END it goes as a save, held by the floor', 'src/session/character-session.js', "this.hello(this._viewed ? this.liveLink.confirming() : 'end')", 'this.hello(this._viewed && this.liveLink.confirming())'],
+  ['CLOCK-END a page away asks', 'src/session/character-session.js', 'return this._viewed || this._away ? this.leaveAt()', 'return this._viewed ? this.leaveAt()'],
+  ['CLOCK-END a pool that does not drain is timed', 'src/session/hunt-leave.js', 'st.hunting === true && Number.isFinite(st.ms)', 'Number.isFinite(st.ms)'],
+  ['CLOCK-END the end is asked at the last save', 'src/session/hunt-leave.js', 'Date.parse(st.at) + st.ms + SESSION_CONFIG.leaveRetryMs', 'Date.parse(st.at) + SESSION_CONFIG.leaveRetryMs'],
   ['a confirm\'s answer is re-read in full', 'src/session/character-session.js', ' || confirmedAnswer(ans.body, this._wholeAt)', ''],
   ['a confirm carrying the character whole is played slim', 'src/session/hunt-ask.js', "  if (body.state) return cs._take(body, 'hello');\n", ''],
   ['the close is asked every 2 s past leave_at', 'src/session/hunt-leave.js', 'Math.max(SESSION_CONFIG.leaveRetryMs, Math.ceil(-left))', 'SESSION_CONFIG.leaveRetryMs'],
@@ -3327,7 +3426,7 @@ async function main() {
   if (!mutate) {
     const fails = [...await rules(await load(ROOT)), ...await viewRules(ROOT)];
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (54 rules)');
+    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (56 rules)');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

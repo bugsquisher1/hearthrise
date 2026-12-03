@@ -39,7 +39,7 @@ import { LiveLink } from './live-link.js';
 import { RESIDUE_FIELDS, sanitizeResidueField, unconfirmedResidue } from './residue.js';
 import { SESSION_CONFIG } from './config.js';
 import { edgeBody, edgeRead, withReceipt } from './edge-intents.js';
-import { leaveAskOf, pendingLeaveAt, leaveCountdown, heardOf, closeInMs } from './hunt-leave.js';
+import { leaveAskOf, pendingLeaveAt, clockEndAt, leaveCountdown, heardOf, closeInMs } from './hunt-leave.js';
 import { HuntPoll, pollDelayMs } from './hunt-poll.js';
 import { AskPacer } from './ask-pacer.js';
 import { createIntentLedger } from './intent-ledger.js';
@@ -161,13 +161,13 @@ export class CharacterSession {
 
   /* THE HUNT RE-READ (hunt-poll.js), armed by every applied answer while a hunt is open. UNVIEWED (CLAUDE.md §6) it has NO clock (11-19
      server audit row 5: ~30% of DB load): its pushed whole frames are its feed, a lost channel reads it once (FED), viewing it asks at once
-     (setViewed); only a pending leave's close is asked. A frame DEFERS the re-read a delay (FED: lost channel, at once: _onChannel). */
+     (setViewed); only its clock's end is asked (hunt-leave.js clockEndAt). A frame DEFERS the re-read a delay (FED: lost channel, at once: _onChannel). */
   _armHuntPoll(deferred) {
     if (this._closed || !this._huntOpen()) return;
     this._fed = deferred === true;
-    const close = closeInMs(this.leaveAt(), this.serverNow());
+    const close = closeInMs(this._clockEnd(), this.serverNow());
     if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave's close (setAway)
-    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only a pending leave's close
+    if (!this._viewed) { if (close !== null) this._poll.arm(Math.max(this._pace.waitMs(), close)); return; }   // only its clock's end
     const ms = Math.max(this._pace.waitMs(), pollDelayMs(this.read('hunt'), this.liveLink, close));
     if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);   // a frame brings no start point: an ask for one waits for none
   }
@@ -189,16 +189,18 @@ export class CharacterSession {
   /** A PENDING LEAVE's server instant (ms): leave_at, else the leave's own answer (hunt-leave.js), or null. */
   leaveAt() { return this._huntOpen() ? pendingLeaveAt(this.read('hunt'), this._leaveAsk) : null; }
 
+  _clockEnd() { return this._viewed || this._away ? this.leaveAt() : clockEndAt(this.leaveAt(), this.read('stamina')); }
+
   /** The pending leave as the hunt bar shows it (hunt-leave.js leaveCountdown), or null when none pends; `at` a client instant (one paint's). */
   leaveCountdown(at0) { const at = this.leaveAt(); return at === null ? null : leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),
     heardOf(this.timeline, [this.receivedAt, this._answeredAt], this._asking ? this._askedAt : null)); }
 
   async _huntPoll() {
     if (this._closed || !this._huntOpen()) return;
-    const engine = this._viewed || this.leaveAt() !== null;   // unviewed: a plain read (hr_load's budget, not the engine's)
+    const at = this._clockEnd(), engine = this._viewed || this.leaveAt() !== null || (at !== null && at <= this.serverNow());   // unviewed: a plain read (hr_load's budget, not the engine's)
     if (engine && this._pace.waitMs() > 0) { this._poll.arm(this._pace.waitMs()); return; }   // over budget: asked when it fits, not a miss
     let took = false;
-    try { took = await (engine ? this.hello(this._viewed && this.liveLink.confirming()) : this.load()); } catch (e) { /* the next ask retries */ }   // a running prediction confirms (hunt-ask.js)
+    try { took = await (engine ? this.hello(this._viewed ? this.liveLink.confirming() : 'end') : this.load()); } catch (e) { /* the next ask retries */ }   // a running prediction confirms (hunt-ask.js)
     /* no answer (blocked, refused, offline) backs the live ask off too, never every liveAskMs */
     if (!took && engine) this.liveLink.missed();
     this._armHuntPoll();

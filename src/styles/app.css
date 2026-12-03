@@ -305,6 +305,7 @@
 .app:has(.char-strip.is-tight) .hw-account { display: block; }
 /* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
 .char-strip.is-names .char-tab { gap: 4px; padding-inline: 4px; }
+.is-names .char-tab > .char-badge { right: calc(100% - 29px); }
 .is-names .char-tool-wide { display: none; }
 .is-names .char-tool-short { display: inline; }
 .is-names .char-tab-row:has(.is-shown) { flex: none; }
@@ -334,7 +335,7 @@
   .char-tab-row { flex: none; }
   /* the hero on screen first, and the one that gives up room: the others stay a thumb wide, all four in view */
   .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }
-  .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 4px; gap: 4px; justify-content: center; }
+  .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 6px; justify-content: center; }
   /* the hero on screen reads whole beside its badge (v0.2.141 gate: "Bre…" with room to spare); the others stay a thumb's glyph */
   .char-tab.is-shown { max-width: 180px; }
   .char-tab:not(.is-shown) .char-tab-main, .char-tab-doing, .char-bars { display: none; }

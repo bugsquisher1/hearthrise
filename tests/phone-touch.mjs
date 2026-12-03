@@ -1733,17 +1733,19 @@ async function longNames(o, tag, fails, phone) {
     await page.waitForTimeout(700);
     const f = await page.evaluate(() => {
       const box = window.__r('.char-tabs'), strip = window.__r('.char-strip');
+      for (const g of document.querySelectorAll('.char-tab > .char-badge')) { g.textContent = '2'; g.classList.add('is-on'); }   // the next patch puts the server's back
       return Array.from(document.querySelectorAll('.char-tab')).map((b) => {
         const n = b.querySelector('.char-tab-name'), g = document.createRange(), r = window.__r(b), seen = n.getClientRects().length > 0;
         g.selectNodeContents(n);
         const t = g.getBoundingClientRect(), nb = n.getBoundingClientRect();   // its words against its own box: scrollWidth rounds a fraction up
         return { name: n.textContent, shown: b.classList.contains('is-shown'), seen, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5,
-          at: [t.right - nb.right, t.bottom - nb.bottom, r.right - t.right].map((x) => Math.round(x * 10) / 10), whole: seen && t.right <= nb.right + 0.5 && t.bottom <= nb.bottom + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
+          badge: !seen || b.querySelector('.char-badge').getBoundingClientRect().right <= t.left + 1, at: [t.right - nb.right, t.bottom - nb.bottom, r.right - t.right].map((x) => Math.round(x * 10) / 10), whole: seen && t.right <= nb.right + 0.5 && t.bottom <= nb.bottom + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
       });
     });
     if (f.map((t) => t.name).sort().join() !== LONG_NAMES.slice().sort().join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.map((t) => t.name)); return; }
     for (const t of f) {
       if ((!phone || t.shown) && !t.whole) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '" is cut: ' + JSON.stringify(t));
+      if (!t.badge) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen the badge covers the first letter of "' + t.name + '"');
       if (!t.in) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '"\'s tab runs out of the strip: ' + JSON.stringify(t));
     }
   }
@@ -2461,6 +2463,7 @@ const MUTANTS = [
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
+  ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
   ['PH-40 the page\'s presses take a line each', 'src/styles/windows.css', '  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }\n', ''],

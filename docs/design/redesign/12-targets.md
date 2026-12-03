@@ -891,7 +891,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **Found, for others.** (1) A lone hero holds Depth 18 to 20 of 20 on Steady at almost every ground at its own entry Level (the pull is sized to it), so a lone hero's depth says little past its first hour. C-10 is a four's target, so no lever moved here. (2) A company's trade bands open on any depth record on a far ground (09 4.2). The trade Level still gates every job, so nothing is farmed early. (3) An at-Level lone hammer or sword loses gold at Muster Barrows on Steady (-1.4k and -2.1k an hour at Level 55): the kit guard's and the Muster store bill's, not this lane's.
 
-## 12. The Risk in the party's far-pick notice (2026-12-02, designer, lane/qa9-far; SPEC ONLY, needs a migration)
+## 12. The Risk in the party's far-pick notice (2026-12-02, designer, lane/qa9-far; BUILT and STAGED, 1112-party-notice-risk.sql, lane/qa11-risk-notice)
 
 **How it plays:** your friend leads and picks Krell's Hold on Bold. Your alert reads "Bramwell picked Krell's Hold, Level 85 and up, on Bold, above Sorrel's Level · Death risk". On Steady it reads "... on Steady, above Sorrel's Level" and says nothing about death, because nobody dies on Steady.
 
@@ -901,7 +901,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 |---|---|
 | Server field | `party_notices.risk text null`, a stance id of `hr_danger_stances` or null. Written only by `hr_hunt_party_warn`, never from a client argument: where `hr_danger_grounds` holds the ground, the LEADER's `hero_plans.risk` or else `hr_danger_rules.default_risk` (what `hr_danger_freeze` would freeze that instant), else null |
 | Functions | A NEW migration (`tools/new-migration.mjs`) restates `hr_hunt_party_warn` (same signature), `hr_party_notice` (a trailing `p_risk text default null`, so it is dropped and made again with the same revokes) and `hr_party_notices_view` (adds `risk`). Readers and grants unchanged. Every other notice kind writes null |
-| When shown | As now, once an id, when the leader's first press asks. The leader's ask key adds the Risk (`warnKey`, `src/shell/windows/hunts.js`), so a leader who changes the Risk after asking is asked again and the members are told again. A member at or over the floor still hears nothing |
+| When shown | As now, once an id, when the leader's first press asks. The leader's ask key adds the Risk (`warnKey`, `src/shell/go-ask.js`), so a leader who changes the Risk after asking is asked again and the members are told again. A member at or over the floor still hears nothing |
 | Words (`src/data/party-words.js`) | `ground_warn`, null Risk: "{who} picked {ground}, above {name}'s Level" (as now). Careful and Steady: "{who} picked {ground} on {risk}, above {name}'s Level". Bold: the same, then " · Death risk". An unknown stance reads as null |
 | Self-check (section 4) | A leader on Bold, on Steady and with no plan warns a member under the floor: the notice reads bold, steady and the default. A ground off the scale reads null. No client role may write or call either internal |
 | Tests | `tests/party-flow.mjs` (the three stances and the null), `tests/hunt-floor-warning.mjs` (the words, Bold alone says Death), `tests/party-ui.mjs` (the alert, the changed Risk asks again); mutants: the Risk read from the member's plan, the Bold words on Steady, the ask key without the Risk |

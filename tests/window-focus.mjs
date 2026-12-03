@@ -102,11 +102,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const rows = SHELL_WINDOWS.filter((r) => r.key && !r.section && !r.gm && !r.modal && r.id !== 'inspect');
     if (rows.length < 18) fails.push('WF-1 CONTROL: the catalogue holds only ' + rows.length + ' windows with a key');
     for (const r of rows) {
+      /* Chat opened afresh by its key, not raised */
+      if (r.typing) { await page.click('[data-hs-win="' + r.id + '"] .hs-close'); await shut(page, r.id); }
       await drop(page);
       await page.keyboard.press(keyOf(r));
       if (r.typing) {
         if (!(await wait(page, () => document.activeElement && document.activeElement.matches('.hc-field'), null, 3000))) fails.push('WF-1 ' + r.id + ': its key put no caret in its field: ' + JSON.stringify(await at(page)));
-        await drop(page);
+        await page.click('[data-hs-win="' + r.id + '"] .hs-close');   // one the player opened takes the Escape that opens Settings
+        await shut(page, r.id);
         continue;
       }
       if (!(await opened(page, r.id))) { fails.push('WF-1 fixture: ' + r.key + ' did not open ' + r.id + ': ' + JSON.stringify(await at(page)) + ' ' + (await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win')).map((w) => w.getAttribute('data-hs-win') + (w.matches('.is-leaving') ? ' leaving' : '')).join()))); continue; }

@@ -4082,3 +4082,18 @@ and its neighbours' chrome first. (2) a smaller tab padding slid the badge onto 
 Seen, not changed: at 1024x768 at the Great Hearth the town's camera stands the hero behind Chat itself (hunt-camera lane's, or a ruling); Hunt prep
 still rises over the bar at 1366x768 (its own ruling, 2026-11-17); every window that needs it rises at 1280x720 (DOCK_ROOM_PX, Tyler 11-11); at
 667x375 a ground's page holds no creature above its two-line foot.
+
+## 2026-12-03 lane/qa13-layout (QA pass 13 player B's layout faults)
+Doors: the Tower's window closes on its own hunt, as Hunts does (and Havora's that led to it); its answer stands in the shown tab's foot, as Hunt prep's
+now does (an answer before a sticky foot lay on Close and Save); a hero out sees no start or Enter there. Keys: window-focus.js (the frame takes the
+focus, named by its title, and gives it back to the control as redrawn), Escape leaves a field for its window, a press a key made keeps its place
+(press-ack.js). Party panel: a seat in three lines where four do not fit (.is-tight), a thin mana (.is-thin), and it ends on a whole line. Phone hunt
+bar beside a sheet: name, depth, Leave. Chat: 28% of a narrow World until sized (the hero whole at 1280x720); the coach's strip starts right of it, two
+lines where narrow. Kinds: one select on a phone in Storage and the Market too (kind-row.js). Weight paid by cutting four themes nothing sets and the
+--safe-* tokens (sign-in -0.6 KB). Shots art/review/qa13-layout/before and /after (gitignored).
+Found by playing, not asked: three windows opened and shut in a breath closed Chat (a window sliding out counted to the cap).
+Misses: (1) the scroll over the tabs was not anchoring: press-ack's clearOfAnswer scrolled for a press in a sticky foot that cannot move; the fix was
+the answer's place, not the scroll. (2) I named the focused icon after the row was redrawn under it, so it was never found again. (3) min-width 0 on the
+phone's Party widget moved the camera inset 40 px (PH-10): read the drawn panel where the bar is placed, never move the box the camera reads.
+Left for a ruling: at 1024x768 the Hearth's camera stands the hero behind any Chat; at 844x390 a four-hero party frames the hero under an open sheet
+(windows never move the World). Keyboard, still long: Leave hunt has no key (up to 69 Tabs), 15 Tabs from H to Enter, a modal does not hold Tab.

@@ -25,7 +25,7 @@ import { paintFace } from './hero-face.js';
 export const PX = TOWER_ART.PPF * SCALE;
 const PAD = 26;                         /* CSS px above the highest floor drawn and below the lowest */
 const HEADROOM = 24;                    /* floors drawn above the highest hero, into the dark */
-const MK_H = 44;                        /* a marker's height: two never overlap */
+const MK_H = 50;                        /* a marker's height (a name on two lines over its floor): two never overlap */
 const LBL_H = 22;                       /* a label's first line: two never overlap (a tag hangs under its own) */
 /* the dark above the best: [floors above it, step] (four stepped bands, the last to the top) */
 const DARK = Object.freeze([[3, 1], [8, 2], [14, 3], [Infinity, 4]]);
@@ -74,6 +74,8 @@ export function stageModel(tw, o) {
   /* markers top-down, each pushed under the one above when they would overlap; its floor still in its words */
   const marks = o.heroes.slice().sort((a, b) => b.floor - a.floor || (a.who === 'you' ? -1 : 1)).map((h) => Object.assign({}, h, { y: y(h.floor) }));
   for (let i = 1; i < marks.length; i++) marks[i].y = Math.max(marks[i].y, marks[i - 1].y + MK_H);
+  /* ...and never past the stage's foot: four heroes on one low floor stand up from it */
+  for (let i = marks.length - 1, foot = H; i >= 0; foot = marks[i--].y - MK_H / 2) marks[i].y = Math.min(marks[i].y, foot - MK_H / 2);
   /* labels top-down the same way (on the Climb tab landings stand 10 floors apart and never move; a run's words can stand a floor apart) */
   const labels = o.labels.filter((l) => l.floor >= lo && l.floor <= hi).sort((a, b) => b.floor - a.floor).map((l) => Object.assign({}, l, { y: y(l.floor) }));
   for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + (labels[i - 1].tag ? 2 * LBL_H : LBL_H));
@@ -171,9 +173,15 @@ export function patchStage(stage, m) {
   });
 }
 
-/** Bring a floor into the stage's view (once a showing: the player's own scroll is never taken back). */
+/** Bring a floor into the stage's view (once a showing: the player's own scroll is never taken back). A label the stage's top would cut through (a
+    sliver of "Next key") is scrolled past, the shaft as tall as that takes. */
 export function scrollToFloor(stage, m, floor) {
-  if (!stage.clientHeight) return false;
-  stage.scrollTop = Math.max(0, Math.round(m.y(floor) - stage.clientHeight * 0.45));
+  const h = stage.clientHeight;
+  if (!h) return false;
+  let top = Math.max(0, Math.round(Math.min(m.y(floor) - h * 0.45, m.H - h)));
+  const cut = m.labels.find((l) => l.y - 14 < top && l.y + (l.tag ? 28 : 8) > top);
+  if (cut) top = Math.round(cut.y + (cut.tag ? 28 : 8));
+  style(stage.querySelector('.tt-shaft'), 'min-height', top + h + 'px');
+  stage.scrollTop = top;
   return true;
 }

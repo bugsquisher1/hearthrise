@@ -35,6 +35,8 @@
 /* THE ONE TICK COLOUR (UI audit 2026-11-18: the bag's Advanced view and All characters' alert boxes drew the browser's blue, Settings' gold):
    every box, choice and slider the game draws is gold. Zero specificity, so a control styled on purpose keeps its own. */
 :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); }
+/* THE ONE FACE (QA pass 11: the Catacombs' vault doors and the chest's keys stood in the browser's own font): a control's words are its window's. */
+:where(button, input, select, textarea) { font-family: inherit; }
 /* clip, never hidden: a hidden box still scrolls when told to (a focus, a scroll-into-view), and at 667 x 375 a
    too-wide child slid the whole game 102 px off the left edge, the icon row with it (phone-touch PH-1). */
 .app.is-game { height: 100vh; display: flex; flex-direction: column; overflow: clip; }
@@ -304,7 +306,7 @@
 /* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
 .is-names .char-tab-row:has(.is-shown) { flex: none; }
 .is-names .char-tab .char-tab-doing { display: none; }
-.is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
+.is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 1px; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
 .char-tool { font: inherit; font-size: 0.85rem; color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
 .char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }

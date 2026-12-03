@@ -85,17 +85,17 @@ export function catacombHtml() {
     + '<div class="tk-body">'
     + '<section class="tk-doors-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.doors_head')) + '</h3><div class="tk-doors"></div></section>'
     + '<div class="tt-side tk-side">'
-    + '<section class="tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.best_head')) + '</h3>'
+    + '<section class="tk-best-box tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.best_head')) + '</h3>'
     + '<p class="tt-best"><b class="tt-big tk-big"></b>'
     + '<span class="tt-rank tk-rank" data-board="solo" hidden><span class="tt-k">' + esc(t('catacomb.rank_solo')) + '</span><b class="tt-v"></b></span>'
     + '<span class="tt-rank tk-rank" data-board="party" hidden><span class="tt-k">' + esc(t('catacomb.rank_party')) + '</span><b class="tt-v"></b></span></p></section>'
-    + '<section class="tt-box tk-keys-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.keys_head')) + '</h3><div class="tk-fams"></div>'
+    + '<section class="tk-keys-box tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.keys_head')) + '</h3><div class="tk-fams"></div>'
     + '<div class="tk-keys"></div></section>'
-    + '<section class="tt-box tk-last-box" hidden><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.last_head')) + '</h3><div class="tt-rows tk-last"></div></section>'
-    + '<section class="tt-box tk-party-box" hidden><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.party_head')) + '</h3><div class="tt-rows tk-party"></div></section>'
-    + '<section class="tt-box tk-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.descent_head')) + '</h3><div class="tt-rows">'
+    + '<section class="tk-last-box tt-box" hidden><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.last_head')) + '</h3><div class="tt-rows tk-last"></div></section>'
+    + '<section class="tk-party-box tt-box" hidden><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.party_head')) + '</h3><div class="tt-rows tk-party"></div></section>'
+    + '<section class="tk-rules-box tt-box"><h3 class="hw-hd-h tt-hd">' + esc(t('catacomb.descent_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
-    + '</div></section>'
+    + '</div></section></div></div>'
     /* Before entering stands IN the foot, over the Start Room (2026-11-18 shots: in the column it scrolled under the foot, clipped
        mid-line), so what the bar buys is read whole beside the press it is for */
     + '<div class="tt-foot tk-foot"><section class="tk-before-box"><h3 class="hw-hd-h tt-hd">' + esc(t('hunts.head_before')) + '</h3>'
@@ -107,8 +107,7 @@ export function catacombHtml() {
     + '<p class="hw-why tk-off-why"></p><ul class="hw-before tk-gate"></ul>'
     /* a member held by the leader's job: the way out beside the reason that names it (QA pass 9 item 7, as the Climb door's: tower.js takes the press) */
     + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
-    + '<button type="button" class="hh-tool is-primary tk-go" data-hs-act="cat-enter">' + esc(t('controls.enter')) + '</button></div>'
-    + '</div></div>';
+    + '<button type="button" class="hh-tool is-primary tk-go" data-hs-act="cat-enter">' + esc(t('controls.enter')) + '</button></div>';
 }
 
 /* A label row of a box: its value, or hidden when the server does not say it. */

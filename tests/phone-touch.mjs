@@ -43,8 +43,8 @@
 //        Hunt details shows the analyzer (pressed) and a second press hides it; the analyzer has its own close;
 //        open, it never crosses the hunt bar or the action bar; closed stays closed after a reload, open comes
 //        back clear of the hunt bar; a pending leave ("Leaving in Ns") stands where Leave hunt was and keeps the
-//        hunt bar on one line, inside the screen and off the Party panel (on screen: a party of two ends above the
-//        action bar). At 1440x900 the analyzer shows by default and the same toggle works. Over the town (a training
+//        hunt bar on one line, inside the screen and off the Party panel (on screen: a party of two, its Leave party and
+//        Disband up, ends above the action bar). At 1440x900 the analyzer shows by default and the same toggle works. Over the town (a training
 //        session, 667x375, 922x423 and 667x320, where its room over the action bar is under its floor) Details opens it
 //        wholly on screen, clear of both bars, its close in reach
 //   PH-3 PORTRAIT: a touch phone held upright (390x844, 375x812) sees ONE full-screen "turn your phone
@@ -80,7 +80,8 @@
 //         at least 40 px wide, a shown hero tab at least 44 px wide and clear of the row, the strip no taller than 40 px;
 //         its sheet names every window the top bar reaches, its groups' too (each >= 44 px, each opens its window; the bar's
 //         groups, 2026-11-16) and holds Character list and Sign out in
-//         reach. At 1440x900 the strip keeps its three words, the chips stay, none of the phone's routes show
+//         reach. In a hunt (844x390, 922x423: no place in the strip, so the words would have its room) none of them stands there
+//         either. At 1440x900 the strip keeps its three words, the chips stay, none of the phone's routes show
 //   PH-12 INVITE WITHOUT A LONG PRESS (the same sizes): with two heroes the other's row has a visible Invite, ONE
 //         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key
 //   PH-13 NOTHING LOST OFF THE EDGE (667x375; the chat at 922x423 too): a gold press beside the slots brings 10 and 20 on
@@ -1876,12 +1877,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await done(o, tag);
       if (!phone) continue;
       /* A pending leave: "Leaving in Ns" to the server's leave_at (90 s off on the hunt's server clock,
-         hunt_server_now_ms: the fixture's `now` is a year from it), the button off. */
+         hunt_server_now_ms: the fixture's `now` is a year from it), the button off. The party of two is the server's own, with its
+         presses: 243 px, which the bar pushes off these screens uncapped (the fixture's bare two seats are 205 since QA pass 10). */
       const leaving = await open(vp, HUNT, (env) => {
+        const seat = env.party.members[0].seat;
+        Object.assign(env.party, { id: '11111111-0000-4000-8000-00000000000b', max: 4, self_seat: seat, leader_seat: seat });
         env.hunt.session = Object.assign({}, env.hunt.session, { id: env.hunt.session_id, leave_at: new Date(env.hunt_server_now_ms + 90000).toISOString(), phase: 'leaving' });
       });
       if (!leaving.up) { fails.push('PH-2 [' + tag + '] the leaving hunt did not mount'); await leaving.ctx.close(); continue; }
-      const l = await leaving.page.evaluate(() => ({ line: (document.querySelector('.ht-leaving') || {}).textContent, bar: window.__r('.ht-bar'), party: window.__r('.hp-party'),
+      const l = await leaving.page.evaluate(() => ({ line: (document.querySelector('.ht-leaving') || {}).textContent, bar: window.__r('.ht-bar'), party: window.__r('.hp-party'), hub: window.__r('.hb-bar'),
+        acts: Array.from(document.querySelectorAll('.hp-acts button')).filter((b) => b.getClientRects().length).length,
         rows: (() => { const tops = Array.from(document.querySelectorAll('.ht-bar > *')).filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none' && (e.textContent || '').trim())
           .map((e) => { const b = e.getBoundingClientRect(); return Math.round(b.top + b.height / 2); }); return new Set(tops.map((t) => Math.round(t / 12))).size; })(),
         /* every shown word of the bar inside the bar, and the bar on screen */
@@ -1890,7 +1895,8 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         /* the countdown stands where Leave hunt was: the button (off until the hunt ends) takes no room beside it */
         leaveShown: (() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return !!b && b.getClientRects().length > 0; })() }));
       if (!/^Leaving in \d+s$/.test(String(l.line))) fails.push('PH-2 [' + tag + '] CONTROL: the pending leave shows "' + l.line + '"');
-      else if (!(l.party && l.party.bottom <= vp.height && l.party.top >= 0)) fails.push('PH-2 [' + tag + '] CONTROL: the Party panel is not on screen (' + JSON.stringify(l.party) + ')');
+      else if (!l.acts) fails.push('PH-2 [' + tag + '] CONTROL: the party of two shows no Leave party');
+      else if (!(l.party && l.hub && l.party.top >= 0 && l.party.bottom <= l.hub.top)) fails.push('PH-2 [' + tag + '] the Party panel of two does not end on screen above the action bar: ' + JSON.stringify([l.party, l.hub]));
       else if (window_cross(l.bar, l.party)) fails.push('PH-2 [' + tag + '] the leaving hunt bar runs ' + Math.round(l.party.right - l.bar.left) + ' px over the Party panel');
       else if (l.rows > 1) fails.push('PH-2 [' + tag + '] the leaving hunt bar wraps to ' + l.rows + ' lines');
       else if (l.spill) fails.push('PH-2 [' + tag + '] ' + l.spill + ' part(s) of the leaving hunt bar run past its edge or the screen\'s');
@@ -2003,6 +2009,17 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'strip-' + tag);
       await stripReach(o.page, tag, fails);
       await done(o, tag);
+      /* In town the strip is short of room with the words in it, so it goes tight and .is-tight hides them too (app.css); a hunt takes the place
+         off the strip and leaves them room, so there only the phone's own rule keeps them out. */
+      if (vp.width > 667) {
+        const hunt = await open(vp, HUNT);
+        if (!hunt.up) { fails.push('PH-11 [' + tag + ' hunt] the hunt did not mount'); await hunt.ctx.close(); continue; }
+        const st = await hunt.page.evaluate(() => ({ tight: document.querySelector('.char-strip').classList.contains('is-tight'),
+          words: Array.from(document.querySelectorAll('.char-tool:not(.is-all)')).filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()) }));
+        if (st.words.length) fails.push('PH-11 [' + tag + ' hunt] more words still stand in the strip: ' + st.words.join(', '));
+        else if (st.tight) fails.push('PH-11 [' + tag + ' hunt] CONTROL: the strip is tight with one hero in a hunt');
+        await done(hunt, tag + ' hunt');
+      }
       const two = await open(vp, ALPHA, (env) => { townOnly(env); twoHeroes(env); });
       if (!two.up) { fails.push('PH-12 [' + tag + '] the town did not mount'); await two.ctx.close(); continue; }
       await inviteByPress(two, tag, fails);

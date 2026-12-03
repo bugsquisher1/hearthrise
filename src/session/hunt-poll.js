@@ -29,6 +29,9 @@ export function pollDelayMs(hunt, liveLink, closeMs) {
   return closeMs === null ? ms : Math.min(ms, closeMs);
 }
 
+/* The longest wait a browser's timer holds (2^31 - 1 ms): an unviewed hero's clock end may be named past it (hunt-leave.js clockEndAt). */
+const MAX_TIMER_MS = 2147483647;
+
 export class HuntPoll {
   /**
    * @param {{setTimer: Function, clearTimer: Function, now: () => number, fire: () => void}} o
@@ -42,8 +45,9 @@ export class HuntPoll {
     this._due = null;
   }
 
-  /** Arm the re-read `ms` from now; an armed one only ever moves earlier. */
-  arm(ms) {
+  /** Arm the re-read `ms` from now; an armed one only ever moves earlier. (A timer past MAX_TIMER_MS fires at once in a browser.) */
+  arm(to) {
+    const ms = Math.min(to, MAX_TIMER_MS);
     const due = this._now() + ms;
     if (this._timer) {
       if (!(due < this._due)) return;

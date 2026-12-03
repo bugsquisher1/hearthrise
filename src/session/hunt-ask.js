@@ -16,11 +16,11 @@
 // screen, it only confirms the record's version and restarts the look-ahead or judges the prediction.
 // ════════════════════════════════════════════════════════════════════════
 
-/** The ask's body: the slot, for a hunter the version held whole, and `confirm` for the viewed poll of a running prediction.
-    Nothing else may ride it (tests/client-intent-surface.mjs IS-2). */
+/** The ask's body: the slot, for a hunter the version held whole, and `confirm` for the viewed poll of a running prediction, `'end'` for one
+    that played a hunt's end (live-link.js _noteEnd). Nothing else may ride it (tests/client-intent-surface.mjs IS-2). */
 export function askBody(slot, huntOpen, wholeAt, confirm) {
   const b = huntOpen && Number.isSafeInteger(wholeAt) && wholeAt >= 0 ? { slot, have: wholeAt } : { slot };
-  return huntOpen && confirm === true ? { ...b, confirm: true } : b;
+  return huntOpen && (confirm === true || confirm === 'end') ? { ...b, confirm } : b;
 }
 
 /** Is this answer the floor's, without the character, at exactly the version held whole? */

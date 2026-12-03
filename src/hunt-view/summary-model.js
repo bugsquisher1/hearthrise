@@ -344,8 +344,9 @@ export function trainedIn(s, an) {
  * @param {{lvFrom: number|null, lvTo: number|null, ups: [string, number, number][], standing?: [string, number][]}|null} [line]  levelLine's
  *   (and standingLine's `standing`), for a hunt's card
  * @param {object|null} [report]  the hunt report's facts (./hunt-report.js reportFacts), from the server's counters, or null
+ * @param {(string|null)[]|null} [roles]  the roles of the party that fought, for a called fight's losing line
  */
-export function buildSummary(s, an, deaths, role, stop, line, report) {
+export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
   const train = trainingCard(s, stop || null);
   /* a training session pays no kill, Level XP, coin or loot and spends no supply: its card is the skill, never a row of zeros */
   if (train) {
@@ -385,7 +386,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report) {
     standing: line && Array.isArray(line.standing) ? line.standing : [],
     died: s.died, loot, supplies,
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,
-    loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null }),
+    loss: lossLine({ hunt: s.hunt, reason: s.reason, fight: s.fight || null, role: role || null, roles: roles || null }),
     series: seriesLine(s.call || null),
     report: report || null,
     floor: Number.isSafeInteger(s.floor) ? s.floor : null,

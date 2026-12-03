@@ -48,7 +48,7 @@ import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
-import { noteGains, hudGainsSince } from './hud-ledger.js';
+import { noteGains, noteEnd, hudGainsSince } from './hud-ledger.js';
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
 import { dangerOn, dangerDial } from '../core/hunt/danger.js';
 
@@ -191,7 +191,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
 
 /** THE ENGINE AS ITS LINK DRIVES IT: this engine and the link's stand-in before it loads (live-link.js IDLE) share it. The rest
  * (heroUnits, tower, spellWait, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
- * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null),
+ * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null),
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
  *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
  *   reconcile: (hc: any) => string, check: (hc: any) => string, worldAt: (swingIndex: number) => (string | null), selfUnit: () => (number | null),
@@ -243,7 +243,7 @@ export function createLiveEngine(o) {
          the server passes it, so must the browser, or its first swing asks for a seed index never sent. */
       worldSwing: Math.max(0, Math.floor(Number(live.instance.world_swing) || 0)),
       seeds: { from: Number(live.seeds.from), list: live.seeds.list.slice() },
-      hashes: new Map(), texts: new Map(), starved: false, drawn: new Map(),
+      hashes: new Map(), texts: new Map(), starved: false, drawn: new Map(), end: null,
       /* THE HUD'S LEDGER (src/shell/hud-predict.js; display only): the viewer's Level XP and kills this prediction played, by swing end */
       gains: [{ at: Number(live.instance.next_swing_at_ms), lx: 0, kills: {}, share: {} }],
       self: (live.members.find((m) => m.self) || {}).unitId ?? null,
@@ -289,6 +289,7 @@ export function createLiveEngine(o) {
     if (!(sim.nextSwingAtMs > at)) { s.ended = true; const e = new Error('live: the instance has ended'); e.ended = true; throw e; }
     s.world = sim.world;
     s.next = sim.nextSwingAtMs;
+    noteEnd(s, sim, at);
     /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at */
     noteGains(s, sim, monsters, s.world && dangerOn(s.world) ? dangerDial(s.where.ground, s.world.danger).coinPm : undefined);
     if (s.world) {
@@ -419,6 +420,8 @@ export function createLiveEngine(o) {
     running: () => !!st && !st.starved && !st.ended,
     /** Did the prediction run to the instance's end (every member left)? It holds its world and runs nothing more. */
     ended: () => !!st && st.ended === true,
+    /** The newest end it played, of any hero (hud-ledger.js noteEnd), or null: the page asks the server then (live-link.js _noteEnd). */
+    end: () => (st ? st.end : null),
     /**
      * Why the prediction could not run (a start point naming a monster or ground this build lacks, one it cannot
      * read, a swing that threw), or null. It holds no world then: running(), stalled() and ended() are all false.

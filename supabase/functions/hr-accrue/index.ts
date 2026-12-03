@@ -1026,7 +1026,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
       const respond = async (auxOut: Record<string, any>): Promise<Response> => {
         if (!huntOpenHere) return json(auxOut);
         const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: null, project: true, live: true, have: intent.have,
-          confirm: HUNT_FLUSH && intent.confirm === true });
+          confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end' });
         if (hv.status !== 200) {
           return json({ ...auxOut, hunt: { outcome: hv.outcome, reason: hv.reason ?? null } });
         }

@@ -67,6 +67,17 @@ export function noteGains(s, sim, monsters, coinPm) {
   if (s.gains.length > KEEP_GAINS) s.gains.shift();
 }
 
+/** After one swing of the prediction `s` that began `at`: THE NEWEST END IT PLAYED, of any hero of the instance (a death, a fall back, the boss
+    felled, supplies, gold, stamina, outgrown, the party coming home), as s.end { at (the boundary it ends at), shown (the instant it is on
+    screen: a swing's end with the swing's last blow, a clock's at its boundary) }. Only the server's answer ends a hunt: the page asks then. */
+export function noteEnd(s, sim, at) {
+  const ends = Object.values(sim.members).map((m) => m.huntEnded && m.huntEnded.atMs).filter(Number.isFinite);
+  if (ends.length === (s.ends || 0)) return;
+  s.ends = ends.length;
+  const end = Math.max(...ends);
+  s.end = { at: end, shown: end > at ? Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };
+}
+
 /* Two counts, a less b: the positive differences. */
 const less = (a, b) => Object.fromEntries(Object.keys(a || {}).map((k) => [k, a[k] - ((b && b[k]) || 0)]).filter(([, v]) => Number(v) > 0));
 

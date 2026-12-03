@@ -206,9 +206,11 @@ export const BOSS_CALL_WORDS = Object.freeze({
     fell: Object.freeze({ first: 'Lost before his adds, boss at {pct}%', adds: 'Lost during his adds, boss at {pct}%', enrage: 'Lost after his enrage, boss at {pct}%' }),
     time: Object.freeze({ first: 'Time up before his adds, boss at {pct}%', adds: 'Time up during his adds, boss at {pct}%', enrage: 'Time up after his enrage, boss at {pct}%' }),
     fact: Object.freeze({ challenge: 'Challenge casts: {n}', heals: 'Heals cast: {n}', area: 'Area slot casts: {n}', ate: 'Food eaten: {n}' }),
-    /* What answers each part of the fight, as a tip. */
+    /* Lost before his adds: what the party lacked, named off its own roles (boss-loss.js lackOf); a party with both is told nothing (QA pass 12:
+       "Bring a healer" to a party that had two). */
+    lacks: Object.freeze({ healer: 'Tip: Bring a healer', tank: 'Tip: Bring a tank', both: 'Tip: Bring a tank and a healer' }),
+    /* What answers each later part of the fight, as a tip. */
     answer: Object.freeze({
-      first: 'Tip: Bring a healer, eat earlier or upgrade gear',
       adds: 'Tip: Turning Cut, Fireball or Target on Lowest HP clears adds',
       /* The add wave of a boss whose adds shield him (isGuarded): the one answer the table says decides it (warnGuard above, re-measured 2026-11-14). */
       guarded: 'Tip: Kill his adds first, heal whoever they attack',

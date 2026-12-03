@@ -38,7 +38,9 @@ export function createWindowFocus({ doc, wm, layer }) {
   }
   /** Run `fn`; `key`: a key asked for it. */
   function run(key, fn) {
-    was = doc.activeElement;
+    /* named now: the icon row is redrawn under it as the window opens */
+    const el = key && doc.activeElement !== doc.body ? doc.activeElement : null, w = el && el.closest('.hs-win');
+    was = { el, name: el && nameOf(el), win: w ? w.getAttribute('data-hs-win') : null };
     byKey = key;
     try { return fn(); } finally { byKey = false; }
   }
@@ -62,12 +64,11 @@ export function createWindowFocus({ doc, wm, layer }) {
     /** ...and after. */
     took() {
       const ids = wm.openIds(), fresh = ids.filter((id) => !known.has(id)).pop(), now = ids[ids.length - 1];
-      const id = fresh || (now !== top ? now : null), frame = byKey && id ? frameOf(id) : null;
+      const raised = now !== top && Array.from(known).every((id) => ids.includes(id)), id = fresh || (raised ? now : null), frame = byKey && id ? frameOf(id) : null;
       known = new Set(ids);
       top = now;
       if (frame) {
-        const w = was && was !== doc.body ? was : null;
-        if (fresh || !back.has(id)) back.set(id, { el: w, name: w && nameOf(w), win: w && w.closest('.hs-win') ? w.closest('.hs-win').getAttribute('data-hs-win') : null });
+        if (fresh || !back.has(id)) back.set(id, was);
         if (!wm.row(id).typing) take(frame);
       } else if (gone.length) give(gone[0]);
       gone = [];

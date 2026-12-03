@@ -314,7 +314,8 @@ export function createWindowManager(o) {
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
-    const sheets = () => open.filter((x) => !isModal(x));
+    /* ...nor one sliding out (QA pass 13: B, Escape, C, Escape, H in a breath closed Chat, the oldest) */
+    const sheets = () => open.filter((x) => !isModal(x) && !leaving.has(x));
     if (!isModal(id)) while (sheets().length >= MAX_OPEN) drop(sheets()[0]);
     if (starting) open.unshift(id); else open.push(id);   // opened by itself it stands under what the player has open (back in town: under the summary)
     if (!starting && rows.get(id).startsOpen) mine.add(id);

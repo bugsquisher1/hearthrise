@@ -32,7 +32,7 @@ const ALERT_NARROW = 260;
 const BOTTOM_BAR = 'bc';
 const HUNT_BAR = 'hunt-topbar';
 /* The Party panel's head and pads, a seat of four lines with its gap, the party's rule and presses under the seats (hunt.css .hp-*). */
-const PARTY_FRAME_PX = 54, SEAT_PX = 105, PARTY_FOOT_PX = 110, SEAT_GAP_PX = 8;
+const PARTY_FRAME_PX = 54, SEAT_PX = 105, SEAT_TIGHT_PX = 58, PARTY_FOOT_PX = 110;
 /* On a phone the analyzer ends this far over the action bar (hunt.css's phone cap, 100vh - 219px under a 103 px hunt bar foot) */
 const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
@@ -127,18 +127,20 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   }
 
   /* THE PARTY PANEL HOLDS ITS SEATS (QA pass 13: four heroes' panel was cut through its last line at 1280x720 and 844x390). Where a desktop has no room
-     for every seat's four lines and the party's presses, a seat takes three (hunt.css .is-tight; a phone's always does); what is under the seats and does
-     not fit starts under the fold, a scroll away, never cut through. */
+     for every seat's four lines and the party's presses, a seat takes three (hunt.css .is-tight; a phone's always does, .is-thin); where a line would be
+     cut, the panel ends on the last whole seat or line and the rest is a scroll away. */
   function holdSeats(phone) {
     const el = worldHud.querySelector('[data-hs-widget="party"] > .hp-party'), list = el && el.querySelector('.hp-members');
     if (!list) return;
     const n = list.childElementCount, room = parseFloat(el.parentElement.style.getPropertyValue('--hs-room'));
     el.classList.toggle('is-tight', phone || room < PARTY_FRAME_PX + n * SEAT_PX + (n > 1 ? PARTY_FOOT_PX : 0));
-    const body = list.parentElement, b = body.getBoundingClientRect(), fold = Math.floor(b.top + body.clientHeight - body.scrollTop - list.getBoundingClientRect().bottom);
-    let next = list.nextElementSibling;
-    while (next && !next.getClientRects().length) next = next.nextElementSibling;
-    const v = next && body.scrollHeight > body.clientHeight + 1 && fold > 0 && fold < next.getBoundingClientRect().height + SEAT_GAP_PX ? fold + 'px' : '';
-    if (list.style.marginBottom !== v) list.style.marginBottom = v;
+    el.classList.toggle('is-thin', phone || room < PARTY_FRAME_PX + n * SEAT_TIGHT_PX);
+    /* what the body may take: the panel's own cap less its head and frame, whatever it was cut to last (no height it reads is one it writes) */
+    const body = list.parentElement, b = body.getBoundingClientRect(), avail = parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).maxHeight) - (el.offsetHeight - body.clientHeight);
+    const rows = Array.from(list.children).concat(Array.from(body.children).slice(Array.from(body.children).indexOf(list) + 1)).filter((e) => e.getClientRects().length);
+    const whole = Math.max(0, ...rows.map((e) => Math.ceil(e.getBoundingClientRect().bottom - b.top + body.scrollTop)).filter((y) => y <= avail));
+    const v = whole && body.scrollHeight > avail + 1 ? whole + 'px' : '';
+    if (body.style.maxHeight !== v) body.style.maxHeight = v;
   }
 
   /* A panel the player moved, clamped on screen by placeWidget, rises clear of a bar it would lie behind: a window made smaller

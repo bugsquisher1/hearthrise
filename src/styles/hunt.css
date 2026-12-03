@@ -145,6 +145,9 @@
 .is-tight .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; }
 .is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; z-index: 1; padding: 0 6px; line-height: 18px; color: var(--ink); font-weight: 700; font-size-adjust: var(--f-ui-aspect); white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
 .is-tight :is(.hp-turn, .hp-stats) { grid-column: 1 / 3; }
+/* ...and where not even that fits, on every phone too, the mana is a thin bar */
+.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }
+.is-thin .hp-main > .is-mana > .hh-gauge-text { visibility: hidden; }
 
 /* ── Analyzer ── */
 /* --hs-room (shell.js roomForStack): the height that leaves the Tally stacked under it clear of the action bar. */
@@ -718,10 +721,8 @@ label.st-line { cursor: pointer; }
   /* A party of two with the hold switch is 245 px tall: past the action bar's top at 390 px, so the bar pushed the
      board below the screen. It ends above the bar (at most 100 px tall, 2 px up) and scrolls inside. */
   .hp-party { max-height: calc(100vh - 160px); }
-  /* a phone's seat says no Level, and its mana is a thin bar (.is-tight, above) */
   .hp-lv { display: none; }
-  .hp-main > .hh-gauge.is-mana { height: 5px; }
-  .hp-main > .is-mana > .hh-gauge-text { visibility: hidden; }
+  .hs-widget.is-party { min-width: 0; }   /* as wide as the panel it draws: the hunt bar beside a sheet starts at its edge (QA pass 13) */
   /* The hold switch on one line in the phone's 200 px board: the short labels (party-hold.js holdHtml). */
   .hp-hold-wide { display: none; }
   .hp-hold-narrow { display: inline; }
@@ -878,14 +879,16 @@ label.st-line { cursor: pointer; }
      running hunt left only the timer). A hunt that is over (no clock,
      hunt-topbar.js) keeps "Last hunt: ..." the same way (v0.2.131 gate). */
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }
-  /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is and the way out of it, one row as tall as its presses
-     (QA pass 13, 844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
-  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]) { display: none; }
-  .app .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 1 0; flex-flow: row wrap; }
+  /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is, then how deep beside the way out of it (QA pass 13,
+     844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
+  .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
+  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),
+  .hs-widget.is-squeezed .ht-bar:has(> .ht-leaving:not([hidden])) .ht-mark { display: none; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-ground { display: contents; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */
   .app .hs-widget.is-squeezed .ht-bar .ht-name { flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; }
   /* ...and so does its Risk and depth (QA pass 10: "sk Steady"); the coach card, with no room for its words under that bar, waits for the sheet to close. */
-  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; white-space: normal; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; }
   .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).

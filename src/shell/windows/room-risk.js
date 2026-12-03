@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/room-risk.js — THE RISK PICK ON A BOSS PANEL (spec BR-1 parts 4, 6 and 7, 12-targets 15.2), for both panels that have one
 // (./boss-call-pane.js, ./boss-hall-pane.js): Careful, Steady, Bold, the pick remembered per room by the server (session/room-risk.js), and what
-// it means under it (../room-death.js: "Falls back under 25% health · No deaths", or what a death takes on Bold).
+// it means over it (../room-death.js: "Falls back under 25% health · No deaths", or what a death takes on Bold).
 //
-//   riskHtml()                      the pick (built once), over the panel's death lines
+//   riskHtml(press)                 the panel's death lines, then the pick and its press in one row (built once)
 //   patchRisk(box, ctx, o)          { room: the room's hunt, sc, party, now, off }: draws the pick and the lines, answers { risk, lines, safe }; a
 //                                   member of a party picks nothing (its leader's Risk plays) and reads whose it is
 //   riskPress(action, el, hall)     is it this panel's pick that was pressed?
@@ -24,10 +24,12 @@ import { roomDeathLines } from '../room-death.js';
 
 const stanceName = (id) => t('hunts.stance_' + id);
 
-export function riskHtml() {
-  return '<div class="hw-room-risk"><h4 class="hw-hd-h">' + t('hunts.head_stance') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '"><span class="hh-segs">'
+/** The lines, then one row: the pick with its name beside it and the panel's `press`, so the hall's head, its food line and its press stand in view
+    together on a 423 px phone (PH-32). */
+export function riskHtml(press) {
+  return '<ul class="hw-before hw-room-die"></ul><div class="hw-room-row"><div class="hw-room-risk"><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '"><b class="hw-risk-l">' + t('hunts.head_stance') + '</b><span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="room-risk" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
-    + '</span></span><p class="hw-stance-note" role="status"></p></div><ul class="hw-before hw-room-die"></ul>';
+    + '</span></span><p class="hw-stance-note" role="status"></p></div>' + press + '</div>';
 }
 
 /* The hero whose Risk the room plays: this one, or in a party its leader when that hero is this account's; null: another account's. */
@@ -50,7 +52,8 @@ export function patchRisk(box, ctx, o) {
   const said = sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '');
   text(pick.querySelector('.hw-stance-note'), said);
   prop(pick.querySelector('.hw-stance-note'), 'hidden', !said);
-  const lines = o.now ? [] : roomDeathLines(ctx, party, risk), safe = !!risk && !roomRiskKills(risk);
+  /* (nothing is said before the server's section has come: the line under the pick says it is being read) */
+  const lines = o.now || (risk === null && !member) ? [] : roomDeathLines(ctx, party, risk), safe = !!risk && !roomRiskKills(risk);
   rows(box.querySelector('.hw-room-die'), lines, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'),
     patch: (li, x) => { text(li, x); cls(li, 'is-short', !safe && risk !== null); } });
   return { risk, lines, safe };

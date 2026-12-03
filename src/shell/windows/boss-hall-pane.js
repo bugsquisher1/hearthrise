@@ -105,8 +105,7 @@ export function hallHtml() {
        press and its warning are in view at once on a 423 px phone, never the press under Enter with its warning a screen above */
     + '<p class="hw-call-line"></p><p class="hw-before-line is-short hw-hall-food" hidden></p>'
     /* the room's Risk and what it means (BR-1; ./room-risk.js), above the press and again in the confirm */
-    + riskHtml()
-    + '<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>'
+    + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>')
     + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
     /* nobody walking in can take today's prize: said in the confirm, where the key is about to be used */
     + '<p class="hw-confirm-note hw-hall-note-loot" hidden></p>'

@@ -54,10 +54,10 @@ function createConnection(o) {
   }
   const shown = () => (held > 0 ? 'held' : state());
   function check() {
-    const s = shown(), from = was;
-    if (s === from) return;
+    const s = shown();
+    if (s === was) return;
     was = s;
-    for (const fn of subs) fn(s, from);
+    for (const fn of subs) fn(s);
   }
   return {
     state,

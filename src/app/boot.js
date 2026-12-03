@@ -304,6 +304,9 @@ function startApp(win) {
     if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;
     if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
     if (a !== account || a.closedGame || seq !== paneSeq) return;
+    /* the read it waited for came while a hero was being opened over the old one: drawn from it */
+    const now = unsure ? a.lastRoster() : null;
+    if (now && !now.some((r) => r.unknown)) { await drawCharacters(now, Object.assign({}, ask, { was: null })); return; }
     if (unsure) waiting = ask;
     root.querySelector('.auth-card').innerHTML = G.characterListHtml({ roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
       stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' });

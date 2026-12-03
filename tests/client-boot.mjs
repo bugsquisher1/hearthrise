@@ -218,6 +218,7 @@ async function stubServer(page, o) {
     const url = r.request().url();
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
+    if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
     if (o.puts && url.endsWith('/rpc/hr_put_client_state')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
@@ -1402,6 +1403,18 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         /* ...and Tester, opened a moment after Fennick is drawn, never showed as not open on the way (a Play that vanishes) */
         const flicker = await page.evaluate(() => window.__unopened.slice());
         if (flicker.length) fails.push('B-9 a reload that reopens both heroes showed slot(s) ' + Array.from(new Set(flicker)).join() + ' as not open on the way');
+        /* THE SERVER DOES NOT ANSWER THE ROSTER'S READ (QA pass 13 P1: a Level 12 hero read "Empty slot, Create hero" until a reload): the screen
+           says so, offers no hero, and the tab's two heroes reopen by themselves once it answers. */
+        const quietFrom = errors.length;
+        o.loadDown = true;
+        await page.reload({ waitUntil: 'load' });
+        const waits = await wait(page, () => /No answer from the server/.test((document.querySelector('.auth-card') || { textContent: '' }).textContent));
+        const over = await page.evaluate(() => ({ create: !!document.querySelector('[data-app="create"]'), card: (document.querySelector('.auth-card') || { innerText: '' }).innerText.replace(/\s+/g, ' ') }));
+        if (!waits || over.create || /Empty slot/.test(over.card)) fails.push('B-9 a reload whose read the server did not answer reads ' + JSON.stringify(over));
+        o.loadDown = false;
+        const again = await wait(page, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        if (!again) fails.push('B-9 the server answering again did not reopen the tab\'s two heroes by itself');
+        errors.splice(quietFrom);   // the planted 500s
         /* A HERO THIS TAB NEVER OPENED IS STILL IN THE STRIP (Andy 2026-11-09, a work PC: "refreshed ... only showed 3 chars"): a tab that
            had only Tester open reloads to Tester, with Fennick beside it as not open (the roster's Level, no bars, a Play), and one press
            plays Fennick beside Tester and shows Fennick. */
@@ -1648,7 +1661,7 @@ const MUTANTS = [
   ['a line comes back under the name on the sign-in', 'src/app/sign-in.js', `'<p class="auth-name">Hearthrise</p></header>'`, `'<p class="auth-name">Hearthrise</p><p class="auth-pitch">Hunts keep going with the game closed</p></header>'`],
   ['Enter town runs under the fold at 1366x768', 'src/styles/app.css', '.auth:has(.auth-card.is-create) .auth-brand { display: none; }\n', ''],
   ['the color strips are gone though the world draws them', 'src/data/outfits.js', 'export const HERO_DYES_SHOWN = true;', 'export const HERO_DYES_SHOWN = false;'],
-  ['the characters screen draws no hero (B-11b)', 'src/app/boot.js', "G.drawRosterFaces(list, roster)", "    Promise.resolve()"],
+  ['the characters screen draws no hero (B-11b)', 'src/app/boot.js', "G.drawRosterFaces(list, roster)", "Promise.resolve()"],
   ['a hero is drawn at 1x on the list (B-11b)', 'src/styles/app.css', '.char-face { flex: none; display: block; width: calc(42 * var(--art-px));', '.char-face { flex: none; display: block; width: 42px;'],
   ['the notice page boots the app', 'index.html', '</body>', '<script type="module" src="src/app/boot.js?v=1"></script></body>'],
   ['the strip\'s tools ride behind the hero tabs (B-4)', 'src/styles/app.css', '.char-strip-tools { display: flex; align-items: stretch; flex: none; margin-left: auto; }', '.char-strip-tools { display: flex; align-items: stretch; flex: none; }'],
@@ -1671,6 +1684,7 @@ const MUTANTS = [
   ['Create skips the name and colours step', 'src/app/boot.js', "else if (what === 'create') showCreate(slot);",
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
+  ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
   ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */
   ['a hero this tab never opened is missing from the strip again (B-9)', 'src/app/character-strip.js', 'const unopened = o.account.notOpen().filter(', 'const unopened = [].filter('],

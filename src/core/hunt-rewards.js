@@ -156,7 +156,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   /* (on the scale each hero's share is paid by its own Level's gap, danger.js coinLevelRatio, as its Level XP is) */
   const owned = (id, n) => {
     const k = coinPm === null || !ctx.ground ? 1 : coinLevelRatio(ctx.ground, ctx.tier.step, (unitIn(world)(id) || {}).heroLv);
-    return k === 1 ? n : Math.floor(n * k + 1e-9);
+    return k === 1 ? n : Math.floor(n * k);
   };
   present.forEach((m, i) => {
     const g = applyGoldFind(owned(ids[i], shares[i]), m.bonus);

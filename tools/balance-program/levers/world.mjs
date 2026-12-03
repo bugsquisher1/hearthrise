@@ -487,13 +487,21 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe (candidate loot-depth-off pairs it away)'),
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four on three stances, paired against loot-depth-off)' }),
   L('danger.coin-below', 'monster-rewards', 'global', 'Coin under the reference depth', {
-    at: [at(DZ, 'coinBelow: 0.012, coinFloor: 0.4 });')],
+    at: [at(DZ, 'coinBelow: 0.012, coinFloor: 0.4, levelSteps')],
     def: 'one-sided: under a ground\'s reference step a kill\'s coin ratio is (1 + coinBelow)(1 + powerStep) a step, floored at coinFloor of the reference hour (src/core/hunt/danger.js coinDepthRatio); at and over it the wage\'s one coin ratio (COIN_STEP)',
     range: 'coinBelow over the wage\'s payStepCoin (else it is the old rule) and coinFloor under PAY.floor. 12-targets C-6 and C-7: the same heroes alone earn 0.5 to 0.8 of a four\'s head in gold, kept 0.4 to 0.85; C-5: Careful 0.55 to 0.70 of Steady',
     touches: 'a lone hero\'s gold and a Careful company\'s gold (both hold under the reference); nothing at or over the reference, so the wage anchor and the server\'s coin ceiling a kill only fall', out: GOLD, f: ['E10', 'P22'],
     tests: [['tests/party-pay.mjs', 'PP-1 gold alone / the four\'s head, PP-3 the rule'], ['tests/hunt-core/danger.mjs', 'floor: far under the reference coin pays coinFloor']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by tests/party-pay.mjs on the held-four reader'),
     ev: 'MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)' }),
+  L('danger.pay-level', 'monster-rewards', 'global', 'The pay gap reads the hero\'s Level', {
+    at: [at(DZ, 'coinFloor: 0.4, levelSteps: 3 });')],
+    def: 'from a ground\'s entryLevel up, each Level of a hero over the row\'s refLevel takes levelSteps own steps off the gap its Level XP and its share of the coin are paid by, and each Level under it adds them (src/core/hunt/danger.js levelGap, inside gapOf\'s ceilings and the pay floors); drops read no Level, and under the entry nothing moves',
+    range: 'whole steps, 3: a step of strength is 2.2 to 5.2 own steps (src/data/bands.js\'s bridge on the grounds past tier 0, median 3.3); under 3 a ground\'s Depth 20 still pays over the hours table one tier past its band (27 section 5: Muster 100 steps over 35 Levels, the Sewer 75 over 27), over 3 the reference company at a band\'s top Level falls under C7\'s 0.8',
+    touches: 'Level XP and coin by the hero\'s Level against the ground\'s: which ground pays a company most, and the pace inside a band. Never a fight, a drop or a server ceiling but the coin\'s at a ground\'s entry Level (tools/gen-danger.mjs)', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22', 'C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'level: the rule at every ground, step and Level, the bounds, one tier past every band\'s top, in play on both paths']], testReads: ['PAY'],
+    perturb: NP('not-in-runs', 'no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs'),
+    ev: 'MEASURED (lane/f1-pay-gap, 2026-12-03, 27 F-1b: 3,780 cell-hours on the real settle re-paid by each rule, then ground-pay.mjs played again on it)' }),
   L('bands.absolute', 'monster-rewards', 'global', 'A ground\'s band in absolute steps', {
     at: [at('src/data/bands.js', 'export const BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });')],
     def: 'a ground\'s band is the rating (04 section 1: L + wGear x (gear - L) + wSkill x (skillLevel - L), the power step\'s own weights) of three companies: a fresh four freshTiersBack tiers under the base at the entry Level (depth 1), the reference at refLevel (the pay anchor), a strong four topTiersAhead tiers over it at the top Level (depth 20); depths are cut evenly in absolute steps; floorStep / refStep / topStep are the measured bridge to the ground\'s own steps (src/core/bands.js)',

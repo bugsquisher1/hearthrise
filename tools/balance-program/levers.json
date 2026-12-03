@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "6a49a9a1289f124e",
+ "authored": "ec696ad4caa3b1af",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 243,
+  "levers": 244,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -78,7 +78,7 @@
    "regen": 7,
    "monster-stats": 36,
    "spawn": 9,
-   "monster-rewards": 19,
+   "monster-rewards": 20,
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 136,
+   "global": 137,
    "archetype": 29,
    "content": 51,
    "exception-intentional": 18,
@@ -100,13 +100,13 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 45,
+   "not-playable:not-in-runs": 46,
    "variant": 5,
    "not-playable:not-built": 28,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 137,
+   "asserted": 138,
    "mentioned only": 85,
    "none": 21
   },
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 736,
-  "typed": 21129,
+  "typed": 21130,
   "files": 257,
   "lever": 304,
   "notLever": 432,
@@ -1438,9 +1438,9 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/first-week-bands.mjs",
-     "tests/hunt-live.mjs"
+     "tests/hunt-core/zz-scratch.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -1763,11 +1763,11 @@
      "tests/early-pace.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/level-curve.mjs",
-     "tests/wiki-window.mjs",
-     "tests/xp-frac-carry.mjs"
+     "tests/wiki-window.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -4990,7 +4990,7 @@
      "tests/hunt-core/leash.mjs",
      "tests/hunt-core/monster-formula.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5340,10 +5340,11 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5411,10 +5412,11 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5477,10 +5479,11 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5549,10 +5552,11 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunt-live.mjs",
      "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6270,7 +6274,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6660,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6737,7 +6741,7 @@
      "tests/hunt-core/pull-cycle.mjs",
      "tests/hunt-core/world-state.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7012,7 +7016,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7104,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7261,7 +7265,7 @@
      "tests/hunt-core/pull-cycle.mjs",
      "tests/hunt-core/world-state.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7342,7 +7346,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7425,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7501,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7567,7 +7571,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7636,7 +7640,7 @@
      "tests/danger-client.mjs",
      "tests/danger-db.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 37,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7655,7 +7659,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 336,
+     "line": 342,
      "text": "export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });",
      "binding": "CLIMB"
     }
@@ -7703,9 +7707,9 @@
      "tests/gear-stats.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/forest-cave.mjs",
-     "tests/new-ground.mjs"
+     "tests/hunt-core/zz-scratch.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7724,19 +7728,19 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 343,
+     "line": 349,
      "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 344,
+     "line": 350,
      "text": "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),",
      "binding": "RISKS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 345,
+     "line": 351,
      "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false }),",
      "binding": "RISKS"
     }
@@ -7783,10 +7787,10 @@
      "tests/confirm-press.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/no-kills.mjs",
-     "tests/hunt-floor-warning.mjs",
-     "tests/party-ui.mjs"
+     "tests/hunt-core/zz-scratch.mjs",
+     "tests/hunt-floor-warning.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7805,7 +7809,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 372,
+     "line": 378,
      "text": "export const HOLDER = Object.freeze({ linePm: 700 });",
      "binding": "HOLDER"
     }
@@ -7853,9 +7857,9 @@
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/party-defense.mjs",
      "tests/hunt-core/targeting.mjs",
-     "tests/hunt-live.mjs"
+     "tests/hunt-core/zz-scratch.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7874,8 +7878,8 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 123,
-     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
      "binding": "PAY"
     }
    ],
@@ -7922,7 +7926,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7941,8 +7945,8 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 123,
-     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
      "binding": "PAY"
     }
    ],
@@ -7990,7 +7994,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8009,7 +8013,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 257,
+     "line": 263,
      "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8052,7 +8056,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8083,91 +8087,91 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 257,
+     "line": 263,
      "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 259,
+     "line": 265,
      "text": "catacomb_bone_wing: ground({ refStep: 500, floorStep: 405, topStep: 550, refKillsHead: 140, coinPm: 4200, formulaStep: 520, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_bone_wing'), entryLevel: 165, refLevel: 175, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 264,
+     "line": 270,
      "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 38800, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 267,
+     "line": 273,
      "text": "wickstead: ground({ refStep: 80, floorStep: 0, topStep: 145, refKillsHead: 140, coinPm: 18300, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 8, refLevel: 13, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 268,
+     "line": 274,
      "text": "millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 269,
+     "line": 275,
      "text": "mill_cellar: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 135, coinPm: 114400, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 274,
+     "line": 280,
      "text": "mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 130, refKillsHead: 140, refHeld: 55, coinPm: 7900, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 275,
+     "line": 281,
      "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 150, refHeld: 75, coinPm: 3900, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 278,
+     "line": 284,
      "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 145, coinPm: 4900, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 279,
+     "line": 285,
      "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 110, refKillsHead: 140, coinPm: 2900, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 280,
+     "line": 286,
      "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 130, coinPm: 3100, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 284,
+     "line": 290,
      "text": "carters_rest: ground({ refStep: 60, floorStep: 0, topStep: 100, refKillsHead: 145, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 285,
+     "line": 291,
      "text": "ox_road: ground({ refStep: 100, floorStep: 0, topStep: 180, refKillsHead: 125, refHeld: 95, coinPm: 2400, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 286,
+     "line": 292,
      "text": "wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 195, refKillsHead: 140, refHeld: 105, coinPm: 2100, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
      "file": "src/data/danger.js",
-     "line": 288,
+     "line": 294,
      "text": "catacomb_flooded_wing: ground({ refStep: 500, floorStep: 385, topStep: 550, refKillsHead: 125, refHeld: 505, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8221,7 +8225,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8252,7 +8256,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 258,
+     "line": 264,
      "text": "hasks_ford: ground({ refStep: 590, floorStep: 535, topStep: 650, refKillsHead: 135, refHeld: 595, coinPm: 6600, rowsKillsHead: 235, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('hasks_ford'), entryLevel: 45, refLevel: 52, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -8302,7 +8306,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8333,7 +8337,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 306,
+     "line": 312,
      "text": "export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });",
      "binding": "BAND_RULE"
     }
@@ -8390,8 +8394,8 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 123,
-     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
      "binding": "PAY"
     }
    ],
@@ -8444,7 +8448,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8463,7 +8467,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 158,
+     "line": 164,
      "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
@@ -8521,10 +8525,10 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-core/zz-scratch.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9297,7 +9301,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 158,
+     "line": 164,
      "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
@@ -9352,10 +9356,10 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-core/zz-scratch.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9374,7 +9378,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 158,
+     "line": 164,
      "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
@@ -9429,10 +9433,10 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-core/zz-scratch.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9451,7 +9455,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 158,
+     "line": 164,
      "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
@@ -9498,10 +9502,10 @@
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/signature-rules.mjs",
-     "tests/hunt-summary.mjs",
-     "tests/leaderboard-server-source.mjs"
+     "tests/hunt-core/zz-scratch.mjs",
+     "tests/hunt-summary.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -9520,8 +9524,8 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 123,
-     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
      "binding": "PAY"
     }
    ],
@@ -9562,7 +9566,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9581,8 +9585,8 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 123,
-     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
      "binding": "PAY"
     }
    ],
@@ -9630,7 +9634,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9641,6 +9645,73 @@
    },
    "flags": [],
    "evidence": "MEASURED (lane/a29-econ 2026-11-29, tests/party-pay.mjs, 16 scale grounds x 2 seeds x 1 h: alone / four gold 0.85-1.10 on the Thicket, the Sewer and Krell at the wage ratio; 0.46-0.81 on 15 of 16 at 1.2%; Careful / Steady gold 0.51-0.75)"
+  },
+  {
+   "id": "danger.pay-level",
+   "category": "monster-rewards",
+   "name": "The pay gap reads the hero's Level",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "line": 129,
+     "text": "export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });",
+     "binding": "PAY"
+    }
+   ],
+   "definition": "from a ground's entryLevel up, each Level of a hero over the row's refLevel takes levelSteps own steps off the gap its Level XP and its share of the coin are paid by, and each Level under it adds them (src/core/hunt/danger.js levelGap, inside gapOf's ceilings and the pay floors); drops read no Level, and under the entry nothing moves",
+   "range": "whole steps, 3: a step of strength is 2.2 to 5.2 own steps (src/data/bands.js's bridge on the grounds past tier 0, median 3.3); under 3 a ground's Depth 20 still pays over the hours table one tier past its band (27 section 5: Muster 100 steps over 35 Levels, the Sewer 75 over 27), over 3 the reference company at a band's top Level falls under C7's 0.8",
+   "touches": "Level XP and coin by the hero's Level against the ground's: which ground pays a company most, and the pace inside a band. Never a fight, a drop or a server ceiling but the coin's at a ground's entry Level (tools/gen-danger.mjs)",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "P01",
+    "P02",
+    "P22",
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 16,
+    "closure": 75
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "level: the rule at every ground, step and Level, the bounds, one tier past every band's top, in play on both paths",
+      "reads": [
+       "PAY"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/accrual-engine.mjs",
+     "tests/activity-seam.mjs",
+     "tests/alpha-windows-work.mjs",
+     "tests/balance-guard.mjs",
+     "tests/boss-call.mjs",
+     "tests/boss-hall.mjs",
+     "tests/cadence-recovery-floor.mjs",
+     "tests/character-window.mjs"
+    ],
+    "mentionCount": 28,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/f1-pay-gap, 2026-12-03, 27 F-1b: 3,780 cell-hours on the real settle re-paid by each rule, then ground-pay.mjs played again on it)"
   },
   {
    "id": "bands.absolute",
@@ -10083,7 +10154,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10153,7 +10224,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10267,7 +10338,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10386,7 +10457,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11350,7 +11421,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11448,7 +11519,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11561,7 +11632,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11636,7 +11707,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11735,7 +11806,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12039,7 +12110,7 @@
      "tests/gear-steps.mjs",
      "tests/hunt-core/amount.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12058,7 +12129,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 257,
+     "line": 263,
      "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -12114,7 +12185,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12133,7 +12204,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 264,
+     "line": 270,
      "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 0, topStep: 170, refKillsHead: 125, refHeld: 105, coinPm: 38800, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 5, refLevel: 10, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -12189,7 +12260,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12208,7 +12279,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "line": 257,
+     "line": 263,
      "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 710, refHeld: 605, coinPm: 7700, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
@@ -12265,7 +12336,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12357,9 +12428,10 @@
     "mentions": [
      "tests/gear-steps.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/imbue.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13690,7 +13762,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14023,7 +14095,7 @@
      "tests/hunt-core/pull-cycle.mjs",
      "tests/hunt-core/world-state.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14883,11 +14955,11 @@
      "tests/econ-levers.mjs",
      "tests/gold-intents.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunting-blocks.mjs",
-     "tests/level-costs.mjs",
-     "tests/party-pay.mjs"
+     "tests/level-costs.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14960,11 +15032,11 @@
      "tests/econ-levers.mjs",
      "tests/gold-intents.mjs",
      "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/zz-scratch.mjs",
      "tests/hunting-blocks.mjs",
-     "tests/level-costs.mjs",
-     "tests/party-pay.mjs"
+     "tests/level-costs.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -19558,11 +19630,12 @@
     "coinPm",
     "floor",
     "gapMax",
+    "levelSteps",
     "payStepLoot",
     "payStepXp",
     "refKillsHead"
    ],
-   "typed": 8,
+   "typed": 9,
    "bindings": 1
   },
   "src/data/danger.js#BAND_RULE": {

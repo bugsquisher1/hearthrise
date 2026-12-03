@@ -12,16 +12,15 @@
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
 import { nameOf } from '../../session/item-sections.js';
-import { huntOf, huntBestsOf } from '../../session/hunt-sections.js';
-import { huntName, partyMembershipOf } from '../../session/party-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
+import { huntName } from '../../session/party-sections.js';
 import { dangerOf, heldAtTop, nextScaleGround } from '../../session/danger-sections.js';
-import { levelOf } from '../../session/character-sections.js';
-import { nextGroundFrom, adviceLevels } from '../hunt-list.js';
+import { nextGroundFrom, adviceOf } from '../hunt-list.js';
 import { outgrownGroundOf } from '../back-in-town.js';
 
-/* THE HUNTS LIST'S OWN ADVICE off `ground` (hunt-list.js nextGroundFrom: the summary's Next ground reads it too), for the server's Levels: this hero's, or
-   its party's seats. Null while the server has not said a Level, or where nothing pays it more (QA pass 11 A10: "Ready for Wickstead", which paid less). */
-const nextOf = (cs, ground) => { const lv = levelOf(cs), p = partyMembershipOf(cs); return lv ? nextGroundFrom(ground, [].concat(adviceLevels(lv.level, p)).filter(Number.isInteger), p ? p.seats.length : 1, undefined, huntBestsOf(cs)) : null; };
+/* THE HUNTS LIST'S OWN ADVICE off `ground` (hunt-list.js nextGroundFrom: the summary's Next ground reads it too). Null while the server has not said a Level or a pay, or
+   where nothing pays it more (QA pass 11 A10: "Ready for Wickstead", which paid less). */
+const nextOf = (cs, ground) => nextGroundFrom(ground, adviceOf(cs));
 const rowFor = (cs, ground, next) => ({ text: t('away.needs_outgrown', { name: nameOf(cs) || t('away.your_hero'), ground: huntName(ground) }),
   label: next ? t('away.needs_outgrown_go', { ground: next.name }) : '', go: 'ground', slot: cs.slot, hunt: next ? next.hunt : null });
 

@@ -410,8 +410,7 @@
    that scroller, so the lineup and the drops never slide under it. */
 .hs-win[data-hs-win="hunts"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .hw-hunts { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.hw-hunts-now, .hw-hunts-reco { margin: 0 2px 4px; }
-.hw-hunts-now.is-advised { display: none; }
+.hw-hunts-now { margin: 0 2px 4px; }
 .hw-hunts-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 286px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 12px; }
 /* The list: a steel panel of lines, one a ground; the picked one is lifted, outlined in gold, a gold bar at its left. */
 .hw-hunt-list { min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--fill-1); border: 2px solid var(--steel-edge); }
@@ -894,7 +893,7 @@
   .hw-hunt-name, .hw-hunt-tally, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
-  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-hunts-reco { display: none; }
+  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now { display: none; }
   .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { display: flex; flex: 1 1 auto; }
   .hw-hd-page { padding: 8px 12px 10px; }
   /* THE PAGE GETS THE SHEET (phone panel v0.2.83: 104 px of a 1501 px page, about 14 swipes to the drops): no second frame

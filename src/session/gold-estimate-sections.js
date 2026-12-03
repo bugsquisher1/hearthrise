@@ -1,30 +1,32 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/gold-estimate-sections.js — ABOUT THE GOLD AN HOUR EACH SCALE GROUND PAYS, AS THE SERVER SENDS IT (the `gold_estimate` section;
-//   1060-gold-estimate-catalogue.generated.sql hr_gold_estimate_view, the rule src/core/gold-estimate.js; lane/gold-per-hour 2026-11-22).
+// src/session/gold-estimate-sections.js — WHAT AN HOUR OF EACH GROUND PAYS THIS COMPANY, AS THE SERVER SENDS IT (the `gold_estimate` section;
+//   1119-ground-pay.generated.sql hr_gold_estimate_view, the rule src/core/gold-estimate.js; 12-targets 22.5).
 //
-//   goldEstimateOf(cs, hunt, risk)   whole gold an hour before supplies, the server's number for this hero's Level at `risk` on `hunt`, or
-//                                    null (no section yet, off the scale, under the ground's floor, or a Risk the server sent none for)
-//   goldEstimateLevelOf(cs)          the hero Level the server made them at, or null
+//   estimateOf(cs, hunt)   { open, xp, gold }: the step this company's hunt would open at there, and about the Level XP and the gold (before supplies)
+//                          an hour a head; or null (no section yet, off the scale, a Level nobody measured)
+//   paysOf(cs)             { hunt: permille }, every ground's number the recommendation picks by; null before the section comes
 //
-// A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6). Nothing here computes: the browser picks the plan's Risk and
-// draws the number the server sent.
+// A read of the envelope only, REPLACED by each envelope (CLAUDE.md §6). Nothing here computes a pay.
 // ════════════════════════════════════════════════════════════════════════
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const nat = (n) => Number.isSafeInteger(n) && n >= 0;
+const groundsOf = (cs) => { const raw = cs && typeof cs.read === 'function' ? cs.read('gold_estimate') : undefined; return isObj(raw) && isObj(raw.grounds) ? raw.grounds : null; };
 
-/** The server's estimate for `hunt` at `risk`, or null. */
-export function goldEstimateOf(cs, hunt, risk) {
-  const raw = cs && typeof cs.read === 'function' ? cs.read('gold_estimate') : undefined;
-  const grounds = isObj(raw) && isObj(raw.grounds) ? raw.grounds : null;
-  const g = grounds && own(grounds, hunt) && isObj(grounds[hunt]) ? grounds[hunt] : null;
-  const n = g && own(g, risk) ? g[risk] : null;
-  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+/** The server's estimate for `hunt`, or null. */
+export function estimateOf(cs, hunt) {
+  const grounds = groundsOf(cs), g = grounds && typeof hunt === 'string' && Object.hasOwn(grounds, hunt) ? grounds[hunt] : null;
+  return isObj(g) && nat(g.open) && nat(g.xp) && nat(g.gold) ? { open: g.open, xp: g.xp, gold: g.gold } : null;
 }
 
-/** The Level the server made the estimates at (the section's `level`), or null. */
+/** Every ground's pay, permille, as the server sent it; null before the section comes. */
+export function paysOf(cs) {
+  const grounds = groundsOf(cs);
+  return grounds ? Object.fromEntries(Object.entries(grounds).filter(([, g]) => isObj(g) && Number.isSafeInteger(g.pay)).map(([h, g]) => [h, g.pay])) : null;
+}
+
+/** The hero Level the server made them at (the section's `level`), or null. */
 export function goldEstimateLevelOf(cs) {
   const raw = cs && typeof cs.read === 'function' ? cs.read('gold_estimate') : undefined;
-  const lv = isObj(raw) ? raw.level : null;
-  return Number.isSafeInteger(lv) && lv > 0 ? lv : null;
+  return isObj(raw) && nat(raw.level) && raw.level > 0 ? raw.level : null;
 }

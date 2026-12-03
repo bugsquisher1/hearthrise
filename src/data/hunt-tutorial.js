@@ -71,8 +71,6 @@
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
-import { groundPay, bestPaid } from './ground-pay.js';
-import { PARTY } from './party.js';
 import { END_ORDER, STAMINA_LOW_MIN } from './hunt-sessions.js';
 import { nextUnlock } from './skill-unlocks.js';
 import { SKILLS_DEF } from './skills.js';
@@ -661,7 +659,7 @@ const scaleHunt = (f) => (f.danger && f.danger.playing && f.danger.playing.hunt 
 const riskGround = (f) => Object.keys(DANGER_GROUNDS).map((id) => HUNT_INDEX[id])
   .filter((h) => !!h && h.staged !== true && h.band[0] >= RECRUITS.atLevel && f.charLevel >= h.band[0] && f.charLevel <= h.band[1])
   /* a party's is the ground the Hunts list recommends it (QA pass 11 A10, played: the card said Meadowbrook Thicket, the list the Sewer) */
-  .sort((a, b) => (f.inParty ? Number(b.id === f.partyGround) - Number(a.id === f.partyGround) : 0) || a.band[0] - b.band[0])[0] || null;
+  .sort((a, b) => (f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || a.band[0] - b.band[0])[0] || null;
 
 /* ── WHERE THE HERO HAS BEEN (#58, Andy 10-22: the Thicket card came back every time he left the Thicket) ── */
 /* The monster kinds that tell `pocket` (or a LATER pocket) has been pulled: kinds standing in a pocket
@@ -1271,33 +1269,19 @@ const partyHow = (f) => (Array.isArray(f.roster) && f.roster.length > 1 ? PARTY_
 /* A ground built for a party: a pocket of it is built for one (hunt-grounds.js forParty). */
 const partyGround = (hunt) => Object.values(HUNT_GROUNDS).some((g) => g.hunt === hunt && g.pockets.some((p) => (p.forParty || 1) > 1));
 
-/* THE NEXT STEP UP (Tyler 2026-11-04: "if someone wants to try and 'rush' exp then they should be able to try harder content to get there faster, but it comes with risk"; played 11-04: a Level 12 in
-   Bronze earned 55,106 Level XP/h in the Glade at +3,042 g/h, while the list's "Fits your level" stood on Wickstead's 28,388 at +3,017 g/h). The lowest floor above the hero's Level, and at most this far
-   above it: past that it is a dare for a player to find, never advice. From the Thicket's Level on: the first hour keeps its lessons. Words only: nothing is refused or allowed by it. Pure.
-   `rows`: [{ hunt, band, groupFit }]. `alone`: on a tie of floors, a ground not built for a party. A party: the one measured to pay it most, and ONLY ONE THAT
-   PAYS at its floor what the best ground holding that Level does (src/data/ground-pay.js, the Hunts list's own measure; QA pass 11 A10: "Next step up:
-   Mosslight Glade" sent a four from 39,799 XP an hour to 21,227). */
+/* BETTER GEAR: THE GROUND WHOSE GEAR BEATS WHAT DROPS WHERE THE ADVICE SENDS THEM (12-targets 22.6; the list's tag and the coach's line are this one answer). The
+   advice says where a company earns most NOW, and that can be a ground it has outgrown, so the pull up the road is the gear: of the open grounds whose gear is
+   better (DANGER_GROUNDS gearLevel over the advised ground's), the best its Level may enter, the highest floor on a tie; none, the nearest ahead, at most
+   `mostUnder` Levels up (past that it is a dare for a player to find, never advice). From the Thicket's Level on: the first hour keeps its lessons. Words only. Pure.
+   `rows`: [{ hunt, band }]. `advised`: the recommended hunt, or null (nothing recommended: nothing to beat, no step). */
 const STEP_UP = Object.freeze({ fromLevel: HUNT_INDEX.meadowbrook_thicket.band[0], mostUnder: 15 });
-/* Does ground `r` pay a party at its floor what the best ground holding that Level does (src/data/ground-pay.js)? */
-const paysParty = (rows, r) => { const L = r.band[0], pay = (x) => groundPay(x.hunt, PARTY.maxSize, L) || 0; return (rows || []).every((x) => x.hunt === r.hunt || !(x.band[0] <= L && L <= x.band[1]) || pay(x) <= pay(r)); };
-/* The next ground the advice sends a party to past `level` and the Level it does ({ hunt, level }), an unvisited one on a higher floor; null for none ahead. */
-function partyNext(rows, level, visited) {
-  const at = (L) => { const inBand = rows.filter((r) => r.band[0] <= L && L <= r.band[1]); return inBand.length ? bestPaid(inBand, PARTY.maxSize, L) : null; };
-  const now = at(level), top = Math.max(...rows.map((r) => r.band[1]));
-  for (let L = level + 1; L <= top; L++) { const r = at(L); if (r && r.band[0] > (now ? now.band[0] : 0) && r.band[1] > level && !visited(r.hunt) && (!now || r.hunt !== now.hunt)) return { hunt: r.hunt, level: L }; }
-  return null;
-}
-export function nextStepUp(rows, level, alone = true) {
-  if (!Number.isInteger(level) || level < STEP_UP.fromLevel) return null;
-  const above = (rows || []).filter((r) => r.band[0] > level && r.band[0] - level <= STEP_UP.mostUnder);
-  if (!above.length) return null;
-  const floor = Math.min(...above.map((r) => r.band[0]));
-  const here = above.filter((r) => r.band[0] === floor);
-  if (!alone) {
-    const best = here.slice().sort((x, y) => (groundPay(y.hunt, PARTY.maxSize, floor) || 0) - (groundPay(x.hunt, PARTY.maxSize, floor) || 0))[0];
-    return paysParty(rows, best) ? best : null;
-  }
-  return here.find((r) => r.groupFit !== 'party') || here[0];
+const gearOf = (hunt) => (DANGER_GROUNDS[hunt] ? DANGER_GROUNDS[hunt].gearLevel : 0);
+export function gearStep(rows, level, advised) {
+  if (!advised || !Number.isInteger(level) || level < STEP_UP.fromLevel) return null;
+  const up = (rows || []).filter((r) => gearOf(r.hunt) > gearOf(advised) && r.band[0] - level <= STEP_UP.mostUnder);
+  const by = (f) => (x, y) => f(x, y) || (x.hunt < y.hunt ? -1 : 1);
+  return up.filter((r) => r.band[0] <= level).sort(by((x, y) => gearOf(y.hunt) - gearOf(x.hunt) || y.band[0] - x.band[0]))[0]
+    || up.sort(by((x, y) => x.band[0] - y.band[0]))[0] || null;
 }
 /* "Iron Sword (sword), Ironbound Shield (shield) and 2 more" (skill-unlocks.js nextUnlock's list) as a card line says it: the first name, the rest
    counted ("Iron Sword and 3 more"). A card is one short line (Tyler 2026-11-16); the item's own page says what each is. */
@@ -1307,9 +1291,6 @@ function firstNamed(list) {
   const rest = names.length - 1 + (more ? Number(more[1]) : 0);
   return { first: names[0], words: rest ? names[0] + ' and ' + rest + ' more' : names[0] };
 }
-/* The ground's advice row as the Hunts list reads it. */
-const adviceRow = (hunt) => ({ hunt, band: HUNT_INDEX[hunt].band, groupFit: partyGround(hunt) ? 'party' : (Object.values(HUNT_GROUNDS).find((g) => g.hunt === hunt) || {}).groupFit });
-
 /**
  * WHAT NEXT IS ONE GOAL (played 2026-11-04, Level 17, about 41k: eight sentences, the Farm first, the third hero not named at all; blind 20-hour panel: "What next is a five-sentence paragraph"):
  * every goal that holds, in order of what is worth doing first, the first of them the card's words and the rest behind its More. The order: what is wrong now (no armor), a hero already paid for, a
@@ -1318,7 +1299,7 @@ const adviceRow = (hunt) => ({ hunt, band: HUNT_INDEX[hunt].band, groupFit: part
  * role's skill's level, or null when unknown; defenseXp: the server's Defense XP, or null when unknown; land: the account's field, { planted: plots holding a crop, ready: { crop: ready plots } },
  * or null when the server has not sent it; inParty: the hero sits in a party of 2+; roster: the account's heroes; visited: a Set of the grounds this hero has hunted; refill: the server's next
  * stamina quote; tally: { held }; training: the running training session, { skill, level, hoursToNext } from the server's
- * training section, or null; partyGround: the hunt the Hunts window's party advice picks at this Level, or null). Answers { id, title, text, also }; the id names every goal, so it changes whenever a goal comes or goes (the hunt top bar redraws on a new id, and a number
+ * training section, or null; advised: the hunt the Hunts window recommends, or null). Answers { id, title, text, also }; the id names every goal, so it changes whenever a goal comes or goes (the hunt top bar redraws on a new id, and a number
  * changing inside a goal follows in place: launcher.js sameCardWords).
  */
 export function nextGoal(facts) {
@@ -1350,10 +1331,11 @@ export function nextGoal(facts) {
   }
   const topUp = topUpLine(facts);
   if (topUp) { lines.push(topUp); ids.push('top_up'); }
-  /* THE NEXT STEP UP: until this hero has been there. The page's warning and its one confirm say the rest (Tyler 2026-11-04). */
+  /* BETTER GEAR: until this hero has been there. The page's warning and its one confirm say the rest (Tyler 2026-11-04). */
   const solo = facts.inParty !== true;
-  const step = nextStepUp(groundHunts().map(adviceRow), facts.charLevel, solo);
-  if (step && !visited(step.hunt)) {
+  const step = gearStep(groundHunts().map((hunt) => ({ hunt, band: HUNT_INDEX[hunt].band })), facts.charLevel, facts.advised);
+  const better = step && !visited(step.hunt);
+  if (better) {
     lines.push(t('coach.goal_step_up', { ground: HUNT_INDEX[step.hunt].name, level: step.band[0] }));
     ids.push('step', step.hunt);
   }
@@ -1381,11 +1363,8 @@ export function nextGoal(facts) {
     lines.push(t('coach.goal_saving', { nth: offer.nth, gold: gp(offer.slot) }));
     ids.push('saving', String(offer.slot));
   }
-  /* THE PARTY PITCH (designer playtest 2026-10-24): the solo chain ends here, not behind a party card, so a hero with
-     no party hears of the party ground its Level fits, and how to make a party: once, on whichever line names it. The ground is the one the
-     Hunts window's party advice picks (facts.partyGround, the shell's src/shell/hunt-list.js partyGroundFor; lane/a-party-coach-card: the Rat
-     King's hall named the Sewer to a lone hero at 16-25, where a party is sent to the Glade); none when no ground a party suits holds the Level. */
-  const fits = solo && typeof facts.partyGround === 'string' && Object.hasOwn(HUNT_INDEX, facts.partyGround) ? facts.partyGround : null;
+  /* THE PARTY PITCH (designer playtest 2026-10-24): a hero with no party hears of one, for the ground the Hunts window recommends it: one ground, one name. */
+  const fits = solo && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;
   if (fits) {
     lines.push(t('coach.goal_party', { ground: HUNT_INDEX[fits].name }));
     ids.push('party', fits);
@@ -1401,14 +1380,12 @@ export function nextGoal(facts) {
     lines.push(t('coach.goal_gear', { level: gat[1], gear: named.words }));
     ids.push('gear', gat[1]);
   }
-  /* The ground ahead that nothing above has named and this hero has not walked. */
-  /* (a party: the next the Hunts list will send it to, at the Level it does, never one that pays it less: src/data/ground-pay.js) */
-  const ahead = solo ? null : partyNext(groundHunts().map(adviceRow), facts.charLevel, visited);
-  const next = solo ? groundHunts().find((h) => HUNT_INDEX[h].band[0] > facts.charLevel && !visited(h) && !(step && step.hunt === h)) : ahead && !(step && step.hunt === ahead.hunt) ? ahead.hunt : null;
+  /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */
+  const next = groundHunts().find((h) => HUNT_INDEX[h].band[0] > facts.charLevel && !visited(h) && (!better || HUNT_INDEX[h].band[0] < step.band[0]));
   if (next) {
     const party = partyGround(next);
     /* The floor is a warning, not a lock (Tyler 2026-10-18), so the line names the Level it is built for. */
-    lines.push(t(party ? 'coach.goal_ground_party' : 'coach.goal_ground', { ground: HUNT_INDEX[next].name, level: ahead ? ahead.level : HUNT_INDEX[next].band[0] }));
+    lines.push(t(party ? 'coach.goal_ground_party' : 'coach.goal_ground', { ground: HUNT_INDEX[next].name, level: HUNT_INDEX[next].band[0] }));
     if (party && solo && !fits) lines.push(partyHow(facts));
     ids.push(next, String(HUNT_INDEX[next].band[0]), ...(party && solo && !fits ? ['solo'] : []));
   }

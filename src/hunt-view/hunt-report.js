@@ -9,7 +9,7 @@
 //
 //   reportFacts(rep, o)   the compact facts one summary keeps (the residue's `report`, bounded by src/session/hunt-summaries.js):
 //                         { word, low [pm, monster, blow] | null, close, dry [[item, ms into the hunt]], ranOut reason | null,
-//                           deaths [[xp, saved, blessings]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
+//                           fell [name, pm, monster] | null (the fall back that ended a boss room: BR-1), deaths [[xp, saved, blessings]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
 //   depthFacts(rep, o)    THE CAUSE LINE'S FACTS on the Danger scale (lane R5, 12-targets.md 2.6 and 3.4: "Held depth 14 of 20 on
 //                         Steady"): { risk, held, deep, of, n, last [name, pm, monster] | null }, every depth on the ground's band
 //                         (danger-sections.js depthOf), never a raw step. `held` the depth the hunt stood at (an ended one's
@@ -33,6 +33,9 @@ const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 /* The END_ORDER reasons that mean a thing ran out (src/data/hunt-sessions.js), said beside the stacks that ran dry. */
 const RAN_OUT = Object.freeze(['gold_out', 'heals_out', 'ammo_out', 'runes_out']);
 
+/* The newest fall back of the report's: [name, HP permille, monster]. */
+const lastFall = (falls) => { const f = falls[falls.length - 1]; return [f.name || '', f.pm, f.monster]; };
+
 /**
  * The cause line's facts (see the header).
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep
@@ -44,7 +47,7 @@ export function depthFacts(rep, o = {}) {
   if (!held && !deep) return null;
   const falls = rep && Array.isArray(rep.falls) ? rep.falls : [], f = falls.length ? falls[falls.length - 1] : null;
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
+    of: (held || deep).of, n: falls.length, last: f ? lastFall(falls) : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
 
 /* THE LEDGER'S FACTS (the header's `heal`, `took`, `sup`): shares in permille of the whole, the server's counters only. */
@@ -131,7 +134,8 @@ export function reportFacts(rep, o = {}) {
   });
   const low = rep.low ? [rep.low.pm, rep.low.by, rep.low.blow] : null;
   return { word: riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, dry,
-    ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o) };
+    ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o),
+    fell: o.reason === 'fell_back' && rep.falls && rep.falls.length ? lastFall(rep.falls) : null };
 }
 
 /**

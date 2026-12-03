@@ -61,8 +61,11 @@ export const HUNTS_TEXT = Object.freeze({
   seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
   seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
   seat_die_none: 'Death, {name}: No Level XP to lose',
-  /* a called room or a keyed hall stands on no depth: nothing falls back there (QA pass 11 F1) */
-  room_die: 'Can die on any Risk (no fall back here)',
+  /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line; Bold never falls back */
+  room_die: 'Can die (no fall back)',
+  room_safe: 'Falls back under {pct}% health · No deaths',
+  room_leader: 'Can die only on Bold',
+  room_warned: 'Party warned',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
   away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',

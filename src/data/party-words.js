@@ -25,6 +25,9 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
    A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). */
 const GROUND_WARN_RISK = '{who} picked {ground} on {risk}, above {name}’s Level';
 const RISK_KILLS = ' · Death risk';
+/* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1113-boss-room-risk.sql): {boss} as a sentence
+   names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
+const ROOM_WARN = Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' });
 
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. Every one is
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
@@ -53,10 +56,12 @@ export function cameHomeWords(reason, by, why, hero) {
   return line.replace('{member}', (by && String(by)) || 'A party member').replace('{name}', (typeof hero === 'string' && hero) || 'the hero');
 }
 
-/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground }. Pure. */
+/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure. */
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
-  const line = risk ? GROUND_WARN_RISK.replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
+  const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
+  const line = room ? ROOM_WARN[room.kind].replace('{boss}', room.boss).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
+    : risk ? GROUND_WARN_RISK.replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }

@@ -13,7 +13,7 @@ import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { whole } from '../render/format.js';
 
-const LOST = Object.freeze(['died', 'party_member_died', 'boss_time']);
+const LOST = Object.freeze(['died', 'party_member_died', 'fell_back', 'boss_time']);
 /* Every ability that heals (abilities.js heals), and every one that hits a crowd (a shape that lands a blow: an area, a line, a ring). */
 const HEALS = Object.values(ABILITIES).filter(heals).map((r) => r.id);
 const AREAS = Object.values(ABILITIES).filter((r) => AREA_TARGETS.includes(r.target) && landsBlow(r)).map((r) => r.id);

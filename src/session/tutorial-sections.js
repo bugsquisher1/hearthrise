@@ -43,7 +43,7 @@ import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
 import { talentsOf } from './talent-sections.js';
-import { dangerOf, depthOf } from './danger-sections.js';
+import { dangerOf, depthOf, onScale } from './danger-sections.js';
 import { huntReportOf } from './report-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -129,10 +129,11 @@ function depthFact(cs, open) {
   return p && open && p.hunt === open.huntId ? depthOf(p.hunt, p.step) : null;
 }
 
-/* The newest hunt's fall backs a hero lived through (`falls` rows whose HP is over 0), or null when the server sent no report. */
+/* The newest hunt's fall backs a hero lived through (`falls` rows whose HP is over 0), or null when the server sent no report. A boss room's
+   ends the fight and steps nowhere (its end card says it), so it teaches no depth. */
 function fallsOf(cs) {
-  const r = huntReportOf(cs);
-  return r ? r.falls.filter((x) => x.pm > 0).length : null;
+  const r = huntReportOf(cs), h = huntOf(cs);
+  return r && h && onScale(h.huntId) ? r.falls.filter((x) => x.pm > 0).length : null;
 }
 
 /* The house's next tier to buy, the server's prices: { owned, next: { name, gold, items } | null }, or null. */

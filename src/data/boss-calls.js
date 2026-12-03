@@ -114,8 +114,10 @@ export const BOSS_CALL_WORDS = Object.freeze({
   warnTitle: 'Call out {boss}?',
   /* LABELS, one a line (Tyler 2026-11-14: "Recommended: 4+ players", "do it like that for everything outside of actual lore"); the note keeps line breaks. */
   warn: Object.freeze([
-    'Hits harder than on the ground\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder\nEnds if anyone dies',
+    'Hits harder than on the ground\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
   ]),
+  /* {ends} by the room's Risk (src/core/hunt/room-fall.js): a death on Bold, a fall back on the two safe ones. A keyed hall's warning reads it too */
+  warnEnds: Object.freeze({ dies: 'Ends if anyone dies', falls: 'Ends when the party falls back' }),
   /* THE SERIES' LABELS (the slider; Tyler 2026-11-14). EVERY NUMBER IS THE SERVER'S QUOTE (hr_boss_call_view): {n} the fights picked (1 to its
      max_fights), {fee} and {staminaMin} one fight's price, {minutes} one fight's limit, {stamina} and {gold} the picked count's bill (the quote's
      `totals`, never a sum made in the browser), {covers} the fights the room's stamina and gold pay for right now. */
@@ -136,6 +138,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
     /* more than one of this account's heroes in the room ({heroes}, the server's count): whose stamina, whose gold */
     heroes: 'Your {heroes} heroes: each pays its own stamina',
     ends: 'Ends on a death, or when stamina runs out',
+    endsFalls: 'Ends on a fall back, or when stamina runs out',
     confirm: 'Call him out {n} times',
     confirmOne: 'Call him out once',
     /* WHAT A WIN CAN DROP (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): the head of the list on the page, and how a row's

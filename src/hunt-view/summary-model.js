@@ -31,6 +31,7 @@ import { endedWords as trainingEndWords } from '../shell/training-words.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ITEMS } from '../data/items.js';
+import { MONSTERS } from '../data/monsters.js';
 import { isRareItem } from '../shell/hunt-ground-facts.js';
 import { t } from '../render/player-text.js';
 import { gold as gp } from '../render/format.js';
@@ -41,6 +42,7 @@ export { sanitizeSummaries };
 /** Why a hunt ended, as a label (one per END_ORDER name; a guard in tests/hunt-summary.mjs keeps them equal; src/data/text/summary.js). */
 export const END_WORDS = Object.freeze({
   died: t('summary.end_died'),
+  fell_back: t('summary.end_fell_back'),
   boss_felled: t('summary.end_boss_felled'),
   party_member_died: t('summary.end_party_member_died'),
   party_member_left: t('summary.end_party_member_left'),
@@ -154,10 +156,16 @@ export function goldKeptOf(s) {
   return { coins, spent, net: coins - spent };
 }
 
+/** A BOSS ROOM'S FALL BACK names its hero and monster, as a ground's does (report.fell_one); `fell`: the report's facts (hunt-report.js). */
+export function fellWords([name, pm, monster]) {
+  return t('summary.end_fell_at', { name: name || t('report.fell_hero'), pct: pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0, monster: (MONSTERS[monster] || {}).name || t('report.fell_monster') });
+}
+
 /** The end card's reason line. `msLeft`: the stamina the server says the hero has now, given only for the newest hunt with none running:
     out of stamina, the card says what it has rested back, so Hunt again is a decision and not a guess (panel 2026-11-01). */
 export function reasonWords(s, hero, msLeft, floor) {
   const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)
+    : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
   const m = Math.floor(msLeft / 60000);

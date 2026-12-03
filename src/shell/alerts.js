@@ -147,7 +147,7 @@ function candidatesOf(cs, viewed, ownSeat) {
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
   /* What another player's move did to this hero, once per notice the server wrote. */
   for (const n of noticesOf(cs) || []) {
-    const said = noticeWords(n, { name: who(cs), ground: n.hunt ? huntName(n.hunt) : null });
+    const said = noticeWords(n, { name: who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });
     if (said) out.push({ id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said });
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */

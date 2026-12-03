@@ -312,7 +312,8 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), bests =
 export function partyGroundFor(level, size = 2, rows = huntRows()) {
   if (!Number.isInteger(level)) return null;
   const rec = recommendation(Array(size).fill(level), size, rows);
-  return rec.row && !rec.note && fitsGroup(rec.row, size) ? rec.row.hunt : null;
+  /* (none on a ground with an exit: the Mill Cellar is a hero's first Levels, before its recruits) */
+  return rec.row && !rec.note && !Number.isInteger(rec.row.endsAt) && fitsGroup(rec.row, size) ? rec.row.hunt : null;
 }
 
 /** The recommended ground's row alone (see recommendation). */

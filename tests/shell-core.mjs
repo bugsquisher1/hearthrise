@@ -868,6 +868,11 @@ async function runTests(mods) {
     ok(tired && /Party came home · Bramwell out of stamina/.test(tired.text), 'a friend\'s stamina on the return line: ' + JSON.stringify(tired && tired.text));
     const walked = AR.awayRecapOf(sentHome(null));
     ok(walked && /Party came home · Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
+    /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
+    const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
+    const falls = [['the_burning_tower', 'died', undefined, / · Spat out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home · Beryl spat out · No XP lost/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Party came home · Beryl died/]];
+    for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
     const going = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000 + 25 * 60000));
@@ -2056,7 +2061,8 @@ const MUTANTS = [
   { test: 'R3b', file: 'src/shell/away-work.js', from: 'const from = Number.isSafeInteger(was.sl) && was.sl >= 1 ? was.sl : null;', to: 'const from = sk.level - 1;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: '{ sx: sk.xp, sl: sk.level }', to: '{ sx: sk.xp }' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "SEP + (f.stamina ? t('away.card_still_stamina', { time: f.stamina }) : t('away.card_still'))", to: "SEP + t('away.card_still')" },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: "(cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS", to: "(STAMINA_WORDS" },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: "runEndWords(h.endReason, h.endBy, h.huntId) || ", to: '' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: "cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS", to: "STAMINA_WORDS" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "|| STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')", to: "|| END_WORDS[h.endReason] || '')" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return r.back === session ? false :", to: "return" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !yardTookOver(cs, was, h)) return null;', to: '' },

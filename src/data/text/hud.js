@@ -25,8 +25,9 @@ export const HUD_TEXT = Object.freeze({
   stamina: 'Stamina: hunting time left',
   charm: 'Charm',
   charm_empty: 'Charm socket: empty',
-  /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend) */
-  food_store: 'Food: {price} each',
+  /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
+     ring (QA pass 11), and the socket's tooltip says which food and that the price is each */
+  food_store: 'Food: {price}',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_bag */
   where_hunt: 'hunt bag',

@@ -69,9 +69,7 @@ export function patchControls(root, cs) {
   const s = settingsOf(cs);
   const party = partyOf(cs);
   const pending = root.hasAttribute('data-pending');
-  /* ALONE THERE IS NO LEADER TO FOLLOW (QA pass 6: after a disband the bar still said Follow the leader): the engine fights a lone
-     hero's "follow" as its own nearest (core/hunt/targeting.js), so the bar says Nearest and offers no Follow */
-  const lead = leadOf(cs, party), alone = soloOf(cs, party) || (!!lead && lead.seat === party.selfSeat);
+  const follow = followOf(cs, party);
   for (const el of root.querySelectorAll('[data-opt]')) {
     const key = el.getAttribute('data-opt');
     const v = s ? valueOf(s, key, cs) : null;
@@ -79,7 +77,7 @@ export function patchControls(root, cs) {
     /* A field shows the server's value, in flight too (nothing new shows before the server confirms); only a
        field the player is typing in, with nothing in flight, is left alone. */
     if (el.tagName === 'INPUT') { if (v !== null && (pending || el.ownerDocument.activeElement !== el)) prop(el, 'value', String(v)); }
-    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(alone && key === 'target_mode' && v === 'follow' ? DEFAULT_TARGET_MODE : v)); }
+    else if (el.tagName === 'SELECT') { if (v !== null && !pending) prop(el, 'value', String(key === 'target_mode' ? follow.shown(v) : v)); }
     else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));
     else if (key === 'chase') attr(el, 'aria-pressed', String(v === true));
   }
@@ -87,12 +85,33 @@ export function patchControls(root, cs) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
     text(out, v === null ? '–' : v);
   }
-  /* "Follow the leader" names the leader when there is one (HS-02). THE LEADER FOLLOWS NOBODY EITHER (QA pass 10: forming a party turned its
-     leader's Nearest into Follow the leader): the engine fights its "follow" as its own nearest too (targeting.js followed), so it reads Nearest */
-  const follow = root.querySelector('select[data-opt="target_mode"] option[value="follow"]');
-  prop(follow, 'hidden', alone);
-  if (follow) text(follow, lead && !alone ? 'Follow ' + lead.name : TARGET_MODES.follow.label);
+  patchFollow(root.querySelector('select[data-opt="target_mode"]'), follow, s ? valueOf(s, 'target_mode', cs) : null);
   cls(root, 'is-pending', pending);
+}
+
+/**
+ * THE ONE READING OF A TARGET THAT FOLLOWS, the bar's and Hunt prep's alike (QA pass 11: prep still said Follow the leader): { alone, words,
+ * shown(mode) }. Pure over the server's sections.
+ *   ALONE THERE IS NO LEADER TO FOLLOW (QA pass 6: after a disband the bar still said Follow the leader): the engine fights a lone hero's
+ *   "follow" as its own nearest (core/hunt/targeting.js), so it reads Nearest and no Follow is offered.
+ *   THE LEADER FOLLOWS NOBODY EITHER (QA pass 10: forming a party turned its leader's Nearest into Follow the leader): the engine fights
+ *   its "follow" as its own nearest too (targeting.js followed), so it reads Nearest.
+ *   Every other seat's Follow names the hero it follows (HS-02).
+ */
+export function followOf(cs, party = partyOf(cs)) {
+  const lead = leadOf(cs, party), alone = soloOf(cs, party) || (!!lead && lead.seat === party.selfSeat);
+  return { alone, words: lead && !alone ? 'Follow ' + lead.name : TARGET_MODES.follow.label,
+    shown: (mode) => (alone && mode === 'follow' ? DEFAULT_TARGET_MODE : mode) };
+}
+
+/** Patch a Target select's Follow option from followOf's reading, and its tooltip: the stored pick `mode` in full, since a closed select cuts a long name. */
+export function patchFollow(select, follow, mode) {
+  const opt = select && select.querySelector('option[value="follow"]');
+  if (!opt) return;
+  prop(opt, 'hidden', follow.alone);
+  text(opt, follow.words);
+  const as = follow.shown(mode);
+  attr(select, 'title', as === 'follow' ? follow.words : (TARGET_MODES[as] || { label: null }).label);
 }
 
 /** The member a "follow" hero follows: in a hunt the one who walks in front (the server's pull leader), in town the party's leader; null alone. Pure. */

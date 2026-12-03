@@ -31,6 +31,7 @@
 //         preset, options); ok re-reads the character; a refusal says why and re-reads it once (A20);
 //         a dropped network or a rate limit reads nothing and leaves the record the very one it was (never written by the intent)
 //   LOG-1 the combat log writes each event once, in plain words, by type
+//   LOG-10 a hero's fall in a climb or a descent reads as the run says it ("was spat out", "was carried up"), never a death; a hunt's still does
 //   LOG-6 a monster's spell winding up is named in the log (the screen marks it), and its hits read with the spell's own name
 //   HUD-1 THE HUD BETWEEN SAVES (lane/c-settle-flush): the live ledger answers what the prediction played after a saved point, none
 //         past its last swing, all of it before its first
@@ -336,6 +337,19 @@ async function rules(M) {
     ok('LOG-1', byKey['i:s1:4'] && byKey['i:s1:4'].type === 'loot' && /Slime Gel/.test(byKey['i:s1:4'].text), 'a kill with loot names the loot: ' + JSON.stringify(byKey['i:s1:4']));
   }
 
+  for (const [hunt, kill, death] of [['the_burning_tower', 'Tyler was spat out.', 'Tyler was spat out.'], ['unmarked_bone_wing', 'Tyler was carried up.', 'Tyler was carried up.'], ['mill_cellar', 'Tyler dies.', 'Tyler was killed by Giant Rat.']]) {
+    // LOG-10 (QA pass 11): a climb or a descent kills nobody, and the log says so as every other line about it does (summary-model.js runFallWords)
+    const body = clone(FIXTURE), hit = FIXTURE.hunt_events.find((e) => e.type === 'dmg' && e.u === 1);
+    body.hunt.hunt_id = hunt;
+    body.hunt_events = [Object.assign({}, hit, { id: 's1:91', type: 'kill', u: hit.t, t: 1 }), Object.assign({}, hit, { id: 's1:92', type: 'death', u: 1, monster: 'rat' })];
+    const { cs } = session(M, { hr_load: () => ({ ok: true, body: clone(body) }) }, { t: 500000 });
+    const log = M.L.logFor(cs);
+    await cs.load();
+    cs.timeline.advance(560000);
+    const said = log.lines().map((l) => l.text);
+    ok('LOG-10', JSON.stringify(said) === JSON.stringify([kill, death]), 'a fall in ' + hunt + ' reads ' + JSON.stringify(said));
+  }
+
   { // LOG-2: the party's rare roll (Tyler L8) reads in plain words: each roll, a tie's re-roll, the winner.
     const n = { name: (u) => ({ 1: 'Tyler', 2: 'Andy' })[u] || 'Someone', isHero: () => true };
     const roll = M.L.lineOf({ key: 'k1', type: 'rare_roll', atMs: 1, u: 1, item: 'crown_shard', rolls: { 1: 87, 2: 40 } }, n);
@@ -485,6 +499,7 @@ async function rules(M) {
 const MUTANTS = [
   ['a store line says its own sum over what was paid (SEC-5)', 'src/session/hunt-sections.js', 'gold: exact ? b.at :', 'gold: b.at !== null ? b.at :'],
   ['the away stamp reads the eased playback clock (TL-9)', 'src/hunt-view/timeline.js', '    lastM = m;\n', ''],
+  ['the log kills a hero in the Tower (LOG-10)', 'src/hunt-view/combat-log.js', "    fall: h ? runFallWords(h.huntId) : null,\n", ''],
   ['the log names no spell (LOG-6)', 'src/hunt-view/combat-log.js', "    case 'spell': return line(", "    case 'spell_x': return line("],
   ['a shooter\'s blow reads as a hit (LOG-9)', 'src/hunt-view/combat-log.js', "      if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot',", "      if (false) return line('taken', t('log.shot',"],
   ['a spell hit reads its id (LOG-6)', 'src/render/source-names.js', '  const spell = spellRow(id);\n', '  const spell = null;\n'],

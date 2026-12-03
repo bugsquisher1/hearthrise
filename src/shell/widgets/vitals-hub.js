@@ -15,6 +15,8 @@
 //   stamina    the time left under the ring, with an hourglass, and the gold "+"
 //              that buys a refill (stamina-buy.js)
 //   sockets    Food (how many the bag holds, the best one's icon) and Charm
+// ONE WIDTH, WHATEVER IT SAYS (QA pass 11: "Food: 4 gp each" widened it until the bar's right frame left a 1024 screen, four-figure HP and mana
+// did at 1280): hunt.css .hb-hub gives the hub's sides 79 px each, its longest words' (tests/hud-reachable.mjs HR-14).
 // EVERY hero has mana (ruling: 100 + 10 a level for everyone): the mana arc
 // and readout always show, carrying whatever the server sends. Every number
 // is the server's (CLAUDE.md §6): Level, XP, HP and mana from character-sections.js

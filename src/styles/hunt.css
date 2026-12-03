@@ -207,12 +207,12 @@
    start beside the bar, and a slot's menu opens up into its column (lane/a-chat-opens). */
 .hs-widget:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on, .hb-prep:hover) { z-index: 6; }
 .hs-shell:not(:has(.hs-win:not(.is-leaving):not(.is-home))) > .hs-hud:has(.hb-tip.is-on, .hb-drop.is-on, .hb-plaque.is-open, .hb-buy.is-on) { z-index: 7; }
-/* THE BAR IS ONE FORGED OBJECT (Tyler 10-22: "dorky, no art to it"; 10-25: keep the layout, a smooth ring, the fight
+/* THE BAR IS ONE FORGED OBJECT (Tyler 10-22, 10-25: keep the layout, a smooth ring, the fight
    controls back on the right, more gold, bigger icons). A 6-art-px iron plate (bar-plate.png, tools/make-hud-bar-art.mjs)
    with a gold rule along its top edge (--steel-rule, a window heading's rule); the slots are wells sunk into it
    (--steel-well, one art px deep). The plate is opaque so the world never reads through the wells.
    A DESKTOP NEVER GIVES WAY TO THE PHONE (Tyler 10-25): the phone has its own arrangement under the phone query. */
-.hb-bar { position: relative; display: flex; align-items: center; gap: 6px; padding: 2px 4px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
+.hb-bar { position: relative; display: flex; align-items: center; gap: 4px; padding: 2px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
 /* Slots | hub | slots | fight panel: the markup puts the hub first (the phone's order), the desktop orders it between. */
 .hb-grid { display: contents; }
 .hb-grid > .hb-slots:first-child { order: 1; }
@@ -220,11 +220,9 @@
 .hb-grid > .hb-slots:last-child { order: 3; }
 .hb-plaque { order: 4; }
 /* THE SLOT SIZE (Tyler 10-25: "making the icons a bit bigger so people can see what they are"): a 32 px pixel icon at
-   x2 (64 px, whole-number scale, ART_DIRECTION §3) in a 68 px well, so the bar spends its width on the art. The size
-   follows the screen between a 40 px well (a narrow desktop) and 68 px, reaching 44 px at 1024 so the bar fits the World in any font (friends' panel): twelve wells wide (ten slots, Food,
-   Charm) plus 464 px of everything else, so it fits from 1280 px (a Steam Deck) up with 68 px wells, and the icon
-   inside always snaps to a whole scale of its 32 art px (round(down, ..., 32px)): x2 in a 68 well, x1 below it. */
-.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, calc(9.375vw - 52px), 68px)); grid-auto-rows: clamp(40px, calc(9.375vw - 52px), 68px); gap: 4px; }
+   x2 (64 px, whole-number scale, ART_DIRECTION §3) in a 68 px well, so the bar spends its width on the art. 42 px at 1024,
+   68 from 1280 (a Steam Deck), beside the hub's one width; the icon inside snaps to a whole scale of its 32 art px. */
+.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, 10.15625vw - 62px, 68px)); grid-auto-rows: clamp(40px, 10.15625vw - 62px, 68px); gap: 4px; }
 .hb-slot { position: relative; display: grid; place-items: center; cursor: pointer; background: var(--bg-2); box-shadow: var(--steel-well); }
 .hb-slot:hover { background: var(--bg-3); }
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
@@ -247,13 +245,13 @@
 .hb-slot.is-empty .hb-plus { display: block; }
 .hb-slot.is-empty .hb-n { opacity: .6; }
 .hb-slot.is-empty:hover { background: var(--bg-2); }
-.hb-slot.is-empty:hover .hb-plus::before, .hb-slot.is-empty:hover .hb-plus::after, .hb-slot.is-empty:focus-visible .hb-plus::before, .hb-slot.is-empty:focus-visible .hb-plus::after { background: var(--gold-2); }
+.hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::before, .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::after { background: var(--gold-2); }
 .hb-slot.is-off .hb-slot-ico { opacity: .35; }
 .hb-slot.is-off::after { content: ''; position: absolute; left: 8%; right: 8%; top: calc(50% - 2px); height: 4px; background: var(--red); transform: rotate(-45deg); }
 /* THE FIGHT PANEL at the far right (Tyler 10-19, 10-25): the setup, its target, stance, chase and distance, each in
    view; the sliders fold out what does not fit (the gold to keep) above the bar's end. A groove cut down the plate
    (bar-socket.png's shadowed wall) parts it from the slots. */
-.hb-plaque { position: relative; align-self: stretch; width: 232px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 10px; border-left: var(--art-2) solid transparent; border-image: url('../../assets/ui/bar-socket.png') 2 / 0 0 0 var(--art-2) stretch; image-rendering: pixelated; }
+.hb-plaque { position: relative; align-self: stretch; width: 228px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 6px; border-left: var(--art-2) solid transparent; border-image: url('../../assets/ui/bar-socket.png') 2 / 0 0 0 var(--art-2) stretch; image-rendering: pixelated; }
 .hb-pl-row { display: flex; align-items: center; gap: 6px; min-height: 30px; }
 .hb-pl-more { display: contents; }
 .hb-pl-fold { position: absolute; right: -16px; bottom: calc(100% + 20px); width: 284px; display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 10px; z-index: 3;
@@ -307,8 +305,10 @@
 .hb-tip .is-setup { color: var(--ink-3); }
 .hb-tip .is-warn { color: var(--gold-2); }
 
-/* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ── */
-.hb-hub { display: grid; grid-template-columns: auto 120px auto; grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 4px; row-gap: 2px; align-self: stretch; justify-items: center; }
+/* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ──
+   One width whatever it says (QA pass 11: "Food: 4 gp each" pushed the bar off a 1024 screen), 79 px a side for its longest words, its type at the UI
+   face's size in any fallback face. */
+.hb-hub { display: grid; grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px); grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 2px; row-gap: 2px; align-self: stretch; justify-items: center; }
 /* THE RING (Tyler 10-25: "the circle just needs to be smoothed out"; his call overrides the pixel-only rule for it):
    one smooth vector ring on its own 120-unit grid (vitals-hub.js), flat token colours, no ticks, no glow, no gradient.
    Steel bezel, a dark gauge channel with HP filling red up its left and mana blue up its right, the XP ring filling
@@ -337,7 +337,7 @@
 .hb-read.is-hp { grid-area: hp; align-items: flex-end; justify-self: end; }
 .hb-read.is-mana { grid-area: mp; align-items: flex-start; justify-self: start; }
 .hb-read-k { font-size: var(--t-micro); font-weight: 700; color: var(--ink-3); }
-.hb-read-v { font-size: var(--t-small); font-weight: 700; }
+.hb-read-v { font-size: var(--t-micro); font-weight: 700; }
 .hb-read.is-hp .hb-read-v { color: var(--hud-hp-ink); }
 .hb-read.is-mana .hb-read-v { color: var(--hud-mana-ink); }
 .hb-read-r { font-size: var(--t-micro); color: var(--ink-3); }
@@ -350,8 +350,8 @@
 .hb-stam-buy > i::before, .hb-stam-buy > i::after { content: ''; position: absolute; background: var(--gold); }
 .hb-stam-buy > i::before { left: 9px; top: 5px; width: 2px; height: 10px; }
 .hb-stam-buy > i::after { left: 5px; top: 9px; width: 10px; height: 2px; }
-.hb-stam-buy:hover > i, .hb-stam-buy[aria-expanded="true"] > i { background: var(--bg-3); }
-.hb-stam-buy:hover > i::before, .hb-stam-buy:hover > i::after, .hb-stam-buy[aria-expanded="true"] > i::before, .hb-stam-buy[aria-expanded="true"] > i::after { background: var(--gold-2); }
+.hb-stam-buy:is(:hover, [aria-expanded="true"]) > i { background: var(--bg-3); }
+.hb-stam-buy:is(:hover, [aria-expanded="true"]) > i::before, .hb-stam-buy:is(:hover, [aria-expanded="true"]) > i::after { background: var(--gold-2); }
 .hb-stam-buy:focus-visible { outline: none; }
 .hb-stam-buy:focus-visible > i { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 /* Its panel, from the bar over the stamina line: what one refill gives and its price (the server's quote), why it cannot
@@ -376,9 +376,10 @@
 .hb-socket { display: flex; flex-direction: column; align-items: center; gap: 2px; align-self: end; }
 .hb-socket.is-food { grid-area: food; }
 .hb-socket.is-charm { grid-area: charm; }
-.hb-socket-ico { width: clamp(40px, calc((100vw - 464px) / 12), 68px); height: clamp(40px, calc((100vw - 464px) / 12), 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
+.hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
 .hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico > .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
 .hb-socket-k { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
+.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }
 
 /* ── Configure action: ONE slot as one sentence, its items as a sorted table (art direction 2026-10-21) ──
    One gold accent per state (the picked row, Save); warnings gold-2 text; refusals red text and outline;
@@ -730,18 +731,16 @@ label.st-line { cursor: pointer; }
      rows: stance, then the setup, Chase and distance. The sliders slide out a sheet with the target and the gold. */
   /* The phone's plate is the window frame (frame-iron.png, 4 art px = 8 px): the desktop's 12 px plate costs height a
      375 px screen does not have. */
-  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 8px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
+  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
   .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
-  .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
   /* The slots' page press (action-bar.js): only where ten columns do not fit; a gold chevron, the bar's "+" gold. */
   .hb-page:not([hidden]) { order: 1; flex: none; display: grid; place-items: center; align-self: center; width: 36px; height: 74px; padding: 0; border: 0; background: var(--bg-1); color: var(--gold-2); font-family: var(--f-ui); font-size: var(--t-lead); font-weight: 700; line-height: 1; cursor: pointer; }
   .hb-page::before { content: '\203A'; }
   .hb-page.is-back::before { content: '\2039'; }
-  .hb-plaque { order: 2; }
+  .hb-plaque { order: 2; flex-shrink: 100; }
   /* The hub never gives way; the setup name truncates first (the plaque shrinks a hundred times faster), then the slots swipe. */
-  .hb-hub { flex: none; }
-  .hb-plaque { flex-shrink: 100; }
   .hb-slots { grid-template-columns: repeat(5, 36px); grid-auto-rows: 36px; gap: 2px; flex: none; }
   .hb-slot { scroll-snap-align: start; }
   .hb-slot .hb-n { top: 1px; left: 2px; font-size: var(--t-micro); }
@@ -755,20 +754,17 @@ label.st-line { cursor: pointer; }
   .hb-why { left: 1px; bottom: 1px; width: 18px; height: 18px; }
   .hb-why .hs-glyph { width: 14px; height: 14px; }
   .hb-slot.is-off::after { top: calc(50% - 1px); height: 2px; }
-  .hb-cd-s { font-size: var(--t-small); }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { grid-template-columns: 72px auto; grid-template-rows: repeat(4, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
+  .hb-hub { flex: none; grid-template-columns: 72px auto; grid-template-rows: repeat(4, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
   .hb-medal { width: 72px; height: 72px; align-self: center; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */
   .hb-medal-in { padding-bottom: 0; }
   /* Level 999 in Cinzel at --t-lead ran 1.5 px past the 72 px ring's disc (phone-touch PH-7, the shipped faces): one step down keeps three digits inside. */
   .hb-lv { font-size: var(--t-body); }
-  .hb-xp { font-size-adjust: var(--f-ui-aspect); }
-  .hb-read { flex-direction: row; align-items: baseline; gap: 4px; line-height: 1.15; }
+  .hb-read { flex-direction: row; gap: 4px; }
   .hb-read.is-hp, .hb-read.is-mana { align-items: baseline; justify-self: start; align-self: auto; }
-  .hb-read-v { font-size: var(--t-micro); }
   .hb-read-r { display: none; }
   .hb-stam { align-self: auto; justify-self: start; line-height: 1.15; }
   .hb-buy-go, .hb-buy .hh-tool { min-height: 40px; }

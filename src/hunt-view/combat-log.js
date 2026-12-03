@@ -28,6 +28,7 @@ import { huntOf, partyOf } from '../session/hunt-sections.js';
 import { monsterName, itemName, abilityName, skillName } from '../shell/widgets/bits.js';
 import { tallyOf, tallyLine } from '../session/tally-sections.js';
 import { t, hasText } from '../render/player-text.js';
+import { runFallWords } from './summary-model.js';
 
 const LOGS = new WeakMap();
 /* the most unit:status pairs the log remembers as said (a long hunt's live units carry a few each; past this it forgets them all) */
@@ -48,6 +49,8 @@ function namer(cs) {
   const units = h ? h.units : new Map();
   const call = h ? roomOfHunt(h.huntId) : null;
   return {
+    /* A climb's or a descent's fall (summary-model.js runFallWords), or null: nobody dies there. */
+    fall: h ? runFallWords(h.huntId) : null,
     /* Does boss `u`'s wave shield him (boss-calls.js isGuarded, his own row: a room's boss or a ground's)? The add line says so. */
     guarded(u) {
       const kind = (units.get(u) || {}).kind || cs.timeline.kindOf(u);
@@ -147,7 +150,10 @@ export function lineOf(ev, n) {
     /* A monster's spell winding up (monster-spells.js): the screen marks it, the log names it (a group spell reaches everyone). */
     case 'spell': return line('status', t(ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));
-    case 'death': return line('death', (n.isHero(ev.u) ? a : 'Hero') + ' was killed by ' + monsterName(ev.monster) + '.');
+    case 'death': {
+      const who = n.isHero(ev.u) ? a : 'Hero';
+      return line('death', n.fall ? n.fall.fell(who) + '.' : who + ' was killed by ' + monsterName(ev.monster) + '.');
+    }
     case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? 'Rare drop for ' + a + ': ' : 'Rare drop: ') + itemName(ev.item) + '!');
     case 'rare_roll': {
       /* the party's rare roll (party-split.js rareRoll): every eligible hero's roll, a tie's re-roll, the winner */
@@ -158,7 +164,7 @@ export function lineOf(ev, n) {
       return line('loot', 'Rare roll for the ' + itemName(ev.item) + ': ' + first + '.' + tie + ' ' + a + ' wins it.');
     }
     case 'kill': {
-      if (n.isHero(ev.t)) return line('death', b + ' dies.');
+      if (n.isHero(ev.t)) return line('death', n.fall ? n.fall.fell(b) + '.' : b + ' dies.');
       const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot) : [];
       if (!loot.length) return line('dealt', a + ' defeats ' + b + '.');
       return line('loot', b + ' dropped ' + loot.map(([id, q]) => itemName(id) + ' ×' + q).join(', ') + '.');

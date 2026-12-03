@@ -42,14 +42,21 @@
 // placeholder, and no function in the list is ever called. Each entry yields its
 // patches — `[name, file, from, to]`, `[id, name, file, [[from, to], …]]`,
 // `{ file, find|from|anchor, … }`, `{ edits|pairs|patches: [[from, to] | [file,
-// from, to]] }` — and each anchor is checked the way the harnesses apply it:
+// from, to] | [file, [[from, to], …]]] }`, and every value that names its own file
+// under any key (2026-12-02: carry-on's 13 `src: [file, from, to]` were skipped one
+// by one inside a list read for its SQL half, and one went stale unseen):
+// `[file, from, to]`, `[file, pairs]`, `{ [file]: pairs }`, `new Map([[file, pairs]])`,
+// `() => swap(file, from, to)`, `[label, file, (s) => s.replace(from, to)]` and
+// `(f, sql) => (f !== FILE ? sql : sql.replace(from, to))` (an arrow's text read as
+// data) — and each anchor is checked the way the harnesses apply it:
 //   a NAMED file   the anchor occurs EXACTLY ONCE (CRLF-normalised), pairs of one
 //                  entry applied in order, as the harnesses do. 0 = STALE, 2+ = DOUBLE.
 //   no file        (the target is implied: `patches: new Map([[MIG, pairs]])`, a
 //                  function body read back from the replay) — the anchor must occur
 //                  in at least one file the test names (guard-anchors' referenced set).
 //                  0 everywhere = STALE; a double cannot be judged without the target.
-// A list that cannot be read is listed by --list, never silently green.
+// A list, or one entry of a list, that cannot be read is listed by --list, never
+// silently green: --list ends with how many lists name every file, some or none.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative, normalize, isAbsolute, basename, posix } from 'node:path';
@@ -101,6 +108,8 @@ const REGISTERED = Object.freeze({
   'tests/world-tick-token-failclosed.mjs': ['NOTICE_0B NOTICE_D10 OVERFIRE_0B'],
 });
 const PATHY = /^\/?[\w./@-]+\.(?:m?js|sql|json|ts|css|html|toml|ya?ml|sh)$/;
+/* an absolute path (`join(ROOT, …)`) may hold a space: a checkout under `the game` read 40 named files as implied */
+const ABSOLUTE = /^(?:[A-Za-z]:)?\/[^\n'"`<>|*?;(){}]+\.(?:m?js|sql|json|ts|css|html|toml|ya?ml|sh)$/;
 const UNRESOLVED = '\u0000?\u0000';
 const SELF = '\u0000self';
 const FILE_KEYS = ['file', 'path', 'target', 'migration', 'mig', 'src', 'in'];
@@ -192,11 +201,20 @@ export function mutantLists(src, { all = false, file = null, register = REGISTER
 const OPAQUES = new WeakSet();
 const CALLS = new WeakMap();
 const PATCH_CALLEE = /mutant|patch|edit|swap|repl|^[A-Z]$/i;
+/* the same helpers plus `plant(…)`, judged only inside an arrow whose whole body is calls */
+const ARROW_CALLEE = /mutant|patch|edit|swap|repl|plant/i;
+let callLog = null;
+/* the built-ins a list is written with (`new Map([[FILE, pairs]])`, `Object.freeze([…])`); every other name is opaque, Math and Number
+   too: a figure worked out of an opaque value would read as text (`NaN`) */
+/* what a call's answer is called: a file's text keeps its file (`readFileSync(FILE, 'utf8')`), a replaced text stays the text it was */
+const resultName = (name, args) => (/(^|\.)replace(All)?$/.test(name) ? name.replace(/\.?replace(All)?$/, '')
+  : /^(?:readFileSync|readFile|read|src)$/.test(name) && pathy(args[0]) ? 'text of ' + args[0] : '');
+const PLAIN_GLOBALS = new Set(['Map', 'Set', 'Object', 'Array', 'RegExp', 'String']);
 function opaque(name = '') {
   const f = function () {};
   const p = new Proxy(f, {
     get: (t, k) => (k === Symbol.toPrimitive || k === 'toString' || k === 'valueOf' ? () => UNRESOLVED : opaque(name + '.' + String(k))),
-    apply: (t, self, args) => { const r = opaque(); CALLS.set(r, { name, args }); return r; },
+    apply: (t, self, args) => { const r = opaque(resultName(name, args)); CALLS.set(r, { name, args }); if (callLog) callLog.push({ name, args }); return r; },
     construct: () => opaque(), has: () => false,
   });
   OPAQUES.add(p);
@@ -227,7 +245,7 @@ function constants(src, ctx) {
          comma's last value (signature-rules.mjs read its SR mutants against damage.js, 2026-11-26) */
       for (const [k, v] of Object.entries(evalDeclarators(m[1], m[2], ctx))) {
         if (k in ctx.env) continue;
-        if (typeof v === 'string' || typeof v === 'number' || (typeof v === 'function' && !isOpaque(v) && /=>/.test(m[2]))) ctx.env[k] = v;
+        if (typeof v === 'string' || Number.isFinite(v) || (typeof v === 'function' && !isOpaque(v) && /=>/.test(m[2]))) ctx.env[k] = v;
       }
     } catch { /* stays opaque */ }
   }
@@ -249,7 +267,7 @@ function constants(src, ctx) {
 function evalDeclarators(name, text, ctx) {
   const got = Object.create(null);
   const scope = new Proxy(ctx.env, {
-    has: (t, k) => typeof k === 'string' && (k === name || !(k in ctx.globals)),
+    has: (t, k) => typeof k === 'string' && (k === name || !PLAIN_GLOBALS.has(k)),
     get: (t, k) => (k === Symbol.unscopables ? undefined : k in got ? got[k] : k in t ? t[k] : opaque(String(k))),
     set: (t, k, v) => { got[k] = v; return true; },
   });
@@ -258,10 +276,10 @@ function evalDeclarators(name, text, ctx) {
   return got;
 }
 
-function evalData(text, ctx, opts = undefined) {
+function evalData(text, ctx, opts = undefined, params = []) {
   const scope = new Proxy(ctx.env, {
-    has: (t, k) => typeof k === 'string' && !(k in ctx.globals),
-    get: (t, k) => (k === Symbol.unscopables ? undefined : k in t ? t[k] : opaque(String(k))),
+    has: (t, k) => typeof k === 'string' && !PLAIN_GLOBALS.has(k),
+    get: (t, k) => (k === Symbol.unscopables ? undefined : k in t && !params.includes(k) ? t[k] : opaque(String(k))),
   });
   ctx.sandbox.__scope = scope;
   return vm.runInContext(`(function () { with (__scope) { return (${text}\n); } })()`, ctx.sandbox, opts);
@@ -269,52 +287,132 @@ function evalData(text, ctx, opts = undefined) {
 
 function context(root, testRel, src) {
   const sandbox = vm.createContext({});
-  const globals = new Set(vm.runInContext('Object.getOwnPropertyNames(globalThis)', sandbox));
-  const ctx = { sandbox, globals, env: pathHelpers(root, dirname(join(root, testRel))) };
+  const ctx = { sandbox, env: pathHelpers(root, dirname(join(root, testRel))) };
   constants(src, ctx);
   return ctx;
 }
 
 // ── reading the patches out of an entry ──────────────────────────────────────
 const str = (v) => typeof v === 'string' && !v.includes(UNRESOLVED);
-const pathy = (v) => str(v) && (PATHY.test(v.replace(/\\/g, '/').replace(/^[A-Za-z]:/, '')));
-const isPairList = (v) => Array.isArray(v) && v.length > 0 && v.every((p) => Array.isArray(p) && p.length >= 2 && p.length <= 3);
+const pathy = (v) => { if (!str(v)) return false; const p = v.replace(/\\/g, '/'); return PATHY.test(p) || ABSOLUTE.test(p); };
+const isPair = (p) => Array.isArray(p) && p.length >= 2 && p.length <= 3;
+/* a pair the list computes (`condOff(A, B)`) is opaque: skipped, and the pairs written out beside it are read */
+const isPairList = (v) => Array.isArray(v) && v.some(isPair) && v.every((p) => isPair(p) || isOpaque(p));
+/* a list is evaluated in its own vm, so `instanceof RegExp` is false for every regex in it: the tag says what it is */
+const tagOf = (v) => (v !== null && typeof v === 'object' && !OPAQUES.has(v) ? Object.prototype.toString.call(v) : '');
+const isRe = (v) => tagOf(v) === '[object RegExp]';
+const isMap = (v) => tagOf(v) === '[object Map]';
+const isAnchor = (v) => (str(v) && v.length > 0) || isRe(v);
+const isTo = (v) => typeof v === 'string' || typeof v === 'function';
+/* a value that names its own file: `[file, from, to]` (`src: […]`, `js: […]`) or `[file, [[from, to], …]]` */
+const isTriple = (v) => Array.isArray(v) && v.length === 3 && pathy(v[0]) && isAnchor(v[1]) && isTo(v[2]);
+const isFilePairs = (v) => Array.isArray(v) && v.length === 2 && pathy(v[0]) && isPairList(v[1]);
+/* `db: ['public.hr_fn(uuid,integer)', from, to]`: a replayed body by its signature, so its target is implied */
+const isSigTriple = (v) => Array.isArray(v) && v.length === 3 && str(v[0]) && /^[\w.]+\([\w\s,.[\]]*\)$/.test(v[0]) && str(v[1]) && typeof v[2] === 'string';
+const plain = (v) => tagOf(v) === '[object Object]';
+const byPath = (v) => plain(v) && Object.keys(v).length > 0 && Object.keys(v).every(pathy);
+
+/** THE CALLS an expression-bodied arrow makes (`() => swap(FILE, from, to)`, `(s) => s.replace(from, to)`): its TEXT evaluated
+    as data with every helper and every parameter opaque, so the function itself is never called. A body in braces is not read. */
+function arrowCalls(fn, ctx) {
+  if (typeof fn !== 'function' || isOpaque(fn) || !ctx) return [];
+  const m = /^(?:async\s*)?(?:\(([^()]*)\)|([A-Za-z_$][\w$]*))\s*=>\s*(?!\{)([\s\S]+)$/.exec(Function.prototype.toString.call(fn));
+  if (!m) return [];
+  const params = (m[1] === undefined ? m[2] : m[1]).split(',').map((x) => x.trim());
+  let body = m[3].trim(), file;
+  if (body[0] === '(' && closeOf(body, 0) === body.length) body = body.slice(1, -1).trim();
+  /* `(f, sql) => (f !== CAT ? sql : sql.replace(from, to))`: the file it patches is the one its test names */
+  const own = /^([A-Za-z_$][\w$]*)\s*(===|!==)\s*([^?]+?)\s*\?([\s\S]*)$/.exec(body);
+  if (own && params.includes(own[1])) {
+    const at = own[2] === '!==' ? /^\s*[A-Za-z_$][\w$]*\s*:/.exec(own[4]) : /:\s*[A-Za-z_$][\w$]*\s*$/.exec(own[4]);
+    if (!at) return [];
+    try { file = evalData(own[3], ctx, { timeout: 200 }); } catch { return []; }
+    body = own[2] === '!==' ? own[4].slice(at[0].length) : own[4].slice(0, at.index);
+  }
+  callLog = [];
+  try { evalData(body, ctx, { timeout: 200 }, params); } catch { /* what was called before it threw still counts */ }
+  const log = callLog;
+  callLog = null;
+  return log.map((c) => (str(file) ? { ...c, file } : c));
+}
+/** The patches those calls write. `file`: the file the entry or the key names (null: only a call that names its own file, or a
+    replayed body's `plant(db, sig, from, to)`, is one). */
+function arrowPatches(fn, file, ctx) {
+  const out = [];
+  for (const { name, args, file: own } of arrowCalls(fn, ctx)) {
+    if (own) file = own;
+    if (/(^|\.)replace(All)?$/.test(name)) {
+      const read = /^text of (.+)\.replace(?:All)?$/.exec(name), at = read ? read[1] : file;
+      /* (a CRLF normaliser on the way is no plant) */
+      if (at && isAnchor(args[0]) && isTo(args[1]) && !(isRe(args[0]) && args[0].source.includes('\\r'))) out.push({ file: at, anchor: args[0], to: args[1] });
+      continue;
+    }
+    if (!ARROW_CALLEE.test(name)) continue;
+    const fi = args.findIndex(pathy), n = args.length;
+    if (fi >= 0) { if (isAnchor(args[fi + 1]) && isTo(args[fi + 2])) out.push({ file: args[fi], anchor: args[fi + 1], to: args[fi + 2] }); continue; }
+    if (n >= 3 && str(args[n - 2]) && typeof args[n - 1] === 'string' && (file || (str(args[n - 3]) && /^[\w.]+\(/.test(args[n - 3])))) out.push({ file, anchor: args[n - 2], to: args[n - 1] });
+  }
+  return out;
+}
 
 /** [{ file: string|null, anchor: string|RegExp }] for one entry, in the order the harness applies them. */
-export function patchesOf(entry, inherited = null, env = null) {
+export function patchesOf(entry, inherited = null, ctx = null) {
   const out = [];
+  const env = ctx && ctx.env;
   const fromPairs = (list, file) => {
     for (const p of list) {
-      if (p.length === 3 && pathy(p[0])) out.push({ file: p[0], anchor: p[1], to: p[2] });
-      else out.push({ file, anchor: p[0], to: p[1] });
+      if (!isPair(p)) { if (CALLS.has(p)) out.push(...patchesOf(p, file, ctx)); continue; }
+      if (p.length === 3 && pathy(p[0])) { if (isTo(p[2])) out.push({ file: p[0], anchor: p[1], to: p[2] }); }
+      /* `patches: [[file, [[from, to], …]], …]`: the first word is the file (by its path, its name or its stem), never an anchor (schema-drift.mjs) */
+      else if (p.length === 2 && str(p[0]) && isPairList(p[1])) fromPairs(p[1], p[0]);
+      /* `cells: [['muster_barrows', ['bow', 'bow']]]` is data beside the mutant: nothing there is a replacement */
+      else if (isTo(p[1])) out.push({ file, anchor: p[0], to: p[1] });
     }
   };
+  /* `{ [file]: [[from, to], …] }` / `{ [file]: TEXT.replace(from, to) }` / `{ [file]: (s) => s.replace(from, to) }`, as a list, an entry or a value */
+  const fromPaths = (o) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (isPairList(v)) fromPairs(v, k);
+      else if (Array.isArray(v) && v.length === 2 && isAnchor(v[0]) && isTo(v[1])) out.push({ file: k, anchor: v[0], to: v[1] });
+      else if (CALLS.has(v)) out.push(...patchesOf(v, k, ctx));
+      else out.push(...arrowPatches(v, k, ctx));
+    }
+  };
+  /* `new Map([[FILE, pairs], …])`, as bootReplay takes it */
+  const fromMap = (m) => { for (const [k, v] of m) if (isPairList(v)) fromPairs(v, str(k) ? k : null); };
   if (Array.isArray(entry)) {
     if (entry.length === 2 && str(entry[0]) && str(entry[1]) && !pathy(entry[0])) { out.push({ file: inherited, anchor: entry[0], to: entry[1] }); return out; }
     const fi = entry.findIndex(pathy);
     const file = fi >= 0 ? entry[fi] : inherited;
-    const pairs = entry.find(isPairList);
+    const pairs = entry.find(isPairList), paths = entry.find(byPath), map = entry.find(isMap);
     if (pairs) fromPairs(pairs, file);
+    else if (map) fromMap(map);
     /* [file, from, to]: the replacement is text (or a replacer); `[test, 'CONTROL: …', []]` plants nothing (bands.mjs) */
-    else if (fi >= 0 && (str(entry[fi + 1]) || entry[fi + 1] instanceof RegExp) && ['string', 'function'].includes(typeof entry[fi + 2])) out.push({ file, anchor: entry[fi + 1], to: entry[fi + 2] });
+    else if (fi >= 0 && isAnchor(entry[fi + 1]) && isTo(entry[fi + 2])) out.push({ file, anchor: entry[fi + 1], to: entry[fi + 2] });
+    else if (paths) fromPaths(paths);
     /* [label, 'public.hr_fn(uuid,integer)', from, to] — a replayed body named by signature */
     else if (fi < 0 && entry.length >= 3 && entry.every((x) => typeof x === 'string')) out.push({ file, anchor: entry[entry.length - 2], to: entry[entry.length - 1] });
+    /* [label, file, (s) => s.replace(from, to)] and [label, () => swap(file, from, to)] */
+    else for (const x of entry) out.push(...(plain(x) && ANCHOR_KEYS.some((k) => k in x) ? patchesOf(x, file, ctx) : arrowPatches(x, fi >= 0 ? file : null, ctx)));
     return out;
   }
   if (CALLS.has(entry)) {
     const { name, args } = CALLS.get(entry);
-    if (!PATCH_CALLEE.test(name)) return out;
-    if (args.some(pathy)) return patchesOf(args, inherited, env);
+    if (!PATCH_CALLEE.test(name)) { for (const x of args) if (CALLS.has(x)) out.push(...patchesOf(x, inherited, ctx)); return out; }
+    if (args.some(pathy)) return patchesOf(args, inherited, ctx);
     const n = args.length;
     if (n >= 2 && str(args[n - 2]) && typeof args[n - 1] === 'string') out.push({ file: inherited, anchor: args[n - 2], to: args[n - 1] });
     return out;
   }
   if (entry && typeof entry === 'object' && !isOpaque(entry)) {
+    if (byPath(entry)) { fromPaths(entry); return out; }
     const fk = FILE_KEYS.find((k) => k in entry && !isOpaque(entry[k]));
     const file = fk && typeof entry[fk] === 'string' ? entry[fk] : inherited;
     for (const k of ANCHOR_KEYS) {
       const v = entry[k];
-      if (str(v) || v instanceof RegExp) { out.push({ file, anchor: v, to: TO_KEYS.map((t) => entry[t]).find((t) => typeof t === 'string') }); break; }
+      const to = TO_KEYS.map((t) => entry[t]).find((t) => typeof t === 'string');
+      /* a regex with nothing to write in its place is what the mutant must be caught by (`match: /…/`) */
+      if (str(v) || (isRe(v) && to !== undefined)) { out.push({ file, anchor: v, to }); break; }
       if (isPairList(v)) { fromPairs(v, file); break; }
     }
     for (const [k, v] of Object.entries(entry)) {
@@ -322,11 +420,18 @@ export function patchesOf(entry, inherited = null, env = null) {
       /* `mig3Pairs: [...]` beside `file: MIG2` patches the file the key names (MIG3), never the entry's own */
       const keyed = /^(.+?)Pairs$/.exec(k);
       if (keyed && isPairList(v)) { const f = env && env[keyed[1].toUpperCase()]; fromPairs(v, typeof f === 'string' ? f : null); continue; }
-      if (isPairList(v)) fromPairs(v, file);
-      else if (CALLS.has(v)) out.push(...patchesOf(v, file, env));
+      if (isFilePairs(v)) fromPairs(v[1], v[0]);
+      else if (isTriple(v)) out.push({ file: v[0], anchor: v[1], to: v[2] });
+      else if (isSigTriple(v)) out.push({ file: null, anchor: v[1], to: v[2] });
+      else if (isPairList(v)) fromPairs(v, file);
+      else if (isMap(v)) fromMap(v);
+      else if (byPath(v)) fromPaths(v);
+      /* `sql: { file, edits }` */
+      else if (plain(v) && FILE_KEYS.some((x) => pathy(v[x]))) out.push(...patchesOf(v, file, ctx));
+      else if (CALLS.has(v)) out.push(...patchesOf(v, file, ctx));
       else if (Array.isArray(v) && v.length && v.every((x) => CALLS.has(x) || (x && typeof x === 'object' && !Array.isArray(x) && !isOpaque(x)))) {
-        for (const x of v) out.push(...patchesOf(x, file, env));
-      }
+        for (const x of v) out.push(...patchesOf(x, file, ctx));
+      } else out.push(...arrowPatches(v, fk && pathy(file) ? file : null, ctx));
     }
   }
   return out;
@@ -337,7 +442,7 @@ export function patchesOf(entry, inherited = null, env = null) {
     `[file, needle, why]` assertion row is not one), `[label…, file, [[from, to], …]]`, and an object
     with a file key and an anchor + replacement (or a pair list). */
 function writtenOut(e, resolves) {
-  const anchor = (v) => (str(v) && v.length > 0) || v instanceof RegExp;
+  const anchor = isAnchor;
   try {
     if (Array.isArray(e)) {
       const fi = e.findIndex(pathy);
@@ -363,7 +468,7 @@ function entriesOf(v) {
     return v.map((e, i) => [String(i), e]).map(([, e]) => e);
   }
   if (v && typeof v === 'object' && !isOpaque(v)) {
-    if (ANCHOR_KEYS.some((k) => k in v) || FILE_KEYS.some((k) => k in v)) return [v];
+    if (byPath(v) || ANCHOR_KEYS.some((k) => k in v) || FILE_KEYS.some((k) => k in v)) return [v];
     return Object.values(v);
   }
   return [];
@@ -386,8 +491,17 @@ const isDir = (abs) => kind(abs) === 'd';
 const toRel = (root, abs) => relative(root, abs).replace(/\\/g, '/');
 
 const resolved = new Map();
-function resolveFile(root, testRel, f, hints = { cands: [], dirs: [] }) {
+const migrations = new Map();
+/** `patches: [['anon-rate-gate', …]]`: the one migration whose whole slug is that stem, or null. */
+function migrationOf(root, stem) {
+  if (!migrations.has(root)) { let ns = []; try { ns = readdirSync(join(root, 'supabase', 'migrations')); } catch { /* none */ } migrations.set(root, ns); }
+  const hit = /^[a-z][\w-]+$/.test(stem) ? migrations.get(root).filter((n) => n.replace(/^\d{4}-(?:\d\d-\d\d-)?|\.sql$/g, '') === stem) : [];
+  return hit.length === 1 ? 'supabase/migrations/' + hit[0] : null;
+}
+function resolveFile(root, testRel, f, hints = { cands: [], dirs: [] }, env = null) {
   if (!str(f)) return null;
+  /* `file: 'wipe'` beside `const WIPE = '2026-…-wipe.sql'`: the test's own constant of that name (as `mig2Pairs` is MIG2's) */
+  if (env && /^[a-z][a-z0-9_]*$/.test(f) && pathy(env[f.toUpperCase()])) return resolveFile(root, testRel, env[f.toUpperCase()], hints);
   const key = `${root}\u0000${testRel}\u0000${f}\u0000${hints.dirs.join('|')}`;
   if (resolved.has(key)) return resolved.get(key);
   const s = f.replace(/\\/g, '/');
@@ -395,7 +509,8 @@ function resolveFile(root, testRel, f, hints = { cands: [], dirs: [] }) {
   const names = /\.\w+$/.test(s) ? [s] : [s, s + '.js', s + '.ts', s + '.mjs', s + '.sql'];
   const tries = isAbsolute(s) || /^[A-Za-z]:\//.test(s) ? [s] : names.flatMap((n) => bases.map((b) => join(b, n)));
   let out = null;
-  for (const t of tries) if (isFile(t)) { const r = toRel(root, t); if (!r.startsWith('..')) { out = r; break; } }
+  for (const t of tries) if (isFile(t)) { const r = toRel(root, t); if (!r.startsWith('..') && (/\.\w+$/.test(s) || !r.startsWith('tests/'))) { out = r; break; } }
+  if (!out) out = migrationOf(root, s);
   if (!out) {
     const byBase = hints.cands.filter((r) => names.includes(basename(r)) || basename(r) === basename(s));
     out = byBase.length === 1 ? byBase[0] : null;
@@ -451,10 +566,10 @@ function chainText(root, read) {
   return chains.get(root);
 }
 
-const count = (text, a) => (a instanceof RegExp
+const count = (text, a) => (isRe(a)
   ? [...text.matchAll(new RegExp(a.source, a.flags.includes('g') ? a.flags : a.flags + 'g'))].length
   : (() => { let n = 0; for (let i = text.indexOf(a); i >= 0 && n < 99; i = text.indexOf(a, i + 1)) n++; return n; })());
-const has = (text, a) => (a instanceof RegExp ? new RegExp(a.source, a.flags.replace(/[gy]/g, '')).test(text) : text.includes(a));
+const has = (text, a) => (isRe(a) ? new RegExp(a.source, a.flags.replace(/[gy]/g, '')).test(text) : text.includes(a));
 
 function walk(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -478,7 +593,7 @@ export function guardFiles(root) {
  * @returns {{ findings: string[], checked: number, lists: number, unread: string[], anchors: object[] }}
  */
 export function check(root = ROOT, { only = null, files = null, register = REGISTERED } = {}) {
-  const findings = []; const unread = []; const anchors = [];
+  const findings = []; const unread = []; const unreadEntries = []; const anchors = [];
   let lists = 0;
   const cache = new Map();
   const read = (rel) => {
@@ -530,18 +645,19 @@ export function check(root = ROOT, { only = null, files = null, register = REGIS
     for (const { L, entries } of picked) {
       lists++;
       let any = false;
+      const skipped = [];
       entries.forEach((e, i) => {
         let ps;
-        try { ps = patchesOf(e, null, ctx.env); } catch { ps = []; }
-        if (!ps.length) return;
+        try { ps = patchesOf(e, null, ctx); } catch { ps = []; }
+        if (!ps.length) { skipped.push(`${testRel}:${L.line} ${L.name} "${String(labelOf(e, i)).slice(0, 70)}"`); return; }
         any = true;
         const label = `${testRel}:${L.line} ${L.name} "${String(labelOf(e, i)).slice(0, 70)}"`;
         const working = new Map();
         for (const p of ps) {
-          if (!(str(p.anchor) && p.anchor.length) && !(p.anchor instanceof RegExp)) continue;
-          const file = resolveFile(root, testRel, p.file, hints);
+          if (!isAnchor(p.anchor)) continue;
+          const file = resolveFile(root, testRel, p.file, hints, ctx.env);
           if (only && (file ? file !== only : !hints.cands.includes(only))) continue;   // an implied target: when the test names the file
-          const show = p.anchor instanceof RegExp ? '/' + p.anchor.source.slice(0, 60) + '/' : JSON.stringify(p.anchor.slice(0, 70));
+          const show = isRe(p.anchor) ? '/' + p.anchor.source.slice(0, 60) + '/' : JSON.stringify(p.anchor.slice(0, 70));
           if (file) {
             if (!working.has(file)) working.set(file, read(file));
             const text = working.get(file);
@@ -549,29 +665,30 @@ export function check(root = ROOT, { only = null, files = null, register = REGIS
             anchors.push({ test: testRel, list: L.name, label, file, n });
             if (text == null) findings.push(`${label}: target ${file} is unreadable`);
             else if (n === 0) findings.push(`STALE  ${label}: anchor ${show} matches 0 times in ${file}`);
-            else if (n > 1 && !(p.anchor instanceof RegExp)) findings.push(`DOUBLE ${label}: anchor ${show} matches ${n} times in ${file} (need exactly 1)`);
+            else if (n > 1 && !isRe(p.anchor)) findings.push(`DOUBLE ${label}: anchor ${show} matches ${n} times in ${file} (need exactly 1)`);
             if (text != null && str(p.anchor) && n >= 1 && typeof p.to === 'string') working.set(file, text.replace(p.anchor, () => p.to));
           } else {
             if (hints.joined === undefined) hints.joined = hints.cands.map(read).filter((t) => t != null).join('\u0002');
             const where = [hints.joined, read(SELF)].filter((t) => has(t, p.anchor));
             /* a replayed body: any migration of the chain may define it (strings only — a regex over 16 MB is not cheap) */
             if (!where.length && hints.chain && str(p.anchor) && chainText(root, read).includes(p.anchor)) where.push('chain');
-            anchors.push({ test: testRel, list: L.name, label, file: null, n: where.length });
+            anchors.push({ test: testRel, list: L.name, label, file: null, named: str(p.file) ? p.file : null, n: where.length });
             if (!where.length) findings.push(`STALE  ${label}: anchor ${show} matches no file the test names (${p.file ? 'file ' + JSON.stringify(String(p.file).replace(UNRESOLVED, '?')) + ' unresolved; ' : ''}${hints.cands.length} referenced)`);
           }
         }
       });
+      if (any) unreadEntries.push(...skipped);
       if (!any && entries.length) unread.push(`${testRel}:${L.line} ${L.name} — no entry carries a recognisable patch (${entries.length} entr${entries.length === 1 ? 'y' : 'ies'})`);
     }
   }
   /* a REGISTERED row for a test that was renamed or deleted is a stale register line */
   if (!only) for (const f of Object.keys(register)) if (read(f) == null) findings.push(`REGISTER ${f}: REGISTERED names a file that is not in the repo`);
-  return { findings, checked: anchors.length, lists, unread, anchors };
+  return { findings, checked: anchors.length, lists, unread, unreadEntries, anchors };
 }
 
 // ── --selftest ──────────────────────────────────────────────────────────────
 function selftest() {
-  const dir = mkdtempSync(join(tmpdir(), 'mutant-anchors-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mutant anchors-'));   // a space, as a checkout under "the game" has
   mkdirSync(join(dir, 'tests'), { recursive: true });
   mkdirSync(join(dir, 'src'), { recursive: true });
   mkdirSync(join(dir, 'supabase', 'migrations'), { recursive: true });
@@ -646,6 +763,68 @@ function selftest() {
     which('`mig2Pairs` patches MIG2, not the entry\'s own file', KEYED('only in n'), 0, { more: 2 });
     which('a stale `mig2Pairs` anchor goes red against MIG2', KEYED('select 1 $$'), /STALE .*MUTATIONS .*"select 1 \$\$".*2026-01-02-n\.sql/);
   }
+  /* EVERY SHAPE THAT NAMES ITS FILE (2026-12-02): a live anchor is read and green, a stale one and a double match each go red against that file. */
+  {
+    writeFileSync(join(dir, 'src', 'c.js'), 'export const live = 1;\nconst twin = 0; const twin = 0;\n');
+    writeFileSync(join(dir, 'supabase', 'migrations', '2026-01-03-stem-of-it.sql'), 'export const live = 1;\nconst twin = 0; const twin = 0;\n');
+    const shapes = [
+      ['`src: [file, from, to]` beside SQL entries', (a) => `const MIG = '2026-01-01-m.sql';\nconst M2 = [\n  { name: 's', want: /x/, src: ['src/c.js', '${a}', ''] },\n  { name: 'sql', fn: 'public.f()', find: 'select 1', replace: 'x' },\n];\n`, 2],
+      ['`js: [file, [[from, to]]]` in a keyed list', (a) => `const M2 = { a: { why: 'w', js: ['src/c.js', [['${a}', '']]] } };\n`],
+      ['`patches: [[file, [[from, to]]]]`', (a) => `const M2 = { a: { patches: [['src/c.js', [['${a}', '']]]] } };\n`],
+      ['...its file by a migration\'s stem', (a) => `const M2 = { a: { patches: [['stem-of-it', [['${a}', '']]]] } };\n`],
+      ['`file: \'wipe\'` beside `const WIPE`', (a) => `const WIPE = 'src/c.js';\nconst M2 = [{ id: 'w', file: 'wipe', edits: [['${a}', '']] }];\n`],
+      ['`new Map([[FILE, pairs]])`, one pair computed', (a) => `const FL = 'src/c.js';\nconst M2 = [{ name: 'm', patches: new Map([[FL, [['${a}', ''], condOff(A, B)]]]) }];\n`],
+      ['`[label, new Map([[FILE, pairs]]), want]`', (a) => `const FL = 'src/c.js';\nconst M2 = [['m', new Map([[FL, [['${a}', '']]]]), 'W']];\n`],
+      ['`sql: { file, edits }`', (a) => `const FL = 'src/c.js';\nconst M2 = [{ name: 'm', sql: { file: FL, edits: [['${a}', '']] } }];\n`],
+      ['`over: () => ({ text: readFileSync(FILE).replace(from, to) })`', (a) => `const FL = 'src/c.js';\nconst M2 = [{ name: 'm', over: () => ({ sql: readFileSync(FL, 'utf8').replace(/\\r/g, '').replace('${a}', '') }) }];\n`],
+      ['`{ [FILE]: pairs }` as the whole list', (a) => `const FL = 'src/c.js';\nconst M2 = { [FL]: [['${a}', '']] };\n`],
+      ['`{ [FILE]: TEXT.replace(from, to) }`', (a) => `const FL = 'src/c.js';\nconst M2 = { [FL]: TEXT.replace('${a}', '') };\n`],
+      ['`[label, { [file]: pairs }, /red/]`', (a) => `const M2 = [['l', { 'src/c.js': [['${a}', '']] }, /red/]];\n`],
+      ['`over: () => swap(FILE, from, to)`', (a) => `const FL = 'src/c.js';\nconst M2 = [{ arm: 'A', over: () => swap(FL, '${a}', '') }];\n`],
+      ['`[label, file, (s) => s.replace(from, to)]`', (a) => `const M2 = [['l', 'src/c.js', (s) => s.replace('${a}', '')]];\n`],
+      ['`[label, { [file]: (css) => swapOnce(css, from, to) }]`', (a) => `const M2 = [['l', { 'src/c.js': (css) => swapOnce(css, '${a}', '') }, 'x']];\n`],
+      ['`(f, sql) => (f !== FILE ? sql : sql.replace(from, to))`', (a) => `const FL = 'src/c.js';\nconst M2 = [{ name: 'p', patch: (f, sql) => (f !== FL ? sql : sql.replace('${a}', '')) }];\n`],
+      ['`(f, sql) => (f === FILE ? sql.replace(from, to) : sql)`', (a) => `const FL = 'src/c.js';\nconst M2 = [{ name: 'p', patch: (f, sql) => (f === FL ? sql.replace('${a}', '') : sql) }];\n`],
+      ['an absolute path with a space in it', (a) => `const FL = join(ROOT, 'src', 'c.js');\nconst M2 = [['l', FL, '${a}', '']];\n`],
+    ];
+    const read = (body) => { writeFileSync(join(dir, 'tests', 'g.mjs'), body.replace(/M2/g, 'MUTANTS2')); return check(dir, { files: ['tests/g.mjs'], register: {} }); };
+    for (const [label, body, n = 1] of shapes) {
+      const live = read(body('export const live = 1;')), stale = read(body('export const gone = 1;')), twin = read(body('const twin = 0;'));
+      const named = live.anchors.filter((a) => a.file).length;
+      const ok = live.findings.length === 0 && live.checked === n && named === 1 && !live.unread.length && !live.unreadEntries.length
+        && stale.findings.some((x) => /STALE .*MUTANTS2 .*matches 0 times in /.test(x)) && twin.findings.some((x) => /DOUBLE .*MUTANTS2 .*2 times/.test(x));
+      if (!ok) bad++;
+      console.log(`  ${ok ? 'ok    ' : 'FAILED'} ${label}: live green, stale and double red${ok ? '' : ': ' + JSON.stringify({ live: [live.checked, named, live.findings, live.unread, live.unreadEntries], stale: stale.findings, twin: twin.findings })}`);
+    }
+    /* an implied target keeps its one judgement: somewhere the test names, or stale */
+    const implied = [
+      ['`db: [signature, from, to]`', (a) => `const MIG = '2026-01-01-m.sql';\nconst M2 = { a: { db: ['public.f(uuid,integer)', '${a}', 'x'] } };\n`],
+      ['`[label, null, { fn, find, repl }]`', (a) => `const MIG = '2026-01-01-m.sql';\nconst M2 = [['l', null, { fn: 'f', find: '${a}', repl: 'x' }, 'K']];\n`],
+      ['`go: (db) => plant(db, signature, from, to)`', (a) => `const MIG = '2026-01-01-m.sql';\nconst M2 = [{ arm: 'A', go: (db) => plant(db, 'hr_f(integer)', '${a}', 'x') }];\n`],
+    ];
+    for (const [label, body] of implied) {
+      const live = read(body('select 1')), stale = read(body('select 9'));
+      const ok = live.findings.length === 0 && live.checked === 1 && stale.findings.some((x) => /STALE .*MUTANTS2 .*matches no file/.test(x));
+      if (!ok) bad++;
+      console.log(`  ${ok ? 'ok    ' : 'FAILED'} ${label}: live green, stale red${ok ? '' : ': ' + JSON.stringify({ live: [live.checked, live.findings, live.unread], stale: stale.findings })}`);
+    }
+    const none = [
+      ['a regex anchor that matches nothing goes red (a regex of another vm)', "const M2 = [['l', 'src/c.js', /export const gone/, 'x']];\n", /STALE .*MUTANTS2/],
+      ['`match: /…/` with nothing in its place is no anchor', "const M2 = [{ why: 'w', match: /NO SUCH WORDS/, src: ['src/c.js', 'export const live = 1;', ''] }];\n", 0],
+      ['`cells: [[id, [a, b]]]` beside a mutant is data, no anchor', "const M2 = [{ name: 'n', cells: [['src_c', ['bow', 'bow']]], src: ['src/c.js', 'export const live = 1;', ''] }];\n", 0],
+    ];
+    for (const [label, body, want] of none) {
+      const r = read(body);
+      const ok = want === 0 ? r.findings.length === 0 && r.checked === 1 : r.findings.some((x) => want.test(x));
+      if (!ok) bad++;
+      console.log(`  ${ok ? 'ok    ' : 'FAILED'} ${label}${ok ? '' : ': ' + JSON.stringify([r.checked, r.findings, r.unread])}`);
+    }
+    /* one entry no shape reads is named, inside a list read for the rest */
+    const r = read("const M2 = [['l', 'src/c.js', 'export const live = 1;', ''], ['lost', (d) => { d.x = 1; }]];\n");
+    const ok = r.unreadEntries.length === 1 && /"lost"/.test(r.unreadEntries[0]);
+    if (!ok) bad++;
+    console.log(`  ${ok ? 'ok    ' : 'FAILED'} an entry no shape reads is listed by name${ok ? '' : ': ' + JSON.stringify(r.unreadEntries)}`);
+  }
   /* the CRLF arm: a CRLF checkout must not read as stale */
   writeFileSync(join(dir, 'src', 'a.js'), 'export const x = 1;\r\nexport const y = 2;\r\nconst pad = 0; const pad = 0;\r\n');
   run('a CRLF target with an LF multi-line anchor', CLEAN + "\n  ['crlf', 'src/a.js', 'x = 1;\\nexport', ''],", 0);
@@ -658,7 +837,7 @@ function selftest() {
     if (!ok) bad++;
     console.log(`  ${ok ? 'ok    ' : 'FAILED'} --for scopes the check to the edited file (${a} / ${b})`);
   }
-  console.log(bad ? `mutant-anchors --selftest: ${bad} FAILED` : 'mutant-anchors --selftest: a stale anchor, a double match and a stale implied target each go red; the clean control is green');
+  console.log(bad ? `mutant-anchors --selftest: ${bad} FAILED` : 'mutant-anchors --selftest: a stale anchor, a double match and a stale implied target each go red in every shape; the clean control is green');
   return bad ? 1 : 0;
 }
 
@@ -671,7 +850,12 @@ if (isMain(import.meta.url)) {
   const r = check(ROOT, { only });
   if (argv.includes('--list')) {
     for (const a of r.anchors) console.log(`${a.file || '(implied)'}\t${a.n}\t${a.label}`);
+    for (const u of r.unreadEntries) console.log('UNREAD ENTRY ' + u);
     for (const u of r.unread) console.log('UNREAD ' + u);
+    const by = new Map();
+    for (const a of r.anchors) { const k = a.label.replace(/ "[\s\S]*/, ''); if (!by.has(k)) by.set(k, { named: 0, implied: 0 }); by.get(k)[a.file ? 'named' : 'implied']++; }
+    const kinds = [...by.values()], all = kinds.filter((k) => !k.implied).length, none = kinds.filter((k) => !k.named).length;
+    console.log(`KINDS ${all} list(s) name every file, ${kinds.length - all - none} some of them, ${none} none (implied targets); ${r.lists - kinds.length} hold no anchor that can be read; ${r.unreadEntries.length} entr(ies) unread inside read lists`);
   }
   for (const f of r.findings) console.log('  ✗ ' + f);
   const tail = `${r.checked} anchor(s) in ${r.lists} mutant list(s)${only ? ' patching ' + only : ''}, ${r.unread.length} list(s) unread (--list), ${Date.now() - t0} ms`;

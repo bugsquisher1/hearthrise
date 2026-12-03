@@ -257,6 +257,9 @@ async function runTests(M) {
     eq(MD.endWords('died', false, null, 'Wren', null, 'the_burning_tower'), 'Spat out, no XP lost', 'a Tower death');
     eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Spat out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
+    /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home · A party member spat out · No XP lost', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
   });
@@ -1095,7 +1098,8 @@ const MUTANTS = [
   { test: 'S6', file: MODEL, from: "    forfeit: s.forfeit === true,\n", to: '' },
   { test: 'S6', file: SUMMARIES, from: "reason, forfeit: v.forfeit === true,", to: "reason," },
   { test: 'S8', file: MODEL, from: "  if (train && reason && !forfeit) return trainingEndWords({ reason, skill: train.skill });\n", to: '' },
-  { test: 'S9', file: MODEL, from: "if (reason === 'died' && hunt && sessionModeOfHunt(hunt).deathLossPm === 0) return", to: "if (false) return" },
+  { test: 'S9', file: MODEL, from: "const run = reason === 'died' ? runFallWords(hunt) : null;", to: "const run = null;" },
+  { test: 'S9', file: MODEL, from: "  if (fell) return fell;\n", to: '' },
   { test: 'S8', file: MODEL, from: "fee: mine ? mine.paid : null,", to: "fee: null," },
   { test: 'S8', file: MODEL, from: "  if (train) {\n    const dur", to: "  if (false) {\n    const dur" },
   { test: 'S8', file: SUMMARIES, from: "    train: trainOf(v.train),\n", to: '' },

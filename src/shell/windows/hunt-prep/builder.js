@@ -21,6 +21,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalWords } from '../../intent-words.js';
 import { HUNT_ROLES, ROLE_ORDER } from '../../../data/hunt-roles.js';
 import { HUNT_STANCES, TARGET_MODES, HERO_DISTANCE } from '../../../data/rule-subjects.js';
+import { targetOptionsHtml, followOf, patchFollow } from '../../widgets/settings-intent.js';
 import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { itemName } from '../../widgets/bits.js';
 import { setupsOf } from '../../hunt-go.js';
@@ -62,13 +63,12 @@ export function basicPressHtml() {
 export function builderHtml() {
   const roles = ROLE_ORDER.map((r) => '<button type="button" class="hh-seg" data-hs-act="role" data-role="' + r + '" aria-pressed="false">' + esc(HUNT_ROLES[r].label) + '</button>').join('');
   const stances = Object.entries(HUNT_STANCES).map(([id, s]) => '<button type="button" class="hh-seg" data-hs-act="d-stance" data-val="' + id + '" aria-pressed="false">' + esc(s.label) + '</button>').join('');
-  const targets = Object.entries(TARGET_MODES).map(([id, m]) => '<option value="' + id + '">' + esc(m.label) + '</option>').join('');
   return '<div class="hpb-edit">'
     + '<p class="hs-note hpb-read" hidden></p>'
     + '<div class="hpb-plays-box">' + head('prep.fights_as') + '<div class="hpb-plays"><span class="hh-segs" role="group" aria-label="' + t('prep.fights_as') + '">' + roles + '</span><p class="hpb-plays-line"></p></div></div>'
     + '<div class="hpb-three">'
     + '<div>' + head('prep.stance') + '<span class="hh-segs hpb-stance" role="group" aria-label="' + t('prep.stance') + '">' + stances + '</span><p class="hpb-stance-line"></p></div>'
-    + '<div>' + head('prep.target') + '<select class="hh-select hpb-target" data-hs-act="d-target" aria-label="' + t('prep.target') + '">' + targets + '</select><p>' + t('prep.target_line') + '</p></div>'
+    + '<div>' + head('prep.target') + '<select class="hh-select hpb-target" data-hs-act="d-target" aria-label="' + t('prep.target') + '">' + targetOptionsHtml() + '</select><p>' + t('prep.target_line') + '</p></div>'
     + '<div>' + head('prep.distance') + '<div class="hpb-move"><button type="button" class="hh-seg hpb-chase" data-hs-act="d-chase" aria-pressed="false">' + t('prep.chase') + '</button>'
     + '<span class="hh-step" role="group" aria-label="' + t('prep.distance') + '"><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="-1" aria-label="' + t('prep.closer') + '">−</button>'
     + '<output class="hh-step-val hpb-dist"></output><button type="button" class="hh-seg" data-hs-act="d-dist" data-val="1" aria-label="' + t('prep.farther') + '">+</button></span></div><p class="hpb-move-line"></p></div>'
@@ -154,16 +154,23 @@ export function fightsLine(roleHint, role, gear) {
 
 const pct = (pm) => Math.abs(Math.round((pm - 1000) / 10));
 
+/** The copy's TARGET, in the bar's own words and by its one rule for a target that follows (settings-intent.js followOf): the copy keeps the stored
+    pick, it only reads as it fights. Exported for tests/party-ui.mjs (FOLLOW). */
+export function patchDraftTarget(select, d, off, cs) {
+  const follow = followOf(cs);
+  prop(select, 'disabled', off || !d || d.targetMode === null);
+  patchFollow(select, follow, d ? d.targetMode : null);
+  if (d && d.targetMode !== null) prop(select, 'value', follow.shown(d.targetMode));
+}
+
 /* STANCE, TARGET, DISTANCE, GOLD from the draft; each control is off until the draft holds that value (the server never sent one). */
-function patchOptions(root, sc, off) {
+function patchOptions(root, sc, off, cs) {
   const d = sc.draft;
   for (const b of root.querySelectorAll('.hpb-stance .hh-seg')) { attr(b, 'aria-pressed', String(!!d && b.getAttribute('data-val') === d.stance)); prop(b, 'disabled', off || !d || d.stance === null); }
   const st = d && d.stance ? HUNT_STANCES[d.stance] : null;
   text(root.querySelector('.hpb-stance-line'), !st ? '' : st.dealt === 1000 && st.taken === 1000 ? t('prep.stance_balanced')
     : st.dealt >= 1000 ? t('prep.stance_more', { dealt: pct(st.dealt), taken: pct(st.taken) }) : t('prep.stance_less', { dealt: pct(st.dealt), taken: pct(st.taken) }));
-  const target = root.querySelector('.hpb-target');
-  prop(target, 'disabled', off || !d || d.targetMode === null);
-  if (d && d.targetMode !== null) prop(target, 'value', d.targetMode);
+  patchDraftTarget(root.querySelector('.hpb-target'), d, off, cs);
   const chase = root.querySelector('.hpb-chase');
   attr(chase, 'aria-pressed', String(!!d && d.chase === true));
   prop(chase, 'disabled', off || !d || d.chase === null);
@@ -195,7 +202,7 @@ export function patchBuilder(root, ctx, sc, hunting, repaint) {
   prop(readLine, 'hidden', !reading);
   cls(root.querySelector('.hpb-edit'), 'is-blank', !sc.draft);
   patchPlays(root, cs, sc, view);
-  patchOptions(root, sc, off);
+  patchOptions(root, sc, off, cs);
   patchGrid(root, ctx, sc, view, off);
   for (const b of root.querySelectorAll('[data-hs-act="sort"], [data-hs-act="clear"]')) prop(b, 'disabled', off || !sc.draft);
   /* Basic setup needs the weapon type the server says this setup fights as: its second line says which, or that it is unknown (and the

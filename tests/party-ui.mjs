@@ -156,6 +156,8 @@ async function load(base, gen = 0) {
     MP: await import(u('src/shell/menu-providers.js')),
     PW: await import(u('src/data/party-words.js')),
     PL: await import(u('src/shell/widgets/party-leave.js')),
+    PEL: await import(u('src/shell/party-end-lines.js')),
+    HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
   };
 }
@@ -634,12 +636,21 @@ async function pureRules(M, base) {
     /* FOLLOW: what one hero's bar shows of a stored "follow" */
     const bar = (party) => {
       const opt = { hidden: null, textContent: '' };
-      const sel = { tagName: 'SELECT', value: '', disabled: null, getAttribute: (n) => (n === 'data-opt' ? 'target_mode' : null) };
+      let tip = null;   // the select's tooltip: the pick in full (a closed select cuts a long name)
+      const sel = { tagName: 'SELECT', value: '', disabled: null, getAttribute: (n) => (n === 'data-opt' ? 'target_mode' : n === 'title' ? tip : null), hasAttribute: () => tip !== null, setAttribute: (n, v) => { if (n === 'title') tip = v; }, removeAttribute: () => { tip = null; }, querySelector: () => opt };
       const on = new Set();
-      const root = { hasAttribute: () => false, querySelector: () => opt, querySelectorAll: (q) => (q === '[data-opt]' ? [sel] : []),
+      const root = { hasAttribute: () => false, querySelector: () => sel, querySelectorAll: (q) => (q === '[data-opt]' ? [sel] : []),
         classList: { contains: (n) => on.has(n), toggle: (n, v) => { if (v) on.add(n); else on.delete(n); } } };
-      M.SI.patchControls(root, { read: (k) => (k === 'party' ? party : k === 'hunt_settings' ? { preset: 0, target_mode: 'follow' } : undefined) });
-      return sel.value + (opt.hidden ? '' : ' / ' + opt.textContent);
+      const one = { read: (k) => (k === 'party' ? party : k === 'hunt_settings' ? { preset: 0, target_mode: 'follow' } : undefined) };
+      M.SI.patchControls(root, one);
+      const said = sel.value + (opt.hidden ? '' : ' / ' + opt.textContent);
+      /* HUNT PREP'S TARGET, THE SAME (QA pass 11: it still said Follow the leader): the copy of that stored "follow", through its own control */
+      Object.assign(opt, { hidden: null, textContent: '' });
+      Object.assign(sel, { value: '', disabled: null });
+      M.HPB.patchDraftTarget(sel, { targetMode: 'follow' }, false, one);
+      const prep = sel.value + (opt.hidden ? '' : ' / ' + opt.textContent);
+      if (tip !== (opt.hidden ? 'Nearest' : opt.textContent)) return 'the tooltip says ' + tip + ' for ' + prep;
+      return prep === said && sel.disabled === false ? said : 'the bar ' + said + ', Hunt prep ' + prep + (sel.disabled ? ' (off)' : '');
     };
     const trio = (o) => Object.assign({ id: '00000000-0000-4000-8000-000000000001', hunt: null, max: 4, leader_seat: 0, leader: null, self: null,
       members: [['Ann', 11], ['Bo', 12], ['Cy', 13]].map(([name, unit], seat) => ({ seat, name, weapon: 'sword', unit: o.units && o.units.includes(seat) ? unit : null, hunting: !!o.units && o.units.includes(seat) })) }, o);
@@ -998,6 +1009,19 @@ async function pureRules(M, base) {
     tsrv.env[0].party.members = ended('left');
     await tcs.load();
     /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
+    /* A RUN KILLS NOBODY (QA pass 11: the party line still said Died for a climb): a seat's fall there, through the section, its panel row and the rest's
+       line, and the own hero's; a hunt's death beside it keeps Died, and a seat that left a climb still left */
+    for (const [hunt, word, home] of [['the_burning_tower', 'Spat out', 'spat out'], ['unmarked_bone_wing', 'Carried out', 'carried out'], ['mill_cellar', 'Died', null]]) {
+      const seats = (why) => [{ seat: 0, name: 'Alma', hunting: true, unit: 1 }, { seat: 1, name: 'Beryl', hunting: false, unit: null, ended: { why, at: AT } }];
+      const sec = (self, why = 'died') => ({ read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', hunt, max: 4, leader_seat: 0, self_seat: self, leave_together: false, members: seats(why) } : undefined) });
+      const p = M.PS.partyMembershipOf(sec(0)), row = p.seats.find((x) => x.seat === 1);
+      const own = M.PEL.ownSeatEnd(sec(1)), rest = M.PEL.seatEnds(p, 'Alma', () => false);
+      const got = [M.PL.seatEndWords('died', hunt), M.PP.stateWords(row), rest.map((x) => x.text).join(), own && own.text];
+      const want = [word, word, 'Beryl: ' + word + ' · Alma hunts on alone', 'Beryl: ' + word + ' · Alma hunts on alone'];
+      if (JSON.stringify(got) !== JSON.stringify(want)) return 'a fall in ' + hunt + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+      const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
+      if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
+    }
     if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
     }
@@ -1022,7 +1046,18 @@ async function pureRules(M, base) {
     tsrv.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa' });
     tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members);
     await tcs.load();
-    return ruleOf(tdom, tctx) === LABEL + ':.e+e' || 'after starting again the leader reads ' + ruleOf(tdom, tctx);
+    if (ruleOf(tdom, tctx) !== LABEL + ':.e+e') return 'after starting again the leader reads ' + ruleOf(tdom, tctx);
+    /* A RUN'S WAY HOME WEARS NO SKULL (QA pass 11): Mira's fall in a climb or a descent brings Tyler home as party news; in a hunt it stays a death */
+    for (const [n, hunt, kind, said] of [['1', 'the_burning_tower', 'party', 'Mira spat out'], ['2', 'unmarked_bone_wing', 'party', 'Mira carried out'], ['3', 'mill_cellar', 'death', 'Mira died']]) {
+      const id = '5d1c0f2e-0000-4000-8000-0000000000b' + n;
+      tsrv.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: id, hunt_id: hunt, ended: true });
+      tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { id, end_reason: 'party_member_died', end_by: 'Mira', ended_at: AT, phase: 'ended' });
+      tsrv.env[0].party.members = clone(FIXTURE.characters[0].party.members).map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+      await tcs.load();
+      const got = centre.list().filter((a) => a.text.includes(said)).map((a) => [a.kind, a.glyph]);
+      if (got.length !== 1 || got[0][0] !== kind || (got[0][1] === 'uiSkull') !== (kind === 'death')) return 'the way home from ' + hunt + ' reads ' + JSON.stringify(centre.list().map((a) => [a.kind, a.glyph, a.text]));
+    }
+    return true;
   });
 
   /* AL-QA7 (QA pass 7: "Torva: Died · The rest hunt on" came back on every reload): two own heroes in one party hear one seat's end as one
@@ -1936,6 +1971,8 @@ const PURE_MUTANTS = [
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (seated(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' && !!partyMembershipOf(", "a.action === 'restart' && !partyMembershipOf("],
   ['a leader\'s Target reads Follow the leader (FOLLOW)', 'src/shell/widgets/settings-intent.js', ' || (!!lead && lead.seat === party.selfSeat);', ';'],
+  ['Hunt prep offers a lone hero or the leader Follow the leader (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "  patchFollow(select, follow, d ? d.targetMode : null);\n", ''],
+  ['Hunt prep reads the stored follow of a hero that follows nobody (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "prop(select, 'value', follow.shown(d.targetMode));", "prop(select, 'value', d.targetMode);"],
   ['the one in front is the party leader at home (FOLLOW)', 'src/shell/widgets/settings-intent.js', '(party.leader !== null && party.members.find((m) => m.unit === party.leader)) || ', ''],
   ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
@@ -2011,7 +2048,7 @@ const PURE_MUTANTS = [
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
-  ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why);\n', ''],
+  ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/party-end-lines.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
   ['a quiet line is never saved as told (AL-QA10 a)', 'src/shell/alerts.js', '    if (c.quiet) keepSeenByAll(cs, stored, ids);\n', ''],
   ['an own hero\'s leave is told by the party too (AL-QA10 b)', 'src/shell/party-end-lines.js', '=== newest && !ownSeat(p.id, s.seat))', '=== newest)'],
@@ -2021,7 +2058,13 @@ const PURE_MUTANTS = [
   ['a folded party line is never stored for its hero (QA pass 7)', 'src/shell/alerts.js', '{ mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }', '{ mine.add(c.id); return false; }'],
   ['the last hero hunting is told the rest hunt on', 'src/shell/party-end-lines.js', "text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };", "text: t('party.seat_end_rest', vars) };"],
   ['a party of one with invites out reads as alone (R-27)', 'src/shell/windows/party-roster.js', '  if (r.isLeader && asked) return', '  if (false && asked) return'],
-  ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runRulesOf(hunt) : null", 'null'],
+  ['a party line says Died for a climb (QA pass 11)', 'src/shell/widgets/party-leave.js', "return (runFallWords(hunt) || { seat: t('party.seat_died') }).seat;", "return t('party.seat_died');"],
+  ['a seat\'s end forgets its ground (QA pass 11)', 'src/session/party-sections.js', "at: typeof e.at === 'string' ? e.at : null, hunt } : null);", "at: typeof e.at === 'string' ? e.at : null, hunt: null } : null);"],
+  ['the party panel reads a climb\'s fall as a death (QA pass 11)', 'src/shell/widgets/party-panel.js', 'seatEndWords(m.ended.why, m.ended.hunt)', 'seatEndWords(m.ended.why)'],
+  ['the rest read a climb\'s fall as a death (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: hero };', 'why: seatEndWords(s.ended.why), name: hero };'],
+  ['an own hero\'s fall in a climb is a death to its account (QA pass 11)', 'src/shell/party-end-lines.js', 'why: seatEndWords(s.ended.why, s.ended.hunt), name: on[0].name };', 'why: seatEndWords(s.ended.why), name: on[0].name };'],
+  ['the way home from a climb wears the skull (QA pass 11)', 'src/shell/alerts.js', "out.push(runRulesOf(h.huntId) ? { id:", "out.push(false ? { id:"],
+  ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runFallWords(hunt) : null", 'null'],
   ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],

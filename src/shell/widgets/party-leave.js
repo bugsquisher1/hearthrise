@@ -23,12 +23,14 @@ import { setLeaveTogether } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
 import { text, attr, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { runFallWords } from '../../hunt-view/summary-model.js';
 
 const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
-/** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...). */
-export function seatEndWords(why) {
+/** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...), on its party's ground `hunt`: a
+    climb or a descent kills nobody ("Spat out", "Carried out": summary-model.js runFallWords, the one rule). */
+export function seatEndWords(why, hunt) {
   if (why === 'left') return t('party.seat_left');
-  if (why === 'died') return t('party.seat_died');
+  if (why === 'died') return (runFallWords(hunt) || { seat: t('party.seat_died') }).seat;
   if (why === 'stamina') return t('party.seat_stamina');
   if (why === 'gold_out') return t('party.seat_gold');
   return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');

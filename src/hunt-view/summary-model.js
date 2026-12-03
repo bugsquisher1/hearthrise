@@ -25,7 +25,7 @@ import { BOSS_HALL_WORDS, roomOfHunt } from '../data/boss-halls.js';
 import { lossLine, seriesLine } from './boss-loss.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { runRulesOf } from '../data/tower.js';
-import { callOf, sessionModeOfHunt, goldFloorOf } from '../session/hunt-sections.js';
+import { callOf, goldFloorOf } from '../session/hunt-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from '../shell/training-words.js';
 import { HUNT_INDEX } from '../data/hunts.js';
@@ -74,11 +74,30 @@ const ms = (v) => { if (typeof v === 'number' && Number.isFinite(v)) return v; c
    row, hr_hunt_forfeit): what was lost and why, never "by the server" (2026-11-17-hunt-density-home.sql). */
 export const FORFEIT_WORDS = Object.freeze({ server: t('summary.forfeit_server'), left: t('summary.forfeit_left') });
 
-/** A RUN KILLS NOBODY (QA pass 10 F11): how another member's fall in a climb or a descent brought the party home, in the run's own words
-    ("Party came home · Beryl spat out · No XP lost"), for the end card and the alert alike; '' for any other end or ground. Pure. */
+/** A RUN KILLS NOBODY (QA passes 10 F11 and 11): THE ONE RULE for every surface that names why a hero came home from a climb or a descent (the party
+    panel, its window and the alerts' seat lines, the end card, the alert that brought the others home, the away card, the combat log's fall).
+    null off a run ground. Pure.
+      seat  a seat's own fall ("Spat out", "Carried out")      own  the same on its own card ("Spat out, no XP lost")
+      fell(name)  the fall as an event ("Beryl was spat out")  home(by)  what brought the others home ("Party came home · Beryl spat out · No XP lost") */
+export function runFallWords(hunt) {
+  const run = runRulesOf(hunt);
+  if (!run) return null;
+  const up = run.family === 'catacomb';
+  return { seat: t(up ? 'catacomb.seat_carried' : 'tower.end_spat'), own: t(up ? 'catacomb.end_carried' : 'summary.end_spat'),
+    fell: (name) => t(up ? 'catacomb.fell' : 'tower.fell', { name }),
+    home: (by) => t(up ? 'catacomb.alert_home' : 'tower.alert_home', { member: (by && String(by)) || t('party.a_member') }) };
+}
+
+/** Another member's fall in a climb or a descent, in the run's own words; '' for any other end or ground. Pure. */
 export function runHomeWords(reason, by, hunt) {
-  const run = reason === 'party_member_died' ? runRulesOf(hunt) : null;
-  return run ? t(run.family === 'catacomb' ? 'catacomb.alert_home' : 'tower.alert_home', { member: (by && String(by)) || t('party.a_member') }) : '';
+  const run = reason === 'party_member_died' ? runFallWords(hunt) : null;
+  return run ? run.home(by) : '';
+}
+
+/** A climb's or a descent's own fall, or another member's, as one label; '' for any other end or ground. Pure. */
+export function runEndWords(reason, by, hunt) {
+  const run = reason === 'died' ? runFallWords(hunt) : null;
+  return run ? run.own : runHomeWords(reason, by, hunt);
 }
 
 /** The plain-words end reason (`forfeit`: the server forfeited the hunt's last window); an unknown name still reads as a sentence.
@@ -86,6 +105,10 @@ export function runHomeWords(reason, by, hunt) {
     (`why`, end_by_why) and itself (`hero`), "Mira ran out of stamina, so Oren came home too." (party-words.js cameHomeWords). */
 export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (typeof by === 'string' && by && (reason === 'party_member_left' || reason === 'party_member_died')) return runHomeWords(reason, by, hunt) || cameHomeWords(reason, by, why, hero);
+  /* A CLIMB OR A DESCENT KILLS NOBODY (audit 2026-11-18 A5: the hunt history listed a climb as Died, though the Tower says it can't kill you; in the
+     Unmarked Catacombs Keeper Dunn carries the hero up): the hero's own fall, and a member's the server could not name */
+  const fell = runEndWords(reason, by, hunt);
+  if (fell) return fell;
   /* A TRAINING SESSION (src/data/training.js) is no hunt: the Training window's own label ("Defense training ended: max session
      reached"), never "The hunt reached its time limit." or "You left the hunt." */
   const train = hunt ? trainedBy(hunt) : null;
@@ -96,10 +119,6 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
   /* A CALL OUT SERIES that ended short of its count: the hero could not pay another fight (src/data/boss-calls.js series.ended). */
   const short = BOSS_CALL_WORDS.series.ended;
   if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];
-  /* A MODE THAT TAKES NOTHING FOR A DEATH (session-modes.js deathLossPm 0: the Burning Tower spits you out) never reads "Died" (audit 2026-11-18
-     A5: the hunt history listed a climb as Died, though the Tower says it can't kill you) */
-  /* ...and in the Unmarked Catacombs Keeper Dunn carries the hero up (session-modes.js `catacomb`) */
-  if (reason === 'died' && hunt && sessionModeOfHunt(hunt).deathLossPm === 0) return sessionModeOfHunt(hunt).id === 'catacomb' ? t('catacomb.end_carried') : t('summary.end_spat');
   /* A GROUND OUTGROWN names the Level its hunt ends at (src/data/hunt-grounds.js endsAtLevel, the row the server's catalogue is generated from) */
   const ends = reason === 'outgrown' && hunt ? (groundOfHunt(hunt) || {}).endsAtLevel : null;
   if (Number.isInteger(ends) && forfeit !== true) return t('summary.end_outgrown', { level: ends });

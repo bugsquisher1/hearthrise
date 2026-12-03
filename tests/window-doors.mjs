@@ -9,7 +9,7 @@
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js
+// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -23,11 +23,18 @@
 //              Tower line on the open window; nothing held fetched again
 //   WD-CARD    a climb's end card lost once: the summary says so and its presses stand, then the card is drawn; Open chest lands on the
 //              Tower's Chest tab, its first open
+//   WD-TRAIN   the Training yard's first open with training.js lost once, then the window with its Start; a run started there is the one intent; shut
+//              and opened again it is the window, at once
+//   WD-HAVORA  the plaque's tap (the World's own ask: Havora on Works) is the Havora window's first open: while works.js is lost it says so, then the
+//              Works tab, its foot's line drawn; the Tavern's tap on the open window lands on Round. Shut while it loads, it opens again on Hearth
 //   WD-CLAN    the Clan's first open with clan-intents.js lost once, then the window; Enter in its search asks the server (a window's own
 //              extra events reach it through the door)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, openWin, reloadAndPlay, wait, plain, mutate } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from './_client-harness.mjs';
 
 const LIST = { id: 'aaaaaaaa-0000-4000-8000-000000000001', item_id: 'copper_ore', qty: 5, each: 12, from: 'Wren' };
 const CLAN_ID = 'cccccccc-0000-4000-8000-000000000001';
@@ -43,11 +50,19 @@ const tower = (o = {}) => ({ hunt: 'the_burning_tower',
     keys: [{ key: 'bronze', item: 'tower_key_bronze', name: 'Bronze Key', from: 10, family: 'tower', skill_plus: 1, held: { bag: 2, storage: 0, ring: 0 }, base_pm: 160,
       chance_ppm: 326400, stokes_default: 1, stokes: [{ n: 1, pm: 1700, cost: 150 }], inside: { tower_cinders: 50 }, ready: true, outfits: [] }] } });
 const GATES = { tower: { need: 5, level: 7, ok: true, short: [] }, calls: {} };
+/* the World's own ask for a window (a tap on the plaque or the Tavern: src/data/world/sink-taps.js), as the pane takes it */
+const PANE = 'src/app/world-pane.js';
+const EMIT = readFileSync(join(ROOT, PANE), 'utf8').replace('  let shell = null;\n', '  let shell = null;\n  window.__emit = emit;\n');
+/* the `training` section as hr_training_section answers it (the shape tests/training-window.mjs pins) */
+const TRAINING = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, run: null, last_stop: null,
+  quotes: [['melee', 272], ['ranged', 80], ['magic', 56], ['defense', 164]].map(([skill, fee_h]) => ({ skill, level: 20, fee_h, xp_h: 8100, hours_to_next: 5 })),
+  dummy: { needs: 'homestead', has_home: true, owned: [], ladder: [150000], next_price: 150000, busy: null } };
+const withYard = (e) => { inTown(e); e.training = TRAINING; e.party = null; };
 const inTown = (e) => { e.hunt = null; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const withTower = (e) => { inTown(e); e.tower = tower(); e.entry_gates = GATES; };
 
 /* what the page holds of the windows behind a door (any request it has made, a preload too) */
-const BEHIND = /\/src\/shell\/(windows\/(market\/|tower(-chest|-catacombs)?\.js|clan\.js)|market-model\.js|tower-(stage|end-card)\.js)/;
+const BEHIND = /\/src\/shell\/(windows\/(market\/|tower(-chest|-catacombs)?\.js|clan\.js|training\.js|havora\/)|hearth-fire\.js|market-model\.js|tower-(stage|end-card)\.js)/;
 const held = (page) => page.evaluate((re) => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => new RegExp(re).test(n)), BEHIND.source);
 const tabOn = (page, win) => page.evaluate((w) => { const t = document.querySelector('[data-hs-win="' + w + '"] .hw-tab[aria-selected="true"]'); return t ? t.getAttribute('data-tab') : null; }, win);
 const says = (page, win, words, ms) => wait(page, ([w, x]) => ((document.querySelector('[data-hs-win="' + w + '"] [data-hs-door]') || {}).textContent || '') === x, [win, words], ms);
@@ -77,7 +92,7 @@ const menuLine = async (page, label) => {
 const sellOn = (page) => page.evaluate(() => { const p = document.querySelector('[data-hs-win="market"] .hw-mk-sell .hw-mk-sheet.is-on'); return p ? p.querySelector('.hw-mk-name').textContent : null; });
 
 export async function checks(overrides, shots, opts = {}) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
+  return pageRun(Object.assign({ [PANE]: EMIT }, overrides), shots, opts, null, async ({ fails, open, shot }) => {
     { // WD-MARKET
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       if (!up) fails.push('HARNESS WD-MARKET the screen did not mount');
@@ -217,6 +232,71 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    { // WD-TRAIN
+      const { ctx, page, s, up } = await open({ mutateEnv: withYard });
+      if (!up) fails.push('HARNESS WD-TRAIN the screen did not mount');
+      else {
+        const had = (await held(page)).filter((n) => /training|havora|hearth-fire/.test(n));
+        if (had.length) fails.push('WD-TRAIN the town holds ' + had.join(' ') + ' of a window nobody opened');
+        const lost = await lose(page, 'src/shell/windows/training.js');
+        await pressBar(page, 'training');
+        if (!(await says(page, 'training', LOST, 4000))) fails.push('WD-TRAIN a lost file reads ' + JSON.stringify(await page.evaluate(() => (document.querySelector('[data-hs-win="training"] .hs-win-body') || {}).textContent)));
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="training"] .tw-train'), null, 12000))) fails.push('WD-TRAIN the yard never came after training.js was lost once (' + lost.asks + ' asks)');
+        else {
+          const laid = await page.evaluate(() => document.querySelector('[data-hs-win="training"] .hs-win-body > .tw-train') !== null);
+          if (!laid) fails.push('WD-TRAIN the yard is not its body\'s own child');
+          await page.click('[data-hs-win="training"] [data-hs-act="train-start"]');
+          const t0 = Date.now(), starts = () => s.calls.filter((c) => c.name === 'hr_training_start');
+          while (Date.now() - t0 < 3000 && !starts().length) await page.waitForTimeout(100);
+          if (starts().length !== 1 || starts()[0].body.p_skill !== 'melee') fails.push('WD-TRAIN Start on the first open sent ' + JSON.stringify(starts().map((c) => c.body)));
+          await page.click('[data-hs-win="training"] [data-hs-close]');
+          await wait(page, () => !document.querySelector('[data-hs-win="training"]'), null, 2000);
+          await pressBar(page, 'training');
+          const second = await page.evaluate(() => [!!document.querySelector('[data-hs-win="training"] .tw-train'), !!document.querySelector('[data-hs-win="training"] [data-hs-door]')]);
+          if (JSON.stringify(second) !== '[true,false]') fails.push('WD-TRAIN opened again it shows ' + JSON.stringify(second));
+        }
+        if (lost.again.length) fails.push('WD-TRAIN modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+      }
+      await ctx.close();
+    }
+    { // WD-HAVORA
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
+      const tap = (tab) => page.evaluate((x) => window.__emit('keeper', { window: 'havora', tab: x }), tab);
+      if (!up || !(await wait(page, () => typeof window.__emit === 'function'))) fails.push('HARNESS WD-HAVORA the World did not mount');
+      else {
+        const lost = await lose(page, 'src/shell/windows/havora/works.js');
+        await tap('works');
+        if (!(await says(page, 'havora', LOST, 4000))) fails.push('WD-HAVORA a lost file reads ' + JSON.stringify(await page.evaluate(() => (document.querySelector('[data-hs-win="havora"] .hs-win-body') || {}).textContent)));
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="havora"] .hw-havora'), null, 12000))) fails.push('WD-HAVORA Havora never came after works.js was lost once (' + lost.asks + ' asks)');
+        else {
+          const got = [await tabOn(page, 'havora'), await page.evaluate(() => !!document.querySelector('[data-hs-win="havora"] [data-pane="works"].is-on'))];
+          if (JSON.stringify(got) !== '["works",true]') fails.push('WD-HAVORA the plaque\'s tap as the first open lands on ' + JSON.stringify(got) + ', want the Works tab');
+          await tap('round');
+          await wait(page, () => document.querySelector('[data-hs-win="havora"] [data-pane="round"].is-on'), null, 2000);
+          if (await tabOn(page, 'havora') !== 'round') fails.push('WD-HAVORA the Tavern\'s tap on the open window lands on ' + JSON.stringify(await tabOn(page, 'havora')));
+        }
+        if (lost.again.length) fails.push('WD-HAVORA modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+        const bad = errors.filter((e) => !/works\.js|ERR_FAILED|Failed to fetch/.test(e));
+        if (bad.length) fails.push('WD-HAVORA console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    { // WD-HAVORA: shut while it loads
+      const { ctx, page, up } = await open({ mutateEnv: inTown });
+      if (!up || !(await wait(page, () => typeof window.__emit === 'function'))) fails.push('HARNESS WD-HAVORA the World did not mount');
+      else {
+        const go = await hold(page, 'src/shell/windows/havora/index.js');
+        await page.evaluate(() => window.__emit('keeper', { window: 'havora', tab: 'works' }));
+        if (!(await says(page, 'havora', LOADING, 3000))) fails.push('WD-HAVORA a Havora still loading has no line');
+        await page.click('[data-hs-win="havora"] [data-hs-close]');
+        await wait(page, () => !document.querySelector('[data-hs-win="havora"]'), null, 2000);
+        go();
+        await openWin(page, 'x', 'havora');
+        await wait(page, () => document.querySelector('[data-hs-win="havora"] .hw-havora'), null, 6000);
+        if (await tabOn(page, 'havora') !== 'hearth') fails.push('WD-HAVORA shut while it loaded it opens again on ' + JSON.stringify(await tabOn(page, 'havora')) + ', want Hearth');
+      }
+      await ctx.close();
+    }
     { // WD-CLAN
       const asks = [];
       const { ctx, page, up } = await open({ mutateEnv: inTown });
@@ -256,11 +336,15 @@ const MUTANTS = [
   ['WD-ASK the Market holds its asks under another window\'s name', 'src/shell/windows/market/state.js', "holdAsks('market', {", "holdAsks('weighhouse', {"],
   ['WD-TOWER the door draws no window once its code came', 'src/shell/window-door.js', '    win().patch(el, ctx);\n', ''],
   ['WD-CARD the card is never asked for', 'src/shell/windows/climb-card-door.js', '    card.load(again);\n', ''],
+  ['WD-TRAIN the yard loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training.js';"],
+  ['WD-TRAIN the yard\'s door fetches a file that is not there', 'src/shell/windows/training-door.js', "new URL('./training.js'", "new URL('./train.js'"],
+  ['WD-HAVORA the window forgets the tab it was opened on', 'src/shell/windows/havora/index.js', "  if (want && TABS.some((t) => t.id === want)) { sc.tab = want; sc.msg = ''; }\n", ''],
+  ['WD-HAVORA Havora\'s door fetches a file that is not there', 'src/shell/windows/havora-door.js', "new URL('./havora/index.js'", "new URL('./havora/window.js'"],
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
 const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', '    tabWanted.delete(id);\n    if (rows.get(id).startsOpen)', '    if (rows.get(id).startsOpen)'] };
 
-const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card and the Clan load on their first open, where their press said, and a lost file is asked for again',
+const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora and the Clan load on their first open, where their press said, and a lost file is asked for again',
   pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

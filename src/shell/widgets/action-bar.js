@@ -48,7 +48,7 @@ import { DRAG_TYPE } from '../windows/inventory/actions.js';
 import { refusalWords } from '../intent-words.js';
 import { targetOptionsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, patchControls, sendOption } from './settings-intent.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
-import { nameEditorHtml, openNameEditor, nameKey } from '../inline-name.js';
+import { nameEditorHtml, openNameEditor, nameKey, tipName } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
 
@@ -261,6 +261,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   text(nm.querySelector('.hs-name-t'), set ? set.name : s ? 'Set ' + (s.preset + 1) : '–');
+  if (set) tipName(nm, set.name);   // a long name is cut on the bar
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);

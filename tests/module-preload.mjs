@@ -86,6 +86,10 @@ export const ON_NEED = Object.freeze({
   'src/shell/tower-stage.js': 'the Tower drawn, loaded with the Tower or a climb\'s end card',
   'src/shell/tower-end-card.js': 'a climb\'s end card: src/shell/windows/climb-card-door.js loads it when the hunt summary first shows a climb',
   'src/shell/windows/clan.js': 'the Clan: src/shell/windows/clan-door.js loads it on the window\'s first open',
+  'src/shell/windows/training.js': 'the Training yard: src/shell/windows/training-door.js loads it on the window\'s first open',
+  'src/shell/windows/havora/index.js': 'the Havora window: src/shell/windows/havora-door.js loads it on the window\'s first open',
+  'src/shell/windows/havora/works.js': 'the Havora window\'s Works tab, loaded with it',
+  'src/shell/hearth-fire.js': 'the Hearthrise\'s fire on the Havora window\'s Hearth tab, loaded with it',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

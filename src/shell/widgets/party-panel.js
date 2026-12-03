@@ -104,7 +104,7 @@ export function seatPlayer(people, m, selfSeat) {
 /* "Away, seat kept 7 min" (the server's seat_ms, whole minutes up); else what the hunt says it is doing. Exported for tests/party-ui.mjs (PR-4). */
 export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
-  if (m.ended) return seatEndWords(m.ended.why);
+  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
   if (m.away) return m.seatMs === null ? 'Away' : 'Away, seat kept ' + Math.max(1, Math.ceil(m.seatMs / 60000)) + ' min';
   /* The server says a seat's stamina only once it is low: their hunt ends with it, and the ticked boxes with theirs. */
   if (Number.isFinite(m.staminaLowMs)) return 'Stamina ' + Math.max(1, Math.ceil(m.staminaLowMs / 60000)) + ' min';

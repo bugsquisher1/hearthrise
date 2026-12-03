@@ -51,14 +51,15 @@ const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : 'Adventurer');
 const weapon = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(WEAPON_ROLES, v) ? v : null);
 /* A seat's own end as the server says it (1093-party-rule.sql): an end reason's word and its instant, else null. */
-const endedOf = (e) => (isObj(e) && typeof e.why === 'string' && /^[a-z_]{1,32}$/.test(e.why) ? { why: e.why, at: typeof e.at === 'string' ? e.at : null } : null);
+/* ...on `hunt`, the ground its party still hunts (a seat says one only while the rest hunt on): a climb's fall is no death (summary-model.js runFallWords). */
+const endedOf = (e, hunt) => (isObj(e) && typeof e.why === 'string' && /^[a-z_]{1,32}$/.test(e.why) ? { why: e.why, at: typeof e.at === 'string' ? e.at : null, hunt } : null);
 
 function read(cs, key) {
   const v = cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
   return v;
 }
 
-function seatOf(s) {
+function seatOf(s, hunt) {
   if (!isObj(s) || seatNo(s.seat) === null) return null;
   const w = weapon(s.weapon);
   const pick = typeof s.role_pick === 'string' ? s.role_pick : typeof s.role === 'string' ? s.role : null;
@@ -71,7 +72,7 @@ function seatOf(s) {
     /* 2027-02-18-party-truth.sql: a hunting seat's stamina once the server says it is low (15 min or under), else null. */
     staminaLowMs: num(s.stamina_low_ms) !== null && s.stamina_low_ms >= 0 ? s.stamina_low_ms : null,
     /* 1093-party-rule.sql: while the party hunts on, how this seat's own hunt ended (the rest are told) */
-    ended: s.hunting === true ? null : endedOf(s.ended),
+    ended: s.hunting === true ? null : endedOf(s.ended, hunt),
   };
 }
 
@@ -79,12 +80,13 @@ function seatOf(s) {
 export function partyMembershipOf(cs) {
   const p = read(cs, 'party');
   if (!isObj(p) || typeof p.id !== 'string' || !UUID.test(p.id) || !Array.isArray(p.members)) return null;
-  const seats = p.members.slice(0, 8).map(seatOf).filter(Boolean).sort((a, b) => a.seat - b.seat);
+  const hunt = typeof p.hunt === 'string' && HUNT.test(p.hunt) ? p.hunt : null;
+  const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt)).filter(Boolean).sort((a, b) => a.seat - b.seat);
   const me = seatNo(p.self_seat);
   if (me === null || !seats.some((s) => s.seat === me)) return null;
   const max = Number.isInteger(p.max) && p.max >= 1 && p.max <= 8 ? p.max : null;
   return {
-    id: p.id, hunt: typeof p.hunt === 'string' && HUNT.test(p.hunt) ? p.hunt : null, max,
+    id: p.id, hunt, max,
     leader: seatNo(p.leader_seat), me, seats,
     isLeader: seatNo(p.leader_seat) === me,
     /* THE LEADER CHOOSES THE HUNT SETTINGS (Tyler 2026-10-20): its tier picked per ground is the party's there,

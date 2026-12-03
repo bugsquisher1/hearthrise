@@ -127,6 +127,8 @@ async function checks(overrides, shots, opts) {
       const reach = async (page) => {
         await openWin(page, 't', 'storage');
         await page.waitForTimeout(300);
+        /* the window has been painted as it was fitted, whatever the machine's pace (a frame, then the task after it: window-fit.js `shown`) */
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => setTimeout(ok, 0)), 0))));
         /* read in the scroll's own task: the next repaint must find the stack where the scroll left it */
         return lineNow(page, true);
       };

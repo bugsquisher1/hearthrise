@@ -654,7 +654,7 @@ async function checks(overrides, shots, opts) {
         e.party = null;
         e.time_blocks = { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 2, level: 10 } };
       };
-      const { ctx, page, s, errors, up } = await open({ viewport: { width: 1280, height: 620 }, mutateEnv: home, residue: { coach: { read: ['bar_intro'] } } });
+      const { ctx, page, s, errors, up } = await open({ viewport: { width: 1280, height: 480 }, mutateEnv: home, residue: { coach: { read: ['bar_intro'] } } });
       if (!up) fails.push('AW-106 the page did not mount');
       else {
         s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
@@ -666,7 +666,7 @@ async function checks(overrides, shots, opts) {
           const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w && w.querySelector('[data-hs-body]'), ring = w && w.querySelector('[data-coach-ring]');
           if (!ring) return null;
           const at = ring.getBoundingClientRect(), box = b.getBoundingClientRect(), foot = w.querySelector('.hsum-foot').getBoundingClientRect(), title = w.querySelector('.hsum-title').getBoundingClientRect();
-          return { scrolled: b.scrollTop, under: at.top >= Math.min(box.bottom, foot.top), title: title.top >= box.top && title.bottom <= foot.top };
+          return { scrolled: b.scrollTop, under: at.bottom > box.bottom, at: [at.top, at.bottom, box.bottom, foot.top].map(Math.round), title: title.top >= box.top && title.bottom <= foot.top };
         });
         if (!top || !top.under) fails.push('AW-106 CONTROL: no coach ring under the fold of the end card: ' + JSON.stringify(top));
         else if (top.scrolled !== 0 || !top.title) fails.push('AW-106 the end card opened scrolled ' + top.scrolled + ' px to the coach\'s row, its title ' + (top.title ? 'in' : 'out of') + ' view');

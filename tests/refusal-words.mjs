@@ -20,6 +20,8 @@
 //   RW5 a verb's own line wins over the code's (an equip mid-hunt); another verb keeps the code's
 //   RW6 a Talents town pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
 //       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
+//   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
+//       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
 //
 //   node tests/refusal-words.mjs            run
 //   node tests/refusal-words.mjs --mutate   each planted defect must turn a claim red
@@ -68,7 +70,9 @@ async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { IW: await import(u('src/shell/intent-words.js')), RW: await import(u('src/data/refusal-words.js')), IL: await import(u('src/shell/item-lore.js')),
     CS: await import(u('src/session/character-session.js')), TI: await import(u('src/session/talent-intents.js')),
-    RP: await import(u('src/shell/windows/talents/road-plan.js')), XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root };
+    RP: await import(u('src/shell/windows/talents/road-plan.js')), XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root,
+    BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')),
+    CP: await import(u('src/shell/windows/boss-call-pane.js')), HP: await import(u('src/shell/windows/boss-hall-pane.js')) };
 }
 
 /* A character as the session reads it: skills, and when `level` is given the Level the SERVER states (hr_state_of's `level`
@@ -155,6 +159,21 @@ const CLAIMS = {
     if (shop !== 'Shop doesn\'t sell that') out.push('RW6 the shop\'s not_offered reads ' + JSON.stringify(shop));
     return out;
   },
+  RW7: async (M) => {
+    const out = [];
+    const seats = [{ seat: 1, name: 'Liss', error: 'hunt_open', hunt: 'millrace_sewer_called' }, { seat: 2, name: 'Tess', error: 'away' }, { seat: 3, error: 'no_stamina' }];
+    const account = { characters: () => [], server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'not_ready', seats } }) } };
+    const cs = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} };
+    const call = Object.values(M.BC.BOSS_CALLS)[0], hall = Object.values(M.BH.BOSS_HALLS)[0];
+    const WHO = "Liss is still hunting in The Rat King's Hall, Tess is away and A member has no stamina left";
+    const c = await M.BI.callOut(account, cs, call.id, 1, 100), h = await M.BI.openHall(account, cs, hall.id);
+    const said = [M.HU.roomRefused(M.CP.callRefusal(c, call), c), M.HU.roomRefused(M.HP.hallRefusal(h, hall), h)];
+    if (said[0] !== 'Party not ready, not charged · ' + WHO) out.push('RW7 a call the party was not ready for reads ' + JSON.stringify(said[0]));
+    if (said[1] !== 'Party not ready, nothing used · ' + WHO) out.push('RW7 a hall the party was not ready for reads ' + JSON.stringify(said[1]));
+    if (M.HU.roomRefused('Party leader only', { error: 'call_leader', seats }) !== 'Party leader only') out.push('RW7 another refusal names seats');
+    if (M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) }) !== 'Nobody went in. Tess is away.') out.push('RW7 the party start reads ' + JSON.stringify(M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) })));
+    return out;
+  },
 };
 
 async function run(root) {
@@ -165,6 +184,9 @@ async function run(root) {
 }
 
 const MUTANTS = [
+  ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "[said, seatsWhy(r)].filter(Boolean).join(' · ')", 'said'],
+  ['RW7', 'the hall drops its seats', 'src/session/boss-intents.js', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: [] });'],
+  ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['RW1', 'the bad_* family is gone', 'src/data/refusal-words.js', "  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'Invalid request, nothing changed'],\n", ''],
   ['RW1', 'a Talents spend problem loses its line (a code only hr_talent_spend_problem returns)', 'src/data/refusal-words.js', "  vow_slots: 'No free vow slot',\n", ''],

@@ -295,6 +295,7 @@ export const REASONS = Object.freeze({
     { cond: 'on && !sc.pending', words: "'<small class=\"hw-mi-why\" data-why=\"'", where: 'every item-menu entry that is off: its own line under it (Cook all, Equip, Sell, Lock, Put on the bar, Link in chat)' },
   ],
   'src/shell/windows/inventory/grid.js': [
+    { cond: 'sc.pending || !!depWhy', words: "selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy]", where: 'Deposit: out hunting or at the yard the selection line beside it says Storage is in town (storage-model.js storeAwayWords)' },
     { cond: '!prim || !!wearWhy', words: 'wearWhy || buryWhy', where: 'the picked stack\'s line (.hw-pick-why): Equip\'s and Cook all\'s reason' },
     { cond: '!st.shop', words: "'Loading shop prices…'", where: 'Sell selected / Sell all: off only before the shop section loads; the tools row value line says so' },
     { cond: 'sc.pending || !!dWhy', words: "whyLine(root.querySelector('.hw-dispatch-why'), onBag ? dWhy : '', false);", where: 'Dispatch loot: its own line under the tools row (out hunting, nothing planned, reading the bag)' },
@@ -392,8 +393,8 @@ export const REASONS = Object.freeze({
   'src/shell/windows/havora/index.js': [
     { cond: 'pPrice === null', words: "s && pPrice === null ? 'No more powders today'", where: 'the powder button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
     { cond: 'rPrice === null', words: "s && rPrice === null ? 'No more rounds today'", where: 'the round button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
-    { cond: 'pShort > 0', words: "text(root.querySelector('.hv-why[data-of=\"hearth\"]'), needWords(pShort))", where: 'a powder the purse can\'t pay: the line under the button says how much more, and data-off-why on a press' },
-    { cond: 'rShort > 0', words: "text(root.querySelector('.hv-why[data-of=\"round\"]'), needWords(rShort))", where: 'a round the purse can\'t pay: the line under the button says how much more, and data-off-why on a press' },
+    { cond: '!!pWhy', words: "text(root.querySelector('.hv-why[data-of=\"hearth\"]'), pWhy)", where: 'a powder for a hero out hunting, or one the purse can\'t pay: the line over the button says where the Hearth is or how much more, and data-off-why on a press' },
+    { cond: '!!rWhy', words: "text(root.querySelector('.hv-why[data-of=\"round\"]'), rWhy)", where: 'a round for a hero out hunting, or one the purse can\'t pay: the line over the button says where the Tavern is or how much more, and data-off-why on a press' },
   ],
   'src/shell/windows/characters.js': [
     { cond: "x.slot === ctx.character.slot || !ctx.goTo", words: "t('heroes.on_screen')", where: 'the button reads On screen' },

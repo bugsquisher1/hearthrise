@@ -501,7 +501,7 @@ export class LiveLink {
     if (this._end === null) return;
     if (!(this.settledToMs >= this._end)) { this.want = true; return; }
     this._end = null;
-    if (this.engine.ended()) { this._denied = true; this.want = true; }
+    this._denied = this.engine.ended();
   }
 
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */

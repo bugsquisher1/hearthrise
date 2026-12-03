@@ -80,6 +80,8 @@
 //         late judges each commit and start point when the prediction reaches its swing, no restart; a held verdict
 //         that differs asks at once; the correcting start point names what differed (live-diff.js).
 //   LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: no engine file reads a Math function the spec leaves to each JS engine.
+//   LV-44 A HUNT'S END ON SCREEN IS ASKED THEN (QA pass 12): with its last blow (a death, the party home) or at its boundary (stamina), one
+//         ask that says `end`; short of it again, settled past it the end was a mate's or it is none and the prediction starts again.
 //   LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7): a hunt entered from town names no unit, mana or pose until
 //         its first save, up to 90 s away: HP, mana, food, its slot, the cooldown's unit, the party rows, the analyzer's supplies and a room's
 //         boss bar (LV-43b) read what the screen plays from the first blow; with the browser closed the server holds the same mana and bag.
@@ -1215,6 +1217,95 @@ async function nodeRules(M) {
     ok('LV-39', joined.want && joined.askDelayMs(NaN) === M.CFG.SESSION_CONFIG.liveAskMs, `a joining view whose settle brought nothing asks again in ${joined.askDelayMs(NaN)} ms`);
   }
 
+  { // LV-44 A HUNT'S END ON SCREEN IS ASKED THEN (QA pass 12: a boss room's end stood 2.8 to 13.8 s, a ground's death up to 29): with the last
+    // blow the canvas draws (a death, the party coming home), or at its boundary (stamina), one ask that says `end`, its `liveAskMs` away. The
+    // server's engine ends the hunt at that instant, at the same boundary. Short of it the ask comes again; settled past it with the hunt open
+    // the end was a mate's, or it is none and the prediction starts again from the next start point. The closed half: hunt-sessions-settle END-FLOOR.
+    const { LiveLink } = await import(pathToFileURL(join(M.base, 'src/session/live-link.js')).href + V);
+    const T0 = LIVE_H.T0, askMs = M.CFG.SESSION_CONFIG.liveAskMs;
+    const frail = (mi) => Object.assign(mi, { hp: 1, huntSession: Object.assign({}, mi.huntSession, { bag: {}, onEmpty: 'end' }) });
+    const play = (mis, hunt) => {
+      for (const m of mis) if (hunt) m.huntId = hunt;
+      const srv = LIVE_H.server(LM, mis, hunt ? { hunt } : undefined);
+      let clock = T0;
+      const r = { srv, asks: [], hit: null, stats: null };
+      const tl = M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs });
+      tl.subscribe((ev) => { if (ev.type === 'dmg' || ev.type === 'kill') r.hit = clock; });
+      r.link = new LiveLink({ timeline: tl, now: () => clock, emit: () => {}, asked: () => { r.asks.push({ at: clock, kind: r.link.confirming(), ms: r.link.askDelayMs(NaN) }); } });
+      r.link.from({ hunt_live: srv.live(mis[0].user), hunt_server_now_ms: T0 });
+      r.now = () => clock;
+      r.frames = (to) => { for (; clock <= to; clock += 16) { r.link.advance(clock); tl.advance(clock); } };
+      r.till = (span) => { while (!r.asks.length && clock < T0 + span) r.frames(clock + 16); return r.asks[0] || null; };
+      r.check = (settled, x) => r.link.from(Object.assign({ hunt_server_now_ms: clock }, x || { hunt_check: { world_swing: 1, world_hash: r.link.engine.hashAt(1), settled_to_ms: settled, seeds: null } }), true);
+      return r;
+    };
+    /* a death: with its last blow, and the server's engine at that instant ends it at the same boundary */
+    {
+      const r = play([frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]);
+      const ask = r.till(30000), end = r.link.engine.end();
+      ok('LV-44', !!ask && !!end, 'CONTROL: the frail hero never fell in 30 s');
+      if (ask && end) {
+        r.frames(ask.at + 400);
+        console.log(`  LV-44 a death: asked ${ask.at - r.hit} ms from its last blow on the canvas, ${end.at - ask.at} ms before its boundary, as ${ask.kind} in ${ask.ms} ms`);
+        ok('LV-44', Math.abs(ask.at - r.hit) <= 200, `a death was asked ${ask.at - r.hit} ms from its last blow on the canvas`);
+        ok('LV-44', ask.kind === 'end' && ask.ms === askMs, `a death on screen was asked as ${ask.kind} in ${ask.ms} ms (want 'end' in ${askMs})`);
+        const c = r.srv.commit(ask.at);
+        ok('LV-44', !!c && c.ends.length === 1 && c.ends[0].reason === 'died' && r.srv.inst.settled_to_ms === end.at, `the server's engine at that instant: ${JSON.stringify(c && c.ends)}, settled to ${r.srv.inst.settled_to_ms - end.at} ms of the boundary`);
+        /* answered short of it: again, as the end's, backing off as a start point's ask; a frame and a floor's start point change nothing */
+        r.check(end.at - 4000);
+        ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs, `answered short of the end it wants ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
+        const floor = LIVE_H.server(LM, [frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]).live('a');
+        r.check(null, { hunt_live: floor });
+        ok('LV-44', r.link.want && r.link.confirming() === 'end', `a floor's start point short of the end left it wanting ${r.link.want}, ${r.link.confirming()}`);
+        r.link.missed(); r.link.missed();
+        ok('LV-44', r.link.askDelayMs(NaN) === askMs * 2, 'an end no answer comes for is asked every ' + r.link.askDelayMs(NaN) + ' ms');
+        r.frames(end.at + 3000);
+        ok('LV-44', r.asks.length === 1, `one end was asked about ${r.asks.length} times by the frame loop`);
+        ok('LV-44', r.link.ended(), 'CONTROL: the prediction did not end');
+        /* settled past it, the hunt open: the end is none, and a start point the prediction agrees with starts it again */
+        const before = r.link.stats.reseeds;
+        r.check(end.at);
+        ok('LV-44', r.link.confirming() !== 'end' && r.link.want, `denied, it wants ${r.link.want} and asks ${r.link.confirming()}`);
+        r.check(null, { hunt_live: floor });
+        ok('LV-44', r.link.stats.reseeds === before + 1, 'a denied end left the prediction standing (' + (r.link.stats.reseeds - before) + ' restarts)');
+      }
+    }
+    /* a clock's end: stamina, at its boundary */
+    {
+      const mi = LIVE_H.memberOf(LM, 'a', 0, 'tank', 6);
+      mi.huntSession = Object.assign({}, mi.huntSession, { staminaMs: 9000 });
+      const r = play([mi]);
+      const ask = r.till(30000), end = r.link.engine.end();
+      ok('LV-44', !!ask && ask.kind === 'end' && end.at === T0 + 10000 && ask.at - end.at >= 0 && ask.at - end.at <= 32, `a stamina end was asked ${ask && ask.at - T0} ms in, as ${ask && ask.kind} (its boundary ${end && end.at - T0})`);
+      r.link.off();
+      ok('LV-44', r.link.confirming() === false && r.link.askDelayMs(NaN) === null, 'the end outlived the hunt: the next one asks ' + r.link.confirming());
+    }
+    /* a mate's: the viewer fights on (The rest hunt on), asks about it once, and goes back to confirming once the server is past it */
+    {
+      /* an archer and a frail mace on the Thicket: the mace is the one hit */
+      const pair = () => [LIVE_H.memberOf(LM, 'a', 0, 'ranger', 6), frail(LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 1))];
+      const mis = pair();
+      for (const m of mis) m.hero = Object.assign({}, m.hero, { leaveTogether: false });
+      const r = play(mis, 'meadowbrook_thicket');
+      const ask = r.till(30000), end = r.link.engine.end();
+      ok('LV-44', !!ask && ask.kind === 'end' && r.link.running(), `a mate's end: ${JSON.stringify(ask)}, the viewer ${r.link.running() ? 'fights on' : 'stopped'}`);
+      if (ask) {
+        r.frames(end.at + 1000);
+        r.link.from({ hunt_server_now_ms: r.now() });
+        ok('LV-44', r.link.confirming() === 'end', 'a plain read took the mate\'s end off the ask');
+        r.check(end.at + 2000);
+        ok('LV-44', r.link.confirming() !== 'end', 'a mate\'s end is still asked about with the server past it');
+        r.link.want = false;
+        r.frames(end.at + 6000);
+        ok('LV-44', r.asks.length === 1 && r.link.confirming() === true, `a mate's one end was asked ${r.asks.length} times; the view asks ${r.link.confirming()}`);
+      }
+      /* All come home: the mate's death ends the viewer's hunt too, the same ask */
+      const h = play(pair(), 'meadowbrook_thicket'), a2 = h.till(30000);
+      if (a2) h.frames(h.link.engine.end().at + 400);
+      ok('LV-44', !!a2 && a2.kind === 'end' && h.link.ended(), `a mate's death that brings everyone home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
+    }
+  }
+
   { // LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7: 156/156 and Food x150 for 35 s while the hero was hit and ate;
     // a room's boss at 100% for 28 to 48 s). A hunt entered from town has no saved world until its first save, up to a flush (90 s) away, so every
     // envelope of it names no unit, no mana and no pose. VIEWED: from the first blow the screen plays, the HP orb, mana, food and its slot count,
@@ -2028,6 +2119,17 @@ const MUTANTS = [
   ['a member who left is asked about at the next poll (LV-38)', 'src/session/live-link.js', '    if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }\n', '', /^LV-38: a pose that stopped/],
   ['a member who left is asked about at every frame (LV-38)', 'src/session/live-link.js', '    for (const x of gone) this._posed.delete(x.unit);\n', '', /^LV-38: the same hero/],
   ['a member who just joined is asked about (LV-38)', 'src/session/live-link.js', 'this._posed.has(x.unit) && !units.includes(x.unit)', '!units.includes(x.unit)', /^LV-38: a hero no pose/],
+  /* QA pass 12: a hunt's end on screen (LV-44) */
+  ['an end on screen waits for the ordinary poll (LV-44)', 'src/session/live-link.js', '    this._noteEnd(now);\n', '', /^LV-44: CONTROL: the frail/],
+  ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return ', /^LV-44: a death on screen/],
+  ['an end is asked before its last blow (LV-44)', 'src/hunt-view/hud-ledger.js', 'shown: end > at ? Math.max(', 'shown: end < at ? Math.max(', /^LV-44: a death was asked/],
+  ['an end is asked at its boundary only (LV-44)', 'src/hunt-view/hud-ledger.js', "Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };", 'end : at };', /^LV-44: a death was asked/],
+  ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],
+  ['an end is asked at every frame (LV-44)', 'src/session/live-link.js', 'if (!e || e.at === this._endAsked || now < e.shown) return;', 'if (!e || now < e.shown) return;', /^LV-44: (one end was|an end no answer)/],
+  ['a mate\'s end is asked about for ever (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; return; }\n', '    this.want = true; return;\n', /^LV-44: (denied|a mate's end is still)/],
+  ['a denied end leaves the prediction standing (LV-44)', 'src/session/live-link.js', '    this._denied = this.engine.ended();\n', '', /^LV-44: a denied end/],
+  ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
+  ['only the first hero\'s end is foreseen (LV-44)', 'src/hunt-view/hud-ledger.js', 'Object.values(sim.members).map(', 'Object.values(sim.members).slice(0, 1).map(', /^LV-44: a mate's end: /],
   /* QA pass 11, the stall: a prediction out of seeds, and a joining view (LV-39) */
   ['a prediction that ran dry waits for the ordinary poll (LV-39)', 'src/session/live-link.js', ' if (this._dry()) { this.want = true; this._asked?.(); }', '', /^LV-39: a prediction that ran dry/],
   ['the second half of an ask waits for the budget (LV-39)', 'src/session/ask-pacer.js', 'need = this._second() ? 0 : 1;', 'need = 1;', /^LV-39: a backed-off view/],

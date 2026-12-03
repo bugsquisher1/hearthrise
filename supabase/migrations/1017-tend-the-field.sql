@@ -126,7 +126,9 @@ begin
   loop
     if to_regprocedure(v_sig) is null then raise exception 'PRECONDITION: % is missing', v_sig; end if;
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_sig);
-    if v_md5 is distinct from v_pin and v_md5 is distinct from v_pin2 then
+    if v_md5 is distinct from v_pin and v_md5 is distinct from v_pin2
+       -- a retry after 1121-press-key-first.sql: its harvest reads the key before settle_first; the answer this file reads is the same
+       and not (v_sig = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 = 'a11abe237a9f1899b39ef0a8f3077fe6') then
       raise exception 'PIN: % is not the image this file reads the answer of (%) - md5 %: another file moved it; re-read and re-pin', v_sig, v_pin, v_md5; end if;
   end loop;
 end $mig$;

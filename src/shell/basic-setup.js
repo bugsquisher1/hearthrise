@@ -17,6 +17,7 @@ import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { suggestedConditions } from '../core/hunt/conditions.js';
+import { storeFoodAt } from '../core/store-food.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const copy = (v) => JSON.parse(JSON.stringify(v));
@@ -64,6 +65,7 @@ function ownMost(carried, kind) {
  *   o.discipline  the setup's ability discipline, the server's
  *   o.skills      { skill: { level } } (skillsOf), or null
  *   o.carried     [{ id, qty }] (carriedOf), or null
+ *   o.level       the hero's Level: the store food it buys (core/store-food.js); none, the row's
  * Moves first (its rule set's order, then the heal), then food (own, store), then drink (own, store); the rest empty.
  */
 export function basicBar(o) {
@@ -72,7 +74,7 @@ export function basicBar(o) {
   if (!row) return null;
   const moves = (ROLE_RULES[row.role] || []).map((s) => s.action.id).concat(row.heal ? [row.heal] : [])
     .filter((id, i, all) => all.indexOf(id) === i && moveReady(id, d, o.skills));
-  const supplies = [ownMost(o.carried, 'food'), row.food, ownMost(o.carried, 'drink'), row.drink].filter(Boolean);
+  const supplies = [ownMost(o.carried, 'food'), Number.isInteger(o.level) ? storeFoodAt(o.level) : row.food, ownMost(o.carried, 'drink'), row.drink].filter(Boolean);
   const bar = moves.map((id) => moveSlot(id, d)).concat(supplies.map(supplySlot)).slice(0, SLOTS);
   while (bar.length < SLOTS) bar.push(null);
   return bar;

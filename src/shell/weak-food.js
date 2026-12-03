@@ -1,10 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/weak-food.js — THE ONE WEAK-FOOD RULE: A BAR'S STORE FOOD UNDER A MEASURED FLOOR.
+// src/shell/weak-food.js — THE ONE WEAK-FOOD RULE: A BAR'S STORE FOOD UNDER THE FLOOR.
 //
 // PURE. Every place that warns about store food reads this one rule (audit 2026-11-18 A25: a Level 85 hero died at Krell's Hold
 // on the bar the game built; the Barrows' page warned, the Hold's page did not, and the hall below it said "Bar food: Salted Shrimp.
 // Change that slot" without saying which slot):
-//   a ground's page     Before you go (hunt-go.js beforeLines), the floor its bag guide measured for the hero's Level (supplies.js storeFloorFor)
+//   a ground's page     Before you go (hunt-go.js beforeLines), the store food of the hero's Level (core/store-food.js: a quarter of its health a bite)
 //   a keyed hall        its door (windows/boss-hall-pane.js), the hall's own measured floor (boss-halls.js `storeFloor`), for each own hero
 //   a bar slot          its hover while the hero hunts there (slot-waits.js), the slot's own food
 // THE RULE: the strongest store food the bar buys (a slot that is on and not set to leave instead of buying) heals less than the floor's
@@ -17,22 +17,21 @@
 // ════════════════════════════════════════════════════════════════════════
 import { CONSUMABLES } from '../data/consumables.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { storeFloorFor } from '../data/supplies.js';
+import { storeFoodAt } from '../core/store-food.js';
 import { storeName } from './bar-draft.js';
 import { whole, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
-/* WHERE A FLOOR SPEAKS (the 139 audit's B2: at Level 5 the Barrows and the Hold named a food and the Pyre, the Slake and the Ford did not). A
-   floor is MEASURED for a lone hero in its place's Level band (supplies.js storeFloorFor; a hall's own row), so it speaks from the band's
-   first Level up, on every ground and hall alike. Under the band no store food is the fix, and the page's own range line says what is
-   ("Levels under", the death cost). A Level the server has not sent reads as in the band (the floor's answer, as before). */
+/* WHERE A FLOOR SPEAKS (the 139 audit's B2): from its place's first Level up, on every ground and hall alike. Under the band no store food is the
+   fix, and the page's own range line says what is. A hall with no Level sent reads as in the band; a ground says nothing without one. */
 const inBand = (hunt, level) => {
   const band = HUNT_INDEX[hunt] && HUNT_INDEX[hunt].band;
   return !Number.isInteger(level) || !Array.isArray(band) || level >= band[0];
 };
-/** The store food measured safe on ground `hunt` at `level`, or null (none named, or under the band). */
+/** The store food of `level` on ground `hunt`, or null (no Level sent, or under the band). EVERY GROUND, A PARTY TOO (12-targets 22.8: on the food a
+    hero started with a four earned 0.60 to 0.73 of a reference hour past Level 20, on its Level's 0.71 to 1.07; the old floors were where one died). */
 export function groundFloor(hunt, level) {
-  return hunt && inBand(hunt, level) ? storeFloorFor(hunt, Number.isInteger(level) ? level : null) : null;
+  return hunt && Number.isInteger(level) && inBand(hunt, level) ? storeFoodAt(level) : null;
 }
 /** A keyed hall's own floor (boss-halls.js `storeFloor`) at `level`, or null (none, or under the hall's band). */
 export function hallFloor(hall, level) {

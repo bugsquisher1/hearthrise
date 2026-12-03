@@ -81,6 +81,7 @@ export async function loadCellRunner(root) {
   const G = await import(u('src/data/hunt-grounds.js'));
   const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
   const { START_BAR } = await import(u('src/data/start-kit.js'));
+  const { startBarAt } = await import(u('src/core/store-food.js') + v);
   const { BAG_GUIDE_BY_HUNT } = await import(u('src/data/supplies.js'));
   const SB = await import(u('src/data/supply-basics.js'));
   const BL = await import(u('src/data/blessings.js'));
@@ -502,10 +503,10 @@ export async function loadCellRunner(root) {
         const opts = {
           spanMs: span, secret: secretOf((cell.seedBase || 0) + seed, seg), windowMs: windowOf(cell), onWindow,
           equipment: (role, i) => kits[i],
-          /* `startBar`: the bar a hero who never touched it plays: START_BAR as shipped (Salted Shrimp, Thin Turnip Juice), not the ground's guide food */
+          /* `startBar`: the bar a hero who never touched it plays: the start bar at its Level (src/core/store-food.js), not the ground's guide food */
           /* `slotsByRole` { role: [slot] }: a stored ability lane for that role beside the cell's consumables (the bar a
              player set: a deeper store rune, another trigger), so the role's defaults (rule-subjects.js ROLE_RULES) stand aside */
-          bar: seats ? (role, i) => (seats[i].bar ? JSON.parse(JSON.stringify(seats[i].bar)) : asPlayed ? playedBarFor(role, i) : barFor(cell.ground, cell.bar || {})) : cell.startBar ? () => JSON.parse(JSON.stringify(START_BAR)) : cell.bar || cell.slotsByRole
+          bar: seats ? (role, i) => (seats[i].bar ? JSON.parse(JSON.stringify(seats[i].bar)) : asPlayed ? playedBarFor(role, i) : barFor(cell.ground, cell.bar || {})) : cell.startBar ? (role, i) => JSON.parse(JSON.stringify(startBarAt(levels[i]))) : cell.bar || cell.slotsByRole
             ? (role) => barFor(cell.ground, cell.bar || {}).concat(JSON.parse(JSON.stringify((cell.slotsByRole && cell.slotsByRole[role]) || []))) : asPlayed ? playedBarFor : undefined,
           bag: seats ? (role, i) => (seats[i].bag ? JSON.parse(JSON.stringify(seats[i].bag)) : asPlayed ? playedBagFor(role, i) : bagFor(cell.ground, cell.supply || 'store', kits[i], null)) : asPlayed ? playedBagFor : (role, i) => bagFor(cell.ground, cell.supply || 'store', kits[i], cell.bagByRole && cell.bagByRole[role]),
           buffs: engineBuffs.length ? () => buffRows(engineBuffs, span / 3600000) : undefined,

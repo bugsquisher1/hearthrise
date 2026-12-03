@@ -184,9 +184,7 @@ export default definePack({
     snuff_the_candles: { n: 'Snuff the Candles', shape: 'group', range: 6, windupMs: 2000, cdMs: 20000, hitPm: 1350, element: 'frost' },
   },
   /* THE BAG: the Ox Road's store food, and the fire rune (18 heads in 24 are Undead or the Bone Wall). A caster keeps an ice slot for the Bone Wall
-     (fire does 25% less on it). `storeFloor` (the March's rule, lane/d-march-balance): MEASURED on the quick grade (1 seed x 1 h, lane/d-catacombs
-     2026-11-15), a lone tank at the floor on the start bar's Salted Shrimp died 7 times in the hour (Keeper Dunn 5, the Paupers 2) and lived on
-     Salted Lobster, so Before you go names the lobster. The bag stays Lobster, not lane/d-late-nearmisses' Shark: that was for a Deadly four on
+     (fire does 25% less on it). The bag stays Lobster, not lane/d-late-nearmisses' Shark: that was for a Deadly four on
      the full box (8, then 7); on six, the Healer four holds on Lobster (below). */
   /* THE COUNTS, MEASURED (lane/d-late-nearmisses' rule, re-measured on v0.2.139 by lane/d-late-items-rescue). A bag is BAG_TARGET_HOURS (3) of
      its style's eating, a lone hero at the floor on Normal in the uniques kit (tools/balance-sim/gear.mjs, the four late grounds open), Salted
@@ -194,7 +192,7 @@ export default definePack({
      the mean of bow and crossbow, Magic 10 (a caster eats none alone, so 10 for a stray pull).
      Measured: 2 seeds x 2 h a way, eats an hour tank 38.8, hammer 87.5, axes 189.3, sword 195.5, bow 47.0, crossbow 18.3, casters 0; Melee 138.4 =
      300, Ranged 32.65 = 70. */
-  bagGuide: { tier: 4, storeFloor: 'salted_lobster',
+  bagGuide: { tier: 4,
     melee: { heal: { id: 'cooked_lobster', qty: 300 } },
     ranged: { heal: { id: 'cooked_lobster', qty: 70 }, ammo: { id: 'iron_arrows', qty: 5100 } },
     magic: { heal: { id: 'cooked_lobster', qty: 10 }, mana: { id: 'carrot_juice', qty: 40 }, ammo: { id: 'chalked_fire_rune', qty: 650 } } },

@@ -35,9 +35,10 @@ export const CONSUMABLE_RULES = Object.freeze({
   laneMs: 2000,
   /* Where a NEW food or drink slot's condition starts (ASSUMED; written on the slot, never applied behind
      it: conditions.js suggestedConditions; the per-hero eat-at / drink-at settings are retired, Tyler 10-23):
-     drink under 30% mana, eat under 50% HP. */
+     drink under 30% mana, eat under 60% HP, the start bar's own (12-targets 22.8: a Steady pull is clean at 45%, so under 50% a lone hero climbed no
+     depth and earned a third less). */
   drinkBelowPct: 30,
-  foodBelowPct: 50,
+  foodBelowPct: 60,
 });
 
 /* What each kind restores, and the supply kind it is stocked as. */

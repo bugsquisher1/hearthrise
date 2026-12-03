@@ -120,13 +120,11 @@ export const START_SKILL_XP = Object.freeze({});
    blow (a caster's basic costs mana), and a new Mage's Fireball casts on the
    store's rune its default slot names (src/data/rule-subjects.js). The Air Rune
    it carried is gone with the old rune ladder. */
-/* THE STARTER BAR (Tyler 2026-10-21, designer-confirmed): the game never picks a food or
-   drink, so a NEW hero's bar names its items. Slot 1 eats the kit's own 60 Cooked Shrimp;
-   once they are gone slot 2 buys Salted Shrimp from the store; slot 3 buys Thin Turnip
-   Juice. The fallback is the slot ORDER, which the player can see and change. The engine
-   (src/core/hunt/conditions.js heroSlots) and the server (hr_hunt_settings_view,
-   2026-11-07-store-by-slot.sql, its ⟦starter-bar⟧ block, pinned by
-   tests/hunt-core/conditions.mjs) place these only while the stored bar holds nothing. */
+/* THE STARTER BAR (Tyler 2026-10-21): a hero whose stored bar holds nothing eats its kit's Cooked Shrimp, then buys the store food of its Level
+   (src/core/store-food.js startBarAt), then the store's drink. Placed by the engine (conditions.js heroSlots) and the server's view (1120-start-food.sql). */
+/* LEVER (start.food-pm): one bite of that food heals this much of the Level's bare health, permille (12-targets 22.8): Shrimp to 14, Trout to 34,
+   Lobster to 72, Swordfish to 101, Shark past it. On Salted Shrimp for good a four earned 0.60 to 0.73 of a reference hour past Level 20 */
+export const START_FOOD_PM = 250;
 const startSlot = (id, item, metric, value) => Object.freeze({ id, action: Object.freeze({ type: 'consume', id: item }),
   conditions: Object.freeze([Object.freeze({ metric, op: 'lt', value })]), join: 'and' });
 export const START_BAR = Object.freeze([

@@ -103,7 +103,7 @@ export async function buildGrid(root, mode, opts = {}) {
   const G = await import(u('src/data/hunt-grounds.js'));
   const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
   const BAG = (await import(u('src/data/supplies.js'))).BAG_GUIDE_BY_HUNT;
-  const START_STORE_FOOD = (await import(u('src/data/start-kit.js'))).START_BAR.find((x) => x.id === 'd_food_store').action.id;
+  const { storeFoodAt } = await import(u('src/core/store-food.js'));
   const wi = opts.whatIf || null, tag = wi ? ',w=' + createHash('sha256').update(JSON.stringify(wi)).digest('hex').slice(0, 8) : '';
   const jobs = [];
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -158,9 +158,9 @@ export async function buildGrid(root, mode, opts = {}) {
       /* THE STORE FOOD THE PAGE CALLS SAFE (lane/d-march-balance 2026-11-14). Every other cell eats the ground's guide food's store row, which
          no bar names until the player picks it: the start bar buys Salted Shrimp, and a Level 55 tank on it died 2 of 2 in the Muster Barrows
          under "Safe at your level" while this grader passed the ground. So a lone tank at the floor on Normal also plays the weakest store
-         food the Hunts page stays quiet about: the ground's bagGuide.storeFloor, or the start bar's (src/shell/hunt-go.js weakFoodLine). */
+         food the Hunts page stays quiet about: its Level's (src/core/store-food.js; src/shell/weak-food.js). */
       if (tier === 'normal') {
-        const guide = BAG[g.id] || null, storeFood = (guide && guide.storeFloor) || START_STORE_FOOD;
+        const storeFood = storeFoodAt(band[0]);
         const { seeds, hours } = dice(mode, 1, tier, 'floor');
         const id = ['grade', 'g=' + g.id, 't=normal', 'o=floor', 'p=tank', 'L=' + band[0], 'food=' + storeFood, 's=' + seeds, 'h=' + hours].join(',') + og + tag + ',pr=plain';
         jobs.push({ id, ground: g.id, party: ['tank'], level: band[0], ...(ogear ? { gear: ogear } : {}), bar: { storeFood }, hours, seeds, windowMs: windowFor(1), ...(wi ? { whatIf: wi } : {}),

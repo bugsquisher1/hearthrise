@@ -12,5 +12,5 @@ export function marketKey() { return globalThis.crypto.randomUUID(); }
 
 /** Did the answer get lost on the way back? The server may have acted: only the SAME key may be sent again. */
 export function answerLost(r) {
-  return !!r && r.ok !== true && typeof r.error === 'string' && (r.error === 'network' || r.error === 'no_token' || /^http_5\d\d$/.test(r.error));
+  return !!r && r.ok !== true && typeof r.error === 'string' && (r.error === 'network' || r.error === 'unanswered' || r.error === 'held' || r.error === 'no_token' || /^http_5\d\d$/.test(r.error));
 }

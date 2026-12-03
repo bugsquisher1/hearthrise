@@ -12,7 +12,7 @@
 // again when the panel opens and before the question is asked: a level gained or a block bought
 // in another window moves it. Buy asks first, in the Shop's words (both read this one quote,
 // which rises with Level and with each block today). Buy stays off until the server
-// answers (bar-draft.js answerWithin bounds the wait); the stamina shown changes
+// answers (press-keys.js asks until it does); the stamina shown changes
 // only with the re-read envelope (CLAUDE.md §6). When it cannot be bought (a full
 // day banked, today's blocks bought, not enough gold) Buy is off and the panel says why in the
 // server's refusal words; the "+" itself always shows.
@@ -182,7 +182,8 @@ export function actStaminaBuy(ctx, el, action, ev, repaint) {
   s.pending = true;
   s.msg = t('hud.stam_buying');
   repaint();
-  answerWithin(() => cs.buyTime('hunt', q.price)).then((r) => {
+  /* gold: the line waits for what the server did, however long (press-keys.js bounds it), never a guess at 10 s */
+  cs.buyTime('hunt', q.price).then((r) => {
     s.pending = false;
     s.msg = r.ok ? t('hud.stam_done') : refusalWords(r.error);
     repaint();

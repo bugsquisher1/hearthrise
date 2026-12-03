@@ -55,10 +55,11 @@ export const JOB_OPEN_CODE = 'HRJ01';
 /**
  * True when the server was reached and said no to the press: a Postgres verb's { ok:false } (HTTP 200) or the engine's (HTTP
  * 409). The screen that sent it was behind the server (another tab, another hero, the server's clock), so the hero is re-read.
- * Not a dropped network, a lost token, a closed door or a server error (no answer), nor a rate limit (nothing was written,
+ * Not a dropped network, a lost token, a closed door or a server error (no answer: press-keys.js asks about a press's), nor a rate limit (nothing was written,
  * the last envelope still stands; a re-read would feed the storm it guards). Pure.
  */
 export function refusedByServer(ans) {
+  if (ans && ans.error === 'unanswered') return true;   // a press nobody answered: what the server holds now is read, whatever it did
   if (!ans || ans.closed || !ans.body || typeof ans.body !== 'object') return false;
   if (ans.body.code === JOB_OPEN_CODE) return true;
   if (ans.body.ok !== false) return false;

@@ -72,6 +72,10 @@ function createdAtOf(auth) {
   return Number.isFinite(at) ? at : null;
 }
 
+/* How long a read may take before its line says the server is slow to answer, and the bar that moves meanwhile. */
+const SLOW_LOAD_MS = 4000;
+const WAIT_BAR = '<p class="auth-wait" aria-hidden="true"><i></i></p>';
+
 const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
 /* THE GAME HALF (src/app/game-half.js): the account, its heroes, the World pane and the shell, about 450 modules the
@@ -142,6 +146,8 @@ function startApp(win) {
   let creating = null;
   let rosterSlots = [];   // the account's existing characters, as the roster last read them
   let roster = [];        // the roster rows the characters screen shows (the server's, as last read)
+  let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
+  let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
 
   const recovering = /type=recovery/.test(win.location.hash);
@@ -243,12 +249,19 @@ function startApp(win) {
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
       else if (why === 'viewed' && strip) showPane();
+      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);
       else if (why === 'hero-gone') showCharacters();   // a tab left open while the server let that hero go: the list, not a dead game
     });
     account.setPageHidden(doc.hidden);   // opened behind another tab: visibilitychange has nothing to say yet
     alerts = G.createAlertCenter(account);
     /* Every press answers at once (src/shell/press-ack.js); ?debug=live adds the corner (live-overlay.js). */
-    watchers = [mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), mountSocialWatch(account, alerts),
+    /* the server out of reach, then back: every open hero re-reads at once (the line over the page says each) */
+    let gone = false;
+    const offLine = connection.subscribe((s) => {
+      if (s === 'lost' || s === 'held') gone = true;
+      else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
+    });
+    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
@@ -268,21 +281,36 @@ function startApp(win) {
     obs.screen('characters');
     root.className = 'app is-auth';
     root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card"><h1 class="auth-title">Characters</h1>'
-      + '<p class="auth-lead" role="status">Loading characters…</p></div></main>';
+      + '<p class="auth-lead" role="status">Loading characters…</p>' + WAIT_BAR + '</div></main>';
     raiseBackdrop(root, win);
     const a = account;
     const seq = paneSeq;
+    const late = win.setTimeout(() => { if (seq === paneSeq) root.querySelector('.auth-lead').textContent = G.askWords('slow'); }, SLOW_LOAD_MS);
     const read = await a.roster();
+    win.clearTimeout(late);
     timing.read();
     /* a row stays pressable while the list re-reads: that press's screen wins */
     if (a !== account || a.closedGame || seq !== paneSeq) return;
+    await drawCharacters(read, { note, was, returning, seq });
+  }
+
+  /* The list as the server last said it. AN ANSWER THAT DID NOT COME IS NOT "NO HERO" (QA pass 13 P1: a Level 12 hero read "Empty slot,
+     Create hero" after one failed read): the heroes it named before stand, no slot is offered, the screen says so, and the account's own
+     next read (AccountSession, backed off) draws it again. */
+  async function drawCharacters(read, ask) {
+    const a = account, { note, was, returning, seq } = ask;
+    const unsure = read.some((r) => r.unknown);
+    waiting = null;
+    openWhy = null;
     roster = read;
     rosterSlots = roster.filter((r) => r.exists).map((r) => r.slot);
     /* funnel: an account that got this far and has no hero yet is a new sign-up (telemetry only; the form itself has no account id to send under) */
-    if (roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
-    if (was && await play(was.viewed, was.slots)) return;
-    if (!was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
-    if (a !== account || a.closedGame) return;
+    if (!unsure && roster.length && !rosterSlots.length) trackOnce('signup_done', {}, 'account');
+    if (was && (!unsure || rosterSlots.includes(was.viewed)) && await play(was.viewed, was.slots)) return;
+    if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
+    if (a !== account || a.closedGame || seq !== paneSeq) return;
+    if (unsure) waiting = ask;
+    const said = note || (openWhy === 'error' ? G.askWords('open') : '');
     const open = new Set(a.characters().map((c) => c.slot));
     /* Each hero by name and Level (the server's); the whole row is the press. ONE HERO FIRST (Tyler RD-Q6 a): an empty slot shows only
        while the account has no hero, and only its first; the rest of the company comes in one press at Level 5 (slot-offer.js rowsShown). */
@@ -297,17 +325,18 @@ function startApp(win) {
       + '</button></li>').join('');
     /* the server's play-at-once limit, never a client fallback (board 2026-10-25 #8: an empty account read "One can play
        at a time." because the server had not said yet); unsaid, nothing is said */
-    const playLine = rosterSlots.length ? G.playLineOf(a.statedLimit(), a.limit(), shown) : '';
+    const playLine = rosterSlots.length && !unsure ? G.playLineOf(a.statedLimit(), a.limit(), shown) : '';
     root.querySelector('.auth-card').innerHTML = '<h1 class="auth-title">Characters</h1>'
       + '<p class="auth-lead">Signed in as ' + esc(auth.email() || 'you') + '.</p>' + (playLine ? '<p class="auth-lead">' + playLine + '</p>' : '')
       + '<section class="whats-new" hidden></section>'
-      + '<ul class="char-list">' + (rows || '<li class="char-row">No server response, reload the page</li>') + '</ul>'
-      + '<p class="auth-message' + (note ? ' is-good' : '') + '" role="status" aria-live="polite">' + esc(note || '') + '</p>'
+      + (unsure ? '<p class="auth-lead" role="status">' + esc(G.askWords('lost')) + '</p>' + WAIT_BAR : '')
+      + (rows ? '<ul class="char-list">' + rows + '</ul>' : '')
+      + '<p class="auth-message' + (note ? ' is-good' : '') + '" role="status" aria-live="polite">' + esc(said) + '</p>'
       + '<p class="auth-links"><button type="button" class="auth-link" data-app="sign-out">Sign out</button></p>';
     ringCharacters(a, root.querySelector('.auth-card'));
     /* WHAT'S NEW (src/app/whats-new.js): once an account, from the account coach's server-held reads; display only */
     G.paintWhatsNew(root.querySelector('.whats-new'), a, { createdAtMs: createdAtOf(auth) }).catch(() => { /* display only: no card */ });
-    G.drawRosterFaces(root.querySelector('.char-list'), roster).catch(() => { /* display only: the wells stay empty */ });
+    if (rows) G.drawRosterFaces(root.querySelector('.char-list'), roster).catch(() => { /* display only: the wells stay empty */ });
     timing.drawn('characters');
   }
 
@@ -352,9 +381,10 @@ function startApp(win) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
+      openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? 'Heroes at once: ' + r.limit + '. Close one first.'
-        : 'Character failed to load, try again soon';
+        : r.reason === 'error' ? G.askWords('open') : 'Character failed to load, try again soon';
       return false;
     }
     if (a !== account) return false;

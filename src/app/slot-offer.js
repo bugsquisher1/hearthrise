@@ -20,14 +20,17 @@ export const RECRUIT_LEVEL = 5;
 
 /**
  * The roster rows the characters screen shows: every hero (and a hero still to be named), and an empty slot only while the account
- * has no hero, its first owned one. Pure.
+ * has no hero, its first owned one. A slot the server did not answer for (`unknown`) is neither: no empty slot shows beside it. Pure.
  * @param rows  AccountSession.roster() rows
  */
 export function rowsShown(rows) {
   const all = (Array.isArray(rows) ? rows : []).filter((r) => r && Number.isInteger(r.slot));
   const held = all.filter((r) => r.exists || r.unnamed);
-  return held.length ? held : all.slice(0, 1);
+  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);
 }
+
+/** The characters screen's words for a read the server did not answer (`lost`), has not answered yet (`slow`), or a hero it did not open. */
+export const askWords = (why) => t(why === 'lost' ? 'slots.no_answer' : why === 'slow' ? 'slots.still_loading' : 'slots.open_lost');
 
 /**
  * The line above the roster: how many may play at once and how many heroes this account can still make. '' until the

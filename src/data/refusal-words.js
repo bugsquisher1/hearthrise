@@ -345,7 +345,11 @@ export const REFUSAL_WORDS = Object.freeze({
   works_small: 'Smallest gift: 100 gp',
   works_done: 'Finished, nothing else being built',
   settle_first: 'Hunt catching up, try again',
-  network: 'No connection, nothing changed',
+  /* The connection (src/session/server.js, press-keys.js): an answer that never came says nothing of what the server did. */
+  network: 'No answer from the server',
+  unanswered: 'No answer from the server, safe to press again',
+  held: 'Checking your last press, try again soon',
+  offline: 'No connection, nothing sent',
   timeout: 'No answer from the server',
   busy: 'Still saving, try again',
   count_stale: 'Online count not ready',

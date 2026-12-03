@@ -1531,8 +1531,8 @@ const MUTANTS = [
     "const crafted = h.short.filter((s) => !BASIC_INDEX[s.item]), sold = h.short.filter((s) => BASIC_INDEX[s.item]);", 'const crafted = [], sold = h.short;'] },
   /* THE COMPANY (1051-company-start.sql) */
   { name: 'the card presses for the hero on screen only', arm: 'four', want: /^CO-FOUR/, src: ['src/shell/carry-on.js',
-    /* the press's scope is the plan's (null, the whole account, unless a hero works a job: src/shell/carry-on.js scopeFor) */
-    '  try { r = await carryOn(ctx.account, cs, plan.gold, s.scope, jobs, wear); }', '  try { r = await carryOn(ctx.account, cs, plan.gold, [cs.slot], jobs, wear); }'] },
+    /* the press's scope is the plan's: null, the whole account */
+    '  try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear); }', '  try { r = await carryOn(ctx.account, cs, plan.gold, [cs.slot], jobs, wear); }'] },
   { name: 'the plan\'s ground is never read', arm: 'one', want: /^CO-ONE/, fn: FN.plan,
     find: '    v_hunt := case when v_planned then v_st.plan_hunt else v_s.hunt_id end;', replace: '    v_hunt := v_s.hunt_id;' },
   { name: 'the door refuses a hunting hero again', arm: 'door', want: /^CO-DOOR the door/, fn: 'public.hr_party_seat_own(uuid,integer,integer)',

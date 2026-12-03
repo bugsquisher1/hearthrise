@@ -14,13 +14,16 @@
 //   3. A WHOLE ROW AT THE FOOT. As it opens (never once the player has scrolled or pressed in it) a scroll region shows no row cut through: it ends on the top of the row its
 //      foot line crosses (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
 //      the line crosses that is repeated beside its like (a list's line, a bag's slot, a creature grid's card, a
-//      paragraph among paragraphs), so no window lists its rows. Display only: nothing here reads or writes the game.
+//      paragraph among paragraphs), so no window lists its rows. A section head whose section starts below the foot line goes with it (QA pass 11:
+//      an "Enemies" with no enemies). Display only: nothing here reads or writes the game.
 // mutant-anchors: tests/alpha-windows.mjs AW-90
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 
 const TRIM = 'data-hs-trim';
+/* The px each whole row of a list that fills (its CSS says --hs-fill) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
+const MORE = '--hs-row-more';
 /* The scroll regions a player has scrolled, pressed in or wheeled over: their height is theirs from then on. */
 const held = new WeakSet();
 const HOLD = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -94,7 +97,7 @@ function holdInside(w, layer, gap) {
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */
 function clearTrims(root) {
-  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.removeAttribute(TRIM); }
+  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
 }
 
 /* WHAT A PASS MEASURES, as the last pass left it: the view, the frame's box, and each scroll region's content, size, scroll and hold. While
@@ -148,9 +151,15 @@ function ownWords(el) {
   return !/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && Array.prototype.some.call(el.childNodes, (n) => n.nodeType === 3 && n.textContent.trim() !== '');
 }
 
-/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. */
+/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that fills
+   shares them among the rows it shows whole instead. */
 function shrink(el, cut, view) {
   const cs = view.getComputedStyle(el);
+  if (cs.getPropertyValue('--hs-fill')) {
+    const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + 1;
+    const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
+    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }
+  }
   const box = cs.boxSizing === 'border-box' ? el.offsetHeight : el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   el.style.maxHeight = Math.max(0, Math.floor(box - cut)) + 'px';
   el.setAttribute(TRIM, '');
@@ -210,5 +219,12 @@ function restCut(s, view) {
     cut += more;
     line -= more;
   }
-  return cut > CUT_MIN_PX && ok(cut) ? { el: s, cut } : null;
+  if (!ok(cut)) return null;
+  for (const h of s.querySelectorAll('h3, h4, h5')) {
+    let n = h.nextElementSibling;
+    while (n && !n.getClientRects().length) n = n.nextElementSibling;
+    const q = h.getBoundingClientRect(), t = q.top - origin;
+    if (n && q.height && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX && cut + line - t <= share) { cut += Math.ceil(line - t); line = t; }
+  }
+  return cut > CUT_MIN_PX ? { el: s, cut } : null;
 }

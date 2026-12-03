@@ -25,7 +25,8 @@
 /* THE STAGE: a scrolling shaft; the stack at --tr-col-x, the heroes left of it, the landings' words right of it. */
 .tt-stage { --tr-col-x: 152px; position: relative; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
   scrollbar-color: var(--steel-rule) var(--steel-sep); }
-.tt-climb-stage { height: 0; min-height: max(100%, 220px); }   /* as tall as the column beside it */
+/* as tall as the column beside it; its own scroller, so the window's whole-row cut is the column's (window-fit.js passes a sticky box by) */
+.tt-climb-stage { position: sticky; height: 0; min-height: max(100%, 220px); }
 .tt-shaft { position: relative; }
 .tt-col { position: absolute; top: 0; left: var(--tr-col-x); width: var(--tr-colw);
   background: url('../../assets/ui/tower/chimney.png') 0 0 / var(--tr-colw) var(--tr-courseh) repeat-y; image-rendering: pixelated; }
@@ -100,12 +101,15 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-row:not(:has(~ .tt-row:not([hidden]))) { border-bottom: 0; }
 .tt-row .tt-v { margin-left: auto; text-align: right; }
 .tt-foot { position: sticky; bottom: -12px; z-index: 1; margin: 8px 0 -12px; padding: 4px 0 12px; background: var(--bg-1); }
-/* the Climb's and the Catacombs' doors: Before entering beside When the hunt ends, then what holds Enter off, then the start beside Enter (the
-   foot under both columns, short enough that the window stands above the action bar: QA pass 11) */
-.tt-climb-foot, .tk-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: start; }
-.tt-foot > :is(.hw-why, .tt-gate, .tk-gate, [data-hs-act="leave-party"]) { grid-column: 1 / -1; order: 1; }
-.tt-foot > .tt-start-row { grid-column: 1; order: 2; }
-.tt-foot > :is(.tt-go, .tk-go) { grid-column: 2; order: 2; }
+/* the Climb's and the Catacombs' doors, under both columns: Before entering beside When the hunt ends, under that what holds Enter off, then the start
+   beside Enter (short enough that the window stands above the action bar: QA pass 11) */
+.tt-climb-foot, .tk-foot { display: grid; grid-template-columns: minmax(0, 1fr) 172px 112px; grid-template-rows: repeat(4, auto) 1fr; column-gap: 14px; align-items: start; }
+:is(.tt-climb-foot, .tk-foot) > * { grid-column: 2 / -1; }
+.tt-foot > :is(.tt-before-box, .tk-before-box) { grid-area: 1 / 1 / span 5; }
+.tt-gate:empty { display: none; }
+.tt-foot > :is(.hw-why, .tt-gate, .tk-gate, [data-hs-act="leave-party"]) { order: 1; }
+.tt-foot > .tt-start-row { grid-column: 2; order: 2; }
+.tt-foot > :is(.tt-go, .tk-go) { grid-column: 3; order: 2; }
 .tt-start-row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-small); }
 .tt-start-row .hh-select { flex: 0 1 auto; margin-left: auto; min-width: 96px; min-height: 36px; font-size: var(--t-small); font-weight: 700; }
 .tt-foot .hw-why { margin: 0 2px 6px; }

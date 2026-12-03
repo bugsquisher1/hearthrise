@@ -179,8 +179,8 @@ export function scrollToFloor(stage, m, floor) {
   const h = stage.clientHeight;
   if (!h) return false;
   let top = Math.max(0, Math.round(Math.min(m.y(floor) - h * 0.45, m.H - h)));
-  const cut = m.labels.find((l) => l.y - 14 < top && l.y + (l.tag ? 28 : 8) > top);
-  if (cut) top = Math.round(cut.y + (cut.tag ? 28 : 8));
+  const cut = m.labels.find((l) => l.y - 14 < top && l.y + (l.tag ? 34 : 8) > top);
+  if (cut) top = Math.round(cut.y + (cut.tag ? 34 : 8));
   style(stage.querySelector('.tt-shaft'), 'min-height', top + h + 'px');
   stage.scrollTop = top;
   return true;

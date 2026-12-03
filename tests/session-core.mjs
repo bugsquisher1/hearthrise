@@ -1150,6 +1150,9 @@ async function rules(M) {
     away.cs.setAway(true);
     await away.run(left + 5000);
     if (away.calls.some((c) => c.startsWith('accrue'))) return 'a page away asked the engine at a stamina end: ' + away.calls.join();
+    /* a pool past the longest timer a browser holds (2^31 - 1 ms; a longer one fires at once, so it read the hero over and over) */
+    const far = await make(false, { ms: 40 * 86400000, at: iso(S0), hunting: true });
+    if (far.armed.some((x) => x.at > 2147483647)) return 'an end 40 days out armed a timer of ' + Math.max(...far.armed.map((x) => x.at)) + ' ms: a browser fires it at once';
     const none = await make(false, undefined);
     await none.run(left + 600000);
     return none.calls.length === 0 || 'a hero with no pool in its record was asked about: ' + none.calls.join();
@@ -3333,6 +3336,7 @@ const MUTANTS = [
   ['CLOCK-END an unviewed hero\'s stamina end waits for the tick', 'src/session/character-session.js', "clockEndAt(this.leaveAt(), this.read('stamina')); }", 'this.leaveAt(); }'],
   ['CLOCK-END its stamina end is a plain read', 'src/session/character-session.js', ' || (at !== null && at <= this.serverNow());', ';'],
   ['CLOCK-END it goes as a save, held by the floor', 'src/session/character-session.js', "this.hello(this._viewed ? this.liveLink.confirming() : 'end')", 'this.hello(this._viewed && this.liveLink.confirming())'],
+  ['CLOCK-END an end past the longest timer fires at once', 'src/session/hunt-poll.js', 'Math.min(to, MAX_TIMER_MS)', 'to'],
   ['CLOCK-END a page away asks', 'src/session/character-session.js', 'return this._viewed || this._away ? this.leaveAt()', 'return this._viewed ? this.leaveAt()'],
   ['CLOCK-END a pool that does not drain is timed', 'src/session/hunt-leave.js', 'st.hunting === true && Number.isFinite(st.ms)', 'Number.isFinite(st.ms)'],
   ['CLOCK-END the end is asked at the last save', 'src/session/hunt-leave.js', 'Date.parse(st.at) + st.ms + SESSION_CONFIG.leaveRetryMs', 'Date.parse(st.at) + SESSION_CONFIG.leaveRetryMs'],

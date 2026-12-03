@@ -1337,3 +1337,21 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 - **"Recommended never moves on"** is the road above. **"The L8 end card names no next ground":** Wickstead pays a four that holds the Sewer 1.06 of it, under C-11's 1.1, so nothing moves it on inside a band. Kept: a company in its band is where it should be.
 - **Practice weapons at 15 with 485,999 gold (both QA players, and the company played here): a hole, named for the content lane.** The armor of the bronze grounds drops. The only weapon under iron is Klappa's Klub: bronze weapons have no source, the Shop sells none, and the first iron weapon is the Glade's. Seven named weapons for exactly this stand in the catalogue with no home since the bench cut (Palisade Sword, Millwright's Mallet, Fowling Bow, Bonesetter's Staff, Lamplighter's Wand, Westwood Hatchets, Orchard Keeper's Crossbow). **Spec:** each gets the Klub's rule (12-targets NAMED: item Level 5, its own row's Scarce rate, about one in 3 hunted hours a four) as a drop of one Wickstead or Sewer monster, the club keeps the Klub, and the summary's find line names the hero's own (`findOffhand`'s shape). It moves the first week's pace: first-week-bands and the Tally's hours with it.
 - **The Rat King's adds took a tank to 5%, 4% and 1% on Steady's 17.5% line with no death:** the fall back is read once a sub-step and the adds' blows land together. Not read here; for systems with BR-1 (15.2).
+
+**PLAYED** (local world, the real chain, engine and page, port 8957; a fresh shield's account from Level 1, the three recruits at 5, every bar untouched, the list's own pick each day, gear put on and loot sold once a day, each hour settled; no refusal answer and no console error). Level XP an hour a hero, told and made:
+
+| Hours | Level | Where the list sent it | Told | Made |
+|---|---|---|---|---|
+| 0 to 12 | 5 to 15 | The Sewer | 23,000 to 50,000 | 30,500 to 46,800 |
+| 12 to 25 | 15 to 20 | The Sewer (Salted Trout on every bar from 15) | 39,000, then 57,000 to 70,000 | 37,000 to 44,000, then 52,200 to 67,000 |
+| 25 | 20 | Mosslight Glade, in bronze and Practice weapons | 44,000 | 39,500 the first hour, 45,600 to 49,700 after |
+| 37 | 23 | The Glade, the whole four in iron after one night (9 pieces, its first weapons) | 51,000 | 53,500 to 56,800 (the Sewer at 22 to 23, an earlier run: 46,400 to 49,800) |
+| 67 | 30 | The Glade | 68,000 | 69,400 to 72,300 |
+| 77 | 32 | Coppercap Warrens (the table of 22.8 says 74 h) | 66,000 | 42,600, 63,900, 74,500, 80,300 |
+| 88 | 34 | The Warrens, in steel | 85,000 | 87,600 to 89,800 |
+
+A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel gear set by SQL, so not a played career; its hours are played): Hask's Ford, told 120,000 and 10,000, made 109,000 the first hour and 129,000 to 136,000 after, 8,500 to 10,500 gold each, Lobster on every bar, the kit a third of its coin, Level 47 in 15 hours (the table 11.3).
+
+**What it felt like.** At 15 the food icon changed by itself and nothing else asked for a hand. At 20 the list moved, the first hour was a quarter poorer, and the next morning every hero wore iron with a first real weapon: the only hour in the run worth telling somebody about, and it came twelve hours after the road sent it there. The bronze days still are one ground (the Sewer, 25 hours), with nothing a hand could buy or wear after the first night: the named weapons and the coin rows are what is missing there, not pace. At 32 the first hour in the Warrens is the steepest drop of the run (0.65 of the last), and it is back over it by the third. At 45 the Ford felt even: no hour under told after the first. Gold: 1.07M at 20, 2.36M at 32, and the summary said where (a deed and its ore). Not done here: no block bought, no House built, no second career to 45 by hand.
+
+**Found in the play, not explained:** at 92 hours the healer's hunt ended `server` (six refused settles, 2027-05-29-forfeit-plan) in the Warrens at Level 34 and each of its next two days ended the same way while the other three hunted on. Not seen in 27 seeded hours of the same cells with the refusal reasons logged, and the PC stood at 100%. For backend: the reason is not kept on the session.

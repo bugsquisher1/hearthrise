@@ -19,8 +19,8 @@
 // mutant-anchors: none — --selftest plants a journal row a kill (a trigger on the tally and the bag), one more statement a settle
 //   (this file's own counting exec), a settle four times slower (a burn inside the timed settle), an index.ts that lost its marker
 //   (an in-memory copy), drifted budgets, a calibration part free after its first reading, and dice events on the watched door (a
-//   poll that saves as a Rare's would: once a span, and every third poll), all in memory or in the rolled-back replay; no tracked
-//   file is patched
+//   poll that saves as a Rare's would: once a span and in two spans of three, on quiet dice, and every third poll), all in memory or
+//   in the rolled-back replay; no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // The 2026-11-19 server audit (tools/qa/audit-2026-11-19-server/findings.md) put the ceiling at about 110-130 accounts online and
@@ -413,6 +413,7 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
   const led0 = await ledgerOf(db, fx); const paid0 = await paidMs(db, fx);
   /* cpu: every settle but the first (the engine's JIT and the plans' first touch), scaled back to the hours it covers */
   const per = []; const rows = []; const reads = []; let cpu = 0; let held = null; let polls = 0; let unsaved = null;
+  const saves = [];   // the watched door's polls that saved (quietSpan, --selftest)
   /* THE WATCHED SPAN ENDS AT ITS LAST SAVE (lane/rel-cost-lt, 2026-11-27). A dice event (a Rare, a Level, a death) saves at once and
      restarts the 90 s flush, so the polls after the span's last save are unsaved. They used to be saved by one more settle and counted:
      a whole save's hunt, supply and instance rows for one to five polls of hunt, +25% row writes a hero-hour on the Krell four from ONE
@@ -470,6 +471,7 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
     per.push(stat.stmts - s0);
     const rN = await partyReads(db);
     reads.push({ party: rN.party - r0.party, member: rN.member - r0.member, state: rN.state - r0.state });
+    if (door === 'watched') saves.push(k);
     if (door === 'watched') atSave = { stmts: stat.stmts, trips: stat.trips, all: await tuples(db), led: await ledgerOf(db, fx), paid: await paidMs(db, fx), cpu, polls };
   }
   if (Math.max(per.length, polls) < (minSettles || n)) {
@@ -494,6 +496,7 @@ export async function measure(db, M, fx, door, plant, minSettles = null) {
       settle_cpu_ms_a_hero_hour: Math.round(e.cpu / (heroHours * (e.polls - 1) / e.polls)) };
   };
   const out = numbers(end);
+  Object.defineProperty(out, 'saves', { enumerable: false, value: saves });
   /* --selftest's proof that the cut matters: a planted run also reads the span the old way, its unsaved polls saved and counted */
   if (plant && unsaved !== null) {
     Object.defineProperty(out, 'tailCounted', { enumerable: false, value: numbers({ stmts: stat.stmts, trips: stat.trips,
@@ -520,7 +523,19 @@ const EVENT_BAND = 0.08;
    red (n - 1) on the others; 'event_often' an event every third poll on every dice (saves twice as often: a real cost, red). */
 const plantedEvent = (plant, k, n) => (plant === 'event_early' && k === n - 5) || (plant === 'event_late' && k === n - 1)
   || (plant === 'event_often' && k % 3 === 0);
-const dicePlant = (plant, i) => (plant === 'dice_event' ? (i === 0 ? 'event_early' : 'event_late') : plant);
+const dicePlant = (plant, i) => (plant === 'dice_event' ? (i === 0 ? 'event_early' : 'event_late')
+  : plant === 'two_events' ? (i < 2 ? 'event_early' : 'event_late') : plant);
+/* A QUIET SPAN (lane/set-reds-1203b, 2026-12-02): every save a whole flush after the last, so its dice brought no event of their own. The
+   plants stand on quiet dice only: they name polls by where the flush falls (n - 5 one poll after a save, n - 1 the last poll but one)
+   and the control means ONE event a span. GitHub 47019209244: the same settle at the same cost (724.2 statements and 86.7 journal rows a
+   hero-hour, the baseline's) played other swings (lane/qa9-far: Level 80 under Krell's entry 85 lands its blows 50 steps weaker), a Rare
+   fell on dice +2 at poll 4, its saves moved to 4, 10, 16, 22, and the planted late event at 23 was its span's second event, one poll
+   after a save: two spans of three at the worst place, median +17.6%. The RATCHET still reads WATCHED_DICE as they fall, their own events
+   with them; only the plants' ground is chosen, and QUIET_OF bounds the choice: a four whose spans mostly hold an event finds no three
+   and is red. */
+const QUIET_OF = 8;
+const quietSpan = (reading, flushMs) => reading.saves.length > 0
+  && reading.saves.every((k, i) => k - (i ? reading.saves[i - 1] : 0) >= Math.ceil(flushMs / POLL_MS));
 /** Every metric's median over the dice's readings; the readings themselves ride along, unenumerated (never written). */
 function medianOf(readings) {
   const out = Object.fromEntries(METRICS.map((k) => [k, med(readings.map((r) => r[k]))]));
@@ -576,15 +591,15 @@ async function rewindDice(db, offset = 0) {
 }
 
 /** Every fixture (or `only`), each built and measured inside its own rolled-back savepoint, the watched door once on each of
-    WATCHED_DICE (its median, medianOf). `plant`: the selftest's defect. */
-async function measureAll(db, M, { plant = null, only = null } = {}) {
+    WATCHED_DICE (its median, medianOf; `watchedDice`: the selftest's quiet ones). `plant`: the selftest's defect. */
+async function measureAll(db, M, { plant = null, only = null, watchedDice = WATCHED_DICE } = {}) {
   const out = {};
   await db.query(`set track_functions = 'all'`);   // party_reads_a_settle (pg_stat_xact_user_functions)
   await db.query('begin');
   try {
     for (const [name, f] of Object.entries(FIXTURES)) {
       if (only && !name.includes(only)) continue;
-      const dice = f.door === 'watched' ? WATCHED_DICE : [0];
+      const dice = f.door === 'watched' ? watchedDice : [0];
       const readings = [];
       for (const [i, offset] of dice.entries()) {
         await rewindDice(db, offset);
@@ -784,21 +799,39 @@ async function main() {
       const k = 'row_writes_a_hero_hour';
       const rise = (m, c) => m[k] / c[k] - 1;
       const pc = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`;
-      const ev = (await measureAll(db, M, { plant: 'dice_event', only: wfx }))[wfx];
-      const evR = judge({ [wfx]: ev }, base, calibration);
-      arm(`CONTROL: a dice event in every span (one poll after a save on the first dice, the last poll but one on the others) moves the watched four under ${EVENT_BAND * 100}% and inside its baseline`,
-        evR.red.length === 0 && rise(ev, cleanM[wfx]) < EVENT_BAND,
-        `${k} ${ev[k]} (${pc(rise(ev, cleanM[wfx]))}; the dice ${ev.dice.map((d) => d[k]).join(' / ')})${evR.red.length ? '; ' + evR.red.join('; ') : ''}`);
-      const lone = rise(ev.dice[0], cleanM[wfx].dice[0]);
-      arm(`MUTANT one_dice: the event one poll after a save, read on its one dice (no median), moves it ${EVENT_BAND * 100}% or more`, lone >= EVENT_BAND, `${pc(lone)}`);
-      const tail = ev.dice[1].tailCounted;
-      const tl = tail ? rise(tail, cleanM[wfx].dice[1]) : NaN;
-      arm(`MUTANT tail_counted: the late event with its unsaved poll saved and counted (no cut at the last save) moves it ${EVENT_BAND * 100}% or more`,
-        tl >= EVENT_BAND, tail ? `${pc(tl)} (cut at the last save ${pc(rise(ev.dice[1], cleanM[wfx].dice[1]))})` : 'NO unsaved poll: the plant did not shift the flush');
+      /* the plants' ground: three quiet dice (quietSpan), the ratchet's own readings where they are quiet */
+      const quiet = []; const own = [];
+      for (let d = 0; quiet.length < WATCHED_DICE.length && d < QUIET_OF; d++) {
+        const at = WATCHED_DICE.indexOf(d);
+        const r = at >= 0 ? cleanM[wfx].dice[at] : (await measureAll(db, M, { only: wfx, watchedDice: [d] }))[wfx];
+        if (quietSpan(r, M.HS.HUNT_FLUSH_MS)) quiet.push({ d, r }); else own.push(`+${d} saved at polls ${r.saves.join(', ')}`);
+      }
+      arm(`CONTROL: three of the watched four's first ${QUIET_OF} dice hold no event of their own (the plants' ground)`, quiet.length === WATCHED_DICE.length,
+        `dice ${quiet.map((x) => '+' + x.d).join(', ')}${own.length ? '; with their own: ' + own.join('; ') : ''}`);
+      if (quiet.length === WATCHED_DICE.length) {
+        const watchedDice = quiet.map((x) => x.d);
+        const cleanQ = medianOf(quiet.map((x) => x.r));
+        const ev = (await measureAll(db, M, { plant: 'dice_event', only: wfx, watchedDice }))[wfx];
+        const evR = judge({ [wfx]: ev }, base, calibration);
+        arm(`CONTROL: a dice event in every span (one poll after a save on the first dice, the last poll but one on the others) moves the watched four under ${EVENT_BAND * 100}% and inside its baseline`,
+          evR.red.length === 0 && rise(ev, cleanQ) < EVENT_BAND,
+          `${k} ${ev[k]} (${pc(rise(ev, cleanQ))}; the dice ${ev.dice.map((d) => d[k]).join(' / ')})${evR.red.length ? '; ' + evR.red.join('; ') : ''}`);
+        const lone = rise(ev.dice[0], cleanQ.dice[0]);
+        arm(`MUTANT one_dice: the event one poll after a save, read on its one dice (no median), moves it ${EVENT_BAND * 100}% or more`, lone >= EVENT_BAND, `${pc(lone)}`);
+        const tail = ev.dice[1].tailCounted;
+        const tl = tail ? rise(tail, cleanQ.dice[1]) : NaN;
+        arm(`MUTANT tail_counted: the late event with its unsaved poll saved and counted (no cut at the last save) moves it ${EVENT_BAND * 100}% or more`,
+          tl >= EVENT_BAND, tail ? `${pc(tl)} (cut at the last save ${pc(rise(ev.dice[1], cleanQ.dice[1]))})` : 'NO unsaved poll: the plant did not shift the flush');
+        const two = (await measureAll(db, M, { plant: 'two_events', only: wfx, watchedDice }))[wfx];
+        arm(`MUTANT two_events: the event one poll after a save in two spans of three (outvoted no more) moves the median ${EVENT_BAND * 100}% or more`,
+          rise(two, cleanQ) >= EVENT_BAND, `${k} ${two[k]} (${pc(rise(two, cleanQ))}; the dice ${two.dice.map((d) => d[k]).join(' / ')})`);
+      }
       const often = (await measureAll(db, M, { plant: 'event_often', only: wfx }))[wfx];
       const oR = judge({ [wfx]: often }, base, calibration);
       arm('MUTANT event_often: a dice event every third poll on every dice (twice the saves) is red', oR.red.some((x) => x.startsWith(`${wfx} ${k}:`)),
         oR.red.filter((x) => x.startsWith(wfx + ' ')).map((x) => x.slice(wfx.length + 1)).join('; ') || `NOT red (${often[k]})`);
+      arm('MUTANT event_often: none of its spans reads as quiet (a four saving twice as often has no ground to plant on)',
+        often.dice.every((r) => !quietSpan(r, M.HS.HUNT_FLUSH_MS)), often.dice.map((r) => r.saves.join(' ')).join(' / '));
     }
     /* THE SMOKE ALARM: a settle four times slower (the engine's time burnt three times over, inside the timed settle) is red on one fixture;
        and the cap follows the machine: a settle 2.5x the baseline's is green on a machine whose calibration reads 2x, red on the same one */

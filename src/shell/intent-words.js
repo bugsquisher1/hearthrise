@@ -101,6 +101,10 @@ export function offerNeedWords(needs) {
   return t('shop.offer_locked');
 }
 
+const NO_ANSWER = new Set(['network', 'unanswered', 'held']);
+/** Did the server's answer not come? What the press did is then unknown, so no line may say it did not happen. Pure. */
+export const noAnswer = (r) => !!r && NO_ANSWER.has(r.error);
+
 /* Why one seat held the party's start back, after its name. */
 const SEAT_WORDS = Object.freeze({
   away: 'is away', no_stamina: 'has no stamina left', hunt_open: 'is still hunting', activity_running: 'is busy in town',
@@ -149,7 +153,7 @@ export function refusalText(r, cs) {
   const waits = seatsWhy(r);
   if (waits) return 'Nobody went in. ' + waits + '.';
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */
-  if (r && r.verb === 'hunt_party_warn') return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
+  if (r && r.verb === 'hunt_party_warn' && !noAnswer(r)) return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */
   if (r && r.error === 'bad_name' && (r.reason === 'reserved' || r.reason === 'blocked')) return refusalWords('bad_name_rule');
   if (r && r.error === 'member_hunting' && r.name) return r.name + ' is hunting, invite after the hunt';

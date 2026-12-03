@@ -11,7 +11,7 @@
 // ci-run: node tests/lost-answers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate
 //
-// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/app/boot.js src/session/town-intents.js src/shell/windows/havora/works.js
+// mutant-anchors: src/session/press-keys.js src/session/server.js src/session/refusal.js src/session/market-gesture.js src/data/refusal-words.js src/shell/intent-words.js src/app/boot.js src/session/town-intents.js src/shell/windows/havora/works.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // QA PASS 13 P1 (exports/qa13-b): the reply dropped after the server acted read "No connection, nothing changed", the gold shown stayed
@@ -130,6 +130,8 @@ async function pure(base) {
   for (const c of ['network', 'unanswered', 'held', 'timeout']) {
     const s = M.IW.refusalText({ ok: false, error: c });
     if (/nothing (changed|sent)|not charged/i.test(s) || !s) fails.push(`LA-2 ${c} reads "${s}"`);
+    const warn = M.IW.refusalText({ ok: false, error: c, verb: 'hunt_party_warn' });
+    if (c !== 'timeout' && /not warned/i.test(warn)) fails.push(`LA-2 a warning with no answer (${c}) reads "${warn}"`);
   }
   if (!/nothing sent/.test(M.IW.refusalText({ ok: false, error: 'offline' }))) fails.push('LA-2 a press that never left reads "' + M.IW.refusalText({ ok: false, error: 'offline' }) + '"');
   if (!/safe to press again/.test(M.IW.refusalText({ ok: false, error: 'unanswered' }))) fails.push('LA-2 an unanswered press does not say its next press is safe');
@@ -297,6 +299,7 @@ const MUTANTS = [
   ['a background put is held (LA-1)', 'src/session/server.js', '&& !BACKGROUND.has(name)', ''],
   ['nothing changed on a lost answer (LA-2)', 'src/data/refusal-words.js', "  network: 'No answer from the server',", "  network: 'No connection, nothing changed',"],
   ['nothing changed on an unanswered press (LA-2)', 'src/data/refusal-words.js', "  unanswered: 'No answer from the server, safe to press again',", "  unanswered: 'Not done, nothing changed',"],
+  ['a warning nobody answered for says nobody was warned (LA-2)', 'src/shell/intent-words.js', "r.verb === 'hunt_party_warn' && !noAnswer(r)", "r.verb === 'hunt_party_warn'"],
   ['the market takes an unanswered press for a no (LA-2)', 'src/session/market-gesture.js', "r.error === 'unanswered' || ", ''],
   ['a second press of it goes out under its own key (LA-3)', PK, 'x.id === id && (x.kept || x.lost || now() - x.at >= RIDE_MS)', 'x.id === id && x.kept'],
   ['another press of a verb being checked goes out (LA-3)', PK, "      if (!p && Array.from(open).some((x) => x.lost && x.lane === lane)) return Promise.resolve(refusal('held'));\n", ''],
@@ -314,7 +317,7 @@ const MUTANTS = [
   ['boot leaves the press layer out (LA-10)', 'src/app/boot.js', ' press: G.createPressKeys,', ''],
   ['a word from the server wakes no press (LA-10)', 'src/session/server.js', '    if (res.status < 500) keys.wake();\n', ''],
   ['an unanswered press re-reads nothing (LA-11)', 'src/session/refusal.js', "  if (ans && ans.error === 'unanswered') return true;", '  if (!ans) return true;'],
-  ['a replayed gift says blanks (LA-11)', 'src/shell/windows/havora/works.js', "  if (r.total === null) return 'Gave ' + gold(r.amount) + '.';", ''],
+  ['a replayed gift says blanks (LA-11)', 'src/shell/windows/havora/works.js', "  if (r.total === null) return say('shop.works_gave', { gold: gold(r.amount) });", ''],
   ['a replayed gift forgets its amount (LA-11)', 'src/session/town-intents.js', 'amount: int(b.amount) ?? amount,', 'amount: int(b.amount),'],
 ];
 

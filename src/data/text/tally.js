@@ -57,8 +57,6 @@ export const TALLY_TEXT = Object.freeze({
   board_hunting: 'Take more in town',
   board_full: 'Max tasks: {n} · Finish or abandon one',
   board_level: 'Level {level}',
-  board_level_party: 'Level {level}, party',
-  board_party: 'Best with a party',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelWords), alone ({solo}: "1.5–2.5") and in a party of four */
   board_time: '{time} hunt',
   board_times: '{solo} h ({four} h party)',

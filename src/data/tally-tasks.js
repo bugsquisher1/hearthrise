@@ -135,7 +135,7 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'slake_mudlarks', hunt: 'the_slake', monster: 'mudlark', label: 'Mudlarks', count: 32, party: false, piecesFrom: 'muster_barrows' }),
   row({ id: 'barrows_barrow_knights', hunt: 'muster_barrows', monster: 'muster_knight', label: 'Barrow Knights', count: 25, party: true }),
   row({ id: 'pyre_stokers', hunt: 'pyre_field', monster: 'stoker', label: 'Stokers', count: 28, party: false, piecesFrom: 'krells_hold' }),
-  row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 15, party: false }),
+  row({ id: 'hold_gatekeepers', hunt: 'krells_hold', monster: 'gatekeeper', label: 'Gatekeepers', count: 15, party: false, fourPm: 1000 }),
 ]);
 
 /** The task row of an id, or null. */

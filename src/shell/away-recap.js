@@ -344,12 +344,12 @@ function nowFacts(cs, h, now) {
   /* WHAT CAME AFTER (./after-hunt.js, designer re-read 2026-11-11 #2): the job the server put the hero back on, or how long it
      waited in town and the one thing that would have filled that time. A wait says the time itself, so "ago" is not said twice. */
   const state = h.ended && typeof cs.read === 'function' ? cs.read('state') : null;
-  const after = h.ended ? afterHuntOf(state, h, now, null, picksPartyRule(cs)) : null;
+  const after = h.ended ? afterHuntOf(state, h, now, null, picksPartyRule(cs), sessionFloorOf(cs, h.sessionId)) : null;
   const waited = !!after && after.kind === 'waited' && after.idleMs >= WAITED_FROM_MS;
   const ago = h.ended && !waited && Number.isFinite(h.endedAtMs) && now - h.endedAtMs >= AWAY_MIN_MS ? awayWords(now - h.endedAtMs) : '';
   /* the hunt's own choice first (Tyler 2026-11-15, the itinerary): gone to the yard, or why it waited instead */
   const done = h.ended ? afterDoneWords(cs, h.sessionId, name) : '';
-  const said = done || (after ? afterHuntWords(state, h, now, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs)) : '');
+  const said = done || (after ? afterHuntWords(state, h, now, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs), sessionFloorOf(cs, h.sessionId)) : '');
   const next = said ? bare(said) : '';
   /* the stamina end's sentence already names the stamina-free loops, so the away card's row of them goes without its own line */
   const freeSaid = !done && !!after && after.kind === 'waited' && after.next === 'away.next_stamina' && !!said;

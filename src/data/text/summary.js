@@ -132,6 +132,10 @@ export const SUMMARY_TEXT = Object.freeze({
      leave the purse under the reserve. It keeps no purse at the stop, so none is said. */
   end_gold_out_why: 'Gold reserve reached ({floor}) · Supplies {spent} · Coins {coins}',
   end_gold_out_floor: 'Gold reserve reached ({floor}) · No more store supplies',
+  /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
+  end_gold_gone: 'Out of gold',
+  end_gold_gone_why: 'Out of gold · Supplies {spent} · Coins {coins}',
+  end_gold_gone_floor: 'Out of gold · No more store supplies',
   /* the bag's last space taken (src/core/member.js addItem; the hunt ends bag_full): the card's Expand link sits beside it */
   end_bag_full: 'Bag full',
   end_rule: 'Stop rule met',

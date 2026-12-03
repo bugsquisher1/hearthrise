@@ -87,6 +87,7 @@ export const AWAY_TEXT = Object.freeze({
   next_ammo: 'Tip: pack more ammo',
   next_runes: 'Tip: pack more runes',
   next_gold: 'Tip: lower the gold reserve or pack supplies',
+  next_gold_gone: 'Tip: sell loot or pack supplies',
   /* outgrown (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's hunt ends at Level 5): the hunt summary names the ground, Hunts tags it */
   next_outgrown: 'Tip: Hunts → pick a Recommended ground',
   /* gold_out with food or drink in the bag that no slot of the bar uses (after-hunt.js spareSupplyOf): {item} its name. */
@@ -190,6 +191,7 @@ export const AWAY_TEXT = Object.freeze({
   /* gold_out is the gold to keep reached, not an empty purse (src/shell/needs-you/cannot-start.js): {gold} the hero's reserve, the server's */
   needs_gold_out: '{name}: gold reserve reached ({gold})',
   needs_gold_out_plain: '{name}: gold reserve reached',
+  needs_gold_gone: '{name}: out of gold',
   needs_thing_heals_out: 'food',
   needs_thing_runes_out: 'runes',
   needs_thing_ammo_out: 'ammo',

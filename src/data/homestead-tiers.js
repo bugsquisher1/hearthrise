@@ -68,7 +68,7 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "camp",
     "step": 1,
-    "name": "Wanderer's Camp",
+    "name": "Wanderer's Cottage",
     "plots": 2,
     "rooms": []
   },

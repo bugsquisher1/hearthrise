@@ -22,7 +22,7 @@ import { HOUSE_TEMPLATES, ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../data/wor
 import { lintMap } from './core/map-compile.js';
 import { onEdge, isCorner } from './core/grid.js';
 import { ROOM_PERKS } from '../data/perks.js';
-import { ROOM_RUNGS, HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
+import { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS } from '../data/homestead-tiers.js';
 
 /* A room the server's section does not name yet reads its shop name ("Forge — Field Forge" -> "Forge"), never its raw id (QA pass 8:
    the signs read "Garden", "Cellar", "forge", "workshop") */
@@ -44,12 +44,16 @@ export function homeMapFor(tier) {
  * null before the server sent it): the property rung (null = unknown → the
  * first template), { roomId: rung } and each room's server name. Fails safe:
  * no section is no rooms.
+ * `depot` (home-sections.js chestsOf) and `training` (training-sections.js trainingOf) say the rest of what was bought: `bought` { deed: the
+ * deed's name or null, chests: how many are built, dummy: a skill of it unlocked }.
  * @param {{tier: number, rooms: {room: string, name: string, level: number}[]}|null} home
  */
-export function homeEnv(home) {
+export function homeEnv(home, depot = null, training = null) {
   const rooms = {}, names = {};
   for (const r of (home && Array.isArray(home.rooms) ? home.rooms : [])) { rooms[r.room] = r.level; names[r.room] = r.name; }
-  return { tier: home && Number.isFinite(home.tier) ? home.tier : null, rooms, roomName: (id) => names[id] || roomWord(id) };
+  return { tier: home && Number.isFinite(home.tier) ? home.tier : null, rooms, roomName: (id) => names[id] || roomWord(id),
+    bought: { deed: home && PROPERTY_TIERS[home.tier] ? PROPERTY_TIERS[home.tier].name : null, chests: depot ? depot.chests.filter((c) => c.built).length : 0,
+      dummy: !!(training && training.dummy && training.dummy.owned.length) } };
 }
 
 /** The caption the Trophy Room's first piece carries while its wall has nothing to hang. */
@@ -65,8 +69,9 @@ const rungOf = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(
  * @param {object} rooms  { roomId: rung } as the server holds it
  * @param {{rows: {stage: number}[]}|null} trophies  the claimed wall, or null while unknown
  * @param {(id: string) => string} [nameOf]  a room's display name, for its signpost
+ * @param {{deed: string|null, chests: number, dummy: boolean}} [bought]  homeEnv's; none of it stands until the server has said
  */
-export function furnish(mapId, rooms, trophies, nameOf) {
+export function furnish(mapId, rooms, trophies, nameOf, bought) {
   const layout = ROOM_LAYOUTS[mapId];
   if (!layout) return [];
   const have = rooms && typeof rooms === 'object' ? rooms : {};
@@ -82,6 +87,12 @@ export function furnish(mapId, rooms, trophies, nameOf) {
       continue;
     }
     for (const set of def.rungs.slice(0, rung)) for (const piece of set) out.push({ id: piece.id, x: piece.x, y: piece.y, ref: { room } });
+  }
+  const own = layout.bought;
+  if (own && bought) {
+    if (bought.deed) out.push({ id: own.deed.id, x: own.deed.x, y: own.deed.y, ref: { sign: 'deed' }, plate: { text: bought.deed, kind: 'sign' } });
+    for (const c of own.chests.slice(0, rungOf(bought.chests))) out.push({ id: c.id, x: c.x, y: c.y, ref: { room: 'chest' } });
+    if (bought.dummy) out.push({ id: own.dummy.id, x: own.dummy.x, y: own.dummy.y, ref: { room: 'dummy' } });
   }
   const trophyRung = rungOf(have.trophy);
   const known = !!trophies && Array.isArray(trophies.rows);
@@ -132,6 +143,7 @@ export function lintLayout(row, tables) {
     if (!def.rungs.length || def.rungs.some((r) => !r.length)) out.push({ code: 'H-RUNG', msg: row.id + ': ' + room + ' has a rung that adds nothing' });
     for (const set of def.rungs) for (const piece of set) pieces.push({ id: piece.id, x: piece.x, y: piece.y });
   }
+  if (layout.bought) for (const piece of [layout.bought.deed, ...layout.bought.chests, layout.bought.dummy]) pieces.push({ id: piece.id, x: piece.x, y: piece.y });
   const full = Object.assign({}, row, { objects: row.objects.concat(pieces) });
   for (const p of lintMap(full, tables)) if (p.code !== 'L-HASH') out.push({ code: 'H-' + p.code, msg: p.msg });
   const b = row.buildings.find((bd) => bd.id === layout.building);

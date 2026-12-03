@@ -57,10 +57,10 @@ export function createWalkScene(map, o) {
   function furnishing(env) {
     if (map.kind !== 'home') return;
     const t = env.trophies;
-    const key = JSON.stringify([env.rooms || {}, t ? t.rows.map((r) => r.stage) : null]);
+    const key = JSON.stringify([env.rooms || {}, t ? t.rows.map((r) => r.stage) : null, env.bought || null]);
     if (key === propsKey) return;
     propsKey = key;
-    props = furnish(map.id, env.rooms, t, env.roomName);
+    props = furnish(map.id, env.rooms, t, env.roomName, env.bought);
     steer.setMask(maskWith(map, props, o.sprites, o.openClasses));
   }
 

@@ -87,7 +87,8 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
  * @param {() => boolean} [o.inHunt]   true while a hunt runs ('hunt' widgets)
  * @param {() => object[]} [o.peers]   every CharacterSession this account has open (hunt prep reads each one)
  * @param {object} [o.account]         the AccountSession (the item finder's account-wide read)
- * @param {object} [o.alerts]          the account's alert centre (src/shell/alerts.js); o.heroAt: where the World draws the hero in town (page px)
+ * @param {object} [o.alerts]          the account's alert centre (src/shell/alerts.js)
+ * @param {() => ({x: number, y: number}|null)} [o.heroAt]  where the World draws the hero (page px)
  * @param {(slot: number, win?: string|null) => void} [o.goTo]  show another open character (and open a window there)
  * @param {Window} [o.host]            defaults to window
  */
@@ -314,7 +315,7 @@ export function mountShell(root, o) {
   /* Every panel ends above the floor and the screen's plates clear what they would cover (./hud-room.js). */
   /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow), in page px. */
   const heroAt = () => { if (!fightOn(opts)) return null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
-  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt, heroDrawn: opts.heroAt });
+  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt, heroDrawn: o && o.heroAt });
   /* A widget that stacks sits under the widgets it names (./widget-stack.js). */
   const stackWidgets = createWidgetStack({ hud, worldHud, screenHud });
 

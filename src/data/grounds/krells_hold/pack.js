@@ -361,7 +361,9 @@ export default definePack({
            a four sees one of a given piece about every 23 h, and a hero's own weapon, body and helm come in about 40 h if the party passes
            them round. */
         hp: 18000, atk: 247, aim: 290, evasion: 137, def: 80, xp: 21720, gp: [176, 527], speed: 2800, // gp: the pack's income dial (gpFit 0.7) on [251, 753], mean kept
-        phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1800, guardPm: 800, hasten: { spell: 'hall_fire', cdPm: 500 } } },
+        /* (BR-1's targets, 12-targets 15.2 part 5: the mixed four at the hall's floor on its card's bar won 100% on Bold and 25% on Steady with an
+           enrage of 1800; now 100% and 60%, a gear tier under 23%) */
+        phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1780, guardPm: 800, hasten: { spell: 'hall_fire', cdPm: 500 } } },
       /* CAPTAIN HASK, read off the Roll: the man who sold the crossing. Everyone who gets here killed him in the Muster Barrows; now the man who
          bought him calls him by name and he has to come. A NAMED ADD (boss and add both, piece 6): the formula's elite at 100, and his own enrage
          line, the Barrows' (a quarter, x1.15); never a wave or a guard of his own. Not the Barrows' own Hask row: the two never share an id. */

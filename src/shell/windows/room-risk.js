@@ -7,6 +7,7 @@
 //   patchRisk(box, ctx, o)          { room: the room's hunt, sc, party, now, off }: draws the pick and the lines, answers { risk, lines, safe }; a
 //                                   member of a party picks nothing (its leader's Risk plays) and reads whose it is
 //   riskPress(action, el, hall)     is it this panel's pick that was pressed?
+//   whileOut(v, sc)                 the page's facts, pending while the panel's own press is out
 //   actRisk(ctx, sc, repaint, el, room)   a press of the pick: ONE hr_hunt_room_risk_set, the panel's warning taken down (it asked about another Risk)
 //   warnFirst(ctx, sc, repaint, room, party)  a leader's press of the panel on a Risk that can kill: the other accounts' seats hear it first
 //                                   (hr_hunt_party_warn), and the warning opens only once they were told; a hero with no such seat opens it at once
@@ -54,6 +55,9 @@ export function patchRisk(box, ctx, o) {
     patch: (li, x) => { text(li, x); cls(li, 'is-short', !safe && risk !== null); } });
   return { risk, lines, safe };
 }
+
+/** The page's facts with the panel's own press out counted in: while a Risk is being saved, or the party told, the panel is off as for any intent. */
+export const whileOut = (v, sc) => (sc.pending ? Object.assign({}, v, { pending: true }) : v);
 
 /** Is this press the pick of the hall's panel (`hall`) or of Call out's? Both panels name one control, each in its own section. */
 export const riskPress = (action, el, hall) => action === 'room-risk' && !!el && typeof el.closest === 'function' && !!el.closest('.hw-hd-hall') === hall;

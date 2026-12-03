@@ -836,7 +836,8 @@ export const MONSTERS = {
   rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
     spells: ['tail_lash', 'squeal'],
-    hp: 2000, atk: 42, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
+    /* (BR-1's targets, 12-targets 15.2 part 5, tools/balance-sim/boss-call-table.mjs --target: hp 2000 and atk 42 won the mixed four 65% on Bold, 42% on Steady; now 88% and 67%, a tier under 1%) */
+    hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): the Rat King's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1600 } },
@@ -849,12 +850,13 @@ export const MONSTERS = {
     hp: 6000, atk: 110, aim: 14, evasion: 9, def: 28, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): Chief Coppercap's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'cauldron_lid', ch: .008, band: 'rare' }],
-    phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1400, guardPm: 800 } },
+    /* (BR-1: an enrage of 1400 and a crew at atk 70 won 100% on Bold, 56% on Steady and a tier under 58% on Bold; now 100%, 65% and 23%) */
+    phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1350, guardPm: 800 } },
   /* His adds, the Warrens' own diggers: called too, no boss, as the King's. His crew, under him: lower Level, softer, surer blows. While one stands he takes 80% of a blow
      (`guardPm`, boss-phases.js): burning him through them lost to the careless four (53% before), and Target on Lowest HP is the add wave's answer (board, 2026-11-05). */
   goblin_digger_called: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true, called: true, add: true,
     weaponWeak: 'hammer', weaponResist: ['sword'],
-    hp: 300, atk: 70, aim: 173, evasion: 11, def: 20, xp: 0, gp: [0, 0], speed: 2600, drops: [] },
+    hp: 300, atk: 88, aim: 173, evasion: 11, def: 20, xp: 0, gp: [0, 0], speed: 2600, drops: [] },
 
   /* ══ THE TRAINING DUMMY (src/data/training.js, src/core/hunt/training.js): never falls or walks, no class; `hp` is the most one blow teaches. ══ */
   yard_dummy: { name: 'Training Dummy', icon: '🎯', tier: 1, level: 1, family: 'Dummy', dummy: true,

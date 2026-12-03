@@ -341,10 +341,10 @@ export function hurtOf(inst, u) {
 export function noteHurt(inst, u, source) {
   const w = inst.world;
   if (!dangerOn(w) || !isHero(u)) return;
-  const { pm, seat, hs, margin } = hurtOf(inst, u);
-  if (margin >= marginOf(w.low, w.lowHero, hs)) return;
+  const { pm, seat, hs } = hurtOf(inst, u);
+  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;
   w.low = pm;
-  w.lowHero = seat;
+  w.lowHero = Number.isSafeInteger(u.seat) && u.seat >= 0 ? u.seat : null;
   w.lowBy = isMonster(source) && typeof source.kind === 'string' ? source.kind : '';
 }
 

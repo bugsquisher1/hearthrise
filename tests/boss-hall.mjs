@@ -24,6 +24,8 @@
 //   HL-FELLED  his kill ends the fight `boss_felled` for everyone on one instant, however the windows are cut (the hunt viewed, the browser closed)
 //   HL-DEATH   a death ends it for everyone, box ticked or not
 //   HL-TIME    the limit ends a fight nobody can finish, for everyone, on the limit's instant
+//   HL-RISK    (BR-1, 12-targets 15.2; Tyler's RD-Q3 a) the Risk holds in a hall: over 200 fights at the floor kit nobody dies on Careful or Steady,
+//              each lost one ends `fell_back` for everyone on one instant however the windows are cut, with no prize and no claim; on Bold they kill
 //   HL-RESET   nothing resets: his HP only falls and his pack keeps its aim (leash.js)
 //   HL-RECORD  every window carries the fight's record (accrual.js fightOf): where he stood, what this hero's bar fired
 //   HL-NAMED   (piece 6) at his line the wave comes once, the named add among it; the named add casts his own spell, crosses his own enrage
@@ -97,7 +99,7 @@ function fight(X, roles, o = {}) {
     /* ...and whether that roll is the hero's first on the boss, ever (the server's `prize_first`); absent, it is not */
     ...(o.prizeFirst === undefined ? {} : { prizeFirst: o.prizeFirst }),
     equipment: o.equipment || ((role) => (role === 'tank' ? SHIELDED : role === 'mage' ? { weapon: 'oak_wand' } : role === 'healer' ? { weapon: 'oak_staff' } : (o.kit || STRONG.kit))),
-    ...(o.bar ? { bar: o.bar } : {}), ...(o.options ? { options: o.options } : {}), onWindow: (w) => windows.push(w) });
+    ...(o.risk ? { plan: { risk: o.risk, danger: 0 } } : {}), ...(o.bar ? { bar: o.bar } : {}), ...(o.options ? { options: o.options } : {}), onWindow: (w) => windows.push(w) });
   const members = windows.flatMap((w) => w.members);
   const ended = {};
   for (const m of members) if (m.hunt.ended) ended[m.key] = m.hunt.ended;
@@ -417,6 +419,36 @@ const ARMS = {
     return bad;
   },
 
+  /* HL-RISK: the floor kit at the hall's floor Level, a lineup a seed, the fixture's rows as written; he is sure to hit, so a fight is lost. */
+  risk(X) {
+    const bad = [];
+    const LINEUPS = [['tank', 'healer', 'melee_dps', 'mage'], ['tank', 'healer'], ['melee_dps', 'mage', 'healer'], ['melee_dps'], ['tank', 'melee_dps', 'mage']];
+    const kit = (role) => (role === 'tank' ? { weapon: 'bronze_sword', shield: 'practice_shield' } : role === 'mage' ? { weapon: 'oak_wand' } : { weapon: 'bronze_sword' });
+    const go = (o) => fight(X, o.roles, { L: 8, equipment: kit, secret: String(2000 + o.seed), cut: o.cut || 10 * MINUTE, risk: o.risk });
+    const endsOf = (f) => JSON.stringify(Object.entries(f.ended).sort());
+    const deaths = (f) => f.members.reduce((n, m) => n + (m.summary.deathLog || []).length + (m.delta.deaths || []).length, 0);
+    let fights = 0, fell = 0, parity = 0, bold = 0;
+    X.setRow(BOSS, { aim: 400 });
+    try {
+      for (const risk of ['careful', 'steady']) for (let seed = 0; seed < 100; seed++) {
+        const roles = LINEUPS[seed % LINEUPS.length], f = go({ roles, seed, risk }), ends = Object.values(f.ended), where = risk + ' ' + roles.join('+') + ' seed ' + seed;
+        fights += 1;
+        if (deaths(f)) { bad.push('HL-RISK ' + where + ': a hero died on ' + risk); continue; }
+        if (ends.length !== roles.length || new Set(ends.map((e) => e.at + e.reason)).size !== 1) bad.push('HL-RISK ' + where + ' ended ' + endsOf(f));
+        if (seed % 10 === 0) for (const cut of [2000, 30000]) { parity += 1; const g = go({ roles, seed, risk, cut }); if (endsOf(g) !== endsOf(f)) bad.push('HL-RISK ' + where + ' cut ' + cut + ' ended ' + endsOf(g) + ', in one window ' + endsOf(f)); }
+        if (!ends[0] || ends[0].reason !== 'fell_back') continue;
+        fell += 1;
+        if (f.members.some((m) => (m.delta.items || {})[PRIZE] || ((m.delta.journal || {}).meta || {}).prize === true)) bad.push('HL-RISK ' + where + ': a fall back took the day\'s prize');
+        const at = eventsOf(f).filter((e) => e.type === 'danger');
+        if (at.length !== 1 || at[0].why !== 'fall' || at[0].risk !== risk || !(at[0].hero >= 0 && at[0].hero < roles.length) || ![BOSS, NAMED, ADD].includes(at[0].monster)) bad.push('HL-RISK ' + where + ' names its fall ' + JSON.stringify(at));
+      }
+      for (let seed = 0; seed < 10; seed++) { const f = go({ roles: LINEUPS[seed % LINEUPS.length], seed, risk: 'bold' }); bold += deaths(f); if (Object.values(f.ended).some((e) => e.reason === 'fell_back')) bad.push('HL-RISK Bold fell back'); }
+    } finally { X.restore(); }
+    if (fights !== 200 || fell < 150 || parity < 40) bad.push('HL-RISK CONTROL: ' + fell + ' of ' + fights + ' floor fights fell back, ' + parity + ' cuts compared');
+    if (!(bold >= 8)) bad.push('HL-RISK Bold killed ' + bold + ' in 10 floor fights: it must');
+    return bad;
+  },
+
   /* HL-RESET: a leash reset on the hall moves nothing. */
   reset(X) {
     const bad = [];
@@ -517,7 +549,7 @@ async function guard(root) {
     const bad = [];
     const only = (process.argv.find((a) => a.startsWith('--arm=')) || '').slice(6);
     /* an arm that throws is that arm red (a planted engine that crashes on a hall is as broken as one that pays nothing) */
-    const TAG = { row: 'HL-ROW', win: 'HL-FELLED', daily: 'HL-DAILY', ends: 'HL-TIME', reset: 'HL-RESET', named: 'HL-NAMED', haste: 'HL-HASTE' };
+    const TAG = { row: 'HL-ROW', win: 'HL-FELLED', daily: 'HL-DAILY', ends: 'HL-TIME', risk: 'HL-RISK', reset: 'HL-RESET', named: 'HL-NAMED', haste: 'HL-HASTE' };
     for (const [name, arm] of Object.entries(ARMS)) {
       if (only && name !== only) continue;
       try { bad.push(...await arm(X)); } catch (e) { bad.push(TAG[name] + ' threw: ' + String(e && e.message).slice(0, 160)); }
@@ -555,6 +587,8 @@ const MUTANTS = [
   { name: 'prize slices may make more than one roll', edits: [['tools/gen-hunt-sessions.mjs', '  if (sum > 1 + 1e-9) throw', '  if (false) throw']], want: /HL-ROW took prize slices/ },
   { name: 'Krell\'s rows are the old shared 3.5%', edits: [['src/data/grounds/krells_hold/pack.js', "({ id, ch: 0.4 / 14, band: 'rare', first: true }))", "({ id, ch: 0.035, band: 'rare', first: true }))"]], want: /HL-DAILY Krell/ },
   { name: 'the limit is a call\'s only', edits: [['src/core/combat-sim.js', '  if (room) {\n', '  if (call) {\n']], want: /HL-TIME|HL-DEATH/ },
+  { name: 'the Risk holds in a called room only', edits: [['src/core/hunt/room-fall.js', '  const p = room ? riskOf', "  const p = room && room.kind === 'call' ? riskOf"]], want: /HL-RISK/ },
+  { name: 'a fall back ends only the hero that fell', edits: [['src/core/combat-sim.js', "if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;", "if (r.fell) for (const m of members.slice(0, 1)) if (!m.left) m.hs.fellBack = true;"]], want: /HL-RISK/ },
   { name: 'the record is a call\'s only', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '} else if (inp.ground.hall && Number.isInteger(summary.unitIdEver)) {', '} else if (false) {']], want: /HL-RECORD/ },
   { name: 'the hasted spell waits its whole cooldown', edits: [['src/core/hunt/boss-phases.js', '  return hastened(cdMs, h);\n}', '  return cdMs;\n}']], want: /HL-HASTE/ },
   { name: 'the crossing cuts no running wait', edits: [['src/core/hunt/boss-phases.js', '    hastenNow(t, ph);\n', '']], want: /HL-HASTE/ },
@@ -600,7 +634,7 @@ async function main() {
   }
   const bad = await guard(REPO);
   for (const p of bad) console.log('FAIL  ' + p);
-  console.log(bad.length ? 'boss-hall: ' + bad.length + ' FAILED' : 'boss-hall: green (the rules, the pay, the daily prize, the three ends, no reset, the record, the named add, the hasted flare, every cut)');
+  console.log(bad.length ? 'boss-hall: ' + bad.length + ' FAILED' : 'boss-hall: green (the rules, the pay, the daily prize, the four ends, the Risk over 200 floor fights, no reset, the record, the named add, the hasted flare, every cut)');
   process.exit(bad.length ? 1 : 0);
 }
 

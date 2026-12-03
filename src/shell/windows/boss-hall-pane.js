@@ -27,7 +27,7 @@ import { openHall } from '../../session/boss-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { prizeSlices } from '../../core/drops.js';
 import { partyNote } from '../hunt-list.js';
-import { riskHtml, riskPress, patchRisk, actRisk, warnFirst } from './room-risk.js';
+import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
@@ -117,14 +117,15 @@ export function hallHtml() {
     + '<p class="hs-note hw-hall-bars" hidden></p><ul class="hw-before hw-hall-tips" aria-label="' + BOSS_HALL_WORDS.tipsLabel + '"></ul></section>';
 }
 
-/** Write the section for ground `v.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
+/** Write the section for ground `at.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
     opens (the data's, by default). */
-export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
+export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   const box = det.querySelector('.hw-hd-hall');
   prop(box, 'hidden', !hall);
   if (!hall) return;
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const v = whileOut(at, sc);
   if (sc.hall !== hall) { sc.hall = hall; sc.warned = false; }
   sc.party = v.party || null;
   const keys = keysOf(cs, hall);
@@ -132,7 +133,7 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
   /* the server's own word on this door (the `boss_halls` section): whose key, and the day's prize */
   const st = hallStateOf(cs, hall.id);
   const seatKey = seatKeyOf(st, v.party);
-  const open = (keys > 0 || !!seatKey) && !v.now && !v.pending && !sc.pending && !member;
+  const open = (keys > 0 || !!seatKey) && !v.now && !v.pending && !member;
   text(box.querySelector('.hw-hd-h'), BOSS_HALL_WORDS.heading);
   const W = BOSS_HALL_WORDS;
   const held = seatKey ? W.have.party.replace('{name}', seatKey.name || W.someHero) : null;

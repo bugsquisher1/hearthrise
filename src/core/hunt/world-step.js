@@ -105,7 +105,8 @@ function stepWorld(world, swingCtx, track, events) {
     occupancy(inst);
     /* a hook's moments set off the heroes' reactions (react-queue.js), drained before the next hook (reactions.js): none queued, none run */
     for (const hook of SUBSTEP) { hook(inst, sc); if (inst.reactQ) drainReactions(inst, sc); if (inst.fell) break; }
-    if (inst.fell || heroes.some((u) => !u.alive)) break;
+    if (heroes.some((u) => !u.alive)) break;
+    if (inst.fell) break;
   }
   world.swing += 1;
   return inst.fell;

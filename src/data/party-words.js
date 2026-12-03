@@ -60,8 +60,7 @@ export function cameHomeWords(reason, by, why, hero) {
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
   const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
-  const line = room ? ROOM_WARN[room.kind].replace('{boss}', room.boss).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
-    : risk ? GROUND_WARN_RISK.replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
+  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : GROUND_WARN_RISK).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }

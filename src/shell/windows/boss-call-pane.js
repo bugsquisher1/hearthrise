@@ -27,7 +27,7 @@ import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { partyNote } from '../hunt-list.js';
 import { holdAsks } from '../armed-ask.js';
-import { riskHtml, riskPress, patchRisk, actRisk, warnFirst } from './room-risk.js';
+import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
@@ -139,14 +139,15 @@ export function callHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="call-no"></button></div></div></section>';
 }
 
-/** Write the section for ground `v.hunt`; asks the server once when the page opens on it. */
-export function patchCall(det, ctx, v) {
+/** Write the section for ground `at.hunt`; asks the server once when the page opens on it. */
+export function patchCall(det, ctx, at) {
   const box = det.querySelector('.hw-hd-call');
-  const call = callFromGround(v.hunt);
+  const call = callFromGround(at.hunt);
   prop(box, 'hidden', !call);
   if (!call) return;
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const v = whileOut(at, sc);
   /* A seat taken or left moves the quote: the key changes with it, so the quote is read again at once. */
   const key = call.id + ':' + (v.party ? v.party.id + ':' + v.party.seats.length : '');
   if (sc.key !== key) { sc.key = key; sc.quote = null; sc.at = 0; sc.warned = false; sc.fights = 1; }
@@ -165,7 +166,7 @@ export function patchCall(det, ctx, v) {
   const q = sc.quote;
   /* the natural wins as the envelope states them (entry_gates.calls): a gate the server says is shut holds the press off whatever an older quote said */
   const gate = callGateOf(cs, call.id);
-  const open = !!q && q.available && !v.now && !v.pending && !sc.pending && !(gate && !gate.ok);
+  const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);
   const one = fightOf(q);
   const free = !!q && q.price === 0;
   const said = v.now ? BOSS_CALL_WORDS.hunting : !q ? BOSS_CALL_WORDS.noQuote

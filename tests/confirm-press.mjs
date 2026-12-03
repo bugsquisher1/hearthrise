@@ -429,7 +429,8 @@ async function checks(overrides, shots, opts = {}) {
             return fn === 'hr_hunt_party_warn' && refuse ? { ok: false, error: 'rate_limited', body: { ok: false, error: 'rate_limited' } } : { ok: true, body: { ok: true, quote, under: [], floor: null, envelope: {} } };
           } } } };
           const PS = await import('/src/session/party-sections.js');
-          const AA = await import('/src/shell/armed-ask.js');
+          /* the panels' own module, by the URL they loaded it under */
+          const AA = await import(new URL((await (await fetch('/src/shell/windows/boss-call-pane.js')).text()).match(/'([^']*armed-ask.js[^']*)'/)[1], location.origin + '/src/shell/windows/').href);
           const PANEL = { call: [BC.callHtml, BC.patchCall, BC.actCall, 'call-warn', 'millrace_sewer', 'call-no'], hall: [BH.hallHtml, BH.patchHall, BH.actHall, 'hall-warn', 'krells_hold', 'hall-no'] };
           /* one reading of a panel: the plan, the seats and who leads as the server says them; `pick` a press of the Risk */
           const read = async (k, o) => {
@@ -540,8 +541,8 @@ const MUTANTS = [
   ['CP-ROOM the room forgets its own pick', 'src/session/room-risk.js', "(isObj(d.rooms) && Object.hasOwn(d.rooms, hunt) && stance(d.rooms[hunt])) || stance(d.risk)", "stance(d.risk)"],
   ['CP-ROOM the pick moves before the server', 'src/shell/windows/room-risk.js', "  sc.warned = false;\n  runIntent(", "  sc.warned = false;\n  el.parentElement.querySelectorAll('[data-risk]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));\n  if (false) runIntent("],
   ['CP-ROOM Bold tells nobody', 'src/shell/windows/room-risk.js', "!roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)", "true"],
-  ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { armTold(", "{ armTold("],
-  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "() => !!sc.warned); open();", "() => true); open();"],
+  ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { toldDrawn(", "{ toldDrawn("],
+  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "toldDrawn(sc, ctx.character, () => !!sc.warned,", "toldDrawn(sc, ctx.character, () => true,"],
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],

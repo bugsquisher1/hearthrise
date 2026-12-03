@@ -130,7 +130,7 @@ export function trimEnds(frame) {
   for (const s of frame.querySelectorAll('*')) {
     if (!scrolls(s, view)) continue;
     view.setTimeout(() => seen.add(s));
-    if (kept(s)) { stands ||= s.scrollTop > 0; continue; }   // nothing moves under the hand
+    if (kept(s)) { if (s.scrollTop) stands = true; continue; }   // nothing moves under the hand
     const at = restCut(s, view);
     if (at) shrink(at.el, at.cut, view, at.el === s);
   }

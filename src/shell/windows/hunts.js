@@ -327,9 +327,7 @@ function patchPage(det, ctx, sc, v) {
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
-  /* ...and on Bold what a death takes, beside the Blessings that cut it (under the entry the warning above has said it) */
-  const die = now ? '' : boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs));
-  const before = now ? [] : (beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null }) || []).concat(die ? [{ id: 'death', text: die, short: true }] : []);
+  const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null });
   const free = freeHeroes(cs, ctx.peers());
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,
@@ -349,7 +347,8 @@ function patchPage(det, ctx, sc, v) {
   if (sc.asked && !sc.pending && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending });
+  /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs)) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });

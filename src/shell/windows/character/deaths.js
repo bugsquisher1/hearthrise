@@ -15,7 +15,7 @@ import { rows, text, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
-import { t as words } from '../../../render/player-text.js';
+import { t } from '../../../render/player-text.js';
 
 const HUNT_NAME = new Map(HUNTS.map((h) => [h.id, h.name]));
 
@@ -34,7 +34,7 @@ function whenWords(atMs, nowMs) {
 export function lostWords(r) {
   if (r.xp === null) return '';
   const level = r.xpLost && Number.isSafeInteger(r.xpLost.level) ? r.xpLost.level : 0;
-  return level > 0 ? words('death.lost_level', { xp: whole(level) }) : r.xp > 0 ? words('death.lost_skills', { xp: whole(r.xp) }) : words('death.lost_nothing');
+  return level > 0 ? t('death.lost_level', { xp: whole(level) }) : r.xp > 0 ? t('death.lost_skills', { xp: whole(r.xp) }) : t('death.lost_nothing');
 }
 
 /** The Deaths tab's skeleton. */
@@ -69,9 +69,9 @@ export function patchDeaths(body, ctx, sc) {
 }
 
 /** One gesture on the Deaths tab; true when it was the tab's. */
-export function actDeaths(sc, action, ev, t, repaint) {
+export function actDeaths(sc, action, ev, el, repaint) {
   if (action !== 'dl-open' || ev.type !== 'click') return false;
-  const id = Number(t.getAttribute('data-event'));
+  const id = Number(el.getAttribute('data-event'));
   sc.openDeath = sc.openDeath === id ? null : id;
   repaint();
   return true;

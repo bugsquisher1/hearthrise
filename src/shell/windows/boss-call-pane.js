@@ -234,12 +234,12 @@ export function actCall(ctx, action, repaint, run, el) {
   if (action !== 'call-warn' && action !== 'call-no' && action !== 'call-go' && action !== 'call-fights') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  if (action === 'call-warn') { sc.warned = 1; repaint(); return true; }
+  if (action === 'call-warn') { sc.warned = true; repaint(); return true; }
   if (action === 'call-no') { sc.warned = false; repaint(); return true; }
   if (action === 'call-fights') {
     /* the slider's pick: display scratch until the confirm sends it; held to the server's range here, bounded again there */
     const n = el ? Math.floor(Number(el.value)) : NaN;
-    if (Number.isFinite(n)) { sc.fights = Math.max(1, Math.min(sc.quote ? sc.quote.maxFights : 1, n)); if (sc.warned) sc.warned += 1; repaint(); }
+    if (Number.isFinite(n)) { sc.fights = Math.max(1, Math.min(sc.quote ? sc.quote.maxFights : 1, n)); if (sc.warned) sc.warned = Number(sc.warned) + 1; repaint(); }
     return true;
   }
   const { call, quote } = sc;

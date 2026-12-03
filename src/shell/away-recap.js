@@ -93,7 +93,7 @@ import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './awa
 import { bestFind, END_WORDS, goldOutWords } from '../hunt-view/summary-model.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
-import { afterHuntOf, afterHuntWords, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
+import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
 import { afterDoneWords } from './hunt-after.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf as trainedBy } from '../data/training.js';
@@ -336,7 +336,8 @@ const bare = (s) => (s ? String(s).replace(/\.$/, '') : s);
  * ended ("6 days", '' when just now or when a wait says the time itself), `why` its end in words, `next` what the hero did after,
  * `stamina` the stamina left in words (none on a training session: the yard spends none, Tyler 2026-11-16), `training`.
  */
-function nowFacts(cs, h, now) {
+function nowFacts(cs, hunt, now) {
+  const h = withFloor(cs, hunt);   // with the gold reserve it ended at, which its tip reads
   const name = nameOf(cs) || 'Hero';
   const where = huntName(h.huntId);
   const st = staminaOf(cs);
@@ -344,12 +345,12 @@ function nowFacts(cs, h, now) {
   /* WHAT CAME AFTER (./after-hunt.js, designer re-read 2026-11-11 #2): the job the server put the hero back on, or how long it
      waited in town and the one thing that would have filled that time. A wait says the time itself, so "ago" is not said twice. */
   const state = h.ended && typeof cs.read === 'function' ? cs.read('state') : null;
-  const after = h.ended ? afterHuntOf(state, h, now, null, picksPartyRule(cs), sessionFloorOf(cs, h.sessionId)) : null;
+  const after = h.ended ? afterHuntOf(state, h, now, null, picksPartyRule(cs)) : null;
   const waited = !!after && after.kind === 'waited' && after.idleMs >= WAITED_FROM_MS;
   const ago = h.ended && !waited && Number.isFinite(h.endedAtMs) && now - h.endedAtMs >= AWAY_MIN_MS ? awayWords(now - h.endedAtMs) : '';
   /* the hunt's own choice first (Tyler 2026-11-15, the itinerary): gone to the yard, or why it waited instead */
   const done = h.ended ? afterDoneWords(cs, h.sessionId, name) : '';
-  const said = done || (after ? afterHuntWords(state, h, now, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs), sessionFloorOf(cs, h.sessionId)) : '');
+  const said = done || (after ? afterHuntWords(state, h, now, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs)) : '');
   const next = said ? bare(said) : '';
   /* the stamina end's sentence already names the stamina-free loops, so the away card's row of them goes without its own line */
   const freeSaid = !done && !!after && after.kind === 'waited' && after.next === 'away.next_stamina' && !!said;

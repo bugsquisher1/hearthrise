@@ -69,9 +69,8 @@ const rungOf = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(
  * @param {object} rooms  { roomId: rung } as the server holds it
  * @param {{rows: {stage: number}[]}|null} trophies  the claimed wall, or null while unknown
  * @param {(id: string) => string} [nameOf]  a room's display name, for its signpost
- * @param {{deed: string|null, chests: number, dummy: boolean}} [bought]  homeEnv's; none of it stands until the server has said
  */
-export function furnish(mapId, rooms, trophies, nameOf, bought) {
+export function furnish(mapId, rooms, trophies, nameOf) {
   const layout = ROOM_LAYOUTS[mapId];
   if (!layout) return [];
   const have = rooms && typeof rooms === 'object' ? rooms : {};
@@ -88,12 +87,6 @@ export function furnish(mapId, rooms, trophies, nameOf, bought) {
     }
     for (const set of def.rungs.slice(0, rung)) for (const piece of set) out.push({ id: piece.id, x: piece.x, y: piece.y, ref: { room } });
   }
-  const own = layout.bought;
-  if (own && bought) {
-    if (bought.deed) out.push({ id: own.deed.id, x: own.deed.x, y: own.deed.y, ref: { sign: 'deed' }, plate: { text: bought.deed, kind: 'sign' } });
-    for (const c of own.chests.slice(0, rungOf(bought.chests))) out.push({ id: c.id, x: c.x, y: c.y, ref: { room: 'chest' } });
-    if (bought.dummy) out.push({ id: own.dummy.id, x: own.dummy.x, y: own.dummy.y, ref: { room: 'dummy' } });
-  }
   const trophyRung = rungOf(have.trophy);
   const known = !!trophies && Array.isArray(trophies.rows);
   if (trophyRung && !(known && trophies.rows.length)) {
@@ -108,6 +101,21 @@ export function furnish(mapId, rooms, trophies, nameOf, bought) {
       out.push({ id: TROPHY_MOUNT_SPRITES[row.stage] || TROPHY_MOUNT_SPRITES[1], x, y, ref: { room: 'trophy' } });
     });
   }
+  return out;
+}
+
+/**
+ * What the account bought outside the rooms (QA pass 11 F7, 12-targets section 19), as furnish's pieces: the deed's name on a signpost, a stack of
+ * crates for each chest built and the dummy. None of it stands until the server has said.
+ * @param {{deed: string|null, chests: number, dummy: boolean}} bought  homeEnv's
+ */
+export function boughtProps(mapId, bought) {
+  const own = ROOM_LAYOUTS[mapId] && ROOM_LAYOUTS[mapId].bought;
+  const out = [];
+  if (!own || !bought) return out;
+  if (bought.deed) out.push({ id: own.deed.id, x: own.deed.x, y: own.deed.y, ref: { sign: 'deed' }, plate: { text: bought.deed, kind: 'sign' } });
+  for (const c of own.chests.slice(0, rungOf(bought.chests))) out.push({ id: c.id, x: c.x, y: c.y, ref: { room: 'chest' } });
+  if (bought.dummy) out.push({ id: own.dummy.id, x: own.dummy.x, y: own.dummy.y, ref: { room: 'dummy' } });
   return out;
 }
 

@@ -26,7 +26,7 @@ import { SINK_TAPS } from '../data/world/sink-taps.js';
 const OPENS = Object.freeze({ ...TAP_OPENS, ...SINK_TAPS });
 import { createSteer, tapAction, walkClip } from './steer-local.js';
 import { createTownCast } from './town-scene.js';
-import { furnish, maskWith } from './home-scene.js';
+import { furnish, boughtProps, maskWith } from './home-scene.js';
 import { pickFacing } from './core/facing.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { OUTFITS } from '../data/hunt-outfits.js';
@@ -60,7 +60,7 @@ export function createWalkScene(map, o) {
     const key = JSON.stringify([env.rooms || {}, t ? t.rows.map((r) => r.stage) : null, env.bought || null]);
     if (key === propsKey) return;
     propsKey = key;
-    props = furnish(map.id, env.rooms, t, env.roomName, env.bought);
+    props = furnish(map.id, env.rooms, t, env.roomName).concat(boughtProps(map.id, env.bought));
     steer.setMask(maskWith(map, props, o.sprites, o.openClasses));
   }
 

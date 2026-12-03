@@ -96,8 +96,8 @@ function onGround(s, cs, hunt) {
     return lo === null || hi === null ? r : Object.assign({}, r, { price: lo, to: hi });
   }) });
 }
-/* A row's gold a use in words: "4 gp", or a ground's range, "3 to 5 gp". */
-const useGp = (x) => (x.to > x.price ? t('prep.price_range', { from: whole(x.price), to: whole(x.to) }) : whole(x.price) + ' gp');
+/* A row's gold a use: "4", or a ground's range, "3 to 5". */
+const useAt = (x) => (x.to > x.price ? t('prep.price_range', { from: whole(x.price), to: whole(x.to) }) : whole(x.price));
 /* The dearest use of store row `id` on the ground (onGround), null for a row with one price. */
 const dearest = (s, id) => { const r = Array.isArray(s.store) ? s.store.find((x) => x.id === id) : null; return r && r.to > r.price ? r.to : null; };
 
@@ -108,7 +108,8 @@ function slotSupply(sl, s, carried) {
   const a = sl.action;
   const have = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const st = storeOf(a, s.store);
-  const store = st && st.price !== null ? { name: st.name, price: st.price, to: dearest(s, st.id), each: a.type === 'ability' ? 'a cast' : 'each' } : null;
+  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? 'a cast' : 'each' } : null;
+  if (store) Object.assign(store, { to: dearest(s, st.id) });
   /* A slot the server struck because the store is off for this hero buys nothing, nor does one naming a store rune above its level. */
   const off = sl.why === 'store_off' || sl.why === 'store_level';
   if (a.type === 'consume') {
@@ -126,7 +127,7 @@ function slotSupply(sl, s, carried) {
     const sup = /** @type {{ onEmpty: string, store: string|null }} */ (runeSupplyOf(a));
     const r = ABILITIES[a.id].rune, n = ownCount(a, carried);
     const bought = sup.onEmpty === 'store' ? storeOf({ ...a, store: sup.store || undefined }, s.store) : null;
-    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, to: dearest(s, bought.id), each: 'a cast' } : null;
+    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: 'a cast', to: dearest(s, bought.id) } : null;
     /* the store's rune of that family, the way to fix a slot that leaves the hunt when its runes run out */
     const fam = Array.isArray(s.store) ? s.store.find((x) => x && x.partner === r && Number.isInteger(x.price)) : null;
     return { kind: 'rune', spell: ABILITIES[a.id].n, own: { id: r, n, name: runeWords(r, n) }, store: off ? null : buys, off,
@@ -161,7 +162,7 @@ function bareWords(kind, parts, carried) {
   /* NO UNEXPLAINED DEAD BUTTON (designer 2026-10-29, lane/a-starter-bars): a slot the player set to Carried runes only, with none left
      (no default bar: rule-subjects.js); this line says the fix before the hunt */
   const fixes = Array.from(new Map(parts.filter((p) => p.spell && p.fix).map((p) => [p.fix.name, p.fix])).values());
-  return spells.join(' and ') + ' will not fire' + (fixes.length ? ', pick ' + fixes.map((x) => x.name + ' (' + useGp(x) + ')').join(' or ') + ' on the slot' : '');
+  return spells.join(' and ') + ' will not fire' + (fixes.length ? ', pick ' + fixes.map((x) => x.name + ' (' + useAt(x) + ' gp)').join(' or ') + ' on the slot' : '');
 }
 
 /* Every item the bar's slots name. */
@@ -176,7 +177,7 @@ function partWords(p) {
   /* carried AND more in Storage (QA pass 8: 114 in the bag, 1,022 in Storage read as 114 then the store): both stacks named */
   const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name + (p.own.stored > 0 ? ' (' + t('prep.plus_storage', { n: whole(p.own.stored) }) + ')' : '') : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
     : p.kind === 'rune' && p.store ? null : 'no ' + name + (p.kind === 'rune' ? ' carried' : ' left')) : null;
-  const store = p.store ? p.store.name + ' (' + useGp(p.store) + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
+  const store = p.store ? p.store.name + ' (' + useAt(p.store) + ' gp' + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
   return [own, store].filter(Boolean).join(', then ');
 }
 
@@ -194,7 +195,7 @@ function liveRunes(live) {
     else spends.push({ price: p.store.price, to: p.store.to, names: [p.store.name] });
   }
   const andWords = (n) => (n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]);
-  return spends.map((x) => x.words || andWords(x.names) + ' (' + useGp(x) + ' a cast)').join('. ');
+  return spends.map((x) => x.words || andWords(x.names) + ' (' + useAt(x) + ' gp a cast)').join('. ');
 }
 
 /* THE RUNES LINE: what casts (liveRunes), then the spells that will not fire and their fix. Nothing usable keeps the listed stocks (bareWords). */
@@ -260,7 +261,7 @@ function shotLine(s, cs, carried) {
   }
   const parts = (dry ? [dry] : [])
     .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
-    .concat(plan.store.map((st) => st.name + ' (' + useGp({ price: st.price, to: dearest(s, st.id) }) + ')'));
+    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp)'));
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);

@@ -105,7 +105,7 @@ function crewOf(cs) {
  *        of two or more is offered no recruits and never told to go on alone (audit 2026-11-29 R-12: four one-hero accounts in one party
  *        each read "Recruit your party" and "Go on alone to The Sewer")
  * @returns {{ steps: {id:string, title:string, words:string, verb:string, icon:string|null, done:boolean, count:number,
- *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[]}[], primary: string }}
+ *             ops?:object, lines?:{item:string,qty:number}[], tiers?:number[], cost?:number, place?:object, name?:string, glyph?:string|null, fresh?:string[], items?:string[]}[], primary: string }}
  */
 export function townSteps(o) {
   const did = (o && o.did) || new Map();

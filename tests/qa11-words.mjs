@@ -90,12 +90,13 @@ async function pure(base) {
     const MD = await imp('src/hunt-view/summary-model.js'), AH = await imp('src/shell/after-hunt.js'), NY = (await imp('src/shell/needs-you/cannot-start.js')).default;
     const s = { reason: 'gold_out', gold: 400, lootValue: 100, balance: -700 };
     const at = (floor) => MD.reasonWords(s, 'Wren', null, floor);
-    if (at(0) !== 'Out of gold · Supplies 1,200 gp · Coins 400 gp' || MD.goldOutWords({}, 0) !== 'Out of gold · No more store supplies') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
+    if (at(0) !== 'Out of gold · Coins 400 gp · Supplies 1,200 gp' || MD.goldOutWords({}, 0) !== 'Out of gold · No more store supplies') fails.push('QW-BROKE a reserve of 0 reads ' + JSON.stringify([at(0), MD.goldOutWords({}, 0)]));
     if (!/^Gold reserve reached \(300 gp\)/.test(at(300)) || MD.goldOutWords({}, null) !== 'Gold reserve reached') fails.push('QW-BROKE a reserve of 300 reads ' + JSON.stringify([at(300), MD.goldOutWords({}, null)]));
     const ended = { ended: true, endedAtMs: 0, endReason: 'gold_out', huntId: 'meadowbrook_thicket', sessionId: 'x' };
-    const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, ended, 3600000, null, true, floor) || {}).next;
+    const tip = (floor) => (AH.afterHuntOf({ active_kind: 'idle' }, Object.assign({}, ended, { goldFloor: floor }), 3600000, null, true) || {}).next;
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
-    if (/reserve/.test(AH.afterHuntWords({ active_kind: 'idle' }, ended, 60000, 'Wren', null, [], true, 0))) fails.push('QW-BROKE the tip names a reserve: ' + AH.afterHuntWords({ active_kind: 'idle' }, ended, 60000, 'Wren', null, [], true, 0));
+    const card = AH.endCardAfter(cs({ state: { active_kind: 'idle' }, hunt: { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended', entered_at: '1969-12-31T20:00:00Z', ended_at: '1969-12-31T23:59:00Z' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: 0 } }), '5d1c0f2e-0000-4000-8000-0000000000aa');
+    if (card !== 'Tip: sell loot or pack supplies') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
@@ -106,10 +107,10 @@ async function pure(base) {
     const HS = await imp('src/world/home-scene.js'), HX = await imp('src/session/home-sections.js'), TR = await imp('src/session/training-sections.js'), { PROPERTY_TIERS } = await imp('src/data/homestead-tiers.js'), HY = await imp('src/data/world/house-layouts.js');
     const chest = (id, built) => ({ chest: id, name: id, stacks: 20, tier: 0, built, gold: 100, items: {} });
     const own = (tier, chests, dummy) => cs({ home: { tier, tiers: [], rooms: [] }, depot: { used: 1, cap: 40, chests: chests.map((b, i) => chest('c' + i, b)), next: null }, training: { skills: ['melee'], quotes: [], dummy: { needs: null, has_home: true, owned: dummy, ladder: [1], next_price: 1, busy: null } } });
-    const draw = (c) => { const e = HS.homeEnv(HX.homeOf(c), HX.chestsOf(c), TR.trainingOf(c)); return HS.furnish('home_cottage', e.rooms, null, e.roomName, e.bought); };
+    const draw = (c) => { const e = HS.homeEnv(HX.homeOf(c), HX.chestsOf(c), TR.trainingOf(c)); return HS.furnish('home_cottage', e.rooms, null, e.roomName).concat(HS.boughtProps('home_cottage', e.bought)); };
     const is = (p, id, ref) => p.id === id && p.ref && (p.ref.room === ref || p.ref.sign === ref);
     const plate = (p) => (p.find((x) => is(x, 'signpost', 'deed')) || {}).plate;
-    const camp = draw(own(0, [false, false], [])), deed = draw(own(1, [true, false], ['melee'])), none = HS.furnish('home_cottage', {}, null, null, HS.homeEnv(null, null, null).bought);
+    const camp = draw(own(0, [false, false], [])), deed = draw(own(1, [true, false], ['melee'])), none = HS.boughtProps('home_cottage', HS.homeEnv(null, null, null).bought);
     if (!plate(camp) || plate(camp).text !== "Wanderer's Cottage" || PROPERTY_TIERS[0].name !== "Wanderer's Cottage") fails.push('QW-HOME the first rung\'s sign reads ' + JSON.stringify(plate(camp)));
     if (!plate(deed) || plate(deed).text !== PROPERTY_TIERS[1].name) fails.push('QW-HOME a deed\'s sign reads ' + JSON.stringify(plate(deed)));
     const n = (p, id, ref) => p.filter((x) => is(x, id, ref)).length;
@@ -144,19 +145,19 @@ const MUTANTS = [
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
-  ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "gap >= loss.sure ? 'hunts.far_loses_gold' : ", ''],
-  ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', "gap >= loss.may ? 'hunts.far_may_lose' : ", ''],
+  ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose')", "t('hunts.far_may_lose')"],
+  ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', 'if (loss && gap >= loss.may)', 'if (loss && gap >= loss.sure)'],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "row && row.soloPm > 0 && row.fourPm > 0 ?", "false ?"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
   ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],
-  ['QW-BROKE a reserve of 0 is a reserve', 'src/hunt-view/summary-model.js', "floor === 0 ? 'summary.end_gold_gone' : 'summary.end_gold_out'", "'summary.end_gold_out'"],
-  ['QW-BROKE the tip lowers a reserve of 0', 'src/shell/after-hunt.js', "h.endReason === 'gold_out' && floor === 0 ? 'away.next_gold_gone' : ", ''],
+  ['QW-BROKE a reserve of 0 is a reserve', 'src/hunt-view/summary-model.js', 'const gone = floor === 0;', 'const gone = false;'],
+  ['QW-BROKE the tip lowers a reserve of 0', 'src/shell/after-hunt.js', "h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : ", ''],
   ['QW-BROKE Needs you names a reserve of 0', 'src/shell/needs-you/cannot-start.js', "floor === 0 ? t('away.needs_gold_gone', { name }) : ", ''],
   ['QW-HOME the deed has no sign', 'src/world/home-scene.js', "if (bought.deed) out.push(", "if (false) out.push("],
   ['QW-HOME an unbuilt chest stands', 'src/world/home-scene.js', "depot.chests.filter((c) => c.built).length", "depot.chests.length"],
   ['QW-HOME the dummy stands unbought', 'src/world/home-scene.js', "training.dummy && training.dummy.owned.length", "training.dummy"],
-  ['QW-HOME a crate opens the House', 'src/data/world/house-layouts.js', ", chest: 'storage'", ''],
-  ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? words('death.lost_level', { xp: whole(level) }) :", "return"],
+  ['QW-HOME a crate opens the House', 'src/data/world/house-layouts.js', "{ chest: 'storage', dummy", "{ dummy"],
+  ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: whole(level) }) :", "return"],
   ['QW-UNIT heroes read as players', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "if (held.length === 1 && rows.length === 1 && most > 1)", "if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],

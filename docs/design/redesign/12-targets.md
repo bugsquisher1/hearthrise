@@ -1033,6 +1033,6 @@ Section 13's smallest honest option is built: the signpost on the lane with the 
 | "Heroes at once: up to 4", one hero | "Heroes: 1 of 4 · Recruit more at Level 5", then "... in All characters" |
 | The coach asks for Tamsin's tally mid-hunt | Only in town, where Take is on |
 | Training Sword asks 250,000 gp of a smaller purse | The row says "250,000 gold, need 61,000 more", and Buy answers "Not enough gold (need 250,000, have 189,000)" and asks nothing |
-| "Sell junk for 7,209" left 345 | One sale takes 1,000 of a stack. The press sells on until what it named is gone |
+| "Sell junk for 7,209" left 345 | One sale takes 1,000 of a stack. The press sells on until what it named is gone, and its title says the whole sum |
 | The Deaths tab's one total | One unit for a death everywhere: Level XP. The opened row lists the skills |
 | The Catacombs' end card and "Great Hearth" | "Rooms cleared: 1 to 7". Hunt again off names the menu's word, "Start: Burning Tower → Catacombs" |

@@ -373,7 +373,10 @@ const cases = {
       /* Level, the facts of the stop, what the card's one line must say */
       /* one hero first (Tyler RD-Q6 a): the server's recruit press, once ready, leads the line */
       ['one hero, the recruits ready', 10, { roster: roster(1), gold: 15000, visited: new Set([THICKET]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
-      ['two heroes, the Glade unwalked', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Better gear: Mosslight Glade, Level 16'],
+      /* BETTER GEAR AT MOST FIVE LEVELS AHEAD (designer, 12-targets 22.9, lane/pace-20plus; QA pass 13: a Level 5 was told Mosslight Glade, 11 over
+         it): the Glade (16) is named from 11, so at 10 the party for the advised ground leads and no gear line is said */
+      ['two heroes, the Glade six Levels up', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Find a party for Wickstead'],
+      ['two heroes, the Glade unwalked', 11, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Better gear: Mosslight Glade, Level 16'],
       ['the Glade walked, 41k: the hero, never the Farmstead', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Fieldworth Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Next goal: a third hero slot, 50,000 gp'],
       ['the purse is there', 18, { gold: 50000, visited: new Set([THICKET, WICK, GLADE]) }, 'Buy a third hero slot for 50,000 gp'],
       /* an empty slot with the purse for the next one: the recruits, never a sale (lane/c-hollow-proofs: at 15,000 gp the purse was too short for any
@@ -409,8 +412,10 @@ const cases = {
     if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
     const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
     if (![walked.text, ...walked.also].includes('Next ground: Coppercap Warrens, Level 32+')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
+    /* ...and at 5 the next ground is said, never a gear ground past five Levels up (12-targets 22.9), in no line of the card */
     const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
-    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 8+') || ![five.text, ...five.also].includes('Better gear: Mosslight Glade, Level 16')) return 'at 5 it reads ' + JSON.stringify(five);
+    const sixUp = at(10, { gold: 15000, visited: new Set([THICKET, WICK]) });
+    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 8+') || [five, sixUp].some((g) => [g.text, ...g.also].some((t) => /^Better gear/.test(t)))) return 'at 5 and 10 it reads ' + JSON.stringify([five, sixUp]);
     /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */
     const cellar = at(3, { visited: new Set(['mill_cellar']) });
     if ([cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);

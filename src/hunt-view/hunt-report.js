@@ -47,9 +47,9 @@ export function depthFacts(rep, o = {}) {
   if (!onScale(o.hunt)) return null;
   const held = depthOf(o.hunt, o.step), deep = rep ? depthOf(o.hunt, rep.deep) : null;
   if (!held && !deep) return null;
-  const falls = rep && Array.isArray(rep.falls) ? rep.falls : [], f = falls.length ? falls[falls.length - 1] : null;
+  const falls = rep && Array.isArray(rep.falls) ? rep.falls : [];
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: f ? lastFall(falls) : null, ...(settled(falls, o) ? { after: true } : {}), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
+    of: (held || deep).of, n: falls.length, last: falls.length ? lastFall(falls) : null, ...(settled(falls, o) ? { after: true } : {}), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
 
 /* Did a death settle this hunt's Risk (danger.js RISKS afterDeath)? A fall at no health, this hero's own death, or the open hunt's Risk off the one picked. */

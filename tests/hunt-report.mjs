@@ -329,7 +329,7 @@ const MUTANTS = [
   ['the change line forgets the old share', 'HR-WORDS', 'src/hunt-view/hunt-report.js', 'wasPm: then ? then[6] : -1', 'wasPm: -1'],
   ['the residue keeps a forged word', 'HR-RESIDUE', 'src/session/hunt-summaries.js', "if (!isObj(v) || !WORDS.includes(v.word)) return null;", 'if (!isObj(v)) return null;'],
   ['the residue keeps every rule', 'HR-RESIDUE', 'src/session/hunt-summaries.js', "? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),", "? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 99),"],
-  ['the cause line names the oldest fall, not the newest', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'falls.length ? falls[falls.length - 1] : null', 'falls.length ? falls[0] : null'],
+  ['the cause line names the oldest fall, not the newest', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'const f = falls[falls.length - 1]; return', 'const f = falls[0]; return'],
   ['the held depth is the raw step', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'held: held ? held.depth : null', 'held: held ? o.step : null'],
   ['the server\'s falls are not read', 'HR-CAUSE', 'src/session/report-sections.js', 'falls: fallsOf(raw.falls)', 'falls: []'],
   ['the ended session\'s stance is not read', 'HR-CAUSE', 'src/hunt-view/summary-model.js', 'riskEnd: id(s.risk_end)', 'riskEnd: null'],

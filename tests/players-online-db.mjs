@@ -23,6 +23,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/players-online-db.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
+import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { PlayersOnline, onlineWords, onlineLines } from '../src/social/players-online.js';
@@ -164,7 +165,7 @@ async function main() {
   let bad = 0;
   for (const arm of Object.keys(ARMS)) {
     let p;
-    try { p = await runArm(db, arm, null); } catch (e) { p = ['threw: ' + String(e && e.message).slice(0, 300)]; }
+    try { p = await runArm(db, arm, null); } catch (e) { console.error(`✗ ${arm}: HARNESS threw: ${String(e && e.message).slice(0, 300)}`); bad++; continue; }
     for (const m of p) console.error(`✗ ${arm}: ${m}`);
     if (p.length) bad++; else console.log('✓ ' + arm);
   }
@@ -174,9 +175,9 @@ async function main() {
   }
   let missed = 0;
   for (const mu of MUTANTS) {
-    let p;
-    try { p = (await runArm(db, mu.arm, mu)).filter((x) => !x.startsWith('HARNESS')); } catch (e) { p = e.harness ? [] : ['threw: ' + String(e && e.message).slice(0, 120)]; if (e.harness) console.error('  ' + e.message); }
-    if (p.length) console.log(`✓ ${mu.arm} catches: ${mu.why} — ${p[0].slice(0, 120)}`); else { console.error(`✗ ${mu.arm} MISSED: ${mu.why}`); missed++; }
+    /* a throw is HARNESS, never a catch (tests/_mutant-verdict.mjs) */
+    const v = await caseVerdict(async () => (await runArm(db, mu.arm, mu)).filter((x) => !x.startsWith('HARNESS')), mu.arm), miss = caseMiss(mu.why, mu.arm, v);
+    if (miss) { console.error('✗ ' + miss); missed++; } else console.log(`✓ ${mu.arm} catches: ${mu.why} — ${v.why.slice(0, 120)}`);
   }
   console.log(missed ? `players-online-db --mutate: ${missed} missed` : `players-online-db --mutate: all ${MUTANTS.length} mutants caught`);
   process.exit(missed ? 1 : 0);

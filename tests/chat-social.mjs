@@ -595,10 +595,10 @@ async function pureRules(M) {
     await wh.send(tab, 'psst', []); note();
     rt.pushW(theirs(2, 'Torr Holt')); note();
     lines = [mine(1, 'Corra'), theirs(2, 'Torr Holt')];
-    rt.joinW(); for (let i = 0; i < 5; i++) await tick(); note();
+    rt.joinW?.(); for (let i = 0; i < 5; i++) await tick(); note();
     wh.close(tab); rt.pushW(theirs(3, 'Torr Holt')); note();
     lines = [mine(1, 'Corra'), theirs(2, 'Torr Marsh'), theirs(3, 'Torr Marsh')];
-    rt.joinW(); for (let i = 0; i < 5; i++) await tick(); note();
+    rt.joinW?.(); for (let i = 0; i < 5; i++) await tick(); note();
     wh.open(OTHER, 'Corra'); note();
     if (names.join('|') !== 'Wenna Holt|Wenna Holt|Wenna Holt|Torr Holt|Torr Marsh|Corra') fail('WH-3 the tab read ' + names.join(' | '));
     if (wh.lines(tab).length !== 3) fail('WH-3 the lines of every hero of the player are one conversation: ' + wh.lines(tab).length);

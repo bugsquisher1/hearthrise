@@ -100,7 +100,7 @@ function depthOf(v) {
   const l = v.last;
   const last = Array.isArray(l) && typeof l[0] === 'string' && nat(l[1]) !== null && l[1] <= 1000 && id(l[2]) ? [l[0].slice(0, 40), l[1], l[2]] : null;
   const n = nat(v.n) !== null && v.n <= FALLS_MAX ? v.n : 0;
-  return { risk: typeof v.risk === 'string' && REASON.test(v.risk) ? v.risk : null, held, deep, of: v.of, n, last: n > 0 ? last : null,
+  return { risk: typeof v.risk === 'string' && REASON.test(v.risk) ? v.risk : null, held, deep, of: v.of, n, last: n > 0 ? last : null, ...(v.after === true ? { after: true } : {}),
     /* THE LEDGER (19-power-ledger L7, hunt-report.js ledgerFacts): healing by source, damage taken by seat, supplies an hour by depth */
     heal: pairs(v.heal, (p) => (Array.isArray(p) && id(p[0]) && pm(p[1]) ? [p[0], p[1]] : null), 8),
     took: pairs(v.took, (p) => (Array.isArray(p) && typeof p[0] === 'string' && nat(p[1]) !== null && p[1] <= 9 && pm(p[2]) ? [p[0].slice(0, 40), p[1], p[2]] : null), 10),

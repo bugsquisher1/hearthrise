@@ -63,7 +63,8 @@ check('DC-4', !no.ok && no.error === 'not_leader' && loaded === 'resync', 'a ref
 
 // DC-5
 const mark = depthMark(csOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 460, step: band.topStep, cool: 0 } }), M);
-check('DC-5', mark === 'Risk Steady · Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now and the depth: "' + mark + '"');
+const steadyMark = depthMark(csOf({ risk: 'steady', held: {}, playing: { hunt: M, from: 'steady', risk: 'steady', start: 460, step: band.topStep, cool: 0 } }), M);
+check('DC-5', mark === 'Risk Steady after a death · Depth 20 of 20' && steadyMark === 'Risk Steady · Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now, why it is not the one picked, and the depth: "' + mark + '" and "' + steadyMark + '"');
 check('DC-5', depthMark(csOf({ risk: 'steady', held: {}, playing: null }), M) === '' && depthMark(csOf(undefined), M) === '', 'nothing without a scale hunt');
 
 // DC-6
@@ -127,7 +128,7 @@ check('DC-12', savedTown === 'Risk saved: Bold' && /from next hunt/.test(savedOu
 
 // DC-13 (QA pass 6): after a Bold death the server notches the open hunt to Steady; the pick and depth on that ground are the hunt's now
 const notched = pickOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 590, step: 590 } });
-check('DC-13', notched.pressed.join() === 'steady' && /Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
+check('DC-13', notched.pressed.join() === 'steady' && / · Safer after a death, this hunt only · Next hunt: Bold$/.test(notched.note) && /^Now at Depth \d+ of 20$/.test(notched.depth),
   'the hunted ground reads the server current Risk and depth: ' + JSON.stringify(notched));
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');

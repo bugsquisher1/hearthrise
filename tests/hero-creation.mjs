@@ -126,7 +126,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (!/data-hero-set="club"[^>]*>.*?Good first hero/.test(how)) out.push('H-C4 the Club does not carry the Good first hero mark');
   /* QA pass 8: the Staff card said a bare "Uses runes" beside "Uses mana and drinks"; it names what the rune is for, like the wand's */
   const staff = STARTER_PICKS.find((r) => r.set === 'healer');
-  if (!staff || /^Uses runes/.test(staff.cost || '') || !/heal uses 1 Water rune/.test(staff.cost || '')) out.push('H-C4 the Staff card cost reads ' + JSON.stringify(staff && staff.cost));
+  if (!staff || /^Uses runes/.test(staff.cost || '') || !/^Heals use Water runes/.test(staff.cost || '')) out.push('H-C4 the Staff card cost reads ' + JSON.stringify(staff && staff.cost));
   /* H-C5 (QA audit 2026-11-18 N8): "Switch any time in town Hero slots: 1, buy 3 more, all 4 play at once" ran two lines together, and its numbers were
      typed in the copy. The lead ends its last sentence, and the step says nothing of slots: that is the Characters screen's line (art review 2026-11-21 #4). */
   const lead = (/<p class="hero-how-lead">([^<]*)<\/p>/.exec(how) || [])[1] || '';

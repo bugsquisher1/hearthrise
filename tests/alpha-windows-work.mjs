@@ -458,6 +458,9 @@ async function jobWordRules(base) {
   /* ...and a rune, named for one, takes its s beside any other count (QA pass 10: "2 Blank Rune") */
   const runes = [['rune_blank', 2], ['rune_blank', 1], ['chalked_earth_rune', 1500], ['rune_essence', 2]].map(([id, n]) => BITS.itemNameFor(id, n)).join(', ');
   if (runes !== 'Blank Runes, Blank Rune, Chalked Earth Runes, Rune Essence') fails.push('AW-J2 runes beside a count read ' + runes);
+  /* ...and so does every stack named for one (QA pass 11 A14: "Uses 2 Bronze Bar per 30 Coarse Whetstone") */
+  const stacks = [['bronze_bar', 2], ['coarse_whetstone', 30], ['mudlark_hook', 5], ['mudlark_hook', 1], ['copper_ore', 9], ['big_bones', 1], ['iron_arrows', 3]].map(([id, n]) => BITS.itemNameFor(id, n)).join(', ');
+  if (stacks !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Mudlark Hook, Copper Ore, Big Bone, Iron Arrows') fails.push('AW-J2 stacks beside a count read ' + stacks);
   return fails;
 }
 

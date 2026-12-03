@@ -77,6 +77,12 @@ export function patchRecruits(root, ctx) {
   prop(go, 'disabled', sc.pending || !o || !o.ready);
 }
 
+/** The first of the typed names that repeats one before it (a name is one whatever its case), or -1. Pure. */
+export function sameTyped(names) {
+  const seen = names.map((n) => String(n || '').trim().toLowerCase());
+  return seen.findIndex((n, i) => n !== '' && seen.indexOf(n) < i);
+}
+
 /** The press: ONE intent with the typed names (empty: the server names that recruit) and the kept key. */
 export function actRecruits(ctx, body, action, repaint) {
   if (action !== 'recruit-go') return false;
@@ -84,6 +90,14 @@ export function actRecruits(ctx, body, action, repaint) {
   const sc = scratchOf(ctx.character);
   if (!x || !x.o.ready || sc.pending) return true;
   const fields = Array.from(body.querySelectorAll('.hw-recruits .hw-recruit-name'));
+  /* one name typed twice is this press's own clash, said before it is sent: the server would answer name_taken, as for another player's hero */
+  const again = sameTyped(fields.map((f) => f.value));
+  if (again >= 0) {
+    sc.msg = t('heroes.recruits_same', { name: fields[again].value.trim() });
+    fields[again].focus();
+    repaint();
+    return true;
+  }
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
   let ans = null;
   const send = async () => (ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key));

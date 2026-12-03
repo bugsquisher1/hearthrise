@@ -294,7 +294,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         /* BEFORE ENTERING, AS A HUNT'S CARD SAYS IT (audit 2026-11-18 A5: 56 Salted Shrimp from the store, 794 gp, and no word before Enter): the bar's
            food and drink, its runes with the store's price a cast and the gold the store is paid from, above Enter, one label a line; no Blessings line
            (a Tower death takes nothing). The fixture's bar: 14 Cooked Trout, 6 Goldenroot Tea, Fire runes then the store's Plain Fire Rune. */
-        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp a cast) | Food: 14 Cooked Trout | Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
+        if (!v || v.before.join(' | ') !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout | Carried: 5 Cooked Shrimp, put it on the bar | Drink: 6 Goldenroot Tea | Gold: 5,200 gp')
           fails.push('TW-2 Before entering reads ' + JSON.stringify(v && v.before));
         if (!v || v.best !== '27' || v.rank !== null || v.next !== 'Bronze Key | Floor 30 | assets/icons-bundle/pixel/items/tower_key_bronze.png' || v.pips !== '1111111000')
           fails.push('TW-2 Best Floor / Next Key read ' + JSON.stringify(v && [v.best, v.rank, v.next, v.pips]));

@@ -34,6 +34,8 @@ export const REPORT_TEXT = Object.freeze({
   death_unblessed: 'No Blessing active',
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */
+  /* {stance} once a hero has died: the rest of that hunt plays one Risk safer */
+  stance_after: '{stance} after a death',
   depth_held: 'Held Depth {depth} of {of} ({stance})',
   depth_held_top: 'Held Depth {depth} of {of} ({stance}), deepest reached',
   depth_deep: 'Deepest Depth {deep} of {of}',
@@ -57,6 +59,8 @@ export const REPORT_TEXT = Object.freeze({
   /* two or more seats: the ledger is the whole party's healing, the rules block one hero's own (QA pass 7: Heal 80% beside Cooked Shrimp 100%) */
   ledger_heal_party: 'Party healing: {list}',
   ledger_took: 'Damage taken: {list}',
+  /* in a party: why two heroes of one hunt earn two amounts */
+  ledger_xp: 'Level XP a kill: Each hero\'s own Level',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
   ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',

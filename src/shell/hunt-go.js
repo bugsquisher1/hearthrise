@@ -41,7 +41,7 @@ import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
-import { storeUsePrice } from '../data/supply-basics.js';
+import { storeUsePrice, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
@@ -80,6 +80,8 @@ export function setupsOf(cs) {
 }
 
 const KIND_WORDS = Object.freeze({ food: 'Food', drink: 'Drink', rune: 'Runes' });
+/* A STORE RUNE IS A SHEAF OF CASTS (supply-basics.js CHARGE_SHEAF, the server's hr_hunt_basic_supplies.sheaf; QA pass 11 A9) */
+const A_CAST = t('prep.per_casts', { n: CHARGE_SHEAF });
 
 /* WHAT A STORE USE WILL COST ON A GROUND NOT YET ENTERED (QA pass 11 F5: the page read Salted Shrimp (4 gp) and the Depth 1 hunt charged 3). A use is
    priced at the depth the hunt stands at (1062-store-step.sql hr_store_step), and in town the server's row is priced at the hero's Level, so the
@@ -108,7 +110,7 @@ function slotSupply(sl, s, carried) {
   const a = sl.action;
   const have = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const st = storeOf(a, s.store);
-  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? 'a cast' : 'each' } : null;
+  const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? A_CAST : 'each' } : null;
   if (store) Object.assign(store, { to: dearest(s, st.id) });
   /* A slot the server struck because the store is off for this hero buys nothing, nor does one naming a store rune above its level. */
   const off = sl.why === 'store_off' || sl.why === 'store_level';
@@ -127,7 +129,7 @@ function slotSupply(sl, s, carried) {
     const sup = /** @type {{ onEmpty: string, store: string|null }} */ (runeSupplyOf(a));
     const r = ABILITIES[a.id].rune, n = ownCount(a, carried);
     const bought = sup.onEmpty === 'store' ? storeOf({ ...a, store: sup.store || undefined }, s.store) : null;
-    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: 'a cast', to: dearest(s, bought.id) } : null;
+    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: A_CAST, to: dearest(s, bought.id) } : null;
     /* the store's rune of that family, the way to fix a slot that leaves the hunt when its runes run out */
     const fam = Array.isArray(s.store) ? s.store.find((x) => x && x.partner === r && Number.isInteger(x.price)) : null;
     return { kind: 'rune', spell: ABILITIES[a.id].n, own: { id: r, n, name: runeWords(r, n) }, store: off ? null : buys, off,
@@ -168,7 +170,7 @@ function bareWords(kind, parts, carried) {
 /* Every item the bar's slots name. */
 const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));
 
-/* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp a cast)". */
+/* One part of a supply line: "20 Cooked Shrimp", "40 Cooked Shrimp in Storage", "no Cooked Shrimp left", "Salted Shrimp (14 gp)", a rune's "(14 gp per 2 casts)". */
 function partWords(p) {
   const name = p.own ? p.own.name || itemName(p.own.id) : '';
   /* a rune a new hero never had is not "left": "no Fire runes of yours". With the store behind it the empty stock says
@@ -195,7 +197,7 @@ function liveRunes(live) {
     else spends.push({ price: p.store.price, to: p.store.to, names: [p.store.name] });
   }
   const andWords = (n) => (n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]);
-  return spends.map((x) => x.words || andWords(x.names) + ' (' + useAt(x) + ' gp a cast)').join('. ');
+  return spends.map((x) => x.words || andWords(x.names) + ' (' + useAt(x) + ' gp ' + A_CAST + ')').join('. ');
 }
 
 /* THE RUNES LINE: what casts (liveRunes), then the spells that will not fire and their fix. Nothing usable keeps the listed stocks (bareWords). */
@@ -261,7 +263,7 @@ function shotLine(s, cs, carried) {
   }
   const parts = (dry ? [dry] : [])
     .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
-    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp)'));
+    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp ' + t('prep.per_shots', { n: CHARGE_SHEAF }) + ')'));
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);

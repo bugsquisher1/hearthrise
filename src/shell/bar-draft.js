@@ -14,7 +14,7 @@
 import { METRICS, OPERATORS, VALUE_IDS } from '../data/condition-metrics.js';
 import { STATUSES } from '../data/statuses.js';
 import { BAR_SLOTS, BAR_ANSWER_MS } from '../data/hunt-hud.js';
-import { BASIC_INDEX } from '../data/supply-basics.js';
+import { BASIC_INDEX, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { isRune } from '../data/supplies.js';
 import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
@@ -198,7 +198,7 @@ export function storeChoices(a, rows, skills) {
 /** A shop rune in words: "Scored Fire Rune · 8 g each · 10–17 damage" (`out`: what one cast lands for this hero, cast-facts.js
     outputWords; Tyler 2026-11-08, never a share), or the level it waits for. */
 export function storeChoiceWords(c, out) {
-  return t(c.short ? 'bar.shop_rune_short' : out ? 'bar.shop_rune' : 'bar.shop_rune_plain', { name: c.name, price: c.price, needs: c.needs, out: out || '' });
+  return t(c.short ? 'bar.shop_rune_short' : out ? 'bar.shop_rune' : 'bar.shop_rune_plain', { name: c.name, price: c.price, n: CHARGE_SHEAF, needs: c.needs, out: out || '' });
 }
 
 /** The shop rune a freshly picked rune spell starts with: Plain, its family's cheapest row (shown, changeable), else

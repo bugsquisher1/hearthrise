@@ -94,7 +94,8 @@ export const BAR_TEXT = Object.freeze({
   new_spell: { one: '{hero}: New spell {names}', other: '{hero}: New spells {names}' },
   cost_mana: '{mana} mana',
   cost_no_mana: 'No mana',
-  cost_rune: '1 {rune}',
+  /* the rune's family alone: how many a cast takes is the cost line's (a store rune is 2 casts, your own is 1) */
+  cost_rune: '{rune}',
   cost_ammo: '{ammo} ammo',
   cooldown: '{secs} s cooldown',
   requires_any: 'Weapon: any',
@@ -111,15 +112,18 @@ export const BAR_TEXT = Object.freeze({
   restores_mana: 'Restores {amount} mana',
   restores_health: 'Restores {amount} health',
   type_loaded: 'Ammo: uses the loaded ammo',
-  type_ammo: 'Ammo: one used each shot',
+  type_ammo: 'Ammo: used as you shoot',
 
   /* WHAT ONE USE COSTS, its one line (Tyler 2026-11-08, "Yes, cost line only"; src/shell/cast-facts.js costLine): the mana, then
      the rune, food, drink or shot the next use spends, at the store's price, as many as you have, or none left. */
   cost_line: 'Cost: {parts}',
   cost_price: '1 {item} ({price} g)',
+  /* A STORE CHARGE IS A SHEAF (src/data/supply-basics.js CHARGE_SHEAF; QA pass 11 A9: "1 Plain Fire Rune" a cast, where 24 casts took 12): one
+     rune or arrow bought is {n} casts or shots, as the server takes it. Your own is one each (the _have lines). */
+  cost_price_casts: '1 {item} per {n} casts ({price} g)',
+  cost_price_shots: '{price} g per {n} shots of {item}',
   cost_have: '1 {item}, {n} left',
   cost_none: '1 {item}, none left',
-  cost_shot_price: '1 shot of {item} ({price} g)',
   cost_shot_have: '1 shot of {item}, {n} left',
   cost_shot_none: '1 shot of {item}, none left',
   cost_shot_free: '1 shot of {item}, never runs out',
@@ -132,10 +136,10 @@ export const BAR_TEXT = Object.freeze({
   runes_when: 'When runes run out',
   runes_buy: 'Buy from the rune shop',
   runes_leave: 'Leave the hunt',
-  runes_shop_only: 'Buys a shop rune every cast',
-  shop_rune: '{name}, {price} g each, {out}',
-  shop_rune_plain: '{name}, {price} g each',
-  shop_rune_short: '{name}, {price} g each, needs {needs}',
+  runes_shop_only: 'Buys a shop rune every {n} casts',
+  shop_rune: '{name}, {price} g per {n} casts, {out}',
+  shop_rune_plain: '{name}, {price} g per {n} casts',
+  shop_rune_short: '{name}, {price} g per {n} casts, needs {needs}',
   /* What one cast lands for this hero (cast-facts.js outputWords). */
   out_blow: '{lo}–{hi}% of Max Hit',
   out_heal_blow: 'heals {pct}% of Max Hit',
@@ -205,7 +209,7 @@ export const BAR_TEXT = Object.freeze({
   col_mana: 'Mana',
   col_per_mana: 'g per mana',
   col_damage: 'Damage',
-  col_per_shot: 'g per shot',
+  col_per_shot: 'g per {n} shots',
   col_cooldown: 'Cooldown',
   col_rune: 'Rune',
   /* the name column's head where its run has no name of its own (Spells; a run's name heads it: Food, Drink) */

@@ -87,7 +87,9 @@ export const HEROES_TEXT = Object.freeze({
   create_preview: 'Hero',
   create_preview_in: 'Hero in the {outfit}',
   create_name: 'Name',
-  create_name_hint: '3 to 20 letters',
+  /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
+  recruits_same: 'Two recruits named {name} · Pick another name',
+  create_name_hint: '3 to 20 letters or numbers',
   create_go: 'Enter town',
   create_more: 'More below',
   /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */

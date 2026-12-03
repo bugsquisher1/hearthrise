@@ -66,7 +66,7 @@ export function riskOf(hero) {
 
 /* THE GROUND AS BUILT: the mean size of its route's pockets (each pocket's `spawns`, the pull a density of 0 makes). Once a ground ROW:
    keyed by the row itself, not its id, so a what-if copy of a ground (play-ground.mjs opts.ground, a test's stage) never reads the
-   original's size, nor the original the copy's (lane/drop-formula 2026-11-22: the cache was keyed by id). */
+   original's size, nor the original the copy's. */
 const BASE = new WeakMap();
 function basePull(ground) {
   const k = ground;
@@ -84,8 +84,8 @@ function basePull(ground) {
  *   dmgPm  each monster's blow, the same share
  *   aimPm, lvPm  1000: its aim and its Level stay the row's, so the step's growth is the ratio exactly, once on health and once on blow
  *   xpPm   1000: a kill's Level XP on the scale is a share of each killer's own Level (levelShareXp, xp-share.js), never its row's
- *   coinPm a kill's coin: PAY.coinPm x the pull's share x the depth ratio at COIN_STEP (hunt-rewards.js payKill), so a pull of any size
- *          pays the as-built pull's coin times the scale's gold level, and an HOUR a step deeper pays the wage's coin ratio more
+ *   coinPm a kill's coin: PAY.coinPm x the pull's share x the depth ratio at COIN_STEP (hunt-rewards.js payKill): a pull of any size pays the
+ *          as-built pull's coin, and an HOUR a step deeper the wage's coin ratio more
  *   dropPm a kill's own drop table, permille of each row's chance (drops.js effectiveDropChance, never past one roll a kill): the pull's share
  *          over the reference pull's x the depth ratio at LOOT_STEP (lane/foundations-block, 04 section 7 payStepLoot), so at the reference
  *          step the table plays as written and an HOUR a step deeper drops PAY.payStepLoot more of it, as coin pays payStepCoin more.
@@ -103,8 +103,9 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   /* a ground with its own coin level (coinLevelOf) pays that over PAY.coinPm; every other ground's dial is untouched to the bit */
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
-  dial.dropPm = dropPmAt(ground, s, n0, pull);
+  dial.dropPm = dropPmAt(ground, s, n0);
   dial.coinPm *= rowsKeptOf(ground);
+  dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));
   return formulaPull(ground, s, heroes, dial);
 }
 /* A FORMULA GROUND'S PULL (DANGER_GROUNDS `monsters: 'formula'`, src/core/hunt/monster-formula.js): sized to the party, heroes x
@@ -120,7 +121,7 @@ function formulaPull(ground, s, heroes, dial) {
   const nf = formulaBasePull(fg, heroes);
   const pull = pullAt(nf, s);
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
-  dial.dropPm = dropPmAt(ground, s, nf, pull);
+  dial.dropPm = dropPmAt(ground, s, nf);
   return { ...dial, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
 }
 /* THE REFERENCE COMPANY'S SIZE (04 section 1: four heroes) */
@@ -151,8 +152,8 @@ const refOf = (ground) => { const row = groundRow(ground); return row ? stepOn(g
    carries (1 + powerStep) more health, so it takes about that much longer to clear and an hour holds that many fewer pulls. Paid at the
    wage's payStepCoin a PULL, coin an HOUR rose only (1 + payStepCoin) / (1 + powerStep), 0.05% a step, and loot (a kill's rows, no depth
    term) fell with the kills: +38 held steps moved gold +59 +- 63 a hero-hour (measured, tools/balance-program/redesign/roads l10). A pull
-   pays the step's length back too, so an hour a step deeper pays payStepCoin more: one coin ratio a step, per hour, across grounds (the
-   wage) and inside one. At the reference step it is 1: the reference hour is unchanged. One multiplication, exactly rounded everywhere. */
+   pays the step's length back too: an hour a step deeper pays payStepCoin more, across grounds (the wage) and inside one. At the
+   reference step it is 1. */
 const COIN_STEP = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
 /* UNDER THE REFERENCE, COIN FALLS AS A HELD DEPTH'S PAY (the designer, lane/a29-econ 2026-11-29; 12-targets C-6, C-7; the audit's R-05). One
    coin ratio a step at and over the reference (the wage's), and under it an hour's coin falls PAY.coinBelow a step, never past PAY.coinFloor:
@@ -166,13 +167,14 @@ export function coinDepthRatio(ground, step) {
   const g = Math.trunc(gapOf(ground, step));
   return g >= 0 ? powStep(1 + COIN_STEP, g) : Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
 }
-/* THE LOOT RATIO A PULL (lane/foundations-block, 04 section 7 payStepLoot, 26 rank 6 "loot follows depth"): the same hour-neutral shape as
+/* THE LOOT RATIO A PULL (04 section 7 payStepLoot): the same hour-neutral shape as
    COIN_STEP, so an hour a step deeper drops PAY.payStepLoot more of the kill's own table. */
 const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;
 /* A KILL'S DROP TABLE, permille: the pull's share over the reference pull's (`n` the pull's size at step 0, as built or a formula ground's
-   sized to its party; `pull` the pull at this step) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size,
-   x the kill rate its rows were written at (rowsKeptOf) */
-const dropPmAt = (ground, s, n, pull) => ((1000 * pullAt(n, refOf(ground))) / pull) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);
+   sized to its party) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size, x rowsKeptOf */
+const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);
+/* UNDER THE FLOOR a kill's coin and drops keep the floor's share (12-targets 21): the pull thins down there, the pay floors do not */
+const paidOn = (ground, s) => { const row = groundRow(ground); return row ? Math.max(s, row.floorStep) : s; };
 /* A GROUND'S ROWS KEPT IN THEIR HOURS (lane/monster-roles-ford-wings, 2026-11-23): a kill pays its row's coin roll and rolls its row's drop
    chances, so a ground's coin and loot an hour are its kills an hour times its rows. A ground whose rows were written for another kill rate
    (DANGER_GROUNDS rowsKillsHead: Hask's Ford's on its hand rows, before its monsters played the formula) pays each kill on the scale that

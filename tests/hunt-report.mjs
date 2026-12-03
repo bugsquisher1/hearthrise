@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
+// mutant-anchors: src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -51,7 +51,7 @@ async function load(root) {
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
     REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'),
-    HEAL: await u('src/core/hunt/heal-rules.js') };
+    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js') };
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
@@ -192,10 +192,19 @@ const ARMS = {
     const open = csOf({ hunt: { session_id: 's8', session: { id: 's8', hunt_id: MUSTER, tally: { report: SCALE } } },
       danger: { risk: 'bold', held: {}, playing: { hunt: MUSTER, from: 'bold', risk: 'steady', start: 600, step: 650, cool: 0 } } });
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
-    if (!live.startsWith(`Held Depth ${D650} of 20 (Steady), deepest reached · Fell back 2 times (last `)) out.push('the open hunt reads ' + JSON.stringify(live));
+    if (!live.startsWith(`Held Depth ${D650} of 20 (Steady after a death), deepest reached · Fell back 2 times (last `)) out.push('the open hunt reads ' + JSON.stringify(live));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */
     const one = (fall) => X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: [fall] }), { hunt: MUSTER, risk: 'careful', step: 650 }));
-    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 (Careful), deepest reached · Died once · Cole killed by Giant Rat`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
+    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 (Careful after a death), deepest reached · Died once · Cole killed by Giant Rat`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
+    /* QA pass 11 A12: Bold settles to Steady after one death and the return read "Held Depth 5 (Steady)": the card keeps that a death settled it, through the
+       residue, for a death of this hero the falls no longer hold, and never on a hunt nobody died in or one that ended on Bold */
+    const settled = (o, falls) => X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: X.HR.reportFacts(X.RS.reportFrom({ deep: 650, falls }), Object.assign({ hunt: MUSTER, step: 650 }, o)) }).report.depth;
+    const DIED = [{ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }], BACK = [{ at: 1, from: 650, to: 632, hero: 2, pm: 230, monster: 'rat', name: 'Cole' }];
+    const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/\(([^)]*)\)/.exec(X.W.causeLine(d)) || [])[1]);
+    /* ...and the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
+    const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
+    if (falls.join() !== '1,0,0') out.push('the coach counts falls ' + falls.join() + ' of a fall back, a death and both, want 1,0,0');
+    if (stances.join(', ') !== 'Steady after a death, Steady after a death, Steady, Bold') out.push('the Risk a hunt ended on reads ' + stances.join(', '));
     if (!/Fell back once · Hero at 9% \(unknown\)$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));
     if (!/Never fell back$/.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650 }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('no falls says nothing of them');
     /* the cap: the server keeps the last 12, so 12 reads as "or more" */
@@ -222,7 +231,9 @@ const ARMS = {
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
-    const LINES = ['Party healing: Mend 41% · Greater Mend 30% · Shelter 19%', 'Damage taken: Bran 64% · Ash 36%', `Supplies/hr at Depth ${B600}: 4,000`, `Supplies/hr at Depth ${D632}: 4,180`];
+    const LINES = ['Party healing: Mend 41% · Greater Mend 30% · Shelter 19%', 'Damage taken: Bran 64% · Ash 36%', `Supplies/hr at Depth ${B600}: 4,000`, `Supplies/hr at Depth ${D632}: 4,180`,
+      /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
+      'Level XP a kill: Each hero\'s own Level'];
     const got = X.W.ledgerLines(viewed);
     if (JSON.stringify(got) !== JSON.stringify(LINES)) out.push('the ledger reads ' + JSON.stringify(got) + '\n      want ' + JSON.stringify(LINES));
     /* the browser closed: the free analyzer's session block carries the same report */
@@ -232,7 +243,7 @@ const ARMS = {
     /* the end card's risk block ends on them, the residue keeps them, the return card shows them */
     const f = X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (JSON.stringify(lines.slice(-5)) !== JSON.stringify([CAUSE, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-5)));
+    if (JSON.stringify(lines.slice(-6)) !== JSON.stringify([CAUSE, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-6)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(X.W.ledgerLines(card.report.depth)) !== JSON.stringify(LINES)) out.push('the residue changed the ledger: ' + JSON.stringify(card.report.depth));
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: MUSTER } });
@@ -241,7 +252,7 @@ const ARMS = {
     const nameless = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { seats: {} })), { hunt: MUSTER, risk: 'steady', step: 632 }));
     if (nameless[1] !== 'Damage taken: Seat 1 64% · Seat 2 36%') out.push('a nameless seat reads ' + JSON.stringify(nameless[1]));
     const solo = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { took: { 0: 5 } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
-    if (solo.some((l) => /^Damage taken/.test(l))) out.push('one seat reads a split: ' + JSON.stringify(solo));
+    if (solo.some((l) => /^Damage taken|^Level XP a kill/.test(l))) out.push('one seat reads a split: ' + JSON.stringify(solo));
     /* a depth held five minutes is no hour to read: left out even with room for it */
     const brief = X.W.ledgerLines(X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: { 630: [4180, 3600000], 650: [900, 300000] } })), { hunt: MUSTER, risk: 'steady', step: 632 }));
     /* (its bucket reads at the deepest step reached, 650, not past it: D650) */
@@ -260,11 +271,11 @@ const ARMS = {
     const RATES = { goldH: 4812, wasteH: 4170 };
     const said = (ls) => ls.filter((l) => /Supplies\/hr/.test(l));
     const endCard = X.W.riskLines(f, null, RATES).map((l) => l.text);
-    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2)) || !endCard.includes('Coins and loot/hr: 4,812'))
+    if (JSON.stringify(said(endCard)) !== JSON.stringify(LINES.slice(2, 4)) || !endCard.includes('Coins and loot/hr: 4,812'))
       out.push('the end card says the supplies ' + JSON.stringify(said(endCard)) + ' (want only the depth lines, beside "Coins and loot/hr: 4,812")');
     const rated = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f, goldH: RATES.goldH, wasteH: RATES.wasteH });
     const ret = X.AWAY.awayBlockOf(csOf({}, [rated]), { session: 's7', facts: { hunt: MUSTER } });
-    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2).length || !ret.cause.endsWith(' · Coins and loot/hr: 4,812'))
+    if (said([ret.cause, ...ret.ledger]).length !== LINES.slice(2, 4).length || !ret.cause.endsWith(' · Coins and loot/hr: 4,812'))
       out.push('the return card says the supplies ' + JSON.stringify(said([ret.cause, ...ret.ledger])) + ' beside ' + JSON.stringify(ret.cause));
     const noSup = X.HR.depthFacts(X.RS.reportFrom(Object.assign({}, LEDGER, { sup: {} })), { hunt: MUSTER, risk: 'steady', step: 632 });
     if (X.W.earnedLine(RATES, noSup) !== 'Coins and loot/hr: 4,812 · Supplies/hr: 4,170') out.push('with no depth line the earned line reads ' + JSON.stringify(X.W.earnedLine(RATES, noSup)));
@@ -329,6 +340,11 @@ const MUTANTS = [
   ['the return card drops the cause line', 'HR-CAUSE', 'src/shell/windows/away.js', 'depthWords = causeLine(depth);', "depthWords = '';"],
   ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {count} times · {pct}% of own healing' }", "other: '{what} used {count} times: it did {pct}% of own healing' }"],
   /* THE LEDGER (19-power-ledger L7) */
+  ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
+  ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
+  ['the coach calls a hunt with a death a fall back', 'HR-CAUSE', 'src/session/tutorial-sections.js', 'r.falls.some((x) => x.pm === 0) ? 0 : r.falls.length', 'r.falls.filter((x) => x.pm > 0).length'],
+  ['the Risk a death settled reads as the one picked', 'HR-CAUSE', 'src/shell/hunt-report.js', "d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance", 'stance'],
+  ['the residue forgets that a death settled the Risk', 'HR-CAUSE', 'src/session/hunt-summaries.js', "...(v.after === true ? { after: true } : {}),", ''],
   ['the healing shares are of the shown sources only', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.map(([src, n]) => [src, permille(n, healAll)])', '.map(([src, n], _i, a) => [src, permille(n, a.reduce((x, y) => x + y[1], 0))])'],
   ['the seats are not named by the server', 'HR-LEDGER', 'src/session/report-sections.js', 'took: tookOf(raw.took, raw.seats)', 'took: tookOf(raw.took, null)'],
   ['the supplies read past the deepest depth reached', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.min(mid, top)', 'mid'],

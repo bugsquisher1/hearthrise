@@ -1322,7 +1322,7 @@ async function pureRules(M, base) {
     const scale = Object.values(HUNT_GROUNDS).filter((x) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, x.id));
     if (scale.length < 5) return 'CONTROL: only ' + scale.length + ' scale grounds found';
     for (const g of scale) for (const roles of [['tank', 'melee_dps'], ['tank', 'ranger', 'mage', 'healer'], ['mage', 'mage', 'mage', 'mage'], [null, 'ranger']]) {
-      const said = L(roles, g.hunt), want = 'Party bonus: a deeper hold in ' + M.PS.huntName(g.hunt);
+      const said = L(roles, g.hunt), want = 'Party bonus: more XP and gold each (holds deeper in ' + M.PS.huntName(g.hunt) + ')';
       if (said !== want) return JSON.stringify(roles) + ' on ' + g.id + ' reads ' + JSON.stringify(said) + ', want ' + JSON.stringify(want);
       if (/Classes|vs solo|Mix /.test(said)) return g.id + ' still reads the class line';
     }
@@ -1332,11 +1332,11 @@ async function pureRules(M, base) {
       return M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs));
     };
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
-    if (shown !== 'Party bonus: a deeper hold in ' + M.PS.huntName('mill_cellar')) return 'in town the tab reads ' + JSON.stringify(shown);
+    if (shown !== 'Party bonus: more XP and gold each (holds deeper in ' + M.PS.huntName('mill_cellar') + ')') return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
     if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);
-    return (fresh && /^Party bonus: a deeper hold in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
+    return (fresh && /^Party bonus: more XP and gold each \(holds deeper in /.test(fresh)) || 'a party with no ground yet reads ' + JSON.stringify(fresh);
   });
 
   /* PR-TRUTH (blind panel 2026-11-01): what the server knows, said. A swapped weapon changes the role, the class line and the panel; a friend's
@@ -1347,8 +1347,8 @@ async function pureRules(M, base) {
       members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: w1, hunting: false }, { seat: 1, name: 'Wrenna', level: 6, weapon: w2, hunting: false }] });
     const look = (p) => { const cs = { read: (k) => (k === 'party' ? p : undefined) }; return [M.PP.rosterOf(cs).members.map((m) => m.role).join(), M.PS.partyMembershipOf(cs).seats.map((s) => s.role).join(), M.PRO.classLineOf(M.PS.partyMembershipOf(cs), M.PP.rosterOf(cs))]; };
     const before = look(party('shield', 'shield')), after = look(party('shield', 'ranged'));
-    if (before[0] !== 'tank,tank' || before[2] !== 'Party bonus: a deeper hold in Meadowbrook Thicket') return 'two shields read ' + JSON.stringify(before);
-    const thicketSaid = 'Party bonus: a deeper hold in Meadowbrook Thicket';
+    if (before[0] !== 'tank,tank' || before[2] !== 'Party bonus: more XP and gold each (holds deeper in Meadowbrook Thicket)') return 'two shields read ' + JSON.stringify(before);
+    const thicketSaid = 'Party bonus: more XP and gold each (holds deeper in Meadowbrook Thicket)';
     if (after[0] !== 'tank,ranger' || after[1] !== 'tank,ranger' || after[2] !== thicketSaid) return 'a swap to a bow reads ' + JSON.stringify(after) + ', the measured line is ' + JSON.stringify(thicketSaid);
     /* (2) WHY A FRIEND CAME HOME, on both surfaces. */
     const why = (r, by, w) => M.AL.cameHomeLine({ endReason: r, endBy: by, endWhy: w }, 'Wrenna');
@@ -2000,7 +2000,7 @@ async function pageRules(overrides, shots) {
             || v.next !== 'Waiting for Tyler to pick a hunt.') fails.push('UI-9 [' + tag + '] the Party window in town reads ' + JSON.stringify(v));
           /* PR-CLASS on the page: the fixture's shield and bow, on the party's Sewer row (2 heroes of 2 classes). */
           {
-            const said = 'Party bonus: a deeper hold in The Sewer';
+            const said = 'Party bonus: more XP and gold each (holds deeper in The Sewer)';
             if (v.classLine !== said) fails.push('UI-9 [' + tag + '] the class line reads ' + JSON.stringify(v.classLine) + ', the measured line is ' + JSON.stringify(said));
           }
           await shot('party-town');

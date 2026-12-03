@@ -22,6 +22,7 @@ import { ITEMS } from '../data/items.js';
 import { HUNT_ROLES, shootsItem } from '../data/hunt-roles.js';
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
 import { itemName, abilityName, runeWords } from './widgets/bits.js';
+import { CHARGE_SHEAF } from '../data/supply-basics.js';
 import { shortOf } from './item-lore.js';
 import { castOf } from './cast-facts.js';
 import { rowNeed } from './action-facts.js';
@@ -32,12 +33,12 @@ const secs = (ms) => (ms % 1000 ? (ms / 1000).toFixed(1) : String(ms / 1000));
 const fixed = (n) => (Math.round(n * 100) / 100).toFixed(2);
 
 /** The column headers of a run (the sort column says "cheapest first"). */
-const cols = (...ids) => Object.freeze(ids.map((id) => (id ? t(id) : '')));
+const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id[0], id[1]) : id ? t(id) : '')));
 export const RUN_COLUMNS = Object.freeze({
   food: cols('bar.col_heals', 'bar.col_gold', 'bar.col_per_hp', 'bar.col_carry'),
   drink: cols('bar.col_mana', 'bar.col_gold', 'bar.col_per_mana', 'bar.col_carry'),
-  /* an ammo's price IS its price per shot: one column says it (playtest 2026-12-01: "Gold" and "g per shot" stood side by side) */
-  ammo: cols('bar.col_damage', '', 'bar.col_per_shot', 'bar.col_carry'),
+  /* an ammo's price is a sheaf's (CHARGE_SHEAF shots): one column says it (playtest 2026-12-01: "Gold" and "g per shot" stood side by side) */
+  ammo: cols('bar.col_damage', '', ['bar.col_per_shot', { n: CHARGE_SHEAF }], 'bar.col_carry'),
   /* three numbers: what a locked spell needs is said under its name (rowNeed), not in a column of its own */
   spells: cols('bar.col_mana', 'bar.col_cooldown', 'bar.col_rune'),
 });

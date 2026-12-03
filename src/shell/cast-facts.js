@@ -17,7 +17,7 @@
 // and the supply setting (hunt_settings). Display only: nothing here gates or spends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, ABILITY_RULES, abilitySkill, versionOf, landsBlow, shells } from '../data/abilities.js';
-import { BASIC_EFFECT_SHARE } from '../data/supply-basics.js';
+import { BASIC_EFFECT_SHARE, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { RUNE_FAMILIES, runeTierOf, versionLevel } from '../data/runes.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
@@ -110,7 +110,7 @@ function supplyPart(name, source, have, price, shot) {
   const item = name, n = whole(have);
   if (shot) {
     if (source === 'free') return t('bar.cost_shot_free', { item });
-    if (source === 'store') return t('bar.cost_shot_price', { item, price });
+    if (source === 'store') return t('bar.cost_price_shots', { item, price, n: CHARGE_SHEAF });
     return have > 0 ? t('bar.cost_shot_have', { item, n }) : t('bar.cost_shot_none', { item });
   }
   if (source === 'store') return t('bar.cost_price', { item, price });
@@ -151,7 +151,8 @@ export function costLine(a, ctx) {
     const k = castOf(a, c);
     if (!k) return '';
     const parts = (k.mana ? [t('bar.cost_mana', { mana: k.mana })] : [])
-      .concat(k.rune ? [supplyPart(k.rune.name, k.rune.source, k.rune.have, k.rune.price, false)] : [], k.row.ammo ? [t('bar.cost_ammo', { ammo: k.row.ammo })] : []);
+      .concat(k.rune ? [k.rune.source === 'store' ? t('bar.cost_price_casts', { item: k.rune.name, price: k.rune.price, n: CHARGE_SHEAF })
+        : supplyPart(k.rune.name, k.rune.source, k.rune.have, k.rune.price, false)] : [], k.row.ammo ? [t('bar.cost_ammo', { ammo: k.row.ammo })] : []);
     return parts.length ? t('bar.cost_line', { parts: parts.join(', ') }) : t('bar.cost_no_mana');
   }
   const s = stockOf(a, c, c.worn);

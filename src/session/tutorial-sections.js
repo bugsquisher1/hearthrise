@@ -129,10 +129,11 @@ function depthFact(cs, open) {
   return p && open && p.hunt === open.huntId ? depthOf(p.hunt, p.step) : null;
 }
 
-/* The newest hunt's fall backs a hero lived through (`falls` rows whose HP is over 0), or null when the server sent no report. */
+/* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"
+   in town right after a death), or null when the server sent no report. */
 function fallsOf(cs) {
   const r = huntReportOf(cs);
-  return r ? r.falls.filter((x) => x.pm > 0).length : null;
+  return r ? (r.falls.some((x) => x.pm === 0) ? 0 : r.falls.length) : null;
 }
 
 /* The house's next tier to buy, the server's prices: { owned, next: { name, gold, items } | null }, or null. */

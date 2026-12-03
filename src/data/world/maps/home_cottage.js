@@ -33,7 +33,7 @@ export default Object.freeze({
     { id: 'bed', x: 3, y: 2 }, { id: 'chest_iron', x: 3, y: 4 }, { id: 'wardrobe', x: 12, y: 2 },
     { id: 'rug', x: 7, y: 5 }, { id: 'table', x: 8, y: 7 }, { id: 'chair_side', x: 7, y: 7 },
     { id: 'neighbour_cottage', x: 17, y: 2 },
-    { id: 'hedge', x: 14, y: 6 }, { id: 'bush', x: 15, y: 6 }, { id: 'lamppost', x: 14, y: 9 }, { id: 'oak', x: 20, y: 10 },
+    { id: 'hedge', x: 14, y: 6 }, { id: 'bush', x: 15, y: 6 }, { id: 'lamppost', x: 14, y: 10 }, { id: 'oak', x: 20, y: 10 },
     { id: 'pine', x: 0, y: 6 }, { id: 'bush', x: 1, y: 13 }, { id: 'hedge', x: 0, y: 11 },
     { id: 'pine', x: 0, y: 1 }, { id: 'pine', x: 12, y: 12 }, { id: 'pine', x: 22, y: 2 }, { id: 'pine', x: 12, y: 0 },
   ]),
@@ -48,5 +48,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [7, 4] }),
   exits: Object.freeze([{ x: 22, y: 12, to: 'town_common' }]),
   start: Object.freeze([6, 7]),
-  maskHash: '7e8b25f9',
+  maskHash: '59eb70d3',
 });

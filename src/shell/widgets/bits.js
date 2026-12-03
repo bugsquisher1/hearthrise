@@ -15,6 +15,7 @@ import { PIXEL_DIR, ABILITY_DIR, ABILITY_ART, SUPPLY_DIR, SUPPLY_ART_AHEAD, FACT
 import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
+import { manyName } from '../../data/plurals.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, style, attr } from '../../render/paint.js';
 import { t, hasText } from '../../render/player-text.js';
@@ -56,11 +57,11 @@ export function itemName(id) {
 }
 
 /** Item `id`'s name beside a count of `n`: "1 Bone", "2,530 Bones" (live v0.2.135 read "with 1 Bones").
-    An item named in the plural carries its one-form as text row item.one_<id>; a rune is named for one and takes its s beside any other
-    count (QA pass 10: "2 Blank Rune"); any other name serves every count. */
+    An item named in the plural carries its one-form as text row item.one_<id>; one named for one takes its plural beside any other count
+    (QA pass 10: "2 Blank Rune", pass 11: "2 Bronze Bar", "5 Mudlark Hook"): src/data/plurals.js manyName. */
 export function itemNameFor(id, n) {
   if (n === 1 && hasText('item.one_' + id)) return t('item.one_' + id);
-  return n === 1 ? itemName(id) : itemName(id).replace(/ Rune$/, '$&s');
+  return n === 1 ? itemName(id) : manyName(itemName(id));
 }
 
 /* A RUNE SPELL spends any tier of its family (src/data/runes.js; src/core/hunt/abilities.js runeFor), so the screen

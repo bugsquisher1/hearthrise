@@ -83,6 +83,8 @@ export function ledgerLines(d) {
     out.push(t('report.ledger_took', { list: list(d.took.map(([name, seat, pm]) => t('report.ledger_part', { what: name || t('report.ledger_seat', { n: seat + 1 }), pct: pct(pm) }))) }));
   }
   for (const [depth, g] of Array.isArray(d.sup) ? d.sup : []) out.push(t('report.ledger_sup', { depth, gold: whole(g) }));
+  /* ...and in a party why two heroes of one hunt read two numbers: a kill pays each a share of its OWN Level (xp-share.js depthSplit; QA pass 11 A13) */
+  if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));
   return out;
 }
 
@@ -93,7 +95,8 @@ export function causeLine(d) {
   if (!d) return '';
   const parts = [];
   const stance = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : null;
-  if (d.held !== null && stance) parts.push(t(d.deep !== null && d.deep <= d.held ?'report.depth_held_top' : 'report.depth_held', { depth: d.held, of: d.of, stance }));
+  /* a death settles the Risk one notch safer for that hunt (12-targets 2.4): the Risk it ended on says why it is not the one picked (QA pass 11 A12) */
+  if (d.held !== null && stance) parts.push(t(d.deep !== null && d.deep <= d.held ?'report.depth_held_top' : 'report.depth_held', { depth: d.held, of: d.of, stance: d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance }));
   if (d.deep !== null && (d.held === null || !stance || d.deep > d.held)) parts.push(t('report.depth_deep', { deep: d.deep, of: d.of }));
   if (!d.n || !d.last) parts.push(t('report.fell_none'));
   else {

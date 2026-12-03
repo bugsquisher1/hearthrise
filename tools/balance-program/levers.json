@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "2deebb40db193a9d",
+ "authored": "7aae6a1413d71ca6",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 729,
-  "typed": 16678,
-  "files": 256,
+  "bindings": 735,
+  "typed": 16883,
+  "files": 257,
   "lever": 303,
-  "notLever": 426,
+  "notLever": 432,
   "unclaimed": 0
  },
  "problems": [],
@@ -8052,7 +8052,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8221,7 +8221,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8302,7 +8302,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8464,7 +8464,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9298,7 +9298,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9375,7 +9375,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9452,12 +9452,12 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
    "definition": "one-sided: each Level a hero stands under its ground's entryLevel adds underEntrySteps power steps against it, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount); 0 at or over the entry",
-   "range": "STATED 10 (the designer, lane/far-above-danger, 2026-12-01; every stance lane/qa9-far, 2026-12-02): a ground over a hero's Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off",
+   "range": "STATED 13 (the designer; 10 from lane/far-above-danger 2026-12-01, every stance lane/qa9-far, 13 lane/qa11-design2 2026-12-02, FG-2 at Level 30): a ground over a hero's Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off",
    "touches": "only a hero under its ground's entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit",
    "outcomes": [
     "dps",
@@ -10742,7 +10742,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12114,7 +12114,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12189,7 +12189,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12265,7 +12265,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13857,7 +13857,7 @@
    "sites": [
     {
      "file": "src/data/party-class-xp.js",
-     "line": 61,
+     "line": 60,
      "text": "export const SOLO_XP_PM = 1150;",
      "binding": "SOLO_XP_PM"
     }
@@ -13916,7 +13916,7 @@
    "sites": [
     {
      "file": "src/data/party-class-xp.js",
-     "line": 86,
+     "line": 85,
      "text": "export const PARTY_CLASS_XP = row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 1700]);",
      "binding": "PARTY_CLASS_XP"
     }
@@ -14242,7 +14242,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 64,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15346,12 +15346,13 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/charge-sheaf.mjs",
      "tests/econ-levers.mjs",
      "tests/hunt-core/drop-tables.mjs",
      "tests/supplies-catalogue.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -17217,6 +17218,30 @@
   {
    "at": "src/data/party-class-xp.js#lines",
    "why": "a builder of the printed lines"
+  },
+  {
+   "at": "src/data/ground-pay.js#row",
+   "why": "the GROUND_PAY row builder: its number is the party size 4 as a key"
+  },
+  {
+   "at": "src/data/ground-pay.js#GROUND_PAY",
+   "why": "the MEASURED pay each ground gives a party, the Hunts list's advice (12-targets 21; tests/ground-advice.mjs plays it again); no fight, purse or gate reads it"
+  },
+  {
+   "at": "src/data/ground-pay.js#TIE_PM",
+   "why": "the advice's tie (the measure's own noise); display"
+  },
+  {
+   "at": "src/data/ground-pay.js#MOVE_ON_PM",
+   "why": "C-11's 1.1x, the advice's own threshold to say move on; display"
+  },
+  {
+   "at": "src/data/ground-pay.js#ALONE_GOLD_PM",
+   "why": "a measured share the Hunts window prints beside the gold estimate; display"
+  },
+  {
+   "at": "src/data/ground-pay.js#groundPay",
+   "why": "the party size 4 as a key"
   },
   {
    "at": "src/data/party-class-xp.js#row",

@@ -19,6 +19,12 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/party-class-xp.js#ONE_ROLE_VS_ALONE', why: 'a measured line the Hunts window prints (one-role fours on the Thicket); display' },
   { at: 'src/data/party-class-xp.js#said', why: 'a builder of the printed lines' },
   { at: 'src/data/party-class-xp.js#lines', why: 'a builder of the printed lines' },
+  { at: 'src/data/ground-pay.js#row', why: 'the GROUND_PAY row builder: its number is the party size 4 as a key' },
+  { at: 'src/data/ground-pay.js#GROUND_PAY', why: 'the MEASURED pay each ground gives a party, the Hunts list\'s advice (12-targets 21; tests/ground-advice.mjs plays it again); no fight, purse or gate reads it' },
+  { at: 'src/data/ground-pay.js#TIE_PM', why: 'the advice\'s tie (the measure\'s own noise); display' },
+  { at: 'src/data/ground-pay.js#MOVE_ON_PM', why: 'C-11\'s 1.1x, the advice\'s own threshold to say move on; display' },
+  { at: 'src/data/ground-pay.js#ALONE_GOLD_PM', why: 'a measured share the Hunts window prints beside the gold estimate; display' },
+  { at: 'src/data/ground-pay.js#groundPay', why: 'the party size 4 as a key' },
   { at: 'src/data/party-class-xp.js#row', why: 'the PARTY_CLASS_XP row builder: its numbers are the party sizes 3 and 4 as keys' },
   /* units of the Inner Flame, Temper, imbuement and loot arithmetic (lane/flame-temper-build): a scale, never a balance choice */
   { at: 'src/core/inner-flame.js#MINUTE_MS', why: 'a unit: the milliseconds in a minute (the flame decays a hunted hero-minute at a time)' },

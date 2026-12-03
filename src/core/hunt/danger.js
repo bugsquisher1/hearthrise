@@ -163,10 +163,12 @@ const COIN_STEP = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
    pays it. Over the reference nothing moves: the reference hour, the wage anchor and the server's coin ceiling a kill are unchanged. */
 const COIN_BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep) - 1;
 /** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, coinBelow under it (floored at coinFloor). */
-export function coinDepthRatio(ground, step) {
-  const g = Math.trunc(gapOf(ground, step));
+export function coinDepthRatio(ground, step, level = null) {
+  const g = Math.trunc(gapOf(ground, step, level));
   return g >= 0 ? powStep(1 + COIN_STEP, g) : Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
 }
+/** What a hero of `level` is paid of its even share of a kill's coin: its own gap's ratio over the dial's (hunt-rewards.js payKill; levelGap). */
+export const coinLevelRatio = (ground, step, level) => coinDepthRatio(ground, step, level) / coinDepthRatio(ground, step);
 /* THE LOOT RATIO A PULL (04 section 7 payStepLoot): the same hour-neutral shape as
    COIN_STEP, so an hour a step deeper drops PAY.payStepLoot more of the kill's own table. */
 const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;
@@ -192,14 +194,17 @@ export const powStep = powSquare;
 /* THE GAP THAT PAYS: the step over the ground's reference step (DANGER_GROUNDS; 0 on a ground with none, which the server never opens),
    held to PAY.gapMax above and to the ground's top (12-targets.md 3.2: no more pay past depth 20); under the reference it is never held
    (a shallower hold earns less a kill, so depth always pays). */
-function gapOf(ground, step) {
+function gapOf(ground, step, level = null) {
   const row = groundRow(ground);
-  return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0));
+  return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0) + levelGap(row, level));
 }
+/* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
+   take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most a kill pays is unchanged. */
+const levelGap = (row, level) => (row && Number.isInteger(level) && level >= row.entryLevel ? PAY.levelSteps * (row.refLevel - level) : 0);
 /* (1 + rate) ^ gap, by squaring both ways (a negative gap divides): multiplications and one division, exact on every engine. Under the
    reference it never falls past PAY.floor (12-targets 2.1): a shallower hold costs its kills an hour, not twice. */
-function depthRatio(ground, step, rate) {
-  return gapPayRatio(gapOf(ground, step), rate);
+function depthRatio(ground, step, rate, level = null) {
+  return gapPayRatio(gapOf(ground, step, level), rate);
 }
 /** THE PAY RULE ON A WHOLE GAP (04 section 7: pay = reference pay x payStep ^ gap, never under PAY.floor below; the caller holds the gap to
     its ceiling, gapOf here, src/core/hunt/tower.js towerShareXp on the Tower): the one ratio a scale ground's depth and the Burning Tower's
@@ -281,7 +286,7 @@ const coinLevelOf = (ground) => {
  * table gives one kill at the reference rate, times the depth ratio. 04 section 5: "a kill pays a share of the killer's own Level".
  */
 export function levelShareXp(level, step, ground) {
-  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp);
+  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);
 }
 /** The hours table's share of Level `level` one kill pays at the reference, over `refKills` kills a head an hour: (XP to the next Level /
     the hours that Level takes) / refKills. The reference half of every Level-share kill (levelShareXp, the Tower's towerShareXp). */

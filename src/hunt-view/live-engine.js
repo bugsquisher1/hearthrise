@@ -50,7 +50,7 @@ import { xpMultFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, hudGainsSince } from './hud-ledger.js';
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
-import { dangerOn, dangerDial } from '../core/hunt/danger.js';
+import { dangerOn, dangerDial, coinLevelRatio } from '../core/hunt/danger.js';
 
 /* How many swings of world hashes are kept to judge a server commit against. */
 const KEEP_HASHES = 64;
@@ -65,6 +65,12 @@ const UNKNOWN_PURSE = Number.MAX_SAFE_INTEGER;
 const isInt = (v) => Number.isSafeInteger(v);
 /* An event drawn on the loot stream this prediction runs on a constant: never shown from here (the server's comes). */
 const predicted = (ev) => !SERVER_ONLY_EVENTS.includes(ev.type);
+/* the scale's coin a kill pays the viewer, permille of the row's: the dial's, by its own Level's gap (as hunt-rewards.js payKill) */
+function viewerCoinPm(s) {
+  const me = s.sides.find((x) => x.mi && x.mi.self === true), id = me && me.member ? me.member.unitId : null;
+  const u = s.world.units.find((x) => x.id === id), { ground } = s.where, step = s.world.danger;
+  return dangerDial(ground, step).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null);
+}
 const encodeWorld = (w) => JSON.stringify(encodeWorldRow(w));
 /* WHAT EACH HERO FIGHTS WITH: every member's `hero` (heroSetup: target, stance, chase, distance, the bar,
    density, thresholds) by member key, the viewer's own, and a peer's as the key of its whole frozen row (member.js
@@ -289,8 +295,8 @@ export function createLiveEngine(o) {
     if (!(sim.nextSwingAtMs > at)) { s.ended = true; const e = new Error('live: the instance has ended'); e.ended = true; throw e; }
     s.world = sim.world;
     s.next = sim.nextSwingAtMs;
-    /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at */
-    noteGains(s, sim, monsters, s.world && dangerOn(s.world) ? dangerDial(s.where.ground, s.world.danger).coinPm : undefined);
+    /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at, at the viewer's Level */
+    noteGains(s, sim, monsters, s.world && dangerOn(s.world) ? viewerCoinPm(s) : undefined);
     if (s.world) {
       const text = encodeWorld(s.world);
       s.hashes.set(s.world.swing, worldHash(text));

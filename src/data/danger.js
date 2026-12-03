@@ -120,7 +120,13 @@ export const DANGER = Object.freeze({
 //               A lone hero kills as many a head as a four's seat, so the four's only edge is the depth it holds; at the wage's 0.4% a lone
 //               hero's gold read 0.85 to 1.10 of the four's head; at 1.2% alone reads 0.46 to 0.81 on 15 of 16 grounds (0.8% left Krell's Hold
 //               at 0.85). Careful over Steady in gold reads 0.51 to 0.75 (C-5 0.55 to 0.70). Evidence: tests/party-pay.mjs (header).
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4 });
+//   levelSteps 3  THE GAP READS THE HERO'S LEVEL (F-1b, lane/f1-pay-gap, 2026-12-03; 27 section 3, 04 section 7: payStep ^ (monster step - hero Level)).
+//               From a ground's entryLevel up, each Level of a hero over the row's refLevel takes this many steps off the gap its own XP and coin are
+//               paid by, and each Level under it adds them, between the ceilings and floors above. So the company that holds what its Level holds earns the
+//               table at every Level of the band, and past its top the ground fades. Drops read no Level: a ground's table is the ground's.
+//               3: a step of strength is 2.2 to 5.2 own steps (src/data/bands.js's bridge, median 3.3), and 3 is the least whole number that pays under
+//               the table one tier past every band's top (27 section 5). Under the entry nothing moves (12-targets 11)
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 3 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's

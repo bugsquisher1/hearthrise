@@ -18,6 +18,9 @@
 //   bag      the bag's next rung (bought in Storage)                       dummy  the account's training dummy's next skill, a house owned
 //   (no tool shelf: the bench cut left no tool item; no hero slot: all four are the account's from the start, 1036)
 //   refill   a bought hunting block (2 h of stamina), only after a hunt that ran out of stamina
+// GOLD IS NEVER HIDDEN BY GEAR THAT DROPS (12-targets 22.9; QA pass 13: 4.7M gold at Level 38 and no House, because one bare slot held the line from 15 to
+// 30 and a deed short of its materials was never named): what the purse can buy now stands ahead of a find, and the deed the purse covers is named with the
+// materials it waits on. A tank's shield a tier behind what it may wear is a find too, as a caster's book (it wore Practice to 38).
 // Its words are labels (Tyler 2026-11-14: "Recommended: 4+ players"), never sentences: "Next buy: Bronze-Rimmed Shield (140 gp)", "+1 Defense vs Practice Shield".
 // PURE (nextBuy) over the server's sections; nextBuyOf reads them from a CharacterSession. Every price, rung, gate and count
 // is the server's (CLAUDE.md §6): nothing here is a gate the server trusts, and the press only opens the window where the
@@ -49,6 +52,20 @@ const holds = (items, bag, bank) => {
 };
 
 /* An armor piece's weight ('heavy' | 'medium' | 'light'), or null for a piece with none (jewelry, a weapon, a shield, a cape). */
+/* THE OFF-HAND BEHIND ITS LEVEL: the best piece of the worn one's own kind (shield, spellbook) the hero may wear, of a higher tier, that the game hands out. */
+function findOffhand(o) {
+  const worn = o.equipment && o.equipment.shield ? ITEMS[o.equipment.shield] : null;
+  if (!worn || !worn.offhand) return null;
+  const level = Number.isInteger(o.level) ? o.level : null;
+  const found = Object.entries(ITEMS).filter(([, it]) => it.slot === 'shield' && it.offhand === worn.offhand && (it.tier || 1) > (worn.tier || 1) && meets(it, o.skills, level))
+    .sort((a, b) => b[1].tier - a[1].tier || (a[0] < b[0] ? -1 : 1));
+  for (const [id] of found) {
+    const w = wherePlaces(id)[0];
+    if (w && w.place) return { kind: 'find', title: t('summary.find_gear', { item: itemName(id), what: t('summary.find_' + worn.offhand) }), words: w.words, icon: id, place: w.place };
+  }
+  return null;
+}
+
 const weightOf = (it) => (it && ARMOUR_WEIGHT[it.armourClass]) || null;
 
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
@@ -133,10 +150,11 @@ function roomRows(o) {
 function deedRows(o) {
   const h = o.home;
   const d = h ? h.tiers.find((x) => !x.owned) : null;
-  if (!d || d.need > h.tier || !holds(d.items, o.bag, o.bank)) return [];
-  const opens = h.rooms.filter((r) => r.opens === d.tier).map((r) => r.name);
-  return [{ kind: 'deed', gold: d.gold, title: t('summary.buy_named', { name: d.name, price: gold(d.gold) }),
-    words: opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '', icon: null, glyph: 'uiHome', place: { kind: 'house' } }];
+  if (!d || d.need > h.tier) return [];
+  const opens = h.rooms.filter((r) => r.opens === d.tier).map((r) => r.name), ready = holds(d.items, o.bag, o.bank);
+  return [{ kind: 'deed', gold: d.gold, ...(ready ? {} : { waits: true }), title: t('summary.buy_named', { name: d.name, price: gold(d.gold) }),
+    words: !ready ? t('summary.buy_deed_needs', { items: listWords(d.items.map((it) => itemName(it.id) + ' ' + it.qty)) }) : opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',
+    icon: null, glyph: 'uiHome', place: { kind: 'house' } }];
 }
 
 /* The account Storage's next chest, its property tier reached (the server's can_build) and its materials in hand. */
@@ -173,9 +191,11 @@ const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, 
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
- *   1. a Shop piece Equip upgrades would put on, else where the hero's weight comes from (gearBuy, findPiece: power first, the designer's order)
- *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers
- *   3. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
+ *   1. a Shop piece Equip upgrades would put on (gearBuy)
+ *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers, its materials in hand (a refill after 4)
+ *   3. else the deed the purse covers, with the materials it waits on
+ *   4. else where the hero's weight or its off-hand comes from (findPiece, findOffhand), then a refill
+ *   5. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
  * @param {{ purse: number|null, equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, shop: {offers:{item:string,kind:string,price:number}[]}|null,
  *           dummy: object|null, home: object|null, bag: {id:string,qty:number}[]|null, bank: {id:string,qty:number}[]|null,
  *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null }} o
@@ -188,7 +208,7 @@ const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, 
  */
 export function nextBuy(o) {
   if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return null;
-  const power = gearBuy(o) || findPiece(o);
+  const power = gearBuy(o);
   if (power) return power;
   const fronts = [];
   SHELF.forEach((read, rank) => {
@@ -197,8 +217,9 @@ export function nextBuy(o) {
     if (front) fronts.push({ rank, row: front });
   });
   fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));
-  const buy = fronts.find((f) => f.row.gold <= o.purse);
-  if (buy) return buy.row;
+  const covered = fronts.filter((f) => f.row.gold <= o.purse).map((f) => f.row);
+  const buy = covered.find((r) => !r.waits && r.kind !== 'refill') || covered.find((r) => r.waits) || findPiece(o) || findOffhand(o) || covered[0];
+  if (buy) return buy;
   if (!fronts.length) return null;
   const near = fronts[0].row, short = near.gold - o.purse;
   return Object.assign({}, near, { short, words: [near.words, t('summary.buy_need', { short: gold(short) })].filter(Boolean).join(' · ') });

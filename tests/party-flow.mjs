@@ -123,8 +123,10 @@ const ALONE = '2027-05-11-party-alone.sql';
 const NOFINDER = '1059-no-party-finder.sql';
 /* 1112-party-notice-risk.sql restates hr_party_notice last (the Risk in the far-pick notice): its mutants plant there. */
 const RISKN = '1112-party-notice-risk.sql';
-/* 1115-far-pick-taken-back.sql restates hr_hunt_party_warn and hr_party_notices_view last (a far pick's notice goes with the pick): their mutants plant there. */
+/* 1115-far-pick-taken-back.sql restates hr_party_notices_view last (a far pick's notice goes with the pick): its mutants plant there. */
 const PICK = '1115-far-pick-taken-back.sql';
+/* 1117-boss-room-risk.sql restates hr_hunt_party_warn last (a boss room's Risk): its mutants plant there. */
+const ROOMR = '1117-boss-room-risk.sql';
 /* 1116-party-nudge-own.sql restates hr_party_nudge last (the caller's own heroes too). */
 const OWNP = '1116-party-nudge-own.sql';
 const SRC = (f = FILE) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
@@ -1355,42 +1357,51 @@ MUTANTS.push(
     find: 'p_risk text default null)', repl: "p_risk text default 'bold')" },
   { arm: 'PF-NOTICE', file: PICK, why: 'the section shows a notice past its hour',
     find: "where n.user_id = p_user and n.slot = p_slot and n.at > now() - interval '1 hour'", repl: 'where n.user_id = p_user and n.slot = p_slot' },
-  { arm: 'PF-WARN', file: PICK, why: 'a member can warn the party',
+  { arm: 'PF-WARN', file: ROOMR, why: 'a member can warn the party',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-WARN', file: PICK, why: 'a seat at the floor is warned',
-    find: '    if v_lv < v_floor then\n', repl: '    if v_lv <= v_floor then\n' },
-  { arm: 'PF-WARN', file: PICK, why: 'the seat under the floor is never told',
-    find: "      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: '' },
+  { arm: 'PF-WARN', file: ROOMR, why: 'a seat at the floor is warned',
+    find: '    elsif v_lv < v_floor then\n', repl: '    elsif v_lv <= v_floor then\n' },
+  { arm: 'PF-WARN', file: ROOMR, why: 'the seat under the floor is never told',
+    find: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: "'level', v_lv));\n" },
   /* the Risk in the notice (1112-party-notice-risk.sql, 12-targets 12) */
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'the Risk is read from the member\'s plan',
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'the Risk is read from the member\'s plan',
     find: 'where hp.user_id = v_p.leader_user and hp.slot = v_p.leader_slot;', repl: 'where hp.user_id <> v_uid and hp.user_id in (select m.user_id from public.hunt_party_members m where m.party_id = v_pid) limit 1;' },
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'a leader who named no stance tells no Risk',
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a leader who named no stance tells no Risk',
     find: '    if v_risk is null then select r.default_risk into v_risk from public.hr_danger_rules r where r.id; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'a stance the catalogue does not hold reaches a member',
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a stance the catalogue does not hold reaches a member',
     find: '    if not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk) then v_risk := null; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'a ground off the scale names a Risk',
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a ground off the scale names a Risk',
     find: '  if exists (select 1 from public.hr_danger_grounds g where g.hunt_id = p_hunt) then\n', repl: '  if true then\n' },
-  { arm: 'PF-WARN-RISK', file: PICK, why: 'the notice is written without its Risk',
-    find: "'ground_warn', v_uid, p_slot, p_hunt, v_risk);", repl: "'ground_warn', v_uid, p_slot, p_hunt);" },
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'the notice is written without its Risk',
+    find: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: "'level', v_lv));\n      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt);\n" },
+  /* a boss room (1117-boss-room-risk.sql, BR-1) */
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room on Bold tells nobody',
+    find: '  v_kills := exists (select 1 from public.hr_danger_stances s where s.risk = v_room and not s.break_off);\n', repl: '  v_kills := false;\n' },
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room on a safe Risk warns',
+    find: 's.risk = v_room and not s.break_off);\n  -- FAR-PICK', repl: 's.risk = v_room);\n  -- FAR-PICK' },
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a room\'s notice names the ground\'s Risk',
+    find: '  v_risk := coalesce(v_room, v_risk);\n', repl: '' },
+  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a member sets the room\'s Risk',
+    find: "  if v_party is not null and not exists (select 1 from public.hunt_parties p where p.id = v_party and p.leader_user = v_uid and p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
   { arm: 'PF-WARN-RISK', file: PICK, why: 'the section drops the Risk',
     find: "'hunt', n.hunt_id, 'risk', n.risk) as j", repl: "'hunt', n.hunt_id) as j" },
   /* 1115-far-pick-taken-back.sql: the pick and its notice are one */
-  { arm: 'PF-PICK', file: PICK, why: 'a pick the member is not under takes nothing back (the bug)',
+  { arm: 'PF-PICK', file: ROOMR, why: 'a pick the member is not under takes nothing back (the bug)',
     find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot\n", repl: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot and false\n" },
-  { arm: 'PF-PICK', file: PICK, why: 'a notice taken back never reaches the seat\'s open screen',
+  { arm: 'PF-PICK', file: ROOMR, why: 'a notice taken back never reaches the seat\'s open screen',
     find: '      perform public.hr_party_nudge(v_m.user_id, v_m.slot);\n', repl: '      null;\n' },
-  { arm: 'PF-PICK', file: PICK, why: 'every seat at the floor is nudged by every pick',
+  { arm: 'PF-PICK', file: ROOMR, why: 'every seat at the floor is nudged by every pick',
     find: '    elsif v_m.seat = any (v_back) then\n', repl: '    else\n' },
-  { arm: 'PF-PICK', file: PICK, why: 'dropping the pick is refused as no ground',
+  { arm: 'PF-PICK', file: ROOMR, why: 'dropping the pick is refused as no ground',
     find: '  if p_hunt is not null and not exists (select 1 from public.hr_hunt_grounds', repl: '  if not exists (select 1 from public.hr_hunt_grounds' },
-  { arm: 'PF-PICK', file: PICK, why: 'a drop takes every kind of notice the leader wrote',
+  { arm: 'PF-PICK', file: ROOMR, why: 'a drop takes every kind of notice the leader wrote',
     find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid", repl: '       and n.actor_user = v_uid' },
-  { arm: 'PF-PICK', file: PICK, why: 'a drop takes another actor\'s notice',
+  { arm: 'PF-PICK', file: ROOMR, why: 'a drop takes another actor\'s notice',
     find: ' and n.actor_user = v_uid and n.actor_slot = p_slot\n', repl: '\n' },
-  { arm: 'PF-PICK', file: PICK, why: 'a member can drop the leader\'s pick',
+  { arm: 'PF-PICK', file: ROOMR, why: 'a member can drop the leader\'s pick',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-PICK', file: PICK, why: 'a replayed drop takes a newer pick back',
-    find: "  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n", repl: '' },
+  { arm: 'PF-PICK', file: ROOMR, why: 'a replayed drop takes a newer pick back',
+    find: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n", repl: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n" },
   { arm: 'PF-PICK', file: PICK, why: 'a pick outlives its line',
     find: "(n.at > now() - interval '2 minutes'\n            and exists", repl: '(exists' },
   { arm: 'PF-PICK', file: PICK, why: 'a pick of a party the hero left is listed',

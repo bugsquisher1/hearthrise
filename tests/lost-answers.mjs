@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// mutant-rule-functions: pure
+// mutant-rule-functions: pure rules
 // ════════════════════════════════════════════════════════════════════════
 // tests/lost-answers.mjs — A PRESS WHOSE ANSWER WAS LOST: ONE KEY, ONE CHARGE, TRUE WORDS.
 //
@@ -90,7 +90,7 @@ function linkOf(M, w, o = {}) {
   w.now = () => t.now;
   /* one step: the next wait ends (its time passes), then the answers land */
   t.step = async () => { const x = t.waits.shift(); if (x) { t.now += x.ms; x.fn(); } for (let i = 0; i < 12; i++) await tick(); };
-  t.settle = async (p, n = 60) => { let done = false; p.then(() => { done = true; }); for (let i = 0; i < 12; i++) await tick(); for (let i = 0; i < n && !done; i++) await t.step(); return p; };
+  t.settle = async (p, n = 60) => { let done = false; p.then(() => { done = true; }); for (let i = 0; i < 12; i++) await tick(); for (let i = 0; i < n && !done; i++) await t.step(); return done ? p : { ok: false, error: 'never_ended', body: null }; };
   t.link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', fetch: w.fetch, offline: o.offline,
     watch: { asked: () => 1, answered() {}, failed() {}, hold: (on) => { t.held += on ? 1 : -1; } },
     press: (po) => M.P.createPressKeys({ ...po, now: () => t.now, setTimer: (fn, ms) => { t.waits.push({ fn, ms }); } }) });
@@ -99,9 +99,18 @@ function linkOf(M, w, o = {}) {
 const key = () => globalThis.crypto.randomUUID();
 const give = (t, amount = 10, slot = 0, k = key()) => t.link.rpc('hr_town_works_give', { p_slot: slot, p_project: 'x', p_amount: amount, p_idem: k });
 const buy = (t, offer = 'supply.a', slot = 0, k = key()) => t.link.accrue({ verb: 'shop_buy', slot, offer, qty: 1, intentId: k });
+/* what a promise answers within a few ticks, else that it is still out */
+const soon = (p) => Promise.race([p, (async () => { for (let i = 0; i < 40; i++) await tick(); return { ok: false, error: 'still_out' }; })()]);
 const keysOf = (w) => new Set(w.sent.map((s) => s.key)).size;
 
+/* An arm that waits on an answer that never comes is a red rule: a bare hang would end node with exit 0, its mutants unproven. */
 async function pure(base) {
+  let bound = null;
+  const late = new Promise((r) => { bound = setTimeout(() => r(['LA-1 an arm never ended']), 12000); });
+  try { return await Promise.race([rules(base), late]); } finally { clearTimeout(bound); }
+}
+
+async function rules(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const M = { S: await imp('src/session/server.js'), P: await imp('src/session/press-keys.js'), R: await imp('src/session/refusal.js'), G: await imp('src/session/market-gesture.js'),
     IW: await imp('src/shell/intent-words.js'), RW: await imp('src/data/refusal-words.js'), C: await imp('src/session/character-session.js'),
@@ -141,27 +150,28 @@ async function pure(base) {
     const w = fakeWorld({ plan: ['drop', 'down', 'down'] }), t = linkOf(M, w);
     const one = buy(t);
     for (let i = 0; i < 12; i++) await tick();
-    const two = buy(t), other = await buy(t, 'supply.b');
+    const two = buy(t), other = await soon(buy(t, 'supply.b'));
     if (other.error !== 'held' || w.sent.some((s) => s.verb !== 'shop_buy')) fails.push('LA-3 another press of a verb being checked answered ' + JSON.stringify(other));
     const n = w.sent.length;
     const hero2 = buy(t, 'supply.b', 1), gift = give(t);   // each takes the next reply: the two 'down's
     for (let i = 0; i < 12; i++) await tick();
     if (w.sent.length !== n + 2) fails.push('LA-3 another hero\'s press, or another verb, was held with it');
-    const [a, b] = [await t.settle(one), await two];
+    const [a, b] = [await t.settle(one), await t.settle(two)];
     if (!a.ok || a !== b || w.sent.filter((s) => s.verb === 'shop_buy' && s.slot === 0).some((s, i, l) => s.key !== l[0].key)) fails.push('LA-3 a second press of the same thing did not ride on the first');
     await t.settle(hero2); await t.settle(gift);
     if (w.gold !== 970) fails.push('LA-3 three presses paid ' + (1000 - w.gold));
     /* out a while with no answer at all: the same press rides on it too */
     const w2 = fakeWorld(), t2 = linkOf(M, w2);
-    let go = null;
+    const gates = [];
     const real = w2.fetch;
-    const t3 = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', fetch: async (u, i) => { await new Promise((r) => { go = go || r; }); return real(u, i); },
+    const t3 = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', fetch: async (u, i) => { await new Promise((r) => { gates.push(r); }); return real(u, i); },
       press: (po) => M.P.createPressKeys({ ...po, now: () => t2.now, setTimer: () => {} }) });
     const slow1 = buy({ link: t3 });
-    await tick(); t2.now += 3000;
+    for (let i = 0; i < 6; i++) await tick();
+    t2.now += 3000;
     const slow2 = buy({ link: t3 });
-    await tick(); go();
-    const [s1, s2] = await Promise.all([slow1, slow2]);
+    for (let i = 0; i < 6; i++) { await tick(); for (const g of gates.splice(0)) g(); }
+    const [s1, s2] = [await soon(slow1), await soon(slow2)];
     if (!s1.ok || s1 !== s2 || w2.gold !== 990) fails.push('LA-3 a press pressed again while its answer is late paid ' + (1000 - w2.gold));
   }
 

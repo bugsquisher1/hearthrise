@@ -127,7 +127,8 @@ export function coverageMap() {
   for (const id of Object.keys(TOWN_WORKS)) sinks.push({ id: 'town_works.' + id, table: 'town_works', name: TOWN_WORKS[id].name, gold: TOWN_WORKS[id].minGift, items: [], verb: 'hr_town_works_give' });
   for (const [kind, r] of Object.entries(SINK_RULES)) sinks.push({ id: 'sink.' + kind, table: 'sink', name: kind, gold: (r.prices || [r.priceBase || 0])[0], items: [], verb: 'hr_' + kind });
   sinks.push({ id: 'time_block.hunt', table: 'stamina', name: 'Hunting block', gold: null, items: [], verb: 'hr_time_buy' });
-  for (const s of TROPHY_STAGES) sinks.push({ id: 'bestiary.' + s.id, table: 'bestiary', name: 'Bestiary stage ' + s.stage + ' (' + s.at + ' kills)', gold: null, items: [], verb: 'hr_bestiary_activate', kills: s.at });
+  /* a stage is reached by kills alone: no verb, no fee (the fee and hr_bestiary_activate went with its ladder, 2026-12-15-account-gold.sql) */
+  for (const s of TROPHY_STAGES) sinks.push({ id: 'bestiary.' + s.id, table: 'bestiary', name: 'Bestiary stage ' + s.stage + ' (' + s.at + ' kills)', gold: null, items: [], verb: null, kills: s.at });
   for (const id of Object.keys(NAMED_FUELS)) sinks.push({ id: 'hearth.' + id, table: 'hearth', name: 'Burn ' + id, gold: 0, items: [{ id, qty: 1 }], verb: 'hr_hearth_burn' });
 
   const map = { skills, nodes, recipes, jobs, grounds, monsters, items, sinks };

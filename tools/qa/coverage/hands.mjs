@@ -111,7 +111,6 @@ export async function openAccount(world, name, onAnswer = () => {}) {
     bank: (item, qty, dir) => rpc('hr_bank_move', { p_slot: slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: idem() }),
     huntBlock: (price) => rpc('hr_time_buy', { p_kind: 'hunt', p_slot: slot, p_price: price, p_idem: idem() }),
     blessing: (tier, price) => rpc('hr_blessing_buy', { p_slot: slot, p_tier: tier, p_price: price, p_idem: idem() }),
-    bestiary: (monster, stage, fee) => rpc('hr_bestiary_activate', { p_slot: slot, p_monster: monster, p_stage: stage, p_price: fee, p_idem: idem() }),
     /* src/session/farm-intents.js */
     plant: (plot, crop) => rpc('hr_farm_plant', { p_slot: slot, p_plot_idx: plot, p_crop: crop, p_idem: idem() }),
     water: (plot) => rpc('hr_farm_water', { p_slot: slot, p_plot_idx: plot, p_idem: idem() }),

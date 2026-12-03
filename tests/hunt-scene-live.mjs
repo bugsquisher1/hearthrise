@@ -80,9 +80,9 @@
 //         late judges each commit and start point when the prediction reaches its swing, no restart; a held verdict
 //         that differs asks at once; the correcting start point names what differed (live-diff.js).
 //   LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: no engine file reads a Math function the spec leaves to each JS engine.
-//   LV-39 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7): a hunt entered from town names no unit, mana or pose until
+//   LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7): a hunt entered from town names no unit, mana or pose until
 //         its first save, up to 90 s away: HP, mana, food, its slot, the cooldown's unit, the party rows, the analyzer's supplies and a room's
-//         boss bar (LV-39b) read what the screen plays from the first blow; with the browser closed the server holds the same mana and bag.
+//         boss bar (LV-43b) read what the screen plays from the first blow; with the browser closed the server holds the same mana and bag.
 //   LV-36 A MONSTER'S SPELL IS STILL SEEN AFTER A RETURN OR A RELOAD (Tyler 2026-11-08, lane/b-area-client): every Cellar monster
 //         casts a group strike (a test row, put back after). The hero is viewed again mid-windup after a switch away (its prediction
 //         starts again from the server's world, which holds the cast: live-engine.js openCasts), and its tab comes back mid-windup
@@ -190,7 +190,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      fps         frames drawn per second (default 60; a long hunt draws fewer to stay quick)
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
-     env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-39)
+     env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-43)
      clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now) */
 /* The hunt section's pose of the instance's stored world (hr_state_of hunt.pose: its units at the last commit). */
 function poseOf(LM, inst) {
@@ -1142,7 +1142,7 @@ async function nodeRules(M) {
     ok('LV-38', !link.want, 'the same hero gone was asked about twice');
   }
 
-  { // LV-39 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7: 156/156 and Food x150 for 35 s while the hero was hit and ate;
+  { // LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7: 156/156 and Food x150 for 35 s while the hero was hit and ate;
     // a room's boss at 100% for 28 to 48 s). A hunt entered from town has no saved world until its first save, up to a flush (90 s) away, so every
     // envelope of it names no unit, no mana and no pose. VIEWED: from the first blow the screen plays, the HP orb, mana, food and its slot count,
     // the cooldown's unit, the party rows (a mate's HP and mana too) and the analyzer's supplies read what it plays, and a later save replaces each.
@@ -1195,19 +1195,19 @@ async function nodeRules(M) {
     }, { env: unsaved, clears: true });
     const stats = cs.liveStats();
     const late = (k, ev) => (first[k] === undefined || seen[ev] === undefined ? null : first[k] - seen[ev]);
-    console.log('  LV-39 units named ' + named + ' ms after the first swing; hit -> HP ' + late('hp', 'hit') + ' ms, eat -> food ' + late('food', 'eat') + ' ms, eat -> supplies row ' + late('row', 'eat') + ' ms, cast -> mana ' + late('mana', 'cast')
+    console.log('  LV-43 units named ' + named + ' ms after the first swing; hit -> HP ' + late('hp', 'hit') + ' ms, eat -> food ' + late('food', 'eat') + ' ms, eat -> supplies row ' + late('row', 'eat') + ' ms, cast -> mana ' + late('mana', 'cast')
       + ' ms; ' + frames + ' frames, off ' + JSON.stringify(off) + '; used ' + JSON.stringify(rows && rows.used) + ', mana ' + cost + ', ' + JSON.stringify(stats));
-    ok('LV-39', frames > 1000 && seen.hit !== undefined && seen.mateCast !== undefined && seen.eat !== undefined && seen.cast !== undefined && stats.reseeds === 0,
+    ok('LV-43', frames > 1000 && seen.hit !== undefined && seen.mateCast !== undefined && seen.eat !== undefined && seen.cast !== undefined && stats.reseeds === 0,
       'CONTROL: ' + frames + ' frames, events ' + JSON.stringify(seen) + ', restarts ' + stats.reseeds);
-    ok('LV-39', off.hp === 0, 'the HP orb or the own party row stood off the bar over the hero in ' + off.hp + ' of ' + frames + ' frames before any save');
-    ok('LV-39', off.mate === 0, "a mate's row stood off its bar in " + off.mate + ' of ' + frames + ' frames before any save');
-    ok('LV-39', off.mana === 0, 'mana read nothing, or two numbers, in ' + off.mana + ' of ' + frames + ' frames before any save');
-    ok('LV-39', off.food === 0, 'the food socket and its slot disagreed in ' + off.food + ' of ' + frames + ' frames');
-    ok('LV-39', off.bar === 0, 'the bar over the hero drew no mana in ' + off.bar + ' frames');
-    ok('LV-39', unitOff === 0 && seen.cast !== undefined, unitOff + ' cast(s) of the hero were not read as its own (no cooldown showed)');
+    ok('LV-43', off.hp === 0, 'the HP orb or the own party row stood off the bar over the hero in ' + off.hp + ' of ' + frames + ' frames before any save');
+    ok('LV-43', off.mate === 0, "a mate's row stood off its bar in " + off.mate + ' of ' + frames + ' frames before any save');
+    ok('LV-43', off.mana === 0, 'mana read nothing, or two numbers, in ' + off.mana + ' of ' + frames + ' frames before any save');
+    ok('LV-43', off.food === 0, 'the food socket and its slot disagreed in ' + off.food + ' of ' + frames + ' frames');
+    ok('LV-43', off.bar === 0, 'the bar over the hero drew no mana in ' + off.bar + ' frames');
+    ok('LV-43', unitOff === 0 && seen.cast !== undefined, unitOff + ' cast(s) of the hero were not read as its own (no cooldown showed)');
     for (const [k, ev, budget] of [['hp', 'hit', 34], ['food', 'eat', 34], ['row', 'eat', 34], ['mana', 'cast', 34], ['mateMana', 'mateCast', 34]]) {
       const ms = late(k, ev);
-      ok('LV-39', ms !== null && ms <= budget, 'the ' + k + ' moved ' + ms + ' ms after the first ' + ev + ' the screen played (budget ' + budget + ': two frames)');
+      ok('LV-43', ms !== null && ms <= budget, 'the ' + k + ' moved ' + ms + ' ms after the first ' + ev + ' the screen played (budget ' + budget + ': two frames)');
     }
     /* BROWSER CLOSED: the same two heroes settled in ONE go to the prediction's own instant hold the mana and the bag the HUD showed there */
     const at = cs.live.nextAt() - LM.CB.tickMs, mis = heroes();
@@ -1218,14 +1218,14 @@ async function nodeRules(M) {
     const truth = world.units.filter((u) => u.side === 'hero').map((u) => [u.id, u.mana, Array.isArray(u.otHp), Array.isArray(u.otMana)]);
     const hud = truth.map(([id]) => { const x = shown.heroes[id] || {}; return [id, x.mana, x.eating, x.drinking]; });
     const bagLeft = mis[0].huntSession.bag.cooked_shrimp.left, hudLeft = START - (shown.used.cooked_shrimp || 0);
-    console.log('  LV-39 closed at ' + (closed.inst.settled_to_ms - LIVE_H.T0) + ' ms: server ' + JSON.stringify(truth) + ' bag ' + bagLeft + ', the HUD ' + JSON.stringify(hud) + ' bag ' + hudLeft);
-    ok('LV-39', truth.length === 2 && bagLeft < START, 'CONTROL: the closed run spent nothing');
-    ok('LV-39', JSON.stringify(hud) === JSON.stringify(truth) && hudLeft === bagLeft, 'browser closed the server holds ' + JSON.stringify(truth) + ' and ' + bagLeft + ' shrimp, the HUD showed ' + JSON.stringify(hud) + ' and ' + hudLeft);
+    console.log('  LV-43 closed at ' + (closed.inst.settled_to_ms - LIVE_H.T0) + ' ms: server ' + JSON.stringify(truth) + ' bag ' + bagLeft + ', the HUD ' + JSON.stringify(hud) + ' bag ' + hudLeft);
+    ok('LV-43', truth.length === 2 && bagLeft < START, 'CONTROL: the closed run spent nothing');
+    ok('LV-43', JSON.stringify(hud) === JSON.stringify(truth) && hudLeft === bagLeft, 'browser closed the server holds ' + JSON.stringify(truth) + ' and ' + bagLeft + ' shrimp, the HUD showed ' + JSON.stringify(hud) + ' and ' + hudLeft);
     /* A SAVE REPLACES IT: the save at that instant is the base, and nothing played before it is taken off again */
     const after = cs.live.gainsSince(closed.inst.settled_to_ms).playedAt(closed.inst.settled_to_ms) || { used: {} };
-    ok('LV-39', !after.used.cooked_shrimp, 'a save that already holds the uses had ' + JSON.stringify(after.used) + ' taken off it again');
+    ok('LV-43', !after.used.cooked_shrimp, 'a save that already holds the uses had ' + JSON.stringify(after.used) + ' taken off it again');
   }
-  { // LV-39b A CALLED ROOM'S BOSS BAR BEFORE ANY SAVE: the pose lists nothing, the canvas plays him: the bar reads the HP he is drawn with, from the first blow.
+  { // LV-43b A CALLED ROOM'S BOSS BAR BEFORE ANY SAVE: the pose lists nothing, the canvas plays him: the bar reads the HP he is drawn with, from the first blow.
     const hunt = 'millrace_sewer_called', kind = 'rat_king_called';
     const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 34), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 34)];
     for (const mi of mis) { mi.huntId = hunt; mi.hp = 1e9; }
@@ -1253,9 +1253,9 @@ async function nodeRules(M) {
       const row = M.MONSTERS[kind].phases;
       if (pm > row.addsPm && said !== Math.ceil(pm / 10) + '%') wrong++;
     }, { hunt, env: (e) => { e.hunt.hunt_id = hunt; e.hunt.hero = Object.assign({}, e.hunt.hero, { unit: null }); for (const m of e.party.members) m.unit = null; }, fps: 20, travelMs: 1500 });
-    console.log('  LV-39b the boss bar: first blow to first move ' + (hitAt === null || fellAt === null ? null : fellAt - hitAt) + ' ms, ' + wrong + ' of ' + frames + ' frames off his own bar, last "' + said + '"');
-    ok('LV-39b', frames > 100 && hitAt !== null, 'CONTROL: the boss was drawn in ' + frames + ' frames, first blow ' + hitAt);
-    ok('LV-39b', fellAt !== null && fellAt - hitAt <= 0 && wrong === 0, 'the boss bar moved ' + (fellAt === null ? 'never' : fellAt - hitAt + ' ms') + ' after his first blow, ' + wrong + ' of ' + frames + ' frames off the HP he is drawn with');
+    console.log('  LV-43b the boss bar: first blow to first move ' + (hitAt === null || fellAt === null ? null : fellAt - hitAt) + ' ms, ' + wrong + ' of ' + frames + ' frames off his own bar, last "' + said + '"');
+    ok('LV-43b', frames > 100 && hitAt !== null, 'CONTROL: the boss was drawn in ' + frames + ' frames, first blow ' + hitAt);
+    ok('LV-43b', fellAt !== null && fellAt - hitAt <= 0 && wrong === 0, 'the boss bar moved ' + (fellAt === null ? 'never' : fellAt - hitAt + ' ms') + ' after his first blow, ' + wrong + ' of ' + frames + ' frames off the HP he is drawn with');
   }
 
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
@@ -1975,7 +1975,7 @@ const MUTANTS = [
   ['a joining view keeps units the snapshot no longer lists (LV-27)', 'src/session/live-link.js', "    if (!this.joining() || !pose || typeof pose !== 'object' || !Array.isArray(pose.units)) return;", '    return;', /^LV-27: .* with no sprite/],
   ['a pushed frame asks the engine again (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.hello(), true);', /^LV-26/],
   ['a pushed frame is read again in full (LV-26)', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    return f.env !== null && this._take(f.env, FRAME_EVENT) && (this.load(), true);', /^LV-26/],
-  ['the Challenge slot never reads Holding (LV-22, bug #61)', 'src/shell/slot-waits.js', "    holding: !!hero && !!live && typeof live.holdsPack === 'function' && live.holdsPack(hero.unit),", '    holding: false,', /^LV-22/],
+  ['the Challenge slot never reads Holding (LV-22, bug #61)', 'src/shell/slot-waits.js', '    holding: !!hero && !!live?.holdsPack?.(hero.unit),', '    holding: false,', /^LV-22/],
   ['a tank with a monster off it reads as holding (LV-22)', 'src/hunt-view/live-engine.js',
     '  return on.length > 0 && on.every((m) => m.target === unit) && challengeable(inst, u).length === 0;', '  return on.length > 0;', /^LV-22/],
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
@@ -1998,8 +1998,8 @@ const MUTANTS = [
   ['each slice of a catch-up starts its run again (LV-29)', 'src/hunt-view/live-engine.js', '      if (!job || job.of !== st) job = forward(serverNowMs, aheadMs);', '      job = forward(serverNowMs, aheadMs);', /^LV-29/],
   ['the live view keeps the server-paced delay (LV-2)', 'src/session/live-link.js', 'this._tl.setDelay(SESSION_CONFIG.liveDelayMs);', 'void 0;', /^LV-2/],
   ['the frame loop never advances the engine (LV-2)', 'src/session/live-link.js', '    const n = this.engine.advance(now, (b) => this._tl.ingest(b, clientNow));', '    const n = 0;', /^LV-2/],
-  ['a monster the snapshot dropped is unnamed (LV-5)', 'src/hunt-view/scene.js', "(typeof tl.kindOf === 'function' ? tl.kindOf(u) : null)", 'null', /^LV-5/],
-  ["a bar is the snapshot's HP (LV-5)", 'src/hunt-view/scene.js', "const played = typeof tl.hpAt !== 'function' ? null : tl.hpAt(u, now);", 'const played = null;', /^LV-5/],
+  ['a monster the snapshot dropped is unnamed (LV-5)', 'src/hunt-view/scene.js', 'read.units.get(u)?.kind || tl.kindOf?.(u) || null', 'read.units.get(u)?.kind || null', /^LV-5/],
+  ["a bar is the snapshot's HP (LV-5)", 'src/hunt-view/scene.js', 'const played = tl.hpAt?.(u, now);', 'const played = null;', /^LV-5/],
   ['steps drawn at their sub-step stamp over one tile time (LV-2)', 'src/hunt-view/live-engine.js', '    timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);\n', '', /^LV-2/],
   ['the live ask gives up after two tries (LV-7)', 'src/session/live-link.js', '    return Math.min(SESSION_CONFIG.huntPollMs, Math.max(back, until));', '    return this._tries > 2 ? null : SESSION_CONFIG.liveAskMs;', /^LV-7/],
   ['a start point with a new setup is ignored when its world agrees (LV-14)', 'src/session/live-link.js', '      const same = this.engine.sameSetup(body.hunt_live);', '      const same = true;', /^LV-14/],
@@ -2034,18 +2034,18 @@ const MUTANTS = [
   ['your other hero in the party wears the role\'s outfit (LV-20)', 'src/hunt-view/scene.js', 'return (m && m.look) || outfitSprite(m && m.outfit, (m && m.role) || roleKind(u));', 'return outfitSprite(m && m.outfit, (m && m.role) || roleKind(u));', /^LV-20/],
   ['a waiting prediction takes the server window too (LV-10)', 'src/session/character-session.js', '    if (this.live.running() || this.live.stalled() || this.liveLink.joining()) {', '    if (this.live.running() || this.liveLink.joining()) {', /^LV-10/],
   ["the last hunt's units are kept (LV-9)", 'src/session/character-session.js', 'if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }', '', /^LV-9/],
-  /* LV-39 (QA pass 11 B): the HUD before the first save */
-  ['the hero\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-39: the HP orb/],
-  ['a mate\'s unit waits for the first save (LV-39)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-39: a mate's row/],
-  ['mana waits for the save (LV-39)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-39: (the mana moved|mana read)/],
-  ['a mate\'s mana waits for the save (LV-39)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-39: (mana read|the mateMana moved)/],
-  ['the prediction keeps no hero between swings (LV-39)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-39/],
-  ['food counts the save\'s stock, not the uses played since (LV-39)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-39: the (food|HUD)/],
-  ['a use counts only at its swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'for (const m of played) if (m.item)', 'for (const m of played) if (false)', /^LV-39: the (food|row) moved/],
-  ['a save\'s own uses are taken off twice (LV-39)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-39: a save that already holds/],
-  ['mana drops only at the swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-39: the (mana|mateMana) moved/],
-  ['the analyzer names no supply before the save (LV-39)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-39: the row moved/],
-  ['the boss bar looks for him in the pose alone (LV-39b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-39b: the boss bar/],
+  /* LV-43 (QA pass 11 B): the HUD before the first save */
+  ['the hero\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-43: the HP orb/],
+  ['a mate\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-43: a mate's row/],
+  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
+  ['a mate\'s mana waits for the save (LV-43)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-43: (mana read|the mateMana moved)/],
+  ['the prediction keeps no hero between swings (LV-43)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-43/],
+  ['food counts the save\'s stock, not the uses played since (LV-43)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-43: the (food|HUD)/],
+  ['a use counts only at its swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'for (const m of played) if (m.item)', 'for (const m of played) if (false)', /^LV-43: the (food|row) moved/],
+  ['a save\'s own uses are taken off twice (LV-43)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-43: a save that already holds/],
+  ['mana drops only at the swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-43: the (mana|mateMana) moved/],
+  ['the analyzer names no supply before the save (LV-43)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-43: the row moved/],
+  ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */

@@ -180,12 +180,12 @@ function awayStampOf(cs, h) {
   const gold = coinsOf(a), sp = spentOf(a);
   const k = trainedSkillOf(cs, h);
   const sk = k ? (skillsOf(cs) || {})[k] : null;
-  /* `b`: the gear and Rares this hunt had found, `f`: the Remains it had burned, so the card says only what came since */
+  /* `b`: the gear and Rares this hunt had found, `n`: the Remains it had burned (a fuel run's is the fuel held), so the card says only what came since */
   const fl = flameHuntOf(cs, h.sessionId);
   /* `lv`: the Level the server said with that XP. The return compares it with the Level the server says then; a Level
      worked out here from the stamped XP would be this build's curve (character-sections.js levelOf). `sl` likewise for skill `k`. */
   return { s: h.sessionId, at: Math.floor(now), xp: lv.xp, lv: lv.level, ...(h.huntId ? { h: h.huntId } : {}), ...(gold !== null ? { gold } : {}),
-    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {}), ...(fl ? { f: fl.units } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
+    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {}), ...(fl ? { n: fl.units } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
 }
 
 /** The gold the purse kept over the absence: { gold, looted, paid, yard }, each two server answers, or null when the stamp kept no store spend

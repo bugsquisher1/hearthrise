@@ -50,7 +50,8 @@ import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
 function flameLine(h, was) {
   if (!h) return '';
-  const pct = Math.round(h.luckPm / 10), units = h.units - ((was && was.f) || 0);   // what came after the stamp, as every figure here
+  const pct = Math.round(h.luckPm / 10);
+  const units = h.units - ((was && was.n) || 0);   // what came after the stamp, as every figure here
   if (units > 0 && pct > 0) return t('away.card_flame', { n: whole(units), pct });
   if (units > 0) return t('away.card_flame_burned', { n: whole(units) });
   return pct > 0 ? t('away.card_flame_luck', { pct }) : '';

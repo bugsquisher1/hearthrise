@@ -2025,7 +2025,8 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: '...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {})', to: '...({})' },
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > (was[l.item] || 0))', to: 'rows.filter((l) => !was[l.item])' },
   { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
-  { test: 'R3', file: 'src/session/residue.js', from: 'if (isObj(v.b) && b.length <= AWAY_FINDS) out.b = Object.fromEntries(b.sort());', to: 'if (isObj(v.b)) out.b = Object.fromEntries(b);' },
+  { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
+  { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
   { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - Math.min(...all) < 60000 ? most : 0;', to: 'return most;' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
   { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
@@ -2091,9 +2092,9 @@ const MUTANTS = [
   { test: 'R3b', file: 'src/shell/away-work.js', from: "return { s: keyOf(row), at: Math.floor(at),", to: "return { s: keyOf(row), at: Math.floor(serverNowOf(cs)) + 1,"},
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'if (isWorkStamp(was) && (!h || h.ended)) {', to: 'if (false) {' },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
-  { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'f'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },
+  { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },
   /* lane/c-level-from-server: the away lines' Levels are two server answers, never this build's curve over a stamped XP */
-  { test: 'R3', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'f'])", to: "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'f'])" },
+  { test: 'R3', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", to: "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'const from = Number.isSafeInteger(was.lv) && was.lv >= 1 ? was.lv : null;', to: 'const from = lv.level - 1;' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp, lv: lv.level,', to: 'xp: lv.xp,' },
   /* N6 (QA audit 2026-11-18): a week reads in days, and the hunt "ended ... ago" */

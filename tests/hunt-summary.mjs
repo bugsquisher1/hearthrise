@@ -1127,7 +1127,7 @@ const MUTANTS = [
   { test: 'L1', file: MODEL, from: "const mine = isObj(start) && start.s === sessionId ? start : null;", to: "const mine = isObj(start) ? start : null;" },
   { test: 'L1', file: MODEL, from: "if (was !== null && now !== null && now > was) ups.push", to: "if (now !== null) ups.push" },
   { test: 'L1', file: MODEL, from: "return !!s && !s.ended && !(int(paid.kills) > 0) && !(xp > 0);", to: "return !!s && !s.ended;" },
-  { test: 'L1', file: RESIDUE, from: "    if (++n >= HUNT_START_SKILLS) break;\n", to: '' },
+  { test: 'L1', file: RESIDUE, from: '.slice(0, HUNT_START_SKILLS)', to: '' },
   { test: 'L2', file: RECORDER, from: "if ((was && was.s === s.id) || !lv || !atStart(s) || typeof cs.setResidue !== 'function') return;", to: "if (!lv || typeof cs.setResidue !== 'function') return;" },
   { test: 'L2', file: RECORDER, from: "      stampStart(cs, s);\n      return;\n", to: "      return;\n" },
   { test: 'L2', file: SUMMARIES, from: "lvFrom: level(v.lvFrom), lvTo: level(v.lvTo),", to: "lvFrom: null, lvTo: level(v.lvTo)," },

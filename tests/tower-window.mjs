@@ -43,7 +43,7 @@
 //         inside the stage and off the next marker, on the Climb tab at both and on the phone (922x423), four heroes on one low floor none under
 //         the stage's foot; on a climb's end card the hero's name the same. No label is cut by the stage's top as the tab opens
 //   TW-13 THE CLIMB IN VIEW (QA pass 13, 1280x720: after Enter the window lay over the climb, its tabs scrolled under the title and its start and
-//         Enter under the answer): a refusal stands in the door's foot, whole in view, over no press, with the tabs where they were; once the
+//         Enter under the answer): a refusal stands in the door's foot, whole in view, over no press or line of it, the tabs where they were; once the
 //         server says the climb runs, the window closes, and Havora's that opened it; opened again while it runs, its tabs are in view, its
 //         door holds the plan's line alone (no start, no Enter) and the tower keeps at least 130 px of the window
 //   TW-4  THE CHEST: the firebox with THE CHEST ON THE LEDGE BESIDE THE FIRE, never over it (Tyler 2026-11-16 on mock A); a slot a key
@@ -642,12 +642,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await ph.ctx.close();
     }
     if (runs('TW-13')) { // TW-13
-      const { ctx, page, errors, s } = await open({ width: 1280, height: 720 }, { tower: section() });
+      /* opened on a wide screen, where Havora stays beside it, then at a 125 % laptop, where the door is a foot over what scrolls */
+      const { ctx, page, errors, s } = await open({ width: 1920, height: 1080 }, { tower: section() });
       s.env.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };
       s.answer = (name) => (name === 'hr_tower_start' ? { ok: false, error: 'tower_level', need: 10, have: 9 } : { ok: true });
       await replay(page);
-      if (!(await openTower(page))) fails.push('TW-13 fixture: the Tower window did not open');
-      await page.waitForTimeout(500);
+      if (!(await openTower(page)) || !(await page.$('[data-hs-win="havora"]'))) fails.push('TW-13 fixture: the Tower window did not open beside Havora');
+      await page.setViewportSize({ width: 1024, height: 576 });
+      await page.waitForTimeout(700);
       const read = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]');
         if (!w) return null;
@@ -655,7 +657,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const msg = r(w.querySelector('.hh-intent-msg')), foot = r(w.querySelector('.tt-climb-foot')), stage = r(w.querySelector('.tt-climb-stage'));
         const presses = Array.from(w.querySelectorAll('.tt-climb-foot :is(select, button)')).map(r).filter(Boolean);
         return { tabs: Math.round(r(w.querySelector('.hw-tabs')).top - v.top), words: w.querySelector('.hh-intent-msg').textContent, seen: !!msg && msg.top >= v.top && msg.bottom <= v.bottom + 1,
-          on: msg ? presses.filter((q) => q.top < msg.bottom - 1 && q.bottom > msg.top + 1 && q.left < msg.right && q.right > msg.left).length : null,
+          on: msg ? presses.concat(Array.from(w.querySelectorAll('.tt-climb-foot :is(.tt-before li, .hw-after-note)')).map(r).filter(Boolean)).filter((q) => q.top < msg.bottom - 1 && q.bottom > msg.top + 1 && q.left < msg.right && q.right > msg.left).length : null,
           cut: presses.filter((q) => q.bottom > v.bottom + 1 || q.top < v.top).length, door: presses.length, after: !!r(w.querySelector('.tt-climb-foot .hw-after-note')),
           tower: Math.round(Math.min(v.bottom, foot.top) - Math.max(v.top, stage.top)) };
       });
@@ -665,6 +667,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.waitForTimeout(400);
       const no = await read();
       if (!no || !no.seen || no.on || no.cut || no.tabs !== before.tabs) fails.push('TW-13 a refusal at the door reads ' + JSON.stringify(no) + ', the tabs at ' + before.tabs + ' before it');
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(500);
       /* the server takes it: its next envelope holds the climb */
       s.answer = () => {
         s.env = Object.assign(s.env, { hunt: Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower' }) });
@@ -1178,7 +1182,7 @@ const MUTANTS = [
   ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
   ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);", ''],
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
-  ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: sticky; order: 3; margin-top: -60px;'],
+  ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
   ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
   ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],

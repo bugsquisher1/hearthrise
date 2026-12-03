@@ -195,7 +195,7 @@ export class AccountSession {
     /* a party change one own hero was told reaches every other own hero of that party (party-peers.js) */
     this._partyPeers = new PartyPeers({ heroes: () => this._chars.values(),
       later: (fn) => (this._timers.setTimer || setTimeout)(() => { if (!this._ending) fn(); }, SESSION_CONFIG.nudgeMs),
-      tell: (party) => { if (this._bus) this._bus.post({ party }); } });
+      tell: (party) => this.tellTabs({ party }) });
     if (this._bus) this._bus.listen((m) => this._heardTab(m));
     this.viewed = null;
     this._purse = null;
@@ -234,9 +234,13 @@ export class AccountSession {
     this._bus.post({ slot: cs.slot, v, p: this._purse ? this._purse.v : null });
   }
 
+  /** Tell this login's other tabs (tab-bus.js). */
+  tellTabs(m) { if (this._bus) this._bus.post(m); }
+
   /* Another tab was told a newer version: the hero it names (or, for a newer wallet, the shown one) asks the server once. */
   _heardTab(msg) {
     if (msg && msg.party) { if (!this._ending) this._partyPeers.heard(msg.party); return; }
+    if (msg && msg.read && this.social) { this.social.whispers.heard(msg.read); return; }
     const behind = () => {
       if (this._ending) return null;
       const shown = this._chars.has(this.viewed) ? this.viewed : (this._chars.keys().next().value ?? null);

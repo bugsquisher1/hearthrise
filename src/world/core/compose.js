@@ -615,7 +615,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (!(lx < view.ox + view.w && ly < view.oy + view.h && lx + f.w > view.ox && ly + f.h > view.oy)) continue;
     /** @type {{[k: string]: any}} */
     const e = { id, set: f.set, sx: f.sx, sy: f.sy, w: f.w, h: f.h, x: px - f.ax, y: py - f.ay, cx: px, cy: py, ax: f.ax, ay: f.ay,
-      blend: s.blend === 'add' ? 'add' : 'over', angle: 0 };
+      blend: s.blend === 'add' ? 'add' : 'over', angle: 0, tx: a.x, ty: a.y };
     /* AN OBJECT STANDING ON ART (the Hearth Chest on the Hearth's ledge, lane/fix137-hearth-chest-art): its manifest ellipse at its foot,
        drawn just under it here (the floor's shadow mask lies under every sprite, so under the ledge it stands on); one rule, one alpha */
     if (e.blend === 'over' && s.shadow && s.shadow.kind === 'ellipse') e.shade = ellipseShadow(s.shadow, px, py);
@@ -649,6 +649,18 @@ export function composeFrame(map, book, state, view, tables, T) {
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
     plates, bars, floats, target, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T) };
+}
+
+/**
+ * The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own
+ * shade: a tap on the Hearth Chest was a tap on the Great Hearth, QA pass 11), then the standing sprites, then the decals. A showing roof hides them. Pure.
+ */
+export function hitsUnder(list, X, Y) {
+  const under = (d) => X >= d.x && X < d.x + d.w && Y >= d.y && Y < d.y + d.h;
+  if (list.raised.some((d) => d.kind === 'roof' && d.alpha > 0.5 && under(d))) return [];
+  return list.fx.filter((d) => d.shade && under(d)).concat(list.sprites.filter(under).reverse(), list.decals.filter(under).reverse())
+    .filter((d) => d.kind !== 'wall' && d.kind !== 'stub' && d.kind !== 'door' && d.kind !== 'life')
+    .map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }));
 }
 
 /* VW-07: an HP bar's tone by how full it is. */

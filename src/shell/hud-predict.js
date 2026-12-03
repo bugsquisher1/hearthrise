@@ -5,8 +5,10 @@
 // save carries (Level XP, kills, coin, loot value) would step every 90 s while the fight plays smoothly. This module lets the hunt
 // HUD's XP ring and the analyzer's totals rise between saves from the SAME combat prediction the screen already plays
 // (src/hunt-view/live-engine.js gainsSince: the viewer's own Level XP and the kills it stood in the world for, after the envelope's
-// saved point). The arithmetic is the ledger's (src/hunt-view/hud-ledger.js, loaded with the engine). Level XP and kills are the engine's own; coin and loot value are what those kills are worth on average (each kind's
-// coin range and drop chances at the shop's own bids, split by the heroes there): the drop stream is the server's alone.
+// saved point). The arithmetic is the ledger's (src/hunt-view/hud-ledger.js, loaded with the engine). Level XP and kills are the engine's own;
+// coin is what those kills are worth on average (each kind's coin range, split by the heroes there). LOOT IS NEVER PREDICTED: the drop stream is
+// the server's alone, and its value stands over the list of what dropped, one read for both (QA pass 11: an average kill's "Unsold loot value
+// 2 gp" over "Loot collected: Nothing yet", and 311 over a list of 309).
 //
 // NEVER MERGED UPWARD (CLAUDE.md §6). Every figure is the LATEST SAVED figure plus what the prediction played AFTER that save's
 // point, recomputed from scratch on each read: a save that lands lower than the prediction ran (it ran ahead, or diverged) replaces
@@ -24,7 +26,7 @@ import { carriedOf } from '../session/item-sections.js';
  * the hunt over: the engine holds no world) or the envelope names no saved point. Out of seeds or ended it holds its world, and the
  * canvas with it: the HUD holds too, never back to the last save.
  */
-export const huntGains = (cs) => cs?.liveLink?.engine.gainsSince?.(savedAt(cs))?.figures(pricesOf(cs).bid) || null;
+export const huntGains = (cs) => cs?.liveLink?.engine.gainsSince?.(savedAt(cs))?.figures() || null;
 
 /* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant, else the hunt's own start:
    nothing is saved of it yet), or null out of a hunt. */

@@ -17,7 +17,7 @@
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { zoomFor, frameView, cleanInset } from '../core/camera.js';
-import { composeFrame } from '../core/compose.js';
+import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { createGroundChunks } from './ground-chunks.js';
@@ -658,16 +658,12 @@ export function createCanvasBackend(o) {
       const p = last && canvas && toArt(clientX, clientY);
       if (!p) return null;
       const [X, Y] = p;
-      const under = (d) => X >= d.x && X < d.x + d.w && Y >= d.y && Y < d.y + d.h;
-      const roofed = last.raised.some((d) => d.kind === 'roof' && d.alpha > 0.5 && under(d));
       /* A name sits over everything (the overlay): a press on it is a press on its owner, top-most. */
       const r = canvas.getBoundingClientRect();
       const cx = (clientX - r.left) * (W / r.width), cy = (clientY - r.top) * (H / r.height);
       const named = plateHits.filter((q) => cx >= q.l && cx <= q.r && cy >= q.t && cy <= q.b).reverse()
         .map((q) => ({ id: q.id, tx: null, ty: null, ref: q.ref }));
-      const hits = named.concat(roofed ? [] : last.sprites.filter(under).reverse().concat(last.decals.filter(under).reverse())
-        .filter((d) => d.kind !== 'wall' && d.kind !== 'stub' && d.kind !== 'door' && d.kind !== 'life')
-        .map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref })));
+      const hits = named.concat(hitsUnder(last, X, Y));
       return { tile: [Math.floor(X / T), Math.floor(Y / T)], hits };
     },
     /** The client point over the middle of tile (x, y) in the last frame, or null. */

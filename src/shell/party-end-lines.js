@@ -1,6 +1,8 @@
 /* PARTY END LINES: when a party's "came home" line is over and what it says, for the alert centre (src/shell/alerts.js, which re-exports
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
 import { partyMembershipOf } from '../session/party-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { nameOf } from '../session/item-sections.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
@@ -54,6 +56,16 @@ export function olderPick(a, now) {
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);
   return !!p && p.anyHunting;
+}
+
+/** ONE END, ONE LINE (QA pass 11: "Party came home · Torr Holt spat out" over "Torr Holt: spat out of the Burning Tower"): is `cs`'s own end said by an own hero
+    it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
+export function toldByParty(cs, heroes, shows) {
+  const h = huntOf(cs), me = nameOf(cs);
+  return !!h && h.ended && heroes.some((o) => {
+    const k = huntOf(o);
+    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, k.endReason === 'party_member_died' ? 'death' : 'ended');
+  });
 }
 
 /** A ticked hero's way home (LEAVE TOGETHER): who ended first and why, by the server's `end_by` and `end_by_why` ("A party

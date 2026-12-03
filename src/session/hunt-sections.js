@@ -351,8 +351,8 @@ const trainingOf = (m) => (isObj(m) ? Object.entries(m).filter(([k]) => k !== 'l
 const etaMs = (r) => { const h = isObj(r) ? num(r.eta_h) : null; return h !== null && h > 0 ? Math.round(h * 3600000) : null; };
 
 /* The prices a character's envelope states: the store's a use (`hunt_settings.store`), the shop's bid (`shop.bids`). */
-/** { bid(id) (the shop's, the analyzer's loot prices), store(id) (a use's), each null when not sent }: the HUD prediction prices kills' drops and
-    store buys by them (src/shell/hud-predict.js). */
+/** { bid(id) (the shop's, the analyzer's loot prices), store(id) (a use's), each null when not sent }: the HUD prediction
+    prices store buys by them (src/shell/hud-predict.js). */
 export function pricesOf(cs) {
   const shop = section(cs, 'shop');
   const bids = shop && isObj(shop.bids) ? shop.bids : {};

@@ -37,6 +37,7 @@
 //         past its last swing, all of it before its first
 //   HUD-2 the HUD shows the SAVED figures plus that, recomputed on every read: a save that credits less than the prediction ran
 //         (it ran ahead) REPLACES it, the XP ring never shows a whole Level the save has not, and no prediction shows without one
+//         LOOT IS NEVER PREDICTED: the Unsold loot value is the save's, as the list under it is (QA pass 11: 2 gp over "Nothing yet", 311 over 309)
 //   HUD-3 display only: only the two HUD widgets read src/shell/hud-predict.js, and it asks the server nothing
 //   HUD-5 between saves the hub reads the instant shown (hud-ledger.js playedAt): mana and uses inside a swing by its own events, none of what a
 //         save already holds, and no pool over its max
@@ -461,12 +462,14 @@ async function rules(M) {
     cs.liveLink.failure = null;
     const a = shown();
     ok('HUD-2', a.levelXp === 5470 && a.kills === 166 && a.gold === M.H.analyzerOf(cs).hero.gold + 2, 'between saves the HUD reads ' + JSON.stringify([a.levelXp, a.kills, a.gold]) + ', want the save plus 70 Level XP, 2 kills, 2 coin');
+    const held = M.H.analyzerOf(cs).hero;
+    ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
     await cs.load();
     const b = shown();
     ok('HUD-2', b.levelXp === 5420 && b.kills === 165, 'a save below what the prediction ran must replace it, the HUD reads ' + JSON.stringify([b.levelXp, b.kills]));
-    const ringOf = (lx) => M.HL.gainsFigures({ lx }, () => null).ring({ level: 5, into: 100, need: 1000, xpPct: 0.1 });
+    const ringOf = (lx) => M.HL.gainsFigures({ lx }).ring({ level: 5, into: 100, need: 1000, xpPct: 0.1 });
     const ring = ringOf(950), part = ringOf(50);
     ok('HUD-2', ring.xpPct < 1 && Math.abs(part.xpPct - 0.15) < 1e-9, 'the XP ring reads ' + ring.xpPct + ' past the Level and ' + part.xpPct + ' (want under 1, and 0.15)');
     const users = [];
@@ -500,7 +503,7 @@ async function rules(M) {
       const s = { sides: [{ mi: { self: true }, member: { unitId: 1 }, levelGained: () => 0 }], gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000,
         world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
       M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }], units: [['slime']] }, { slime: {} }, coinPm);
-      return M.HL.gainsFigures(M.HL.hudGainsSince(s.gains, -1), () => null);
+      return M.HL.gainsFigures(M.HL.hudGainsSince(s.gains, -1));
     };
     const off = st(undefined), on = st(6400);
     /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
@@ -575,6 +578,7 @@ const MUTANTS = [
   /* HUD-1..3 (lane/c-settle-flush): the HUD between saves */
   ['the ledger ignores the save (gains since the prediction began)', 'src/hunt-view/hud-ledger.js', '{ if (r.at <= atMs) base = r; else break; }', '{ break; }'],
   ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', 'analyzerOf(cs)?.settledMs ?? h.poseAtMs ?? h.huntFromMs;', '0;'],
+  ['the loot value is predicted over the saved list', 'src/hunt-view/hud-ledger.js', '    balance: add(hero.balance, f.gold) });', '    lootValue: add(hero.lootValue, 2), balance: add(hero.balance, f.gold + 2) });'],
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],

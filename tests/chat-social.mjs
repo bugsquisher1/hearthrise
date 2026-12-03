@@ -518,7 +518,22 @@ async function pureRules(M) {
     if (late.unread() || late.shown()) fail('WR-1 a hero opened later with a newer mark left the whisper unread');
     const kept = M.res.sanitizeResidueField('whisperRead', Object.assign({ nope: 5, [OTHER]: 7 }, Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), 100 + i]))));
     if (Object.keys(kept).length !== 32 || kept.nope || kept[OTHER]) fail('WR-1 the saved marks are not bounded to the newest 32 players: ' + Object.keys(kept).length);
-    for (const x of [a, again, back, one, newer, shut, live, after, late]) x.soc.destroy();
+    /* READ IN ONE TAB, READ IN THE LOGIN'S OTHERS (QA pass 11: a second tab kept its dot and its alert until it reloaded): the reading tab tells the
+       bus once; the other's line goes, its saved mark is the same, a whisper the mark covers that arrives after the news opens nothing, and a forged shape does nothing */
+    const told = [], t1 = await sign([hero(0)], [FIRST]), t2 = await sign([hero(0)], [FIRST]);
+    t1.soc.whispers._account.tellTabs = (m) => told.push(m);
+    for (const bad of [{ id: 'x', at: Date.parse(at(9)) }, { id: OTHER, at: 'soon' }, { id: OTHER }, {}]) t2.soc.whispers.heard(bad);
+    if (t2.unread() !== 1) fail('WR-1 a forged read from another tab marked the whisper read');
+    t1.soc.whispers.view(tab, true); t1.soc.whispers.view(tab, true);
+    if (JSON.stringify(told) !== JSON.stringify([{ read: { id: OTHER, at: Date.parse(at(1)) } }])) fail('WR-1 a read told the other tabs ' + JSON.stringify(told));
+    for (const m of told) t2.soc.whispers.heard(m.read);
+    if (t2.unread() || t2.shown() || (t2.heroes[0].record.residue.whisperRead || {})[OTHER] !== Date.parse(at(1))) fail('WR-1 read in another tab, the whisper stays: ' + JSON.stringify([t2.soc.whispers.conversations(), t2.heroes[0].record.residue]));
+    t2.soc.whispers.heard({ id: OTHER, at: 5 });
+    if ((t2.heroes[0].record.residue.whisperRead || {})[OTHER] !== Date.parse(at(1))) fail('WR-1 an older read from another tab lowered the mark');
+    t2.soc.whispers.heard({ id: OTHER, at: Date.parse(at(9)) });
+    t2.rt.pushW(MORE);
+    if (t2.unread() || t2.shown()) fail('WR-1 a whisper already read in another tab came up here');
+    for (const x of [a, again, back, one, newer, shut, live, after, late, t1, t2]) x.soc.destroy();
   }
   // WT-1: what the World picked becomes a target: a stamped player, a monster, or nothing for the ground
   {
@@ -563,6 +578,30 @@ async function pureRules(M) {
     const conv = wh.conversations()[0];
     const held = conv ? wh.lines(conv.tab) : [];
     if (!conv || conv.name !== 'Bree Marsh' || held.length !== 1 || held[0].name !== 'Bree Marsh') fail('WH-2 after a rename the whisper reads ' + JSON.stringify({ conv, held: held.map((l) => l.name) }));
+  }
+  // WH-3 (QA pass 11): a conversation is with the player, its tab keeps ONE name: the hero it was opened on, or whoever wrote while it was shut. A
+  //      line sent answers with the hero the other player has on screen (the server's to_name): it renamed the tab, on the send and on a re-read
+  {
+    const T0 = (n) => '2026-12-02T10:00:' + String(n).padStart(2, '0') + 'Z';
+    const mine = (n, to) => row({ id: '00000000-0000-4000-8000-0000000b000' + n, channel: undefined, from_id: UID, from_name: 'Me', to_id: OTHER, to_name: to, body: 'psst', created_at: T0(n) });
+    const theirs = (n, from) => row({ id: '00000000-0000-4000-8000-0000000b000' + n, channel: undefined, to_id: UID, to_name: 'Me', from_name: from, body: 'yes?', created_at: T0(n) });
+    let lines = [], sent = mine(1, 'Ysolde');
+    const { acct } = fakeAccount({ hr_whispers_recent: () => ({ ok: true, lines }), hr_whisper_send: () => ({ ok: true, line: sent }) });
+    const rt = fakeRealtime();
+    const wh = new M.wh.WhisperStore({ account: acct, realtime: rt });
+    await wh.load();
+    const tab = wh.open(OTHER, 'Wenna Holt'), names = [];
+    const note = () => names.push(wh.nameOf(tab));
+    await wh.send(tab, 'psst', []); note();
+    rt.pushW(theirs(2, 'Torr Holt')); note();
+    lines = [mine(1, 'Corra'), theirs(2, 'Torr Holt')];
+    rt.joinW(); for (let i = 0; i < 5; i++) await tick(); note();
+    wh.close(tab); rt.pushW(theirs(3, 'Torr Holt')); note();
+    lines = [mine(1, 'Corra'), theirs(2, 'Torr Marsh'), theirs(3, 'Torr Marsh')];
+    rt.joinW(); for (let i = 0; i < 5; i++) await tick(); note();
+    wh.open(OTHER, 'Corra'); note();
+    if (names.join('|') !== 'Wenna Holt|Wenna Holt|Wenna Holt|Torr Holt|Torr Marsh|Corra') fail('WH-3 the tab read ' + names.join(' | '));
+    if (wh.lines(tab).length !== 3) fail('WH-3 the lines of every hero of the player are one conversation: ' + wh.lines(tab).length);
   }
   // ON-1 (tracker r16): the online count is the server's answer, in the one request of every social poll, which names
   // exactly the account's open character slots (the server stamps its own of those present), REPLACED by each answer; a
@@ -1606,6 +1645,15 @@ const PURE_MUTANTS = [
   ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],
   ['[WR-1] a newer whisper is read with the old one', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = this._readAt(c.id) && Infinity;'],
   ['[WR-1] one hero alone keeps the mark', 'src/social/whispers.js', 'for (const cs of this._heroes()) cs.setResidue(', 'for (const cs of this._heroes().slice(0, 1)) cs.setResidue('],
+  ['[WR-1] a read tells the other tabs nothing', 'src/social/whispers.js', "    if (this._account.tellTabs) this._account.tellTabs({ read: { id: c.id, at: last.at } });\n", ''],
+  ['[WR-1] another tab\'s read is never taken', 'src/social/whispers.js', '    this._keepMark(m.id, m.at);\n    this.recheck();\n', ''],
+  ['[WR-1] a whisper read elsewhere comes up as it lands', 'src/social/whispers.js', 'if (live && !mine && l.at > this._readAt(other)) {', 'if (live && !mine) {'],
+  ['[WR-1] an older read from another tab lowers the mark', 'src/social/whispers.js', '    if (!(m.at > this._readAt(m.id))) return;', '    if (!m.at) return;'],
+  /* WH-3 (QA pass 11: a whisper tab took the name of whichever hero the other player had on screen) */
+  ['[WH-3] a line sent renames the tab', 'src/social/whispers.js', '    if (!mine && !c.open) c.name = l.name;\n', '    c.name = mine ? l.toName : l.name;\n'],
+  ['[WH-3] another hero\'s line renames an open tab', 'src/social/whispers.js', '    if (!mine && !c.open) c.name = l.name;\n', '    if (!mine) c.name = l.name;\n'],
+  ['[WH-3] a re-read renames the tab by a line sent', 'src/social/whispers.js', '    if (!mine && c.name === held.name) c.name = l.name;\n', '    c.name = mine ? l.toName : l.name;\n'],
+  ['[WH-3] the tab a press opened keeps an older name', 'src/social/whispers.js', '    if (name) c.name = name;\n', ''],
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],

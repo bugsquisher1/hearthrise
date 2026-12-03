@@ -15,7 +15,6 @@
 
 import { ABILITIES } from '../data/abilities.js';
 import { MONSTERS } from '../data/monsters.js';
-import { REVEAL_BANDS } from '../data/loot-bands.js';
 
 /* How many swings are kept: past the flush (90 s = 45 swings) and a save that comes late. */
 const KEEP_GAINS = 256;
@@ -103,29 +102,17 @@ function playedAt(ledger, base, t) {
   return { heroes, used, bought, supplied: (/** @type {any} */ hero, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(hero, { used, bought }, price) };
 }
 
-/** What a kind's kills are worth on average to one hero there (`share`: 1 / the heroes there a kill, summed; `coin`: the same times each
-    swing's coin multiple, the Danger scale's dial): { gold, loot } at the shop's bids. */
-function worth(kind, share, coin, bid) {
-  const row = MONSTERS[kind];
-  if (!row) return { gold: 0, loot: 0 };
-  const gold = Array.isArray(row.gp) ? coin * (Number(row.gp[0]) + Number(row.gp[1])) / 2 : 0;
-  let loot = 0;
-  for (const d of row.drops || []) {
-    if (REVEAL_BANDS.includes(d.band)) continue;   // a rare piece is the server's reveal, saved at once
-    const b = bid(d.id);
-    if (b !== null) loot += share * Math.min(1, Math.max(0, Number(d.ch) || 0)) * b;
-  }
-  return { gold, loot };
-}
-
-/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, gold, lootValue }. Pure. */
-export function gainsFigures(g, bid) {
+/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, gold }. A kind's coin is its average roll times `coin`
+    (1 / the heroes there a kill, times each swing's coin multiple, the Danger scale's dial). No loot (../shell/hud-predict.js). Pure. */
+export function gainsFigures(g) {
   if (!g) return null;
-  let kills = 0, gold = 0, loot = 0;
+  let kills = 0, gold = 0;
   for (const n of Object.values(g.kills || {})) kills += n;
-  const coin = g.coin || g.share || {};
-  for (const [kind, x] of Object.entries(g.share || {})) { const w = worth(kind, x, Number(coin[kind]) || 0, bid); gold += w.gold; loot += w.loot; }
-  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, gold: Math.floor(gold), lootValue: Math.floor(loot) };
+  for (const [kind, x] of Object.entries(g.coin || g.share || {})) {
+    const gp = (MONSTERS[kind] || {}).gp;
+    if (Array.isArray(gp)) gold += x * (Number(gp[0]) + Number(gp[1])) / 2;
+  }
+  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, gold: Math.floor(gold) };
   return Object.assign(f, { gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
 }
 
@@ -135,11 +122,11 @@ function ringWith(v, f) {
   return { ...v, xpPct: Math.max(0, Math.min(0.999, (v.into + f.levelXp) / v.need)) };
 }
 
-/* The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with coin and loot). */
+/* The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with the coin). */
 function gainedHero(hero, f) {
   const add = (v, d) => (v === null || v === undefined ? v : v + d);
   return Object.assign({}, hero, { kills: add(hero.kills, f.kills), levelXp: add(hero.levelXp, f.levelXp), gold: add(hero.gold, f.gold),
-    lootValue: add(hero.lootValue, f.lootValue), balance: add(hero.balance, f.gold + f.lootValue) });
+    balance: add(hero.balance, f.gold) });
 }
 
 /* The analyzer's supply rows with what was played since the save: own uses, and store buys at the store's own price (the server's). */
@@ -175,5 +162,5 @@ export function hudGainsSince(ledger, atMs) {
   for (const r of ledger) { if (r.at <= atMs) base = r; else break; }
   const top = ledger[ledger.length - 1];
   const g = { lx: Math.max(0, top.lx - base.lx), kills: less(top.kills, base.kills), share: less(top.share, base.share), coin: less(top.coin || top.share, base.coin || base.share) };
-  return Object.assign(g, { figures: (/** @type {(id: string) => (number | null)} */ bid) => gainsFigures(g, bid), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) });
+  return Object.assign(g, { figures: () => gainsFigures(g), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) });
 }

@@ -7,11 +7,15 @@
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 
+/* the Hearth Chest on the Great Hearth's ledge (town/sites.js AMBIENT, drawn only while the server offers the Tower): the Town menu's Hearth Chest line */
+const chest = Object.freeze({ open: 'window', window: 'tower', tab: 'chest' });
+
 /* a Town Works project on its way up: the site opens its tab, on the lot's own tiles */
 const works = Object.freeze({ open: 'window', window: 'havora', tab: 'works' });
 const site = Object.freeze({ ...works, lot: Object.freeze([8, 6]) });
 
 export const SINK_TAPS = Object.freeze({
+  hearth_chest: chest,
   /* the Tavern: stand a round (the Havora window on its Round tab) */
   havora_tavern: Object.freeze({ open: 'window', window: 'havora', tab: 'round' }),
   /* the Weighhouse's plaque: Works, always */

@@ -311,16 +311,57 @@ async function run(base) {
      press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt again; Set as next hunt tells nobody) */
   {
     const told1 = { msg: 'Under Level 16 · Party warned', asked: null }, no = { msg: 'Party not warned · Too many changes, try again in a minute', asked: null }, lost = { msg: 'x', asked: null };
-    AA.armTold(told1, { key: 'k' }, { ok: true }); AA.armTold(no, { key: 'k' }, { ok: false, error: 'rate_limited' }); AA.armTold(lost, { key: 'k' }, undefined);
+    AA.armTold(told1, { key: 'k' }, { ok: true }, told1, () => {}); AA.armTold(no, { key: 'k' }, { ok: false, error: 'rate_limited' }); AA.armTold(lost, { key: 'k' }, undefined);
     ok('W2', AA.askStands(told1, 'k') && !AA.askStands(no, 'k') && no.msg.startsWith('Party not warned') && !AA.askUp(no) && !AA.askUp(lost), 'a telling that did not land still asked: ' + JSON.stringify([told1, no, lost]));
     let tells = 0;
     for (const f of readdirSync(join(base, 'src/shell'), { recursive: true }).map((n) => 'src/shell/' + String(n).replace(/\\/g, '/')).filter((n) => n.endsWith('.js'))) {
       const s8 = read(f);
       tells += (s8.match(/=> warnPartyGround\(/g) || []).length;
-      ok('W2', (s8.match(/=> warnPartyGround\(/g) || []).length === (s8.match(/=> warnPartyGround\(ctx\.account, cs, hunt\), t\('hunts\.telling'\), \(\) => ask\.words, cs\)\.then\(\(r\) => \{ armTold\(sc, ask, r\); repaint\(\); \}\);/g) || []).length,
-        f + ' tells the party and arms its ask whatever the answer');
+      ok('W2', (s8.match(/=> warnPartyGround\(/g) || []).length === (s8.match(/=> warnPartyGround\(ctx\.account, cs, hunt\), t\('hunts\.telling'\), \(\) => ask\.words, cs\)\.then\(\(r\) => \{ armTold\(sc, ask, r, cs, \(\) => dropPartyPick\(ctx\.account, cs\)\); repaint\(\); \}\);/g) || []).length,
+        f + ' tells the party and arms its ask whatever the answer, or never takes it back');
     }
     ok('W2', tells === 2, 'CONTROL: ' + tells + ' presses tell the party, want Enter and Hunt again');
+    /* WHAT IT TOLD ENDS WITH IT (1115-far-pick-taken-back.sql): the ask over by any way out, for TOLD_BACK_MS, takes it back, once; never while it stands, over a press
+       in flight, over a refused telling, or over a newer telling of the same leader's from any window */
+    const S = AA.TOLD_BACK_MS, T0 = 1e6;
+    const scratch = (win) => AA.holdAsks(win, { msg: 'Party warned', asked: null, pending: false }, {});
+    const tellIt = (sc, cs, key = 'k', r = { ok: true }) => { const n = { back: 0 }; sc.msg = 'Party warned'; AA.armTold(sc, { key }, r, cs, () => { n.back++; }); return n; };
+    for (const [how, over] of [['another line', (sc) => { sc.msg = 'newer'; }], ['a closed window', () => AA.leaveAsks('wA')], ['the press that answered', (sc) => AA.asksFirst(sc, { key: 'k' })], ['another pick', (sc) => AA.dropAsk(sc)]]) {
+      const sc = scratch('wA'), n = tellIt(sc, {});
+      AA.ageAsks(T0); AA.ageAsks(T0 + S);
+      ok('W2', n.back === 0, 'CONTROL: the telling of an ask that stands was taken back (' + how + ')');
+      over(sc);
+      AA.ageAsks(T0 + S + 1); AA.ageAsks(T0 + 2 * S - 1);
+      ok('W2', n.back === 0, how + ' took the telling back at once: a changed Risk would spend two party verbs');
+      sc.pending = true; AA.ageAsks(T0 + 3 * S); sc.pending = false;
+      ok('W2', n.back === 0, how + ': a press in flight took the telling back');
+      AA.ageAsks(T0 + 4 * S); AA.ageAsks(T0 + 9 * S);
+      ok('W2', n.back === 1, how + ' took the telling back ' + n.back + ' times, want once');
+    }
+    { const sc = scratch('wB'), n = tellIt(sc, {}); AA.ageAsks(T0); AA.ageAsks(T0 + AA.ASK_STANDS_MS); AA.ageAsks(T0 + AA.ASK_STANDS_MS + S); ok('W2', n.back === 1, 'an ask that aged out left its telling up (' + n.back + ')'); }
+    { const sc = scratch('wC'), n = tellIt(sc, {}, 'k', { ok: false }); AA.ageAsks(T0); AA.ageAsks(T0 + 9 * S); ok('W2', n.back === 0 && !sc.told, 'a telling that did not land was taken back'); }
+    { const cs = {}, a = scratch('wD'), b = scratch('wE'), old = tellIt(a, cs), now = tellIt(b, cs, 'k2'); AA.dropAsk(a); AA.ageAsks(T0); AA.ageAsks(T0 + 2 * S);
+      ok('W2', old.back === 0 && now.back === 0, 'an older window\'s telling took the newer one back');
+      AA.dropAsk(b); AA.ageAsks(T0 + 3 * S); AA.ageAsks(T0 + 5 * S); ok('W2', now.back === 1, 'CONTROL: the newest telling was never taken back'); }
+    { const cs = {}, sc = scratch('wF'), first = tellIt(sc, cs); AA.dropAsk(sc); AA.ageAsks(T0); const again = tellIt(sc, cs, 'k2'); AA.ageAsks(T0 + S); AA.ageAsks(T0 + 3 * S);
+      ok('W2', first.back === 0 && again.back === 0, 'a pick told again inside the wait took one back'); }
+    /* ...and what is sent: the verb's own three arguments with no ground, by a leader whose party is not on a hunt, and never a thrown press */
+    const PI = await import(pathToFileURL(join(base, 'src/session/party-intents.js')).href + '?t=' + Math.random());
+    const sentBy = async (party, rpc) => {
+      const calls = [];
+      const srv = { rpc: async (n, a) => { calls.push([n, a]); if (rpc) throw rpc; return { ok: true, body: { ok: true } }; } };
+      const seat = (n, hunting) => ({ seat: n, name: 'N' + n, hunting, level: 5, leader: n === 0 });
+      const sec = party && { id: '22222222-0000-4000-8000-000000000001', hunt: null, self_seat: party.me, leader_seat: party.lead, members: [seat(0, false), seat(1, party.hunting)] };
+      await PI.dropPartyPick({ server: srv }, { slot: 3, status: 'ready', read: (k) => (k === 'party' ? sec : null) });
+      return calls;
+    };
+    const lead = await sentBy({ me: 0, lead: 0, hunting: false });
+    ok('W2', lead.length === 1 && lead[0][0] === 'hr_hunt_party_warn' && Object.keys(lead[0][1]).sort().join() === 'p_hunt,p_idem,p_slot' && lead[0][1].p_hunt === null && lead[0][1].p_slot === 3 && /^[0-9a-f-]{36}$/.test(lead[0][1].p_idem),
+      'a dropped pick sends ' + JSON.stringify(lead));
+    ok('W2', !(await sentBy({ me: 1, lead: 0, hunting: false })).length, 'a member sends a dropped pick');
+    ok('W2', !(await sentBy({ me: 0, lead: 0, hunting: true })).length, 'a hunt that began is taken back');
+    ok('W2', !(await sentBy(null)).length, 'a hero in no party sends a dropped pick');
+    ok('W2', (await sentBy({ me: 0, lead: 0, hunting: false }, new Error('network'))).length === 1, 'CONTROL: a lost drop was not sent');
   }
   ok('W2', /res && res\.belowRange && row \? '\. ' \+ aboveWords\(row, levelOf\(cs\), riskOn\(cs, hunt\)\)/.test(win), 'a below_range enter does not repeat the warning');
   const cs = read('src/session/character-session.js');
@@ -381,8 +422,16 @@ const MUTANTS = [
   ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
   ['a telling that did not land still arms the ask', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
-  ['the end card arms whatever the telling answered', 'src/shell/windows/hunt-summary.js', 'armTold(sc, ask, r);', 'armAsk(sc, ask.key, sc.msg);'],
-  ['Enter arms whatever the telling answered', 'src/shell/windows/hunts.js', 'armTold(sc, ask, r);', 'armAsk(sc, ask.key, sc.msg);'],
+  ['the end card arms whatever the telling answered', 'src/shell/windows/hunt-summary.js', 'armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs));', 'armAsk(sc, ask.key, sc.msg);'],
+  ['Enter arms whatever the telling answered', 'src/shell/windows/hunts.js', 'armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs));', 'armAsk(sc, ask.key, sc.msg);'],
+  ['a far pick\'s line outlives the leader\'s ask (1115)', 'src/shell/armed-ask.js', '    if (sc.told) toldBack(sc, now);\n', ''],
+  ['a pick changed at once spends two party verbs (1115)', 'src/shell/armed-ask.js', 'now - told.gone >= TOLD_BACK_MS', 'true'],
+  ['a standing ask\'s telling is taken back (1115)', 'src/shell/armed-ask.js', 'if (askStands(sc, told.key)) told.gone = 0;\n  else if (!told.gone)', 'if (!told.gone)'],
+  ['an older window takes the newer pick back (1115)', 'src/shell/armed-ask.js', 'if (TOLD.get(cs) === told) back();', 'back();'],
+  ['a refused telling is taken back (1115)', 'src/shell/armed-ask.js', 'if (!r || !r.ok || !back) return;', 'if (!back) return;'],
+  ['a started hunt is taken back (1115)', 'src/session/party-intents.js', '!p.isLeader || p.anyHunting) return;', '!p.isLeader) return;'],
+  ['a member drops the leader\'s pick (1115)', 'src/session/party-intents.js', 'if (!p || !p.isLeader || p.anyHunting) return;', 'if (!p || p.anyHunting) return;'],
+  ['a lost drop throws (1115)', 'src/session/party-intents.js', 'try { await account.server.rpc(\'hr_hunt_party_warn\', { p_slot: cs.slot, p_hunt: null, p_idem: newIdem() }); } catch (e) { /* the line fades */ }', 'await account.server.rpc(\'hr_hunt_party_warn\', { p_slot: cs.slot, p_hunt: null, p_idem: newIdem() });'],
   ['the summary keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/hunt-summary.js', '!ask || askStands(sc, ask.key)', '!ask || sc.warned === ask.key'],
   ['the two-hands equip keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', '!askStands(sc, handsKey(slot, id))', "sc.handsArm !== slot + ':' + id"],
   ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],

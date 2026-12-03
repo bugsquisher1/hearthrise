@@ -1340,8 +1340,9 @@ async function pureRules(M, base) {
       if (picks().join('|') !== want) return 'after the pick on ' + risk + ' the far picks on screen are ' + JSON.stringify(picks());
       if (!got || got.text !== want || read[0].risk !== (risk === 'no_such_stance' ? null : risk)) return 'a pick on ' + risk + ' reads ' + JSON.stringify([got && got.text, read[0].risk]) + ', want ' + JSON.stringify(want);
     }
-    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the hour's section, newest first. The newest takes every older line
-       down at once, two that come in one read raise one line, and another kind of notice, or a read with no pick in it, takes none down. */
+    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the section, newest first. The newest takes every older line down at
+       once, two that come in one read raise one line, another kind of notice takes none down, and a read with no pick in it takes it down: the pick was dropped, or is one
+       this hero is not under (1115-far-pick-taken-back.sql). Told again, it is news again. */
     const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
     srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
     await cs.load();
@@ -1349,9 +1350,15 @@ async function pureRules(M, base) {
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
     await cs.load();
     if (picks().join('|') !== ON('Bold') + ' · Death risk' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }];
+    await cs.load();
+    if (picks().length || !lines().some((a) => a.text === 'Solace left the party')) return 'a far pick the server lists no longer reads ' + JSON.stringify(lines().map((a) => a.text));
     srv.env[0].party_notices = [];
     await cs.load();
-    if (picks().length !== 1) return 'a read with no pick in it took the line down: ' + JSON.stringify(picks());
+    if (picks().length) return 'a dropped pick came back: ' + JSON.stringify(picks());
+    srv.env[0].party_notices = [{ id: '22222222-0000-4000-8000-000000000010', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'steady' }];
+    await cs.load();
+    if (picks().join('|') !== ON('Steady')) return 'the pick told again reads ' + JSON.stringify(picks());
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -2069,7 +2076,8 @@ const PURE_MUTANTS = [
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],
   ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),", 'hunt_party_warn: Object.freeze({}),'],
-  ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', '      if (olderPick(a, now)) { alerts.splice(i, 1); any = true; continue; }\n', ''],
+  ['a dropped far pick stands its two minutes (PR-TRUTH, 1115)', 'src/shell/party-end-lines.js', 'return far(a) && (!pick || pick.id !== a.id);', 'return !!pick && pick.id !== a.id;'],
+  ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', '      if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }\n', ''],
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],

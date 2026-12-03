@@ -9,7 +9,8 @@
 //   armAsk(sc, key, words, at)  ask `key` in `words` on the line (`at`: the line the press was on, inventory/actions.js say)
 //   askStands(sc, key)          the next press of `key` is the answer: it was asked, and its words still stand
 //   askUp(sc)                   some ask stands now (the button reads its answer)
-//   armTold(sc, ask, r)         an ask that had to tell someone first (hr_hunt_party_warn): asked only if `r`, the server's answer, says it was
+//   armTold(sc, ask, r, cs, back)  an ask that had to tell someone first (hr_hunt_party_warn): asked only if `r`, the server's answer, says it was;
+//                               `back` takes `cs`'s telling back once the ask has ended and no newer telling of its took its place (ageAsks)
 //   dropAsk(sc)                 forget the ask, and take its words down if they are still the line's
 //   asksFirst(sc, ask, at)      one press: true when it only asked `ask` ({ key, words }, or null: nothing to ask), false when it may go
 // LEAVING ENDS IT (QA pass 10 F4: the Shop's "Buy for 53,616 gp" and Bless all, and the bag's two-hand Equip, stood across a close and a reopen,
@@ -38,9 +39,26 @@ export function armAsk(sc, key, words, at) {
 }
 
 /** AN ASK THAT TELLS SOMEONE FIRST STANDS ONLY ONCE THEY WERE TOLD (a leader's far pick): `r` is the telling's answer, its words are the line's already. Refused
-    or lost (a rate limit, the network), the line says why, nothing is asked, and the next press asks and tells again. */
-export function armTold(sc, ask, r) {
+    or lost (a rate limit, the network), the line says why, nothing is asked, and the next press asks and tells again. WHAT IT TOLD ENDS WITH IT: the seats read the
+    far pick until `back` (1115-far-pick-taken-back.sql), once the ask is over by any way out (aged, another ground, a closed window, a press that went nowhere). */
+export function armTold(sc, ask, r, cs, back) {
   if (r && r.ok) armAsk(sc, ask.key, sc.msg);
+  if (!r || !r.ok || !back) return;
+  const told = { key: ask.key, gone: 0, back: () => { if (TOLD.get(cs) === told) back(); } };
+  TOLD.set(cs, told);
+  sc.told = told;
+}
+
+const TOLD = new WeakMap();   // a leader's session -> its newest telling: an older one, of any window, takes nothing back
+/** How long a told ask has been over before its telling is taken back: a changed pick or Risk asks and tells again at once, which is one party verb and not two. */
+export const TOLD_BACK_MS = 2000;
+
+/* One scratch's telling at `now`: taken back once its ask has been over TOLD_BACK_MS. */
+function toldBack(sc, now) {
+  const { told } = sc;
+  if (askStands(sc, told.key)) told.gone = 0;
+  else if (!told.gone) told.gone = now;
+  else if (now - told.gone >= TOLD_BACK_MS) { sc.told = null; told.back(); }
 }
 
 /** Was `key` asked, with its words still on the line? */
@@ -96,6 +114,7 @@ export function ageAsks(now) {
       if (!SPOKEN.has(sc.asked)) SPOKEN.set(sc.asked, now);
       else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }
     }
+    if (sc.told) toldBack(sc, now);
     for (const k of Object.keys(rest)) {
       let seen = DRAWN.get(sc);
       if (!seen) { seen = new Map(); DRAWN.set(sc, seen); }

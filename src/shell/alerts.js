@@ -460,7 +460,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown, account.viewed));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -499,7 +499,7 @@ export function createAlertCenter(account, opts) {
     forget(cs, unsaid);
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
-      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown)) { alerts.splice(i, 1); any = true; continue; }
+      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown, account.viewed)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

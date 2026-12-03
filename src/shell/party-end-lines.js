@@ -65,12 +65,15 @@ export function partyStillHunts(cs) {
 const partyEndKind = (h) => (runRulesOf(h.huntId) || roomOfHunt(h.huntId) ? 'party' : h.endReason === 'party_member_died' ? 'death' : 'ended');
 
 /** ONE END, ONE LINE (QA pass 11: "Party came home · Torr Holt spat out" over "Torr Holt: spat out of the Burning Tower"): is `cs`'s own end said by an own hero
-    it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
-export function toldByParty(cs, heroes, shows) {
-  const h = huntOf(cs), me = nameOf(cs);
+    it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows.
+    A BOSS ROOM ENDS FOR EVERYONE AT ONCE, brought home by nobody (QA pass 12: three lines for one fall back): the hero on screen (`viewed`: its summary
+    opens) says it, else the first own hero in it. A death is each hero's own. Pure. */
+export function toldByParty(cs, heroes, shows, viewed) {
+  const h = huntOf(cs), me = nameOf(cs), turn = (o) => (o.slot === viewed ? -1 : o.slot);
   return !!h && h.ended && heroes.some((o) => {
     const k = huntOf(o);
-    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, partyEndKind(k));
+    return !!k && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, partyEndKind(k))
+      && (k.endBy === me || (!!roomOfHunt(h.huntId) && h.endReason !== 'died' && k.endReason === h.endReason && turn(o) < turn(cs)));
   });
 }
 

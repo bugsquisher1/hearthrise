@@ -66,6 +66,8 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
   'src/shell/windows/clan.js': 'src/shell/windows/clan-door.js imports the Clan by URL on the window\'s first open (lane/boot-doors)',
+  'src/shell/windows/training.js': 'src/shell/windows/training-door.js imports the Training yard by URL on the window\'s first open (lane/qa11-small)',
+  'src/shell/windows/havora/index.js': 'src/shell/windows/havora-door.js imports the Havora window and its Works tab by URL on the window\'s first open (lane/qa11-small)',
   'src/hunt-view/live-engine.js': 'src/session/live-link.js imports the hunt prediction\'s engine by URL when a viewed hero\'s hunt first opens',
   'src/shell/windows/house-works-body.js': 'src/shell/windows/house-works.js imports the hall works section by URL once the hall is whole or a return card names a work (lane/sw3-works-client)',
   'src/shell/windows/character/glow-body.js': 'src/shell/windows/character/glow.js imports the Weapon Glow row by URL once the server sends a hero its weapon_glow section (lane/gl3-glow-client)',

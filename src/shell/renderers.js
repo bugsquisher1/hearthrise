@@ -43,13 +43,13 @@ import { renderHouse } from './windows/house.js';
 import { renderFarm } from './windows/farm.js';
 import { renderTally } from './windows/tally.js';
 import { renderHonor } from './windows/honor-door.js';
-import { renderHavora } from './windows/havora/index.js';
+import { renderHavora } from './windows/havora-door.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
 import { renderMonster } from './windows/monster.js';
 import { renderGameMaster } from './windows/game-master.js';
 
 /* A renderer with `.patch` is a component: built once, then patched in place (src/shell/shell.js). */import { renderWiki } from './windows/wiki.js';
-import { renderTraining } from './windows/training.js';
+import { renderTraining } from './windows/training-door.js';
 import { renderFactionJoin } from './windows/faction-join.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';

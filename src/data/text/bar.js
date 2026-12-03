@@ -13,9 +13,6 @@ export const BAR_TEXT = Object.freeze({
   tab_food: 'Food & drink',
   tab_ammo: 'Ammo',
   loaded_ammo: 'The loaded ammo',
-  /* The setup's name on the bar: its tooltip holds the whole name (the bar cuts a long one) and what a press does. */
-  setup_title: '{name} · Rename',
-  setup_rename: 'Rename',
   /* The fight settings' door to Settings > Effects (playtest v0.2.127: the effect sliders were found only in Settings). */
   effects_door: 'Effects',
   effects_door_label: 'Effect settings',

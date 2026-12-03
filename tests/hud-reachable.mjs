@@ -571,7 +571,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-k': 'Food: 248 gp', '.hb-stam-v': '12:59h' }];
     for (const [w, h] of [[1014, 652], [1024, 768], [1280, 720], [922, 423], [844, 390]]) {
       const at = w + 'x' + h, phone = h < 541;
-      const { ctx, page, up, s } = await open((env) => { env.hunt_settings.presets[0].name = NAME24; env.hunt_settings.store.push({ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 12, mana: 0, price: 44 }); }, { width: w, height: h });
+      const { ctx, page, up, s } = await open((env) => { env.hunt_settings.presets[0].name = NAME24; env.hunt_settings.store = env.hunt_settings.store.filter((b) => b.id !== 'salted_shrimp').concat({ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 12, mana: 0, price: 44 }); }, { width: w, height: h });
       if (!up && !(await wait(page, () => document.querySelector('.hb-bar')))) { fails.push('HR-14 ' + at + ': the bar did not mount'); await ctx.close(); continue; }
       /* the real words first: out of own food the socket says the store's price, through an envelope */
       s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [] } });
@@ -729,9 +729,10 @@ const MUTANTS = [
   ['OK leaves the lines unread (HR-12)', 'src/shell/windows/away.js', '    if (open && !up) dismissAll(ctx);\n', ''],
   ['the card\'s press stays in the hero\'s row on a phone, under a held sheet\'s foot (HR-13)', 'src/styles/summary.css', '  .haway-foot > .haway-foot-go:not([hidden]) { display: revert; }\n', ''],
   ['the hero\'s row keeps its press beside the foot\'s on a phone (HR-13)', 'src/styles/summary.css', '  .haway-hero:first-child .haway-acts > [data-hs-act="away-go"] { display: none; }\n', ''],
-  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', '.hb-hub { width: clamp(240px, calc(100vw - 740px), 274px); display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);', '.hb-hub { display: grid; grid-template-columns: auto 120px auto;'],
+  ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(75px, 50vw - 432px) 120px min(75px, 50vw - 432px);', 'grid-template-columns: auto 120px auto;'],
+  ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],
   ['a phone\'s bar runs to the screen\'s edge (HR-14)', 'src/styles/hunt.css', 'max-width: calc(100vw - 18px); border-width', 'max-width: calc(100vw - 8px); border-width'],
-  ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', "set ? t('bar.setup_title', { name: set.name }) : t('bar.setup_rename')", "t('bar.setup_rename')"],
+  ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', "if (set) attr(nm.querySelector('.hs-name'), 'title', t('heroes.rename_head', { name: set.name }));", ''],
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-new-version .app { position: relative; flex: 1;', '.client-page.has-new-version .app { flex: 1;'],

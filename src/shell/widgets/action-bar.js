@@ -262,7 +262,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   text(nm.querySelector('.hs-name-t'), set ? set.name : s ? 'Set ' + (s.preset + 1) : '–');
-  attr(nm.querySelector('.hs-name'), 'title', set ? t('bar.setup_title', { name: set.name }) : t('bar.setup_rename'));   // a long name is cut on the bar: the whole one is here (QA pass 11)
+  if (set) attr(nm.querySelector('.hs-name'), 'title', t('heroes.rename_head', { name: set.name }));   // a long name is cut on the bar: the whole one is here (QA pass 11)
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);

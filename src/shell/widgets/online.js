@@ -1,10 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/widgets/online.js — "14 ONLINE": EVERY HERO THE SERVER COUNTS, AND WHAT THEY ARE DOING.
+// src/shell/widgets/online.js — "14 PLAYERS ONLINE": EVERY PLAYER THE SERVER COUNTS, AND WHAT THEIR HEROES ARE DOING.
 //
-// Tracker r16; Tyler 2026-11-18. One short line, the total the server answered (ctx.account.social.online,
-// src/social/players-online.js): every hero playing in a browser plus every hero still active with the game closed. On
-// hover or keyboard focus, the server's lines by activity ("Hunting 3", "Feeding the Hearth 1", "In town 9"), which add up
-// to the total; a line at 0 is left out. A dash and no lines while there is no fresh answer. Built once; the display tick
+// Tracker r16; Tyler 2026-11-18. One short line, the players the server answered (ctx.account.social.online,
+// src/social/players-online.js; OP-1, 12-targets 20): the accounts of every hero playing in a browser plus every hero still active
+// with the game closed. On hover or keyboard focus, those heroes ("Heroes 13") and the server's lines by activity ("Hunting 3", "Feeding
+// the Hearth 1", "In town 9"), which add up to them; a line at 0 is left out. A dash and no lines while there is no fresh answer. Built once; the display tick
 // patches it in place.
 // ════════════════════════════════════════════════════════════════════════
 import { text, rows, element } from '../../render/paint.js';

@@ -46,7 +46,8 @@
 
 -- ── §0 PRECONDITIONS AND PINS ────────────────────────────────────────────────
 -- Each restated body is the image this file was written over (2027-02-18-party-truth.sql's, on the replayed chain) or this file's own (a
--- second apply): md5 of prosrc with carriage returns removed.
+-- second apply): md5 of prosrc with carriage returns removed. ...or 1115-far-pick-taken-back.sql's (`later`): this file restates its own, and
+-- 1115's retry restates that.
 do $mig$
 declare v_md5 text; r record;
 begin
@@ -56,12 +57,12 @@ begin
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hero_plans' and column_name = 'risk') then
     raise exception 'PRECONDITION: apply 1056-danger-scale.sql and 1057-danger-falls.sql first (hero_plans.risk, hr_danger_rules.default_risk)'; end if;
   for r in select * from (values
-    ('public.hr_hunt_party_warn(integer,text,uuid)', '6d0d5844f7bdbf6f9de4a434cc0f0635', '8cb441b5b2edd1ee70f3c6ff6dafb80f'),
-    ('public.hr_party_notices_view(uuid,integer)', '8c2b4a4f6b684a6e1676aa136f30be42', 'dc1620bf82f93bed9bf113a289eae7c1')
-  ) p(sig, pre, post) loop
+    ('public.hr_hunt_party_warn(integer,text,uuid)', '6d0d5844f7bdbf6f9de4a434cc0f0635', '8cb441b5b2edd1ee70f3c6ff6dafb80f', 'fb43a89f89d4ad421e11814972921b2e'),
+    ('public.hr_party_notices_view(uuid,integer)', '8c2b4a4f6b684a6e1676aa136f30be42', 'dc1620bf82f93bed9bf113a289eae7c1', 'f727026247b88ac872811e08476f8979')
+  ) p(sig, pre, post, later) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if v_md5 is distinct from r.pre and v_md5 is distinct from r.post then
+    if v_md5 is distinct from r.pre and v_md5 is distinct from r.post and v_md5 is distinct from r.later then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own (%): md5 % - another file moved it; restate from the new image',
         r.sig, r.pre, r.post, v_md5; end if;
   end loop;

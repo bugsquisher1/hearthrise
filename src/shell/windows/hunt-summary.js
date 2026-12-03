@@ -26,7 +26,7 @@ import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
-import { startPartyHunt, warnPartyGround } from '../../session/party-intents.js';
+import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
 import { observeSessions } from '../../session/character-session.js';
@@ -504,7 +504,7 @@ function askedFirst(ctx, cs, sc, repaint, hunt, how) {
   if (sc.pending) return true;
   const ask = againAsk(cs, hunt, how);
   if (!ask || askStands(sc, ask.key)) { dropAsk(sc); return false; }
-  if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r); repaint(); });
+  if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
   else { armAsk(sc, ask.key, ask.words); repaint(); }
   return true;
 }

@@ -38,7 +38,7 @@ import { bagOf, equipmentOf, blessingsOf } from '../../session/item-sections.js'
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround } from '../../session/party-intents.js';
+import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps } from '../../render/format.js';
@@ -453,7 +453,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     const row = huntRows().find((x) => x.hunt === hunt) || null;
     const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk: riskOn(cs, hunt), free: freeHeroes(cs, ctx.peers()), rejoining });
     if (ask && !askStands(sc, ask.key)) {
-      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r); repaint(); });
+      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }
       return true;
     }

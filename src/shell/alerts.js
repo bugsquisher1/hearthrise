@@ -32,7 +32,7 @@
 //           whose own hunt ended while this hero hunts on (the party view's
 //           members[].ended, 1093-party-rule.sql), id = session + seat + its end
 //   partywarn  a warning first: the leader is about to take the party above this
-//           hero's level (a `party_notices` ground_warn, id = the notice's; the newest alone stands), or a
+//           hero's level (a `party_notices` ground_warn, id = the notice's; the newest alone stands, and only while the server lists it), or a
 //           friend's stamina is low (`stamina_low_ms`, id = session + seat)
 //   spell   a level-up in the record unlocked moves for the weapon worn (spell-news.js:
 //           the projection's own diff, never on a load), one line for all of them,
@@ -59,7 +59,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, olderPick, toldByParty } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, pickOver, toldByParty } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -509,7 +509,7 @@ export function createAlertCenter(account, opts) {
       const added = a.kind === 'spell' && Array.isArray(a.spells) && a.spells.every((id) => movesOnBar(settingsOf(cs)).has(id));
       /* A live line goes when the server stops saying it, and its words are this read's (LIVE, above). */
       if (unsaid(a.id)) { alerts.splice(i, 1); any = true; continue; }
-      if (olderPick(a, now)) { alerts.splice(i, 1); any = true; continue; }
+      if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }

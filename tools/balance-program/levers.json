@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 729,
-  "typed": 16677,
+  "typed": 16678,
   "files": 256,
   "lever": 303,
   "notLever": 426,
@@ -16770,7 +16770,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 94,
+     "line": 93,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -20883,7 +20883,7 @@
     "qty",
     "soloPm"
    ],
-   "typed": 69,
+   "typed": 70,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

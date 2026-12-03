@@ -27,15 +27,14 @@
 //     finished over that pays the next day
 //   · "Keep this task" takes it again the moment it pays
 //
-// The numbers are PROVISIONAL (the designer re-tunes them after combat balance):
-// a count is about an hour at the ground's floor from measured kill rates, the
-// gold about 35% of the ground's hourly coin for that hour. Postgres gets
+// A task is an evening's goal for a four and about 2 h for a lone hero, measured (12-targets
+// section 17, TL-1), the gold a share of an hour of wage (below). Postgres gets
 // hr_tally_tasks / hr_tally_pieces / hr_tally_materials GENERATED from this file
 // by `node tools/gen-tally-tasks.mjs` (`--check` fails the build on drift).
 //
 // HER GOLD ON THE DANGER SCALE IS HOURS OF WAGE (lane/prices-wage-hours, 2026-11-23; 27-formula-overhaul.md E-6, the Coordinator's seam
 // with lane/scale-early-grounds): on a ground whose hour pays the wage (a DANGER_GROUNDS row), her gold is the rule above as a formula,
-// TALLY_RULES.sharePm of the task's hours (`hoursPm`, the count's length: TALLY_RULES.taskHoursPm unless a row says) of wage at the
+// TALLY_RULES.sharePm of the task's hours (`hoursPm`: TALLY_RULES.taskHoursPm unless a row says) of wage at the
 // ground's refLevel, as a list price (src/data/wage.js wageListPrice). A task on a ground off the scale keeps its measured gold (`gold`,
 // 35% of that ground's own coin) until the ground joins the scale (stage 6), and then reads the formula with no edit here.
 //
@@ -59,7 +58,7 @@ export const TALLY_RULES = Object.freeze({
   paidPerDay: 3,
   /* her pay on the scale: sharePm of the task's hours of wage (the file's rule, "about 35% of the ground's hourly coin for that hour") */
   sharePm: 350,
-  /* a task's length unless its row says: "a count is about an hour at the ground's floor" */
+  /* the hours of wage her gold is priced at unless the row says (never the count's length: soloPm, fourPm) */
   taskHoursPm: 1000,
   /* The armour weights a hero may ask her for (core-model.js ARMOUR_WEIGHT's values). */
   weights: Object.freeze(['heavy', 'medium', 'light']),
@@ -101,7 +100,7 @@ export const TALLY_TASKS = Object.freeze([
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
   row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, gold: 25, hoursPm: 90, party: false,
     materials: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
-  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: 6000, fourPm: 1500,
+  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000, fourPm: 500,
     materials: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }] }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
@@ -109,7 +108,7 @@ export const TALLY_TASKS = Object.freeze([
      first picks here are the Iron Platebody and Platelegs (its Scarce rows), worn at 15: a goal for Levels 8-14. */
   /* piecesFrom the Glade (lane/scale-grounds-sweep): Wickstead drops bronze since 12-targets 8.3, so her Wickstead pieces are iron's, the hand-up a tier
      over the ground's own as the Glade's are the Warrens' */
-  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 50, gold: 780, party: false, soloPm: 5500, fourPm: 1500, piecesFrom: 'mosslight_glade',
+  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 20, gold: 780, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'mosslight_glade',
     materials: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }] }),
   /* The designer's Sewer materials (2026-10-23). */
   row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, gold: 1020, party: true, soloPm: 1500, fourPm: 500,
@@ -117,7 +116,7 @@ export const TALLY_TASKS = Object.freeze([
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
-  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 60, gold: 920, party: false, soloPm: 3500, fourPm: 1000, piecesFrom: 'coppercap_warrens',
+  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 35, gold: 920, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'coppercap_warrens',
     materials: [{ item: 'magic_essence', qty: 2 }, { item: 'bone_chips', qty: 4 }, { item: 'copper_ore', qty: 4 }] }),
   row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, gold: 1090, party: true, soloPm: 1500, fourPm: 500,
     materials: [{ item: 'copper_ore', qty: 8 }, { item: 'coal', qty: 4 }, { item: 'iron_ore', qty: 3 }] }),

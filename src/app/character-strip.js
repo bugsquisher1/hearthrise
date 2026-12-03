@@ -83,7 +83,9 @@ function patchTab(li, x, viewed, glyphs, uid) {
   cls(b, 'is-shown', x.slot === viewed);
   cls(b, 'is-hunting', x.doing.kind === 'hunting');
   patchRoleGlyph(li.querySelector('.char-roleglyph'), x.role, glyphs);
-  text(li.querySelector('.char-tab-name'), x.name);
+  const name = li.querySelector('.char-tab-name');
+  text(name, x.name);
+  attr(name, 'title', x.name);
   attr(b, 'title', x.doing.text);   // the whole line, which fitDoing writes
   const v = x.vitals;
   style(li.querySelector('.is-hp > i'), 'width', fill(v.hp, v.hpMax));
@@ -171,8 +173,9 @@ export function mountCharacterStrip(host, o) {
   /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
      say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). A HERO'S NAME OUTRANKS WORDS FOUND
      ELSEWHERE (QA pass 10: four heroes at 1024 px were four icons): where the short words do not fit either, the strip is tight (app.css
-     .is-tight: the place's name goes, its switch lights it, and Character list and Sign out stand in All characters, as on a phone). Judged
-     again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
+     .is-tight: the place's name goes, its switch lights it, and Character list and Sign out stand in All characters, as on a phone). Where the
+     names still do not (QA pass 11: "Wen... / In to..." at 1024 px, the hero on screen cut the most), the names outrank the short words too
+     (.is-names): each stands over two lines in the line's room, the viewed hero's whole before any other's. Judged again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
      too (a hunt takes the place away, the launchers come), hence the observer. */
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
   let fitKey = '';
@@ -182,6 +185,7 @@ export function mountCharacterStrip(host, o) {
     if (key() === fitKey) return;
     const read = Array.from(list.querySelectorAll('.char-tab-name, .char-tab .char-tab-doing'));
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
+    cls(host, 'is-names', false);
     for (const tight of [false, true]) {
       cls(host, 'is-tight', tight);
       for (const b of tabs) text(line(b), b.title);
@@ -189,6 +193,7 @@ export function mountCharacterStrip(host, o) {
       /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done) */
       for (const b of tabs) text(line(b), b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
+      cls(host, 'is-names', tight);
     }
     fitKey = key();
   }

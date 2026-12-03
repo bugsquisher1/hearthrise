@@ -412,6 +412,7 @@ export async function bootWorld(panel, opts) {
     return sc;
   }
 
+  let heroNow = null;
   function step(dt) {
     const G = view();
     const sc = route();
@@ -431,6 +432,7 @@ export async function bootWorld(panel, opts) {
       hunt = null; huntMap = null; lastHunt = null; endLive();
       cast = walkState(G, map, now);
     }
+    heroNow = cast.hero;
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen
@@ -587,6 +589,8 @@ export async function bootWorld(panel, opts) {
     step: () => step(0),
     stats: () => Object.assign({ running, frames, scene: scene && scene.map, kind: scene && scene.kind, hunt: lastHunt, walk: walkStats() }, backend.snapshot()),
     screenOf: (x, y) => backend.screenOf(x, y),
+    /** The client point over the viewed hero as it is drawn, or null before the first frame. */
+    heroAt: () => (heroNow ? backend.screenOf(heroNow.x, heroNow.y) : null),
     /**
      * The shell's docked windows: the strips of the stage they cover, in CSS px
      * ({left, right, top, bottom}; null when none). The camera frames the rest

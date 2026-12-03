@@ -19,13 +19,14 @@
 .tt-line:empty, .tt-tower .hs-note:empty { display: none; }
 
 /* ── THE CLIMB: the tower beside its column ── */
-.tt-climb { display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 18px; align-items: start; }
-.tt-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 100%; }
+.tt-climb { display: grid; grid-template-columns: 346px minmax(0, 1fr); column-gap: 18px; }
+.tt-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
 /* THE STAGE: a scrolling shaft; the stack at --tr-col-x, the heroes left of it, the landings' words right of it. */
-.tt-stage { --tr-col-x: 140px; position: relative; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
+.tt-stage { --tr-col-x: 152px; position: relative; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
   scrollbar-color: var(--steel-rule) var(--steel-sep); }
-.tt-climb-stage { height: 460px; }
+/* as tall as the column beside it; its own scroller, so the window's whole-row cut is the column's (window-fit.js passes a sticky box by) */
+.tt-climb-stage { position: sticky; height: 0; min-height: max(100%, 220px); }
 .tt-shaft { position: relative; }
 .tt-col { position: absolute; top: 0; left: var(--tr-col-x); width: var(--tr-colw);
   background: url('../../assets/ui/tower/chimney.png') 0 0 / var(--tr-colw) var(--tr-courseh) repeat-y; image-rendering: pixelated; }
@@ -61,14 +62,15 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-tag { padding: 3px 6px 4px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; }
 .tt-tag[data-tone="gold"] { color: var(--bg-0); background: var(--gold); }
 .tt-tag[data-tone="steel"] { color: var(--ink); background: var(--fill-3); }
-/* A HERO ON THE TOWER: name over floor, the head in a sunk well, a leader to the stack (gold you, green your party, steel the field) */
-.tt-mk { --tr-mk: var(--steel-btn); position: absolute; right: calc(100% - var(--tr-col-x) + 12px); transform: translateY(-50%);
-  display: flex; align-items: center; gap: 6px; white-space: nowrap; pointer-events: none; }
+/* A HERO ON THE TOWER: name over floor, the head in a sunk well, a leader to the stack (gold you, green your party, steel the field). The name takes
+   the room left of the well and stands over two lines in it, never past the stage's own edge (QA pass 11: "(O)swin Thatch") */
+.tt-mk { --tr-mk: var(--steel-btn); position: absolute; left: 0; right: calc(100% - var(--tr-col-x) + 12px); transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px; pointer-events: none; }
 .tt-mk[data-who="you"] { --tr-mk: var(--gold); }
 .tt-mk[data-who="party"] { --tr-mk: var(--world-plate-peer); }
-.tt-mk-who { display: flex; flex-direction: column; align-items: flex-end; font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--ink-2);
+.tt-mk-who { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--ink-2);
   font-variant-numeric: lining-nums tabular-nums; }
-.tt-mk-who b { max-width: 84px; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.tt-mk-who b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size-adjust: var(--f-ui-aspect); color: var(--ink-2); }
 .tt-mk[data-who="you"] .tt-mk-who, .tt-mk[data-who="you"] .tt-mk-who b { color: var(--gold-2); }
 .tt-mk[data-who="party"] .tt-mk-who b { color: var(--world-plate-peer); }
 .tt-mk-well { display: grid; place-items: center; width: calc(var(--tr-hw) + 4px); height: calc(var(--tr-hh) + 4px); background: var(--bg-0); box-shadow: var(--steel-well); }
@@ -89,23 +91,32 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-next-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tt-next-name { color: var(--ink); white-space: nowrap; }
 .tt-next-floor { color: var(--ink-2); font-size: var(--t-micro); }
-.tt-pips { display: flex; gap: 4px; margin-top: 8px; }
+.tt-pips { display: flex; gap: 4px; margin-top: 4px; }
 .tt-pip { width: 14px; height: 14px; background: var(--bg-0); box-shadow: var(--steel-well); }
 .tt-pip.is-on { background: var(--gold); box-shadow: inset -2px -2px 0 var(--gold-3), inset 2px 2px 0 var(--gold-2); }
 .tt-rows { display: flex; flex-direction: column; }
-.tt-row { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--steel-sep); font-size: var(--t-small); }
+.tt-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--steel-sep); font-size: var(--t-small); }
 /* the last row SHOWN draws no divider (rows the server leaves empty are hidden, so :last-child was often a hidden one, and the last shown
    row's divider stood 4 px over the door's own rule: v0.2.141 gate) */
 .tt-row:not(:has(~ .tt-row:not([hidden]))) { border-bottom: 0; }
 .tt-row .tt-v { margin-left: auto; text-align: right; }
-.tt-foot { position: sticky; bottom: -12px; margin: auto 0 -12px; padding: 4px 0 12px; background: var(--bg-1); }
-.tt-start-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--t-small); }
+.tt-foot { position: sticky; bottom: -12px; z-index: 1; margin: 8px 0 -12px; padding: 4px 0 12px; background: var(--bg-1); }
+/* the Climb's and the Catacombs' doors, under both columns: Before entering beside When the hunt ends, under that what holds Enter off, then the start
+   beside Enter (short enough that the window stands above the action bar: QA pass 11) */
+.tt-climb-foot, .tk-foot { display: grid; grid-template-columns: minmax(0, 1fr) 172px 112px; grid-template-rows: repeat(4, auto) 1fr; column-gap: 14px; align-items: start; }
+:is(.tt-climb-foot, .tk-foot) > * { grid-column: 2 / -1; }
+.tt-foot > :is(.tt-before-box, .tk-before-box) { grid-area: 1 / 1 / span 5; }
+.tt-gate:empty { display: none; }
+.tt-foot > :is(.hw-why, .tt-gate, .tk-gate, [data-hs-act="leave-party"]) { order: 1; }
+.tt-foot > .tt-start-row { grid-column: 2; order: 2; }
+.tt-foot > :is(.tt-go, .tk-go) { grid-column: 3; order: 2; }
+.tt-start-row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-small); }
 .tt-start-row .hh-select { flex: 0 1 auto; margin-left: auto; min-width: 96px; min-height: 36px; font-size: var(--t-small); font-weight: 700; }
 .tt-foot .hw-why { margin: 0 2px 6px; }
 .tt-foot .hw-why:empty { display: none; }
-/* Before entering and When the hunt ends on the foot, over the start row (./hunt-after-pane.js): the Tower's head spacing, not the Hunts page's */
+/* Before entering and When the hunt ends on the foot (./hunt-after-pane.js): the Tower's head spacing, not the Hunts page's */
 .tt-foot .tt-before-box, .tt-foot .hw-after { margin: 0 0 8px; }
-.tt-foot .hw-after .hw-hd-h { margin: 4px 0 6px; }
+.tt-foot .hw-after .hw-hd-h { margin: 0 0 6px; }
 /* Before entering: what the bar buys from the store, a box under the rules (audit 2026-11-18 A5); none while a climb runs */
 .tt-before-box:has(.tt-before:empty) { display: none; }
 .tt-go { display: block; width: 100%; min-height: 40px; }
@@ -231,6 +242,9 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tk-wing:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .tk-wing:disabled { cursor: default; }
 .tk-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+/* the doors stand still beside the column that scrolls */
+.tk-doors-box { position: sticky; top: 0; }
+.tk-body .tk-fam-name { flex: 1 0 auto; }
 .tk-doors { display: flex; flex-direction: column; gap: 4px; max-height: 460px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   scrollbar-color: var(--steel-rule) var(--steel-sep); }
 .tk-door { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px 0 0; border: 0; background: var(--bg-0); box-shadow: var(--steel-well);
@@ -285,17 +299,17 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
    rules under the fold; the scene's ledge view, the chest and the fire both in it ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .tt-climb { grid-template-columns: 264px minmax(0, 1fr); column-gap: 8px; }
-  .tt-stage { --tr-col-x: 102px; }
-  .tt-climb-stage .tt-mk { right: calc(100% - var(--tr-col-x) + 8px); }
-  .tt-climb-stage .tt-mk-line { width: 8px; }
-  .tt-climb-stage { height: 270px; }
+  .tt-stage { --tr-col-x: 132px; }
+  .tt-climb-stage .tt-tag { width: min-content; white-space: normal; }
+  .tt-climb-stage .tt-mk { right: calc(100% - var(--tr-col-x) + 4px); gap: 4px; }
+  .tt-climb-stage .tt-mk-line { width: 4px; }
+  .tt-climb-stage { height: 270px; min-height: 0; }
   .tt-climb-stage .tt-shaft { --tr-colw: var(--tr-colw-n); --tr-lw: var(--tr-lw-n); }
   .tt-climb-stage .tt-col { background-image: url('../../assets/ui/tower/chimney-narrow.png'); }
   .tt-climb-stage .tt-land { background-image: url('../../assets/ui/tower/landings-narrow.png'); }
   .tt-climb-stage .tt-land[data-dark]::after { -webkit-mask-image: url('../../assets/ui/tower/landings-narrow.png'); mask-image: url('../../assets/ui/tower/landings-narrow.png'); }
   .tt-climb-stage .tt-w { display: none; }
   .tt-climb-stage .tt-lbl { padding-left: calc(var(--tr-lw) + 4px); }
-  .tt-mk-who b { max-width: 40px; }
   .tt-side { gap: 8px; }
   .tt-rules-box, .tk-rules-box { display: none; }
   .tt-next .tt-hd { display: none; }
@@ -303,17 +317,12 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
   .tt-pips { gap: 2px; margin-top: 6px; }
   .tt-pip { width: 7px; height: 8px; }
   .tt-big { font-size: var(--t-h2); }
-  .tt-foot, .tt-foot.tc-foot { position: static; margin: auto 0 0; padding-bottom: 4px; }
+  .tt-foot, .tt-foot.tc-foot { display: block; position: static; margin: 6px 0 0; padding-bottom: 4px; }
+  .tt-foot > .tt-start-row { margin-bottom: 8px; }
   /* THE DOOR UNDER THE TOWER (v0.2.141 visual gate, 922x423: the side column beside the 264 px stage was 96 px and held the whole door,
      "When / the hunt / ends" on three lines, the plan's select cut to "Train Mele", its cost on six, and the stage blank once scrolled
      past): the side's boxes stand beside the stage, the door (Before entering, When the hunt ends, the start, Enter) under both at the
-     sheet's full width. The Catacombs' door the same, under the doors list. */
-  .tt-climb > .tt-side, .tk-body > .tk-side { display: contents; }
-  .tt-climb, .tk-body { row-gap: 8px; }
-  .tt-climb > .tt-climb-stage { grid-column: 1; grid-row: 1 / span 3; }
-  .tk-body > .tk-doors-box { grid-column: 1; grid-row: 1 / span 5; }
-  .tt-climb > .tt-side > .tt-box, .tk-body > .tk-side > .tt-box { grid-column: 2; }
-  .tt-climb > .tt-side > .tt-foot, .tk-body > .tk-side > .tt-foot { grid-column: 1 / -1; margin: 6px 0 0; }
+     sheet's full width, one under the other. The Catacombs' door the same, under the doors list. */
   .tc-scene { width: var(--tr-pvw); height: var(--tr-pvh); }
   .tc-scene-art { left: 0; top: calc(-1 * var(--tr-pvy)); margin-left: calc(-1 * var(--tr-pvx)); }
   .tc-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -338,7 +347,7 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 /* ── A CLIMB'S END CARD (the hunt summary, src/shell/tower-end-card.js): the run up the stack, the rows and the keys under it ── */
 .hsum-climb { margin: 8px 0 10px; }
 .te-wrap { display: flex; flex-direction: column; gap: 10px; }
-.te-stage { --tr-col-x: 132px; max-height: 260px; }
+.te-stage { --tr-col-x: 152px; max-height: 260px; }
 .te-side { display: flex; flex-direction: column; gap: 10px; }
 .te-rows .tt-row.is-gold .tt-v { color: var(--gold-2); }
 .te-keys { display: flex; flex-wrap: wrap; gap: 8px 18px; }

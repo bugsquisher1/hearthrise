@@ -141,12 +141,18 @@
 //         the strip's tabs and takes its own press, at least 44 px wide on a phone; the viewed hero's name (on a desktop every name and what it
 //         does) reads whole, its bars inside its tab; Town and Home take their own press. Where Character list gives its room to the names,
 //         All characters holds it
+//         Four 20-letter names (QA pass 11: at 1024x768 the hero on screen was the one cut the most, "Wen..."): every name on a desktop, the
+//         viewed hero's on a phone, is whole inside its tab, the tabs in the strip, whichever hero is viewed
 //   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
 //         sheet the Risk and depth read whole inside the bar, and the coach card under that bar waits for the sheet to close
 //   PH-38 FOUR SEATS IN VIEW (844x390, 922x423): with every seat's state and Remove up, each seat's name, HP and mana are inside the Party
 //         panel's view with no scroll, the state whole and clear of the mana, Remove on the name's line and pressable
 //   PH-39 A COACH CARD HIDDEN BY AN ALERT COMES BACK (844x390, in a hunt): while the alert stands the card under the hunt bar is hidden; the
 //         alert dismissed, the card is there again with its words, and the camera has framed the fight beside it (PH-10's own measure)
+//   PH-40 THE HUNTS SHEET IS FULL (844x390, in town; QA pass 11: four hunts over 51 px of nothing, a ground's page with an empty "Enemies"): the list's
+//         whole lines end within 8 px of its foot, the list at the sheet's; a ground's page opens with a creature whole under Enemies; and
+//         the window's own rule (window-fit.js), on a page whose section starts under the foot line: the head goes with it, and where that is
+//         more than the page may give up, nothing is cut
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1460,7 +1466,7 @@ async function stripReach(page, tag, fails) {
       tools: Array.from(document.querySelectorAll('.char-tool:not(.is-all)')).filter(shown).length,
       now: (() => { const n = document.querySelector('.char-tool-now'); return n && shown(n) ? n.textContent : null; })(),
       viewed: (document.querySelector('.char-tab.is-shown .char-tab-name') || {}).textContent,
-      viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 : null; })(),
+      viewedCut: (() => { const n = document.querySelector('.char-tab.is-shown .char-tab-name'); return n && shown(n) ? n.scrollWidth > n.clientWidth + 1 || !!n.closest('.is-names') : null; })(),   // a name on two lines with room for one is cut too
       /* the icon row stands over the strip's foot: its band then draws the strip's steel rule along its own foot (a ::before), at the strip's width */
       band: (() => { const row = document.querySelector('.hs-launchers'), st = document.querySelector('.char-strip'), a = getComputedStyle(row, '::before');
         return { rowBottom: Math.round(row.getBoundingClientRect().bottom), stripBottom: Math.round(st.getBoundingClientRect().bottom), rule: a.content !== 'none' ? a.borderBottomWidth : '0px',
@@ -1715,6 +1721,90 @@ async function fourTabs(o, tag, fails, phone) {
     await page.click('.char-tool.is-all', { timeout: 2500 }).catch(() => null);
     if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="characters"] .hw-account [data-app="characters"]'); return b && b.getClientRects().length; }, null, 4000))) fails.push('PH-36 [' + tag + '] neither the strip nor All characters holds Character list');
   }
+}
+
+/* PH-36 with the longest names the game takes: whole, whichever hero is on screen */
+const LONG_NAMES = ['Wenna Holt', 'Torrinvald Holtstead', 'Ysoldewyn Marshfield', 'Corrabelle Wintermos'];
+async function longNames(o, tag, fails, phone) {
+  const { page } = o;
+  if (!(await wait(page, () => document.querySelectorAll('.char-tab[data-slot]').length === 4, null, 10000))) { fails.push('PH-36 [' + tag + '] CONTROL: the strip does not hold four long names'); return; }
+  for (const slot of [0, 3]) {
+    await page.evaluate((k) => document.querySelector('.char-tab[data-slot="' + k + '"]').click(), slot);
+    await wait(page, (k) => document.querySelector('.char-tab.is-shown[data-slot="' + k + '"]') && document.querySelector('.hs-launchers'), slot);
+    await page.waitForTimeout(700);
+    const f = await page.evaluate(() => {
+      const box = window.__r('.char-tabs'), strip = window.__r('.char-strip');
+      for (const g of document.querySelectorAll('.char-tab > .char-badge')) { g.textContent = '2'; g.classList.add('is-on'); }   // the next patch puts the server's back
+      return Array.from(document.querySelectorAll('.char-tab')).map((b) => {
+        const n = b.querySelector('.char-tab-name'), g = document.createRange(), r = window.__r(b), seen = n.getClientRects().length > 0;
+        g.selectNodeContents(n);
+        const t = g.getBoundingClientRect(), nb = n.getBoundingClientRect();   // its words against its own box: scrollWidth rounds a fraction up
+        return { name: n.textContent, shown: b.classList.contains('is-shown'), seen, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5,
+          badge: !seen || b.querySelector('.char-badge').getBoundingClientRect().right <= t.left + 1, at: [t.right - nb.right, t.bottom - nb.bottom, r.right - t.right].map((x) => Math.round(x * 10) / 10), whole: seen && t.right <= nb.right + 0.5 && t.bottom <= nb.bottom + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
+      });
+    });
+    if (f.map((t) => t.name).sort().join() !== LONG_NAMES.slice().sort().join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.map((t) => t.name)); return; }
+    for (const t of f) {
+      if ((!phone || t.shown) && !t.whole) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '" is cut: ' + JSON.stringify(t));
+      if (!t.badge) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen the badge covers the first letter of "' + t.name + '"');
+      if (!t.in) fails.push('PH-36 [' + tag + '] with slot ' + slot + ' on screen "' + t.name + '"\'s tab runs out of the strip: ' + JSON.stringify(t));
+    }
+  }
+}
+
+/* ── PH-40 ── */
+async function huntsSheetFull(o, tag, fails) {
+  const { page } = o;
+  await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
+  if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="hunts"] .hw-hunt b').length > 3, null, 4000))) { fails.push('PH-40 [' + tag + '] CONTROL: no list in Hunts'); return; }
+  await page.waitForTimeout(700);
+  const l = await page.evaluate(() => {
+    const list = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list'), r = list.getBoundingClientRect(), foot = r.bottom - list.clientTop, cols = window.__r('[data-hs-win="hunts"] .hw-hunts-cols');
+    const rows = Array.from(list.querySelectorAll('.hw-hunt')).map((e) => e.getBoundingClientRect());
+    const whole = rows.filter((q) => q.bottom <= foot + 4);
+    return { rows: rows.length, whole: whole.length, blank: Math.round(foot - whole[whole.length - 1].bottom), under: Math.round(cols.bottom - r.bottom), more: list.style.getPropertyValue('--hs-row-more') };
+  });
+  if (!(l.rows > l.whole)) fails.push('PH-40 [' + tag + '] CONTROL: the list shows every hunt: ' + JSON.stringify(l));
+  if (l.blank > 8 || l.under > 8) fails.push('PH-40 [' + tag + '] the list ends over empty room: ' + JSON.stringify(l));
+  /* a room between two whole-line counts: each line takes its share */
+  const odd = await page.evaluate(async () => {
+    const list = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list'), row = list.querySelector('.hw-hunt').offsetHeight;
+    const WF = await import(new URL('src/shell/window-fit.js' + (new URL(document.querySelector('script[type=module][src]').src).search), document.baseURI).href);
+    list.style.height = row * 3 + 30 + 'px'; list.style.flex = 'none';
+    WF.trimEnds(list.closest('.hs-win'));
+    const r = list.getBoundingClientRect(), rows = Array.from(list.querySelectorAll('.hw-hunt')).map((e) => e.getBoundingClientRect()).filter((q) => q.bottom <= r.bottom + 2);
+    const out = { h: Math.round(r.height), whole: rows.length, blank: Math.round(r.bottom - rows[rows.length - 1].bottom) };
+    list.style.height = ''; list.style.flex = '';
+    WF.trimEnds(list.closest('.hs-win'));
+    return out;
+  });
+  if (odd.whole < 2 || odd.blank > 8) fails.push('PH-40 [' + tag + '] a room of three lines and a half leaves its spare blank: ' + JSON.stringify(odd));
+  /* a ground in the hero's range: no warning takes the creatures' room */
+  if (!(await page.evaluate(() => { const r = Array.from(document.querySelectorAll('.hw-hunt')).find((e) => e.querySelector('.hw-hunt-fit[data-tone="in"]')); if (r) r.click(); return !!r; }))) fails.push('PH-40 [' + tag + '] CONTROL: no ground in range');
+  await wait(page, () => document.querySelector('.hw-hd-lineup .hw-hd-mon.is-drawn'), null, 5000);
+  await page.waitForTimeout(700);
+  const p = await page.evaluate(() => {
+    const s = document.querySelector('.hw-hd-page').getBoundingClientRect(), mon = window.__r('.hw-hd-lineup .hw-hd-mon'), h = window.__r('.hw-hd-head + .hw-hd-h');
+    return { page: [Math.round(s.top), Math.round(s.bottom)], ground: document.querySelector('.hw-hd-name').textContent, head: h && Math.round(h.bottom), mon: mon && [Math.round(mon.top), Math.round(mon.bottom)] };
+  });
+  if (!p.mon || !p.head || p.mon[0] < p.head) fails.push('PH-40 [' + tag + '] CONTROL: the page reads ' + JSON.stringify(p));
+  else if (p.mon[1] > p.page[1] + 1) fails.push('PH-40 [' + tag + '] no creature stands whole under Enemies as the page opens: ' + JSON.stringify(p));
+  const rule = await page.evaluate(async () => {
+    const WF = await import(new URL('src/shell/window-fit.js' + (new URL(document.querySelector('script[type=module][src]').src).search), document.baseURI).href);
+    const out = [];
+    for (const lead of [300, 190]) {   // px of facts over the head: in a 400 px region the head may go at 300, not at 190
+      const f = document.createElement('section');
+      f.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:400px;display:flex;flex-direction:column';
+      f.innerHTML = '<div style="flex:1;min-height:0;overflow:auto"><div style="height:' + lead + 'px"></div><h4 style="margin:0;height:20px">Head</h4><ul style="margin:0;padding:0;list-style:none">'
+        + '<li class="x" style="height:250px">a</li><li class="x" style="height:250px">b</li></ul></div>';
+      document.body.appendChild(f);
+      WF.trimEnds(f);
+      out.push(f.firstChild.style.maxHeight);
+      f.remove();
+    }
+    return out;
+  });
+  if (rule.join() !== '300px,') fails.push('PH-40 [' + tag + '] a head whose section starts under the foot line: cut to ' + JSON.stringify(rule) + ', not ["300px",""]');
 }
 
 /* ── PH-37 ── */
@@ -2047,6 +2137,21 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'four-heroes-' + tag);
       await done(o, tag);
     }
+    for (const vp of run('longfour') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }] : []) { // PH-36, 20-letter names
+      const tag = tagOf(vp);
+      const o = await open(vp, ALPHA, (env) => { townOnly(env); twoHeroes(env); env.hero_slots = [0, 1, 2, 3]; env.stub_names = LONG_NAMES; });
+      if (!o.up) { fails.push('PH-36 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
+      await longNames(o, tag, fails, vp.width < 1000);
+      await shot(o.page, 'four-long-names-' + tag);
+      await done(o, tag);
+    }
+    if (run('huntsfull')) { // PH-40
+      const vp = { width: 844, height: 390 };
+      const o = await open(vp, ALPHA, (env) => { townOnly(env); });
+      if (!o.up) fails.push('PH-40 [844x390] the town did not mount');
+      else { await huntsSheetFull(o, tagOf(vp), fails); await shot(o.page, 'hunts-full-844x390'); }
+      await done(o, tagOf(vp));
+    }
     const newHero = (env) => { env.state = Object.assign({}, env.state, { level_xp: 0 }); };
     if (run('barwords')) { // PH-37
       const vp = { width: 844, height: 390 };
@@ -2363,7 +2468,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -2372,6 +2477,13 @@ const MUTANTS = [
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', 'gap: 2px; width: 96px; max-width: 100%; }', 'gap: 2px; width: 96px; }'],
   ['PH-36 a tight strip holds no way to Character list', 'src/styles/app.css', '.app:has(.char-strip.is-tight) .hw-account { display: block; }\n', ''],
   ['PH-36 the viewed tab never gives up room', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; }'],
+  ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
+  ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
+  ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
+  ['PH-36 a badge covers a long name\'s first letter', 'src/styles/app.css', '.is-names .char-tab > .char-badge { right: calc(100% - 29px); }\n', '', ['longfour']],
+  ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
+  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
+  ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; text-align: right; white-space: normal; }\n', ''],
   ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],

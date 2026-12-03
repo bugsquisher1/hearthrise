@@ -35,10 +35,10 @@ export const HUD_WIDGETS = Object.freeze([
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: false, when: 'always',
     phone: Object.freeze({}),
   }),
-  /* QoL 7: what happened to which character, with the next action (src/shell/alerts.js). The left
-     middle is the one edge no hunt panel holds; a screen widget, so it never moves the camera. */
+  /* QoL 7: what happened to which character, with the next action (src/shell/alerts.js). Its column is the left one, on
+     Chat's head (src/shell/hud-room.js places it over the windows and off the hero); a screen widget, on the panels' left edge. */
   Object.freeze({
-    id: 'alerts', label: 'Alerts', layer: 'screen', anchor: 'ml', dx: 12, dy: 0,
+    id: 'alerts', label: 'Alerts', layer: 'screen', anchor: 'ml', dx: 21, dy: 0,
     min: Object.freeze([240, 8]), opacity: 1, visible: true, removable: true, when: 'always',
     /* On a phone the stack docks above the bottom bar on the RIGHT (at most 96 px tall, tests/hunt-screen.mjs
        HS-22): that strip is clear world (the Party panel holds the left), and it grows upward, never over the
@@ -51,7 +51,7 @@ export const HUD_WIDGETS = Object.freeze([
      clear of the bar, the party and the alerts.
      Off by default on a phone, where the action bar spans that corner (HUD layout can show it). */
   Object.freeze({
-    id: 'online', label: 'Players online', layer: 'screen', anchor: 'bl', dx: 12, dy: 196,
+    id: 'online', label: 'Players online', layer: 'screen', anchor: 'bl', dx: 21, dy: 196,
     min: Object.freeze([96, 22]), opacity: 0.85, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),

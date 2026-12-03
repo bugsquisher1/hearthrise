@@ -14,13 +14,16 @@
 //   3. A WHOLE ROW AT THE FOOT. As it opens (never once the player has scrolled or pressed in it) a scroll region shows no row cut through: it ends on the top of the row its
 //      foot line crosses (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
 //      the line crosses that is repeated beside its like (a list's line, a bag's slot, a creature grid's card, a
-//      paragraph among paragraphs), so no window lists its rows. Display only: nothing here reads or writes the game.
+//      paragraph among paragraphs), so no window lists its rows. A section head whose section starts below the foot line goes with it (QA pass 11:
+//      an "Enemies" with no enemies), and where that is more than the region may give up, the row stays, its top in view. Display only: nothing here reads or writes the game.
 // mutant-anchors: tests/alpha-windows.mjs AW-90
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 
 const TRIM = 'data-hs-trim';
+/* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
+const MORE = '--hs-row-more';
 /* The scroll regions a player has scrolled, pressed in or wheeled over: their height is theirs from then on. */
 const held = new WeakSet();
 const HOLD = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -44,6 +47,9 @@ const CUT_MIN_PX = 4;
 const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
 const FLOW_OUT = /^(sticky|absolute|fixed)$/;
+/* A part of the window (a pane, a box of the Tower's column, a page of the Book) is looked into, never a row (QA pass 11: the Tower at 1366x768, a
+   pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). */
+const PART = /^(SECTION|ARTICLE)$/;
 
 /** The height a docked window counts for the widgets beside it: over the bar, only the part above it (the bar stays put). */
 export function dockedHeight(w) {
@@ -94,7 +100,7 @@ function holdInside(w, layer, gap) {
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */
 function clearTrims(root) {
-  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.removeAttribute(TRIM); }
+  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
 }
 
 /* WHAT A PASS MEASURES, as the last pass left it: the view, the frame's box, and each scroll region's content, size, scroll and hold. While
@@ -121,7 +127,7 @@ export function trimEnds(frame) {
   for (const s of frame.querySelectorAll('*')) {
     if (held.has(s) || !scrolls(s, view)) continue;   // a region the player has touched keeps its height: nothing moves under the hand
     const at = restCut(s, view);
-    if (at) shrink(at.el, at.cut, view);
+    if (at) shrink(at.el, at.cut, view, at.el === s);
   }
   lastPass.set(frame, passInputs(frame, view));
 }
@@ -148,9 +154,15 @@ function ownWords(el) {
   return !/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && Array.prototype.some.call(el.childNodes, (n) => n.nodeType === 3 && n.textContent.trim() !== '');
 }
 
-/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. */
-function shrink(el, cut, view) {
+/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that
+   rests on its rows shares what its `own` rows cost it among the ones it shows whole instead. */
+function shrink(el, cut, view, own) {
   const cs = view.getComputedStyle(el);
+  if (own && /^y/.test(cs.scrollSnapType)) {
+    const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + CUT_MIN_PX;
+    const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
+    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }
+  }
   const box = cs.boxSizing === 'border-box' ? el.offsetHeight : el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   el.style.maxHeight = Math.max(0, Math.floor(box - cut)) + 'px';
   el.setAttribute(TRIM, '');
@@ -189,7 +201,7 @@ function restCut(s, view) {
       if (!(t < line - CUT_MIN_PX && b > line + CUT_MIN_PX)) continue;
       if (scrolls(k, view)) { if (!held.has(k) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
       const whole = Math.ceil(line - t);
-      if (kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
+      if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
       const inner = need(k, depth + 1);
       if (inner) { most = Math.max(most, inner); continue; }
       if (ownWords(k)) {
@@ -209,6 +221,13 @@ function restCut(s, view) {
     if (more <= CUT_MIN_PX) break;
     cut += more;
     line -= more;
+  }
+  if (!ok(cut)) return null;
+  for (const h of s.querySelectorAll('h3, h4, h5')) {
+    let n = h.nextElementSibling;
+    while (n && !n.getClientRects().length) n = n.nextElementSibling;
+    const q = h.getBoundingClientRect(), t = q.top - origin;
+    if (n && q.height && t >= 0 && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }
   }
   return cut > CUT_MIN_PX && ok(cut) ? { el: s, cut } : null;
 }

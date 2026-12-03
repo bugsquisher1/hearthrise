@@ -126,11 +126,11 @@ export function renderTower(ctx) {
     + '<p class="tt-best"><b class="tt-big"></b><span class="tt-rank" hidden><span class="tt-k">' + esc(t('tower.rank')) + '</span><b class="tt-v"></b></span></p></section>'
     + '<section class="tt-box tt-next"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.next_head')) + '</h3>'
     + '<div class="tt-next-row"><span class="tt-key-well"><img class="tt-key-ico" alt="" width="32" height="32" decoding="async"></span>'
-    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span></span></div><div class="tt-pips" aria-hidden="true"></div></section>'
+    + '<span class="tt-next-words"><b class="tt-next-name"></b><span class="tt-next-floor"></span><span class="tt-pips" aria-hidden="true"></span></span></div></section>'
     + '<section class="tt-box tt-rules-box"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.climb_head')) + '</h3><div class="tt-rows">'
     + STATS.map(([id, key]) => '<div class="tt-row" data-row="' + id + '"><span class="tt-k">' + esc(t(key)) + '</span><span class="tt-v"></span></div>').join('')
-    + '</div></section>'
-    /* THE DOOR, on the foot beside Enter, read whole and never scrolled away from the press it is for (the Catacombs' foot, 2026-11-18):
+    + '</div></section></div></div>'
+    /* THE DOOR, on the foot under the tower and its column, read whole and never scrolled away from the press it is for (the Catacombs' foot, 2026-11-18):
        Before entering (audit 2026-11-18 A5: what the bar buys from the store and the gold it is paid from), WHEN THE HUNT ENDS (the
        designer, 2026-11-18: the one plan, run after a climb too, so shown at the door that starts one; ./hunt-after-pane.js), the Start Floor */
     + '<div class="tt-foot tt-climb-foot"><section class="tt-before-box"><h3 class="hw-hd-h tt-hd">' + esc(t('hunts.head_before')) + '</h3><ul class="hw-before tt-before"></ul></section>'
@@ -138,8 +138,7 @@ export function renderTower(ctx) {
     + '<select class="hh-select tt-start-pick" data-hs-act="floor"></select></label>'
     + '<p class="hw-why tt-off-why"></p><ul class="hw-before tt-gate"></ul>'
     + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + esc(t('controls.leave_party')) + '</button>'
-    + '<button type="button" class="hh-tool is-primary tt-go" data-hs-act="tower-enter">' + esc(t('controls.enter')) + '</button></div>'
-    + '</div></div></section>'
+    + '<button type="button" class="hh-tool is-primary tt-go" data-hs-act="tower-enter">' + esc(t('controls.enter')) + '</button></div></section>'
     + '<section class="hw-pane tt-pane tk-pane" data-pane="catacomb">' + catacombHtml() + '</section>'
     + '<section class="hw-pane tt-pane" data-pane="chest">' + chestHtml() + '</section>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';

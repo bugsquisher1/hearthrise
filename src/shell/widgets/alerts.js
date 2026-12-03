@@ -82,7 +82,8 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
   cls(el.querySelector('.hw-alerts'), 'is-empty', !list.length);
   const asks = asksOf(el);
   if (asks.asked && !list.some((a) => a.key === asks.msgAt)) dropAsk(asks);
-  text(el.querySelector('.hw-alerts-more'), list.length > 1 ? (list.length - 1) + ' more' : '');
+  const waits = list.length - (Number(el.getAttribute('data-shown')) || 1);   // a phone shows one line; a short column the ones it fits (hud-room.js)
+  text(el.querySelector('.hw-alerts-more'), waits > 0 ? waits + ' more' : '');
   rows(el.querySelector('.hw-alert-list'), list, {
     key: (a) => a.key,
     build: (a) => {

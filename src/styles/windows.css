@@ -879,7 +879,7 @@
      ground's line is set tight, its band and its advice on one line where they fit, so two whole lines show over the action bar at 667x375,
      and a scroll comes to rest on a line's top, never part-way into one. */
   .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }
-  .hw-hunt { min-height: 44px; padding: 4px 8px 4px 12px; scroll-snap-align: start; }
+  .hw-hunt { min-height: 44px; padding: calc(4px + var(--hs-row-more, 0px) / 2) 8px calc(4px + var(--hs-row-more, 0px) / 2) 12px; scroll-snap-align: start; }
   .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }
   .hw-hunt-name, .hw-hunt-tally, .hw-hunt-events { flex: 1 0 100%; }
   .hw-hunt-detail { display: none; }
@@ -895,7 +895,17 @@
   .hw-hd-name { font-size: var(--t-h2); }
   /* A refusal gets the foot's width, on its own line over the press (panel 2026-11-01: one word per line in 45 px): the rule
      outside this query does it at every size since the play pass of 11-28, so the sheet keeps only its own padding. */
-  .hw-hd-foot { flex-wrap: wrap; padding: 6px 12px 8px; }
+  .hw-hd-foot { flex-wrap: wrap; gap: 8px; padding: 6px 12px 8px; }
+  /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
+     players and who hunts it another, and a creature's words stand beside it */
+  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
+  .hw-hd-head > .hw-hd-near { margin: 0; }
+  .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
+  .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; }
+  .hw-hunt-detail .hw-hd-mon-name { align-self: end; margin: 0; white-space: normal; text-align: left; }
+  .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
   .hw-pick.is-on .hw-pick-name { flex: 1 1 80px; }
   .hw-upgrade-q { flex: 1 0 100%; }
@@ -1039,8 +1049,10 @@
   .hw-account { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
   .hw-account .hh-tool { min-height: var(--tap); }
 }
-/* What waits behind the one alert a phone shows (above): a quiet count on the card's top edge. */
-.hw-alerts-more { display: none; position: absolute; bottom: 100%; right: 0; margin: 0; padding: 0 6px; background: var(--bg-2); font-size: var(--t-micro); color: var(--ink-2); }
+/* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count at the card's foot, in the
+   room left of its presses (QA pass 11: on the card's top edge it lay on the hero at 844x390). */
+.hw-alerts-more { display: none; position: absolute; bottom: 10px; left: 22px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); pointer-events: none; }
+.is-alerts[data-shown] .hw-alerts-more:not(:empty) { display: block; }
 
 /* ── Report a problem (src/shell/windows/report.js): one text box, the details ride along ── */
 .rp { display: flex; flex-direction: column; gap: 8px; }

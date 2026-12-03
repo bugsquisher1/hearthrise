@@ -37,6 +37,11 @@
 //         Climb's foot draws the server's plan (hr_hunt_after_section) over Enter, its choices, the picked one and the yard's fee
 //         (hr_training_section); a change sends ONE hr_hunt_after_set and no Tower verb, the re-read shows the server's choice; with no
 //         section from the server, no control
+//   TW-12 ABOVE THE BAR, NAMES WHOLE (QA pass 11: at 1440x900 the window lay over half the action bar, and "(O)swin Thatch" lost its first letter
+//         at the stage's edge): at 1440x900 and 1366x768 in town the window ends above the bar and keeps at least 460 px, Enter whole in its
+//         view; at 1440x900 the rules, the supplies and the plan read with no scroll. A party of 20-letter names: every marker's name is whole,
+//         inside the stage and off the next marker, on the Climb tab at both and on the phone (922x423), four heroes on one low floor none under
+//         the stage's foot; on a climb's end card the hero's name the same. No label is cut by the stage's top as the tab opens
 //   TW-4  THE CHEST: the firebox with THE CHEST ON THE LEDGE BESIDE THE FIRE, never over it (Tyler 2026-11-16 on mock A); a slot a key
 //         row in its metal with the count held and its weapon chance (one not held is no press); the saved stokes as presses with their
 //         Cinders, "Chance" = the server's chance_ppm; a stoke press saves the default (ONE hr_chest_stoke_default); Use sends ONE
@@ -228,7 +233,7 @@ const chestView = (page) => page.evaluate(() => {
    red a whole run prints, since no arm reads another's state. It stops at its first red (hunt-screen's stopAtFirst), so the waits
    its defect leaves hanging cost nothing: the 53 took 6.1 min after the clean control (1.8), at the runner's pace. The plain run and
    the clean control run every arm, every rule and the tail. */
-const ARMS = ['TW-1', 'TW-2', 'TW-3', 'TW-10', 'TW-11', 'TW-4', 'TW-7', 'TW-5', 'TW-6', 'TW-9'];
+const ARMS = ['TW-1', 'TW-2', 'TW-3', 'TW-10', 'TW-11', 'TW-12', 'TW-4', 'TW-7', 'TW-5', 'TW-6', 'TW-9'];
 const armOf = (name) => ARMS.find((a) => name.startsWith(a + ' ')) || null;
 const STOP = Symbol('first red');
 
@@ -511,11 +516,11 @@ async function checks(overrides, shots, { arm = null } = {}) {
         return { shown: !sec.hidden && !!sec.getClientRects().length, head: sec.querySelector('.hw-hd-h').textContent, options: Array.from(sel.options).map((o) => o.textContent),
           value: sel.value, off: sel.disabled, note: sec.querySelector('.hw-after-note').textContent,
           overEnter: !!(sec.compareDocumentPosition(go) & Node.DOCUMENT_POSITION_FOLLOWING), go: go.disabled ? 'off' : 'on',
-          /* Before entering, on the same foot and read whole: every line inside the window's body, over the plan */
+          /* Before entering, on the same foot and read whole: every line inside the window's body */
           beforeWhole: (() => {
             const lis = Array.from(w.querySelectorAll('.tt-foot .tt-before li')).filter((li) => li.getClientRects().length);
-            const body = (w.querySelector('[data-pane="climb"]').closest('[data-hs-body]') || w).getBoundingClientRect(), top = sec.getBoundingClientRect().top;
-            return lis.length > 0 && lis.every((li) => { const r = li.getBoundingClientRect(); return r.top >= body.top - 1 && r.bottom <= body.bottom + 1 && r.bottom <= top + 1; });
+            const body = (w.querySelector('[data-pane="climb"]').closest('[data-hs-body]') || w).getBoundingClientRect();
+            return lis.length > 0 && lis.every((li) => { const r = li.getBoundingClientRect(); return r.top >= body.top - 1 && r.bottom <= body.bottom + 1; });
           })() };
       });
       const v = await afterOf();
@@ -552,6 +557,85 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!bare || bare.shown) fails.push('TW-11 with no hunt_after section the door still draws the plan: ' + JSON.stringify(bare));
       if (errors.length) fails.push('TW-11 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
+    }
+    if (runs('TW-12')) { // TW-12
+      const HOLTS = ['Torrinvald Holtstead', 'Ysoldewyn Marshfield', 'Corrabelle Wintermos'].map((name, i) => ({ seat: i + 1, name, floor: 19, outfit: 'ranger' }));
+      /* every marker's name: its words inside the stage, none cut, and off the next marker's */
+      const marksOf = (page, stage) => page.evaluate((q) => {
+        const st = document.querySelector(q), sb = st.getBoundingClientRect(), foot = st.querySelector('.tt-shaft').getBoundingClientRect().bottom;
+        const ms = Array.from(st.querySelectorAll('.tt-mk')).map((m) => {
+          const b = m.querySelector('b'), who = m.querySelector('.tt-mk-who').getBoundingClientRect();
+          const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();
+          return { name: b.textContent, left: t.left - sb.left, cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight + 1, top: who.top, bottom: who.bottom, under: who.bottom - foot };
+        });
+        const top = sb.top + st.clientTop;
+        return { ms, lost: ms.filter((m, i) => m.left < -0.5 || m.cut || m.under > 0.5 || (i && m.top < ms[i - 1].bottom - 0.5)),
+          sliver: Array.from(st.querySelectorAll('.tt-lbl .tt-l1, .tt-lbl .tt-tag:not([hidden])')).filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.top < top - 1 && r.bottom > top + 1; }).map((e) => e.textContent) };
+      }, stage);
+      const { ctx, page, errors, s } = await open({ width: 1440, height: 900 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) });
+      s.env.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };
+      await replay(page);
+      for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+        const at = vp.width + 'x' + vp.height;
+        await page.setViewportSize(vp);
+        for (const id of ['tower', 'havora']) { const c = await page.$('[data-hs-win="' + id + '"] .hs-win-head .hs-close'); if (c) await c.click(); }
+        await wait(page, () => !document.querySelector('[data-hs-win="tower"]'));
+        if (!(await openTower(page))) { fails.push('TW-12 [' + at + '] the Tower window did not open'); continue; }
+        await page.waitForTimeout(600);
+        const f = await page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), bar = q(document.querySelector('.hb-bar')), v = q(body), foot = q(w.querySelector('.tt-climb-foot'));
+          const inView = (e, low) => { const r = q(e); return r.height > 0 && r.top >= v.top - 1 && r.bottom <= low + 1; };
+          const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length);
+          return { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: inView(w.querySelector('.tt-go'), v.bottom), rules: shown('.tt-rules-box .tt-row').length,
+            under: shown('.tt-rules-box .tt-row').filter((e) => !inView(e, foot.top)).length + shown('.tt-before li, .hw-after-pick, .tt-start-pick').filter((e) => !inView(e, v.bottom)).length };
+        });
+        if (!(f.bar > 0) || f.bottom > f.bar) fails.push('TW-12 [' + at + '] the window ends at ' + f.bottom + ', under the bar\'s top ' + f.bar);
+        if (f.h < 460) fails.push('TW-12 [' + at + '] the window is cut to ' + f.h + ' px with the room above the bar empty');
+        if (!f.go) fails.push('TW-12 [' + at + '] Enter is not whole in the window\'s view');
+        if (!(f.rules > 3)) fails.push('TW-12 CONTROL [' + at + '] ' + f.rules + ' rules shown');
+        else if (vp.height === 900 && f.under) fails.push('TW-12 [' + at + '] ' + f.under + ' of the rules, the supplies and the plan wait under a scroll');
+        const m = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
+        if (m.ms.length !== 4) fails.push('TW-12 CONTROL [' + at + '] the stage holds ' + m.ms.length + ' markers');
+        else if (m.lost.length) fails.push('TW-12 [' + at + '] a name is cut, off the stage or on another: ' + JSON.stringify(m.lost));
+        if (m.sliver.length) fails.push('TW-12 [' + at + '] the stage\'s top cuts through ' + JSON.stringify(m.sliver));
+        if (shots) await page.screenshot({ path: join(shots, 'tower-names-' + at + '.png') });
+      }
+      /* the stage's own rule: a label (its tag hangs to 34 px under its floor) the opening scroll would cut is scrolled past whole */
+      const past = await page.evaluate(async () => {
+        const v = document.querySelector('script[type=module][src*="?v="]')?.src.split('?v=')[1] || '';
+        const TS = await import('/src/shell/tower-stage.js?v=' + v), st = document.querySelector('[data-hs-win="tower"] .tt-climb-stage'), h = st.clientHeight;
+        TS.scrollToFloor(st, { labels: [{ y: 120, tag: 'Next key' }, { y: 400 }], y: () => 130 + h * 0.45, H: 2000 }, 5);
+        return st.scrollTop;
+      });
+      if (Math.abs(past - 154) > 1) fails.push('TW-12 the opening scroll stops inside a label: at ' + past + ', not 154');
+      /* four heroes on floor 1, where the shaft ends */
+      await page.setViewportSize({ width: 1440, height: 900 });
+      s.tower = section({ best: 1, checkpoints: [0], party: HOLTS.map((p) => Object.assign({}, p, { floor: 1 })) });
+      await replay(page); await openTower(page); await page.waitForTimeout(400);
+      const low = await marksOf(page, '[data-hs-win="tower"] .tt-climb-stage');
+      if (low.ms.length !== 4 || low.lost.length) fails.push('TW-12 four heroes on floor 1 read ' + JSON.stringify(low.lost.length ? low.lost : low.ms));
+      /* the end card */
+      const hunt = Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower', ended: true, session_id: SID, session: Object.assign({}, BASE_ENV.hunt.session || {}, { end_reason: 'died', ended_at: new Date().toISOString() }) });
+      s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
+      s.tower = section({ best: 19, checkpoints: [0, 10], last: { session: SID, start: 11, top: 19, floors: 9, end_reason: 'died', ended_at: new Date().toISOString(), keys: [], withheld: 0, best_before: 12 } });
+      await replay(page);
+      await page.keyboard.press('l');
+      if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-mk')))) fails.push('TW-12 CONTROL: no end card');
+      else {
+        const e = await marksOf(page, '[data-hs-win="hunt-summary"] .te-stage');
+        if (e.ms.length !== 1 || !/^Corrabelle/.test(e.ms[0].name)) fails.push('TW-12 CONTROL: the end card names ' + JSON.stringify(e.ms));
+        else if (e.lost.length) fails.push('TW-12 the end card\'s name is cut or off its stage: ' + JSON.stringify(e.lost));
+      }
+      if (errors.length) fails.push('TW-12 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+      const ph = await open({ width: 922, height: 423 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) }, true);
+      if (!(await openTower(ph.page))) fails.push('TW-12 [922x423] the Tower sheet did not open');
+      else {
+        await ph.page.waitForTimeout(600);
+        const m = await marksOf(ph.page, '[data-hs-win="tower"] .tt-climb-stage');
+        if (m.ms.length !== 4 || m.lost.length) fails.push('TW-12 [922x423] a name is cut, off the stage or on another: ' + JSON.stringify(m.lost.length ? m.lost : m.ms));
+      }
+      await ph.ctx.close();
     }
     if (runs('TW-4')) { // TW-4
       const st = { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) };
@@ -768,9 +852,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
             const d = await page.evaluate(() => {
               const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), cs = getComputedStyle(body);
               const f = w.querySelector('.tt-climb-foot').getBoundingClientRect(), st = w.querySelector('.tt-climb-stage').getBoundingClientRect();
-              return { foot: Math.round(f.width), inner: Math.round(body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), under: f.top >= st.bottom - 1, left: Math.round(f.left - st.left) };
+              const parts = Array.from(w.querySelectorAll('.tt-climb-foot > :is(.tt-before-box, .hw-after, .tt-start-row, .tt-go)')).filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().width));
+              return { foot: Math.round(f.width), parts, inner: Math.round(body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), under: f.top >= st.bottom - 1, left: Math.round(f.left - st.left) };
             });
-            if (!(d.foot >= d.inner * 0.9) || !d.under || Math.abs(d.left) > 1) fails.push('TW-5 the phone\'s door is not under the tower at the sheet\'s width: ' + JSON.stringify(d));
+            if (!(d.foot >= d.inner * 0.9) || !d.under || Math.abs(d.left) > 1 || d.parts.length < 3 || d.parts.some((x) => x < d.inner * 0.9)) fails.push('TW-5 the phone\'s door is not under the tower at the sheet\'s width: ' + JSON.stringify(d));
           }
           if (tab === 'chest') {
             const sc = (await chestView(page)).scene;
@@ -1078,7 +1163,16 @@ const MUTANTS = [
   ['TW-4 the chest sits over the fire', 'src/shell/windows/tower-chest.js', '`--tr-cx:${px(C.x)}`', '`--tr-cx:${px(F.x)}`'],
   ['TW-4 the reveal plays away from the chest', 'src/shell/windows/tower-chest.js', '`--tr-rx:${px(R.x)}`', '`--tr-rx:${px(R.x + 40)}`'],
   ['TW-5 the phone\'s view left on the west ledge, the chest cut off', 'src/shell/windows/tower-chest.js', '`--tr-pvx:${px(P.x)}`', '`--tr-pvx:${px(P.x - 100)}`'],
-  ['TW-5 the phone\'s door squeezed into the column beside the tower again', 'src/styles/tower.css', '  .tt-climb > .tt-side, .tk-body > .tk-side { display: contents; }\n', ''],
+  ['TW-5 the phone\'s door squeezed into two columns', 'src/styles/tower.css', '  .tt-foot, .tt-foot.tc-foot { display: block; position: static;', '  .tt-foot, .tt-foot.tc-foot { position: static;'],
+  ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
+  ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],
+  ['TW-12 a pane among its hidden ones is a row', 'src/shell/window-fit.js', '!PART.test(k.tagName) && kids.some(', 'kids.some('],
+  ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;', 'white-space: nowrap;'],
+  ['TW-12 a name on two lines runs into the next', 'src/shell/tower-stage.js', 'const MK_H = 50; ', 'const MK_H = 44; '],
+  ['TW-12 the phone\'s names lose their room', 'src/styles/tower.css', '  .tt-stage { --tr-col-x: 132px; }', '  .tt-stage { --tr-col-x: 110px; }'],
+  ['TW-12 four heroes on floor 1 stand under the stage', 'src/shell/tower-stage.js', 'marks[i].y = Math.min(marks[i].y, foot - MK_H / 2);', ';'],
+  ['TW-12 the end card\'s name has no room', 'src/styles/tower.css', '.te-stage { --tr-col-x: 152px;', '.te-stage { --tr-col-x: 100px;'],
+  ['TW-12 a label\'s sliver stands at the stage\'s top', 'src/shell/tower-stage.js', 'if (cut) top = ', 'if (false) top = '],
   ['TW-11 the last shown stat row keeps its divider over the door', 'src/styles/tower.css', '.tt-row:not(:has(~ .tt-row:not([hidden]))) { border-bottom: 0; }', '.tt-row:last-child { border-bottom: 0; }'],
   ['TW-4 a stoke press sends the page\'s count', 'src/shell/windows/tower-chest.js', "    const n = Number(el.getAttribute('data-n'));", '    const n = 3;'],
   ['TW-6 New Best is said for a climb that set no record', 'src/shell/tower-words.js', '  const newBest = !!run && run.top !== null && run.bestBefore !== null && run.top > run.bestBefore;', '  const newBest = !!run && run.top !== null;'],

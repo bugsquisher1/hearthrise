@@ -893,7 +893,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 ## 12. The Risk in the party's far-pick notice (2026-12-02, designer, lane/qa9-far; BUILT and STAGED, 1112-party-notice-risk.sql, lane/qa11-risk-notice)
 
-**How it plays:** your friend leads and picks Krell's Hold on Bold. Your alert reads "Bramwell picked Krell's Hold, Level 85 and up, on Bold, above Sorrel's Level · Death risk". On Steady it reads "... on Steady, above Sorrel's Level" and says nothing about death, because nobody dies on Steady.
+**How it plays:** your friend leads and picks Krell's Hold on Bold. Your alert reads "Bramwell picked Krell's Hold on Bold, above Sorrel's Level · Death risk". On Steady it reads "... on Steady, above Sorrel's Level" and says nothing about death, because nobody dies on Steady.
 
 **Ruled: yes, members need the Risk in that notice.** Only Bold kills, a death costs the member's own Level XP, and the leader alone picks the Risk. A member who reads only "above Sorrel's Level" cannot tell a safe slow night from 6% of its Level. The word is the Risk's name, never a threat on a Risk that has none.
 

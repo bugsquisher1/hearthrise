@@ -46,7 +46,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent } from '../intent-words.js';
-import { armAsk, askStands, dropAsk, holdAsks } from '../armed-ask.js';
+import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
 import { huntRows, packWords, rangeWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { nextStepUp } from '../../data/hunt-tutorial.js';
@@ -450,7 +450,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     const row = huntRows().find((x) => x.hunt === hunt) || null;
     const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk: riskOn(cs, hunt), free: freeHeroes(cs, ctx.peers()), rejoining });
     if (ask && !askStands(sc, ask.key)) {
-      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then(() => { armAsk(sc, ask.key, sc.msg); repaint(); });
+      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }
       return true;
     }

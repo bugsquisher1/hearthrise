@@ -28,7 +28,7 @@
 //       2026-10-21, CONFLICTS item 2): the Warrens reads "Best with 2 to 4, and alone it pays from Level 45"
 //       and every ground reads "Players: 1 to N" (the size the server allows)
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -307,6 +307,21 @@ async function run(base) {
     AA.armAsk(sc, 'k', 'words'); sc.msg = 'newer'; AA.dropAsk(sc);
     ok('W2', sc.msg === 'newer' && sc.asked === null, 'dropping an ask took a newer line with it');
   }
+  /* AN ASK THAT TELLS THE PARTY STANDS ONLY ONCE IT WAS TOLD (armed-ask.js armTold): a refused or a lost telling arms nothing, its own line stays, and the next
+     press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt again; Set as next hunt tells nobody) */
+  {
+    const told1 = { msg: 'Under Level 16 · Party warned', asked: null }, no = { msg: 'Party not warned · Too many changes, try again in a minute', asked: null }, lost = { msg: 'x', asked: null };
+    AA.armTold(told1, { key: 'k' }, { ok: true }); AA.armTold(no, { key: 'k' }, { ok: false, error: 'rate_limited' }); AA.armTold(lost, { key: 'k' }, undefined);
+    ok('W2', AA.askStands(told1, 'k') && !AA.askStands(no, 'k') && no.msg.startsWith('Party not warned') && !AA.askUp(no) && !AA.askUp(lost), 'a telling that did not land still asked: ' + JSON.stringify([told1, no, lost]));
+    let tells = 0;
+    for (const f of readdirSync(join(base, 'src/shell'), { recursive: true }).map((n) => 'src/shell/' + String(n).replace(/\\/g, '/')).filter((n) => n.endsWith('.js'))) {
+      const s8 = read(f);
+      tells += (s8.match(/=> warnPartyGround\(/g) || []).length;
+      ok('W2', (s8.match(/=> warnPartyGround\(/g) || []).length === (s8.match(/=> warnPartyGround\(ctx\.account, cs, hunt\), t\('hunts\.telling'\), \(\) => ask\.words, cs\)\.then\(\(r\) => \{ armTold\(sc, ask, r\); repaint\(\); \}\);/g) || []).length,
+        f + ' tells the party and arms its ask whatever the answer');
+    }
+    ok('W2', tells === 2, 'CONTROL: ' + tells + ' presses tell the party, want Enter and Hunt again');
+  }
   ok('W2', /res && res\.belowRange && row \? '\. ' \+ aboveWords\(row, levelOf\(cs\), riskOn\(cs, hunt\)\)/.test(win), 'a below_range enter does not repeat the warning');
   const cs = read('src/session/character-session.js');
   ok('W3', cs.includes('ans.body.ok === true && ans.body.below_range === true) { await this.load(); return { ok: true, belowRange: true }; }'), 'CharacterSession drops the server\'s below_range');
@@ -365,6 +380,9 @@ const MUTANTS = [
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
   ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
+  ['a telling that did not land still arms the ask', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
+  ['the end card arms whatever the telling answered', 'src/shell/windows/hunt-summary.js', 'armTold(sc, ask, r);', 'armAsk(sc, ask.key, sc.msg);'],
+  ['Enter arms whatever the telling answered', 'src/shell/windows/hunts.js', 'armTold(sc, ask, r);', 'armAsk(sc, ask.key, sc.msg);'],
   ['the summary keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/hunt-summary.js', '!ask || askStands(sc, ask.key)', '!ask || sc.warned === ask.key'],
   ['the two-hands equip keeps its warning as a flag (QA9 F1 sweep)', 'src/shell/windows/inventory/actions.js', '!askStands(sc, handsKey(slot, id))', "sc.handsArm !== slot + ':' + id"],
   ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],

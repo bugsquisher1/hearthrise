@@ -84,6 +84,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* A solo hunt can't grow a party, and a pending Leave is still a hunt until the hero is home (panel 2026-11-01). */
   party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite' }),
   party_join: Object.freeze({ hunt_open: 'Leave your hunt to join' }),
+  /* The leader's far-pick warning (hr_hunt_party_warn): the press waits for it, so a burst says how long (the server's window is one minute, hr_rpc_gate 'party'). */
+  hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),
   /* Dispatch loot (2027-01-23-loot-dispatch.sql): Storage is at home and the shop in town. */
   loot_dispatch: Object.freeze({
     hunting: 'Dispatch loot works in town',

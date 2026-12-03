@@ -544,6 +544,19 @@ async function pureRules(M, base) {
     const a = srv.calls[0][1];
     if (srv.calls[0][0] !== 'hr_hunt_party_start' || Object.keys(a).sort().join() !== 'p_hunt,p_idem,p_slot' || a.p_slot !== 0 || a.p_hunt !== 'millrace_sewer') return 'the start sent ' + JSON.stringify(srv.calls[0]);
     if (M.IW.refusalText(r) !== 'Nobody went in. Mira is away.') return 'the not-ready words are ' + JSON.stringify(M.IW.refusalText(r));
+    /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
+    const rpc = srv.rpc;
+    for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned · Too many changes, try again in a minute'],
+      [{ ok: false, status: 0, error: 'network', closed: false }, 'Party not warned · No connection, nothing changed']]) {
+      srv.calls.length = 0;
+      srv.rpc = async (n, args) => (n === 'hr_hunt_party_warn' ? (srv.calls.push([n, args]), answer) : rpc(n, args));
+      const w = await M.PI.warnPartyGround(acc, c0, 'krells_hold');
+      if (w.ok || M.IW.refusalText(w) !== want || srv.calls.map((c) => c[0]).join() !== 'hr_hunt_party_warn') return 'a warning that did not land reads ' + JSON.stringify([w, M.IW.refusalText(w), srv.calls.map((c) => c[0])]);
+    }
+    srv.rpc = rpc;
+    srv.calls.length = 0;
+    srv.reply = { ok: true };
+    if (!(await M.PI.warnPartyGround(acc, c0, 'krells_hold')).ok) return 'CONTROL: a warning the server took is refused';
     /* Live v0.2.11 "busy in town": an own character still fueling the Hearth is settled through the engine first
        (set_activity idle collects before it switches), then the party starts. */
     srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'artisan', active_id: 'fuel_bones' });
@@ -1284,12 +1297,26 @@ async function pureRules(M, base) {
     /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its Risk the server's; a stance this client does not know reads as none.
        One notice in the record at a time (the section is replaced by each read), so the last line is that read's. */
     const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', ON = (w) => 'Bramwell picked Mosslight Glade on ' + w + ', above Tyler’s Level';
+    const picks = () => centre.list().filter((a) => a.kind === 'partywarn' && !a.session).map((a) => a.text);
     for (const [n, risk, want] of [[1, 'bold', ON('Bold') + ' · Death risk'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
       srv.env[0].party_notices = [{ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk }];
       await cs.load();
       const read = M.PS.noticesOf(cs), got = centre.list().find((a) => a.id === 'party:' + id(n));
+      if (picks().join('|') !== want) return 'after the pick on ' + risk + ' the far picks on screen are ' + JSON.stringify(picks());
       if (!got || got.text !== want || read[0].risk !== (risk === 'no_such_stance' ? null : risk)) return 'a pick on ' + risk + ' reads ' + JSON.stringify([got && got.text, read[0].risk]) + ', want ' + JSON.stringify(want);
     }
+    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the hour's section, newest first. The newest takes every older line
+       down at once, two that come in one read raise one line, and another kind of notice, or a read with no pick in it, takes none down. */
+    const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
+    srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
+    await cs.load();
+    if (picks().join('|') !== ON('Bold') + ' · Death risk') return 'two picks in one read stand as ' + JSON.stringify(picks());
+    srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
+    await cs.load();
+    if (picks().join('|') !== ON('Bold') + ' · Death risk' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    srv.env[0].party_notices = [];
+    await cs.load();
+    if (picks().length !== 1) return 'a read with no pick in it took the line down: ' + JSON.stringify(picks());
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -1448,7 +1475,7 @@ async function pureRules(M, base) {
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
 function scripted() {
-  const s = { env: clone(FIXTURE.characters), version: 1, calls: [], residue: { 0: {}, 1: {} }, delayMs: 300, startReplies: [], inviteReplies: [], t0: Date.now() };
+  const s = { env: clone(FIXTURE.characters), version: 1, calls: [], residue: { 0: {}, 1: {} }, delayMs: 300, startReplies: [], warnReplies: [], inviteReplies: [], t0: Date.now() };
   s.next = (slot) => Object.assign(clone(s.env[slot]), { version: ++s.version, client_state: clone(s.residue[slot] || {}) });
   return s;
 }
@@ -1466,7 +1493,7 @@ async function stub(page, s) {
     if (name === 'hr_put_client_state') { Object.assign(s.residue[body.p_slot], body.p_patch || {}); return json({ ok: true }); }
     if (PARTY_RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, s.delayMs));
-      return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift()
+      return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift() : name === 'hr_hunt_party_warn' && s.warnReplies.length ? s.warnReplies.shift()
         : name === 'hr_hunt_party_invite' && s.inviteReplies.length ? s.inviteReplies.shift() : { ok: true });
     }
     return json({ ok: true });
@@ -1721,6 +1748,19 @@ async function pageRules(overrides, shots) {
         const hadLevel = mira.level;
         mira.level = 3;
         await pushEnvelope(page, s, 0);
+        /* A WARNING THAT DID NOT LAND ARMS NOTHING (the server's burst limit, twice; a dropped connection reads so too, PI-2): the line says the party was not warned and
+           why (and how long to wait), the button asks as before, nothing started, and the next press asks and tells again. */
+        for (const [reply, want] of [[{ ok: false, error: 'rate_limited' }, 'Party not warned · Too many changes, try again in a minute'], [{ ok: false, error: 'rate_limited' }, 'Party not warned · Too many changes, try again in a minute']]) {
+          const warns = sent(s, 'hr_hunt_party_warn').length, starts = sent(s, 'hr_hunt_party_start').length;
+          s.warnReplies.push(reply);
+          await page.click(go);
+          await page.waitForTimeout(600);
+          const read = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
+          if (read[0] !== want || read[1] !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
+            fails.push('UI-TRUTH [' + tag + '] a warning that did not land (' + JSON.stringify(reply) + ') reads ' + JSON.stringify(read) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - starts));
+          s.warnReplies.length = 0;
+          await page.waitForTimeout(650);
+        }
         const warned0 = sent(s, 'hr_hunt_party_warn').length, started0 = sent(s, 'hr_hunt_party_start').length;
         await page.click(go);
         await page.waitForTimeout(500);
@@ -1984,6 +2024,10 @@ const PURE_MUTANTS = [
   ['a climb\'s fall brings the party home as a death (F11)', 'src/hunt-view/summary-model.js', "reason === 'party_member_died' ? runRulesOf(hunt) : null", 'null'],
   ['the alert reads a climb\'s fall as a death (F11)', 'src/shell/party-end-lines.js', 'runHomeWords(h.endReason, h.endBy, h.huntId) ||', ''],
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
+  ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],
+  ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),", 'hunt_party_warn: Object.freeze({}),'],
+  ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', "!!open || (!!pick && a.id.startsWith('party:') && a.id !== pick.id));", '!!open);'],
+  ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', "const pick = now.find((c) => c.kind", "const pick = now.slice().reverse().find((c) => c.kind"],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
   ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', '(RISKS[risk].breakOff === false ? RISK_KILLS : \'\')', 'RISK_KILLS'],
@@ -2021,6 +2065,7 @@ const PAGE_MUTANTS = [
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
   ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
   ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).join() + ':' + (risk || 'none');", "const warnKey = (hunt, seats, risk) => hunt + ':' + (risk || 'none');"],
+  ['a warning that did not land arms Enter anyway (UI-TRUTH)', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
   ['a Risk changed after the warning is never told (UI-TRUTH, 12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? t('controls.enter_anyway') : ", 'text(enter, '],

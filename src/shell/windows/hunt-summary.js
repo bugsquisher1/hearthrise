@@ -54,7 +54,7 @@ import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
-import { armAsk, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
+import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
@@ -472,7 +472,7 @@ function askedFirst(ctx, cs, sc, repaint, hunt, how) {
   if (sc.pending) return true;
   const ask = againAsk(cs, hunt, how);
   if (!ask || askStands(sc, ask.key)) { dropAsk(sc); return false; }
-  if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then(() => { armAsk(sc, ask.key, sc.msg); repaint(); });
+  if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r); repaint(); });
   else { armAsk(sc, ask.key, ask.words); repaint(); }
   return true;
 }

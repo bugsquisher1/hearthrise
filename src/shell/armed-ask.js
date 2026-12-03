@@ -9,6 +9,7 @@
 //   armAsk(sc, key, words, at)  ask `key` in `words` on the line (`at`: the line the press was on, inventory/actions.js say)
 //   askStands(sc, key)          the next press of `key` is the answer: it was asked, and its words still stand
 //   askUp(sc)                   some ask stands now (the button reads its answer)
+//   armTold(sc, ask, r)         an ask that had to tell someone first (hr_hunt_party_warn): asked only if `r`, the server's answer, says it was
 //   dropAsk(sc)                 forget the ask, and take its words down if they are still the line's
 //   asksFirst(sc, ask, at)      one press: true when it only asked `ask` ({ key, words }, or null: nothing to ask), false when it may go
 // LEAVING ENDS IT (QA pass 10 F4: the Shop's "Buy for 53,616 gp" and Bless all, and the bag's two-hand Equip, stood across a close and a reopen,
@@ -28,6 +29,12 @@ export function armAsk(sc, key, words, at) {
   sc.msg = words;
   if (at !== undefined) sc.msgAt = at;
   sc.asked = { key, words, at: at === undefined ? null : at };
+}
+
+/** AN ASK THAT TELLS SOMEONE FIRST STANDS ONLY ONCE THEY WERE TOLD (a leader's far pick): `r` is the telling's answer, its words are the line's already. Refused
+    or lost (a rate limit, the network), the line says why, nothing is asked, and the next press asks and tells again. */
+export function armTold(sc, ask, r) {
+  if (r && r.ok) armAsk(sc, ask.key, sc.msg);
 }
 
 /** Was `key` asked, with its words still on the line? */

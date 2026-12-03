@@ -133,6 +133,8 @@ export function refusalText(r, cs) {
         ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || 'is not ready'));
     return 'Nobody went in. ' + listWords(why, Infinity) + '.';
   }
+  /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */
+  if (r && r.verb === 'hunt_party_warn') return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */
   if (r && r.error === 'bad_name' && (r.reason === 'reserved' || r.reason === 'blocked')) return refusalWords('bad_name_rule');
   if (r && r.error === 'member_hunting' && r.name) return r.name + ' is hunting, invite after the hunt';

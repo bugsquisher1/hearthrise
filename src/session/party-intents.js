@@ -114,11 +114,12 @@ export async function startPartyHunt(account, cs, hunt) {
 /**
  * THE WARNING BEFORE A START (2027-02-18-party-truth.sql): the leader, about to take the party to `hunt`, tells each seat under
  * its floor. Starts nothing, refuses nothing: the floor is a warning and the pick the leader's. Nobody's record is re-read here:
- * the notices reach the other heroes by their own nudge.
+ * the notices reach the other heroes by their own nudge. A refusal carries its verb: its words say the party was not warned (intent-words.js).
  */
 export async function warnPartyGround(account, cs, hunt) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
-  return askVia(cs, 'hunt_party_warn', async () => settled(cs, await account.server.rpc('hr_hunt_party_warn', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), []));
+  const r = await askVia(cs, 'hunt_party_warn', async () => settled(cs, await account.server.rpc('hr_hunt_party_warn', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), []));
+  return r && r.ok ? r : Object.assign({}, r, { verb: 'hunt_party_warn' });
 }
 
 /** The leader closes the party (in town only; the server refuses `party_hunting` otherwise). */

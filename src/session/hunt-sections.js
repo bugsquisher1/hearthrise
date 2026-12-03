@@ -276,7 +276,7 @@ export const liveHeroOf = (cs, unit) => playedSince(cs, 0)?.heroes[unit] || null
 /** What the prediction has played at the instant shown: { heroes, used, bought } (hud-ledger.js playedAt; used and bought since `savedMs`), or null. */
 export function playedSince(cs, savedMs) {
   const g = cs?.live?.gainsSince?.(savedMs), tl = cs?.timeline;
-  return g?.playedAt ? g.playedAt(tl.serverNowAt(cs.now()) - tl.delayMs()) : null;
+  return g && tl ? g.playedAt(tl.serverNowAt(cs.now()) - tl.delayMs()) : null;
 }
 
 /* A party member. `unit` is its hero in the hunt instance, null while the party is in town (it is

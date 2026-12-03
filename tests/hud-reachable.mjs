@@ -732,7 +732,7 @@ const MUTANTS = [
   ['the hub is as wide as its words (HR-14)', 'src/styles/hunt.css', 'grid-template-columns: min(79px, 50vw - 428px) 120px min(79px, 50vw - 428px);', 'grid-template-columns: auto 120px auto;'],
   ['the hub\'s words reach the slots in a fallback face (HR-14)', 'src/styles/hunt.css', '.hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }', ''],
   ['a phone\'s bar runs to the screen\'s edge (HR-14)', 'src/styles/hunt.css', 'max-width: calc(100vw - 18px); border-width', 'max-width: calc(100vw - 8px); border-width'],
-  ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', "if (set) attr(nm.querySelector('.hs-name'), 'title', t('heroes.rename_head', { name: set.name }));", ''],
+  ['a cut setup name is whole nowhere (HR-14)', 'src/shell/widgets/action-bar.js', '  if (set) tipName(nm, set.name);', ''],
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-new-version .app { position: relative; flex: 1;', '.client-page.has-new-version .app { flex: 1;'],

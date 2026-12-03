@@ -5,7 +5,7 @@
 //   node tests/window-doors.mjs            the rules
 //   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
 //
-// ci-step: in-page-44 | The Market, the Tower, a climb's end card, Training, Havora and the Clan load on their first open, on the tab their press asked for, and a lost file is asked for again
+// ci-step: in-page-44 | The Market, the Tower, a climb's end card and the Clan load on their first open, on the tab their press asked for, and a lost file is asked for again
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //

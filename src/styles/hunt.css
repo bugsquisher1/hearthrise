@@ -212,7 +212,7 @@
    with a gold rule along its top edge (--steel-rule, a window heading's rule); the slots are wells sunk into it
    (--steel-well, one art px deep). The plate is opaque so the world never reads through the wells.
    A DESKTOP NEVER GIVES WAY TO THE PHONE (Tyler 10-25): the phone has its own arrangement under the phone query. */
-.hb-bar { --hb-well: clamp(40px, 10.15625vw - 62px, 68px); position: relative; display: flex; align-items: center; gap: 4px; padding: 2px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
+.hb-bar { position: relative; display: flex; align-items: center; gap: 4px; padding: 2px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
 /* Slots | hub | slots | fight panel: the markup puts the hub first (the phone's order), the desktop orders it between. */
 .hb-grid { display: contents; }
 .hb-grid > .hb-slots:first-child { order: 1; }
@@ -222,7 +222,7 @@
 /* THE SLOT SIZE (Tyler 10-25: "making the icons a bit bigger so people can see what they are"): a 32 px pixel icon at
    x2 (64 px, whole-number scale, ART_DIRECTION §3) in a 68 px well, so the bar spends its width on the art. 42 px at 1024,
    68 from 1280 (a Steam Deck), beside the hub's one width; the icon inside snaps to a whole scale of its 32 art px. */
-.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, var(--hb-well)); grid-auto-rows: var(--hb-well); gap: 4px; }
+.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, 10.15625vw - 62px, 68px)); grid-auto-rows: clamp(40px, 10.15625vw - 62px, 68px); gap: 4px; }
 .hb-slot { position: relative; display: grid; place-items: center; cursor: pointer; background: var(--bg-2); box-shadow: var(--steel-well); }
 .hb-slot:hover { background: var(--bg-3); }
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
@@ -376,7 +376,7 @@
 .hb-socket { display: flex; flex-direction: column; align-items: center; gap: 2px; align-self: end; }
 .hb-socket.is-food { grid-area: food; }
 .hb-socket.is-charm { grid-area: charm; }
-.hb-socket-ico { width: var(--hb-well); height: var(--hb-well); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
+.hb-socket-ico { width: clamp(40px, 10.15625vw - 62px, 68px); height: clamp(40px, 10.15625vw - 62px, 68px); display: grid; place-items: center; background: var(--bg-1); box-shadow: var(--steel-well); }
 .hb-socket-ico .hh-icon.is-glyph .hs-glyph, .hb-socket-ico > .hs-glyph { width: 40%; height: 40%; color: var(--ink-3); }
 .hb-socket-k { font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
 .hb-read, .hb-socket-k, .hb-xp { font-size-adjust: var(--f-ui-aspect); }

@@ -150,7 +150,10 @@ export function lineOf(ev, n) {
     /* A monster's spell winding up (monster-spells.js): the screen marks it, the log names it (a group spell reaches everyone). */
     case 'spell': return line('status', t(ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));
-    case 'death': return line('death', n.fall ? n.fall.fell(n.isHero(ev.u) ? a : 'Hero') + '.' : (n.isHero(ev.u) ? a : 'Hero') + ' was killed by ' + monsterName(ev.monster) + '.');
+    case 'death': {
+      const who = n.isHero(ev.u) ? a : 'Hero';
+      return line('death', n.fall ? n.fall.fell(who) + '.' : who + ' was killed by ' + monsterName(ev.monster) + '.');
+    }
     case 'rare_drop': return line('loot', (Number.isInteger(ev.u) ? 'Rare drop for ' + a + ': ' : 'Rare drop: ') + itemName(ev.item) + '!');
     case 'rare_roll': {
       /* the party's rare roll (party-split.js rareRoll): every eligible hero's roll, a tie's re-roll, the winner */

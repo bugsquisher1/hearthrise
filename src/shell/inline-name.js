@@ -9,7 +9,8 @@
 // swaps them); a patch never writes the field's value, so a display tick
 // cannot wipe what the player is typing.
 // ════════════════════════════════════════════════════════════════════════
-import { cls } from '../render/paint.js';
+import { cls, attr } from '../render/paint.js';
+import { t } from '../render/player-text.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 
 const NAME_MAX = 24;
@@ -21,6 +22,9 @@ export function nameEditorHtml(act, attrs, label) {
     + '<input type="text" class="hh-num hs-name-edit" maxlength="' + NAME_MAX + '" aria-label="' + esc(label || 'New name') + '"'
     + ' data-hs-act="' + act + '-key"' + a + '>';
 }
+
+/** The name's tooltip in `box`: the whole name, wherever its place cuts it, and what a press does (QA pass 11). */
+export function tipName(box, name) { attr(box.querySelector('.hs-name'), 'title', t('heroes.rename_head', { name })); }
 
 /** Open the field in `box` with `name`, selected; `onLeave` runs once when the field loses focus. */
 export function openNameEditor(box, name, onLeave) {

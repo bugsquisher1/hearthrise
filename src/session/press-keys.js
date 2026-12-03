@@ -3,9 +3,9 @@
 //
 // QA pass 13: a reply lost after the server acted read "No connection, nothing changed", and the next press paid again
 // under a fresh key. Every intent (a Postgres verb with p_idem, an engine verb with intentId) goes out through here
-// (src/session/server.js), the one door, so no caller has to remember it.
+// (src/session/server.js, where src/app/boot.js hands it in), the one door, so no caller has to remember it.
 //
-//   AN ANSWER THAT NEVER CAME (lostAnswer: the network, a wait cut off, a server error that is no word of the database's)
+//   AN ANSWER THAT NEVER CAME (server.js lostAnswer: the network, a wait cut off, a server error that is no word of the database's)
 //   means the server may have acted. The press stays out: it is asked about again with the SAME key and the same body, backed
 //   off, and at once when any other ask is answered. The server decides a key once (player_intents: hr_intent_replay, hr_apply)
 //   and answers that decision every time, so the last answer is the truth of the first press: charged, entered, or refused.
@@ -19,6 +19,8 @@
 // It decides nothing the server owns (CLAUDE.md §1): it only resends a key already used.
 // ════════════════════════════════════════════════════════════════════════
 
+import { lostAnswer } from './server.js';
+
 export const HOLD_MS = 120000;
 /* The server keeps a decided key 24 h (hr_intents_prune); a kept one is dropped well inside it. */
 const KEEP_MS = 12 * 3600000;
@@ -26,12 +28,6 @@ const KEEP_MS = 12 * 3600000;
 const RIDE_MS = 2000;
 const WAITS_MS = Object.freeze([1000, 2000, 4000, 5000]);
 const ONCE_MORE_MS = 300;
-
-/** Did the answer get lost, so the server may have acted? A 5xx carrying a SQLSTATE is the database's own word: its transaction
-    rolled back. Pure. */
-export function lostAnswer(ans) {
-  return !ans || (ans.status === 0 ? ans.error === 'network' : ans.status >= 500 && !(ans.body && /^[0-9A-Z]{5}$/.test(ans.body.code)));
-}
 
 /* On a RESEND these say nothing of the first ask: not sent, a spent budget, a hunt to settle before the key is read. */
 const codeOf = (ans) => (ans.body && typeof ans.body.error === 'string' ? ans.body.error : ans.error || '');

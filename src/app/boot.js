@@ -50,7 +50,6 @@ import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { mountSocialWatch } from '../shell/social-watch.js';
 import { createSocialRealtime } from '../social/realtime.js';
-import { escapeHtml as esc } from '../utils/dom.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
@@ -61,7 +60,6 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { lowerFirst } from '../render/format.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 
@@ -72,9 +70,8 @@ function createdAtOf(auth) {
   return Number.isFinite(at) ? at : null;
 }
 
-/* How long a read may take before its line says the server is slow to answer, and the bar that moves meanwhile. */
+/* How long the roster's read may take before its line says the server is slow to answer. */
 const SLOW_LOAD_MS = 4000;
-const WAIT_BAR = '<p class="auth-wait" aria-hidden="true"><i></i></p>';
 
 const DISCORD = 'https://discord.gg/eJrUSUJM3M';
 
@@ -242,7 +239,7 @@ function startApp(win) {
        link carries THIS login's token only (auth.tokensFor), never another account's a later sign-in left on the device */
     const tokens = auth.tokensFor(auth.userId());
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
-    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection,
+    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
     account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
@@ -280,8 +277,7 @@ function startApp(win) {
     clear();
     obs.screen('characters');
     root.className = 'app is-auth';
-    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card"><h1 class="auth-title">Characters</h1>'
-      + '<p class="auth-lead" role="status">Loading characters…</p>' + WAIT_BAR + '</div></main>';
+    root.innerHTML = '<main class="auth">' + AUTH_BRAND + '<div class="auth-card">' + G.loadingCardHtml() + '</div></main>';
     raiseBackdrop(root, win);
     const a = account;
     const seq = paneSeq;
@@ -294,9 +290,8 @@ function startApp(win) {
     await drawCharacters(read, { note, was, returning, seq });
   }
 
-  /* The list as the server last said it. AN ANSWER THAT DID NOT COME IS NOT "NO HERO" (QA pass 13 P1: a Level 12 hero read "Empty slot,
-     Create hero" after one failed read): the heroes it named before stand, no slot is offered, the screen says so, and the account's own
-     next read (AccountSession, backed off) draws it again. */
+  /* The list as the server last said it (character-list.js); one with a slot it did not answer for is drawn again by the account's next
+     read (AccountSession.roster), which a reload's own heroes wait for too. */
   async function drawCharacters(read, ask) {
     const a = account, { note, was, returning, seq } = ask;
     const unsure = read.some((r) => r.unknown);
@@ -310,33 +305,13 @@ function startApp(win) {
     if (!unsure && !was && returning && rosterSlots.length === 1 && !roster.some((r) => r.unnamed) && await play(rosterSlots[0], rosterSlots)) return;
     if (a !== account || a.closedGame || seq !== paneSeq) return;
     if (unsure) waiting = ask;
-    const said = note || (openWhy === 'error' ? G.askWords('open') : '');
-    const open = new Set(a.characters().map((c) => c.slot));
-    /* Each hero by name and Level (the server's); the whole row is the press. ONE HERO FIRST (Tyler RD-Q6 a): an empty slot shows only
-       while the account has no hero, and only its first; the rest of the company comes in one press at Level 5 (slot-offer.js rowsShown). */
-    const shown = G.rowsShown(roster);
-    const rows = shown.map((r) => '<li class="char-row' + (r.exists ? '' : ' is-empty') + '">'
-      + '<button type="button" class="char-pick" ' + (r.exists ? 'data-app="play"' : 'data-app="create"') + ' data-slot="' + r.slot + '">'
-      /* the hero's own figure (roster-faces.js draws it), an empty well for a slot with none (UI audit 2026-11-18) */
-      + (r.exists ? '<canvas class="char-face" data-face="' + r.slot + '" width="42" height="45" aria-hidden="true"></canvas>' : '<span class="char-face" aria-hidden="true"></span>')
-      + '<span class="char-name"><b>' + (r.exists ? esc(r.name || 'Unnamed hero') : r.unnamed ? 'Unnamed hero' : 'Empty slot') + '</b>'
-      + (r.exists && r.level ? ' <small class="char-level">Level ' + r.level + (r.doing ? ', ' + esc(lowerFirst(r.doing)) : '') + '</small>' : '') + '</span> '
-      + '<span class="char-go">' + (r.exists ? (open.has(r.slot) ? 'Show' : 'Play') : r.unnamed ? 'Name hero' : 'Create hero') + '</span>'
-      + '</button></li>').join('');
-    /* the server's play-at-once limit, never a client fallback (board 2026-10-25 #8: an empty account read "One can play
-       at a time." because the server had not said yet); unsaid, nothing is said */
-    const playLine = rosterSlots.length && !unsure ? G.playLineOf(a.statedLimit(), a.limit(), shown) : '';
-    root.querySelector('.auth-card').innerHTML = '<h1 class="auth-title">Characters</h1>'
-      + '<p class="auth-lead">Signed in as ' + esc(auth.email() || 'you') + '.</p>' + (playLine ? '<p class="auth-lead">' + playLine + '</p>' : '')
-      + '<section class="whats-new" hidden></section>'
-      + (unsure ? '<p class="auth-lead" role="status">' + esc(G.askWords('lost')) + '</p>' + WAIT_BAR : '')
-      + (rows ? '<ul class="char-list">' + rows + '</ul>' : '')
-      + '<p class="auth-message' + (note ? ' is-good' : '') + '" role="status" aria-live="polite">' + esc(said) + '</p>'
-      + '<p class="auth-links"><button type="button" class="auth-link" data-app="sign-out">Sign out</button></p>';
+    root.querySelector('.auth-card').innerHTML = G.characterListHtml({ roster, open: new Set(a.characters().map((c) => c.slot)), email: auth.email() || 'you',
+      stated: a.statedLimit(), limit: a.limit(), note: note || '', failed: openWhy === 'error' ? G.askWords('open') : '' });
     ringCharacters(a, root.querySelector('.auth-card'));
     /* WHAT'S NEW (src/app/whats-new.js): once an account, from the account coach's server-held reads; display only */
     G.paintWhatsNew(root.querySelector('.whats-new'), a, { createdAtMs: createdAtOf(auth) }).catch(() => { /* display only: no card */ });
-    if (rows) G.drawRosterFaces(root.querySelector('.char-list'), roster).catch(() => { /* display only: the wells stay empty */ });
+    const list = root.querySelector('.char-list');
+    if (list) G.drawRosterFaces(list, roster).catch(() => { /* display only: the wells stay empty */ });
     timing.drawn('characters');
   }
 

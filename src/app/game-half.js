@@ -11,12 +11,14 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export { AccountSession } from '../session/account-session.js';
+export { createPressKeys } from '../session/press-keys.js';
 export { createTabBus } from '../session/tab-bus.js';
 export { FRAME_EVENT } from '../session/character-session.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
 export { renderHeroCreate } from './hero-create.js';
-export { askWords, playLineOf, rowsShown } from './slot-offer.js';
+export { askWords } from './slot-offer.js';
+export { characterListHtml, loadingCardHtml } from './character-list.js';
 export { drawRosterFaces } from './roster-faces.js';
 export { paintWhatsNew } from './whats-new.js';
 export { createAlertCenter } from '../shell/alerts.js';

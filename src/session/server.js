@@ -13,7 +13,8 @@
 // status:0, error:'network' }, and a call the browser could not send (offline) is
 // error 'offline'. An INTENT (a call that carries its key) whose answer is lost is
 // asked about under that same key until the server says what it did
-// (src/session/press-keys.js).
+// (src/session/press-keys.js, handed in as o.press: the sign-in screen sends no
+// intent and never loads it).
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, a
 // signed-in account that is not on the allowlist is refused by every Data-API
@@ -43,7 +44,6 @@
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { JOB_OPEN_CODE } from './refusal.js';
-import { createPressKeys, lostAnswer } from './press-keys.js';
 
 export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
@@ -110,6 +110,12 @@ function looksStale(status, body) {
   return STALE_CODES.has(code) || /_mismatch$/.test(code);
 }
 
+/** Did the answer get lost, so the server may have acted? A 5xx carrying a SQLSTATE is the database's own word: its transaction
+    rolled back. Pure. */
+export function lostAnswer(ans) {
+  return ans.status === 0 ? ans.error === 'network' : ans.status >= 500 && !(ans.body && /^[0-9A-Z]{5}$/.test(ans.body.code));
+}
+
 /**
  * @param {object} o
  * @param {string} o.url        the project URL
@@ -121,13 +127,13 @@ function looksStale(status, body) {
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
  * @param {object} [o.watch]      told of each ask, answer, network failure and press being asked about (src/net/connection.js): the words only
  * @param {() => boolean} [o.offline]  does the browser say it has no network at all
- * @param {object} [o.keys]       createPressKeys options (the clock, for tests)
+ * @param {(o: object) => any} [o.press]  createPressKeys: what keeps one press one key until its answer is known
  */
 export function createServerLink(o) {
   const base = String(o.url || '').replace(/\/+$/, '');
   const doFetch = o.fetch || ((...a) => globalThis.fetch(...a));
   const offline = o.offline || (() => typeof navigator !== 'undefined' && navigator.onLine === false);
-  const keys = createPressKeys({ hold: (on) => { if (o.watch && o.watch.hold) o.watch.hold(on); }, ...o.keys });
+  const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
   let banned = false;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {

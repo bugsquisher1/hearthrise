@@ -16,6 +16,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../../../tests/_is-main.mjs';
 import { playCells, tableRate } from './held-four.mjs';
 import { DANGER_GROUNDS, DANGER } from '../../../src/data/danger.js';
 import { HUNT_INDEX } from '../../../src/data/hunts.js';
@@ -103,7 +104,7 @@ function write(files) {
 }
 
 const argv = process.argv.slice(2), opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0);
   else if (opt('--write')) write(opt('--write').split(','));
   else { console.error('ground-pay: --measure <out.json> or --write <in.json>,...'); process.exit(2); }

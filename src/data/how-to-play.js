@@ -27,6 +27,7 @@
 import { ITEMS } from './items.js';
 import { HUNT_ROLES, roleForWeapon, roleKeyOf } from './hunt-roles.js';
 import { STARTER_SETS, START_CURRENCY } from './start-kit.js';
+import { CHARGE_SHEAF } from './supply-basics.js';
 import { WEIGHT_ORDER, weightSentence } from './armour-weights.js';
 import { DEATH_XP_LOSS, DEATH_HOURS } from './hunt-sessions.js';
 import { BLESSING } from './blessings.js';
@@ -65,11 +66,11 @@ export const STARTER_PICKS = Object.freeze([
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
   pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
-    cost: 'Each Fireball uses 1 rune and some mana. Make runes in town, or the store sells them as you cast.' }),
+    cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', { tag: SLOW_ALONE,
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
        THE KIT IS CRAFTED (20-v030-the-roads.md 1.4): runes are made in town, the store's the fallback a hunt buys as it casts */
-    cost: 'Each heal uses 1 Water rune and some mana. Make runes in town, or the store sells them as you cast.' }),
+    cost: 'Heals use Water runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' heals.' }),
 ]);
 /* Heroes two to four are RECRUITS (Tyler RD-Q6 a, 2026-11-22): their jobs are src/data/recruits.js RECRUITS.jobs, the server's to pick. */
 

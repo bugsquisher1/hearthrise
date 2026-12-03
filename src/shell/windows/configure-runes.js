@@ -22,6 +22,7 @@ import { RUNE_FAMILIES } from '../../data/runes.js';
 import { storeChoices, storeChoiceWords } from '../bar-draft.js';
 import { carriedRunes, withSupply } from '../rune-supply.js';
 import { castOf, outputWords } from '../cast-facts.js';
+import { CHARGE_SHEAF } from '../../data/supply-basics.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 
@@ -71,7 +72,7 @@ export function patchRunes(root, d, c) {
   const empty = box.querySelector('.ca-rn-empty');
   prop(empty, 'hidden', !useOwn);
   for (const r of empty.querySelectorAll('input')) { prop(r, 'checked', r.value === sup.onEmpty); prop(r, 'disabled', off); }
-  text(box.querySelector('.ca-rn-shop'), useOwn ? '' : t('bar.runes_shop_only'));
+  text(box.querySelector('.ca-rn-shop'), useOwn ? '' : t('bar.runes_shop_only', { n: CHARGE_SHEAF }));
   rows(box.querySelector('.ca-rs-list'), sup.onEmpty === 'store' ? storeChoices(d.action, c.store, c.skills) : [], {
     key: (x) => x.id,
     build: (x) => element(c.doc, '<li><button type="button" class="ca-rs" role="option" data-hs-act="cfg" data-x="store" data-store="' + esc(x.id) + '"></button></li>'),

@@ -12,7 +12,9 @@
 //   GA-BACK   a company that comes back to its own hold: the same
 //   GA-OWN    a company on a bar of its own (a recorded player's): within OFF_OWN, what the line promises
 //   GA-PICK   the recommendation the client makes of it (hunt-list.js over the estimate's pays) is never a ground the played cells pay less than another by more
-//             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12: sent to the Glade, 34,957 past 56,395)
+//             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12); from a ground it has outgrown (12-targets 22.9) to one
+//             further along the road that pays ROAD_OFF of it, as played
+//   GA-ROAD   no company is kept on a ground past its band's top while one further along pays NEXT_BAND_PM of the best (QA pass 13: 80 hours of bronze drops)
 //   GA-OUT    an outgrown ground fades (27 F-1b, PAY.levelSteps; tests/hunt-core/danger.mjs `level` is the rule): every shape, back at its own hold a gear tier past a
 //             ground's band, is paid under the hours table there and no more than at its top, and from Level 5 to 110 the ground it is sent to is its own band's or at most a
 //             tier past it (before, the Thicket paid a Level 110 four most)
@@ -36,13 +38,13 @@ import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
-import { recommendation, huntRows } from '../src/shell/hunt-list.js';
+import { recommendation, huntRows, bestPaid, NEXT_BAND_PM } from '../src/shell/hunt-list.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
-export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110;
+export const OFF = 0.17, OFF_OWN = 0.25, PICK_OFF = 110, ROAD_OFF = 0.75;
 const SEED = 7000;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');
 const SIZE = { four: 4, pair: 2 };
@@ -57,7 +59,7 @@ export const CELLS = Object.freeze([
   ...['melee_dps', 'ranger', 'healer', 'tank'].map((s) => ['GA-NEW', 'wickstead', 10, s, 'given', floorOf('wickstead')]),
   ['GA-NEW', 'mosslight_glade', 20, 'mage', 'given', floorOf('mosslight_glade')],
   ['GA-BACK', 'wickstead', 20, 'four', 'given', holdOf('wickstead', 20)],
-  ['GA-BACK', 'the_slake', 60, 'four', 'given', holdOf('the_slake', 60)],
+  ['GA-BACK', 'meadowbrook_thicket', 10, 'four', 'given', holdOf('meadowbrook_thicket', 10)],
   ['GA-OWN', 'wickstead', 20, 'four', 'own', holdOf('wickstead', 20)],
 ]);
 const keyOf = ([, g, L, shape, bar, start]) => [g, L, shape, bar, start].join(' ');
@@ -73,7 +75,7 @@ async function measure() {
 const companyOf = ([, , L, shape, bar, start]) => ({ level: L, size: SIZE[shape] || 1, role: SIZE[shape] ? null : shape, own: bar === 'own' ? SIZE[shape] || 1 : 0, open: start });
 
 /** The verdict on the reader `pay` (gold-estimate.js payPm), the advice `advise` and the played world `w`: [why]. Pure. */
-export function judge(pay, advise, w, files = sourceFiles()) {
+export function judge(pay, advise, w, files = sourceFiles(), pick = recommendation) {
   const red = [];
   for (const c of CELLS) {
     const got = w[keyOf(c)], est = pay(c[1], companyOf(c)), off = c[0] === 'GA-OWN' ? OFF_OWN : OFF;
@@ -87,10 +89,11 @@ export function judge(pay, advise, w, files = sourceFiles()) {
       const start = c[1] in held ? held[c[1]] - DANGER.startMargin : floorOf(c[1]);
       if (c[5] === start && w[keyOf(c)]) played[c[1]] = Math.round((w[keyOf(c)].xpPm + w[keyOf(c)].netPm) / 2);
     }
-    const best = Math.max(...Object.values(played));
+    const best = Math.max(...Object.values(played)), at = Object.keys(played).find((g) => played[g] === best), top = (g) => HUNT_INDEX[g].band[1];
+    const road = said && said in played && L > top(at) && top(said) > top(at) && played[said] >= best * ROAD_OFF;
     if (!said) red.push('GA-PICK ' + who + ' is sent nowhere');
     else if (!(said in played)) red.push('GA-PICK ' + who + ' is sent to ' + said + ', which no cell played');
-    else if (played[said] < best - PICK_OFF) red.push(`GA-PICK ${who} is sent to ${said}, which paid ${played[said]} of ${JSON.stringify(played)}`);
+    else if (played[said] < best - PICK_OFF && !road) red.push(`GA-PICK ${who} is sent to ${said}, which paid ${played[said]} of ${JSON.stringify(played)}`);
   }
   /* GA-OUT: the told hour of every shape at its own hold, and the ground it names */
   const T = GEAR_STEPS.tierSteps, told = { out: 0, best: 0 };
@@ -110,8 +113,10 @@ export function judge(pay, advise, w, files = sourceFiles()) {
     for (let L = 5; L <= 110; L += 3) {
       const pays = {};
       for (const g of Object.keys(GROUND_PAY)) { const o = at(g, L, floorOf(g)), h = at(g, L); if (o && h) pays[g] = Math.trunc((o.xp + o.net + h.xp + h.net) / 4); }
-      const rec = recommendation(Array(size).fill(L), size, huntRows(), pays);
+      const rec = pick(Array(size).fill(L), size, huntRows(), pays), fit = huntRows().filter((r) => r.hunt in pays && (size > 1 || r.groupFit !== 'party'));
       told.best++;
+      const later = rec.said && L > rec.row.band[1] ? fit.find((r) => r.band[1] > rec.row.band[1] && pays[r.hunt] * 1000 >= NEXT_BAND_PM * Math.max(...fit.map((x) => pays[x.hunt]))) : null;
+      if (later) red.push(`GA-ROAD ${shape} at ${L} is kept in ${rec.row.hunt}, past its band, where ${later.hunt} pays ${pays[later.hunt]}`);
       if (!rec.said) red.push(`GA-OUT ${shape} at ${L} is sent nowhere`);
       else if (L > rec.row.band[1] + T) red.push(`GA-OUT ${shape} at ${L} is sent to ${rec.row.hunt}, ${L - rec.row.band[1]} Levels past its band`);
     }
@@ -160,8 +165,8 @@ export function mutants(w, files) {
     /* F-1, PLANTED: an outgrown ground keeps the pay of the depth it is held at */
     ['a company past a band is paid its hold for good (27 F-1)', 'GA-OUT', [moved((h, c, p) => (c.level > HUNT_INDEX[h].band[1] ? { ...p, xp: p.xp + 8 * (c.level - HUNT_INDEX[h].band[1]), net: p.net + 8 * (c.level - HUNT_INDEX[h].band[1]) } : p)), advise, w, files]],
     ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
-    ['a Level 20 is sent to the Glade', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mosslight_glade' : advise(L, held)), w, files]],
-    ['only the bands that hold the Level are compared', 'GA-PICK', [payPm, adviseBy((h, c) => { const r = huntRows().find((x) => x.hunt === h); return r && c.level <= r.band[1] ? estimate(h, c) : null; }), w, files]],
+    ['a Level 20 is sent back to the Thicket', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'meadowbrook_thicket' : advise(L, held)), w, files]],
+    ['an outgrown ground is kept for what it pays (QA pass 13)', 'GA-ROAD', [payPm, advise, w, files, (lv, n, rows, pays) => ({ row: bestPaid(rows, pays), said: true })]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],
     ['the client loads the table again', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/hunt-list.js': files['src/shell/hunt-list.js'] + "\nimport { GROUND_PAY } from '../data/ground-pay.js';" }]],
     ['the coach reads another answer', 'GA-ONE', [payPm, advise, w, { ...files, 'src/shell/launcher-coach.js': files['src/shell/launcher-coach.js'].replace('advised: advisedHunt(cs)', "advised: 'wickstead'") }]],

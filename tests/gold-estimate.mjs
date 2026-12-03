@@ -92,10 +92,13 @@ const ARMS = {
     const mine = at({ own: 4 }), one = at({ own: 1 });
     const half = (n) => [0, 1, 2].map((k) => rows[0][1 + k] + Math.trunc(Math.trunc((own[0][1 + k] * n) / 4) / 2));
     if (!same(mine, half(4)) || !same(one, half(1))) out.push('bars of their own read ' + JSON.stringify([mine, one]) + ' over ' + JSON.stringify(four) + ', the played bar adds ' + own[0]);
-    /* (the Barrows' played bar is worth two fifths of its gold again and more, so a whole company's own bars are no number anyone is sure of; one of four is) */
-    const unsure = X.GE.estimate(M, { level: rows[0][0], size: 4, role: null, own: 4, open: floor });
-    if (!(5 * own[0][2] > 2 * rows[0][2])) out.push('CONTROL: the Barrows\' played bar adds ' + own[0][2] + ' to ' + rows[0][2]);
-    if (four.sure !== true || one.sure !== true || mine.sure !== false || !unsure || unsure.xp !== null || unsure.gold !== null || !Number.isInteger(unsure.pay)) out.push('a company nobody is sure of is shown ' + JSON.stringify(unsure) + ' (sure ' + [four.sure, one.sure, mine.sure] + ')');
+    /* a whole company's own bars worth two fifths of the given one's hour again are no number anyone is sure of; one of four is (since the Level's food, 12-targets
+       22.8, a played bar is within it nearly everywhere: the row is found, never named) */
+    const odd = Object.keys(X.GP.GROUND_PAY).flatMap((g) => ['four', 'pair'].flatMap((s) => X.GP.GROUND_PAY[g][s].map((r) => ({ g, size: s === 'four' ? 4 : 2, L: r[0] }))))
+      .find((r) => { const p = (n) => X.GE.payPm(r.g, { level: r.L, size: r.size, role: null, own: n, open: 4000 }); return p(r.size) && p(r.size).sure === false && p(1).sure === true; });
+    const unsure = odd && X.GE.estimate(odd.g, { level: odd.L, size: odd.size, role: null, own: odd.size, open: 4000 });
+    if (!odd) out.push('CONTROL: no row holds a bar of its own nobody is sure of');
+    if (four.sure !== true || one.sure !== true || !unsure || unsure.xp !== null || unsure.gold !== null || !Number.isInteger(unsure.pay)) out.push('a company nobody is sure of is shown ' + JSON.stringify(unsure) + ' (sure ' + [four.sure, one.sure, mine.sure] + ')');
     const p = rows.find((r) => r[1] + 20 < r[4]), c = { level: p[0], me: p[0] + 4, size: 4, role: null, own: 0, open: floor }, e = X.GE.estimate(M, c), me = c.me;
     const wantXp = X.GE.roundAbout(Math.floor(((X.XP.charXpForLevel(me + 1) - X.XP.charXpForLevel(me)) * p[1]) / (X.DG.hoursForLevel(me) * 1000))), wantGold = X.GE.roundAbout(Math.floor((X.W.wage(c.level) * p[2]) / 1000));
     if (!e || e.open !== floor || e.pay !== Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4) || e.xp !== wantXp || e.gold !== wantGold) out.push('the window is sent ' + JSON.stringify(e) + ', want ' + JSON.stringify({ open: floor, pay: Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4), xp: wantXp, gold: wantGold }));

@@ -41,8 +41,14 @@ export function patchHall(det, ctx, v) {
 }
 
 /** The panels' presses; false for any other (and before a panel has come, when it has none). */
-export const actCall = (ctx, action, repaint, run, el) => !!call.body && call.body.actCall(ctx, action, repaint, run, el);
-export const actHall = (ctx, action, repaint, run) => !!hall.body && hall.body.actHall(ctx, action, repaint, run);
+export function actCall(ctx, action, repaint, run, el) {
+  if (!call.body) return false;
+  return call.body.actCall(ctx, action, repaint, run, el);
+}
+export function actHall(ctx, action, repaint, run) {
+  if (!hall.body) return false;
+  return hall.body.actHall(ctx, action, repaint, run);
+}
 /** The panels' words for a refusal, or null. */
 export const callRefusal = (r, c) => (call.body ? call.body.callRefusal(r, c) : null);
 export const hallRefusal = (r, h) => (hall.body ? hall.body.hallRefusal(r, h) : null);

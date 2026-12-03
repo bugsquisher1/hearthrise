@@ -205,7 +205,7 @@ export const HUNT_SETTLE_MIN_MS = 15000;
    A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, up to
    34 s ahead (1052-settle-flush.sql), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
    viewer in the party settled and answered a commit, never a start point: a view that had differed, run out of seeds, been reloaded or
-   been switched to stood still until a mate's leave landed (played: 12-22 s; up to 45 s with the ask's back-off on top). */
+   been switched to stood still until a mate's leave landed (played: 12-22 s, 45 s with the back-off). */
 export function askOf({ nowMs, fromMs, minMs, members, enabled }) {
   if (!(nowMs > fromMs)) return 'early';
   const come = (at) => at !== null && at !== undefined && Number(at) <= nowMs;

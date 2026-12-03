@@ -188,8 +188,8 @@ function candidatesOf(cs, viewed, ownSeat) {
      with a seat still hunting holds the line back */
   else if (h.ended && (h.endReason === 'party_member_left' || h.endReason === 'party_member_died') && partyStillHunts(cs)) { /* the party hunts on */ }
   /* LEAVE TOGETHER (Tyler 2026-10-22): "<Name> left the hunt, so <hero> came home too." / "<Name> died, so ..." */
-  else if (h.ended && h.endReason === 'party_member_died') out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId,
-    text: cameHomeLine(h, who(cs)) });
+  else if (h.ended && h.endReason === 'party_member_died') out.push(runRulesOf(h.huntId) ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, text: cameHomeLine(h, who(cs)) }   // no death (a run kills nobody)
+    : { id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, text: cameHomeLine(h, who(cs)) });
   else if (h.ended && h.endReason === 'party_member_left') out.push({ id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession,
     text: cameHomeLine(h, who(cs)) });
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the

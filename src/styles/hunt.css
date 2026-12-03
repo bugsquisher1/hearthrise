@@ -212,7 +212,7 @@
    with a gold rule along its top edge (--steel-rule, a window heading's rule); the slots are wells sunk into it
    (--steel-well, one art px deep). The plate is opaque so the world never reads through the wells.
    A DESKTOP NEVER GIVES WAY TO THE PHONE (Tyler 10-25): the phone has its own arrangement under the phone query. */
-.hb-bar { position: relative; display: flex; align-items: center; gap: 6px; padding: 2px 4px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
+.hb-bar { position: relative; display: flex; align-items: center; gap: 4px; padding: 2px 4px; background: var(--bg-0); border: var(--art-6) solid transparent; border-image: url('../../assets/ui/bar-plate.png') 6 / var(--art-6) stretch; image-rendering: pixelated; box-shadow: inset 0 2px 0 var(--steel-rule); }
 /* Slots | hub | slots | fight panel: the markup puts the hub first (the phone's order), the desktop orders it between. */
 .hb-grid { display: contents; }
 .hb-grid > .hb-slots:first-child { order: 1; }
@@ -221,10 +221,10 @@
 .hb-plaque { order: 4; }
 /* THE SLOT SIZE (Tyler 10-25: "making the icons a bit bigger so people can see what they are"): a 32 px pixel icon at
    x2 (64 px, whole-number scale, ART_DIRECTION §3) in a 68 px well, so the bar spends its width on the art. The size
-   follows the screen between a 40 px well (a narrow desktop) and 68 px, reaching 44 px at 1024 so the bar fits the World in any font (friends' panel): twelve wells wide (ten slots, Food,
-   Charm) plus 464 px of everything else, so it fits from 1280 px (a Steam Deck) up with 68 px wells, and the icon
+   follows the screen between a 40 px well (a narrow desktop) and 68 px: 42 px at 1024, 68 px from 1280 (a Steam Deck) up, so the bar fits the
+   World there with the hub at the one width its longest words need (below), and the icon
    inside always snaps to a whole scale of its 32 art px (round(down, ..., 32px)): x2 in a 68 well, x1 below it. */
-.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, calc(9.375vw - 52px), 68px)); grid-auto-rows: clamp(40px, calc(9.375vw - 52px), 68px); gap: 4px; }
+.hb-slots { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, clamp(40px, calc(10.15625vw - 62px), 68px)); grid-auto-rows: clamp(40px, calc(10.15625vw - 62px), 68px); gap: 4px; }
 .hb-slot { position: relative; display: grid; place-items: center; cursor: pointer; background: var(--bg-2); box-shadow: var(--steel-well); }
 .hb-slot:hover { background: var(--bg-3); }
 .hb-slot:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
@@ -307,8 +307,11 @@
 .hb-tip .is-setup { color: var(--ink-3); }
 .hb-tip .is-warn { color: var(--gold-2); }
 
-/* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ── */
-.hb-hub { display: grid; grid-template-columns: auto 120px auto; grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 4px; row-gap: 2px; align-self: stretch; justify-items: center; }
+/* ── The vitals hub (vitals-hub.js): HP and Food | the ring over stamina | MP and Charm ──
+   ITS WIDTH IS ITS OWN, NEVER ITS WORDS' (QA pass 11: "Food: 4 gp each" widened it until the bar's right frame left a 1024 screen, and
+   four-figure HP and mana did the same at 1280): 75 px a side hold "2,821/2,821", "+164/s regen" and the dearest store food's price,
+   and a narrower desktop gives the sides' slack before the bar runs off. */
+.hb-hub { width: clamp(240px, calc(100vw - 740px), 274px); display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "hp medal mp" "food medal charm" "food stam charm"; column-gap: 2px; row-gap: 2px; align-self: stretch; justify-items: center; }
 /* THE RING (Tyler 10-25: "the circle just needs to be smoothed out"; his call overrides the pixel-only rule for it):
    one smooth vector ring on its own 120-unit grid (vitals-hub.js), flat token colours, no ticks, no glow, no gradient.
    Steel bezel, a dark gauge channel with HP filling red up its left and mana blue up its right, the XP ring filling
@@ -730,7 +733,7 @@ label.st-line { cursor: pointer; }
      rows: stance, then the setup, Chase and distance. The sliders slide out a sheet with the target and the gold. */
   /* The phone's plate is the window frame (frame-iron.png, 4 art px = 8 px): the desktop's 12 px plate costs height a
      375 px screen does not have. */
-  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 8px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
+  .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
   .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
   .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
@@ -758,7 +761,7 @@ label.st-line { cursor: pointer; }
   .hb-cd-s { font-size: var(--t-small); }
   /* The hub: the ring, and beside it four lines (HP, MP, stamina, food). The Charm socket (empty until charms exist)
      and the regen lines stay on the desktop; the ring carries the level and the XP % (its words are its title). */
-  .hb-hub { grid-template-columns: 72px auto; grid-template-rows: repeat(4, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
+  .hb-hub { width: auto; grid-template-columns: 72px auto; grid-template-rows: repeat(4, auto); grid-template-areas: "medal hp" "medal mp" "medal stam" "medal food"; column-gap: 4px; row-gap: 0; align-content: center; align-self: center; justify-items: start; }
   .hb-medal { width: 72px; height: 72px; align-self: center; }
   .hb-lv-k, .hb-xp-k { display: none; }
   /* no "Lv" over the number here, so nothing to ride up for: the stack sits on centre */

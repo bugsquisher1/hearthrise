@@ -27,7 +27,7 @@ export function seatEnds(p, hero, ownSeat) {
   const ends = p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : [];
   const newest = ends.reduce((m, s) => ((s.ended.at || '') > m ? s.ended.at || '' : m), '');
   return ends.filter((s) => (s.ended.at || '') === newest && !ownSeat(p.id, s.seat)).map((s) => {
-    const vars = { member: s.name, why: seatEndWords(s.ended.why), name: hero };
+    const vars = { member: s.name, why: seatEndWords(s.ended.why, s.ended.hunt), name: hero };
     return { id: seatEndId(p, s), kind: 'party', session: null,
       text: left ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
   });
@@ -38,7 +38,7 @@ export function seatEnds(p, hero, ownSeat) {
 export function ownSeatEnd(cs) {
   const p = partyMembershipOf(cs), s = p && p.seats.find((x) => x.seat === p.me), on = p ? p.seats.filter((x) => x.hunting) : [];
   if (!s || !s.ended || !on.length) return null;
-  const vars = { member: s.name, why: seatEndWords(s.ended.why), name: on[0].name };
+  const vars = { member: s.name, why: seatEndWords(s.ended.why, s.ended.hunt), name: on[0].name };
   return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 

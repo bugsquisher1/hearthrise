@@ -1055,7 +1055,7 @@ const MUTANTS = [
   ['TW-7 a cap line drawn with no family from the server', 'src/session/tower-sections.js', '(Array.isArray(c.families) ? c.families : [])', "(Array.isArray(c.families) ? c.families : [{ family: 'tower', opened: 0, max: 6 }])"],
   /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
   ['TW-6 the death popup opens in the Tower', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
-  ['TW-6 a Tower fall says died', 'src/hunt-view/summary-recorder.js', "  if (!run) return undefined;", '  return undefined;'],
+  ['TW-6 a Tower fall says died', 'src/hunt-view/summary-recorder.js', "  return run ? { fell: run.fell, blow: t('tower.fell_blow') } : undefined;", '  return undefined;'],
   /* the full-game sweep's A20: a picked key another tab spent is quietly swapped for one the player did not pick */
   ['TW-4 a picked key that ran out is swapped for another (A20)', 'src/shell/windows/tower-chest.js',
     '  return keys.find((k) => k.key === sc.key) || keys.find((k) => k.heldAll > 0) || null;', '  return keys.find((k) => k.key === sc.key && k.heldAll > 0) || keys.find((k) => k.heldAll > 0) || null;'],

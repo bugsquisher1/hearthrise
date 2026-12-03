@@ -51,6 +51,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { nameEditorHtml, openNameEditor, nameKey } from '../inline-name.js';
 import { renameActionSet } from '../../session/preset-intents.js';
 import { firstTargetHtml, patchFirstTarget, sendFirstTarget } from './first-target.js';
+import { t } from '../../render/player-text.js';
 
 const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
@@ -261,6 +262,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   text(nm.querySelector('.hs-name-t'), set ? set.name : s ? 'Set ' + (s.preset + 1) : '–');
+  attr(nm.querySelector('.hs-name'), 'title', set ? t('bar.setup_title', { name: set.name }) : t('bar.setup_rename'));   // a long name is cut on the bar: the whole one is here (QA pass 11)
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);

@@ -90,7 +90,7 @@ import { END_REASON_COPY, RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
-import { bestFind, END_WORDS, goldOutWords } from '../hunt-view/summary-model.js';
+import { bestFind, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { afterHuntOf, afterHuntWords, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
@@ -360,7 +360,7 @@ function nowFacts(cs, h, now) {
   const tally = h.ended && h.endReason === 'gold_out' ? analyzerOf(cs) : null;
   const goldOut = h.ended && h.endReason === 'gold_out'
     ? goldOutWords(tally && tally.hero ? { gold: tally.hero.gold, lootValue: tally.hero.lootValue, balance: tally.hero.balance } : {}, sessionFloorOf(cs, h.sessionId)) : '';
-  const why = goldOut ? bare(goldOut) : h.ended ? bare((cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')
+  const why = goldOut ? bare(goldOut) : h.ended ? bare((runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')
     .replace('{name}', name).replace('{ground}', where).replace('{item}', 'a supply').replace('{hunt}', 'another hunt')) : '';
   return { training: false, ended: h.ended, ago, why, next, stamina, freeSaid };
 }

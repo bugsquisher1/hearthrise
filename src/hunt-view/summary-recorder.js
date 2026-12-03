@@ -14,14 +14,13 @@ import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf } from '../session
 import { roleIdOf, partyMembershipOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
-import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, atStart, levelLine, standingLine, trainedIn } from './summary-model.js';
+import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, atStart, levelLine, standingLine, trainedIn, runFallWords } from './summary-model.js';
 import { factionOf } from '../session/faction-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
-import { runRulesOf } from '../data/tower.js';
 import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
 import { reportFacts } from './hunt-report.js';
@@ -100,9 +99,8 @@ export const whoOf = (u, fall) => {
    there costs nothing (session-modes.js `tower`, `catacomb`): the Burning Tower's "Ashby was spat out", the Catacombs' "Ashby was carried
    up" (Keeper Dunn carries the hero up), each with "The last blow". */
 export function fallWordsOf(hunt) {
-  const run = runRulesOf(hunt);
-  if (!run) return undefined;
-  return { fell: (name) => (run.family === 'catacomb' ? t('catacomb.fell', { name }) : t('tower.fell', { name })), blow: t('tower.fell_blow') };
+  const run = runFallWords(hunt);
+  return run ? { fell: run.fell, blow: t('tower.fell_blow') } : undefined;
 }
 
 /** The summaries the residue holds for this character, newest first. */

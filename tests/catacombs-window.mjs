@@ -438,7 +438,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
-      if (card.again !== 'off:Start: Catacombs tab, Great Hearth') fails.push('CT-5 Hunt again on a descent reads ' + JSON.stringify(card.again));
+      if (card.again !== 'off:Start: Burning Tower → Catacombs') fails.push('CT-5 Hunt again on a descent reads ' + JSON.stringify(card.again));
       const falls = await page.evaluate(async () => {
         const src = Array.from(document.querySelectorAll('script[type="module"]')).map((e) => e.src).find((u) => u.includes('?v=')) || '';
         const v = src ? '?v=' + src.split('?v=')[1] : '';

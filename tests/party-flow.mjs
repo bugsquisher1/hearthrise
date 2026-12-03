@@ -847,8 +847,10 @@ const ARMS = {
     const floorOf = (hunt) => one(db, 'select band_min from public.hr_hunts where hunt_id = $1', [hunt]);
     const on = await one(db, `select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) join public.hr_danger_grounds d on d.hunt_id = g.hunt_id
                               where h.band_min > 1 order by h.band_min, g.hunt_id limit 1`);
-    const off = await one(db, `select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id)
-                               where h.band_min > 1 and not exists (select 1 from public.hr_danger_grounds d where d.hunt_id = g.hunt_id) order by h.band_min, g.hunt_id limit 1`);
+    /* (every plain ground with a floor is on the scale since the rooms hold their own Risk, 1113: the next one over, its scale row taken out for its one probe) */
+    const off = await one(db, `select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) join public.hr_danger_grounds d on d.hunt_id = g.hunt_id
+                               where h.band_min > 1 and g.hunt_id <> $1 order by h.band_min, g.hunt_id limit 1`, [on]);
+    const room = await one(db, 'select hunt_id from public.hr_boss_calls order by boss_level limit 1');
     const def = await one(db, 'select default_risk from public.hr_danger_rules where id');
     if (!on || !off || !def || !(await floorOf(on) > 1)) return ['HARNESS: a ground on the scale ' + on + ', one off it ' + off + ', the default ' + def];
     const risk = (uid, r) => as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
@@ -883,7 +885,9 @@ const ARMS = {
       if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Risk ' + r + ' was refused');
       await want('a leader on ' + r, on, r, word);
     }
+    const row = (await db.query('delete from public.hr_danger_grounds where hunt_id = $1 returning *', [off])).rows[0];
     await want('a leader on bold, at a ground off the scale,', off, null, '');
+    await db.query('insert into public.hr_danger_grounds (' + Object.keys(row).join(', ') + ') values (' + Object.keys(row).map((_, i) => '$' + (i + 1)).join(', ') + ')', Object.values(row));
     const word = def[0].toUpperCase() + def.slice(1);
     if (err(await risk(A, 'none')) !== 'ok') p.push('HARNESS: the leader\'s Risk none was refused');
     await want('a leader who named no stance', on, def, word);
@@ -891,6 +895,17 @@ const ARMS = {
     await want('a leader with no plan', on, def, word);
     await db.query("insert into public.hero_plans (user_id, slot, risk) values ($1, 0, 'no_such_stance')", [A]);
     await want('a stance the catalogue does not hold', on, null, '');
+    /* A BOSS ROOM (1113-boss-room-risk.sql, BR-1): B is told on the one Risk that can kill, whatever its Level, in the room's own words; on the safe two nobody is */
+    const BH = await client('src/data/boss-halls.js');
+    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold · Death risk'], ['steady', ''], ['careful', '']]) {
+      if (err(await as(db, A, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, r, idem()])) !== 'ok') p.push('HARNESS: the leader\'s room Risk ' + r + ' was refused');
+      await db.query('delete from public.party_notices where user_id = $1', [B]);
+      await db.query('delete from public.hr_rate_counters');
+      const a = await warn(room), n = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_notices.filter((x) => x.kind === 'ground_warn');
+      const said = n.map((x) => PW.noticeWords(PS.noticesOf({ read: () => [x] })[0], { name: 'Flow B', ground: 'x', room: BH.roomOfHunt(x.hunt) })).join('|');
+      if (err(a) !== 'ok' || said !== words || n.some((x) => x.hunt !== room || x.risk !== r)) p.push('a room on ' + r + ' tells B ' + JSON.stringify([said, n, a]) + ', want ' + JSON.stringify(words));
+    }
+    if (err(await as(db, B, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, 'careful', idem()])) !== 'not_leader') p.push('a member set the room\'s Risk');
     /* a replayed key tells nobody twice, though the Risk moved between */
     await risk(A, 'bold');
     await db.query('delete from public.party_notices where user_id = $1', [B]);

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "587b1da59be8deb9",
+ "authored": "2deebb40db193a9d",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 729,
-  "typed": 16646,
+  "typed": 16677,
   "files": 256,
   "lever": 303,
   "notLever": 426,
@@ -6270,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7012,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 52,
+    "mentionCount": 53,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 53,
+    "mentionCount": 54,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7567,7 +7567,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7636,7 +7636,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7781,10 +7781,12 @@
      "tests/boss-call-window.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/no-kills.mjs",
+     "tests/hunt-floor-warning.mjs",
+     "tests/party-ui.mjs",
      "tests/plan-share.mjs",
      "tests/settle-properties.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8050,7 +8052,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8219,7 +8221,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8300,7 +8302,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10081,7 +10083,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10151,7 +10153,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10265,7 +10267,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10384,7 +10386,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 112,
+    "mentionCount": 113,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10602,9 +10604,10 @@
     "mentions": [
      "tests/catacombs.mjs",
      "tests/hunt-core/tower-weapons-play.mjs",
-     "tests/tower-chest.mjs"
+     "tests/tower-chest.mjs",
+     "tests/tower-window.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10739,7 +10742,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12111,7 +12114,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12186,7 +12189,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12262,7 +12265,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 38,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14239,7 +14242,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 64,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16243,10 +16246,11 @@
     "mentions": [
      "tests/hunt-core/sewer.mjs",
      "tests/needs-you.mjs",
+     "tests/qa11-words.mjs",
      "tests/recruits-world.mjs",
      "tests/recruits.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16376,11 +16380,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
      "tests/perk-channel.mjs",
+     "tests/qa11-words.mjs",
      "tests/room-identity-perks.mjs",
-     "tests/room-purpose.mjs",
-     "tests/wage-prices.mjs"
+     "tests/room-purpose.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16766,12 +16770,12 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 91,
+     "line": 94,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
    ],
-   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...)",
+   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...); soloPm and fourPm are the measured hours the board says, alone and in a four, display only (12-targets 17)",
    "range": "whole",
    "touches": "early gold and pieces",
    "outcomes": [],
@@ -16786,11 +16790,12 @@
     "asserts": [],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/qa11-words.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -20872,11 +20877,13 @@
    "pin": "count",
    "keys": [
     "count",
+    "fourPm",
     "gold",
     "hoursPm",
-    "qty"
+    "qty",
+    "soloPm"
    ],
-   "typed": 50,
+   "typed": 69,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

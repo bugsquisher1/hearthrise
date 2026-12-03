@@ -864,11 +864,11 @@ async function outfitArm(db, M) {
     out.client.said = await B.useBundle(account, cs, coat.item, (fn, busy, done) => fn().then((x) => (x && x.ok ? { ok: true, said: done(x), busy } : x)));
     Object.assign(out.client, { calls, loads: cs.loads, after: B.bundleUseBlock(cs, coat.item), owned: await owned(UID2), bag: await one(db,
       'select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)', [UID2, coat.item]) });
-    /* the bag's two presses (a tradeable item used for good): the first arms, a second on the same bundle within 10 s uses it; another
+    /* the bag's two presses (a tradeable item used for good): the first arms, a second on the same bundle within 30 s (ASK_STANDS_MS) uses it; another
        bundle or a late press arms again */
     const sc = {};
-    out.client.arm = [B.armBundle(sc, coat.item, 0), B.armBundle(sc, coat.item, 4000), B.armBundle(sc, coat.item, 5000), B.armBundle(sc, coat.item, 20000),
-      B.armBundle(sc, 'other_bundle', 21000), B.armBundle(sc, coat.item, 22000)];
+    out.client.arm = [B.armBundle(sc, coat.item, 0), B.armBundle(sc, coat.item, 4000), B.armBundle(sc, coat.item, 5000), B.armBundle(sc, coat.item, 40000),
+      B.armBundle(sc, 'other_bundle', 41000), B.armBundle(sc, coat.item, 42000)];
     return out;
   });
   const hitOpen = r.hit && r.hit.opens && r.hit.opens[0];

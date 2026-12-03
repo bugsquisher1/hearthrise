@@ -36,18 +36,18 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Monster XP and loot values | 20 | 11 | 0 | 2 | 7 | 2 | 10 | 12 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
-| Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
+| Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 49 | 36 | 2 | 11 | 0 | 0 | 43 | 36 |
-| **All** | **244** | 137 | 29 | 51 | 27 | 27 | 135 | 138 |
+| **All** | **245** | 137 | 30 | 51 | 27 | 27 | 135 | 139 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 736 (in 257 files, 21416 typed numbers) |
-| Claimed by a lever | 304 |
+| Top-level bindings in the rule code that hold a typed number | 737 (in 257 files, 21415 typed numbers) |
+| Claimed by a lever | 305 |
 | Claimed by a not-a-lever reason | 432 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |

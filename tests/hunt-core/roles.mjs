@@ -399,7 +399,7 @@ const mutants = [
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe', 'club'],"]] },
   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
-    edits: [['src/core/hunt-spawn.js', 'slots: heroSlots(o.bar, role, (id) => allowed.includes(id)),', 'slots: heroSlots(o.bar, role, null),']] },
+    edits: [['src/core/hunt-spawn.js', 'slots: heroSlots(o.bar, role, (id) => allowed.includes(id), o.level),', 'slots: heroSlots(o.bar, role, null),']] },
   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
 ];
 

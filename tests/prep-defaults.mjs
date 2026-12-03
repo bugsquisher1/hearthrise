@@ -299,7 +299,7 @@ const M = (name, file, from, to) => [name, file, from, to];
 const MUTANTS = [
   M('a move waits for no level', 'src/shell/basic-setup.js', '  return !r.unlock || levelIn(skills, abilitySkill(r)) >= r.unlock;', '  return true;'),
   M('another weapon\'s move goes on the bar', 'src/shell/basic-setup.js', '  if (!r || r.active === false || !(r.universal || r.disciplines.includes(d))) return false;', '  if (!r || r.active === false) return false;'),
-  M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownMost(o.carried, 'food'), row.food,", '[row.food,'),
+  M('the hero\'s own food is left off', 'src/shell/basic-setup.js', "[ownMost(o.carried, 'food'), Number.isInteger", '[Number.isInteger'),
   M('a move loses its rule set\'s trigger', 'src/shell/basic-setup.js', 'conditions: ruled ? copy(ruled.conditions) : suggestedConditions(action)', 'conditions: suggestedConditions(action)'),
   M('the Healer gets Mend too', 'src/data/basic-setups.js', "  restoration: setup('healer', null),", "  restoration: setup('healer', 'mend'),"),
   M('a weapon type has no row', 'src/data/basic-setups.js', "  club: setup('melee_dps', 'mend'),\n", ''),

@@ -360,7 +360,7 @@ async function runTests(mods) {
        under its foot; at 1440x900 it still needs 734 px against 558). The hunt summary no longer rises on a tall World (v0.2.141 gate: at 1440x900 it
        lay over the action bar with room above it): it leads with the result and keeps its presses in a sticky foot, and on a short World
        (DOCK_ROOM_PX) every window rises anyway, which is where the end card opened at 404 px of its 1,194 */
-    eq(SW.filter((r) => r.rise).map((r) => r.id), ['tower', 'hunt-prep'], 'the windows that rise over the bar whenever they need it');
+    eq(SW.filter((r) => r.rise).map((r) => r.id), ['hunt-prep'], 'the windows that rise over the bar whenever they need it');
   });
   /* With Back, ?, key and Close the band's controls leave a 380 window's title 133 px. Cinzel at .12em set "Gathering and crafting" on THREE
      lines there (v0.2.124); at .04em it takes two (measured 1280, 1440). Widening instead breaks the Party pairing (W18). Two lines, never three. */

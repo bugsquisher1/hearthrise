@@ -2461,7 +2461,7 @@ const MUTANTS = [
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],
-  ['PH-40 the list leaves its spare room blank', 'src/styles/windows.css', '  .hw-hunt-list { --hs-fill: 1; }\n', ''],
+  ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
   ['PH-40 the page\'s presses take a line each', 'src/styles/windows.css', '  .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }\n', ''],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],

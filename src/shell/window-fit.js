@@ -22,7 +22,7 @@ import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
 
 const TRIM = 'data-hs-trim';
-/* The px each whole row of a list that fills (its CSS says --hs-fill) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
+/* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
 const MORE = '--hs-row-more';
 /* The scroll regions a player has scrolled, pressed in or wheeled over: their height is theirs from then on. */
 const held = new WeakSet();
@@ -151,11 +151,11 @@ function ownWords(el) {
   return !/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && Array.prototype.some.call(el.childNodes, (n) => n.nodeType === 3 && n.textContent.trim() !== '');
 }
 
-/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that fills
-   shares them among the rows it shows whole instead. */
+/* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that
+   rests on its rows shares them among the ones it shows whole instead. */
 function shrink(el, cut, view) {
   const cs = view.getComputedStyle(el);
-  if (cs.getPropertyValue('--hs-fill')) {
+  if (/^y/.test(cs.scrollSnapType)) {
     const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + 1;
     const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
     if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }

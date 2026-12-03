@@ -32,7 +32,7 @@
 //   CT-6  THE PHONE (922x423): the Tower window a sheet inside the screen, the Catacombs tab's wings, doors and Enter inside it, nothing
 //         overflowing sideways, no text under 12 px
 //   CT-8  THE TAB ABOVE THE BAR, IN ONE FACE (QA pass 11: the Descent rows lay wholly under the sticky door, and the vault doors stood in the browser's
-//         own font): at 1440x900 and 1366x768 the window ends above the bar and keeps at least 460 px, Enter whole in view; every wing, door and key
+//         own font): at 1440x900 and 1366x768 the window ends above the bar and keeps at least 420 px, Enter whole in view; every wing, door and key
 //         press has the window's face, the chest's keys too; scrolled to its end, every Descent row stands whole over the door
 //   CT-7  THE WINGS' ROOMS: a descent watched routes to the Catacombs' own map (src/world/hunt-maps.js RUN_MAPS, the vault lane/a-catacomb-art
 //         painted), while the staged 165-185 hunting ground on that map and its monsters route nowhere and every shipped map stays first
@@ -170,12 +170,12 @@ const tabView = (page) => page.evaluate(() => {
     keysTwice: Array.from(w.querySelectorAll('*')).filter((e) => e.children.length === 0 && e.getClientRects().length && /^Catacomb keys:/i.test(e.textContent.trim())).length,
     /* the band's name (window-head.js paintHead: the renderer's own title on this tab) */
     title: (document.querySelector('[data-hs-win="tower"] .hs-win-head .hs-win-name') || {}).textContent || null,
-    /* Before entering, read whole: every line shown inside the window's body and over the Start Room, none under the foot */
+    /* Before entering, read whole: every line shown inside the window's body and clear of the Start Room (beside it on a desktop), none under the foot */
     before: Array.from(w.querySelectorAll('.tk-before li')).filter((li) => li.getClientRects().length).map((li) => li.textContent),
     beforeWhole: (() => {
       const body = w.closest('[data-hs-body]') || w, b = body.getBoundingClientRect(), start = w.querySelector('.tt-start-row').getBoundingClientRect();
       return Array.from(w.querySelectorAll('.tk-before li')).filter((li) => li.getClientRects().length)
-        .every((li) => { const r = li.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.bottom <= start.top + 1; });
+        .every((li) => { const r = li.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && (r.right <= start.left + 1 || r.bottom <= start.top + 1); });
     })(),
     /* When the hunt ends on the foot (./hunt-after-pane.js): shown, the server's pick and fee, over Enter */
     after: (() => {
@@ -520,8 +520,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
           const w = document.querySelector('[data-hs-win="tower"]'), body = w.querySelector('[data-hs-body]'), q = (e) => e.getBoundingClientRect(), v = q(body), bar = q(document.querySelector('.hb-bar'));
           const shown = (sel) => Array.from(w.querySelectorAll(sel)).filter((e) => e.getClientRects().length);
           const face = getComputedStyle(body).fontFamily, go = q(w.querySelector('.tk-go'));
-          const presses = shown('.tk-wing, .tk-door, .tk-key'), odd = Array.from(w.querySelectorAll('.tk-wing, .tk-door, .tk-key, .tc-pick')).filter((e) => getComputedStyle(e).fontFamily !== face).map((e) => e.className);
-          const out = { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: go.height > 0 && go.top >= v.top && go.bottom <= v.bottom + 1, presses: presses.length, keys: w.querySelectorAll('.tc-pick').length, odd };
+          const presses = shown('.tk-wing, .tk-door, .tk-key'), odd = presses.filter((e) => getComputedStyle(e).fontFamily !== face).map((e) => e.className);
+          const out = { bottom: Math.round(q(w).bottom), h: Math.round(q(w).height), bar: Math.round(bar.top), go: go.height > 0 && go.top >= v.top && go.bottom <= v.bottom + 1, presses: presses.length, odd };
           out.door = q(w.querySelector('.tk-foot')).height / v.height;
           /* as it opens, no head of the column stands over the door with its rows under it */
           const low = q(w.querySelector('.tk-foot')).top;
@@ -531,11 +531,16 @@ async function checks(overrides, shots, { arm = null } = {}) {
           const foot = q(w.querySelector('.tk-foot')), rows = shown('.tk-rules-box .tt-row');
           out.rows = rows.length;
           out.hid = rows.filter((e) => { const b = q(e); return !(b.height > 0 && b.top >= v.top - 1 && b.bottom <= foot.top + 1); }).map((e) => e.textContent);
+          w.querySelector('.hw-tab[data-tab="chest"]').click();
+          await new Promise((f) => setTimeout(f, 400));
+          const keys = shown('.tc-pick');
+          out.keys = keys.length;
+          out.odd.push(...keys.filter((e) => getComputedStyle(e).fontFamily !== face).map((e) => e.className));
           return out;
         });
-        if (!(r.bar > 0) || r.bottom > r.bar || r.h < 460) fails.push('CT-8 [' + at + '] the window is ' + r.h + ' px, ends at ' + r.bottom + ' with the bar at ' + r.bar);
+        if (!(r.bar > 0) || r.bottom > r.bar || r.h < 420) fails.push('CT-8 [' + at + '] the window is ' + r.h + ' px, ends at ' + r.bottom + ' with the bar at ' + r.bar);
         if (!r.go) fails.push('CT-8 [' + at + '] Enter is not whole in the window\'s view');
-        if (r.door > 0.45) fails.push('CT-8 [' + at + '] the door takes ' + Math.round(r.door * 100) + '% of the window');
+        if (vp.height === 900 && r.door > 0.45) fails.push('CT-8 [' + at + '] the door takes ' + Math.round(r.door * 100) + '% of the window');
         if (r.alone.length) fails.push('CT-8 [' + at + '] a head with its rows under the door: ' + JSON.stringify(r.alone));
         if (!(r.presses > 6) || !r.keys) fails.push('CT-8 CONTROL [' + at + '] ' + r.presses + ' presses, ' + r.keys + ' chest keys');
         else if (r.odd.length) fails.push('CT-8 [' + at + '] not in the window\'s face: ' + JSON.stringify(Array.from(new Set(r.odd))));

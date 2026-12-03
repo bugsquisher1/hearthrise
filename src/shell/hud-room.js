@@ -31,12 +31,14 @@ const ALERT_WIDE = 360;
 const ALERT_NARROW = 260;
 const BOTTOM_BAR = 'bc';
 const HUNT_BAR = 'hunt-topbar';
+/* The Party panel's head and pads, a seat of four lines with its gap, the party's rule and presses under the seats (hunt.css .hp-*). */
+const PARTY_FRAME_PX = 54, SEAT_PX = 105, PARTY_FOOT_PX = 110, SEAT_GAP_PX = 8;
 /* On a phone the analyzer ends this far over the action bar (hunt.css's phone cap, 100vh - 219px under a 103 px hunt bar foot) */
 const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
    card's own is not measured (the block offer stands wider). */
 const COACH_MIN_ROOM = 120;
-const COACH_WIDE = 260, OFFER_WIDE = 400;
+const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240;
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
@@ -121,6 +123,22 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       take(e, panelRoom(moved ? Object.assign(q, { top: 0 }) : q, bars, height, gap));
     }
     for (const [el, r] of room) setRoom(el, r);
+    holdSeats(phone);
+  }
+
+  /* THE PARTY PANEL HOLDS ITS SEATS (QA pass 13: four heroes' panel was cut through its last line at 1280x720 and 844x390). Where a desktop has no room
+     for every seat's four lines and the party's presses, a seat takes three (hunt.css .is-tight; a phone's always does); what is under the seats and does
+     not fit starts under the fold, a scroll away, never cut through. */
+  function holdSeats(phone) {
+    const el = worldHud.querySelector('[data-hs-widget="party"] > .hp-party'), list = el && el.querySelector('.hp-members');
+    if (!list) return;
+    const n = list.childElementCount, room = parseFloat(el.parentElement.style.getPropertyValue('--hs-room'));
+    el.classList.toggle('is-tight', phone || room < PARTY_FRAME_PX + n * SEAT_PX + (n > 1 ? PARTY_FOOT_PX : 0));
+    const body = list.parentElement, b = body.getBoundingClientRect(), fold = Math.floor(b.top + body.clientHeight - body.scrollTop - list.getBoundingClientRect().bottom);
+    let next = list.nextElementSibling;
+    while (next && !next.offsetHeight) next = next.nextElementSibling;
+    const v = next && body.scrollHeight > body.clientHeight + 1 && fold > 0 && fold < next.offsetHeight + SEAT_GAP_PX ? fold + 'px' : '';
+    if (list.style.marginBottom !== v) list.style.marginBottom = v;
   }
 
   /* A panel the player moved, clamped on screen by placeWidget, rises clear of a bar it would lie behind: a window made smaller
@@ -211,7 +229,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const host = coachHost();
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
-    let at = null, tight = false;
+    let at = null, tight = false, strip = Infinity;
     if (card && !isPhone() && host.offsetWidth) {
       const rel = relTo(worldHud), hb = rel(host);
       const inCol = (e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === 'tl';
@@ -219,10 +237,14 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const col = shown.filter(inCol).map(rel);
       const left = col.length ? Math.min(...col.map((q) => q.left)) : gap;
       const top = col.length ? Math.max(...col.map((q) => q.top + q.height)) + gap : hb.top;
+      /* the strip's room (is-coach-tight): the bar's width, short of what stands beside it (the analyzer, at 1280 px; a window in its row, Chat at its
+         home at 1093 px, QA pass 13: it lay over the card's title) */
+      const inRow = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')).map(rel).filter((q) => q.width && q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height);
+      const mid = hb.left + hb.width / 2, beside = shown.filter((e) => !inCol(e)).map(rel).filter((q) => q.left > hb.left && q.top < hb.top + hb.height + COACH_MIN_ROOM).concat(inRow.filter((q) => q.left + q.width / 2 >= mid));
+      const l = Math.max(hb.left, ...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap)), r = Math.min(hb.left + hb.width, ...beside.map((q) => q.left - gap));
+      for (const [k, v] of [['--coach-w', Math.floor(r - l) + 'px'], ['--coach-l', Math.ceil(l - hb.left) + 'px']]) if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v);
+      strip = r - l;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */
-      /* the strip's room (is-coach-tight): the bar's width, short of what stands beside it (the analyzer, at 1280 px) */
-      const w = Math.floor(Math.min(hb.left + hb.width, ...shown.filter((e) => !inCol(e)).map(rel).filter((q) => q.left > hb.left && q.top < hb.top + hb.height + COACH_MIN_ROOM).map((q) => q.left - gap)) - hb.left) + 'px';
-      if (host.style.getPropertyValue('--coach-w') !== w) host.style.setProperty('--coach-w', w);
       const cw = host.classList.contains('is-coach-tight') ? (card.classList.contains('is-offer') ? OFFER_WIDE : COACH_WIDE) : card.offsetWidth || COACH_WIDE;   // never the strip's own width, which is the bar's
       const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
@@ -239,6 +261,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
+    host.classList.toggle('is-coach-out', tight && strip < STRIP_MIN_PX);   // a window holds its row: it waits, as a plate under the dock does
   }
 
   /* An alert in the docked card's column needs the room the card stands in: the card is that strip while the alert is up (what happened

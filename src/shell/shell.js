@@ -64,6 +64,7 @@ import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
+import { createWindowFocus } from './window-focus.js';
 import { startShut, createHomeAside } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 
@@ -124,7 +125,7 @@ export function mountShell(root, o) {
     schedule: (fn, ms) => host.setTimeout(fn, ms),
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
-  const hud = createShellHud({ host, opts, wm, phoneMq });
+  const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer });
   const insetListeners = new Set(); let passAt = null;
   const ctx = {
     wm, hud, refresh, doc, get glyphs() { return host.HR_GLYPHS || {}; }, character: opts.character || null,
@@ -397,14 +398,13 @@ export function mountShell(root, o) {
   let summaryWasOpen = false;
   function onWm() {
     /* the player closed an ended hunt's summary: its hunt bar leaves town with it (huntUp) */
-    const so = wm.isOpen('hunt-summary');
+    const so = wm.isOpen('hunt-summary'); focus.left();   // ...and the window closing with the focus in it gives it back (./window-focus.js)
     if (summaryWasOpen && !so) { summaryClosedBy(ctx.character); if (ctx.alerts) ctx.alerts.rescan(ctx.character); }
     summaryWasOpen = so;
     paintWindows();
     /* an open window asked to show another tab (R on an open Shop: window-manager.js openTab) shows it at once */
     for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);   // ...and Enter on an open Chat takes the caret now, not a tick later
-    paintWidgets();
-    coach();
+    paintWidgets(); coach(); focus.took();
   }
   /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (launcher-coach.js ringCoach), after every
      paint and on the display tick; a card that gives way on the tick (a held card read) redraws the icon row too. */
@@ -497,7 +497,7 @@ export function mountShell(root, o) {
   function inWin(e, fn) { const w = e.target.closest && e.target.closest('.hs-win'); return w ? wm.from(w.getAttribute('data-hs-win'), fn) : fn(); }
 
   /* ── Input ── */
-  function onClick(e) { inWin(e, () => press(e)); }
+  function onClick(e) { focus.run(e.isTrusted && !e.detail, () => inWin(e, () => press(e))); }
   function press(e) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
@@ -521,7 +521,7 @@ export function mountShell(root, o) {
       hud.setVisible(t.getAttribute('data-hs-wshow'), t.checked);
     }
   }
-  function onKey(e) { if (!ownsKey(e) && wm.handleKey(e)) e.preventDefault(); }
+  function onKey(e) { if (!ownsKey(e) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
   /* A press on a window raises it (z only: the dock never moves, window-manager.js slots); a press on
      its head (desktop) drags it off the dock. The X is a button: its press raises nothing and drags
      nothing, so the click lands on the same X and closes. */

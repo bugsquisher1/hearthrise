@@ -35,6 +35,7 @@ import { t } from '../../render/player-text.js';
 import { busyWords } from '../training-words.js';
 import { partyJobBlock, leaderJobHolds } from '../job-words.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
+import { clearWayIn } from '../goto.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords } from '../tower-words.js';
@@ -62,7 +63,7 @@ export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
   if (!s) {
     s = { tab: 'climb', story: false, landing: null, scrolled: false, key: null, fam: null, pending: false, msg: '', result: null, stale: false,
-      wing: null, doors: {}, catScrolled: false };
+      wing: null, doors: {}, catScrolled: false, closeOnHunt: false };
     SCRATCH.set(cs, s);
   }
   return s;
@@ -111,7 +112,7 @@ function climbHeroes(cs, tw) {
 
 /** The skeleton (built once per opening). */
 export function renderTower(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; sc.closeOnHunt = false; }
   return '<div class="tt-tower">'
     + '<div class="tt-top"><div class="hw-tabs" role="tablist">'
     + TABS.map((id, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"'
@@ -222,6 +223,7 @@ function patchClimb(root, cs, tw, sc, peers) {
   stat(root, 'time', t('tower.time_value', { floor: tw.rules.floorLimitMs / 60000 }));
   /* in a party the climb starts where every seat has been: the server's own checkpoints, read from its lowest seat's record */
   stat(root, 'party', partyMembershipOf(cs) && tw.checkpoints.length ? t('tower.start_floor', { floor: tw.checkpoints[tw.checkpoints.length - 1] + 1 }) : '');
+  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!run);
   patchStarts(root.querySelector('.tt-start-pick'), tw, landing, sc.pending);
   rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {
     key: (l) => l.id,
@@ -254,6 +256,9 @@ renderTower.patch = function patchTower(body, ctx) {
   /* the switch went off (or the section is not the server's shape): the window has nothing true to say */
   if (!tw) { if (ctx.wm && typeof ctx.wm.close === 'function') ctx.wm.close('tower'); return; }
   const sc = scratchOf(cs);
+  /* THE WAY IN, CLEARED, as the Hunts window's is (QA pass 13: at 1280x720 the window lay over the climb it had started, its tabs and Enter row cut) */
+  const out = huntOf(cs), hunting = !!out && !out.ended;
+  if (sc.closeOnHunt && hunting) { sc.closeOnHunt = false; clearWayIn(ctx, 'tower'); }
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('tower') : null;
   if (want && offered(cs, want)) { sc.tab = want; sc.msg = ''; sc.story = false; }
   /* THE CATACOMBS TAB only while the server sends its section: switched off, the tab is gone and the window shows the Climb */
@@ -263,7 +268,7 @@ renderTower.patch = function patchTower(body, ctx) {
   /* THE BOARD MOVES WITHOUT THIS HERO: another player's climb changes its rank and rivals, which only its own envelope states (QA gate
      2026-11-17: "Rank #2" stood until a reload). One re-read each opening, in town (a climb's own re-reads keep it fresh while it runs);
      the account's other heroes re-read when one of its climbs ends (src/session/account-session.js). */
-  if (sc.stale) { sc.stale = false; const h = huntOf(cs); if (!(h && !h.ended) && typeof cs.load === 'function') cs.load(); }
+  if (sc.stale) { sc.stale = false; if (!hunting && typeof cs.load === 'function') cs.load(); }
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.tt-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   /* the Story is the Tower's (Tyler's, locked): the Catacombs tab draws none (its story is the designer's draft for Tyler) */
@@ -277,11 +282,12 @@ renderTower.patch = function patchTower(body, ctx) {
   else patchChest(root.querySelector('[data-pane="chest"]'), cs, tw, sc);
   /* WHEN THE HUNT ENDS at both doors (a climb's end and a descent's run the hero's plan as a hunt's does): the server's choice and fee,
      off while a press is out; while a run or hunt goes, that run's own plan (frozen at Enter) */
-  if (sc.tab !== 'chest') {
-    const h = huntOf(cs);
-    patchAfter(root.querySelector('[data-pane="' + sc.tab + '"]'), ctx, { off: sc.pending, now: !!(h && !h.ended) });
-  }
-  text(root.querySelector('.hh-intent-msg'), sc.msg);
+  const pane = root.querySelector('[data-pane="' + sc.tab + '"]');
+  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });
+  /* the answer to a press stands in the shown tab's foot, over the press it answers: under the foot it lay on Start and Enter (QA pass 13) */
+  const msg = root.querySelector('.hh-intent-msg'), foot = pane.querySelector('.tt-foot');
+  if (msg.parentNode !== foot) foot.append(msg);
+  text(msg, sc.msg);
 };
 
 /* THE BAND'S NAME (window-head.js paintHead): on the Catacombs tab the window is the Catacombs' ("Unmarked Catacombs"), else the row's own
@@ -326,7 +332,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
     const landing = landingPicked(sc, tw);
     if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
     runIntent(sc, repaint, () => startClimb(ctx.account, cs, landing), t('tower.busy_start'),
-      () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs);
+      () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
     return true;
   }
   return false;

@@ -856,8 +856,6 @@
   [data-hs-win="inventory"] .hw-inv-head > .hw-tabs { margin-bottom: 8px; }
   [data-hs-win="inventory"] .hw-inv-head > .hw-find { margin-bottom: 6px; }
   .hw-tab { min-height: 36px; }
-  .hw-cat { min-height: 36px; flex: none; }
-  .hw-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   /* The phone has no height to spare: two skills to a row; the XP to go and the unlock share one line
      (all of the unlock in the tooltip). */
   .hw-skill-list { grid-template-columns: 1fr 1fr; }
@@ -921,20 +919,20 @@
   .hw-find .hw-search { flex: 1 1 0; min-width: 0; }
   .hw-find .hw-sort { flex: none; }
   .hw-find .hw-sort > span { display: none; }
-  /* THE BAG'S KINDS AS ONE SELECT (QA pass 9: the row of tabs ran out of the sheet at "Ammo & ru" and took a second row of bag): it stands
-     between the search and Sort, each select as wide as the word it shows; the search keeps its glass and takes the row while typed in */
-  [data-hs-win="inventory"] .hw-cats { display: none; }
-  [data-hs-win="inventory"] .hw-catpick:not(.is-off) { display: block; flex: none; }
-  [data-hs-win="inventory"] .hw-find :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
+  /* THE KINDS AS ONE SELECT (./kind-row.js; QA pass 9 the bag, QA pass 13 Storage and the Market): it stands between the search and Sort, each select
+     as wide as the word it shows; the search keeps its glass and takes the row while typed in */
+  .hs-win .hw-cats { display: none; }
+  .hs-win .hw-catpick:not(.is-off) { display: block; flex: none; }
+  .hw-find:has(> .hw-catpick) :is(.hw-catpick, .hw-sort select) { field-sizing: content; }
   [data-hs-win="inventory"] .hw-find { flex-wrap: wrap; }
-  [data-hs-win="inventory"] .hw-find .hw-search { min-width: 40px; }
+  .hw-find:has(> .hw-catpick) .hw-search { min-width: 40px; }
   /* ...and its glass says it: the words had room for "Search iten" */
-  [data-hs-win="inventory"] .hw-q::placeholder { opacity: 0; }
-  [data-hs-win="inventory"] .hw-find:has(.hw-q:focus) > :not(.hw-search) { display: none; }
+  .hw-find:has(> .hw-catpick) .hw-q::placeholder { opacity: 0; }
+  .hw-find:has(> .hw-catpick):has(.hw-q:focus) > :not(.hw-search) { display: none; }
   /* THUMB-SIZED IN EVERY SHEET (panel 2026-11-01: Plant, Search, Add friend, the selects at 30 px; the close at 32). */
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
-  .hs-win .hw-tab, .hs-win .hw-cat { min-height: 40px; }
+  .hs-win .hw-tab { min-height: 40px; }
   .hs-win input[type="checkbox"] { width: 20px; height: 20px; }
 }
 

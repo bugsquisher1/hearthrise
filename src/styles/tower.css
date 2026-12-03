@@ -112,6 +112,11 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-foot > :is(.tt-go, .tk-go) { grid-column: 3; order: 2; }
 .tt-start-row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-small); }
 .tt-start-row .hh-select { flex: 0 1 auto; margin-left: auto; min-width: 96px; min-height: 36px; font-size: var(--t-small); font-weight: 700; }
+.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; margin: 0 0 8px; }
+/* A RUN UNDER WAY has nothing to press at its door (the head line says the floor, the hunt bar holds Leave): the plan's line alone, so a short window's
+   room is the tower's (QA pass 13: at 1280x720 in a climb the door held half of it and its Start row was cut) */
+.tt-foot.is-running { display: block; padding-bottom: 4px; }
+.tt-foot.is-running > :is(.tt-before-box, .tk-before-box, .tt-start-row, .hw-why, .tt-go, .tk-go), .tt-foot.is-running .hw-after-pick { display: none; }
 .tt-foot .hw-why { margin: 0 2px 6px; }
 .tt-foot .hw-why:empty { display: none; }
 /* Before entering and When the hunt ends on the foot (./hunt-after-pane.js): the Tower's head spacing, not the Hunts page's */

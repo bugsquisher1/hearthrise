@@ -288,6 +288,7 @@ export function patchCatacombs(pane, cs, cat, sc, before, peers) {
   });
   prop(sel, 'value', door === null ? '' : String(door));
   prop(sel, 'disabled', sc.pending || !w || !w.checkpoints.length);
+  cls(pane.querySelector('.tk-foot'), 'is-running', !!run);
   const block = descentBlock(cs, cat, w, door, peers);
   const go = pane.querySelector('.tk-go');
   prop(go, 'disabled', sc.pending || !!block);
@@ -340,6 +341,6 @@ export function actCatacomb(ctx, cs, sc, action, ev, el, repaint) {
   const door = doorPicked(sc, w);
   if (descentBlock(cs, cat, w, door, ctx.peers())) { repaint(); return true; }
   runIntent(sc, repaint, () => startDescent(ctx.account, cs, w.wing, door), t('catacomb.busy_start'),
-    () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs);
+    () => t('catacomb.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
   return true;
 }

@@ -53,7 +53,10 @@ function clearOfAnswer(el) {
   const body = line ? win.querySelector('[data-hs-body]') : null;
   if (!body || !body.contains(el) || line.contains(el)) return;
   const a = line.getBoundingClientRect(), b = el.getBoundingClientRect();
-  if (b.bottom > a.top && b.top < a.bottom) body.scrollTop += b.bottom - a.top + 8;
+  if (!(b.bottom > a.top && b.top < a.bottom)) return;
+  const at = body.scrollTop;
+  body.scrollTop += b.bottom - a.top + 8;
+  if (el.getBoundingClientRect().top === b.top) body.scrollTop = at;   // a control in a foot that holds still: the scroll only took the window's head away (QA pass 13)
 }
 
 /**

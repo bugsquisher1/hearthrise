@@ -19,7 +19,7 @@ import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
-import { BAG_CATS } from '../../bag-model.js';
+import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
 import { kindWords, sourcesOf, flavourOf } from '../../item-lore.js';
 import { refusalText } from '../../intent-words.js';
 import { notListableWords } from '../../market-words.js';
@@ -38,9 +38,9 @@ const LOST_WORDS = 'No answer, safe to press again';
 export function browseHtml(ctx) {
   const g = ctx.glyphs;
   return '<section class="hw-pane hw-mk-browse" data-pane="browse">'
-    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>'
+    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="mk-search" placeholder="Search items" aria-label="Search items" autocomplete="off"></span>' + kindPickHtml('mk-cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="mk-sort">' + MARKET_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
-    + '<div class="hw-cats" role="group" aria-label="Show">' + BAG_CATS.map(([id, l]) => '<button type="button" class="hw-cat" data-hs-act="mk-cat" data-cat="' + id + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div>'
+    + kindRowHtml('mk-cat')
     + '<div class="hw-mk-invite"><h3 class="hw-hd-name hw-mk-invite-h"></h3><p class="hw-mk-invite-p"></p>'
     + '<button type="button" class="hw-primary is-on" data-hs-act="mk-to-sell">' + t('controls.list_item') + '</button>'
     + '</div>'
@@ -240,7 +240,7 @@ export function patchBrowse(v) {
   const input = pane.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(pane.querySelector('[data-hs-act="mk-sort"]'), 'value', view.sort);
-  for (const b of pane.querySelectorAll('.hw-cat')) attr(b, 'aria-pressed', String(!sc.query && b.getAttribute('data-cat') === view.cat));
+  patchKinds(pane, sc.query ? null : view.cat);
   const list = listOf(sc, view);
   /* THE EMPTY MARKET READS AS AN INVITATION: said only once the server has answered that nothing is for sale. */
   const e = emptyOf(sc);
@@ -329,6 +329,7 @@ export function actBrowse(o, action, ev, el) {
     return false;
   }
   if (action === 'mk-sort' && ev.type === 'change') { setView(cs, 'sort', el.value); repaint(); return false; }
+  if (action === 'mk-cat-pick' && ev.type === 'change') { sc.query = ''; setView(cs, 'cat', el.value); repaint(); return false; }
   if (action === 'mk-deliver' && ev.type === 'change') { setView(cs, 'deliver', el.value); repaint(); return false; }
   if (action === 'mk-count' && ev.type === 'input') {
     const n = Math.floor(Number(el.value));

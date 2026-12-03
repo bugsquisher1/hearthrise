@@ -128,6 +128,23 @@
 .hp-kick { margin-left: auto; }
 .hp-m.is-away { opacity: .7; }
 .hp-msg:empty { display: none; }
+/* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own; QA pass 13, 1280x720: the fourth's
+   mana and the party's presses cut): where the panel has no room for a seat's four lines (hud-room.js holdSeats; a phone's never has) a seat is its
+   role mark, name, Level and Remove on one line, its HP with what it is doing on the bar, and its mana under it */
+.is-tight .hh-panel-body { padding-top: 4px; }
+.is-tight .hp-members { gap: 3px; }
+.is-tight .hp-m { position: relative; }
+.is-tight .hp-portrait { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border: 0; background: none; }
+.is-tight .hp-portrait .hs-glyph { width: 16px; height: 16px; }
+.is-tight .hp-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 6px; line-height: 17px; }
+.is-tight .hp-line { padding-left: 20px; align-items: center; }
+.is-tight .hp-line.is-sub { display: contents; }
+.is-tight .hp-role { display: none; }
+.is-tight .hp-kick { grid-area: 1 / 2; min-height: 0; margin: -9px 0; padding: 8px 0; line-height: 17px; }
+.is-tight .hp-main > .hh-gauge { grid-area: 2 / 1 / 3 / 3; }
+.is-tight .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; }
+.is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; z-index: 1; padding: 0 6px; line-height: 18px; color: var(--ink); font-weight: 700; font-size-adjust: var(--f-ui-aspect); white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
+.is-tight :is(.hp-turn, .hp-stats) { grid-column: 1 / 3; }
 
 /* ── Analyzer ── */
 /* --hs-room (shell.js roomForStack): the height that leaves the Tally stacked under it clear of the action bar. */
@@ -701,23 +718,10 @@ label.st-line { cursor: pointer; }
   /* A party of two with the hold switch is 245 px tall: past the action bar's top at 390 px, so the bar pushed the
      board below the screen. It ends above the bar (at most 100 px tall, 2 px up) and scrolls inside. */
   .hp-party { max-height: calc(100vh - 160px); }
-  /* FOUR HEROES IN VIEW (QA pass 10, 844x390: two, the second's mana cut by a state line, Remove on a row of its own): a seat is its role mark,
-     name and Remove on one line, its HP with what it is doing on the bar, and its mana as a thin bar under it */
-  .hp-party .hh-panel-body { padding-top: 4px; }
-  .hp-members { gap: 3px; }
-  .hp-m { position: relative; }
-  .hp-portrait { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border: 0; background: none; }
-  .hp-portrait .hs-glyph { width: 16px; height: 16px; }
-  .hp-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 6px; line-height: 17px; }
-  .hp-line { padding-left: 20px; align-items: center; }
-  .hp-line.is-sub { display: contents; }
-  .hp-role, .hp-lv { display: none; }
-  .hp-kick { grid-area: 1 / 2; min-height: 0; margin: -9px 0; padding: 8px 0; line-height: 17px; }
-  .hp-main > .hh-gauge { grid-area: 2 / 1 / 3 / 3; }
-  .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; height: 5px; }
+  /* a phone's seat says no Level, and its mana is a thin bar (.is-tight, above) */
+  .hp-lv { display: none; }
+  .hp-main > .hh-gauge.is-mana { height: 5px; }
   .hp-main > .is-mana > .hh-gauge-text { visibility: hidden; }
-  .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; z-index: 1; padding: 0 6px; line-height: 18px; color: var(--ink); font-weight: 700; font-size-adjust: var(--f-ui-aspect); white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
-  .hp-turn, .hp-stats { grid-column: 1 / 3; }
   /* The hold switch on one line in the phone's 200 px board: the short labels (party-hold.js holdHtml). */
   .hp-hold-wide { display: none; }
   .hp-hold-narrow { display: inline; }
@@ -874,13 +878,14 @@ label.st-line { cursor: pointer; }
      running hunt left only the timer). A hunt that is over (no clock,
      hunt-topbar.js) keeps "Last hunt: ..." the same way (v0.2.131 gate). */
   .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }
-  /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): the ground and its depth take a line of their own over the clock and commands. */
-  .hs-widget.is-squeezed .ht-bar { flex-wrap: wrap; row-gap: 0; }
-  .app .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 0 100%; flex-flow: row wrap; justify-content: flex-end; }
+  /* Squeezed beside a sheet (shell.js squeezeOfDock, QA pass 3 at 922x423): where the hunt is and the way out of it, one row as tall as its presses
+     (QA pass 13, 844x390: name, depth, clock and presses on three rows stood over the hero); the clock, Details and Summary wait for the sheet to close. */
+  .hs-widget.is-squeezed .ht-bar:has(> .is-leave:not([hidden])) > :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]) { display: none; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-ground { flex: 1 1 0; flex-flow: row wrap; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */
-  .app .hs-widget.is-squeezed .ht-bar .ht-name { flex: 1 0 100%; text-align: right; white-space: normal; overflow: visible; text-overflow: clip; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-name { flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; }
   /* ...and so does its Risk and depth (QA pass 10: "sk Steady"); the coach card, with no room for its words under that bar, waits for the sheet to close. */
-  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; text-align: right; white-space: normal; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 0 100%; margin: 0; white-space: normal; }
   .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).

@@ -103,11 +103,9 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   /* a ground with its own coin level (coinLevelOf) pays that over PAY.coinPm; every other ground's dial is untouched to the bit */
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
-  dial.dropPm = dropPmAt(ground, s, n0, pull);
+  dial.dropPm = dropPmAt(ground, s, n0);
   dial.coinPm *= rowsKeptOf(ground);
-  /* UNDER THE FLOOR a kill's coin keeps the floor's share (12-targets 21): the pull thins down there, the pay floor does not */
-  const row = groundRow(ground);
-  if (row && s < row.floorStep) dial.coinPm *= pull / pullAt(n0, row.floorStep);
+  dial.coinPm *= pull / pullAt(n0, paidOn(ground, s));
   return formulaPull(ground, s, heroes, dial);
 }
 /* A FORMULA GROUND'S PULL (DANGER_GROUNDS `monsters: 'formula'`, src/core/hunt/monster-formula.js): sized to the party, heroes x
@@ -123,7 +121,7 @@ function formulaPull(ground, s, heroes, dial) {
   const nf = formulaBasePull(fg, heroes);
   const pull = pullAt(nf, s);
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
-  dial.dropPm = dropPmAt(ground, s, nf, pull);
+  dial.dropPm = dropPmAt(ground, s, nf);
   return { ...dial, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
 }
 /* THE REFERENCE COMPANY'S SIZE (04 section 1: four heroes) */
@@ -173,9 +171,10 @@ export function coinDepthRatio(ground, step) {
    COIN_STEP, so an hour a step deeper drops PAY.payStepLoot more of the kill's own table. */
 const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;
 /* A KILL'S DROP TABLE, permille: the pull's share over the reference pull's (`n` the pull's size at step 0, as built or a formula ground's
-   sized to its party; `pull` the pull at this step) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size,
-   x the kill rate its rows were written at (rowsKeptOf) */
-const dropPmAt = (ground, s, n, pull) => ((1000 * pullAt(n, refOf(ground))) / pull) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);
+   sized to its party) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size, x rowsKeptOf */
+const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);
+/* UNDER THE FLOOR a kill's coin and drops keep the floor's share (12-targets 21): the pull thins down there, the pay floors do not */
+const paidOn = (ground, s) => { const row = groundRow(ground); return row ? Math.max(s, row.floorStep) : s; };
 /* A GROUND'S ROWS KEPT IN THEIR HOURS (lane/monster-roles-ford-wings, 2026-11-23): a kill pays its row's coin roll and rolls its row's drop
    chances, so a ground's coin and loot an hour are its kills an hour times its rows. A ground whose rows were written for another kill rate
    (DANGER_GROUNDS rowsKillsHead: Hask's Ford's on its hand rows, before its monsters played the formula) pays each kill on the scale that

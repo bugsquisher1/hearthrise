@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "7c47b7042c717cc2",
+ "authored": "9204aabb5fe74eab",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -8464,7 +8464,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9298,7 +9298,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9375,7 +9375,7 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
@@ -9452,12 +9452,12 @@
     {
      "file": "src/data/danger.js",
      "line": 158,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 10 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
      "binding": "POWER"
     }
    ],
    "definition": "one-sided: each Level a hero stands under its ground's entryLevel adds underEntrySteps power steps against it, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount); 0 at or over the entry",
-   "range": "STATED 10 (the designer, lane/far-above-danger, 2026-12-01; every stance lane/qa9-far, 2026-12-02): a ground over a hero's Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off",
+   "range": "STATED 13 (the designer; 10 from lane/far-above-danger 2026-12-01, every stance lane/qa9-far, 13 lane/qa11-design2 2026-12-02, FG-2 at Level 30): a ground over a hero's Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off",
    "touches": "only a hero under its ground's entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit",
    "outcomes": [
     "dps",

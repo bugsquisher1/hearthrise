@@ -471,9 +471,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe (the skill cell, --skill-delta; candidate skill-weight-off pairs the weight away)'),
     ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four 10 skill under its line, paired against the tree and against skill-weight-off)' }),
   L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
-    at: [at(DZ, 'underEntrySteps: 10 });')],
+    at: [at(DZ, 'underEntrySteps: 13 });')],
     def: 'one-sided: each Level a hero stands under its ground\'s entryLevel adds underEntrySteps power steps against it, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount); 0 at or over the entry',
-    range: 'STATED 10 (the designer, lane/far-above-danger, 2026-12-01; every stance lane/qa9-far, 2026-12-02): a ground over a hero\'s Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off',
+    range: 'STATED 13 (the designer; 10 from lane/far-above-danger 2026-12-01, every stance lane/qa9-far, 13 lane/qa11-design2 2026-12-02, FG-2 at Level 30): a ground over a hero\'s Level is a real risk on Bold and no place to sit on Careful or Steady; 0 turns it off',
     touches: 'only a hero under its ground\'s entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by held-four on under-entry cells (lane/far-above-danger)'),

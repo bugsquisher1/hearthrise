@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-03",
- "digest": "b642c471d7fc2eeddcd7e630c4eddb25bb4d9af1da52f56926e511a4142586da",
+ "digest": "3bb79be340188be60c9ea760c9eb79df58338fdfd9b0d35cee0a57bc5bcc12b9",
  "counts": {
   "relations": 389,
-  "functions": 1033,
+  "functions": 1034,
   "policies": 125,
   "indexes": 548,
   "triggers": 127,
@@ -533,6 +533,7 @@
    "hr_canon_display_name(p_name text)",
    "hr_carry_fee(p_steps integer, p_item_level integer)",
    "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
+   "hr_carry_on_home_with(p_uid uuid, p_slot integer, p_session uuid)",
    "hr_carry_on_plan(p_slots integer[])",
    "hr_carry_on_plan_of(p_uid uuid, p_slots integer[])",
    "hr_carry_on_scope_ok(p_slots integer[])",

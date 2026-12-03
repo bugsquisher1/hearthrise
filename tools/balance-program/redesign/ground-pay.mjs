@@ -1,0 +1,110 @@
+// ════════════════════════════════════════════════════════════════════════
+// tools/balance-program/redesign/ground-pay.mjs — MEASURE WHAT EVERY GROUND PAYS, AND WRITE src/data/ground-pay.js (the designer, lane/qa12-advice,
+// 2026-12-03; docs/design/redesign/12-targets.md 22.5 and 22.6).
+//
+//   node tools/balance-program/redesign/ground-pay.mjs --measure <out.json> [--workers N] [--seed S]   play the grid on the real settle, one seed a file (resumes)
+//   node tools/balance-program/redesign/ground-pay.mjs --write <in.json>[,<in.json> ...]               the mean of the files, cut to the fewest Levels, into
+//                                                                                                      src/data/ground-pay.js (then node tools/gen-gold-estimate.mjs)
+//
+// THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
+// bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
+// new company; `hold`: DANGER.startMargin under what that company held after its hour from the floor, a returning one), one hour on Steady, the Level held, the
+// MID kit, each store use at the server's price. A cell is { xpPm, grPm, netPm, held }: Level XP over the hours table, coin and sold loot over the wage, the
+// same less the store's bill, and the step it held, permille.
+// PURE ESM; Node only.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { playCells, tableRate } from './held-four.mjs';
+import { DANGER_GROUNDS, DANGER } from '../../../src/data/danger.js';
+import { HUNT_INDEX } from '../../../src/data/hunts.js';
+import { storeUsePrice } from '../../../src/data/supply-basics.js';
+import { depthStep, wage, levelStep } from '../../../src/core/wage.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const KNOTS = Object.freeze([2, 4, 5, 8, 10, 12, 14, 16, 18, 20, 23, 27, 32, 38, 45, 50, 55, 60, 70, 85, 110]);
+/* past a band's top the pay moves slowly: these are enough */
+const PAST = Object.freeze([23, 32, 45, 60, 85, 110]);
+export const SHAPE_STYLES = Object.freeze({ four: ['tank', 'bow', 'mage', 'healer'], pair: ['tank', 'healer'], melee_dps: ['hammer'], ranger: ['bow'], mage: ['mage'], healer: ['healer'], tank: ['tank'] });
+export const OPEN = Object.freeze(Object.keys(DANGER_GROUNDS).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged !== true));
+
+/** One cell of the grid as held-four.mjs plays it. `hours`, `seeds`, `windowMs` may be moved by a caller (tests/ground-advice.mjs). */
+export const cellOf = (ground, L, shape, bar, start, more = {}) => ({ id: [ground, L, shape, bar].join(' '), ground, L, styles: SHAPE_STYLES[shape], risk: 'steady', hours: 1, seeds: 1,
+  holdLevel: true, windowMs: 30000, start, ...(bar === 'given' ? { startBar: true } : {}), ...more });
+
+/** A played cell's numbers: { xp, gold, net } a head an hour and { xpPm, grPm, netPm, held, deaths }. */
+export async function readCell(c, x) {
+  const bills = x.seats.map((seat, i) => {
+    const held = Number.isFinite(x.heldSeeds[i]) ? x.heldSeeds[i] : DANGER_GROUNDS[c.ground].floorStep;
+    return seat.reduce((a, s) => a + Object.entries(s.buysPerH).reduce((b, [id, n]) => b + n * (storeUsePrice(id, depthStep(c.ground, held)) || 0), 0), 0) / seat.length;
+  });
+  const net = x.incomeHeadH - bills.reduce((a, b) => a + b, 0) / bills.length, table = await tableRate(ROOT, c.L), w = wage(levelStep(c.L));
+  return { xp: x.xpHeadH, gold: x.incomeHeadH, net, xpPm: Math.round(1000 * x.xpHeadH / table), grPm: Math.round(1000 * x.incomeHeadH / w), netPm: Math.round(1000 * net / w),
+    held: Math.round(x.held), deaths: x.deaths };
+}
+
+async function measure(out, workers, seed) {
+  const grid = [];
+  for (const g of OPEN) for (const L of KNOTS) {
+    const [lo, hi] = HUNT_INDEX[g].band;
+    if (g === 'mill_cellar' ? L > 4 : L < lo || (L > hi + 12 && !PAST.includes(L))) continue;
+    for (const shape of Object.keys(SHAPE_STYLES)) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
+  }
+  const res = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
+  for (const tag of ['floor', 'hold']) for (let i = 0; i < grid.length; i += 120) {
+    const part = grid.slice(i, i + 120).map((k) => cellOf(...k, tag === 'floor' ? DANGER_GROUNDS[k[0]].floorStep
+      : Math.max(DANGER_GROUNDS[k[0]].floorStep, res[k.join(' ') + ' floor'].held - DANGER.startMargin), { seedBase: seed })).filter((c) => !res[c.id + ' ' + tag]);
+    if (!part.length) continue;
+    const got = await playCells(ROOT, part, { workers });
+    for (const c of part) res[c.id + ' ' + tag] = await readCell(c, got[c.id]);
+    writeFileSync(out, JSON.stringify(res));
+    console.log(tag, Math.min(grid.length, i + 120), '/', grid.length);
+  }
+}
+
+/* the fewest of `rows` ([Level, six numbers, hold]) that read every one of them back within `off` permille (the hold within 12 steps), straight between */
+function cut(rows, off) {
+  const keep = new Set([0, rows.length - 1]);
+  const fit = (a, b, i) => rows[a].map((v, k) => (k === 0 ? 0 : v + ((rows[b][k] - v) * (rows[i][0] - rows[a][0])) / Math.max(1, rows[b][0] - rows[a][0])));
+  const walk = (a, b) => {
+    let worst = 0, at = -1;
+    for (let i = a + 1; i < b; i++) { const f = fit(a, b, i); for (let k = 1; k < 8; k++) { const d = Math.abs(f[k] - rows[i][k]) / (k === 7 ? 12 / off : 1); if (d > worst) { worst = d; at = i; } } }
+    if (worst > off) { keep.add(at); walk(a, at); walk(at, b); }
+  };
+  if (rows.length > 2) walk(0, rows.length - 1);
+  return rows.filter((_, i) => keep.has(i));
+}
+
+function write(files) {
+  const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
+    return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
+  const ten = (v) => Math.round(v / 10) * 10;
+  const pay = {}, own = {};
+  let n = 0;
+  for (const g of OPEN) {
+    pay[g] = {}; own[g] = {};
+    const levels = [...new Set(Object.keys(all[0]).filter((k) => k.startsWith(g + ' ')).map((k) => Number(k.split(' ')[1])))].sort((a, b) => a - b);
+    for (const s of Object.keys(SHAPE_STYLES)) {
+      const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
+        return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
+      pay[g][s] = cut(rows, 45);
+      n += pay[g][s].length;
+      const diff = [0, 1, 2].map((k) => { const ds = levels.flatMap((L) => ['floor', 'hold'].map((t) => at([g, L, s, 'own'].join(' '), t)[k] - at([g, L, s, 'given'].join(' '), t)[k])); return ten(ds.reduce((a, b) => a + b, 0) / ds.length); });
+      own[g][s] = diff;
+    }
+  }
+  const block = (o, f) => Object.entries(o).map(([g, v]) => `  ${g}: Object.freeze({\n` + Object.entries(v).map(([s, r]) => `    ${s}: ${f(r)},`).join('\n') + '\n  }),').join('\n');
+  const file = join(ROOT, 'src', 'data', 'ground-pay.js'), text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const head = text.slice(0, text.indexOf('export const GROUND_PAY'));
+  writeFileSync(file, head + `export const GROUND_PAY = Object.freeze({\n${block(pay, (r) => JSON.stringify(r))}\n});\nexport const GROUND_PAY_OWN = Object.freeze({\n${block(own, (r) => JSON.stringify(r))}\n});\n`);
+  console.log('wrote ' + file + ': ' + n + ' Levels over ' + OPEN.length + ' grounds x ' + Object.keys(SHAPE_STYLES).length + ' shapes, ' + files.length + ' seed file(s)');
+}
+
+const argv = process.argv.slice(2), opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0);
+  else if (opt('--write')) write(opt('--write').split(','));
+  else { console.error('ground-pay: --measure <out.json> or --write <in.json>,...'); process.exit(2); }
+}

@@ -54,8 +54,7 @@ export const HUD_TEXT = Object.freeze({
   stam_buying: 'Buying stamina…',
   stam_done: 'Stamina added',
   /* THE PARTY'S BLOCK (1090-party-hunting-blocks.sql): one press buys {hours} for every hero of the account seated in the party that can
-     take one, each at its own price, {price} the total. {list} "Wren 55,356 gp, Bryn 83,034 gp and Tess 55,356 gp" or "Wren and Bryn".
-     stam_cost: what a block is priced at, {hours} "4 h" (a block's hours of hunting pay at the hero's Level, src/data/time-blocks.js). */
+     take one, each at its own price, {price} the total. {list} "Wren 55,356 gp, Bryn 83,034 gp and Tess 55,356 gp" or "Wren and Bryn". */
   stam_ask_for: 'Buy {hours} of stamina for {names} for {price}?',
   stam_ask_party: 'Buy {hours} of stamina each for {names} for {price}?',
   stam_quote_party: 'Party block: +{hours} each for {price}',
@@ -68,11 +67,8 @@ export const HUD_TEXT = Object.freeze({
   stam_skip_limit: '{name} ({max} of {max} today)',
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
-  /* the pay is the wage (src/core/wage.js): a party of 4's hour a head at that Level, as the Hunts window's gold line says. A lone Level 1
-     hero earns about half of it (QA pass 9: "4 h of hunting pay" read as 4 h of its own 6,946 an hour), so the words name the party */
-  stam_cost: 'Price: {hours} of hunting pay at Level {level} (party of 4)',
-  stam_cost_party: 'Price: {hours} of hunting pay at each hero\'s Level (party of 4)',
-  stam_cost_mixed: 'Price: hunting pay at each hero\'s Level (party of 4)',
+  /* the hours of this company's own hunting pay the price is (the server's estimate, 1119-ground-pay.generated.sql), on the ground the Hunts window recommends */
+  stam_cost: 'Price: About {hours} of hunting pay in {ground}',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they

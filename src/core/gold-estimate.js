@@ -10,7 +10,8 @@
 //                         role   a lone hero's role                   own    how many of its heroes play moves past their role's given ones
 //                         open   the step the hunt would open at (the server's: hr_danger_freeze's own start)
 //   estimate(hunt, c)   { open, pay, xp, gold }: xp at `c.me` (the hero's own Level, else the company's) and gold an hour a head, two figures
-//                         each; pay the pick's number, permille (half Level XP over the hours table, half gold after the store over the wage)
+//                         each, from where it opens; pay the pick's number, permille (half Level XP over the hours table, half gold after the store over
+//                         the wage), over its next two hours: the one from where it opens, then the one from its own hold
 //
 // THE READ, whole integers throughout so the SQL twin (hr_ground_pay, tools/gen-gold-estimate.mjs) reaches the same number:
 //   the shape   a lone hero its role's rows, two the pair's, four the four's, three the mean of the two
@@ -66,11 +67,13 @@ export function roundAbout(g) {
   return Math.floor((g + h / 2) / h) * h;
 }
 
+/* a step past every hold: the row's own */
+const PAST_HOLD = 4000;
 /** The Hunts window's numbers for `hunt` and company `c`, or null. Pure. */
 export function estimate(hunt, c) {
   const p = payPm(hunt, c);
   if (!p) return null;
-  const me = Number.isInteger(c.me) ? c.me : c.level;
-  return { open: c.open, pay: Math.trunc((p.xp + p.net) / 2), xp: roundAbout(Math.floor(((charXpForLevel(me + 1) - charXpForLevel(me)) * p.xp) / (hoursForLevel(me) * 1000))),
+  const me = Number.isInteger(c.me) ? c.me : c.level, h = payPm(hunt, { ...c, open: PAST_HOLD });
+  return { open: c.open, pay: Math.trunc((p.xp + p.net + h.xp + h.net) / 4), xp: roundAbout(Math.floor(((charXpForLevel(me + 1) - charXpForLevel(me)) * p.xp) / (hoursForLevel(me) * 1000))),
     gold: roundAbout(Math.floor((wage(levelStep(c.level)) * p.gold) / 1000)) };
 }

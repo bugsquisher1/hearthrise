@@ -135,10 +135,11 @@ export function setAlertShown(cs, kind, on) {
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
- * @param {boolean} log  the card of the hero on screen says its end (party-end-lines.js onCard): a System line, no toast and no badge
+ * @param {string} card  the card of the hero on screen says its end (party-end-lines.js onCard): a System line at most (`log`), no toast and no badge
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told, home, log) {
+function candidatesOf(cs, viewed, ownSeat, told, home, card) {
+  const log = card !== '';
   /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
@@ -193,7 +194,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, log) {
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told || card === 'same', own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
@@ -495,7 +496,7 @@ export function createAlertCenter(account, opts) {
       const a = alerts[i];
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
       /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
-      if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.own && a.kind === 'ended' && onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

@@ -566,7 +566,7 @@ async function checks(overrides, shots, opts = {}) {
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['Falls back under 45% health (tank 31.5%) · No deaths'], steady = ['Falls back under 25% health (tank 17.5%) · No deaths'];
+          const careful = ['Falls back under 45% health (31% for the tank) · No deaths'], steady = ['Falls back under 25% health (17% for the tank) · No deaths'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);

@@ -879,6 +879,8 @@
     "node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate": "client-guards",
     "node tests/qa12-words.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/qa12-words.mjs --mutate": "client-guards",
+    "node tests/qa13-words.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/qa13-words.mjs --mutate": "client-guards",
     "node tests/qa7-ui.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest": "client-guards",
     "node tests/shop-window-pure.mjs": "client-guards",

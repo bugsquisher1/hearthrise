@@ -65,13 +65,15 @@ export function whyEnded(h) {
 }
 
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
-    say `cs`'s end? Its own does, and its party's whose seats come home together (the server's `leave_together`; a boss room ends for all). The line is
-    then the System tab's alone (alerts.js `log`). Pure. */
+    say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
+    `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
+    `log`); a hero's own end at the same instant is said by the card and by no line. Pure. */
 export function onCard(cs, account) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
-  if (!v || v === cs) return v === cs;
+  if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
-  return !!h && !!k && !!p && !!q && p.id === q.id && h.huntId === k.huntId && (k.ended ? k.endedAtMs === h.endedAtMs : p.leaveTogether === true || !!roomOfHunt(h.huntId));
+  if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
+  return k.ended ? (k.endedAtMs === h.endedAtMs ? 'same' : '') : p.leaveTogether === true || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

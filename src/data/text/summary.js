@@ -168,5 +168,5 @@ export const SUMMARY_TEXT = Object.freeze({
   again_outgrown: 'Ground outgrown',
   /* a called boss room's, whole: its one door is the ground's page */
   again_unsaved: 'Hunt settings not saved',
-  again_call: 'Fight again: Call out on the {ground} page',
+  again_call: 'Fight again: {ground} → Call out',
 });

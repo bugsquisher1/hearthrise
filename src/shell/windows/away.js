@@ -297,18 +297,19 @@ const regearArmed = (ctx) => ({ armed: askUp(needStateOf(ctx)) ? t('controls.ent
 /* Where each of those heroes would go back to: the ground it hunts now, the plan's own rule (carry-on-intents.js regear). */
 const regearAsk = (ctx, slots) => groupAskOf(slots.map((slot) => { const cs = ctx.account.character(slot), h = cs ? huntOf(cs) : null; return goerOf(ctx.account, slot, h ? h.huntId : null); }));
 /** WHILE IT RUNS, what it is doing and by when (QA pass 13: "Sending…" for 35 s): the heroes come home at the server's leave instants, the last of them
-    counted down, then they are dressed and go. The words for the press and its line; {} with no press out. Pure over the heroes' records. */
-export function regearWords(heroes) {
-  const out = heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
+    counted down, then they are dressed and go (`st.home`: home once this press, so the new hunt is not another way home). `st`: the press's state. */
+export function regearWords(st, heroes) {
+  const out = st.home ? [] : heroes.filter((h) => { const x = h && huntOf(h); return !!x && !x.ended; });
+  if (!out.length) { st.home = true; return { busy: t('away.regear_going'), msg: t('away.regear_dress') }; }
   const s = Math.max(0, ...out.map((h) => (h.leaveCountdown() || {}).s || 0));
-  return out.length ? { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') } : { busy: t('away.regear_going'), msg: t('away.regear_dress') };
+  return { busy: t('away.regear_busy'), msg: s ? t('away.regear_in', { s }) : t('away.regear_soon') };
 }
-const regearNow = (ctx) => { const st = needStateOf(ctx); return st.pending && st.slots ? regearWords(st.slots.map((slot) => ctx.account.character(slot))) : {}; };
+const regearNow = (ctx) => { const st = needStateOf(ctx); return st.pending && st.slots ? regearWords(st, st.slots.map((slot) => ctx.account.character(slot))) : {}; };
 async function regearPress(ctx, body, slots) {
   const st = needStateOf(ctx), cs = ctx.character || ctx.peers()[0];
   if (st.pending || !cs || !ctx.account || !slots.length) return;
   if (asksFirst(st, regearAsk(ctx, slots))) { renderAway.patch(body, ctx); return; }
-  st.pending = true; st.msg = ''; st.slots = slots;
+  st.pending = true; st.msg = ''; st.slots = slots; st.home = false;
   renderAway.patch(body, ctx);
   let r;
   try { r = await regear(ctx.account, cs, slots); } catch (e) { r = { ok: false, error: 'network' }; }

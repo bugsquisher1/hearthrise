@@ -1225,7 +1225,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 **Ruled on the way:**
 - **The pick is the next two hours:** the one from where it opens, then the one from its own hold. A new ground is not marked down for its first climb alone.
 - **Within 50 permille of each other two grounds pay the same** and the higher floor is the pick. At 100 a Level 8 club was sent from 14,000 gold an hour to 9,400 at the same XP.
-- **A ground whose gear is two tiers under the Level is never recommended** (RC-3 amended; RETIRED 2026-12-03 with 22.7, the pay says it now). Measured, NO ground past Wickstead pays a company more at any Level to 110, the staff alone excepted: F-1 at full size. The plain truth sends a Level 60 four to the Thicket for good. Its page still shows what it pays. The rule goes when stage 6's pay gap lands.
+- **A ground whose gear is two tiers under the Level is never recommended** (RC-3 amended; since 22.7 the pay says it to everyone but a lone Mage at 40 to 44, so the rule stands for that one). Measured, NO ground past Wickstead pays a company more at any Level to 110, the staff alone excepted: F-1 at full size. The plain truth sends a Level 60 four to the Thicket for good. Its page still shows what it pays. The rule goes when stage 6's pay gap lands.
 - **A hero alone is never sent to a hall built for a party** (its page says 2+ players).
 - **"Better gear" replaces "Next step up":** the pull up the road is the gear, because the pay is not there yet. The best tier its Level may enter, else the nearest ahead within fifteen. The coach's "Next ground" never names a ground past it while it is new.
 - **A bar of its own** stands between the given one and a recorded player's, so it is told the middle, and nothing is shown where the middle is not within a quarter of both (the pick still reads it).
@@ -1257,3 +1257,14 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 | 85 | 772 | 774 | Krell's Hold 455 |
 
 **Not measured:** Careful and Bold as their own rows, a party of three (the mean of two and four), one-style fours, axes apart from the hammer, Talents, Traits and Signatures, staged grounds (each is measured when it opens: `tools/gen-gold-estimate.mjs` refuses an open ground with no row).
+
+### 22.7 The pay gap reads the hero's Level (BUILT 2026-12-03, systems engineer, lane/f1-pay-gap; 27 F-1b, stage 6's pay half)
+
+**How it plays:** you have grown past Wickstead. It still pays, a little less each Level, and by 45 Hask's Ford pays your four as much from its first two hours. At 60 the list sends you to the Slake and not back to the Thicket. Drops never change.
+
+**Ruled by 04 section 7 and built as one lever:** `PAY.levelSteps` 2. From a ground's entry Level up, each Level of a hero over the ground's reference Level takes two steps off the gap its own Level XP and coin are paid by, and each Level under it adds two, inside the ceilings and floors that stood. 27 section 3.1 has the choice of 2, the tables before and after, the cost and the numbered plan for the absolute cut (M-5).
+
+- **The advice reads it.** `src/data/ground-pay.js` is measured again on the rule (two seeds, 4,928 cell-hours). A four new to every ground is sent to Wickstead from 8, the Warrens at 32, the Ford at 45, the Slake at 50, Pyre Field at 70 and Krell's Hold at 85. The gear rule of 22.6 stays for a lone Mage at 40 to 44 alone.
+- **The table of 22.6 under "Found, for stage 6", read again** (a four on the given bar from Depth 1, half Level XP and half net gold): Level 20 Wickstead 589, Thicket 571, Glade 484 (664, 665, 487 before). Level 32 Wickstead 542, Thicket 541, Warrens 558 (727, 736, 484). Level 45 Wickstead 459, Thicket 466, Ford 515 (733, 715, 493). Level 60 Wickstead 387, Thicket 415, Slake 547, Barrows 427 (762, 742, 577, 413). Level 85 Wickstead 326, Thicket 386, Krell's Hold 574 (772, 774, 455).
+- **Not closed:** one kill at a band's Depth 1 against one at the last band's Depth 20 (K-6 strict, G7), the Glade's and Muster Barrows' own handovers, Krell's Hold paying 1.3 to 1.4 from its entry. Each has its dial in 27 section 3.1.
+- **For the designer:** a given bar's best hour from its hold, Level 20 to 110, is now 0.53 to 0.77 of a reference hour, where the first grounds used to pay it 0.89 to 1.00 for good. The grounds of its own band always paid it that. Whether that pace is right is a bar or ground call, never this lever's.

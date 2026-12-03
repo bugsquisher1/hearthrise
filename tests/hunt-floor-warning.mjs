@@ -19,7 +19,7 @@
 //       same-blow-at-any-level plays it. The only reader of a unit's Level is the party's level share (xp-share.js), which Tyler is deciding on separately.
 //   G1  the road by Level (recommendedHunt, where nothing is measured) suits the group (fitsGroup: a lone hero any ground not built for a party)
 //   G8  THE ONE RECOMMENDATION (12-targets 22.5; QA pass 12 A 5): the ground the server's numbers pay this company most, over every ground its Level may
-//       enter, new company and returning one, and that ground is never more than a gear tier past its band (27 F-1b); a hero alone is never sent to a party's hall; nothing said with no number; the
+//       enter that still drops gear for it, new company and returning one, and that ground is never more than a gear tier past its band (27 F-1b); a hero alone is never sent to a party's hall; nothing said with no number; the
 //       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
 //   G2  a ground with a hall built for a party (forParty: the Rat King) is a party ground: a lone hero is never sent to one; past every solo band the window
 //       opens on the nearest solo ground below; a party is read by its seats' levels
@@ -119,12 +119,12 @@ async function run(base) {
   const stepOf = (a, lv) => STEP.gearStep(rows, lv, a.said ? a.row.hunt : null);
   const sent = [];
   let said = 0, moved = 0, stayed = 0;
-  for (const size of [1, 2, 3, 4]) for (const role of size === 1 ? ['tank', 'melee_dps', 'ranger', 'mage', 'healer'] : [null]) for (let lv = 2; lv <= 110; lv += lv < 24 ? 1 : 7) {
+  for (const size of [1, 2, 3, 4]) for (const role of size === 1 ? ['tank', 'melee_dps', 'ranger', 'mage', 'healer'] : [null]) for (const lv of [...Array(23).keys()].map((i) => i + 2).concat([31, 38, 41, 44, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108])) {
     for (const held of [{}, Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([h, g]) => [h, g.topStep]))]) {
       const a = await advice(lv, size, { role, held }), who = (size === 1 ? role : size) + ' at ' + lv;
       if (!a.said) { sent.push(who + ' is sent nowhere'); continue; }
       said++;
-      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv));
+      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv) && lv < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps);
       const top = Math.max(...may.map((r) => a.pays[r.hunt]));
       if (!may.some((r) => r.hunt === a.row.hunt) || a.pays[a.row.hunt] < top - HL.TIE_PM) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
       if (lv > a.row.band[1] + GEAR_STEPS.tierSteps) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
@@ -466,8 +466,9 @@ const MUTANTS = [
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
   ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', "  if (paid) return { row: paid, said: true };\n", ''],
-  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'bestPaid(fit, pays);', 'bestPaid(fit.filter((r) => lo <= r.band[1]), pays);'],
-  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'bestPaid(fit, pays);', 'bestPaid(fit.filter((r) => r.band[0] < 20), pays);'],
+  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => stillDrops(r, lo) && lo <= r.band[1]), pays);'],
+  ['a lone Mage at 41 is sent to Wickstead, 23 Levels past its band', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit, pays);'],
+  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => r.band[0] < 20), pays);'],
   ['an outgrown ground is paid its hold for good (27 F-1)', 'src/core/gold-estimate.js', 'const v = lerp(at(1 + k), at(4 + k), deep, span)', 'const v = (c.level > HUNT_INDEX[hunt].band[1] ? 1000 : 1) + lerp(at(1 + k), at(4 + k), deep, span)'],
   ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
   ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],

@@ -13,6 +13,9 @@
 //   GA-OWN    a company on a bar of its own (a recorded player's): within OFF_OWN, what the line promises
 //   GA-PICK   the recommendation the client makes of it (hunt-list.js over the estimate's pays) is never a ground the played cells pay less than another by more
 //             than PICK_OFF: a new four at 15 and at 20, and a four at 20 home from Wickstead (QA pass 12: sent to the Glade, 34,957 past 56,395)
+//   GA-OUT    an outgrown ground fades (27 F-1b, PAY.levelSteps; tests/hunt-core/danger.mjs `level` is the rule): every shape, back at its own hold a gear tier past a
+//             ground's band, is paid under the hours table there and no more than at its top, and from Level 5 to 110 the ground it is sent to is its own band's or at most a
+//             tier past it (before, the Thicket paid a Level 110 four most)
 //   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
 //             that names a ground reads hunt-list.js adviceOf or advisedHunt
 //
@@ -29,7 +32,8 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { DANGER, DANGER_GROUNDS } from '../src/data/danger.js';
+import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { HUNT_INDEX } from '../src/data/hunts.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
 import { recommendation, huntRows } from '../src/shell/hunt-list.js';
@@ -88,6 +92,31 @@ export function judge(pay, advise, w, files = sourceFiles()) {
     else if (!(said in played)) red.push('GA-PICK ' + who + ' is sent to ' + said + ', which no cell played');
     else if (played[said] < best - PICK_OFF) red.push(`GA-PICK ${who} is sent to ${said}, which paid ${played[said]} of ${JSON.stringify(played)}`);
   }
+  /* GA-OUT: the told hour of every shape at its own hold, and the ground it names */
+  const T = GEAR_STEPS.tierSteps, told = { out: 0, best: 0 };
+  for (const [shape, size] of [['four', 4], ['pair', 2], ['melee_dps', 1], ['ranger', 1], ['mage', 1], ['healer', 1], ['tank', 1]]) {
+    const at = (g, L, open = 4000) => pay(g, { level: L, size, role: size > 1 ? null : shape, own: 0, open });
+    for (const g of Object.keys(GROUND_PAY)) {
+      const top = HUNT_INDEX[g].band[1], first = at(g, top);
+      for (let L = top + T; L <= 110 && g !== 'mill_cellar'; L += 5) {
+        const e = at(g, L);
+        if (!e || !first) { red.push(`GA-OUT ${shape} at ${L} in ${g} is told nothing`); continue; }
+        told.out++;
+        if (e.xp >= 1000) red.push(`GA-OUT ${shape} at ${L}, ${L - top} Levels past ${g}, is told ${e.xp} of the hours table`);
+        /* (Muster Barrows holds a company on the given bar under its floor at its own Levels, paid the floor, and it climbs to 0.6 of the table past them) */
+        else if (e.xp > Math.max(600, first.xp) + 45) red.push(`GA-OUT ${shape} at ${L} in ${g} is told ${e.xp}, at its band's top ${first.xp}`);
+      }
+    }
+    for (let L = 5; L <= 110; L += 3) {
+      const pays = {};
+      for (const g of Object.keys(GROUND_PAY)) { const o = at(g, L, floorOf(g)), h = at(g, L); if (o && h) pays[g] = Math.trunc((o.xp + o.net + h.xp + h.net) / 4); }
+      const rec = recommendation(Array(size).fill(L), size, huntRows(), pays);
+      told.best++;
+      if (!rec.said) red.push(`GA-OUT ${shape} at ${L} is sent nowhere`);
+      else if (L > rec.row.band[1] + T) red.push(`GA-OUT ${shape} at ${L} is sent to ${rec.row.hunt}, ${L - rec.row.band[1]} Levels past its band`);
+    }
+  }
+  if (told.out < 200 || told.best < 200) red.push('GA-OUT CONTROL: ' + JSON.stringify(told));
   for (const [f, s] of Object.entries(files)) {
     if (f !== 'src/core/gold-estimate.js' && /from '[^']*data\/ground-pay\.js|from '\.\/ground-pay\.js/.test(s)) red.push('GA-ONE ' + f + ' reads the table itself');
     if (/\b(nextStepUp|partyGroundFor|goldEstimateOf|aloneGoldPm)\b/.test(s)) red.push('GA-ONE ' + f + ' names a retired advice');
@@ -128,6 +157,9 @@ export function mutants(w, files) {
     ['nobody is told anything', 'GA-NEW', [() => null, advise, w, files]],
     ['a cell was never played', 'GA-NEW', [payPm, advise, { ...w, [keyOf(CELLS[0])]: undefined }, files]],
     ['Wickstead pays half of its row', 'GA-NEW', [payPm, advise, Object.fromEntries(Object.entries(w).map(([k, x]) => [k, k.startsWith('wickstead') ? { xpPm: x.xpPm / 2, grPm: x.grPm / 2, netPm: x.netPm / 2 } : x])), files]],
+    /* F-1, PLANTED: an outgrown ground keeps the pay of the depth it is held at */
+    ['a company past a band is paid its hold for good (27 F-1)', 'GA-OUT', [moved((h, c, p) => (c.level > HUNT_INDEX[h].band[1] ? { ...p, xp: p.xp + 8 * (c.level - HUNT_INDEX[h].band[1]), net: p.net + 8 * (c.level - HUNT_INDEX[h].band[1]) } : p)), advise, w, files]],
+    ['the Thicket pays every Level the same', 'GA-OUT', [moved((h, c, p) => (h === 'meadowbrook_thicket' ? { ...p, xp: 900, net: 800 } : p)), advise, w, files]],
     ['a Level 20 is sent to the Glade', 'GA-PICK', [payPm, (L, held) => (L === 20 ? 'mosslight_glade' : advise(L, held)), w, files]],
     ['only the bands that hold the Level are compared', 'GA-PICK', [payPm, adviseBy((h, c) => { const r = huntRows().find((x) => x.hunt === h); return r && c.level <= r.band[1] ? estimate(h, c) : null; }), w, files]],
     ['nothing is recommended', 'GA-PICK', [payPm, () => null, w, files]],

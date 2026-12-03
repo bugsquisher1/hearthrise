@@ -1276,7 +1276,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 
 **Found.** The "given bar" never grew. Its store food was Salted Shrimp, 72 HP, at every Level: a fifth of a Level 20's health and 7% of a Level 85's. Every store food costs the same a point of health, so it was no choice, only a cap on healing. The store drink and the moves moved little, the food most of it.
 
-**MEASURED** (the starter four: shield, bow, mage, staff; MID kit, Steady, the Level held, the hour from its own hold, 2 seeds; Level XP over the hours table / net gold over the wage, permille; 1,484 cell-hours, 0 deaths):
+**MEASURED** (the starter four: shield, bow, mage, staff; MID kit, Steady, the Level held, the hour from its own hold, 2 seeds; Level XP over the hours table / net gold over the wage, permille; 3,116 cell-hours in all, 0 deaths):
 
 | Four at | Salted Shrimp (before) | The Level's food (now) | and the moves the game offers it | A recorded bar (eats at 45%) | the same, eating at 60% |
 |---|---|---|---|---|---|
@@ -1297,7 +1297,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 | **Untouched bar, now** | 22 h | 74 | 151 | 261 | 484 | 729 | 0.86 | **194 days** |
 | A recorded bar | 18 h | 58 | 122 | 211 | 400 | 601 | 1.05 | 160 days |
 
-**Ruled: (b), the default food follows the Levels, and no ground row.** One lever, `START_FOOD_PM` 250 (`src/data/start-kit.js`): the weakest store food one bite of which heals a quarter of the Level's bare health (`src/core/store-food.js`, its SQL twin `hr_start_food`). 200 leaves Trout to 45 (716 / 532 where Lobster reads 788 / 560), 300 buys Swordfish at 59 (852 / 404 at the Slake where Lobster reads 835 / 470). And `CONSUMABLE_RULES.foodBelowPct` 50 to 60: a Steady pull is clean over 45%, so a hero eating under 50% climbs little (lone hammer, bow and mage at 45 to 85: 0.65 to 0.86 of the table at 45 or 50%, 0.87 to 1.22 at 60%; 70% adds nothing). The Basic setup buys the Level's food too. The measured death floors (`bagGuide.storeFloor`, two grounds, lone heroes only) are gone: on Careful and Steady nobody dies, and this rule stands over every one of them.
+**Ruled: (b), the default food follows the Levels, and no ground row.** One lever, `START_FOOD_PM` 250 (`src/data/start-kit.js`): the weakest store food one bite of which heals a quarter of the Level's bare health (`src/core/store-food.js`, its SQL twin `hr_start_food`). 200 leaves Trout to 45 (716 / 532 where Lobster reads 788 / 560), 300 buys Swordfish at 59 (852 / 404 at the Slake where Lobster reads 835 / 470). And `CONSUMABLE_RULES.foodBelowPct` 50 to 60: a Steady pull is clean over 45%, so a hero eating under 50% climbs little (lone hammer, bow and mage at 45 to 85: 0.60 to 0.90 of the table at 45 or 50%, 0.87 to 1.22 at 60%; 70% adds nothing). The Basic setup buys the Level's food too. The measured death floors (`bagGuide.storeFloor`, two grounds, lone heroes only) are gone: on Careful and Steady nobody dies, and this rule stands over every one of them.
 
 **QA pass 13's account** (97 hunting hours, before the pay gap): Level 10 at 4 h (the table 2.3), 15 at 12 (9.5), 25 at 41 (34.4), 30 at 61 (51.8), 36 at 86 (76.6), 38 at 97 (85.8). It stands at 0.88 of the table over the whole run and 1.13x its hours at 38, so about a day behind, not years. Its bar was Salted Shrimp throughout (its Level 19 HUD shows it).
 
@@ -1326,7 +1326,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 | 25 (day 4) | 1.9M | Trout, Scored runes | Manor 150,000, Kitchen, Forge, Library and Workshop 1 and 2 (630,000) | 1 to 2 blocks |
 | 38 (day 10) | 4.7M | Lobster, Etched runes | Keep 600,000, rungs 3 and 4 (1.7M), then the Castle 2.5M | 2 blocks; Temper rank 1 at 40 (39,000 a hero) |
 
-  The start bar's kit share reads 0.12 to 0.22 of gross in the bronze grounds and 0.24 to 0.31 from the Glade on (0.17 to 0.24 before). The Sewer's 0.12 is the cheapest kit in the game and half of why its net stood over every ground to 30: its coin row above is the dial.
+  The start bar's kit share reads 0.12 to 0.22 of gross in the bronze grounds and 0.18 to 0.32 from the Glade on (0.17 to 0.23 before). The Sewer's 0.12 is the cheapest kit in the game and half of why its net stood over every ground to 30: its coin row above is the dial.
 - **Named, for other lanes:** (1) UI: the block rule's card comes at 3 days of pay and has no second chance after "Not now" (12-targets 9.3): say it again each time the purse doubles. (2) The House's first deed should be a coach step at Level 8 to 10 (its 20 ore and 30 logs are one job each). (3) A press beside the weak-food line that sets the food on every own hero's bar. (4) The Mill Cellar's line is an hour's, and a hero is out of it in 12 to 25 minutes (told 20,000 and 13,000, an hour played makes 20,200 and 12,600, its first quarter 0.7 of that): say its minutes, or nothing. (5) The kit advice has no weapon row past the bag (a bare off-hand, a weapon two tiers behind).
 
 **QA pass 13 A, read again on this set (the estimate against play).** Its thirteen cells from Level 5 up read 0.91 to 1.05 of the told Level XP and 0.76 to 1.04 of the gold, on the old rows. Re-read: the rows are measured again (seventeen cells of `tests/ground-advice.mjs` within 10%).

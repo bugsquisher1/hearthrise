@@ -38,6 +38,10 @@ const counts = (v) => {
   return out;
 };
 
+/** A pool never reads over its max (QA pass 4, 11: 604/591 after a death took a Level, the max fell before the HP was next written): the
+    server's max is the cap, both numbers the server's. */
+export const cappedAt = (v, max) => (Number.isFinite(v) && Number.isFinite(max) && v > max ? max : v);
+
 function section(cs, key) {
   const v = cs && typeof cs.read === 'function' ? cs.read(key) : undefined;
   return isObj(v) ? v : null;
@@ -79,11 +83,27 @@ export function sessionModeOfHunt(huntId) {
   return sessionModeOf(g && g.mode);
 }
 
+/* THE HEROES THE SCREEN PLAYS (the running prediction's, src/hunt-view/live-engine.js heroUnits): [{ unit, seat, self }], [] with none. */
+const livesOf = (cs) => { const l = cs && cs.live; return l && typeof l.heroUnits === 'function' ? l.heroUnits() : []; };
+
+/**
+ * WHICH UNIT A MEMBER IS, BEFORE THE FIRST SAVE TOO (QA pass 11 B, 7 of 7: HP, mana, food, cooldowns and the boss bar stood full for 28 to 97 s
+ * of a hunt entered from town). A new instance has no saved world until its first save, up to the flush away (hunt-settle.js HUNT_FLUSH_MS, 90 s),
+ * so the sections name no unit while the prediction already plays them all on the canvas: its own seat book names them until a save does. The
+ * server's unit wins the moment it names one. Which unit is whose, never a number, and nothing is spent by it.
+ */
+export function unitOfSeat(cs, unit, seat) {
+  if (unit !== null) return unit;
+  const x = livesOf(cs).find((y) => y.seat === seat);
+  return x && Number.isInteger(x.unit) ? x.unit : null;
+}
+
 /** `hunt`: the session (and why it ended), the viewed hero's vitals and the instance's units (who is who). */
 export function huntOf(cs) {
   const h = section(cs, 'hunt');
   if (!h || !str(h.session_id)) return null;
   const hero = isObj(h.hero) ? h.hero : {};
+  const me = int(hero.unit) === null && !bool(h.ended) ? livesOf(cs).find((x) => x.self) : null;
   return {
     sessionId: h.session_id,
     huntId: str(h.hunt_id),
@@ -103,8 +123,8 @@ export function huntOf(cs) {
     /* the server instant the pose's units stand at (its last commit), or null */
     poseAtMs: isObj(h.pose) ? int(h.pose.at_ms) : null,
     hero: {
-      unit: int(hero.unit), name: str(hero.name), level: int(hero.level),
-      hp: num(hero.hp), hpMax: num(hero.hp_max), mana: num(hero.mana), manaMax: num(hero.mana_max),
+      unit: me && Number.isInteger(me.unit) ? me.unit : int(hero.unit), name: str(hero.name), level: int(hero.level),
+      hp: cappedAt(num(hero.hp), num(hero.hp_max)), hpMax: num(hero.hp_max), mana: num(hero.mana), manaMax: num(hero.mana_max),
       shield: num(hero.shield),
       xpPct: num(hero.xp_pct), regenPm: int(hero.regen_pm),
       /* PER SECOND, the rates the engine runs while the hunt fights (src/core/hunt/pull-cycle.js
@@ -252,6 +272,24 @@ export function liveHpOf(cs, unit, serverMax) {
   return { hp: Math.min(r.hp, maxHp), maxHp };
 }
 
+/**
+ * A HUNT UNIT'S HERO AS THE SCREEN PLAYS IT NOW: { mana, manaMax, shield, eating, drinking, aggro } at the instant shown, from the running
+ * prediction's swings (src/hunt-view/hud-ledger.js), or null (no prediction, no such hero, nothing played yet). As liveHpOf above, for what the
+ * timeline holds no event of: the envelope's is the last save's, up to a flush (90 s) old. Display only; no prediction and the envelope shows.
+ */
+export function liveHeroOf(cs, unit) {
+  const g = Number.isInteger(unit) ? playedSince(cs, 0) : null;
+  return g && g.heroes[unit] ? g.heroes[unit] : null;
+}
+
+/** What the prediction has played at the instant shown: { heroes, used, bought } (hud-ledger.js playedAt; used and bought since `savedMs`), or null. */
+export function playedSince(cs, savedMs) {
+  const l = cs && cs.live, tl = cs && cs.timeline;
+  if (!l || typeof l.gainsSince !== 'function' || !tl || typeof tl.delayMs !== 'function' || typeof cs.now !== 'function') return null;
+  const now = tl.serverNowAt(cs.now()), g = Number.isFinite(now) ? l.gainsSince(savedMs) : null;
+  return g && typeof g.playedAt === 'function' ? g.playedAt(now - tl.delayMs()) : null;
+}
+
 /* A party member. `unit` is its hero in the hunt instance, null while the party is in town (it is
    listed all the same: the Party panel shows the party wherever it is). */
 function memberOf(m) {
@@ -259,7 +297,7 @@ function memberOf(m) {
   return {
     unit: int(m.unit), seat: m.seat, name: str(m.name) || 'Hero', level: int(m.level), outfit: outfitIdOf(m.outfit),
     role: roleForWeapon(str(m.weapon), str(m.role_pick)),
-    hp: num(m.hp), hpMax: num(m.hp_max), mana: num(m.mana), manaMax: num(m.mana_max), staminaMs: num(m.stamina_ms),
+    hp: cappedAt(num(m.hp), num(m.hp_max)), hpMax: num(m.hp_max), mana: num(m.mana), manaMax: num(m.mana_max), staminaMs: num(m.stamina_ms),
     dealt: num(m.dealt), healed: num(m.healed), dps: num(m.dps), hps: num(m.hps),
     eating: bool(m.eating), drinking: bool(m.drinking), aggro: bool(m.aggro),
   };

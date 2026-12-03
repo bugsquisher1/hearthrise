@@ -33,7 +33,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
-import { partyOf, liveHpOf } from '../../session/hunt-sections.js';
+import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { afterLeave, disbandParty } from '../../session/party-intents.js';
@@ -151,7 +151,8 @@ export function rosterOf(cs) {
 }
 
 /** The roster with each hunting member's HP as the live timeline plays it (hunt-sections.js liveHpOf: the
-    bar over its head), never the last commit's. The viewed character's own seat reads its Level, HP and
+    bar over its head), and its mana and what it is doing as the prediction plays them (liveHeroOf), never the last commit's
+    (before the first save the prediction's own seats name the units: unitOfSeat). The viewed character's own seat reads its Level, HP and
     mana from heroVitalsOf, the one reader the HUD and the Character tab share (r09). A hunting tank's row
     carries its turn at holding the pack (`holdIn`, `turn`) once the hunt has two or more tanks (by its unit:
     a seat in town has none), and the roster the hold switch's view (`hold`, party-hold.js holdView).
@@ -160,14 +161,17 @@ export function liveRoster(cs, r) {
   const all = turnsOf(cs);
   const turns = all && all.size > 1 ? all : null;   // a lone tank always holds: nothing to explain
   const healer = r.members.some((m) => m.role === 'healer');
-  const members = r.members.map((row) => {
+  const members = r.members.map((was) => {
+    const unit = was.hunting ? unitOfSeat(cs, Number.isInteger(was.unit) ? was.unit : null, was.seat) : was.unit;
+    const play = was.hunting ? liveHeroOf(cs, unit) : null;
+    const row = play ? Object.assign({}, was, { unit, mana: play.mana, eating: play.eating, drinking: play.drinking, aggro: play.aggro }) : Object.assign({}, was, { unit });
     const holdIn = turns && Number.isInteger(row.unit) && turns.has(row.unit) ? turns.get(row.unit) : undefined;
     const m = holdIn === undefined ? row : Object.assign({}, row, { holdIn, turn: turnWords(holdIn, healer) });
     if (m.seat === r.selfSeat) {
       const v = heroVitalsOf(cs);
       return Object.assign({}, m, { level: v.level, hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax });
     }
-    const live = m.hunting ? liveHpOf(cs, m.unit, m.hpMax) : null;
+    const live = m.hunting ? liveHpOf(cs, unit, m.hpMax) : null;
     return live ? Object.assign({}, m, { hp: live.hp, hpMax: live.maxHp }) : m;
   });
   return Object.assign({}, r, { members, hold: holdView(Object.assign({}, r, { members }), turns) });

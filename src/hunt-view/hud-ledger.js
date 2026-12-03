@@ -7,11 +7,39 @@
 // src/core/hunt-rewards.js payKill pays by; 1 off the scale), so the gold line rises at the server's pace and does not step up at each
 // save on a scale ground (lane/arch-pass). src/shell/hud-predict.js reads what was played after the saved point of the envelope the character holds, so the
 // HUD rises between saves (the flush, supabase/functions/hr-accrue/hunt-settle.js). Nothing here is spent, credited or owned.
+// WHAT STANDS BETWEEN SAVES TOO (QA pass 11 B: the canvas cast and ate while mana and food stood as last saved, up to 90 s): each record also
+// keeps every hero's mana, shield and flags as the swing left them, what moved mana inside the swing and when, and the viewer's own supplies
+// used and bought since the start point. playedAt(t) reads them at the instant SHOWN, never a swing ahead of the picture.
 // PURE (no DOM, no clock).
 // ════════════════════════════════════════════════════════════════════════
 
+import { ABILITIES } from '../data/abilities.js';
+
 /* How many swings are kept: past the flush (90 s = 45 swings) and a save that comes late. */
 const KEEP_GAINS = 256;
+
+/* Every hero of the world as a swing left it: what the server's party view reads off the same world (2027-04-26 party view: eating and
+   drinking are the running over-time halves, aggro a living monster's target). */
+function heroesAt(world) {
+  const on = new Set(), out = {};
+  const units = world ? world.units : [];
+  for (const u of units) if (u.side !== 'hero' && u.alive && Number.isSafeInteger(u.target)) on.add(u.target);
+  for (const u of units) {
+    if (u.side === 'hero' && Number.isSafeInteger(u.id)) out[u.id] = { mana: Number(u.mana) || 0, manaMax: Number(u.maxMana) || 0, shield: Number(u.shield) || 0,
+      eating: Array.isArray(u.otHp), drinking: Array.isArray(u.otMana), aggro: on.has(u.id) };
+  }
+  return out;
+}
+/* What moved a hero's mana inside the swing, and the viewer's own uses: [{ at, u, mana, item }]. Regen and a drink's later ticks have no event. */
+function movesOf(events, unit) {
+  const out = [];
+  for (const ev of events) {
+    if (ev.type === 'cast') out.push({ at: ev.atMs, u: ev.u, mana: -((ABILITIES[ev.ability] || {}).mana || 0), item: null });
+    else if (ev.type === 'drink' || ev.type === 'eat') out.push({ at: ev.atMs, u: ev.u, mana: ev.type === 'drink' ? Number(ev.landed) || 0 : 0,
+      item: ev.u === unit && ev.source === 'own' ? ev.item : null });
+  }
+  return out;
+}
 
 /** After one swing of the prediction `s` (the engine's state, its `gains` ledger) whose simulation answered `sim`: append its record.
     `coinPm`: the swing's coin multiple in permille (the scale's dial); anything not a number reads 1000 (off the scale). */
@@ -32,14 +60,46 @@ export function noteGains(s, sim, monsters, coinPm) {
       coin[row[0]] = (coin[row[0]] || 0) + k / heroes;
     }
   }
-  s.gains.push({ at: s.next, lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx, kills, share, coin });
+  const tally = (me && me.member && me.member.hs && me.member.hs.tally) || {};
+  s.gains.push({ at: s.next, lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx, kills, share, coin,
+    heroes: heroesAt(s.world), moves: movesOf(sim.events, unit), used: { ...tally.supplies }, bought: { ...tally.bought } });
   if (s.gains.length > KEEP_GAINS) s.gains.shift();
+}
+
+/* Two counts, a less b: the positive differences. */
+const less = (a, b) => Object.fromEntries(Object.keys(a || {}).map((k) => [k, a[k] - ((b && b[k]) || 0)]).filter(([, v]) => Number(v) > 0));
+
+/**
+ * THE HEROES AND THE VIEWER'S SUPPLIES AT SERVER INSTANT `t` (the one on screen): { heroes: { unit: { mana, manaMax, shield, eating, drinking,
+ * aggro } }, used, bought } with used / bought counted since `base` (the saved point's record), or null before the first swing. Inside a swing
+ * mana is the swing's start, what moved it by `t`, and the rest (regen, a drink's ticks) spread over the swing, as the HP bar is (timeline.js T13).
+ */
+function playedAt(ledger, base, t) {
+  let k = 0;
+  while (k + 1 < ledger.length && ledger[k + 1].at <= t) k++;
+  const from = ledger[k], next = ledger[k + 1];
+  const ends = (next || from).heroes;
+  if (!ends) return null;
+  const f = next && next.at > from.at ? Math.max(0, Math.min(1, (t - from.at) / (next.at - from.at))) : 0;
+  const played = (next ? next.moves : []).filter((m) => m.at <= t);
+  /** @type {Record<string, object>} */
+  const heroes = {};
+  for (const [u, end] of Object.entries(ends)) {
+    const sum = (list) => list.reduce((n, m) => (String(m.u) === u ? n + m.mana : n), 0);
+    const all = next ? sum(next.moves) : 0, was = from.heroes && from.heroes[u];
+    /* before the first swing's end: the swing's end with its moves given back */
+    const start = was ? was.mana : Math.max(0, Math.min(end.manaMax, end.mana - all));
+    heroes[u] = Object.assign({}, was || end, { mana: Math.max(0, Math.min(end.manaMax, start + (next ? sum(played) + Math.round((end.mana - start - all) * f) : 0))), manaMax: end.manaMax });
+  }
+  const used = base.at > from.at ? {} : less(from.used, base.used);
+  if (base.at <= from.at) for (const m of played) if (m.item) used[m.item] = (used[m.item] || 0) + 1;
+  return { heroes, used, bought: base.at > from.at ? {} : less(from.bought, base.bought) };
 }
 
 /**
  * THE GAINS AFTER A SAVE: the ledger's last record less the last one at or before `atMs` (a saved point): { lx, kills, share, coin }
  * (a record with no `coin` reads its `share`). A save at or past the prediction's last swing leaves nothing; one before the ledger's
- * first record counts from its start.
+ * first record counts from its start. `playedAt(t)`: the heroes and the supplies at an instant (above).
  * @param {Array<{at: number, lx: number, kills: Record<string, number>, share: Record<string, number>, coin?: Record<string, number>}>} ledger
  * @param {number} atMs
  */
@@ -48,8 +108,6 @@ export function hudGainsSince(ledger, atMs) {
   let base = ledger[0];
   for (const r of ledger) { if (r.at <= atMs) base = r; else break; }
   const top = ledger[ledger.length - 1];
-  /** @param {Record<string, number>} a @param {Record<string, number>} b */
-  const minus = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] - (b[k] || 0)]).filter(([, v]) => Number(v) > 0));
-  return { lx: Math.max(0, top.lx - base.lx), kills: minus(top.kills, base.kills), share: minus(top.share, base.share),
-    coin: minus(top.coin || top.share, base.coin || base.share) };
+  return { lx: Math.max(0, top.lx - base.lx), kills: less(top.kills, base.kills), share: less(top.share, base.share),
+    coin: less(top.coin || top.share, base.coin || base.share), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) };
 }

@@ -11,11 +11,13 @@
 // NEVER MERGED UPWARD (CLAUDE.md §6). Every figure is the LATEST SAVED figure plus what the prediction played AFTER that save's
 // point, recomputed from scratch on each read: a save that lands lower than the prediction ran (it ran ahead, or diverged) replaces
 // it, and nothing keeps the larger. NOTHING MAY SPEND IT: only the two HUD widgets read this module (tests/hunt-view-core.mjs HUD-3
-// confines it); no gate, intent or purchase does, and every one of those reads the saved envelope.
+// confines it); no gate, intent or purchase does, and every one of those reads the saved envelope. SUPPLIES the same (QA pass 11 B): the food
+// socket, the bar's counts and the analyzer's supply lines are the saved counts less what the screen has played since (suppliesSince).
 // ════════════════════════════════════════════════════════════════════════
 import { MONSTERS } from '../data/monsters.js';
 import { REVEAL_BANDS } from '../data/loot-bands.js';
-import { analyzerOf, huntOf, bidOf } from '../session/hunt-sections.js';
+import { analyzerOf, huntOf, huntBagOf, settingsOf, bidOf, playedSince } from '../session/hunt-sections.js';
+import { carriedOf } from '../session/item-sections.js';
 
 /** What a kind's kills are worth on average to one hero there (`share`: 1 / the heroes there a kill, summed; `coin`: the same times each
     swing's coin multiple, the Danger scale's dial, src/hunt-view/hud-ledger.js): { gold, loot } at the shop's bids. */
@@ -50,12 +52,59 @@ export function gainsFigures(g, bid) {
 export function huntGains(cs) {
   const link = cs && cs.liveLink;
   const eng = link && link.engine;
-  if (!eng || typeof eng.gainsSince !== 'function' || !eng.running() || link.failure) return null;
+  /* (out of seeds or ended it holds its world, and the canvas with it: the HUD holds too, never back to the last save) */
+  if (!eng || typeof eng.gainsSince !== 'function' || !(eng.running() || (typeof eng.stalled === 'function' && eng.stalled())) || link.failure) return null;
+  const at = savedAt(cs);
+  return at === null ? null : gainsFigures(eng.gainsSince(at), bidOf(cs));
+}
+
+/* The saved point of the envelope this character holds (the analyzer's settled point, else the hunt's pose instant), or null out of a hunt. */
+function savedAt(cs) {
   const h = huntOf(cs);
   if (!h || h.ended) return null;
   const a = analyzerOf(cs);
   const at = a && Number.isFinite(a.settledMs) ? a.settledMs : h.poseAtMs;
-  return Number.isFinite(at) ? gainsFigures(eng.gainsSince(at), bidOf(cs)) : null;
+  return Number.isFinite(at) ? at : null;
+}
+
+/** The viewer's supplies since its last save, as the screen plays them: { used, bought } ({ item: count }; own uses, store buys), or null. */
+export function suppliesSince(cs) {
+  const at = savedAt(cs);
+  return at === null ? null : playedSince(cs, at);
+}
+
+/** Item `id`'s stock as the screen plays it: the server's count `n` less the uses played since that save. Pure. */
+export const stockNow = (n, used, id) => Math.max(0, n - ((used && used[id]) || 0));
+
+/** What the hero carries on screen (carriedOf), the uses played since the save taken off an open hunt's bag: the food socket and the bar's counts. */
+export function carriedNow(cs, since = suppliesSince(cs)) {
+  const bag = carriedOf(cs);
+  if (!bag || !since || !huntBagOf(cs)) return bag;
+  return bag.map((l) => ({ id: l.id, qty: stockNow(l.qty, since.used, l.id) })).filter((l) => l.qty > 0);
+}
+
+/* The analyzer's supply rows with what was played since the save: own uses, and store buys at the store's own price (the server's). */
+function suppliesWith(rows, since, price) {
+  const out = rows.map((r) => ({ ...r }));
+  const add = (item, source, n, gold) => {
+    const r = out.find((x) => x.item === item && x.source === source);
+    if (r) Object.assign(r, { count: r.count + n, gold: r.gold === null || gold === null ? null : r.gold + gold });
+    else out.push({ item, source, count: n, gold });
+  };
+  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);
+  for (const [id, n] of Object.entries(since.bought)) add(id, 'store', n, price(id) === null ? null : price(id) * n);
+  return out;
+}
+
+/** The analyzer's hero with the supplies played since the save (`since`: suppliesSince): the rows, Supplies cost and the balance (a new object). */
+export function suppliedHero(hero, since, cs) {
+  if (!hero || !since || !Array.isArray(hero.supplies)) return hero;
+  const store = new Map(((settingsOf(cs) || {}).store || []).map((b) => [b.id, b.price]));
+  const price = (id) => (store.has(id) ? store.get(id) : null);
+  let cost = 0;
+  for (const [id, n] of Object.entries(since.bought)) cost += n * (price(id) || 0);
+  return Object.assign({}, hero, { supplies: suppliesWith(hero.supplies, since, price), waste: hero.waste === null ? null : hero.waste + cost,
+    balance: hero.balance === null ? null : hero.balance - cost });
 }
 
 /** The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with coin and loot). Pure. */

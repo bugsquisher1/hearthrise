@@ -35,21 +35,31 @@ function pmOf(cs, u, x) {
   return Number.isFinite(hp) && max > 0 ? Math.max(0, Math.min(1000, Math.round((hp * 1000) / max))) : null;
 }
 
-/* His HP in permille at the instant shown, or null before the world has shown him. */
+/* EVERY UNIT THE INSTANT SHOWN HOLDS, [unit, kind, pose row | undefined]: the timeline's own (the canvas draws these), then the pose's. Before
+   the first save of a hunt, and for anything spawned since the last, the pose lists nothing while the canvas already plays the fight (QA pass
+   11 B: "100%" for 28 to 48 s of a one minute fight). */
+function shownUnits(cs, h) {
+  const tl = cs.timeline, ids = new Set(tl && typeof tl.units === 'function' ? tl.units() : []);
+  for (const u of h.units.keys()) ids.add(u);
+  return Array.from(ids, (u) => { const x = h.units.get(u); return [u, (x && x.kind) || (tl && typeof tl.kindOf === 'function' ? tl.kindOf(u) : null), x]; });
+}
+
+/* His HP in permille at the instant shown, or null before the world has shown him: the one standing, if an older one's corpse still lies. */
 function bossPmOf(cs, h, monster) {
-  for (const [u, x] of h.units) if (x.kind === monster) return pmOf(cs, u, x);
-  return null;
+  let pm = null;
+  for (const [u, kind, x] of shownUnits(cs, h)) if (kind === monster) { const v = pmOf(cs, u, x); if (v !== null && (pm === null || v > pm)) pm = v; }
+  return pm;
 }
 
 /* A GROUND'S BOSS BEING FOUGHT: the standing boss with lines (monsters.js `phases`) the instant shown has hurt, the lowest if two. */
 function groundBossOf(cs, h) {
   let best = null;
-  for (const [u, x] of h.units) {
-    const row = x.side === 'monster' && x.alive !== false ? MONSTERS[x.kind] : null;
+  for (const [u, kind, x] of shownUnits(cs, h)) {
+    const row = x && (x.side !== 'monster' || x.alive === false) ? null : MONSTERS[kind];
     if (!row || row.boss !== true || !row.phases) continue;
     const pm = pmOf(cs, u, x);
     if (pm === null || pm <= 0 || pm >= 1000) continue;
-    if (!best || pm < best.pm) best = { monster: x.kind, name: row.name, pm };
+    if (!best || pm < best.pm) best = { monster: kind, name: row.name, pm };
   }
   return best;
 }
@@ -64,12 +74,10 @@ function bossOf(cs, h) {
 
 /* A NAMED ADD standing at the instant shown (the timeline's units: one the live view placed may not be in the pose yet): { name, pm, row }. */
 function namedAddOf(cs, h) {
-  const ids = cs.timeline && typeof cs.timeline.units === 'function' ? cs.timeline.units() : [...h.units.keys()];
-  for (const u of ids) {
-    const kind = (h.units.get(u) || {}).kind || (cs.timeline && cs.timeline.kindOf ? cs.timeline.kindOf(u) : null);
+  for (const [u, kind, x] of shownUnits(cs, h)) {
     const row = kind ? MONSTERS[kind] : null;
     if (!isNamedAdd(row)) continue;
-    const pm = pmOf(cs, u, h.units.get(u));
+    const pm = pmOf(cs, u, x);
     if (pm !== null && pm > 0) return { name: row.name, pm, row };
   }
   return null;

@@ -104,11 +104,13 @@ export function setupNote(d, party, role) {
 export function whyFacts(cs) {
   const h = huntOf(cs), p = partyOf(cs), live = cs && cs.live;
   const hero = h && !h.ended ? h.hero : null;
+  const v = heroVitalsOf(cs);
   return {
-    set: settingsOf(cs), bag: carriedOf(cs), hero, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
+    /* the hero's mana is the one its orb shows (heroVitalsOf), so a slot never says "not enough" beside a full orb */
+    set: settingsOf(cs), bag: carriedOf(cs), hero: hero ? Object.assign({}, hero, { mana: v.mana }) : null, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo, skills: skillsOf(cs), pack: carryRows(cs),
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
-    ground: hero ? h.huntId : null, level: hero ? heroVitalsOf(cs).level : null, hpMax: hero ? heroVitalsOf(cs).hpMax : null,
+    ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,
     /* a Healer on the bar or in the party: the store-food floors are a lone hero's (supplies.js storeFloorFor) */
     healed: (!!settingsOf(cs) && settingsOf(cs).role === 'healer') || (!!p && p.members.some((m) => m.role === 'healer')),
     /* Does the hero hunt alone (an alone spell's gate)? The running prediction's own world when one runs (live-engine.js

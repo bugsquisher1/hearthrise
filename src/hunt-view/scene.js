@@ -44,7 +44,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
-import { huntOf, partyOf, selfMemberOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, playedSince, selfMemberOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
@@ -102,6 +102,8 @@ export function readHunt(cs, peers) {
     heroes,
     people,
     viewed: h && h.hero.unit !== null ? h.hero.unit : selfLive && selfLive.unit !== null ? selfLive.unit : p ? p.self : null,
+    /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
+    play: h && !h.ended ? (playedSince(cs, 0) || {}).heroes || {} : {},
     viewedShield: h ? h.hero.shield : null,
     /* the server instant the snapshot's units stand at (S9), or null */
     poseAtMs: h ? h.poseAtMs : null,
@@ -404,7 +406,7 @@ export function createHuntScene(o) {
          playback may still hold the old one (hunt-sections.js liveHpOf, the same rule for every HP readout). */
       const serverMax = hero && m && Number.isFinite(m.hpMax) && m.hpMax > 0 ? m.hpMax : null;
       const hpMax = serverMax !== null ? serverMax : played ? played.maxHp : hero ? m && m.hpMax : (read.units.get(u) || {}).hpMax;
-      const mana = hero && m ? m.mana : null, manaMax = hero && m ? m.manaMax : null;
+      const live = hero && read.play ? read.play[u] : null, mana = live ? live.mana : hero && m ? m.mana : null, manaMax = live ? live.manaMax : hero && m ? m.manaMax : null;
       const hpPct = Number.isFinite(hp) && hpMax > 0 ? Math.max(0, Math.min(1, hp / hpMax)) : null;
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       /* VW-07: shown only when not full. */
@@ -489,7 +491,8 @@ export function createHuntScene(o) {
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
-    const shields = read.viewedShield > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
+    const mine = read.play && read.play[read.viewed];
+    const shields = (mine ? mine.shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
     const where = (e) => {

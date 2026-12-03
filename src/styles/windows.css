@@ -581,6 +581,7 @@
 .hw-call-drop b { font-weight: 400; color: var(--ink); }
 .hw-call-drop span { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .hw-call-danger { margin: 0 0 6px; padding: 0; list-style: none; }
+.hw-room-die { margin: 4px 0 8px; }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); }
 .hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }

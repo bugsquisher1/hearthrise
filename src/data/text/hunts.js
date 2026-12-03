@@ -52,8 +52,14 @@ export const HUNTS_TEXT = Object.freeze({
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
   /* the same in the hero's own XP (QA pass 2), the unit the death notice uses; "about": the XP earned before a death raises it (QA pass 4) */
   range_die_none: 'Death: No Level XP to lose',
-  range_die_xp: 'Death: about −{xp} Level XP',
-  range_die_xp_blessed: 'Death: about −{xp} Level XP (with Blessings)',
+  range_die_xp: 'Death: about −{xp} Level XP + skill XP',
+  range_die_xp_blessed: 'Death: about −{xp} Level XP + skill XP (with Blessings)',
+  /* the same for another own hero of the party walking into a boss room (src/shell/room-death.js) */
+  seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
+  seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
+  seat_die_none: 'Death, {name}: No Level XP to lose',
+  /* a called room or a keyed hall stands on no depth: nothing falls back there (QA pass 11 F1) */
+  room_die: 'Can die on any Risk (no fall back here)',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
   away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',

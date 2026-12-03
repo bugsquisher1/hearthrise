@@ -48,7 +48,7 @@ import { glyphSvg } from '../launcher.js';
 import { runIntent } from '../intent-words.js';
 import { armAsk, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
-import { huntRows, packWords, rangeWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { nextStepUp } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
@@ -318,7 +318,7 @@ function patchPage(det, ctx, sc, v) {
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
   const blessed = blessingsOf(cs);
   const risk = riskOn(cs, r.hunt);
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level), boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs))].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;

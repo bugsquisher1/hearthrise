@@ -27,12 +27,15 @@ export const HUD_TEXT = Object.freeze({
   charm_empty: 'Charm socket: empty',
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend) */
   food_store: 'Food: {price} each',
+  /* in town the price is the hero's Level's, a hunt charges its depth's (QA pass 11 F5: 4 gp in town, 3 at Depth 1) */
+  food_store_town: 'Food: ~{price} each',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_bag */
   where_hunt: 'hunt bag',
   where_bag: 'bag',
   food_title: 'Food in {where}: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
+  food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
   food_none_title: 'No food in {where}, no store food on the bar',
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */

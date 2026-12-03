@@ -12,13 +12,12 @@
 // 4/5 of what a pull of 4 has). A monster's aim and its Level (what armor and Defense training read) stay the row's: the step's growth
 // is exactly the ratio, once, on health and once on blow, never twice through the to-hit or armor chain.
 //
-// STARTING VALUES, NOT RULINGS (Tyler 2026-11-21: "a number inside its band is enough"):
-//   powerStep 0.35%   04 section 1's worked value (its search range 0.25% to 0.5%)
+// STARTING VALUES (Tyler 2026-11-21: "a number inside its band is enough"):
+//   powerStep 0.35%   04 section 1's worked value
 //   payStepXp 0.7%    04 section 7's worked value (powerStep times a premium of two), now on the gap (PAY)
 //   pullStep 0.175%   STATED: about half of each step arrives as more monsters (04 is silent on how a step splits between more monsters
 //                     and stronger ones); the engine raises every ratio to a whole step by multiplication only (danger.js powStep)
-//   respawnMs 15 s    STATED: short enough that six pockets never wait on it, so the pace is the party's (04 section 8), long enough
-//                     that a cleared pack does not stand again on a party still resting on its pocket
+//   respawnMs 15 s    STATED: short enough that six pockets never wait on it, long enough that a party can rest on a cleared pocket
 // THE STANCES (02 package 3: "the stance is the risk choice", the word is a working name): a stance is ONLY its two thresholds, in
 // permille of a hero's max HP, read on the lowest HP any hero reached in a pull (04 section 9: the margin signal is the tail):
 //   fallPm   a pull whose lowest HP went under it falls back (its trigger)
@@ -115,8 +114,7 @@ export const DANGER = Object.freeze({
 //               From a ground's entryLevel up, each Level of a hero over the row's refLevel takes this many steps off the gap its own XP and coin are
 //               paid by, and each Level under it adds them, between the ceilings and floors above: past its band a ground fades, and it pays the company that
 //               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
-//               2: the most whole steps that keep the reference company at its band's top inside C7's 0.8 (3 reads 0.77 to 0.80 on five grounds), and
-//               the least that keep the ground a company is paid most within a gear tier of it (1 leaves a Level 55 four in the Thicket)
+//               2: 3 reads C7 0.77 to 0.80 on five grounds, 1 leaves a Level 55 four paid most in the Thicket
 export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).

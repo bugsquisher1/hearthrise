@@ -289,8 +289,7 @@ export function createLiveEngine(o) {
     s.world = sim.world;
     s.next = sim.nextSwingAtMs;
     noteEnd(s, sim, at);
-    /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at, at the viewer's Level */
-    noteGains(s, sim, monsters, viewerCoinPm(s));
+    noteGains(s, sim, monsters, viewerCoinPm(s));   // the swing's coin multiple for the HUD's gold line, display only
     if (s.world) {
       const text = encodeWorld(s.world);
       s.hashes.set(s.world.swing, worldHash(text));

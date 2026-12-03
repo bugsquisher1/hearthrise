@@ -17,13 +17,11 @@
 //   lowHero the seat of the hero that reached `low` (null: none yet, or a hero with no seat), and lowBy the kind of the monster whose
 //           blow took it there ('' for none): what a fall back names (R2, lane/r2-danger-falls). Persisted with `low` because the blow
 //           and the break-off can sit either side of a settle cut, and a hero that died has left the world by the next window.
-// The step changes only where a pull ends (pullEnds), and from that instant every reader sees it: the swing's dial (inst.tier) and the
-// pull size (world.density) are set here, and the next pull's pack is re-formed and re-sized to it (pull-cycle.js startPull).
-// Each pull's end is a `danger` event (step, to, low, why): what the hunt report and the probe read. A fall back or a death also names
-// its cause: `hero` (the seat of the hero that broke the pull off, when it has one) and `monster` (the kind whose blow took it under the
-// line, 'unknown' for none). The analyzer tally keeps the deepest step and the last falls (src/core/hunt/report.js).
+// The step changes only where a pull ends (pullEnds): the swing's dial (inst.tier), the pull size (world.density) and the next pull's pack
+// (pull-cycle.js startPull) follow it. Each pull's end is a `danger` event (step, to, low, why; a fall back or a death also names `hero`, the seat,
+// and `monster`). The analyzer tally keeps the deepest step and the last falls (src/core/hunt/report.js).
 //
-// PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
+// PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
 import { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS, GEAR_STEPS, HOLDER } from '../../data/danger.js';

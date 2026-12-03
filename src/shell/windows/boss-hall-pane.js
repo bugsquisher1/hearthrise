@@ -214,6 +214,7 @@ export function actHall(ctx, action, repaint, run) {
   if (action === 'hall-warn') { sc.warned = true; repaint(); return true; }
   if (action === 'hall-no') { sc.warned = false; repaint(); return true; }
   const { hall } = sc;
+  if (!sc.warned) return true;   // only while the question is up
   /* a key of this hero's own, or one the server says the open would take from another seat of its party */
   if (!hall || (keysOf(cs, hall) < 1 && !seatKeyOf(hallStateOf(cs, hall.id), partyMembershipOf(cs)))) return true;
   sc.warned = false;

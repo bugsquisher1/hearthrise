@@ -21,6 +21,8 @@
 //             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
 //   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
 //   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
+//   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
+//             does not age, a new question starts again
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
@@ -76,10 +78,29 @@ function windowFiles(dir = 'src/shell/windows', out = []) {
   return out;
 }
 
+/* CP-AGE: the real module's text (it imports nothing), its clock planted */
+async function ages(src) {
+  const out = [];
+  const A = await import('data:text/javascript;base64,' + Buffer.from(src + '\n// ' + Math.random()).toString('base64'));
+  const S = A.ASK_STANDS_MS, sc = A.holdAsks('w', { msg: '', ask: null }, { ask: null });
+  if (S !== 30000) out.push('CP-AGE a question stands ' + S + ' ms');
+  A.armAsk(sc, 'k', 'Sure?');
+  sc.ask = 'buy';
+  A.ageAsks(1000);
+  if (A.ageAsks(1000 + S - 1) || !A.askStands(sc, 'k') || sc.ask !== 'buy') out.push('CP-AGE a question ended under its age');
+  if (!A.ageAsks(1000 + S) || A.askUp(sc) || sc.msg !== '' || sc.ask !== null) out.push('CP-AGE a question nobody answered still stands: ' + JSON.stringify(sc));
+  sc.ask = 'buy'; A.ageAsks(5000); sc.pending = true;
+  if (A.ageAsks(5000 + 3 * S) || sc.ask !== 'buy') out.push('CP-AGE a question in flight aged out');
+  sc.pending = false; sc.ask = 'buy at another price'; A.ageAsks(5000 + 3 * S); A.ageAsks(5000 + 4 * S - 1);
+  if (sc.ask !== 'buy at another price') out.push('CP-AGE a new question took the old one\'s age');
+  return out;
+}
+
 async function pureRules(over = {}) {
   const fails = [];
   const read = (f) => (over[f] !== undefined ? over[f] : readFileSync(join(ROOT, f), 'utf8'));
   fails.push(...sweep(read, windowFiles()));
+  fails.push(...(await ages(read('src/shell/armed-ask.js'))));
   return fails;
 }
 
@@ -98,6 +119,8 @@ async function checks(overrides, shots, opts = {}) {
       await page.waitForTimeout(400);   // a window opened again inside its slide-out is drawn by the display tick
       return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-built]'), id, 4000);
     };
+    /* the page's clock moved on, and a display tick for it */
+    const older = async (page, ms) => { await page.evaluate((n) => { const real = Date.now.bind(Date); Date.now = () => real() + n; }, ms); await page.waitForTimeout(700); };
     /* two presses a moment apart, not a double-click */
     const apart = (page) => page.waitForTimeout(650);
 
@@ -155,6 +178,17 @@ async function checks(overrides, shots, opts = {}) {
           await page.keyboard.down('Enter'); await page.waitForTimeout(120); await page.keyboard.down('Enter'); await page.waitForTimeout(60); await page.keyboard.down('Enter'); await page.keyboard.up('Enter');
           await page.waitForTimeout(500);
           if (entered() !== before) fails.push('CP-TWICE a held Enter key walked the hero in');
+          /* CP-AGE: Enter's question, past its age, is asked no more, and its press asks again */
+          await press(page, H + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name', 'CP-AGE');
+          await press(page, H + '.hw-hunt[data-hunt="' + FAR + '"] .hw-hunt-name', 'CP-AGE');
+          await apart(page);
+          await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
+          await older(page, 20000);
+          if (!/^Enter anyway \| /.test(await enter())) fails.push('CP-AGE CONTROL: Enter 20 s after it asked reads ' + JSON.stringify(await enter()));
+          await older(page, 11000);
+          if (await enter() !== 'Enter | ') fails.push('CP-AGE Enter 31 s after it asked reads ' + JSON.stringify(await enter()));
+          await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
+          if (entered() !== before) fails.push('CP-AGE one press of an Enter that asked 31 s ago walked in');
         } else fails.push('CP-GO H did not open Hunts');
         if (errors.length) fails.push('CP-GO console errors: ' + errors.join(' | ').slice(0, 300));
       }
@@ -237,6 +271,19 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, '.hw-pocket[data-item="steel_sword"]', 'CP-LEAVE');
         await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
         if (!/^Equip \|/.test(await prim())) fails.push('CP-LEAVE the two-handed Equip, another stack picked between, reads ' + JSON.stringify(await prim()));
+        /* CP-AGE: a spoken question (the bag's Equip) and two drawn ones (Bless all, the stamina block), past their age */
+        await apart(page);
+        await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-AGE', { ms: 400 });
+        const sure = await prim();
+        await older(page, 31000);
+        if (!/^Sure\?/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
+        await openWin(page, 'r', 'shop');
+        await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-AGE');
+        await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-AGE');
+        await press(page, SHOP + '[data-hs-act="stam-ask"]', 'CP-AGE', { ms: 400 });
+        if ((await asks()).length !== 2) fails.push('CP-AGE CONTROL: asked ' + JSON.stringify(await asks()));
+        await older(page, 31000);
+        if ((await asks()).length) fails.push('CP-AGE 31 s later the Shop still asks ' + JSON.stringify(await asks()));
       }
       await ctx.close();
     }
@@ -377,10 +424,14 @@ const MUTANTS = [
   ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
+  ['CP-AGE a question never ages', 'src/shell/shell.js', "    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", ''],
+  ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
+  ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
+  ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],
 ];
 /* the structural rule is judged on the planted text, never the page */
-const JUDGES = { 'CP-SWEEP': (over) => pureRules(over) };
+const JUDGES = { 'CP-SWEEP': (over) => pureRules(over), 'CP-AGE a purchase in flight ages': (over) => pureRules(over) };
 
 const G = { guard: 'tests/confirm-press.mjs', green: 'every way into a hunt asks once, a confirm ends with its window, its price and its target, and a double-click answers nothing',
   pure: () => pureRules(), checks, mutants: MUTANTS, companion: {}, judges: JUDGES };

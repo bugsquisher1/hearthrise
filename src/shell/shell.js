@@ -65,7 +65,7 @@ import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { startShut, createHomeAside } from './start-open.js';
-import { followAsks } from './armed-ask.js';
+import { followAsks, ageAsks } from './armed-ask.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
 const DISPLAY_TICK_MS = 250, PASS_STALE_MS = 8 * DISPLAY_TICK_MS;
@@ -448,6 +448,7 @@ export function mountShell(root, o) {
        tick (perf lane 2026-10-28: up to 79 ms of an 81 ms tick at 4x CPU). A control that appears on this tick is
        ringed on the next, 250 ms later. One gold plate per window reads the same laid-out page (window-head.js). */
     for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);
+    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true);
     followSummary();
     if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
@@ -475,6 +476,7 @@ export function mountShell(root, o) {
     const id = box.getAttribute('data-hs-widget') || box.getAttribute('data-hs-win');
     const render = box.hasAttribute('data-hs-widget') ? WIDGET_RENDERERS[id] : WINDOW_RENDERERS[id];
     if (!render || !render.act) return false;
+    ageAsks(Date.now());   // ...and no press answers one the tick has not reached (a tab just shown again)
     const where = box.hasAttribute('data-hs-widget') ? box : bodyOf(box);
     render.act(ctx, where, t.getAttribute('data-hs-act'), e, t);
     return true;

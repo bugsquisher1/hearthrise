@@ -36,6 +36,7 @@ import { spanWords } from './after-hunt.js';
 import { nameOf, sourceName } from '../render/source-names.js';
 import { HUNT_REPORT } from '../data/hunt-report.js';
 import { changedSlot } from '../hunt-view/hunt-report.js';
+import { deathXp } from '../hunt-view/death-explain.js';
 import { STANCE_IDS } from '../session/danger-sections.js';
 
 /* A share in permille as a whole percent; a hero still standing never reads 0% (6 permille is "1%"). */
@@ -59,10 +60,10 @@ export function riskLines(r, xpH, rates) {
   for (const [item, ms] of r.dry) out.push({ text: ms >= 0 ? t('report.dry', { item: itemName(item), time: spanWords(ms) }) : t('report.dry_some', { item: itemName(item) }) });
   /* (a purse run out over a reserve of 0 reached no reserve: the card's `floor`, summary-model.js goldOutWords) */
   if (r.ranOut) out.push({ text: r.ranOut === 'gold_out' && rates && rates.floor === 0 ? t('report.ran_gold_gone') : t('report.ran_' + r.ranOut) });
-  for (const [xp, saved, blessings] of r.deaths) {
+  for (const [xp, saved, blessings, skills = 0] of r.deaths) {
     const hours = Number.isFinite(xpH) && xpH > 0 && xp > 0 ? (xp / xpH) * 3600000 : null;
-    out.push({ text: hours !== null ? t('report.death_hours', { xp: whole(xp), time: spanWords(hours) }) : t('report.death', { xp: whole(xp) }) });
-    if (saved > 0) out.push({ text: t('report.death_saved', { xp: whole(saved) }) });
+    out.push({ text: hours !== null ? t('report.death_hours', { xp: deathXp(xp, (skills & 1) > 0), time: spanWords(hours) }) : t('report.death', { xp: deathXp(xp, (skills & 1) > 0) }) });
+    if (saved > 0) out.push({ text: t('report.death_saved', { xp: deathXp(saved, (skills & 2) > 0) }) });
     else if (blessings === 0) out.push({ text: t('report.death_unblessed') });
   }
   const cause = causeLine(r.depth);

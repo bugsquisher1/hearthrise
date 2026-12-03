@@ -201,13 +201,19 @@ export class ChatStore {
     return true;
   }
 
+  /* Every line stands at its own time (QA pass 12: a find pushed late stood at 01:01 under the 01:07 lines). */
   _push(tab, l, live) {
     const list = this._lines.get(tab);
     this._ids.add(l.id);
-    list.push(l);
+    let at = list.length;
+    while (at && list[at - 1].at > l.at) at--;
+    list.splice(at, 0, l);
     while (list.length > CHAT_LIMITS.linesPerTab) this._ids.delete(list.shift().id);
     if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);
   }
+
+  /* The server's clock, as its lines are stamped; this browser's before it has answered. */
+  _serverNow() { const cs = this.character(), at = cs && cs.serverNow ? cs.serverNow() : null; return Number.isFinite(at) ? at : this._now(); }
 
   /** The alerts become System lines as they fire (each alert id once). */
   followAlerts(alerts) {
@@ -217,7 +223,7 @@ export class ChatStore {
       for (const a of alerts.list().slice().reverse()) {
         if (this._alertSeen.has(a.id)) continue;
         this._alertSeen.add(a.id);
-        this._push('system', systemLine('alert:' + a.id, a.text, this._now()), true);
+        this._push('system', systemLine('alert:' + a.id, a.text, this._serverNow()), true);
         any = true;
       }
       if (any) this._changed();

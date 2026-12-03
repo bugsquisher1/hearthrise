@@ -36,6 +36,8 @@ import { causeLine, earnedLine, ledgerLines } from '../hunt-report.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { trainingOf as trainedBy } from '../../data/training.js';
 import { runRulesOf } from '../../data/tower.js';
+import { catacombOf } from '../../session/catacomb-sections.js';
+import { roomsCleared } from '../../hunt-view/summary-model.js';
 import { renderCarry, patchCarry, followCarry, pressCarry, pressLine, carryPlanFor } from '../carry-on.js';
 import { renderNeeds, patchNeeds } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
@@ -141,7 +143,8 @@ export function awayBlockOf(cs, a) {
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
   const depth = told && cs && a.session ? depthFactsOf(cs, a.session, a.at) : null, depthWords = causeLine(depth);
-  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' · ') : '';
+  const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' · ')
+    : told && cs && a.session ? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';   // a descent's rooms, as its end card says them
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];
   return { name: f.name || '', place: a.work ? '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,

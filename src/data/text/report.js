@@ -28,9 +28,9 @@ export const REPORT_TEXT = Object.freeze({
   ran_heals_out: 'Hunt ended · Out of food',
   ran_ammo_out: 'Hunt ended · Out of ammo',
   ran_runes_out: 'Hunt ended · Out of runes',
-  death: 'Death cost {xp} Level XP',
-  death_hours: 'Death cost {xp} Level XP (about {time} of hunting)',
-  death_saved: 'Blessings saved {xp} Level XP',
+  death: 'Death cost {xp}',
+  death_hours: 'Death cost {xp} (about {time} of hunting)',
+  death_saved: 'Blessings saved {xp}',
   death_unblessed: 'No Blessing active',
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */

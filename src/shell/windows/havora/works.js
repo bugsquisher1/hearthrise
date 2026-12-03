@@ -7,6 +7,8 @@
 // what's left today, the most this account can give, its place, the plaque. The gift is the one number the client names, and the server refuses it under its own clock before any
 // charge. Every control is off while a gift is in flight. The field opens on the last gift, from the server (CLAUDE.md §1, §6). Display scratch per CharacterSession: nothing persists.
 // What the day leaves and the answer to a press stand in the window's foot (.hv-count[data-of="works"], .hh-intent-msg), so a short window never cuts them off: patchWorks writes both.
+// A GIFT OF MORE THAN HALF THE PURSE ASKS FIRST (QA pass 12: one press of "Give all 27,449 gp" left four heroes with 0 gp, and the next hunt ended at its gold reserve
+// in 15 s): the foot says what it takes and what is left, the pressed button reads Sure?, and the next press gives. A smaller gift is its button's own words.
 // A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (the house style; v0.2.97 gate: a 500 gp purse saw three live buttons that only said "Not enough gold."
 // after the press): the purse is the envelope's (goldOf), the room today the server's read, and the last button gives the smaller of the two. The server still judges.
 // ════════════════════════════════════════════════════════════════════════
@@ -16,7 +18,8 @@ import { TOWN_WORKS } from '../../../data/town-works.js';
 import { text, cls, attr, prop, style, rows, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { runIntent, refusalText } from '../../intent-words.js';
+import { runIntent, refusalText, paysFirst, payWord } from '../../intent-words.js';
+import { holdAsks } from '../../armed-ask.js';
 import { t as say } from '../../../render/player-text.js';
 
 const ASK_MS = 15000;
@@ -24,7 +27,7 @@ const RETRY_MS = 5000;
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { pane: null, works: null, asking: false, askedAt: -Infinity, stale: true, pending: false, msg: '', filled: false }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('havora', { pane: null, works: null, asking: false, askedAt: -Infinity, stale: true, pending: false, msg: '', filled: false, given: null }); SCRATCH.set(cs, s); }
   return s;
 };
 
@@ -57,6 +60,9 @@ export function maxWords(w, purse = null) {
   if (room < w.maxGift) return say('work.works_give_all', { gold: gold(room) });
   return say(w.left < w.leftToday ? 'work.works_give_needed' : 'work.works_give_left_today', { gold: gold(w.maxGift) });
 }
+
+/** Does a gift of `amount` ask first: more than half of the purse the envelope states. Pure. */
+export const giftAsks = (amount, purse) => Number.isSafeInteger(purse) && amount * 2 > purse;
 
 /** Why a gift is off for gold, under the buttons, before any press; '' when the purse covers them, isn't stated, or the last button already says it ("Give the
     all 500 gp": a line more pushed the custom gift under a 1366x768 window's foot, v0.2.97 gate). Pure. */
@@ -110,7 +116,7 @@ export function worksHtml() {
     + '<p class="hw-why hv-works-why"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy hv-works-max" data-hs-act="works-max"></button></div>'
     + '<div class="hv-works-typed"><span class="hw-cap">Or give</span><input type="number" inputmode="numeric" class="hv-works-amount" aria-label="Gold to give" min="1" step="100"><span class="hw-cap">gp</span>'
-    + '<button type="button" class="hh-tool" data-hs-act="works-typed">Give</button></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="works-typed"></button></div>'
     + '</div>'
     + '<p class="hw-cap hv-works-me"></p>'
     + '<h3 class="hv-works-head">The plaque</h3>'
@@ -154,15 +160,18 @@ export function patchWorks(pane, ctx) {
     /* QA pass 2: a gift over the server's room today (w.maxGift) is refused by hr_works_give, so it is off, with the reason, not a live plate */
     const over = !!w && w.maxGift > 0 && amount > w.maxGift;
     prop(b, 'disabled', off || short > 0 || over);
+    text(b, payWord(sc, 'works-give', amount, giveWords(amount)));
     const why = w && w.maxGift === 0 && !w.finished ? 'Max today: 0 gp' : off ? null : over ? giftOffWords(w) : short ? 'Need ' + gold(short) + ' more' : null;
     attr(b, 'data-off-why', why);
     /* QA pass 4: the day's cap on a gift stands on screen too (the why line under the buttons), never only in an attribute */
     if (why && !offLine && (over || w.maxGift === 0)) offLine = why;
   }
-  prop(pane.querySelector('[data-hs-act="works-typed"]'), 'disabled', off || poor);
+  const typedGo = pane.querySelector('[data-hs-act="works-typed"]');
+  prop(typedGo, 'disabled', off || poor);
+  text(typedGo, payWord(sc, 'works-typed', sc.given, say('work.works_typed')));
   const max = pane.querySelector('.hv-works-max');
   prop(max, 'hidden', !w || w.maxGift === 0 || poor);
-  text(max, w && w.maxGift && !poor ? maxWords(w, purse) : '');
+  text(max, w && w.maxGift && !poor ? payWord(sc, 'works-max', room, maxWords(w, purse)) : '');
   prop(max, 'disabled', off || poor);
   text(pane.querySelector('.hv-works-why'), purseWords(w, purse, row.gifts) || offLine);
   const field = pane.querySelector('.hv-works-amount');
@@ -227,6 +236,8 @@ export function actWorks(ctx, body, action, ev, tgt) {
   /* nor does a typed gift over the purse the envelope states: the line under the buttons, said at the press */
   if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = 'Max gift: ' + gold(purse); repaint(); return true; }
   const row = rowOf(w);
+  sc.given = amount;
+  if (giftAsks(amount, purse) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
   runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), 'Giving it…', (r) => thanks(r, row), cs);
   return true;
 }

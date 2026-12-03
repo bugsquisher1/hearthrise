@@ -25,7 +25,8 @@
 // only. Nothing is guessed.
 // ════════════════════════════════════════════════════════════════════════
 
-import { listWords } from '../render/format.js';
+import { listWords, whole } from '../render/format.js';
+import { t } from '../render/player-text.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
@@ -33,6 +34,12 @@ import { MONSTERS } from '../data/monsters.js';
 
 /* the window's one home is src/data/hunt-tuning.js (the Balance Lab reads the same window) */
 export const EXPLAIN_WINDOW_MS = HUNT_TUNING.explainWindowMs;
+
+/** Does an XP map of the server's death row (its `xpLost`, its `saved`) name any skill? Pure. */
+export const anySkill = (map) => !!map && Object.keys(map).some((k) => k !== 'level' && map[k] > 0);
+/** ONE UNIT FOR A DEATH, EVERYWHERE (12-targets 20; QA pass 12 B: the popup said Level XP and Melee XP, the summary and the Deaths tab the Level XP alone): "15,149 Level XP",
+    "15,149 Level XP + skill XP" when `skills` went too, as the ground's page says before the hunt. The popup and the Deaths tab's opened row list them. */
+export const deathXp = (level, skills) => t(skills ? 'death.xp_level_skills' : 'death.xp_level', { xp: whole(level) });
 /* A fall on a ground whose death costs (every hunt): "Knight died: ...", "The killing blow was ...". */
 const DIED = Object.freeze({ fell: (name) => name + ' died', blow: 'The killing blow' });
 const MAX_HITS_LISTED = 4;

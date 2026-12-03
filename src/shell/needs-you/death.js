@@ -6,7 +6,7 @@
 // priced the line says only that it died.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
-import { whole } from '../../render/format.js';
+import { deathXp, anySkill } from '../../hunt-view/death-explain.js';
 import { nameOf } from '../../session/item-sections.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -32,7 +32,7 @@ export default Object.freeze({
     dead.sort((a, b) => (b.xp || 0) - (a.xp || 0));
     const { cs, row, xp } = dead[0];
     const name = nameOf(cs) || t('away.your_hero');
-    return { text: [xp !== null ? t('away.needs_death', { name, xp: whole(xp) }) : t('away.needs_death_some', { name }), deathBlessingWords(row)].filter(Boolean).join(' · '),
+    return { text: [xp !== null ? t('away.needs_death', { name, xp: deathXp(xp, anySkill(row.xpLost)) }) : t('away.needs_death_some', { name }), deathBlessingWords(row)].filter(Boolean).join(' · '),
       label: t('away.needs_bless'), go: 'bless', slot: cs.slot };
   },
 });

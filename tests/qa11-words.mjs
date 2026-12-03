@@ -155,7 +155,7 @@ async function pure(base) {
   { // QW-UNIT
     const DT = await imp('src/shell/windows/character/deaths.js');
     const lost = [{ xp: 281201, xpLost: { level: 270536, melee: 10665 } }, { xp: 40, xpLost: { melee: 40 } }, { xp: 0, xpLost: {} }, { xp: null, xpLost: {} }].map(DT.lostWords);
-    if (lost.join(' | ') !== '270,536 Level XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
+    if (lost.join(' | ') !== '270,536 Level XP + skill XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
     const ON = await imp('src/social/players-online.js');
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     const SO = await imp('src/app/slot-offer.js'), { RECRUITS } = await imp('src/data/recruits.js');
@@ -168,7 +168,7 @@ async function pure(base) {
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
     if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
-    const HX = await imp('src/shell/windows/hunt-summary.js');
+    const HX = await imp('src/shell/windows/hunt-summary.js'), SM = await imp('src/hunt-view/summary-model.js');
     const held = { rat_tail: 2345, bones: 10, silk_thread: 5 }, sales = [];
     const sell = async (lines) => { let paid = 0; sales.push(lines.map((l) => l.item + ':' + l.qty).join(',')); for (const l of lines) { held[l.item] -= l.qty; paid += l.qty; } return { ok: true, paid }; };
     const left = () => ['rat_tail', 'silk_thread'].filter((i) => held[i] > 0).map((item) => ({ item, qty: Math.min(1000, held[item]) }));
@@ -181,7 +181,7 @@ async function pure(base) {
     const stop = await HX.sellOut(async () => (n++ ? { ok: false, error: 'network' } : { ok: true, paid: 7 }), () => [{ item: 'rat_tail', qty: 1 }], [{ item: 'rat_tail', qty: 1 }]);
     if (n !== 2 || !stop.ok || stop.paid !== 7) fails.push('QW-UNIT a sale refused midway answers ' + JSON.stringify([n, stop]));
     const cat = { last: { session: 'abc', start: 1, top: 7 } };
-    const rooms = [HX.roomsCleared(cat, { id: 'ABC', hunt: 'unmarked_bone_wing' }), HX.roomsCleared(cat, { id: 'zzz', hunt: 'unmarked_bone_wing' }), HX.roomsCleared(cat, { id: 'ABC', hunt: 'millrace_sewer' }), HX.roomsCleared(null, { id: 'ABC', hunt: 'unmarked_bone_wing' })];
+    const rooms = [SM.roomsCleared(cat, { id: 'ABC', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'zzz', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'ABC', hunt: 'millrace_sewer' }), SM.roomsCleared(null, { id: 'ABC', hunt: 'unmarked_bone_wing' })];
     if (rooms.join(' | ') !== 'Rooms cleared: 1 to 7 |  |  | ') fails.push('QW-UNIT a descent\'s rooms read ' + JSON.stringify(rooms));
   }
   return fails;
@@ -212,7 +212,7 @@ const MUTANTS = [
   ['QW-HOME an unbuilt chest stands', 'src/world/home-scene.js', "depot.chests.filter((c) => c.built).length", "depot.chests.length"],
   ['QW-HOME the dummy stands unbought', 'src/world/home-scene.js', "training.dummy && training.dummy.owned.length", "training.dummy"],
   ['QW-HOME a crate opens the House', 'src/data/world/house-layouts.js', "{ chest: 'storage', dummy", "{ dummy"],
-  ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: whole(level) }) :", "return"],
+  ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: deathXp(level, anySkill(r.xpLost)) }) :", "return"],
   ['QW-UNIT players read as a bare number', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "if (held.length === 1 && rows.length === 1 && most > 1)", "if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
@@ -220,7 +220,7 @@ const MUTANTS = [
   ['QW-UNIT one sale and the rest stays', 'src/shell/windows/hunt-summary.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
   ['QW-UNIT the press sells what it did not name', 'src/shell/windows/hunt-summary.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
   ['QW-UNIT a short purse reads only the price', 'src/shell/windows/training.js', '(purse !== null && purse < price ?', '(false ?'],
-  ['QW-UNIT another run\'s rooms on the card', 'src/shell/windows/hunt-summary.js', "cat.last.session === String(cur.id).toLowerCase() ?", "true ?"],
+  ['QW-UNIT another run\'s rooms on the card', 'src/hunt-view/summary-model.js', "cat.last.session === String(cur.id).toLowerCase() ?", "true ?"],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'the death cost, a far ground\'s gold, the Tally\'s hours, store prices, out of gold, the home\'s signs and the small words read as they happen',

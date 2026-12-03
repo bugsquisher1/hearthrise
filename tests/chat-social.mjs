@@ -1349,13 +1349,15 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       else {
         await crierBtn.click();
         if (!await wait(page, () => /Cry it: 1,000 gp/.test((document.querySelector('[data-hs-win="chat"] .hc-cry') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] the button does not read the server\'s price');
+        /* the Crier's gold is asked about once (QA pass 12; tests/confirm-press.mjs CP-GOLD): the second press, no double-click, is the answer */
+        const cry = async () => { await page.click('[data-hs-win="chat"] .hc-cry'); await page.waitForTimeout(650); await page.click('[data-hs-win="chat"] .hc-cry'); };
         await page.fill('.hc-field', 'see www.example.test');
-        await page.click('[data-hs-win="chat"] .hc-cry');
+        await cry();
         if (!await wait(page, () => /No web addresses, not charged/.test((document.querySelector('[data-hs-win="chat"] .hc-crier-msg') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] a refused line says nothing');
         if ((await page.$$('[data-hs-win="chat"] .hc-line.is-crier')).length) fails.push('CW-CRIER [' + tag + '] a refused line was drawn');
         if (!await answered(page, '[data-hs-win="chat"] .hc-cry')) fails.push('CW-CRIER [' + tag + '] the Cry button stayed busy after its refusal');
         await page.fill('.hc-field', 'selling rat tails');
-        await page.click('[data-hs-win="chat"] .hc-cry');
+        await cry();
         if (!await wait(page, () => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-crier')).some((l) => /selling rat tails/.test(l.textContent)))) fails.push('CW-CRIER [' + tag + '] a paid line draws plain');
         /* the server's yes takes the line out of the field (src/social/chat-store.js cry), as a sent line does */
         if (!await wait(page, () => document.querySelector('.hc-field').value === '')) fails.push('CW-CRIER [' + tag + '] a paid line stays in the field: ' + JSON.stringify(await page.inputValue('.hc-field')));

@@ -72,6 +72,13 @@ function partyEntries(ctx, cs) {
   const social = account && account.social;
   const mine = (tg) => !!tg && tg.kind === 'player' && !!tg.id && !!account && tg.id === account.userId;
   const ownOf = (tg) => (mine(tg) && Number.isInteger(tg.slot) ? ctx.peers().find((o) => o.slot === tg.slot) || null : null);
+  /* the seat this hero, the party's leader, can remove `tg` from, or null: another hero of its party, by the server's own people */
+  const seatOfTarget = (tg) => {
+    const p = cs && tg.kind === 'player' && tg.id ? partyMembershipOf(cs) : null;
+    if (!p || !p.isLeader || !Number.isInteger(tg.slot)) return null;
+    for (const [seat, who] of partyPeopleOf(cs)) if (who.id === tg.id && who.slot === tg.slot && seat !== p.me) return seat;
+    return null;
+  };
   return {
     'party-invite': {
       /* Every other player (live v0.2.11: an unnamed "Adventurer" lost the entry because the invite went by
@@ -95,6 +102,13 @@ function partyEntries(ctx, cs) {
         }
         const r = tg.id && UUID.test(tg.id) ? await invitePlayer(account, cs, tg.id, Number.isInteger(tg.slot) ? tg.slot : null) : await cs.inviteByName(tg.name);
         return r.ok ? { done: 'Invite sent to ' + tg.name + '.' } : { say: refusalText({ ...r, verb: 'party_invite' }) };
+      },
+    },
+    'party-remove': {
+      when: (tg) => seatOfTarget(tg) !== null,
+      run: async (tg) => {
+        const r = await afterLeave(account, cs, () => cs.kickSeat(seatOfTarget(tg)));
+        return r.ok ? { done: say('party.kicked', { name: tg.name }) } : { say: refusalText(r) };
       },
     },
     'party-leave': {

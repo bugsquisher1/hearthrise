@@ -29,6 +29,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { whole } from '../render/format.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
+import { deathXp, anySkill } from '../hunt-view/death-explain.js';
 import { monsterName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
@@ -139,9 +140,9 @@ const xpWords = (m) => {
 
 /* "Your Blessing kept 300 Level XP, and is now used up." / "Your 3 Blessings kept ..., and are now used up.", the count the server's
    (the row's `blessings`, the tiers the death used); one when it did not say. */
-function savedWords(row) {
+function savedWords(row, xp = xpWords(row.saved)) {
   const n = Number.isSafeInteger(row.blessings) && row.blessings > 1 ? row.blessings : 1;
-  return Object.keys(row.saved).length ? t('death.blessing_kept', { count: n, xp: xpWords(row.saved) }) : t('death.blessing_used', { count: n });
+  return Object.keys(row.saved).length ? t('death.blessing_kept', { count: n, xp }) : t('death.blessing_used', { count: n });
 }
 
 /** THIS DEATH'S BLESSING AS ONE LABEL, from its server row alone (QA pass 11 B: "Ulla died · Death cost 135,906 Level XP · No Blessing active"
@@ -150,7 +151,7 @@ function savedWords(row) {
 export function deathBlessingWords(row) {
   if (!row || row.saved === undefined) return '';
   if (row.saved === null) return row.blessings > 0 ? t('death.blessing_used', { count: row.blessings }) : t('report.death_unblessed');
-  return savedWords(Object.assign({}, row, { saved: row.saved.level > 0 ? { level: row.saved.level } : {} }));
+  return savedWords(Object.assign({}, row, { saved: row.saved.level > 0 ? { level: row.saved.level } : {} }), deathXp(row.saved.level, anySkill(row.saved)));
 }
 
 /**

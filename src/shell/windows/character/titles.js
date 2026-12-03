@@ -13,7 +13,7 @@ import { goldOf } from '../../../session/item-sections.js';
 import { buyTitle, wearTitle } from '../../../session/title-intents.js';
 import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
-import { runIntent } from '../../intent-words.js';
+import { runIntent, paysFirst, payWord } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 
 /** The Titles tab's skeleton. */
@@ -61,7 +61,7 @@ export function patchTitles(body, ctx, sc) {
       text(li.querySelector('small'), w.small);
       const b = li.querySelector('button');
       prop(b, 'hidden', w.press === null);
-      text(b, w.press === null ? '' : w.press);
+      text(b, w.press === null ? '' : r.held ? w.press : payWord(sc, r.id, r.price, w.press));
       attr(b, 'aria-label', w.press === null ? '' : w.press + ': ' + r.words);
       prop(b, 'disabled', sc.pending || w.off);
     },
@@ -83,7 +83,8 @@ export function actTitles(ctx, sc, action, ev, el, repaint) {
   if (r.held) {
     runIntent(sc, repaint, () => wearTitle(ctx.account, cs, r.worn ? null : r.id), r.worn ? 'Unequipping…' : 'Equipping…',
       () => (r.worn ? name + ' unequipped' : name + ' equipped'), cs);
-  } else {
+  } else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();
+  else {
     runIntent(sc, repaint, () => buyTitle(ctx.account, cs, r.id, r.price), 'Claiming…', () => name + ' claimed, press Equip to show it', cs);
   }
   return true;

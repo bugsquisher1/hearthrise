@@ -79,7 +79,7 @@ export const FORFEIT_WORDS = Object.freeze({ server: t('summary.forfeit_server')
 /** A RUN KILLS NOBODY (QA passes 10 F11 and 11): THE ONE RULE for every surface that names why a hero came home from a climb or a descent (the party
     panel, its window and the alerts' seat lines, the end card, the alert that brought the others home, the away card, the combat log's fall).
     null off a run ground. Pure.
-      seat  a seat's own fall ("Spat out", "Carried out")      own  the same on its own card ("Spat out, no XP lost")
+      seat  a seat's own fall ("Spat out", "Carried up")      own  the same on its own card ("Spat out, no XP lost")
       fell(name)  the fall as an event ("Beryl was spat out")  home(by)  what brought the others home ("Party came home · Beryl spat out · No XP lost") */
 export function runFallWords(hunt) {
   const run = runRulesOf(hunt);
@@ -88,6 +88,13 @@ export function runFallWords(hunt) {
   return { seat: t(up ? 'catacomb.seat_carried' : 'tower.end_spat'), own: t(up ? 'catacomb.end_carried' : 'summary.end_spat'),
     fell: (name) => t(up ? 'catacomb.fell' : 'tower.fell', { name }),
     home: (by) => t(up ? 'catacomb.alert_home' : 'tower.alert_home', { member: (by && String(by)) || t('party.a_member') }) };
+}
+
+/** A descent's rooms, the server's own run of this session ("Rooms cleared: 1 to 7"), '' for any other hunt or one the section no longer holds: the end card's
+    and the return card's line. Pure. */
+export function roomsCleared(cat, cur) {
+  const run = cat && cat.last && runRulesOf(cur.hunt) && cat.last.session === String(cur.id).toLowerCase() ? cat.last : null;
+  return !run ? '' : t('catacomb.end_rooms', { rooms: run.top !== null ? t('tower.end_climbed', { from: run.start, to: run.top }) : t('tower.none') });
 }
 
 /** Another member's fall in a climb or a descent, in the run's own words; '' for any other end or ground. Pure. */

@@ -13,6 +13,8 @@ export const PARTY_TEXT = Object.freeze({
   depth_pay: 'Party bonus: more XP and gold each (holds deeper in {place})',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
+  kick_ask: 'Remove {name} from the party?',
+  kicked: '{name} removed from the party',
   lead_pin: 'Lead',
   lead_unpin: 'Let the front lead',
   lead_pinned: 'The party has a new leader',

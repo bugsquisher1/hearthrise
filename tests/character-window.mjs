@@ -357,7 +357,7 @@ async function checks(overrides, shots) {
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="deaths"]');
         await page.waitForTimeout(300);
         const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-dl-head')).map((b) => ({ by: b.querySelector('.hw-dl-by').textContent, where: b.querySelector('.hw-dl-where').textContent, xp: b.querySelector('.hw-dl-xp').textContent, ev: b.getAttribute('data-event') })));
-        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP lost')
+        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP + skill XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP lost')
           fails.push('CW-5 the death rows are ' + JSON.stringify(rows));
         await page.click('.hw-dl-head[data-event="901"]');
         await page.waitForTimeout(150);
@@ -473,6 +473,12 @@ async function checks(overrides, shots) {
         /* EARNED: one claim, with the quote, and the row moves only from the re-read */
         const e = TITLES[earned];
         if (!t[earned] || t[earned].press !== `Claim for ${gp(e.price)}` || t[earned].off) fails.push('CW-9 the earned row reads ' + JSON.stringify(t[earned]));
+        /* (its gold is asked about first, QA pass 12: tests/confirm-press.mjs CP-GOLD; the answer is a press of its own, never a double-click) */
+        const claim = async (id) => { await press(id); await page.waitForTimeout(650); await press(id); };
+        await press(earned);
+        await page.waitForTimeout(650);
+        t = await read();
+        if (buys().length || t[earned].press !== 'Sure?') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
         await press(earned);
         await page.waitForTimeout(100);
         t = await read();
@@ -507,7 +513,7 @@ async function checks(overrides, shots) {
         s.env.state = Object.assign({}, s.env.state, { gold: 10000000, gold_v: 6 });
         await push(page, s);
         s.titleAnswer = () => ({ ok: false, error: 'title_kills', title: claimable, need: c.kills, have: c.kills - 1 });
-        await press(claimable);
+        await claim(claimable);
         await page.waitForTimeout(900);
         const said = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
         if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't skip kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));

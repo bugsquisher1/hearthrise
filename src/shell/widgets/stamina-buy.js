@@ -33,11 +33,12 @@ import { text, cls, attr, prop } from '../../render/paint.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { refusalWords } from '../intent-words.js';
 import { answerWithin } from '../bar-draft.js';
+import { holdAsks } from '../armed-ask.js';
 import { t } from '../../render/player-text.js';
 
 const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) / 3600000);
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
-const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = { open: false, pending: false, msg: '', off: null, asking: null }; STATE.set(el, s); } return s; };
+const stateOf = (el) => { let s = STATE.get(el); if (!s) { s = holdAsks('stamina', { open: false, pending: false, msg: '', off: null, asking: null }, { asking: null }); STATE.set(el, s); } return s; };
 
 /* A block's price in hours of hunting pay at its hero's Level for the day's block n: the rule the server prices by (time-blocks.js).
    Words only, the gold is always the server's. */

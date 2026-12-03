@@ -1066,9 +1066,8 @@
 
 /* ── Report a problem (src/shell/windows/report.js): one text box, the details ride along ── */
 .rp { display: flex; flex-direction: column; gap: 8px; }
-.rp-text { box-sizing: border-box; width: 100%; min-height: 128px; resize: vertical; padding: 8px; color: var(--ink); font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.4; }
+.rp-text { box-sizing: border-box; width: 100%; min-height: 128px; resize: vertical; padding: 8px; font-family: var(--f-ui); font-size: var(--t-small); line-height: 1.4; }
 .rp-text:focus { outline: 2px solid var(--gold); outline-offset: -1px; }
-.rp-text::placeholder { color: var(--ink-3); }
 .rp-shot { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .rp-shot[hidden] { display: none; }
 .rp-shot input { accent-color: var(--gold); }
@@ -1217,7 +1216,7 @@
 .hv-works-gifts .hv-buy { flex: 1 1 140px; width: auto; margin: 0; }
 .hv-works-gifts .hv-buy[hidden] { display: none; }
 .hv-works-typed { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
-.hv-works-typed input { flex: 1; min-width: 0; min-height: 36px; padding: 0 8px; color: var(--ink); background: var(--bg-0); border: 1px solid var(--steel-sep); font: inherit; font-variant-numeric: lining-nums tabular-nums; }
+.hv-works-typed input { flex: 1; min-width: 0; min-height: 36px; padding: 0 8px; border: 1px solid var(--steel-sep); font: inherit; font-variant-numeric: lining-nums tabular-nums; }
 .hv-works-typed input:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hv-works-head { margin: 10px 2px 0; font-family: var(--f-label); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
 .hv-works-plaque { margin: 4px 0 0; padding: 0; list-style: none; }
@@ -1437,6 +1436,7 @@
 .tw-gear-press { min-height: 32px; padding: 0 12px; }
 /* THE HOUSE'S DUMMY (src/shell/windows/house-dummy.js): four skills as ledger lines, the held ones gold. */
 .hd-dummy[hidden], .hd-confirm[hidden] { display: none; }
+.hd-dummy { margin-top: 14px; }
 .hd-skills { list-style: none; margin: 0 0 6px; padding: 0; }
 .hd-skill { display: flex; align-items: center; gap: 8px; min-height: 40px; border-top: 2px solid var(--steel-sep); }
 .hd-skill b { flex: 1 1 auto; }
@@ -1467,12 +1467,11 @@
 
 /* ── The Clan (src/shell/windows/clan.js), the friend link and quiet presence (friends.js), the presence strip (presence-strip.js) and
       the Hearthrise's fire (hearth-fire.js): lane/c-social FB-12. A clan's list reads like a register, a member's line like a roster. ── */
-.hcl-msg { min-height: 1em; margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
 .hcl-none, .hcl-mine, .hcl-admin, .hcl-inv-head, .hcl-out-head, .hcl-empty, .hcl-alone { display: none; }
 .hcl-none.is-on, .hcl-mine.is-on, .hcl-admin.is-on, .hcl-inv-head.is-on, .hcl-out-head.is-on, .hcl-empty.is-on, .hcl-alone.is-on { display: block; }
 .hcl-explain { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hcl-line, .hcl-found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
-.hcl-line input, .hcl-found input[type="text"] { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--ink); font-family: var(--f-ui); font-size: var(--t-small); }
+.hcl-field { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
 .hcl-found .hcl-ftag { flex: 0 0 76px; text-transform: uppercase; }
 .hcl-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hcl-found .hh-tool.is-primary { flex-basis: 100%; }

@@ -13,11 +13,11 @@
 import { HUNT_INDEX } from '../data/hunts.js';
 import { ITEMS } from '../data/items.js';
 import { REFUSAL_WORDS, REFUSAL_FAMILIES, REFUSAL_FALLBACK, REFUSAL_VERB_WORDS } from '../data/refusal-words.js';
-import { skillsOf, nameOf } from '../session/item-sections.js';
+import { skillsOf, nameOf, goldOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { needOf, needWords } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
-import { listWords, whole } from '../render/format.js';
+import { listWords, whole, gold } from '../render/format.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
 import { setupFullWords } from './setup-words.js';
@@ -28,7 +28,7 @@ import { trainingRefusal } from './training-words.js';
 import { factionRefusal } from './faction-words.js';
 import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
-import { ASK_STANDS_MS } from './armed-ask.js';
+import { ASK_STANDS_MS, asksFirst, askStands } from './armed-ask.js';
 import { manyName } from '../data/plurals.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -41,6 +41,15 @@ function familyWords(code) {
   }
   return null;
 }
+
+/** GOLD FOR A SERVICE OR A THING KEPT IS ASKED ABOUT ONCE (12-targets 18; QA pass 12: a clan for 100,000 gp, a title, the whole purse to the Works, each on one press):
+    one press of `what` at `price`, true when it only asked, its words on `sc`'s line. A moved price asks again. */
+export function paysFirst(sc, cs, what, price) {
+  const purse = goldOf(cs);
+  return asksFirst(sc, { key: what + price, words: t('controls.pay_ask', { price: gold(price), left: whole(Math.max(0, (purse || 0) - price)) }) });
+}
+/** ...and its button's word: Sure? while the question stands, else `words`. */
+export const payWord = (sc, what, price, words) => (askStands(sc, what + price) ? t('controls.sure') : words);
 
 /** The plain-words reason for a refusal code: the verb's own line for it, the code's own line, its family's, else the fallback. */
 export function refusalWords(code, verb) {

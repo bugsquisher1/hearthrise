@@ -37,8 +37,8 @@ import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-se
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { afterLeave, disbandParty } from '../../session/party-intents.js';
-import { runIntent } from '../intent-words.js';
-import { ASK_STANDS_MS } from '../armed-ask.js';
+import { runIntent, refusalWords } from '../intent-words.js';
+import { ASK_STANDS_MS, asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
@@ -82,8 +82,7 @@ function patchMember(el, m, party, glyphs) {
   cls(el, 'is-away', m.away);
   const kick = el.querySelector('.hp-kick');
   prop(kick, 'hidden', !party.canKick || m.seat === party.selfSeat);
-  prop(kick, 'disabled', party.pending);
-  attr(kick, 'data-seat', String(m.seat));
+  patchKick(kick, m, party.sc);
   markPlayer(el, seatPlayer(party.people, m, party.selfSeat));
   patchGauge(el.querySelector('.is-hp'), m.hp, m.hpMax, m.hp === null ? '–' : whole(m.hp) + ' / ' + whole(m.hpMax));
   patchGauge(el.querySelector('.is-mana'), m.mana, m.manaMax, m.mana === null ? '–' : whole(m.mana) + ' / ' + whole(m.manaMax));
@@ -202,8 +201,31 @@ export const disbandWord = (sc) => (sc.disbandArmed ? 'Sure?' : 'Disband');
 const scratch = new WeakMap();
 function scOf(el) {
   let sc = scratch.get(el);
-  if (!sc) { sc = { pending: false, msg: '' }; scratch.set(el, sc); }
+  if (!sc) { sc = holdAsks('party', { pending: false, msg: '' }); scratch.set(el, sc); }
   return sc;
+}
+
+/** REMOVE, from the board and the Party window's seats (the leader's, in town and in a hunt: hr_hunt_party_kick): it asks first (QA pass 12: one press, no question). */
+export function patchKick(b, m, sc) {
+  prop(b, 'disabled', sc.pending);
+  attr(b, 'data-seat', String(m.seat));
+  text(b, askStands(sc, 'kick' + m.seat) ? t('controls.sure') : t('controls.remove'));
+}
+export function removeSeat(ctx, cs, sc, repaint, btn) {
+  const seat = Number(btn.getAttribute('data-seat')), m = rosterOf(cs).members.find((x) => x.seat === seat);
+  if (!m) return;
+  if (asksFirst(sc, { key: 'kick' + seat, words: t('party.kick_ask', { name: m.name }) })) { repaint(); return; }
+  runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(seat)), 'Removing…', () => 'Removed from party');
+}
+
+/** Why Leave party and Disband are off, '' when they are the server's to judge: a seat hunting in this party leaves the hunt first, and a party with a hero still out is
+    not disbanded (hr_hunt_party_leave `hunt_open`, hr_hunt_party_disband `party_hunting`), said before the press (QA pass 12). Pure. */
+export const leaveOff = (r) => (r.members.some((m) => m.seat === r.selfSeat && m.hunting) ? refusalWords('hunt_open') : '');
+export const disbandOff = (r) => (r.anyHunting ? refusalWords('party_hunting') : '');
+/** Either press, off with its why. */
+export function patchOff(b, why, pending) {
+  prop(b, 'disabled', pending || !!why);
+  attr(b, 'title', why || null);
 }
 
 /** No seat but this hero's own: what a phone's Party panel folds on until the player says otherwise (hud-widgets.js). */
@@ -224,7 +246,7 @@ export function renderPartyPanel() {
 renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const r = liveRoster(ctx.character, rosterOf(ctx.character));
   const sc = scOf(el);
-  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, pending: sc.pending, roster: r, people: partyPeopleOf(ctx.character) };
+  const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people: partyPeopleOf(ctx.character) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
@@ -240,8 +262,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const disband = el.querySelector('[data-hs-act="disband"]');
   prop(leave, 'hidden', !r.inParty);
   prop(disband, 'hidden', !(r.inParty && r.isLeader));
-  prop(leave, 'disabled', sc.pending);
-  prop(disband, 'disabled', sc.pending);
+  patchOff(leave, leaveOff(r), sc.pending);
+  patchOff(disband, disbandOff(r), sc.pending);
   text(disband, disbandWord(sc));
   cls(el.querySelector('.hp-acts'), 'is-off', !r.inParty);
   text(el.querySelector('.hp-msg'), sc.msg);
@@ -264,8 +286,5 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
-  if (action === 'kick') {
-    const seat = Number(btn.getAttribute('data-seat'));
-    if (Number.isInteger(seat)) runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(seat)), 'Removing…', () => 'Removed from party');
-  }
+  if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

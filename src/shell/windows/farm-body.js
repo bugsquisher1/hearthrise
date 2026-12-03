@@ -51,12 +51,13 @@ import { rows, text, cls, attr, prop, style, element } from '../../render/paint.
 import { whole, gold } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
-import { runIntent, refusalText } from '../intent-words.js';
+import { runIntent, refusalText, paysFirst, payWord } from '../intent-words.js';
+import { holdAsks } from '../armed-ask.js';
 import { t, hasText } from '../../render/player-text.js';
 import { patchParts, targetOf } from '../goto.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pick: null, pending: false, msg: '', asked: null, tendCrop: null }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('farm', { pick: null, pending: false, msg: '', readFor: null, tendCrop: null }); SCRATCH.set(cs, s); } return s; };
 
 /* The farm's own refusals, in plain words: farm.refused_<code> (some codes mean something else elsewhere: `not_ready`
    is the party's too). An own-property read, so a code like `constructor` falls through to the shared table. */
@@ -208,7 +209,7 @@ function patchTier(root, st) {
   const next = !up ? t('farm.tier_top') : t('farm.tier_next', { tier: up.level, crops: adds, price: gold(up.gold), level: up.farming });
   text(root.querySelector('.hw-tier'), t('farm.tier_grows', { tier: lv, crops: grows }) + ' · ' + next);
   const btn = root.querySelector('[data-hs-act="upgrade"]');
-  text(btn, up ? t('farm.improve', { price: gold(up.gold) }) : t('farm.improve_top'));
+  text(btn, up ? payWord(st.sc, 'soil', up.gold, t('farm.improve', { price: gold(up.gold) })) : t('farm.improve_top'));
   const afford = !!up && st.purse !== null && st.purse >= up.gold;
   prop(btn, 'disabled', !up || st.sc.pending || st.farming === null || st.farming < up.farming || !afford);
 }
@@ -247,7 +248,7 @@ renderFarm.patch = function patchFarm(body, ctx) {
   patchTier(root, st);
   /* A countdown that ran out asks the server once per envelope; Harvest opens only on its answer. */
   const due = Array.from(land.plots.values()).some((p) => !p.ready && readyInMs(land, p, now) <= 0);
-  if (due && sc.asked !== land && !sc.pending && typeof cs.load === 'function') { sc.asked = land; cs.load(); }
+  if (due && sc.readFor !== land && !sc.pending && typeof cs.load === 'function') { sc.readFor = land; cs.load(); }
 };
 
 /* "Harvested 3 Turnip, +1,008 Farming XP · Replanted" — from the server's own answer. */
@@ -338,6 +339,7 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
   if (action === 'clear') { run(sc, repaint, () => clearPlot(ctx.account, cs, plot), t('farm.harvesting'), harvestLine); return true; }
   if (action === 'upgrade' && land.upgrade) {
     const up = land.upgrade;
+    if (paysFirst(sc, cs, 'soil', up.gold)) { repaint(); return true; }
     run(sc, repaint, () => upgradePlot(ctx.account, cs, up.level), t('farm.improving'), () => t('farm.improved', { tier: up.level }));
     return true;
   }

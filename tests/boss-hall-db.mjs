@@ -7,7 +7,7 @@
 //   node tests/boss-hall-db.mjs            the guard
 //   node tests/boss-hall-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql
 //
 //   (lane/c-krell-daily, 2027-04-24-hall-key-any-seat.sql and 2027-04-25-boss-daily.sql)
 //   HD-SEAT    ANY SEAT'S KEY OPENS IT: with the leader holding none, the leader's press takes the MEMBER's key, exactly one, journalled in the

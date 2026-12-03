@@ -193,9 +193,13 @@ const ARMS = {
       danger: { risk: 'bold', held: {}, playing: { hunt: MUSTER, from: 'bold', risk: 'steady', start: 600, step: 650, cool: 0 } } });
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
     if (!live.startsWith(`Held Depth ${D650} of 20 (Steady after a death), deepest reached · Fell back 2 times (last `)) out.push('the open hunt reads ' + JSON.stringify(live));
+    /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the Risk a death settled still said */
+    const told = SCALE.falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
+    const later = [since(told[0].at), since(told[told.length - 1].at)];
+    if (told.length !== 2 || !/Steady after a death\), deepest reached · (Fell back once|\w+ killed by)/.test(later[0]) || !/Steady after a death\), deepest reached · Never fell back/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */
     const one = (fall) => X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: [fall] }), { hunt: MUSTER, risk: 'careful', step: 650 }));
-    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 (Careful after a death), deepest reached · Died once · Cole killed by Giant Rat`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
+    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 (Careful after a death), deepest reached · Cole killed by Giant Rat`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
     /* QA pass 11 A12: Bold settles to Steady after one death and the return read "Held Depth 5 (Steady)": the card keeps that a death settled it, through the
        residue, for a death of this hero the falls no longer hold, and never on a hunt nobody died in or one that ended on Bold */
     const settled = (o, falls) => X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: X.HR.reportFacts(X.RS.reportFrom({ deep: 650, falls }), Object.assign({ hunt: MUSTER, step: 650 }, o)) }).report.depth;
@@ -321,7 +325,7 @@ const MUTANTS = [
   ['a blocking wait loses to a more frequent wait for a target', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '  if (blocked) return blocked;\n', ''],
   ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'gold reserve reached',", "why_gold_short: 'not enough gold',"],
   ['the party ledger reads as one hero healing', 'HR-LEDGER', 'src/shell/hunt-report.js', "d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal'", "'report.ledger_heal'"],
-  ['a death reads as a fall back', 'HR-CAUSE', 'src/data/text/report.js', "fell_one_died: 'Died once · {name} killed by {monster}',", "fell_one_died: 'Fell back once · {name} killed by {monster}',"],
+  ['a death reads as a fall back', 'HR-CAUSE', 'src/data/text/report.js', "fell_one_died: '{name} killed by {monster}',", "fell_one_died: 'Fell back once · {name} killed by {monster}',"],
   ['the healing share is read off the damage', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(healed)))];", "if (nat(healed[uses]) > 0) return ['h', Math.round((healed[uses] * 1000) / Math.max(1, sum(dealt)))];"],
   ['a dry stack is timed from the epoch, not the hunt', 'HR-WORDS', 'src/hunt-view/hunt-report.js', '[item, start !== null ? Math.max(0, at - start) : -1]', '[item, at]'],
   ['the free analyzer\'s report is not read', 'HR-DOORS', 'src/session/hunt-sections.js', 'report: isObj(s.report) ? s.report : ', 'report: '],
@@ -329,7 +333,8 @@ const MUTANTS = [
   ['the change line forgets the old share', 'HR-WORDS', 'src/hunt-view/hunt-report.js', 'wasPm: then ? then[6] : -1', 'wasPm: -1'],
   ['the residue keeps a forged word', 'HR-RESIDUE', 'src/session/hunt-summaries.js', "if (!isObj(v) || !WORDS.includes(v.word)) return null;", 'if (!isObj(v)) return null;'],
   ['the residue keeps every rule', 'HR-RESIDUE', 'src/session/hunt-summaries.js', "? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),", "? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 99),"],
-  ['the cause line names the oldest fall, not the newest', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'const f = falls[falls.length - 1]; return', 'const f = falls[0]; return'],
+  ['the cause line names the oldest fall, not the newest', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'const f = falls[falls.length - 1];', 'const f = falls[0];'],
+  ['the return card counts the whole hunt\'s falls (QA pass 11)', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'all.filter((x) => !(x.at <= o.since))', 'all'],
   ['the held depth is the raw step', 'HR-CAUSE', 'src/hunt-view/hunt-report.js', 'held: held ? held.depth : null', 'held: held ? o.step : null'],
   ['the server\'s falls are not read', 'HR-CAUSE', 'src/session/report-sections.js', 'falls: fallsOf(raw.falls)', 'falls: []'],
   ['the ended session\'s stance is not read', 'HR-CAUSE', 'src/hunt-view/summary-model.js', 'riskEnd: id(s.risk_end)', 'riskEnd: null'],

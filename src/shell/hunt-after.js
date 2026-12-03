@@ -107,7 +107,7 @@ export function afterDoneWords(cs, id, name) {
   const skill = d.skill ? skillName(d.skill) : '';
   if (d.state === 'pending') return t('away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
-  if (d.why === 'chose_wait') return t('away.done_chose_wait', { name });
+  if (d.why === 'chose_wait') return t('away.card_idle', { name });
   if (d.why === 'insufficient_gold' && d.fee !== null) return t(d.purse !== null ? 'away.done_gold_purse' : 'away.done_gold', { name, fee: whole(d.fee), purse: d.purse !== null ? gold(d.purse) : '' });
   if (d.why === 'low_level' && d.need !== null) return t('away.done_level', { name, level: d.need });
   if (d.why === 'in_party') return t('away.done_party', { name });

@@ -40,16 +40,16 @@ const lastFall = (falls) => { const f = falls[falls.length - 1]; return [f.name 
 /**
  * The cause line's facts (see the header).
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep
- * @param {{ hunt?: string|null, risk?: string|null, step?: number|null, from?: string|null, deaths?: object[] }} o  the ground, the Risk and step the hunt
+ * @param {{ hunt?: string|null, risk?: string|null, step?: number|null, from?: string|null, deaths?: object[], since?: number }} o  the ground, the Risk and step the hunt
  *   stood at, the Risk it was picked on (an open hunt's) and this hero's deaths in it
  */
 export function depthFacts(rep, o = {}) {
   if (!onScale(o.hunt)) return null;
   const held = depthOf(o.hunt, o.step), deep = rep ? depthOf(o.hunt, rep.deep) : null;
   if (!held && !deep) return null;
-  const falls = rep && Array.isArray(rep.falls) ? rep.falls : [];
+  const all = rep && Array.isArray(rep.falls) ? rep.falls : [], falls = all.filter((x) => !(x.at <= o.since));   // `since`: the return card's, its own absence's
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: falls.length ? lastFall(falls) : null, ...(settled(falls, o) ? { after: true } : {}), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
+    of: (held || deep).of, n: falls.length, last: falls.length ? lastFall(falls) : null, ...(settled(all, o) ? { after: true } : {}), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
 
 /* Did a death settle this hunt's Risk (danger.js RISKS afterDeath)? A fall at no health, this hero's own death, or the open hunt's Risk off the one picked. */
@@ -118,7 +118,7 @@ function shareOf(uses, dealt, healed) {
  * The facts one summary keeps.
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep  the session's report, or null
  * @param {{ deaths?: object[], reason?: string|null, enteredMs?: number|null, hunt?: string|null, risk?: string|null, from?: string|null, step?: number|null,
- *   skills?: object|null, party?: boolean|null, role?: string|null }} o
+ *   skills?: object|null, party?: boolean|null, role?: string|null, since?: number }} o
  *   deaths: the death log's rows of this session (character-sections.js deathLogOf), reason: the session's end, enteredMs: its start,
  *   hunt / risk / step: the ground and the Risk and Danger step it stood at (depthFacts); skills / party / role: the server's skill levels,
  *   whether another hero shared the hunt and the hero's role (heldBack)

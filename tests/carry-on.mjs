@@ -485,7 +485,7 @@ async function wordsArm() {
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
   const scale = I.planOf({ go: 2, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
-  const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? 'bold' : null)).map((l) => l.text);
+  const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? { risk: 'bold' } : null)).map((l) => l.text);
   if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
   /* A PARTY PLAYS ITS LEADER'S RISK (QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a Steady party): the leader as the server
      seats it, a pending seat's partner's party, its own outside one; another account's leader's Risk is not here, so no Risk is said */
@@ -496,19 +496,40 @@ async function wordsArm() {
       : k === 'party' && me !== null ? { id: PID, hunt: 'mosslight_glade', max: 4, leader_seat: lead, self_seat: me, members: seatRows } : undefined) });
     const acct = (...all) => ({ characters: () => all, character: (s) => all.find((o) => o.slot === s) || null });
     const B = who(0, 'Brannoc', 'steady', 0), H = who(2, 'Hew', 'careful', 2), U = who(3, 'Ulla', 'bold', null);
-    const lead = (a, slot, joins) => { const c = S.leadOf(a, slot, joins || null); return c ? c.slot : null; };
+    const G = await imp('src/shell/go-ask.js'), MG = 'mosslight_glade';
+    const lead = (a, slot, joins) => (G.leadPlays(a, slot, MG, joins || null) || {}).risk;
     const got = [lead(acct(B, H, U), 2), lead(acct(B, H, U), 0), lead(acct(B, H, U), 3), lead(acct(B, H, U), 3, 'Hew'), lead(acct(H, U), 2)];
-    if (JSON.stringify(got) !== '[0,0,3,0,null]') bad.push('CO-WORDS the Risk a seat plays is read off ' + JSON.stringify(got));
+    if (JSON.stringify(got) !== '["steady","steady","bold","steady",null]') bad.push('CO-WORDS the Risk a seat plays is read off ' + JSON.stringify(got));
     /* the card's own lines, drawn by the real block over plain elements */
     const plan = I.planOf({ go: 3, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Brannoc', hunt: 'mosslight_glade', party: true }, { slot: 2, state: 'go', name: 'Hew', hunt: 'mosslight_glade', party: true },
       { slot: 3, state: 'go', name: 'Ulla', hunt: 'mosslight_glade' }] });
-    const say = async (a) => {
-      const D = await imp('src/session/danger-sections.js');
-      return S.carryLinesOf(plan, (slot) => { const c = S.leadOf(a, slot, null), d = c ? D.dangerOf(c) : null; return c ? (d ? d.risk : null) : undefined; }).map((l) => l.text);
-    };
-    const own = await say(acct(B, H, U)), guest = await say(acct(H, U));
+    const say = (a) => S.carryLinesOf(plan, G.leadPlays.bind(null, a)).map((l) => l.text);
+    const own = say(acct(B, H, U)), guest = say(acct(H, U));
     if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady) · With party|Hew: Mosslight Glade (Steady) · With party|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
     if (guest[1] !== 'Hew: Mosslight Glade · With party') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
+    /* THE ASK READS THE SAME RISK (qa11-fixes' report): Fenn, in the first slot, leads nothing and plays Brannoc's Bold, so the press is asked of a death risk, not of
+       Fenn's own Steady; two solo heroes on two Risks are two warnings, and the key names them */
+    const levelled = (c, level) => Object.assign({}, c, { read: (k) => (k === 'level' ? { xp: 1, level, into: 1, need: 99 } : c.read(k)) });
+    const FAR = { hunt: 'krells_hold', state: 'go' }, party = acct(levelled(who(0, 'Fenn', 'steady', 1), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8));
+    const ask = G.carryAskOf(party, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
+    if (!ask || !/\(death risk\): Fenn \(8\), Brannoc \(8\)/.test(ask.words) || /Steady|steady/.test(ask.key)) bad.push('CO-WORDS the ask of a Bold leader\'s party reads ' + JSON.stringify(ask));
+    const solos = acct(levelled(who(0, 'Fenn', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', null), 8));
+    const two = G.carryAskOf(solos, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
+    if (!two || !/\(death risk\): Brannoc \(8\)/.test(two.words) || /\(death risk\): Fenn/.test(two.words) || two.key === ask.key) bad.push('CO-WORDS two solo heroes on two Risks are asked ' + JSON.stringify(two));
+    /* a pending seat joins its partner's party: the ask reads that party's Risk */
+    const pend = G.carryAskOf(acct(levelled(who(0, 'Ulla', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8)), { heroes: [{ slot: 0, name: 'Ulla', joins: 'Brannoc', ...FAR }] });
+    if (!pend || !/\(death risk\): Ulla \(8\)/.test(pend.words)) bad.push('CO-WORDS a pending seat\'s ask reads ' + JSON.stringify(pend));
+    /* A HUNT THE PARTY HAS OPEN THERE PLAYS ITS OWN RISK (QA pass 12: "Wickstead (Bold) · With party" rejoined at Steady after a death): the open hunt's, off an own
+       hero in it, for its members and its leader alike; another ground's hunt is no answer, and where only another account's heroes hunt on nothing is said */
+    const inHunt = (c, hunt) => Object.assign({}, c, { read: (k) => (k === 'danger' ? { risk: 'careful', held: {}, playing: { hunt, from: 'bold', risk: 'steady', start: 9, step: 9, cool: 0 } } : c.read(k)) });
+    const Bo = who(0, 'Brannoc', 'bold', 0), Fe = who(1, 'Fenn', 'careful', 1);
+    const back = (a, slots) => S.carryLinesOf(I.planOf({ go: slots.length, gold: 0, heroes: slots.map((slot) => ({ slot, state: 'go', name: slot ? 'Fenn' : 'Brannoc', hunt: MG, party: true })) }), G.leadPlays.bind(null, a)).map((l) => l.text).join('|');
+    const seen = [back(acct(Bo, inHunt(Fe, MG)), [0]), back(acct(inHunt(Bo, MG), Fe), [1]), back(acct(Bo, inHunt(Fe, 'wickstead')), [0])];
+    if (seen.join('; ') !== 'Brannoc: Mosslight Glade (Steady after a death) · With party; Fenn: Mosslight Glade (Steady after a death) · With party; Brannoc: Mosslight Glade (Bold) · With party') bad.push('CO-WORDS a hunt open there reads ' + JSON.stringify(seen));
+    const guests = Object.assign({}, Bo, { read: (k) => (k === 'party' ? Object.assign({}, Bo.read('party'), { members: seatRows.map((s) => Object.assign({}, s, { hunting: s.seat === 2 })) }) : Bo.read(k)) });
+    if (back(acct(guests), [0]) !== 'Brannoc: Mosslight Glade · With party') bad.push('CO-WORDS a guest\'s open hunt reads ' + JSON.stringify(back(acct(guests), [0])));
+    const askOpen = G.carryAskOf(acct(levelled(inHunt(Bo, 'krells_hold'), 8), levelled(Fe, 8)), { heroes: [{ slot: 1, name: 'Fenn', ...FAR }] });
+    if (!askOpen || /death risk/.test(askOpen.words)) bad.push('CO-WORDS the ask of a hunt settled to Steady reads ' + JSON.stringify(askOpen));
   }
   /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "Short: 49 Cooked Shrimp (store refills in the hunt)" over a purse of 20,000 with
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
@@ -1244,10 +1265,22 @@ const MUTANTS = [
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
   /* QA pass 11 B: a member's own Risk inside its leader's party */
-  { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads)/, src: ['src/shell/carry-on.js',
-    '  return !p || p.isLeader ? c : all.find(', '  return !p || p ? c : all.find('] },
+  { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads|the ask of a Bold)/, src: ['src/shell/go-ask.js',
+    '  if (p && !p.isLeader) c = ', '  if (false) c = '] },
   { name: 'another account\'s leader\'s Risk is guessed', arm: 'words', want: /^CO-WORDS a guest of another/, src: ['src/shell/carry-on.js',
     "  if (r === undefined) return '';\n", ''] },
+  /* QA pass 12: the Risk of the hunt the party has open, not the plan's */
+  { name: 'the plan\'s Risk is named over the open hunt\'s', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/go-ask.js', '  if (on) return on;\n', ''] },
+  { name: 'another ground\'s hunt answers', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/go-ask.js', 'x?.hunt === hunt', 'x'] },
+  { name: 'a death that settled it is not said', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/carry-on.js', '  return r?.from && r.from !== r.risk ?', '  return false ?'] },
+  { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
+  /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
+  { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
+    'risk: leadPlays(account, slot, hunt, joins)?.risk };', 'risk: cs ? riskOn(cs, hunt) : null };'] },
+  { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
+    'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
+  { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',
+    "const k = h.hunt + ':' + h.risk;", 'const k = h.hunt;'] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
     "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },

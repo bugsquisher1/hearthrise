@@ -536,7 +536,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         env.client_state.awaySeen.lv = 1;
         /* the card as a real return reads it (local-world, 922x423): Gold with its coins and supplies under it, and a best find, so the card is
            as long as the one whose Hunt again lay under the fold */
-        env.client_state.awaySeen.sp = 0;
+        Object.assign(env.client_state.awaySeen, { sp: 0, b: {} });   // nothing found yet at the stamp: the helm is the absence's find
         env.hunt_analyzer = Object.assign({}, env.hunt_analyzer, { hero: Object.assign({}, env.hunt_analyzer.hero, { loot: Object.assign({}, env.hunt_analyzer.hero.loot, { bronze_helm: 1 }) }) });
         env.hunt.ended = true;
         env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() });

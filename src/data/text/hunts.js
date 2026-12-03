@@ -67,8 +67,6 @@ export const HUNTS_TEXT = Object.freeze({
   room_safe: 'Falls back under {pct}% health (tank {tank}%) · No deaths',
   room_leader: 'Can die only on Bold',
   room_warned: 'Party warned',
-  /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
-  away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',

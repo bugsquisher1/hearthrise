@@ -195,9 +195,12 @@ export function rankLoot(rows) {
   return (rows || []).slice().sort((a, b) => (standout(b.item) - standout(a.item)) || (each(b) - each(a)) || (b.count - a.count) || (a.item < b.item ? -1 : a.item > b.item ? 1 : 0));
 }
 
-/** The best find in these rows when one stands out (gear or a Rare), else null: the away card's line. */
-export function bestFind(rows) {
-  const top = rankLoot(rows)[0];
+/** The gear and Rares in these rows, { item: count }: what the away stamp keeps of a hunt's finds. */
+export const standoutsOf = (rows) => Object.fromEntries(rows.filter((l) => l.count > 0 && standout(l.item)).map((l) => [l.item, l.count]));
+
+/** The best find in these rows when one stands out (gear or a Rare) past the counts `was` had (a stamp's), else null: the away card's line. */
+export function bestFind(rows, was = {}) {
+  const top = rankLoot(rows.filter((l) => l.count > (was[l.item] || 0)))[0];
   return top && standout(top.item) ? top.item : null;
 }
 

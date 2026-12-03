@@ -169,7 +169,7 @@ export function picksPartyRule(cs) {
 export function afterHuntWords(st, h, nowMs, name, spare, free, leads = true) {
   const a = afterHuntOf(st, h, nowMs, spare, leads);
   if (!a) return '';
-  if (a.kind === 'went') return t('away.after_went', { doing: a.went });
+  if (a.kind === 'went') return t('away.then_job', { doing: a.went });
   const loops = Array.isArray(free) ? free : [];
   /* out of stamina, only what this hero has open (never the yard below its Level: audit 2026-11-19 L4) */
   const next = a.next === null || (a.next === 'away.next_stamina' && !loops.length) ? ''

@@ -141,8 +141,8 @@ const supplyWords = (id) => itemName(id);
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told) {
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean}} Candidate */
+function candidatesOf(cs, viewed, ownSeat, told, home) {
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -175,7 +175,7 @@ function candidatesOf(cs, viewed, ownSeat, told) {
      out of the Catacombs; an ended line in the run's own words */
   /* ONE EVENT, ONE LINE: a hero that came home while its party hunts on says it itself (its own line, its end card or its death), so the
      party's line about its seat is told too, for every own hero (QA pass 10: two lines for one leave) */
-  const seatEnd = h.ended ? ownSeatEnd(cs) : null;
+  const seatEnd = h.ended ? ownSeatEnd(cs, home) : null;
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
@@ -195,7 +195,7 @@ function candidatesOf(cs, viewed, ownSeat, told) {
     text: cameHomeLine(h, who(cs)) });
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
-  else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, text: seatEnd.text }
+  else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
     : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, text: who(cs) + '’s hunt in ' + where + ' has ended.' });
   else {
     for (const l of lowItems(cs, h.hero)) {
@@ -294,7 +294,9 @@ export function createAlertCenter(account, opts) {
   /* Has this character been shown id `id`, on this page or (the residue) before it. */
   const wasSaved = (cs, id) => { const stored = residueOf(cs).seen; return Array.isArray(stored) && stored.includes(id); };
   const wasSeen = (cs, id) => seenOf(cs.slot).has(id) || wasSaved(cs, id);
-  const ownSeatOf = (cs) => (party, seat) => account.characters().some((o) => { const m = o === cs ? null : partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
+  const heroAt = (party, seat) => account.characters().find((o) => { const m = partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
+  const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0); };
+  const ownSeatOf = (cs) => (party, seat) => { const o = heroAt(party, seat); return !!o && o !== cs; };
   /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
      hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
   const seenByAny = (id) => account.characters().some((o) => wasSeen(o, id));
@@ -376,14 +378,7 @@ export function createAlertCenter(account, opts) {
     const session = a.facts && a.facts.ask;
     if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;
     pastAsked.add(cs.slot + ':' + session);
-    askPastHunt(account, cs, session).then((past) => {
-      if (!past || !alerts.includes(a)) return;
-      const again = awayRecapFrom(cs, a.stamp);
-      if (!again || again.id !== a.id) return;
-      /* a hunt's line (its id matched the asked one): a bench line carries no `said` */
-      Object.assign(a, { facts: again.facts, said: /** @type {{ said?: string }} */ (again).said, text: again.text });
-      changed();
-    }).catch(() => {});
+    askPastHunt(account, cs, session).then((past) => { if (past) retell(cs, a, null); }).catch(() => {});
   }
 
   /* EARLIER HUNTS KEEP EVERY HUNT (post-140 audit C4): a hunt that ended unseen under a newer session (the yard its plan opened) is read
@@ -445,9 +440,13 @@ export function createAlertCenter(account, opts) {
   function askJob(cs, a) {
     if (!a.askJob || !a.stamp) return;
     const last = askLastJob(account, cs, a.askJob, () => scan(cs));
-    const again = last && alerts.includes(a) ? awayRecapFrom(cs, a.stamp, last) : null;
+    if (last) retell(cs, a, last);
+  }
+  /* An away line still up, judged again against its own stamp: what it says, its id kept. */
+  function retell(cs, a, last) {
+    const again = /** @type {any} */ (alerts.includes(a) ? awayRecapFrom(cs, a.stamp, last) : null);
     if (!again || again.id !== a.id) return;
-    Object.assign(a, { facts: again.facts, text: again.text, askJob: null });
+    Object.assign(a, { facts: again.facts, said: again.said, text: again.text, askJob: again.askJob });
     changed();
   }
 
@@ -460,7 +459,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown), homeSeat);
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -499,7 +498,8 @@ export function createAlertCenter(account, opts) {
     forget(cs, unsaid);
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
-      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown)) { alerts.splice(i, 1); any = true; continue; }
+      /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
+      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

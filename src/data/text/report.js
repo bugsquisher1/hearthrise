@@ -42,7 +42,7 @@ export const REPORT_TEXT = Object.freeze({
   fell_none: 'Never fell back',
   fell_one: 'Fell back once · {name} at {pct}% ({monster})',
   /* a fall at 0% is a death, never a fall back (QA pass 7: "Bold … Fell back once") */
-  fell_one_died: 'Died once · {name} killed by {monster}',
+  fell_one_died: '{name} killed by {monster}',
   fell_many: 'Fell back {count} times (last {name} at {pct}%, {monster})',
   fell_many_died: 'Fell back {count} times (last {name}, killed by {monster})',
   fell_many_more: 'Fell back {count}+ times (last {name} at {pct}%, {monster})',

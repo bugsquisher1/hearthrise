@@ -44,6 +44,8 @@
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
 //   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
 //         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press
+//   AW-109 THE AWAY CARD ON A SHORT WORLD IN TOWN (QA pass 11, 1280x720): it stands above the bar while Carry on does, over it where it would not; one span
+//         in its head where every hero has one, else each hero line says its own
 //   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
 //         nothing lies on the open panel; shut, the alert and the line stand where they stood
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
@@ -728,10 +730,33 @@ async function checks(overrides, shots, opts) {
             out.push({ what, reads: b.textContent, words: body.querySelector(m).textContent.length > 0, whole: l.bottom <= Math.min(f.top, box.bottom) + 1 && p.top >= box.top - 1,
               clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
           }
-          off(); host.remove();
-          return out;
+          off();
+          /* AW-109 the same card on a short World in town: above the bar while Carry on stands there, over it where it would not (QA pass 11, 1280x720) */
+          const WF = await import('/src/shell/window-fit.js'), win = host.querySelector('.hs-win'), $ = (q) => body.querySelector(q).getBoundingClientRect();
+          host.style.cssText = 'position:fixed;left:200px;top:0;width:420px;height:1200px;z-index:999';
+          win.style.cssText = 'position:absolute;left:0;top:0;width:420px;display:flex;flex-direction:column';
+          const whole = win.offsetHeight, need = $('[data-hs-lead]').bottom - win.getBoundingClientRect().top + body.scrollTop + body.querySelector('.haway-foot').offsetHeight, dock = [];
+          for (const cap of [Math.round(need) + 40, Math.round(need) - 20]) {
+            WF.fitDocked(host, [{ left: 0, top: cap + 24, width: 420, height: 170 }], 12);
+            dock.push({ cap, over: win.getAttribute('data-hs-over'), bottom: win.getBoundingClientRect().bottom, press: $('[data-hs-act="away-carry"]').bottom, foot: $('.haway-foot').top });
+          }
+          /* one span in the head, or each hero's own on its line */
+          const spans = [];
+          for (const gone of [[37380000, 37350000], [37380000, 1800000]]) {
+            list.forEach((a, i) => { a.facts.gone = gone[i]; });
+            AW.renderAway.patch(body, ctx);
+            spans.push([body.querySelector('.haway-gone').textContent, ...Array.from(body.querySelectorAll('.haway-place'), (e) => e.textContent)].join(' | '));
+          }
+          host.remove();
+          return { out, dock, whole, spans };
         });
-        for (const a of asked) {
+        const [docked, risen] = asked.dock;
+        if (asked.whole <= docked.cap || docked.cap >= 490) fails.push('AW-109 CONTROL: the card fits above the bar whole, or the World is not short: ' + JSON.stringify([asked.whole, asked.dock]));
+        else if (docked.over !== null || docked.bottom > docked.cap + 13 || docked.press > docked.foot) fails.push('AW-109 the away card lies over the bar with Carry on above it, or hides it: ' + JSON.stringify(docked));
+        if (risen.over === null) fails.push('AW-109 the card docks with Carry on under its foot: ' + JSON.stringify(risen));
+        const SPANS = ['Away 10 h 23 min | x | x', ' | x · Away 10 h 23 min | x · Away 30 min'];
+        if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
+        for (const a of asked.out) {
           if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
         }
@@ -746,6 +771,11 @@ const MUTANTS = [
   /* QA pass 11 B */
   ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
+  ['AW-109 the card rises over the bar however short it could stand', 'src/shell/window-fit.js', 'over = overBar(cap, needOf(w), rise);', 'over = overBar(cap, w.offsetHeight, rise);'],
+  ['AW-109 the card never rises', 'src/shell/window-fit.js', 'over = overBar(cap, needOf(w), rise);', 'over = false;'],
+  ['AW-109 the foot is not counted', 'src/shell/window-fit.js', ' + lead.parentElement.lastElementChild.offsetHeight + LEAD_PAD_PX', ''],
+  ['AW-109 the head speaks for every hero', 'src/shell/windows/away.js', 'return most - Math.min(...all) < 60000 ? most : 0;', 'return most;'],
+  ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, one ? '' : awayFor(goneOf(a))]", '[b.place]'],
   ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
   ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, Array', 'return panels.concat(Array'],
   ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],

@@ -16,11 +16,12 @@
 //   planAskOf(cs, hunt)         ...of Set as next hunt
 //   groupAskOf(heroes)          the same rule over heroes going to their own grounds in one press
 //   carryAskOf(account, plan)   ...the heroes the server's Carry on plan would send
+//   leadPlays(account, slot, hunt, joins)  the Risk a hero would play, its party's: the one rule the ask and Carry on's lines (carry-on.js) read
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
-import { riskOn } from '../session/danger-sections.js';
-import { huntName } from '../session/party-sections.js';
+import { dangerOf, riskOn } from '../session/danger-sections.js';
+import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { blessingsOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
@@ -88,24 +89,42 @@ export function groupAskOf(heroes) {
   for (const h of heroes) {
     const r = rowOf(h.hunt);
     if (!r || !rangeWords(r, h.level)) continue;
-    if (!by.has(h.hunt)) by.set(h.hunt, { r, risk: h.risk, seats: [] });
-    by.get(h.hunt).seats.push(h);
+    const k = h.hunt + ':' + h.risk;   // a Risk each, as warnKey's: one ground on two Risks is two warnings
+    if (!by.has(k)) by.set(k, { r, risk: h.risk, seats: [] });
+    by.get(k).seats.push(h);
   }
   if (!by.size) return null;
-  const list = [...by.entries()];
-  return { key: 'go:' + list.map(([hunt, g]) => hunt + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
-    words: list.map(([hunt, g]) => t('hunts.ask_ground', { ground: huntName(hunt), who: underWords(g.r, g.seats, g.risk) })).concat(t('hunts.enter_anyway_hint')).join(' · ') };
+  const list = [...by];
+  return { key: 'go:' + list.map(([k, g]) => k + ':' + g.seats.map((s) => s.slot).join()).join('|'), tell: false,
+    words: list.map(([, g]) => t('hunts.ask_ground', { ground: huntName(g.r.hunt), who: underWords(g.r, g.seats, g.risk) })).concat(t('hunts.enter_anyway_hint')).join(' · ') };
+}
+
+/* THE RISK A HERO'S PARTY STARTS ON IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
+   Steady party): the seat's leader as the server seats it, or the partner its pending seat joins. One of this account's heroes' own section; another
+   account's leader's Risk is not here, so it is not said (undefined). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
+/** ...BUT A HUNT THE PARTY HAS OPEN THERE PLAYS ITS OWN (QA pass 12: "Wickstead (Bold) · With party" rejoined at Steady after a death): the Risk the
+    open hunt stands at, off any of this account's heroes in it (the server's `danger.playing`, whose `from` is the Risk it began on). Where only
+    another account's heroes hunt on, it is not said. { risk, from? }, or undefined. */
+export function leadPlays(account, slot, hunt, joins) {
+  const all = account && typeof account.characters === 'function' ? account.characters() : [];
+  let c = all.find((o) => o.slot === slot);
+  if (c && joins && !partyMembershipOf(c)) c = all.find((o) => nameOf(o) === joins) || c;
+  const p = c && partyMembershipOf(c), seated = all.filter((o) => p && partyMembershipOf(o)?.id === p.id);
+  const on = seated.map((o) => dangerOf(o)?.playing).find((x) => x?.hunt === hunt);
+  if (on) return on;
+  if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
+  return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
 }
 
 /** One account hero's facts for groupAskOf: the open session's, else the roster's own Level (a hero not open still goes with a Carry on). */
-export function goerOf(account, slot, hunt) {
+export function goerOf(account, slot, hunt, joins) {
   const cs = account && typeof account.character === 'function' ? account.character(slot) : null;
   const row = cs || !account || typeof account.lastRoster !== 'function' ? null : (account.lastRoster() || []).find((r) => r.slot === slot);
-  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: cs ? riskOn(cs, hunt) : null };
+  return { slot, hunt, name: (cs && nameOf(cs)) || (row && row.name) || t('away.your_hero'), level: cs ? levelIn(cs) : row ? row.level : null, risk: leadPlays(account, slot, hunt, joins)?.risk };
 }
 
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground. */
 export function carryAskOf(account, plan) {
   return groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
-    .map((h) => Object.assign(goerOf(account, h.slot, h.hunt), h.name ? { name: h.name } : {})));
+    .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
 }

@@ -60,13 +60,17 @@ async function pure(base) {
   if (luck !== 'Flame: Rare chance +20%') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
   if (block(lit, '55555555-5555-4555-8555-555555555555').flame !== '' || block(dark, S1).flame !== '') out.push('FC-2 an unlisted hunt or a dark section says a flame');
   if (AW.awayBlockOf(lit, { session: S1, work: 'w1', facts: {} }).flame !== '') out.push('FC-2 a town job\'s card says a flame');
+  /* THE ABSENCE'S BURN (QA pass 11's class): what the hunt burned past its stamp, and nothing where it burned none since */
+  const since = [block(lit, S1, { stamp: { s: S1, n: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 41 } }).flame];
+  if (since.join('|') !== 'Flame: burned 11 Remains · Rare chance +26%|Flame: Rare chance +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
   return out;
 }
 
 const MUTANTS = [
-  ['the card drops the flame', 'src/shell/windows/away.js', "flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',", "flame: '',"],
+  ['the card drops the flame', 'src/shell/windows/away.js', "flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',", "flame: '',"],
   ['the chance is the permille', 'src/shell/windows/away.js', 'const pct = Math.round(h.luckPm / 10);', 'const pct = h.luckPm;'],
-  ['a burn with no chance says nothing', 'src/shell/windows/away.js', "  if (h.units > 0) return t('away.card_flame_burned', { n: whole(h.units) });\n", ''],
+  ['a burn with no chance says nothing', 'src/shell/windows/away.js', "  if (units > 0) return t('away.card_flame_burned', { n: whole(units) });\n", ''],
+  ['the whole hunt\'s burn is the absence\'s', 'src/shell/windows/away.js', 'const units = h.units - ((was && was.n) || 0);', 'const units = h.units;'],
   ['any hunt reads the first one', 'src/session/flame-sections.js', 'const h = f.hunts.find((x) => x.session === sid);', 'const h = f.hunts[0];'],
   ['a malformed hunt row is kept', 'src/session/flame-sections.js', "typeof h.session === 'string' && ID.test(h.session) && whole(h.luck_pm) && whole(h.units))", "typeof h.session === 'string')"],
 ];

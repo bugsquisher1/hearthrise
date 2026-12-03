@@ -103,14 +103,13 @@
 /* Sticks to the foot of the scrolling body while the card runs past it: its floor covers what scrolls under it, out to the body's edges. */
 .hsum-foot { position: sticky; bottom: -12px; z-index: 2; margin: 0 -12px; padding: 0 12px 12px; background: var(--bg-1); }
 .hsum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 2px 4px; }
-.hsum-actions .hh-tool { min-height: 36px; }
-.hsum-actions .hh-tool.is-primary { min-height: 40px; }
+.hsum-actions .hh-tool, .haway-acts .hh-tool { min-height: 36px; }
+.hsum-actions .hh-tool.is-primary, .haway-acts .hh-tool.is-primary { min-height: 40px; }
 
 /* WHILE YOU WERE AWAY (src/shell/windows/away.js, UI audit 2026-11-18 #2): how long the player was away, large, then one block per hero on
    the end card's result block, the heroes parted by the dim gold rule the end card's head uses; each hero's presses at its foot, OK at the
    card's. The hero's name is a name (Cinzel, gold); what it did is plain text under the figures. */
 .haway-gone { margin: 0 2px 6px; font-size: var(--t-h2); font-weight: 800; line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.haway-gone:empty { display: none; }
 .haway-heroes { margin: 0; padding: 0; list-style: none; }
 .haway-hero { padding: 10px 0 12px; border-top: 2px solid var(--steel-rule); }
 .haway-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 2px 8px; }
@@ -124,30 +123,24 @@
 .haway-hero .hres-fig[data-fig="gold"] { flex: 1 1 0; }
 .haway-hero .hres-fig small > span { white-space: nowrap; }
 .haway-best { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; }
-.haway-best[hidden] { display: none; }
 .haway-pieces { margin: 0; padding: 0; list-style: none; }
 .haway-best-name { display: flex; flex-direction: column; min-width: 0; }
 .haway-best-name small { font-family: var(--f-label); font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
 .haway-best-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.haway-why { margin: 0 2px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.haway-why, .haway-cause, .haway-flame { margin: 0 2px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-when { margin: 0 2px 8px; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
-.haway-cause, .haway-flame { margin: 0 2px 2px; font-size: var(--t-micro); line-height: 1.4; color: var(--ink); }
-.haway-why:empty, .haway-cause:empty, .haway-flame:empty, .haway-when:empty { display: none; }
+.haway-cause, .haway-flame { font-size: var(--t-micro); }
+.haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-rest-head:empty { display: none; }
 .haway-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 2px 0; }
-.haway-acts .hh-tool { min-height: 36px; }
-.haway-acts .hh-tool.is-primary { min-height: 40px; }
-.haway-acts [hidden] { display: none; }
 .haway-rest-head { margin: 8px 2px 0; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
-.haway-rest-head:empty { display: none; }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 /* in the card's flow under their press, never stuck over it (QA pass 11 B); the press brings its answer into view (away.js showAnswer) */
 .haway .hh-intent-msg:not(:empty) { position: static; }
 /* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
 .haway-foot { bottom: -12px; position: sticky; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 6px 12px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
-.haway-foot [hidden] { display: none; }
 /* CARRY ON (../shell/carry-on.js): the account's one press above the heroes, the server's plan a hero a line; a hero that stays reads quieter */
 .haway-carry { margin: 0 2px 10px; }
-.haway-carry-head { margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink-2); }
+.haway-carry-head, .haway-needs-head { margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink-2); }
 .haway-carry-list { margin: 0 0 4px; padding: 0; list-style: none; }
 .haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.25; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-carry-line.is-no { color: var(--ink-2); }
@@ -156,16 +149,12 @@
 .haway-lines { margin: 0 0 8px; }
 .haway-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 4px; }
 .haway-line-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
-.haway-line .hh-seg { min-height: 32px; }
-.haway-line-note { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.haway-line .hh-seg, .haway-need .hh-tool { min-height: 32px; }
+.haway-line-note, .haway-needs-more { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 /* NEEDS YOU (../shell/needs-you.js): at most three decisions above Carry on, each its line and its one press */
 .haway-needs { margin: 0 2px 6px; }
-.haway-needs-head { margin: 0 0 6px; font-size: var(--t-small); color: var(--ink-2); }
 .haway-needs-list { margin: 0; padding: 0; list-style: none; }
 .haway-need { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
-.haway-need .hh-tool { min-height: 32px; }
-.haway-need [hidden] { display: none; }
-.haway-needs-more { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 /* the first hero's press in the foot is a phone's (away.js renderAway): on a desktop the hero's own row holds it */
 .haway-foot > .haway-foot-go { display: none; }
 
@@ -216,7 +205,6 @@
   /* THE AWAY CARD'S PRESSES IN VIEW AS IT OPENS (UI audit wave 2, 922x423: Hunt again lay under the fold behind the best find and two lines of
      why, OK further down): each hero's result, then its presses and their answer, then the best find and the why to read on; the card's own
      OK and Hunt summary stick to the sheet's foot. The Gold figure takes the row's spare width, so its coins and supplies wrap once, not twice. */
-  .haway-gone { margin-bottom: 6px; }
   .haway-hero { display: flex; flex-direction: column; padding: 8px 0 10px; }
   .haway-hero > * { order: 2; }
   .haway-hero > :is(.haway-head, .hres) { order: 0; }

@@ -93,7 +93,7 @@ function awayJobLineOf(cs, was, awayWords, id, last) {
     /* the job whose result the line still waits for (alerts.js reads it once) */
     askJob: still || result ? null : id,
     action: still ? 'work' : 'show', button: still ? t('away.work_change') : t('away.see_hero'),
-    facts: { name, gone: now - was.at, body: t('away.card_work', { who, facts }) },
+    facts: { name, gone: now - was.at, body: who + ' · ' + facts },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,
   };
 }
@@ -126,13 +126,13 @@ export function awayWorkLineOf(cs, was, awayWords, last = null) {
   const out = heldIn(cs, row.item) < row.need ? ', out of ' + itemName(row.item) : '';
   const tail = still ? ' · ' + t('away.work_how_bench') : ' · Stopped' + when + out;
   const name = nameOf(cs) || 'Hero';
-  const who = name + ' fed the Great Hearth with ' + itemName(row.item), facts = t('away.card_facts', { facts: parts.join(', ') }) + tail;
+  const who = name + ' fed the Great Hearth with ' + itemName(row.item), facts = parts.join(', ') + tail;
   return {
     id: 'away:' + was.s.slice(0, 64) + ':' + was.at, kind: 'away', session: null, work: was.s, still,
     /* a run still burning: its press is the window that stops it (windows/away.js OPENS.work) */
     action: still ? 'work' : 'show', button: still ? t('away.work_change') : t('away.see_hero'),
     /* the away card's (windows/away.js): the hero, the absence, and the line after its head ("Tess fed the Great Hearth with Bones · 4,303 burned") */
-    facts: { name, gone: now - was.at, body: t('away.card_work', { who, facts }) },
+    facts: { name, gone: now - was.at, body: who + ' · ' + facts },
     text: t('away.card_head', { time: awayWords(now - was.at), who }) + ' · ' + facts,
   };
 }

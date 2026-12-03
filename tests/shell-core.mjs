@@ -847,12 +847,35 @@ async function runTests(mods) {
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
     ok(back && back.id === 'away:s-1:' + T0, 'the line is shown once: its id carries the stamp ' + (back && back.id));
-    ok(back && !/best find/.test(back.text), 'no loot tally, no best find: ' + JSON.stringify(back && back.text));
+    eq(back && back.facts.best, null, 'no loot tally, no best find');
     /* THE AWAY CARD NAMES THE BEST FIND (designer re-read 2026-11-11): gear or a Rare from the server's loot tally, never the Bones it has most of */
     const found = env(T0 + H2); const fr = found.read;
     found.read = (k) => (k === 'hunt_analyzer' ? { hero: { kills: 644, coins: 1956, waste: 400, loot: { bones: 900, iron_platebody: 1 } } } : fr(k));
-    const finds = AR.awayRecapOf(found);
-    ok(finds && /544 kills · Best find: Iron Platebody · Still hunting/.test(finds.text), 'the best find on the return line: ' + JSON.stringify(finds && finds.text));
+    const bestOf = (b, loot) => { found.record = { residue: { awaySeen: { ...stamp, b } } };
+      found.read = (k) => (k === 'hunt_analyzer' ? { hero: { kills: 644, coins: 1956, waste: 400, loot } } : fr(k)); return AR.awayRecapOf(found).facts.best; };
+    const LOOT = { bones: 900, iron_platebody: 3, bronze_helm: 1 };
+    eq(bestOf({}, LOOT), 'iron_platebody', 'the best find of an absence that began with nothing found');
+    /* THE ABSENCE'S FIND, NOT THE HUNT'S (QA pass 11: one Iron Sword told at 1 h and again at 5 h): what the server's tally holds past the stamp's */
+    eq([bestOf({ iron_platebody: 3 }, LOOT), bestOf({ iron_platebody: 3, bronze_helm: 1 }, LOOT), bestOf({ iron_platebody: 3 }, { ...LOOT, iron_platebody: 4 }), bestOf(undefined, LOOT)],
+      ['bronze_helm', null, 'iron_platebody', null], 'a find told once is not told again, a second one is, and a stamp that kept none (the server\'s mark) names none');
+    /* the stamp keeps the gear and Rares with their counts, never the Bones, and the residue keeps them in one order, at most 48 */
+    found.record = { residue: {} };
+    found.writes = [];
+    ok(AR.stampAway(found) === true && JSON.stringify(Object.entries(found.writes[0][1].b).sort()) === '[["bronze_helm",1],["iron_platebody",3]]', 'the stamp keeps what the hunt had found: ' + JSON.stringify(found.writes));
+    eq(JSON.stringify(CS.sanitizeResidueField('awaySeen', { s: 's-1', at: 5, b: { iron_sword: 1, bronze_helm: 2, Bad: 1, x: 0, y: 1.5 } }).b), '{"bronze_helm":2,"iron_sword":1}', 'the finds are shaped, in one order');
+    ok(CS.sanitizeResidueField('awaySeen', { s: 's-1', at: 5, b: Object.fromEntries(Array.from({ length: 49 }, (_, i) => ['i' + i, 1])) }).b === undefined, 'more finds than the stamp keeps is no baseline');
+    /* A LOSING DEATH SAYS ITS LOSS (QA pass 11: "Level 9 → 8, Gold −18" and no XP line): the same two server answers, the Level and XP below the stamp's */
+    const LOST = '11111111-1111-4111-8111-111111111111', low = env(T0 + H2, true, LOST), lr = low.read, XP_LOW = XP.charXpForLevel(8) + 11, XP_WAS = XP.charXpForLevel(9) + 50, COST = XP_WAS - XP_LOW + 40;
+    low.record = { residue: { awaySeen: { ...stamp, s: LOST, xp: XP_WAS, lv: 9 } } };
+    low.read = (k) => (k === 'level' ? { xp: XP_LOW, level: 8, into: 11, need: 5000 } : k === 'hunt' ? { ...lr(k), session: { end_reason: 'died' } }
+      : k === 'death_log' ? [{ id: 1, at: new Date(T0 + H2 - 60000).toISOString(), hunt: 'meadowbrook_thicket', session: LOST, monster: 'goblin_scavenger', xp: COST, xp_lost: { level: COST }, level_from: 9, level_to: 8 }] : lr(k));
+    const lost = AR.awayRecapOf(low), lostFig = lost && AW.awayBlockOf(low, lost).result.figs[0];
+    const COMMA = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+    ok(lost && lost.facts.xp === XP_LOW - XP_WAS && lost.text.includes('Level 9 to 8, −' + COMMA(XP_WAS - XP_LOW) + ' Level XP'), 'a losing absence says its loss: ' + JSON.stringify(lost && lost.text));
+    eq(lostFig, { key: 'xp', label: 'Level XP', value: '−' + COMMA(XP_WAS - XP_LOW), sub: 'after a death cost of ' + COMMA(COST) }, 'the card\'s Level XP is the loss, the death\'s cost under it');
+    /* ONE SPAN A CARD, or each hero's own (QA pass 11): stamps moments apart are one, half an hour beside ten is none */
+    const span = (...g) => AW.oneSpanOf(g.map((gone) => ({ facts: { gone } })));
+    eq([span(36000000, 35970000), span(37380000, 1800000), span(1800000), span()], [36000000, 0, 1800000, 0], 'the span the card\'s head may say for every hero');
     /* a stamp from a build that kept no Level says the XP and names no Levels: never a Level worked out from the stamped XP */
     const old = env(T0 + H2); old.record = { residue: { awaySeen: { s: 's-1', at: T0, xp: stamp.xp, gold: 814, kills: 100 } } };
     const oldLine = AR.awayRecapOf(old);
@@ -954,7 +977,7 @@ async function runTests(mods) {
     const overBefore = endedAt(T0 + H2, T0 - 5 * MIN);
     const night = AR.awayRecapOf(overBefore);
     ok(night && night.text === 'Away 2 h 0 min · Brannoc waited in town · Hunt ended 2 h 5 min ago · Out of stamina' && night.facts.idle === true
-      && night.facts.xp === 0 && night.facts.gold === null && night.facts.kills === null && night.facts.lvTo === null,
+      && !night.facts.xp && !night.facts.gold && !night.facts.kills && !night.facts.lvTo,
       'a hunt that ended on its own before the stamp: the night after it, no figure: ' + JSON.stringify(night));
     /* THE CARD NEVER OUTLIVES ITS WORDS (friends' panel): what the hunt does now is the record's; a hunt that ends with the card up takes the card. */
     const up = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000));
@@ -1005,6 +1028,13 @@ async function runTests(mods) {
     /* the page renews ITS OWN stamp by its own clock: the mark never stands in for it (stampAway reads only the residue) */
     const due = back(T0 + 10 * MIN, mark);
     ok(AR.stampAway(due) === true && due.writes[0][1].at === T0 + 10 * MIN, 'the page\'s renewal is due by its own stamp, whatever the server marked: ' + JSON.stringify(due.writes));
+    /* A LOOK OF SECONDS ENDS NO ABSENCE (QA pass 11, played: "Torr +20,431" for 30 min beside "Ysolde +413,521" for ten hours): a page in view renews every
+       hero's stamp, so a mark more than a renewal past its hero's own was taken in a look too short to; the stamp stands, as every unviewed hero's does */
+    const far = { ...mark, at: T0 + 100 * MIN };
+    const looked = AR.awayRecapOf(back(T0 + H2, far)), other = AR.awayRecapOf(back(T0 + H2, null));
+    eq([looked && looked.at, looked && looked.facts.gone], [other.at, other.facts.gone], 'the hero looked at and the hero not tell one span');
+    const lastSession = AR.awayRecapOf(back(T0 + H2, { ...far, at: T0 + H2 - 30 * MIN }, { ...renewal, s: 's-0' }));
+    ok(lastSession && lastSession.at === T0 + H2 - 30 * MIN, 'a stamp of another hunt is no baseline: the mark of this one is');
   });
   /* A NEW HERO'S FIRST RETURN (designer 2026-11-10, the first ten minutes): its first away line speaks after 3 minutes, every later one after 10. */
   t('R3e a new hero\'s first away line speaks after 3 minutes away, and only on its first return', () => {
@@ -1388,7 +1418,7 @@ async function runTests(mods) {
 
     /* the hunt the yard took over: Mosslight Glade, then Melee at the yard. `o.died` a death row for the hunt; `o.ended` the yard over since
        (the server's link, hunt_after.last, has moved on to it, and only its start past the stamp says it came after); `o.from` its start */
-    const STAMP = { s: S1, at: T0, xp: XP57, lv: 57, h: 'mosslight_glade', gold: 100, sp: 50, kills: 10, k: 'melee', sx: MX40, sl: 40 };
+    const STAMP = { s: S1, at: T0, xp: XP57, lv: 57, h: 'mosslight_glade', gold: 100, sp: 50, kills: 10, b: {}, k: 'melee', sx: MX40, sl: 40 };
     const yard = (o = {}) => ({ name: 'Ashwick', level: { xp: XP58, level: 58, into: 0, need: 1 }, skills: { melee: { xp: MX42, level: 42 } },
       hunt: { session_id: S2, hunt_id: 'training_yard_melee', ended: !!o.ended,
         session: Object.assign(o.from ? { hunt_from: iso(o.from) } : {}, o.ended ? { end_reason: 'hours', ended_at: iso(T0 + 24 * H) } : {}), hero: {}, pose: { units: [] } },
@@ -1603,7 +1633,7 @@ async function runTests(mods) {
       /* the purse moved 2,500 of coins less 850 of store supplies less the yard's 604: +1,046, never the hunt's +1,650 alone */
       eq([line.facts.gold, line.facts.looted, line.facts.paid, line.facts.yard, line.facts.kills, line.facts.best], [1046, 2500, 850, 604, 390, 'iron_platebody'],
         'the hunt\'s own tally over the absence, less the yard that took over');
-      ok(/\+1,046 gold, 390 kills · Best find: Iron Platebody · /.test(line.text) && /Ashwick: training Melee at the yard · /.test(line.text), 'the line: ' + line.text);
+      ok(/\+1,046 gold, 390 kills · /.test(line.text) && /Ashwick: training Melee at the yard · /.test(line.text), 'the line: ' + line.text);
       const block = AW.awayBlockOf(cs, line);
       eq([block.result.figs.map((f) => f.key), block.best, block.result.ups], [['xp', 'gold', 'kills'], 'iron_platebody', ['Melee 40 → 42']], 'the card\'s result block is whole, the yard\'s levels beside it');
       const fig = block.result.figs.find((f) => f.key === 'gold');
@@ -1773,6 +1803,11 @@ async function runTests(mods) {
         const b = line ? AW.awayBlockOf(back, line) : {};
         eq([b.place, b.result && b.result.level, b.result && b.result.figs.length, b.best, b.cause, b.flame, b.why, b.go, b.label],
           ['In town', null, 0, null, '', '', 'Ground outgrown', 'ground', 'Go to Meadowbrook Thicket'], 'the hunt viewed: its card is the wait, why it ended and the next ground');
+        /* ONE MOMENT FOR THE WAIT (QA pass 12: "Away 12 h 1 min" over "Waited in town: 12 h 16 min"): the line says how long ago the hunt ended, its tip kept */
+        const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
+        seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
+        const wait = AW.awayBlockOf(seen, AR.awayRecapOf(seen));
+        ok(/^Ended 10 h 30 min ago · Tip: /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
         /* read (closed): the stamp goes idle, and the next return, however long, says nothing of this hunt again */
         centre.dismiss(line.key);
         for (const fn of back.subs) fn(back, 'changed');
@@ -1794,6 +1829,30 @@ async function runTests(mods) {
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
       eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'Flame: burned 12 Remains · Rare chance +5%', 'ground', 'Go to Meadowbrook Thicket'],
         'the browser closed: its card keeps the hunt\'s own lines and presses the next ground too');
+    });
+
+    t('R3u a hero\'s line that another hunts on alone is said and stands only while that hero does (QA pass 12)', () => {
+      const PARTY = '22222222-2222-4222-8222-222222222222', AT = iso(T0);
+      const seats = (on) => [{ seat: 0, name: 'Alma', hunting: false, unit: null, ended: { why: 'left', at: AT } }, { seat: 1, name: 'Ferrin', hunting: on, unit: on ? 1 : null }];
+      const envOf = (self, open, sid) => ({ name: self ? 'Ferrin' : 'Alma', level: { xp: 1, level: 14, into: 1, need: 9 }, party: { id: PARTY, hunt: 'wickstead', max: 4, leader_seat: 0, self_seat: self, members: seats(true) },
+        hunt: { session_id: sid, hunt_id: 'wickstead', ended: !open, session: open ? {} : { end_reason: 'left', ended_at: AT }, hero: {}, pose: { units: [] } } });
+      const S = ['33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'];
+      const pair = () => [0, 1].map((slot) => Object.assign(heroOf(envOf(slot, slot === 1, S[slot]), undefined, T0 + MIN), { slot }));
+      const said = (c) => c.list().filter((a) => /hunts on alone/.test(a.text)).map((a) => a.text);
+      const [alma, ferrin] = pair(), both = [alma, ferrin], acct = { viewed: 9, character: (n) => both.find((o) => o.slot === n), characters: () => both, subscribe: () => () => {} };
+      const c = AL.createAlertCenter(acct, { track: () => {}, clock: () => 0 });
+      eq(said(c), ['Alma: Left the hunt · Ferrin hunts on alone'], 'CONTROL: Ferrin hunts on, and Alma says so');
+      /* Ferrin's own hunt ends: his record says so, Alma's party section (older) still shows him hunting */
+      ferrin.env.hunt = envOf(1, false, S[1]).hunt;
+      for (const fn of ferrin.subs) fn(ferrin, 'changed');
+      eq(said(c), [], 'the line goes with Ferrin home, whichever record says it');
+      c.destroy();
+      /* he had pressed Leave already: it is never said */
+      const left = pair();
+      left[1].leaveAt = () => T0 + 34000;
+      const d = AL.createAlertCenter(Object.assign({}, acct, { character: (n) => left.find((o) => o.slot === n), characters: () => left }), { track: () => {}, clock: () => 0 });
+      eq(said(d), [], 'a hero leaving too hunts on for nobody');
+      d.destroy();
     });
 
     t('R9 the end card\'s Gold is what the purse kept, the away card\'s own reading, and a record with no spend says Coins (post-patch audit, end card)', () => {
@@ -1974,7 +2033,7 @@ const MUTANTS = [
   { test: 'R2', file: HUD_FILE, from: "      if (now && typeof character.flushResidue === 'function') Promise.resolve(character.flushResidue()).catch(() => {});\n", to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (gone < awayMinMsOf(cs, was)) return null;\n', to: '' },
   /* R3g-R3j: the return never lies or goes silent (full-game audit 2026-11-18 A6 A2 A22 A23) */
-  { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (gold) parts.push(signed(gold.net, 'gold'));", to: "if (gold) parts.push(signed(gold.looted, 'gold'));" },
+  { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (gold) parts.push(signed(gold.gold, 'gold'));", to: "if (gold) parts.push(signed(gold.looted, 'gold'));" },
   { test: 'R3g', file: 'src/shell/away-recap.js', from: "if (!Number.isSafeInteger(was.gold) || !Number.isSafeInteger(was.sp) || coins === null", to: "if (!Number.isSafeInteger(was.gold) || coins === null" },
   { test: 'R3g', file: 'src/shell/result-block.js', from: "value: (kept.net < 0 ? '−' : '+') + gold(Math.abs(kept.net)),", to: "value: '+' + gold(kept.coins)," },
   { test: 'R3h', file: 'src/shell/away-recap.js', from: '  if (a && a.last && a.last.session === was.s) return true;\n', to: '' },
@@ -1985,7 +2044,26 @@ const MUTANTS = [
   { test: 'R3i', file: 'src/shell/away-recap.js', from: '...(sk ? { k, sx: sk.xp, sl: sk.level } : {})', to: '...({})' },
   { test: 'R3j', file: 'src/shell/away-recap.js', from: "    if (due && typeof told === 'function' && told(due.id) && next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });\n", to: '' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: 'stampNow(cs, leaving, (id) => wasSeen(cs, id))', to: 'stampNow(cs, leaving)' },
-  { test: 'R3h', file: 'src/shell/windows/away.js', from: "value: '+' + whole(f.xp), sub: netOfDeath(cs, f) }", to: "value: '+' + whole(f.xp), sub: '' }" },
+  { test: 'R3h', file: 'src/shell/windows/away.js', from: 'whole(Math.abs(f.xp)), sub: netOfDeath(cs, f) }', to: "whole(Math.abs(f.xp)), sub: '' }" },
+  /* QA pass 12 (lane/qa12-away): an idle card's one moment, a line the rest hunt on */
+  { test: 'R3q', file: 'src/shell/away-recap.js', from: '  const at = idle ? h.endedAtMs : now;', to: '  const at = now;' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: ' || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))', to: '' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
+  { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
+  /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'lv.level !== from) parts.push(', to: 'lv.level > from) parts.push(' },
+  { test: 'R3', file: 'src/shell/windows/away.js', from: "figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'),", to: "figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp')," },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'a && a.hero && was.b ? bestFind(a.hero.loot, was.b) : null', to: 'a && a.hero ? bestFind(a.hero.loot) : null' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: '...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {})', to: '...({})' },
+  { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > (was[l.item] || 0))', to: 'rows.filter((l) => !was[l.item])' },
+  { test: 'R3', file: 'src/hunt-view/summary-model.js', from: 'rows.filter((l) => l.count > 0 && standout(l.item))', to: 'rows' },
+  { test: 'R3', file: 'src/session/residue.js', from: 'return isObj(v.b) && b.length <= AWAY_FINDS ?', to: 'return isObj(v.b) ?' },
+  { test: 'R3', file: 'src/session/residue.js', from: 'b: Object.fromEntries(b.sort())', to: 'b: Object.fromEntries(b)' },
+  { test: 'R3', file: 'src/shell/windows/away.js', from: 'return most - Math.min(...all) < 60000 ? most : 0;', to: 'return most;' },
+  { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen', to: 'seen' },
+  { test: 'R3w', file: 'src/shell/away-recap.js', from: 'own && own.s === seen.s && seen.at - own.at >', to: 'own && seen.at - own.at >' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: 'AWAY_READ_MS' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: '(atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS)', to: '(atRest(cs) ? Infinity : AWAY_READ_MS)' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: '(hiding && !atRest(cs))', to: 'hiding' },
@@ -1994,7 +2072,7 @@ const MUTANTS = [
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (!endedItself(h)) return null;\n' },
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (gone < IDLE_AWAY_MIN_MS) return null;\n' },
   { test: 'R3q', file: 'src/shell/away-recap.js', from: "next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });", to: "next.at >= h.endedAtMs) return cs.setResidue('awaySeen', next);" },
-  { test: 'R3q', file: 'src/shell/away-recap.js', from: "  if (a.facts && a.facts.idle === true) return Number.isFinite(now)", to: "  if (false) return Number.isFinite(now)" },
+  { test: 'R3q', file: 'src/shell/away-recap.js', from: 'nowWords(cs, h, now, a.facts.idle)', to: 'nowWords(cs, h, now)' },
   { test: 'R3q', file: 'src/shell/windows/away.js', from: '  const told = hunt && f.idle !== true;', to: '  const told = hunt;' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at <', to: '    if (next.at - was.at <' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;', to: '    if (!endedItself(h)) return false;' },
@@ -2019,7 +2097,7 @@ const MUTANTS = [
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },
-  { test: 'R3l', file: 'src/shell/windows/away.js', from: "if (ctx.character && ctx.character.slot === a.slot) ctx.wm.openTab('shop', 'services'); else", to: "if (false) ctx.wm.openTab('shop', 'services'); else" },
+  { test: 'R3l', file: 'src/shell/windows/away.js', from: "else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');", to: '' },
   { test: 'R3l', file: 'src/shell/away-recap.js', from: ": h.ended && h.endReason === 'died' ? h.sessionId : null },", to: ': null },' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: "  const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)", to: '  const why = false ? goldOutWords(s, floor)' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: 'coins + loot - balance', to: 'coins - balance' },
@@ -2057,7 +2135,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/after-hunt.js', from: '  if (ms > SPAN_DAYS_OVER_MS) return', to: '  if (false) return' },
   /* QA pass 9 shot 48: "in 0 min" */
   { test: 'R3', file: 'src/shell/after-hunt.js', from: "  if (!(ms >= 60000)) return t('away.span_seconds'", to: "  if (false) return t('away.span_seconds'" },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: "t('away.card_ended_ago', { time: f.ago })", to: "t('away.card_ended') + ' ' + f.ago" },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: "t('away.card_ended_ago', { time: ago })", to: "t('away.card_ended') + ' ' + ago" },
   { test: 'R3b', file: 'src/shell/away-work.js', from: 'const from = Number.isSafeInteger(was.sl) && was.sl >= 1 ? was.sl : null;', to: 'const from = sk.level - 1;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: '{ sx: sk.xp, sl: sk.level }', to: '{ sx: sk.xp }' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "SEP + (f.stamina ? t('away.card_still_stamina', { time: f.stamina }) : t('away.card_still'))", to: "SEP + t('away.card_still')" },
@@ -2066,7 +2144,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: "|| STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')", to: "|| END_WORDS[h.endReason] || '')" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return r.back === session ? false :", to: "return" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !yardTookOver(cs, was, h)) return null;', to: '' },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at", to: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + now" },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at", to: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.xp" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), STAMP_EVERY_MS)' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), LEAVE_EVERY_MS)' },
@@ -2090,7 +2168,7 @@ const MUTANTS = [
   { test: 'R3y', file: 'src/shell/alerts.js', from: "    return out;\n  }\n  const where = huntName(h.huntId);", to: "  }\n  const where = huntName(h.huntId);" },
   { test: 'R3y', file: 'src/shell/training-words.js', from: "  if (last.reason === 'gold_out') return t('training.ended_gold_out');\n", to: '' },
   { test: 'R3c', file: 'src/shell/away-recap.js', from: "(f.why ? SEP + f.why : '') + then + (f.stamina", to: "(f.why ? SEP + f.why : '') + (f.stamina" },
-  { test: 'R3c', file: 'src/shell/away-recap.js', from: "const ago = h.ended && !waited && ", to: 'const ago = h.ended && ' },
+  { test: 'R3c', file: 'src/shell/away-recap.js', from: 'const ago = h.ended && !waited ? ', to: 'const ago = h.ended ? ' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: 'Math.abs(since - home) <= SAME_MS', to: 'true' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: "if (Number.isFinite(since) && since > home + MOVED_AFTER_MS) return null;", to: '' },
   { test: 'R3c', file: 'src/shell/after-hunt.js', from: " || !RESUME_AFTER_END.includes(h.endReason)) return null;", to: ') return null;' },
@@ -2109,7 +2187,7 @@ const MUTANTS = [
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "  if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };\n", to: '' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "if (h.endReason === 'gold_out' && typeof spare === 'string')", to: 'if (false)' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: ' && !named.has(r.id));', to: ');' },
-  { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, now, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, now, name, null, ' },
+  { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, at, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, at, name, null, ' },
   /* R3s (audit 2026-11-19 L4): the return with stamina short offers the open stamina-free loops, by the server's sections */
   { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (staminaShort(cs)) {', to: '    if (false) {' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'true;' },

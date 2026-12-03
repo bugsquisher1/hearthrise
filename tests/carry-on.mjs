@@ -1374,6 +1374,25 @@ async function homeArm(db, M) {
     if (words(p)[1] !== 'Bryn: waiting for Marlow (party leader)') bad.push(`CO-HOME a guest of another leader: the card reads ${JSON.stringify(words(p))}`);
     if (statesOf(b) !== (leaver === A ? '0:go' : '0:parked/left')) bad.push(`CO-HOME the other account's leader: its plan reads ${statesOf(b)}`);
   });
+  /* (h) THE WHOLE ACCOUNT'S PRESS WITH ONE HERO AT A JOB: it never hunted, so it stays planned beside its partner unseated, and a hero taken out by hand alone stays too */
+  await scene(async () => {
+    await heroes(db, M, A, 3, 400);
+    for (const s of [0, 1, 2]) await levelTo(db, M, A, s, 10);
+    for (const s of [0, 2]) {
+      const r = await as(db, A, 'select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)', [s, THICKET, '[]', idem()]);
+      if (!r || r.ok !== true) throw new Error('HARNESS: the enter of slot ' + s + ' answered ' + JSON.stringify(r && r.error));
+    }
+    await db.query(`select public.hr_hunt_close(h.id, case h.slot when 2 then 'left' else 'stamina' end, now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [A]);
+    await shift(db, 3600);
+    await db.query('insert into public.hero_plans (user_id, slot, party_with) values ($1, 1, 0) on conflict (user_id, slot) do update set party_with = 0', [A]);
+    await db.query(`insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+      select $1, 1, gen_random_uuid(), 'probe_job', kind, 'probe', $2, 0, 1, 1, 1, 0, '{}'::jsonb, '{}'::jsonb, 1, now(), now() + interval '1 hour' from public.hr_trade_kinds order by kind limit 1`, [A, FOOD]);
+    const p = await plan(db, A);
+    const v = await press(db, A, p.gold);
+    if (statesOf(p) !== '0:go 2:parked/left' || !v || v.went !== 1) bad.push(`CO-HOME a hero at a job: the plan reads ${statesOf(p)}, the press ${statesOf(v)}`);
+    const seat = await one(db, 'select public.hr_hunt_party_of($1::uuid, 1)', [A]), planned = await one(db, 'select party_with from public.hero_plans where user_id = $1 and slot = 1', [A]);
+    if (seat !== null || Number(planned) !== 0) bad.push(`CO-HOME a hero at a job was seated by the press (party ${seat}, planned beside ${planned})`);
+  });
   bad.push(...await homeViewed(db, M));
   return bad;
 }
@@ -1595,6 +1614,8 @@ const MUTANTS = [
     find: 'x.hours_limit end) is null);', replace: "x.hours_limit end) is distinct from '{}'::jsonb);" },
   { name: 'a guest\'s Leave is planned in another leader\'s party', arm: 'home', want: /^CO-HOME a guest of another leader: the plan/, fn: FN.with,
     find: 'if v_p.leader_user is distinct from p_uid', replace: 'if false and v_p.leader_user is distinct from p_uid' },
+  { name: 'the press seats a hero at a job', arm: 'home', want: /^CO-HOME a hero at a job was seated/, fn: FN.press,
+    find: 'continue when exists (select 1 from public.trade_jobs j', replace: 'continue when false and exists (select 1 from public.trade_jobs j' },
   { name: 'a hero taken out by hand is unsaid', arm: 'words', want: /^CO-WORDS (a hero went unsaid|the other lines)/, src: ['src/shell/carry-on.js',
     "    if (h.state === 'parked') { out.push({", "    if (h.state === 'parked') { [].push({"] },
   { name: 'a hero out hunting is unsaid', arm: 'words', want: /^CO-WORDS (a hero went unsaid|the other lines)/, src: ['src/shell/carry-on.js',

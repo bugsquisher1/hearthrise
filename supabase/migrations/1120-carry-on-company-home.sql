@@ -20,12 +20,15 @@
 -- hr_carry_on_home_with(p_uid uuid, p_slot int, p_session uuid) -> boolean   NEW, owner-only, STABLE, a read (§1).
 -- hr_carry_on_plan_of(p_uid uuid, p_slots int[]) -> jsonb   RESTATED WHOLE (§2), one condition added to the parked rule; every answer key,
 --   state, why and refusal as before. A hero it lets through reads `go` or `no` with the door's own why, as every other hero does.
--- hr_carry_on, hr_carry_on_plan: not restated (both read this plan; the press reads it again under its locks).
+-- hr_carry_on   ONE ANCHORED SPLICE (§3): step (0) takes the pending seat (hero_plans.party_with) of a FREE hero only, never of one at a trade
+--   job (1106's rule at a hero's own start: one that cannot walk in stays planned). The card's press names the whole account now, a hero at a
+--   job with it: naming the others instead lifted the parked rule for them (p_slots null), so one worker sent out every hero taken out by hand.
+-- hr_carry_on_plan: untouched (it reads this plan; the press reads it again under its locks).
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
 -- The helper reads ended sessions, the party and the door's predicate. Under hr_carry_on's locks (the parties, then every free hero of the
 --   account) none of them can move between the plan and the starts. The press's key and its receipt are untouched. A second apply restates
---   the same two bodies (§0 accepts its own image): byte-identical (tests/schema-drift.mjs).
+--   the same two bodies and finds the splice (§0 accepts its own image): byte-identical (tests/schema-drift.mjs).
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
 -- None: no verb, argument, grant, table or column, and nothing paid. The hero the rule lets through could already be sent by its own Hunt again.
@@ -36,7 +39,8 @@
 --   one read of hunt_sessions_char_recent and, when it came home at that instant, the door's predicate. No row.
 --
 -- CLIENT: src/shell/carry-on.js (the lines name every hero, the one that stays and the one out hunting; the whole account is always the scope).
--- GUARDS: tests/carry-on.mjs CO-HOME (viewed and closed). REVERSIBLE: restate hr_carry_on_plan_of from 1051-company-start.sql, drop the helper.
+-- GUARDS: tests/carry-on.mjs CO-HOME (viewed and closed). REVERSIBLE: restate hr_carry_on_plan_of from 1051-company-start.sql, drop the helper,
+--   the splice backwards.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITION: the plan this file restates is 1051's, or this file's own (a second apply) ───────────────────────────────────
@@ -262,6 +266,21 @@ begin
 end $fn$;
 revoke execute on function public.hr_carry_on_plan_of(uuid, int[]) from public, anon, authenticated, service_role;
 
+-- ── §3 THE PRESS SEATS A FREE HERO ONLY (one anchored splice on 1108-carry-on-keeps-the-leader.sql's whole body; a re-apply finds it) ──
+do $mig$
+declare
+  v_def text := replace(pg_get_functiondef('public.hr_carry_on(integer[],bigint,uuid)'::regprocedure), chr(13), '');
+  v_old constant text := '    v_seat := public.hr_company_seat_pending(v_uid, v_slot);';
+  v_new constant text := '    -- CARRY-ON-COMPANY-HOME (1120-carry-on-company-home.sql): a hero at a trade job is not free: it stays planned.
+    continue when exists (select 1 from public.trade_jobs j where j.user_id = v_uid and j.slot = v_slot and j.settled_at is null);
+    v_seat := public.hr_company_seat_pending(v_uid, v_slot);';
+  v_n int := (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old);
+begin
+  if strpos(v_def, v_new) > 0 then return; end if;
+  if v_n <> 1 then raise exception 'SPLICE: hr_carry_on''s pending seat matched % times (want 1): the body moved', v_n; end if;
+  execute replace(v_def, v_old, v_new);
+end $mig$;
+
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ───────────────────────────────────────────────────────────
 -- (a) both bodies are this file's and no client role or engine runs either
 -- (b) ★ THE QA REPRO: hero 0 leads hero 1; her Leave ends hers `left` and his `party_member_left` at one instant: the plan sends both,
@@ -270,6 +289,7 @@ revoke execute on function public.hr_carry_on_plan_of(uuid, int[]) from public, 
 --     with the Leave earlier than another's cascade; a lone hero's Leave (hero 2) parks it beside them
 -- (d) A COMPANY THAT STAYS: his stamina is out, so her Leave's company goes nowhere: she is parked, nobody goes
 -- (e) the party let go (he left it): her Leave is her own again
+-- (f) a hero at a trade job, planned beside another, is not seated by the press, and stays planned
 do $chk$
 declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000001120a1';
@@ -352,6 +372,17 @@ begin
     v := public.hr_carry_on_plan_of(c_a, null);
     if (select h->>'state' from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 0) <> 'parked' then
       raise exception 'carry-on-company-home §4(e): a leaver of a party let go reads %', v->'heroes'; end if;
+    -- (f) hero 1 is planned beside hero 0 and at a job; the press of the pair sends hero 0 alone
+    delete from public.hr_rate_counters where user_id = c_a;
+    insert into public.hero_plans (user_id, slot, party_with) values (c_a, 1, 0) on conflict (user_id, slot) do update set party_with = 0;
+    insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+      select c_a, 1, gen_random_uuid(), 'probe_job', t.kind, 'probe', f.item_id, 0, 1, 1, 1, 0, '{}'::jsonb, '{}'::jsonb, 1, now(), now() + interval '1 hour'
+        from (select kind from public.hr_trade_kinds order by kind limit 1) t, (select item_id from public.hr_hunt_supplies order by item_id limit 1) f;
+    v := public.hr_carry_on(array[0, 1], 0, (k || '00c06')::uuid);
+    if coalesce(v->>'ok', '') <> 'true' or (v->>'went')::int <> 1 or public.hr_hunt_party_of(c_a, 1) is not null
+       or (select party_with from public.hero_plans where user_id = c_a and slot = 1) is distinct from 0
+       or not exists (select 1 from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 1 and h->>'why' = 'trade_job_open') then
+      raise exception 'carry-on-company-home §4(f): a planned hero at a job was seated by the press: %', v->'heroes'; end if;
     raise exception using errcode = 'HRQ13', message = 'carry-on-company-home §4 complete - rolling back';
   exception when sqlstate 'HRQ13' then null;
   end;

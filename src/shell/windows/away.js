@@ -82,14 +82,9 @@ const heroOf = (ctx, a) => ctx.peers().find((p) => p.slot === a.slot) || null;
 const restartable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainedBy(hunt) && !runRulesOf(hunt);
 /* ...nor a ground the hero outgrew (its hunt ended `outgrown`, hunt-grounds.js endsAtLevel): the server refuses it, and the press is the next
    ground (audit 2026-11-19 L2: "Go to Meadowbrook Thicket", the summary foot's own press), else the Hunt summary */
-const outgrownOf = (cs) => { const h = cs ? huntOf(cs) : null; return !!h && h.ended === true && h.endReason === 'outgrown'; };
-/* the windows a press opens; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
-const OPENS = Object.freeze({ bag: 'inventory', show: null, work: 'skills-trade', farm: 'farm' });
-/* THE GOLD THE PURSE KEPT (audit 2026-11-18 A6: "+6,182 gold" while the purse rose 1,843): the coins less the store's supplies, the end card's
-   own reading (../result-block.js goldFig); none when the line has no store spend to set against the coins (../away-recap.js says no gold then).
-   A yard that took over from the hunt billed the same purse: `yard`, out of the Gold and said under it (post-140 audit C3). */
-const awayGoldFig = (f) => goldFig({ net: f.gold, coins: f.looted, spent: f.paid, yard: f.yard }, null);
-
+const outgrownOf = (cs) => { const h = cs && huntOf(cs); return !!h && h.ended && h.endReason === 'outgrown'; };
+/* the window a press opens, a hero's own or a Needs you row's; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
+const OPENS = { bag: 'inventory', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters' };
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
  * `go`: 'again' (the server's restart), 'train' (the Training window), 'summary' (that hero's Hunt summary) or 'show' / 'bag' (that hero).
@@ -102,13 +97,16 @@ export function awayBlockOf(cs, a) {
   /* THE NIGHT AFTER A HUNT THAT ENDED ITSELF (../away-recap.js idle line, audit 2026-11-29 R-01): no tally, no finds, no report. That hunt's
      numbers were seen when it ended; the card is the wait, why it ended and its next press */
   const told = hunt && f.idle !== true;
-  const tr = !a.work && f.train ? f.train : null;
+  const tr = !a.work && f.train;
   const result = told ? {
     level: Number.isSafeInteger(f.lvTo) ? { name: t('summary.lv_name'), from: f.lvFrom, to: f.lvTo } : null,
     /* the skill the yard that took over trained, "Melee 28 to 34" (two server answers) */
     ups: tr && tr.to > tr.from ? [t('summary.skill_up', { skill: skillName(tr.skill), from: tr.from, to: tr.to })] : [],
     figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'), value: (f.xp < 0 ? '−' : '+') + whole(Math.abs(f.xp)), sub: netOfDeath(cs, f) } : null,
-      awayGoldFig(f),
+      /* The figs' Gold is THE GOLD THE PURSE KEPT (audit 2026-11-18 A6: "+6,182 gold" while the purse rose 1,843): the coins less the store's supplies, the end card's
+   own reading (../result-block.js goldFig); none when the line has no store spend to set against the coins (../away-recap.js says no gold then).
+   A yard that took over from the hunt billed the same purse: `yard`, out of the Gold and said under it (post-140 audit C3). */
+      goldFig({ net: f.gold, coins: f.looted, spent: f.paid, yard: f.yard }, null),
       f.kills > 0 ? { key: 'kills', label: t('summary.fig_kills'), value: whole(f.kills) } : null].filter(Boolean),
   /* A YARD'S CARD HAS ITS NUMBERS (audit 2026-11-18 A22): the skill's levels and XP over the absence, the server's */
   } : tr ? { level: { name: skillName(tr.skill), from: tr.from, to: tr.to }, ups: [],
@@ -122,7 +120,7 @@ export function awayBlockOf(cs, a) {
     when = [f.tookOver ? f.after : '', f.tookOver ? yard : '', now.ended && now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.ended ? now.next : '']
       .filter(Boolean).join(' · ');
     /* a training session is no hunt (Tyler 2026-11-16): its door is the Training window, never "See the hunt" */
-    go = 'train'; label = now.ended ? t('training.card_again') : t('away.card_training');
+    go = 'train'; label = now.ended ? t('training.card_again') : t('training.world_open');
   } else if (now && now.ended) {
     why = now.why;
     when = [now.ago ? t('away.card_ended_when', { time: now.ago }) : '', now.next].filter(Boolean).join(' · ');
@@ -214,6 +212,7 @@ renderAway.patch = function patchAway(body, ctx) {
   const pressOf = (el, a) => {
     text(el, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : blocks.get(a).label);
     attr(el, 'data-go', blocks.get(a).go);
+    attr(el, 'data-hunt', blocks.get(a).ground);
     prop(el, 'disabled', !!a.pending);
   };
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
@@ -316,8 +315,15 @@ function showAnswer(body) {
   if (line) { PRESSED.delete(body); revealInWindow(line); revealInWindow(el); }
 }
 
-/* The window a Needs you press opens for another hero than the one on screen (the hero is shown first). */
-const NEEDS_OPENS = Object.freeze({ ground: 'hunts', bless: 'shop', prep: 'hunt-prep', bag: 'inventory', recruits: 'characters' });
+/* A press that leaves the card: `go`'s window, that hero's (another hero's is shown first, as the hero rows do); the hero on screen's Bless opens the
+   Shop on Services, its next ground Hunts on that ground. */
+function openFor(ctx, slot, go, el) {
+  const own = ctx.character && ctx.character.slot === slot, hunt = el.getAttribute('data-hunt');
+  ctx.wm.close('away');
+  if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
+  else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');
+  else ctx.goTo?.(slot, OPENS[go] || null);
+}
 
 /* Every away line is read: the card closing (OK, the close, Esc) or a press that leaves it. */
 function dismissAll(ctx) {
@@ -345,38 +351,19 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
   }
   /* a Needs you row's press: the window that decides it, the hero it names first (another hero's is shown first, as the hero rows do) */
   if (action === 'away-need') {
-    const slot = Number(el.getAttribute('data-slot')), go = el.getAttribute('data-go'), hunt = el.getAttribute('data-hunt');
+    const go = el.getAttribute('data-go');
     /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
     if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
-    const own = ctx.character && ctx.character.slot === slot;
-    ctx.wm.close('away');
-    if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
-    else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');
-    else if (ctx.goTo) ctx.goTo(slot, NEEDS_OPENS[go] || null);
+    openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
     return true;
   }
   /* away-free: a stamina-free loop's press (its own act: a phone hides the first hero's row copy of away-go, summary.css) */
   if (action !== 'away-go' && action !== 'away-summary' && action !== 'away-bless' && action !== 'away-free') return false;
   const a = linesOf(ctx).find((x) => x.key === el.getAttribute('data-alert'));
   if (!a || a.pending) return true;
-  /* Bless again: the Shop on its Services tab, the hero on screen's; another hero's is shown first (as the death popup's press does) */
-  if (action === 'away-bless') {
-    ctx.wm.close('away');
-    if (ctx.character && ctx.character.slot === a.slot) ctx.wm.openTab('shop', 'services'); else if (ctx.goTo) ctx.goTo(a.slot, 'shop');
-    return true;
-  }
-  const go = action === 'away-summary' ? 'summary' : el.getAttribute('data-go');
+  const go = action === 'away-bless' ? 'bless' : action === 'away-summary' ? 'summary' : el.getAttribute('data-go');
   if (go === 'again') { if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a); return true; }
-  /* the next ground after a ground outgrown: Hunts on that ground, the hero on screen's (as the summary's Go to does, ../goto.js); another hero's is shown first */
-  if (go === 'ground') {
-    const hunt = awayBlockOf(heroOf(ctx, a), a).ground;
-    ctx.wm.close('away');
-    if (ctx.character && ctx.character.slot === a.slot && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null }); else if (ctx.goTo) ctx.goTo(a.slot, 'hunts');
-    return true;
-  }
-  const win = go === 'train' ? 'training' : go === 'summary' ? 'hunt-summary' : OPENS[go] || null;
-  ctx.wm.close('away');
-  if (ctx.goTo) ctx.goTo(a.slot, win);
+  openFor(ctx, a.slot, go, el);
   return true;
 };
 

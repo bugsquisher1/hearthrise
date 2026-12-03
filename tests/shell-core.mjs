@@ -977,7 +977,7 @@ async function runTests(mods) {
     const overBefore = endedAt(T0 + H2, T0 - 5 * MIN);
     const night = AR.awayRecapOf(overBefore);
     ok(night && night.text === 'Away 2 h 0 min · Brannoc waited in town · Hunt ended 2 h 5 min ago · Out of stamina' && night.facts.idle === true
-      && night.facts.xp === 0 && night.facts.gold === null && night.facts.kills === null && night.facts.lvTo === null,
+      && !night.facts.xp && !night.facts.gold && !night.facts.kills && !night.facts.lvTo,
       'a hunt that ended on its own before the stamp: the night after it, no figure: ' + JSON.stringify(night));
     /* THE CARD NEVER OUTLIVES ITS WORDS (friends' panel): what the hunt does now is the record's; a hunt that ends with the card up takes the card. */
     const up = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000));
@@ -1803,6 +1803,11 @@ async function runTests(mods) {
         const b = line ? AW.awayBlockOf(back, line) : {};
         eq([b.place, b.result && b.result.level, b.result && b.result.figs.length, b.best, b.cause, b.flame, b.why, b.go, b.label],
           ['In town', null, 0, null, '', '', 'Ground outgrown', 'ground', 'Go to Meadowbrook Thicket'], 'the hunt viewed: its card is the wait, why it ended and the next ground');
+        /* ONE MOMENT FOR THE WAIT (QA pass 12: "Away 12 h 1 min" over "Waited in town: 12 h 16 min"): the line says how long ago the hunt ended, its tip kept */
+        const seen = heroOf(env(), bye.record.residue.awaySeen, END + 30 * MIN + 10 * H);
+        seen.env.state = { active_kind: 'idle', active_since: iso(END + MIN) };
+        const wait = AW.awayBlockOf(seen, AR.awayRecapOf(seen));
+        ok(/^Ended 10 h 30 min ago · Tip: /.test(wait.when) && !/Waited in town/.test(wait.when), 'an idle card counts its wait from one moment: ' + wait.when);
         /* read (closed): the stamp goes idle, and the next return, however long, says nothing of this hunt again */
         centre.dismiss(line.key);
         for (const fn of back.subs) fn(back, 'changed');
@@ -1824,6 +1829,30 @@ async function runTests(mods) {
       const cb = hunted ? AW.awayBlockOf(closed, hunted) : {};
       eq([cb.result && cb.result.level && cb.result.level.to, cb.flame, cb.go, cb.label], [5, 'Flame: burned 12 Remains · Rare chance +5%', 'ground', 'Go to Meadowbrook Thicket'],
         'the browser closed: its card keeps the hunt\'s own lines and presses the next ground too');
+    });
+
+    t('R3u a hero\'s line that another hunts on alone is said and stands only while that hero does (QA pass 12)', () => {
+      const PARTY = '22222222-2222-4222-8222-222222222222', AT = iso(T0);
+      const seats = (on) => [{ seat: 0, name: 'Alma', hunting: false, unit: null, ended: { why: 'left', at: AT } }, { seat: 1, name: 'Ferrin', hunting: on, unit: on ? 1 : null }];
+      const envOf = (self, open, sid) => ({ name: self ? 'Ferrin' : 'Alma', level: { xp: 1, level: 14, into: 1, need: 9 }, party: { id: PARTY, hunt: 'wickstead', max: 4, leader_seat: 0, self_seat: self, members: seats(true) },
+        hunt: { session_id: sid, hunt_id: 'wickstead', ended: !open, session: open ? {} : { end_reason: 'left', ended_at: AT }, hero: {}, pose: { units: [] } } });
+      const S = ['33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'];
+      const pair = () => [0, 1].map((slot) => Object.assign(heroOf(envOf(slot, slot === 1, S[slot]), undefined, T0 + MIN), { slot }));
+      const said = (c) => c.list().filter((a) => /hunts on alone/.test(a.text)).map((a) => a.text);
+      const [alma, ferrin] = pair(), both = [alma, ferrin], acct = { viewed: 9, character: (n) => both.find((o) => o.slot === n), characters: () => both, subscribe: () => () => {} };
+      const c = AL.createAlertCenter(acct, { track: () => {}, clock: () => 0 });
+      eq(said(c), ['Alma: Left the hunt · Ferrin hunts on alone'], 'CONTROL: Ferrin hunts on, and Alma says so');
+      /* Ferrin's own hunt ends: his record says so, Alma's party section (older) still shows him hunting */
+      ferrin.env.hunt = envOf(1, false, S[1]).hunt;
+      for (const fn of ferrin.subs) fn(ferrin, 'changed');
+      eq(said(c), [], 'the line goes with Ferrin home, whichever record says it');
+      c.destroy();
+      /* he had pressed Leave already: it is never said */
+      const left = pair();
+      left[1].leaveAt = () => T0 + 34000;
+      const d = AL.createAlertCenter(Object.assign({}, acct, { character: (n) => left.find((o) => o.slot === n), characters: () => left }), { track: () => {}, clock: () => 0 });
+      eq(said(d), [], 'a hero leaving too hunts on for nobody');
+      d.destroy();
     });
 
     t('R9 the end card\'s Gold is what the purse kept, the away card\'s own reading, and a record with no spend says Coins (post-patch audit, end card)', () => {
@@ -2016,6 +2045,11 @@ const MUTANTS = [
   { test: 'R3j', file: 'src/shell/away-recap.js', from: "    if (due && typeof told === 'function' && told(due.id) && next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });\n", to: '' },
   { test: 'R3j', file: 'src/shell/alerts.js', from: 'stampNow(cs, leaving, (id) => wasSeen(cs, id))', to: 'stampNow(cs, leaving)' },
   { test: 'R3h', file: 'src/shell/windows/away.js', from: 'whole(Math.abs(f.xp)), sub: netOfDeath(cs, f) }', to: "whole(Math.abs(f.xp)), sub: '' }" },
+  /* QA pass 12 (lane/qa12-away): an idle card's one moment, a line the rest hunt on */
+  { test: 'R3q', file: 'src/shell/away-recap.js', from: '  const at = idle ? h.endedAtMs : now;', to: '  const at = now;' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: ' || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))', to: '' },
+  { test: 'R3u', file: 'src/shell/alerts.js', from: '(!h || h.ended || o.leaveAt?.() > 0); };', to: '(!h || h.ended); };' },
+  { test: 'R3u', file: 'src/shell/party-end-lines.js', from: 'x.hunting && !home(p.id, x.seat)', to: 'x.hunting' },
   /* QA pass 11 (lane/qa12-away): the loss, the absence's own find, one span */
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'xp: lv.xp - was.xp,', to: 'xp: Math.max(0, lv.xp - was.xp),' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (lv.xp !== was.xp) parts.push(', to: '  if (lv.xp > was.xp) parts.push(' },
@@ -2038,7 +2072,7 @@ const MUTANTS = [
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (!endedItself(h)) return null;\n' },
   { test: 'R3q', file: 'src/shell/away-recap.js', from: '  if (!endedItself(h) || gone < IDLE_AWAY_MIN_MS) return null;\n', to: '  if (gone < IDLE_AWAY_MIN_MS) return null;\n' },
   { test: 'R3q', file: 'src/shell/away-recap.js', from: "next.at >= h.endedAtMs) return cs.setResidue('awaySeen', { s: IDLE_STAMP, at: next.at });", to: "next.at >= h.endedAtMs) return cs.setResidue('awaySeen', next);" },
-  { test: 'R3q', file: 'src/shell/away-recap.js', from: 'nowWords(cs, h, now, !!a.facts && a.facts.idle === true)', to: 'nowWords(cs, h, now)' },
+  { test: 'R3q', file: 'src/shell/away-recap.js', from: 'nowWords(cs, h, now, a.facts.idle)', to: 'nowWords(cs, h, now)' },
   { test: 'R3q', file: 'src/shell/windows/away.js', from: '  const told = hunt && f.idle !== true;', to: '  const told = hunt;' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at <', to: '    if (next.at - was.at <' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '    if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;', to: '    if (!endedItself(h)) return false;' },
@@ -2063,7 +2097,7 @@ const MUTANTS = [
   { test: 'R3k', file: 'src/shell/alerts.js', from: "if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;", to: 'if (!session || !a.stamp) return;',
     also: [{ file: 'src/session/past-hunt.js', from: '  if (m.has(session)) { const v = m.get(session); return v instanceof Promise ? v : pastHuntOf(cs, session); }\n', to: '' }] },
   { test: 'R3l', file: 'src/shell/windows/away.js', from: "summary: go === 'again' || go === 'ground', bless: blessOf(cs, f) };", to: "summary: go === 'again' || go === 'ground', bless: '' };" },
-  { test: 'R3l', file: 'src/shell/windows/away.js', from: "if (ctx.character && ctx.character.slot === a.slot) ctx.wm.openTab('shop', 'services'); else", to: "if (false) ctx.wm.openTab('shop', 'services'); else" },
+  { test: 'R3l', file: 'src/shell/windows/away.js', from: "else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');", to: '' },
   { test: 'R3l', file: 'src/shell/away-recap.js', from: ": h.ended && h.endReason === 'died' ? h.sessionId : null },", to: ': null },' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: "  const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)", to: '  const why = false ? goldOutWords(s, floor)' },
   { test: 'R3m', file: 'src/hunt-view/summary-model.js', from: 'coins + loot - balance', to: 'coins - balance' },
@@ -2153,7 +2187,7 @@ const MUTANTS = [
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "  if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };\n", to: '' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: "if (h.endReason === 'gold_out' && typeof spare === 'string')", to: 'if (false)' },
   { test: 'R3e', file: 'src/shell/after-hunt.js', from: ' && !named.has(r.id));', to: ');' },
-  { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, now, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, now, name, null, ' },
+  { test: 'R3e', file: 'src/shell/away-recap.js', from: 'afterHuntWords(state, h, at, name, spareSupplyOf(cs), ', to: 'afterHuntWords(state, h, at, name, null, ' },
   /* R3s (audit 2026-11-19 L4): the return with stamina short offers the open stamina-free loops, by the server's sections */
   { test: 'R3s', file: 'src/shell/windows/away.js', from: '    if (staminaShort(cs)) {', to: '    if (false) {' },
   { test: 'R3s', file: 'src/shell/after-hunt.js', from: 'r.level >= r.minLevel && !partyMembershipOf(cs);', to: 'true;' },

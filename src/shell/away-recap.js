@@ -88,7 +88,7 @@ import { pastHuntOf } from '../session/past-hunt.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
-import { END_REASON_COPY, RESUME_AFTER_END } from '../data/hunt-sessions.js';
+import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
@@ -244,7 +244,7 @@ function idleLineOf(cs, was, h, now) {
   const said = t('away.card_head', { time: awayWords(gone), who: t('away.card_idle', { name }) });
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: true,
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: 0,
-    facts: { name, hunt: h.huntId, place: t('away.card_in_town'), gone, lvTo: null, xp: 0, gold: null, kills: null, idle: true },
+    facts: { name, hunt: h.huntId, place: t('away.card_in_town'), gone, idle: true },
     stamp: was, text: said + nowWords(cs, h, now, true) };
 }
 
@@ -316,7 +316,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended,
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
     facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
-      ...(gold || { gold: null }), kills: kills !== null ? Math.max(0, kills) : null, best,
+      ...(gold || { gold: null }), kills, best,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */
       ask: over && !a ? was.s : null, deathSession: over ? (deathRow ? was.s : null) : h.ended && h.endReason === 'died' ? h.sessionId : null },
@@ -336,21 +336,23 @@ const agoOf = (h, now) => (Number.isFinite(h.endedAtMs) && now - h.endedAtMs >= 
  * ended ("6 days", '' when just now or when a wait says the time itself), `why` its end in words, `next` what the hero did after,
  * `stamina` the stamina left in words (none on a training session: the yard spends none, Tyler 2026-11-16), `training`.
  */
-function nowFacts(cs, hunt, now) {
+function nowFacts(cs, hunt, now, idle = false) {
   const h = withFloor(cs, hunt);   // with the gold reserve it ended at, which its tip reads
   const name = nameOf(cs) || 'Hero';
-  const where = huntName(h.huntId);
   const st = staminaOf(cs);
   const stamina = st && st.shownMs > 0 ? awayWords(st.shownMs) : null;
   /* WHAT CAME AFTER (./after-hunt.js, designer re-read 2026-11-11 #2): the job the server put the hero back on, or how long it
      waited in town and the one thing that would have filled that time. A wait says the time itself, so "ago" is not said twice. */
   const state = h.ended && typeof cs.read === 'function' ? cs.read('state') : null;
-  const after = h.ended ? afterHuntOf(state, h, now, null, picksPartyRule(cs)) : null;
+  /* an idle line's hunt ended before the player left: it says how long ago, never the wait beside another span (QA pass 12: "Away 12 h 1 min" over
+     "Waited in town: 12 h 16 min"), and keeps its tip */
+  const at = idle ? h.endedAtMs : now;
+  const after = h.ended ? afterHuntOf(state, h, at, null, picksPartyRule(cs)) : null;
   const waited = !!after && after.kind === 'waited' && after.idleMs >= WAITED_FROM_MS;
   const ago = h.ended && !waited ? agoOf(h, now) : '';
   /* the hunt's own choice first (Tyler 2026-11-15, the itinerary): gone to the yard, or why it waited instead */
   const done = h.ended ? afterDoneWords(cs, h.sessionId, name) : '';
-  const said = done || (after ? afterHuntWords(state, h, now, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs)) : '');
+  const said = done || (after ? afterHuntWords(state, h, at, name, spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs)) : '');
   const next = bare(said);
   /* the stamina end's sentence already names the stamina-free loops, so the away card's row of them goes without its own line */
   const freeSaid = !done && !!after && after.kind === 'waited' && after.next === 'away.next_stamina' && !!said;
@@ -359,15 +361,14 @@ function nowFacts(cs, hunt, now) {
   /* OUT OF GOLD SAYS WHY (post-patch audit 2026-11-18 B3): what the store's supplies cost against the coins, the hunt's own tally, and the
      reserve it fell to, the server's setting (summary-model.js goldOutWords, the end card's same words) */
   const goldOut = h.ended && h.endReason === 'gold_out' ? goldOutWords((analyzerOf(cs) || {}).hero, h.goldFloor) : '';
-  const why = goldOut ? bare(goldOut) : h.ended ? bare((runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '')
-    .replace('{name}', name).replace('{ground}', where).replace('{item}', 'a supply').replace('{hunt}', 'another hunt')) : '';
+  const why = goldOut ? bare(goldOut) : h.ended ? bare(runEndWords(h.endReason, h.endBy, h.huntId) || cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS[h.endReason] || END_WORDS[h.endReason] || '') : '';
   return { training: false, ended: h.ended, ago, why, next, stamina, freeSaid };
 }
 
 /* What the hunt is doing now, in the line's words: the stamina left, or how long ago it ended and the stamina rested since. `idle`: the idle line's,
-   which always says how long ago (the wait is its own head) and never what came next. */
+   which never says what came next. */
 function nowWords(cs, h, now, idle = false) {
-  const f = nowFacts(cs, h, now), ago = idle ? agoOf(h, now) : f.ago;
+  const f = nowFacts(cs, h, now, idle), ago = f.ago;
   const then = f.next && !idle ? SEP + f.next : '';
   /* A TRAINING SESSION says its own label ("Training ended (out of gold), 2 h 5 min ago."), and no stamina. */
   if (f.training) {
@@ -386,7 +387,7 @@ function nowWords(cs, h, now, idle = false) {
 export function awayNowOf(cs, a) {
   if (!a || a.work || awayLineNow(cs, a) === null) return null;
   const h = huntOf(cs), now = serverNowOf(cs);
-  return h && Number.isFinite(now) ? nowFacts(cs, h, now) : null;
+  return h && Number.isFinite(now) ? nowFacts(cs, h, now, a.facts.idle) : null;
 }
 
 /**
@@ -399,7 +400,7 @@ export function awayLineNow(cs, a) {
   if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;
   const now = serverNowOf(cs);
   /* the idle line keeps its own now: the hunt's end and the stamina, never "Still hunting" (another hunt open has taken the card above) */
-  return Number.isFinite(now) ? a.said + nowWords(cs, h, now, !!a.facts && a.facts.idle === true) : a.text;
+  return Number.isFinite(now) ? a.said + nowWords(cs, h, now, a.facts.idle) : a.text;
 }
 
 /** May the line be judged now? False until the record and the server's clock are in, and while a town job's return waits for the settle that pays it (./away-work.js). */

@@ -23,7 +23,7 @@ import { outgrownGroundOf } from '../back-in-town.js';
    its party's seats. Null while the server has not said a Level, or where nothing pays it more (QA pass 11 A10: "Ready for Wickstead", which paid less). */
 const nextOf = (cs, ground) => { const lv = levelOf(cs), p = partyMembershipOf(cs); return lv ? nextGroundFrom(ground, [].concat(adviceLevels(lv.level, p)).filter(Number.isInteger), p ? p.seats.length : 1, undefined, huntBestsOf(cs)) : null; };
 const rowFor = (cs, ground, next) => ({ text: t('away.needs_outgrown', { name: nameOf(cs) || t('away.your_hero'), ground: huntName(ground) }),
-  label: next ? t('away.needs_outgrown_go', { ground: next.name }) : '', go: 'ground', slot: cs.slot, hunt: next ? next.hunt : null });
+  label: next ? t('summary.go_ground', { ground: next.name }) : '', go: 'ground', slot: cs.slot, hunt: next ? next.hunt : null });
 
 export default Object.freeze({
   kind: 'outgrown',

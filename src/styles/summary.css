@@ -103,8 +103,8 @@
 /* Sticks to the foot of the scrolling body while the card runs past it: its floor covers what scrolls under it, out to the body's edges. */
 .hsum-foot { position: sticky; bottom: -12px; z-index: 2; margin: 0 -12px; padding: 0 12px 12px; background: var(--bg-1); }
 .hsum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 2px 4px; }
-.hsum-actions .hh-tool { min-height: 36px; }
-.hsum-actions .hh-tool.is-primary { min-height: 40px; }
+.hsum-actions .hh-tool, .haway-acts .hh-tool { min-height: 36px; }
+.hsum-actions .hh-tool.is-primary, .haway-acts .hh-tool.is-primary { min-height: 40px; }
 
 /* WHILE YOU WERE AWAY (src/shell/windows/away.js, UI audit 2026-11-18 #2): how long the player was away, large, then one block per hero on
    the end card's result block, the heroes parted by the dim gold rule the end card's head uses; each hero's presses at its foot, OK at the
@@ -132,8 +132,6 @@
 .haway-cause, .haway-flame { font-size: var(--t-micro); }
 .haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-rest-head:empty { display: none; }
 .haway-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 2px 0; }
-.haway-acts .hh-tool { min-height: 36px; }
-.haway-acts .hh-tool.is-primary { min-height: 40px; }
 .haway-rest-head { margin: 8px 2px 0; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 /* in the card's flow under their press, never stuck over it (QA pass 11 B); the press brings its answer into view (away.js showAnswer) */

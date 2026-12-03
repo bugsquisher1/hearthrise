@@ -37,7 +37,7 @@ import { onScale } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
-import { carryAskOf, leadRisk } from './go-ask.js';
+import { carryAskOf, leadPlays } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -48,11 +48,13 @@ const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(
 const playsOn = (h, riskOf) => {
   if (!onScale(h.hunt)) return '';
   const r = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null;
-  return r === undefined ? '' : t('hunts.stance_' + (r || DEFAULT_RISK));
+  if (r === undefined) return '';
+  const stance = t('hunts.stance_' + (r?.risk || DEFAULT_RISK));
+  return r?.from && r.from !== r.risk ? t('report.stance_after', { stance }) : stance;
 };
 
 /** The plan's lines, one a hero (busy heroes say nothing here: their own block does), in slot order. Pure. `riskOf(slot, hunt, joins)`:
-    the Risk that hero plays, read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
+    the Risk that hero would play (go-ask.js leadPlays), read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
     the purse sits at or under it (the store then sells nothing, so a short line is not refilled in the hunt), else null. */
 export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
   const out = [];
@@ -67,7 +69,7 @@ export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
       continue;
     }
     const tier = playsOn(h, riskOf);
-    const parts = [t(tier ? 'away.carry_go' : 'away.carry_go_plain', { name, ground: huntName(h.hunt), tier })];
+    const parts = [t('away.carry_go', { name, ground: huntName(h.hunt) + (tier && ' (' + tier + ')') })];
     if (h.party) parts.push(t('away.carry_party'));
     if (h.storage.length) parts.push(t('away.carry_storage', { items: itemsWords(h.storage) }));
     /* only a line the store sells is refilled in the hunt (designer 2026-12-02): a crafted line comes from the bag alone */
@@ -150,7 +152,7 @@ export function patchCarry(el, ctx) {
     const floor = c ? goldFloorOf(c) : null, purse = c ? goldOf(c) : null;
     return floor !== null && floor > 0 && purse !== null && purse <= floor ? floor : null;
   };
-  const list = plan ? carryLinesOf(plan, leadRisk.bind(null, ctx.account), reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
+  const list = plan ? carryLinesOf(plan, leadPlays.bind(null, ctx.account), reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
     .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
   /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */
@@ -275,7 +277,7 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   const danger = carryAskOf(ctx.account, plan);
   const key = [plan.gold > 0 ? 'gold:' + plan.gold + ':' + slots.join() : '', danger ? danger.key : ''].filter(Boolean).join('|');
   if (key && !askStands(sc, key)) {
-    armAsk(sc, key, [plan.gold > 0 ? t('away.again_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).join(' · '));
+    armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).join(' · '));
     repaint();
     return;
   }

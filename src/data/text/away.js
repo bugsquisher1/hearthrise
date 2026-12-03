@@ -66,9 +66,7 @@ export const AWAY_TEXT = Object.freeze({
   card_gold_yard_both: '{looted} in coins, {paid} on supplies, {yard} at the yard',
   card_gold_yard: '{looted} in coins, {yard} at the yard',
   /* A hero still training: its door is the Training window (a training session is no hunt, Tyler 2026-11-16). */
-  card_training: 'Open Training',
   /* {doing} is the server's job in words ("mining the Copper Rock", party-sections.js townActivityWords). */
-  after_went: 'Then: back to {doing}',
   /* {time} is "5 h 45 min", from the hunt's end (plus the walk home) to the server's now. */
   after_waited: 'Waited in town: {time}',
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
@@ -115,7 +113,6 @@ export const AWAY_TEXT = Object.freeze({
   /* What came of the ended hunt's choice, on the summary and the away card. */
   done_pending: '{name}: heading to the yard ({skill})',
   done_started: '{name}: training {skill} at the yard',
-  done_chose_wait: '{name} waited in town',
   done_gold: '{name} waited in town · Yard: {fee} gp/h',
   done_gold_purse: '{name} waited in town · Yard: {fee} gp/h · Gold: {purse}',
   done_level: '{name} waited in town · Yard requires Level {level}',
@@ -127,9 +124,8 @@ export const AWAY_TEXT = Object.freeze({
      "40 Cooked Swordfish, 20 Mana Potion", {gold} a gold figure. One hero a line, short sentences, no semicolons. */
   carry_press: 'Carry on',
   carry_head: 'Back to last hunt',
-  carry_go: '{name}: {ground} ({tier})',
-  /* ...where no Risk is played (off the scale), or it is another account's leader's */
-  carry_go_plain: '{name}: {ground}',
+  /* {ground} with the Risk it would play in brackets, none off the scale or where another account's hunt picks it */
+  carry_go: '{name}: {ground}',
   carry_party: 'With party',
   carry_storage: 'From Storage: {items}',
   /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */
@@ -154,7 +150,6 @@ export const AWAY_TEXT = Object.freeze({
   again_both: 'Hunt again, both',
   again_all_three: 'Hunt again, all three',
   again_all_four: 'Hunt again, all four',
-  again_bless: 'Bless again: {gold}',
 
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',
@@ -177,7 +172,6 @@ export const AWAY_TEXT = Object.freeze({
   needs_head: 'Needs you',
   needs_more: { one: '{count} more', other: '{count} more' },
   needs_outgrown: '{name}: {ground} outgrown',
-  needs_outgrown_go: 'Go to {ground}',
   /* the top of a Danger-scale ground (src/shell/needs-you/outgrown.js, lane/r10): a label, the next open ground on the scale, a Go button */
   /* under the card's Level XP when the hero died: the figure is what it kept (QA pass 10) */
   card_xp_net: 'after a death cost of {xp}',

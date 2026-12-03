@@ -14,7 +14,7 @@
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
---   and hunt_sessions.end_reason's CHECK. 1113-boss-room-risk.sql, after this file, proves the end.
+--   and hunt_sessions.end_reason's CHECK. 1117-boss-room-risk.sql, after this file, proves the end.
 -- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
 --   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; its span in hr_hunt_limits.no_kill_min (src/data/hunt-sessions.js NO_KILL_END_MIN);
 --   hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1096-no-kills.sql, after this file, proves the end.

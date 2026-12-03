@@ -958,7 +958,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 | A member walked in by another account's leader | As above | Section 12's notice for a ground, BR-1 part 6's for a room |
 | The Tower, the Catacombs, training, the dummy | Nobody loses anything | "Death: none" stands on the Tower's and the Catacombs' own pages |
 
-### 15.2 BR-1: the Risk holds in a boss room (BUILT 2026-12-03, lane/qa11-br1; staged with `1113-boss-room-risk.sql`)
+### 15.2 BR-1: the Risk holds in a boss room (BUILT 2026-12-03, lane/qa11-br1; staged with `1117-boss-room-risk.sql`)
 
 | # | Part | Spec |
 |---|---|---|

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/room-risk.js — A BOSS ROOM'S RISK, REMEMBERED PER ROOM (1113-boss-room-risk.sql hr_hunt_room_risk_set; spec BR-1, 12-targets 15.2).
+// src/session/room-risk.js — A BOSS ROOM'S RISK, REMEMBERED PER ROOM (1117-boss-room-risk.sql hr_hunt_room_risk_set; spec BR-1, 12-targets 15.2).
 //
 //   roomRiskOf(cs, hunt)                 the Risk this hero's room `hunt` would open on now, the server's (the `danger` section: its pick for the
 //                                        room, else its plan's Risk, else the default); null before the section comes

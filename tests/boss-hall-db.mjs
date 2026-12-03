@@ -82,7 +82,7 @@ async function as(db, uid, sql, params) {
   await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
   try { const v = await one(db, sql, params); await db.query('commit'); return v; } catch (e) { await db.query('rollback'); throw e; }
 }
-/* THE ROOM'S RISK (1113-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every hall was). */
+/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every hall was). */
 async function pickRisk(db, uid, risk) {
   const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [ROOM, risk || 'bold', idem()]);
   if (!r || r.ok !== true) throw new Error('harness: the Risk answered ' + JSON.stringify(r));

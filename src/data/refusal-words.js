@@ -579,7 +579,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_hunt: 'No monsters to set a number for',
   /* The stance on the Danger scale (hr_hunt_risk_set, 1056-danger-scale.sql). */
   bad_risk: 'Pick Careful, Steady or Bold',
-  /* ...and for a boss room (hr_hunt_room_risk_set, 1113-boss-room-risk.sql): a hunt that is no called room or keyed hall */
+  /* ...and for a boss room (hr_hunt_room_risk_set, 1117-boss-room-risk.sql): a hunt that is no called room or keyed hall */
   bad_room: 'Not a boss room',
   unknown_supply: 'Not a hunt supply',
   bad_bag: 'Invalid supplies, nothing sent',

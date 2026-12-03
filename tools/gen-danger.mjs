@@ -10,7 +10,7 @@
 //                       cleared pull rests at least this long, so a window's climb is bounded by its time), the pay levers (ppm), the hours levers,
 //                       default_risk (DEFAULT_RISK: the stance a hunt on the scale plays when its plan names none; 1057-danger-falls.sql)
 //   hr_danger_stances   per stance: rank (0 the safest), fall_pm, clean_pm, after_death (the stance a death settles to, never bolder), break_off
-//                       (a fight ends before a death: RISKS breakOff, read by 1113-boss-room-risk.sql; only a stance that does not can kill)
+//                       (a fight ends before a death: RISKS breakOff, read by 1117-boss-room-risk.sql; only a stance that does not can kill)
 //   hr_danger_grounds   per ground the scale opens on: ref_step, floor_step (its band's floor: where a hunt opens for a hero who never
 //                       held a step there, 12-targets 3.1 and C-8, read by 1105-first-hunt-floor.sql's hr_danger_freeze),
 //                       share_pm_max (the most of a row's health one monster carries at any step),
@@ -378,7 +378,7 @@ async function selftest() {
   for (const g of rowsOf(base).ground) {
     if (g.floor !== base.data.DANGER_GROUNDS[g.id].floorStep || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its floor ' + base.data.DANGER_GROUNDS[g.id].floorStep);
   }
-  /* THE BREAK OFF (1113-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
+  /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
   for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out, every row carries its floor');

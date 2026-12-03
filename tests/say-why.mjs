@@ -222,7 +222,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-call-pane.js': [
     { cond: '!open', words: 'BOSS_CALL_WORDS.noQuote', where: 'Call out: the line above the press reads the server\'s why (party of two, leader only, 3 a day), the hunt under way, or no answer yet' },
   ],
-  /* a boss panel's Risk (BR-1, 1113-boss-room-risk.sql): off for a member (its leader's Risk), until the server's `danger` section has come, and while a press is out */
+  /* a boss panel's Risk (BR-1, 1117-boss-room-risk.sql): off for a member (its leader's Risk), until the server's `danger` section has come, and while a press is out */
   'src/shell/windows/room-risk.js': [
     { cond: 'risk === null || member || !!sc.pending || !!o.off', words: "sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '')", where: 'Careful / Steady / Bold on a boss panel: the line under the pick says a member\'s Risk is set by the party leader, that the Risk is being read, or Sending… for its own press (the page\'s line says it for another)' },
   ],

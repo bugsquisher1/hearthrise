@@ -35,7 +35,7 @@
 //   BD-PAID    after each: no XP, no coin; loot only on the kill and only off his table; every seat's purse down its own fee and store bill; no Bestiary row
 //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
-//   BD-RISK    (BR-1, 1113-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
+//   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
 //              doors, on one instant: `fell_back`, no death row, no Level XP or skill XP lost, nothing paid; a series ends on it; the jobs that die are Bold's
 //   BD-LOSS    a death in the second fight ends the series there: two fights charged, one won, no third
 //   BD-STAM    out of stamina ends it `stamina` on the last win it could pay for, uncharged for the next; in a pair it ends for both: the short hero says stamina,
@@ -110,7 +110,7 @@ async function as(db, uid, sql, params) {
 }
 const call = (db, uid, fights, price, key, id = 'rat_king', slot = 0) => as(db, uid, 'select public.hr_boss_call($1, $2, $3::int, $4::bigint, $5::uuid)', [slot, id, fights, price, key || idem()]);
 const view = (db, uid) => as(db, uid, `select public.hr_boss_call_view(0, 'rat_king')`);
-/* THE ROOM'S RISK (1113-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every room was); '' picks nothing (the default). */
+/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every room was); '' picks nothing (the default). */
 async function pickRisk(db, uid, risk) {
   if (risk === '') return;
   const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [KING.hunt, risk || 'bold', idem()]);

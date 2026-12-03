@@ -25,7 +25,7 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
    A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). */
 const GROUND_WARN_RISK = '{who} picked {ground} on {risk}, above {name}’s Level';
 const RISK_KILLS = ' · Death risk';
-/* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1113-boss-room-risk.sql): {boss} as a sentence
+/* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1117-boss-room-risk.sql): {boss} as a sentence
    names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
 const ROOM_WARN = Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' });
 

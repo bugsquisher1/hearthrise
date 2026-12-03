@@ -406,7 +406,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    another table moves; Postgres reads no spell row. */
 /* ...AND lane/qa11-br1 FOLDED INTO it (BR-1, 12-targets 15.2, 2026-12-03; still STAGED): END_ORDER's fell_back (right after died: a boss room on
    Careful or Steady turned the party back) in hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; the called rows' kill bounds move with
-   their rows. 1113-boss-room-risk.sql, after this file, proves the end. The world's shape does not move. */
+   their rows. 1117-boss-room-risk.sql, after this file, proves the end. The world's shape does not move. */
 export const OUT_NAME = '1069-gear-phase-b-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -1195,7 +1195,7 @@ export function render(src) {
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
---   and hunt_sessions.end_reason's CHECK. 1113-boss-room-risk.sql, after this file, proves the end.
+--   and hunt_sessions.end_reason's CHECK. 1117-boss-room-risk.sql, after this file, proves the end.
 -- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
 --   hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; its span in hr_hunt_limits.no_kill_min (src/data/hunt-sessions.js NO_KILL_END_MIN);
 --   hr_hunt_world_shape moves (the world's killAt, src/core/hunt/pull-cycle.js PERSISTED). 1096-no-kills.sql, after this file, proves the end.

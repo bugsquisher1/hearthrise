@@ -238,7 +238,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
   'src/session/danger-intents.js': { rule: 1 },
-  /* lane/qa11-br1 (1113-boss-room-risk.sql): a boss room's Risk, one askVia on the one rule */
+  /* lane/qa11-br1 (1117-boss-room-risk.sql): a boss room's Risk, one askVia on the one rule */
   'src/session/room-risk.js': { rule: 1 },
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },

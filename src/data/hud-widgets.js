@@ -35,8 +35,8 @@ export const HUD_WIDGETS = Object.freeze([
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: false, when: 'always',
     phone: Object.freeze({}),
   }),
-  /* QoL 7: what happened to which character, with the next action (src/shell/alerts.js). The left
-     middle is the one edge no hunt panel holds; a screen widget, so it never moves the camera. */
+  /* QoL 7: what happened to which character, with the next action (src/shell/alerts.js). Its column is the left one, on
+     Chat's head (src/shell/hud-room.js places it over the windows and off the hero); a screen widget, on the panels' left edge. */
   Object.freeze({
     id: 'alerts', label: 'Alerts', layer: 'screen', anchor: 'ml', dx: 21, dy: 0,
     min: Object.freeze([240, 8]), opacity: 1, visible: true, removable: true, when: 'always',

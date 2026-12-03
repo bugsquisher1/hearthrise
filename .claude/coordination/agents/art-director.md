@@ -4065,3 +4065,20 @@ card leaves anyway, so its mutant escaped until it opened Chat's (besideCoach); 
 Not done: Inventory at 1024 and Work at 1440 over the hero at the Cellar's east wall. Tyler 10-19 (a window never moves the World) and the 11-18 no-void
 rule leave only the camera, so it needs a ruling or more wall art east of that room.
 Seen, not changed: at 1024 px "Food: 4 gp each" widens the action bar until its right frame leaves the screen.
+
+## 2026-12-02 lane/qa11-layout (QA pass 11 player A's layout faults)
+Alerts stand in the left column on Chat's head (hud.js alertSpot), the newest lines that fit whole, "N more" in the card's foot; never on the
+hero as the World draws it (world-boot.js heroAt; a showpiece leans the town camera off it), and an alert moves the hunt's camera only where no
+place clears the framed spot. Strip: where the short words leave a name cut, every name stands on two lines in the line's room (.is-names), the
+viewed one whole first. Tower: no rise, its door in two columns under the stage (Before entering | When the hunt ends, then the start beside
+Enter), names on two lines inside the stage, no label's sliver at its top. Catacombs: the doors stand still, one face for every control
+(:where(button, input, select, textarea)). Phone Hunts: the list shares its spare px among its whole lines; a ground's page shows its creatures,
+words beside the sprite; a head whose section starts under the fold goes with it. 36 dead tokens cut for the weight. Shots
+art/review/qa11-layout/before and /after (gitignored).
+Misses: (1) `width: min-content` names pass in Alegreya and break mid-word in the guards' wide face: give a label with no room font-size-adjust
+and its neighbours' chrome first. (2) a smaller tab padding slid the badge onto the name's first letter: a corner badge's offset is the padding's.
+(3) the window's whole-row rule took a pane among its hidden siblings for a row (the Tower at 1366x768 cut to its tabs): sections are looked into.
+(4) an orphan-head rule that ignored READ_MIN_PX left a phone page 127 px: where the head may not go, nothing is cut.
+Seen, not changed: at 1024x768 at the Great Hearth the town's camera stands the hero behind Chat itself (hunt-camera lane's, or a ruling); Hunt prep
+still rises over the bar at 1366x768 (its own ruling, 2026-11-17); every window that needs it rises at 1280x720 (DOCK_ROOM_PX, Tyler 11-11); at
+667x375 a ground's page holds no creature above its two-line foot.

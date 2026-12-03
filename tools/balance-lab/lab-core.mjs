@@ -27,6 +27,7 @@ import { ITEMS } from '../../src/data/items.js';
 import { gridOfMap } from '../../src/core/hunt-ground.js';
 import { BAG_GUIDE_BY_HUNT } from '../../src/data/supplies.js';
 import { START_BAR, STARTER_SETS, START_EQUIPMENT, START_BODY } from '../../src/data/start-kit.js';
+import { startBarAt } from '../../src/core/store-food.js';
 import { mitigationFor } from '../../src/core/mitigation.js';
 import { vitalsOf } from '../../src/core/vitals.js';
 import { HUNT_INDEX } from '../../src/data/hunts.js';
@@ -470,7 +471,7 @@ export function playCell(cell, seeds, hooks = {}) {
       const o = {
         spanMs: span, secret: secretOf((cell.seedBase || 0) + seed, seg), windowMs: windowOf(cell), onWindow,
         equipment: (role, i) => kits[i],
-        bar: cell.startBar ? () => START_BAR.map(clone) : cell.bar || cell.slotsByRole
+        bar: cell.startBar ? (role, i) => startBarAt(levels[i]).map(clone) : cell.bar || cell.slotsByRole
           ? (role) => barFor(cell.ground, cell.bar || {}).concat(clone((cell.slotsByRole && cell.slotsByRole[role]) || [])) : null,
         bag: (role, i) => bagFor(cell.ground, cell.supply || 'store', kits[i], cell.bagByRole && cell.bagByRole[role]),
         start: cell.skillsBySeat || cell.startBySeat ? startFor : null,

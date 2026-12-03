@@ -128,7 +128,7 @@ export const PREP_TEXT = Object.freeze({
   renamed: 'Renamed to {name}',
 
   /* STORE FOOD TOO WEAK HERE (src/shell/weak-food.js, the one rule): a ground's Before you go and a keyed hall's door. {where} the bar's
-     slots holding it (food_where*), {food} the bar's best store food, {want} the store food measured safe here. */
+     slots holding it (food_where*), {food} the bar's best store food, {want} its Level's. */
   food_weak: '{where}: {food} too weak here · Use {want}',
   /* the same with the server's numbers, when it has sent this hero's HP: {heal} what one {food} heals, {hp} the hero's full HP */
   food_weak_hp: '{where}: {food} heals {heal} of {hp} HP · Use {want}',

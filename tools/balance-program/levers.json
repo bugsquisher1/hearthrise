@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "8d3db36c8e56d57d",
+ "authored": "67d75690c67e8ce1",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 244,
+  "levers": 245,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -83,12 +83,12 @@
    "equipment": 25,
    "imbuements": 2,
    "economy": 49,
-   "consumables": 9,
+   "consumables": 10,
    "party": 6
   },
   "byClass": {
    "global": 137,
-   "archetype": 29,
+   "archetype": 30,
    "content": 51,
    "exception-intentional": 18,
    "exception-accidental": 9
@@ -96,7 +96,7 @@
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 77,
+   "patch": 78,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 6,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 138,
+   "asserted": 139,
    "mentioned only": 85,
    "none": 21
   },
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 736,
-  "typed": 21416,
+  "bindings": 737,
+  "typed": 21625,
   "files": 257,
-  "lever": 304,
+  "lever": 305,
   "notLever": 432,
   "unclaimed": 0
  },
@@ -8052,7 +8052,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8221,7 +8221,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8302,7 +8302,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12181,7 +12181,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12256,7 +12256,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12332,7 +12332,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 43,
+    "mentionCount": 44,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13381,7 +13381,7 @@
      "tests/econ-levers.mjs",
      "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 25,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13581,18 +13581,18 @@
     },
     {
      "file": "src/data/consumables.js",
-     "line": 39,
+     "line": 40,
      "text": "drinkBelowPct: 30,",
      "binding": "CONSUMABLE_RULES"
     },
     {
      "file": "src/data/consumables.js",
-     "line": 40,
-     "text": "foodBelowPct: 50,",
+     "line": 41,
+     "text": "foodBelowPct: 60,",
      "binding": "CONSUMABLE_RULES"
     }
    ],
-   "definition": "half a food lands at once and half over 6 s, a 2 s lane; eat under 50% HP, drink under 30% mana by default",
+   "definition": "half a food lands at once and half over 6 s, a 2 s lane; eat under 60% HP, drink under 30% mana by default",
    "range": "percent 0..100",
    "touches": "survival and supplies used",
    "outcomes": [
@@ -13630,9 +13630,10 @@
     "mentions": [
      "tests/hunt-core/consumables.mjs",
      "tests/hunt-sessions-settle.mjs",
+     "tests/start-food.mjs",
      "tests/supplies-catalogue.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13641,7 +13642,7 @@
      "src/data/consumables.js: instantPct: 50,",
      "src/data/consumables.js: overTimeMs: 6000,",
      "src/data/consumables.js: drinkBelowPct: 30,",
-     "src/data/consumables.js: foodBelowPct: 50,"
+     "src/data/consumables.js: foodBelowPct: 60,"
     ],
     "existingPatches": []
    },
@@ -13655,7 +13656,7 @@
    "sites": [
     {
      "file": "src/data/start-kit.js",
-     "line": 133,
+     "line": 131,
      "text": "startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60),",
      "binding": "START_BAR"
     }
@@ -13692,15 +13693,79 @@
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/fixtures/play-ground.mjs",
      "tests/hunt-core/sewer.mjs",
-     "tests/hunt-core/silent-triggers.mjs"
+     "tests/hunt-core/silent-triggers.mjs",
+     "tests/start-food.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "mentioned only"
    },
    "perturb": {
     "kind": "variant",
     "variant": "bar",
-    "note": "cell.mjs takes eatPct / drinkPct / storeFood on a cell; the startBar cells read START_BAR as shipped",
+    "note": "cell.mjs takes eatPct / drinkPct / storeFood / storeDrink on a cell; the startBar cells read the start bar at the hero's Level as shipped",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "start.food-pm",
+   "category": "consumables",
+   "name": "The store food of a Level",
+   "sites": [
+    {
+     "file": "src/data/start-kit.js",
+     "line": 127,
+     "text": "export const START_FOOD_PM = 250;",
+     "binding": "START_FOOD_PM"
+    }
+   ],
+   "definition": "one bite of the store food the start bar buys heals this much of the Level's bare health, permille (src/core/store-food.js; the server's hr_start_food, 1120)",
+   "range": "permille, 200 to 300",
+   "touches": "the pace of a hero who never touched the bar past Level 14, and its bill",
+   "outcomes": [
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "E20"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 2
+   },
+   "class": "archetype",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/start-food.mjs",
+      "what": "the rule, the engine's bar, the server's twin and the words",
+      "reads": [
+       "START_FOOD_PM"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/start-food.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/start-kit.js: export const START_FOOD_PM = 250;"
+    ],
     "existingPatches": []
    },
    "flags": [],
@@ -20421,6 +20486,14 @@
    "typed": 5,
    "bindings": 1
   },
+  "src/data/start-kit.js#START_FOOD_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
   "src/data/supplies.js#BAG_TARGET_HOURS": {
    "pin": "count",
    "keys": [
@@ -20882,9 +20955,10 @@
    "keys": [
     "count",
     "hoursPm",
-    "soloPm"
+    "soloPm",
+    "timePm"
    ],
-   "typed": 14,
+   "typed": 15,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

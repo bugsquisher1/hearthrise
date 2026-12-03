@@ -88,7 +88,7 @@ export function heroSetup(o) {
     /* THE BAR as the engine runs it (conditions.js heroSlots): the stored slots the
        hero's discipline can act on, then an empty ability lane's role rule set
        (ROLE_RULES) and, for a hero whose bar holds nothing, the start kit's bar. */
-    slots: heroSlots(o.bar, role, (id) => allowed.includes(id)),
+    slots: heroSlots(o.bar, role, (id) => allowed.includes(id), o.level),
     borrowed,
     /* a handed borrow's price (talent-rows.js lentModsOf); absent with none */
     ...(Object.keys(lentPm).length ? { lentPm: Object.freeze(lentPm) } : {}),

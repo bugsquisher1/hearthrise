@@ -75,7 +75,7 @@ export const TALLY_RULES = Object.freeze({
      party     true: the ground is built for a party (the board says so)
      soloPm, fourPm  how long the count takes a lone hero, [the quickest way, the slowest], and a party of four, thousandths of an hour, what her
                board says (QA pass 12: "2 h" over 20 Turncoats, 3.5 h for a lone shield: the tank and the staff were never in it). MEASURED on the
-               real engine, tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
+               real engine (timePm: her first task's one time, 8 to 12 minutes by the way it fights, 12-targets 22.9), tests/tally-hours.mjs plays three rows again (12-targets section 22: the ground's entry Level, its FLOOR kit, the start
                bar, Steady from Depth 1, 2 h x 2 seeds, all six ways, the starter four an hour), to the half hour, 6 minutes' grace. Display only
      piecesFrom (optional) a hunt id: her pieces on this task are that ground's Scarce set, not its own (the Glade: lane/b-rulings-1102)
      Her materials, once every Scarce piece of the ground is given, are src/data/tally-materials.js: the client never reads them */
@@ -101,7 +101,7 @@ export const TALLY_TASKS = Object.freeze([
      count it cannot reach is a task no hero finishes. A fresh hero (local-world replay, Steady) reaches Level 5 in 29 kills, 22 of them rats.
      15 leaves the rat share room to fall short (tests/tally-first-task-fits.mjs). The gold stays the 90 hours-pm task's: same pay, a count
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
-  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, hoursPm: 90, party: false, soloPm: null }),
+  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, hoursPm: 90, party: false, soloPm: null, timePm: 167 }),
   row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 45, party: false }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the

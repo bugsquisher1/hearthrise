@@ -757,9 +757,15 @@ async function runTests(M) {
     /* a bare slot first, though dearer; a piece worse than the worn one, another style's, or past the purse is never named */
     const bare = buy({ equipment: noBelt, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
     eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Absorb armor, +22 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
-    eq(buy({ purse: 199 }), null, 'past the purse, nothing');
-    eq(buy({ equipment: { ...tank, shield: 'ironbound_shield' } }), null, 'what is worn already is not bought again');
-    eq(buy({ shop: shop(['ironbound_shield', 200, 'tool']) }), null, 'only the Shop\'s gear');
+    /* A TANK'S SHIELD BEHIND ITS LEVEL IS A FIND (12-targets 22.9; QA pass 13: Practice Shield to Level 38, no shield ever suggested): the best it may wear and where
+       it drops; none past the worn one's tier */
+    const kept = { ...tank, shield: 'coppercap_shield' }, off = buy({ shop: shop() });
+    eq(off && [off.kind, off.title, off.icon, off.place], ['find', 'Next upgrade: Coppercap Shield (shield)', 'coppercap_shield', { kind: 'hunt', hunt: 'coppercap_warrens' }], 'the shield its Level wears, and where it drops');
+    eq(buy({ level: 12, skills: { defense: { level: 12, xp: 0 }, melee: { level: 12, xp: 0 } }, shop: shop() }).icon, 'ironbound_shield', 'a Level 12 tank: the Glade\'s');
+    eq(buy({ shop: shop(), equipment: kept }), null, 'a shield of its tier: nothing');
+    eq([buy({ purse: 199 }).kind, buy({ purse: 199, equipment: kept })], ['find', null], 'past the purse: only what drops');
+    eq(buy({ equipment: { ...tank, shield: 'ironbound_shield' } }).kind, 'find', 'what is worn already is not bought again');
+    eq(buy({ shop: shop(['ironbound_shield', 200, 'tool']), equipment: kept }), null, 'only the Shop\'s gear');
     /* THE PLAN'S WEIGHT RULE, AND WHERE THE HERO'S WEIGHT COMES FROM (the full-game audit's A11, 2026-11-18: Next buy sold Leather Gloves, medium, to
        a heavy hero at Level 9 and they stayed on to 85; designer ruling 2b of 2026-11-18). Next buy reads upgradePlan's rule (upgrade-plan.js
        weightFits), never its own: a bare slot takes any weight, so a heavy hero's bare gloves slot is sold the medium pair, as a medium hero's is;
@@ -769,7 +775,7 @@ async function runTests(M) {
     const { wherePlaces } = await import(pathToFileURL(join(ROOT, 'src/shell/item-lore.js')).href);
     const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
     const dressed = tank;
-    const noGloves = { ...dressed }; delete noGloves.gloves;
+    const noGloves = { ...dressed, shield: 'coppercap_shield' }; delete noGloves.gloves;
     const gloves = shop(['leather_gloves', 160]);
     eq(buy({ equipment: noGloves, shop: gloves }).title, 'Next buy: Leather Gloves (160 gp)', 'a heavy hero\'s bare gloves slot is sold the medium pair (a bare slot takes any weight)');
     eq(buy({ equipment: noGloves, shop: gloves, prefer: 'medium', chosen: 'medium' }).title, 'Next buy: Leather Gloves (160 gp)', 'a medium hero is sold them too');
@@ -787,19 +793,20 @@ async function runTests(M) {
     const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, shop: shop(['bronze_belt', 220]) });
     eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +22 health, -1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
-    eq(buy({ equipment: dressed, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
+    eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
     const dummy = { needs: null, hasHome: true, owned: ['melee'], ladder: [100000, 250000], nextPrice: 250000, busy: null };
     const dm = buy({ shop: null, purse: 300000, dummy });
     eq(dm && [dm.kind, dm.title, dm.words, dm.place], ['dummy', 'Next buy: House dummy skill (250,000 gp)', 'Train at home, no hourly fee', { kind: 'house' }], 'the dummy\'s next unlock');
-    eq([buy({ shop: null, purse: 300000, dummy: { ...dummy, hasHome: false } }), buy({ shop: null, purse: 300000, dummy: { ...dummy, busy: 'Ilsa' } }), buy({ shop: null, purse: 300000, dummy: { ...dummy, nextPrice: null } })],
+    const bare0 = { shop: null, purse: 300000, equipment: { ...tank, shield: 'coppercap_shield' } };
+    eq([buy({ ...bare0, dummy: { ...dummy, hasHome: false } }), buy({ ...bare0, dummy: { ...dummy, busy: 'Ilsa' } }), buy({ ...bare0, dummy: { ...dummy, nextPrice: null } })],
       [null, null, null], 'no house, someone on it, or every skill unlocked: nothing');
     /* the cheapest room rung the house is ready for, gold and material in hand (the bag, then Storage) */
     const room = (r, name, gold, need, opens) => ({ room: r, name, level: 1, rungs: 5, opens: opens || 1, rungName: null, next: { offer: 'home.' + r, name: name + ' II', rung: 2, need: need || 1, item: null, gold, items: [{ id: 'oak_log', qty: 20 }] } });
     const home = { tier: 1, tiers: [], rooms: [room('forge', 'Forge', 9000), room('cellar', 'Cellar', 6000), room('garden', 'Garden', 4000, 2)] };
     const rm = buy({ shop: null, purse: 10000, home, bag: [{ id: 'oak_log', qty: 5 }], bank: [{ id: 'oak_log', qty: 15 }] });
     eq(rm && [rm.kind, rm.title, rm.words, rm.place], ['room', 'Next buy: Cellar upgrade (6,000 gp)', 'Next: Cellar II', { kind: 'house' }], 'the cheapest rung the house is ready for (the Garden waits on the next tier)');
-    eq(buy({ shop: null, purse: 10000, home, bag: [{ id: 'oak_log', qty: 5 }], bank: [] }), null, 'short of the logs: nothing');
+    eq(buy({ shop: null, purse: 10000, home, bag: [{ id: 'oak_log', qty: 5 }], bank: [], equipment: { ...tank, shield: 'coppercap_shield' } }), null, 'short of the logs: nothing');
     /* the order (the designer's, board 2026-11-15 F8/F12): gear, then a room rung, then the dummy; no purse read, nothing. (The smith's old
        Tempering shelf left with its rungs, lane/tp-im-steps: Temper on steps' shelf comes with its tab, HANDOFFS 2026-11-26 TP and IM) */
     eq(buy({ dummy, home, purse: 300000, bag: [{ id: 'oak_log', qty: 20 }] }).kind, 'gear', 'gear first');
@@ -1016,7 +1023,7 @@ async function runTests(M) {
   await t('T9 NEXT BUY WALKS THE WHOLE SHELF: each shelf\'s next rung, the cheapest the purse covers, else the nearest with what it needs', async () => {
     const { NB } = M;
     const { targetOf } = await import(pathToFileURL(join(M.ROOT, 'src/shell/goto.js')).href);
-    const tank = { weapon: 'steel_sword', shield: 'bronze_rimmed_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
+    const tank = { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
     const sk = { defense: { level: 31, xp: 0 }, melee: { level: 31, xp: 0 }, mining: { level: 1, xp: 0 } };
     const shelf = (over) => NB.nextBuy(Object.assign({ purse: 5000, equipment: tank, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null,
       bag: [], bank: [], chests: null, bagGrow: null, slot: null, refill: null }, over || {}));
@@ -1052,6 +1059,16 @@ async function runTests(M) {
     eq(shelf({ refill: { ...refill, available: false, price: null } }), null, 'none to buy: nothing');
     /* POWER FIRST: a Shop piece Equip upgrades would put on stays ahead of the whole shelf (the designer's order) */
     const bare = { ...tank }; delete bare.belt;
+    /* A FIND NEVER HIDES WHAT GOLD BUYS NOW (12-targets 22.9; QA pass 13: "Iron Gauntlets, Mosslight" from 15 to 30 and no House ever named), and the deed the purse
+       covers is named with the materials it waits on, ahead of a find and behind what can be bought this minute; a refill is behind a find */
+    const noGloves = { ...tank }; delete noGloves.gloves;
+    const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
+    eq(shelf({ equipment: noGloves }).kind, 'find', 'nothing to buy: the find');
+    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: Hearthside Homestead (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
+    eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
+    eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
+    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');
+    eq([shelf({ equipment: noGloves, refill }).kind, shelf({ refill }).kind], ['find', 'refill'], 'a refill behind a find');
     eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.bronze_belt', item: 'bronze_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
     const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
     eq(said, [], 'every line a label, no full stop, semicolon or dash');
@@ -1190,7 +1207,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: "&& r.next.need <= h.tier && ", to: '&& ' },
   { test: 'T5', file: NEXT, from: "&& roomDoes(r.room) && holds(r.next.items, o.bag, o.bank))", to: '&& roomDoes(r.room))' },
   /* power first: the whole shelf went ahead of the Shop's gear */
-  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o) || findPiece(o);\n  if (power) return power;\n", to: '' },
+  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o);\n  if (power) return power;\n", to: '' },
   /* a shelf none of whose rungs the purse covers still offers its first (the nearest, with what it needs). (Its other half, "the first the purse
      covers, not the first at all", is an equivalent mutant since lane/tp-im-steps retired the Tempering shelf, the one that answered weapon
      then armor: every shelf now answers one row or cheapest first, so both picks are the same row. A shelf in its own order brings it back.) */
@@ -1203,7 +1220,7 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });", to: 'refill: huntBlockOf(cs) });' },
-  { test: 'T9', file: NEXT, from: "words: opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "words: ''," },
+  { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },
   /* T7 the end card's junk sale: none of it, the House's needs swept, a planned Deposit sold too, a mixed sale called junk, a key swept, nothing fresh */
   { test: 'T7', file: TOWN, from: "const junk = new Set(rules ? lootToSell(bag, (o && o.needs) || null).filter((id) => !rules.loot[id] && !isStartKit(id)) : []);", to: 'const junk = new Set();' },
@@ -1224,7 +1241,13 @@ const MUTANTS = [
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
   { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
-  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o) || findPiece(o);", to: "  const power = gearBuy(o);" },
+  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findOffhand(o)" },
+  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findPiece(o)" },
+  { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },
+  { test: 'T9', file: NEXT, from: "  const buy = covered.find((r) => !r.waits && r.kind !== 'refill')", to: "  const buy = findPiece(o) || covered.find((r) => !r.waits && r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "!r.waits)" },
   { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)));", to: '&& false));' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },

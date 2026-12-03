@@ -66,6 +66,8 @@ export const SUMMARY_TEXT = Object.freeze({
   find_gear: 'Next upgrade: {item} ({what})',
   find_gear_at: 'Next upgrade: {item} ({what}, Level {level})',
   find_kind: '{weight} {slot}',
+  find_shield: 'shield',
+  find_spellbook: 'spellbook',
   weight_heavy: 'heavy',
   weight_medium: 'medium',
   weight_light: 'light',
@@ -78,6 +80,8 @@ export const SUMMARY_TEXT = Object.freeze({
   /* THE WHOLE SHELF (balance program L03): every other gold buy, each a label. {name} the server's name for the deed or the chest */
   buy_named: 'Next buy: {name} ({price})',
   buy_deed_words: 'Opens {rooms}',
+  /* the deed the purse covers, its materials not in hand: {items} "Copper Ore 20 and Normal Log 30" */
+  buy_deed_needs: 'Needs {items}',
   buy_chest_words: { one: '+1 Storage space', other: '+{count} Storage spaces' },
   buy_bag: 'Next buy: Bag space ({price})',
   buy_bag_words: { one: '+1 bag space', other: '+{count} bag spaces' },

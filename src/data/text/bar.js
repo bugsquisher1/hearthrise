@@ -191,7 +191,7 @@ export const BAR_TEXT = Object.freeze({
   none_in_hunt: 'None in this hunt, {waiting}',
   none_left: 'Out of {item}: next food or drink slot takes over',
   store_off: 'When out: leaves the hunt',
-  /* A store food under what this ground is measured safe on (supplies.js storeFloorFor), while the hero hunts there: the slot still fires.
+  /* A store food under the Level's (core/store-food.js), while the hero hunts: the slot still fires.
      The prep page's shape (prep.food_weak); {heal} what one {food} heals, {hp} the hero's full HP. */
   food_weak: '{food}: too weak here · Use {want}',
   food_weak_hp: '{food}: heals {heal} of {hp} HP · Use {want}',

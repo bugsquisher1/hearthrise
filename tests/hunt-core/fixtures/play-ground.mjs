@@ -131,9 +131,11 @@ export async function loadPlay(root) {
       inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
       hero: SPAWN.heroSetup({ weaponType: wornRoleKey(equipment, ITEMS), options: { ...(role === 'healer' ? { role: 'healer' } : {}), ...(options ? options(role, i, L) : {}) },
         bar: typeof bar === 'function' ? bar(role, i, L) : refBar(huntId), partyRoles: roles, leaveTogether: leaveTogether === true,
+        /* the Level at the window's start, as the settle hands it (hunt-settle.js): a bar that holds nothing buys its Level's store food (store-food.js) */
+        level: XP.charLevelFromXp(Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L)),
         /* opts.roads ((role, seat) -> { nodeId: value } | null): the hero's Roads build as hr_talents_view projects it and the settle hands
            it to heroSetup (hunt-settle.js memberInput `_talents`), at the hero's Level */
-        ...(roads ? { talents: roads(role, i), level: XP.charLevelFromXp(Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L)) } : {}),
+        ...(roads ? { talents: roads(role, i) } : {}),
         /* opts.borrowed ((role, seat) -> [ability id | { move, penaltyPm }] | null): moves of another weapon on the hero's own borrow list
            (heroSetup `borrowed`, the engine's path a lent move plays: its native weapon's blow, src/core/borrow-blow.js, and 17 section 3's
            rules, talent-rows.js lend), with no build: at full power (a town move's V0) or at the price handed */

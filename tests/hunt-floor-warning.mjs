@@ -56,7 +56,7 @@ async function run(base) {
   /* W5 (the designer, lane/qa9-far 2026-12-02; tests/far-ground.mjs plays the claim): under the entry a hero's blows land weaker on every stance,
      so Careful and Steady name the kills, never a risk nobody runs there; Bold and no read keep the risk. No separate stance warning */
   { const on = (level, risk) => (HL.rangeWords(row, level, 0, risk) || '').split('\n')[1];
-    for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === 'Few kills, low pay', 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
+    for (const s of ['careful', 'steady']) ok('W5', on(34, s) === 'Fewer kills, better loot' && on(28, s) === (s === 'steady' ? 'Few kills, can lose gold' : 'Few kills, low pay'), 'under the floor on ' + s + ': ' + JSON.stringify([on(34, s), on(28, s)]));
     ok('W5', on(34, 'bold') === 'Higher risk, better loot' && on(28, 'bold') === 'Much higher risk, better loot', 'under the floor on Bold: ' + JSON.stringify([on(34, 'bold'), on(28, 'bold')])); }
   { const words = read('src/data/text/hunts.js') + read('src/shell/hunt-list.js') + read('src/shell/windows/hunts.js') + read('src/shell/windows/company-pane.js');
     ok('W5', !/few or no kills|stance_far|stanceFarWords|hw-stance-warn/i.test(words) && !('stanceFarWords' in HL), 'a far-stance line beside the floor warning is back'); }
@@ -124,9 +124,12 @@ async function run(base) {
       const a = await advice(lv, size, { role, held }), who = (size === 1 ? role : size) + ' at ' + lv;
       if (!a.said) { sent.push(who + ' is sent nowhere'); continue; }
       said++;
-      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv) && lv < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps);
+      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv));
       const top = Math.max(...may.map((r) => a.pays[r.hunt]));
-      if (!may.some((r) => r.hunt === a.row.hunt) || a.pays[a.row.hunt] < top - HL.TIE_PM) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
+      /* ...or, past the best-paying ground's band (12-targets 22.9), the furthest along the road that pays NEXT_BAND_PM of it, never a ground outgrown while one does */
+      const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
+      if (later.length ? a.row.band[0] !== Math.max(...later.map((r) => r.band[0])) : a.row.hunt !== bestRow.hunt) sent.push(who + ' is sent to ' + a.row.hunt + ', the road says ' + (later.map((r) => r.hunt).join() || bestRow.hunt));
+      if (!may.some((r) => r.hunt === a.row.hunt) || (!later.length && a.pays[a.row.hunt] < top - HL.TIE_PM)) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
       if (lv > a.row.band[1] + GEAR_STEPS.tierSteps) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
       for (const was of rows) {
         const next = HL.nextGroundFrom(was.hunt, a, rows), out = Number.isInteger(was.endsAt) && lv >= was.endsAt;
@@ -134,16 +137,16 @@ async function run(base) {
         if (next.hunt !== a.row.hunt) sent.push(who + ' is moved on to ' + next.hunt + ', the list says ' + a.row.hunt);
         if (out) continue;
         moved++;
-        if (Object.hasOwn(a.pays, was.hunt) && a.pays[next.hunt] * 1000 < a.pays[was.hunt] * HL.MOVE_ON_PM) sent.push(who + ' is moved on from ' + was.hunt + ' to less pay');
+        if (Object.hasOwn(a.pays, was.hunt) && a.pays[next.hunt] * 1000 < a.pays[was.hunt] * (lv > was.band[1] ? HL.NEXT_BAND_PM : HL.MOVE_ON_PM)) sent.push(who + ' is moved on from ' + was.hunt + ' to less pay');
       }
       /* ...and the gear: a ground whose gear beats the advised one's, or none */
       const step = stepOf(a, lv);
-      if (step && (!(DANGER_GROUNDS[step.hunt].gearLevel > DANGER_GROUNDS[a.row.hunt].gearLevel) || step.band[0] - lv > 15)) sent.push(who + ' is told of better gear in ' + step.hunt + ' over ' + a.row.hunt);
+      if (step && (!(DANGER_GROUNDS[step.hunt].gearLevel > DANGER_GROUNDS[a.row.hunt].gearLevel) || step.band[0] - lv > 5)) sent.push(who + ' is told of better gear in ' + step.hunt + ' over ' + a.row.hunt);
     }
   }
   ok('G8', !sent.length && said > 300 && moved > 20 && stayed > 1000, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: said ' + said + ', moved ' + moved + ', stayed ' + stayed));
   const wickHeld = { wickstead: DANGER_GROUNDS.wickstead.topStep }, four15 = await advice(15, 4), four20 = await advice(20, 4, { held: wickHeld }), three19 = await advice(19, 3, { held: wickHeld });
-  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'wickstead' && three19.row.hunt === 'wickstead' && (await advice(60, 4)).row.band[0] >= 45,
+  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'mosslight_glade' && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
   ok('G8', (await advice(8, 4)).row.hunt === 'wickstead' && (await advice(5, 1, { role: 'melee_dps' })).row.hunt === 'meadowbrook_thicket', 'a four at 8 and a fresh club at 5 are sent to ' + (await advice(8, 4)).row.hunt + ' and ' + (await advice(5, 1, { role: 'melee_dps' })).row.hunt);
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
@@ -153,6 +156,9 @@ async function run(base) {
   /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
   ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h each' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h'
     && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
+  /* the road's own line (12-targets 22.9): past a band, the next that pays NEXT_BAND_PM of the best, and never one that pays less */
+  const road = (glade) => HL.recommendation([20, 20], 2, rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
+  ok('G8', road(HL.NEXT_BAND_PM) === 'mosslight_glade' && road(HL.NEXT_BAND_PM - 1) === 'wickstead', 'the road at the line: ' + JSON.stringify([road(HL.NEXT_BAND_PM), road(HL.NEXT_BAND_PM - 1)]));
   ok('G8', HL.recommendation([], 1, rows, {}).said === false && !HL.bestPaid(rows, {}) && !HL.bestPaid(rows, null), 'a hero whose Level the server has not said is sent somewhere');
   /* ...and the coach names the list's own grounds: Better gear, Find a party, the Risk card; never a ground ahead of the better gear while that is new */
   const goal = (lv, advised, inParty, visited = []) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
@@ -167,7 +173,7 @@ async function run(base) {
   ok('G8', goal(14, 'wickstead', false, ['wickstead']).some((l) => l === 'Better gear: Mosslight Glade, Level 16') && !goal(14, 'wickstead', false, ['wickstead']).some((l) => /Coppercap/.test(l)) && !goal(17, 'wickstead', true, ['wickstead']).some((l) => /Coppercap/.test(l)),
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
   const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
-  ok('G8', STEP.gearStep(faraway, 39, 'hasks_ford') === null && STEP.gearStep(faraway, 40, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than fifteen Levels up, or in the first Levels');
+  ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
   ok('G8', riskSays(true, 'millrace_sewer') === 'Hunts → The Sewer → Risk' && riskSays(false, 'millrace_sewer') === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
@@ -465,14 +471,15 @@ const MUTANTS = [
   ['the gate keeps a hard floor', 'supabase/migrations/2027-02-24-risk-no-level-block.sql', "  -- SECURITY C2: every spawn's OWN gate", "  if public.hr_level_of(p_user, p_slot) < 1 then perform 1; end if;\n  -- SECURITY C2: every spawn's OWN gate"],
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
-  ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', "  if (paid) return { row: paid, said: true };\n", ''],
-  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => stillDrops(r, lo) && lo <= r.band[1]), pays);'],
-  ['a lone Mage at 41 is sent to Wickstead, 23 Levels past its band', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit, pays);'],
-  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => r.band[0] < 20), pays);'],
+  ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', '  if (best) {', '  if (best && lo < 1) {'],
+  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'can = fit.filter((r) => pays && ', 'can = fit.filter((r) => lo <= r.band[1] && pays && '],
+  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'can = fit.filter((r) => pays && ', 'can = fit.filter((r) => r.band[0] < 20 && pays && '],
   ['an outgrown ground is paid its hold for good (27 F-1)', 'src/core/gold-estimate.js', 'const v = lerp(at(1 + k), at(4 + k), deep, span)', 'const v = (c.level > HUNT_INDEX[hunt].band[1] ? 1000 : 1) + lerp(at(1 + k), at(4 + k), deep, span)'],
   ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
   ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
-  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || (advice.said', 'return (advice.said'],
+  ['an outgrown ground is kept for what it pays (QA pass 13)', 'src/shell/hunt-list.js', 'return { row: next || best, said: true };', 'return { row: best, said: true };'],
+  ['an outgrown ground gives way to any ground', 'src/shell/hunt-list.js', ' && pays[r.hunt] * 1000 >= enough).sort(', ').sort('],
+  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || past', 'return past'],
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],

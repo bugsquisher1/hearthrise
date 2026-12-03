@@ -62,7 +62,7 @@ import { ROLE_RULES } from '../../data/rule-subjects.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { BASIC_INDEX } from '../../data/supply-basics.js';
-import { START_BAR } from '../../data/start-kit.js';
+import { startBarAt } from '../store-food.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering } from './marks.js';
@@ -372,16 +372,16 @@ export function placeDefaults(list, defaults) {
  * The hero's bar as the engine runs it: every stored slot (normalised; null = an
  * empty tablet), then, for each lane the stored bar leaves empty, that lane's
  * defaults (placeDefaults). `allowed(abilityId)` filters abilities to the hero's
- * discipline (hunt-spawn.js); `role` names its ROLE_RULES row. Answers
+ * discipline (hunt-spawn.js); `role` names its ROLE_RULES row, `level` its start food. Answers
  * [{ rule, slot }] in priority order, `rule` the slot's STABLE id (above).
  */
-export function heroSlots(stored, role, allowed) {
+export function heroSlots(stored, role, allowed, level = 1) {
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e');
   const has = (lane) => list.some((s) => keep(s) && LANE_OF[s.action.type] === lane);
   const fresh = !list.some(keep);
   if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
-  if (fresh) list = placeDefaults(list, START_BAR.map(normalizeSlot));
+  if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still
      holds its lane (the player set that lane up: no defaults stand in for it) but never fires. */

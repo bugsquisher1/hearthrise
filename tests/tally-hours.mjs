@@ -10,6 +10,8 @@
 //   TH-2  a four of the starter ways takes no longer than the board's party time
 //   TH-3  three of them fit in a lone hero's 10 h day, whichever way it fights
 // Each to 6 minutes (GRACE_H): the board says half hours.
+//   TH-4  her first task's one time (timePm; QA pass 13: "5 min" over 15 rats that took 9) stands between the quickest and the slowest way of a new hero's own hunt: Level
+//         1, the start kit, the Level not held, the Cellar until it ends itself
 //
 //   node tests/tally-hours.mjs            the guard (9 cells, about half a minute)
 //   node tests/tally-hours.mjs --mutate   planted rows and readings must each turn their own arm red
@@ -33,6 +35,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* [task, the quickest lone way measured, the slowest] */
 export const ROWS = Object.freeze([['thicket_gray_wolves', 'axes', 'tank'], ['wickstead_turncoats', 'hammer', 'tank'], ['glade_poachers', 'axes', 'tank']]);
 export const GRACE_H = 0.1, DAY_H = 10;
+const FIRST = 'cellar_giant_rats';
 const FOUR = Object.freeze(['tank', 'bow', 'mage', 'healer']);
 const WORLD_FILE = join(tmpdir(), 'hr-tally-hours-world.json');
 
@@ -44,6 +47,7 @@ export async function measure() {
     const add = (what, styles, hours, seeds) => cells.push({ id: id + ':' + what, monster: task.monster, ground, L: DANGER_GROUNDS[ground].entryLevel, gear: 'low', styles, risk: 'steady', start: DANGER_GROUNDS[ground].floorStep, hours, seeds, startBar: true });
     add('quick', [quick], 2, 2); add('slow', [slow], 2, 2); add('four', FOUR, 1, 1);
   }
+  for (const [what, style] of [['quick', 'hammer'], ['slow', 'tank']]) cells.push({ id: FIRST + ':' + what, monster: 'rat', ground: 'mill_cellar', L: 1, gear: 'low', styles: [style], risk: 'steady', start: DANGER_GROUNDS.mill_cellar.floorStep, hours: 1, seeds: 3, startBar: true });
   const got = await playCells(ROOT, cells), w = {};
   for (const c of cells) w[c.id] = got[c.id].killsBy[c.monster] || 0;
   return w;
@@ -62,6 +66,10 @@ export function judge(w, tasks = TALLY_TASKS) {
     if (hours('four') > four + GRACE_H) red.push(`TH-2 ${id}: a four takes ${h(hours('four'))} h, the board says ${four}`);
     if (hours('slow') * TALLY_RULES.paidPerDay > DAY_H) red.push(`TH-3 ${id}: ${TALLY_RULES.paidPerDay} of them take the slowest way ${h(hours('slow') * TALLY_RULES.paidPerDay)} h of a ${DAY_H} h day`);
   }
+  const first = tasks.find((x) => x.id === FIRST), took = ['quick', 'slow'].map((x) => first.count / w[FIRST + ':' + x]), said = (first.timePm || first.hoursPm) / 1000;
+  lines.push(`  ${String(first.count).padStart(3)} ${first.label.padEnd(16)} ${(60 * took[0]).toFixed(1)} to ${(60 * took[1]).toFixed(1)} min (board ${(60 * said).toFixed(0)})`);
+  if (!(took[0] > 0 && took[1] > took[0])) red.push('TH-4 CONTROL: the first task took ' + took);
+  else if (said < took[0] || said > took[1]) red.push(`TH-4 ${FIRST}: ${(60 * took[0]).toFixed(1)} to ${(60 * took[1]).toFixed(1)} min played, the board says ${(60 * said).toFixed(0)}`);
   return { lines, red };
 }
 
@@ -77,6 +85,7 @@ export function mutants(w) {
     ['200 wolves', ['TH-1', 'TH-2', 'TH-3'], judge(w, rows('thicket_gray_wolves', { count: 200 }))],
     ['a shield that kills a third as fast', ['TH-1', 'TH-3'], judge(plant((m) => { m[T + ':slow'] /= 3; }))],
     ['a four that kills as one hero does', ['TH-2'], judge(plant((m) => { m[T + ':four'] = m[T + ':quick']; }))],
+    ['QA pass 13: the first task says its gold\'s hours', ['TH-4'], judge(w, rows(FIRST, { timePm: undefined }))],
     ['a cell was never played', ['TH-1'], judge(plant((m) => { delete m[T + ':slow']; }))],
   ];
 }

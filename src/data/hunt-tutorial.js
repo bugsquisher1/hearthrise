@@ -1272,9 +1272,9 @@ const partyGround = (hunt) => Object.values(HUNT_GROUNDS).some((g) => g.hunt ===
 /* BETTER GEAR: THE GROUND WHOSE GEAR BEATS WHAT DROPS WHERE THE ADVICE SENDS THEM (12-targets 22.6; the list's tag and the coach's line are this one answer). The
    advice says where a company earns most NOW, and that can be a ground it has outgrown, so the pull up the road is the gear: of the open grounds whose gear is
    better (DANGER_GROUNDS gearLevel over the advised ground's), the best its Level may enter, the highest floor on a tie; none, the nearest ahead, at most
-   `mostUnder` Levels up (past that it is a dare for a player to find, never advice). From the Thicket's Level on: the first hour keeps its lessons. Words only. Pure.
+   `mostUnder` Levels up (QA pass 13: a Level 5 was sent to Mosslight Glade, 11 over it). From the Thicket's Level on: the first hour keeps its lessons. Words only. Pure.
    `rows`: [{ hunt, band }]. `advised`: the recommended hunt, or null (nothing recommended: nothing to beat, no step). */
-const STEP_UP = Object.freeze({ fromLevel: HUNT_INDEX.meadowbrook_thicket.band[0], mostUnder: 15 });
+const STEP_UP = Object.freeze({ fromLevel: HUNT_INDEX.meadowbrook_thicket.band[0], mostUnder: 5 });
 const gearOf = (hunt) => (DANGER_GROUNDS[hunt] ? DANGER_GROUNDS[hunt].gearLevel : 0);
 export function gearStep(rows, level, advised) {
   if (!advised || !Number.isInteger(level) || level < STEP_UP.fromLevel) return null;

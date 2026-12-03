@@ -111,8 +111,6 @@ export function whyFacts(cs) {
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,
-    /* a Healer on the bar or in the party: the store-food floors are a lone hero's (supplies.js storeFloorFor) */
-    healed: (!!settingsOf(cs) && settingsOf(cs).role === 'healer') || (!!p && p.members.some((m) => m.role === 'healer')),
     /* Does the hero hunt alone (an alone spell's gate)? The running prediction's own world when one runs (live-engine.js
        alone: the engine's aloneIn, so a party whose others went home reads alone, as the server does), else the server's party. */
     alone: (hero ? live?.alone?.(hero.unit) : null) ?? !(p && p.members.length > 1),
@@ -137,15 +135,14 @@ export function slotWhy(sl, f) {
   return weakFood(sl, f) || r || w || holdingReason(sl, f.holding);
 }
 
-/* THE FOOD SLOT SAYS ITS FOOD IS TOO WEAK FOR THIS GROUND (designer 2026-11-15, lane/d-audit-balance-2, the audit's F14: a Level 56 hero died
-   twice in the Barrows on the start bar's Salted Shrimp, and the slot looked as it always had). A store food under the ground's measured
-   floor (supplies.js storeFloorFor), on the ground the hero hunts now, with no Healer: a marked wait on the slot and the one rule's
-   sentence in its hover (weak-food.js, the Hunts page's own words less the slot number: it is the slot). The slot still fires; nothing is struck. It outranks a resting reason ("your HP is above 60%"), which is words
+/* THE FOOD SLOT SAYS ITS FOOD IS TOO WEAK (designer 2026-11-15, the audit's F14; every ground and a party too, 12-targets 22.8): a store food under
+   the Level's, on the ground the hero hunts now: a marked wait on the slot and the one rule's sentence in its hover (weak-food.js, the Hunts page's
+   own words less the slot number: it is the slot). The slot still fires; nothing is struck. It outranks a resting reason ("your HP is above 60%"), which is words
    only, and never a strike or a real wait. */
 function weakFood(sl, f) {
   const a = sl && !sl.empty ? sl.action : null;
   const c = a && a.type === 'consume' ? CONSUMABLES[a.id] : null;
-  if (!c || c.kind !== 'food' || c.source !== 'store' || !f.ground || f.healed) return null;
+  if (!c || c.kind !== 'food' || c.source !== 'store' || !f.ground) return null;
   const floor = groundFloor(f.ground, f.level);
   const words = weakFoodWords('bar', weakFoodOf(f.set, floor, a.id), f.hpMax);
   return words ? { code: 'food_weak', text: words, glyph: 'uiWarn', strike: false } : null;

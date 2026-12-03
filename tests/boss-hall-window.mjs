@@ -265,10 +265,10 @@ async function checks(overrides) {
        numbers the server rolls (drops.js prizeSlices over the boss's own rows): each piece and its share of a roll, and its first-win share */
     if (d.firstAhead.loot !== 'Loot: available|First win: one piece, guaranteed') fails.push('BH-7 a hero whose first win is ahead reads ' + JSON.stringify(d.firstAhead.loot));
     if (/First win/.test(d.left.loot + d.taken.loot + d.seatKey.loot)) fails.push('BH-7 a hero the server never called first is promised a piece: ' + JSON.stringify([d.left.loot, d.taken.loot, d.seatKey.loot]));
-    /* BH-1 once per slot, in the hall's band: Salted Shrimp at 85 is the ground's line (Pick Salted Trout), not a second pick here; Salted Trout
-       at 85 is the hall's own; at Level 5 nothing (under the hall's band) */
+    /* BH-1 once per slot, in the hall's band: Salted Shrimp and Salted Trout at 85 are the ground's line (the Level's food, 12-targets 22.8), not a
+       second pick here; at Level 5 nothing (under the hall's band) */
     const kf = r.krellTable.food;
-    if (kf.shrimp85 !== null || kf.trout85 !== 'Slot 1: Salted Trout too weak here · Use Salted Lobster' || kf.trout5 !== null)
+    if (kf.shrimp85 !== null || kf.trout85 !== null || kf.trout5 !== null)
       fails.push('BH-1 Krell\'s hall food line reads ' + JSON.stringify(kf));
     const kp = r.krellTable.page;
     if (kp.ahead.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));

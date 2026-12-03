@@ -380,14 +380,9 @@ export function beforeLines(cs, o) {
   return out;
 }
 
-/* STORE FOOD TOO WEAK FOR THE GROUND (designer 2026-11-14, lane/d-march-balance). The start bar's store slot is Salted Shrimp, and a slot
-   names one item until the player changes it (Tyler 2026-10-21), so a hero who never touched it walked into the Muster Barrows on 72 HP
-   heals and died 2 of 2 under "Safe at your level". A ground whose blows outrun a weak store food names the weakest one measured safe for
-   a lone hero at this Level (its pack's bagGuide.storeFloor and storeFloorFrom, supplies.js storeFloorFor); a bar whose best store food
-   heals less is told the fix by THE ONE RULE (weak-food.js: the slot, the server's heal and HP, "Slot 4: Salted Shrimp heals 72 of 1,208 HP.
-   Pick Salted Trout"), and the page drops "Safe at your level" (hunts.js). A ground that names none says nothing: the start bar is measured
-   safe there. A heads-up, never a stop. { id, text, short } or null. Hunt prep's checklist says the same line (readiness.js, post-140
-   audit C5: the page where slot 4 is changed said "Oren: ready" under a ground's "Pick Salted Trout"). */
+/* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the
+   player changes it, so a bar edited at Level 10 buys Salted Shrimp for good. The page drops "Safe at your level" over it (hunts.js). A heads-up,
+   never a stop. { id, text, short } or null. Hunt prep's checklist says the same line (readiness.js, post-140 audit C5). */
 export const FOOD_WEAK_ID = 'food_weak';
 export function weakFoodLine(s, hunt, level, hpMax) {
   const floor = groundFloor(hunt, level);

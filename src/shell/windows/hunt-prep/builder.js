@@ -15,6 +15,7 @@
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, huntOf } from '../../../session/hunt-sections.js';
+import { heroVitalsOf } from '../../../session/character-sections.js';
 import { presetsOf, equipmentOf, skillsOf, carriedOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { text, cls, prop, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -274,7 +275,7 @@ export function keepAsSetup(cs, preset) {
     with the moves the server's skill levels allow and the food and drink the hero carries (basic-setup.js). The fight options stay. */
 function loadBasic(ctx, sc) {
   const cs = ctx.character;
-  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs) }) : null;
+  const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), level: heroVitalsOf(cs).level }) : null;
   if (!bar) return false;
   sc.draft.slots = bar;
   sc.basic = true; sc.sorted = false; sc.cleared = false;

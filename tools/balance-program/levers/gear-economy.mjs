@@ -315,7 +315,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('cons.use-rules', 'consumables', 'global', 'When food and drink are used', {
     at: [at('src/data/consumables.js', 'instantPct: 50'), at('src/data/consumables.js', 'overTimeMs: 6000'), at('src/data/consumables.js', 'drinkBelowPct: 30'), at('src/data/consumables.js', 'foodBelowPct: 50')],
-    def: 'half a food lands at once and half over 6 s, a 2 s lane; eat under 50% HP, drink under 30% mana by default',
+    def: 'half a food lands at once and half over 6 s, a 2 s lane; eat under 60% HP, drink under 30% mana by default',
     range: 'percent 0..100',
     touches: 'survival and supplies used', out: [...SURVIVE], f: ['E20'],
     tests: [['tests/hunt-core/consumables.mjs', 'the use rule']], testReads: ['CONSUMABLE_RULES'],
@@ -327,7 +327,16 @@ export const GEAR_ECONOMY = [
     def: 'a hero who never touched the bar eats at 60% HP and drinks at 30% mana',
     range: 'percent',
     touches: 'a new player\'s survival and bill', out: SURVIVE, f: ['E20'],
-    perturb: V('bar', 'cell.mjs takes eatPct / drinkPct / storeFood on a cell; the startBar cells read START_BAR as shipped'),
+    perturb: V('bar', 'cell.mjs takes eatPct / drinkPct / storeFood / storeDrink on a cell; the startBar cells read the start bar at the hero\'s Level as shipped'),
+    ev: 'CONFIRMED (read)' }),
+  L('start.food-pm', 'consumables', 'archetype', 'The store food of a Level', {
+    at: [at('src/data/start-kit.js', 'START_FOOD_PM = 250')],
+    names: ['START_FOOD_PM'],
+    def: 'one bite of the store food the start bar buys heals this much of the Level\'s bare health, permille (src/core/store-food.js; the server\'s hr_start_food, 1120)',
+    range: 'permille, 200 to 300',
+    touches: 'the pace of a hero who never touched the bar past Level 14, and its bill', out: SURVIVE, f: ['E20'],
+    tests: [['tests/start-food.mjs', 'the rule, the engine\'s bar, the server\'s twin and the words']], testReads: ['START_FOOD_PM'],
+    perturb: P(),
     ev: 'CONFIRMED (read)' }),
   L('cons.food-buffs', 'consumables', 'content', 'Food and drink buffs', {
     rows: rows('buff type, magnitude and durationMs on ITEMS rows', [ITEM_ROWS, home('src/core/buffs.js#BUFF_MAX_UNTIL_MS', 'count')], fields(field(ITEMS, 'ITEMS', 'buff.magnitude'), field(ITEMS, 'ITEMS', 'buff.durationMs')), ['ITEMS', 'BUFFS_DEF']),

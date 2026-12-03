@@ -286,23 +286,17 @@ async function planRules(base) {
   /* before a hero walks away: how long this stamina lasts, game closed or not (panel 2026-11-01: 5 h 46 idle with no word before leaving) */
   const lasts = say(sess({ stamina: { ms: 3 * 3600000 + 17 * 60000, max_ms: 43200000 } }));
   if (!lasts.includes('Stamina: 3 h 17 min')) fails.push('AW-27 a long stamina reads ' + JSON.stringify(lasts));
-  /* STORE FOOD TOO WEAK FOR THE GROUND (lane/d-march-balance: a Level 55 tank on the start bar's Salted Shrimp died 2 of 2 in the Muster
-     Barrows under "Safe at your level"): under the store food the ground names as its floor (bagGuide.storeFloor), a red line with the
-     fix; Salted Trout (1 death in 12 h there) is under it too; a ground that names no floor (the Slake: Salted Shrimp 0 deaths in 8 h) says nothing */
-  const fedAt = (hunt, store) => say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_lobster', 100), slot('consume', store, null)], store: STORE },
-    inventory: { cooked_lobster: 100 } }), { hunt });
-  const weakLine = '!Slot 2: Salted Shrimp too weak here · Use Salted Lobster';
-  const fedReads = [fedAt('muster_barrows', 'salted_shrimp'), fedAt('muster_barrows', 'salted_trout'), fedAt('muster_barrows', 'salted_lobster'), fedAt('the_slake', 'salted_shrimp'), fedAt('millrace_sewer', 'salted_shrimp')];
-  if (!fedReads[0].includes(weakLine) || !/^!Slot 2: Salted Trout too weak here/m.test(fedReads[1].split(' | ').find((x) => /too weak here/.test(x)) || '')
-    || fedReads.slice(2).some((x) => /too weak here/.test(x))) fails.push('AW-27 store food too weak for the ground reads ' + JSON.stringify(fedReads));
-  /* KRELL'S HOLD WARNS LIKE THE BARROWS (the full-game audit's A25, 2026-11-18: a Level 85 tank on the start bar died there in 81 minutes and its
-     page said nothing). The Hold names its measured floor (Salted Trout, in the kit a hero arrives in), so the start bar's Salted Shrimp is
-     told on its page, naming the slot; a bar on Salted Trout is not. */
+  /* STORE FOOD UNDER THE LEVEL'S (12-targets 22.8; before, the measured floor of two grounds): a bar whose best store food heals less than the store food of the
+     hero's Level is told it in red with the fix, on every ground from its band's first Level, the server's Level (none sent: nothing) */
+  const fedAt = (hunt, store, level) => say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_lobster', 100), slot('consume', store, null)], store: STORE },
+    inventory: { cooked_lobster: 100 }, ...(level ? { level: { xp: 1, level, into: 0, need: 1000 } } : {}) }), { hunt });
+  const weakLine = (food, want) => '!Slot 2: ' + food + ' too weak here · Use ' + want;
+  const fedReads = [fedAt('muster_barrows', 'salted_shrimp', 55), fedAt('muster_barrows', 'salted_trout', 55), fedAt('the_slake', 'salted_shrimp', 50), fedAt('mosslight_glade', 'salted_shrimp', 16),
+    fedAt('muster_barrows', 'salted_lobster', 55), fedAt('millrace_sewer', 'salted_shrimp', 8), fedAt('muster_barrows', 'salted_shrimp', null)];
+  const fedWant = [weakLine('Salted Shrimp', 'Salted Lobster'), weakLine('Salted Trout', 'Salted Lobster'), weakLine('Salted Shrimp', 'Salted Lobster'), weakLine('Salted Shrimp', 'Salted Trout')];
+  if (fedWant.some((w, i) => !fedReads[i].includes(w)) || fedReads.slice(4).some((x) => /too weak here/.test(x))) fails.push('AW-27 store food under the Level\'s reads ' + JSON.stringify(fedReads));
   /* AW-27 HUNT PREP'S CHECKLIST SAYS IT TOO (post-140 audit C5): the page where slot 4 is changed read "Oren: ready" under a ground's
-     "Pick Salted Lobster". The checklist runs the one weak-food line against the hero's ground, with the server's Level and HP; at the Glade
-     a 384 HP Level 16 hero on Salted Shrimp is told nothing on the card or the checklist, because Shrimp is MEASURED safe there (re-measured
-     on the real settle for this lane: audit-table storefood, Level 16 and 23, tank / hammer / bow / mage, 0 deaths in 2 h each, lowest HP
-     p10 53% to 75%), and a line there would be false (PRIORITY_BOARD F14). */
+     "Pick Salted Lobster". The checklist runs the one weak-food line against the hero's ground, with the server's Level and HP. */
   {
     const { readinessOf, readinessLine } = await imp('src/shell/readiness.js');
     const heroAt = (store, level, hp) => sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_lobster', 100), slot('consume', store, null)], store: STORE },
@@ -314,19 +308,18 @@ async function planRules(base) {
       gladePrep: prepSays(glade, 'mosslight_glade'), lobsterPrep: prepSays(heroAt('salted_lobster', 55, 845), 'muster_barrows'),
       /* under the Barrows' band (Level 5) its floor says nothing, as its page does (the 139 audit's B2): the range line says what is wrong */
       underPrep: prepSays(heroAt('salted_shrimp', 5, 190), 'muster_barrows') };
-    const want = 'Slot 2: Salted Shrimp heals 72 of 845 HP · Use Salted Lobster';
+    const want = 'Slot 2: Salted Shrimp heals 72 of 845 HP · Use Salted Lobster', gladeWant = 'Slot 2: Salted Shrimp heals 72 of 384 HP · Use Salted Trout';
     if (got.barrowsCard !== '!' + want || got.barrowsPrep.food !== want || !/: weak food$/.test(got.barrowsPrep.line)
-      || got.gladeCard || got.gladePrep.food || /weak food/.test(got.gladePrep.line) || got.lobsterPrep.food || /weak food/.test(got.lobsterPrep.line)
+      || got.gladeCard !== '!' + gladeWant || got.gladePrep.food !== gladeWant || !/: weak food$/.test(got.gladePrep.line) || got.lobsterPrep.food || /weak food/.test(got.lobsterPrep.line)
       || got.underPrep.food || /weak food/.test(got.underPrep.line))
       fails.push('AW-27 the weak store food on the card and in Hunt prep reads ' + JSON.stringify(got));
   }
-  const holdReads = [fedAt('krells_hold', 'salted_shrimp'), fedAt('krells_hold', 'salted_trout')];
-  if (!holdReads[0].includes('!Slot 2: Salted Shrimp too weak here · Use Salted Trout') || /too weak here/.test(holdReads[1]))
-    fails.push('AW-27 Krell\'s Hold\'s page on the start bar reads ' + JSON.stringify(holdReads));
+  const holdReads = ['salted_shrimp', 'salted_trout', 'salted_swordfish'].map((x) => fedAt('krells_hold', x, 85));
+  if (!holdReads[0].includes(weakLine('Salted Shrimp', 'Salted Swordfish')) || !holdReads[1].includes(weakLine('Salted Trout', 'Salted Swordfish')) || /too weak here/.test(holdReads[2]))
+    fails.push('AW-27 Krell\'s Hold\'s page at 85 reads ' + JSON.stringify(holdReads));
   /* ...AT THE HERO'S LEVEL, WITH ITS NUMBERS, ON THE SLOT TOO, AND THE GROUND SAYS IT EXPECTS A HEALER (lane/d-audit-balance-2, the playthrough
-     audit's F14: in range on Normal a hero died in 8 minutes and nothing said the food was too weak). The floor is the one measured for the
-     Level (Salted Lobster to 64, Salted Trout from 65); the server's HP is in the sentence; the bar's store food slot says it while the
-     hero hunts there and never to a party with a Healer; the Barrows' page asks melee and ranged heroes under 65 for a Healer. */
+     audit's F14: in range on Normal a hero died in 8 minutes and nothing said the food was too weak). The floor is the Level's food; the
+     server's HP is in the sentence; the bar's store food slot says it while the hero hunts, in a party too; the Barrows' page asks melee and ranged heroes under 65 for a Healer. */
   {
     const { weakFoodOf, weakFoodWords, groundFloor } = await imp('src/shell/weak-food.js');
     const { settingsView } = await imp('src/session/hunt-sections.js');
@@ -343,11 +336,11 @@ async function planRules(base) {
     if (atFive.some(Boolean) || edge[0] !== '' || edge[1] !== 'Slot 1: Salted Shrimp heals 72 of 845 HP · Use Salted Lobster')
       fails.push('AW-27 the food lines under and at a band read ' + JSON.stringify(atFive.concat(edge)));
     const prep = [prepAt('salted_shrimp', 'muster_barrows', 56, 850), prepAt('salted_trout', 'muster_barrows', 64, 990),
-      prepAt('salted_trout', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'the_slake', 50, 819),
-      prepAt('salted_shrimp', 'krells_hold', 85, 1208), prepAt('salted_shrimp', 'krells_hold', 88, 1305)];
+      prepAt('salted_lobster', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'muster_barrows', 65, 1011), prepAt('salted_shrimp', 'the_slake', 50, 819),
+      prepAt('salted_shrimp', 'krells_hold', 85, 1208), prepAt('salted_swordfish', 'krells_hold', 88, 1305)];
     if (prep[0] !== 'Slot 1: Salted Shrimp heals 72 of 850 HP · Use Salted Lobster'
-      || prep[1] !== 'Slot 1: Salted Trout heals 120 of 990 HP · Use Salted Lobster' || prep[2] !== '' || prep[3] !== 'Slot 1: Salted Shrimp heals 72 of 1,011 HP · Use Salted Trout' || prep[4] !== ''
-      || prep[5] !== 'Slot 1: Salted Shrimp heals 72 of 1,208 HP · Use Salted Trout' || prep[6] !== '')
+      || prep[1] !== 'Slot 1: Salted Trout heals 120 of 990 HP · Use Salted Lobster' || prep[2] !== '' || prep[3] !== 'Slot 1: Salted Shrimp heals 72 of 1,011 HP · Use Salted Lobster'
+      || prep[4] !== 'Slot 1: Salted Shrimp heals 72 of 819 HP · Use Salted Lobster' || prep[5] !== 'Slot 1: Salted Shrimp heals 72 of 1,208 HP · Use Salted Swordfish' || prep[6] !== '')
       fails.push('AW-27 the weak store food at the hero\'s Level reads ' + JSON.stringify(prep));
     /* ...naming every slot that holds it, and with no server store row for the food it says nothing (no client copy of a heal) */
     const two = settingsView({ preset: 0, slots: [slot('consume', 'salted_shrimp', null), slot('consume', 'cooked_lobster', 9), slot('consume', 'salted_shrimp', null)], store: STORE });
@@ -356,11 +349,11 @@ async function planRules(base) {
     if (said[0] !== 'Slots 1 and 3: Salted Shrimp too weak here · Use Salted Trout' || said[1] !== 'Bryony\'s slots 1 and 3: Salted Shrimp heals 72 of 990 HP · Use Salted Trout' || said[2] !== '')
       fails.push('AW-27 the weak food line\'s slots read ' + JSON.stringify(said));
     const facts = (o) => Object.assign({ set: bar('salted_shrimp'), bag: [], hero: { mana: 0 }, worn: null, skills: {}, pack: null, party: 1, alone: true, holding: false, test: null,
-      ground: 'muster_barrows', level: 56, hpMax: 850, healed: false }, o);
+      ground: 'muster_barrows', level: 56, hpMax: 850 }, o);
     const on = (id, o) => slotWhy(slot('consume', id, null), facts(o));
-    const why = [on('salted_shrimp'), on('salted_lobster'), on('salted_shrimp', { healed: true }), on('salted_shrimp', { ground: 'the_slake' }), on('salted_shrimp', { ground: null }), on('cooked_shrimp')];
-    if (!why[0] || why[0].code !== 'food_weak' || why[0].strike !== false || why[0].text !== 'Salted Shrimp: heals 72 of 850 HP · Use Salted Lobster'
-      || why.slice(1).some((x) => x && x.code === 'food_weak')) fails.push('AW-27 the bar\'s weak food slot reads ' + JSON.stringify(why));
+    const why = [on('salted_shrimp'), on('salted_shrimp', { party: 4 }), on('salted_shrimp', { ground: 'the_slake' }), on('salted_lobster'), on('salted_shrimp', { ground: null }), on('cooked_shrimp')];
+    if (why.slice(0, 3).some((x) => !x || x.code !== 'food_weak' || x.strike !== false || x.text !== 'Salted Shrimp: heals 72 of 850 HP · Use Salted Lobster')
+      || why.slice(3).some((x) => x && x.code === 'food_weak')) fails.push('AW-27 the bar\'s weak food slot reads ' + JSON.stringify(why));
     const notes = [healerNote('muster_barrows', 56, 'melee', false), healerNote('muster_barrows', 56, 'ranged', false), healerNote('muster_barrows', 56, 'magic', false),
       healerNote('muster_barrows', 56, 'melee', true), healerNote('muster_barrows', 65, 'melee', false), healerNote('the_slake', 50, 'melee', false)];
     if (notes[0] !== 'Recommended: Healer (Barrow Knight hits too hard for food)' || notes[1] !== notes[0]
@@ -1427,7 +1420,8 @@ const MUTANTS = [
   ['plans: AW-32 the chest at the yard says hunting (post-140 C7)', 'src/shell/windows/tower-chest.js', "  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));", "  if (h && !h.ended) return t('tower.off_hunting');"],
   ['plans: AW-27 the weak food line names no slot', 'src/shell/weak-food.js', "return t('prep.food_weak' + hp, Object.assign(vars, { where }));", "return t('prep.food_weak' + hp, Object.assign(vars, { where: '' }));"],
   ['plans: AW-27 a heal read from the client copy when the server sent none', 'src/shell/weak-food.js', 'return r && Number.isInteger(r.amount) ? r.amount : null;', "return r && Number.isInteger(r.amount) ? r.amount : ((CONSUMABLES[id] || {}).amount || null);"],
-  ['plans: AW-27 Krell\'s Hold names no store food floor (audit A25)', 'src/data/grounds/krells_hold/pack.js', "bagGuide: { tier: 4, storeFloor: 'salted_trout', storeFloorFrom: { 88: 'salted_shrimp' },", 'bagGuide: { tier: 4,'],
+  ['plans: AW-27 every Level is told the first food', 'src/shell/weak-food.js', 'storeFoodAt(level) : null', 'storeFoodAt(1) : null'],
+  ['plans: AW-27 a party is never told its food is weak', 'src/shell/slot-waits.js', "c.source !== 'store' || !f.ground) return null;", "c.source !== 'store' || !f.ground || f.party > 1) return null;"],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],
   ['plans: AW-64s the shop rune list says each', 'src/data/text/bar.js', "  shop_rune_plain: '{name}, {price} g per {n} casts',", "  shop_rune_plain: '{name}, {price} g each',"],

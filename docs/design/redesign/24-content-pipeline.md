@@ -55,7 +55,7 @@ All four run in one CI step next to gear-steps (`.github/workflows/smoke.yml`, j
 | **Steps** | An entry in the monster's `drops` with `id`, `ch` and `band` (`src/data/loot-bands.js`). The item must exist with a use. Regenerate the server catalogue (`node tools/gen-catalogues.mjs`) as a staged migration, lane C |
 | **Data / code** | Data |
 | **Guards** | `tests/catalogue-coherence.mjs` C1, C2, C11 (source, use, reachable), `tests/settle-drop-bounds.mjs`, the catalogue drift guards, `tests/hunt-core/danger.mjs` (a gear drop on a scale ground carries its item Level) |
-| **Lab** | v1-climb's gold lines (coin, income, kit share) on that ground. `node tools/gen-gold-estimate.mjs --check` |
+| **Lab** | v1-climb's gold lines (coin, income, kit share) on that ground. `node tools/gen-gold-estimate.mjs --check` (it refuses an open ground nobody measured: `node tools/balance-program/redesign/ground-pay.mjs --measure`, then `--write`) |
 | **Rework risk** | That ground's income only (the band's print leaves drops out on purpose, since loot doesn't move the held step). The kit share (0.2 to 0.3 of pay, `store-kit.js`) is per ground, so one rich drop never reprices the store. **Design fix (F4): author a rare drop as `everyHours` (one in N hunted hours, 04 section 11) rather than a hand `ch`.** A generator converts it using the ground's measured kills an hour (`refKillsHead`), so a re-measured band keeps its drop rates without retuning |
 
 ### 3.3 A gear base tier and its items

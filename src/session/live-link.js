@@ -444,15 +444,21 @@ export class LiveLink {
       if (res === undefined) return 0;
       this._catching = null;
       if (!this._fail() && res) { this._land(c, res); this._judgeHeld(); }
+      this._noteDry();
       return 0;
     }
     const n = this.engine.advance(now, (b) => this._tl.ingest(b, clientNow));
     if (this._fail()) return n;
     if (n > 0) this._judgeHeld();
-    const dry = this.engine.stalled();
-    if (dry && !this._wasStalled) { this.stats.starves++; if (this._dry()) { this.want = true; this._asked?.(); } }   // out of seeds: the start point is asked now
-    this._wasStalled = dry;
+    this._noteDry();
     return n;
+  }
+
+  /* OUT OF SEEDS (a swing just starved, played or caught up): the start point is asked now, not at the next poll. */
+  _noteDry() {
+    const dry = this.engine.stalled();
+    if (dry && !this._wasStalled) { this.stats.starves++; if (this._dry()) { this.want = true; this._asked?.(); } }
+    this._wasStalled = dry;
   }
 
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */

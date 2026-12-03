@@ -848,6 +848,11 @@
         "bytes": 3796225,
         "on": "2026-12-02",
         "why": "QA9 merge: party-words.js come-home lines (all come home together) reached by the edge; +8 B"
+      },
+      {
+        "bytes": 3798209,
+        "on": "2026-12-03",
+        "why": "a start point for every viewed ask that can have one: hunt-settle.js askOf (a pending leave settles early only once due) and the early answer, qa11-stall"
       }
     ]
   }

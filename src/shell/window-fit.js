@@ -227,7 +227,7 @@ function restCut(s, view) {
     let n = h.nextElementSibling;
     while (n && !n.getClientRects().length) n = n.nextElementSibling;
     const q = h.getBoundingClientRect(), t = q.top - origin;
-    if (n && q.height && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }
+    if (n && q.height && t >= 0 && t < line && n.getBoundingClientRect().top - origin >= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }
   }
   return cut > CUT_MIN_PX && ok(cut) ? { el: s, cut } : null;
 }

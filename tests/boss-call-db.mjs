@@ -671,7 +671,7 @@ async function seriesDoors(door, boot) {
       if (at !== f2 + BOSS_CALL_RULES.limitMs || f2 <= anchorMs) bad.push(`${tag}: ended ${new Date(at).toISOString()}; the second fight began ${new Date(f2).toISOString()} and its limit falls ${new Date(f2 + BOSS_CALL_RULES.limitMs).toISOString()}`);
     }
     /* the record is the LAST fight's (the losing line reads it): a room that ended on a win reads nothing left of him */
-    if (job.want.every((w) => w !== 'died' && w !== 'boss_time')) {
+    if (job.want.every((w) => w !== 'died' && w !== 'fell_back' && w !== 'boss_time')) {
       const recs = await q(db, 'select t.fight from public.hunt_session_tally t join public.hunt_sessions h on h.id = t.session_id where h.instance_id = $1 and h.hunt_id = $2', [pid, KING.hunt]);
       if (!recs.length || recs.some((r) => !r.fight || r.fight.boss_pm !== 0)) bad.push(`${tag}: the record reads ${JSON.stringify(recs.map((r) => r.fight))}`);
     }

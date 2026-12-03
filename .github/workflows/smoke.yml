@@ -1114,7 +1114,7 @@ jobs:
           node tools/gen-flame-temper.mjs --check
           node tools/mutant-gate.mjs node tools/gen-flame-temper.mjs --selftest
       # tests/ground-advice.mjs
-      - name: Ground advice - the Hunts list's one measure of what a ground pays a party is what the engine pays
+      - name: Ground advice - what a ground says it pays a company is what the engine pays it, on its bar, from the depth it opens at
         if: ${{ !cancelled() }}
         run: |
           node tests/ground-advice.mjs --keep-world

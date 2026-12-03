@@ -5756,3 +5756,10 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 5. *The "HP moved with no event" stop was the tool's, not the engine's.* A cell that HOLDS its Level leaves a unit raised by a mid-window Level over the held max; the settle's end HP is clamped under it (sustain-reads.js books that window unread, SU-4).
 6. *Handoffs:* Security S-50; the 1117 apply moves five live hashes and adds three; the town stage read 8 KB gzip under its ceiling before this lane too (SITE-10 asks for a lock-in).
 7. *A restated body moves its proofs.* mutant-anchors reads files, never `fn:` plants into the live body: party-flow, danger-db and alpha-server named 1115, the old read and 1077 as last authors and only their own --mutate said so. Sweep every `find:` against the pre and post bodies when a migration restates one.
+
+## 2026-12-03 lane/qa12-fixes: fields, gold asks, a death in one unit, party presses
+1. *A field that sets `color` and no ground reads on the browser's white.* The base rule in shell.css (:where, no specificity) gives every field both; tests/field-contrast.mjs reads every field the sources write, opened or not.
+2. *An ask is one call now.* intent-words.js paysFirst / payWord: the question is keyed by what AND price (a moved price asks again), the scratch is held (holdAsks), the press-ack rule drops the double-click. CP-SWEEP reads src/shell/widgets too: the bar's stamina question was the one it missed.
+3. *`asked` is armed-ask.js's word in any held scratch.* The Farm kept its own `asked` there (a read marker): renamed before it was held.
+4. *Handoffs (migrations):* a kicked hunter's session ends `left`, so its summary and its seat say "Left the hunt" (hr_hunt_party_kick needs its own end reason, or end_by); nobody can pass the lead to another account's hero (hr_party_lead_set is own-party only).
+5. *Open:* the HP regen line (11) and "Sending…" for 33 s (10): no client wait is that long, and src/session/server.js sends an rpc with no timeout, so a stalled answer holds its press.

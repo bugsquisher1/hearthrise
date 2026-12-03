@@ -926,6 +926,7 @@ const ARMS = {
     /* QA pass 2: a gift over the server's room today ("Give 5,000 gp" with 2,000 left) is off with its reason, never a live plate the RPC refuses */
     const capped = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000);
     if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Max today: 2,000 gp' || capped.why !== 'Max today: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
+    if (poor.first) out.push('one press gave the whole purse away');
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
     const flush = await giftsOf(X, room, CAP + 5000);
     if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the ' + CAP.toLocaleString('en-US') + ' gp left today' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));
@@ -1021,8 +1022,11 @@ async function giftsOf(X, view, purse) {
   const max = el('.hv-works-max');
   const out = { gifts: gifts.map((b) => ({ amount: Number(b.getAttribute('data-amount')), off: b.disabled, why: b.getAttribute('data-off-why') })),
     max: { words: max.textContent, off: max.disabled, hidden: max.hidden }, typed: el('typed').disabled, cap: el('.hv-works-amount').getAttribute('max'), why: el('.hv-works-why').textContent };
-  if (!max.hidden && !max.disabled) { X.WK.actWorks(ctx, pane, 'works-max', { type: 'click' }, max); await new Promise((r) => setTimeout(r, 20)); }
-  return { ...out, sent: sent.map((a) => a.p_amount) };
+  /* a gift of more than half the purse asks first (QA pass 12): the next press gives */
+  const go = async () => { X.WK.actWorks(ctx, pane, 'works-max', { type: 'click' }, max); await new Promise((r) => setTimeout(r, 20)); };
+  let first = 0;
+  if (!max.hidden && !max.disabled) { await go(); first = sent.length; if (!first) await go(); }
+  return { ...out, first, sent: sent.map((a) => a.p_amount) };
 }
 
 function plantSql(text, [, find, repl]) {

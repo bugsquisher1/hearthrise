@@ -39,7 +39,7 @@ export const EXPLAIN_WINDOW_MS = HUNT_TUNING.explainWindowMs;
 export const anySkill = (map) => !!map && Object.keys(map).some((k) => k !== 'level' && map[k] > 0);
 /** ONE UNIT FOR A DEATH, EVERYWHERE (12-targets 20; QA pass 12 B: the popup said Level XP and Melee XP, the summary and the Deaths tab the Level XP alone): "15,149 Level XP",
     "15,149 Level XP + skill XP" when `skills` went too, as the ground's page says before the hunt. The popup and the Deaths tab's opened row list them. */
-export const deathXp = (level, skills) => t(skills ? 'death.level_skill_xp' : 'death.level_xp', { xp: whole(level) });
+export const deathXp = (level, skills) => t(skills ? 'death.xp_level_skills' : 'death.xp_level', { xp: whole(level) });
 /* A fall on a ground whose death costs (every hunt): "Knight died: ...", "The killing blow was ...". */
 const DIED = Object.freeze({ fell: (name) => name + ' died', blow: 'The killing blow' });
 const MAX_HITS_LISTED = 4;

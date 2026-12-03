@@ -15,8 +15,8 @@ export const DEATH_TEXT = Object.freeze({
   lost: 'Death cost: {xp}',
   lost_none: 'Death cost: no XP',
   /* one unit for a death everywhere (death-popup.js deathXp): its Level XP, "+ skill XP" when it took any; the popup and the Deaths tab's opened row list them */
-  level_xp: '{xp} Level XP',
-  level_skill_xp: '{xp} Level XP + skill XP',
+  xp_level: '{xp} Level XP',
+  xp_level_skills: '{xp} Level XP + skill XP',
   /* the Deaths tab's row (windows/character/deaths.js lostWords) */
   lost_level: '{xp} lost',
   lost_skills: '{xp} skill XP lost',

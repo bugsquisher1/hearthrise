@@ -127,7 +127,7 @@ export function trimEnds(frame) {
   for (const s of frame.querySelectorAll('*')) {
     if (held.has(s) || !scrolls(s, view)) continue;   // a region the player has touched keeps its height: nothing moves under the hand
     const at = restCut(s, view);
-    if (at) shrink(at.el, at.cut, view);
+    if (at) shrink(at.el, at.cut, view, at.el === s);
   }
   lastPass.set(frame, passInputs(frame, view));
 }
@@ -155,10 +155,10 @@ function ownWords(el) {
 }
 
 /* `el` gives up `cut` px of its height (a max height in its own box sizing), marked so the next pass starts from its CSS. A list that
-   rests on its rows shares them among the ones it shows whole instead. */
-function shrink(el, cut, view) {
+   rests on its rows shares what its `own` rows cost it among the ones it shows whole instead. */
+function shrink(el, cut, view, own) {
   const cs = view.getComputedStyle(el);
-  if (/^y/.test(cs.scrollSnapType)) {
+  if (own && /^y/.test(cs.scrollSnapType)) {
     const r = el.getBoundingClientRect(), foot = r.bottom - el.clientTop - cut + 1;
     const n = Array.from(el.children).filter((k) => { const q = k.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= foot; }).length;
     if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }

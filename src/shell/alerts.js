@@ -180,7 +180,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card) {
     out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, quiet: viewed || told, own: true,
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
-    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log,
+    if (!viewed && !deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log: log && !viewed,
       text: t('summary.died_in', { name: who(cs), ground: where }) });
   }
   /* "Party came home" only once the server's party section says it ended (QA pass 4: three stacked while the party still hunted): a party

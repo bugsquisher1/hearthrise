@@ -194,7 +194,7 @@ const ARMS = {
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
     if (!live.startsWith(`Held Depth ${D650} of 20 (Steady after a death), deepest reached · Fell back 2 times (last `)) out.push('the open hunt reads ' + JSON.stringify(live));
     /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the Risk a death settled still said */
-    const told = X.RS.reportFrom(SCALE).falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
+    const told = SCALE.falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
     const later = [since(told[0].at), since(told[told.length - 1].at)];
     if (told.length !== 2 || !/Steady after a death\), deepest reached · (Fell back|Died) once/.test(later[0]) || !/Steady after a death\), deepest reached · Never fell back/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */

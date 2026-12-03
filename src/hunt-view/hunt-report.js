@@ -9,7 +9,7 @@
 //
 //   reportFacts(rep, o)   the compact facts one summary keeps (the residue's `report`, bounded by src/session/hunt-summaries.js):
 //                         { word, low [pm, monster, blow] | null, close, dry [[item, ms into the hunt]], ranOut reason | null,
-//                           fell [name, pm, monster] (only on one a boss room's fall back ended: BR-1), deaths [[xp, saved, blessings]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
+//                           fell [name, pm, monster] (only on one a boss room's fall back ended: BR-1), deaths [[xp, saved, blessings, skillBits]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
 //   depthFacts(rep, o)    THE CAUSE LINE'S FACTS on the Danger scale (lane R5, 12-targets.md 2.6 and 3.4: "Held depth 14 of 20 on
 //                         Steady"): { risk, held, deep, of, n, last [name, pm, monster] | null }, every depth on the ground's band
 //                         (danger-sections.js depthOf), never a raw step. `held` the depth the hunt stood at (an ended one's
@@ -28,6 +28,7 @@ import { riskWord } from '../core/hunt/report.js';
 import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
 import { ABILITIES, abilitySkill, partyOnly } from '../data/abilities.js';
+import { anySkill } from './death-explain.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -114,6 +115,9 @@ function shareOf(uses, dealt, healed) {
   return ['', -1];
 }
 
+/* Skill XP with the Level XP: 1 the death took some, 2 a Blessing kept some; nothing when neither. */
+const skillBits = (d) => { const n = (anySkill(d.xpLost) ? 1 : 0) + (anySkill(d.saved) ? 2 : 0); return n ? [n] : []; };
+
 /**
  * The facts one summary keeps.
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep  the session's report, or null
@@ -132,7 +136,7 @@ export function reportFacts(rep, o = {}) {
   /* the LEVEL XP the death took (the row's xpLost.level, the death card's number): the row's `xp` sums the skills' XP in too (QA pass 4). No
      Blessing only where the server said so (`saved` null with none used): a row that did not say is never "No Blessing active" (QA pass 11 B) */
   const deaths = (Array.isArray(o.deaths) ? o.deaths : []).slice(0, 2).map((d) => [(isObj(d.xpLost) && nat(d.xpLost.level)) || 0,
-    isObj(d.saved) ? nat(d.saved.level) || 0 : 0, Math.max(nat(d.blessings) || 0, d.saved === null ? 0 : 1)]);
+    isObj(d.saved) ? nat(d.saved.level) || 0 : 0, Math.max(nat(d.blessings) || 0, d.saved === null ? 0 : 1), ...skillBits(d)]);
   const rules = (rep.bar || []).map(([rule, uses, place]) => {
     const fired = nat(rep.fired[rule]) || 0;
     const [kind, sharePm] = shareOf(uses, rep.dealt || {}, rep.healed || {});

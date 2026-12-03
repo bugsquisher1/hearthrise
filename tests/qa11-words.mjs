@@ -149,7 +149,7 @@ async function pure(base) {
     const TN = await imp('src/shell/windows/training.js');
     const fig = [TN.gearPriceWords(250000, 189000), TN.gearPriceWords(250000, 250000), TN.gearPriceWords(250000, null)];
     if (fig.join(' | ') !== '250,000 gold, need 61,000 more | 250,000 gold | 250,000 gold') fails.push('QW-UNIT a training item reads ' + JSON.stringify(fig));
-    const HX = await imp('src/shell/windows/hunt-summary.js');
+    const HX = await imp('src/shell/windows/hunt-summary.js'), SM = await imp('src/hunt-view/summary-model.js');
     const held = { rat_tail: 2345, bones: 10, silk_thread: 5 }, sales = [];
     const sell = async (lines) => { let paid = 0; sales.push(lines.map((l) => l.item + ':' + l.qty).join(',')); for (const l of lines) { held[l.item] -= l.qty; paid += l.qty; } return { ok: true, paid }; };
     const left = () => ['rat_tail', 'silk_thread'].filter((i) => held[i] > 0).map((item) => ({ item, qty: Math.min(1000, held[item]) }));
@@ -162,7 +162,7 @@ async function pure(base) {
     const stop = await HX.sellOut(async () => (n++ ? { ok: false, error: 'network' } : { ok: true, paid: 7 }), () => [{ item: 'rat_tail', qty: 1 }], [{ item: 'rat_tail', qty: 1 }]);
     if (n !== 2 || !stop.ok || stop.paid !== 7) fails.push('QW-UNIT a sale refused midway answers ' + JSON.stringify([n, stop]));
     const cat = { last: { session: 'abc', start: 1, top: 7 } };
-    const rooms = [HX.roomsCleared(cat, { id: 'ABC', hunt: 'unmarked_bone_wing' }), HX.roomsCleared(cat, { id: 'zzz', hunt: 'unmarked_bone_wing' }), HX.roomsCleared(cat, { id: 'ABC', hunt: 'millrace_sewer' }), HX.roomsCleared(null, { id: 'ABC', hunt: 'unmarked_bone_wing' })];
+    const rooms = [SM.roomsCleared(cat, { id: 'ABC', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'zzz', hunt: 'unmarked_bone_wing' }), SM.roomsCleared(cat, { id: 'ABC', hunt: 'millrace_sewer' }), HX.roomsCleared(null, { id: 'ABC', hunt: 'unmarked_bone_wing' })];
     if (rooms.join(' | ') !== 'Rooms cleared: 1 to 7 |  |  | ') fails.push('QW-UNIT a descent\'s rooms read ' + JSON.stringify(rooms));
   }
   return fails;

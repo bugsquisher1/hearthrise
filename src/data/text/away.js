@@ -199,7 +199,7 @@ export const AWAY_TEXT = Object.freeze({
   needs_thing_ammo_out: 'ammo',
   needs_change_plan: 'Change the plan',
   /* the death's own Blessing is joined after these, from the server's death row (src/shell/death-popup.js deathBlessingWords) */
-  needs_death: '{name} died · Death cost {xp} Level XP',
+  needs_death: '{name} died · Death cost {xp}',
   needs_death_some: '{name} died',
   needs_bless: 'Bless',
   needs_gear: { one: 'Better gear waiting: {count} hero', other: 'Better gear waiting: {count} heroes' },

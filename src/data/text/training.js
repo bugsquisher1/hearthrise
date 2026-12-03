@@ -108,6 +108,8 @@ export const TRAINING_TEXT = Object.freeze({
   dummy_all: 'All skills unlocked',
   dummy_needs_home: 'Requires the {home}',
   dummy_short: 'Next unlock: {price} gold · Gold: {purse}',
+  /* under the House's own price line */
+  dummy_need: 'Need {gold} more',
   dummy_in_use: 'In use: {who}',
   dummy_confirm: 'Unlock {skill} on the dummy for {price} gold?',
   dummy_buying: 'Unlocking…',

@@ -36,7 +36,7 @@ export const DUMMY_HTML = '<section class="hd-dummy" hidden><h3 class="hs-sub">'
 export function unlockBlock(d, purse) {
   if (!d.hasHome) return t('training.dummy_needs_home', { home: homeName(d.needs || 'homestead') });
   if (d.nextPrice === null) return '';
-  if (purse !== null && purse < d.nextPrice) return t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) });
+  if (purse !== null && purse < d.nextPrice) return t('training.dummy_need', { gold: gold(d.nextPrice - purse) });
   return '';
 }
 

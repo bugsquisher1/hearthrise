@@ -81,7 +81,7 @@ function reportOf(v) {
     word: v.word, low, close: nat(v.close) || 0,
     dry: pairs(v.dry, (p) => (Array.isArray(p) && id(p[0]) && Number.isSafeInteger(p[1]) && p[1] >= -1 ? [p[0], p[1]] : null), 8),
     ranOut: RAN.includes(v.ranOut) ? v.ranOut : null,
-    deaths: pairs(v.deaths, (p) => (Array.isArray(p) && p.length === 3 && p.every((n) => nat(n) !== null) ? [p[0], p[1], p[2]] : null), 2),
+    deaths: pairs(v.deaths, (p) => (Array.isArray(p) && (p.length === 3 || p.length === 4) && p.every((n) => nat(n) !== null) ? p.slice() : null), 2),
     rules: pairs(v.rules, (p) => (Array.isArray(p) && id(p[0]) && id(p[1]) && nat(p[2]) !== null && nat(p[3]) !== null && typeof p[4] === 'string'
       && WHY.test(p[4]) && (p[5] === 'd' || p[5] === 'h' || p[5] === '') && Number.isSafeInteger(p[6]) && p[6] >= -1 && p[6] <= 1000
       ? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),

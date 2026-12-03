@@ -90,6 +90,13 @@ export function runFallWords(hunt) {
     home: (by) => t(up ? 'catacomb.alert_home' : 'tower.alert_home', { member: (by && String(by)) || t('party.a_member') }) };
 }
 
+/** A descent's rooms, the server's own run of this session ("Rooms cleared: 1 to 7"), '' for any other hunt or one the section no longer holds: the end card's
+    and the return card's line. Pure. */
+export function roomsCleared(cat, cur) {
+  const run = cat && cat.last && runRulesOf(cur.hunt) && cat.last.session === String(cur.id).toLowerCase() ? cat.last : null;
+  return !run ? '' : t('catacomb.end_rooms', { rooms: run.top !== null ? t('tower.end_climbed', { from: run.start, to: run.top }) : t('tower.none') });
+}
+
 /** Another member's fall in a climb or a descent, in the run's own words; '' for any other end or ground. Pure. */
 export function runHomeWords(reason, by, hunt) {
   const run = reason === 'party_member_died' ? runFallWords(hunt) : null;

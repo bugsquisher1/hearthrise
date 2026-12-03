@@ -20,8 +20,8 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
-import { runIntent } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf } from '../../hunt-view/summary-model.js';
+import { runIntent, refusalWords } from '../intent-words.js';
+import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
@@ -72,14 +72,8 @@ const againOffWords = (cur) => {
   if (room && room.kind === 'hall') return BOSS_HALL_WORDS.again.replace('{key}', itemName(room.key));
   /* a ground this hero outgrew (its hunt ended `outgrown`): the server refuses it, and the card's Next ground row is the way on */
   if (cur.reason === 'outgrown') return t('summary.again_outgrown');
-  return callOfHunt(cur.hunt) ? 'Call him out from the ground\'s page' : 'Hunt settings not saved';
+  return callOfHunt(cur.hunt) ? refusalWords('call_only') : 'Hunt settings not saved';
 };
-
-/** A descent's rooms, the server's own run of this session ("Rooms cleared: 1 to 7"), '' for any other hunt or one the section no longer holds. Pure. */
-export function roomsCleared(cat, cur) {
-  const run = cat && cat.last && runRulesOf(cur.hunt) && cat.last.session === String(cur.id).toLowerCase() ? cat.last : null;
-  return !run ? '' : t('catacomb.end_rooms', { rooms: run.top !== null ? t('tower.end_climbed', { from: run.start, to: run.top }) : t('tower.none') });
-}
 
 /* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
 const nextStepOf = (ctx) => heldStep(ctx);

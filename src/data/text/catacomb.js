@@ -87,9 +87,9 @@ export const CATACOMB_TEXT = Object.freeze({
   bar_room: 'Room {room}',
   bar_door: 'Room {room}, Keeper',
 
-  /* A FALL IN THE CATACOMBS (session-modes.js `catacomb`: no death loss): Keeper Dunn carries the hero up, it never "died". */
-  fell: '{name} was carried up',
-  end_carried: 'Carried up, no XP lost',
+  /* A FALL IN THE CATACOMBS (session-modes.js `catacomb`: no death loss): Keeper Dunn carries the hero out, it never "died". One verb on every screen. */
+  fell: '{name} was carried out',
+  end_carried: 'Carried out, no XP lost',
   /* the same fall on its party's lines and panel (summary-model.js runFallWords) */
   seat_carried: 'Carried out',
   alert_carried: '{name}: carried out of the Catacombs · No XP lost',

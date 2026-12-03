@@ -15,6 +15,7 @@ import { rows, text, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
+import { deathXp, anySkill } from '../../../hunt-view/death-explain.js';
 import { t } from '../../../render/player-text.js';
 
 /** Where a death happened, by the place's own name: a called room, a hall and every other hunt no list shows among them (QA pass 11 B: "Died in
@@ -32,11 +33,11 @@ function whenWords(atMs, nowMs) {
 }
 
 /** What a death cost, in the one unit every screen says (QA pass 11 F8: this tab's 281,201 was the Level XP and the skills' added up, beside 270,536
-    Level XP everywhere else): its Level XP, the skills listed once the row is open; the server's total only where its row names no Level. Pure. */
+    Level XP everywhere else): its Level XP ("+ skill XP" when it took any), the skills listed once the row is open; the server's total only where its row names no Level. Pure. */
 export function lostWords(r) {
   if (r.xp === null) return '';
   const level = r.xpLost && Number.isSafeInteger(r.xpLost.level) ? r.xpLost.level : 0;
-  return level > 0 ? t('death.lost_level', { xp: whole(level) }) : r.xp > 0 ? t('death.lost_skills', { xp: whole(r.xp) }) : t('death.lost_nothing');
+  return level > 0 ? t('death.lost_level', { xp: deathXp(level, anySkill(r.xpLost)) }) : r.xp > 0 ? t('death.lost_skills', { xp: whole(r.xp) }) : t('death.lost_nothing');
 }
 
 /** The Deaths tab's skeleton. */

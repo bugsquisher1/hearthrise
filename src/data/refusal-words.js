@@ -602,7 +602,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Natural wins before the call (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the quote's `wins` has the numbers; the pane says them. */
   call_wins: 'Not enough wins on his ground yet, not charged',
   party_wins: 'Party member short on wins on his ground, nobody charged',
-  call_only: 'Call him out from the ground\'s page',
+  call_only: 'Boss room, Call out on the ground\'s page',
   called_pays: 'Called fights pay nothing',
   /* A keyed hall (2027-04-20-boss-hall.sql). The press's own section reads src/data/boss-halls.js, with the key's name; these are the codes' lines anywhere else. */
   hall_only: 'Requires the hall\'s key',

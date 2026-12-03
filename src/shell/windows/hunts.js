@@ -318,7 +318,7 @@ function patchPage(det, ctx, sc, v) {
   /* the death line says the share a death would really take with the Blessings the server says are on (designer re-read 2026-11-11) */
   const blessed = blessingsOf(cs);
   const risk = riskOn(cs, r.hunt);
-  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level), boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs))].filter(Boolean).join('\n'));
+  text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
   /* While a hunt runs, its own page says what its hunt bag holds (in town, Before you go says what the bar spends). */
   const carried = now ? huntBagOf(cs) : null;
@@ -327,7 +327,9 @@ function patchPage(det, ctx, sc, v) {
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
-  const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null });
+  /* ...and on Bold what a death takes, beside the Blessings that cut it (under the entry the warning above has said it) */
+  const die = now ? '' : boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs));
+  const before = now ? [] : (beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null }) || []).concat(die ? [{ id: 'death', text: die, short: true }] : []);
   const free = freeHeroes(cs, ctx.peers());
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,

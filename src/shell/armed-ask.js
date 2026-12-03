@@ -19,7 +19,7 @@
 //   holdAsks(win, sc, rest)     `sc` is a scratch window `win` asks from; `rest` its drawn confirms, each at nothing asked
 //   leaveAsks(win)              the window was left: every ask it holds ends
 //   followAsks(wm)              the shell's mount: every window left from now on; answers the unmount, which leaves them all
-// ONE AGE FOR ALL (QA pass 11 F4, designer, 12-targets 15: Enter anyway stood 14 s in Hunts and 49 s on the end card, the 53,616 gp block 35 s, Disband 10 s): a question
+// ONE AGE FOR ALL (QA pass 11 F4, designer, 12-targets 18: Enter anyway stood 14 s in Hunts and 49 s on the end card, the 53,616 gp block 35 s, Disband 10 s): a question
 // nobody answers in ASK_STANDS_MS is asked no more, and its button is its first words again, wherever it stands. An answer line stands as long (intent-words.js).
 //   ageAsks(now)                the shell's display tick and every press: ends what has stood too long (a purchase in flight is no question); true when one ended
 // A DOUBLE-CLICK ANSWERS NOTHING (F15): the press that answers is a press of its own, for every control at once (press-ack.js).

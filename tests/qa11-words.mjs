@@ -6,7 +6,7 @@
 //   node tests/qa11-words.mjs                          the rules
 //   node tests/qa11-words.mjs --mutate [--only <words>]   every planted defect must turn a rule RED
 //
-// ci-step: client-guards | What a screen says is what happens (QA pass 11: the death cost, a far ground's gold, store prices, out of gold, the home's signs)
+// ci-step: client-guards | QA pass 11 words - the death cost, a far ground's gold, store prices, out of gold and the home's signs read as they happen
 // ci-run: node tests/qa11-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
 //

@@ -1243,7 +1243,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 | Recommended: a four at 15, a three at 19, a four at 20, each by its own holds | The Thicket, the Sewer, the Glade | Wickstead, Wickstead, Wickstead | |
 | A lone club at 14: what is next | The Glade on the list, Coppercap Warrens from the coach | Better gear: Mosslight Glade, on both | |
 
-**PLAYED** on a local world (a fresh club from Level 1): the Thicket at 5, told 42,000 and 8,400, made 43,264 and 10,461. Wickstead at 8, told 38,000 and 9,400, made 33,570 and 10,243. A four at 9 in Wickstead, told 25,000 and 9,500, made 22,109 and 8,573. The list, the coach and the page named the same grounds each time.
+**PLAYED** on a local world, two fresh accounts from Level 1, an hour a cell, in the practice kit (nothing found was put on). A club: the Thicket at 5, told 42,000 and 8,400, made 43,264 and 10,461. Wickstead at 8, told 38,000 and 9,400, made 33,570 and 10,243. Its four at 9 in Wickstead, told 25,000 and 9,500, made 22,109 and 8,573. A shield: the Thicket at 5, told 31,000 and 6,000, made 25,485 and 5,008, and again from Depth 10 at 7, told 31,000 and 7,200, made 24,248 and 6,444 (1.28 of the XP, the one read outside a quarter: the rows wear the kit of the Level, it wore the practice one). Its four at 8 in Wickstead, told 31,000 and 9,000, made 25,572 and 7,953. The list, its tag, the line over it and the page named the same ground each time.
 
 **Found, for stage 6 (F-1, the largest balance hole on the set).** A four on the given bar, half Level XP over the table and half net gold over the wage, from Depth 1:
 

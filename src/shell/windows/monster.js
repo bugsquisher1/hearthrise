@@ -23,6 +23,7 @@ import { t, hasText } from '../../render/player-text.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { itemIconHtml } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
 import { monsterFactsOf, isMet } from '../monster-facts.js';
 import { targetOf, placesParts, patchParts } from '../goto.js';
 
@@ -152,7 +153,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
     build: (d) => element(ctx.doc, dropHtml(ctx, d)),
     patch: (li, d) => {
       text(li.querySelector('.mf-drop-name'), d.name);
-      text(li.querySelector('.mf-drop-band'), bandWord(d.band));
+      text(li.querySelector('.mf-drop-band'), withNeed(cs, d.id, bandWord(d.band)));
       attr(li, 'data-band', d.band);
       text(li.querySelector('.mf-odds'), chance(d.chance));
       patchParts(li.querySelector('.mf-drop-use'), placesParts(d.uses));

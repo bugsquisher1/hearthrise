@@ -30,14 +30,14 @@ import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, huntLoot, eatBlock } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchBlock } from '../../loot-dispatch.js';
-import { pocketHtml, patchCount } from './pockets.js';
+import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
 import { buryLine, jobLinkOf, buryBlock, buryRecipeOf, buryingOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
 import { upgradeLineHtml, patchUpgradeLine } from '../../widgets/upgrade-line.js';
-import { wearBlock, gearLockWhy } from '../../gear-gate.js';
+import { wearBlock, gearLockWhy, withNeed } from '../../gear-gate.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { storeAwayWords } from '../../storage-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
@@ -122,8 +122,9 @@ function patchPocket(li, r, st) {
   cls(li, 'is-wearing', !!st.sc.wearing && st.sc.wearing.items.includes(r.id));   // being put on (actions.js wear, Equip upgrades)
   attr(li, 'aria-selected', String(st.sc.sel.has(r.id)));
   text(li.querySelector('.hw-barkey'), bi >= 0 ? barKeyLabel(bi) : '');
+  const need = patchNeed(li, st.cs, r.id);
   attr(li, 'aria-label', itemName(r.id) + (r.qty > 1 ? ', ' + whole(r.qty) : '')
-    + (locked ? ', locked' : '') + (fresh ? ', new' : ''));
+    + (locked ? ', locked' : '') + (fresh ? ', new' : '') + need);
   if (fresh) st.sc.shownNew.add(r.id);
 }
 
@@ -179,7 +180,7 @@ export function patchTools(root, st, ctx) {
   }
   text(pick.querySelector('b'), cur ? itemName(cur) : '');
   /* The count every action here spends is the server's. */
-  text(pick.querySelector('small'), cur ? pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '') : '');
+  text(pick.querySelector('small'), cur ? withNeed(st.cs, cur, pickCountWords(st.qty.get(cur), 0) + (st.shop && st.shop.bids.has(cur) ? ', the shop pays ' + gold(st.shop.bids.get(cur)) + ' each' : '')) : '');
   const prim = primaryOf(st, cur);
   const pb = pick.querySelector('[data-hs-act="primary"]');
   text(pb, prim ? prim[1] : '');
@@ -285,7 +286,7 @@ function patchHuntPane(root, st, ctx) {
       const inBag = st.qty.get(l.item) || 0;
       /* a plan the server refuses for this item (its starting kit, no shop price) is off, its reason on the row's line */
       const offWhy = [...new Set(LOOT_CHOICES.map(([v]) => planBlock(l.item, v, bids, inBag > 0)).filter(Boolean))].join(' ');
-      text(li.querySelector('small'), '×' + whole(l.count) + ' this hunt, ' + whole(inBag) + ' in the bag' + (offWhy ? '. ' + offWhy : ''));
+      text(li.querySelector('small'), withNeed(st.cs, l.item, '×' + whole(l.count) + ' this hunt, ' + whole(inBag) + ' in the bag') + (offWhy ? '. ' + offWhy : ''));
       const sel = li.querySelector('select');
       if (st.rules) prop(sel, 'value', st.rules.loot[l.item] || 'keep');
       prop(sel, 'disabled', st.sc.pending || !st.rules);

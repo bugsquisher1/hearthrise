@@ -126,6 +126,7 @@ export const HUNTS_TEXT = Object.freeze({
   lead_hunting: 'Hunting: {ground} · Leave to switch',
   lead_leaving: 'Leaving {ground}',
   lead_rejoin: 'Your party is hunting {ground} · Rejoin to go back',
+  lead_room: 'Your party is in {ground} · No way in until the fight ends',
   rejoin: 'Rejoin',
   /* R-12: own heroes in no party that Enter alone would leave behind */
   alone_left: 'Staying in town: {names} · Bring them to hunt together',

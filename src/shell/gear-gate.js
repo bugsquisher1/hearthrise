@@ -46,6 +46,15 @@ function gearNeed(cs, id) {
   return needOf(id, skillsOf(cs), lv ? lv.level : null);
 }
 
+/** What a ROW that lists `id` says when this hero is under what it asks ("Requires Level 10"), else '' (QA pass 13: a Level 5 hero paid for two
+    Level 10 pieces, the Shop said it on hover alone). Buying, listing and keeping stay allowed: the engine refuses the wearing only. */
+export function rowNeed(cs, id) {
+  const need = id ? gearNeed(cs, id) : null;
+  return need && need.short ? need.brief : '';
+}
+/** A row's words with that after them. */
+export const withNeed = (cs, id, words = '') => [words, rowNeed(cs, id)].filter(Boolean).join(' · ');
+
 /**
  * Why putting `id` on (or, with no id, taking a piece off) would be refused, in words, or '' when the server's
  * sections say nothing against it (or do not know yet).

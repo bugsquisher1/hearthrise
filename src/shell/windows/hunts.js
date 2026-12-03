@@ -99,9 +99,9 @@ function levelOf(cs) {
  * WHY THIS HERO'S ENTER IS OFF, or '' when it is live: a party member's belongs to its leader (the server refuses it: not_party_leader). No Level ever turns it off. Pure.
  */
 export function enterOffWords(party, rejoin = null, hunt = null) {
-  if (party && !party.isLeader && !(rejoin && rejoin === hunt)) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
-  /* the leader home from a hunt its party is still out on (QA pass 10 F13): the server starts no other ground (party_hunting) till every seat is in */
+  /* a seat home from a hunt its party is still out on (QA pass 10 F13, a member's too in QA pass 13): the server starts no other ground (party_hunting) till every seat is in */
   if (party && rejoin && rejoin !== hunt) return t('hunts.off_party_out', { ground: huntName(rejoin) });
+  if (party && !party.isLeader && !rejoin) return t('hunts.off_follower', { leader: party.leaderName || t('hunts.your_leader') });
   return '';
 }
 
@@ -127,6 +127,10 @@ export function rejoinOf(party, now) {
   return party.seats.some((s) => s.seat !== party.me && s.hunting) ? party.hunt : null;
 }
 
+/** Why a party's hunt takes no one back in, or '': a called room and a keyed hall have one door, and it shuts behind the party (2027-04-20-boss-hall.sql
+    `hall_only`). The way back in is a listed ground's own Enter. Pure. */
+export const rejoinOff = (rejoin) => (rejoin && !huntRows().some((r) => r.hunt === rejoin) ? t('hunts.lead_room', { ground: huntName(rejoin) }) : '');
+
 /**
  * THE LEAD LINE over the list, from the server's state (R-09: a hero whose leave pends read "Hunting: … Leave to switch").
  * `o`: { trains, now, leaving, rejoin, follower, party }. Pure.
@@ -135,7 +139,7 @@ export function leadWords(o) {
   if (o.trains) return t('training.busy_hunts', o.trains);
   if (o.now && o.leaving) return t('hunts.lead_leaving', { ground: huntName(o.now.huntId) });
   if (o.now) return t('hunts.lead_hunting', { ground: huntName(o.now.huntId) });
-  if (o.rejoin) return t('hunts.lead_rejoin', { ground: huntName(o.rejoin) });
+  if (o.rejoin) return rejoinOff(o.rejoin) || t('hunts.lead_rejoin', { ground: huntName(o.rejoin) });
   return o.follower ? t('hunts.lead_follower') : o.party ? t('hunts.lead_party') : t('hunts.lead_solo');
 }
 

@@ -20,6 +20,7 @@
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
@@ -205,7 +206,7 @@ function itemLines(host, ctx, items) {
       + '<span class="hsum-name"><b></b><small></small></span><span class="hsum-n"></span></li>'),
     patch: (el, x) => {
       text(el.querySelector('b'), itemName(x.it));
-      text(el.querySelector('small'), x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : '');
+      text(el.querySelector('small'), withNeed(ctx.character, x.it, x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : ''));
       text(el.querySelector('.hsum-n'), '×' + whole(x.n));
     },
   });

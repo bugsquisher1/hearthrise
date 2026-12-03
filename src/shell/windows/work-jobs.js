@@ -26,6 +26,7 @@ import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
+import { withNeed } from '../gear-gate.js';
 import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -151,7 +152,7 @@ export function quoteLine(cs, r, v) {
 
 function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
-  text(li.querySelector('.hw-job-inputs'), inputWords(r));
+  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, inputWords(r)));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);

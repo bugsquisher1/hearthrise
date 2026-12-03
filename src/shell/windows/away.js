@@ -23,6 +23,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
+import { withNeed } from '../gear-gate.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { awayNowOf } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
@@ -239,7 +240,7 @@ renderAway.patch = function patchAway(body, ctx) {
       prop(best, 'hidden', !b.best);
       const ico = best.querySelector('.hsum-ico');
       if (ico.getAttribute('data-ico') !== (b.best || '')) { ico.setAttribute('data-ico', b.best || ''); ico.innerHTML = b.best ? itemIconHtml(ctx.glyphs, b.best) : ''; }
-      text(best.querySelector('b'), b.best ? itemName(b.best) : '');
+      text(best.querySelector('b'), b.best ? withNeed(heroOf(ctx, a), b.best, itemName(b.best)) : '');
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
         build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b></span></li>'),

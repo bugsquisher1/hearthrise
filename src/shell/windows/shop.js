@@ -37,7 +37,7 @@ import { toolEffect, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
-import { gearLockWhy } from '../gear-gate.js';
+import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
 import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
 import { t } from '../../render/player-text.js';
@@ -125,7 +125,7 @@ function patchBuy(root, st, ctx) {
         const does = toolEffect(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
-        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need ? ', ' + need : '')
+        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need || rowNeed(st.cs, o.item) ? ', ' + (need || rowNeed(st.cs, o.item)) : '')
           + (short ? ', need ' + gold(short) + ' more' : ''));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
@@ -173,7 +173,7 @@ function patchSell(root, st, ctx) {
       + '<button type="button" class="hh-tool" data-hs-act="sell" data-item="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
       const isLocked = locked.has(r.id);
-      text(li.querySelector('small'), '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : ''));
+      text(li.querySelector('small'), withNeed(st.cs, r.id, '×' + whole(r.qty) + ', ' + gold(bids.get(r.id)) + ' each' + (isLocked ? ', locked' : keptLoot.has(r.id) ? ' · ' + t('shop.junk_keeps_it') : spares.has(r.id) ? ', spare' : '')));
       const b = li.querySelector('button');
       /* One sale takes up to the server's limit of a stack: a bigger stack's button says how many, so its price adds up. */
       const take = sellQty(r.qty);

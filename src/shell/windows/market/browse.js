@@ -17,6 +17,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
+import { withNeed } from '../../gear-gate.js';
 import { goldOf, nameOf } from '../../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { BAG_CATS } from '../../bag-model.js';
@@ -204,7 +205,7 @@ function patchPage(root, v) {
   const ico = root.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-item') !== id) { attr(ico, 'data-item', id); ico.innerHTML = itemIconHtml(ctx.glyphs, id); }
   text(root.querySelector('.hw-mk-name'), itemName(id));
-  text(root.querySelector('.hw-mk-kind'), kindWords(id));
+  text(root.querySelector('.hw-mk-kind'), withNeed(v.cs, id, kindWords(id)));
   text(root.querySelector('.hw-mk-lore'), [flavourOf(id), sourcesOf(id)[0]].filter(Boolean).join(' '));
   const page = sc.page && sc.page.id === id ? sc.page : null;
   const s = page ? page.item : sc.known.get(id) || null;
@@ -265,7 +266,7 @@ export function patchBrowse(v) {
       const on = sc.pick === s.id;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
-      text(li.querySelector('small'), rowWords(s, now));
+      text(li.querySelector('small'), withNeed(cs, s.id, rowWords(s, now)));
     },
   });
   cls(pane, 'is-paged', sc.paged && !!sc.pick);

@@ -11,6 +11,7 @@ import { rows, text, cls, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { withNeed } from '../../gear-gate.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { listingWords, historyWords } from '../../market-model.js';
 import { sellStack, readItem, setView } from './state.js';
@@ -44,7 +45,7 @@ export function patchLedger(v) {
         + '<button type="button" class="hh-tool" data-hs-act="mk-cancel" data-listing="' + esc(l.id) + '">' + t('controls.cancel') + '</button></li>'),
       patch: (li, l) => {
         const by = heroName(ctx, l.hero);
-        text(li.querySelector('small'), listingWords(l, now) + (by ? ', listed by ' + by : ''));
+        text(li.querySelector('small'), withNeed(v.cs, l.item, listingWords(l, now) + (by ? ', listed by ' + by : '')));
         prop(li.querySelector('button'), 'disabled', sc.pending);
       },
     });
@@ -67,7 +68,7 @@ export function patchLedger(v) {
     patch: (li, h) => {
       const w = historyWords(h, now);
       text(li.querySelector('b'), w.line);
-      text(li.querySelector('small'), w.when);
+      text(li.querySelector('small'), withNeed(v.cs, h.item, w.when));
       const b = li.querySelector('button');
       if (b) prop(b, 'disabled', sc.pending);
     },

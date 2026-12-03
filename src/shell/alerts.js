@@ -84,7 +84,6 @@ import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-
 const residueOf = (cs) => {
   const r = cs?.record?.residue?.alerts;
   return r && typeof r === 'object' ? r : {};

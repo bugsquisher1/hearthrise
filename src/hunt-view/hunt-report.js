@@ -9,7 +9,7 @@
 //
 //   reportFacts(rep, o)   the compact facts one summary keeps (the residue's `report`, bounded by src/session/hunt-summaries.js):
 //                         { word, low [pm, monster, blow] | null, close, dry [[item, ms into the hunt]], ranOut reason | null,
-//                           fell [name, pm, monster] | null (the fall back that ended a boss room: BR-1), deaths [[xp, saved, blessings]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
+//                           fell [name, pm, monster] (only on one a boss room's fall back ended: BR-1), deaths [[xp, saved, blessings]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
 //   depthFacts(rep, o)    THE CAUSE LINE'S FACTS on the Danger scale (lane R5, 12-targets.md 2.6 and 3.4: "Held depth 14 of 20 on
 //                         Steady"): { risk, held, deep, of, n, last [name, pm, monster] | null }, every depth on the ground's band
 //                         (danger-sections.js depthOf), never a raw step. `held` the depth the hunt stood at (an ended one's
@@ -135,7 +135,7 @@ export function reportFacts(rep, o = {}) {
   const low = rep.low ? [rep.low.pm, rep.low.by, rep.low.blow] : null;
   return { word: riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, dry,
     ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o),
-    fell: o.reason === 'fell_back' && rep.falls && rep.falls.length ? lastFall(rep.falls) : null };
+    ...(o.reason === 'fell_back' && rep.falls && rep.falls.length ? { fell: lastFall(rep.falls) } : {}) };
 }
 
 /**

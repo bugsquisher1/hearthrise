@@ -56,7 +56,9 @@ export function cameHomeWords(reason, by, why, hero) {
   return line.replace('{member}', (by && String(by)) || 'A party member').replace('{name}', (typeof hero === 'string' && hero) || 'the hero');
 }
 
-/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure. */
+/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure.
+    @param {any} n
+    @param {{ name?: string, ground?: string|null, room?: { kind: string, boss: string }|null }} [ctx] */
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
   const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;

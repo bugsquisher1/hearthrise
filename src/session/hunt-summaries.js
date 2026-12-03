@@ -87,7 +87,7 @@ function reportOf(v) {
       ? [p[0], p[1], p[2], p[3], p[4], p[5], p[6]] : null), 16),
     depth: depthOf(v.depth),
     /* the fall back that ended a boss room: [name, HP permille, monster] (hunt-report.js) */
-    fell: fallOf(v.fell),
+    ...(fallOf(v.fell) ? { fell: fallOf(v.fell) } : {}),
   };
 }
 

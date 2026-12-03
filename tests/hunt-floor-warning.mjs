@@ -217,6 +217,12 @@ async function run(base) {
   ok('G3', told === 'Wren picked Mosslight Glade, above Sorrel’s Level', 'the member is told ' + JSON.stringify(told));
   /* THE RISK IN IT (12-targets 12; 1112-party-notice-risk.sql): where the notice carries one its name is said, and Bold alone says Death; none, an unknown
      one or one on another kind of notice reads as none. And the leader's ask covers the Risk it was asked on (tests/party-ui.mjs plays it). */
+  /* a boss room the leader opens on the one Risk that can kill (BR-1, 12-targets 15.2 part 6): the boss and the Risk, never a Level */
+  const RH = await import(pathToFileURL(join(base, 'src/data/boss-halls.js')).href);
+  const inRoom = (hunt, risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt, risk }, { name: 'Sorrel', ground: 'x', room: RH.roomOfHunt(hunt) });
+  ok('G3', inRoom('millrace_sewer_called', 'bold') === 'Wren calls out the Rat King on Bold · Death risk' && inRoom('krells_hold_hall', 'bold') === 'Wren opens Lord Krell’s hall on Bold · Death risk',
+    'a room on Bold reads ' + JSON.stringify([inRoom('millrace_sewer_called', 'bold'), inRoom('krells_hold_hall', 'bold')]));
+  ok('G3', inRoom('millrace_sewer_called', 'steady') === 'Wren calls out the Rat King on Steady' && RH.roomOfHunt('mosslight_glade') === null, 'a room on Steady reads ' + inRoom('millrace_sewer_called', 'steady'));
   const onRisk = (risk, kind = 'ground_warn') => PW.noticeWords({ kind, who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade' });
   ok('G3', onRisk('careful') === 'Wren picked Mosslight Glade on Careful, above Sorrel’s Level' && onRisk('steady') === 'Wren picked Mosslight Glade on Steady, above Sorrel’s Level',
     'on a safe Risk the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));

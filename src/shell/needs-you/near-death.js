@@ -19,8 +19,8 @@ export default Object.freeze({
     const near = [];
     for (const cs of ctx.peers()) {
       const h = huntOf(cs);
-      /* (a boss room that turned the party back says it on its own card: nobody nearly died there, BR-1) */
-      if (!h || !h.ended || h.endReason === 'died' || h.endReason === 'fell_back' || endRead(cs, h.sessionId)) continue;
+      if (!h || !h.ended || h.endReason === 'died' || endRead(cs, h.sessionId)) continue;
+      if (h.endReason === 'fell_back') continue;   // a boss room that turned the party back says it on its own card: nobody nearly died there (BR-1)
       const r = huntReportOf(cs);
       if (!r || !r.low || riskWord(r.low.pm, r.close) !== 'near') continue;
       near.push({ cs, low: r.low });

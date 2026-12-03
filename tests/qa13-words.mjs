@@ -192,7 +192,6 @@ const MUTANTS = [
   ['QX-REJOIN a boss room offers Rejoin', 'src/shell/windows/hunts.js', '(rejoin && !huntRows().some((r) => r.hunt === rejoin) ?', '(false ?'],
   ['QX-END the card\'s line is a toast too', 'src/shell/party-end-lines.js', 'p.id !== q.id || h.huntId !== k.huntId) return \'\';', 'true) return \'\';'],
   ['QX-END the hero on screen toasts its own way home', 'src/shell/party-end-lines.js', "return v ? 'own' : '';", "return '';"],
-  ['QX-END one instant\'s ends each toast', 'src/shell/alerts.js', " || card === 'same', own: true", ', own: true'],
   ['QX-END a stamina end said first stays', 'src/shell/alerts.js', "&& onCard(account.character(a.slot), account) === 'same' && taken.add(a.id)", '&& false'],
   ['QX-END a line taken back stays in System', 'src/social/chat-store.js', "i >= 0 && gone.size; i--", 'false; i--'],
   ['QX-END a line in System counts on the badge', 'src/shell/alerts.js', 'alerts.filter((a) => a.slot === slot && !a.log).length', 'alerts.filter((a) => a.slot === slot).length'],

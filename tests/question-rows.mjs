@@ -29,6 +29,8 @@ const town = (e) => {
   e.inventory = Object.assign({}, e.inventory, { shrimp: 30, bones: 5, rat_tail: 9, slime_gel: 4, small_fang: 3, wheat: 6, copper_ore: 8, normal_logs: 5 });
   e.work_day = { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false };
   e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
+  /* a second row under the first, so a quote that went would move it */
+  e.trade_jobs.recipes.push({ id: 'imbuement_fire_ward', name: 'Make Fire Ward', trade: 'artificing', kind: 'imbuement', band: 0, face: 'fire_ward', r_level: 1, inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
   e.time_blocks = { hunt: block('hunt'), work: block('work') };
   e.blessings = { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 320, price: 110, held: false }, { tier: 2, permille: 630, price: 165, held: false }] };
 };

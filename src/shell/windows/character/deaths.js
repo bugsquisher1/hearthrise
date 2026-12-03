@@ -8,16 +8,18 @@
 // event id (data-event) for the death explanation (src/hunt-view/death-explain.js).
 // Nothing here is the client's: no death is counted or priced in the browser.
 // ════════════════════════════════════════════════════════════════════════
-import { HUNTS } from '../../../data/hunts.js';
 import { SKILLS_DEF } from '../../../data/skills.js';
 import { deathLogOf } from '../../../session/character-sections.js';
+import { huntName } from '../../../session/party-sections.js';
 import { rows, text, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 
-const HUNT_NAME = new Map(HUNTS.map((h) => [h.id, h.name]));
+/** Where a death happened, by the place's own name: a called room, a hall and every other hunt no list shows among them (QA pass 11 B: "Died in
+    millrace_sewer_called"). Pure. */
+export const whereWords = (row) => (row.hunt ? 'Died in ' + huntName(row.hunt) : '');
 
 /** When, in plain words: "12 minutes ago", "3 hours ago", else the date. */
 function whenWords(atMs, nowMs) {
@@ -56,7 +58,7 @@ export function patchDeaths(body, ctx, sc) {
     patch: (li, r) => {
       const open = sc.openDeath === r.id;
       text(li.querySelector('.hw-dl-by'), r.monster ? 'Killed by ' + monsterName(r.monster) : 'Died');
-      text(li.querySelector('.hw-dl-where'), r.hunt ? 'Died in ' + (HUNT_NAME.get(r.hunt) || r.hunt) : '');
+      text(li.querySelector('.hw-dl-where'), whereWords(r));
       text(li.querySelector('.hw-dl-when'), whenWords(r.atMs, now));
       text(li.querySelector('.hw-dl-xp'), lostWords(r));
       attr(li.querySelector('.hw-dl-head'), 'aria-expanded', String(open));

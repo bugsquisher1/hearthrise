@@ -540,7 +540,7 @@ async function checks(overrides, shots, opts) {
         const tj = s.env.trade_jobs;
         if (name === 'hr_trade_job_start') tj.job = { id: '11111111-1111-4111-8111-111111111111', recipe: b.p_recipe, name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0,
           count: b.p_count, fee: b.p_fee, started_at: s.env.now, ends_at: new Date(Date.parse(s.env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
-        if (name === 'hr_trade_job_end') { tj.last = { recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
+        if (name === 'hr_trade_job_end') { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
         if (name === 'hr-accrue' && b.verb === 'set_activity' && b.activity && b.activity.kind === 'idle') Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
@@ -669,6 +669,9 @@ async function checks(overrides, shots, opts) {
           if (end.length !== 1 || end[0].body.p_early !== true || end[0].body.p_slot !== 0) fails.push('AW-22 Stop sent ' + JSON.stringify(end.map((c) => c.body)));
           const last = await say(W + ' .hw-jobs-last');
           if (!/^Last job: 2 Cooked Shrimp in Storage · \+1,440 Cooking XP$/.test(last || '')) fails.push('AW-22 after the Stop the last job reads ' + JSON.stringify(last));
+          /* the result line is the Stop's answer (QA pass 11: "Stopped" stood 30 s beside it) */
+          const stop = await say(W + ' .hw-trade > .hh-intent-msg');
+          if (stop) fails.push('AW-22 the last job is up and the window still says ' + JSON.stringify(stop));
           /* A JOB PAST ITS END: Collect is on (the server's end, on the server's clock), it is ONE hr_trade_job_end that is no stop; and the page reads
              the hero again by itself, so the job the server's sweep collected is gone with its line (QA P1-3) */
           s.env.trade_jobs.job = { id: '55555555-5555-4555-8555-555555555555', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0, started_at: s.clock(-60000), ends_at: s.clock(2500), attempt_ms: 1000, due: false };
@@ -790,6 +793,7 @@ const MUTANTS = [
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', "itemName(id).replace(/ Rune$/, '$&s')", 'itemName(id)'],
   ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],
   ['AW-22 the answer lies on the rows', 'src/styles/windows.css', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }\n', '.hs-win .hw-trade > .hh-intent-msg:not(:empty) { margin-top: -30px; }\n'],
+  ['AW-22 Stopped stands beside its job\'s result', 'src/shell/windows/work-jobs.js', '  if (last && last.id === sc.ended && ', '  if (false && '],
   ['AW-22 Job started outlives its job', 'src/shell/windows/work-jobs.js', ": [t('work.job_started')]).includes(sc.msg)", ": [null]).includes(sc.msg)"],
   /* AW-22 the Jobs list in the page */
   ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],

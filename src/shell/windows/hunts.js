@@ -38,14 +38,14 @@ import { bagOf, equipmentOf, blessingsOf } from '../../session/item-sections.js'
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround } from '../../session/party-intents.js';
+import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
@@ -371,6 +371,9 @@ function patchPage(det, ctx, sc, v) {
   text(det.querySelector('.hw-hunt-facts'), packWords(r, null));
 }
 
+/** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
+export const roomRefused = (said, r) => [said, seatsWhy(r)].filter(Boolean).join(' · ');
+
 renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   /* When the hunt ends: the one select on the page (its change, not a click). */
   if (action === 'after') {
@@ -425,7 +428,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const called = callFromGround(sc.pick);
   if (actCall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
     const said = r && !r.ok && called ? callRefusal(r, called) : null;
-    if (said) { sc.msg = said; repaint(); }
+    if (said) { sc.msg = roomRefused(said, r); repaint(); }
     thenClose(r);
     return r;
   }), el)) return inView();
@@ -433,7 +436,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const hall = hallFromGround(sc.pick);
   if (actHall(ctx, action, repaint, (send, busy, done) => runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), send), busy, done, cs).then((r) => {
     const said = r && !r.ok && hall ? hallRefusal(r, hall) : null;
-    if (said) { sc.msg = said; repaint(); }
+    if (said) { sc.msg = roomRefused(said, r); repaint(); }
     thenClose(r);
     return r;
   }), el)) { return inView(); }
@@ -450,7 +453,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     const row = huntRows().find((x) => x.hunt === hunt) || null;
     const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk: riskOn(cs, hunt), free: freeHeroes(cs, ctx.peers()), rejoining });
     if (ask && !askStands(sc, ask.key)) {
-      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r); repaint(); });
+      if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }
       return true;
     }

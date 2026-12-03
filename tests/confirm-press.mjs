@@ -429,6 +429,7 @@ async function checks(overrides, shots, opts = {}) {
             return fn === 'hr_hunt_party_warn' && refuse ? { ok: false, error: 'rate_limited', body: { ok: false, error: 'rate_limited' } } : { ok: true, body: { ok: true, quote, under: [], floor: null, envelope: {} } };
           } } } };
           const PS = await import('/src/session/party-sections.js');
+          const AA = await import('/src/shell/armed-ask.js');
           const PANEL = { call: [BC.callHtml, BC.patchCall, BC.actCall, 'call-warn', 'millrace_sewer', 'call-no'], hall: [BH.hallHtml, BH.patchHall, BH.actHall, 'hall-warn', 'krells_hold', 'hall-no'] };
           /* one reading of a panel: the plan, the seats and who leads as the server says them; `pick` a press of the Risk */
           const read = async (k, o) => {
@@ -449,15 +450,17 @@ async function checks(overrides, shots, opts = {}) {
             const note = host.querySelector('.hw-call-warn.is-on .hw-room-note-die');
             out.note = note ? note.textContent.split('\n') : null;
             out.ends = note ? / falls back\n?$|Ends when the party falls back/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
-            out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view').map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
+            out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view' && c[1].p_hunt !== null).map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
             act(ctx, no, paint, () => Promise.resolve({}), null);
+            /* Not yet: what was told is taken back once the confirm has been over a moment (1115-far-pick-taken-back.sql) */
+            if (o.back) { const at = Date.now() + 60000; AA.ageAsks(at); AA.ageAsks(at + AA.TOLD_BACK_MS + 1); await new Promise((ok) => setTimeout(ok, 20)); out.back = calls.filter((c) => c[0] === 'hr_hunt_party_warn' && c[1].p_hunt === null).length; }
             host.remove();
             return out;
           };
           const out = { seated: !!PS.partyMembershipOf(fenn) };
           for (const k of ['call', 'hall']) {
             out[k] = { safe: await read(k, { risk: 'careful', stranger: true }), bold: await read(k, { risk: 'careful', pick: 'bold' }), plan: await read(k, { risk: 'bold', pick: 'steady' }), none: await read(k, { risk: null }),
-              told: await read(k, { risk: 'bold', stranger: true }), untold: await read(k, { risk: 'bold', stranger: true, refuse: true }), press: await read(k, { risk: 'bold', press: 'steady' }), same: await read(k, { risk: 'bold', press: 'bold' }),
+              told: await read(k, { risk: 'bold', stranger: true, back: true }), untold: await read(k, { risk: 'bold', stranger: true, refuse: true }), press: await read(k, { risk: 'bold', press: 'steady' }), same: await read(k, { risk: 'bold', press: 'bold' }),
               member: await read(k, { risk: 'bold', stranger: true, leader: 2 }) };
           }
           return Object.assign(out, { rooms: ROOMS });
@@ -478,6 +481,7 @@ async function checks(overrides, shots, opts = {}) {
           /* a press on a Risk that can kill tells the other account's seat first, and only then asks; nobody is told on a safe Risk or in a party of this account's own */
           if (r.safe.sent.length || r.bold.sent.length) fails.push('CP-ROOM the ' + k + ' told somebody on a safe Risk or in its own party: ' + JSON.stringify([r.safe.sent, r.bold.sent]));
           if (!eq(r.told.sent, [['hr_hunt_party_warn', hunt, null]]) || !r.told.note) fails.push('CP-ROOM the ' + k + '\'s Bold press with another account seated sent ' + JSON.stringify(r.told.sent) + ', asked ' + !!r.told.note);
+          if (r.told.back !== 1) fails.push('CP-ROOM the ' + k + '\'s Not yet took the telling back ' + r.told.back + ' times, want once');
           if (!eq(r.untold.sent, [['hr_hunt_party_warn', hunt, null]]) || r.untold.note) fails.push('CP-ROOM the ' + k + ' asks though the party was not told');
           /* the pick: one intent, moved only by the server's own section; the one it stands on sends nothing */
           if (!eq(r.press.sent, [['hr_hunt_room_risk_set', hunt, 'steady']]) || r.press.after !== 'bold' || r.press.note) fails.push('CP-ROOM the ' + k + '\'s Steady press sent ' + JSON.stringify(r.press.sent) + ', the pick reads ' + r.press.after);
@@ -536,7 +540,8 @@ const MUTANTS = [
   ['CP-ROOM the room forgets its own pick', 'src/session/room-risk.js', "(isObj(d.rooms) && Object.hasOwn(d.rooms, hunt) && stance(d.rooms[hunt])) || stance(d.risk)", "stance(d.risk)"],
   ['CP-ROOM the pick moves before the server', 'src/shell/windows/room-risk.js', "  sc.warned = false;\n  runIntent(", "  sc.warned = false;\n  el.parentElement.querySelectorAll('[data-risk]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));\n  if (false) runIntent("],
   ['CP-ROOM Bold tells nobody', 'src/shell/windows/room-risk.js', "!roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)", "true"],
-  ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) open(); else repaint();", "open();"],
+  ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { armTold(", "{ armTold("],
+  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "() => !!sc.warned); open();", "() => true); open();"],
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],

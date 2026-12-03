@@ -74,7 +74,13 @@ async function pure(base) {
       if (!/^Level \d+ · [\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }
     const wolves = TW.rowLevelWords({ task: 'thicket_gray_wolves', bandMin: 5 });
-    if (wolves !== 'Level 5 · 6 h (1.5 h party)') fails.push('QW-TALLY 200 Gray Wolves reads ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5 · 2 h (0.5 h party)') fails.push('QW-TALLY 60 Gray Wolves reads ' + JSON.stringify(wolves));
+    /* TL-1 (12-targets 17): a task past the rats is an evening's goal for a four and about 2 h alone; her gold is the task's hours of wage, so a count never moves it */
+    const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
+    if (counts.join() !== '60,20,35') fails.push('QW-TALLY the three counts read ' + counts);
+    const gold = [tl1.thicket_gray_wolves.gold, tl1.wickstead_turncoats.gold, tl1.glade_poachers.gold];
+    if (gold.join() !== '4700,4700,4900') fails.push('QW-TALLY her gold moved with the counts: ' + gold);
+    for (const t of TALLY_TASKS.filter((x) => x.soloPm)) if (t.soloPm > 2000 || t.fourPm >= 1000) fails.push('QW-TALLY ' + t.id + ' takes ' + t.soloPm / 1000 + ' h alone, ' + t.fourPm / 1000 + ' h in a four');
   }
 
   { // QW-PRICE
@@ -132,7 +138,7 @@ async function pure(base) {
     const lost = [{ xp: 281201, xpLost: { level: 270536, melee: 10665 } }, { xp: 40, xpLost: { melee: 40 } }, { xp: 0, xpLost: {} }, { xp: null, xpLost: {} }].map(DT.lostWords);
     if (lost.join(' | ') !== '270,536 Level XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
     const ON = await imp('src/social/players-online.js');
-    if (ON.onlineWords(1) !== '1 hero online' || ON.onlineWords(4) !== '4 heroes online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
+    if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
     const SO = await imp('src/app/slot-offer.js'), { RECRUITS } = await imp('src/data/recruits.js');
     if (SO.RECRUIT_LEVEL !== RECRUITS.atLevel) fails.push('QW-UNIT the Characters line names Level ' + SO.RECRUIT_LEVEL + ', the recruit press opens at ' + RECRUITS.atLevel);
     const line = (...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level })));
@@ -169,6 +175,8 @@ const MUTANTS = [
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose')", "t('hunts.far_may_lose')"],
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', 'if (loss && gap >= loss.may)', 'if (loss && gap >= loss.sure)'],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000", "label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: 6000"],
+  ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm), materials", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60), materials"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && row.soloPm > 0 && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
   ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],
@@ -181,7 +189,7 @@ const MUTANTS = [
   ['QW-HOME the dummy stands unbought', 'src/world/home-scene.js', "training.dummy && training.dummy.owned.length", "training.dummy"],
   ['QW-HOME a crate opens the House', 'src/data/world/house-layouts.js', "{ chest: 'storage', dummy", "{ dummy"],
   ['QW-UNIT the Deaths tab adds the skills up', 'src/shell/windows/character/deaths.js', "return level > 0 ? t('death.lost_level', { xp: whole(level) }) :", "return"],
-  ['QW-UNIT heroes read as players', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
+  ['QW-UNIT players read as a bare number', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "if (held.length === 1 && rows.length === 1 && most > 1)", "if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
   ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'SALES_PER_PRESS * sellQty(Infinity)', 'sellQty(Infinity)'],

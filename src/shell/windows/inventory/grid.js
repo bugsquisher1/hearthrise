@@ -39,6 +39,8 @@ import { gotoKey } from '../../goto.js';
 import { upgradeLineHtml, patchUpgradeLine } from '../../widgets/upgrade-line.js';
 import { wearBlock, gearLockWhy } from '../../gear-gate.js';
 import { whyLine } from '../../widgets/why-line.js';
+import { storeAwayWords } from '../../storage-model.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { t } from '../../../render/player-text.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
@@ -190,7 +192,7 @@ export function patchTools(root, st, ctx) {
   const wearWhy = prim && prim[0] === 'equip' ? wearBlock(st.cs, cur) : '';
   /* ...and Eat at full HP (state.js eatBlock: the engine's already_full) */
   const eatWhy = prim && prim[0] === 'eat' ? eatBlock(st.cs, cur) : '';
-  prop(pb, 'disabled', sc.pending || !prim || !!wearWhy || !!eatWhy);
+  prop(pb, 'disabled', sc.pending || !prim || !!wearWhy || !!eatWhy || !!buryWhy);
   attr(pb, 'title', buryWhy || wearWhy || eatWhy || null);
   /* The picked line's words: its last press's answer, else why its action is off. */
   const pickSaid = !!cur && sc.msgAt === 'pick:' + cur && !!sc.msg;
@@ -212,9 +214,13 @@ export function patchTools(root, st, ctx) {
   /* The selection: the server's rows it still names, counted and valued at the shop's bids (selection.js). */
   const selIds = selectedIds(sc, st.items);
   cls(root.querySelector('.hw-bulk'), 'is-on', onBag && selIds.length > 0);
-  text(root.querySelector('.hw-selcount'), selectionWords(selIds, st.items, st.shop ? st.shop.bids : null));
+  /* Deposit is in town (the server refuses a bank move in any open session): off with Storage's own sentence beside the count (QA pass 11 B) */
+  const inTown = huntOf(st.cs), depWhy = inTown && !inTown.ended ? storeAwayWords(st.cs) : '';
+  text(root.querySelector('.hw-selcount'), [selectionWords(selIds, st.items, st.shop ? st.shop.bids : null), depWhy].filter(Boolean).join(' · '));
   prop(root.querySelector('[data-hs-act="sell-sel"]'), 'disabled', sc.pending || !st.shop);
-  prop(root.querySelector('[data-hs-act="deposit-sel"]'), 'disabled', sc.pending);
+  const dep = root.querySelector('[data-hs-act="deposit-sel"]');
+  prop(dep, 'disabled', sc.pending || !!depWhy);
+  attr(dep, 'data-off-why', depWhy || null);
   const lb = root.querySelector('[data-hs-act="lock-sel"]');
   text(lb, lockLabel(selIds, st.rules ? st.rules.locked : null));
   prop(lb, 'disabled', sc.pending);

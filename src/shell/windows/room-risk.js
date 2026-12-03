@@ -10,7 +10,7 @@
 //   whileOut(v, sc)                 the page's facts, pending while the panel's own press is out
 //   actRisk(ctx, sc, repaint, el, room)   a press of the pick: ONE hr_hunt_room_risk_set, the panel's warning taken down (it asked about another Risk)
 //   warnFirst(ctx, sc, repaint, room, party)  a leader's press of the panel on a Risk that can kill: the other accounts' seats hear it first
-//                                   (hr_hunt_party_warn), and the warning opens only once they were told; a hero with no such seat opens it at once
+//                                   (hr_hunt_party_warn), and the warning opens only once they were told, who are told no longer once it is over (armed-ask.js armTold); a hero with no such seat opens it at once
 // `sc` the panel's scratch. The buttons are off while a press is out and until the server's section has come, each saying why under the pick.
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls, rows, element } from '../../render/paint.js';
@@ -18,7 +18,8 @@ import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
 import { STANCE_IDS } from '../../session/danger-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { warnPartyGround } from '../../session/party-intents.js';
+import { warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { armTold } from '../armed-ask.js';
 import { roomRiskOf, roomRiskKills, setRoomRisk } from '../../session/room-risk.js';
 import { roomDeathLines } from '../room-death.js';
 
@@ -86,5 +87,5 @@ export function warnFirst(ctx, sc, repaint, room, party) {
   if (sc.pending) return;
   if (!party || !party.isLeader || !roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)) { open(); return; }
   runIntent(sc, repaint, () => warnPartyGround(ctx.account, ctx.character, room), t('hunts.telling'), () => t('hunts.room_warned'), ctx.character)
-    .then((r) => { if (r && r.ok) open(); else repaint(); });
+    .then((r) => { if (r && r.ok) { armTold(sc, { key: 'room' }, r, ctx.character, () => dropPartyPick(ctx.account, ctx.character), () => !!sc.warned); open(); } else repaint(); });
 }

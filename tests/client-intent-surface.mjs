@@ -140,7 +140,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_boss_call: 'a series of called fights (the count bounded by the server, bad_fights): every seat pays the first fight, its own stamina and the server\'s fee, and enters the room, every member or none; a stale price is quote_changed (boss-intents.js callOut)',
   hr_boss_call_view: 'the call as the server prices it (one fight\'s stamina and fee, the slider\'s top, each count\'s total), read while the ground\'s page is open (boss-quote.js readCall)',
   hr_boss_hall_enter: 'a hero alone, or a party\'s leader with every member, spends one of the hall\'s keys and enters its room; the server names the key (boss-intents.js openHall)',
-  hr_hunt_party_warn: 'the leader, before Start, tells the seats under a ground; a catalogue ground only, display notices, no value (party-intents.js warnPartyGround)',
+  hr_hunt_party_warn: 'the leader, before Start, tells the seats under a ground, or takes it back (no ground: the pick dropped); a catalogue ground or null only, display notices, no value (party-intents.js warnPartyGround, dropPartyPick; 1115-far-pick-taken-back.sql)',
   hr_party_hold_set: 'the leader picks who holds the pack, a seat or null for take turns; the server checks leader, seat and tank (party-intents.js setHoldSeat; 2026-12-08-party-hold.sql)',
   hr_party_leave_together_set: 'this hero\'s own line "If one comes home", a yes/no, which is its party\'s one rule while it leads; no other hero is named (party-intents.js setLeaveTogether; 2026-12-18-party-leave-together.sql, 1093-party-rule.sql)',
   hr_hunt_restart: 'go back to the hunt that just ended on that session’s own setup (CharacterSession.restartHunt)',
@@ -246,7 +246,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_friend_link_redeem: 'a new account arriving by a friend’s link becomes that account’s friend, once, nothing else moving (friend-link.js redeem)',
   hr_presence_quiet_set: 'quiet presence for every hero of the account (friend-link.js setQuiet)',
   hr_ground_presence: 'the other parties hunting a ground, by leader, clan tag and size, a read (ground-presence.js presenceOf)',
-  hr_social_poll: 'the social read plus stamping this account’s own open characters present (slots only) and how many characters are playing, with their lines by activity, counts only, in one request (SocialSession._presence; 2027-02-17-social-poll.sql, 2027-05-05-players-online-by-activity.sql)',
+  hr_social_poll: 'the social read plus stamping this account’s own open characters present (slots only) and how many characters are playing, of how many accounts, with their lines by activity, counts only, in one request (SocialSession._presence; 2027-02-17-social-poll.sql, 2027-05-05-players-online-by-activity.sql, 1114-players-online-accounts.sql)',
   /* Report #78 (2027-03-26-signout-presence.sql): no argument at all; the server reads the account from the token. */
   hr_presence_leave: 'sign-out says this account’s client is gone, so the players-online count and the friends’ dot drop it at once; names no slot, player or time (AccountSession._leavePresence)',
   /* Town presence (2026-10-25-town-walk.sql): this character's own tile, goal tile and facing, catalogue-bounded; never a user or a time.

@@ -1213,8 +1213,10 @@ async function panelLeftovers(base) {
   /* AW-63q (QA pass 9): All characters said "Party leader: a hunt" with no ground picked, and ran its two labels together */
   {
     const CW = await imp('src/shell/windows/characters.js');
-    const said = [CW.partyRowWords({ isLeader: true, hunt: null }), CW.partyRowWords({ isLeader: false, hunt: null }), CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar' }), CW.partyRowWords(null)];
-    if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
+    const said = [CW.partyRowWords({ isLeader: true, hunt: null }), CW.partyRowWords({ isLeader: false, hunt: null }), CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar', anyHunting: true }), CW.partyRowWords(null),
+      /* (QA pass 11) all home, the ground the party LAST took is not where it is: "Party leader: The Sewer" with four heroes idle in town */
+      CW.partyRowWords({ isLeader: true, hunt: 'mill_cellar', anyHunting: false }), CW.partyRowWords({ isLeader: false, hunt: 'mill_cellar', anyHunting: false })];
+    if (JSON.stringify(said) !== JSON.stringify(['Party leader', 'In a party', 'Party leader: Mill Cellar', 'No party', 'Party leader', 'In a party'])) fails.push('AW-63q a hero\'s party label reads ' + JSON.stringify(said));
     const line = CW.partiesLine(4, 4, false);
     if (line !== 'In a party: 4 of 4 characters · Invite: right-click a player or a character tab' || !/ · Invite: press Invite/.test(CW.partiesLine(0, 2, true))) fails.push('AW-63q the Parties line reads ' + JSON.stringify([line, CW.partiesLine(0, 2, true)]));
     /* ...and a member's Combat tab read "No combat yet" right after a shared hunt: only the hero on screen streams its fight, so a hunt that
@@ -1293,7 +1295,8 @@ async function panelLeftovers(base) {
 
 const MUTANTS = [
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
-  ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
+  ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
+  ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],
   ['qa9: the Parties line runs its two labels together', 'src/shell/windows/characters.js', "  return count + ' · ' + t(", "  return count + ' ' + t("],
   ['qa9: the Combat tab says No combat yet after a hunt it never saw', 'src/shell/windows/chat-combat.js', "  return h && h.ended && !logged ? t('log.unviewed') : t('log.none');", "  return t('log.none');"],
   /* QA pass 7: a food only Storage holds reads "none left" and offers nothing */
@@ -1368,7 +1371,7 @@ const MUTANTS = [
   /* A PIECE'S BANE ON ITS CARD AND COMPARE; THE CARD'S LINE ON THE HERO'S GROUND (lane/a-compare-lines, lane/a-honest-lines; re-landed by lane/a-honesty-rescue) */
   ['plans: AW-21 the card drops a piece\'s bane', 'src/shell/bag-model.js', "    if (v > 1e-9) out.push({ key: 'bane.' + c, label: baneLabel(c), value: v, text: '+' + pctWords(v) });\n", ''],
   ['plans: AW-21 the compare drops a piece\'s bane', 'src/shell/bag-model.js', "    if (Math.abs(d) > 1e-9) out.push({ label: baneLabel(c), delta: d, text: (d > 0 ? '+' : '−') + pctWords(Math.abs(d)) });\n", ''],
-  ['plans: AW-21 an item card says nothing of what it does on the hero\'s ground', 'src/shell/item-lore.js', '  return lines.length ? { ground: (HUNT_INDEX[g.hunt]', '  return lines.length && false ? { ground: (HUNT_INDEX[g.hunt]'],
+  ['plans: AW-21 an item card says nothing of what it does on the hero\'s ground', 'src/shell/item-lore.js', '  return lines.length ? { ground: huntName(g.hunt)', '  return lines.length && false ? { ground: huntName(g.hunt)'],
   ['plans: AW-21 an item card\'s ground line skips the resistance', 'src/shell/item-lore.js', '    if (hit.length && pm > 0) lines.push(', '    if (false) lines.push('],
   ['plans: AW-21 an item card\'s ground line names monsters that are not of the bane\'s kind', 'src/shell/item-lore.js', '  for (const m of ms) { const k = baneMultFor(classOfMonster(MONSTERS[m]), ix);', '  for (const m of ms) { const k = Math.max(...Object.values(ix || { x: 1 }));'],
   ['plans: AW-21 a hall boss\'s piece comes from nowhere a player can reach', 'src/shell/hunt-ground-facts.js', "    if (boss && ((MONSTERS[boss] || {}).drops || []).some((d) => d && d.id === item)) standing.push({ g, names: [MONSTERS[boss].name] });\n", ''],
@@ -1462,6 +1465,7 @@ const JUDGES = {
   'plans:': (over) => tickerMutant(over, planRules),
   'item truth:': (over) => tickerMutant(over, itemTruthRules),
   'qa9:': (over) => tickerMutant(over, panelLeftovers),
+  'qa11:': (over) => tickerMutant(over, panelLeftovers),
 };
 
 async function main() {

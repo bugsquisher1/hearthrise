@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -63,8 +63,14 @@
 //   PF-OWN-NUDGE (2027-04-09-own-hunt-nudge.sql, qa 11-11) a hunt opened or closed for an own hero reaches the account's
 //               OTHER open clients at once: a solo start, the leader's Start (each own seat) and an end each nudge the
 //               hero's own topic, whoever the caller; a replayed key and a write that ends nothing send none; never a hero
-//               open in no client, never with frames off; a party verb still spares the caller's own heroes. Inside an
+//               open in no client, never with frames off. Inside an
 //               instance settle (2027-04-10-own-hunt-nudge-once.sql) a close its commit point frames is not nudged too
+//   PF-OWN-PARTY (1116-party-nudge-own.sql, QA pass 11) a party verb reaches every own seat's open clients, the caller's other devices
+//               included: an own invite, the party's rule, a Start, a disband; a replayed key, a refusal and every read a nudged page
+//               makes send none (no loop); never a hero open in no client, never with frames off
+//   PF-PICK     (1115-far-pick-taken-back.sql, 12-targets 12) a far pick's notice goes with the pick: a ground the member is not under and a
+//               dropped pick (p_hunt null) take it back and nudge that seat once; a replayed drop takes nothing newer; only the leader's
+//               own ground_warn goes; it is listed while its leader leads the hero's party, two minutes at most
 //   PF-OWN-IDEM a second apply of 2027-04-09-own-hunt-nudge.sql is byte-identical
 //   PF-ONCE-IDEM a second apply of 2027-04-10-own-hunt-nudge-once.sql is byte-identical
 //   PF-M8       (#4) the dormant M8 verbs and their baseline rows are gone
@@ -115,8 +121,12 @@ const PENDING = '1106-party-pending-start.sql';
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1059-no-party-finder.sql restates hr_party_join_for last (no listing argument): the join mutants plant there. */
 const NOFINDER = '1059-no-party-finder.sql';
-/* 1112-party-notice-risk.sql restates hr_party_notice, hr_party_notices_view and hr_hunt_party_warn last (the Risk in the far-pick notice): their mutants plant there. */
+/* 1112-party-notice-risk.sql restates hr_party_notice last (the Risk in the far-pick notice): its mutants plant there. */
 const RISKN = '1112-party-notice-risk.sql';
+/* 1115-far-pick-taken-back.sql restates hr_hunt_party_warn and hr_party_notices_view last (a far pick's notice goes with the pick): their mutants plant there. */
+const PICK = '1115-far-pick-taken-back.sql';
+/* 1116-party-nudge-own.sql restates hr_party_nudge last (the caller's own heroes too). */
+const OWNP = '1116-party-nudge-own.sql';
 const SRC = (f = FILE) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
 const U = ['000000c0-0000-4000-8000-0000000f1001', '000000c0-0000-4000-8000-0000000f1002', '000000c0-0000-4000-8000-0000000f1003'];
 const [A, B, C] = U;
@@ -467,8 +477,8 @@ const ARMS = {
   },
 
   /* A hero idle in town asks nothing, so another player's move reaches its open screen only as a nudge on its own topic
-     (2027-02-11-party-nudge.sql): the invite (its toast), the leader's Start, a kick; never a hero closed in every client,
-     never the caller's own (its client re-reads itself), never with frames off. */
+     (2027-02-11-party-nudge.sql): the invite (its toast), the leader's Start, a kick, its own accept (its other devices,
+     1116-party-nudge-own.sql); never a hero closed in every client, never with frames off. */
   'PF-NUDGE': async (db) => {
     const { hunt } = await world(db);
     await pushProbe(db);
@@ -480,9 +490,9 @@ const ARMS = {
     if (await nudges(B) !== 1) out.push(`the invite sent B ${await nudges(B)} nudge(s), want 1 (its toast never shows)`);
     if (err(await invite(db, A, 'Flow C')) !== 'ok') out.push('HARNESS: the second invite was refused');
     if (await nudges(C) !== 0) out.push('a hero open in no client was nudged');
-    if (await nudges(A) !== 0) out.push('the caller was nudged for its own invite');
+    if (await nudges(A) !== 0) out.push('a caller open in no client was nudged for its own invite');
     if (err(await accept(db, B)) !== 'ok') out.push('HARNESS: the accept was refused');
-    if (await nudges(B) !== 1) out.push('B was nudged for its own accept');
+    if (await nudges(B) !== 2) out.push(`B's own accept sent its other devices ${await nudges(B) - 1} nudge(s), want 1`);
     const before = await nudges(B);
     await db.query('delete from public.hr_rate_counters');
     if (err(await start(db, A, hunt)) !== 'ok') out.push('HARNESS: the start was refused');
@@ -548,17 +558,60 @@ const ARMS = {
     await closeOpen(1);
     if (await n(1) !== 0) out.push('a hero open in no client was nudged');
     await present(1);
-    /* A party verb still spares the caller's own heroes; the leader's Start reaches every own seat, once each. */
+    /* The leader's Start reaches every own seat (the party's own nudges are PF-OWN-PARTY's). */
     await idle();
     if (err(await own(db, A, 0, 1)) !== 'ok') out.push('HARNESS: the own invite was refused');
-    if (await n(0) !== was0 || await n(1) !== 0) out.push('a party verb nudged the caller\'s own heroes');
+    const s0 = await n(0), s1 = await n(1);
     if (err(await start(db, A, hunt)) !== 'ok') out.push('HARNESS: the start was refused');
-    if (await n(0) !== was0 + 1 || await n(1) !== 1) out.push(`the leader's Start sent its own seats ${await n(0) - was0}/${await n(1)} nudge(s), want one each`);
+    if (!(await n(0) > s0) || !(await n(1) > s1)) out.push(`the leader's Start sent its own seats ${await n(0) - s0}/${await n(1) - s1} nudge(s), want one each at least`);
     /* Frames off: silence, and the ends still land. */
     await db.exec('update public.hr_tick_config set frame_push = false where id');
+    const off0 = await n(0), off1 = await n(1);
     await closeOpen(0); await closeOpen(1);
     if (Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null', [A])) !== 0) out.push('HARNESS: a session stayed open');
-    if (await n(0) !== was0 + 1 || await n(1) !== 1) out.push('a nudge went out with frames off');
+    if (await n(0) !== off0 || await n(1) !== off1) out.push('a nudge went out with frames off');
+    return out;
+  },
+  /* QA pass 11 (1116-party-nudge-own.sql): the phone of the same player read the desk's party verbs only at its next read. Every client of a hero joins
+     its one topic, so a nudge on it is the other device's read; the page that acted reads once more. A read sends nothing, so two devices never go round. */
+  'PF-OWN-PARTY': async (db) => {
+    const { hunt } = await world(db);
+    await pushProbe(db);
+    for (const slot of [0, 1]) await db.query('insert into public.character_presence (user_id, slot, seen_at) values ($1, $2, now()) on conflict (user_id, slot) do update set seen_at = now()', [A, slot]);
+    const n = (slot) => nudgesOn(db, A, slot);
+    const out = [];
+    /* both own seats hear `what`, at least once each and at most once a row it wrote (never a burst the page's 400 ms cannot fold) */
+    const hears = async (what, run, seats = [0, 1]) => {
+      await db.query('delete from public.hr_rate_counters');
+      const was = [await n(0), await n(1)], r = await run();
+      if (err(r) !== 'ok') out.push('HARNESS: ' + what + ' answered ' + JSON.stringify(r).slice(0, 160));
+      const d = [await n(0) - was[0], await n(1) - was[1]];
+      for (const seat of [0, 1]) if (seats.includes(seat) ? !(d[seat] >= 1 && d[seat] <= 5) : d[seat] !== 0) out.push(`${what} sent the caller's own hero ${seat} ${d[seat]} nudge(s) (its other device shows the old party)`);
+    };
+    const silent = async (what, run) => { const was = await n(0) + await n(1); await run(); const d = await n(0) + await n(1) - was; if (d) out.push(what + ' nudged ' + d + ' time(s)'); };
+    const key = idem();
+    const inviteOwn = (k) => as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [k]);
+    await hears('an own invite', () => inviteOwn(key));
+    await silent('a replayed key', () => inviteOwn(key));
+    await silent('a refusal', () => as(db, A, 'select public.hr_hunt_party_kick(0, 7, $1::uuid)', [idem()]));
+    /* NO LOOP: the reads a nudged page makes, again and again */
+    await silent('a read', async () => {
+      for (let i = 0; i < 2; i++) for (const slot of [0, 1]) await as(db, A, 'select public.hr_load($1)', [slot]);
+      await as(db, A, 'select public.hr_social_poll(0, $1::int[])', [[0, 1]]);
+      await as(db, A, 'select public.hr_social_state(0)');
+    });
+    const rule = (on) => as(db, A, 'select public.hr_party_leave_together_set(0, $1, $2::uuid)', [on, idem()]);
+    const now = (await one(db, 'select public.hr_state_of($1, 0)', [A])).party.leave_together;
+    await hears('the party\'s rule', () => rule(!now), [1]);
+    await hears('the leader\'s Start', () => start(db, A, hunt));
+    await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null", [A]);
+    await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1", [A]);
+    await hears('a disband', () => disband(db, A));
+    await db.query("update public.character_presence set seen_at = now() - interval '2 minutes' where user_id = $1 and slot = 1", [A]);
+    await hears('an own invite with the second hero closed', () => inviteOwn(idem()), [0]);
+    await db.exec('update public.hr_tick_config set frame_push = false where id');
+    await silent('a disband with frames off', () => disband(db, A));
+    for (const role of ['anon', 'authenticated', 'service_role']) if (await one(db, "select has_function_privilege($1, 'public.hr_party_nudge(uuid,integer)', 'execute')", [role])) out.push(role + ' can call hr_party_nudge');
     return out;
   },
   'PF-KICK-HUNT': async (db) => {
@@ -937,6 +990,73 @@ const ARMS = {
     return p;
   },
 
+  /* A FAR PICK'S LINE ENDS WITH THE PICK (1115): "picked Krell's Hold on Bold, above Sorrel's Level · Death risk" stood two minutes over a pick that was gone. */
+  'PF-PICK': async (db) => {
+    const p = [];
+    await world(db);
+    await pushProbe(db);
+    for (const u of [B, C]) await db.query('insert into public.character_presence (user_id, slot, seen_at) values ($1, 0, now()) on conflict (user_id, slot) do update set seen_at = now()', [u]);
+    const far = await one(db, 'select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) where h.band_min > 20 order by h.band_min desc, g.hunt_id limit 1');
+    const near = await one(db, 'select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h using (hunt_id) where coalesce(h.band_min, 1) <= 1 order by g.hunt_id limit 1');
+    const mid = await one(db, 'select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) where h.band_min > 1 and h.band_min <= 20 order by h.band_min, g.hunt_id limit 1');
+    if (!far || !near || !mid) return ['HARNESS: grounds ' + [far, near, mid]];
+    const floor = Number(await one(db, 'select band_min from public.hr_hunts where hunt_id = $1', [mid]));
+    const { charXpForLevel } = await client('src/core/xp.js');
+    /* C stands over the middle ground and under the far one; B under both */
+    await db.query('update public.player_state set level_xp = $2 where user_id = $1', [C, charXpForLevel(floor)]);
+    await db.query('update public.player_state set level_xp = $2 where user_id = $1', [A, charXpForLevel(90)]);
+    await invite(db, A, 'Flow B'); await accept(db, B);
+    await invite(db, A, 'Flow C'); await accept(db, C);
+    const warn = async (hunt, key = idem(), who = A) => { await db.query('delete from public.hr_rate_counters'); return as(db, who, 'select public.hr_hunt_party_warn(0, $1, $2::uuid)', [hunt, key]); };
+    const PS = await client('src/session/party-sections.js');
+    /* the pick a member reads: its notices through the real reader */
+    const reads = async (u) => { const body = await one(db, 'select public.hr_state_of($1, 0)', [u]); return (PS.noticesOf({ read: (k) => body[k] }) || []).filter((x) => x.kind === 'ground_warn').map((x) => x.hunt).join(); };
+    const step = async (what, run, want, nudged) => {
+      const was = [await nudgesOn(db, B), await nudgesOn(db, C)], r = await run();
+      if (err(r) !== 'ok') p.push(what + ' answered ' + JSON.stringify(r).slice(0, 160));
+      const got = [await reads(B), await reads(C)], d = [await nudgesOn(db, B) - was[0], await nudgesOn(db, C) - was[1]];
+      if (got.join('|') !== want.join('|')) p.push(what + ': B reads ' + (got[0] || 'nothing') + ' and C ' + (got[1] || 'nothing') + ', want ' + JSON.stringify(want));
+      if (d.join() !== nudged.join()) p.push(what + ' nudged B and C ' + d.join('/') + ' times, want ' + nudged.join('/'));
+      return r;
+    };
+    await step('a far pick', () => warn(far), [far, far], [1, 1]);
+    await step('a ground C is not under', () => warn(mid), [mid, ''], [1, 1]);
+    await step('a ground neither is under', () => warn(near), ['', ''], [1, 0]);
+    await step('that ground again', () => warn(near), ['', ''], [0, 0]);
+    await step('the far pick told again', () => warn(far), [far, far], [1, 1]);
+    const key = idem();
+    const drop = await step('the pick dropped', () => warn(null, key), ['', ''], [1, 1]);
+    if (JSON.stringify(Object.entries(drop).sort()) !== JSON.stringify(Object.entries({ ok: true, floor: null, under: [] }).sort())) p.push('a dropped pick answers ' + JSON.stringify(drop));
+    await step('nothing left to drop', () => warn(null), ['', ''], [0, 0]);
+    await step('a new pick', () => warn(far), [far, far], [1, 1]);
+    await step('the old drop, replayed', () => warn(null, key), [far, far], [0, 0]);
+    /* what is not the leader's own pick stays */
+    if (err(await warn(null, idem(), B)) !== 'not_leader' || await reads(C) !== far) p.push('a member dropped the leader\'s pick: C reads ' + (await reads(C)));
+    await db.query("insert into public.party_notices (user_id, slot, kind, actor_user, actor_slot) values ($1, 0, 'left', $2, 0)", [B, A]);
+    await db.query("insert into public.party_notices (user_id, slot, kind, actor_user, actor_slot, hunt_id) values ($1, 0, 'ground_warn', $2, 0, $3)", [B, C, far]);
+    await warn(null);
+    const left = (await db.query('select kind, actor_user from public.party_notices where user_id = $1 order by kind', [B])).rows.map((x) => x.kind + ':' + (x.actor_user === A ? 'A' : 'C')).join();
+    if (left !== 'ground_warn:C,left:A') p.push('the drop left B ' + left);
+    if (await reads(B) !== '') p.push('a pick no leader of B\'s made is listed: ' + (await reads(B)));
+    await db.query('delete from public.party_notices');
+    /* ...and it lives two minutes at most, while its leader leads the hero's party */
+    await warn(far);
+    await db.query("update public.party_notices set at = now() - interval '119 seconds'");
+    if (await reads(B) !== far) p.push('a pick 119 s old is not listed');
+    await db.query("update public.party_notices set at = now() - interval '121 seconds'");
+    if (await reads(B) !== '') p.push('a pick two minutes old is listed');
+    await db.query('update public.party_notices set at = now()');
+    await db.query('delete from public.hr_rate_counters');
+    const seatC = await one(db, 'select seat from public.hunt_party_members where user_id = $1', [C]);
+    await kick(db, A, seatC);
+    if (await reads(C) !== '') p.push('a kicked member is told of the party\'s pick: ' + (await reads(C)));
+    if (await reads(B) !== far) p.push('CONTROL: the kick of C took B\'s');
+    await leave(db, B);
+    if (await reads(B) !== '') p.push('a member who left is told of the pick');
+    if (await one(db, "select count(*)::int from public.hr_rejections where user_id = $1 and code = 'no_ground'", [A])) p.push('a dropped pick is recorded as a refusal');
+    return p;
+  },
+
   /* WHY A FRIEND CAME HOME, and the warning before it. */
   'PF-END-WHY': async (db) => {
     const p = [];
@@ -1095,15 +1215,26 @@ const MUTANTS = [
   /* The invite body that runs is 2026-10-30-party-invite-player.sql's hr_party_invite_core: its mutants plant there. */
   { arm: 'PF-NUDGE', file: OWN, why: 'an invite reaches nobody\'s open screen',
     find: '    perform public.hr_party_nudge(new.to_user, new.to_slot);\n', repl: '    perform 1;\n' },
-  { arm: 'PF-NUDGE', file: OWN, why: 'the caller is nudged for its own move',
-    find: '    if auth.uid() is not distinct from p_user then return; end if;\n', repl: '' },
+  /* 1116: the rule it took back, and a loop */
+  { arm: 'PF-NUDGE', file: OWNP, why: 'a party verb spares the caller\'s own other devices (2027-02-11\'s rule)',
+    find: '    perform public.hr_hero_nudge(p_user, p_slot);\n', repl: '    if auth.uid() is not distinct from p_user then return; end if;\n    perform public.hr_hero_nudge(p_user, p_slot);\n' },
+  { arm: 'PF-OWN-PARTY', file: OWNP, why: 'a party verb spares the caller\'s own other devices (2027-02-11\'s rule)',
+    find: '    perform public.hr_hero_nudge(p_user, p_slot);\n', repl: '    if auth.uid() is not distinct from p_user then return; end if;\n    perform public.hr_hero_nudge(p_user, p_slot);\n' },
+  { arm: 'PF-OWN-PARTY', fn: 'hr_load', why: 'a read nudges: two devices go round',
+    find: '  perform public.hr_play_net_note(v_uid);\n', repl: '  perform public.hr_play_net_note(v_uid);\n  perform public.hr_party_nudge(v_uid, coalesce(p_slot, 0));\n' },
+  { arm: 'PF-OWN-PARTY', file: OWN, why: 'a hero closed in every client is nudged by its own verb',
+    find: "    if not exists (select 1 from public.character_presence cp\n                    where cp.user_id = p_user and cp.slot = p_slot\n"
+      + "                      and cp.seen_at >  now() - interval '75 seconds'\n                      and cp.seen_at <= now() + interval '60 seconds') then return; end if;\n",
+    repl: '' },
+  { arm: 'PF-OWN-PARTY', file: OWN, why: 'an own nudge goes out with frames off',
+    find: '    if not coalesce(v_on, false) then return; end if;\n', repl: '' },
   { arm: 'PF-NUDGE', file: OWN, why: 'a hero open in no client is nudged',
     find: "    if not exists (select 1 from public.character_presence cp\n                    where cp.user_id = p_user and cp.slot = p_slot\n"
       + "                      and cp.seen_at >  now() - interval '75 seconds'\n                      and cp.seen_at <= now() + interval '60 seconds') then return; end if;\n",
     repl: '' },
   /* qa 11-11: the bug itself. A hunt's open and close took the party verbs' rule, so the caller's own other clients heard nothing. */
   { arm: 'PF-OWN-NUDGE', file: ONCE, why: 'a hunt\'s open and close spare the caller\'s own other clients (2027-02-11\'s party rule)',
-    find: '  perform public.hr_hero_nudge(new.user_id, new.slot);\n', repl: '  perform public.hr_party_nudge(new.user_id, new.slot);\n' },
+    find: '  perform public.hr_hero_nudge(new.user_id, new.slot);\n', repl: '  if auth.uid() is distinct from new.user_id then perform public.hr_hero_nudge(new.user_id, new.slot); end if;\n' },
   /* 2027-04-10: the bug the settle guard fixes. An end inside a settle was nudged on top of the frame its commit point sends. */
   { arm: 'PF-OWN-NUDGE', file: ONCE, why: 'a close inside a settle is nudged on top of its frame (two pushes)',
     find: "    if coalesce(current_setting('hr.frame_defer', true), '') <> '' and public.hr_frame_wanted(new.user_id, new.slot) then\n      return null;\n    end if;\n",
@@ -1222,27 +1353,48 @@ MUTANTS.push(
     repl: "       and (n.at <= now() - interval '1 hour');" },
   { arm: 'PF-NOTICE', file: RISKN, why: 'every kind of notice carries a Risk',
     find: 'p_risk text default null)', repl: "p_risk text default 'bold')" },
-  { arm: 'PF-NOTICE', file: RISKN, why: 'the section shows a notice past its hour',
+  { arm: 'PF-NOTICE', file: PICK, why: 'the section shows a notice past its hour',
     find: "where n.user_id = p_user and n.slot = p_slot and n.at > now() - interval '1 hour'", repl: 'where n.user_id = p_user and n.slot = p_slot' },
-  { arm: 'PF-WARN', file: RISKN, why: 'a member can warn the party',
+  { arm: 'PF-WARN', file: PICK, why: 'a member can warn the party',
     find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
-  { arm: 'PF-WARN', file: RISKN, why: 'a seat at the floor is warned',
-    find: '      continue when v_lv >= v_floor;\n', repl: '' },
-  { arm: 'PF-WARN', file: RISKN, why: 'the seat under the floor is never told',
+  { arm: 'PF-WARN', file: PICK, why: 'a seat at the floor is warned',
+    find: '    if v_lv < v_floor then\n', repl: '    if v_lv <= v_floor then\n' },
+  { arm: 'PF-WARN', file: PICK, why: 'the seat under the floor is never told',
     find: "      perform public.hr_party_notice(v_m.user_id, v_m.slot, 'ground_warn', v_uid, p_slot, p_hunt, v_risk);\n", repl: '' },
   /* the Risk in the notice (1112-party-notice-risk.sql, 12-targets 12) */
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'the Risk is read from the member\'s plan',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'the Risk is read from the member\'s plan',
     find: 'where hp.user_id = v_p.leader_user and hp.slot = v_p.leader_slot;', repl: 'where hp.user_id <> v_uid and hp.user_id in (select m.user_id from public.hunt_party_members m where m.party_id = v_pid) limit 1;' },
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'a leader who named no stance tells no Risk',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'a leader who named no stance tells no Risk',
     find: '    if v_risk is null then select r.default_risk into v_risk from public.hr_danger_rules r where r.id; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'a stance the catalogue does not hold reaches a member',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'a stance the catalogue does not hold reaches a member',
     find: '    if not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk) then v_risk := null; end if;\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'a ground off the scale names a Risk',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'a ground off the scale names a Risk',
     find: '  if exists (select 1 from public.hr_danger_grounds g where g.hunt_id = p_hunt) then\n', repl: '  if true then\n' },
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'the notice is written without its Risk',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'the notice is written without its Risk',
     find: "'ground_warn', v_uid, p_slot, p_hunt, v_risk);", repl: "'ground_warn', v_uid, p_slot, p_hunt);" },
-  { arm: 'PF-WARN-RISK', file: RISKN, why: 'the section drops the Risk',
+  { arm: 'PF-WARN-RISK', file: PICK, why: 'the section drops the Risk',
     find: "'hunt', n.hunt_id, 'risk', n.risk) as j", repl: "'hunt', n.hunt_id) as j" },
+  /* 1115-far-pick-taken-back.sql: the pick and its notice are one */
+  { arm: 'PF-PICK', file: PICK, why: 'a pick the member is not under takes nothing back (the bug)',
+    find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot\n", repl: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot and false\n" },
+  { arm: 'PF-PICK', file: PICK, why: 'a notice taken back never reaches the seat\'s open screen',
+    find: '      perform public.hr_party_nudge(v_m.user_id, v_m.slot);\n', repl: '      null;\n' },
+  { arm: 'PF-PICK', file: PICK, why: 'every seat at the floor is nudged by every pick',
+    find: '    elsif v_m.seat = any (v_back) then\n', repl: '    else\n' },
+  { arm: 'PF-PICK', file: PICK, why: 'dropping the pick is refused as no ground',
+    find: '  if p_hunt is not null and not exists (select 1 from public.hr_hunt_grounds', repl: '  if not exists (select 1 from public.hr_hunt_grounds' },
+  { arm: 'PF-PICK', file: PICK, why: 'a drop takes every kind of notice the leader wrote',
+    find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid", repl: '       and n.actor_user = v_uid' },
+  { arm: 'PF-PICK', file: PICK, why: 'a drop takes another actor\'s notice',
+    find: ' and n.actor_user = v_uid and n.actor_slot = p_slot\n', repl: '\n' },
+  { arm: 'PF-PICK', file: PICK, why: 'a member can drop the leader\'s pick',
+    find: "  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
+  { arm: 'PF-PICK', file: PICK, why: 'a replayed drop takes a newer pick back',
+    find: "  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n", repl: '' },
+  { arm: 'PF-PICK', file: PICK, why: 'a pick outlives its line',
+    find: "(n.at > now() - interval '2 minutes'\n            and exists", repl: '(exists' },
+  { arm: 'PF-PICK', file: PICK, why: 'a pick of a party the hero left is listed',
+    find: "                           and p.leader_user = n.actor_user and p.leader_slot = n.actor_slot)))", repl: ') or true))' },
   /* `fn`: planted into the LIVE body. TRUTH wrote this hr_hunt_view; 2027-03-12-boss-call.sql splices its CALL-OUT key into it
      (an anchored replace), so the body that runs is text no single file holds. */
   { arm: 'PF-END-WHY', fn: 'hr_hunt_view', why: 'a cascaded hero is named as the cause',

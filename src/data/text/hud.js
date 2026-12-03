@@ -74,11 +74,12 @@ export const HUD_TEXT = Object.freeze({
   stam_cost_party: 'Price: {hours} of hunting pay at each hero\'s Level (party of 4)',
   stam_cost_mixed: 'Price: hunting pay at each hero\'s Level (party of 4)',
 
-  /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18). The server's total, every hero
-     playing in a browser or still active with the game closed; on hover or focus, its lines by what they are doing. {n} a whole
-     number. online_none: no fresh answer from the server. */
-  online_n: { one: '{n} hero online', other: '{n} heroes online' },
+  /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
+     every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
+     are doing. {n} a whole number. online_none: no fresh answer from the server. */
+  online_n: { one: '{n} player online', other: '{n} players online' },
   online_none: '— online',
+  online_heroes: 'Heroes {n}',
   online_hunting: 'Hunting {n}',
   online_tower: 'Tower {n}',
   online_gathering: 'Gathering {n}',

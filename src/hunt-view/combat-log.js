@@ -24,7 +24,7 @@ import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt, namedWaveOf } from '../data/boss-halls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
-import { huntOf, partyOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, livesOf } from '../session/hunt-sections.js';
 import { monsterName, itemName, abilityName, skillName } from '../shell/widgets/bits.js';
 import { tallyOf, tallyLine } from '../session/tally-sections.js';
 import { t, hasText } from '../render/player-text.js';
@@ -41,8 +41,7 @@ function namer(cs) {
   if (h && h.hero.unit !== null && h.hero.name) heroes.set(h.hero.unit, h.hero.name);
   /* A unit newer than the last pose read "Someone" ("Someone misses Someone", the first seconds of every hunt and each new
      pack): the live view knows its heroes before the snapshot does (scene.js readHunt), the timeline every monster it has walked. */
-  const live = cs.live && typeof cs.live.heroUnits === 'function' ? cs.live.heroUnits() : [];
-  for (const x of live) {
+  for (const x of livesOf(cs)) {
     const m = p && x.unit !== null && !heroes.has(x.unit) ? p.members.find((y) => y.seat === x.seat) : null;
     if (m) heroes.set(x.unit, m.name);
   }

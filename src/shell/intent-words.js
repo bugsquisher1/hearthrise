@@ -98,6 +98,16 @@ const SEAT_WORDS = Object.freeze({
   too_many_playing: 'would be a fifth hero playing on that account', too_many_playing_here: 'would be a fifth hero playing from that connection',
 });
 
+/** WHO HELD A PARTY'S START BACK, AND WHY ("Mira is away and Oren has no stamina left"), from the seats a `not_ready` refusal names, else ''. Every
+    door a party walks through says it: the start, a boss's call and a keyed hall (QA pass 11 B: "Party not ready, not charged" named nobody). Pure. */
+export function seatsWhy(r) {
+  const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];
+  /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */
+  return listWords(seats.map((x) => x.name + ' ' + (x.error === 'hunt_open' && x.hunt && HUNT_INDEX[x.hunt]
+    ? 'is still hunting in ' + HUNT_INDEX[x.hunt].name : x.error === 'outgrown'
+      ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || 'is not ready')), Infinity);
+}
+
 /**
  * A refused intent in plain words, with the server's detail when it sent one. A start that waited names every seat that
  * was not ready ("Nobody went in: Mira is away; Oren has no stamina left."); an
@@ -126,14 +136,8 @@ export function refusalText(r, cs) {
   /* A Shop offer the server holds shut (1089-shop-seed-gate.sql), in its row's own label; one it does not list at all. */
   if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');
   if (r && r.error === 'offer_not_served') return t('shop.offer_not_served');
-  const seats = r && Array.isArray(r.seats) ? r.seats : [];
-  if (r && r.error === 'not_ready' && seats.length) {
-    /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */
-    const why = seats.map((x) => x.name + ' ' + (x.error === 'hunt_open' && x.hunt && HUNT_INDEX[x.hunt]
-      ? 'is still hunting in ' + HUNT_INDEX[x.hunt].name : x.error === 'outgrown'
-        ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || 'is not ready'));
-    return 'Nobody went in. ' + listWords(why, Infinity) + '.';
-  }
+  const waits = seatsWhy(r);
+  if (waits) return 'Nobody went in. ' + waits + '.';
   /* A far pick whose warning the server refused, or that never reached it: the party was not told, and why (armed-ask.js armTold: the next press asks again). */
   if (r && r.verb === 'hunt_party_warn') return t('hunts.party_not_warned', { why: refusalWords(r.error, r.verb) });
   /* A name the rules refuse for what it says, not its length (hr_validate_display_name reserved / blocked). */

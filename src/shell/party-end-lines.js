@@ -1,9 +1,13 @@
 /* PARTY END LINES: when a party's "came home" line is over and what it says, for the alert centre (src/shell/alerts.js, which re-exports
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
 import { partyMembershipOf } from '../session/party-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { nameOf } from '../session/item-sections.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
+import { runRulesOf } from '../data/tower.js';
+import { roomOfHunt } from '../data/boss-halls.js';
 import { runHomeWords } from '../hunt-view/summary-model.js';
 
 /** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
@@ -42,18 +46,32 @@ export function ownSeatEnd(cs) {
   return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 
-/** THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): line `a` is a far pick's
-    and this read's lines (`now`, the notices newest first) hold a newer one. A hero sits in one party, so the newest pick is its party's. Pure. */
-export function olderPick(a, now) {
+/** A FAR PICK'S LINE ENDS WITH THE PICK (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): line `a` is a far pick's
+    and this read's lines (`now`, the notices newest first) hold another one first, or none: the server lists the party's pick while it stands
+    (1115-far-pick-taken-back.sql). A hero sits in one party, so the newest pick is its party's. Pure. */
+export function pickOver(a, now) {
   const far = (c) => c.kind === 'partywarn' && c.id.startsWith('party:');
   const pick = far(a) ? now.find(far) : null;
-  return !!pick && pick.id !== a.id;
+  return far(a) && (!pick || pick.id !== a.id);
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);
   return !!p && p.anyHunting;
+}
+
+/* The kind of the line an own hero brought home by another's end says (alerts.js): a run kills nobody, a boss room has no Start again. */
+const partyEndKind = (h) => (runRulesOf(h.huntId) || roomOfHunt(h.huntId) ? 'party' : h.endReason === 'party_member_died' ? 'death' : 'ended');
+
+/** ONE END, ONE LINE (QA pass 11: "Party came home · Torr Holt spat out" over "Torr Holt: spat out of the Burning Tower"): is `cs`'s own end said by an own hero
+    it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
+export function toldByParty(cs, heroes, shows) {
+  const h = huntOf(cs), me = nameOf(cs);
+  return !!h && h.ended && heroes.some((o) => {
+    const k = huntOf(o);
+    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, partyEndKind(k));
+  });
 }
 
 /** A ticked hero's way home (LEAVE TOGETHER): who ended first and why, by the server's `end_by` and `end_by_why` ("A party

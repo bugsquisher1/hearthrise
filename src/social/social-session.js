@@ -140,7 +140,7 @@ export class SocialSession {
     const seq = ++this._readSent;
     try { if (slot !== null) ans = await this._account.server.rpc('hr_social_poll', { p_slot: slot, p_slots: slots }); } catch (e) { ans = null; }
     const read = !!ans && this._applyRead(ans, seq);
-    return this.online.take(read ? ans.body.online : null, read ? ans.body.online_by : null);
+    return this.online.take(read ? ans.body : null);
   }
 
   /** hr_social_state: friends, requests and blocks, replaced whole. */

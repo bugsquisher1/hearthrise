@@ -37,7 +37,10 @@
 //         past its last swing, all of it before its first
 //   HUD-2 the HUD shows the SAVED figures plus that, recomputed on every read: a save that credits less than the prediction ran
 //         (it ran ahead) REPLACES it, the XP ring never shows a whole Level the save has not, and no prediction shows without one
+//         LOOT IS NEVER PREDICTED: the Unsold loot value is the save's, as the list under it is (QA pass 11: 2 gp over "Nothing yet", 311 over 309)
 //   HUD-3 display only: only the two HUD widgets read src/shell/hud-predict.js, and it asks the server nothing
+//   HUD-5 between saves the hub reads the instant shown (hud-ledger.js playedAt): mana and uses inside a swing by its own events, none of what a
+//         save already holds, and no pool over its max
 //   HUD-4 on the Danger scale the gold line between saves reads the swing's coin multiple (the dial's coinPm, as payKill pays), not the
 //         row's bare roll: a kill at coinPm 6400 shows 6.4 x its coin (lane/arch-pass; it read 1x and stepped up 6.4x at each save)
 // ════════════════════════════════════════════════════════════════════════
@@ -453,19 +456,21 @@ async function rules(M) {
     saved(T, 5400, 164);
     const { cs } = session(M, { hr_load: () => ({ ok: true, body: clone(body) }) }, clock);
     await cs.load();
-    const shown = () => M.HP.predictedHero(M.H.analyzerOf(cs).hero, M.HP.huntGains(cs));
+    const shown = () => M.HP.heroNow(cs, M.H.analyzerOf(cs).hero);
     ok('HUD-2', M.HP.huntGains(cs) === null && shown().levelXp === 5400, 'with no prediction running the HUD shows the save alone, ' + shown().levelXp);
     cs.liveLink.engine = { running: () => true, gainsSince: (at) => M.HL.hudGainsSince(led, at) };
     cs.liveLink.failure = null;
     const a = shown();
     ok('HUD-2', a.levelXp === 5470 && a.kills === 166 && a.gold === M.H.analyzerOf(cs).hero.gold + 2, 'between saves the HUD reads ' + JSON.stringify([a.levelXp, a.kills, a.gold]) + ', want the save plus 70 Level XP, 2 kills, 2 coin');
+    const held = M.H.analyzerOf(cs).hero;
+    ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
     await cs.load();
     const b = shown();
     ok('HUD-2', b.levelXp === 5420 && b.kills === 165, 'a save below what the prediction ran must replace it, the HUD reads ' + JSON.stringify([b.levelXp, b.kills]));
-    const ring = M.HP.predictedVitals({ level: 5, into: 100, need: 1000, xpPct: 0.1 }, { levelXp: 950 });
-    const part = M.HP.predictedVitals({ level: 5, into: 100, need: 1000, xpPct: 0.1 }, { levelXp: 50 });
+    const ringOf = (lx) => M.HL.gainsFigures({ lx }).ring({ level: 5, into: 100, need: 1000, xpPct: 0.1 });
+    const ring = ringOf(950), part = ringOf(50);
     ok('HUD-2', ring.xpPct < 1 && Math.abs(part.xpPct - 0.15) < 1e-9, 'the XP ring reads ' + ring.xpPct + ' past the Level and ' + part.xpPct + ' (want under 1, and 0.15)');
     const users = [];
     const walk = (d) => {
@@ -476,8 +481,20 @@ async function rules(M) {
       }
     };
     walk(join(M.base, 'src'));
-    const allowed = ['src/shell/widgets/analyzer.js', 'src/shell/widgets/vitals-hub.js'];
-    ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the two HUD widgets may)');
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/vitals-hub.js'];
+    ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the three HUD widgets may)');
+    /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
+    const readers = [];
+    const look = (d) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const f = join(d, e.name);
+        if (e.isDirectory()) look(f);
+        else if (/\.js$/.test(e.name) && /import \{[^}]*\b(liveHeroOf|playedSince)\b[^}]*\} from/.test(readFileSync(f, 'utf8'))) readers.push(f.slice(M.base.length + 1).split('\\').join('/'));
+      }
+    };
+    look(join(M.base, 'src'));
+    const readouts = ['src/hunt-view/scene.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/party-panel.js'];
+    ok('HUD-3', readers.sort().join() === readouts.join(), 'what plays between saves is read by ' + readers.join(', ') + ' (only the readouts may)');
     const own = readFileSync(join(M.base, 'src/shell/hud-predict.js'), 'utf8');
     ok('HUD-3', !/\b(rpc|accrue|edgeIntent)\(|intents\.js/.test(own), 'the prediction module asks the server something');
   }
@@ -486,17 +503,47 @@ async function rules(M) {
       const s = { sides: [{ mi: { self: true }, member: { unitId: 1 }, levelGained: () => 0 }], gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000,
         world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
       M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }], units: [['slime']] }, { slime: {} }, coinPm);
-      return M.HP.gainsFigures(M.HL.hudGainsSince(s.gains, -1), () => null);
+      return M.HL.gainsFigures(M.HL.hudGainsSince(s.gains, -1));
     };
     const off = st(undefined), on = st(6400);
     /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
     ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
   }
 
+  { // HUD-5 BETWEEN SAVES AT THE INSTANT SHOWN (QA pass 11 B; hud-ledger.js playedAt): inside a swing mana is its start, what the events moved by then
+    // and the rest spread; uses count from the saved point, the swing in progress by its own events; a save past the instant shown leaves nothing;
+    // and no pool reads over its max (a death's Level drop: 604/591).
+    const hero = (mana) => ({ 1: { mana, manaMax: 100, shield: 0, eating: false, drinking: false, aggro: false } });
+    const led = [{ at: 0, lx: 0, kills: {}, share: {} },
+      { at: 2000, lx: 0, kills: {}, share: {}, heroes: hero(80), moves: [{ at: 500, u: 1, mana: -20, item: null }, { at: 900, u: 1, mana: 0, item: 'cooked_shrimp' }], used: { cooked_shrimp: 1 }, bought: {} },
+      { at: 4000, lx: 0, kills: {}, share: {}, heroes: hero(64), moves: [{ at: 3000, u: 1, mana: -20, item: null }, { at: 3500, u: 1, mana: 0, item: 'cooked_shrimp' }], used: { cooked_shrimp: 2 }, bought: { salted_shrimp: 3 } }];
+    const at = (saved, t) => M.HL.hudGainsSince(led, saved).playedAt(t);
+    const mana = [0, 499, 500, 1999, 2000, 2999, 3000, 4000, 9000].map((t) => at(0, t).heroes[1].mana);
+    ok('HUD-5', mana.join() === '100,100,80,80,80,82,62,64,64', 'mana through two swings reads ' + mana.join() + ', want 100,100,80,80,80,82,62,64,64');
+    const uses = [0, 899, 900, 2000, 3499, 3500, 4000].map((t) => at(0, t).used.cooked_shrimp || 0);
+    ok('HUD-5', uses.join() === '0,0,1,1,1,2,2', 'the uses shown read ' + uses.join() + ', want 0,0,1,1,1,2,2');
+    ok('HUD-5', !at(2000, 3000).used.cooked_shrimp && at(2000, 3500).used.cooked_shrimp === 1 && !at(4000, 3600).used.cooked_shrimp && at(2000, 4000).bought.salted_shrimp === 3,
+      'a save at the second swing counts ' + JSON.stringify([at(2000, 3000).used, at(2000, 3500).used, at(4000, 3600).used, at(2000, 4000).bought]));
+    /* a rune version that costs 9 over its row's 20: nothing before the cast, all of it at the cast */
+    const rune = [led[0], { ...led[1], heroes: hero(100), moves: [] }, { ...led[2], heroes: hero(71), moves: [{ at: 3000, u: 1, mana: -20, item: null }] }];
+    const dips = [2000, 2999, 3000, 4000].map((t) => M.HL.hudGainsSince(rune, 0).playedAt(t).heroes[1].mana);
+    ok('HUD-5', dips.join() === '100,100,71,71', 'mana round a dearer cast reads ' + dips.join() + ', want 100,100,71,71');
+    ok('HUD-5', M.HL.hudGainsSince([{ at: 0, lx: 0, kills: {}, share: {} }], 0).playedAt(100) === null, 'before the first swing the ledger names heroes');
+    const body = clone(FIXTURE);
+    body.version += 5;
+    body.party.members = body.party.members.map((m) => Object.assign({}, m, { hp: 604, hp_max: 591 }));
+    const { cs } = session(M, { hr_load: () => ({ ok: true, body: clone(body) }) }, { t: 0 });
+    await cs.load();
+    ok('HUD-5', M.H.partyOf(cs).members.every((m) => m.hp === 591), 'a seat reads HP over its max: ' + M.H.partyOf(cs).members.map((m) => m.hp) + ', want 591');
+  }
+
   return fails;
 }
 
 const MUTANTS = [
+  ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
+  ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],
+  ['HP reads over its max after a death (HUD-5)', 'src/session/hunt-sections.js', '(max !== null && v > max ? max : v);', 'v;'],
   ['a store line says its own sum over what was paid (SEC-5)', 'src/session/hunt-sections.js', 'gold: exact ? b.at :', 'gold: b.at !== null ? b.at :'],
   ['the away stamp reads the eased playback clock (TL-9)', 'src/hunt-view/timeline.js', '    lastM = m;\n', ''],
   ['the log kills a hero in the Tower (LOG-10)', 'src/hunt-view/combat-log.js', "    fall: h ? runFallWords(h.huntId) : null,\n", ''],
@@ -530,9 +577,12 @@ const MUTANTS = [
   ['a miss wears the red of damage taken (LOG-4)', 'src/hunt-view/combat-log.js', "a + ' misses ' + b + '.'), { quiet: true });", "a + ' misses ' + b + '.'), {});"],
   /* HUD-1..3 (lane/c-settle-flush): the HUD between saves */
   ['the ledger ignores the save (gains since the prediction began)', 'src/hunt-view/hud-ledger.js', '{ if (r.at <= atMs) base = r; else break; }', '{ break; }'],
-  ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', "const at = a && Number.isFinite(a.settledMs) ? a.settledMs : h.poseAtMs;", 'const at = 0;'],
-  ['the XP ring fills a Level the save has not', 'src/shell/hud-predict.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
+  ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', 'analyzerOf(cs)?.settledMs ?? h.poseAtMs ?? h.huntFromMs;', '0;'],
+  ['the loot value is predicted over the saved list', 'src/hunt-view/hud-ledger.js', '    balance: add(hero.balance, f.gold) });', '    lootValue: add(hero.lootValue, 2), balance: add(hero.balance, f.gold + 2) });'],
+  ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
+  ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
+  ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],
   ['a monster newer than the pose reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', 'const kind = x.kind || cs.timeline.kindOf(u);', 'const kind = x.kind;'],
   ['a hero only the live view knows reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', '    if (m) heroes.set(x.unit, m.name);\n', ''],
 ];

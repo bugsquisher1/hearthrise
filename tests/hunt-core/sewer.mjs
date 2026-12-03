@@ -253,7 +253,7 @@ function carriedOnly(T, ids) {
 /* Tamsin's tally as the coach reads it (tutorial-sections.js): `held` [[task, kills, done]], `paid` [task] of the last day. */
 function tallyFact(held, paid, weight = true) {
   return { held: held.length, paid: paid.length, weight, paidTasks: paid.slice(),
-    tasks: Object.fromEntries(held.map(([task, kills, done]) => [task, { kills, target: 25, done: !!done }])) };
+    tasks: Object.fromEntries(held.map(([task, kills, done, target]) => [task, { kills, target: target || 25, done: !!done }])) };
 }
 /* The facts of that hero at Level L, in town, everything else fresh (`more` overrides). */
 function tutAt(M, T, L, more) {
@@ -1046,7 +1046,8 @@ const cases = {
     const bless = (bold.find((s) => s.id === 'bless') || {}).card;
     if (!bless || bless.text !== 'Shop → Services → Bless' || bless.title !== 'Bless before Bold') return 'the Blessing card on Bold reads ' + JSON.stringify(bless && [bless.title, bless.text]);
     const tam = said('tamsins_task');
-    if (!tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolves' || tam.text !== 'Tamsin\'s tally (Q) → Take 200 Gray Wolves') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
+    const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
+    if (wolves !== 60 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolves' || tam.text !== 'Tamsin\'s tally (Q) → Take ' + wolves + ' Gray Wolves') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
     /* a card shown from the first kill until Level 2 never names the Level; words inside a window name the server's slot */
     const lv = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'first_level');
     if (!lv || /\bLevel \d/.test(lv.title + ' ' + lv.text)) return 'the first-Level card (shown at Level 1) names a Level: ' + JSON.stringify(lv && lv.title);
@@ -1066,15 +1067,18 @@ const cases = {
     if ((M.tut.currentCard({ ...held, huntId: 'mill_cellar' }) || {}).id === 'tamsin_pays') return 'hunting the Cellar, the coach still says to hunt the Thicket';
     /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" beside a tally reading 200/200): her row done, the card says what is left (her gold), in the hunt and in town */
     const WOLVES = 'thicket_gray_wolves', RATS = 'cellar_giant_rats';
-    const down = { ...held, tally: tallyFact([[WOLVES, 200, true]], [RATS]) };
+    const down = { ...held, tally: tallyFact([[WOLVES, 60, true, 60]], [RATS]) };
     const wolfGold = M.tally.tallyTask(WOLVES).gold; /* the scale-ground rule sets it (lane/prices-wage-hours), never a typed figure */
     for (const [where, facts, next] of [['in the Thicket', { ...down, huntId: 'meadowbrook_thicket' }, 'Leave the hunt · Collect ' + wolfGold + ' gp from Tamsin'], ['in town', { ...down, huntId: null }, "Tamsin's tally (Q) → collect " + wolfGold + ' gp']]) {   // her icon and key (QA pass 8)
       /* in the Thicket it is the card up; in town another card may lead, so her card's words are read from its own row */
       const step = facts.huntId ? M.tut.currentCard(facts) : M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays'), c = step && Object.assign({ id: step.id }, M.tut.cardFor(step, facts));
       if (!c || c.id !== 'tamsin_pays' || c.text !== next) return 'her wolves counted, ' + where + ' the paid card reads ' + JSON.stringify(c && { id: c.id, text: c.text });
     }
-    const left = { ...held, huntId: 'meadowbrook_thicket', tally: tallyFact([[WOLVES, 12]], [RATS]) };
-    if (!new RegExp('^Kill 200 Gray Wolves, then collect ' + wolfGold + ' gp').test((M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text) || '')) return 'CONTROL: with wolves left the paid card does not say to hunt on';
+    /* an open task keeps the count it was taken at (TL-1): the card reads the server's, as the HUD does; a first take reads the row's */
+    for (const n of [wolves, 200]) {
+      const left = { ...held, huntId: 'meadowbrook_thicket', tally: tallyFact([[WOLVES, 12, false, n]], [RATS]) };
+      if (!new RegExp('^Kill ' + n + ' Gray Wolves, then collect ' + wolfGold + ' gp').test((M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text) || '')) return 'CONTROL: with wolves left of ' + n + ' the paid card reads ' + JSON.stringify(M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text);
+    }
     /* Cash in tells the truth: loot is in the bag as it drops (the old card said it goes there when you leave) */
     const cash = said('leave_cellar');
     if (!cash || cash.text !== 'Leave the hunt · Back to town') return 'the Cash in card reads ' + JSON.stringify(cash && cash.text);
@@ -2220,6 +2224,10 @@ const mutants = [
     edits: [['src/session/tutorial-sections.js', "    hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,\n", '    hid: null,\n']] },
   { name: 'a hidden card passes by the cards after it too', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;\n', '    if (facts.hid instanceof Set && facts.hid.size && rows.indexOf(r) >= Math.min(...[...facts.hid].map((h) => rows.findIndex((x) => x.id === h)).filter((i) => i >= 0))) continue;\n']] },
+  { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
+    edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[WOLVES.id]?.target || WOLVES.count', 'WOLVES.count']] },
+  { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
+    edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 60,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
     edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 15, gold: 25,", "label: 'Giant Rats', count: 120, gold: 100,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',

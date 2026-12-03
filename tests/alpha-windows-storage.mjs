@@ -317,9 +317,9 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="big_bones"]');
             const big = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]'); return b && !b.hidden ? b.textContent : null; });
             if (big !== 'Burn all 2') fails.push('AW-19 the big bones offer ' + JSON.stringify(big) + ', not Burn all 2');
-            else await page.click('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]');
+            else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]').disabled))) fails.push('AW-19 Burn all above the level is on');
             await page.waitForTimeout(300);
-            const low = await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hh-intent-msg').textContent);
+            const low = await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hw-pick-why').textContent);
             if (big === 'Burn all 2' && (low !== 'Big Bones: requires Inner Flame 15, now 2' || sent(s, 'hr-accrue', 'set_activity').length !== 2)) fails.push('AW-19 Burn all above the level said ' + JSON.stringify(low));
             /* AW-20 Cook: the raw fish's item menu offers its Cooking job by name (its primary is Eat: it heals), a link to the job in the Work
                window; it sends nothing and the bag stays the server's */

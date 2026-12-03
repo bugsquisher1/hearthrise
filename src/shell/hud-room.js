@@ -37,6 +37,10 @@ const COACH_MIN_ROOM = 120;
 const COACH_WIDE = 260, OFFER_WIDE = 400;
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
+/* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
+   open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
+   (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
+export const BAR_PANELS = '.hb-buy, .hb-drop';
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
 const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
 
@@ -128,12 +132,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     }
   }
 
-  /* What a plate over the World must not lie on, in the screen's px: the panels, and every window that is staying. A panel
+  /* What a plate over the World must not lie on, in the screen's px: the panels, a panel open out of the bar, and every window that is staying. A panel
      waiting under the dock is not there. The bar is the alerts' floor and the hunt bar their ceiling, not something to slide past. */
   function inTheWay() {
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
-    return panels.concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);
+    const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
+    return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and

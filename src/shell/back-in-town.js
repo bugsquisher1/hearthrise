@@ -39,7 +39,7 @@ import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { nextBuyOf } from './next-buy.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
-import { HUNTS } from '../data/hunts.js';
+import { HUNT_INDEX } from '../data/hunts.js';
 import { THE_PATH } from '../data/the-path.js';
 import { moveStorageMany } from '../session/storage-intents.js';
 import { huntOf, sessionModeOfHunt, huntBestsOf } from '../session/hunt-sections.js';
@@ -77,7 +77,7 @@ const FIRST_LEVEL_5 = THE_PATH.find((r) => r.id === 'first_level_5');
    ground's name: { name, ground, count, level, first }, or null when the server offers no press ready now. */
 function partyToMake(cs, h) {
   const o = recruitsOf(cs);
-  const ground = h && h.huntId ? (HUNTS.find((x) => x.id === h.huntId) || {}).name : null;
+  const ground = h && h.huntId ? (HUNT_INDEX[h.huntId] || {}).name : null;
   if (!o || !o.ready || !ground) return null;
   /* the first Level 5 of the account: the Mill Cellar outgrown */
   return { name: nameOf(cs) || '', ground, count: o.slots.length, level: o.level, first: h.huntId === 'mill_cellar' };

@@ -46,7 +46,7 @@ import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
 import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
 import { castsOf, spellRow, mends } from '../data/monster-spells.js';
-import { HUNT_INDEX } from '../data/hunts.js';
+import { huntName } from '../session/party-sections.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
 
 /* a skill's or a trade's name (a job's Levels are its trade's, src/data/trades.js) */
@@ -239,7 +239,7 @@ export function groundEdgeWords(id, hunt, items = ITEMS) {
     const hit = ms.filter((m) => castsOf(MONSTERS[m]).some((s) => { const r = spellRow(s); return !!r && !mends(r) && r.element === e; }));
     if (hit.length && pm > 0) lines.push(t('item.ground_resist', { names: monsterNames(hit, ms), pct: pctOf(pm), element: t('monster.el_' + e) }));
   }
-  return lines.length ? { ground: (HUNT_INDEX[g.hunt] && HUNT_INDEX[g.hunt].name) || g.hunt, lines } : null;
+  return lines.length ? { ground: huntName(g.hunt), lines } : null;
 }
 
 /** A sale's rare finds by name, for its confirmation ("Sell 7 stacks?" hid 3 Alpha Fang worth 1,350 of 2,054 gp, newcomer panel 2026-11-01), or ''. `lines`: { item, qty }. */

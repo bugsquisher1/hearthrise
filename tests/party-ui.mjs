@@ -21,6 +21,7 @@
 //         every colour a token; a party member's rare raises no line (so no Share); no other kind has a card
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
+//   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
@@ -1164,6 +1165,57 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA11 (QA pass 11). ONE END, ONE LINE, AND A DOOR THAT IS THERE. An own hero's end that brings its party home ("Party came home · Torr Holt
+     spat out" over "Torr Holt: spat out of the Burning Tower", an ordinary death and a leave the same way) is the party's line alone, whichever
+     record says it first; the hero alone, an older end and a kind the others do not show are its own line. Its button, "See the hunt" over four
+     heroes in town, is the Hunt summary while that hero's hunt is over and "See the hunt" while one is open. */
+  await t('AL-QA11', async () => {
+    const AT = '2026-12-02T19:28:00.5+00:00', OLD = '2026-12-02T18:00:00+00:00';
+    const run = async ({ ground, mine, theirs, first, at = AT, off = null }) => {
+      const srv = fakeServer();
+      srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+      srv.env[1].party.self_seat = 1;
+      srv.env[2] = Object.assign(clone(srv.env[0]), { name: 'Piet', party: null, hunt: null });
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      const cs = [(await acc.open(0)).session, (await acc.open(1)).session];
+      for (const c of cs) await c.load();
+      await acc.open(2);
+      acc.view(2);
+      if (off) M.AL.setAlertShown(cs[0], off, false);
+      for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+      const end = (env, sid, o) => { env.hunt = Object.assign({}, env.hunt, { session_id: sid, hunt_id: ground, ended: true, session: Object.assign({}, env.hunt.session, { phase: 'ended' }, o) }); };
+      end(srv.env[1], '5d1c0f2e-0000-4000-8000-0000000000c1', { end_reason: mine, ended_at: AT });
+      end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
+      await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
+      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
+    };
+    const RUN = 'the_burning_tower';
+    for (const first of [0, 1]) {
+      const got = [await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first }), await run({ ground: 'mill_cellar', mine: 'died', theirs: 'party_member_died', first }),
+        await run({ ground: 'mill_cellar', mine: 'left', theirs: 'party_member_left', first })];
+      const want = ['Party came home · Mira spat out · No XP lost', 'Party came home · Mira died', 'Party came home · Mira left the hunt'];
+      if (JSON.stringify(got) !== JSON.stringify(want)) return 'one end (record ' + first + ' first) reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+      const old = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD });
+      if (!/Mira: spat out of the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
+      const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
+      if (shut !== 'Mira: spat out of the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
+    }
+    /* the door */
+    const door = async (hunt) => {
+      const went = [], kid = {};
+      const hero = { slot: 1, read: (k) => (k === 'hunt' ? hunt : undefined) };
+      const alert = { key: 'k', kind: 'death', action: 'show', button: 'See the hunt', slot: 1, session: 's', text: 'x', glyph: 'uiSkull' };
+      const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: (slot, win) => went.push(slot + ':' + win), alerts: { list: () => [alert], dismiss: () => {}, mark: () => {} } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, kid, 'alert-do', { type: 'click' }, { getAttribute: () => 'k' }); } finally { M.WA.renderAlerts.patch = keep; }
+      return went.join();
+    };
+    const over = { session_id: 's', hunt_id: 'mill_cellar', ended: true, hero: {} };
+    const doors = [await door(over), await door(Object.assign({}, over, { ended: false })), await door(null)];
+    return JSON.stringify(doors) === JSON.stringify(['1:hunt-summary', '1:null', '1:null']) || 'the line\'s button went ' + JSON.stringify(doors);
+  });
+
   /* AL-QA10 (QA pass 10). TOLD ONCE, WHICHEVER WAY, IS TOLD.
      a  a hunt left by hand on the hero on screen (its end card was its notice) raises no "has ended" on the next load of another hero
      b  an own hero that leaves off screen while its party hunts on is ONE line, its own, whichever record says it first, and no line when
@@ -1340,8 +1392,9 @@ async function pureRules(M, base) {
       if (picks().join('|') !== want) return 'after the pick on ' + risk + ' the far picks on screen are ' + JSON.stringify(picks());
       if (!got || got.text !== want || read[0].risk !== (risk === 'no_such_stance' ? null : risk)) return 'a pick on ' + risk + ' reads ' + JSON.stringify([got && got.text, read[0].risk]) + ', want ' + JSON.stringify(want);
     }
-    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the hour's section, newest first. The newest takes every older line
-       down at once, two that come in one read raise one line, and another kind of notice, or a read with no pick in it, takes none down. */
+    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the section, newest first. The newest takes every older line down at
+       once, two that come in one read raise one line, another kind of notice takes none down, and a read with no pick in it takes it down: the pick was dropped, or is one
+       this hero is not under (1115-far-pick-taken-back.sql). Told again, it is news again. */
     const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
     srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
     await cs.load();
@@ -1349,9 +1402,15 @@ async function pureRules(M, base) {
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
     await cs.load();
     if (picks().join('|') !== ON('Bold') + ' · Death risk' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }];
+    await cs.load();
+    if (picks().length || !lines().some((a) => a.text === 'Solace left the party')) return 'a far pick the server lists no longer reads ' + JSON.stringify(lines().map((a) => a.text));
     srv.env[0].party_notices = [];
     await cs.load();
-    if (picks().length !== 1) return 'a read with no pick in it took the line down: ' + JSON.stringify(picks());
+    if (picks().length) return 'a dropped pick came back: ' + JSON.stringify(picks());
+    srv.env[0].party_notices = [{ id: '22222222-0000-4000-8000-000000000010', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'steady' }];
+    await cs.load();
+    if (picks().join('|') !== ON('Steady')) return 'the pick told again reads ' + JSON.stringify(picks());
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -1968,8 +2027,16 @@ const PURE_MUTANTS = [
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
   ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
-  ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (seated(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
-  ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' && !!partyMembershipOf(", "a.action === 'restart' && !partyMembershipOf("],
+  ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
+  ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
+  /* AL-QA11 (QA pass 11) */
+  ['a hero home is offered a hunt to see (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : false;'],
+  ['a hero still hunting is offered its summary (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : !!h;'],
+  ['one end that brings the party home is two lines (AL-QA11)', 'src/shell/party-end-lines.js', 'k.endedAtMs === h.endedAtMs && shows(', 'false && shows('],
+  ['the line said first is never taken back (AL-QA11)', 'src/shell/alerts.js', 'if (a.own && toldByParty(', 'if (false && toldByParty('],
+  ['an older end silences this one (AL-QA11)', 'src/shell/party-end-lines.js', ' && k.endedAtMs === h.endedAtMs', ''],
+  ['a climb home line is looked for as a death (AL-QA11)', 'src/shell/party-end-lines.js', "(runRulesOf(h.huntId) || roomOfHunt(h.huntId) ? 'party' : ", '('],
+  ['a line no own hero shows silences this one (AL-QA11)', 'src/shell/party-end-lines.js', " && shows(o, partyEndKind(k))", ''],
   ['a leader\'s Target reads Follow the leader (FOLLOW)', 'src/shell/widgets/settings-intent.js', ' || (!!lead && lead.seat === party.selfSeat);', ';'],
   ['Hunt prep offers a lone hero or the leader Follow the leader (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "  patchFollow(select, follow, d ? d.targetMode : null);\n", ''],
   ['Hunt prep reads the stored follow of a hero that follows nobody (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "prop(select, 'value', follow.shown(d.targetMode));", "prop(select, 'value', d.targetMode);"],
@@ -2069,7 +2136,8 @@ const PURE_MUTANTS = [
   ['the came-home line names nobody', 'src/data/party-words.js', "(by && String(by)) || 'A party member'", "'A party member'"],
   ['a warning that did not land does not say the party was not told (PI-2)', 'src/session/party-intents.js', "Object.assign({}, r, { verb: 'hunt_party_warn' })", 'r'],
   ['a burst of warnings does not say the wait (PI-2)', 'src/data/refusal-words.js', "hunt_party_warn: Object.freeze({ rate_limited: 'Too many changes, try again in a minute' }),", 'hunt_party_warn: Object.freeze({}),'],
-  ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', '      if (olderPick(a, now)) { alerts.splice(i, 1); any = true; continue; }\n', ''],
+  ['a dropped far pick stands its two minutes (PR-TRUTH, 1115)', 'src/shell/party-end-lines.js', 'return far(a) && (!pick || pick.id !== a.id);', 'return !!pick && pick.id !== a.id;'],
+  ['an older far pick stands beside the newest (PR-TRUTH, 12-targets 12)', 'src/shell/alerts.js', '      if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }\n', ''],
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
@@ -2095,7 +2163,7 @@ const PURE_MUTANTS = [
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],
-  ['not ready names nobody', 'src/shell/intent-words.js', "    return 'Nobody went in. ' + listWords(why, Infinity) + '.';", "    return 'Not everyone in the party is ready.';"],
+  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return 'Nobody went in. ' + waits + '.';", "  if (waits) return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
   /* QA pass 9 */

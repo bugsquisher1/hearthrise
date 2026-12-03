@@ -422,6 +422,7 @@ export function actCoach(ctx, el, action, ev) {
   const card = cs && heldCard(ctx);
   if (!card || typeof cs.setResidue !== 'function') return true;
   if (action === 'coach-open') RESTED.delete(cs);
+  if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
   if (action === 'coach-got') {
     /* THE PRESS ANSWERS THE CARD IT WAS DRAWN ON: the box redraws on a paint or the display tick, so the next card may already be the held one
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
@@ -571,6 +572,11 @@ export function ringCoach(ctx, card, roots) {
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
      into view inside its window, once, as it lands: only the window's own scroll box moves, never the page or the World */
-  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); revealInWindow(target); }
+  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); if (!onReport(target)) revealInWindow(target); }
   return target;
 }
+
+/* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
+   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
+const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };

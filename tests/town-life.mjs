@@ -45,6 +45,8 @@
 //             layers, its first frame turns every lock warm gold with no green on it, its last is a frame of the loop (back to
 //             green); drawn, the chest plays the flash while compose's ambientPlay names it, its smoke holds its loop unbumped, and
 //             past the clip the chest holds its loop
+//   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
+//             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -56,7 +58,10 @@ import { harnessFail, verdict, report, exitOf } from './_mutant-verdict.mjs';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { createBook } from '../src/world/core/book.js';
 import { compileMap } from '../src/world/core/map-compile.js';
-import { composeFrame } from '../src/world/core/compose.js';
+import { composeFrame, hitsUnder } from '../src/world/core/compose.js';
+import { tapAction } from '../src/world/steer-local.js';
+import { TAP_OPENS, SITE_OPENS } from '../src/data/world/stations.js';
+import { SINK_TAPS } from '../src/data/world/sink-taps.js';
 import { lifeOf, lifeDraws, glanceOf, swayOf, bumpAt, bumpSeedOf } from '../src/world/core/ambient.js';
 import { CHEST_LAYERS } from '../src/data/world/town/sites.js';
 import { CHEST_FLASH } from '../src/data/world/hearth-moods.js';
@@ -527,6 +532,17 @@ export function problems(env) {
       if (!same(at(during, id), book.frame(id, 'idle', 's', Math.floor((t * fps) / 1000) % n))) bad('TL-CHEST', id + ' bumps (or stops) while the chest flashes');
     /* past its last frame (the burn stops naming it then) the chest holds its loop, never the clip's end: at the dim of its breath (the
        flash ends on the loop's full green, so the two differ) */
+    /* TL-TAP (QA pass 11: a tap on the chest was a tap on the Great Hearth under it, the Tower's window on Climb): under its middle it is the top
+       thing drawn, and its tap is the Town menu's Hearth Chest line; hidden with the Tower, the same spot is the Hearth's again */
+    const tapped = (hide) => {
+      const list = env.composeFrame(town, book, { t, ambientHide: hide ? Object.fromEntries(CHEST_LAYERS.map((id) => [id, true])) : null }, view, tables, T);
+      const f = book.frame('hearth_chest', 'idle', 's', 0);
+      const X = Math.round((seat.x + 0.5) * T + (seat.dx || 0)) - f.ax + (f.w >> 1), Y = Math.round((seat.y + 1) * T - 1 - (seat.lift || 0)) - f.ay + (f.h >> 1);
+      const act = tapAction(town, { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: env.hitsUnder(list, X, Y) }, { opens: Object.assign({}, TAP_OPENS, env.sinkTaps), sites: SITE_OPENS, maps: {} });
+      return act.kind + ':' + act.window + ':' + (act.tab || '');
+    };
+    if (tapped(false) !== 'window:tower:chest') bad('TL-TAP', 'a tap on the Hearth Chest acts ' + tapped(false) + ', want the Tower\'s window on Chest');
+    if (tapped(true) !== 'window:tower:') bad('TL-TAP', 'with the chest hidden the same spot acts ' + tapped(true) + ', want the Great Hearth\'s own');
     const t2 = k0 * loopMs + Math.floor(n / 2) * (1000 / fps) + 1;
     const over = drawn({ ambientPlay: play(CHEST_FLASH.ms) }, t2);
     if (!same(at(over, 'hearth_chest'), book.frame('hearth_chest', 'idle', 's', Math.floor((t2 * fps) / 1000) % n))) bad('TL-CHEST', 'the chest past its flash does not hold its loop');
@@ -534,7 +550,7 @@ export function problems(env) {
   return out;
 }
 
-const real = () => ({ manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+const real = () => ({ manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -647,6 +663,10 @@ function selftest() {
     'a green wisp off the lid at rest': { manifests: clipCells('hearth_chest_smoke', 'idle', (c, a) => c.map((x, i) => a.bump.dirs.s[i] || x)) },
     'the chest lights the stone again': { manifests: sprites('townlife', (s) => Object.assign(s, { hearth_chest_smoke: Object.assign({}, s.hearth_chest_smoke, { blend: 'add' }) })) },
     'compose ignores the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, Object.assign({}, st, { ambientPlay: null }), ...r) },
+    'the chest takes no tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y) },
+    'the chest lies under the Hearth in a tap': { hitsUnder: (l, X, Y) => hitsUnder(Object.assign({}, l, { fx: [] }), X, Y).concat(hitsUnder(Object.assign({}, l, { sprites: [], decals: [] }), X, Y)) },
+    'the chest opens the Tower on Climb': { sinkTaps: Object.assign({}, SINK_TAPS, { hearth_chest: { open: 'window', window: 'tower' } }) },
+    'compose names no tile of the chest': { composeFrame: (...a) => { const l = composeFrame(...a); return Object.assign({}, l, { fx: l.fx.map((e) => Object.assign({}, e, { shade: null })) }); } },
     'the smoke bumps through the flash': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, st.ambientPlay ? Object.assign({}, st, { ambientPlay: { hearth_chest: st.ambientPlay.hearth_chest } }) : st, ...r) },
     'a frame past the flash\'s end': { composeFrame: (m, b, st, ...r) => composeFrame(m, b, st.ambientPlay ? Object.assign({}, st, { ambientPlay: Object.fromEntries(Object.entries(st.ambientPlay).map(([k, v]) => [k, Object.assign({}, v, { age: Math.min(v.age, CHEST_FLASH.ms - 1) })])) }) : st, ...r) },
   };

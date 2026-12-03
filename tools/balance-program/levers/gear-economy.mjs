@@ -770,7 +770,7 @@ export const GEAR_ECONOMY = [
   L('econ.tally', 'economy', 'content', 'Tally task rewards', {
     at: [at('src/data/tally-tasks.js', 'export const TALLY_TASKS')],
     rows: rows('the task limits', [home('src/data/tally-tasks.js#TALLY_RULES', 'count')]),
-    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...)',
+    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...); soloPm and fourPm are the measured hours the board says, alone and in a four, display only (12-targets 17)',
     range: 'whole',
     touches: 'early gold and pieces', out: [], f: [],
     perturb: NP('outside-hunt', 'the cells hold no task'),

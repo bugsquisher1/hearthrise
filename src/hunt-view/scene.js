@@ -44,7 +44,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
-import { huntOf, partyOf, selfMemberOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
 import { partyPeopleOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
@@ -93,15 +93,15 @@ export function readHunt(cs, peers) {
   const h = huntOf(cs);
   const p = partyOf(cs);
   const people = partyPeopleOf(cs);
-  /* (a prediction out of seeds still names its heroes: heroUnits() is [] only with no prediction at all) */
-  const live = cs && cs.live && typeof cs.live.heroUnits === 'function' ? cs.live.heroUnits() : [];
+  const live = livesOf(cs);
   const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
-  const selfLive = live.find((x) => x.self);
   return {
     units: h ? h.units : new Map(),
     heroes,
     people,
-    viewed: h && h.hero.unit !== null ? h.hero.unit : selfLive && selfLive.unit !== null ? selfLive.unit : p ? p.self : null,
+    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
+    /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
+    play: playedSince(cs, 0)?.heroes,
     viewedShield: h ? h.hero.shield : null,
     /* the server instant the snapshot's units stand at (S9), or null */
     poseAtMs: h ? h.poseAtMs : null,
@@ -167,7 +167,7 @@ export function createHuntScene(o) {
   const roleOf = (u) => (read.heroes.get(u) ? read.heroes.get(u).role : isHero(u) ? null : 'monster');
   /* A monster's kind: the snapshot's, else the timeline's unit book (a corpse played after the
      snapshot dropped it). Unknown is null and the unit is not drawn (never a stub box). */
-  const kindOf = (u) => (read.units.get(u) || {}).kind || (typeof tl.kindOf === 'function' ? tl.kindOf(u) : null) || null;
+  const kindOf = (u) => read.units.get(u)?.kind || tl.kindOf?.(u) || null;
   const spriteOf = (u) => {
     if (u === read.viewed && read.look) return read.look;
     if (isHero(u)) { const m = read.heroes.get(u); return (m && m.look) || outfitSprite(m && m.outfit, (m && m.role) || roleKind(u)); }
@@ -398,13 +398,13 @@ export function createHuntScene(o) {
     if (shot && shot.recoil) out.recoil = shot.recoil;
     if (!under) {
       /* Every bar is the HP AT THE INSTANT SHOWN (timeline.js T6: heroes too, so it moves live), the snapshot's only as a fallback. */
-      const played = typeof tl.hpAt !== 'function' ? null : tl.hpAt(u, now);
+      const played = tl.hpAt?.(u, now);
       const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;
       /* A hero's max is the server's latest (the party section's hp_max): a Level-up raises it mid-hunt while the
          playback may still hold the old one (hunt-sections.js liveHpOf, the same rule for every HP readout). */
       const serverMax = hero && m && Number.isFinite(m.hpMax) && m.hpMax > 0 ? m.hpMax : null;
       const hpMax = serverMax !== null ? serverMax : played ? played.maxHp : hero ? m && m.hpMax : (read.units.get(u) || {}).hpMax;
-      const mana = hero && m ? m.mana : null, manaMax = hero && m ? m.manaMax : null;
+      const pool = hero ? read.play?.[u] || m : null, mana = pool ? pool.mana : null, manaMax = pool ? pool.manaMax : null;
       const hpPct = Number.isFinite(hp) && hpMax > 0 ? Math.max(0, Math.min(1, hp / hpMax)) : null;
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       /* VW-07: shown only when not full. */
@@ -489,7 +489,7 @@ export function createHuntScene(o) {
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
-    const shields = read.viewedShield > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
+    const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
     const where = (e) => {

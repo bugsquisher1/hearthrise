@@ -124,9 +124,10 @@ export function reportFacts(rep, o = {}) {
   const start = Number.isFinite(o.enteredMs) ? o.enteredMs : null;
   const dry = Object.entries(rep.dry || {}).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 8)
     .map(([item, at]) => [item, start !== null ? Math.max(0, at - start) : -1]);
-  /* the LEVEL XP the death took (the row's xpLost.level, the death card's number): the row's `xp` sums the skills' XP in too (QA pass 4) */
+  /* the LEVEL XP the death took (the row's xpLost.level, the death card's number): the row's `xp` sums the skills' XP in too (QA pass 4). No
+     Blessing only where the server said so (`saved` null with none used): a row that did not say is never "No Blessing active" (QA pass 11 B) */
   const deaths = (Array.isArray(o.deaths) ? o.deaths : []).slice(0, 2).map((d) => [(isObj(d.xpLost) && nat(d.xpLost.level)) || 0,
-    isObj(d.saved) ? nat(d.saved.level) || 0 : 0, nat(d.blessings) || 0]);
+    isObj(d.saved) ? nat(d.saved.level) || 0 : 0, Math.max(nat(d.blessings) || 0, d.saved === null ? 0 : 1)]);
   const rules = (rep.bar || []).map(([rule, uses, place]) => {
     const fired = nat(rep.fired[rule]) || 0;
     const [kind, sharePm] = shareOf(uses, rep.dealt || {}, rep.healed || {});

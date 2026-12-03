@@ -64,7 +64,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE NAMED PIECES CUT (lane/named-pieces, 2026-11-23, 28-named-pieces.md): the cut named pieces leave hr_items and hr_item_slots
    (1065-named-pieces-items-catalogue), so the tier book loses their rows in this forward file, the same full rewrite of the same tables.
    No task, piece, material or gold moves. ORDER: after 1065. */
-export const OUT_FILE = '1066-named-pieces-tally.generated.sql';
+/* TL-1 (lane/qa11-server, 2026-12-02; 12-targets section 17): three counts (Gray Wolves 200 -> 60, Turncoats 50 -> 20, Glade Poachers 60 -> 35) so a
+   lone hero finishes in about 2 h. 1066 is history from here. The held-row step is GONE with it: 1066 and before brought a held copy down to a cut
+   count, and TL-1 rules an open task keeps the count it was taken at (the first take after the cut reads the row). No file after this one writes
+   hero_tally_tasks. No gold, piece or material moves. */
+export const OUT_FILE = '1113-tally-counts.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**
@@ -173,11 +177,15 @@ export function buildSql(D) {
 -- and the pick that 2027-04-08-tally-worn.sql restates, which applies AFTER this file.
 -- hr_tally_tasks rows are UPSERTED (held tasks point at them; a removed task REFUSES
 -- while a hero holds it, loudly, by design); pieces, materials and tiers are replaced
--- whole. A HELD task keeps the count it was taken at, so when a task's count is CUT,
--- every held copy above the new count comes down to it: one already past it is done
--- now and pays on the hero's next return, as any done task does. A count that is
--- RAISED leaves held copies alone. Touches no function body. MONEY SURFACE (gold and
--- an item per claim), on the pre-EA Security list. No begin/commit.
+-- whole. AN OPEN TASK KEEPS THE COUNT IT WAS TAKEN AT, cut or raised (TL-1, 12-targets
+-- section 17): this file writes no held row (hero_tally_tasks), and the next take, or
+-- "Keep this task" when it pays, reads the row. Executed below. Touches no function
+-- body, grant or policy. MONEY SURFACE (gold and an item per claim; a lower count pays
+-- sooner, three pays a day cap it), on the pre-EA Security list. No begin/commit.
+-- COST: no new row or column; these tables are ${TALLY_TASKS.length + pieces.length + mats.length + tiers.length + 1} catalogue rows (a task 87 B, a piece
+-- 70, a material 62, a tier 50, measured) at any player count, read by key on a take or a pay and
+-- never by a settle that kills nothing. No held row moves, so nothing a hero holds is
+-- written by the apply.
 -- ════════════════════════════════════════════════════════════════════════
 
 create table if not exists public.hr_tally_config (
@@ -239,14 +247,6 @@ ${tasks.join(',\n')}
     target = excluded.target, gold = excluded.gold, party = excluded.party;
 delete from public.hr_tally_tasks where task_id <> all (${arr(TALLY_TASKS.map((t) => t.id))});
 
--- A CUT COUNT NEVER STRANDS A HELD TASK (the migration's work, not a self-check): hero_tally_tasks is 2026-12-23-tally-tasks.sql's,
--- applied long before this file. Idempotent: a second apply finds no held row above its task's count.
-update public.hero_tally_tasks h
-   set target = c.target, kills = least(h.kills, c.target),
-       done_at = case when h.kills >= c.target then coalesce(h.done_at, now()) end
-  from public.hr_tally_tasks c
- where c.task_id = h.task_id and h.target > c.target;
-
 delete from public.hr_tally_pieces;
 insert into public.hr_tally_pieces (hunt_id, item_id, weight, equip_slot, tier) values
 ${prow.join(',\n')};
@@ -261,9 +261,13 @@ ${trow.join(',\n')};
 
 -- SELF-CHECK (CLAUDE.md §4): the rows are exactly the data's; every task stands on its ground; every piece and
 -- material is a real item, every piece worn in its slot at its weight; the tier book is every item hr_item_slots
--- lets a hero wear in one of her slots, and each piece's tier is its book tier (one rule); no client reaches the catalogue.
+-- lets a hero wear in one of her slots, and each piece's tier is its book tier (one rule); no client reaches the catalogue;
+-- EXECUTED, every probe rolled back: a task taken before a cut counts on past the new count to the one it was taken at,
+-- pays the row's gold once, and "Keep this task" takes it again at the row's count; a first take reads the row.
 do $$
-declare v_role text; v_bad text;
+declare
+  v_role text; v_bad text; v jsonb; v_t public.hr_tally_tasks%rowtype; v_s uuid; v_i uuid; v_g bigint;
+  c_u constant uuid := '000000c0-0000-4000-a000-0000071a1101';
 begin
   if (select count(*) from public.hr_tally_tasks) <> ${TALLY_TASKS.length}
      or (select sum(gold) from public.hr_tally_tasks) <> ${goldSum}
@@ -297,9 +301,9 @@ begin
   select p.item_id into v_bad from public.hr_tally_pieces p
    where not exists (select 1 from public.hr_tally_tiers w where w.item_id = p.item_id and w.equip_slot = p.equip_slot and w.tier = p.tier) limit 1;
   if v_bad is not null then raise exception 'tally-catalogue: piece % has a tier her tier book does not', v_bad; end if;
-  select h.task_id into v_bad from public.hero_tally_tasks h join public.hr_tally_tasks c using (task_id)
-   where h.target > c.target or h.kills > h.target or ((h.done_at is null) <> (h.kills < h.target)) limit 1;
-  if v_bad is not null then raise exception 'tally-catalogue: a held % still counts past the catalogue''s target', v_bad; end if;
+  select h.task_id into v_bad from public.hero_tally_tasks h
+   where h.kills > h.target or ((h.done_at is null) <> (h.kills < h.target)) limit 1;
+  if v_bad is not null then raise exception 'tally-catalogue: a held % counts past the count it was taken at', v_bad; end if;
   foreach v_role in array array['anon', 'authenticated'] loop
     if has_table_privilege(v_role, 'public.hr_tally_tasks', 'select,insert,update,delete')
        or has_table_privilege(v_role, 'public.hr_tally_pieces', 'select,insert,update,delete')
@@ -308,6 +312,43 @@ begin
        or has_table_privilege(v_role, 'public.hr_tally_tiers', 'select,insert,update,delete') then
       raise exception 'tally-catalogue: % reaches the catalogue', v_role; end if;
   end loop;
+  begin
+    select * into v_t from public.hr_tally_tasks order by target desc, ord limit 1;
+    update public.hr_hunt_config set enabled = true where id;
+    insert into auth.users (id) values (c_u) on conflict (id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, 'tally-catalogue probe') on conflict (user_id) do nothing;
+    perform set_config('request.jwt.claim.sub', c_u::text, true);
+    v := public.hr_create_character(0);
+    if coalesce(v->>'ok', '') <> 'true' then raise exception 'tally-catalogue: CONTROL: hr_create_character answered %', v; end if;
+    update public.player_state set active_kind = 'idle', active_id = null where user_id = c_u and slot = 0;
+    delete from public.hr_rate_counters where user_id = c_u;
+    v := public.hr_tally_accept(0, v_t.task_id, 'light', '000000c0-0000-4000-b000-071a00001101'::uuid);
+    if coalesce(v->>'ok', '') <> 'true' or (select h.target from public.hero_tally_tasks h where h.user_id = c_u) is distinct from v_t.target then
+      raise exception 'tally-catalogue: a first take of % answered % (its count is not the row''s)', v_t.task_id, v; end if;
+    -- as if it was taken before a cut, at one kill under today's count
+    update public.hero_tally_tasks set target = v_t.target + 140, kills = v_t.target - 1, keep = true where user_id = c_u;
+    v_i := gen_random_uuid();
+    insert into public.hunt_instances (id, hunt_id, settled_to, next_swing_at) values (v_i, v_t.hunt_id, now(), now());
+    insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id)
+      values (gen_random_uuid(), c_u, 0, v_t.hunt_id, now(), now(), now(), now(), v_i) returning id into v_s;
+    perform public.hr_tally_count(c_u, 0, v_s, jsonb_build_object('kills', 3, 'km', jsonb_build_object(v_t.monster_id, 3)));
+    if not exists (select 1 from public.hero_tally_tasks h where h.user_id = c_u and h.kills = v_t.target + 2 and h.target = v_t.target + 140 and h.done_at is null) then
+      raise exception 'tally-catalogue: an open % did not keep the count it was taken at: %', v_t.task_id, (select to_jsonb(h) from public.hero_tally_tasks h where h.user_id = c_u); end if;
+    perform public.hr_tally_count(c_u, 0, v_s, jsonb_build_object('kills', 500, 'km', jsonb_build_object(v_t.monster_id, 500)));
+    update public.hunt_sessions set ended_at = now(), end_reason = 'left' where id = v_s;
+    v_g := public.hr_purse_of(c_u);
+    v := public.hr_tally_claim(c_u, 0, v_s);
+    if jsonb_array_length(v->'paid') <> 1 or public.hr_purse_of(c_u) <> v_g + v_t.gold then
+      raise exception 'tally-catalogue: an open % at its old count paid % (purse % to %, want %)', v_t.task_id, v, v_g, public.hr_purse_of(c_u), v_t.gold; end if;
+    if not exists (select 1 from public.hero_tally_tasks h where h.user_id = c_u and h.kills = 0 and h.target = v_t.target and h.done_at is null) then
+      raise exception 'tally-catalogue: % kept and taken again does not read the row''s count', v_t.task_id; end if;
+    raise exception using errcode = 'HRTL1', message = 'tally-catalogue probe complete - rolling back';
+  exception when sqlstate 'HRTL1' then null;
+  end;
+  perform set_config('request.jwt.claim.sub', '', true);
+  if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hero_tally_tasks where user_id = c_u)
+     or exists (select 1 from public.hunt_sessions where user_id = c_u) then raise exception 'tally-catalogue: a probe row leaked'; end if;
+  perform public.hr_assert_grant_hygiene(true);
   raise notice 'tally-catalogue: ${TALLY_TASKS.length} tasks (${goldSum} g in all), ${pieces.length} pieces on ${huntsDone.size} grounds, ${mats.length} materials, ${tiers.length} worn tiers; all green';
 end $$;
 `;
@@ -364,10 +405,10 @@ async function selftest() {
     || gearTier({ tier: top.tier, reqLv: rungs[1].level }, D.ladder) !== top.tier || gearTier({}, D.ladder) !== 1) {
     console.error('  MISSED  an untiered piece does not take its Level\'s rung'); bad++;
   }
-  /* a cut count brings the held copies down with it, and only those above it (a raised count leaves them) */
-  if (!/\nupdate public\.hero_tally_tasks h\s+set target = c\.target, kills = least\(h\.kills, c\.target\),\s+done_at = case when h\.kills >= c\.target then coalesce\(h\.done_at, now\(\)\) end\s+from public\.hr_tally_tasks c\s+where c\.task_id = h\.task_id and h\.target > c\.target;/.test(sql)) {
-    console.error('  MISSED  a cut count strands the held tasks'); bad++;
-  }
+  /* TL-1: an open task keeps the count it was taken at. No held row is written outside the rolled-back probe (its own hero's, by c_u). */
+  const held = sql.split('\n').filter((l) => /\b(update|insert into|delete from)\s+public\.hero_tally/.test(l) && !/where user_id = c_u;$/.test(l));
+  if (held.length) { console.error('  MISSED  the file writes a held task: ' + held[0].trim().slice(0, 120)); bad++; }
+  if (!/h\.kills = v_t\.target \+ 2 and h\.target = v_t\.target \+ 140 and h\.done_at is null/.test(sql)) { console.error('  MISSED  the self-check does not execute an open task past a cut count'); bad++; }
   if (bad) { console.error('gen-tally-tasks --selftest: ' + bad + ' refusal(s) did not bite'); process.exit(1); }
   console.log('gen-tally-tasks --selftest: every refusal bites');
 }

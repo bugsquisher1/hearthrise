@@ -35,7 +35,7 @@
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { ARTISAN_RECIPES } from '../data/recipes.js';
-import { huntOf, staminaOf } from './hunt-sections.js';
+import { huntOf, staminaOf, cappedAt } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
 import { STANCE_IDS } from './danger-sections.js';
@@ -65,7 +65,7 @@ function seatOf(s, hunt) {
   const pick = typeof s.role_pick === 'string' ? s.role_pick : typeof s.role === 'string' ? s.role : null;
   return {
     seat: s.seat, name: name(s.name), weapon: w, role: roleForWeapon(w, pick),
-    hunting: s.hunting === true, hp: num(s.hp), hpMax: num(s.hp_max), dealt: num(s.dealt), healed: num(s.healed),
+    hunting: s.hunting === true, hp: cappedAt(num(s.hp), num(s.hp_max)), hpMax: num(s.hp_max), dealt: num(s.dealt), healed: num(s.healed),
     level: Number.isInteger(s.level) && s.level >= 0 ? s.level : null,
     /* 2026-10-28-party-flow.sql: an away member keeps its seat for `seat_ms` more (ms; null when not away). */
     away: s.away === true, seatMs: s.away === true && num(s.seat_ms) !== null && s.seat_ms >= 0 ? s.seat_ms : null,

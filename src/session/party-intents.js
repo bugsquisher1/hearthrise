@@ -11,6 +11,7 @@
 //                                       (`not_ready` names each seat and why); an own
 //                                       hero planned beside a seat walks in with them
 //                                       when it can (1106-party-pending-start.sql)
+//   dropPartyPick(account, cs)          the leader, when that press is over and went nowhere: the seats it warned are told no longer
 //   warnPartyGround(account, cs, hunt)  the leader, before that press lands: each seat
 //                                       under the ground's floor is told
 //   disbandParty(account, cs)           the leader closes the party, in town
@@ -50,7 +51,7 @@ export function partyPeersOf(account, cs) {
 }
 
 /* The not_ready seats as the server named them: [{ seat, name, error }] (bounded, strings only). */
-function seatsOf(b) {
+export function seatsOf(b) {
   if (!Array.isArray(b.seats)) return [];
   return b.seats.slice(0, 8).filter((s) => s && typeof s === 'object').map((s) => ({
     seat: Number.isInteger(s.seat) ? s.seat : null,
@@ -120,6 +121,16 @@ export async function warnPartyGround(account, cs, hunt) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const r = await askVia(cs, 'hunt_party_warn', async () => settled(cs, await account.server.rpc('hr_hunt_party_warn', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), []));
   return r && r.ok ? r : Object.assign({}, r, { verb: 'hunt_party_warn' });
+}
+
+/**
+ * THE PICK IS DROPPED (1115-far-pick-taken-back.sql): the seats it warned are told no longer. Not a press, so no line of the window's waits on it or
+ * says how it went: a lost or refused one leaves the seats' line to its own two minutes. A hunt that began took the pick, so nothing is sent.
+ */
+export async function dropPartyPick(account, cs) {
+  const p = usable(account, cs) ? partyMembershipOf(cs) : null;
+  if (!p || !p.isLeader || p.anyHunting) return;
+  try { await account.server.rpc('hr_hunt_party_warn', { p_slot: cs.slot, p_hunt: null, p_idem: newIdem() }); } catch (e) { /* the line fades */ }
 }
 
 /** The leader closes the party (in town only; the server refuses `party_hunting` otherwise). */

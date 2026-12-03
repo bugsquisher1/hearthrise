@@ -115,8 +115,7 @@
 .hs-win .hh-intent-msg:where(:not(.ca-msg)) { margin-top: 6px; font-size: var(--t-small); color: var(--ink); }
 .hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }
 /* a line that has spoken keeps its room while a list in its window stands scrolled (window-fit.js keepLines): its going slides nothing */
-.hs-win .hh-intent-msg[data-hs-spoke] { box-sizing: border-box; min-height: var(--hs-spoke); }
-.hs-win .hh-intent-msg[data-hs-spoke]:empty { display: block; visibility: hidden; min-width: min(100%, var(--hs-spoke-w)); min-height: var(--hs-spoke); }
+.hs-win .hh-intent-msg[data-hs-spoke]:empty { display: block; visibility: hidden; }
 .is-pending .hh-intent-msg { color: var(--ink-2); }
 /* A sunk field (shell.css, Forged Steel), its magnifier inside. */
 .hw-search { flex: 1; display: flex; align-items: center; gap: 6px; padding-left: 8px; color: var(--ink-3); }

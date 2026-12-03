@@ -21,8 +21,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { dockCap } from './hud.js';
 import { overBar } from './window-manager.js';
+import { attr } from '../render/paint.js';
 
-const TRIM = 'data-hs-trim';
+const TRIM = 'data-hs-trim', SPOKE = 'data-hs-spoke';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */
 const MORE = '--hs-row-more';
 /* The scroll regions a player has scrolled, pressed in or wheeled over: their height is theirs from then on. */
@@ -49,13 +50,12 @@ const shown = new WeakMap();
 const sizeOf = (view) => view.innerWidth + 'x' + view.innerHeight;
 const kept = (e, view) => held.has(e) || (e.scrollTop > 0 && shown.get(e) === sizeOf(view));
 /* ...and AN ANSWER THAT LEAVES TAKES NO ROOM WITH IT: while a list stands scrolled, a line that has spoken keeps the box it stood in
-   (windows.css), or a list at its end slid down by the line when its words aged off. */
-const SPOKE = 'data-hs-spoke', SPOKE_H = '--hs-spoke', SPOKE_W = '--hs-spoke-w';
+   (windows.css [data-hs-spoke]), or a list at its end slid down by the line when its words aged off. */
 function keepLines(frame, scrolled) {
   for (const m of frame.querySelectorAll('.hh-intent-msg')) {
-    if (!scrolled) { if (m.hasAttribute(SPOKE)) { m.removeAttribute(SPOKE); m.style.removeProperty(SPOKE_H); m.style.removeProperty(SPOKE_W); } continue; }
-    const h = m.textContent ? m.offsetHeight : 0;
-    if (h > (parseFloat(m.style.getPropertyValue(SPOKE_H)) || 0)) { m.style.setProperty(SPOKE_H, h + 'px'); m.style.setProperty(SPOKE_W, m.offsetWidth + 'px'); m.setAttribute(SPOKE, ''); }
+    const h = scrolled && m.textContent ? m.offsetHeight : 0;
+    if (h > (parseFloat(m.style.minHeight) || 0)) { m.style.cssText = 'box-sizing:border-box;min-height:' + h + 'px;min-width:min(100%,' + m.offsetWidth + 'px)'; attr(m, SPOKE, ''); }
+    else if (!scrolled && attr(m, SPOKE, null)) m.style.cssText = '';
   }
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */

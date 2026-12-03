@@ -95,6 +95,17 @@ const cardOf = async (p, ms = 15000) => {
   return p.page.evaluate(() => document.querySelector('[data-hs-win="away"] [data-hs-body]')?.innerText.replace(/\s+/g, ' ').trim() || null);
 };
 const noCard = async (p) => { await p.page.waitForTimeout(6000); return cardOf(p, 500); };
+/* A HUNT LEFT BY HAND (AR-2, AR-4): a short watched stretch, then the player's Leave. The Cellar ends itself at Level 5 (hunt-grounds.js
+   endsAtLevel) and twelve skipped minutes now carry a fresh hero past it, so the hunt ended "outgrown" before the press, and the return
+   rightly told the night after an outgrown end (AR-12's rule): the subject was gone (lane/qa13-orphans). Two minutes stay under it, and
+   the control says so the day they no longer do. */
+const leaveByHand = async (p) => {
+  await world.skip(2);
+  await p.page.click('[data-hs-act="leave"]');
+  await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+  const ran = (await world.db.query('select h.end_reason from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1', [p.email])).rows;
+  step('CONTROL the hunt was left by hand, not outgrown', ran.length === 1 && ran[0].end_reason === 'left', JSON.stringify(ran));
+};
 /* The setup a player reaches in hours, as this world's own rows (AR-10's way): a Level, and gold for the store's food. */
 const levelTo = async (p, L, gold) => {
   const uid = (await world.db.query('select id from auth.users where email = $1', [p.email])).rows[0].id;
@@ -123,9 +134,7 @@ try {
     const p = await open('mixer');
     await p.createHero('Mixer');
     await p.enterHunt('mill_cellar');
-    await world.skip(12);
-    await p.page.click('[data-hs-act="leave"]');
-    await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+    await leaveByHand(p);
     await p.page.keyboard.press('Escape');
     await startWork(p, 'fish_b0');
     await leave(p, 'town:job:%');
@@ -156,9 +165,7 @@ try {
     const p = await open('homebody');
     await p.createHero('Homer');
     await p.enterHunt('mill_cellar');
-    await world.skip(12);
-    await p.page.click('[data-hs-act="leave"]');
-    await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+    await leaveByHand(p);
     await p.page.waitForTimeout(1000);
     await leave(p);
     await world.wait(120, { away: true });
@@ -332,13 +339,18 @@ try {
     await p.reload();
     if (!(await p.page.$('.hs-launchers'))) await p.page.click('[data-app="play"][data-slot="0"]');
     await p.page.waitForSelector('.hs-launchers');
-    /* The Slake, a tier ground far over Level 12: the one confirm, then Enter. Not Hask's Ford: the Ford is a Danger scale ground now, where
-       Careful and Steady fall back before a death, and Bold held Depth 1 for 100 s at Level 12 with 10 fall backs and no death (RD-Q3 a) */
+    /* The Slake, far over Level 12, on Bold. Every ground is on the Danger scale now (The Slake too, lane/qa13-orphans: the card read "Depth 1
+       of 20 (Steady)" and "Fell back 12+ times", no death), and on it Careful and Steady fall back before a death; only Bold can die (RD-Q3 a).
+       The player's own press picks it, then Enter and each confirm it asks. */
     await p.page.click('[data-hs-open="hunts"]');
     await p.page.click('.hw-hunt[data-hunt="the_slake"]');
-    await p.page.click('.hw-hunt-enter');
-    await p.page.waitForTimeout(500);
-    if (!(await p.page.$('[data-hs-act="leave"]'))) await p.page.click('.hw-hunt-enter');
+    await p.page.waitForSelector('.hw-stance:not([hidden]) [data-hs-act="stance"][data-risk="bold"]:not([disabled])', { timeout: 30000 });
+    await p.page.click('.hw-stance [data-hs-act="stance"][data-risk="bold"]');
+    await p.page.waitForSelector('.hw-stance [data-risk="bold"][aria-pressed="true"]:not([disabled])', { timeout: 30000 });
+    for (let i = 0; i < 4 && !(await p.page.$('[data-hs-act="leave"]')); i++) {
+      await p.page.click('.hw-hunt-enter').catch(() => {});
+      await p.page.waitForTimeout(700);
+    }
     await p.page.waitForSelector('[data-hs-act="leave"]');
     await leave(p, '%-%-%-%-%');
     await world.wait(40, { away: true });

@@ -75,7 +75,7 @@ export function loadLiveEngine() {
    inertly. The engine's other methods are left out: their readers ask `typeof engine.x === 'function'` first. */
 /** @type {Readonly<LiveEngine>} */
 const IDLE = Object.freeze({
-  running: () => false, ended: () => false, stalled: () => false, failed: () => null, seededUntil: () => null,
+  running: () => false, ended: () => false, stalled: () => false, failed: () => null, end: () => null, seededUntil: () => null,
   seed: () => false, stop() {}, catchingUp: () => false, behindMs: () => 0,
   openCasts: () => [], sameSetup: () => false, peersStale: () => false, reconcile: () => 'unknown', check: () => 'unknown',
   worldAt: () => null, selfUnit: () => null, catchUpSlice: () => null, advance: () => 0, reseed: () => null,
@@ -117,6 +117,11 @@ export class LiveLink {
     this._short = 0;
     this._reseeded = null;
     this._joining = false;
+    /* The end the prediction played that the server has not settled past (its boundary, ms), the last one asked for, and one it denied. */
+    /** @type {number | null} */
+    this._end = null;
+    this._endAsked = null;
+    this._denied = false;
     /* Was this character's last engine ask answered by a commit (afterCommit)? */
     this._commit = false;
     /* The hero units the server's poses listed while a prediction was held (_lost). */
@@ -186,6 +191,7 @@ export class LiveLink {
     if (this.engine.running() || this.engine.stalled() || this._joining) { this.engine.stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
     this._pending = null; this._posed.clear(); this._commit = false;
+    this._end = this._endAsked = null; this._denied = false;
   }
 
   /* A HERO THAT LEFT (QA pass 10: a member gone home fought on in the prediction for up to a poll): the server's pose listed it and no longer
@@ -235,6 +241,7 @@ export class LiveLink {
     if (asked === true) this._commit = !!body.hunt_check && body.accrued === true;
     if (asked === true && this.want) this._tries = body.hunt_check ? 1 : this._tries + 1;   // a commit just landed: the very next ask finds the floor (hunt-settle.js askOf)
     if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
+    this._settledEnd();
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
     const now = this._tl.serverNowAt(this._now());
@@ -273,6 +280,8 @@ export class LiveLink {
          another bar is restarted from even when its world agrees: the server settles from that world with
          the new setup, and the prediction kept the old one on screen until a later commit diverged. */
       const i = body.hunt_live.instance;
+      /* THE END THIS PREDICTION STOPPED AT IS NONE (_settledEnd): it starts again from here, whatever this agrees with. */
+      if (this._denied) { this._reseed(body.hunt_live, now); return; }
       /* An ENDED prediction (the hunt's end foreseen: a death, a leave) is judged the same way: a start
          point it agrees with leaves it standing, one past or off it restarts it, eased. */
       const same = this.engine.sameSetup(body.hunt_live);
@@ -281,7 +290,7 @@ export class LiveLink {
       /* Off the server's world: restart from it, eased (never fed: the swings it runs to catch up are
          already in the past). */
       if (v === 'diverged') this._noteDiff(i);
-      if (now !== null) { this.stats.reseeds++; this._held = null; this._restart((at, ahead) => this.engine.reseed(body.hunt_live, at, ahead)); }
+      this._reseed(body.hunt_live, now);
     } else if (body.hunt_check && (this.engine.running() || this.engine.ended())) {
       const v = this._judge(body.hunt_check);
       if (v !== 'match' && v !== 'ahead') this.want = true;
@@ -294,6 +303,13 @@ export class LiveLink {
          stopped asking stayed on the server-paced playback a whole poll behind (v0.2.20 start delay). */
       this.want = true;
     }
+  }
+
+  _reseed(live, now) {
+    this._denied = false;
+    if (now === null) return;
+    this.stats.reseeds++; this._held = null;
+    this._restart((at, ahead) => this.engine.reseed(live, at, ahead));
   }
 
   _judge(hc) {
@@ -329,7 +345,7 @@ export class LiveLink {
    * prediction off the server's world, one that failed, or a start point wanted: the ask saves now (the floor then answers the
    * start point from the saved world).
    */
-  confirming() { return this.failure === null && !this.want && !this._joining && this.engine.running(); }
+  confirming() { return this._end !== null ? 'end' : this.failure === null && !this.want && !this._joining && this.engine.running(); }
 
   /** Is the ask due now the second half of one a commit just answered (ask-pacer.js)? The floor holds its start point. */
   afterCommit() { return this.want && this._commit; }
@@ -427,6 +443,13 @@ export class LiveLink {
     if (!this.engine.running()) { this._catching = null; return 0; }
     const now = this._tl.serverNowAt(clientNow);
     if (now === null) return 0;
+    const n = this._advance(clientNow, now);
+    this._noteDry();
+    this._noteEnd(now);
+    return n;
+  }
+
+  _advance(clientNow, now) {
     /* Behind the screen (a background tab's paused frame loop, a start point from the last commit, a
        restart after the look-ahead ran dry): a swing whose start is already on screen is not fed (its
        first steps would be drawn at once, a jump); it is run unplayed and the drawing eases on.
@@ -444,13 +467,11 @@ export class LiveLink {
       if (res === undefined) return 0;
       this._catching = null;
       if (!this._fail() && res) { this._land(c, res); this._judgeHeld(); }
-      this._noteDry();
       return 0;
     }
     const n = this.engine.advance(now, (b) => this._tl.ingest(b, clientNow));
     if (this._fail()) return n;
     if (n > 0) this._judgeHeld();
-    this._noteDry();
     return n;
   }
 
@@ -459,6 +480,28 @@ export class LiveLink {
     const dry = this.engine.stalled();
     if (dry && !this._wasStalled) { this.stats.starves++; if (this._dry()) { this.want = true; this._asked?.(); } }
     this._wasStalled = dry;
+  }
+
+  /*
+   * A HUNT'S END ON SCREEN (engine.end: this hero's or a mate's) IS ASKED THEN, not at the next poll (QA pass 12: a boss room's end stood 2.8 to
+   * 13.8 s). The server decides: the ask says `end` (hunt-ask.js) and its floor looks for one (hunt-settle.js askOf), backing off as any start
+   * point's ask does (`want`) until the server has settled past it. Asked once an end.
+   */
+  _noteEnd(now) {
+    const e = this.failure === null ? this.engine.end() : null;
+    if (!e || e.at === this._endAsked || now < e.shown) return;
+    this._end = this._endAsked = e.at;
+    this.want = true; this._tries = 0;
+    this._asked?.();
+  }
+
+  /* An answer while the hunt is open and an end is on screen: settled short of it, asked again. Settled past it the end was a mate's, or it is
+     none (a purse the loot filled): a prediction that stopped there starts again from the next start point, whatever that agrees with. */
+  _settledEnd() {
+    if (this._end === null) return;
+    if (!(this.settledToMs >= this._end)) { this.want = true; return; }
+    this._end = null;
+    if (this.engine.ended()) { this._denied = true; this.want = true; }
   }
 
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */

@@ -201,16 +201,17 @@ export const HUNT_SETTLE_MIN_MS = 15000;
 /* WHAT AN ASK AT `nowMs` GETS from an instance settled to `fromMs` (pure):
      'settle'  the window is owed past the floor, or something in it has come due: pay it
      'floor'   settled inside the floor: a viewed ask gets the start point, anyone else nothing
+     'look'    the same, asked `end`: the browser played a hunt's end, so the engine runs and saves only if one is there
      'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
    A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, up to
    34 s ahead (1052-settle-flush.sql), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
    viewer in the party settled and answered a commit, never a start point: a view that had differed, run out of seeds, been reloaded or
    been switched to stood still until a mate's leave landed (played: 12-22 s, 45 s with the back-off). */
-export function askOf({ nowMs, fromMs, minMs, members, enabled }) {
+export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {
   if (!(nowMs > fromMs)) return 'early';
   const come = (at) => at !== null && at !== undefined && Number(at) <= nowMs;
   const due = enabled === false || members.some((m) => come(m.session.leave_at_ms) || come(m.session.change_at_ms));
-  return !due && nowMs - fromMs < minMs ? 'floor' : 'settle';
+  return due || nowMs - fromMs >= minMs ? 'settle' : end === true ? 'look' : 'floor';
 }
 
 /* THE FLUSH (30-plan L12; 1052-settle-flush.sql). A viewed poll that says `confirm` (src/session/hunt-ask.js) runs the engine,
@@ -219,6 +220,8 @@ export function askOf({ nowMs, fromMs, minMs, members, enabled }) {
    save writes exactly the frames shown. The answer holds no number, loot or event (CLAUDE.md §6); purchases save first, and every
    lever counts from 1049's seed horizon. */
 export const HUNT_FLUSH_MS = 90000;
+/** Does a member's hunt end in this window? What a 'look' saves on, and nothing else. Pure. */
+export const endsIn = (out) => (out.members || []).some((p) => !!(p.hunt && p.hunt.ended));
 const SAVE_NOW_EVENTS = Object.freeze(['death', 'ended', 'level', 'rare_drop', 'rare_roll', 'floor']);
 /** Why an unsaved confirm must save now (a reason), or null: it may answer the check alone. Pure. */
 export function flushDue(plan, out) {
@@ -439,6 +442,7 @@ const refusal = (status, error, extra) => ({ status, body: { ok: false, error, .
  * @param o.project   answer with the caller's post-settle envelope (player doors)
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
+ * @param o.end       its browser played a hunt's end: inside the floor, look for it (askOf 'look')
  * @param o.minWindowMs  the floor below which nothing is settled
  * @param o.grounds   test seam: { [huntId]: { ground, grid } } instead of huntGroundOf
  * @param o.atMs     test seam: end the window here instead of at the server's now
@@ -553,6 +557,8 @@ async function settleOnce(o, mode, budget) {
       return { outcome: 'nothing', reason: String(p.out.reason || 'nothing'), status: 200,
         body: { ok: true, settled: false, reason: String(p.out.reason || 'nothing'), ...(await envOf()) } };
     }
+    /* A LOOK inside the floor that found no end writes nothing: the check, as a confirm's. */
+    if (plan.look && !endsIn(p.out)) return confirmed(o, plan, p.out, peers);
     /* THE FLUSH: a viewed hunt's confirm that nothing makes due answers the check and saves nothing (flushDue). */
     if (o.confirm === true && mode === 'settle' && !degraded && flushDue(plan, p.out) === null) {
       return confirmed(o, plan, p.out, peers);
@@ -657,12 +663,12 @@ export async function readHuntSettle(o, mode) {
     body: { ok: true, settled: false, reason: 'not_due', ...(await envOf()) } } });
   const minMs = Number.isFinite(Number(o.minWindowMs)) ? Math.max(0, Number(o.minWindowMs))
     : (mode === 'settle' ? HUNT_SETTLE_MIN_MS : 0);
-  const ask = askOf({ nowMs, fromMs, minMs, members: r.members, enabled: inst.enabled });
+  const ask = askOf({ nowMs, fromMs, minMs, members: r.members, enabled: inst.enabled, end: o.end === true && o.live === true });
   /* EARLY, a viewed ask of a hunt under way gets the start point too (its world stands at the boundary ahead): answered nothing, the ask a
      commit's "you differ" sends 0.3 s later spent three or four of the hero's engine asks before one landed. A hunt with no world yet (the
      walk in) has none to start from. */
   if (ask === 'early' && !(o.live === true && typeof inst.world === 'string')) return notDue();
-  const below = ask !== 'settle';
+  const below = ask === 'floor' || ask === 'early';
   if (below && o.live !== true) {
     return { answer: { outcome: 'nothing', reason: 'below_min_span', status: 200,
       body: { ok: true, settled: false, reason: 'below_min_span', ...(await envOf()) } } };
@@ -704,7 +710,7 @@ export async function readHuntSettle(o, mode) {
   /* A YARD SESSION STOPS AT ITS NEXT UNPAID HOUR (src/core/hunt/training.js trainingStopMs): the commit that lands there pays it or ends the session `gold_out`. */
   const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));
   if (!(paidTo > fromMs)) return notDue();
-  return { envOf, inst, members, where, fromMs, toMs: paidTo, endMs, nowMs, pending, version: Number(mine.state.version), worldMaxBytes: o.worldMaxBytes };
+  return { envOf, inst, members, where, fromMs, toMs: paidTo, endMs, nowMs, pending, look: ask === 'look', version: Number(mine.state.version), worldMaxBytes: o.worldMaxBytes };
 }
 
 /* (2) THE PROPOSAL: the engine over [fromMs, toMs) and every member's keyed

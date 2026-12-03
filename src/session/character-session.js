@@ -477,11 +477,11 @@ export class CharacterSession {
       else ONE catch-up then. */
   hello(confirm) {
     if (this._closed) return Promise.resolve(false);
-    if (this._asking) { if (confirm !== true && this._confirming) return this._asking.then(() => this.hello()); this._again = true; return this._asking; }   // one out: ONE more after it; a save behind a confirm asks its own
+    if (this._asking) { if (confirm !== true && this._confirming) return this._asking.then(() => this.hello(confirm)); this._again = true; return this._asking; }   // one out: ONE more after it; a save behind a confirm asks its own
     if (this._pace.waitMs() > 0) { if (!this._huntOpen()) this._pace.owe(() => this.hello()); return Promise.resolve(false); }
     this._pace.sent();
-    this._askedAt = this._now(); this._confirming = confirm === true;
-    return (this._asking = this._helloOnce(this._confirming).finally(() => { this._asking = null; if (this._again) { this._again = false; this.hello(); } }));
+    this._askedAt = this._now(); this._confirming = !!confirm;
+    return (this._asking = this._helloOnce(confirm).finally(() => { this._asking = null; if (this._again) { this._again = false; this.hello(); } }));
   }
 
   async _helloOnce(confirm) {

@@ -335,9 +335,10 @@ export function parseIntent(body) {
   return out;
 }
 
-/** A VIEWED HUNT'S CONFIRM, `confirm: true` (hunt-settle.js flushDue): a selector, never a value; exactly `true`, else false. */
+/** A VIEWED HUNT'S CONFIRM (hunt-settle.js flushDue), or `'end'` (askOf 'look'): a selector, never a value; exactly `true` or 'end', else false. */
 export function readConfirm(body) {
-  return !!body && typeof body === 'object' && !Array.isArray(body) && body.confirm === true;
+  const c = !!body && typeof body === 'object' && !Array.isArray(body) && body.confirm;
+  return c === true || c === 'end' ? c : false;
 }
 
 /**

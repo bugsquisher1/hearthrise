@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 737,
-  "typed": 21415,
+  "typed": 21625,
   "files": 257,
   "lever": 305,
   "notLever": 432,
@@ -20955,9 +20955,10 @@
    "keys": [
     "count",
     "hoursPm",
-    "soloPm"
+    "soloPm",
+    "timePm"
    ],
-   "typed": 14,
+   "typed": 15,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

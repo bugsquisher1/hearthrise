@@ -124,7 +124,7 @@ async function run(base) {
       const a = await advice(lv, size, { role, held }), who = (size === 1 ? role : size) + ' at ' + lv;
       if (!a.said) { sent.push(who + ' is sent nowhere'); continue; }
       said++;
-      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv) && lv < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps);
+      const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv));
       const top = Math.max(...may.map((r) => a.pays[r.hunt]));
       /* ...or, past the best-paying ground's band (12-targets 22.9), the furthest along the road that pays NEXT_BAND_PM of it, never a ground outgrown while one does */
       const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
@@ -468,16 +468,15 @@ const MUTANTS = [
   ['the gate keeps a hard floor', 'supabase/migrations/2027-02-24-risk-no-level-block.sql', "  -- SECURITY C2: every spawn's OWN gate", "  if public.hr_level_of(p_user, p_slot) < 1 then perform 1; end if;\n  -- SECURITY C2: every spawn's OWN gate"],
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
-  ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', "  if (paid) return { row: paid, said: true };\n", ''],
-  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => stillDrops(r, lo) && lo <= r.band[1]), pays);'],
-  ['a lone Mage at 41 is sent to Wickstead, 23 Levels past its band', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit, pays);'],
-  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'bestPaid(fit.filter((r) => stillDrops(r, lo)), pays);', 'bestPaid(fit.filter((r) => r.band[0] < 20), pays);'],
+  ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', '  if (best) {', '  if (best && lo < 1) {'],
+  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'can = fit.filter((r) => pays && ', 'can = fit.filter((r) => lo <= r.band[1] && pays && '],
+  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'can = fit.filter((r) => pays && ', 'can = fit.filter((r) => r.band[0] < 20 && pays && '],
   ['an outgrown ground is paid its hold for good (27 F-1)', 'src/core/gold-estimate.js', 'const v = lerp(at(1 + k), at(4 + k), deep, span)', 'const v = (c.level > HUNT_INDEX[hunt].band[1] ? 1000 : 1) + lerp(at(1 + k), at(4 + k), deep, span)'],
   ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
   ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
   ['an outgrown ground is kept for what it pays (QA pass 13)', 'src/shell/hunt-list.js', 'return { row: next || best, said: true };', 'return { row: best, said: true };'],
   ['an outgrown ground gives way to any ground', 'src/shell/hunt-list.js', ' && pays[r.hunt] * 1000 >= enough).sort(', ').sort('],
-  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || (advice.said', 'return (advice.said'],
+  ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || past', 'return past'],
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],

@@ -48,11 +48,11 @@ import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
-function flameLine(h) {
+function flameLine(h, was) {
   if (!h) return '';
-  const pct = Math.round(h.luckPm / 10);
-  if (h.units > 0 && pct > 0) return t('away.card_flame', { n: whole(h.units), pct });
-  if (h.units > 0) return t('away.card_flame_burned', { n: whole(h.units) });
+  const pct = Math.round(h.luckPm / 10), units = h.units - ((was && was.f) || 0);   // what came after the stamp, as every figure here
+  if (units > 0 && pct > 0) return t('away.card_flame', { n: whole(units), pct });
+  if (units > 0) return t('away.card_flame_burned', { n: whole(units) });
   return pct > 0 ? t('away.card_flame_luck', { pct }) : '';
 }
 
@@ -64,6 +64,11 @@ export function builtWhileAway(cs, a) {
   return l && Number.isFinite(a.at) && l.atMs > a.at ? l.work : null;
 }
 const builtLine = (n) => { const name = n === null ? null : workName(n); return name ? t('away.built_work', { work: name }) : ''; };
+
+/* Spans this near are one: the heroes open, and are stamped, moments apart. */
+const ONE_SPAN_MS = 60000;
+const goneOf = (a) => (a.facts && a.facts.gone) || 0;
+const awayFor = (ms) => t('away.card_gone', { time: spanWords(ms) });
 
 const linesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
 const heroOf = (ctx, a) => ctx.peers().find((p) => p.slot === a.slot) || null;
@@ -98,7 +103,7 @@ export function awayBlockOf(cs, a) {
     level: Number.isSafeInteger(f.lvTo) ? { name: t('summary.lv_name'), from: f.lvFrom, to: f.lvTo } : null,
     /* the skill the yard that took over trained, "Melee 28 to 34" (two server answers) */
     ups: tr && tr.to > tr.from ? [t('summary.skill_up', { skill: skillName(tr.skill), from: tr.from, to: tr.to })] : [],
-    figs: [f.xp > 0 ? { key: 'xp', label: t('summary.fig_xp'), value: '+' + whole(f.xp), sub: netOfDeath(cs, f) } : null,
+    figs: [f.xp ? { key: 'xp', label: t('summary.fig_xp'), value: (f.xp < 0 ? '−' : '+') + whole(Math.abs(f.xp)), sub: netOfDeath(cs, f) } : null,
       awayGoldFig(f),
       f.kills > 0 ? { key: 'kills', label: t('summary.fig_kills'), value: whole(f.kills) } : null].filter(Boolean),
   /* A YARD'S CARD HAS ITS NUMBERS (audit 2026-11-18 A22): the skill's levels and XP over the absence, the server's */
@@ -133,15 +138,15 @@ export function awayBlockOf(cs, a) {
   /* THE CAUSE LINE (lane R5, ../hunt-report.js causeLine): on a Danger scale ground, where the hunt held and why it fell back, the hunt's
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
-  const depth = told && cs && a.session ? depthFactsOf(cs, a.session) : null, depthWords = causeLine(depth);
+  const depth = told && cs && a.session ? depthFactsOf(cs, a.session, a.at) : null, depthWords = causeLine(depth);
   const cause = depthWords ? [depthWords, earnedLine(earnRatesOf(cs, a.session), depth)].filter(Boolean).join(' · ') : '';
   /* THE LEDGER LINES (19-power-ledger L7, ../hunt-report.js ledgerLines) under it: healing by source, damage taken by seat, supplies by depth */
   const ledger = depthWords ? ledgerLines(depth) : [];
   return { name: f.name || '', place: a.work ? '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
-    /* the Trait pieces this hunt found (the server's `pieces` section: the rows whose session is the line's hunt, found by this hero) */
-    pieces: told && cs && a.session ? piecesFoundIn(cs, a.session) : [],
+    /* the Trait pieces the absence found (the server's `pieces` section: the rows of the stamp's hunt since, found by this hero) */
+    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
-    flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session)) : '',
+    flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',
     built: builtLine(builtWhileAway(cs, a)),
     ground: ground ? ground.hunt : null, rest,
     /* the card's foot offers the viewed hero's Hunt summary once its hunt has ended (the loot, the trip home) */
@@ -199,8 +204,9 @@ renderAway.patch = function patchAway(body, ctx) {
   const held = list.map((a) => { const b = awayBlockOf(heroOf(ctx, a), a); return b.go ? b.go + ':' + a.slot : ''; }).filter(Boolean);
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
     Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
-  const longest = list.reduce((m, a) => Math.max(m, a.facts && Number.isFinite(a.facts.gone) ? a.facts.gone : 0), 0);
-  text(root.querySelector('.haway-gone'), longest > 0 ? t('away.card_gone', { time: spanWords(longest) }) : '');
+  /* ONE SPAN A CARD, or each hero's own on its line (QA pass 11: "Away 10 h 23 min" over a hero's 30 min): the head says one only for all of them */
+  const spans = list.map(goneOf), longest = Math.max(0, ...spans), one = longest - Math.min(...spans) < ONE_SPAN_MS;
+  text(root.querySelector('.haway-gone'), one && longest > 0 ? awayFor(longest) : '');
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && awayBlockOf(ctx.character, a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);
@@ -211,7 +217,7 @@ renderAway.patch = function patchAway(body, ctx) {
     patch: (li, a) => {
       const b = awayBlockOf(heroOf(ctx, a), a);
       text(li.querySelector('.haway-name'), b.name);
-      text(li.querySelector('.haway-place'), b.place);
+      text(li.querySelector('.haway-place'), [b.place, one ? '' : awayFor(goneOf(a))].filter(Boolean).join(' · '));
       patchResult(li.querySelector('.hres'), b.result);
       cls(li.querySelector('.hres'), 'is-empty', !b.result.level && !b.result.figs.length);
       const best = li.querySelector('.haway-best');

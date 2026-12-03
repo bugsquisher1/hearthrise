@@ -29,6 +29,9 @@
 // numbers at each viewed ask (hunt-settle.js, the `watched` section: the mark before this return, else null), so a return is
 // judged from the LATER of the page's own stamp and that mark (judgedStampOf): a lost goodbye overstates by at most one ask
 // (16 s), a landed one is later and wins. The page's own stamp still renews as above; only the judgment reads the mark.
+// A LOOK TOO SHORT TO RENEW ANY STAMP ENDS NO ABSENCE EITHER (QA pass 11, played: "Torr +20,431" for 30 min beside "Ysolde +413,521" for ten hours,
+// one header). The page in view renews every open hero's stamp, so a mark more than one renewal past its hero's own stamp was taken in a look of
+// seconds (the server had no earlier mark of a hero first viewed in it): the stamp stands, as every other hero's does, and the card is one span.
 // A PEEK ENDS NO ABSENCE (play-fix-state 2026-11-28, played): a visit the server saw for under a minute (a reload closed two seconds
 // into the card) leaves the server's absence where it was, as this page holds its own stamp over an unread card; the mark had moved,
 // and the return said "Away 2 h, Level 8 to 9" for four hours away while every unviewed hero still said Level 6.
@@ -90,7 +93,7 @@ import { END_REASON_COPY, RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole } from '../render/format.js';
 import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
-import { bestFind, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
+import { bestFind, standoutsOf, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
@@ -98,6 +101,7 @@ import { afterDoneWords } from './hunt-after.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { trainingPhrase, yardPaidOf } from '../session/training-sections.js';
+import { flameHuntOf } from '../session/flame-sections.js';
 import { skillWord, endedWords as trainingEndWords } from './training-words.js';
 
 /* Less time away than this is a reload or a quick look, not an absence. */
@@ -130,7 +134,8 @@ const stampOf = (cs) => {
    Only the judgment reads it; the page's own stamp keeps its own renewals (stampAway). */
 const judgedStampOf = (cs) => {
   const own = stampOf(cs), seen = watchedOf(cs);
-  return seen && (!own || seen.at > own.at) ? seen : own;
+  if (!seen || (own && seen.at <= own.at)) return own;
+  return own && own.s === seen.s && seen.at - own.at > STAMP_EVERY_MS + LEAVE_EVERY_MS ? own : seen;
 };
 
 /**
@@ -177,10 +182,12 @@ function awayStampOf(cs, h) {
   const gold = coinsOf(a), sp = spentOf(a);
   const k = trainedSkillOf(cs, h);
   const sk = k ? (skillsOf(cs) || {})[k] : null;
+  /* `b`: the gear and Rares this hunt had found, `f`: the Remains it had burned, so the card says only what came since */
+  const fl = flameHuntOf(cs, h.sessionId);
   /* `lv`: the Level the server said with that XP. The return compares it with the Level the server says then; a Level
      worked out here from the stamped XP would be this build's curve (character-sections.js levelOf). `sl` likewise for skill `k`. */
   return { s: h.sessionId, at: Math.floor(now), xp: lv.xp, lv: lv.level, ...(h.huntId ? { h: h.huntId } : {}), ...(gold !== null ? { gold } : {}),
-    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
+    ...(gold !== null && sp !== null ? { sp } : {}), ...(kills !== null ? { kills } : {}), ...(a && a.hero ? { b: standoutsOf(a.hero.loot) } : {}), ...(fl ? { f: fl.units } : {}), ...(sk ? { k, sx: sk.xp, sl: sk.level } : {}) };
 }
 
 /** The gold the purse kept over the absence: { net, looted, paid, yard }, each two server answers, or null when the stamp kept no store spend
@@ -289,8 +296,9 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const parts = [];
   /* two server answers, the stamp's Level and this one's; a stamp from before `lv` was kept says no Levels, only the XP */
   const from = Number.isSafeInteger(was.lv) && was.lv >= 1 ? was.lv : null;
-  if (from !== null && lv.level > from) parts.push('Level ' + from + ' to ' + lv.level);
-  if (lv.xp > was.xp) parts.push(signed(lv.xp - was.xp, 'Level XP'));
+  /* a death in the absence can take both below the stamp's (QA pass 11: "Level 9 → 8" and no XP beside it) */
+  if (from !== null && lv.level !== from) parts.push('Level ' + from + ' to ' + lv.level);
+  if (lv.xp !== was.xp) parts.push(signed(lv.xp - was.xp, 'Level XP'));
   /* the hunt's own tally (gold, kills, its best find) is the session's. Once the yard took over, the envelope's analyzer is the yard's: the
      hunt's is the server's answer for that session (src/session/past-hunt.js, audit 2026-11-18-139 B4), and until it has come nothing is guessed */
   const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);
@@ -305,9 +313,9 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const head = t('away.card_head', { time: awayWords(gone),
     who: yard ? t('training.away_trained', { name, skill: skillWord(trainedBy(h.huntId).skill), at: yard.at })
       : hunt ? t('away.card_hunted', { name, ground: huntName(hunt) }) : t('away.card_hunted_off', { name }) });
-  /* the hunt's best find, gear or a Rare, from the server's loot tally (designer re-read 2026-11-11: the card never named the Iron Platebody). The
-     tally is the whole hunt's, so the line says so: the stamp holds no loot, and the absence alone is not known here. */
-  const best = a && a.hero ? bestFind(a.hero.loot) : null;
+  /* the absence's best find, gear or a Rare (designer re-read 2026-11-11: the card never named the Iron Platebody): the server's loot tally less what
+     it held at the stamp (QA pass 11: one Iron Sword told at 1 h and again at 5 h). A stamp that kept none (the server's mark) names none. */
+  const best = a && a.hero && was.b ? bestFind(a.hero.loot, was.b) : null;
   /* the yard that took over: how the hunt ended when the server knows (a death), then the yard and what it trained */
   const then = over ? t('away.done_started', { name, skill: skillWord(trainedBy(h.huntId).skill) }) : '';
   const tail = over ? [died, then, train ? trainWords(train).join(', ') : ''].filter(Boolean).join(SEP) : '';
@@ -318,7 +326,7 @@ export function awayRecapFrom(cs, was, lastJob = null) {
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
   return { id: 'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at, kind: 'away', session: h.sessionId, said, ended: h.ended,
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
-    facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: Math.max(0, lv.xp - was.xp),
+    facts: { name, hunt, place: yard ? yard.doing : hunt ? huntName(hunt) : '', gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       gold: gold ? gold.net : null, looted: gold ? gold.looted : null, paid: gold ? gold.paid : null, yard: gold ? gold.yard : null, kills: kills !== null ? Math.max(0, kills) : null, best,
       train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */

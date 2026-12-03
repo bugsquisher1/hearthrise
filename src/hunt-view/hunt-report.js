@@ -37,6 +37,12 @@ const RAN_OUT = Object.freeze(['gold_out', 'heals_out', 'ammo_out', 'runes_out']
 /* The newest fall back of the report's: [name, HP permille, monster]. */
 const lastFall = (falls) => { const f = falls[falls.length - 1]; return [f.name || '', f.pm, f.monster]; };
 
+/** The cause line's `n` and `last` (depthFacts) over the falls after the server's time `since`: the return card's, its own absence's. */
+export function fallsSince(falls, since) {
+  const f = (falls || []).filter((x) => x.at > since);
+  return { n: f.length, last: f.length ? lastFall(f) : null };
+}
+
 /**
  * The cause line's facts (see the header).
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep

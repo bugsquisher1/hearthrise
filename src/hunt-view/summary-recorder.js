@@ -23,7 +23,7 @@ import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
-import { reportFacts } from './hunt-report.js';
+import { reportFacts, fallsSince } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
 
 const ATTACHED = new WeakMap();
@@ -46,13 +46,10 @@ function factsOf(cs, rep, s) {
 
 /** THE DEPTH AND CAUSE FACTS OF ONE SESSION for the return card (../shell/windows/away.js): the stored card's when it has one, else the open
     hunt's own read now (the server's report and `danger` section). Null off the scale or for a session this hero's section no longer holds. */
-export function depthFactsOf(cs, session) {
-  const card = summariesOf(cs).find((x) => x.id === session);
-  if (card) return card.report ? card.report.depth || null : null;
-  const s = endedSessionOf(cs);
-  if (!s || s.id !== session) return null;
-  const f = factsOf(cs, huntReportOf(cs), s);
-  return f ? f.depth || null : null;
+export function depthFactsOf(cs, session, since) {
+  const card = summariesOf(cs).find((x) => x.id === session), s = endedSessionOf(cs), now = s && s.id === session ? huntReportOf(cs) : null;
+  const f = card ? card.report : now ? factsOf(cs, now, s) : null, d = f ? f.depth || null : null;
+  return d && now && since !== undefined ? { ...d, ...fallsSince(now.falls, since) } : d;
 }
 
 /** THE GOLD AN HOUR ONE SESSION EARNED for the return card (lane/gold-per-hour): { goldH, wasteH }, the server's per-hour coins and loot and

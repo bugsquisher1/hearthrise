@@ -7,7 +7,7 @@
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
 //   freePiecesOf(cs)          the account's pieces no hero wears and no market holds, newest first
-//   piecesFoundIn(cs, sid)    the pieces this hero found in hunt session `sid` (the return card's line)
+//   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
@@ -70,11 +70,11 @@ export function freePiecesOf(cs) {
   return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow) : [];
 }
 
-/** The pieces this hero found in hunt session `sid`. */
-export function piecesFoundIn(cs, sid) {
+/** The pieces this hero found in hunt session `sid`, after the server's time `since` when one is given. */
+export function piecesFoundIn(cs, sid, since) {
   const sec = piecesOf(cs);
   if (!sec || !cs || typeof sid !== 'string') return [];
-  return sec.pieces.filter((p) => p.session === sid && p.foundBy === cs.slot);
+  return sec.pieces.filter((p) => p.session === sid && p.foundBy === cs.slot && (since === undefined || p.atMs > since));
 }
 
 /** The pieces the answer this record came from says just landed for this hero (`hunt_settle.found`), as the section holds them. */

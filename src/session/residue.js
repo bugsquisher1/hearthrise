@@ -160,14 +160,18 @@ function sanitizeAlerts(v) {
 /* The away recap's last-seen stamp (src/shell/away-recap.js): copies of server numbers this browser last
    showed during a hunt, kept only to say what changed by the next visit. Display state: nothing reads it to
    gate or spend; a forged stamp can only make that one line wrong for its own player. */
+const AWAY_FINDS = 48;
 function sanitizeAwaySeen(v) {
   if (!isObj(v) || typeof v.s !== 'string' || !/^[A-Za-z0-9_:.-]{1,64}$/.test(v.s) || !Number.isSafeInteger(v.at) || v.at < 0) return {};
   const out = { s: v.s, at: v.at };
   /* lv / sl: the Level and the skill level the server said with xp / sx (away-recap.js, away-work.js); sp: the store gold the
      hunt had spent with its coins `gold` (the analyzer's `waste`), so the return says the gold the purse kept */
-  for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n']) if (Number.isSafeInteger(v[k]) && v[k] >= 0) out[k] = v[k];
+  for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'f']) if (Number.isSafeInteger(v[k]) && v[k] >= 0) out[k] = v[k];
   /* h: the stamped hunt's ground, k: the skill sx / sl are of (a training session's, or the yard its hunt goes on to) */
   for (const k of ['h', 'k']) if (typeof v[k] === 'string' && /^[a-z0-9_]{1,64}$/.test(v[k])) out[k] = v[k];
+  /* b: the gear and Rares the hunt had found, in one key order (the server's jsonb keeps its own); more than AWAY_FINDS is no baseline at all */
+  const b = isObj(v.b) ? Object.entries(v.b).filter(([k, n]) => /^[a-z0-9_]{1,64}$/.test(k) && Number.isSafeInteger(n) && n > 0).sort() : null;
+  if (b && b.length <= AWAY_FINDS) out.b = Object.fromEntries(b);
   return out;
 }
 

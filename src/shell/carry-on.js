@@ -37,22 +37,11 @@ import { dangerOf, onScale, STANCE_IDS } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
-import { carryAskOf } from './go-ask.js';
+import { carryAskOf, leadOf } from './go-ask.js';
 
 const itemsWords = (lines) => lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)).join(', ');   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
 const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
-
-/* THE RISK A HERO'S PARTY PLAYS IS ITS LEADER'S (src/core/hunt/danger.js; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a
-   Steady party): the seat's leader as the server seats it, or the partner its pending seat joins. One of this account's heroes' own section; another
-   account's leader's Risk is not here, so it is not said (undefined). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
-export function leadOf(account, slot, joins) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  let c = all.find((o) => o.slot === slot) || null;
-  if (c && joins && !partyMembershipOf(c)) c = all.find((o) => nameOf(o) === joins) || c;
-  const p = c && partyMembershipOf(c);
-  return !p || p.isLeader ? c : all.find((o) => { const m = partyMembershipOf(o); return !!m && m.id === p.id && m.isLeader; }) || null;
-}
 
 /* What a hero goes back on: on a Danger scale ground its Risk, the server's default where its plan names none (visual pass 2: "The Muster
    Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */

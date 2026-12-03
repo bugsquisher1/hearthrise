@@ -1269,3 +1269,62 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 - **PLAYED** on a local world (the real chain, server and page, a fresh club from Level 1, 30 settled hours, no refusal, no console error): the Thicket at 5 told 44,000 Level XP, made 44,474. Wickstead at 8 told 40,000, made 35,984. At 18 told 73,000, made 68,213 and 69,748. At 22, four past its band, told 61,000, made 57,939 to 60,056, and the window at 23 read "Recommended: Wickstead · Est. 63,000 Level XP/h · 9,300 gold/h". Gold made 8,233 to 10,847 where 8,800 to 11,000 was told.
 - **Not closed:** one kill at a band's Depth 1 against one at the last band's Depth 20 (K-6 strict, G7), the Glade's and Muster Barrows' own handovers, Krell's Hold paying 1.3 to 1.4 from its entry. Each has its dial in 27 section 3.1.
 - **For the designer:** a given bar's best hour from its hold, Level 20 to 110, is now 0.53 to 0.77 of a reference hour, where the first grounds used to pay it 0.89 to 1.00 for good. The grounds of its own band always paid it that. Whether that pace is right is a bar or ground call, never this lever's.
+
+### 22.8 The pace past Level 20, and the food of a Level (BUILT and STAGED 2026-12-03, designer, lane/pace-20plus; `1120-start-food.sql`)
+
+**How it plays:** you never touch your bar. At 15 its food slot buys Salted Trout, at 35 Lobster, at 73 Swordfish, at 102 Shark, and every hero of your four keeps up by itself. If you did build your bar and it still buys Salted Shrimp, the ground's page, Hunt prep and the slot say so on every ground: "Slot 4: Salted Shrimp heals 72 of 590 HP · Use Salted Lobster". A food slot you add starts at "under 60%".
+
+**Found.** The "given bar" never grew. Its store food was Salted Shrimp, 72 HP, at every Level: a fifth of a Level 20's health and 7% of a Level 85's. Every store food costs the same a point of health, so it was no choice, only a cap on healing. The store drink and the moves moved little, the food most of it.
+
+**MEASURED** (the starter four: shield, bow, mage, staff; MID kit, Steady, the Level held, the hour from its own hold, 2 seeds; Level XP over the hours table / net gold over the wage, permille; 1,484 cell-hours, 0 deaths):
+
+| Four at | Salted Shrimp (before) | The Level's food (now) | and the moves the game offers it | A recorded bar (eats at 45%) | the same, eating at 60% |
+|---|---|---|---|---|---|
+| 20, the Glade | 648 / 497 | 790 / 509 | 879 / 483 | 1010 / 660 | 1123 / 577 |
+| 32, the Warrens | 650 / 524 | 742 / 637 | 935 / 589 | 927 / 836 | 1120 / 702 |
+| 45, the Ford | 601 / 483 | 788 / 560 | 820 / 613 | 992 / 791 | 984 / 743 |
+| 60, the Slake | 702 / 475 | 835 / 470 | 890 / 481 | 981 / 710 | 1045 / 516 |
+| 60, the Barrows | 477 / 360 | 820 / 785 | 869 / 836 | 996 / 1007 | 1048 / 968 |
+| 85, Krell's Hold | 646 / 518 | 1069 / 861 | 1029 / 903 | 1258 / 1160 | 1307 / 1092 |
+
+**How the real bar was built:** gear is the ladder piece of the Level (its own ground's drops and the band before it); Temper rank 1 from 40 (39,000 a hero, three to four hours of its net) and rank 2 at 80 (132,000); the moves are the role's set, the coach's first rune spell and every new spell prompt taken, on Plain runes; the recorded bar casts one rune tier under what its Magic allows. Every bill is inside the net. Gold binds none of it: a company nets 1.1M by Level 20 and 4.7M by 38 (QA pass 13).
+
+**The hours** (the four that follows the advice, from its holds, `src/data/ground-pay.js` integrated over the hours table; past 110 the grounds are staged, so the last column carries the 20 to 110 mean on):
+
+| Bar | L20 | L32 | L45 | L60 | L85 | L110 | Pace 20 to 110 | Level 200 at that pace |
+|---|---|---|---|---|---|---|---|---|
+| Salted Shrimp for good | 23 h | 82 | 178 | 311 | 642 | 1,007 | 0.64 | **265 days (C8's 120 to 240 broken)** |
+| **Untouched bar, now** | 22 h | 74 | 151 | 261 | 484 | 729 | 0.86 | **194 days** |
+| A recorded bar | 18 h | 58 | 122 | 211 | 400 | 601 | 1.05 | 160 days |
+
+**Ruled: (b), the default food follows the Levels, and no ground row.** One lever, `START_FOOD_PM` 250 (`src/data/start-kit.js`): the weakest store food one bite of which heals a quarter of the Level's bare health (`src/core/store-food.js`, its SQL twin `hr_start_food`). 200 leaves Trout to 45 (716 / 532 where Lobster reads 788 / 560), 300 buys Swordfish at 59 (852 / 404 at the Slake where Lobster reads 835 / 470). And `CONSUMABLE_RULES.foodBelowPct` 50 to 60: a Steady pull is clean over 45%, so a hero eating under 50% climbs little (lone hammer, bow and mage at 45 to 85: 0.65 to 0.86 of the table at 45 or 50%, 0.87 to 1.22 at 60%; 70% adds nothing). The Basic setup buys the Level's food too. The measured death floors (`bagGuide.storeFloor`, two grounds, lone heroes only) are gone: on Careful and Steady nobody dies, and this rule stands over every one of them.
+
+**QA pass 13's account** (97 hunting hours, before the pay gap): Level 10 at 4 h (the table 2.3), 15 at 12 (9.5), 25 at 41 (34.4), 30 at 61 (51.8), 36 at 86 (76.6), 38 at 97 (85.8). It stands at 0.88 of the table over the whole run and 1.13x its hours at 38, so about a day behind, not years. Its bar was Salted Shrimp throughout (its Level 19 HUD shows it).
+
+**C-5 (22.2's lone Careful), closed on the start bar by the same lever.** Five ways alone, seven grounds and Levels, from the hold: Careful nets more than Steady in 9 of 35 on Shrimp, 1 of 35 on Lobster (XP 0.74, gross 0.69, net 0.71 of Steady's); from the floor 9 and 0. It is not the food's price: on Shrimp a Steady hero could not heal through what it stood in, so it paid and did not climb. A bar that eats at 45% is still 13 of 35 (Careful's own line is 45%, so it never eats there): new slots start at 60 now, an old one is the player's. A lone tank reads Careful = Steady (its holder's line).
+
+**Every estimate is sure now:** the given and the played bar stand within a quarter of each other on every ground but the Glade at 85, where 26% of cells showed no line before.
+
+**MEASURED, the guards' bands:** C7, C-3, C-5's four, C-6, C-7 and C-10 are read on the recorded bar, which names its own food, so none moves by construction; FG, the Tally's hours, the first week and the advice are the start bar's and were played again (the lane's report has each exit code). `LOSES_GOLD_UNDER` (22.2) is measured again on it.
+
+**Found, not set (the next balance lane's):**
+- **Alone against the four, from each one's own hold and eating at 60%: Level XP a head 0.81, 0.65, 1.07, 1.07, 0.92 of the four's at 20, 32, 45, 60, 85 (gold 0.68 to 0.86).** C-7 asks 0.5 to 0.8. `tests/party-pay.mjs` reads the lone heroes from the floor and on a bar that eats at 45%, so it stands at 0.46 to 0.81. At the Ford and the Slake both stand at Depth 20 in their first hour, so depth pays neither: the tops are the dial (C-10: a four at the entry reads Depth 18 to 20 of 20 within an hour on the Thicket, Wickstead, the Ford and the Slake, on the recorded bar too), never this food.
+- **EL-PAY on the reference company** (`hammer, bow, mage, healer`, 4 seeds x 3 h): the Thicket 1.12, the Sewer 1.10, Wickstead 1.12 over the wage, the Glade 0.91, the rest 0.92 to 1.00. The lever is each row's `coinPm`: Thicket 38,800 to 34,700, Sewer 7,500 to 6,800, Wickstead 18,300 to 16,300, Glade 7,900 to 8,700, re-cut together (21.2) by `tools/new-ground.mjs` with the first-week, drop and net chain guards and a Security row. Not set here: it moves the first ten hours' gold.
+- The store good whose strength follows the hero (`store-kit.js`'s wave 4) retires the five salted foods and this lever with them.
+
+### 22.9 Gold with nowhere to go, the shield, and 80 hours of bronze (BUILT 2026-12-03, designer, lane/pace-20plus; QA pass 13 B)
+
+**How it plays:** at 20 the list sends your four to Mosslight Glade, at 32 the Warrens, and you never hunt bronze for three days because it pays a little more. Back in town with 34,000 gold at Level 8, the card reads "Next buy: Hearthside Homestead (400 gp) · Needs Copper Ore 20 and Normal Log 30". A tank at 12 in a Practice Shield reads "Next upgrade: Ironbound Shield (shield)", and Show opens the Glade.
+
+- **The road (the Recommended tag, Next ground, Needs you, the coach: one answer).** A ground a company has outgrown (its Level past the band's top) is recommended only where no ground further along pays 0.8 of the best (`NEXT_BAND_PM`, `src/shell/hunt-list.js`). MEASURED on the new rows: the four is sent to Wickstead or the Sewer to 19, the Glade 20 to 31 (0.80 to 0.88 of the best, 0.89 of its XP), the Warrens 32, the Ford 45, the Slake 50, the Barrows 55, Pyre Field 70, Krell's Hold 85, and every lone way the Glade from 16 to 20 up to 44. The Barrows are recommended for the first time (0.41 of a reference hour before, 0.71 to 0.81 now). The pay it gives up is a fifth of an hour's at most, and the next tier's gear is what it buys. "Better gear" stays the second question and now agrees with the first from 20. `tests/ground-advice.mjs` GA-ROAD. When the coin rows above are set it is a tenth.
+- **The sink was there and never offered.** The House holds 11.6M of gold (deeds 400, 25,000, 150,000, 600,000, 2,500,000; rooms 8.3M), bought hunting blocks about 55,000 and 82,000 a hero a day, and the Works after it. Two lines of one file hid it: "Next buy" answered with a drop ("Next upgrade: Iron Gauntlets, Mosslight", Levels 15 to 30) before it looked at anything gold buys, and it named no deed whose materials were not in hand, so an account with no Mining or Woodcutting job was never told of a House. Both are fixed in `src/shell/next-buy.js`: what gold buys now comes first, then the deed it covers with what it waits on, then the find, then a block.
+- **What a company should be spending on** (a hero-hour of wage is 13,700 at 15, 14,200 at 25, 15,000 at 38; a given four nets 35,000 to 42,000 an hour together):
+
+| Level | In hand (QA) | Kit (20 to 30% of gross) | House | Time |
+|---|---|---|---|---|
+| 15 (day 1) | 528,000 | Trout and Plain runes, about 10,000 an hour the four | Homestead 400, Farmstead 25,000, the first two rungs of Garden, Cellar, Shrine and Trophies (23,000) | 1 block a hero a day (55,000 each) |
+| 25 (day 4) | 1.9M | Trout, Scored runes | Manor 150,000, Kitchen, Forge, Library and Workshop 1 and 2 (630,000) | 1 to 2 blocks |
+| 38 (day 10) | 4.7M | Lobster, Etched runes | Keep 600,000, rungs 3 and 4 (1.7M), then the Castle 2.5M | 2 blocks; Temper rank 1 at 40 (39,000 a hero) |
+
+  The start bar's kit share reads 0.12 to 0.22 of gross in the bronze grounds and 0.24 to 0.31 from the Glade on (0.17 to 0.24 before). The Sewer's 0.12 is the cheapest kit in the game and half of why its net stood over every ground to 30: its coin row above is the dial.
+- **Named, for other lanes:** (1) UI: the block rule's card comes at 3 days of pay and has no second chance after "Not now" (12-targets 9.3): say it again each time the purse doubles. (2) The House's first deed should be a coach step at Level 8 to 10 (its 20 ore and 30 logs are one job each). (3) A press beside the weak-food line that sets the food on every own hero's bar. (4) The Mill Cellar's line is an hour's, and a hero is out of it in 12 to 25 minutes (told 20,000 and 13,000, an hour played makes 20,200 and 12,600, its first quarter 0.7 of that): say its minutes, or nothing. (5) The kit advice has no weapon row past the bag (a bare off-hand, a weapon two tiers behind).

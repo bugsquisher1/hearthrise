@@ -290,6 +290,12 @@
         "gzipBytes": 137915,
         "on": "2026-12-02",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 137095,
+        "on": "2026-12-03",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -1029,6 +1035,12 @@
         "modules": 19,
         "gzipBytes": 843530,
         "on": "2026-12-02",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837526,
+        "on": "2026-12-03",
         "why": "a cut locked in"
       }
     ]

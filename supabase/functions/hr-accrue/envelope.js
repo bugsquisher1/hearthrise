@@ -81,16 +81,14 @@ export async function refusalBody(o) {
   };
 }
 
-/* A PRESS ALREADY DECIDED (1121-press-key-first.sql). A verb's key is read inside its commit, so the resend of a press the server acted on
-   (its answer lost) could be refused on the way there: the rate gate, the settle, `hunt_open`, `already_full`. A REFUSED keyed press
-   therefore asks once, and only then: is this key decided, for this hero and this very request? Its decision is the answer. A press refused
-   in its own right, or still out, keeps its refusal. One indexed read: no state, no write, no budget; a database without the function
-   (42883) or a read that fails keeps the refusal. */
+/* A PRESS ALREADY DECIDED (1121-press-key-first.sql): a refused keyed press asks once whether its key was decided for this hero and
+   this request (its answer lost, the resend met the gate, the settle, hunt_open). The decision is the answer; else, or on 42883 or a
+   failed read, the refusal stands. One indexed read, no write, no budget. */
 export const DECIDED_SQL = 'select public.hr_press_decided($1::uuid, $2::int, $3::uuid, $4::text) as said';
 
 /**
  * @param o      { exec, user, slot, verb, intentId }
- * @param press  { name: the journal name this request commits under (absent: refused on shape), receipt, field: the decision's own object }
+ * @param press  { name: the request's journal name (absent: refused on shape), receipt, field: the decision's own object }
  * @param out    the verb's { status, body }
  */
 export async function decidedFirst(o, press, out) {

@@ -268,8 +268,7 @@ async function runOnce(o) {
       ok: true,
       verb,
       receipt: res.replayed === true ? null : plan.receipt,
-      /* what the key decided, for the words of a press whose first answer was lost: the request is the one it was decided for
-         (hr_apply compares the journal name, which names the offer and the count) */
+      /* a replay's words: hr_apply matched the journal name (the offer and the count) */
       ...(res.replayed === true ? { decided: plan.receipt } : {}),
       /* The settle's receipt — THIS invocation's, so present on a replayed
          purchase whose settle genuinely paid (set_activity's C5 rule). */

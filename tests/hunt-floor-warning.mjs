@@ -215,6 +215,14 @@ async function run(base) {
   const PW = await import(pathToFileURL(join(base, 'src/data/party-words.js')).href + '?t=' + Math.random());
   const told = PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt: 'x' }, { name: 'Sorrel', ground: 'Mosslight Glade' });
   ok('G3', told === 'Wren picked Mosslight Glade, above Sorrel’s Level', 'the member is told ' + JSON.stringify(told));
+  /* THE RISK IN IT (12-targets 12; 1112-party-notice-risk.sql): where the notice carries one its name is said, and Bold alone says Death; none, an unknown
+     one or one on another kind of notice reads as none. And the leader's ask covers the Risk it was asked on (tests/party-ui.mjs plays it). */
+  const onRisk = (risk, kind = 'ground_warn') => PW.noticeWords({ kind, who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade' });
+  ok('G3', onRisk('careful') === 'Wren picked Mosslight Glade on Careful, above Sorrel’s Level' && onRisk('steady') === 'Wren picked Mosslight Glade on Steady, above Sorrel’s Level',
+    'on a safe Risk the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));
+  ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade on Bold, above Sorrel’s Level · Death risk', 'on Bold the member is told ' + JSON.stringify(onRisk('bold')));
+  ok('G3', [null, undefined, 'no_such_stance', 'toString', 7].every((r) => onRisk(r) === told) && onRisk('bold', 'left') === 'Wren left the party',
+    'with no Risk it knows the member is told ' + JSON.stringify([null, 'no_such_stance', 'toString'].map((r) => onRisk(r))) + ', a leave ' + JSON.stringify(onRisk('bold', 'left')));
   /* QA pass 9 F8: no Level XP held, none to lose ("Death: about −0 Level XP") */
   ok('W1', /\nDeath: No Level XP to lose$/.test(HL.rangeWords(glade, 1, 0, 'bold', 0)) && /\nDeath: No Level XP to lose$/.test(HL.rangeWords(glade, 1, 500, 'bold', 0)) && /\nDeath: about −[1-9]/.test(HL.rangeWords(glade, 5, 0, 'bold', 5000)),
     'a hero at the foot of Level 1 reads ' + JSON.stringify(HL.rangeWords(glade, 1, 0, 'bold', 0)));
@@ -274,6 +282,17 @@ async function run(base) {
   ok('W2', !!asks({ party: lead([]) }) && asks({ party: lead([]) }).tell === false, 'a leader alone under the floor walks in unasked: ' + JSON.stringify(asks({ party: lead([]) })));
   const two1 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) }), two2 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }, { seat: 2, name: 'Oren', level: 6 }]) });
   ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\) · Party warned/.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
+  /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
+     card's Hunt again (goAskOf) reads the server's the same way */
+  {
+    const perRisk = (risk) => asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]), risk }).key;
+    const keys = ['bold', 'steady', 'careful', null].map(perRisk);
+    ok('W2', new Set(keys).size === 4 && perRisk('bold') === keys[0], 'the leader\'s ask reads one key on two Risks: ' + JSON.stringify(keys));
+    const card = (risk) => HW.goAskOf({ read: (k) => (k === 'danger' ? { risk, held: {}, playing: null } : k === 'level' ? { xp: 0, level: 10, into: 0, need: 100 } : undefined) },
+      'mosslight_glade', { party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) });
+    ok('W2', !!card('bold') && card('bold').tell === true && card('bold').key !== card('steady').key && card('bold').key === card('bold').key,
+      'the end card\'s Hunt again asks ' + JSON.stringify([card('bold'), card('steady')]));
+  }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
   ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, armed ? t('controls.enter_anyway') :"), 'the press and the page do not read the one ask');
@@ -351,6 +370,10 @@ const MUTANTS = [
   ['a leader alone under the floor is never asked (QA9 F1)', 'src/shell/go-ask.js', "return rangeWords(r, level) ? { key", 'return !party && rangeWords(r, level) ? { key'],
   ['a safe stance is warned of a death (QA9 F6)', 'src/shell/hunt-list.js', "safeRisk(risk) ? 'hunts.seats_under_safe' : 'hunts.seats_under'", "'hunts.seats_under'"],
   ['the member is told of a death risk its leader may not have taken (QA9 F6)', 'src/data/party-words.js', 'above {name}’s Level', 'high death risk for {name}'],
+  ['the Bold words on Steady: every Risk threatens a death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? RISK_KILLS : '')", 'RISK_KILLS'],
+  ['Bold says no death (12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? RISK_KILLS : '')", "''"],
+  ['an unknown stance breaks the notice (12-targets 12)', 'src/data/party-words.js', "typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;", "typeof n.risk === 'string' ? n.risk : null;"],
+  ['the leader\'s ask key without the Risk (12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['a hero with no Level XP reads "about −0" (QA9 F8)', 'src/shell/hunt-list.js', "xp === 0 ? t('hunts.range_die_none') : ", ''],
   ['the window never draws the warning', 'src/shell/windows/hunts.js', "text(det.querySelector('.hw-hunt-warn'), [rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs)), underWords(r, under, risk), shareWords(r, party, level), boldFloorWords(r, risk, party, level)].filter(Boolean).join('\\n'));", ''],
   ['a ground names its start tiles, not the party the server allows (G3)', 'src/shell/hunt-list.js', 'heroes: PARTY.maxSize,', 'heroes: Math.min(g.start.length, PARTY.maxSize),'],

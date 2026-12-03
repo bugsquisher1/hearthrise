@@ -7,17 +7,24 @@
 // PURE ESM.
 // ════════════════════════════════════════════════════════════════════════
 import { END_REASON_COPY, NO_KILL_END_MIN } from './hunt-sessions.js';
+import { RISKS } from './danger.js';
+import { t } from './player-text.js';
 
-/* A notice's line: {who} the other player's hero, {name} this hero, {ground} the ground a warning names ("Mosslight Glade, Level 16 and up"). */
+/* A notice's line: {who} the other player's hero, {name} this hero, {ground} the ground a warning names ("Mosslight Glade"). */
 export const PARTY_NOTICE_WORDS = Object.freeze({
   declined: '{who} declined the party invite',
   removed: '{who} removed {name} from the party',
   disbanded: '{who} closed the party',
   left: '{who} left the party',
   dropped: '{who} lost their party seat (away too long)',
-  /* the notice carries no Risk, so its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
+  /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
+
+/* ...and on the Danger scale, the Risk the leader picked ({risk}: the Hunts page's own word for it, hunts.stance_*; 12-targets 12, 1112-party-notice-risk.sql).
+   A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). */
+const GROUND_WARN_RISK = '{who} picked {ground} on {risk}, above {name}’s Level';
+const RISK_KILLS = ' · Death risk';
 
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name). "left" and an unknown name keep the plain line. Every one is
    the party's All come home at work, so it leads "Party came home", never "Party ended" (QA pass 9: after the leader's Leave brought all four
@@ -48,7 +55,9 @@ export function cameHomeWords(reason, by, why, hero) {
 
 /** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground }. Pure. */
 export function noticeWords(n, ctx = {}) {
-  const line = n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
+  const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
+  const line = risk ? GROUND_WARN_RISK.replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? RISK_KILLS : '')
+    : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }
 

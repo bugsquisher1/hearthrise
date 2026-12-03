@@ -24,7 +24,7 @@
 // What this lane asks the server for (CONFLICTS.md 2026-10-18 party UI; the
 // fixture is tests/fixtures/party-envelope.json):
 //   party_invites  [{ id, party, hunt, from }]      invites to THIS character
-//   party_notices  [{ id, kind, who, hunt }]        what another player's move did to THIS character (2027-02-18-party-truth.sql)
+//   party_notices  [{ id, kind, who, hunt, risk }]  what another player's move did to THIS character (2027-02-18-party-truth.sql; risk: 1112-party-notice-risk.sql)
 //   account       { max_concurrent }               the account's concurrent-play
 //                                                   limit (read by AccountSession.limit)
 //
@@ -38,6 +38,7 @@ import { ARTISAN_RECIPES } from '../data/recipes.js';
 import { huntOf, staminaOf } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
+import { STANCE_IDS } from './danger-sections.js';
 import { t } from '../data/player-text.js';
 import { heroVitalsOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
@@ -144,14 +145,15 @@ export function invitesOf(cs) {
   return out;
 }
 
-/** `party_notices` (2027-02-18-party-truth.sql): what another player's move did to THIS character: [{ id, kind, who, hunt }], or null when the server sends none. */
+/** `party_notices` (2027-02-18-party-truth.sql): what another player's move did to THIS character: [{ id, kind, who, hunt, risk }], or null when the server sends none.
+    `risk`: the stance a ground warning was asked on (1112-party-notice-risk.sql), null off the Danger scale, on any other kind, and for a stance this client does not know. */
 export function noticesOf(cs) {
   const v = read(cs, 'party_notices');
   if (!Array.isArray(v)) return null;
   const out = [];
   for (const n of v.slice(0, 8)) {
     if (!isObj(n) || typeof n.id !== 'string' || !UUID.test(n.id) || typeof n.kind !== 'string') continue;
-    out.push({ id: n.id, kind: n.kind, who: name(n.who), hunt: typeof n.hunt === 'string' && HUNT.test(n.hunt) ? n.hunt : null });
+    out.push({ id: n.id, kind: n.kind, who: name(n.who), hunt: typeof n.hunt === 'string' && HUNT.test(n.hunt) ? n.hunt : null, risk: STANCE_IDS.includes(n.risk) ? n.risk : null });
   }
   return out;
 }

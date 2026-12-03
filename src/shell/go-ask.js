@@ -37,8 +37,9 @@ export function aloneWords(party, free) {
   return t('hunts.alone_left', { names: free.map((f) => f.name).join(', ') });
 }
 
-/* What a warning covered: this ground and these seats. Someone who sits down under the floor afterwards has not been told. */
-const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();
+/* What a warning covered: this ground, these seats, on this Risk. Someone who sits down under the floor afterwards has not been told; nor has anyone of
+   a Risk the leader picked since (12-targets 12: the members' notice names it, 1112-party-notice-risk.sql, and only Bold can kill them). */
+const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).join() + ':' + (risk || 'none');
 
 /**
  * THE ONE ASK A PRESS MAKES before it goes to ground `o.r`, or null: one function for the press (what it asks) and its button (whether it reads
@@ -54,7 +55,7 @@ export function enterAskOf(o) {
   const lead = party && !o.rejoining ? party : null;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
-  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
+  if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return { key: r.hunt + ':alone', words: alone + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;

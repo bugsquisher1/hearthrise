@@ -1281,6 +1281,15 @@ async function pureRules(M, base) {
     if (lines().length !== 1) return 'an unknown kind raised a line: ' + JSON.stringify(lines().map((a) => a.text));
     await cs.load();
     if (lines().length !== 1) return 'a re-read repeated a notice: ' + lines().length;
+    /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its Risk the server's; a stance this client does not know reads as none.
+       One notice in the record at a time (the section is replaced by each read), so the last line is that read's. */
+    const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', ON = (w) => 'Bramwell picked Mosslight Glade on ' + w + ', above Tyler’s Level';
+    for (const [n, risk, want] of [[1, 'bold', ON('Bold') + ' · Death risk'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
+      srv.env[0].party_notices = [{ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk }];
+      await cs.load();
+      const read = M.PS.noticesOf(cs), got = centre.list().find((a) => a.id === 'party:' + id(n));
+      if (!got || got.text !== want || read[0].risk !== (risk === 'no_such_stance' ? null : risk)) return 'a pick on ' + risk + ' reads ' + JSON.stringify([got && got.text, read[0].risk]) + ', want ' + JSON.stringify(want);
+    }
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -1726,10 +1735,22 @@ async function pageRules(overrides, shots) {
         await page.click(go);
         await page.waitForTimeout(500);
         if (sent(s, 'hr_hunt_party_warn').length !== warned0 + 2 || sent(s, 'hr_hunt_party_start').length !== started0) fails.push('UI-TRUTH [' + tag + '] a seat new since the warning walked in untold: warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0));
+        /* THE RISK IS CHANGED AFTER ASKING (12-targets 12), on another screen of the leader's, so this line's words still stand: the ask is taken back, the next press
+           asks and tells the seats again, on the Risk the server holds now, and starts nothing. */
+        s.env[0].danger = { risk: 'bold', held: {}, playing: null };
+        await pushEnvelope(page, s, 0);
+        const unasked = await page.evaluate((q) => document.querySelector(q).textContent, go);
+        await page.click(go);
+        await page.waitForTimeout(500);
+        const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
+        if (unasked !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
+          || !/\(death risk\): Mira \(3\), Oren \(3\) · Party warned/.test(toldAgain[0]) || toldAgain[1] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
+          + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         await page.click(go);
         await page.waitForTimeout(500);
-        if (sent(s, 'hr_hunt_party_start').length !== started0 + 1 || sent(s, 'hr_hunt_party_warn').length !== warned0 + 2) fails.push('UI-TRUTH [' + tag + '] the armed press did not start, once');
+        if (sent(s, 'hr_hunt_party_start').length !== started0 + 1 || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3) fails.push('UI-TRUTH [' + tag + '] the armed press did not start, once');
+        delete s.env[0].danger;
         s.env[0].party.members.pop();
         mira.level = hadLevel;
         await pushEnvelope(page, s, 0);
@@ -1996,7 +2017,8 @@ const PAGE_MUTANTS = [
   ['an invitee already partied reads as the inviter (UI-18, audit F16)', 'src/shell/windows/party.js', "verb: 'party_invite', invitee: own || name }", "verb: 'party_invite' }"],
   ['the Party window grows a finder tab again (UI-8)', 'src/shell/windows/party.js', "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites']]);", "const TABS = Object.freeze([['party', 'Party'], ['invites', 'Invites'], ['find', 'Find a party']]);"],
   ['the leader\'s Start walks a seat under the floor in with no word (UI-TRUTH)', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (ask && !ask.tell && !askStands(sc, ask.key)) {'],
-  ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats) => hunt + ':' + seats.map((s) => s.seat).join();", "const warnKey = (hunt) => hunt;"],
+  ['a seat that sits down after the warning is never told (UI-TRUTH)', 'src/shell/go-ask.js', "const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).join() + ':' + (risk || 'none');", "const warnKey = (hunt, seats, risk) => hunt + ':' + (risk || 'none');"],
+  ['a Risk changed after the warning is never told (UI-TRUTH, 12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? t('controls.enter_anyway') : ", 'text(enter, '],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],

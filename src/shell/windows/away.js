@@ -22,7 +22,7 @@ import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { itemName, itemIconHtml, skillName } from '../widgets/bits.js';
+import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { awayNowOf } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
@@ -297,15 +297,9 @@ async function regearPress(ctx, body, slots) {
    card's lines stand in its flow under their press (summary.css), never stuck over it; after a press the body moves just enough to show the
    line whole above the foot, then the press above it. A phone's press in the foot answers on the first hero's row. Only the card's own body moves. */
 function showAnswer(body, el) {
-  if (!body || body.isConnected === false || !el || typeof el.getBoundingClientRect !== 'function') return;
-  const own = el.closest('.haway-carry, .haway-needs, .haway-hero') || body.querySelector('.haway-heroes > .haway-hero');
+  const own = el.closest('.haway-carry, .haway-needs, .haway-hero') || body.querySelector('.haway-hero');
   const line = own && own.querySelector('.hh-intent-msg:not(:empty)');
-  if (!line) return;
-  const foot = body.querySelector('.haway-foot'), box = body.getBoundingClientRect();
-  const under = line.getBoundingClientRect().bottom - Math.min(box.bottom, foot ? foot.getBoundingClientRect().top : box.bottom);
-  if (under > 0) body.scrollTop += under + 8;
-  const over = box.top - el.getBoundingClientRect().top;
-  if (over > 0 && own.contains(el)) body.scrollTop -= over + 8;
+  if (line) { revealInWindow(line); revealInWindow(el); }
 }
 
 /* The window a Needs you press opens for another hero than the one on screen (the hero is shown first). */

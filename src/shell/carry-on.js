@@ -48,11 +48,10 @@ const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(
    account's leader's Risk is not here, so it is not said (undefined). A press keeps the leader who leads (1108-carry-on-keeps-the-leader.sql). */
 export function leadOf(account, slot, joins) {
   const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  const own = account && typeof account.character === 'function' ? account.character(slot) : null;
-  const seated = own && !partyMembershipOf(own) && joins ? all.find((o) => nameOf(o) === joins) || null : own;
-  const p = seated ? partyMembershipOf(seated) : null;
-  if (!p || p.isLeader || p.leader === null) return seated || own;
-  return all.find((o) => { const m = partyMembershipOf(o); return !!m && m.id === p.id && m.isLeader; }) || null;
+  let c = all.find((o) => o.slot === slot) || null;
+  if (c && joins && !partyMembershipOf(c)) c = all.find((o) => nameOf(o) === joins) || c;
+  const p = c && partyMembershipOf(c);
+  return !p || p.isLeader ? c : all.find((o) => { const m = partyMembershipOf(o) || {}; return m.id === p.id && m.isLeader; }) || null;
 }
 
 /* What a hero goes back on: on a Danger scale ground its Risk, the server's default where its plan names none (visual pass 2: "The Muster

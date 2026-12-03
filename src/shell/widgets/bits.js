@@ -152,8 +152,8 @@ export function revealInWindow(el) {
     if (r.top < b.top) { p.scrollTop -= b.top - r.top + 8; return true; }
     /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
        Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
-    const line = p.querySelector('.hh-intent-msg:not(:empty)');
-    const floor = line ? Math.min(b.bottom, line.getBoundingClientRect().top) : b.bottom;
+    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
     if (r.bottom > floor) { p.scrollTop += r.bottom - floor + 8; return true; }
     return false;
   }

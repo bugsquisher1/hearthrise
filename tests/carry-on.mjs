@@ -1245,7 +1245,7 @@ const MUTANTS = [
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
   /* QA pass 11 B: a member's own Risk inside its leader's party */
   { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads)/, src: ['src/shell/carry-on.js',
-    '  if (!p || p.isLeader || p.leader === null) return seated || own;', '  if (p !== undefined) return seated || own;'] },
+    '  return !p || p.isLeader ? c : all.find(', '  return !p || p ? c : all.find('] },
   { name: 'another account\'s leader\'s Risk is guessed', arm: 'words', want: /^CO-WORDS a guest of another/, src: ['src/shell/carry-on.js',
     "  if (r === undefined) return '';\n", ''] },
   /* QA pass 6: the refill promised while the reserve stops the store */

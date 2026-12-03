@@ -140,7 +140,6 @@
 .haway-rest-head { margin: 8px 2px 0; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
 .haway-rest-head:empty { display: none; }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.haway-msg:empty { display: none; }
 /* in the card's flow under their press, never stuck over it (QA pass 11 B); the press brings its answer into view (away.js showAnswer) */
 .hs-win .haway .hh-intent-msg:not(:empty) { position: static; }
 /* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
@@ -155,7 +154,6 @@
 .haway-carry-line.is-no { color: var(--ink-2); }
 .haway-carry > .haway-acts { margin: 6px 0 0; }
 .haway-carry-msg { margin: 6px 0 0; }
-.haway-carry-msg:empty { display: none; }
 /* THE COMPANY'S PLAN LINES (../shell/carry-on.js): a name and its two answers, the server's one pressed */
 .haway-lines { margin: 0 0 8px; }
 .haway-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 4px; }

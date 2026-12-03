@@ -309,11 +309,11 @@ export function slideClear(r, way, boxWidth, gap) {
 /**
  * WHERE THE ALERTS STAND (QA pass 11: they stood mid-height beside Chat, where the town's camera keeps the hero). In their own column (`home`), as low
  * as it goes (on Chat's head, else on the bar), with as many of the newest lines as fit there; where none fits, right of what holds the column, as low
- * as it goes, at their own width and then the narrow one. Never on `hero` (a rect, or null) while a place clears it. `rows`: the stack's height with its
+ * as it goes, at their own width and then the narrow one. Never on a rect of `hero` while a place clears them. `rows`: the stack's height with its
  * first line, its first two, ...; rects {left, top, width, height}. Returns {left, top, width, height, rows} or null. Pure.
  */
 export function alertSpot({ rows, widths, home, ceil, floor, way, hero, boxWidth, gap }) {
-  for (const obst of hero ? [way.concat(hero), way] : [way]) {
+  for (const obst of [way.concat(hero), way]) {
     for (const own of [true, false]) for (const width of own ? widths.slice(0, 1) : widths) for (let n = rows.length; n; n--) {
       const height = Math.min(rows[n - 1], floor - ceil);
       const tops = [floor - height, ceil].concat(obst.map((q) => q.top - gap - height)).filter((y) => y >= ceil && y <= floor - height).sort((a, b) => b - a);

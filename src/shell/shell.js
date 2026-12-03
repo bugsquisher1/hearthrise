@@ -312,9 +312,9 @@ export function mountShell(root, o) {
   }
 
   /* Every panel ends above the floor and the screen's plates clear what they would cover (./hud-room.js). */
-  /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow); in town, where the World draws it. Page px. */
-  const heroAt = () => { if (!fightOn(opts)) return opts.heroAt ? opts.heroAt() : null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
-  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt });
+  /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow), in page px. */
+  const heroAt = () => { if (!fightOn(opts)) return null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
+  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt, heroDrawn: opts.heroAt });
   /* A widget that stacks sits under the widgets it names (./widget-stack.js). */
   const stackWidgets = createWidgetStack({ hud, worldHud, screenHud });
 
@@ -372,13 +372,13 @@ export function mountShell(root, o) {
       widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: rel(r, left) });
     }
     /* THE COACH NEVER LIES ON THE HERO (playtest 10-29 #10; audit F1, F13): the phone's card at the hunt bar's right end, the desktop's in the left column (hud-room.js
-       dockCoach), the camera framing the World beside it. So is an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's by the SIDE costing less. */
+       dockCoach), the camera framing the World beside it. So is an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's, only one no place cleared (hud-room.js onSpot: a whisper slid the whole World, QA pass 11), by the SIDE costing less. */
     const side = (r) => (r.left + r.width / 2 - b.left < b.width / 2 ? 'tl' : 'tr');
     const shown = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
     const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
     const card = bar && (phoneMq.matches || bar.classList.contains('is-coach-docked')) ? shown(bar.querySelector(':scope > .hs-pointer:not(.is-min)')) : null;
     if (card) widgets.push({ anchor: side(card), rect: rel(card) });
-    const alert = alertToo && fightOn(opts) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
+    const alert = alertToo && fightOn(opts) && (phoneMq.matches || onSpot()) ? shown(screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list')) : null;
     if (alert) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });

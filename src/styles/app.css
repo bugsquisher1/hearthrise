@@ -301,6 +301,10 @@
 .char-strip.is-tight .char-tab { padding: 2px 6px 1px; }
 .char-strip.is-tight .world-scene { min-width: 0; padding: 0 8px; }
 .app:has(.char-strip.is-tight) .hw-account { display: block; }
+/* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
+.is-names .char-tab-row:has(.is-shown) { flex: none; }
+.is-names .char-tab .char-tab-doing { display: none; }
+.is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
 .char-tool { font: inherit; font-size: 0.85rem; color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
 .char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }
@@ -325,7 +329,7 @@
   .char-tab-row { flex: none; }
   /* the hero on screen first, and the one that gives up room: the others stay a thumb wide, all four in view */
   .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }
-  .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 6px; justify-content: center; }
+  .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 4px; gap: 4px; justify-content: center; }
   /* the hero on screen reads whole beside its badge (v0.2.141 gate: "Bre…" with room to spare); the others stay a thumb's glyph */
   .char-tab.is-shown { max-width: 180px; }
   .char-tab:not(.is-shown) .char-tab-main, .char-tab-doing, .char-bars { display: none; }

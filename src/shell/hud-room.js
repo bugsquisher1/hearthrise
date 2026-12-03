@@ -16,8 +16,9 @@
 //   the hunt's coach card stands in the LEFT COLUMN under the top-left panels (dockCoach), a column the camera already frames beside; with
 //     no room there it keeps only its title under the hunt bar, and an alert that needs the column's room folds it to its title the same way;
 //   an alert takes a place clear of the hero's spot whenever one clears, and is never hidden for it; where none clears in a hunt (a laptop with
-//     Chat open), the camera frames the World beside the alert, as it does beside a panel (shell.js insetNow). In town the camera follows the hero
-//     and no window moves it, so the spot is where the hero is drawn (world-boot.js heroAt), and a hero who walks under an alert moves it (heroUnder).
+//     Chat open), the camera frames the World beside the alert, as it does beside a panel (shell.js insetNow, onSpot). The spot is also where the
+//     hero is drawn (world-boot.js heroAt): in town a showpiece leans the camera off it, in a hunt the art's edge does. Walking under an alert
+//     moves the alert (heroUnder).
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
@@ -49,9 +50,10 @@ const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
  * @param {HTMLElement} o.layer         the windows
  * @param {() => boolean} o.isPhone
  * @param {number} o.gap
- * @param {() => ({x: number, y: number}|null)} [o.heroAt]  in a hunt, where the camera frames the hero; in town, where it stands (page px; null: unknown)
+ * @param {() => ({x: number, y: number}|null)} [o.heroAt]  where the camera frames the hero, in page px; null with no hunt on screen
+ * @param {() => ({x: number, y: number}|null)} [o.heroDrawn]  where the World draws it, in page px; null before its first frame
  */
-export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, heroAt }) {
+export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, heroAt, heroDrawn }) {
   const relTo = (box) => { const b = box.getBoundingClientRect(); return (e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; }; };
   const worldEls = () => Array.from(worldHud.querySelectorAll('[data-hs-widget]'));
   const idOf = (e) => e.getAttribute('data-hs-widget');
@@ -262,7 +264,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   function clearPlates() {
     const alerts = screenHud.querySelector('[data-hs-widget="alerts"]');
     const online = screenHud.querySelector('[data-hs-widget="online"]');
-    if (isPhone()) { if (alerts) setRoom(alerts, null); return; }
+    if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
     const rel = relTo(screenHud), width = screenHud.clientWidth;
     const way = inTheWay();
     if (online) {
@@ -276,8 +278,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (lines.length) {
       const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, pad = q.height - list.offsetHeight;
       const rows = lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight);
-      for (const e of screenHud.querySelectorAll('.hs-launchers > .hs-pointer')) if (e.offsetWidth) way.push(rel(e));   // the town's coach card
-      at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: heroRect(), boxWidth: width, gap });
+      for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth) way.push(rel(e));   // a coach card, folded too
+      at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean), boxWidth: width, gap });
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;
       room = Math.floor(cut ? at.height - pad : floor - ceil);
@@ -292,20 +294,19 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     }
   }
 
-  /* The hero's spot, in the screen's px. */
-  function heroRect() {
-    const at = heroAt ? heroAt() : null, b = screenHud.getBoundingClientRect();
+  /* The hero's spot round the point `of` answers, in the screen's px. */
+  function spotOf(of) {
+    const at = of ? of() : null, b = screenHud.getBoundingClientRect();
     return at && { left: at.x - b.left - HERO_HALF_W, top: at.y - b.top - HERO_UP, width: 2 * HERO_HALF_W, height: HERO_UP + HERO_DOWN };
   }
-
-  /** Has the hero walked under the alerts? (shell.js places them again.) */
-  function heroUnder() {
+  /* Do the alerts lie on that spot (a desktop's)? */
+  function lieOn(of) {
     const list = isPhone() ? null : screenHud.querySelector('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) .hw-alert-list');
-    const h = list && heroRect();
+    const h = list && spotOf(of);
     if (!h) return false;
     const q = relTo(screenHud)(list);
     return h.left < q.left + q.width && q.left < h.left + h.width && h.top < q.top + q.height && q.top < h.top + h.height;
   }
 
-  return { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder };
+  return { roomForStack, liftMoved, clearPlates, dockCoach, /** Has the hero walked under the alerts? */ heroUnder: () => lieOn(heroDrawn), /** Do they lie where the camera frames it? */ onSpot: () => lieOn(heroAt) };
 }

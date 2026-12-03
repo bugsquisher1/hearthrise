@@ -76,6 +76,7 @@ Every ruling below is the designer's and final. None is a money call.
 - **Ruling:** `refStep` is the ground's band middle (section 3). It is not a curve by Level.
 - **Why:** pay already grows with Level through the hours table. A `refStep` by Level would pay twice for the same thing. It would also mean a higher Level is paid less for the same depth, which feels like a punishment for levelling. The Level 70 four earning 1.18x at Muster is the right outcome: it holds deeper.
 - Until bands are absolute, each scale ground carries its own `refStep`, set at the band's middle.
+- **The gap is read against the hero's Level since 2026-12-03 (27 F-1b, `PAY.levelSteps` 2; 04 section 7).** The reference step is still the ground's and one for every hero. What a kill pays a hero is the step over it less two steps a Level past the ground's `refLevel`, so a ground you have outgrown fades and the next one pays you when you arrive. The rest of this ruling stands.
 
 ### 2.6 T-02 re-aimed, T-03 retired into V4
 
@@ -1224,7 +1225,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 **Ruled on the way:**
 - **The pick is the next two hours:** the one from where it opens, then the one from its own hold. A new ground is not marked down for its first climb alone.
 - **Within 50 permille of each other two grounds pay the same** and the higher floor is the pick. At 100 a Level 8 club was sent from 14,000 gold an hour to 9,400 at the same XP.
-- **A ground whose gear is two tiers under the Level is never recommended** (RC-3 amended). Measured, NO ground past Wickstead pays a company more at any Level to 110, the staff alone excepted: F-1 at full size. The plain truth sends a Level 60 four to the Thicket for good. Its page still shows what it pays. The rule goes when stage 6's pay gap lands.
+- **A ground whose gear is two tiers under the Level is never recommended** (RC-3 amended; RETIRED 2026-12-03 with 22.7, the pay says it now). Measured, NO ground past Wickstead pays a company more at any Level to 110, the staff alone excepted: F-1 at full size. The plain truth sends a Level 60 four to the Thicket for good. Its page still shows what it pays. The rule goes when stage 6's pay gap lands.
 - **A hero alone is never sent to a hall built for a party** (its page says 2+ players).
 - **"Better gear" replaces "Next step up":** the pull up the road is the gear, because the pay is not there yet. The best tier its Level may enter, else the nearest ahead within fifteen. The coach's "Next ground" never names a ground past it while it is new.
 - **A bar of its own** stands between the given one and a recorded player's, so it is told the middle, and nothing is shown where the middle is not within a quarter of both (the pick still reads it).

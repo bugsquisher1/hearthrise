@@ -37,7 +37,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* [the hero's Level, its style, its own ground, the far ground] */
 export const ROWS = Object.freeze([
   [1, 'hammer', 'mill_cellar', 'muster_barrows'], [10, 'mage', 'wickstead', 'hasks_ford'], [20, 'hammer', 'mosslight_glade', 'hasks_ford'],
-  [20, 'healer', 'mosslight_glade', 'pyre_field'], [44, 'bow', 'coppercap_warrens', 'krells_hold'], [60, 'hammer', 'muster_barrows', 'krells_hold'],
+  [20, 'healer', 'mosslight_glade', 'pyre_field'],
+  /* 12-targets 21: under its floor the Barrows' coin paid over the floor's, 0.97 of a Level 20's own gold and 1.27 of a Level 30's on Careful */
+  [20, 'mage', 'mosslight_glade', 'muster_barrows'], [30, 'hammer', 'mosslight_glade', 'muster_barrows'], [30, 'mage', 'mosslight_glade', 'muster_barrows'], [44, 'bow', 'coppercap_warrens', 'krells_hold'], [60, 'hammer', 'muster_barrows', 'krells_hold'],
 ]);
 export const SAFE = Object.freeze(['careful', 'steady']);
 export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;

@@ -298,7 +298,7 @@ async function checks(overrides, shots, opts) {
            rareSaleWords; set/v0.2.140: with A16 the junk sale above stopped carrying the Fangs, and nothing read the Shop's rare words) */
         await page.click('[data-hs-win="shop"] [data-hs-act="sell"][data-item="alpha_fang"]');
         const rowNote = await page.evaluate(() => { const c = document.querySelector('[data-pane="sell"] .hw-confirm.is-on'); return c ? c.querySelector('.hw-confirm-q').textContent + ' | ' + c.querySelector('.hw-confirm-note').textContent : ''; });
-        if (!/Sells rare finds: 3 Alpha Fang/.test(rowNote)) fails.push('AW-62 selling the Alpha Fangs on their own row asks: ' + JSON.stringify(rowNote));
+        if (!/Sells rare finds: 3 Alpha Fangs/.test(rowNote)) fails.push('AW-62 selling the Alpha Fangs on their own row asks: ' + JSON.stringify(rowNote));
         await page.click('[data-hs-win="shop"] [data-hs-act="confirm-no"]');
         await page.keyboard.press('v');
         /* AW-62 Inventory's foot stands inside the window at a laptop's height, the bag scrolling above it, with a card up too */

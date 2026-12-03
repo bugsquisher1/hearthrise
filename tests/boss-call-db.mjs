@@ -37,6 +37,10 @@
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
 //   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
 //              doors, on one instant: `fell_back`, no death row, no Level XP or skill XP lost, nothing paid; a series ends on it; the jobs that die are Bold's
+//   BD-REUSE   (QA pass 12, P1: after any Danger ground a party's first call was a 409 till it was remade) ONE PARTY, ONE INSTANCE, EVERY HUNT IT STARTS,
+//              on both doors: ground to room on each Risk, a fall back, a death, a series won and a leave between, the room called again on another Risk,
+//              ground again, under a new leader: every start opens, and exactly one of the ground's Risk and the room's stands on the instance. The
+//              parties of BD-BOTH and BD-SERIES have hunted a Danger ground on their instance too (party's `hunted`): every arm here built a fresh one
 //   BD-LOSS    a death in the second fight ends the series there: two fights charged, one won, no third
 //   BD-STAM    out of stamina ends it `stamina` on the last win it could pay for, uncharged for the next; in a pair it ends for both: the short hero says stamina,
 //              the other comes home with it (`party_member_left`) and its session names who ran out of what
@@ -121,7 +125,7 @@ const openIn = async (db, party) => Number(await one(db, 'select count(*) from p
 const calls = (db, uid) => q(db, `select slot, kind, intent, gold, meta from public.player_ledger where user_id = $1 and intent like 'boss\\_call:%' order by id`, [uid]);
 
 /* A party on no ground: `n` heroes, one account each. */
-async function party(db, M, uids, { level = 60, gold: g = 200000, gear = [GEAR, STAFF, GEAR, GEAR], names = 'Bossb' } = {}) {
+async function party(db, M, uids, { level = 60, gold: g = 200000, gear = [GEAR, STAFF, GEAR, GEAR], names = 'Bossb', hunted = true } = {}) {
   const kit = { level, inv: { cooked_shrimp: 400 }, gold: g };
   for (const [i, uid] of uids.entries()) {
     await db.query('begin');
@@ -150,7 +154,24 @@ async function party(db, M, uids, { level = 60, gold: g = 200000, gear = [GEAR, 
   /* THE LEADER SAYS The rest hunt on (unsaid is All come home since 1111-party-home-together.sql): a room's cascade is then the room's own rule */
   const line = await as(db, uids[0], 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
   if (!line || line.ok !== true || line.leave_together !== false) throw new Error('harness: the leader line refused: ' + JSON.stringify(line));
+  if (hunted) {
+    const g0 = await start(db, uids[0], KING.from);
+    const held = await stands(db, id);
+    if (!g0 || g0.ok !== true || held.risk === null) throw new Error('harness: the party\'s first ground answered ' + JSON.stringify(g0).slice(0, 160) + ', the instance ' + JSON.stringify(held));
+    await outOf(db, id);
+  }
   return id;
+}
+/* A PARTY'S INSTANCE OUTLIVES ITS HUNTS (BD-REUSE): a Start on ground `hunt`, what stands on the instance, and everybody home from it as a leave ends
+   (stamped before every fight's backdated clock, so the fight stays each hero's newest hunt). */
+const start = (db, uid, hunt) => as(db, uid, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [hunt, idem()]);
+const stands = async (db, id) => (await q(db, 'select hunt_id, risk, danger, danger_top, room_risk from public.hunt_instances where id = $1', [id]))[0] || {};
+async function outOf(db, id, why = 'left') {
+  for (const h of await q(db, 'select id, user_id from public.hunt_sessions where instance_id = $1 and ended_at is null', [id])) {
+    await db.query('select public.hr_hunt_close($1::uuid, $2, now(), true)', [h.id, why]);
+    await db.query(`update public.hunt_sessions set entered_at = '2026-10-25T10:00:00Z', ended_at = '2026-10-25T10:05:00Z' where id = $1`, [h.id]);
+    await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [h.user_id]);
+  }
 }
 
 /* A hero in no party, named, in its kit: the lone caller. */
@@ -680,6 +701,72 @@ async function seriesDoors(door, boot) {
   return { bad, ends };
 }
 
+/* BD-REUSE: one party through every hunt it starts, on one instance (hunt_instances.id is the party's). Each row opens on what the row before left
+   there. `plan` the leader's ground Risk, `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `fight` is the real
+   engine's to its end (its row planted on his), no `fight` a leave. */
+const DEADLY = Object.freeze({ hp: 100000000, atk: 60000, aim: 100000, spells: [] });
+const WALK = [
+  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'room', pick: 'steady', risk: null, room: 'steady', fight: DEADLY, want: 'fell_back' },
+  { on: 'ground', plan: 'careful', risk: 'careful', room: null },
+  { on: 'room', pick: 'bold', risk: null, room: 'bold', fight: DEADLY, want: 'died' },
+  { on: 'room', pick: 'careful', risk: null, room: 'careful', fights: 2, fight: SOFT, want: 'boss_felled' },
+  { on: 'ground', plan: 'steady', risk: 'steady', room: null },
+  { on: 'room', pick: 'careful', risk: null, room: 'careful' },
+  { on: 'room', pick: 'bold', risk: null, room: 'bold' },
+  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  /* THE LEAD MOVES: the new leader's own plan and pick, never the old one's */
+  { on: 'room', lead: 1, pick: 'careful', risk: null, room: 'careful', fight: DEADLY, want: 'fell_back' },
+  { on: 'ground', lead: 1, plan: null, risk: 'steady', room: null },
+  { on: 'room', lead: 1, pick: 'steady', risk: null, room: 'steady' },
+];
+async function reuseDoors(door, boot) {
+  const bad = [], ends = [];
+  const { db } = await boot();
+  await H.pinDice(db);
+  const M = await H.loadEdge(H.ROOT);
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  const uids = UIDS.slice(0, 2);
+  const pid = await party(db, M, uids, { names: 'Reuse', hunted: false });
+  const row = EM[KING.monster], ADD = EM[ADD_ID];
+  const keep = { hp: row.hp, atk: row.atk, aim: row.aim, def: row.def, spells: row.spells }, keepAdd = { hp: ADD.hp, atk: ADD.atk, aim: ADD.aim };
+  for (const [n, w] of WALK.entries()) {
+    const tag = `BD-REUSE ${door} ${n + 1} (${w.on} after ${n ? WALK[n - 1].on + (WALK[n - 1].want ? ' ' + WALK[n - 1].want : ' left') : 'nothing'})`;
+    const uid = uids[w.lead || 0];
+    await db.query('update public.hunt_parties set leader_user = $2, leader_slot = 0 where id = $1', [pid, uid]);
+    if (w.plan) {
+      const set = await as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [w.plan, idem()]);
+      if (!set || set.ok !== true) throw new Error('harness: the plan answered ' + JSON.stringify(set));
+    }
+    if (w.pick) await pickRisk(db, uid, w.pick);
+    for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
+    let made;
+    try { made = w.on === 'ground' ? await start(db, uid, KING.from) : await call(db, uid, w.fights || 1, FEE); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }
+    const at = await stands(db, pid), hunt = w.on === 'ground' ? KING.from : KING.hunt;
+    if (made.ok !== true || await openIn(db, pid) !== 2) { bad.push(`${tag}: answered ${JSON.stringify({ ...made, boss_call: null }).slice(0, 240)}, the instance reads ${JSON.stringify(at)}`); return { bad, ends }; }
+    if (at.hunt_id !== hunt || at.risk !== w.risk || at.room_risk !== w.room || (at.danger === null) !== (w.risk === null) || at.danger_top !== at.danger) {
+      bad.push(`${tag}: the instance reads ${JSON.stringify(at)}, want ${JSON.stringify({ hunt, risk: w.risk, room: w.room })}`); }
+    const seen = ((await one(db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [uid])).members || []).map((m) => [m.session.options.risk, m.session.options.danger]);
+    if (seen.length !== 2 || seen.some(([r, d]) => r !== (w.risk || w.room) || (d === null) !== (w.risk === null))) bad.push(`${tag}: the engine reads ${JSON.stringify(seen)}`);
+    if (!w.fight) { await outOf(db, pid); continue; }
+    const anchorMs = Date.UTC(2026, 9, 25, 12 + n, 0, 0);
+    const sids = (await q(db, 'select id from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid])).map((r) => r.id);
+    await backdate(db, pid, anchorMs);
+    for (const inst of [row, PM[KING.monster]]) Object.assign(inst, w.fight);
+    for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, SOFT_ADD);
+    try { await fightToEnd(db, M, door, uids, pid, anchorMs, { fights: w.fights || 1 }); } finally {
+      for (const inst of [row, PM[KING.monster]]) Object.assign(inst, keep);
+      for (const inst of [ADD, PM[ADD_ID]]) Object.assign(inst, keepAdd);
+    }
+    const got = await q(db, 'select end_reason, ended_at, call_won from public.hunt_sessions where id = any($1::uuid[]) order by seat', [sids]);
+    if (got.length !== 2 || !got.some((g) => g.end_reason === w.want) || (w.want !== 'died' && got.some((g) => g.end_reason !== w.want)) || got.some((g) => g.call_won !== (w.want === 'boss_felled' ? w.fights || 1 : 0))) {
+      bad.push(`${tag}: the fight ended ${JSON.stringify(got)}, want ${w.want}`); }
+    if (await openIn(db, pid)) { bad.push(`${tag}: heroes still in the room`); return { bad, ends }; }
+    ends.push(n + ':' + got.map((g) => g.end_reason + '@' + new Date(g.ended_at).toISOString()).join());
+  }
+  return { bad, ends };
+}
+
 /* BD-FORGED: the engine's own window, tampered between its proposal and its commit: the settle refuses, whole. */
 async function forged(boot) {
   const bad = [];
@@ -831,6 +918,10 @@ async function forged(boot) {
 const ARMS = {
   verb: async (boot) => { const { db } = await boot(); await H.pinDice(db); const M = await H.loadEdge(H.ROOT); await db.query('update public.hr_hunt_config set enabled = true where id'); return verbArms(db, M); },
   forged,
+  reuse: async (boot) => {
+    const a = await reuseDoors('fire', boot), b = await reuseDoors('viewed', boot);
+    return [...a.bad, ...b.bad, ...(JSON.stringify(a.ends) !== JSON.stringify(b.ends) ? ['BD-REUSE the browser closed ends ' + JSON.stringify(a.ends) + ', the hunt viewed ' + JSON.stringify(b.ends)] : [])];
+  },
   doors: async (boot) => {
     const a = await bothDoors('fire', boot), b = await bothDoors('viewed', boot);
     const bad = [...a.bad, ...b.bad];
@@ -848,8 +939,13 @@ const ARMS = {
 const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uuid,integer,text)', apply: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', verb: 'public.hr_boss_call(integer,text,integer,bigint,uuid)', quote: 'public.hr_boss_call_quote(uuid,integer,text)',
   settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', best: 'public.hr_bestiary_of(uuid,integer)', closed: 'public.hr_boss_call_closed()', felled: 'public.hr_boss_call_felled()',
   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
-  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
+  inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
 const MUTANTS = [
+  /* BD-REUSE (QA pass 12): 1117's freeze as it landed first wrote the room's Risk ahead of clearing the ground's (hunt_instances_room_risk_ck) */
+  { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
+    repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n', arm: 'reuse', want: /BD-REUSE fire 2 .*room_risk_ck/ },
+  { name: 'a room called again keeps its first Risk', fn: FN.freeze, find: 'or v_i.room_risk is distinct from v_room then', repl: 'or (v_room is not null and v_i.room_risk is null) then', arm: 'reuse', want: /BD-REUSE fire 5 .*the instance reads/ },
+  { name: 'the next ground keeps the room\'s Risk', fn: FN.freeze, find: 'danger_top = v_start, room_risk = null where', repl: 'danger_top = v_start where', arm: 'reuse', want: /BD-REUSE fire 3 .*room_risk_ck/ },
   /* 1093-party-rule.sql: a called room is ONE fight, so its cascade is proven whatever the leader's line says (the engine's roomOf) */
   { name: 'a room\'s cascade end is refused under The rest hunt on', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: '                    and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)',
@@ -1079,7 +1175,7 @@ async function main() {
   const bad = [];
   for (const arm of Object.keys(ARMS)) if (!only || arm === only) { bad.push(...await ARMS[arm](boot)); await closeReplays(); }
   for (const p of bad) console.log('FAIL  ' + p);
-  console.log(bad.length ? 'boss-call-db: ' + bad.length + ' FAILED' : 'boss-call-db: green (the verb, the one door, the forged windows, one fight and a series through both doors, the prize)');
+  console.log(bad.length ? 'boss-call-db: ' + bad.length + ' FAILED' : 'boss-call-db: green (the verb, the one door, the forged windows, one instance through every hunt of a party, one fight and a series through both doors, the prize)');
   process.exit(bad.length ? 1 : 0);
 }
 

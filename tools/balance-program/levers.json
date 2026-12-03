@@ -6676,7 +6676,7 @@
       "carrying": 5,
       "distinct": 4,
       "low": 1150,
-      "high": 1800
+      "high": 1745
      },
      {
       "table": "src/data/monsters.js MONSTERS",
@@ -7779,14 +7779,14 @@
     "mentions": [
      "tests/boss-call-db.mjs",
      "tests/boss-call-window.mjs",
+     "tests/boss-call.mjs",
+     "tests/confirm-press.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/no-kills.mjs",
      "tests/hunt-floor-warning.mjs",
-     "tests/party-ui.mjs",
-     "tests/plan-share.mjs",
-     "tests/settle-properties.mjs"
+     "tests/party-ui.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7847,15 +7847,15 @@
     ],
     "mentions": [
      "tests/auth-lock.mjs",
+     "tests/boss-call.mjs",
      "tests/delta-key-allowlists.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/party-defense.mjs",
      "tests/hunt-core/targeting.mjs",
-     "tests/hunt-live.mjs",
-     "tests/trophy-call-sites.mjs"
+     "tests/hunt-live.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10742,7 +10742,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 66,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14242,7 +14242,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 65,
+    "mentionCount": 66,
     "verdict": "mentioned only"
    },
    "perturb": {

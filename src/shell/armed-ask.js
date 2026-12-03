@@ -44,18 +44,29 @@ export function armAsk(sc, key, words, at) {
 export function armTold(sc, ask, r, cs, back) {
   if (r && r.ok) armAsk(sc, ask.key, sc.msg);
   if (!r || !r.ok || !back) return;
-  const told = { key: ask.key, gone: 0, back: () => { if (TOLD.get(cs) === told) back(); } };
-  TOLD.set(cs, told);
-  sc.told = told;
+  tell(sc, cs, { key: ask.key }, back);
 }
 
 const TOLD = new WeakMap();   // a leader's session -> its newest telling: an older one, of any window, takes nothing back
 /** How long a told ask has been over before its telling is taken back: a changed pick or Risk asks and tells again at once, which is one party verb and not two. */
 export const TOLD_BACK_MS = 2000;
 
+/** ...and what a DRAWN confirm told (a boss panel's, windows/room-risk.js: its own `up()` says it stands; nothing is asked on the line) ends with it the same way. */
+export function toldDrawn(sc, cs, up, back) {
+  tell(sc, cs, { key: null, up }, back);
+}
+
+/* `sc`'s telling, its leader's newest. */
+function tell(sc, cs, ask, back) {
+  const told = Object.assign(ask, { gone: 0, back: () => { if (TOLD.get(cs) === told) back(); } });
+  TOLD.set(cs, told);
+  sc.told = told;
+}
+
 /* One scratch's telling at `now`: taken back once its ask has been over TOLD_BACK_MS. */
 function toldBack(sc, now) {
   const { told } = sc;
+  if (told.up && told.up()) { told.gone = 0; return; }
   if (askStands(sc, told.key)) told.gone = 0;
   else if (!told.gone) told.gone = now;
   else if (now - told.gone >= TOLD_BACK_MS) { sc.told = null; told.back(); }

@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, cls, rows, element } from '../../render/paint.js';
 import { BOSS_HALL_RULES, BOSS_HALL_WORDS, hallFromGround, roomOfHunt } from '../../data/boss-halls.js';
-import { isGuarded } from '../../data/boss-calls.js';
+import { isGuarded, BOSS_CALL_WORDS } from '../../data/boss-calls.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { spellRow } from '../../data/monster-spells.js';
@@ -27,13 +27,13 @@ import { openHall } from '../../session/boss-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { prizeSlices } from '../../core/drops.js';
 import { partyNote } from '../hunt-list.js';
-import { roomDeathLines } from '../room-death.js';
+import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false }, { warned: false }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { hall: null, warned: false, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 
 /** The hall's tip lines, then the party it would take as the server's seats say, each role from that hero's own kit (QA pass 5: a ranger
     read as "a hammer"). Pure; exported for tests. */
@@ -104,9 +104,8 @@ export function hallHtml() {
     /* THE DOOR FIRST, THEN WHAT WINS: the key line, this bar's red food line and the press stand together under the head, so the
        press and its warning are in view at once on a 423 px phone, never the press under Enter with its warning a screen above */
     + '<p class="hw-call-line"></p><p class="hw-before-line is-short hw-hall-food" hidden></p>'
-    /* what a death in there costs, on any Risk (../room-death.js), above the press and again in the confirm */
-    + '<ul class="hw-before hw-room-die"></ul>'
-    + '<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>'
+    /* the room's Risk and what it means (BR-1; ./room-risk.js), above the press and again in the confirm */
+    + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>')
     + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
     /* nobody walking in can take today's prize: said in the confirm, where the key is about to be used */
     + '<p class="hw-confirm-note hw-hall-note-loot" hidden></p>'
@@ -117,15 +116,17 @@ export function hallHtml() {
     + '<p class="hs-note hw-hall-bars" hidden></p><ul class="hw-before hw-hall-tips" aria-label="' + BOSS_HALL_WORDS.tipsLabel + '"></ul></section>';
 }
 
-/** Write the section for ground `v.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
+/** Write the section for ground `at.hunt` ({ hunt, party, now, pending, other: another setup picked under Go as }); `hall` the hall its page
     opens (the data's, by default). */
-export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
+export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   const box = det.querySelector('.hw-hd-hall');
   prop(box, 'hidden', !hall);
   if (!hall) return;
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const v = whileOut(at, sc);
   if (sc.hall !== hall) { sc.hall = hall; sc.warned = false; }
+  sc.party = v.party || null;
   const keys = keysOf(cs, hall);
   const member = !!v.party && !v.party.isLeader;
   /* the server's own word on this door (the `boss_halls` section): whose key, and the day's prize */
@@ -157,8 +158,7 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
   const food = box.querySelector('.hw-hall-food');
   text(food, short);
   prop(food, 'hidden', !short);
-  const die = v.now ? [] : roomDeathLines(ctx, v.party);
-  rows(box.querySelector('.hw-room-die'), die, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
+  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: v.now, off: v.pending });
   const press = box.querySelector('.hw-call-press');
   text(press, hallWords(W.press, hall));
   prop(press, 'disabled', !open);
@@ -171,8 +171,9 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
     const a = warn.querySelector('.hw-hall-note-alone');
     prop(a, 'hidden', !alone);
     text(a, alone ? partyNote(v.hunt) || W.warnAlone : '');
-    text(warn.querySelector('.hw-hall-note-a'), hallWords(W.warn[0], hall));
-    text(warn.querySelector('.hw-room-note-die'), die.join('\n'));
+    text(warn.querySelector('.hw-hall-note-a'), hallWords(W.warn[0], hall).replace('{ends}', r.safe ? BOSS_CALL_WORDS.warnEnds.falls : BOSS_CALL_WORDS.warnEnds.dies));
+    text(warn.querySelector('.hw-room-note-die'), r.lines.join('\n'));
+    cls(warn.querySelector('.hw-room-note-die'), 'is-short', !r.safe);
     /* whose key it uses up: this hero's own, or the seat's the server names */
     const whose = keys > 0 || !seatKey ? W.whose.own : W.whose.seat.replace('{name}', seatKey.name || W.someHero);
     text(warn.querySelector('.hw-hall-note-b'), hallWords(W.warn[1], hall).replace('{whose}', whose));
@@ -213,14 +214,16 @@ function foodShortWords(cs, ctx, v, hall) {
  * The section's presses. `run(send, busy, done)` is hunts.js's: the status line, the setup Go as chose, the close on a hunt under way.
  * Answers true when the action was this section's.
  */
-export function actHall(ctx, action, repaint, run) {
-  if (action !== 'hall-warn' && action !== 'hall-no' && action !== 'hall-go') return false;
+export function actHall(ctx, action, repaint, run, el) {
+  if (action !== 'hall-warn' && action !== 'hall-no' && action !== 'hall-go' && !riskPress(action, el, true)) return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  if (action === 'hall-warn') { sc.warned = true; repaint(); return true; }
+  const room = sc.hall ? sc.hall.hunt : null;
+  if (action === 'room-risk') { actRisk(ctx, sc, repaint, el, room); return true; }
+  if (action === 'hall-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }
   if (action === 'hall-no') { sc.warned = false; repaint(); return true; }
   const { hall } = sc;
-  if (!sc.warned) return true;   // only while the question is up
+  if (!sc.warned || sc.pending) return true;   // only while the question is up
   /* a key of this hero's own, or one the server says the open would take from another seat of its party */
   if (!hall || (keysOf(cs, hall) < 1 && !seatKeyOf(hallStateOf(cs, hall.id), partyMembershipOf(cs)))) return true;
   sc.warned = false;

@@ -28,6 +28,10 @@
 //   BC-WAVE    a death in the add wave ends the fight for everyone, however the windows are cut: an add's kill pays nothing, a loss pays nothing, and no hunt stays open
 //   BC-STAMINA the room's time costs no stamina (each fight is charged by the server as it starts): a thin pool fights to the kill, no window proposes a pool,
 //              nothing ends on stamina; a normal ground still drains
+//   BC-RISK    (BR-1, 12-targets 15.2; Tyler's RD-Q3 a) THE RISK HOLDS IN THE ROOM: over 200 fights at the floor kit nobody dies on Careful or Steady, each
+//              ends `fell_back` for everyone at one instant, a fall back pays and costs nothing and names its hero and monster, the holding tank reads its
+//              own line, and a hunt viewed (a swing a window) and a hunt closed play one fight; on Bold the same fights kill; a win on Steady is a win; a
+//              blow that would kill leaves 1 HP, no blow lands after the fall, and nobody falls back once he is down
 //   SHUT       with BOSS_CALL_RULES.dropsLive planted false a win pays nothing (the switch still closes the door); every arm above runs on the shipped tree, open
 //   BC-RECORD  the server's record of a fight: where he stood, read through a leader's death (a called room never resets), and what each hero's bar fired, the same however the windows are cut
 //
@@ -84,8 +88,8 @@ function blowOf(X, c, addUp, kind) {
 function fight(X, call, roles, o = {}) {
   const windows = [];
   const res = X.play.run(call.hunt, o.L || STRONG.L, roles, { ground: X.G.CALLED_GROUNDS[call.hunt], spanMs: X.B.BOSS_CALL_RULES.limitMs + 2 * MINUTE, windowMs: o.cut || 30000,
-    secret: o.secret || '-4611686018427387904', leaveTogether: o.box !== false, ...(o.temperSteps ? { temperSteps: o.temperSteps } : {}), ...(o.start ? { start: o.start } : {}), equipment: (role) => o.kit || (role === 'mage' ? { weapon: 'oak_wand' } : role === 'healer' ? { weapon: 'oak_staff' } : STRONG.kit),
-    ...(o.bar ? { bar: o.bar } : {}), ...(o.session ? { session: o.session } : {}), onWindow: (w) => windows.push(w) });
+    secret: o.secret || '-4611686018427387904', leaveTogether: o.box !== false, ...(o.temperSteps ? { temperSteps: o.temperSteps } : {}), ...(o.start ? { start: o.start } : {}), equipment: (role) => (typeof o.kit === 'function' ? o.kit(role) : o.kit) || (role === 'mage' ? { weapon: 'oak_wand' } : role === 'healer' ? { weapon: 'oak_staff' } : STRONG.kit),
+    ...(o.risk ? { plan: { risk: o.risk, danger: 0 } } : {}), ...(o.bar ? { bar: o.bar } : {}), ...(o.session ? { session: o.session } : {}), onWindow: (w) => windows.push(w) });
   const members = windows.flatMap((w) => w.members);
   const ended = {};
   for (const m of members) if (m.hunt.ended) ended[m.key] = m.hunt.ended;
@@ -493,6 +497,77 @@ async function guard(X) {
   return bad;
 }
 
+/* BC-RISK: the floor kit at the ground's floor Level, a lineup a seed, the rows as shipped. */
+const SWING = 2000;
+const floorKit = (role) => (role === 'tank' ? { weapon: 'bronze_sword', shield: 'practice_shield' } : role === 'mage' ? { weapon: 'oak_wand' } : role === 'ranger' ? { weapon: 'shortbow', ammo: 'bronze_arrows' } : { weapon: 'bronze_sword' });
+const LINEUPS = [['tank', 'healer', 'melee_dps', 'mage'], ['tank', 'healer'], ['melee_dps', 'mage', 'ranger', 'healer'], ['melee_dps'], ['tank', 'melee_dps', 'mage']];
+async function risk(X) {
+  const bad = [];
+  const { RISKS, HOLDER } = await import(pathToFileURL(join(X.root, 'src/data/danger.js')).href + V);
+  const band = (c) => X.H.HUNT_INDEX[c.hunt].band[0];
+  const go = (c, o) => fight(X, c, o.roles, { L: band(c), kit: floorKit, secret: String(1000 + o.seed), cut: o.cut || 10 * MINUTE, risk: o.risk });
+  const endsOf = (f) => JSON.stringify(Object.entries(f.ended).sort());
+  const kinds = (f) => { const out = {}; for (const w of f.windows) for (const [u, r] of Object.entries(w.units || {})) out[u] = r[0]; return out; };
+  const eventsOf = (f) => f.windows.flatMap((w) => w.events || []);
+  let fights = 0, fell = 0, tankFalls = 0, boldDeaths = 0, parity = 0;
+  for (const risk of ['careful', 'steady']) for (const c of Object.values(X.B.BOSS_CALLS)) for (let seed = 0; seed < 50; seed++) {
+    const roles = LINEUPS[seed % LINEUPS.length], o = { roles, seed, risk };
+    const f = go(c, o);
+    fights += 1;
+    const where = risk + ' ' + c.id + ' ' + roles.join('+') + ' seed ' + seed;
+    if (f.members.some((m) => (m.summary.deathLog || []).length || (m.delta.deaths || []).length)) { bad.push('BC-RISK ' + where + ': a hero died on ' + risk); continue; }
+    const ended = Object.values(f.ended);
+    if (ended.length !== roles.length || new Set(ended.map((e) => e.at)).size !== 1 || new Set(ended.map((e) => e.reason)).size !== 1) bad.push('BC-RISK ' + where + ' ended ' + endsOf(f));
+    /* viewed and closed: the same fight a swing a window, two windows a minute and in one, ends on the same instant with the same last windows */
+    if (seed % 5 === 0) {
+      for (const cut of [SWING, 30000]) { parity += 1; const g = go(c, { ...o, cut }); if (endsOf(g) !== endsOf(f)) bad.push('BC-RISK ' + where + ' cut ' + cut + ' ended ' + endsOf(g) + ', in one window ' + endsOf(f)); }
+    }
+    if (ended[0] && ended[0].reason !== 'fell_back') { if (!['boss_felled', 'boss_time'].includes(ended[0].reason)) bad.push('BC-RISK ' + where + ' ended ' + ended[0].reason); continue; }
+    fell += 1;
+    for (const m of f.members) for (const p of paysOf(m.delta, c.monster)) bad.push('BC-RISK ' + where + ': a fall back paid ' + m.key + ' ' + p);
+    const falls = eventsOf(f).filter((e) => e.type === 'danger'), at = falls[0];
+    if (falls.length !== 1 || at.why !== 'fall' || at.step !== 0 || at.to !== 0 || at.risk !== risk || !(at.hero >= 0 && at.hero < roles.length) || !/_called$/.test(at.monster)) { bad.push('BC-RISK ' + where + ' names its fall ' + JSON.stringify(falls)); continue; }
+    /* THE LINE: the stance's, the holding tank's at HOLDER.linePm of it (the first tank, the pick unset, the lap never turned) */
+    const line = RISKS[risk].fallPm, tank = roles[at.hero] === 'tank' && roles.indexOf('tank') === at.hero;
+    if (tank) tankFalls += 1;
+    if (!(at.low >= 1 && at.low < (tank ? Math.ceil((line * HOLDER.linePm) / 1000) : line))) bad.push('BC-RISK ' + where + ': the ' + roles[at.hero] + ' fell back at ' + at.low + ' permille');
+    const k = kinds(f), after = eventsOf(f).filter((e) => (e.type === 'dmg' || e.type === 'kill') && e.atMs > at.atMs);
+    if (after.length) bad.push('BC-RISK ' + where + ': ' + after.length + ' blow(s) landed after the fall back');
+    if (Object.values(k).length < 1) bad.push('BC-RISK CONTROL: no unit book');
+    for (const m of f.res.members) if (m.hp <= 0) bad.push('BC-RISK ' + where + ': ' + m.key + ' came home at ' + m.hp + ' HP');
+  }
+  if (fights !== 200 || fell < 150) bad.push('BC-RISK CONTROL: ' + fell + ' of ' + fights + ' floor fights fell back');
+  if (!tankFalls) bad.push('BC-RISK CONTROL: no holding tank ever fell back');
+  if (parity < 60) bad.push('BC-RISK CONTROL: only ' + parity + ' cuts compared');
+  /* BOLD, AND A ROOM WITH NO RISK, FIGHT TO THE END: the same fights kill, and the two are one fight */
+  for (const c of Object.values(X.B.BOSS_CALLS)) for (let seed = 0; seed < 10; seed++) {
+    const roles = LINEUPS[seed % LINEUPS.length], f = go(c, { roles, seed, risk: 'bold' });
+    boldDeaths += f.members.reduce((n, m) => n + (m.summary.deathLog || []).length, 0);
+    if (Object.values(f.ended).some((e) => e.reason === 'fell_back')) bad.push('BC-RISK Bold fell back in ' + c.id);
+    if (endsOf(f) !== endsOf(go(c, { roles, seed }))) bad.push('BC-RISK Bold plays another fight than a room with no Risk (' + c.id + ' seed ' + seed + ')');
+  }
+  if (!(boldDeaths >= 15)) bad.push('BC-RISK Bold killed ' + boldDeaths + ' in 20 floor fights: it must');
+  /* A WIN ON STEADY IS A WIN: a party he never hurts fells him, paid as any win */
+  const king = X.B.BOSS_CALLS.rat_king, add = X.G.CALLED_GROUNDS[king.hunt].pockets[0].adds[0].monster;
+  for (const [id, row] of [[king.monster, { hp: 1600, atk: 1, aim: 1 }], [add, { hp: 60, atk: 1, aim: 1 }]]) for (const inst of [X.EM[id], X.play.MONSTERS[id]]) Object.assign(inst, row);
+  const won = fight(X, king, ['tank', 'healer', 'melee_dps', 'mage'], { risk: 'steady' });
+  if (!Object.values(won.ended).every((e) => e.reason === 'boss_felled')) bad.push('BC-RISK a strong four on Steady ended ' + endsOf(won));
+  if (!won.members.some((m) => Object.keys(m.delta.items || {}).length)) bad.push('BC-RISK a win on Steady paid nothing');
+  /* THE RULE ITSELF, at the one door every blow takes (damage.js landHit): he stands, then he is down */
+  for (const up of [true, false]) {
+    const u = (id, side, kind, hp) => ({ id, side, kind, pocket: 0, alive: hp > 0, hp, maxHp: 1000, x: id, y: 5, statuses: [], ...(side === 'hero' ? { role: 'melee_dps', seat: id - 1 } : {}) });
+    const hero = u(1, 'hero', 'melee_dps', 1000), boss = u(2, 'mon', king.monster, up ? 900 : 0), rat = u(3, 'mon', add, 100);
+    const events = [], sc = { atMs: 7, emit: (e) => events.push(e), rng: null };
+    const inst = { world: { units: [hero, boss, rat], packs: [{}], runs: 0 }, ground: X.G.CALLED_GROUNDS[king.hunt], heroes: {}, room: { risk: 'steady', fallPm: 250, monster: king.monster }, fell: false };
+    X.D.landHit(inst, sc, rat, hero, 100000, null, { id: 'basic', exact: true });
+    if (hero.hp !== 1 || hero.alive !== true || events.some((e) => e.type === 'kill')) bad.push('BC-RISK a blow that kills left the hero at ' + hero.hp + (hero.alive ? '' : ', dead') + (up ? '' : ' after his fall'));
+    if (inst.fell !== up || (events.some((e) => e.type === 'danger' && e.why === 'fall' && e.hero === 0 && e.low === 1 && e.monster === add)) !== up) bad.push('BC-RISK with the boss ' + (up ? 'up' : 'down') + ' the party ' + (inst.fell ? 'fell back' : 'fought on') + ': ' + JSON.stringify(events.map((e) => e.type)));
+    const before = boss.hp;
+    if (up && (X.D.landHit(inst, sc, hero, boss, 100000, null, { id: 'basic', exact: true }).dmg !== 0 || boss.hp !== before)) bad.push('BC-RISK a blow landed after the fall back');
+  }
+  return bad;
+}
+
 /* THE DROPS' SWITCH (boss-calls.js BOSS_CALL_RULES.dropsLive): OPEN since its server half (2027-04-24-boss-call-series.sql). The guard plays the rules on the
    shipped tree (the door as it runs), and SHUT plants the switch off: a win pays nothing while it is shut, so the switch still closes the door. */
 const OFF = [['src/data/boss-calls.js', '  dropsLive: true,\n', '  dropsLive: false,\n']];
@@ -509,7 +584,7 @@ async function shut(X) {
 /* The rules on the shipped tree (the door open), then the switch planted shut (both with `edits` planted, a mutant's or none). */
 async function judge(edits) {
   const bad = [];
-  for (const [arm, tree, fn] of [['open', edits, guard], ['shut', edits.concat(OFF), shut]]) {
+  for (const [arm, tree, fn] of [['open', edits, guard], ['risk', edits, risk], ['shut', edits.concat(OFF), shut]]) {
     if (!tree.length) { bad.push(...await restoring(REPO, fn)); continue; }
     const { root, done } = plant(tree, PLAY_TREES);
     try { bad.push(...await restoring(root, fn)); } catch (e) { bad.push('THREW (' + arm + ') ' + String(e && e.message).slice(0, 160)); } finally { done(); }
@@ -525,7 +600,7 @@ async function restoring(root, fn) {
   }
 }
 
-const ROW_KING = "hp: 2000, atk: 42, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,\n    /* A WIN PAYS HIS OWN TABLE";
+const ROW_KING = "hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,\n    /* A WIN PAYS HIS OWN TABLE";
 /* his table is his field row's, joined in src/data/monsters.js CALLED TABLES (lane/scale-grounds-2): the literal holds his call-only piece,
    the join the field row's rates */
 const KING_TAIL = "    drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],";
@@ -561,8 +636,19 @@ const MUTANTS = [
   { name: 'a called kill counts as a kill', edits: [['src/core/hunt-rewards.js', "for (const m of members.values()) call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind });", "for (const m of members.values()) { m.hs.tally.kills += 1; call(m.fx, 'updateQuest', 'kill_any', 1, { target: t.kind }); call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind }); }"]], want: /BC-PAY/ },
   { name: 'the kill never reaches the title', edits: [['src/core/hunt-rewards.js', "for (const m of members.values()) call(m.fx, 'updateQuest', 'kill_monster', 1, { target: t.kind });", '']], want: /BC-PAY/ },
   { name: 'the kill ends nothing', edits: [['src/core/combat-sim.js', "for (const m of members) if (!m.left) m.hs.bossFelled = true;", '']], want: /BC-PAY|BC-FELLED/ },
-  { name: 'the kill ends only the window it fell in', edits: [['src/core/combat-sim.js', "typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true) {", "typeof m.hs.runesOut === 'string' || m.hs.died === true) {"]], want: /BC-FELLED/ },
+  { name: 'the kill ends only the window it fell in', edits: [['src/core/combat-sim.js', "typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {", "typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.fellBack === true) {"]], want: /BC-FELLED/ },
   { name: 'a death leaves the unticked friend in the room', edits: [['src/core/combat-sim.js', 'm.hero = Object.assign({}, m.hero, { leaveTogether: true });', '']], want: /BC-DEATH/ },
+  /* THE RISK IN THE ROOM (BR-1) */
+  { name: 'a room plays no Risk: Steady dies', edits: [['src/core/hunt/room-fall.js', "return st && st.breakOff !== false ?", 'return st && false ?']], want: /BC-RISK/ },
+  { name: 'Bold falls back too', edits: [['src/core/hunt/room-fall.js', "return st && st.breakOff !== false ?", 'return st ?']], want: /BC-RISK/ },
+  { name: 'a blow that kills still kills on Steady', edits: [['src/core/hunt/damage.js', '  roomSave(inst, target, r);\n', '']], want: /BC-RISK/ },
+  { name: 'blows land after the fall back', edits: [['src/core/hunt/damage.js', '!target.alive || inst.fell) return', '!target.alive) return'], ['src/core/hunt/damage.js', '    if (inst.fell) return;\n', ''], ['src/core/hunt/world-step.js', ' if (inst.fell) break; }', ' }']], want: /BC-RISK/ },
+  { name: 'the swing plays on past the fall back', edits: [['src/core/hunt/world-step.js', '    if (inst.fell) break;\n', ''], ['src/core/hunt/world-step.js', ' if (inst.fell) break; }', ' }'], ['src/core/hunt/damage.js', '!target.alive || inst.fell) return', '!target.alive) return'], ['src/core/hunt/damage.js', '    if (inst.fell) return;\n', '']], want: /BC-RISK/ },
+  { name: 'a fall back ends nobody\'s hunt', edits: [['src/core/combat-sim.js', 'if (r.fell) for (const m of members) if (!m.left) m.hs.fellBack = true;', '']], want: /BC-RISK/ },
+  { name: 'the fall back ends only the window it fell in', edits: [['src/core/combat-sim.js', ' || m.hs.fellBack === true) {', ') {']], want: /BC-RISK/ },
+  { name: 'the holding tank reads the stance\'s own line', edits: [['src/core/hunt/room-fall.js', '  if (margin >= o.fallPm ||', '  if (pm >= o.fallPm ||']], want: /BC-RISK/ },
+  { name: 'the party falls back after he is down', edits: [['src/core/hunt/room-fall.js', ' || !inst.world.units.some((m) => m.alive && m.kind === o.monster)) return;', ') return;']], want: /BC-RISK/ },
+  { name: 'the fall names nobody', edits: [['src/core/hunt/room-fall.js', '...(seat === null ? {} : { hero: seat }),', '']], want: /BC-RISK/ },
   { name: 'the limit never falls', edits: [['src/core/action-rules.js', 'boss_time: (hs, t) => at(hs.callEndsAtMs, t),', 'boss_time: () => false,']], want: /BC-TIME/ },
   { name: 'the boss spawns scaled down for a small party', edits: [['src/core/hunt/pull-cycle.js', '  const hp = Math.max(1, atTier(row, inst.tier).hp || 1);', '  const hp = Math.max(1, Math.floor((atTier(row, inst.tier).hp || 1) * 0.7));']], want: /BC-HP/ },
   { name: 'a called boss in the Bestiary', edits: [['src/data/bestiary.js', "if (!m || typeof m !== 'object' || m.called === true) continue;", "if (!m || typeof m !== 'object') continue;"]], want: /BC-ROW/ },
@@ -610,7 +696,7 @@ async function main() {
   }
   const bad = await judge([]);
   for (const p of bad) console.log('FAIL  ' + p);
-  console.log(bad.length ? 'boss-call: ' + bad.length + ' FAILED' : 'boss-call: green (the rows, the paths, the three ends, every cut)');
+  console.log(bad.length ? 'boss-call: ' + bad.length + ' FAILED' : 'boss-call: green (the rows, the paths, the four ends, the Risk over 200 floor fights, every cut)');
   process.exit(bad.length ? 1 : 0);
 }
 

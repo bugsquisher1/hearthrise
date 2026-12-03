@@ -5747,3 +5747,12 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 3. *A unit multiplier needs its sale bound in the same change.* 146 goods a set at the old per-good NPC cap paid 292 gp for a 113 gp set; jobCapped now divides a set's bound by its goods, and 1069 and restore-census moved with it.
 4. *A later restatement of a 1073 body must be kept on a 1073 retry.* The keep block remembers bodies by a mark in prosrc before §3 restates them; TJ-RETRY proves it.
 5. *Handoffs:* CONFLICTS 2026-12-02 lane/qa7-work (designer: band 0 set size from the Level 60 reference hour; the charge line's same mismatch); Security S-46 (1110 inventory credit, edge first); Coordinator: live-hash reseed (hr_trade_job_rule_ms, the two restated bodies), the edge deploy before 1110.
+
+## 2026-12-03 lane/qa11-br1: the Risk holds in a boss room (BR-1), and the held-Level read
+1. *A column that means two things breaks its readers.* `hunt_instances.risk` is read by nine functions as "on the Danger scale" (and a CHECK ties it to a step), so a room's Risk is `room_risk`: no money reader moved.
+2. *Freeze where the row opens.* hr_boss_call and hr_boss_hall_enter reach the room through the session insert, so the one trigger (hr_danger_freeze) freezes it under the locks both verbs hold: no verb took an argument.
+3. *An end that bars what follows needs no stored flag.* The fall back is the swing's last blow (landHit refuses the rest, the swing stops), so a kill and a fall back can never share a swing, which the settle's win proof (called_pays) would have refused forever.
+4. *An enrage is two dials.* Cutting Krell's enrage met Steady and let a cheaper food win (HA-FLOOR): a longer fight with a softer end met both.
+5. *The "HP moved with no event" stop was the tool's, not the engine's.* A cell that HOLDS its Level leaves a unit raised by a mid-window Level over the held max; the settle's end HP is clamped under it (sustain-reads.js books that window unread, SU-4).
+6. *Handoffs:* Security S-50; the 1117 apply moves five live hashes and adds three; the town stage read 8 KB gzip under its ceiling before this lane too (SITE-10 asks for a lock-in).
+7. *A restated body moves its proofs.* mutant-anchors reads files, never `fn:` plants into the live body: party-flow, danger-db and alpha-server named 1115, the old read and 1077 as last authors and only their own --mutate said so. Sweep every `find:` against the pre and post bodies when a migration restates one.

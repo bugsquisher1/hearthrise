@@ -25,6 +25,8 @@
 -- THE FLOOR (lane/first-hunt-floor, backend-architect, 2026-12-01; 12-targets.md 3.1 and C-8): hr_danger_grounds.floor_step, each band's
 -- floor (src/data/danger.js DANGER_GROUNDS floorStep), where a hunt opens for a hero who never held a step on that ground, read by
 -- 1105-first-hunt-floor.sql's hr_danger_freeze. Made if missing, so a second apply is byte-identical; every row written carries it.
+-- THE BREAK OFF (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): hr_danger_stances.break_off (src/data/danger.js RISKS breakOff):
+-- a fight on that stance ends before a death, in a boss room too; only a stance that does not break off can kill (Tyler's RD-Q3 a).
 -- REVERSIBLE: drop the two functions and the three tables (after 1056's readers are gone).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -82,8 +84,12 @@ create table if not exists public.hr_danger_stances (
   fall_pm     int  not null check (fall_pm between 1 and 1000),
   clean_pm    int  not null check (clean_pm between 1 and 1000),
   after_death text not null,
+  break_off   boolean not null default true,
   check (fall_pm < clean_pm)
 );
+-- THE BREAK OFF (lane/qa11-br1, 2026-12-03): made if missing, true by default (1055, which writes the first cut without it, must still run on a
+-- second apply of the staged tail); the rows below carry each stance's own.
+alter table public.hr_danger_stances add column if not exists break_off boolean not null default true;
 create table if not exists public.hr_danger_grounds (
   hunt_id      text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   ref_step     int  not null check (ref_step >= 0),
@@ -109,10 +115,10 @@ insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_ma
   (true, 4000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
    4000, 120, 120, 20, 100, 6, 36, 5, 'steady');
 delete from public.hr_danger_stances;
-insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death) values
-  ('careful', 0, 450, 650, 'careful'),
-  ('steady', 1, 250, 450, 'careful'),
-  ('bold', 2, 80, 300, 'steady');
+insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
+  ('careful', 0, 450, 650, 'careful', true),
+  ('steady', 1, 250, 450, 'careful', true),
+  ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
   ('coppercap_warrens', 80, 25, 1062, 4940),
@@ -184,6 +190,8 @@ begin
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
+  if (select string_agg(s.risk, ',' order by s.rank) from public.hr_danger_stances s where not s.break_off) is distinct from 'bold' then
+    raise exception 'VERIFY(a): the stances that fight to the end are not the data''s'; end if;
   if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null or hours_first_s is null or hours_pause_at is null)) then
     raise exception 'VERIFY(a): the hours formula has a missing lever'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)

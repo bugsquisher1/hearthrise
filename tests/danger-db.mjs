@@ -310,7 +310,7 @@ async function firstHunt(boot) {
 /* SQL mutants, patched into the booted replay: the body as it landed, one change. */
 const MUTANTS = [
   { name: 'the freeze ignores the margin', fn: 'public.hr_danger_freeze()', find: "- coalesce(v_margin, 0)", repl: '- 0', want: /^DZ-1 .*froze/ },
-  { name: 'the engine never reads the frozen stance', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "jsonb_build_object('risk', v_i.risk, 'danger', v_i.danger)", repl: "jsonb_build_object('risk', null, 'danger', null)", want: /^DZ-1 .*(not the scale|refused|THREW)/ },
+  { name: 'the engine never reads the frozen stance', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)", repl: "jsonb_build_object('risk', null, 'danger', null)", want: /^DZ-1 .*(not the scale|refused|THREW)/ },
   { name: 'the climb bound admits no honest climb', fn: 'public.hr_danger_prove(uuid,text,bigint)', find: 'if v_step > v_top + v_climb then', repl: 'if v_step > v_top then', want: /^(DZ-1 .*refused|THREW)/ },
   /* lane/danger-bound-fix: the settle proves the world stored BEFORE the window (the previous one's) against this window's climb */
   { name: 'the settle proves the stored world, a window late', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: 'public.hr_danger_prove(p_instance, v_world, v_win)', repl: 'public.hr_danger_prove(p_instance, v_i.world, v_win)', want: /^DZ-7 (browser closed|hunt viewed): the short window/, late: true },

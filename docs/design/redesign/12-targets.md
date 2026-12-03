@@ -953,12 +953,12 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 | A ground on Bold, in range | Yes | **Now said** under the Risk, beside Bold. The page said only "Can die" |
 | A ground on Bold, at its entry Level | Yes, and a Level with it | Said ("Bold: a death drops you under Level N") |
 | Hunt again, Start again, Carry on, Rejoin, Set as next hunt | As their ground | Under the entry the ask says it (go-ask.js). In range the Risk and its cost were read on the page and are remembered |
-| A called room (Rat King, Chief Coppercap) | Any Risk | **Now said**, panel and confirm |
-| A keyed hall (Krell's Hall) | Any Risk | **Now said**, panel and confirm |
-| A member walked in by another account's leader | As above | Section 12's notice for a ground. BR-1 part 6 for a room |
+| A called room (Rat King, Chief Coppercap) | Bold (BR-1) | Said, panel and confirm |
+| A keyed hall (Krell's Hall) | Bold (BR-1) | Said, panel and confirm |
+| A member walked in by another account's leader | As above | Section 12's notice for a ground, BR-1 part 6's for a room |
 | The Tower, the Catacombs, training, the dummy | Nobody loses anything | "Death: none" stands on the Tower's and the Catacombs' own pages |
 
-### 15.2 BR-1: the Risk holds in a boss room (SPEC, not built)
+### 15.2 BR-1: the Risk holds in a boss room (BUILT 2026-12-03, lane/qa11-br1; staged with `1117-boss-room-risk.sql`)
 
 | # | Part | Spec |
 |---|---|---|
@@ -971,6 +971,19 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 | 7 | The words | `room-death.js` reads the room's Risk: on Bold the lines above without "any Risk", on the two safe ones "Falls back under 25% health · No deaths" with the stance's own number |
 | 8 | Tests | `tests/boss-call.mjs` and `boss-hall.mjs`: 0 deaths on Careful and Steady over 200 fights at the floor kit, viewed and closed alike (the parity set), Bold dies, no pay on a fall back. CP-ROOM moves with part 7 |
 | | Owner | systems-engineer (xhigh), backend-architect for the migration. Level XP and a key's use: on the Security list. One combat batch, under the world-tick parity rule |
+
+**MEASURED, the rows on part 5's targets** (`tools/balance-sim/boss-call-table.mjs --target --risk R`, the real settle, the mixed four on the hall card's bar; wins % of seeds, "a tier under" the same four a gear tier behind):
+
+| Room (Level, seeds) | Row | Careful | Steady | Bold | A tier under, Bold |
+|---|---|---|---|---|---|
+| Rat King (25, 48 then 128) | before | 23 | 42 | 65 | 2 |
+| | hp 2000 to 1900, atk 42 to 38 | 35 | 67 | 88 | 1 |
+| Chief Coppercap (45, 48 then 96) | before | 0 | 56 | 100 | 58 |
+| | enrage 1400 to 1350, his diggers' atk 70 to 88 | 2 | 60 | 99 | 21 |
+| Lord Krell (85, the hall's floor; 16 then 96) | before | 0 | 25 | 100 | 13 |
+| | enrage 1800 to 1745, hall kind health x22 to x23 | 0 | 52 | 99 | 18 |
+
+Krell's enrage alone meets Steady, but then every party wins on the food a step under his card's (`tests/boss-hall-advice.mjs` HA-FLOOR), so his fight is longer and its end softer. The Risk is its own column on the instance (`room_risk`): `risk` there means on the Danger scale to nine readers, and a room is on none.
 
 ## 16. A ground that loses gold says so (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F2)
 

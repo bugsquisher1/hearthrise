@@ -471,9 +471,9 @@ const READ_PATCH_LAST = '2027-01-25-town-defaults.sql';
    (2027-04-24-tower-climb.sql §5: 2027-04-25-boss-daily.sql's splice of 2027-04-23-session-modes.sql's text plus the
    instance's tower_floor; it applies after boss-daily). */
 const READ_LAST = '1077-worn-imbues.sql';   // (restated whole there, lane/worn-imbues: 1076-personal-loot.sql's body plus WORN-IMBUES, each member's worn imbuements)
-/* ...and its last author once a PATCH counts: the same file (1074-inner-flame-luck.sql's splice of the flame fuel was folded into 1076's whole
-   restatement, which 1077-worn-imbues.sql restated whole again, and nothing splices it since). When this names READ_LAST, a plant there is flagged by neither reading. */
-const READ_PATCH_LAST_INSTANCE = '1077-worn-imbues.sql';
+/* ...and its last author once a PATCH counts: 1117-boss-room-risk.sql's splice of the room's Risk (1074-inner-flame-luck.sql's of the flame fuel was folded
+   into 1076's whole restatement, which 1077-worn-imbues.sql restated whole again). When this names READ_LAST, a plant there is flagged by neither reading. */
+const READ_PATCH_LAST_INSTANCE = '1117-boss-room-risk.sql';
 export function memberPlant(find, repl) {
   return { file: MEMBER_LAST, fn: 'hr_hunt_apply_member', find, repl };
 }

@@ -78,7 +78,8 @@ begin
     -- After 1077-tick-dials.sql, the capacity sample at 1077's image (restated
     -- whole: its tick wall read in heroes); this file restates it whole again below and 1077 restates it again after.
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       and not (v_r.fn = 'public.hr_hunt_instance_read(uuid,integer)' and v_md5 in ('558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede'))
+       -- (the last of these 1117-boss-room-risk.sql's: a boss room's Risk)
+       and not (v_r.fn = 'public.hr_hunt_instance_read(uuid,integer)' and v_md5 in ('558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede', '2e5d08fc525e5f5a5ed8dc6d7571a4cf'))
        -- ...or 1097-charge-sheaf.sql's (1062's plus each store row's sheaf and the session's carry: a retry of the staged tail)
        and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 in ('8cf75f1bce69a3273f3490e52650354c', '2ce6dea7e582e6786eaa37870569f4ed'))
        and not (v_r.fn = 'public.hr_skill_level(text,bigint)' and v_md5 = 'e01730edbac721c3eb5ea4c3f32a7514')

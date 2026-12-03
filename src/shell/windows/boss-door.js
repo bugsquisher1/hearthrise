@@ -45,9 +45,9 @@ export function actCall(ctx, action, repaint, run, el) {
   if (!call.body) return false;
   return call.body.actCall(ctx, action, repaint, run, el);
 }
-export function actHall(ctx, action, repaint, run) {
+export function actHall(ctx, action, repaint, run, el) {
   if (!hall.body) return false;
-  return hall.body.actHall(ctx, action, repaint, run);
+  return hall.body.actHall(ctx, action, repaint, run, el);
 }
 /** The panels' words for a refusal, or null. */
 export const callRefusal = (r, c) => (call.body ? call.body.callRefusal(r, c) : null);

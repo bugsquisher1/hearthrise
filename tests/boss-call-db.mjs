@@ -35,6 +35,8 @@
 //   BD-PAID    after each: no XP, no coin; loot only on the kill and only off his table; every seat's purse down its own fee and store bill; no Bestiary row
 //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
+//   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
+//              doors, on one instant: `fell_back`, no death row, no Level XP or skill XP lost, nothing paid; a series ends on it; the jobs that die are Bold's
 //   BD-LOSS    a death in the second fight ends the series there: two fights charged, one won, no third
 //   BD-STAM    out of stamina ends it `stamina` on the last win it could pay for, uncharged for the next; in a pair it ends for both: the short hero says stamina,
 //              the other comes home with it (`party_member_left`) and its session names who ran out of what
@@ -108,6 +110,13 @@ async function as(db, uid, sql, params) {
 }
 const call = (db, uid, fights, price, key, id = 'rat_king', slot = 0) => as(db, uid, 'select public.hr_boss_call($1, $2, $3::int, $4::bigint, $5::uuid)', [slot, id, fights, price, key || idem()]);
 const view = (db, uid) => as(db, uid, `select public.hr_boss_call_view(0, 'rat_king')`);
+/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every room was); '' picks nothing (the default). */
+async function pickRisk(db, uid, risk) {
+  if (risk === '') return;
+  const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [KING.hunt, risk || 'bold', idem()]);
+  if (!r || r.ok !== true) throw new Error('harness: the Risk answered ' + JSON.stringify(r));
+}
+const deathRows = async (db, uids) => Number(await one(db, `select count(*) from public.player_ledger where user_id = any($1::uuid[]) and intent in ('death', 'death_xp')`, [uids]));
 const openIn = async (db, party) => Number(await one(db, 'select count(*) from public.hunt_sessions where instance_id = $1 and ended_at is null', [party]));
 const calls = (db, uid) => q(db, `select slot, kind, intent, gold, meta from public.player_ledger where user_id = $1 and intent like 'boss\\_call:%' order by id`, [uid]);
 
@@ -398,6 +407,9 @@ const JOBS = [
   /* A HERO ALONE (the designer's ruling 2, 2026-11-10): the same room and the same fight for one seat, through both doors. */
   { name: 'a lone kill', want: ['boss_felled'], level: 60, uids: [10], lone: true, felled: true, row: null, stood: [0, 0] },
   { name: 'a lone death', want: ['died'], level: 2, uids: [11], lone: true, gear: [{}], row: null },
+  /* BD-RISK: the same doomed pair on the default (Steady, no pick), and the doomed hero alone on Careful: turned back, never killed. */
+  { name: 'a fall back', want: ['fell_back'], level: 2, uids: [32, 33], gear: [{}, {}], row: null, risk: '' },
+  { name: 'a lone fall back', want: ['fell_back'], level: 2, uids: [34], lone: true, gear: [{}], row: null, risk: 'careful' },
 ];
 
 /* What the bag gained since `inv0` (rows of user, item, qty), as { user: { item: qty } }. */
@@ -435,6 +447,7 @@ async function bothDoors(door, boot) {
     const sk0 = await q(db, 'select user_id, skill_id, xp from public.player_skills where user_id = any($1::uuid[]) and slot = 0 order by user_id, skill_id', [uids]);
     const inv0 = await bagOf(db, uids);
     const sheet0 = await q(db, 'select public.hr_character_sheet_view(u, 0)->$2 as b from unnest($1::uuid[]) u', [uids, 'bestiary']);
+    await pickRisk(db, uids[0], job.risk);
     const made = await call(db, uids[0], 1, FEE);
     if (made.ok !== true) { bad.push(`BD-BOTH ${door} ${job.name}: the call answered ${JSON.stringify(made)}`); continue; }
     /* the room's instance: the party's, or a lone hero's own session (a solo session is its own instance) */
@@ -490,6 +503,13 @@ async function bothDoors(door, boot) {
     for (const [i, r] of lx1.entries()) if (Number(r.level_xp) > Number(lx0[i].level_xp)) bad.push(`BD-PAID ${door} ${job.name}: Level XP rose`);
     const sk1 = await q(db, 'select user_id, skill_id, xp from public.player_skills where user_id = any($1::uuid[]) and slot = 0 order by user_id, skill_id', [uids]);
     for (const [i, r] of sk1.entries()) if (sk0[i] && Number(r.xp) > Number(sk0[i].xp)) bad.push(`BD-PAID ${door} ${job.name}: ${r.skill_id} rose`);
+    /* BD-RISK: a fall back costs nothing, everyone on one instant, and the room froze what the leader's plan says */
+    const froze = await one(db, 'select room_risk from public.hunt_instances where id = $1', [pid]);
+    if (froze !== (job.risk === '' ? 'steady' : job.risk || 'bold')) bad.push(`BD-RISK ${door} ${job.name}: the room froze ${froze}`);
+    if (job.want[0] === 'fell_back') {
+      if (JSON.stringify(lx1) !== JSON.stringify(lx0) || JSON.stringify(sk1) !== JSON.stringify(sk0) || await deathRows(db, uids) || got.some((g) => Number(g.deaths) !== 0)) bad.push(`BD-RISK ${door} ${job.name}: a fall back cost XP or wrote a death`);
+      if (new Set(got.map((g) => new Date(g.ended_at).getTime())).size !== 1) bad.push(`BD-RISK ${door} ${job.name}: the party fell back at two instants`);
+    } else if (job.want.includes('died') && !await deathRows(db, uids)) bad.push(`BD-RISK CONTROL ${door} ${job.name}: Bold killed nobody`);
     /* the purse: what it held, less its own fee (EVERY seat's), less the store's bill (journalled per hero, supply_buy): not a coin came in */
     for (const [i, uid] of uids.entries()) {
       const bill = Number(await one(db, `select coalesce(sum(-gold), 0) from public.player_ledger where user_id = $1 and kind = 'hunt' and intent = 'supply_buy'`, [uid]));
@@ -531,6 +551,7 @@ const SERIES = [
   { name: 'three wins alone', fights: 3, uids: [16], lone: true, want: ['boss_felled'], paid: [3], won: 3 },
   { name: 'three wins, a pair', fights: 3, uids: [17, 18], want: ['boss_felled', 'boss_felled'], paid: [3, 3], won: 3 },
   { name: 'a loss in the second fight', arm: 'BD-LOSS', fights: 3, uids: [19], lone: true, after1: { hp: 100000000, atk: 60000, aim: 100000, spells: [] }, want: ['died'], paid: [2], won: 1 },
+  { name: 'a fall back in the second fight', arm: 'BD-RISK', fights: 3, uids: [35], lone: true, after1: { hp: 100000000, atk: 60000, aim: 100000, spells: [] }, want: ['fell_back'], paid: [2], won: 1, risk: 'steady' },
   { name: 'out of stamina alone', arm: 'BD-STAM', fights: 5, uids: [20], lone: true, pools: [2], want: ['stamina'], paid: [2], won: 2 },
   { name: 'a pair, one out of stamina', arm: 'BD-STAM', fights: 5, uids: [21, 22], pools: [null, 1], want: ['party_member_left', 'stamina'], paid: [1, 1], won: 1, by: [1, 'stamina'] },
   { name: 'out of gold', arm: 'BD-GOLD', fights: 5, uids: [23], lone: true, purse: 3, want: ['gold_out'], paid: [2], won: 2 },
@@ -565,6 +586,7 @@ async function seriesDoors(door, boot) {
     const pool0 = [];
     for (const uid of uids) pool0.push(await poolNow(db, uid));
     const inv0 = await bagOf(db, uids);
+    await pickRisk(db, uids[0], job.risk);
     const made = await call(db, uids[0], job.fights, FEE);
     if (made.ok !== true) { bad.push(`${tag}: the call answered ${JSON.stringify({ ...made, boss_call: null })}`); continue; }
     const pid = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], KING.hunt]) : party0;
@@ -649,7 +671,7 @@ async function seriesDoors(door, boot) {
       if (at !== f2 + BOSS_CALL_RULES.limitMs || f2 <= anchorMs) bad.push(`${tag}: ended ${new Date(at).toISOString()}; the second fight began ${new Date(f2).toISOString()} and its limit falls ${new Date(f2 + BOSS_CALL_RULES.limitMs).toISOString()}`);
     }
     /* the record is the LAST fight's (the losing line reads it): a room that ended on a win reads nothing left of him */
-    if (job.want.every((w) => w !== 'died' && w !== 'boss_time')) {
+    if (job.want.every((w) => w !== 'died' && w !== 'fell_back' && w !== 'boss_time')) {
       const recs = await q(db, 'select t.fight from public.hunt_session_tally t join public.hunt_sessions h on h.id = t.session_id where h.instance_id = $1 and h.hunt_id = $2', [pid, KING.hunt]);
       if (!recs.length || recs.some((r) => !r.fight || r.fight.boss_pm !== 0)) bad.push(`${tag}: the record reads ${JSON.stringify(recs.map((r) => r.fight))}`);
     }

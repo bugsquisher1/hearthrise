@@ -169,6 +169,20 @@ async function runTests(M) {
     eq(MD.reasonWords({ reason: 'left' }, 'Pip', 3600000), MD.END_WORDS.left, 'another end says nothing of stamina');
   });
 
+  await t('S1 a boss room that turned the party back names its hero, its health and the monster (BR-1)', async () => {
+    const u = (p) => pathToFileURL(join(M.ROOT, p)).href;
+    const HR = await import(u('src/hunt-view/hunt-report.js')), BL = await import(u('src/hunt-view/boss-loss.js')), SUM = await import(u('src/session/hunt-summaries.js'));
+    const rep = { low: { pm: 217, by: 'rat_king_called', blow: 'basic' }, close: 1, dry: {}, bar: [], fired: {}, waits: {}, dealt: {}, healed: {}, deep: 0, took: [], sup: [],
+      falls: [{ at: 5, from: 0, to: 0, pm: 217, monster: 'rat_king_called', name: 'Bram' }] };
+    const facts = HR.reportFacts(rep, { reason: 'fell_back', hunt: 'millrace_sewer_called' });
+    eq([facts.fell, facts.depth], [['Bram', 217, 'rat_king_called'], null], 'the facts name the fall, and no depth: a room holds none');
+    ok(!('fell' in HR.reportFacts(rep, { reason: 'boss_time', hunt: 'millrace_sewer_called' })), 'another end names no fall');
+    const card = SUM.sanitizeSummaries([{ id: 'sess-room', hunt: 'millrace_sewer_called', at: 1, reason: 'fell_back', ms: 1, report: facts }])[0];
+    eq(card.report.fell, ['Bram', 217, 'rat_king_called'], 'the card keeps it');
+    eq([MD.reasonWords(card, 'Ivo'), MD.reasonWords({ reason: 'fell_back', hunt: 'krells_hold_hall' }, 'Ivo')], ['Fell back, Bram at 21% (Rat King)', 'Fell back'], 'the end card');
+    eq(BL.lossLine({ hunt: 'millrace_sewer_called', reason: 'fell_back', fight: { boss_pm: 940, fired: { eat: 5 } }, role: 'melee_dps' }).split('\n')[0], 'Lost before his adds, boss at 94%', 'the losing line reads it as a loss');
+  });
+
   const entry = (i, over) => Object.assign({ id: 'sess-' + i, hunt: 'mill_cellar', at: 1000 + i, reason: 'left', ms: 60000, kills: i, xp: 10, gold: 5, died: 0,
     loot: [['rat_tail', 3]], supplies: [['wheat_bread', 'own', 2]], preset: 0, hoursLimit: null, bag: [['wheat_bread', 20, 0]], deaths: [] }, over);
 
@@ -1057,6 +1071,7 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  { test: 'S1', file: MODEL, from: "    : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)\n", to: '' },
   { test: 'L3', file: MODEL, from: '    if (ID.test(side) && from !== null && Number.isSafeInteger(ms) && ms > from) out.push([side, ms - from]);', to: '    if (ID.test(side) && Number.isSafeInteger(ms) && ms > 0) out.push([side, ms]);' },
   { test: 'L3', file: RECORDER, from: "cs.setResidue('huntStart', f ? { s: s.id, lv: lv.level, sk, fx: Object.assign({}, f.standing) } : { s: s.id, lv: lv.level, sk });", to: "cs.setResidue('huntStart', { s: s.id, lv: lv.level, sk });" },
   { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;", to: 'return null;' },

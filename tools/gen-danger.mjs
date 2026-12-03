@@ -9,7 +9,8 @@
 //   hr_danger_rules     one row: step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms (hunt-tuning.js: every
 //                       cleared pull rests at least this long, so a window's climb is bounded by its time), the pay levers (ppm), the hours levers,
 //                       default_risk (DEFAULT_RISK: the stance a hunt on the scale plays when its plan names none; 1057-danger-falls.sql)
-//   hr_danger_stances   per stance: rank (0 the safest), fall_pm, clean_pm, after_death (the stance a death settles to, never bolder)
+//   hr_danger_stances   per stance: rank (0 the safest), fall_pm, clean_pm, after_death (the stance a death settles to, never bolder), break_off
+//                       (a fight ends before a death: RISKS breakOff, read by 1117-boss-room-risk.sql; only a stance that does not can kill)
 //   hr_danger_grounds   per ground the scale opens on: ref_step, floor_step (its band's floor: where a hunt opens for a hero who never
 //                       held a step there, 12-targets 3.1 and C-8, read by 1105-first-hunt-floor.sql's hr_danger_freeze),
 //                       share_pm_max (the most of a row's health one monster carries at any step),
@@ -65,7 +66,7 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     /* safest first: each stance holds on longer (a lower trigger) than the one before */
     if (rank > 0 && !(st.fallPm < RISKS[ids[rank - 1]].fallPm)) throw new Error('gen-danger: stance ' + id + ' is not bolder than ' + ids[rank - 1]);
   });
-  const stances = ids.map((id, rank) => ({ id, rank, fall: RISKS[id].fallPm, clean: RISKS[id].cleanPm, after: RISKS[id].afterDeath }));
+  const stances = ids.map((id, rank) => ({ id, rank, fall: RISKS[id].fallPm, clean: RISKS[id].cleanPm, after: RISKS[id].afterDeath, breakOff: RISKS[id].breakOff !== false }));
   if (typeof data.DEFAULT_RISK !== 'string' || !own(RISKS, data.DEFAULT_RISK)) throw new Error('gen-danger: the default stance ' + data.DEFAULT_RISK + ' is no stance');
   /* THE HOURS A LEVEL TAKES (core-model.js LEVEL_HOURS): ceiling x L^2 / ((L + half) x (L + early)), three whole levers (half at least 1, or
      the curve never levels off; early may be 0) */
@@ -136,7 +137,7 @@ const lit = (x) => String(x);
 
 export function buildSql(r) {
   const R = r.rules;
-  const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}')`).join(',\n');
+  const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}', ${s.breakOff})`).join(',\n');
   const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm})`).join(',\n');
   const pinChecks = r.pins.map((p) => `    (${p.L}, ${p.hours}::numeric, ${Math.ceil(p.xpMax - 1e-9)}::bigint)`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
@@ -166,6 +167,8 @@ export function buildSql(r) {
 -- THE FLOOR (lane/first-hunt-floor, backend-architect, 2026-12-01; 12-targets.md 3.1 and C-8): hr_danger_grounds.floor_step, each band's
 -- floor (src/data/danger.js DANGER_GROUNDS floorStep), where a hunt opens for a hero who never held a step on that ground, read by
 -- 1105-first-hunt-floor.sql's hr_danger_freeze. Made if missing, so a second apply is byte-identical; every row written carries it.
+-- THE BREAK OFF (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): hr_danger_stances.break_off (src/data/danger.js RISKS breakOff):
+-- a fight on that stance ends before a death, in a boss room too; only a stance that does not break off can kill (Tyler's RD-Q3 a).
 -- REVERSIBLE: drop the two functions and the three tables (after 1056's readers are gone).
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -223,8 +226,12 @@ create table if not exists public.hr_danger_stances (
   fall_pm     int  not null check (fall_pm between 1 and 1000),
   clean_pm    int  not null check (clean_pm between 1 and 1000),
   after_death text not null,
+  break_off   boolean not null default true,
   check (fall_pm < clean_pm)
 );
+-- THE BREAK OFF (lane/qa11-br1, 2026-12-03): made if missing, true by default (1055, which writes the first cut without it, must still run on a
+-- second apply of the staged tail); the rows below carry each stance's own.
+alter table public.hr_danger_stances add column if not exists break_off boolean not null default true;
 create table if not exists public.hr_danger_grounds (
   hunt_id      text primary key check (hunt_id ~ '^[a-z0-9_]{1,64}$'),
   ref_step     int  not null check (ref_step >= 0),
@@ -250,7 +257,7 @@ insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_ma
   (true, ${R.step_max}, ${R.pull_max}, ${R.respawn_ms}, ${R.start_margin}, ${R.climb_max}, ${R.clean_run}, ${R.regroup_ms}, ${R.power_step_ppm}, ${R.pay_step_xp_ppm},
    ${R.pay_step_coin_ppm}, ${R.gap_max}, ${R.ref_kills_head}, ${R.hours_ceiling}, ${R.hours_half}, ${R.hours_early}, ${R.hours_first_s}, ${R.hours_pause_at}, '${R.default_risk}');
 delete from public.hr_danger_stances;
-insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death) values
+insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
 ${stanceValues};
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max) values
@@ -313,6 +320,8 @@ begin
     raise exception 'VERIFY(a): a death settles a stance to a bolder one or none'; end if;
   if not exists (select 1 from public.hr_danger_rules r join public.hr_danger_stances s on s.risk = r.default_risk where r.id) then
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
+  if (select string_agg(s.risk, ',' order by s.rank) from public.hr_danger_stances s where not s.break_off) is distinct from '${r.stances.filter((s) => !s.breakOff).map((s) => s.id).join(',')}' then
+    raise exception 'VERIFY(a): the stances that fight to the end are not the data''s'; end if;
   if exists (select 1 from public.hr_danger_rules where id and (hours_ceiling is null or hours_half is null or hours_early is null or hours_first_s is null or hours_pause_at is null)) then
     raise exception 'VERIFY(a): the hours formula has a missing lever'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r)
@@ -369,6 +378,8 @@ async function selftest() {
   for (const g of rowsOf(base).ground) {
     if (g.floor !== base.data.DANGER_GROUNDS[g.id].floorStep || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its floor ' + base.data.DANGER_GROUNDS[g.id].floorStep);
   }
+  /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
+  for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out, every row carries its floor');
 }

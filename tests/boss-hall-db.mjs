@@ -82,6 +82,11 @@ async function as(db, uid, sql, params) {
   await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
   try { const v = await one(db, sql, params); await db.query('commit'); return v; } catch (e) { await db.query('rollback'); throw e; }
 }
+/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every hall was). */
+async function pickRisk(db, uid, risk) {
+  const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [ROOM, risk || 'bold', idem()]);
+  if (!r || r.ok !== true) throw new Error('harness: the Risk answered ' + JSON.stringify(r));
+}
 const enter = (db, uid, key, hall = FROM) => as(db, uid, 'select public.hr_boss_hall_enter(0, $1, $2::uuid)', [hall, key || idem()]);
 
 /* The fixture rows in every MONSTERS the edge reads, and out again. */
@@ -279,6 +284,8 @@ async function fightToEnd(db, M, door, uids, inst, anchorMs) {
 const JOBS = [
   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], paid: true },
   { name: 'a death', want: ['died', 'party_member_died'], or: ['died'], level: 1, uids: [2, 3], gear: [{}, {}], rows: { [BOSS]: { hp: 100000 } } },
+  /* BR-1: the same doomed pair on Steady: turned back, the key spent, no death, no prize */
+  { name: 'a fall back', want: ['fell_back'], level: 1, uids: [7, 8], gear: [{}, {}], rows: { [BOSS]: { hp: 100000 } }, risk: 'steady' },
   { name: 'the limit', want: ['boss_time'], level: 60, uids: [4, 5], rows: { [BOSS]: { hp: 100000000, atk: 1, aim: 1 }, [NAMED]: { hp: 10000000, atk: 1, aim: 1 }, [ADD]: { hp: 10000000, atk: 1, aim: 1 } } },
   { name: 'a lone kill', want: ['boss_felled'], level: 60, uids: [6], lone: true, paid: true },
 ];
@@ -294,6 +301,7 @@ async function bothDoors(door, boot, restore) {
     const pid = lone ? null : await party(db, M, uids, { level: job.level, names: 'Hall' + job.uids[0], gear: job.gear, keys: [1, 0] });
     if (lone) await hero(db, M, uids[0], { level: job.level, name: 'Lone' + job.uids[0] + 'h', keys: 1 });
     const lx0 = await q(db, 'select user_id, level_xp from public.player_state where user_id = any($1::uuid[]) and slot = 0 order by user_id', [uids]);
+    await pickRisk(db, uids[0], job.risk);
     const made = await enter(db, uids[0]);
     if (made.ok !== true) { bad.push(`HD-BOTH ${door} ${job.name}: the press answered ${JSON.stringify(made)}`); continue; }
     const inst = lone ? await one(db, 'select instance_id from public.hunt_sessions where user_id = $1 and slot = 0 and hunt_id = $2 and ended_at is null', [uids[0], ROOM]) : pid;
@@ -315,6 +323,14 @@ async function bothDoors(door, boot, restore) {
       if (job.paid && r.fight.boss_pm !== 0) bad.push(`HD-BOTH ${door} ${job.name}: the record says he stood at ${r.fight.boss_pm}`);
     }
     ends[job.name] = got.map((g) => g.end_reason + '@' + new Date(g.ended_at).toISOString()).concat(recs.map((r) => JSON.stringify(r.fight)));
+    if (job.want[0] === 'fell_back') {
+      const lx1 = await q(db, 'select user_id, level_xp from public.player_state where user_id = any($1::uuid[]) and slot = 0 order by user_id', [uids]);
+      const deaths = Number(await one(db, `select count(*) from public.player_ledger where user_id = any($1::uuid[]) and intent in ('death', 'death_xp')`, [uids]));
+      const keys = Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = any($1::uuid[]) and slot = 0 and item_id = $2', [uids, KEY]));
+      if (lx1.some((r, i) => Number(r.level_xp) < Number(lx0[i].level_xp)) || deaths) bad.push(`HD-BOTH ${door} ${job.name}: a fall back cost XP or wrote ${deaths} deaths`);
+      if (keys !== 0) bad.push(`HD-BOTH ${door} ${job.name}: the key came back: ${keys}`);
+      for (const uid of uids) if (await prizeOf(db, uid) || await dayRows(db, uid)) bad.push(`HD-BOTH ${door} ${job.name}: a fall back took the day's prize`);
+    }
     /* HD-PAID: the kill pays like any ground */
     if (job.paid) {
       const lx1 = await q(db, 'select user_id, level_xp from public.player_state where user_id = any($1::uuid[]) and slot = 0 order by user_id', [uids]);

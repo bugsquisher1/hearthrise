@@ -11,6 +11,8 @@
 //   SU-3  THE KEPT READINGS (tools/balance-program/redesign/foundations/*-ref.json, the Steady reference four on each measured ground at its
 //         refLevel): regeneration, heal spells and food each inside their band. A re-measured ground whose sustain leaves its band is red
 //         until the levers or the heal rows move (a reading, so a lane that moves sustain re-runs foundations/run.mjs)
+//   SU-4  THE READS' ANCHORS (tools/balance-sim/sustain-reads.mjs): a window a held-Level hero opened over its own max HP closes nothing (its regeneration
+//         is booked unread, the simulator never stops); any other window that moves HP with no event still stops it
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -44,6 +46,23 @@ const [mlo, mhi] = SUSTAIN.manaSeconds.band;
 ok(secs >= mlo && secs <= mhi, 'SU-2 the reference healer at Level ' + L + ' holds ' + secs.toFixed(1) + ' s of Greater Mend (pool ' + pool + '), the band is ' + mlo + ' to ' + mhi);
 
 /* SU-3 */
+/* SU-4 */
+{
+  const TALLY = await imp('src/core/hunt/tally.js'), SR = await imp('tools/balance-sim/sustain-reads.mjs');
+  const read = (from, to, maxHp) => {
+    const h = { key: 'bow', ...SR.sustainTotals(TALLY) };
+    SR.readSustainWindow(TALLY, { units: { 1: ['ranger', 160, from] }, events: [], members: [{ key: 'bow', maxHp, summary: { unitIdEver: 1, deathLog: [] }, hunt: { paid_ms: 10000 }, delta: { hp: to } }] },
+      { heroes: [h], byKey: { bow: h }, live: {}, unitKey: { 1: 'bow' }, winFrom: 0 });
+    return h;
+  };
+  let held = null, moved = false;
+  try { held = read(156, 150, 150); } catch (e) { fails.push('SU-4 a held-Level window stopped the simulator: ' + e.message); }
+  ok(held && held.regenUnreadMs === 10000 && held.sus.healIn.regen === 0, 'SU-4 a held-Level window read ' + JSON.stringify(held));
+  try { read(156, 150, 160); } catch { moved = true; }
+  ok(moved, 'SU-4 6 HP moved with no event and nothing stopped');
+  ok(read(140, 150, 150).sus.healIn.regen === 10, 'SU-4 a plain window reads no regeneration');
+}
+
 const DIR = join(ROOT, 'tools', 'balance-program', 'redesign', 'foundations');
 let read = 0;
 for (const [name, ground] of [['muster-ref', 'muster_barrows'], ['hasks-ref', 'hasks_ford'], ['wing-ref', 'catacomb_bone_wing']]) {
@@ -61,4 +80,4 @@ for (const [name, ground] of [['muster-ref', 'muster_barrows'], ['hasks-ref', 'h
 }
 
 if (fails.length) { console.error('✗ sustain: ' + fails.length + ' failing\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('✓ sustain: SU-1..3 (' + Object.keys(SUSTAIN).length + ' levers in band, ' + secs.toFixed(1) + ' s of mana at the reference, ' + read + ' reference readings in band)');
+console.log('✓ sustain: SU-1..4 (' + Object.keys(SUSTAIN).length + ' levers in band, ' + secs.toFixed(1) + ' s of mana at the reference, ' + read + ' reference readings in band)');

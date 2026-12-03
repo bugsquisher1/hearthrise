@@ -20,6 +20,9 @@
 // the world tick runs), a fresh hunt secret per seed, and reads how it ended: the kill, a death or the limit. It plays
 // the room as data ships it; --hp, --atk, --acc (the row's aim, src/data/to-hit.js) and --lvl try another row on the same dice (scratch, nothing is written). --cliff plays only the rows that read the cliff.
 //
+// --risk careful|steady|bold: the room's frozen Risk (BR-1, src/core/hunt/room-fall.js: on the safe two a hero under the line ends the fight, a
+// loss with no death; `fell` counts them). Without it every fight is fought to the end, which is Bold's. --target plays the four rows of 12-targets
+// 15.2 part 5 alone: the door's bar at his Level, and the same one gear tier behind.
 // THE TARGET (Tyler's RISK AND DEATH ruling): an optimized party can survive it; a careless one dies. "Optimized" here
 // is a real choice a player makes: bring a Healer and a tank, wear the ground's own tier, set the right food. "Careless"
 // is the same Level with the wrong answer: no Healer, no tank, the starter bar, or several Levels under.
@@ -227,7 +230,7 @@ function tryOnce(call, c, seed) {
   const nameOf = (id) => (units[id] ? units[id][0] : String(id)).replace('_called', '');
   const out = play.run(call.hunt, c.level, roles, {
     ground, spanMs: (call.hall ? BOSS_HALL_RULES : BOSS_CALL_RULES).limitMs + 30000, windowMs: TRACE ? 10000 : 30000, secret: secretOf(seed), equipment: (role, i) => kits[i],
-    bar, leaveTogether: true, ...(c.temperSteps ? { temperSteps: c.temperSteps } : {}),
+    bar, leaveTogether: true, ...(RISK ? { plan: { risk: RISK, danger: 0 } } : {}), ...(c.temperSteps ? { temperSteps: c.temperSteps } : {}),
     ...(named ? { options: (role) => (role === 'tank' || role === 'healer' || !named.tmode ? {} : { target_mode: named.tmode }) } : {}),
     bag: (role, i) => (kits[i].ammo === 'bronze_arrows' ? { bronze_arrows: { loaded: 1 } } : {}),
     onWindow: (o) => {
@@ -243,11 +246,13 @@ function tryOnce(call, c, seed) {
         if (e.type === 'kill' && BOSS_MONSTERS.has(units[e.t] ? units[e.t][0] : '')) at.kill = e.atMs;
       }
       for (const e of o.events || []) if (e.type === 'boss_phase') phase = e.phase;
+      for (const e of o.events || []) if (e.type === 'danger' && e.why === 'fall' && !fell) fell = phase + ' ' + (roles[e.hero] || e.hero) + ' ' + Math.round(e.low / 10) + '% ' + e.monster;
       for (const p of o.members) {
         if (p.hunt.ended) {
           const r = p.hunt.ended.reason;
           if (r === 'boss_felled') how = 'felled'; else if (r === 'boss_time' && how !== 'felled') how = 'time';
           else if ((r === 'died' || r === 'party_member_died') && how === 'other') how = 'death';
+          else if (r === 'fell_back' && how === 'other') how = 'fell';
           ms = Math.max(ms, Date.parse(p.hunt.ended.at) - Date.UTC(2026, 9, 18, 12, 0, 0));
         }
         deaths += (p.summary.deathLog || []).length;
@@ -293,7 +298,7 @@ function cell(call, c, seeds) {
   }
   return {
     call: call.id, label: c.label, level: c.level, seeds,
-    win: round((100 * won.length) / seeds), felled: won.length, deaths: t.filter((x) => x.how === 'death').length, time: t.filter((x) => x.how === 'time').length,
+    win: round((100 * won.length) / seeds), felled: won.length, deaths: t.filter((x) => x.how === 'death').length, fellBack: t.filter((x) => x.how === 'fell').length, died: t.reduce((a, x) => a + x.deaths, 0), time: t.filter((x) => x.how === 'time').length,
     other: t.filter((x) => x.how === 'other').length,
     medianKillS: won.length ? round(median(won.map((x) => x.ms)) / 1000) : null,
     medianEndS: round(median(t.map((x) => x.ms)) / 1000),
@@ -313,6 +318,7 @@ const shipRows = (L) => [
   ['Ship: default moves on the ground\'s food, tank + healer + 2 dps', { level: L, party: ['tank', 'healer', 'hammer', 'mage'] }],
   /* CHALLENGE ON AND OFF, on the default moves and on the bad bar (a hall's warning says which: boss-halls.js warnGuard) */
   ["Ship: the door's bar, tank + healer + 2 dps", { level: L, party: ['tank', 'healer', 'hammer', 'mage'], bar: 'door' }],
+  ["Ship: the door's bar, one gear tier behind, tank + healer + 2 dps", { level: L, party: ['tank', 'healer', 'hammer', 'mage'], bar: 'door', gear: under(-1) }],
   ["Ship: the door's bar but no Challenge on the tank, tank + healer + 2 dps", { level: L, party: ['tank', 'healer', 'hammer', 'mage'], bar: 'doorNoChallenge' }],
   ['Ship: default moves but no Challenge on the tank, tank + healer + 2 dps', { level: L, party: ['tank', 'healer', 'hammer', 'mage'], spells: { tank: ['power_strike'] } }],
   ['Ship: bad bar but Challenge on the tank, tank + healer + 2 dps', { level: L, party: ['tank', 'healer', 'hammer', 'mage'], bar: 'badChallenge' }],
@@ -397,6 +403,8 @@ const hallRows = (L) => [
   ['Alone: tank, good bar, L' + L, { level: L, party: ['tank'], bar: 'good' }],
 ];
 const seeds = Number(arg('seeds', '12'));
+const RISK = arg('risk', null);
+if (RISK && !['careful', 'steady', 'bold'].includes(RISK)) throw new Error('--risk ' + RISK + ': careful, steady or bold');
 const only = arg('only', null);
 const hp = arg('hp', null), atk = arg('atk', null), lvl = arg('lvl', null), acc = arg('acc', null), rage = arg('rage', null), addhp = arg('addhp', null), addatk = arg('addatk', null), addacc = arg('addacc', null);
 const HALL = arg('hall', null);
@@ -413,6 +421,7 @@ for (const s of (arg('spell', '') || '').split(',').filter(Boolean)) {
 /* --adds N: a what-if wave of N, the room's own rows round again (a second row on a spot takes the next free tile, pull-cycle.js placeRow). */
 const addsN = arg('adds', null), addlvl = arg('addlvl', null);
 const FOCUS = /^Ship: (the door's bar|the door's bar but no Challenge on the tank|the start bar as handed out|default moves on the ground's food|default moves but no Challenge on the tank|bad bar but Challenge on the tank|good bar|bad bar|good bar, one gear tier behind|good bar but no Challenge on the tank|good bar but no area slot), tank \+ healer \+ 2 dps|^Careless: four dps, no tank/;
+const TARGET = /^Ship: the door's bar(, one gear tier behind)?, tank \+ healer \+ 2 dps/;
 const CLIFF = /Optimized|Under|gear tier|four dps, no tank|tank \+ dps, no healer/;
 const rows = [];
 for (const call of (HALL ? [hallRoom(HALL)] : Object.values(BOSS_CALLS))) {
@@ -452,17 +461,18 @@ for (const call of (HALL ? [hallRoom(HALL)] : Object.values(BOSS_CALLS))) {
   }
   const row = ENGINE_MONSTERS[call.monster];
   console.log('\n' + call.id + ' (HP ' + row.hp + ', atk ' + row.atk + ', Level ' + row.level + (call.fight ? ', a fight ' + call.fight.fee + ' gp and ' + call.fight.staminaMs / 60000 + ' min of stamina' : ', a keyed hall') + ')');
-  console.log('win%  kill(s)  dead time  food/head  low HP%   party');
+  console.log((RISK ? 'on ' + RISK + '\n' : '') + 'win%  kill(s)  dead fell time  food/head  low HP%   party');
   for (const [label, c] of (RUNS[call.id] || hallRows(Number(arg('level', String(Math.round((HUNT_BAND(call)[0] + HUNT_BAND(call)[1]) / 2))))))) {
     if (process.argv.includes('--cliff') && !CLIFF.test(label)) continue;
     if (process.argv.includes('--ship') && !/^Ship/.test(label)) continue;
+    if (process.argv.includes('--target') && !TARGET.test(label)) continue;
     if (process.argv.includes('--focus') && !FOCUS.test(label)) continue;
     if (arg('rows', null) && !new RegExp(arg('rows', '')).test(label)) continue;
     if (TRACE && arg('trace', null) && !label.includes(arg('trace', ''))) continue;
     if (TRACE) console.log(label);
     const r = cell(call, { label, ...c }, seeds);
     rows.push(r);
-    console.log(String(r.win).padStart(4) + '  ' + String(r.medianKillS ?? '-').padStart(6) + '  ' + String(r.deaths).padStart(4) + ' ' + String(r.time).padStart(4) + '  ' + String(r.foodPerHead).padStart(9) + '  ' + String(r.lowestHpPct).padStart(6) + '   ' + label + (process.argv.includes('--why') && r.fell ? '   [' + r.fell + ']' : '') + (process.argv.includes('--stats') ? '\n        ' + r.stats : ''));
+    console.log(String(r.win).padStart(4) + '  ' + String(r.medianKillS ?? '-').padStart(6) + '  ' + String(r.deaths).padStart(4) + ' ' + String(r.fellBack).padStart(4) + ' ' + String(r.time).padStart(4) + '  ' + String(r.foodPerHead).padStart(9) + '  ' + String(r.lowestHpPct).padStart(6) + '   ' + label + (process.argv.includes('--why') && r.fell ? '   [' + r.fell + ']' : '') + (process.argv.includes('--stats') ? '\n        ' + r.stats : ''));
   }
 }
 const json = arg('json', null);

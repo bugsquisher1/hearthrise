@@ -299,17 +299,12 @@ export default definePack({
     },
     monsters: {
       /* LORD KRELL, Level 110, Human: an old man in Dawnsteel plate. The fire at his back for years: fire does 25% less, poison 15% more (one
-         override, the element axis). He started as the formula's boss row for the party fit at the floor (2,256 HP, atk 94, tier 6,
-         21,720 XP, coin 251-753) and is fitted to the ship bar (Tyler 11-05: the same gear wins about 30% with a bad bar and 85% with a good
-         one, 40 tries a row; the numbers are on his row). His lines: adds at half, shielded to 80% while they stand, enraged at a quarter, x1.6.
-         HIS PRIZE (the design's section 4), each rare about 1 kill in 28 since lane/d-march-balance (Krell's row): the first tier 7 in the game (worn from 88), the four weapons and the
-         body and helm in three weights. Each row sits under the 5% row ceiling.
+         override, the element axis). His lines: adds at half, shielded to 80% while they stand, enraged at a quarter.
+         HIS PRIZE (the design's section 4): the first tier 7 in the game (worn from 88), the four weapons and the body and helm in three weights.
          Two prizes wait on their own rows: the Roll Page (a named Hearth fuel, piece 10) and Krell's Toll Box (his Trophy, 100-150 h). */
       lord_krell: { name: 'Lord Krell', icon: '👑', tier: 6, level: 110, cls: 'human', family: 'Human', boss: true,
         /* A HALL'S BOSS (src/data/bosses.js BOSS_KINDS.hall): his ramp is the hall's (lane/tower-boss-formula) */
         bossKind: 'hall',
-        /* CHALLENGE IS THE PLAYER'S CALL (Tyler 2026-11-14: "the player should decide whether or not challenge should be on"; lane/d-march-balance).
-           At the x1.8 / 0.9x fit an untouched bar without Challenge won 0% at 85, so the fight was re-fitted until both are fair (his row below). */
         elements: { ember: 25, poison: -15 },
         /* his marked hit first, then his pulse (monster-spells.js: castSpells starts the first one ready) */
         spells: ['rake_the_coals', 'hall_fire'],
@@ -320,48 +315,23 @@ export default definePack({
            the Tollgate 3% and the Banded Legguards 3% (special-attributes.js `source.pm`, read from there), and 54% nothing. A hero who
            kills him every day sees about 2.8 standard pieces a week and a given one about every 35 days, each unique about every 33 days
            and one of the two about every 17; trade shortens it. A hero who took it today can still fight: the kill's XP and coin are
-           everyone's, every time. The 0.035 a row below was the shared roll before the daily prize.
+           everyone's, every time.
            A HERO'S FIRST WIN ALWAYS PAYS A PIECE (the QA audit's F21, 2026-11-15: "I beat the last boss and got 174 gold"): the rows marked
            `first` (the 14 standard pieces) share the empty 54% of a hero's first roll ever, 94% / 14 a row (about 6.7%), and the two unique
            pieces keep their 3% (drops.js prizeSlices; the server says which roll is the first, player_boss_loot_day.first). */
         drops: [...['dawn_sword', 'dawn_warhammer', 'duskwood_bow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_hatchets', 'duskwood_crossbow',
           'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet'].map((id) => ({ id, ch: 0.4 / 14, band: 'rare', first: true })),
           ...UNIQUES.map((id) => ({ id, ch: SPECIAL_SAMPLE[id].source.pm / 1000, band: 'rare' }))],
-        /* FITTED TO THE SHIP BAR (lane/b-barrow-numbers 2026-11-14; node tools/balance-sim/boss-call-table.mjs --hall krells_hold --seeds 40,
-           the real settle, tank + healer + hammer + mage at Level 98, the band's middle). On the formula's row (2,256 HP, atk 94) every row
-           won in 70 s, the bad bar too. At 7,000 HP, atk 205, enrage x1.25 and the spells below: the good bar 95%, the bad bar 30%, the good
-           bar one gear tier behind 30%, about 200 s a kill. His XP and coin stay the formula's: his prize is his drops.
-           RE-FITTED ON THE RIGHT ANSWER (designer 2026-11-14, lane/d-hold-pass; 200 tries a row). That fit's good bar had Challenge on, and
-           Challenge is the wrong press here (boss-calls.js warnGuard): taking it off, the good bar one gear tier behind won 96%, so gear
-           checked nothing. The gear check moved to his enrage, x1.25 to x1.6, and the Hall Fire down to 0.55x (below). With Challenge off:
-           the good bar 99%, one gear tier behind 54%, the bad bar 31%, eating at 40% 67%, a healer who waits 72%. With Challenge left on
-           the good bar still wins 95%, and a bar never touched 62%.
-           RE-FITTED IN THE GEAR HIS KEY HOLDERS WEAR (designer 2026-11-14, lane/d-march-balance). Both fits above were played in tier 3 steel:
-           the table dressed its party from the open grounds only, and every March ground is staged (boss-call-table.mjs now plays a hall on
-           the ladder it ships on). In the Hold's own tier 6 at 98 he fell in 108 s and every row won, the bad bar 85% and four dps with no
-           tank 95%, which is what the hand play found (5 of 5, two minutes, Challenge made no difference). Now 14,000 HP, atk 247 (his
-           swing tops out at 543, his hall's written 55% of a bare Level 85 hero's 990 HP), to-hit 0.95 and enrage x1.8, 40 tries a row in tier 6: at 98 the good bar 100%,
-           a bar never touched 88%, the bad bar 43%, a tank and Healer pair 85% good and 15% bad, four dps with no tank 3%, about 200 s a
-           kill. At 88, the first Level tier 7 is worn: the good bar 100%, the bad bar 30%, one gear tier behind 90%. The four's gear check
-           is soft (tier 5 still wins 95% at 98); the pair's is real (one tier behind 45%).
-           RE-FITTED FOR A TUNED BAR (the same lane, after the v0.2.132 re-play: 0 of 6 on the bars a party is handed; Tyler 2026-11-14: a good bar
-           is one a person spent time tuning; the Coordinator: an untouched bar wins about 20-30% at the floor). That fit (x1.8, the Hall Fire 0.9x)
-           made Challenge a trap the other way: an untouched bar without it won 0% at 85, its Healer dead to the hastened Hall Fire with the adds on
-           her. FITTED ON THE DOOR'S BAR (the v0.2.133 hands-on check: the "good" bar also re-ordered the Mage, which no hint says; Tyler: "the player
-           should decide whether or not challenge should be on"): every role on its default moves and Target, eating at 75% and the healer's two heals,
-           what the door's hints alone build (boss-call-table.mjs BARS.door). 18,000 HP, enrage x1.8, the Hall Fire 0.65x. 40 tries a row, Challenge
-           on / off: the door's bar 90 / 88 at 85, 90 / 80 at 88, 90 / 90 at 98; an untouched bar on Salted Lobster 68 / 65, 80 / 60, 90 / 73; the bad
-           bar 8 / 0, 20 / 3, 30 / 20; the start bar's Salted Shrimp 0. General hints (eat, heal) can't open more than about 25 points over an untouched
-           bar here without making one Challenge choice a trap. The start bar can't be fitted without making him nothing on real food, so the door
-           says the food (hall.storeFloor) and the hints (hall.words.bars: food, eating, healing, party, never a move). His enraged swing tops out at 977, past a bare floor hero's HP: the hall's blow
-           cap reads his row, not his enrage (tests/hunt-core/hunt-data.mjs blow-share), and it lands on the tank.
-           HIS PRIZE CUT TO 0.035 A ROW (the same lane). At 0.1 a row a kill dropped 1.4 tier 7 pieces, and a four at 98 gets a key about
-           every 48 min (the real settle: 0.67 keys an hour, 3 x 2 h), so a party saw about 1.7 tier 7 pieces an hour, the rate tier 6 Scarce
-           drops at. Tier 7 is the last standard tier (Tyler 2026-11-14), so it is the chase: at 0.035 a kill drops about one piece in two,
-           a four sees one of a given piece about every 23 h, and a hero's own weapon, body and helm come in about 40 h if the party passes
-           them round. */
+        /* HIS OWN LINE (18,000 HP, atk 247, to-hit 0.95), played only with the hall's formula switch off (src/core/hunt/hall-formula.js): fitted four
+           times on boss-call-table.mjs --hall (2026-11-14), last on THE DOOR'S BAR, what the door's hints alone build (BARS.door: default moves and
+           Target, eating at 75%, the healer's two heals), in the gear his key holders wear, Challenge on or off alike (Tyler 2026-11-14: "the player
+           should decide whether or not challenge should be on"). The start bar can't be fitted without making him nothing on real food, so the door says the food
+           (hall.storeFloor) and the hints (hall.words.bars). His enraged swing is past a bare floor hero's HP: the hall's blow cap reads his row,
+           not his enrage (tests/hunt-core/hunt-data.mjs blow-share), and it lands on the tank. */
         hp: 18000, atk: 247, aim: 290, evasion: 137, def: 80, xp: 21720, gp: [176, 527], speed: 2800, // gp: the pack's income dial (gpFit 0.7) on [251, 753], mean kept
-        phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1800, guardPm: 800, hasten: { spell: 'hall_fire', cdPm: 500 } } },
+        /* (12-targets 15.2 part 5: the mixed four at the floor 99% on Bold, 52% on Steady, a tier under 18%. An enrage cut alone lets the food under the
+           card's win too, tests/boss-hall-advice.mjs HA-FLOOR, so bosses.js's x23 HP makes the fight longer and this its end softer) */
+        phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1745, guardPm: 800, hasten: { spell: 'hall_fire', cdPm: 500 } } },
       /* CAPTAIN HASK, read off the Roll: the man who sold the crossing. Everyone who gets here killed him in the Muster Barrows; now the man who
          bought him calls him by name and he has to come. A NAMED ADD (boss and add both, piece 6): the formula's elite at 100, and his own enrage
          line, the Barrows' (a quarter, x1.15); never a wave or a guard of his own. Not the Barrows' own Hask row: the two never share an id. */

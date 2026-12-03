@@ -13,6 +13,7 @@
 // of the room (`danger`: a hero under his Level, no tank, no healer, a bar with no food). Food, a healer, a tank: never Challenge.
 // A fight that costs no gold reads the no-gold labels (Call out costs no gold since 2026-11-20, src/data/boss-calls.js; Open Halls, the
 // event that once waived the fee, is retired by the calendar's ruling D-7, 1043-hearthrise.sql).
+// THE ROOM'S RISK (BR-1; ./room-risk.js): Careful, Steady or Bold, remembered for this room, and what it means, over the press.
 // NATURAL WINS BEFORE THE CALL (2027-05-05-entry-gates.sql, Tyler 2026-11-18): "Rat King wins: 2/10" and each seat still short, from the quote's
 // `wins`, or before a quote and after a reload from the envelope's `entry_gates` section; a gate the server says is shut holds the press off.
 // ════════════════════════════════════════════════════════════════════════
@@ -26,10 +27,10 @@ import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { partyNote } from '../hunt-list.js';
 import { holdAsks } from '../armed-ask.js';
-import { roomDeathLines } from '../room-death.js';
+import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1 }, { warned: false }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunts', { call: null, key: '', quote: null, asking: false, warned: false, fights: 1, pending: false, msg: '', party: null }, { warned: false }); SCRATCH.set(cs, s); } return s; };
 /* A quote is read again on a new ground or a new party, or once this old: the room's stamina and gold may have moved on another hero. */
 const QUOTE_STANDS_MS = 60000;
 const S = BOSS_CALL_WORDS.series;
@@ -125,8 +126,7 @@ export function callHtml() {
     /* WHAT A WIN CAN DROP (the server's list and odds) and THE DANGER (the server's reading of the room): both stand above the press, so they are read before it */
     + '<p class="hw-call-drops-h" hidden></p><ul class="hw-call-drops"></ul>'
     + '<ul class="hw-before hw-call-danger" aria-label="' + BOSS_CALL_WORDS.danger.label + '"></ul>'
-    + '<ul class="hw-before hw-room-die"></ul>'
-    + '<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>'
+    + riskHtml('<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>')
     + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-alone" hidden></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p>'
     /* THE SLIDER: how many fights in a row, 1 to the server's top. It answers as it moves (hunts.js names `input` in its events) and sends nothing until the confirm. */
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
@@ -138,18 +138,20 @@ export function callHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="call-no"></button></div></div></section>';
 }
 
-/** Write the section for ground `v.hunt`; asks the server once when the page opens on it. */
-export function patchCall(det, ctx, v) {
+/** Write the section for ground `at.hunt`; asks the server once when the page opens on it. */
+export function patchCall(det, ctx, at) {
   const box = det.querySelector('.hw-hd-call');
-  const call = callFromGround(v.hunt);
+  const call = callFromGround(at.hunt);
   prop(box, 'hidden', !call);
   if (!call) return;
   const cs = ctx.character;
   const sc = scratchOf(cs);
+  const v = whileOut(at, sc);
   /* A seat taken or left moves the quote: the key changes with it, so the quote is read again at once. */
   const key = call.id + ':' + (v.party ? v.party.id + ':' + v.party.seats.length : '');
   if (sc.key !== key) { sc.key = key; sc.quote = null; sc.at = 0; sc.warned = false; sc.fights = 1; }
   sc.call = call;
+  sc.party = v.party || null;
   const now = Date.now();
   /* One ask a minute, answered or not: a server that says nothing is not asked again on every repaint its own answer causes. */
   if (!sc.asking && !v.now && now - sc.at > QUOTE_STANDS_MS) {
@@ -182,11 +184,10 @@ export function patchCall(det, ctx, v) {
     build: () => element(box.ownerDocument, '<li class="hw-call-drop"><b></b><span></span></li>'),
     patch: (li, x) => { text(li.querySelector('b'), itemName(x.item)); text(li.querySelector('span'), oddsWords(x.ppm)); } });
   /* the danger: one red line a fact, above the press and still there while the slider shows */
-  /* ...and what a death in there costs, on any Risk (room-death.js), said whatever the quote says */
-  const die = v.now ? [] : roomDeathLines(ctx, v.party);
+  /* ...and the room's Risk with what it means (room-risk.js), said whatever the quote says */
+  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });
   rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call), { key: (x) => x,
     build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
-  rows(box.querySelector('.hw-room-die'), die, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
   const press = box.querySelector('.hw-call-press');
   text(press, callWords(BOSS_CALL_WORDS.press, call));
   prop(press, 'disabled', !open);
@@ -202,8 +203,9 @@ export function patchCall(det, ctx, v) {
     const alone = warn.querySelector('.hw-call-note-alone');
     prop(alone, 'hidden', !q.alone);
     text(alone, q.alone ? partyNote(call.from) || BOSS_CALL_WORDS.warnAlone : '');
-    text(warn.querySelector('.hw-call-note-a'), callWords(BOSS_CALL_WORDS.warn[0], call));
-    text(warn.querySelector('.hw-room-note-die'), die.join('\n'));
+    text(warn.querySelector('.hw-call-note-a'), callWords(BOSS_CALL_WORDS.warn[0], call).replace('{ends}', r.safe ? BOSS_CALL_WORDS.warnEnds.falls : BOSS_CALL_WORDS.warnEnds.dies));
+    text(warn.querySelector('.hw-room-note-die'), r.lines.join('\n'));
+    cls(warn.querySelector('.hw-room-note-die'), 'is-short', !r.safe);
     text(warn.querySelector('.hw-call-pick-l'), S.pick);
     const slider = warn.querySelector('.hw-call-n');
     attr(slider, 'max', String(q.maxFights));
@@ -220,7 +222,7 @@ export function patchCall(det, ctx, v) {
     const heroes = warn.querySelector('.hw-call-f-heroes');
     prop(heroes, 'hidden', !(q.heroes > 1));
     text(heroes, q.heroes > 1 ? callWords(S.heroes, call, bill) : '');
-    text(warn.querySelector('.hw-call-f-ends'), S.ends);
+    text(warn.querySelector('.hw-call-f-ends'), r.safe ? S.endsFalls : S.ends);
     text(warn.querySelector('[data-hs-act="call-go"]'), callWords(n === 1 ? S.confirmOne : S.confirm, call, bill));
     text(warn.querySelector('[data-hs-act="call-no"]'), BOSS_CALL_WORDS.cancel);
   }
@@ -231,10 +233,12 @@ export function patchCall(det, ctx, v) {
  * `el` the control pressed (the slider's own value is the count). Answers true when the action was this section's.
  */
 export function actCall(ctx, action, repaint, run, el) {
-  if (action !== 'call-warn' && action !== 'call-no' && action !== 'call-go' && action !== 'call-fights') return false;
+  if (action !== 'call-warn' && action !== 'call-no' && action !== 'call-go' && action !== 'call-fights' && !riskPress(action, el, false)) return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  if (action === 'call-warn') { sc.warned = true; repaint(); return true; }
+  const room = sc.call ? sc.call.hunt : null;
+  if (action === 'room-risk') { actRisk(ctx, sc, repaint, el, room); return true; }
+  if (action === 'call-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }
   if (action === 'call-no') { sc.warned = false; repaint(); return true; }
   if (action === 'call-fights') {
     /* the slider's pick: display scratch until the confirm sends it; held to the server's range here, bounded again there */
@@ -243,7 +247,7 @@ export function actCall(ctx, action, repaint, run, el) {
     return true;
   }
   const { call, quote } = sc;
-  if (!call || !quote || !quote.available || !sc.warned) return true;   // ...only while the question is up
+  if (!call || !quote || !quote.available || !sc.warned || sc.pending) return true;   // ...only while the question is up
   const n = pickOf(sc, quote);
   sc.warned = false;
   const answered = quote.alone ? BOSS_CALL_WORDS.answered.alone : BOSS_CALL_WORDS.answered.party;

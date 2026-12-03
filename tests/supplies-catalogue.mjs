@@ -104,7 +104,8 @@ import { isMain as isEntryModule } from './_is-main.mjs';
    ahead of the bag's and the clock's: on the swing it lands with "Out of stamina" the card names the next ground, which is the change's point. */
 /* bag_full (lane/b-bag-cap, 2026-11-29; audit pass 2 B-05, docs/design/redesign/10-premium.md section 4: a full bag can end a hunt): after gold_out */
 /* A HUNT THAT LANDS BLOWS BUT NEVER KILLS ENDS ITSELF (the game designer, B-08, CONFLICTS.md 2026-11-29): `no_kills`, right after `no_fight`. */
-const RULING_END_ORDER = ['died', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'];
+/* A BOSS ROOM TURNS THE PARTY BACK ON CAREFUL OR STEADY (Tyler's RD-Q3 a; the designer's BR-1, 12-targets 15.2 part 2, 2026-12-02): `fell_back`, right after `died`. */
+const RULING_END_ORDER = ['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server'];
 /* vigour_low -> stamina_low (master plan row 4); `cover` = sell-to-cover (row 3). */
 const RULING_EVENTS = ['entered', 'level_up', 'rare_drop', 'death', 'slot_dry', 'stamina_low', 'cover', 'ended'];
 const PER_USE_KINDS = ['heal', 'mana', 'ammo'];   // buff is parked

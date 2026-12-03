@@ -82,8 +82,8 @@ begin
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     -- ...or, for hr_hunt_settle_session, 1094-bag-full-ends-hunt.sql's (this file's plus its bag_full proof), which carries this file's splice
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof, this file's splice in it)
-       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d'))
+       -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof, this file's splice in it), or 1117-boss-room-risk.sql's (its fell_back proof)
+       and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d', '7eaaba18533cd22d4d807a454a1ad37c'))
        -- ...or, for the two bodies restated whole below, 1097-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
        -- restates them whole again, and 1097 splices them again)
        and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = 'a4bfea7ba9912c9b9f221b533ff445eb')

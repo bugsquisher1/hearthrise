@@ -1640,7 +1640,8 @@ const cases = {
       hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
     for (const [skill, word] of [['melee', 'Melee'], ['defense', 'Defense']]) {
       const said = withTrain(skill);
-      if (!said.includes('Next: ' + word + ' 21 in about 2 hours') || /Shop → Buy gloves/.test(said)) return 'a ' + word + ' training session: the what-next line does not name the trained skill: ' + said;
+      /* (QA pass 13, lane/qa13-ui: the server's hours are rounded up, so the line says "within", src/data/text/training.js coach_next) */
+      if (!said.includes('Next: ' + word + ' 21 within 2 hours') || /Shop → Buy gloves/.test(said)) return 'a ' + word + ' training session: the what-next line does not name the trained skill: ' + said;
     }
     /* THE LAND IS THE ACCOUNT'S (2026-12-14-shared-farm). v0.2.35 gate: Fingerguns, 0 Farming XP, was told "Nothing
        grows on your farm yet" over 5 READY turnips the other heroes planted. The line reads the server's `farm_land`

@@ -299,7 +299,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
    rules under the fold; the scene's ledge view, the chest and the fire both in it ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .tt-climb { grid-template-columns: 264px minmax(0, 1fr); column-gap: 8px; }
-  .tt-stage { --tr-col-x: 118px; }
+  .tt-stage { --tr-col-x: 132px; }
+  .tt-climb-stage .tt-tag { width: min-content; white-space: normal; }
   .tt-climb-stage .tt-mk { right: calc(100% - var(--tr-col-x) + 4px); gap: 4px; }
   .tt-climb-stage .tt-mk-line { width: 4px; }
   .tt-climb-stage { height: 270px; min-height: 0; }

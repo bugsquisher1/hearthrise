@@ -48,6 +48,10 @@
 //        whole as the card opens, Hunt again is its one gold press and sends ONE hr_hunt_restart for that session, OK reads it, a reload does not
 //        bring it back. Every press the card shows (Hunt again, Hunt summary, OK) lies whole in view as it opens, no scroll (UI audit wave 2: at
 //        922x423 Hunt again lay under the fold behind the best find and the why, OK further down)
+//   HR-14 AN ALERT NEVER COVERS THE HERO (QA pass 11: five alerts stood on the hero in town, mid-height beside Chat): in town with Chat open, at
+//        1440x900, 1280x720 and 1024x768, the lines stand in the left column on Chat's head, clear of the hero as the World draws it and of Chat;
+//        with four waiting the list shows whole lines only and says how many more; a hero who walks under them moves them within a second. In a
+//        hunt an alert that clears the spot the camera frames never moves the camera
 //   HR-13 A SHEET HELD ABOVE THE BAR KEEPS THE CARD'S PRESS IN VIEW (v0.2.141 visual gate: with a yard session open the phone's sheet stops
 //        above the action bar, 275 px, and Open Training lay under the sticky OK): at 922x423 on a hunt's screen, the card's one gold press
 //        is the hero's, in the foot beside OK, and every press is whole in view as it opens
@@ -162,10 +166,16 @@ const boxes = (page) => page.evaluate(() => Object.fromEntries(Array.from(docume
 })));
 const crossing = (p, q) => p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1;
 
+/* HR-14: a read-only hook, served (never written to the tree): the World pane's runtime on window.__world (tests/window-camera.mjs) */
+const PANE = 'src/app/world-pane.js';
+const paneSrc = await readFile(join(ROOT, PANE), 'utf8');
+if (!paneSrc.includes('    runtime.sync();\n')) throw new Error('hud-reachable: the hook anchor moved');
+const HOOKS = { [PANE]: paneSrc.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') };
+
 async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const fails = [];
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); throw STOP; };
-  const { server, port } = await serve(overrides);
+  const { server, port } = await serve(Object.assign({}, HOOKS, overrides));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
   const open = async (prep, viewport = { width: 1920, height: 1080 }) => {
@@ -435,6 +445,62 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ended.ctx.close();
     }
 
+    { // HR-14 an alert never covers the hero
+      const invites = (n) => ['Bramwell', 'Odette', 'Sorrel', 'Fenwick'].slice(0, n).map((from, i) => ({ id: '0b1e5a7c-0000-4000-8000-00000000001' + i, from, hunt: 'millrace_sewer' }));
+      const read = () => {
+        const p = window.__world.heroAt(), box = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; };
+        const el = document.querySelector('[data-hs-widget="alerts"]'), list = el.querySelector('.hw-alert-list'), l = box(list), chat = document.querySelector('[data-hs-win="chat"]');
+        const lines = Array.from(list.children).map(box);
+        return { hero: p && { left: p.x - 48, top: p.y - 80, right: p.x + 48, bottom: p.y + 44 }, hidden: getComputedStyle(el).visibility === 'hidden', list: l, chat: chat && box(chat), n: lines.length,
+          whole: lines.filter((q) => q.bottom <= l.bottom + 1).length, cut: lines.filter((q) => q.top < l.bottom - 1 && q.bottom > l.bottom + 1).length,
+          more: (() => { const m = el.querySelector('.hw-alerts-more'); return m.getClientRects().length ? m.textContent : ''; })() };
+      };
+      for (const n of [2, 4]) {
+        const { ctx, page, errors } = await open((env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.party_invites = invites(n); }, { width: 1440, height: 900 });
+        const up = await wait(page, (k) => window.__world && window.__world.stats().walk && document.querySelector('.hs-launchers') && document.querySelectorAll('.hw-alert').length === k, n);
+        if (!up) { fails.push('HR-14 CONTROL: the town did not mount with ' + n + ' alerts'); await ctx.close(); continue; }
+        if (!(await page.$('[data-hs-win="chat"]'))) await page.keyboard.press('Enter');
+        await wait(page, () => document.querySelector('[data-hs-win="chat"] [role="tab"]'), null, 5000);
+        await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]) {
+          const at = w + 'x' + h + ' (' + n + ')';
+          await size(page, w, h);
+          await page.waitForTimeout(700);   // the count of what waits is the display tick's
+          const r = await page.evaluate(read);
+          if (!r.hero || !r.chat) { fails.push('HR-14 CONTROL ' + at + ': ' + JSON.stringify([!!r.hero, !!r.chat])); continue; }
+          if (r.hidden) fails.push('HR-14 ' + at + ': the alerts wait hidden in town');
+          if (crossing(r.list, r.hero)) fails.push('HR-14 ' + at + ': an alert lies on the hero: ' + JSON.stringify([r.list, r.hero]));
+          if (crossing(r.list, r.chat) || r.list.left > 40 || r.list.bottom > r.chat.top) fails.push('HR-14 ' + at + ': the alerts do not stand in the left column over Chat: ' + JSON.stringify([r.list, r.chat]));
+          if (!r.whole || r.cut || (r.more || '') !== (r.whole < r.n ? (r.n - r.whole) + ' more' : '')) fails.push('HR-14 ' + at + ': ' + r.whole + ' whole and ' + r.cut + ' cut of ' + r.n + ' lines, saying "' + r.more + '"');
+          if (shots) await page.screenshot({ path: join(shots, 'town-alerts-' + n + '-' + w + 'x' + h + '.png') });
+        }
+        if (n === 2) {
+          /* the hero walks under them: the World's own answer moved there */
+          await size(page, 1440, 900);
+          const was = await page.evaluate(() => { const q = document.querySelector('.hw-alert-list').getBoundingClientRect(); window.__world.heroAt = () => ({ x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }); return q.left + ',' + q.top; });
+          await wait(page, (w) => { const q = document.querySelector('.hw-alert-list').getBoundingClientRect(); return q.left + ',' + q.top !== w; }, was, 2000);
+          const r = await page.evaluate(read);
+          if (crossing(r.list, r.hero)) fails.push('HR-14 the alerts stay on a hero who walked under them: ' + JSON.stringify([r.list, r.hero]));
+        }
+        if (errors.length) fails.push('HR-14 page errors: ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+      const { ctx, page, s, up } = await open(null, { width: 1440, height: 900 });
+      if (up) {
+        await settle(page);
+        const still = () => page.evaluate(() => ({ inset: JSON.stringify(window.__hrInset), alert: !!document.querySelector('.hw-alert') && getComputedStyle(document.querySelector('[data-hs-widget="alerts"]')).visibility !== 'hidden' }));
+        const before = await still();
+        s.env.party_invites = invites(1);
+        await pushEnvelope(page, s);
+        if (!(await wait(page, () => !!document.querySelector('.hw-alert'), null, 4000))) fails.push('HR-14 CONTROL: no alert came up in the hunt');
+        await settle(page);
+        const after = await still();
+        if (before.alert || !after.alert || !before.inset) fails.push('HR-14 CONTROL: the hunt\'s alert reads ' + JSON.stringify([before, after]));
+        else if (before.inset !== after.inset) fails.push('HR-14 an alert clear of the hero moved the camera: ' + before.inset + ' -> ' + after.inset);
+      } else fails.push('HR-14 the hunt did not mount');
+      await ctx.close();
+    }
+
     { // HR-9 a hunt in view is never an absence: the clock passes the stamp's age with the page open, no card; the stamp renews
       const { ctx, page, s, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: env.hunt_server_now_ms - 596000, xp: env.state.level_xp, gold: 0, kills: 1 } }); });
       if (up) {
@@ -663,9 +729,15 @@ const MUTANTS = [
   ['a float keeps its place off a smaller window (HR-5)', 'src/shell/window-manager.js', 'return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: Math.max(0, Math.min(w.height - 48, f.y)) };', 'return { x: f.x, y: f.y };'],
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, RESIZE_MIN.h) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
-  ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', 'if (left !== null) { alerts.style.left = left + \'px\'; way.push(Object.assign(q, { left })); }', ''],
+  ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
   ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', "return panels.concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);", 'return panels.map(rel);'],
-  ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', left === null);", ''],
+  ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
+  ['an alert takes the place beside Chat before its own column (HR-14)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],
+  ['a short column shows a line cut (HR-14)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],
+  ['the lines that wait are not said (HR-14)', 'src/shell/hud-room.js', "if (cut) alerts.setAttribute('data-shown', cut); else", 'if (cut) ; else'],
+  ['the hero is in no alert\'s way (HR-14)', 'src/shell/hud.js', 'for (const obst of [way.concat(hero), way]) {', 'for (const obst of [way]) {'],
+  ['a hero who walks under an alert does not move it (HR-14)', 'src/shell/shell.js', '    if (heroUnder()) placeWidgets();\n', ''],
+  ['every alert in a hunt moves the camera (HR-14)', 'src/shell/shell.js', '(phoneMq.matches || onSpot())', '(phoneMq.matches || true)'],
   ['the away card keeps the line it came up with (HR-7)', 'src/shell/alerts.js', 'const line = a.kind === \'away\' ? awayLineNow(cs, a) : a.text;', 'const line = a.text;'],
   ['the away card stays after the hunt ended (HR-7)', 'src/shell/away-recap.js', 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', 'if (!h || h.sessionId !== a.session) return null;'],
   ['a hunt in view is judged as an absence (HR-9)', 'src/shell/alerts.js', 'if (judged && awaySettled(cs)) returning.delete(cs.slot);', ''],

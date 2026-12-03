@@ -24,7 +24,8 @@ import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { huntName } from '../../session/party-sections.js';
+import { huntName, partyMembershipOf } from '../../session/party-sections.js';
+import { aloneGoldPm } from '../../data/ground-pay.js';
 import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js';
 import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, STANCE_IDS } from '../../session/danger-sections.js';
@@ -79,12 +80,13 @@ export function patchStance(det, ctx, o) {
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
   const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;
-  /* the estimate is the four's hour at the ground's reference Level (src/data/gold-estimate.js groundPm); under it a four earns less
-     (QA pass 9, measured: a Level 6 four on Meadowbrook Thicket made 0.61 of it), so the line says the Level it holds from */
+  /* the estimate is the four's hour at the ground's reference Level and held depth (src/data/gold-estimate.js groundPm); under either a four earns
+     less (QA pass 9, measured: a Level 6 four on Meadowbrook Thicket made 0.61 of it) and a hero alone less still, so the line says whose hour it is */
   const lv = goldEstimateLevelOf(ctx.character), ref = (DANGER_GROUNDS[o.hunt] || {}).refLevel;
-  const from = Number.isInteger(lv) && Number.isInteger(ref) && lv < ref;
-  text(box.querySelector('.hw-stance-gold'), gold === null ? ''
-    : from ? t('hunts.gold_about_from', { gold: whole(gold), level: whole(ref) }) : t('hunts.gold_about', { gold: whole(gold) }));
+  const at = Number.isInteger(ref) ? depthOf(o.hunt, DANGER_GROUNDS[o.hunt].refStep) : null;
+  const party = partyMembershipOf(ctx.character), share = party && party.seats.length > 1 ? null : aloneGoldPm(o.hunt);
+  text(box.querySelector('.hw-stance-gold'), gold === null || !at ? '' : t('hunts.gold_about', { gold: whole(gold), level: whole(Math.max(ref, lv || 0)), depth: at.depth })
+    + (share === null ? '' : ' · ' + t('hunts.gold_alone', { pct: Math.round(share / 100) * 10 })));
 }
 
 /** The answer to a Risk press: "Risk saved: Bold", and "(from next hunt)" only while this hero is out hunting, since a running hunt keeps

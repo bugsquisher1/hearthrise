@@ -16,7 +16,7 @@
 // piece and every signpost placed at once (no overlap, nothing north of a
 // south wall, every open tile still reachable).
 //
-// ROOM_LAYOUTS[map].bought: what the account bought outside the rooms (QA pass 11 F7, 12-targets section 13): the deed's signpost on the lane,
+// ROOM_LAYOUTS[map].bought: what the account bought outside the rooms (QA pass 11 F7, 12-targets section 13): the deed's signpost by the door, on the lane,
 // its plate the deed's name; a stack of crates for each storage chest built, in the ladder's order; the house dummy once a skill of it is
 // unlocked. Each stands only on the server's word (home-scene.js boughtProps).
 //
@@ -47,7 +47,7 @@ export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_
 export const ROOM_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
-    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
+    bought: Object.freeze({ deed: p('signpost', 10, 11), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
     trophyMounts: Object.freeze([[5, 1], [6, 1], [4, 1], [3, 1], [11, 1], [12, 1]]),
     rooms: Object.freeze({
       kitchen: room([[p('hearth', 7, 2)], [p('bucket', 9, 2)], [p('herbs_hanging', 9, 1)], [p('counter', 5, 2)], [p('basket', 6, 3)]]),

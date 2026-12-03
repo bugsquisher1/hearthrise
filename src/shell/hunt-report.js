@@ -80,11 +80,11 @@ export function ledgerLines(d) {
   const list = (parts) => parts.join(' · ');
   if (Array.isArray(d.heal) && d.heal.length) out.push(t(Array.isArray(d.took) && d.took.length > 1 ? 'report.ledger_heal_party' : 'report.ledger_heal', { list: list(d.heal.map(([src, pm]) => t('report.ledger_part', { what: what(src), pct: pct(pm) }))) }));
   if (Array.isArray(d.took) && d.took.length > 1) {
-    /* ...and why two heroes of one hunt read two numbers: a kill pays each hero a share of its OWN Level (xp-share.js depthSplit; QA pass 11 A13) */
-    out.push(t('report.ledger_xp'));
     out.push(t('report.ledger_took', { list: list(d.took.map(([name, seat, pm]) => t('report.ledger_part', { what: name || t('report.ledger_seat', { n: seat + 1 }), pct: pct(pm) }))) }));
   }
   for (const [depth, g] of Array.isArray(d.sup) ? d.sup : []) out.push(t('report.ledger_sup', { depth, gold: whole(g) }));
+  /* ...and in a party why two heroes of one hunt read two numbers: a kill pays each a share of its OWN Level (xp-share.js depthSplit; QA pass 11 A13) */
+  if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));
   return out;
 }
 

@@ -60,7 +60,7 @@ export const REPORT_TEXT = Object.freeze({
   ledger_heal_party: 'Party healing: {list}',
   ledger_took: 'Damage taken: {list}',
   /* in a party: why two heroes of one hunt earn two amounts */
-  ledger_xp: 'Level XP a kill: by each hero\'s own Level',
+  ledger_xp: 'Level XP a kill: Each hero\'s own Level',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
   ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',

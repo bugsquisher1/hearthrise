@@ -27,7 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_GROUNDS, underFloorSharePm, groundOfHunt } from '../data/hunt-grounds.js';
 import { PARTY } from '../data/party.js';
-import { partyBestLine } from '../data/party-class-xp.js';
+import { groundPay, MOVE_ON_PM } from '../data/ground-pay.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
@@ -62,15 +62,6 @@ export function healerNote(hunt, level, discipline, healed) {
   return top ? t('hunts.wants_healer', { monster: top.name }) : '';
 }
 
-/* WHAT A PARTY EARNS HERE, MEASURED (lane/a-party-advice-glade): by party size 2..PARTY.maxSize, the most a mixed party earns against the same heroes
-   alone on any of the ground's measured lines, whole percent (party-class-xp.js partyBestLine: the Party window's own lines, written from the real settle by
-   tests/party-class-xp-line.mjs --mixed --write); null for a size with no line. */
-function partyBestOf(groundId) {
-  const out = {};
-  for (let n = 2; n <= PARTY.maxSize; n++) out[n] = partyBestLine(groundId, n);
-  return Object.freeze(out);
-}
-
 /** THE LEVELS A HERO HUNTS `huntId` AT, as every screen says them: its band (hunts.js) with the top under the ground's exit (hunt-grounds.js
     endsAtLevel: the Mill Cellar's hunt ends at Level 5, so it reads 1 to 4), or null for no such hunt. The Hunts list, the Book's ground pages,
     the Chronicle and a monster's homes read this one answer (retention dive 2026-11-20: the Book said 1 to 8 while Hunts said 1 to 4). Here,
@@ -101,7 +92,6 @@ export function huntRows() {
       endsAt: Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null,
       groupFit: g.pockets.some((p) => p.forParty) ? 'party' : g.groupFit,
       soloFrom: Number.isInteger(g.soloFrom) ? g.soloFrom : null,
-      partyBest: partyBestOf(g.id),
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
@@ -253,26 +243,14 @@ export function shareWords(r, party, myLevel) {
 
 /**
  * Does the advice send a group of `partySize` (1 = alone) here? A hero alone: any ground not built for a party (groupFit 'party', or a hall that
- * needs one: Tyler 2026-10-21, "a fresh solo melee should be starting in the thicket"). A PARTY: a ground where a mixed party of its size earns at
- * least what the same heroes earn alone on some tier it offers, MEASURED (partyBest; Tyler 2026-11-16's bar, "every Dangerous/Deadly party mix stays
- * >= the same heroes alone"), never a hand tag. The workbook's groupFit 'solo' sat on Wickstead and the Glade (Tyler 2026-11-16: no ground is solo)
- * and sent a four at 16-31 to the Sewer: tools/balance-sim/party-advice-table.mjs, a four at 16 earns a head 52.4k Level XP an hour on the Sewer's
- * best tier against 55.7k / 74.1k / 93.6k on the Glade's Normal / Dangerous / Deadly. The first grounds' small packs leave a four walk-bound
- * (the Cellar, the Thicket and Wickstead read under alone on every tier), so a four from 8 to 15 still goes to the Sewer (42.7k at 13 against
- * Wickstead's 23.1k).
- * OVER ALONE, NOT EVEN (lane/d-harder-monsters, 2026-11-19): a party suits a ground its line puts OVER its heroes alone (> 0). With monsters a tenth
- * harder a hero alone dies more on Wickstead's Deadly, and a mixed pair's line there read 0 (was -5): at ">= 0" the highest floor that broke even
- * took a pair at 8-15 off the Sewer, where the same pair earns +10 to +15 (tests/hunt-floor-warning.mjs G4, G8). Breaking even is no reason to send
- * a party anywhere; Tyler 2026-11-16's ">= the same heroes alone" is the bar the harder tiers are tuned to, not where the advice sends a party.
- * ALONE FROM ITS soloFrom (hunt-grounds.js; the board's 2026-11-19 complete balance look, change 8): a party ground suits a hero alone at `level`
- * (the hero's own, the server's) from the Level its row measures a lone hero safe there, so the advice stops holding a lone hero on the Glade from
- * 32 to 44 while the Warrens sit unadvised. Without a Level, never.
+ * needs one: Tyler 2026-10-21, "a fresh solo melee should be starting in the thicket"), and a party ground from its soloFrom (hunt-grounds.js), the
+ * Level its row measures a lone hero safe there. Without a Level, never. A PARTY: any ground measured for one (src/data/ground-pay.js; a four
+ * earns more a head than its heroes alone on every ground, 12-targets C-6).
  */
 export function fitsGroup(r, partySize, level = null) {
   const n = Number(partySize) || 1;
   if (n < 2) return r.groupFit !== 'party' || (Number.isInteger(r.soloFrom) && Number.isInteger(level) && level >= r.soloFrom);
-  const best = r.partyBest ? r.partyBest[Math.min(n, PARTY.maxSize)] : null;
-  return Number.isInteger(best) && best > 0;
+  return groundPay(r.hunt, n, Number.isInteger(level) ? level : r.band[0]) !== null;
 }
 
 /* The party's levels in words: "Level 20", or "Levels 12 to 20" when they differ. */
@@ -281,8 +259,9 @@ const levelsWords = (lo, hi) => (lo === hi ? t('hunts.level_one', { level: lo })
 /**
  * THE ONE RECOMMENDATION (the Hunts window's default pick; tests/core-loop.mjs plays it), from the
  * rows alone. `levels` is the hero's Level, or every known Level in its party; `partySize` 1 = alone.
- * Among the grounds that suit the group (fitsGroup: a party's is measured), highest floor first (harder pays more:
- * tools/balance-sim/party-advice-table.mjs plays it for a party), a party breaking a tie of floors by its measured line:
+ * Among the grounds that suit the group (fitsGroup), a hero alone: the highest floor first. A PARTY: THE ONE THAT PAYS IT MOST AT ITS LEVEL, MEASURED
+ * (src/data/ground-pay.js; QA pass 11 A10: the list said the Sewer, Needs you Wickstead and the coach the Glade, and the two paid less), a tie to the
+ * higher floor:
  *   1. one whose band holds every level;  2. one whose band holds the lowest level;
  *   3. none holds it: the nearest one BELOW the lowest level. The note says so plainly: when a ground
  *      built otherwise holds the Level, it names THAT ground as right for the Level (the list reads
@@ -302,15 +281,11 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), bests =
   const all = rows;
   rows = top === null ? rows : rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt));
   if (!rows.length) rows = all;
-  /* A PARTY TAKES THE GROUND THAT PAYS IT MORE ON A TIE OF FLOORS (lane/d-party-pace, Tyler 2026-11-18 "Yes, open at 5"; measured since lane/a-party-advice-glade):
-     the Sewer and the Thicket both open at 5, a four at 5-7 earns about 1.6x the same heroes alone in the Thicket there, and the Thicket's measured lines keep it
-     out of a party's advice (fitsGroup). On two grounds a party suits on one floor, the higher measured line wins. A hero alone never sees a party ground here. */
   const group = (Number(partySize) || 1) >= 2;
-  const size = Math.min(Number(partySize) || 1, PARTY.maxSize);
-  const lineOf = (r) => (r.partyBest && Number.isInteger(r.partyBest[size]) ? r.partyBest[size] : -1000);
-  const best = (l) => l.slice().sort((x, y) => y.band[0] - x.band[0] || (group ? lineOf(y) - lineOf(x) : 0) || (x.name < y.name ? -1 : 1))[0] || null;
   if (!lv.length) return { row: rows[0] || null, note: null };
   const lo = Math.min(...lv), hi = Math.max(...lv);
+  const payOf = (r) => (group ? groundPay(r.hunt, partySize, lo) || 0 : 0);
+  const best = (l) => l.slice().sort((x, y) => payOf(y) - payOf(x) || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
   const holds = (r, from, to) => r.band[0] <= from && to <= r.band[1];
   const fit = rows.filter((r) => fitsGroup(r, partySize, lo));
   const sure = best(fit.filter((r) => holds(r, lo, hi))) || best(fit.filter((r) => holds(r, lo, lo)));
@@ -353,13 +328,17 @@ export const adviceLevels = (level, party) => (party ? party.seats.map((s) => (s
  * THE NEXT GROUND, OFF THE GROUND JUST HUNTED (audit 2026-11-18 A12: on a phone "Hunt again" kept a hero in the Mill Cellar all night after
  * Level 5, and nothing on the summary said there was a better ground): the advice's ground (recommendation: the Hunts list's own
  * "Recommended" line) when it stands on a higher floor than `hunt`, else null. A ground the list does not hold (the Tower, a called boss, a
- * training session) has no next. Advice only: Hunt again still sends what it sends. Pure.
+ * training session) has no next. MOVING ON IS NEVER A PAY CUT (QA pass 11 A10; 12-targets C-11): a party is sent off a ground that still takes it only
+ * where the next pays it MOVE_ON_PM of what this one does. Advice only: Hunt again still sends what it sends. Pure.
  */
 export function nextGroundFrom(hunt, levels, partySize = 1, rows = huntRows(), bests = null) {
   const was = rows.find((r) => r.hunt === hunt);
   if (!was) return null;
   const rec = recommendation(levels, partySize, rows, bests);
-  return rec.row && !rec.note && rec.row.hunt !== hunt && rec.row.band[0] > was.band[0] ? rec.row : null;
+  if (!rec.row || rec.note || rec.row.hunt === hunt || !(rec.row.band[0] > was.band[0])) return null;
+  const lv = [].concat(levels).filter(Number.isInteger), out = Number.isInteger(was.endsAt) && Math.max(...lv) >= was.endsAt;
+  const here = groundPay(hunt, partySize, Math.min(...lv)), there = groundPay(rec.row.hunt, partySize, Math.min(...lv));
+  return (Number(partySize) || 1) >= 2 && !out && here !== null && there !== null && there * 1000 < here * MOVE_ON_PM ? null : rec.row;
 }
 
 /**

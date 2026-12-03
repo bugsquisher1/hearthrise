@@ -1236,7 +1236,7 @@ const cases = {
     const early = say(R({ ...after, home: homeNext, bag: { normal_log: 3 } }));
     if (early && early.id === 'home') return 'the house card spoke before the stamina ran out: ' + JSON.stringify(early.text);
     const home = say(R({ ...after, endReason: 'stamina', home: homeNext, bag: { normal_log: 3 } }));
-    if (!home || home.id !== 'home' || home.text !== 'Chop 27 Normal Log while stamina refills' || home.anchor !== 'crafting'
+    if (!home || home.id !== 'home' || home.text !== 'Chop 27 Normal Logs while stamina refills' || home.anchor !== 'crafting'
         || !home.ring || home.ring.job !== 'log_b0' || home.ring.count !== 27) return 'the house card reads ' + JSON.stringify(home && [home.text, home.anchor, home.ring]);
     const juice = say(R({ ...after, home: { owned: true, next: null }, land: { ready: { turnip: 2 } }, bag: {} }));
     if (!juice || juice.id !== 'harvest_juice' || juice.text !== 'Farm → Harvest, then press Turnip Juice') return 'the juice card reads ' + JSON.stringify(juice && juice.text);

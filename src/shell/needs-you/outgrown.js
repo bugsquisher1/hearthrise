@@ -5,23 +5,23 @@
 //   back-in-town.js outgrownGroundOf's, read for the server's Levels;
 //   ON THE DANGER SCALE (12-targets.md 3.2, lane/r10-more-grounds): the hero's held step on its ground (the server's `danger` section) is the
 //   band's top, depth 20, where it climbs and earns no more. A label, not a sentence (Tyler's UI voice): "{Name}: Ready for {next}" with Go,
-//   the next open ground on the scale (danger-sections.js) the Hunts list says is in range for its Level (hunt-list.js fitWords; QA pass 10:
-//   a Level 8 hero read "Ready for: Coppercap Warrens", Levels 32-50), past the ones under it; a next ground over its Level is no row (it is
-//   hunting over its Level already); "{Name}: Max depth reached" at the end of the road.
+//   the ground the Hunts list itself recommends off this one (hunt-list.js nextGroundFrom: in range for its Level or its party's, and for a party
+//   one that pays it more). Where it recommends none the hero hunts on with no row (QA pass 10: a Level 8 hero read "Ready for: Coppercap
+//   Warrens", Levels 32-50; pass 11: a four was sent to worse pay); "{Name}: Max depth reached" at the end of the road.
 // Staying is allowed: the row is a nudge, and the button opens the next ground's card.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../render/player-text.js';
 import { nameOf } from '../../session/item-sections.js';
-import { huntOf } from '../../session/hunt-sections.js';
-import { huntName } from '../../session/party-sections.js';
+import { huntOf, huntBestsOf } from '../../session/hunt-sections.js';
+import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { dangerOf, heldAtTop, nextScaleGround } from '../../session/danger-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { HUNT_INDEX } from '../../data/hunts.js';
-import { fitWords } from '../hunt-list.js';
+import { nextGroundFrom, adviceLevels } from '../hunt-list.js';
 import { outgrownGroundOf } from '../back-in-town.js';
 
-/* where the Hunts list says this hero's Level stands on `next` (fitWords' tone), '' while the server has not said a Level */
-const fitOf = (cs, next) => { const lv = levelOf(cs), f = lv ? fitWords(HUNT_INDEX[next.hunt], lv.level) : null; return f ? f.tone : ''; };
+/* THE HUNTS LIST'S OWN ADVICE off `ground` (hunt-list.js nextGroundFrom: the summary's Next ground reads it too), for the server's Levels: this hero's, or
+   its party's seats. Null while the server has not said a Level, or where nothing pays it more (QA pass 11 A10: "Ready for Wickstead", which paid less). */
+const nextOf = (cs, ground) => { const lv = levelOf(cs), p = partyMembershipOf(cs); return lv ? nextGroundFrom(ground, [].concat(adviceLevels(lv.level, p)).filter(Number.isInteger), p ? p.seats.length : 1, undefined, huntBestsOf(cs)) : null; };
 const rowFor = (cs, ground, next) => ({ text: t('away.needs_outgrown', { name: nameOf(cs) || t('away.your_hero'), ground: huntName(ground) }),
   label: next ? t('away.needs_outgrown_go', { ground: next.name }) : '', go: 'ground', slot: cs.slot, hunt: next ? next.hunt : null });
 
@@ -38,9 +38,8 @@ export default Object.freeze({
       const d = dangerOf(cs), h = huntOf(cs);
       const ground = (d && d.playing && d.playing.hunt) || (h && h.huntId) || null;
       if (!ground || !heldAtTop(d, ground)) continue;
-      let next = nextScaleGround(ground);
-      while (next && fitOf(cs, next) === 'below') next = nextScaleGround(next.hunt);
-      if (next && fitOf(cs, next) !== 'in') continue;
+      const next = nextOf(cs, ground);
+      if (!next && nextScaleGround(ground)) continue;
       const name = nameOf(cs) || t('away.your_hero');
       return { text: next ? t('away.needs_top_next', { name, ground: next.name }) : t('away.needs_top_max', { name }), label: next ? t('away.needs_top_go') : '',
         go: 'ground', slot: cs.slot, hunt: next ? next.hunt : null };

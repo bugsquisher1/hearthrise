@@ -197,7 +197,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';
         /* QA pass 7: each material names where it really comes from, the bag first and then Storage (40 in the bag, 20 of Storage's 25) */
-        if (note !== 'Costs 600 gp and 60 Normal Log (40 from Tyler\'s bag, 20 from Storage)') fails.push('HW-7 the confirmation reads ' + JSON.stringify(note));
+        if (note !== 'Costs 600 gp and 60 Normal Logs (40 from Tyler\'s bag, 20 from Storage)') fails.push('HW-7 the confirmation reads ' + JSON.stringify(note));
         /* ...and a material all in Storage says Storage, one all in the bag says the bag (the page's own module, as served) */
         const shapes = await page.evaluate(async () => {
           const src = Array.from(document.querySelectorAll('script[type=module]')).map((x) => x.src).find(Boolean) || '';
@@ -206,7 +206,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           return [H.matSource({ id: 'normal_log', qty: 40 }, [], [{ id: 'normal_log', qty: 60 }], 'Torva'),
             H.matSource({ id: 'normal_log', qty: 10 }, [{ id: 'normal_log', qty: 12 }], [{ id: 'normal_log', qty: 60 }], 'Torva')];
         }).catch((e) => ['threw ' + e.message]);
-        if (shapes[0] !== '40 Normal Log from Storage' || shapes[1] !== '10 Normal Log from Torva\'s bag') fails.push('HW-7 the sources read ' + JSON.stringify(shapes));
+        if (shapes[0] !== '40 Normal Logs from Storage' || shapes[1] !== '10 Normal Logs from Torva\'s bag') fails.push('HW-7 the sources read ' + JSON.stringify(shapes));
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-8');
         await idle(page);
         const short = await txt(page, '.hh-intent-msg') || '';

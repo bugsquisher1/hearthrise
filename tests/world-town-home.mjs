@@ -230,6 +230,13 @@ function check(M) {
     const cellar = M.layouts.ROOM_LAYOUTS.home_cottage.rooms.cellar.rungs;
     ok('F', got(r0) === '' && r0.some((p) => p.ref && p.ref.sign === 'cellar' && p.x === cellar[0][0].x && p.y === cellar[0][0].y),
       'an empty home shows no kitchen piece, and an unbuilt Cellar its signpost on the first piece\'s tile');
+    /* QA pass 11: the deed's sign stood on the lamp's head. Its picture shares no pixel with any other the home can draw (the map's own objects, every
+       rung of every room, the chests and the dummy) */
+    const frameOf = (o) => { const s = M.book.sprites[o.id], f = s && s.frame, a = s && s.anchor; return f ? [o.x * T + T / 2 - a[0], (o.y + 1) * T - 1 - a[1], f[0], f[1]] : null; };
+    const layout = M.layouts.ROOM_LAYOUTS.home_cottage, deed = layout.bought.deed, sign = frameOf(deed);
+    const others = M.rows.home_cottage.objects.concat(Object.values(layout.rooms).flatMap((r) => r.rungs.flat()), layout.bought.chests, [layout.bought.dummy]);
+    const hit = others.filter((o) => { const b = frameOf(o); return b && b[0] < sign[0] + sign[2] && sign[0] < b[0] + b[2] && b[1] < sign[1] + sign[3] && sign[1] < b[1] + b[3]; });
+    ok('F', !!sign && others.length > 20 && others.filter(frameOf).length > 20 && !hit.length, 'the deed\'s sign at ' + [deed.x, deed.y] + ' overlaps ' + hit.map((o) => o.id + '@' + o.x + ',' + o.y).join(' ') + ' (of ' + others.length + ')');
     /* QA pass 9 shot 73: the Kitchen's sign opened a House screen with no Kitchen. A held room (HELD_HOME_ROOMS: no rung sells) has no
        signpost; one with a rung bought before it was held still shows that rung. */
     const signs = r0.filter((p) => p.ref && p.ref.sign).map((p) => p.ref.sign);
@@ -562,6 +569,7 @@ function plantIn(dir, rel, edits) {
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
   ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
+  ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/house-layouts.js', [["deed: p('signpost', 10, 11),", "deed: p('signpost', 14, 8),"]]],
   ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],
   ['R', 'the roof lifts for the first unit inside', 'src/world/core/compose.js', [['const heroId = heroBuilding(map.buildings, hero);', 'const heroId = heroBuilding(map.buildings, (state.units || []).find((u) => heroBuilding(map.buildings, u)) || hero);']]],
   ['R', 'a walker drawn where the server put it, hedge or not', 'src/world/town-scene.js', [['const at = standOn(map, [w.x, w.y]);', 'const at = [w.x, w.y];']]],

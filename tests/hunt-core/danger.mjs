@@ -508,11 +508,11 @@ const CASES = {
     /* coin: a ground with a reference step (the fixture's pockets under Muster's id), far under it, pays the pull's share x the floor */
     /* (Muster's id: its rows are written at its own kill rate, no rowsKillsHead; the case rowskept reads a ground that keeps another's) */
     const gm = groundRow({ id: 'muster_barrows' });
-    const d = M.danger.dangerDial(gm, 0), d1 = M.danger.dangerDial(gm, ref);
+    const d = M.danger.dangerDial(gm, 0), d1 = M.danger.dangerDial(gm, ref);   // (a step under the floor pays the floor's share: the case underfloor)
     /* the AS-BUILT pull's share, the one a kill's coin keeps on either monster switch (a formula ground's pull is sized to the party, its coin
        is not: lane/monster-formula; every scale ground plays the formula since lane/monster-roles-ford-wings) */
     const { DANGER } = M.dangerData, n0 = gm.route.reduce((a, p) => a + gm.pockets[p].spawns.length, 0) / gm.route.length;
-    const share = (x) => n0 / Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * Math.pow(1 + DANGER.pullStep, x.step))));
+    const share = (x) => n0 / Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * Math.pow(1 + DANGER.pullStep, Math.max(x.step, MR.floorStep)))));
     /* ...at its own coin level (lane/scale-early-grounds: DANGER_GROUNDS coinPm, danger.js coinLevelOf; PAY.coinPm on a ground with none) */
     const lvl = Number.isInteger(MR.coinPm) ? MR.coinPm : PAY.coinPm;
     /* far under the reference coin pays the COIN floor (PAY.coinFloor: under the reference coin falls PAY.coinBelow a step, lane/a29-econ) */

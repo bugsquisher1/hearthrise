@@ -41,7 +41,7 @@ function inParty(cs, rep) {
 function factsOf(cs, rep, s) {
   const p = !s.ended ? (dangerOf(cs) || {}).playing : null, live = p && p.hunt === s.hunt ? p : null;
   return reportFacts(rep, { deaths: (deathLogOf(cs) || []).filter((d) => d.session === s.id), reason: s.reason, enteredMs: s.enteredMs,
-    hunt: s.hunt, risk: live ? live.risk : s.riskEnd, step: live ? live.step : s.dangerEnd, skills: skillsOf(cs), party: inParty(cs, rep), role: (settingsOf(cs) || {}).role || null });
+    hunt: s.hunt, risk: live ? live.risk : s.riskEnd, from: live ? live.from : null, step: live ? live.step : s.dangerEnd, skills: skillsOf(cs), party: inParty(cs, rep), role: (settingsOf(cs) || {}).role || null });
 }
 
 /** THE DEPTH AND CAUSE FACTS OF ONE SESSION for the return card (../shell/windows/away.js): the stored card's when it has one, else the open

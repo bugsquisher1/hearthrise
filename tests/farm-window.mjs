@@ -247,7 +247,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = sent(s, 'hr_farm_harvest_replant');
         if (hv.length !== 1 || hv[0].body.p_plot_idx !== 1 || sent(s, 'hr_farm_harvest').length) fails.push('FW-3 Harvest sent ' + JSON.stringify(s.calls.filter((c) => /harvest/.test(c.name))));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 3 Turnip/.test(line || '') || !/Replanted/.test(line || '')) fails.push('FW-3 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 3 Turnips/.test(line || '') || !/Replanted/.test(line || '')) fails.push('FW-3 the line reads ' + JSON.stringify(line));
         // FW-4
         await press(page, W + '.hw-plot[data-plot="0"] [data-hs-act="water"]', 'FW-4');
         await idle(page);
@@ -288,7 +288,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = s.calls.filter((c) => /harvest/.test(c.name));
         if (hv.length !== 1 || hv[0].name !== 'hr_farm_harvest' || hv[0].body.p_plot_idx !== 3 || hv[0].body.p_slot !== 0) fails.push('FW-7 the extra plot\'s Harvest sent ' + JSON.stringify(hv));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 2 Turnip/.test(line || '') || !/Extra plot gone$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 2 Turnips/.test(line || '') || !/Extra plot gone$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
       }
       await ctx.close();
     }
@@ -418,12 +418,12 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           if (t1.length !== 1 || t1[0].body.p_slot !== 0 || t1[0].body.p_crop !== null || t1[0].body.p_gold !== 5 || typeof t1[0].body.p_idem !== 'string')
             fails.push('FW-11 the press sent ' + JSON.stringify(t1.map((c) => c.body)));
           const line = await txt(page, W + '.hh-intent-msg');
-          if (line !== 'Harvested 3 Turnip · Planted 1 plot · Watered 2 plots · +1,260 Farming XP · Bought 1 Turnip Seed for 5 gp') fails.push('FW-11 the line reads ' + JSON.stringify(line));
+          if (line !== 'Harvested 3 Turnips · Planted 1 plot · Watered 2 plots · +1,260 Farming XP · Bought 1 Turnip Seed for 5 gp') fails.push('FW-11 the line reads ' + JSON.stringify(line));
         }
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');
         const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent === 'Plant Turnip in 2 plots'), null, 2000);
-        if (!picked || !(await bill()).includes('Buys 2 Turnip Seed for 10 gp') || (await txt(page, goSel)) !== 'Tend the field for 10 gp')
+        if (!picked || !(await bill()).includes('Buys 2 Turnip Seeds for 10 gp') || (await txt(page, goSel)) !== 'Tend the field for 10 gp')
           fails.push('FW-11 the bill for Turnip reads ' + JSON.stringify(await bill()) + ' / ' + JSON.stringify(await txt(page, goSel)));
         else if (await press(page, goSel, 'FW-11')) {
           await idle(page);

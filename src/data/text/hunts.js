@@ -186,12 +186,12 @@ export const HUNTS_TEXT = Object.freeze({
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'New ground · Starts at Depth 1',
-  /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line */
-  /* the wage is the reference four's per head (src/core/wage.js), so a lone hero earns about half: the line says whose number it is (designer 2026-12-02, QA pass 7) */
-  gold_about: 'Est. {gold} gold/hr each (party of 4, before supplies)',
-  /* ...for a hero under the ground's reference Level, the Level the number holds from (QA pass 9: a Level 6 four on the Thicket made
-     about 0.6 of it, MEASURED on the real engine) */
-  gold_about_from: 'Est. {gold} gold/hr each from Level {level} (party of 4, before supplies)',
+  /* the server's estimate at the plan's Risk (1060-gold-estimate-catalogue.generated.sql), shown under the depth line, and WHOSE HOUR IT IS (QA pass 11
+     A11: "Est. 13,000 gold/hr each (party of 4)" was the only figure a lone Level 1 saw, and it made 6,932): a four at Level {level} and Depth {depth},
+     where the reference company holds (src/data/gold-estimate.js groundPm) */
+  gold_about: 'Party of 4, Level {level}, Depth {depth}: Est. {gold} gold/hr each (before supplies)',
+  /* ...and what a hero alone makes of it, measured (src/data/ground-pay.js ALONE_GOLD_PM), where this hero hunts alone */
+  gold_alone: 'Alone: About {pct}%',
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',

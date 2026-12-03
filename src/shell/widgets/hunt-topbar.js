@@ -147,6 +147,8 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action === 'details') {
     const hud = ctx.hud;
     if (analyzerOpen(ctx)) { hud.setVisible('analyzer', false); return; }
+    /* a phone's sheet covers where it stands: the press answers on screen (QA pass 13) */
+    if (ctx.isPhone()) for (const id of ctx.wm.openIds()) if (!(ctx.wm.row(id) || {}).home) ctx.wm.close(id);
     if (!hud.isShown('analyzer')) hud.setVisible('analyzer', true);
     if (hud.layoutOf('analyzer').folded) hud.setFolded('analyzer', false);
     return;

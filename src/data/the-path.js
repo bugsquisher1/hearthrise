@@ -59,7 +59,7 @@ export const THE_PATH = Object.freeze([
   /* the recruit press (Tyler RD-Q6 a, 2026-11-22; src/data/recruits.js, 1053-recruits.sql): the company comes in one press at Level 5 */
   row('first_level_5', event('first_level_5', 5), ['characters', 'hero_strip', 'party_plan', 'storage'],
     ref('src/data/recruits.js', 'RECRUITS', undefined, ['live']), 'account',
-    '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a full party.'),
+    '{Name} has outgrown the Mill Cellar. Three recruits are ready to join, and the Sewer wants a party.'),
   row('thicket', level(HUNTS('meadowbrook_thicket')), ['hunts'], null, 'hero', 'Level 5. Meadowbrook Thicket'),
   row('sewer', level(HUNTS('millrace_sewer')), ['hunts'], null, 'hero', 'Level 5. The Sewer, for a party'),
   /* the Risk pick at the first party ground on the scale (20 sections 1.2 and 3.1), its coach card hunt-tutorial.js risk_pick */

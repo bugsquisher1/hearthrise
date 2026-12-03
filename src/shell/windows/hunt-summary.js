@@ -21,7 +21,7 @@ import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
-import { runIntent, refusalWords } from '../intent-words.js';
+import { runIntent } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
@@ -73,7 +73,8 @@ const againOffWords = (cur) => {
   if (room && room.kind === 'hall') return BOSS_HALL_WORDS.again.replace('{key}', itemName(room.key));
   /* a ground this hero outgrew (its hunt ended `outgrown`): the server refuses it, and the card's Next ground row is the way on */
   if (cur.reason === 'outgrown') return t('summary.again_outgrown');
-  return callOfHunt(cur.hunt) ? refusalWords('call_only') : 'Hunt settings not saved';
+  const call = callOfHunt(cur.hunt);
+  return call ? t('summary.again_call', { ground: huntName(call.from) }) : t('summary.again_unsaved');
 };
 
 /* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
@@ -316,7 +317,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (trainAgain) prop(go, 'disabled', sc.pending);
     attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? 'A hunt is already running' : !again ? againOffWords(cur) : route.why || 'Same ground, bar and limits');
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
-    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? 'Hunt again off: ' + againOffWords(cur) : route.why ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
+    againWhy = trainAgain ? '' : huntOpen ? 'Hunt again off: a hunt is already running' : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur) : t('summary.again_off', { why: againOffWords(cur) })) : route.why ? 'Hunt again off: ' + route.why : job ? t('summary.again_off', { why: job }) : '';
     const card = huntOpen ? null : nextStepOf(ctx);
     const next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card);

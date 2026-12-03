@@ -93,8 +93,8 @@ export const SUMMARY_TEXT = Object.freeze({
   go_ground: 'Go to {ground}',
   /* A GROUND OUTGROWN WITH THE RECRUITS READY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): the line, its press, and the next ground as
      the second press. {name} the hero, {ground} the ground outgrown, {count} the recruits, {level} the Level they arrive at */
-  party_line: { one: '{name}: {ground} outgrown · {count} recruit ready (Level {level}) · Sewer: full party recommended',
-    other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: full party recommended' },
+  party_line: { one: '{name}: {ground} outgrown · {count} recruit ready (Level {level}) · Sewer: party recommended',
+    other: '{name}: {ground} outgrown · {count} recruits ready (Level {level}) · Sewer: party recommended' },
   party_title: { one: '{count} recruit ready', other: '{count} recruits ready' },
   party_go: 'Recruit your party',
   alone_to: 'Go on alone to {ground}',
@@ -166,4 +166,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Hunt again off, beside it: why (a hero at a job, src/shell/job-words.js) */
   again_off: 'Hunt again off: {why}',
   again_outgrown: 'Ground outgrown',
+  /* a called boss room's, whole: its one door is the ground's page */
+  again_unsaved: 'Hunt settings not saved',
+  again_call: 'Fight again: Call out on the {ground} page',
 });

@@ -100,7 +100,7 @@ export const WORK_TEXT = Object.freeze({
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',
   /* a kit's try lands {per} of its goods (QA pass 9: "each" beside "Makes about 1,095" had no unit): "Uses 1 Raw Shrimp per 146 Cooked Shrimp" */
-  job_inputs_kit: 'Uses {list} per {per} {item}',
+  job_inputs_kit: 'A batch of {per} {item} uses {list}',
   /* where the goods went (QA pass 7: cooked food sat in Storage while hunt prep said none left) */
   job_last: 'Last job: {made} {name} in Storage · +{xp} {trade} XP',
   /* a job stopped before its first set ({name} the job's): nothing made, its fee back (src/shell/job-words.js nothingMadeWords) */

@@ -24,7 +24,7 @@ function stakeOf(cs) {
 /** The lines: on a Risk that falls back, where it does; on one that can kill, this hero's death, its Blessings, then each own hero of `party` beside it. */
 export function roomDeathLines(ctx, party, risk) {
   if (!risk) return [t('hunts.room_leader')];
-  if (RISKS[risk].breakOff !== false) return [t('hunts.room_safe', { pct: RISKS[risk].fallPm / 10, tank: RISKS[risk].fallPm * HOLDER.linePm / 10000 })];
+  if (RISKS[risk].breakOff !== false) return [t('hunts.room_safe', { pct: RISKS[risk].fallPm / 10, tank: Math.floor(RISKS[risk].fallPm * HOLDER.linePm / 10000) })];
   const cs = ctx.character, me = stakeOf(cs), out = [t('hunts.room_die')];
   if (me.level !== null) out.push(dieWords(me.level, me.cut, me.xp));
   const bless = blessingsOf(cs);

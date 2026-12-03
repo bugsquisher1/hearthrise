@@ -24,7 +24,8 @@ export const TRAINING_TEXT = Object.freeze({
   fee_house: 'No fee',
   xp: '{xp} {skill} XP/h',
   xp_item: '{xp} {skill} XP/h at 200%',
-  to_level: 'About {hours} to {skill} {level}',
+  /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
+  to_level: '{skill} {level} within {hours}',
   max_hours: 'Max session: {hours} h',
   paid_ahead: 'Paid hourly in advance',
 
@@ -148,7 +149,7 @@ export const TRAINING_TEXT = Object.freeze({
   an_paid: 'Paid so far',
 
   /* THE COACH'S "WHAT NEXT" WHILE A HERO TRAINS (src/data/hunt-tutorial.js nextGoal): the trained skill's next level, the server's hours. */
-  coach_next: 'Next: {skill} {level} in about {hours}',
+  coach_next: 'Next: {skill} {level} within {hours}',
 
   /* THE WORLD WHILE A HERO TRAINS (src/world/world-boot.js): where it is, and the window that runs it. */
   world_line: 'Training {skill} at the Training Yard',

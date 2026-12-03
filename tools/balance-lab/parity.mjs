@@ -87,6 +87,8 @@ const V3 = await (async () => {
     const pplan = MP.planMatrix(await BM.dataView(D, s.root), K, MP.RUNS.live);
     const pjobs = keys.map((k) => pplan.jobs.find((j) => j.key === k));
     const got = await BM.playJobs(pjobs, s.root, 3);
+    /* a cell the copy did not play is said as itself, never as a missing answer further down */
+    if (got.errors.length) throw new Error('balance-lab parity: the scratch copy did not play: ' + got.errors.map((e) => e.id + ' ' + e.error).join('; '));
     patched = pjobs.map((j) => got.results[j.id]);
     scratchMonsters = (await import(pathToFileURL(join(s.root, 'src/data/monsters.js')).href)).MONSTERS;
   } finally { s.done(); }

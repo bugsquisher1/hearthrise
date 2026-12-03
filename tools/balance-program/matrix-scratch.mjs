@@ -24,7 +24,8 @@
 // when the patch's own kind fails.
 //
 // THE COPY is tests/hunt-core/fixtures/h1.js plant (src/core, src/data, src/build-info.js) with the trees the engine and the advice read
-// beside it (the hr-accrue settle, the play fixture, src/shell and src/render for the advice), plus the formula's writer and a package.json.
+// beside it (the hr-accrue settle, the play fixture, src/shell, src/session and src/render for the advice), plus the formula's writer and a package.json.
+// A copy that lacks a module one of those imports is refused by name (unplantedIn): a worker that cannot start plays no cell and says nothing.
 // The matrix forks tools/balance-sim/worker.mjs with the copy as its root, so every module the engine loads is the copy's.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, cpSync, existsSync, readdirSync } from 'node:fs';
@@ -39,7 +40,9 @@ const ROOT = resolve(HERE, '..', '..');
 export const PATCH_SCHEMA = 'hearthrise.balance-patch/1';
 export const PATCH_KINDS = Object.freeze(['identity', 'coefficient', 'derivation']);
 /* the trees a planted run reads beside src/core and src/data (play-ground.mjs PLAY_TREES and what the worker's advice imports) */
-export const SCRATCH_TREES = Object.freeze(['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'src/shell', 'src/render']);
+export const SCRATCH_TREES = Object.freeze(['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'src/shell', 'src/session', 'src/render']);
+/* what a planted run starts from: the advice tools/balance-sim/worker.mjs imports from its root, and the data it reads */
+const SCRATCH_ENTRIES = Object.freeze(['src/shell/hunt-list.js', 'src/data/monsters.js', 'src/build-info.js']);
 /* the single files: the formula's writer (regen), the helper it imports, and the package that makes src/**.js ES modules */
 const SCRATCH_FILES = Object.freeze(['tools/gen-ground-stats.mjs', 'tools/gen-gear.mjs', 'tests/_is-main.mjs', 'package.json']);
 /* the files whose numbers the monster rows are written from: an edit there re-writes the rows, as a designer's change would */
@@ -51,6 +54,21 @@ export const GEAR_SOURCES = Object.freeze(['src/data/gear-profiles.js', 'src/cor
   'src/data/shields.js', 'src/data/fists.js', 'src/data/special-attributes.js']);
 /** Does this patch move a number a piece of gear's stats are derived from? */
 export const needsGearRegen = (edits, overlays) => [...edits.map(([f]) => f), ...overlays.map((o) => o.file)].some((f) => GEAR_SOURCES.includes(f));
+
+/** Every module a planted run's entries import that the copy at `root` does not hold: ['<file> (imported by <file>)']. Static relative imports, as the engine loads them. */
+export function unplantedIn(root, entries = SCRATCH_ENTRIES) {
+  const out = [], seen = new Set(), queue = entries.map((f) => [f, 'the worker']);
+  while (queue.length) {
+    const [file, by] = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    if (!existsSync(join(root, file))) { out.push(file + ' (imported by ' + by + ')'); continue; }
+    for (const m of readFileSync(join(root, file), 'utf8').matchAll(/^(?:import|export)\b[^'"`;]*?from\s*['"](\.{1,2}\/[^'"?]+)|^import\s*['"](\.{1,2}\/[^'"?]+)/gm)) {
+      queue.push([relative(root, resolve(root, dirname(file), m[1] || m[2])).replace(/\\/g, '/'), file]);
+    }
+  }
+  return out;
+}
 
 const NUM = '(-?\\d+(?:\\.\\d+)?)';
 /** knobValue under its old name (the selftest and callers that scale one number) */
@@ -229,6 +247,8 @@ export async function plantScratch(patch, o = {}) {
   if (!rel.startsWith('..') && !isAbsolute(rel)) { p.done(); throw new Error('matrix-scratch: the copy ' + p.root + ' is inside the repo; refused'); }
   try {
     for (const f of SCRATCH_FILES) if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(p.root, f));
+    const gone = unplantedIn(p.root);
+    if (gone.length) throw new Error('matrix-scratch: the copy is not whole, its worker cannot start: ' + gone.slice(0, 4).join(', ') + ' (plant its tree: SCRATCH_TREES)');
     let regen = null;
     /* o.forceRegen: re-write the rows even when the patch moves no formula source (knobReach compares two copies the same writer wrote) */
     if ((needsRegen(patch, list) || o.forceRegen) && o.regen !== false) {

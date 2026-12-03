@@ -20,7 +20,8 @@
 //
 // SELFTEST: every lever of the list finds its numbers on this tree at every step or is refused by name; a family's edits land exactly
 // the lines it names (respawn moves every written respawn and nothing else); a point's patch passes the matrix's own patch check; the
-// scenario holds no staged ground; an empty point plays one cell exactly as the tree does, and monsterHp x2 slows its kills.
+// scenario holds no staged ground; a scratch copy that lacks a tree its worker imports is named (it would play no cell); an empty point plays
+// one cell exactly as the tree does, and monsterHp x2 slows its kills.
 //
 // Exit: 0 ran · 1 a selftest proof failed, a tool red or an error cell · 2 harness.
 // mutant-anchors: none — the selftest plays on this tree and on scratch copies; no tracked file is patched
@@ -37,7 +38,7 @@ import { playRun } from '../balance-matrix.mjs';
 import { loadGridData, compsOf } from '../progression-grid.mjs';
 import { loadKits } from '../grid-kit.mjs';
 import { toolReds } from '../matrix-metrics.mjs';
-import { plantScratch, checkPatch } from '../matrix-scratch.mjs';
+import { plantScratch, checkPatch, unplantedIn, SCRATCH_TREES } from '../matrix-scratch.mjs';
 import { OUTCOME_IDS, seedOutcomes } from '../baseline/outcomes.mjs';
 import { deriveSpec, baselineRun, planHook, scenarioHash } from '../baseline/scenarios.mjs';
 import { leverList, pointPatch, FAMILIES } from './levers.mjs';
@@ -301,13 +302,21 @@ async function selftest() {
   const p = scenarioHook(ctx.spec)(ctx.D, ctx.K, planMatrix(ctx.D, ctx.K, baselineRun(ctx.spec), {}));
   ok(p.cells.length > 40 && p.cells.every((c) => ctx.spec.openGrounds.includes(c.ground)), 'the scenario holds ' + p.cells.length + ' cells, every one on an open ground');
   ok(p.jobs.length === p.cells.length * ctx.spec.seeds, 'four seeds a cell (' + p.jobs.length + ' jobs)');
+  /* the copy holds every module its worker imports, and each planted src tree is one it needs (a copy without it is named) */
+  {
+    const { plant } = await import('../../../tests/hunt-core/fixtures/h1.js');
+    const missing = (trees) => { const p = plant([], trees); try { return unplantedIn(p.root); } finally { p.done(); } };
+    const whole = missing([...SCRATCH_TREES]), blind = SCRATCH_TREES.filter((t) => t.startsWith('src/') && !missing(SCRATCH_TREES.filter((x) => x !== t)).some((m) => m.startsWith(t + '/')));
+    ok(!whole.length && !blind.length, 'a scratch copy holds every module its worker imports, and one without src/shell, src/session or src/render is named (' + ([...whole, ...blind].join(', ') || SCRATCH_TREES.length + ' trees') + ')');
+  }
   /* one cell, one seed: an empty point is the tree; monsterHp x2 slows the kills */
   const one = p.cells.find((c) => c.party === 1 && c.L === 10 && c.styles[0] === 'hammer');
   const o = { pick: (c) => c.key === one.key, seeds: 1, workers: 1 };
   const a = await playPoint(ctx, {}, o), b = await playPoint(ctx, { monsterHp: 1 }, o), c = await playPoint(ctx, { monsterHp: 2 }, o);
   const kI = OUTCOME_IDS.indexOf('killsPerH');
   ok(JSON.stringify(a.cells) === JSON.stringify(b.cells), 'a point of all ones plays the cell exactly as the tree does');
-  ok(!c.refused && c.cells[one.key][0][kI] < a.cells[one.key][0][kI] * 0.8, 'monsterHp x2 slows the kills (' + a.cells[one.key][0][kI] + ' -> ' + (c.refused || c.cells[one.key][0][kI]) + ' an hour)');
+  const kills = (p) => (p.cells && p.cells[one.key] ? p.cells[one.key][0][kI] : null);
+  ok(kills(a) > 0 && kills(c) > 0 && kills(c) < kills(a) * 0.8, 'monsterHp x2 slows the kills (' + kills(a) + ' -> ' + (kills(c) ?? c.refused ?? JSON.stringify(c.errors)) + ' an hour)');
   console.log(fails.length ? 'SELFTEST FAILED: ' + fails.length : 'selftest: all proofs hold');
   return fails.length ? 1 : 0;
 }

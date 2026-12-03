@@ -132,6 +132,8 @@ export const AWAY_TEXT = Object.freeze({
   carry_press: 'Carry on',
   carry_head: 'Back to last hunt',
   carry_go: '{name}: {ground} ({tier})',
+  /* ...where no Risk is played (off the scale), or it is another account's leader's */
+  carry_go_plain: '{name}: {ground}',
   carry_party: 'With party',
   carry_storage: 'From Storage: {items}',
   /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */
@@ -196,8 +198,9 @@ export const AWAY_TEXT = Object.freeze({
   needs_thing_runes_out: 'runes',
   needs_thing_ammo_out: 'ammo',
   needs_change_plan: 'Change the plan',
-  needs_death: '{name} died · Death cost {xp} Level XP · No Blessing active',
-  needs_death_some: '{name} died · No Blessing active',
+  /* the death's own Blessing is joined after these, from the server's death row (src/shell/death-popup.js deathBlessingWords) */
+  needs_death: '{name} died · Death cost {xp} Level XP',
+  needs_death_some: '{name} died',
   needs_bless: 'Bless',
   needs_gear: { one: 'Better gear waiting: {count} hero', other: 'Better gear waiting: {count} heroes' },
   needs_gear_choose: 'Choose',

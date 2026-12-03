@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readSinks, throwPowder, standRound } from '../../../session/town-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { SHOW_FLAMES, SINK_RULES } from '../../../data/gold-sinks.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { ITEMS } from '../../../data/items.js';
@@ -20,7 +21,8 @@ import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { runIntent, refusalText } from '../../intent-words.js';
+import { runIntent, refusalText, refusalWords } from '../../intent-words.js';
+import { busyWords } from '../../training-words.js';
 import { WORKS_TAB, worksHtml, patchWorks, actWorks } from './works.js';
 import { fireHtml, patchFire } from '../../hearth-fire.js';
 
@@ -49,6 +51,13 @@ export function throwWords(show, price) {
 /** What the purse the envelope states is short of a price: 0 when it covers it, or when either isn't known (the server judges). Pure. */
 export const shortOf = (price, purse) => (Number.isSafeInteger(price) && Number.isSafeInteger(purse) && purse < price ? price - purse : 0);
 const needWords = (short) => (short ? 'Need ' + gold(short) + ' more' : '');
+/** Why a show's buy is off before the press (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): a hero out (the server's
+    open session: hr_town_show answers `hunting`), said in that refusal's own words, then what the purse is short of. Pure. */
+export function showBlock(cs, verb, price) {
+  const h = huntOf(cs);
+  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));
+  return needWords(shortOf(price, goldOf(cs)));
+}
 
 /** "Stand a round: 5,000 gp". Pure. */
 export function roundWords(price) {
@@ -117,13 +126,13 @@ renderHavora.patch = function patchHavora(body, ctx) {
   const pPrice = s ? s.powder.price : null, rPrice = s ? s.round.price : null;
   text(buyPowder, s && pPrice === null ? 'No more powders today' : throwWords(picked, pPrice));
   text(buyRound, s && rPrice === null ? 'No more rounds today' : roundWords(rPrice));
-  const pShort = shortOf(pPrice, purse), rShort = shortOf(rPrice, purse);
-  prop(buyPowder, 'disabled', sc.pending || pPrice === null || pShort > 0);
-  prop(buyRound, 'disabled', sc.pending || rPrice === null || rShort > 0);
-  attr(buyPowder, 'data-off-why', needWords(pShort) || null);
-  attr(buyRound, 'data-off-why', needWords(rShort) || null);
-  text(root.querySelector('.hv-why[data-of="hearth"]'), needWords(pShort));
-  text(root.querySelector('.hv-why[data-of="round"]'), needWords(rShort));
+  const pWhy = showBlock(cs, 'town_powder', pPrice), rWhy = showBlock(cs, 'town_round', rPrice);
+  prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);
+  prop(buyRound, 'disabled', sc.pending || rPrice === null || !!rWhy);
+  attr(buyPowder, 'data-off-why', pWhy || null);
+  attr(buyRound, 'data-off-why', rWhy || null);
+  text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
+  text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
   text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, 'powders') : '');
   text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, 'rounds') : '');

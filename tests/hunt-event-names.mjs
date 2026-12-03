@@ -29,6 +29,10 @@
 //   EN-FLOAT   the screen's floats (src/hunt-view/scene.js): a status tick floats nothing of its own (its dmg or heal does), a heal of
 //              nothing floats nothing, a heal is never a damage number, a `dot` flies no bolt, every float is words or a number in a
 //              colour tokens.css holds (--world-float-<kind>)
+//   EN-GROUND  EVERY PLACE THE SERVER CAN SEND, BY ITS NAME (QA pass 11 B: Character > Deaths read "Died in millrace_sewer_called"): every hunt id of the
+//              catalogue (listed grounds, staged ones, called rooms, halls, training grounds, the Tower, the Catacombs' wings), fed to each surface
+//              that says where (the Deaths tab, the death popup, the end card's title, a hero's assignment, Friends, the clan, a server notice), reads
+//              its name and no id; a killer is named, never spelled; and no client module keeps its own id -> name map or falls back to the id
 //   EN-REPORT  the hunt report's healing names each heal's source (src/shell/hunt-report.js ledgerLines)
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -41,12 +45,24 @@ import { harnessFail, verdict } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+/* every client module's source, by its path (the rule that no surface keeps its own names) */
+function clientFiles(src) {
+  const out = [];
+  for (const dir of ['app', 'shell', 'hunt-view', 'social', 'session', 'render']) for (const f of readdirSync(join(src, dir), { recursive: true })) {
+    if (String(f).endsWith('.js')) out.push([dir + '/' + String(f).split(String.fromCharCode(92)).join('/'), readFileSync(join(src, dir, String(f)), 'utf8')]);
+  }
+  return out;
+}
+
 async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { L: await u('src/hunt-view/combat-log.js'), S: await u('src/hunt-view/scene.js'), B: await u('src/shell/widgets/bits.js'),
     W: await u('src/shell/hunt-report.js'), ST: await u('src/data/statuses.js'), TD: await u('src/data/talents.js'),
     MR: await u('src/data/monster-roles.js'), DE: await u('src/hunt-view/death-explain.js'),
     LOG: (await u('src/data/text/log.js')).LOG_TEXT, AB: (await u('src/data/abilities.js')).ABILITIES,
+    D: await u('src/data/hunts.js'), G: await u('src/data/hunt-grounds.js'), DT: await u('src/shell/windows/character/deaths.js'), DP: await u('src/shell/death-popup.js'),
+    SM: await u('src/hunt-view/summary-model.js'), PS: await u('src/session/party-sections.js'), FR: await u('src/shell/windows/friends.js'), CL: await u('src/shell/windows/clan.js'),
+    CH: await u('src/social/chat-lines.js'), MON: (await u('src/data/monsters.js')).MONSTERS, client: clientFiles(join(root, 'src')),
     /* the resolver this lane added: absent on an older tree, which reads red (EN-NAME), not a harness */
     SN: await u('src/render/source-names.js').catch(() => null),
     tokens: readFileSync(join(root, 'src/styles/tokens.css'), 'utf8'),
@@ -131,6 +147,44 @@ function namerOf(P) {
 }
 
 const ARMS = {
+  'EN-GROUND': (X) => {
+    const out = [];
+    const ids = Object.keys(X.D.HUNT_INDEX);
+    for (const g of [X.G.HUNT_GROUNDS, X.G.CALLED_GROUNDS, X.G.HALL_GROUNDS, X.G.TRAINING_GROUNDS, X.G.TOWER_GROUNDS].flatMap((m) => Object.values(m || {}))) {
+      if (g.hunt && !X.D.HUNT_INDEX[g.hunt]) out.push('ground ' + g.id + ' plays on a hunt with no name: ' + g.hunt);
+    }
+    for (const kind of ['millrace_sewer_called', 'the_burning_tower', 'mill_cellar']) if (!ids.includes(kind)) out.push('CONTROL: the catalogue holds no ' + kind);
+    if (!ids.some((i) => /_hall$/.test(i)) || !ids.some((i) => X.D.HUNT_INDEX[i].train) || !ids.some((i) => /^unmarked_/.test(i))) out.push('CONTROL: the catalogue holds no hall, no training ground or no wing');
+    const cs = (hunt) => ({ read: (k) => (k === 'name' ? 'Ulla' : k === 'state' ? { active_kind: 'combat', active_id: hunt } : null), record: { residue: {} } });
+    const SAYS = {
+      'the Deaths tab': (id) => X.DT.whereWords({ hunt: id }),
+      'the death popup': (id) => X.DP.deathWords(cs(id), { session: 's', row: { hunt: id, monster: null, xp: null, xpLost: {}, saved: undefined, levelFrom: null, levelTo: null } }).title,
+      'the end card': (id) => X.SM.groundTitle({ hunt: id }),
+      'a hero\'s assignment': (id) => X.PS.assignmentOf(cs(id)).text,
+      'Friends': (id) => X.FR.doingWords({ online: true, doing: { kind: 'hunting', hunt: id } }),
+      'the clan': (id) => X.CL.memberLine({ level: 5, role: 'member', online: true, doing: { kind: 'hunting', hunt: id } }),
+      'a server notice': (id) => X.CH.partsOf('x [[hunt:' + id + ']]', true).map((p) => p.text || '').join(''),
+    };
+    for (const id of ids) for (const [where, say] of Object.entries(SAYS)) {
+      const words = say(id), row = X.D.HUNT_INDEX[id];
+      const named = words.toLowerCase().includes(row.name.toLowerCase()) || (row.train && /^Training /.test(words));
+      if (!named || /_|undefined|null/.test(words) || rawIn(words, id)) out.push(where + ' names ' + id + ' ' + JSON.stringify(words));
+    }
+    /* a killer the last seconds saw no blow of is named too */
+    for (const id of ['rat_king_called', 'rat']) {
+      const ex = X.DE.explainDeaths([{ type: 'death', key: 'd1', u: 1, atMs: 1000, monster: id }], { whoOf: () => ({ name: 'Ulla' }) });
+      const l = ex.deaths[0].lines.join(' ');
+      if (!l.includes('came from a ' + X.MON[id].name + '.')) out.push('the death card names its killer ' + JSON.stringify(l));
+    }
+    /* the class, at its source: one home for the name (party-sections.js huntName, HUNT_INDEX) */
+    for (const [f, src] of X.client) {
+      if (/new Map\(\s*HUNTS\b/.test(src)) out.push(f + ' keeps its own names for the listed hunts');
+      const m = /\.name\)?\s*\|\|\s*([A-Za-z.]*\bhunt(?:Id)?)\b(?!\w|\()/.exec(src);
+      if (m) out.push(f + ' falls back to the id: ' + m[0]);
+    }
+    return out;
+  },
+
   'EN-PLAY': (X, P) => {
     const out = [];
     const has = (f, what) => { if (!P.events.some(f)) out.push('the play never reached ' + what + ': the pieces this guard reads are not played'); };
@@ -334,6 +388,11 @@ async function runAll(X, P, only) {
 }
 
 const MUTANTS = [
+  /* QA pass 11 B: a death in a called room, by its id */
+  ['the Deaths tab keeps its own names', 'EN-GROUND', 'src/shell/windows/character/deaths.js', "'Died in ' + huntName(row.hunt)", "'Died in ' + (String(row.hunt).endsWith('_called') ? row.hunt : huntName(row.hunt))"],
+  ['a surface falls back to the id', 'EN-GROUND', 'src/shell/presence-strip.js', 'const ground = huntName(hunt);', 'const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;'],
+  ['the catalogue leaves out the called rooms', 'EN-GROUND', 'src/data/hunts.js', '[...HUNTS, ...CALLED_HUNTS, ...HALL_HUNTS,', '[...HUNTS, ...HALL_HUNTS,'],
+  ['the death card spells its killer', 'EN-GROUND', 'src/hunt-view/death-explain.js', '(Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster))', 'spell(fall.monster)'],
   ['the log writes a status by its id', 'EN-LOG', 'src/hunt-view/combat-log.js', '{ who, status: sourceName(ev.status) }', '{ who, status: ev.status }'],
   ['a helpful status reads as an affliction', 'EN-LOG', 'src/hunt-view/combat-log.js', ": harmful(row) ? '' : '_good';", ": '';"],
   ['a heal names no source', 'EN-HEAL', 'src/hunt-view/combat-log.js', "      const src = id ? sourceName(id) : typeof ev.item === 'string' && ev.item ? itemName(ev.item) : null;\n", '      const src = null;\n'],

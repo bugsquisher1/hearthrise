@@ -144,6 +144,15 @@ function savedWords(row) {
   return Object.keys(row.saved).length ? t('death.blessing_kept', { count: n, xp: xpWords(row.saved) }) : t('death.blessing_used', { count: n });
 }
 
+/** THIS DEATH'S BLESSING AS ONE LABEL, from its server row alone (QA pass 11 B: "Ulla died · Death cost 135,906 Level XP · No Blessing active"
+    for a death whose popup said its Blessing saved 135,905): the Level XP it kept, that none was held, or '' when the server did not say (no
+    row, a row past the ledger's 30 days). What the hero holds NOW is the press's business (blessingsMissing), never this label's. Pure. */
+export function deathBlessingWords(row) {
+  if (!row || row.saved === undefined) return '';
+  if (row.saved === null) return row.blessings > 0 ? t('death.blessing_used', { count: row.blessings }) : t('report.death_unblessed');
+  return savedWords(Object.assign({}, row, { saved: row.saved.level > 0 ? { level: row.saved.level } : {} }));
+}
+
 /**
  * The popup's words for one character's death (pure; every number is the server's row).
  * `bless`: the press to the Shop's Services tab. "Bless again" when this death used Blessings up (the row's saving or its count, both its

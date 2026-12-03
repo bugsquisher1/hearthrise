@@ -2095,7 +2095,7 @@ const PURE_MUTANTS = [
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],
-  ['not ready names nobody', 'src/shell/intent-words.js', "    return 'Nobody went in. ' + listWords(why, Infinity) + '.';", "    return 'Not everyone in the party is ready.';"],
+  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return 'Nobody went in. ' + waits + '.';", "  if (waits) return 'Not everyone in the party is ready.';"],
 ];
 const PAGE_MUTANTS = [
   /* QA pass 9 */

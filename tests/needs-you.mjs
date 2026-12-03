@@ -22,6 +22,8 @@
 //   NY-HEROES  the real providers over four heroes' envelopes (one outgrown, one died with no Blessing on, one with better gear in its bag,
 //              one the server's plan refuses for a full bag): the card shows outgrown, cannot start, death, in that order, and one more;
 //              with the company's "Wear upgrades" line on, plain gear is not a decision and the count drops
+//   NY-BLESS   the death row's Blessing is that death's own server row (QA pass 11 B: "No Blessing active" for a death whose popup said 135,905
+//              saved): saved and used up, none active, or nothing said, on the Needs you row, the popup's words and the hunt report alike
 //   NY-GOLD    a gold_out end is "{Name}: gold reserve reached (N gp)", N the server's reserve, never "out of gold" (QA pass 6)
 //   NY-TOP    a hero held at a Danger-scale ground's band top has outgrown it, "Go to" the next open scale ground; a step under is none
 //   NY-RECRUITS the account's one hero with the server's recruit press ready: "3 recruits ready · Join {Name} at Level 5" with
@@ -41,7 +43,9 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 async function load(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
-  return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')), TU: await import(u('src/session/tutorial-sections.js')) };
+  return { N: await import(u('src/shell/needs-you.js')), P: await import(u('src/shell/needs-you/providers.js')), D: await import(u('src/data/hunt-after.js')), TU: await import(u('src/session/tutorial-sections.js')),
+    CS: await import(u('src/session/character-sections.js')), DP: await import(u('src/shell/death-popup.js')), HR: await import(u('src/hunt-view/hunt-report.js')),
+    RS: await import(u('src/session/report-sections.js')), W: await import(u('src/shell/hunt-report.js')) };
 }
 
 /* A hero as the session reads it: the alpha envelope with its hunt ended for `reason`, its name, and any extra sections. */
@@ -96,7 +100,7 @@ const ARMS = {
     const peers = [
       hero(0, 'Tess', 'outgrown'),
       hero(1, 'Wren', 'died', { blessings: { tiers, permille: 0 },
-        death_log: [{ id: 7, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 4200, xp_lost: { level: 4200 } }] }),
+        death_log: [{ id: 7, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 4200, xp_lost: { level: 4200 }, saved: null }] }),
       hero(2, 'Bryn', 'stamina', { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_helm: 1 }) }),
       hero(3, 'Dorn', 'stamina'),
     ];
@@ -254,6 +258,34 @@ ARMS['NY-HELD'] = async (X) => {
   return out;
 };
 
+/* NY-BLESS (QA pass 11 B): every surface that names a death's Blessing reads that death's server row, whatever the hero holds now (the death
+   used the Blessing up, so `blessingsMissing` is true of every blessed death). One row in, the Needs you row, the popup's words and the hunt
+   report's lines out; a row the server said nothing on (past the ledger's 30 days) says nothing. */
+ARMS['NY-BLESS'] = async (X) => {
+  const out = [];
+  const tiers = [{ tier: 1, permille: 500, price: 100, held: false }];
+  const row = (over) => Object.assign({ id: 9, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 135906, xp_lost: { level: 135906 } }, over);
+  const CASES = [
+    ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing saved 135,905 Level XP, used up', 'Blessing saved 135,905 Level XP, used up', 'Blessings saved 135,905 Level XP'],
+    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing saved 135,905 Level XP, used up', 'Blessing saved 135,905 Level XP and 40 Melee XP, used up', 'Blessings saved 135,905 Level XP'],
+    ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing used up', 'Blessing used up', ''],
+    ['none', row({ saved: null }), 'Ulla died · Death cost 135,906 Level XP · No Blessing active', 'No Blessings · Shop → Services', 'No Blessing active'],
+    ['not said', row({}), 'Ulla died · Death cost 135,906 Level XP', '', ''],
+  ];
+  for (const [name, r, needs, popup, report] of CASES) {
+    const cs = hero(0, 'Ulla', 'died', { blessings: { tiers, permille: 0 }, death_log: [r] });
+    const got = X.N.needsRowsOf({ peers: () => [cs], plan: null, wearOn: true }).find((x) => x.kind === 'death');
+    if (!got || got.text !== needs || got.label !== 'Bless') out.push(name + ': the Needs you row reads ' + JSON.stringify(got));
+    const parsed = X.CS.deathLogOf(cs)[0];
+    const w = X.DP.deathWords(cs, { session: r.session, row: parsed }).saved;
+    if (w !== popup) out.push(name + ': the popup reads ' + JSON.stringify(w));
+    const facts = X.HR.reportFacts(X.RS.reportFrom({ low: { pm: 0, by: 'rat', blow: 'basic', at: 1 }, close: 1, fired: {}, waits: {}, bar: [], gear: {}, dry: {}, dealt: {}, healed: {} }), { deaths: [parsed], reason: 'died' });
+    const lines = facts ? X.W.riskLines(facts, null).map((l) => l.text).filter((t) => /Bless/.test(t)).join('|') : 'no report';
+    if (lines !== report) out.push(name + ': the hunt report reads ' + JSON.stringify(lines));
+  }
+  return out;
+};
+
 /* NY-TOP (lane/r10-more-grounds; 12-targets.md 3.2): a hero whose held step on a Danger-scale ground is the band's top (the server's `danger`
    section) has outgrown it: "{Name} has outgrown {ground}." with "Go to {next}", the next OPEN ground on the scale by its band's floor (Hask's
    Ford's is the Slake since it joined the scale, lane/scale-grounds-2); one step under the top is no row; a ground the server never named held is none. */
@@ -305,6 +337,11 @@ const MUTANTS = [
   ['a hero who died is also near death', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "if (!h || !h.ended || h.endReason === 'died' || endRead", 'if (!h || !h.ended || endRead'],
   ['a Close hunt is a decision', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "riskWord(r.low.pm, r.close) !== 'near'", "riskWord(r.low.pm, r.close) === 'safe'"],
   ['the highest fall is named first', 'NY-NEAR', 'src/shell/needs-you/near-death.js', 'near.sort((a, b) => a.low.pm - b.low.pm || a.cs.slot - b.cs.slot);', 'near.sort((a, b) => b.low.pm - a.low.pm || a.cs.slot - b.cs.slot);'],
+  /* QA pass 11 B: the death's own Blessing */
+  ['a used Blessing reads as none active', 'NY-BLESS', 'src/shell/death-popup.js', "  if (!row || row.saved === undefined) return '';\n", "  if (row && typeof row === 'object') return t('report.death_unblessed');\n"],
+  ['a row that did not say reads as none active', 'NY-BLESS', 'src/shell/death-popup.js', "  if (!row || row.saved === undefined) return '';\n  if (row.saved === null)", "  if (!row) return '';\n  if (!row.saved)"],
+  ['the Needs you row says no Blessing at all', 'NY-BLESS', 'src/shell/needs-you/death.js', ', deathBlessingWords(row)].filter', '].filter'],
+  ['the hunt report guesses none active', 'NY-BLESS', 'src/hunt-view/hunt-report.js', 'Math.max(nat(d.blessings) || 0, d.saved === null ? 0 : 1)', 'nat(d.blessings) || 0'],
   /* QA pass 7 */
   ['the reserve is the setting now', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', '  const floor = sessionFloorOf(cs, session);', '  const floor = sessionFloorOf(cs, null);'],
   ['a read ran-out row comes back', 'NY-QA7', 'src/shell/needs-you/cannot-start.js', ' || endRead(cs, h.sessionId)) continue;', ') continue;'],

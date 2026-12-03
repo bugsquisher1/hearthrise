@@ -40,6 +40,12 @@
 //         figure says what it is (optimizer panel: "Bag 19,369 gp" beside "Your gold 51.7k")
 //   AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04): "You have 19 left" stood over a bar reading 6 for a whole hunt
 //   AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services): the next Bless lay behind "Blessing I is yours."
+//   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
+//         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
+//   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
+//         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press
+//   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
+//         nothing lies on the open panel; shut, the alert and the line stand where they stood
 //   AW-105 THE NEXT GROUND LEADS AFTER A GROUND OUTGROWN (audit 2026-11-19 L2): the Cellar's Level 5 end's ONE gold press is the summary
 //         foot's "Go to Meadowbrook Thicket", in view as the window opens at 1440x900, 1280x720 and 667x375, Hunt again gone
 // ════════════════════════════════════════════════════════════════════════
@@ -640,10 +646,109 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('AW-67 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    { // AW-106 a card that reports opens at its top, AW-107 a press and its question, AW-108 the plates clear the bar's panel: one hero, home in town
+      const home = (e) => {
+        e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
+        for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];
+        e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [], bar: [] });
+        e.party = null;
+        e.time_blocks = { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 2, level: 10 } };
+      };
+      const { ctx, page, s, errors, up } = await open({ viewport: { width: 1280, height: 480 }, mutateEnv: home, residue: { coach: { read: ['bar_intro'] } } });
+      if (!up) fails.push('AW-106 the page did not mount');
+      else {
+        s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+        s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
+        await pushEnvelope(page, s);
+        await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-coach-ring]'), null, 4000);
+        await page.waitForTimeout(400);
+        const top = await page.evaluate(() => {
+          const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w && w.querySelector('[data-hs-body]'), ring = w && w.querySelector('[data-coach-ring]');
+          if (!ring) return null;
+          const at = ring.getBoundingClientRect(), box = b.getBoundingClientRect(), foot = w.querySelector('.hsum-foot').getBoundingClientRect(), title = w.querySelector('.hsum-title').getBoundingClientRect();
+          return { scrolled: b.scrollTop, under: at.bottom > box.bottom, at: [at.top, at.bottom, box.bottom, foot.top].map(Math.round), title: title.top >= box.top && title.bottom <= foot.top };
+        });
+        if (!top || !top.under) fails.push('AW-106 CONTROL: no coach ring under the fold of the end card: ' + JSON.stringify(top));
+        else if (top.scrolled !== 0 || !top.title) fails.push('AW-106 the end card opened scrolled ' + top.scrolled + ' px to the coach\'s row, its title ' + (top.title ? 'in' : 'out of') + ' view');
+
+        /* AW-108, on the same screen with the summary still open: an alert (a party invite) and the players online under the bar's stamina panel */
+        await page.setViewportSize({ width: 1440, height: 900 });
+        s.env.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: 'mill_cellar' }];
+        await pushEnvelope(page, s);
+        await wait(page, () => document.querySelector('.hw-alert-do'), null, 4000);
+        await page.waitForTimeout(500);
+        const plates = () => page.evaluate(() => {
+          const rect = (q) => { const e = document.querySelector(q); if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+          const b = document.querySelector('.hb-buy.is-on'), on = new Set();
+          if (b) { const q = b.getBoundingClientRect(); for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) { const e = document.elementFromPoint(q.left + q.width * i / 14, q.top + q.height * j / 14); if (e && !b.contains(e)) on.add(e.className || e.tagName); } }
+          return { buy: b ? rect('.hb-buy.is-on') : null, alert: rect('[data-hs-widget="alerts"] .hw-alert-list'), online: rect('.hs-online'), on: [...on] };
+        });
+        const shut = await plates();
+        await page.evaluate(() => document.querySelector('.hb-stam-buy').click());
+        await wait(page, () => document.querySelector('.hb-buy.is-on'), null, 3000);
+        await page.waitForTimeout(500);
+        const opened = await plates();
+        const lay = (p, q) => !!p && !!q && p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+        if (!opened.buy || !(lay(shut.alert, opened.buy) || lay(shut.online, opened.buy))) fails.push('AW-108 CONTROL: no plate stood where the stamina panel opens: ' + JSON.stringify({ shut, opened }));
+        if (opened.on.length || lay(opened.alert, opened.buy) || lay(opened.online, opened.buy)) fails.push('AW-108 on the open stamina panel lies ' + JSON.stringify(opened));
+        await page.evaluate(() => document.querySelector('.hb-stam-buy').click());
+        await page.waitForTimeout(500);
+        const back = await plates();
+        if (JSON.stringify([back.alert, back.online]) !== JSON.stringify([shut.alert, shut.online])) fails.push('AW-108 the panel shut, the plates stand ' + JSON.stringify(back) + ', not ' + JSON.stringify(shut));
+
+        /* AW-107 the real card in a short frame: its presses, pressed as they peek over the foot */
+        const asked = await page.evaluate(async () => {
+          const AW = await import('/src/shell/windows/away.js');
+          const far = 'krells_hold', sid = '5d1c0f2e-0000-4000-8000-0000000000f1';
+          const heroAt = (slot, name) => { const sections = { hunt: { session_id: sid, hunt_id: far, ended: true, hero: {}, session: { id: sid, hunt: far, end_reason: 'left', preset: 0, phase: 'ended' } }, level: { xp: 900, level: 6, into: 1, need: 99 }, name };
+            return { slot, status: 'open', record: { residue: {} }, read: (k) => sections[k], timeline: null, serverNow: () => Date.now(), async load() {}, setResidue() {}, restartHunt: async () => ({ ok: false, error: 'network' }) }; };
+          const all = [heroAt(1, 'Bevis'), heroAt(2, 'Corra')];
+          const list = all.map((cs) => ({ key: 'a' + cs.slot, slot: cs.slot, kind: 'away', session: sid, action: 'show', button: 'See the hunt', msg: '', pending: false, at: 0, ended: true, said: '', facts: { name: cs.read('name'), hunt: far, idle: true, place: 'x', gone: 3600000 } }));
+          const plan = { ok: true, go: 2, gold: 0, heroes: all.map((cs) => ({ slot: cs.slot, state: 'go', name: cs.read('name'), hunt: far })) };
+          const account = { characters: () => all, character: (n) => all.find((o) => o.slot === n) || null, lastRoster: () => [], server: { rpc: async () => ({ ok: true, body: plan }) } };
+          const ctx = { doc: document, glyphs: {}, character: all[0], account, peers: () => all, now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
+            alerts: { list: () => list, mark() {}, dismiss() {}, subscribe: () => () => {} }, wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+          const host = document.createElement('div');
+          host.className = 'hs-shell'; host.style.cssText = 'position:fixed;left:200px;top:60px;width:420px;height:320px;z-index:999';
+          host.innerHTML = '<section class="hs-win" data-hs-win="away" style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="hs-win-body" data-hs-body style="flex:1 1 auto;min-height:0;overflow-y:auto"></div></section>';
+          document.body.append(host);
+          const body = host.querySelector('[data-hs-body]');
+          body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
+          const off = AW.renderAway.follow(ctx, () => AW.renderAway.patch(body, ctx));
+          await new Promise((ok) => setTimeout(ok, 120));
+          const foot = body.querySelector('.haway-foot'), out = [];
+          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-carry-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
+            const b = body.querySelector(q);
+            /* it peeks: its lower half is under the foot */
+            body.scrollTop += b.getBoundingClientRect().top + 20 - foot.getBoundingClientRect().top;
+            AW.renderAway.act(ctx, body, q.includes('carry') ? 'away-carry' : 'away-go', { type: 'click' }, b);
+            await new Promise((ok) => setTimeout(ok, 120));
+            const p = b.getBoundingClientRect(), l = body.querySelector(m).getBoundingClientRect(), f = foot.getBoundingClientRect(), box = body.getBoundingClientRect();
+            const at = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
+            out.push({ what, reads: b.textContent, words: body.querySelector(m).textContent.length > 0, whole: l.bottom <= Math.min(f.top, box.bottom) + 1 && p.top >= box.top - 1,
+              clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
+          }
+          off(); host.remove();
+          return out;
+        });
+        for (const a of asked) {
+          if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
+          else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
+        }
+        if (errors.length) fails.push('AW-106 console errors: ' + errors.slice(0, 2).join(' | '));
+      }
+      await ctx.close();
+    }
   });
 }
 
 const MUTANTS = [
+  /* QA pass 11 B */
+  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
+  ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
+  ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
+  ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, Array', 'return panels.concat(Array'],
+  ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],
   ['AW-103 the foot stands beside the doll again', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; } [data-hs-win="inventory"] .hw-inv > .hw-inv-foot { order: -1; }'],
   ['AW-62 the foot scrolls off', 'src/styles/windows.css', '.hs-win[data-hs-win="inventory"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }\n', ''],
   ['AW-66 "Setting out." outlives its hunt', 'src/shell/windows/hunt-summary.js', "  if (sc.huntNow !== huntNow) { if (!sc.pending) sc.msg = ''; sc.huntNow = huntNow; }\n", ''],

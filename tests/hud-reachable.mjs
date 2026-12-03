@@ -728,7 +728,7 @@ const MUTANTS = [
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, RESIZE_MIN.h) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', 'if (left !== null) { alerts.style.left = left + \'px\'; way.push(Object.assign(q, { left })); }', ''],
-  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', "return panels.concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);", 'return panels.map(rel);'],
+  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', "return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);", 'return panels.map(rel);'],
   ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', left === null);", ''],
   ['the away card keeps the line it came up with (HR-7)', 'src/shell/alerts.js', 'const line = a.kind === \'away\' ? awayLineNow(cs, a) : a.text;', 'const line = a.text;'],
   ['the away card stays after the hunt ended (HR-7)', 'src/shell/away-recap.js', 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', 'if (!h || h.sessionId !== a.session) return null;'],

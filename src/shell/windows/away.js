@@ -22,7 +22,7 @@ import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { itemName, itemIconHtml, skillName } from '../widgets/bits.js';
+import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { awayNowOf } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
@@ -261,6 +261,7 @@ renderAway.patch = function patchAway(body, ctx) {
   attr(footGo, 'data-alert', first ? first.key : null);
   attr(footGo, 'data-go', lead ? lead.go : null);
   prop(footGo, 'disabled', pending);
+  showAnswer(body);
 };
 
 /* THE NEEDS YOU PRESS THAT STAYS ON THE CARD (regear): its state for this card, and the press. */
@@ -293,6 +294,16 @@ async function regearPress(ctx, body, slots) {
   if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
 }
 
+/* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
+   card's lines stand in its flow under their press (summary.css), never stuck over it; the paint that writes the pressed row's line (a question at
+   once, else the server's answer) moves the body just enough to show it whole above the foot. A phone's press in the foot answers on the first row. */
+const PRESSED = new WeakMap();
+function showAnswer(body) {
+  const el = PRESSED.get(body), own = el && (el.closest('.haway-carry, .haway-needs, .haway-hero') || body.querySelector('.haway-hero'));
+  const line = own && own.querySelector('.hh-intent-msg:not(:empty)');
+  if (line) { PRESSED.delete(body); revealInWindow(line); revealInWindow(el); }
+}
+
 /* The window a Needs you press opens for another hero than the one on screen (the hero is shown first). */
 const NEEDS_OPENS = Object.freeze({ ground: 'hunts', bless: 'shop', prep: 'hunt-prep', bag: 'inventory', recruits: 'characters' });
 
@@ -305,6 +316,7 @@ function dismissAll(ctx) {
 
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
+  PRESSED.set(body, el);
   if (action === 'away-ok') { ctx.wm.close('away'); return true; }
   /* Carry on: the account's one press; each hero that went has its away line read, and the card goes once none is left */
   if (action === 'away-carry') {

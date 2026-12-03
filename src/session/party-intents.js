@@ -50,7 +50,7 @@ export function partyPeersOf(account, cs) {
 }
 
 /* The not_ready seats as the server named them: [{ seat, name, error }] (bounded, strings only). */
-function seatsOf(b) {
+export function seatsOf(b) {
   if (!Array.isArray(b.seats)) return [];
   return b.seats.slice(0, 8).filter((s) => s && typeof s === 'object').map((s) => ({
     seat: Number.isInteger(s.seat) ? s.seat : null,

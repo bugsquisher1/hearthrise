@@ -214,14 +214,15 @@ export const MUTANTS = {
   show_in_one_place: { arm: 'TS-SHOW', why: 'every shell bursts on one spot', js: ['src/world/town-shows.js', [['x: fire.x + dx, y: fire.y + dy }); continue; }', 'x: fire.x, y: fire.y + dy }); continue; }']]] },
   show_every_frame: { arm: 'TS-SHOW', why: 'a shell moves on every frame, so a show repaints the town at the screen\'s rate', js: ['src/world/town-shows.js', [['const t = Math.floor((now - round.startedAt) / beatMs) * beatMs;', 'const t = now - round.startedAt;']]] },
   hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/shell/windows/havora/index.js', [["Lights the Great Hearth for ' + whole(SINK_RULES.powder.seconds) + ' s, thrower shown to all", "Fills the square for ' + whole(SINK_RULES.powder.seconds) + ' s, thrower shown to all"]]] },
-  powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || pShort > 0);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
+  powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
+  show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));\n", '']]] },
   visit_job_write_moves: { arm: 'TS-VISIT', why: 'a gather tick\'s pointer write takes the woodcutter off the fire mid-walk',
     db: ['public.hr_town_moves_settle(text,integer,uuid,integer)', "and b.why = 'visit' and b.visit_until > now()) then", 'and false) then'] },
   visit_never_ends: { arm: 'TS-VISIT', why: 'a woodcutter stays at the fire for good once he threw a powder',
     db: ['public.hr_town_moves_settle(text,integer,uuid,integer)', "      perform public.hr_town_place(r.user_id, r.slot, p_map, public.hr_town_station_for(p_map, v_kind, v_id), 'work');\n    end if;", '      null;\n    end if;'] },
   visit_throw_kept_30s: { arm: 'TS-VISIT', why: 'the World drops a throw the hero reaches after 30 s (the Westwood\'s walk is 37 s)',
     js: ['src/world/hearth-burn.js', [['there && burnsHere(e.burn, me) && chunkOfNamed', 'there && now - e.burn.at < 30000 && chunkOfNamed']]] },
-  round_short_unsaid: { arm: 'TS-WINDOW', why: 'nothing under the round says why it is off', js: ['src/shell/windows/havora/index.js', [["  text(root.querySelector('.hv-why[data-of=\"round\"]'), needWords(rShort));\n", '']]] },
+  round_short_unsaid: { arm: 'TS-WINDOW', why: 'nothing under the round says why it is off', js: ['src/shell/windows/havora/index.js', [["  text(root.querySelector('.hv-why[data-of=\"round\"]'), rWhy);\n", '']]] },
   foot_in_the_pane: { arm: 'TS-WINDOW', why: 'the answer to a press sits outside the foot, under the fold of a short window', js: ['src/shell/windows/havora/index.js', [["    + '<p class=\"hh-intent-msg\" role=\"status\" aria-live=\"polite\"></p></div></div>';", "    + '</div><p class=\"hh-intent-msg\" role=\"status\" aria-live=\"polite\"></p></div>';"]]] },
 };
 
@@ -245,14 +246,14 @@ async function hero(db, uid, slot, name) {
   await db.query('update public.player_state set stamina_ms = 28800000, stamina_at = now() where user_id = $1 and slot = $2', [uid, slot]);
 }
 /* renderHavora.patch over plain elements, the server's sinks read and the envelope's purse (`state.gold`): each buy button and the line under it. */
-async function buysOf(X, view, purse) {
+async function buysOf(X, view, purse, hunt) {
   const els = new Map();
   const fake = () => { const at = {}; return { textContent: '', disabled: false, hidden: false, at, style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
     getAttribute: (k) => (k in at ? at[k] : null), setAttribute: (k, v) => { at[k] = String(v); }, hasAttribute: (k) => k in at, removeAttribute: (k) => { delete at[k]; }, classList: { contains: () => false, toggle() {} } }; };
   const el = (s) => { if (!els.has(s)) els.set(s, fake()); return els.get(s); };
   const root = { querySelector: el, querySelectorAll: () => [] };
   const body = { querySelector: (s) => (s === '.hw-havora' ? root : el(s)) };
-  const cs = { slot: 0, status: 'open', load: async () => {}, read: (k) => (k === 'state' && purse !== null ? { gold: purse, gold_v: 1 } : undefined) };
+  const cs = { slot: 0, status: 'open', load: async () => {}, read: (k) => (k === 'state' && purse !== null ? { gold: purse, gold_v: 1 } : k === 'hunt' ? hunt : undefined) };
   const ctx = { character: cs, account: { server: { rpc: async () => ({ ok: true, body: view }) } }, now: () => 1000, refresh: () => {} };
   X.HW.renderHavora.patch(body, ctx);
   await new Promise((r) => setTimeout(r, 20));
@@ -902,6 +903,14 @@ const ARMS = {
     if (!poor.round.off || poor.round.line !== 'Need 4,500 gp more') out.push('with 500 gp the round reads ' + JSON.stringify(poor.round));
     if (flush.powder.off || flush.round.off || flush.powder.line || flush.round.line || flush.powder.why !== null) out.push('with 9,000 gp the buys read ' + JSON.stringify(flush));
     if (unsaid.powder.off || unsaid.round.off) out.push('with no purse stated a buy is off: ' + JSON.stringify(unsaid));
+    /* A HERO OUT BUYS NO SHOW (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): off before the press with the server's own
+       refusal words (hr_town_show `hunting`), at the yard the training row's; home again, on */
+    const openHunt = (hunt_id, ended) => ({ session_id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt_id, ended, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt: hunt_id, phase: ended ? 'ended' : 'hunt' } });
+    const out9 = await buysOf(X, view, 9000, openHunt('mill_cellar', false)), yard = await buysOf(X, view, 9000, openHunt('training_yard_melee', false)), home = await buysOf(X, view, 9000, openHunt('mill_cellar', true));
+    if (!out9.powder.off || out9.powder.why !== 'Great Hearth is in town' || out9.powder.line !== 'Great Hearth is in town') out.push('with the hero hunting the powder reads ' + JSON.stringify(out9.powder));
+    if (!out9.round.off || out9.round.why !== 'Tavern is in town' || out9.round.line !== 'Tavern is in town') out.push('with the hero hunting the round reads ' + JSON.stringify(out9.round));
+    if (home.powder.off || home.round.off || home.powder.line || home.round.line) out.push('with the hunt over the buys read ' + JSON.stringify(home));
+    if (!yard.powder.off || !/raining/.test(yard.powder.why || '')) out.push('at the yard the powder reads ' + JSON.stringify(yard.powder));
     /* THE TAVERN OPENS ITS ROUND TAB */
     const row = X.ST.SINK_TAPS.havora_tavern;
     const act = row ? X.SL.tapAction({ id: 'town', exits: [] }, { tile: [62, 20], hits: [{ id: 'havora_tavern', tx: 62, ty: 20, ref: null }] }, { opens: X.ST.SINK_TAPS, maps: {} }) : null;

@@ -487,6 +487,29 @@ async function wordsArm() {
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
   const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? 'bold' : null)).map((l) => l.text);
   if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
+  /* A PARTY PLAYS ITS LEADER'S RISK (QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a Steady party): the leader as the server
+     seats it, a pending seat's partner's party, its own outside one; another account's leader's Risk is not here, so no Risk is said */
+  {
+    const PID = '11111111-1111-4111-8111-111111111111';
+    const seatRows = [['Brannoc', 0], ['Fenn', 1], ['Hew', 2]].map(([name, seat]) => ({ seat, name, hunting: false }));
+    const who = (slot, name, risk, me, lead = 0) => ({ slot, read: (k) => (k === 'name' ? name : k === 'danger' ? { risk, held: {}, playing: null }
+      : k === 'party' && me !== null ? { id: PID, hunt: 'mosslight_glade', max: 4, leader_seat: lead, self_seat: me, members: seatRows } : undefined) });
+    const acct = (...all) => ({ characters: () => all, character: (s) => all.find((o) => o.slot === s) || null });
+    const B = who(0, 'Brannoc', 'steady', 0), H = who(2, 'Hew', 'careful', 2), U = who(3, 'Ulla', 'bold', null);
+    const lead = (a, slot, joins) => { const c = S.leadOf(a, slot, joins || null); return c ? c.slot : null; };
+    const got = [lead(acct(B, H, U), 2), lead(acct(B, H, U), 0), lead(acct(B, H, U), 3), lead(acct(B, H, U), 3, 'Hew'), lead(acct(H, U), 2)];
+    if (JSON.stringify(got) !== '[0,0,3,0,null]') bad.push('CO-WORDS the Risk a seat plays is read off ' + JSON.stringify(got));
+    /* the card's own lines, drawn by the real block over plain elements */
+    const plan = I.planOf({ go: 3, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Brannoc', hunt: 'mosslight_glade', party: true }, { slot: 2, state: 'go', name: 'Hew', hunt: 'mosslight_glade', party: true },
+      { slot: 3, state: 'go', name: 'Ulla', hunt: 'mosslight_glade' }] });
+    const say = async (a) => {
+      const D = await imp('src/session/danger-sections.js');
+      return S.carryLinesOf(plan, (slot) => { const c = S.leadOf(a, slot, null), d = c ? D.dangerOf(c) : null; return c ? (d ? d.risk : null) : undefined; }).map((l) => l.text);
+    };
+    const own = await say(acct(B, H, U)), guest = await say(acct(H, U));
+    if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady) · With party|Hew: Mosslight Glade (Steady) · With party|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
+    if (guest[1] !== 'Hew: Mosslight Glade · With party') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
+  }
   /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "Short: 49 Cooked Shrimp (store refills in the hunt)" over a purse of 20,000 with
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
   /* ONLY A LINE THE STORE SELLS IS REFILLED (designer 2026-12-02, QA pass 6: the store sells Salted Shrimp, never Cooked Shrimp): the
@@ -1220,6 +1243,11 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
+  /* QA pass 11 B: a member's own Risk inside its leader's party */
+  { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads)/, src: ['src/shell/carry-on.js',
+    '  return !p || p.isLeader ? c : all.find(', '  return !p || p ? c : all.find('] },
+  { name: 'another account\'s leader\'s Risk is guessed', arm: 'words', want: /^CO-WORDS a guest of another/, src: ['src/shell/carry-on.js',
+    "  if (r === undefined) return '';\n", ''] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
     "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },

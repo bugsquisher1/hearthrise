@@ -45,6 +45,7 @@ import { weaknessInfo } from '../core/combat.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { armourLineWord } from '../data/gear-tiers.js';
 import { listWords } from '../render/format.js';
+import { huntName } from '../session/party-sections.js';
 import { isSpentMaterial, isRareRow, isRareItem, isRareOnly } from './bag-model.js';
 
 /* How common a creature is, by its share of the ground's spawn points: at least `common` is common,
@@ -110,7 +111,7 @@ export function bigPullParts(hunt, link) {
   return out.concat(['.']);
 }
 
-const groundName = (g) => (HUNT_INDEX[g.hunt] || {}).name || g.hunt;
+const groundName = (g) => huntName(g.hunt);
 const groundFloor = (g) => { const b = (HUNT_INDEX[g.hunt] || {}).band; return b ? b[0] : 0; };
 
 /* The open grounds where `item` drops: those a creature carrying it stands on, lowest floor first, else the cheapest pull that brings one. */

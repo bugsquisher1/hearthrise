@@ -125,8 +125,9 @@ export function callHtml() {
     /* WHAT A WIN CAN DROP (the server's list and odds) and THE DANGER (the server's reading of the room): both stand above the press, so they are read before it */
     + '<p class="hw-call-drops-h" hidden></p><ul class="hw-call-drops"></ul>'
     + '<ul class="hw-before hw-call-danger" aria-label="' + BOSS_CALL_WORDS.danger.label + '"></ul>'
+    + '<ul class="hw-before hw-room-die"></ul>'
     + '<button type="button" class="hh-tool hw-call-press" data-hs-act="call-warn"></button>'
-    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-alone" hidden></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-call-note-die is-short"></p>'
+    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="Confirm"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-call-note-alone" hidden></p><p class="hw-confirm-note hw-call-note-a"></p><p class="hw-confirm-note hw-room-note-die is-short"></p>'
     /* THE SLIDER: how many fights in a row, 1 to the server's top. It answers as it moves (hunts.js names `input` in its events) and sends nothing until the confirm. */
     + '<label class="hw-call-pick"><span class="hw-call-pick-l"></span>'
     + '<input type="range" class="hw-call-n" min="1" max="1" step="1" value="1" data-hs-act="call-fights">'
@@ -183,8 +184,9 @@ export function patchCall(det, ctx, v) {
   /* the danger: one red line a fact, above the press and still there while the slider shows */
   /* ...and what a death in there costs, on any Risk (room-death.js), said whatever the quote says */
   const die = v.now ? [] : roomDeathLines(ctx, v.party);
-  rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call).concat(die), { key: (x) => x,
+  rows(box.querySelector('.hw-call-danger'), v.now ? [] : dangerLines(q, call), { key: (x) => x,
     build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
+  rows(box.querySelector('.hw-room-die'), die, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
   const press = box.querySelector('.hw-call-press');
   text(press, callWords(BOSS_CALL_WORDS.press, call));
   prop(press, 'disabled', !open);
@@ -201,7 +203,7 @@ export function patchCall(det, ctx, v) {
     prop(alone, 'hidden', !q.alone);
     text(alone, q.alone ? partyNote(call.from) || BOSS_CALL_WORDS.warnAlone : '');
     text(warn.querySelector('.hw-call-note-a'), callWords(BOSS_CALL_WORDS.warn[0], call));
-    text(warn.querySelector('.hw-call-note-die'), die.join('\n'));
+    text(warn.querySelector('.hw-room-note-die'), die.join('\n'));
     text(warn.querySelector('.hw-call-pick-l'), S.pick);
     const slider = warn.querySelector('.hw-call-n');
     attr(slider, 'max', String(q.maxFights));

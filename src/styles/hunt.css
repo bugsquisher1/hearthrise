@@ -733,7 +733,7 @@ label.st-line { cursor: pointer; }
      375 px screen does not have. */
   .hb-bar { gap: 3px; padding: 0 2px; max-width: calc(100vw - 18px); border-width: var(--art-4); border-image: url('../../assets/ui/frame-iron.png') 4 / var(--art-4) stretch; }
   .hb-hub, .hb-grid > .hb-slots:first-child, .hb-grid > .hb-slots:last-child { order: 0; }
-  .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .hb-grid { order: 1; display: flex; gap: 2px; min-width: 0; padding-right: 1px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   .hb-grid::-webkit-scrollbar { display: none; }
   /* The slots' page press (action-bar.js): only where ten columns do not fit; a gold chevron, the bar's "+" gold. */
   .hb-page:not([hidden]) { order: 1; flex: none; display: grid; place-items: center; align-self: center; width: 36px; height: 74px; padding: 0; border: 0; background: var(--bg-1); color: var(--gold-2); font-family: var(--f-ui); font-size: var(--t-lead); font-weight: 700; line-height: 1; cursor: pointer; }

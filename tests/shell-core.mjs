@@ -783,6 +783,25 @@ async function runTests(mods) {
       ok(threw, 'must refuse ' + JSON.stringify(bad));
     }
   });
+  t('W15c Chat takes a share of a narrow World until the player sizes it; a window sliding out is no part of the cap (QA pass 13)', () => {
+    const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', resizable: true, share: 0.28 }].concat(['a', 'b', 'c'].map((k) => ({ id: 'w' + k, label: k, key: k, width: 300 })));
+    let saved = null;
+    const { wm, env } = harness(WM, { windows: rows, width: 1264, reduced: false, sizeOf: (id) => (id === 'chat' ? saved : null) });
+    const wide = () => wm.layout().find((e) => e.id === 'chat').width;
+    wm.open('chat');
+    eq(wide(), 354, 'at 1280x720 it ends left of the hero at the Great Hearth');
+    env.width = 1424; eq(wide(), 399, 'a wide World gives it its row\'s width');
+    env.width = 1900; eq(wide(), 400, 'never more than its row\'s width');
+    env.width = 900; eq(wide(), WM.RESIZE_MIN.w, 'never under its minimum');
+    saved = { w: 520, h: 300 }; env.width = 1264;
+    eq(wide(), 520, 'a Chat the player sized is the size they gave it');
+    /* a key a breath: each window is still sliding out as the next opens */
+    for (const k of ['a', 'b', 'c']) { wm.handleKey(key(k)); wm.handleKey(key('Escape')); }
+    ok(wm.isOpen('chat'), 'three windows opened and shut in a breath closed Chat');
+    let threw = false;
+    try { WM.validateWindowRows([{ id: 'x', label: 'X', key: 'x', width: 300, share: 0.5 }]); } catch (e) { threw = true; }
+    ok(threw, 'a share is a resizable home row\'s');
+  });
   t('H12 a docked window whose column crosses the bottom bar ends above it; elsewhere it is not capped', () => {
     const bar = { left: 470, top: 820, width: 500, height: 64 };
     eq(HUD.dockCap({ left: 888, top: 12, width: 540, height: 600 }, [bar], 12), 820 - 12 - 12, 'over the bar: it ends 12 px above it');
@@ -1921,6 +1940,9 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
+  { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
+  { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },
   /* W15b: a window open from the start (lane/a-chat-opens) */
   { test: 'W15b', file: WM_FILE, from: '    if (isPhone()) return [];\n', to: '' },
   { test: 'W15b', file: WM_FILE, from: 'if (starting) open.unshift(id); else open.push(id);', to: 'open.push(id);' },

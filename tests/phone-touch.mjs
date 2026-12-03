@@ -20,7 +20,7 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/render/format.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js
+// mutant-anchors: src/render/format.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js
 // mutant-writes-tree: no — page mutants are served overrides
 // mutant-rule-functions: huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet rules
 // mutant-runner-functions: main
@@ -129,6 +129,7 @@
 //   PH-33 THE BAR BESIDE A TOWN SHEET (667x375, 844x390, 922x423; audit 2026-11-15 F27: slots 9, 10, 19 and 20 lay under the bag's sheet,
 //         and where the slots page, the page press with them): with the bag open in town the bar ends left of the sheet, every slot on
 //         screen takes a press, and the rest come round with the page press; closed, the bar is whole again with its hub
+//         PH-33c: Storage's kinds are the one select beside Sort too, whole in the sheet, and a pick is taken (QA pass 13)
 //   PH-34 THE HUNTS SHEET SHOWS WHOLE LINES (667x375, 844x390, 922x423, in a hunt; audit 2026-11-15 F27, still open 2026-11-18: the sheet over the
 //         action bar held two lines, the top one cut): the lines are set tight, so at rest the list shows 3 whole ground lines at 922x423, 2 at
 //         844x390 and 1 at 667x375 (a hero who has hunted: three-line grounds), none cut at its top; a scroll or a wheel that stops part-way
@@ -144,9 +145,11 @@
 //         Four 20-letter names (QA pass 11: at 1024x768 the hero on screen was the one cut the most, "Wen..."): every name on a desktop, the
 //         viewed hero's on a phone, is whole inside its tab, the tabs in the strip, whichever hero is viewed
 //   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
-//         sheet the Risk and depth read whole inside the bar, and the coach card under that bar waits for the sheet to close
+//         sheet the Risk and depth read whole inside the bar, the bar is at most 96 px tall with its Leave (the clock, Details and Summary wait), and
+//         the coach card under that bar waits for the sheet to close
 //   PH-38 FOUR SEATS IN VIEW (844x390, 922x423): with every seat's state and Remove up, each seat's name, HP and mana are inside the Party
-//         panel's view with no scroll, the state whole and clear of the mana, Remove on the name's line and pressable
+//         panel's view with no scroll, the state whole and clear of the mana, Remove on the name's line and pressable; the panel ends on a whole line
+//         (QA pass 13: it cut through the one under the seats)
 //   PH-39 A COACH CARD HIDDEN BY AN ALERT COMES BACK (844x390, in a hunt): while the alert stands the card under the hunt bar is hidden; the
 //         alert dismissed, the card is there again with its words, and the camera has framed the fight beside it (PH-10's own measure)
 //   PH-40 THE HUNTS SHEET IS FULL (844x390, in town; QA pass 11: four hunts over 51 px of nothing, a ground's page with an empty "Enemies"): the list's
@@ -1148,6 +1151,24 @@ async function barBesideSheet(page, tag, fails) {
   const end = await foot();
   if (!end.on || !end.hits) fails.push('PH-35 [' + tag + '] at the end of the bag its foot is not in reach: ' + JSON.stringify(end));
   await page.click('[data-hs-win="inventory"] .hs-close', { timeout: 2500 }).catch(() => null);
+  /* PH-33c STORAGE'S KINDS ARE THE ONE SELECT TOO (QA pass 13: its row ran out of the sheet at "Materials") */
+  await page.keyboard.press('t');
+  if (!(await wait(page, () => document.querySelector('[data-hs-win="storage"] .hw-find'), null, 4000))) fails.push('PH-33c [' + tag + '] CONTROL: Storage did not open');
+  else {
+    await page.waitForTimeout(500);
+    const kinds = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="storage"]'), s = window.__r(w), e = Array.from(w.querySelectorAll('.hw-cat, .hw-catpick')).filter((x) => x.getClientRects().length).map((x) => [x.className.split(' ').pop(), window.__r(x)]);
+      return e.map(([c, r]) => c + (r.left >= s.left - 0.5 && r.right <= s.right + 0.5 ? '' : ' cut')); });
+    if (kinds.join() !== 'hw-catpick') fails.push('PH-33c [' + tag + '] Storage\'s kinds read ' + JSON.stringify(kinds.slice(0, 10)));
+    else {
+      await page.selectOption('[data-hs-win="storage"] .hw-catpick', 'material');
+      await page.waitForTimeout(200);
+      const picked = await page.evaluate(() => (document.querySelector('[data-hs-win="storage"] .hw-cat[aria-pressed="true"]') || { getAttribute: () => null }).getAttribute('data-cat'));
+      if (picked !== 'material') fails.push('PH-33c [' + tag + '] a kind picked in Storage left it on ' + picked);
+      await page.selectOption('[data-hs-win="storage"] .hw-catpick', 'all');
+    }
+    await page.click('[data-hs-win="storage"] .hs-close', { timeout: 2500 }).catch(() => null);
+    await wait(page, () => !document.querySelector('[data-hs-win="storage"]'), null, 3000);
+  }
   const whole = await wait(page, () => !document.querySelector('[data-hs-win="inventory"]') && document.querySelector('.hb-hub').getClientRects().length > 0 && document.querySelector('.hb-plaque').getClientRects().length > 0, null, 4000);
   if (!whole) fails.push('PH-33 [' + tag + '] with the sheet closed the hub and fight panel did not come back');
 }
@@ -1817,7 +1838,7 @@ async function huntBarWords(o, tag, fails) {
     const bar = window.__r('.ht-bar'), r = (e) => window.__r(e), inside = (b) => !!b && b.left >= bar.left - 0.5 && b.right <= bar.right + 0.5 && b.top >= bar.top - 0.5 && b.bottom <= bar.bottom + 0.5;
     /* the words themselves, whatever box holds them: a clipped or overflowing line reads wider than its box */
     const words = (e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
-    const shownIn = (e) => { const w = words(e), g = e.closest('.ht-ground').getBoundingClientRect(); return inside(w) && w.left >= g.left - 0.5 && w.right <= g.right + 0.5; };
+    const shownIn = (e) => { const w = words(e), ground = e.closest('.ht-ground'), g = ground.getClientRects().length ? ground.getBoundingClientRect() : bar; return inside(w) && w.left >= g.left - 0.5 && w.right <= g.right + 0.5; };
     const card = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer');
     return { name: shownIn(n) && n.scrollWidth <= n.clientWidth + 1, mark: shownIn(m), squeezed: !!document.querySelector('.hs-widget.is-hunt-topbar.is-squeezed'), bar: bar && Math.round(bar.height),
       card: !!card, cardUp: !!card && card.getClientRects().length > 0, acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b)), over: r(n) && r(m) && r(n).bottom <= r(m).top + 1 };
@@ -1831,6 +1852,8 @@ async function huntBarWords(o, tag, fails) {
   await page.waitForTimeout(500);
   const b = await read();
   if (!b.squeezed) { fails.push('PH-37 [' + tag + '] CONTROL: the sheet did not squeeze the hunt bar'); return; }
+  /* (QA pass 13: name, depth, clock and presses on three rows stood over the hero, in every window) */
+  if (b.bar > 96 || !b.acts.length) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar is ' + b.bar + ' px tall over the hunt, with ' + b.acts.length + ' presses');
   if (!b.name || !b.mark || b.acts.some((x) => !x)) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar loses words or presses: ' + JSON.stringify(b));
   if (b.cardUp) fails.push('PH-37 [' + tag + '] beside a sheet the coach card stands under the squeezed hunt bar, over its own words');
   await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2500 }).catch(() => null);
@@ -1850,6 +1873,9 @@ async function seatsInView(o, tag, fails) {
       return { name: inView(n), hp: inView(r('.hh-gauge.is-hp')), mana: inView(mana) && mana.height >= 4, state: st.scrollWidth <= st.clientWidth + 1 && inView(window.__r(st)) && !window.__cross(window.__r(st), mana),
         kick: !k || (Math.abs((k.top + k.bottom) / 2 - (n.top + n.bottom) / 2) < 4 && window.__hits(q('.hp-kick')) && k.left >= n.right - 0.5) }; });
   });
+  const cut = await o.page.evaluate(() => { const b = document.querySelector('.hp-party .hh-panel-body'), q = b.getBoundingClientRect();
+    return Array.from(b.children).filter((e) => e.getClientRects().length && !e.matches('.hp-members')).map((e) => [e.className, window.__r(e)]).filter(([, r]) => r.top < q.bottom - 1 && r.bottom > q.bottom + 1).map(([c, r]) => c + ' ' + Math.round(q.bottom - r.top) + ' of ' + Math.round(r.height) + ' px'); });
+  if (cut.length) fails.push('PH-38 [' + tag + '] the Party panel cuts through ' + cut.join(', '));
   if (f.length !== 4) { fails.push('PH-38 [' + tag + '] CONTROL: ' + f.length + ' seats'); return; }
   f.forEach((s, i) => { if (Object.values(s).some((x) => !x)) fails.push('PH-38 [' + tag + '] seat ' + (i + 1) + ' is not whole in the Party panel\'s view: ' + JSON.stringify(s)); });
 }
@@ -2489,8 +2515,10 @@ const MUTANTS = [
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; }\n', ''],
+  ['PH-37 a squeezed bar keeps the clock, Details and Summary', 'src/styles/hunt.css', '> :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),', '> .ht-none,'],
   ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '.is-tight .hp-line.is-sub { display: contents; }\n', ''],
+  ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)\n    publishInset();", "    publishInset();\n    roomForCoach();"],
@@ -2498,6 +2526,7 @@ const MUTANTS = [
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
   ['PH-29 a seat\'s state is cut on its bar', 'src/styles/hunt.css', '.is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end;', '.is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; width: 60px; overflow: hidden;'],
   ['PH-9 the question stays 280 px wide', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 280px;'],
+  ['PH-33 a kind picked in Storage is not taken', 'src/shell/windows/storage.js', "  if (action === 'cat-pick' && ev.type === 'change') { setPref(cs, 'cat', el.value); repaint(); return false; }\n", ''],
   ['PH-33 the bag\'s kinds run out of the sheet again', 'src/styles/windows.css', '  .hs-win .hw-cats { display: none; }\n', ''],
   ['PH-1 the configure sheet\'s list does not scroll', 'src/styles/hunt.css', '  .hs-win[data-hs-win="configure-action"] .ca-mid {', '  .hs-win[data-hs-win="configure-action"] .ca-mid-x {'],
   ['PH-1 the configure sheet is the window\'s 800 px on a 667 px screen', 'src/styles/hunt.css', 'width: 100%; min-width: 100%; max-width: 100%;', 'width: 100vw; min-width: 100%; max-width: none;'],

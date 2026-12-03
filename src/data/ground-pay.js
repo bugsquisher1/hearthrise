@@ -58,5 +58,11 @@ export function groundPay(hunt, size, level) {
   }
   return p[p.length - 1][1];
 }
+/** THE PICK: of `rows` ({ hunt, name, band, groupFit }) the one that pays a party of `size` most at `level`, a tie (TIE_PM) to the higher floor, then to the
+    ground built for a party, then by name; null for none. The Hunts list's advice and the coach's next ground (one rule, one place). Pure. */
+export function bestPaid(rows, size, level) {
+  const pay = (r) => groundPay(r.hunt, size, level) || 0, top = Math.max(...rows.map(pay));
+  return rows.filter((r) => pay(r) >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || Number(y.groupFit === 'party') - Number(x.groupFit === 'party') || ((x.name || x.hunt) < (y.name || y.hunt) ? -1 : 1))[0] || null;
+}
 /** A lone hero's gold over the estimate on `hunt`, permille, or null with none measured. Pure. */
 export const aloneGoldPm = (hunt) => (Object.hasOwn(ALONE_GOLD_PM, hunt) ? ALONE_GOLD_PM[hunt] : null);

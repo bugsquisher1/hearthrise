@@ -403,7 +403,8 @@ const cases = {
     if (!/^Harvest 2 Turnip plots on the Farm/.test(ripe.text)) return 'ready crops read ' + ripe.text;
     /* a party hears the step for the party, and no pitch */
     const inParty = at(11, { inParty: true, visited: new Set([THICKET]), gold: 0 });
-    if (inParty.text !== 'Next step up: Mosslight Glade, Level 16' || [inParty.text, ...inParty.also].some((t) => /Invite/.test(t))) return 'in a party it reads ' + JSON.stringify(inParty);
+    /* (a party's step up is one that pays it: 12-targets 21. At 11 the next ground that does is Wickstead, at the Level the list sends it there) */
+    if ([inParty.text, ...inParty.also].some((t) => /Invite|Next step up/.test(t)) || ![inParty.text, ...inParty.also].some((t) => /^Next ground: Wickstead, Level 1[2-6]\+$/.test(t))) return 'in a party it reads ' + JSON.stringify(inParty);
     /* no ground a party suits holds Levels 1-4 (the Cellar: a four earns 0.42 of its heroes alone), so a lone Level 3 hears no pitch (lane/a-party-coach-card) */
     const cellar = at(3, { visited: new Set(['mill_cellar']) });
     if (M.hl.partyGroundFor(3) !== null || [cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);

@@ -27,7 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_GROUNDS, underFloorSharePm, groundOfHunt } from '../data/hunt-grounds.js';
 import { PARTY } from '../data/party.js';
-import { groundPay, TIE_PM, MOVE_ON_PM } from '../data/ground-pay.js';
+import { groundPay, bestPaid, MOVE_ON_PM } from '../data/ground-pay.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
@@ -284,12 +284,7 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), bests =
   const group = (Number(partySize) || 1) >= 2;
   if (!lv.length) return { row: rows[0] || null, note: null };
   const lo = Math.min(...lv), hi = Math.max(...lv);
-  const payOf = (r) => (group ? groundPay(r.hunt, partySize, lo) || 0 : 0);
-  const partyFirst = (x, y) => (group ? Number(y.groupFit === 'party') - Number(x.groupFit === 'party') : 0);
-  const best = (l) => {
-    const top = Math.max(...l.map(payOf));
-    return l.filter((r) => payOf(r) >= top - TIE_PM).sort((x, y) => y.band[0] - x.band[0] || partyFirst(x, y) || (x.name < y.name ? -1 : 1))[0] || null;
-  };
+  const best = (l) => (group ? bestPaid(l, partySize, lo) : l.slice().sort((x, y) => y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null);
   const holds = (r, from, to) => r.band[0] <= from && to <= r.band[1];
   const fit = rows.filter((r) => fitsGroup(r, partySize, lo));
   const sure = best(fit.filter((r) => holds(r, lo, hi))) || best(fit.filter((r) => holds(r, lo, lo)));

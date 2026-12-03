@@ -168,7 +168,7 @@ async function run(base) {
   /* ...and the coach's lines: its Next step up, its Next ground and its Risk card read the same table (played: the card said Meadowbrook Thicket, the list the Sewer) */
   const goal = (lv, inParty) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
     visited: new Set(['mill_cellar', 'meadowbrook_thicket', 'millrace_sewer', 'wickstead']), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, partyGround: HL.partyGroundFor(lv, 4) }); return g ? [g.text].concat(g.also).join(' | ') : ''; };
-  ok('G8', [14, 15].every((lv) => !/Mosslight/.test(goal(lv, true)) && /Next step up: Mosslight Glade/.test(goal(lv, false))), 'the coach tells a four at 14 and 15 ' + JSON.stringify([14, 15].map((lv) => goal(lv, true))) + ' and a hero alone ' + JSON.stringify(goal(14, false)));
+  ok('G8', [14, 15].every((lv) => !/Next step up/.test(goal(lv, true)) && /Next ground: Mosslight Glade, Level 20\+/.test(goal(lv, true)) && /Next step up: Mosslight Glade, Level 16/.test(goal(lv, false))), 'the coach tells a four at 14 and 15 ' + JSON.stringify([14, 15].map((lv) => goal(lv, true))) + ' and a hero alone ' + JSON.stringify(goal(14, false)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty) => (STEP.cardFor(risk, { charLevel: 5, inParty, partyGround: HL.partyGroundFor(5, 4) }) || {}).text;
   ok('G8', riskSays(true) === 'Hunts → The Sewer → Risk' && riskSays(false) === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true) + ' and a hero alone to ' + riskSays(false));
   ok('G8', (HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows) || {}).hunt === 'millrace_sewer', 'a four out of the Cellar at 5 is sent to ' + JSON.stringify(HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows)));
@@ -418,13 +418,13 @@ const MUTANTS = [
   ['the gate keeps a hard floor', 'supabase/migrations/2027-02-24-risk-no-level-block.sql', "  -- SECURITY C2: every spawn's OWN gate", "  if public.hr_level_of(p_user, p_slot) < 1 then perform 1; end if;\n  -- SECURITY C2: every spawn's OWN gate"],
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
-  ['a party\'s advice is the highest floor again (the Glade at 16)', 'src/shell/hunt-list.js', 'const payOf = (r) => (group ? groundPay(r.hunt, partySize, lo) || 0 : 0);', 'const payOf = () => 0;'],
+  ['a party\'s advice is the highest floor again (the Glade at 16)', 'src/shell/hunt-list.js', 'const best = (l) => (group ? bestPaid', 'const best = (l) => (false ? bestPaid'],
   ['a party is moved on to less pay (Ready for Wickstead)', 'src/shell/hunt-list.js', 'there * 1000 < here * MOVE_ON_PM ? null : rec.row;', 'false ? null : rec.row;'],
   ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', '>= 2 && !out && here !== null', '>= 2 && here !== null'],
   ['the next step up pays a party less (the Glade at 14)', 'src/data/hunt-tutorial.js', 'return paysParty(rows, best) ? best : null;', 'return best;'],
-  ['the coach\'s next ground pays a party less', 'src/data/hunt-tutorial.js', ' && (solo || paysParty(groundHunts().map(adviceRow), adviceRow(h))));', ');'],
+  ['the coach\'s next ground is the next floor up, whatever it pays a party', 'src/data/hunt-tutorial.js', 'return { hunt: r.hunt, level: L }; }', 'return { hunt: r.hunt, level: r.band[0] }; }'],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.partyGround) - Number(a.id === f.partyGround) : 0) || ', ''],
-  ['a tie leaves the ground built for a party (the Sewer at 5)', 'src/shell/hunt-list.js', "|| partyFirst(x, y) ||", '||'],
+  ['a tie leaves the ground built for a party (the Sewer at 5)', 'src/data/ground-pay.js', "|| Number(y.groupFit === 'party') - Number(x.groupFit === 'party') ||", '||'],
   ['a ground nobody measured is a party\'s', 'src/shell/hunt-list.js', 'return groundPay(r.hunt, n, Number.isInteger(level) ? level : r.band[0]) !== null;', 'return true;'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.row && !rec.note && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",

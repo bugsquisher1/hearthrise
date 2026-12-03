@@ -316,7 +316,7 @@ function dismissAll(ctx) {
 
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
-  PRESSED.set(body, el);
+  if (body) PRESSED.set(body, el);
   if (action === 'away-ok') { ctx.wm.close('away'); return true; }
   /* Carry on: the account's one press; each hero that went has its away line read, and the card goes once none is left */
   if (action === 'away-carry') {

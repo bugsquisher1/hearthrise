@@ -6,6 +6,8 @@ import { nameOf } from '../session/item-sections.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
+import { runRulesOf } from '../data/tower.js';
+import { roomOfHunt } from '../data/boss-halls.js';
 import { runHomeWords } from '../hunt-view/summary-model.js';
 
 /** A "came home, the rest hunt on" line (`partyend:<party>:<seat>:<at>`) that is over: this hero's hunt is no longer open, or the server shows
@@ -58,13 +60,16 @@ export function partyStillHunts(cs) {
   return !!p && p.anyHunting;
 }
 
+/* The kind of the line an own hero brought home by another's end says (alerts.js): a run kills nobody, a boss room has no Start again. */
+const partyEndKind = (h) => (runRulesOf(h.huntId) || roomOfHunt(h.huntId) ? 'party' : h.endReason === 'party_member_died' ? 'death' : 'ended');
+
 /** ONE END, ONE LINE (QA pass 11: "Party came home · Torr Holt spat out" over "Torr Holt: spat out of the Burning Tower"): is `cs`'s own end said by an own hero
     it brought home (the server's `end_by`, on the same ground at the same instant)? `heroes`: the account's open ones; `shows(o, kind)`: that hero's line shows. Pure. */
 export function toldByParty(cs, heroes, shows) {
   const h = huntOf(cs), me = nameOf(cs);
   return !!h && h.ended && heroes.some((o) => {
     const k = huntOf(o);
-    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, k.endReason === 'party_member_died' ? 'death' : 'ended');
+    return !!k && k.endBy === me && k.huntId === h.huntId && k.endedAtMs === h.endedAtMs && shows(o, partyEndKind(k));
   });
 }
 

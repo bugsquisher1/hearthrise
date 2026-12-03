@@ -1187,7 +1187,7 @@ async function pureRules(M, base) {
       end(srv.env[1], '5d1c0f2e-0000-4000-8000-0000000000c1', { end_reason: mine, ended_at: AT });
       end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
       await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
-      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death').map((a) => a.text).sort().join(' / ');
+      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
     };
     const RUN = 'the_burning_tower';
     for (const first of [0, 1]) {
@@ -1197,7 +1197,7 @@ async function pureRules(M, base) {
       if (JSON.stringify(got) !== JSON.stringify(want)) return 'one end (record ' + first + ' first) reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
       const old = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD });
       if (!/Mira: spat out of the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
-      const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'death' });
+      const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
       if (shut !== 'Mira: spat out of the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
     }
     /* the door */
@@ -2028,7 +2028,8 @@ const PURE_MUTANTS = [
   ['one end that brings the party home is two lines (AL-QA11)', 'src/shell/party-end-lines.js', 'k.endedAtMs === h.endedAtMs && shows(', 'false && shows('],
   ['the line said first is never taken back (AL-QA11)', 'src/shell/alerts.js', 'if (a.own && toldByParty(', 'if (false && toldByParty('],
   ['an older end silences this one (AL-QA11)', 'src/shell/party-end-lines.js', ' && k.endedAtMs === h.endedAtMs', ''],
-  ['a line no own hero shows silences this one (AL-QA11)', 'src/shell/party-end-lines.js', " && shows(o, k.endReason === 'party_member_died' ? 'death' : 'ended')", ''],
+  ['a climb home line is looked for as a death (AL-QA11)', 'src/shell/party-end-lines.js', "(runRulesOf(h.huntId) || roomOfHunt(h.huntId) ? 'party' : ", '('],
+  ['a line no own hero shows silences this one (AL-QA11)', 'src/shell/party-end-lines.js', " && shows(o, partyEndKind(k))", ''],
   ['a leader\'s Target reads Follow the leader (FOLLOW)', 'src/shell/widgets/settings-intent.js', ' || (!!lead && lead.seat === party.selfSeat);', ';'],
   ['Hunt prep offers a lone hero or the leader Follow the leader (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "  patchFollow(select, follow, d ? d.targetMode : null);\n", ''],
   ['Hunt prep reads the stored follow of a hero that follows nobody (FOLLOW)', 'src/shell/windows/hunt-prep/builder.js', "prop(select, 'value', follow.shown(d.targetMode));", "prop(select, 'value', d.targetMode);"],

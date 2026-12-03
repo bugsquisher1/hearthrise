@@ -45,6 +45,8 @@
 //             layers, its first frame turns every lock warm gold with no green on it, its last is a frame of the loop (back to
 //             green); drawn, the chest plays the flash while compose's ambientPlay names it, its smoke holds its loop unbumped, and
 //             past the clip the chest holds its loop
+//   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
+//             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════

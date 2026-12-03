@@ -6,7 +6,7 @@
 // Each tab now tells the login's other tabs the SERVER VERSIONS it was just told: { slot, v } (the hero's envelope version) and { p } (the
 // account purse's wallet version), { party } when a hero's party changed (no version moves for one: party-peers.js heard), and { read } when a
 // whisper was read (src/social/whispers.js heard: a read mark, display state, kept as one read here would be). A tab that
-// holds an older one asks the server once (AccountSession._nudged, coalesced); it never applies anything a message carries. A forged
+// holds an older one asks the server once (AccountSession._nudged, coalesced); it never applies anything those carry. A forged
 // message can cost one coalesced read, never a number.
 //
 //   createTabBus(win, uid)   a BroadcastChannel for this login's tabs on this device, or null where there is none

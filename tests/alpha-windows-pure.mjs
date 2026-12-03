@@ -1465,6 +1465,7 @@ const JUDGES = {
   'plans:': (over) => tickerMutant(over, planRules),
   'item truth:': (over) => tickerMutant(over, itemTruthRules),
   'qa9:': (over) => tickerMutant(over, panelLeftovers),
+  'qa11:': (over) => tickerMutant(over, panelLeftovers),
 };
 
 async function main() {

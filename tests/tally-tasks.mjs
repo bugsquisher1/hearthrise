@@ -577,7 +577,7 @@ const ARMS = {
     const S = X.S;
     const a = S.tallyOf({ read: (k) => (k === 'tally' ? one1 : undefined) });
     const th = a && a.held.find((x) => x.task === THICKET);
-    if (!a || a.held.length !== 2 || !th || th.kills !== 12 || S.tallyLine(th) !== 'Gray Wolves 12/200' || a.weight !== 'light') {
+    if (!a || a.held.length !== 2 || !th || th.kills !== 12 || S.tallyLine(th) !== 'Gray Wolves 12/' + X.T.tallyTask(THICKET).count || a.weight !== 'light') {
       problems.push('the reader of the real section reads ' + JSON.stringify(a) + ' / ' + (th && S.tallyLine(th)));
     }
     await rpc(db, U, 'select public.hr_tally_drop(0, $1, $2::uuid)', [CELLAR, idem()]);

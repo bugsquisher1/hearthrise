@@ -25,7 +25,7 @@ export function planCopyHtml() {
   return '<div class="hw-plancopy"><span class="hw-plancopy-list"></span>'
     /* its own class names: the sale's confirm and its tests find the window's first .hw-confirm (grid.js patchTools) */
     + '<div class="hw-plancopy-confirm" role="alertdialog" aria-label="' + t('bag.plan_copy_confirm_label') + '"><p class="hw-plancopy-q"></p>'
-    + '<div class="hw-plancopy-do"><button type="button" class="hw-primary" data-hs-act="plan-copy-yes"></button>'
+    + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="plan-copy-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="plan-copy-no">' + t('controls.cancel') + '</button></div></div></div>';
 }
 

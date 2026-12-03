@@ -106,8 +106,8 @@
 .hw-confirm-note:empty { display: none; }
 .hw-sell-note { margin: 6px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-sell-note:empty { display: none; }
-.hw-confirm-do, .hw-plancopy-do { display: flex; gap: 6px; margin-top: 8px; }
-:is(.hw-confirm-do, .hw-plancopy-do) .hw-primary { display: inline-block; }
+.hw-confirm-do { display: flex; gap: 6px; margin-top: 8px; }
+.hw-confirm-do .hw-primary { display: inline-block; }
 .hw-pane:has(.hw-confirm.is-on) .hw-pick .hw-primary { display: none; }
 /* The answer to a press stays in view wherever the window is scrolled, in the confirmation's well (shell.css), not
    small grey text under the last row (Tyler 2026-11-01: "it was hard to see"). */
@@ -666,7 +666,7 @@
 .hw-work-why { color: var(--ink-3); }
 .hw-work-why:empty, .hw-job-inputs:empty { display: none; }
 /* ...nor does a job's start: its line, the why and each quote keep their room */
-.hw-jobs-now { display: flex; min-height: 34px; }
+.hw-jobs-now { display: flex; min-height: 52px; }
 .hw-jobs-now > :empty { display: none; }
 .hw-work-row.is-on .hw-line-name b, .hw-work-row.is-on .hw-work-why { color: var(--gold-2); }
 .hw-work-row.is-locked .hw-ico { opacity: .5; }
@@ -815,6 +815,7 @@
   .hw-store > .hw-store-do { margin-top: 6px; padding-top: 0; border-top: 0; }
   .hw-store > .hw-store-bankhead { margin-top: 14px; }
   .hw-shop > .hw-tabs { top: -8px; margin-top: -8px; padding-top: 8px; }   /* the sheet's body padding */
+  .hw-sell-ask { top: 40px; }
   /* A Shop row on the half-wide sheet: the icon and name on one line, the count and the price under them (the name had 23 px and read "C…"). */
   .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }
   .hw-shop .hw-line-name { flex: 1 1 calc(100% - 52px); }

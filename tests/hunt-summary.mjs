@@ -1207,7 +1207,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: "&& r.next.need <= h.tier && ", to: '&& ' },
   { test: 'T5', file: NEXT, from: "&& roomDoes(r.room) && holds(r.next.items, o.bag, o.bank))", to: '&& roomDoes(r.room))' },
   /* power first: the whole shelf went ahead of the Shop's gear */
-  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o) || findPiece(o);\n  if (power) return power;\n", to: '' },
+  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o);\n  if (power) return power;\n", to: '' },
   /* a shelf none of whose rungs the purse covers still offers its first (the nearest, with what it needs). (Its other half, "the first the purse
      covers, not the first at all", is an equivalent mutant since lane/tp-im-steps retired the Tempering shelf, the one that answered weapon
      then armor: every shelf now answers one row or cheapest first, so both picks are the same row. A shelf in its own order brings it back.) */
@@ -1220,7 +1220,7 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
   { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });", to: 'refill: huntBlockOf(cs) });' },
-  { test: 'T9', file: NEXT, from: "words: opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "words: ''," },
+  { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },
   /* T7 the end card's junk sale: none of it, the House's needs swept, a planned Deposit sold too, a mixed sale called junk, a key swept, nothing fresh */
   { test: 'T7', file: TOWN, from: "const junk = new Set(rules ? lootToSell(bag, (o && o.needs) || null).filter((id) => !rules.loot[id] && !isStartKit(id)) : []);", to: 'const junk = new Set();' },
@@ -1241,7 +1241,13 @@ const MUTANTS = [
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
   { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
-  { test: 'T5', file: NEXT, from: "  const power = gearBuy(o) || findPiece(o);", to: "  const power = gearBuy(o);" },
+  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findOffhand(o)" },
+  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findPiece(o)" },
+  { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },
+  { test: 'T9', file: NEXT, from: "  const buy = covered.find((r) => !r.waits && r.kind !== 'refill')", to: "  const buy = findPiece(o) || covered.find((r) => !r.waits && r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "r.kind !== 'refill')" },
+  { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "!r.waits)" },
   { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)));", to: '&& false));' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },

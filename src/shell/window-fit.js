@@ -180,7 +180,7 @@ function restCut(s, view) {
   const need = (node, depth) => {
     let most = 0;
     if (depth > 12) return 0;
-    const kids = boxesIn(node, view);
+    const kids = boxesIn(node, view).filter((k) => k.getClientRects().length);   // a hidden pane is no like of the shown one (QA pass 11: the Tower at 1366x768 was cut to its tabs)
     for (const k of kids) {
       if (FLOW_OUT.test(view.getComputedStyle(k).position)) continue;
       const q = k.getBoundingClientRect();

@@ -238,6 +238,8 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tk-wing:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .tk-wing:disabled { cursor: default; }
 .tk-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+/* the doors stand still beside the column that scrolls */
+.tk-doors-box { position: sticky; top: 0; }
 .tk-body .tk-fam-name { flex: 1 0 auto; }
 .tk-doors { display: flex; flex-direction: column; gap: 4px; max-height: 460px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   scrollbar-color: var(--steel-rule) var(--steel-sep); }

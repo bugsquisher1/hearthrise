@@ -291,7 +291,7 @@ function checkRules(d, f) {
   /* 20 slots: Huntera's bar, two rows of ten (Tyler 2026-10-14); the bar holds ability ids. */
   if (ACTION_SET_LIMITS.presets !== 5 || ACTION_SET_LIMITS.slots !== 20) f('R1', 'action-set limits are not 5 presets of 20 slots');
   /* R2: the default hero. */
-  if (d.consumable.foodBelowPct !== 50 || d.consumable.drinkBelowPct !== 30) f('R2', `the default hero eats under ${d.consumable.foodBelowPct}% and drinks under ${d.consumable.drinkBelowPct}%, not 50% / 30%`);
+  if (d.consumable.foodBelowPct !== 60 || d.consumable.drinkBelowPct !== 30) f('R2', `the default hero eats under ${d.consumable.foodBelowPct}% and drinks under ${d.consumable.drinkBelowPct}%, not 60% / 30%`);
   if (d.supply.default !== 'mine' || d.onEmpty.default !== 'switch') f('R2', `the default supply is ${d.supply.default} + ${d.onEmpty.default}, not own stock first then the store`);
 }
 

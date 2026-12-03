@@ -220,14 +220,14 @@ const cases = {
     const stored = M.conditions.heroSlots([{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }], 'tank');
     return stored.some((r) => r.slot.action.type === 'consume') ? 'a hero with a stored bar was given a food it never chose' : null;
   },
-  /* §3.4 #4, spec §5 #10: default thresholds drink < 30%, food < 50%; per-hero settings override. */
+  /* §3.4 #4, spec §5 #10: default thresholds drink < 30%, food < 60% (12-targets 22.8); per-hero settings override. */
   'thresholds': (M) => {
     const R = M.CD.CONSUMABLE_RULES;
-    if (R.drinkBelowPct !== 30 || R.foodBelowPct !== 50) return 'defaults are ' + R.drinkBelowPct + '/' + R.foodBelowPct + ', the spec says 30/50';
+    if (R.drinkBelowPct !== 30 || R.foodBelowPct !== 60) return 'defaults are ' + R.drinkBelowPct + '/' + R.foodBelowPct + ', the spec says 30/60';
     const at = (hp, ctx) => { const x = oneHero(M, { hp, mana: 100 }, ctx); M.consumables.consume(x.inst, x.sc); return eats(x.sc).length; };
-    if (at(50) !== 0 || at(49) !== 1) return 'food fires at 50% HP or not under it';
+    if (at(60) !== 0 || at(59) !== 1) return 'food fires at 60% HP or not under it';
     /* The per-hero eat-at is RETIRED (Tyler 2026-10-23, c24): only the slot's own condition decides. */
-    if (at(60, { foodBelowPct: 61 }) !== 0 || at(40, { foodBelowPct: 39 }) !== 1) return 'a retired per-hero food threshold still moves the slot';
+    if (at(60, { foodBelowPct: 61 }) !== 0 || at(50, { foodBelowPct: 39 }) !== 1) return 'a retired per-hero food threshold still moves the slot';
     const dr = (mana) => { const x = oneHero(M, { mana }); M.consumables.consume(x.inst, x.sc); return drinks(x.sc).length; };
     return dr(30) === 0 && dr(29) === 1 ? null : 'drink fires at 30% mana or not under it';
   },
@@ -243,10 +243,10 @@ const cases = {
      the analyzer's healed total is the HP food restored — half at once, half over 6 s, the catalogue amount. */
   'tally-healed-is-hp-restored': (M) => {
     const run = (bag, basicsHeals) => {
-      /* Own: a purse of 0, so the one trout is all there is; store: 40 of 150 HP, so one meal lifts it past eat-at. */
+      /* Own: a purse of 0, so the one trout is all there is; store: 40 of 126 HP, so one meal lifts it past eat-at. */
       const hs = supplySession(M, { bag, purse: basicsHeals === undefined ? 0 : 1000 });
       if (basicsHeals !== undefined) hs.basics[STORE_FOOD] = Object.assign({}, hs.basics[STORE_FOOD], { heals: basicsHeals });
-      const x = oneHero(M, { hp: 40, maxHp: basicsHeals === undefined ? 400 : 150 }, { hs });
+      const x = oneHero(M, { hp: 40, maxHp: basicsHeals === undefined ? 400 : 126 }, { hs });
       steps(x.inst, x.sc, consume(M), 1, 0);
       const instant = x.h.hp - 40;
       steps(x.inst, x.sc, consume(M), 69, 100);

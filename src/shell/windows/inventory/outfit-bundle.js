@@ -11,6 +11,7 @@ import { OUTFIT_ROWS } from '../../../data/outfits.js';
 import { outfitOf } from '../../../session/character-sections.js';
 import { useOutfitBundle } from '../../../session/outfit-intents.js';
 import { t } from '../../../render/player-text.js';
+import { ASK_STANDS_MS } from '../../armed-ask.js';
 
 /** The outfit item `id` is the bundle of, or null. Pure. */
 export function bundleOutfitOf(id) {
@@ -27,7 +28,7 @@ export function bundleUseBlock(cs, id) {
 
 /* TWO PRESSES: a bundle is a tradeable item worth a lot and its use can't be undone, so the first press only arms it (the line asks for a
    second) and a second press on the SAME bundle within ARM_MS uses it. Display state only: the server judges the use. */
-const ARM_MS = 10000;
+const ARM_MS = ASK_STANDS_MS;
 /** True when this press is the second on bundle `id` within ARM_MS (the use goes ahead); else arms it and answers false. */
 export function armBundle(sc, id, now = Date.now()) {
   const a = sc.bundleArm;

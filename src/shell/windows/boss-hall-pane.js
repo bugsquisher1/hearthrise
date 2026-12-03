@@ -27,6 +27,7 @@ import { openHall } from '../../session/boss-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { prizeSlices } from '../../core/drops.js';
 import { partyNote } from '../hunt-list.js';
+import { roomDeathLines } from '../room-death.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
@@ -103,8 +104,10 @@ export function hallHtml() {
     /* THE DOOR FIRST, THEN WHAT WINS: the key line, this bar's red food line and the press stand together under the head, so the
        press and its warning are in view at once on a 423 px phone, never the press under Enter with its warning a screen above */
     + '<p class="hw-call-line"></p><p class="hw-before-line is-short hw-hall-food" hidden></p>'
+    /* what a death in there costs, on any Risk (../room-death.js), above the press and again in the confirm */
+    + '<ul class="hw-before hw-room-die"></ul>'
     + '<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>'
-    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
+    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
     /* nobody walking in can take today's prize: said in the confirm, where the key is about to be used */
     + '<p class="hw-confirm-note hw-hall-note-loot" hidden></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary is-on" data-hs-act="hall-go"></button>'
@@ -154,6 +157,8 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
   const food = box.querySelector('.hw-hall-food');
   text(food, short);
   prop(food, 'hidden', !short);
+  const die = v.now ? [] : roomDeathLines(ctx, v.party);
+  rows(box.querySelector('.hw-room-die'), die, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line is-short"></li>'), patch: (li, x) => text(li, x) });
   const press = box.querySelector('.hw-call-press');
   text(press, hallWords(W.press, hall));
   prop(press, 'disabled', !open);
@@ -167,6 +172,7 @@ export function patchHall(det, ctx, v, hall = hallFromGround(v.hunt)) {
     prop(a, 'hidden', !alone);
     text(a, alone ? partyNote(v.hunt) || W.warnAlone : '');
     text(warn.querySelector('.hw-hall-note-a'), hallWords(W.warn[0], hall));
+    text(warn.querySelector('.hw-room-note-die'), die.join('\n'));
     /* whose key it uses up: this hero's own, or the seat's the server names */
     const whose = keys > 0 || !seatKey ? W.whose.own : W.whose.seat.replace('{name}', seatKey.name || W.someHero);
     text(warn.querySelector('.hw-hall-note-b'), hallWords(W.warn[1], hall).replace('{whose}', whose));
@@ -214,6 +220,7 @@ export function actHall(ctx, action, repaint, run) {
   if (action === 'hall-warn') { sc.warned = true; repaint(); return true; }
   if (action === 'hall-no') { sc.warned = false; repaint(); return true; }
   const { hall } = sc;
+  if (!sc.warned) return true;   // only while the question is up
   /* a key of this hero's own, or one the server says the open would take from another seat of its party */
   if (!hall || (keysOf(cs, hall) < 1 && !seatKeyOf(hallStateOf(cs, hall.id), partyMembershipOf(cs)))) return true;
   sc.warned = false;

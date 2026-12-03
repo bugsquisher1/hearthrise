@@ -47,7 +47,8 @@ async function checks(overrides) {
     await pinFonts(page);
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 60000 });
     const r = await page.evaluate(async ({ named, namedRow, hall }) => {
-      const hrefOf = (name) => new URL(Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href).find((h) => h.includes(name)));
+      /* (the boss panels load with their ground, src/shell/windows/boss-door.js: no preload names them, so they are asked for at the page's own stamp) */
+        const hrefOf = (name) => { const all = Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href); return new URL(all.find((h) => h.includes(name)) || '/src/shell/windows' + name + new URL(all[0]).search, location.href); };
       const B = await import(hrefOf('/boss-bar.js').href);
       const P = await import(hrefOf('/boss-hall-pane.js').href);
       const { MONSTERS } = await import(hrefOf('/data/monsters.js').href);

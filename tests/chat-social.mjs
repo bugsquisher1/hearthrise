@@ -584,19 +584,19 @@ async function pureRules(M) {
     if (asks.length !== 1 || JSON.stringify(asks[0].args) !== '{"p_slot":0,"p_slots":[0,2]}') fail('ON-1 the first poll asked ' + JSON.stringify(asks.map((c) => c.args)) + ' (want the viewed slot and the open slots 0 and 2, once)');
     const apart = calls.filter((c) => c.name === 'hr_social_state' || c.name === 'hr_players_online');
     if (apart.length) fail('ON-1 a poll made a second request: ' + apart.map((c) => c.name).join(', ') + ' (one poll is one request)');
-    if (soc.online.count !== 3 || M.online.onlineWords(soc.online.count) !== '3 online') fail('ON-1 the server said 3, the counter reads ' + M.online.onlineWords(soc.online.count));
+    if (soc.online.count !== 3 || M.online.onlineWords(soc.online.count) !== '3 heroes online') fail('ON-1 the server said 3, the counter reads ' + M.online.onlineWords(soc.online.count));
     if (lines() !== '["Hunting 1","In town 2"]') fail('ON-1 the server said 1 hunting and 2 in town, the hover reads ' + lines() + ' (a line at 0 is left out)');
     /* Every line, in the hover's order, numbers written as numbers; they replace the last ones whole. */
     answer = { online: 1222, online_by: BY({ town: 207, hearth: 1000, training: 5, crafting: 4, gathering: 2, tower: 1, hunting: 3 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.count) !== '1,222 online'
+    if (M.online.onlineWords(soc.online.count) !== '1,222 heroes online'
         || lines() !== '["Hunting 3","Tower 1","Gathering 2","Crafting 4","Training 5","Feeding the Hearth 1,000","In town 207"]') {
       fail('ON-1 every line reads ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
     }
     /* QA pass 8: a count the tick has not stamped yet never reads under this account's own open heroes */
     answer = { online: 0, online_by: BY({}) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.shown()) !== '2 online') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()));
+    if (M.online.onlineWords(soc.online.shown()) !== '2 heroes online') fail('ON-1 a count of 0 with two open heroes reads ' + M.online.onlineWords(soc.online.shown()));
     answer = { online: null, online_by: null };
     poll(); for (let i = 0; i < 5; i++) await tick();
     if (soc.online.count !== null || soc.online.by !== null || M.online.onlineWords(null) !== '— online' || lines() !== '[]') fail('ON-1 a refused ask kept the old count ' + soc.online.count + ' or lines ' + lines());
@@ -615,7 +615,7 @@ async function pureRules(M) {
     }
     answer = { online: 1204, online_by: BY({ town: 1204 }) };
     poll(); for (let i = 0; i < 5; i++) await tick();
-    if (M.online.onlineWords(soc.online.count) !== '1,204 online' || lines() !== '["In town 1,204"]') fail('ON-1 the next answer did not replace the dash: ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
+    if (M.online.onlineWords(soc.online.count) !== '1,204 heroes online' || lines() !== '["In town 1,204"]') fail('ON-1 the next answer did not replace the dash: ' + M.online.onlineWords(soc.online.count) + ' ' + lines());
     /* A poll the server refuses (a session it no longer knows) is one dead call, and shows the dash. */
     const asked = calls.length;
     acct.server.rpc = async (name, args) => { calls.push({ name, args }); return { ok: false, status: 401, body: null }; };
@@ -1147,7 +1147,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       if (phone) {
         await page.waitForTimeout(600);
         if (await page.evaluate(() => !!document.querySelector('[data-hs-widget="online"]'))) fails.push('ON-2 [' + tag + '] the counter shows by default on a phone, over the action bar');
-      } else if (!await wait(page, () => { const n = document.querySelector('[data-hs-widget="online"] .hs-online-n'); return n && n.textContent === '3 online'; }, null, 4000)) {
+      } else if (!await wait(page, () => { const n = document.querySelector('[data-hs-widget="online"] .hs-online-n'); return n && n.textContent === '3 heroes online'; }, null, 4000)) {
         fails.push('ON-2 [' + tag + '] the counter does not read the server\'s "3 online": ' + JSON.stringify(await page.evaluate(() => { const n = document.querySelector('[data-hs-widget="online"]'); return n && n.textContent; })));
       } else {
         const box = await page.evaluate(() => {
@@ -1204,7 +1204,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           host.remove();
           return out;
         });
-        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— online', lines: [] }, { n: '14 online', lines: ['Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— online', lines: [] }])) {
+        if (JSON.stringify(dash) !== JSON.stringify([{ n: '— online', lines: [] }, { n: '14 heroes online', lines: ['Hunting 3', 'Gathering 2', 'In town 9'] }, { n: '— online', lines: [] }])) {
           fails.push('ON-4 [' + tag + '] the widget with no answer, an answer, then a failed one reads ' + JSON.stringify(dash));
         }
       }

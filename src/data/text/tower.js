@@ -161,7 +161,7 @@ export const TOWER_TEXT = Object.freeze({
   end_rank_up: '{rank} (+{plus})',
   end_passed: 'Passed',
   end_start: 'Start',
-  again_off: 'Start: Tower window, Great Hearth',
+  again_off: 'Start: Burning Tower → Climb',
   end_open: 'Open chest',
   climb_again: 'Climb again',
   /* "What happened" on a climb's card and in its Just now (death-explain.js words): a Tower fall costs nothing, so it never says "died". */

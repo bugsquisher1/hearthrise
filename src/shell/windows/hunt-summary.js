@@ -39,7 +39,7 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell, SALES_PER_PRESS } from '../back-in-town.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
@@ -48,6 +48,7 @@ import { skillWord } from '../training-words.js';
 import { trainingOf as trainedBy } from '../../data/training.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { towerOf } from '../../session/tower-sections.js';
+import { catacombOf } from '../../session/catacomb-sections.js';
 import { TOWER_RULES, runRulesOf } from '../../data/tower.js';
 import { climbEnd } from '../tower-words.js';
 import { climbCardHtml, patchClimbCard } from './climb-card-door.js';
@@ -56,6 +57,10 @@ import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
+
+/* THE BLESS STEP ASKS BEFORE GOLD (QA pass 11 F4: 14,635 gp on one press, while Services asks): its question by its price, '' for a free one. */
+const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
+const blessAsked = (sc) => !!sc.asked && sc.asked.key.startsWith('bless:');
 
 /* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
    page (src/data/boss-halls.js), and an old hunt that kept no settings. */
@@ -69,6 +74,12 @@ const againOffWords = (cur) => {
   if (cur.reason === 'outgrown') return t('summary.again_outgrown');
   return callOfHunt(cur.hunt) ? 'Call him out from the ground\'s page' : 'Hunt settings not saved';
 };
+
+/** A descent's rooms, the server's own run of this session ("Rooms cleared: 1 to 7"), '' for any other hunt or one the section no longer holds. Pure. */
+export function roomsCleared(cat, cur) {
+  const run = cat && cat.last && runRulesOf(cur.hunt) && cat.last.session === String(cur.id).toLowerCase() ? cat.last : null;
+  return !run ? '' : t('catacomb.end_rooms', { rooms: run.top !== null ? t('tower.end_climbed', { from: run.start, to: run.top }) : t('tower.none') });
+}
 
 /* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
 const nextStepOf = (ctx) => heldStep(ctx);
@@ -240,7 +251,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
     const climb = climbEnd(tw, cur, TOWER_RULES.hunt);
-    const why = climb || cur.live ? '' : reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs));
+    const why = climb || cur.live ? '' : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).join(' · ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -284,8 +295,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
     /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
     const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
-    if (sc.asked && !sc.pending && !own && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : t('controls.hunt_again'));
+    if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : t('controls.hunt_again'));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
     const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
@@ -301,6 +312,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = cur === list[0] && !huntOpen ? townOf(cs, sc, cur.id) : { steps: [], primary: 'again' };
+    /* the Blessing's question stands at the price it asked */
+    if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);
     patchTown(root, ctx, sc, town);
     cls(go, 'is-primary', town.primary === 'again');
     /* A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the window led with a greyed Hunt again and "Hunt again off: Ground
@@ -364,7 +377,7 @@ function patchTown(root, ctx, sc, town) {
       const btn = el.querySelector('button');
       prop(btn, 'hidden', s.done);
       prop(btn, 'disabled', sc.pending);
-      text(btn, s.verb);
+      text(btn, blessAskKey(s) && askStands(sc, blessAskKey(s)) ? t('controls.sure') : s.verb);
       /* THE NEXT BUY's Show is a link (goto.js): it opens the window where the buy is made, on its row, and sends nothing */
       attr(btn, 'data-hs-goto', s.place ? gotoKey(targetOf(s.place)) : null);
       /* ...never the next ground's Show: the foot carries that press (Go to <ground>), so the window keeps one gold press */
@@ -387,7 +400,7 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
   if (step === 'sell') {
     const lines = s.lines, fresh = s.fresh || [];
-    runIntent(sc, repaint, () => cs.edgeIntent('vendor_sell_many', { lines }), t('summary.selling'),
+    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (townOf(cs, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && fresh.length) sc.sold = { id: cur.id, items: fresh.slice() };
@@ -407,8 +420,27 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     return;
   }
   if (step === 'bless') {
+    const key = blessAskKey(s);
+    if (key && !askStands(sc, key)) { armAsk(sc, key, t('summary.bless_ask', { price: gold(s.cost) })); repaint(); return; }
+    dropAsk(sc);
     runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => { const b = blessingsOf(cs); return b ? t('shop.bless_all_done', { count: b.tiers.length }) : ''; }, cs).then(mark);
   }
+}
+
+/* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
+   vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
+   `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */
+export async function sellOut(send, leftOf, first) {
+  const named = new Set(first.map((l) => l.item));
+  let lines = first, paid = 0, r = null;
+  for (let i = 0; i < SALES_PER_PRESS && lines.length; i++) {
+    const a = await send(lines);
+    if (!a || !a.ok) return r ? Object.assign({}, r, { paid }) : a;
+    r = a;
+    paid += Number.isSafeInteger(a.paid) ? a.paid : 0;
+    lines = (leftOf() || []).filter((l) => named.has(l.item));
+  }
+  return r ? Object.assign({}, r, Number.isSafeInteger(r.paid) ? { paid } : {}) : { ok: false, error: 'nothing_to_sell' };
 }
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {

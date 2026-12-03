@@ -932,3 +932,107 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 **Not touched, Tyler's locked text.** The Story says "One key every ten floors, the good ones higher up". That holds from Floor 40 up and reads as a promise for Floor 10. Proposed, for his word only: "One key every ten floors once you get up high enough, the good ones higher up".
 
 **Walk-through:** step 1, a Level 10 hero opens the Tower (`TOWER_RULES.minLevel` 10): Best Floor is blank, Next Key reads Bronze Key, Floor 40. Step 2, it clears Floor 16: the checkpoint is Floor 11, the box still reads Floor 40, the drawing tags the 40 landing. Step 3, it clears Floor 40: the Keeper hands one Bronze Key (`keyForLanding(40)`), and Next Key reads Bronze Key, Floor 50.
+
+## 15. Where a hero can die, and what the screen says first (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F1)
+
+**How it plays:** you press Call out on the Sewer's page. Before the press and inside its confirm you read "Can die on any Risk (no fall back here)", "Death: about −170,019 Level XP + skill XP (with Blessings)", your Blessings line and the same line for each of your heroes walking in. Once BR-1 ships, on Careful and Steady the room turns you back instead and the panel says that.
+
+**Ruled (the target): the Risk holds in a boss room too.** Only Bold can die (RD-Q3 a), and "Halls use package 3's bosses and scale" (02 package 7). A hero that picked Steady reads "No deaths" and lost 170,019 Level XP in a called room. One risk pick governs the game, or the pick means nothing. Not the Tower's rule (nobody dies): a boss room pays drops, so Bold has to risk something for its better odds.
+
+**Until BR-1 ships the room kills on every Risk, so the panel says so** (built here, client): a called room and a keyed hall name what a death takes before the press and in the confirm, the engine's own loss (`levelDeathLoss`) with the server's Blessing cut, as a Bold ground does.
+
+**MEASURED** (`tools/balance-sim/boss-call-table.mjs --only rat --ship`, 16 seeds, the real settle, the lowest HP read on every blow in a scratch copy): a Level 25 four on the hall card's bar wins 9 of 16 and loses the other 7 to a death, nothing else. In 6 of the 9 wins nobody went under 25%. On the start bar 4 of 8. With no tank or healer 0 to 2 of 16. So a Steady line costs a good four a third of its wins and a bare one half, and that is the choice between Steady and Bold.
+
+### 15.1 Every place a hero can die
+
+| Place | Who can die | The cost, before the press |
+|---|---|---|
+| A ground on Careful or Steady | Nobody (C-3) | None to say |
+| A ground on Bold, under its entry | Yes | Said (the page's warning, and every ask away from it) |
+| A ground on Bold, in range | Yes | **Now said** under the Risk, beside Bold. The page said only "Can die" |
+| A ground on Bold, at its entry Level | Yes, and a Level with it | Said ("Bold: a death drops you under Level N") |
+| Hunt again, Start again, Carry on, Rejoin, Set as next hunt | As their ground | Under the entry the ask says it (go-ask.js). In range the Risk and its cost were read on the page and are remembered |
+| A called room (Rat King, Chief Coppercap) | Any Risk | **Now said**, panel and confirm |
+| A keyed hall (Krell's Hall) | Any Risk | **Now said**, panel and confirm |
+| A member walked in by another account's leader | As above | Section 12's notice for a ground. BR-1 part 6 for a room |
+| The Tower, the Catacombs, training, the dummy | Nobody loses anything | "Death: none" stands on the Tower's and the Catacombs' own pages |
+
+### 15.2 BR-1: the Risk holds in a boss room (SPEC, not built)
+
+| # | Part | Spec |
+|---|---|---|
+| 1 | The rule | In a boss room (`roomOf(ground)`) on Careful or Steady the fight ends for everyone, as a loss, at the first of: a hero under the stance's line (`RISKS.fallPm`, the holding tank's at `HOLDER.linePm`, danger.js `breaksOff` read without a Danger step), or a blow that would kill, which leaves its hero at 1 HP (fall-save.js `saveFall`'s rule with no Signature). Bold fights to the end and can die, as now |
+| 2 | The end | A new reason `fell_back` after `died` in END_ORDER. No XP lost, Blessings kept, nothing paid or dropped. The fight's stamina and a hall's key stay spent. A series ends. "Fell back, {name} at {pct}%" names the hero and the monster, as a ground's fall back does |
+| 3 | The freeze | `hr_boss_call` and `hr_boss_hall_enter` write the leader's Risk on the instance from the server's own plan (what `hr_danger_freeze` would freeze), never from a client argument. The step stays null |
+| 4 | One pick, remembered | The panel carries the same Careful, Steady, Bold pick, remembered per room (default the ground's). Nobody flips the plan for a boss and forgets it overnight |
+| 5 | The targets | At his Level, on the hall card's bar, a mixed four: Steady wins at least half, Bold at least 0.85 (the bar the row was built to), one tier under at most 0.4. The boss rows (`hp`, `atk`, `phases`) are the lever, never a Risk's pay |
+| 6 | Members | A leader's call on Bold warns its other accounts' members first, by section 12's notice, "{who} calls out {boss} on Bold · Death risk" |
+| 7 | The words | `room-death.js` reads the room's Risk: on Bold the lines above without "any Risk", on the two safe ones "Falls back under 25% health · No deaths" with the stance's own number |
+| 8 | Tests | `tests/boss-call.mjs` and `boss-hall.mjs`: 0 deaths on Careful and Steady over 200 fights at the floor kit, viewed and closed alike (the parity set), Bold dies, no pay on a fall back. CP-ROOM moves with part 7 |
+| | Owner | systems-engineer (xhigh), backend-architect for the migration. Level XP and a key's use: on the Security list. One combat batch, under the world-tick parity rule |
+
+## 16. A ground that loses gold says so (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F2)
+
+**How it plays:** a Level 5 on Steady opens Krell's Hold and reads "80 Levels under" and "Few kills, loses gold".
+
+**Ruled: the words say the sign of the pay.** From 10 Levels under "Few kills, low pay". On Steady from 20 under "Few kills, loses gold". On Careful from 20 under "Few kills, can lose gold" and from 60 "Few kills, loses gold". Bold and an unread Risk keep their risk words.
+
+**MEASURED** (`held-four.mjs`, the real settle, Levels 5 to 60 over every open ground above them, MID kit from the band's floor, the Level held, one hour a cell, a hammer, a bow, a mage and the starter four, each store use at the server's price, 244 cells, 0 deaths; cells that lost gold):
+
+| Levels under | Steady, alone | Steady, a four | Careful, alone | Careful, a four |
+|---|---|---|---|---|
+| 5 to 9 | 0 of 6 | 0 of 2 | 0 of 6 | 0 of 2 |
+| 10 to 19 | 3 of 15 | 0 of 4 | 0 of 15 | 0 of 4 |
+| 20 to 39 | 29 of 30 | 9 of 9 | 8 of 30 | 7 of 9 |
+| 40 to 59 | 27 of 27 | 9 of 9 | 17 of 27 | 9 of 9 |
+| 60 and over | 15 of 15 | 5 of 5 | 15 of 15 | 5 of 5 |
+
+**Found, for the next balance pass (FG-1 is breached on Careful).** A lone Level 30 on Careful at Muster Barrows, 25 under, nets 11,270 gold an hour (hammer) and 11,427 (mage) against 8,856 and 9,234 on its own ground's best stance (Mosslight Glade, Steady, 2 seeds): 1.27 and 1.24 against the 0.8 band. A Level 20 there reads 0.96. Its XP is 0.37 to 0.42, so it is a gold hour, not a levelling one. `tests/far-ground.mjs` holds no row between 20 and 44, which is why it is green. Add `[30, 'hammer', 'mosslight_glade', 'muster_barrows']` with the fix: the lever is section 11's (`POWER.underEntrySteps` or the Barrows' coin), not a word.
+
+## 17. How long a Tally task takes (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F3)
+
+**How it plays:** Tamsin's board reads "200 Gray Wolves · Level 5 · 6 h (1.5 h party)".
+
+**The estimate's source was no measurement:** `hoursPm` is the length her gold is priced at (1 h unless a row says), so every row past the rats read "1 h hunt" whatever it counts.
+
+**Ruled:** the board says both times, measured, to the half hour (`tally-tasks.js soloPm`, `fourPm`, display only). **The counts are wrong too**: a task is an evening's goal for a four and a day's for a lone hero, so a lone hero takes about 2 h and a four under 1 h. Three rows miss it and TL-1 fixes them.
+
+**MEASURED** (each ground's entry Level, Steady from its held start, 2 h x 2 seeds; kills an hour x the monster's share of the route's spawns; a lone hammer, bow and mage, then the starter four; QA read 137 wolves in 6.7 h alone):
+
+| Task | Alone, hours | A four, hours | TL-1's count | Alone, four then |
+|---|---|---|---|---|
+| 200 Gray Wolves | 6.8, 6.1, 5.0 | 1.3 | **60** | 1.8, 0.4 |
+| 50 Turncoats | 5.3, 5.9, 4.9 | 1.4 | **20** | 2.1, 0.5 |
+| 60 Glade Poachers | 4.0, 4.0, 3.1 | 0.9 | **35** | 2.2, 0.5 |
+| The Rat King, 5 | 1.5, 1.7, 1.4 | 0.3 | 5 | |
+| 30 Goblin Diggers | 1.6, 1.7, 1.3 | 0.3 | 30 | |
+| 40 Fordsunk, 45 Mudlarks | 2.0, 2.2 / 2.3, 2.2 | 0.6 | as they are | |
+| 30 Barrow Knights, 35 Stokers, 20 Gatekeepers | 1.5 to 2.3 | 0.5 | as they are | |
+
+**TL-1 (SPEC, a server catalogue):** the three counts above in `src/data/tally-tasks.js`, the rows re-measured for `soloPm` and `fourPm`, `node tools/gen-tally-tasks.mjs` to a new migration (`tools/new-migration.mjs --new`), an open task keeping its old count. Her gold does not move (it is 35% of one hour's wage and three pays a day cap it), so three rows pay sooner: the Security list, one line. The coach's "Take 200 Gray Wolves" and its `count` read the row.
+
+**Walk-through:** step 1, a Level 5 company at Tamsin's board (Hearth Square): the Wolves row reads both times. Step 2, Take (in town). Step 3, the four in Meadowbrook Thicket count wolves for every hero in the instance. Step 4, back in town she pays. Nothing is named that the board does not hold.
+
+## 18. One age for every question, one rule for gold (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F4)
+
+**Ruled: a question nobody answers stands 30 seconds, everywhere, then its button reads its first words and the next press asks again** (`armed-ask.js ASK_STANDS_MS`, the age an answer line already had). Every two-press ask and every drawn confirm, by one clock (the shell's display tick, and every press, so a tab shown again answers nothing old). A purchase in flight does not age. A new question, a moved price or a moved Call out slider starts its own 30 seconds. 30 and not less: a ground's page takes that long to read, and 20 seconds is the accessible floor for a timed control.
+
+**Ruled: gold is asked about once when it buys a service or a thing you keep, on every screen that sells it.** Blessings, bought hours, deeds, rooms, works, the dummy, training items, a name, a glow, a faction change. **Goods go on the press**, because their button says the price: the Shop's items, dyes, bag space, seeds. The Market asks (another player's price). The one that broke it was the end card's Bless (14,635 gp on one press): it asks "Bless for 14,635 gp? · Used up on death" and the button reads Sure?. A free Blessing asks nothing.
+
+## 19. The Home, built (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F7)
+
+Section 13's smallest honest option is built: the signpost on the lane with the deed's name from the server's rung, and "Wanderer's Cottage". **Ruled: what was bought shows.** A chest is a thing in the house, so each built chest stands as a stack of crates by the wall (tap: Storage), and the dummy stands in the yard once a skill of it is bought (tap: Training). No art: `signpost`, `crates` and `dummy` are sprites the home's sheet already draws. Nothing stands before the server has said it (`home`, `depot`, `training`). The floor's look for each deed stays next patch's (section 13).
+
+## 20. The small words (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F5, F6, F8)
+
+| Finding | Ruled and built |
+|---|---|
+| Salted Shrimp 4 gp in town, 3 at Depth 1 | A store use is priced by depth. The ground's page says the ground's range ("3 to 5 gp"), from the depth this hero opens at to its top, by the server's own rule. The bar in town says "~4 gp" |
+| "Gold reserve reached (0 gp) · lower the gold reserve" | A reserve of 0 is no reserve: "Out of gold", "Tip: sell loot or pack supplies". Another seat's end still says the reserve (its reserve is not sent) |
+| "N online" counts heroes | The count is heroes (Tyler 2026-11-18), so it says "4 heroes online". **OP-1 (SPEC):** `hr_players_online_counts` adds `players`, the distinct accounts in the same population, the poll sends it beside `online`, and the line reads "1 player online" with the hero lines on hover. Counts only, no client write |
+| "Heroes at once: up to 4", one hero | "Heroes: 1 of 4 · Recruit more at Level 5", then "... in All characters" |
+| The coach asks for Tamsin's tally mid-hunt | Only in town, where Take is on |
+| Training Sword asks 250,000 gp of a smaller purse | The row says "250,000 gold, need 61,000 more", and Buy answers "Not enough gold (need 250,000, have 189,000)" and asks nothing |
+| "Sell junk for 7,209" left 345 | One sale takes 1,000 of a stack. The press sells on until what it named is gone, and its title says the whole sum |
+| The Deaths tab's one total | One unit for a death everywhere: Level XP. The opened row lists the skills |
+| The Catacombs' end card and "Great Hearth" | "Rooms cleared: 1 to 7". Hunt again off names the menu's word, "Start: Burning Tower → Catacombs" |

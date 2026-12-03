@@ -150,6 +150,8 @@ export const PREP_TEXT = Object.freeze({
   in_storage: '{n} {item} in Storage',
   plus_storage: '{n} in Storage',
   withdraw_storage: 'Withdraw {n} {item}',
+  /* a store supply's price on a ground not yet entered: the ground's range (hunt-go.js onGround) */
+  price_range: '{from} to {to}',
 
   /* BEFORE YOU GO, THE BLESSINGS (src/shell/hunt-go.js blessingWords). Every number is the server's Blessings section:
      {on} held of {of}, {pct} the cut they give now, {price} the next one's price, {level} the Level they stop being free at.

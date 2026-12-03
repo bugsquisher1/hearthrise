@@ -32,7 +32,7 @@ import { refusalWords, playCapOf } from '../intent-words.js';
 import { cardFacts, shareCard } from '../share-card.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { asksFirst, askUp, dropAsk } from '../armed-ask.js';
+import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
@@ -48,7 +48,7 @@ const SHARE_WORDS = Object.freeze({
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
    shell (another hero on screen) holds none. The server restarts the hero alone, on the ground of the hunt that ended. */
 const ASKS = new WeakMap();
-const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = { msg: '', msgAt: null, asked: null }; ASKS.set(el, s); } return s; };
+const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = holdAsks('alerts', { msg: '', msgAt: null, asked: null }); ASKS.set(el, s); } return s; };
 const askOf = (ctx, a) => {
   const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
   const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;

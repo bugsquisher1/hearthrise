@@ -46,14 +46,23 @@ export const HUNTS_TEXT = Object.freeze({
   /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
   above_level_safe: 'Fewer kills, better loot',
   far_above_safe: 'Few kills, low pay',
+  /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */
+  far_may_lose: 'Few kills, can lose gold',
+  far_loses_gold: 'Few kills, loses gold',
   range_under: { one: '{count} Level under', other: '{count} Levels under' },
   range_die: 'Death: −{loss}% Level XP',
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',
   /* the same in the hero's own XP (QA pass 2), the unit the death notice uses; "about": the XP earned before a death raises it (QA pass 4) */
   range_die_none: 'Death: No Level XP to lose',
-  range_die_xp: 'Death: about −{xp} Level XP',
-  range_die_xp_blessed: 'Death: about −{xp} Level XP (with Blessings)',
+  range_die_xp: 'Death: about −{xp} Level XP + skill XP',
+  range_die_xp_blessed: 'Death: about −{xp} Level XP + skill XP (with Blessings)',
+  /* the same for another own hero of the party walking into a boss room (src/shell/room-death.js) */
+  seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
+  seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
+  seat_die_none: 'Death, {name}: No Level XP to lose',
+  /* a called room or a keyed hall stands on no depth: nothing falls back there (QA pass 11 F1) */
+  room_die: 'Can die on any Risk (no fall back here)',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
   away_best: 'Best find: {item}',
   seat_level: '{name}, Level {level}',

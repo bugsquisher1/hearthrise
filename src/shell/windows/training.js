@@ -26,7 +26,7 @@ import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, sayOff } from '../intent-words.js';
 import { jobBlock } from '../job-words.js';
 import { skillWord, timeWords, endedWords } from '../training-words.js';
 import { TRAINING_GEAR } from '../../data/training.js';
@@ -145,7 +145,11 @@ function gearRow(doc, act, label) {
 }
 
 /* THE ITEM BOX for `skill` (the run's, else the picked one): the hours left, the switch, the sealed ones held, the Arms Master's rows. */
-function patchGear(root, tr, skill, sc) {
+/** A training item's price, and what a purse is short of it ("250,000 gold, need 61,000 more"). Pure. */
+export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('training.gear_price_short', { gold: whole(price), short: whole(price - purse) })
+  : t('training.gear_price', { gold: whole(price) }));
+
+function patchGear(root, tr, skill, sc, purse) {
   const box = root.querySelector('.tw-gear');
   prop(box, 'hidden', !tr.rate || !skill);
   if (!tr.rate || !skill) return;
@@ -183,7 +187,7 @@ function patchGear(root, tr, skill, sc) {
     build: () => gearRow(doc, 'gear-buy', t('training.press_buy')),
     patch: (row, o) => {
       text(row.querySelector('.tw-gear-name'), itemName(o.item));
-      text(row.querySelector('.tw-gear-fig'), t('training.gear_price', { gold: whole(o.price) }));
+      text(row.querySelector('.tw-gear-fig'), gearPriceWords(o.price, purse));
       const b = row.querySelector('.tw-gear-press');
       attr(b, 'data-item', o.item);
       prop(b, 'disabled', sc.pending);
@@ -247,7 +251,7 @@ renderTraining.patch = function patchTraining(body, ctx) {
   prop(root.querySelector('.tw-max'), 'hidden', !most);
   text(root.querySelector('.tw-max'), most);
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);
-  patchGear(root, tr, run ? run.skill : skill, sc);
+  patchGear(root, tr, run ? run.skill : skill, sc, purse);
 
   /* THE PRESS: Start while nothing runs (off, with why), Stop while one does */
   const block = run ? '' : startBlock(cs, tr, skill, where);
@@ -297,7 +301,10 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
   /* THE TRAINING ITEMS: the server's row (an offer's price as SEEN, a held item's id), never a number of the window's own */
   if (action === 'gear-buy') {
     const item = el.getAttribute('data-item'), o = tr.offers.find((x) => x.item === item);
-    sc.ask = o ? { item: o.item, price: o.price } : null;
+    /* a purse short of it says so and asks nothing (QA pass 11 F8: 250,000 asked of a purse under 190,000) */
+    const have = goldOf(cs), short = !!o && have !== null && have < o.price;
+    sc.ask = o && !short ? { item: o.item, price: o.price } : null;
+    if (short && sayOff(sc, repaint, t('training.gear_short', { price: whole(o.price), purse: whole(have) }))) return true;
     sc.msg = '';
     repaint();
     return true;

@@ -15,7 +15,8 @@
 //   THE STANCE  on a ground of the Danger scale (danger-sections.js onScale; Muster Barrows for now) the stance pick and the depth this hero
 //               last held there stand where the tier row stands elsewhere: Careful / Steady / Bold, ONE hr_hunt_risk_set each
 //               (danger-intents.js setRisk), sent before Start, marked only from the server's `danger` section. Never the raw step.
-//   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending }: the pick, built once and patched; hidden off the scale
+//   stanceHtml() / patchStance(det, ctx, o)   { hunt, follower, pending, die }: the pick, built once and patched; hidden off the scale. `die`: what a
+//               death takes on Bold in the hero's range (hunt-list.js boldDieWords), '' for none
 // THE GOLD LINE (lane/gold-per-hour, Tyler 2026-11-22) under the depth: "About 4,900 gold an hour, before supplies." at the plan's Risk, the
 //   server's number (the `gold_estimate` section, gold-estimate-sections.js); none until it comes or under the ground's floor.
 // ════════════════════════════════════════════════════════════════════════
@@ -48,7 +49,7 @@ export function stanceHtml() {
   return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('hunts.head_stance') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('hunts.head_stance') + '">'
     + '<span class="hh-segs">'
     + STANCE_IDS.map((id) => '<button type="button" class="hh-seg" data-hs-act="stance" data-risk="' + id + '">' + stanceName(id) + '</button>').join('')
-    + '</span></span><p class="hw-stance-note"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
+    + '</span></span><p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p><p class="hw-stance-gold"></p></div>';
 }
 
 /** The pick on a scale ground: the server's stance pressed, its plain line, and the depth this hero last held here. A member reads its
@@ -73,6 +74,8 @@ export function patchStance(det, ctx, o) {
      section comes the pick is being read; a press out says Sending… on the page's line. A plan with no Risk reads the default's line (R5). */
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
     : t('hunts.stance_line_' + risk) + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
+  text(box.querySelector('.hw-stance-die'), o.die || '');
+  prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(live ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
   const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;

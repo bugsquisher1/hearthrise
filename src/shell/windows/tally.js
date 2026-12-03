@@ -75,11 +75,14 @@ export function sharedPieces(board) {
 }
 
 /** A board row's small line after its ground: its Level, a party ground, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
-    beside 200 wolves read as random sizes; each count is about the row's hours at its ground's floor, tally-tasks.js hoursPm). Pure. */
+    beside 200 wolves read as random sizes), alone and in a four (tally-tasks.js soloPm, fourPm; QA pass 11 F3). Pure. */
 export function rowLevelWords(r) {
   const row = tallyTask(r.task);
-  const lvl = r.bandMin ? t(row && row.party ? 'tally.board_level_party' : 'tally.board_level', { level: r.bandMin }) : row && row.party ? t('tally.board_party') : '';
-  const time = row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords(row.hoursPm * 3600) }) : '';
+  const both = !!row && row.soloPm > 0 && row.fourPm > 0;
+  /* the two times say what a party is worth there, so the row's "party" is theirs to say */
+  const lvl = r.bandMin ? t(row && row.party && !both ? 'tally.board_level_party' : 'tally.board_level', { level: r.bandMin }) : row && row.party ? t('tally.board_party') : '';
+  const time = both ? t('tally.board_times', { solo: row.soloPm / 1000, four: row.fourPm / 1000 })
+    : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords(row.hoursPm * 3600) }) : '';
   return [lvl, time].filter(Boolean).join(' · ');
 }
 

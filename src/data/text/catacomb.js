@@ -95,5 +95,6 @@ export const CATACOMB_TEXT = Object.freeze({
   alert_carried: '{name}: carried out of the Catacombs · No XP lost',
   /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
   alert_home: 'Party came home · {member} carried out · No XP lost',
-  again_off: 'Start: Catacombs tab, Great Hearth',
+  end_rooms: 'Rooms cleared: {rooms}',
+  again_off: 'Start: Burning Tower → Catacombs',
 });

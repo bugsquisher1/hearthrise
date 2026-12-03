@@ -28,6 +28,7 @@ import { trainingRefusal } from './training-words.js';
 import { factionRefusal } from './faction-words.js';
 import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
+import { ASK_STANDS_MS } from './armed-ask.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -244,7 +245,7 @@ export function sayOff(sc, repaint, words) {
 
 /* AN ANSWER IS NEWS, NOT A FACT (QA 2026-11-04: "Put on 3 pieces." and "You stopped mining the Copper Rock." still stood when
    the window was reopened hours later). The line leaves on its own unless something newer has replaced it. */
-export const ANSWER_STANDS_MS = 30000;
+export const ANSWER_STANDS_MS = ASK_STANDS_MS;
 function answerAges(sc, repaint) {
   const said = sc.msg;
   if (!said) return;

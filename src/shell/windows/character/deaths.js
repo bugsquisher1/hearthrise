@@ -15,6 +15,7 @@ import { rows, text, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
+import { t } from '../../../render/player-text.js';
 
 const HUNT_NAME = new Map(HUNTS.map((h) => [h.id, h.name]));
 
@@ -26,6 +27,14 @@ function whenWords(atMs, nowMs) {
   const h = Math.floor(m / 60);
   if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
   return new Date(atMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+/** What a death cost, in the one unit every screen says (QA pass 11 F8: this tab's 281,201 was the Level XP and the skills' added up, beside 270,536
+    Level XP everywhere else): its Level XP, the skills listed once the row is open; the server's total only where its row names no Level. Pure. */
+export function lostWords(r) {
+  if (r.xp === null) return '';
+  const level = r.xpLost && Number.isSafeInteger(r.xpLost.level) ? r.xpLost.level : 0;
+  return level > 0 ? t('death.lost_level', { xp: whole(level) }) : r.xp > 0 ? t('death.lost_skills', { xp: whole(r.xp) }) : t('death.lost_nothing');
 }
 
 /** The Deaths tab's skeleton. */
@@ -49,7 +58,7 @@ export function patchDeaths(body, ctx, sc) {
       text(li.querySelector('.hw-dl-by'), r.monster ? 'Killed by ' + monsterName(r.monster) : 'Died');
       text(li.querySelector('.hw-dl-where'), r.hunt ? 'Died in ' + (HUNT_NAME.get(r.hunt) || r.hunt) : '');
       text(li.querySelector('.hw-dl-when'), whenWords(r.atMs, now));
-      text(li.querySelector('.hw-dl-xp'), r.xp === null ? '' : r.xp > 0 ? whole(r.xp) + ' XP lost' : 'No XP lost');
+      text(li.querySelector('.hw-dl-xp'), lostWords(r));
       attr(li.querySelector('.hw-dl-head'), 'aria-expanded', String(open));
       const lost = Object.entries(r.xpLost).map(([k, n]) => whole(n) + ' ' + (k === 'level' ? 'Level' : (SKILLS_DEF[k] && SKILLS_DEF[k].name) || k) + ' XP');
       text(li.querySelector('.hw-dl-more'), open ? (lost.length ? 'Dying cost ' + lost.join(', ') + '.' : 'No XP lost') + ' ' + new Date(r.atMs).toLocaleString() : '');
@@ -60,9 +69,9 @@ export function patchDeaths(body, ctx, sc) {
 }
 
 /** One gesture on the Deaths tab; true when it was the tab's. */
-export function actDeaths(sc, action, ev, t, repaint) {
+export function actDeaths(sc, action, ev, el, repaint) {
   if (action !== 'dl-open' || ev.type !== 'click') return false;
-  const id = Number(t.getAttribute('data-event'));
+  const id = Number(el.getAttribute('data-event'));
   sc.openDeath = sc.openDeath === id ? null : id;
   repaint();
   return true;

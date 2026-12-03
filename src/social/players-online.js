@@ -21,9 +21,10 @@ const ONLINE_LINES = Object.freeze(['hunting', 'tower', 'gathering', 'crafting',
 
 const count = (n) => Number.isSafeInteger(n) && n >= 0;
 
-/** The counter's words: "14 online"; "— online" before (or without) a server answer. Pure. */
+/** The counter's words: "14 heroes online" (the server counts heroes, QA pass 11 F8: one player and three recruits read "4 online"); "— online" before
+    (or without) a server answer. Pure. */
 export function onlineWords(n) {
-  return count(n) ? t('hud.online_n', { n: whole(n) }) : t('hud.online_none');
+  return count(n) ? t('hud.online_n', { count: n, n: whole(n) }) : t('hud.online_none');
 }
 
 /** The hover's lines, [{ id, text: "Hunting 3" }], in ONLINE_LINES order; a line at 0 is left out; none without a breakdown. Pure. */

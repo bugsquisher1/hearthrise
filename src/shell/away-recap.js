@@ -93,7 +93,7 @@ import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './awa
 import { bestFind, END_WORDS, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
-import { afterHuntOf, afterHuntWords, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
+import { afterHuntOf, afterHuntWords, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
 import { afterDoneWords } from './hunt-after.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { trainingOf as trainedBy } from '../data/training.js';
@@ -336,7 +336,8 @@ const bare = (s) => (s ? String(s).replace(/\.$/, '') : s);
  * ended ("6 days", '' when just now or when a wait says the time itself), `why` its end in words, `next` what the hero did after,
  * `stamina` the stamina left in words (none on a training session: the yard spends none, Tyler 2026-11-16), `training`.
  */
-function nowFacts(cs, h, now) {
+function nowFacts(cs, hunt, now) {
+  const h = withFloor(cs, hunt);   // with the gold reserve it ended at, which its tip reads
   const name = nameOf(cs) || 'Hero';
   const where = huntName(h.huntId);
   const st = staminaOf(cs);

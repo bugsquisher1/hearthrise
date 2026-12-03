@@ -41,6 +41,10 @@ import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, groundFloor } from './weak-food.js';
+import { storeUsePrice } from '../data/supply-basics.js';
+import { DANGER_GROUNDS, DANGER } from '../data/danger.js';
+import { depthStep } from '../core/wage.js';
+import { dangerOf, onScale } from '../session/danger-sections.js';
 
 /* How many of the bar's actions a setup line shows. */
 const SETUP_ICONS = 4;
@@ -77,6 +81,26 @@ export function setupsOf(cs) {
 
 const KIND_WORDS = Object.freeze({ food: 'Food', drink: 'Drink', rune: 'Runes' });
 
+/* WHAT A STORE USE WILL COST ON A GROUND NOT YET ENTERED (QA pass 11 F5: the page read Salted Shrimp (4 gp) and the Depth 1 hunt charged 3). A use is
+   priced at the depth the hunt stands at (1062-store-step.sql hr_store_step), and in town the server's row is priced at the hero's Level, so the
+   page says the whole range the ground can charge: from the depth this hero opens at (its held step, startMargin under; a party opens at its
+   lowest, so from the floor) to the ground's top, by the server's own rule (storeUsePrice; tests/store-step.mjs holds the two as one). Off the
+   scale, or with no ground picked, the server's row stands as it is. Display only. */
+function onGround(s, cs, hunt) {
+  if (!onScale(hunt) || !Array.isArray(s.store)) return s;
+  const g = DANGER_GROUNDS[hunt], d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : g.floorStep;
+  const from = partyMembershipOf(cs) ? g.floorStep : Math.max(g.floorStep, held - DANGER.startMargin);
+  const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, g.topStep)));
+  return Object.assign({}, s, { store: s.store.map((r) => {
+    const lo = at(r.id, from), hi = at(r.id, g.topStep);
+    return lo === null || hi === null ? r : Object.assign({}, r, { price: lo, to: hi });
+  }) });
+}
+/* A row's gold a use: "4", or a ground's range, "3 to 5". */
+const useAt = (x) => (x.to > x.price ? t('prep.price_range', { from: whole(x.price), to: whole(x.to) }) : whole(x.price));
+/* The dearest use of store row `id` on the ground (onGround), null for a row with one price. */
+const dearest = (s, id) => { const r = Array.isArray(s.store) ? s.store.find((x) => x.id === id) : null; return r && r.to > r.price ? r.to : null; };
+
 /* What one bar slot spends: { kind, own: { id, n } | null, store: { name, price, each } | null, off }, or null. A slot
    switched Off never fires. An ammo slot is shotPlan's: the bar's order is not the order arrows fly in. */
 function slotSupply(sl, s, carried) {
@@ -85,6 +109,7 @@ function slotSupply(sl, s, carried) {
   const have = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const st = storeOf(a, s.store);
   const store = st && st.price !== null ? { name: st.name, price: st.price, each: a.type === 'ability' ? 'a cast' : 'each' } : null;
+  if (store) Object.assign(store, { to: dearest(s, st.id) });
   /* A slot the server struck because the store is off for this hero buys nothing, nor does one naming a store rune above its level. */
   const off = sl.why === 'store_off' || sl.why === 'store_level';
   if (a.type === 'consume') {
@@ -102,11 +127,11 @@ function slotSupply(sl, s, carried) {
     const sup = /** @type {{ onEmpty: string, store: string|null }} */ (runeSupplyOf(a));
     const r = ABILITIES[a.id].rune, n = ownCount(a, carried);
     const bought = sup.onEmpty === 'store' ? storeOf({ ...a, store: sup.store || undefined }, s.store) : null;
-    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: 'a cast' } : null;
+    const buys = bought && bought.price !== null ? { name: bought.name, price: bought.price, each: 'a cast', to: dearest(s, bought.id) } : null;
     /* the store's rune of that family, the way to fix a slot that leaves the hunt when its runes run out */
     const fam = Array.isArray(s.store) ? s.store.find((x) => x && x.partner === r && Number.isInteger(x.price)) : null;
     return { kind: 'rune', spell: ABILITIES[a.id].n, own: { id: r, n, name: runeWords(r, n) }, store: off ? null : buys, off,
-      fix: fam ? { name: storeName(fam.id), price: fam.price } : null };
+      fix: fam ? { name: storeName(fam.id), price: fam.price, to: dearest(s, fam.id) } : null };
   }
   return null;
 }
@@ -137,7 +162,7 @@ function bareWords(kind, parts, carried) {
   /* NO UNEXPLAINED DEAD BUTTON (designer 2026-10-29, lane/a-starter-bars): a slot the player set to Carried runes only, with none left
      (no default bar: rule-subjects.js); this line says the fix before the hunt */
   const fixes = Array.from(new Map(parts.filter((p) => p.spell && p.fix).map((p) => [p.fix.name, p.fix])).values());
-  return spells.join(' and ') + ' will not fire' + (fixes.length ? ', pick ' + fixes.map((x) => x.name + ' (' + x.price + ' gp)').join(' or ') + ' on the slot' : '');
+  return spells.join(' and ') + ' will not fire' + (fixes.length ? ', pick ' + fixes.map((x) => x.name + ' (' + useAt(x) + ' gp)').join(' or ') + ' on the slot' : '');
 }
 
 /* Every item the bar's slots name. */
@@ -152,7 +177,7 @@ function partWords(p) {
   /* carried AND more in Storage (QA pass 8: 114 in the bag, 1,022 in Storage read as 114 then the store): both stacks named */
   const own = p.own ? (p.own.n > 0 ? whole(p.own.n) + ' ' + name + (p.own.stored > 0 ? ' (' + t('prep.plus_storage', { n: whole(p.own.stored) }) + ')' : '') : p.own.stored > 0 ? t('prep.in_storage', { n: whole(p.own.stored), item: itemNameFor(p.own.id, p.own.stored) })
     : p.kind === 'rune' && p.store ? null : 'no ' + name + (p.kind === 'rune' ? ' carried' : ' left')) : null;
-  const store = p.store ? p.store.name + ' (' + whole(p.store.price) + ' gp' + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
+  const store = p.store ? p.store.name + ' (' + useAt(p.store) + ' gp' + (p.store.each === 'each' ? '' : ' ' + p.store.each) + ')' : null;
   return [own, store].filter(Boolean).join(', then ');
 }
 
@@ -165,12 +190,12 @@ function liveRunes(live) {
     if (p.own && p.own.n > 0) { spends.push({ words: partWords(p) }); if (p.store) said.add(p.store.name); continue; }
     if (said.has(p.store.name)) continue;
     said.add(p.store.name);
-    const same = spends.find((x) => x.price === p.store.price);
+    const same = spends.find((x) => x.price === p.store.price && x.to === p.store.to);
     if (same) same.names.push(p.store.name);
-    else spends.push({ price: p.store.price, names: [p.store.name] });
+    else spends.push({ price: p.store.price, to: p.store.to, names: [p.store.name] });
   }
   const andWords = (n) => (n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]);
-  return spends.map((x) => x.words || andWords(x.names) + ' (' + x.price + ' gp a cast)').join('. ');
+  return spends.map((x) => x.words || andWords(x.names) + ' (' + useAt(x) + ' gp a cast)').join('. ');
 }
 
 /* THE RUNES LINE: what casts (liveRunes), then the spells that will not fire and their fix. Nothing usable keeps the listed stocks (bareWords). */
@@ -236,7 +261,7 @@ function shotLine(s, cs, carried) {
   }
   const parts = (dry ? [dry] : [])
     .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
-    .concat(plan.store.map((st) => st.name + ' (' + whole(st.price) + ' gp)'));
+    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp)'));
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
@@ -323,7 +348,7 @@ export function beforeLines(cs, o) {
   else {
     const worn = equipmentOf(cs);
     if (worn && !worn.weapon) out.push({ id: 'weapon', text: t('prep.go_no_weapon'), short: true });
-    const said = supplyWords(s, cs, carriedOf(cs) || []);
+    const said = supplyWords(onGround(s, cs, o && o.hunt), cs, carriedOf(cs) || []);
     out.push(...said.lines);
     paysStore = said.paysStore;
     const v = heroVitalsOf(cs);
@@ -369,7 +394,7 @@ export function weakFoodLine(s, hunt, level, hpMax) {
 }
 
 /* WHAT A DEATH WOULD COST, said before the risk is taken: the Blessings on, or the next one and its price. A heads-up, never a stop. All the server's. */
-function blessingWords(b) {
+export function blessingWords(b) {
   if (!b || !b.tiers.length) return '';
   const on = b.tiers.filter((r) => r.held).length, next = b.tiers.find((r) => !r.held);
   const vars = { on, of: b.tiers.length, pct: Math.round(b.permille / 10), price: next ? gold(next.price) : '', level: b.freeUntil };

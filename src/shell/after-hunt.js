@@ -45,6 +45,7 @@ import { trainingOf as trainedBy } from '../data/training.js';
 import { trainingOf } from '../session/training-sections.js';
 import { farmFieldOf } from '../session/farm-sections.js';
 import { listWords } from '../render/format.js';
+import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 
 /* Shorter than this in town is the walk home settling, not time the hero waited (the away card's own shortest absence). */
 export const WAITED_FROM_MS = 10 * 60 * 1000;
@@ -144,10 +145,14 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
-  const next = NEXT[h.endReason] || 'away.next_gather';
+  /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */
+  const next = h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : NEXT[h.endReason] || 'away.next_gather';
   /* the party tip names the leader's switch: a hero that does not pick it is told nothing it cannot set (picksPartyRule) */
   return { kind: 'waited', idleMs, next: next === 'away.next_party' && !leads ? null : next };
 }
+
+/** The ended hunt `h` with the gold reserve it ended at (`goldFloor`, the server's; null for not said), which its tip reads. */
+export const withFloor = (cs, h) => Object.assign({}, h, { goldFloor: sessionFloorOf(cs, h.sessionId) });
 
 /** Does this hero pick its party's "If one comes home"? The leader does; a hero in no party has no rule to be told of. The party tip names that
     switch, so only the hero that can set it reads it (QA pass 9: a member read "Tip: Party → If one comes home → The rest hunt on" after its
@@ -181,5 +186,5 @@ export function afterHuntWords(st, h, nowMs, name, spare, free, leads = true) {
 export function endCardAfter(cs, id) {
   const h = huntOf(cs);
   if (!h || !h.ended || h.sessionId !== id || typeof cs.read !== 'function') return '';
-  return afterHuntWords(cs.read('state'), h, serverNowOf(cs), nameOf(cs) || t('away.your_hero'), spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs));
+  return afterHuntWords(cs.read('state'), withFloor(cs, h), serverNowOf(cs), nameOf(cs) || t('away.your_hero'), spareSupplyOf(cs), staminaFreeOf(cs).flatMap((l) => l.words), picksPartyRule(cs));
 }

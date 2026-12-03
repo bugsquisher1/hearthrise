@@ -131,9 +131,9 @@ export function patchHub(el, ctx) {
   const store = food.n > 0 ? null : storeFoodOf(settingsOf(cs));
   const icon = food.top || (store && store.id);
   if (ico.getAttribute('data-for') !== String(icon)) { ico.innerHTML = icon ? itemIconHtml(ctx.glyphs, icon) : glyphSvg(ctx.glyphs, 'uiFood'); attr(ico, 'data-for', String(icon)); }
-  text(sock.querySelector('.hb-socket-k'), store ? t('hud.food_store', { price: gold(store.price) }) : t('hud.food_n', { n: whole(food.n) }));
+  text(sock.querySelector('.hb-socket-k'), store ? t(huntBagOf(cs) ? 'hud.food_store' : 'hud.food_store_town', { price: gold(store.price) }) : t('hud.food_n', { n: whole(food.n) }));
   const where = huntBagOf(cs) ? t('hud.where_hunt') : t('hud.where_bag');
   attr(sock, 'title', food.top ? t('hud.food_title', { where, n: whole(food.n), item: itemName(food.top) })
-    : store ? t('hud.food_store_title', { where, item: itemName(store.id), price: gold(store.price) })
+    : store ? t(huntBagOf(cs) ? 'hud.food_store_title' : 'hud.food_store_town_title', { where, item: itemName(store.id), price: gold(store.price) })
     : t('hud.food_none_title', { where }));
 }

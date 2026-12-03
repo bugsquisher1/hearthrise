@@ -85,6 +85,8 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/tower-catacombs.js': 'the Catacombs, loaded with the Tower',
   'src/shell/tower-stage.js': 'the Tower drawn, loaded with the Tower or a climb\'s end card',
   'src/shell/tower-end-card.js': 'a climb\'s end card: src/shell/windows/climb-card-door.js loads it when the hunt summary first shows a climb',
+  'src/shell/windows/boss-call-pane.js': 'Call out: src/shell/windows/boss-door.js loads it on the first ground whose boss can be called',
+  'src/shell/windows/boss-hall-pane.js': 'a keyed hall: src/shell/windows/boss-door.js loads it on the first ground that has one',
   'src/shell/windows/clan.js': 'the Clan: src/shell/windows/clan-door.js loads it on the window\'s first open',
   'src/shell/windows/training.js': 'the Training yard: src/shell/windows/training-door.js loads it on the window\'s first open',
   'src/shell/windows/havora/index.js': 'the Havora window: src/shell/windows/havora-door.js loads it on the window\'s first open',

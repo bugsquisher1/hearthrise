@@ -48,14 +48,13 @@ import { glyphSvg } from '../launcher.js';
 import { runIntent } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
-import { huntRows, packWords, rangeWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, recommendation, adviceLevels, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { nextStepUp } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
 import { setupsOf, beforeLines, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
-import { callHtml, patchCall, actCall, callRefusal } from './boss-call-pane.js';
+import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
-import { hallHtml, patchHall, actHall, hallRefusal } from './boss-hall-pane.js';
 import { hallFromGround } from '../../data/boss-halls.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
@@ -347,7 +346,8 @@ function patchPage(det, ctx, sc, v) {
   if (sc.asked && !sc.pending && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending });
+  /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs)) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });

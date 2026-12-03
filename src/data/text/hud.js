@@ -28,12 +28,15 @@ export const HUD_TEXT = Object.freeze({
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
      ring (QA pass 11), and the socket's tooltip says which food and that the price is each */
   food_store: 'Food: {price}',
+  /* in town the price is the hero's Level's, a hunt charges its depth's (QA pass 11 F5: 4 gp in town, 3 at Depth 1) */
+  food_store_town: 'Food: ~{price}',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_bag */
   where_hunt: 'hunt bag',
   where_bag: 'bag',
   food_title: 'Food in {where}: {n} (mostly {item})',
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
+  food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
   food_none_title: 'No food in {where}, no store food on the bar',
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */
@@ -74,7 +77,7 @@ export const HUD_TEXT = Object.freeze({
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18). The server's total, every hero
      playing in a browser or still active with the game closed; on hover or focus, its lines by what they are doing. {n} a whole
      number. online_none: no fresh answer from the server. */
-  online_n: '{n} online',
+  online_n: { one: '{n} hero online', other: '{n} heroes online' },
   online_none: '— online',
   online_hunting: 'Hunting {n}',
   online_tower: 'Tower {n}',

@@ -9,7 +9,7 @@
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //
-// mutant-anchors: src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
+// mutant-anchors: src/shell/room-death.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
@@ -21,6 +21,11 @@
 //             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
 //   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
 //   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
+//   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
+//             does not age, a new question starts again
+//   CP-BLESS  QA pass 11 F4: the end card's Bless asks before gold, by its own button and line
+//   CP-ROOM   QA pass 11 F1 (P1: a Steady hero lost 170,019 Level XP in a called room whose panel said "Cost: no gold"): a called room and a keyed hall say what a
+//             death takes before the press and inside the confirm, on a safe Risk too, in the engine's own number with the server's Blessing cut
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
@@ -33,6 +38,7 @@ import { ROOT } from './_client-harness.mjs';
 
 const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+const { levelDeathLoss } = await import(pathToFileURL(join(ROOT, 'src/core/action-rules.js')).href);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const SERVICES = {
   time_blocks: { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 2, bought: 1, per_day: 2, level: 10 } },
@@ -76,10 +82,29 @@ function windowFiles(dir = 'src/shell/windows', out = []) {
   return out;
 }
 
+/* CP-AGE: the real module's text (it imports nothing), its clock planted */
+async function ages(src) {
+  const out = [];
+  const A = await import('data:text/javascript;base64,' + Buffer.from(src + '\n// ' + Math.random()).toString('base64'));
+  const S = A.ASK_STANDS_MS, sc = A.holdAsks('w', { msg: '', ask: null }, { ask: null });
+  if (S !== 30000) out.push('CP-AGE a question stands ' + S + ' ms');
+  A.armAsk(sc, 'k', 'Sure?');
+  sc.ask = 'buy';
+  A.ageAsks(1000);
+  if (A.ageAsks(1000 + S - 1) || !A.askStands(sc, 'k') || sc.ask !== 'buy') out.push('CP-AGE a question ended under its age');
+  if (!A.ageAsks(1000 + S) || A.askUp(sc) || sc.msg !== '' || sc.ask !== null) out.push('CP-AGE a question nobody answered still stands: ' + JSON.stringify(sc));
+  sc.ask = 'buy'; A.ageAsks(5000); sc.pending = true;
+  if (A.ageAsks(5000 + 3 * S) || sc.ask !== 'buy') out.push('CP-AGE a question in flight aged out');
+  sc.pending = false; sc.ask = 'buy at another price'; A.ageAsks(5000 + 3 * S); A.ageAsks(5000 + 4 * S - 1);
+  if (sc.ask !== 'buy at another price') out.push('CP-AGE a new question took the old one\'s age');
+  return out;
+}
+
 async function pureRules(over = {}) {
   const fails = [];
   const read = (f) => (over[f] !== undefined ? over[f] : readFileSync(join(ROOT, f), 'utf8'));
   fails.push(...sweep(read, windowFiles()));
+  fails.push(...(await ages(read('src/shell/armed-ask.js'))));
   return fails;
 }
 
@@ -98,6 +123,8 @@ async function checks(overrides, shots, opts = {}) {
       await page.waitForTimeout(400);   // a window opened again inside its slide-out is drawn by the display tick
       return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving) [data-hs-built]'), id, 4000);
     };
+    /* the page's clock moved on, and a display tick for it */
+    const older = async (page, ms) => { await page.evaluate((n) => { const real = Date.now.bind(Date); Date.now = () => real() + n; }, ms); await page.waitForTimeout(700); };
     /* two presses a moment apart, not a double-click */
     const apart = (page) => page.waitForTimeout(650);
 
@@ -127,6 +154,19 @@ async function checks(overrides, shots, opts = {}) {
         }
         await press(page, S + '[data-hs-act="again"]', 'CP-GO', { ms: 700 });
         if (entered() !== 1) fails.push('CP-GO the answer to Hunt again sent ' + entered() + ' hr_hunt_enter');
+        /* CP-BLESS: the end card's Bless asks before gold, as Services does (QA pass 11 F4: 14,635 gp on one press) */
+        const B = S + '[data-hs-act="town"][data-step="bless"]', blessed = () => sent(s, 'hr_blessing_buy').length;
+        await apart(page);
+        if (!(await wait(page, (q) => { const e = document.querySelector(q); return e && !e.hidden && !e.disabled; }, B, 4000))) fails.push('CP-BLESS CONTROL: the end card offers no Bless');
+        else {
+          await press(page, B, 'CP-BLESS', { ms: 400 });
+          const q = await says(page, B, S + '.hh-intent-msg');
+          if (blessed() || !/^Sure\? \| Bless for 385 gp\? · Used up on death$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
+          await apart(page);
+          await press(page, B, 'CP-BLESS', { ms: 500 });
+          if (!blessed()) fails.push('CP-BLESS the answer to Bless sent nothing');
+        }
         /* Hunts: Enter, and Set as next hunt, each asked by name, neither answering the other */
         if (await openWin(page, 'h', 'hunts')) {
           const before = entered();
@@ -155,6 +195,17 @@ async function checks(overrides, shots, opts = {}) {
           await page.keyboard.down('Enter'); await page.waitForTimeout(120); await page.keyboard.down('Enter'); await page.waitForTimeout(60); await page.keyboard.down('Enter'); await page.keyboard.up('Enter');
           await page.waitForTimeout(500);
           if (entered() !== before) fails.push('CP-TWICE a held Enter key walked the hero in');
+          /* CP-AGE: Enter's question, past its age, is asked no more, and its press asks again */
+          await press(page, H + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name', 'CP-AGE');
+          await press(page, H + '.hw-hunt[data-hunt="' + FAR + '"] .hw-hunt-name', 'CP-AGE');
+          await apart(page);
+          await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
+          await older(page, 20000);
+          if (!/^Enter anyway \| /.test(await enter())) fails.push('CP-AGE CONTROL: Enter 20 s after it asked reads ' + JSON.stringify(await enter()));
+          await older(page, 11000);
+          if (await enter() !== 'Enter | ') fails.push('CP-AGE Enter 31 s after it asked reads ' + JSON.stringify(await enter()));
+          await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
+          if (entered() !== before) fails.push('CP-AGE one press of an Enter that asked 31 s ago walked in');
         } else fails.push('CP-GO H did not open Hunts');
         if (errors.length) fails.push('CP-GO console errors: ' + errors.join(' | ').slice(0, 300));
       }
@@ -237,6 +288,19 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, '.hw-pocket[data-item="steel_sword"]', 'CP-LEAVE');
         await press(page, '.hw-pocket[data-item="shortbow"]', 'CP-LEAVE');
         if (!/^Equip \|/.test(await prim())) fails.push('CP-LEAVE the two-handed Equip, another stack picked between, reads ' + JSON.stringify(await prim()));
+        /* CP-AGE: a spoken question (the bag's Equip) and two drawn ones (Bless all, the stamina block), past their age */
+        await apart(page);
+        await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-AGE', { ms: 400 });
+        const sure = await prim();
+        await older(page, 31000);
+        if (!/^Sure\?/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
+        await openWin(page, 'r', 'shop');
+        await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-AGE');
+        await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-AGE');
+        await press(page, SHOP + '[data-hs-act="stam-ask"]', 'CP-AGE', { ms: 400 });
+        if ((await asks()).length !== 2) fails.push('CP-AGE CONTROL: asked ' + JSON.stringify(await asks()));
+        await older(page, 31000);
+        if ((await asks()).length) fails.push('CP-AGE 31 s later the Shop still asks ' + JSON.stringify(await asks()));
       }
       await ctx.close();
     }
@@ -339,6 +403,47 @@ async function checks(overrides, shots, opts = {}) {
           if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Free · Used up on death', 'Bless 2 heroes? Next is free · Each priced when bought · Used up on death', 'Bless 2 heroes? Next costs 40 gp · Each priced when bought · Used up on death'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }
+        /* CP-ROOM: the two boss rooms, the real panes on the real page's DOM, a hero on Careful with a Blessing on */
+        const xp = charXpForLevel(90) + 1234, half = levelDeathLoss(xp) - Math.floor(levelDeathLoss(xp) / 2);
+        const room = await page.evaluate(async ([levelXp]) => {
+          const BC = await import('/src/shell/windows/boss-call-pane.js'), BH = await import('/src/shell/windows/boss-hall-pane.js'), HD = await import('/src/data/boss-halls.js');
+          const hall = HD.hallFromGround('krells_hold');
+          const hero = (slot, name, held) => {
+            const at = { level: { xp: levelXp, level: 90, into: 1, need: 99 }, name, danger: { risk: 'careful', held: {}, playing: null }, inventory: { [hall.key]: 1 },
+              blessings: { held: held ? [1] : [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 14635, held }] },
+              party: { id: '5d1c0f2e-0000-4000-8000-00000000aa01', self_seat: slot, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Bevis', level: 90 }, { seat: 1, name: 'Fenn', level: 90 }] } };
+            return { slot, status: 'open', record: { residue: {} }, read: (k) => at[k], timeline: null, serverNow: () => Date.now() };
+          };
+          const me = hero(0, 'Bevis', true), fenn = hero(1, 'Fenn', false);
+          const quote = { call: 'rat_king', available: true, why: null, who: null, price: 0, fight_fee: 0, fee_pm: 1000, event: null, fight_stamina_ms: 120000, max_fights: 3, limit_ms: 600000, stamina_ms: 28800000,
+            covers: 3, heroes: 1, seats: 2, alone: false, drops: [], danger: { boss_level: 25, under: 0, lowest: 90, tank: true, healer: true, no_food: 0 }, totals: { fee: [0, 0, 0], stamina_ms: [120000, 240000, 360000] } };
+          const ctx = { doc: document, glyphs: {}, character: me, peers: () => [me, fenn], now: () => Date.now(), refresh() {}, account: { characters: () => [me, fenn], server: { rpc: async () => ({ ok: true, body: { ok: true, quote } }) } } };
+          const PS = await import('/src/session/party-sections.js');
+          const party = PS.partyMembershipOf(me);
+          const read = async (html, patch, act, warn, hunt) => {
+            const host = document.createElement('div'); document.body.appendChild(host); host.innerHTML = html;
+            const v = { hunt, party, now: null, pending: false, other: false };
+            const paint = () => patch(host, ctx, v);
+            paint(); await new Promise((ok) => setTimeout(ok, 60)); paint();
+            const lines = [...host.querySelectorAll('.hw-room-die li')].map((li) => li.textContent);
+            const above = host.querySelector('.hw-room-die').compareDocumentPosition(host.querySelector('.hw-call-press')) & 4 ? 'above' : 'below';
+            act(ctx, warn, paint, () => Promise.resolve({}), null); paint();
+            const note = host.querySelector('.hw-call-warn.is-on .hw-room-note-die');
+            const out = [lines, above, note ? note.textContent.split('\n') : null];
+            host.remove();
+            return out;
+          };
+          return { seated: !!PS.partyMembershipOf(fenn), call: await read(BC.callHtml(), BC.patchCall, BC.actCall, 'call-warn', 'millrace_sewer'), hall: await read(BH.hallHtml(), BH.patchHall, BH.actHall, 'hall-warn', 'krells_hold') };
+        }, [xp]).catch((e) => ({ threw: String(e).slice(0, 400) }));
+        if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
+        else for (const k of ['call', 'hall']) {
+          const [lines, above, note] = room[k];
+          const want = ['Can die on any Risk (no fall back here)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 of 1, -50% death XP loss']
+            .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
+          if (JSON.stringify(lines) !== JSON.stringify(want) || above !== 'above') fails.push('CP-ROOM the ' + k + ' says before its press (' + above + ') ' + JSON.stringify(lines));
+          if (JSON.stringify(note) !== JSON.stringify(want)) fails.push('CP-ROOM the ' + k + '\'s confirm says ' + JSON.stringify(note));
+        }
+        if (!room.threw && !room.seated) fails.push('CP-ROOM CONTROL: the second hero is in no party');
         /* CP-PAID: the analyzer's lines are what was paid */
         const paid = await page.evaluate(async () => {
           const HS = await import('/src/session/hunt-sections.js');
@@ -377,10 +482,21 @@ const MUTANTS = [
   ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
+  ['CP-AGE a question never ages', 'src/shell/shell.js', "    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", ''],
+  ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
+  ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
+  ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
+  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (key && !askStands(sc, key)) { armAsk(', 'if (false) { armAsk('],
+  ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
+  ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "rows(box.querySelector('.hw-room-die'), die,", "rows(box.querySelector('.hw-room-die'), [],"],
+  ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "die.join('\\n')", "''"],
+  ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "rows(box.querySelector('.hw-room-die'), die,", "rows(box.querySelector('.hw-room-die'), [],"],
+  ['CP-ROOM the hall\'s confirm says no death', 'src/shell/windows/boss-hall-pane.js', "die.join('\\n')", "''"],
+  ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],
 ];
 /* the structural rule is judged on the planted text, never the page */
-const JUDGES = { 'CP-SWEEP': (over) => pureRules(over) };
+const JUDGES = { 'CP-SWEEP': (over) => pureRules(over), 'CP-AGE a purchase in flight ages': (over) => pureRules(over) };
 
 const G = { guard: 'tests/confirm-press.mjs', green: 'every way into a hunt asks once, a confirm ends with its window, its price and its target, and a double-click answers nothing',
   pure: () => pureRules(), checks, mutants: MUTANTS, companion: {}, judges: JUDGES };

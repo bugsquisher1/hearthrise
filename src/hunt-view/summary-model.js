@@ -136,8 +136,9 @@ export function endWords(reason, forfeit, by, hero, why, hunt) {
 export function goldOutWords(s, floor) {
   const reserve = Number.isSafeInteger(floor) && floor >= 0 ? gp(floor) : null;
   const kept = goldKeptOf(s);
-  if (reserve && kept && kept.spent > 0) return t('summary.end_gold_out_why', { spent: gp(kept.spent), coins: gp(kept.coins), floor: reserve });
-  return reserve ? t('summary.end_gold_out_floor', { floor: reserve }) : END_WORDS.gold_out;
+  const gone = floor === 0;   // no reserve kept: the purse itself ran out
+  if (reserve && kept && kept.spent > 0) return t(gone ? 'summary.end_gold_gone_why' : 'summary.end_gold_out_why', { spent: gp(kept.spent), coins: gp(kept.coins), floor: reserve });
+  return reserve ? t(gone ? 'summary.end_gold_gone_floor' : 'summary.end_gold_out_floor', { floor: reserve }) : END_WORDS.gold_out;
 }
 
 /**

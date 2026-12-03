@@ -137,12 +137,19 @@ export const ABOVE_LEVEL_WORDS = t('hunts.above_level');
 /* FAR under a floor: the words and the list line lean harder. Display only. */
 const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
+/* A FAR GROUND LOSES GOLD (QA pass 11 F2: a Level 5 on Steady lost 7,245 gold an hour at Krell's Hold under "Few kills, low pay"). MEASURED on the
+   real engine (12-targets section 16: 244 cells, Levels 5 to 60 over every open ground above them, alone in three styles and in a four, an hour each,
+   store uses at the server's price): on Steady 20 Levels under or more loses gold (94 of 95 cells). On Careful 60 under or more always does (20 of 20),
+   and from 20 a four did in 16 of 18 while a lone hero went either way. `sure`: it loses. `may`: it can. */
+export const LOSES_GOLD_UNDER = Object.freeze({ steady: Object.freeze({ sure: 20, may: 20 }), careful: Object.freeze({ sure: 60, may: 20 }) });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
 /** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady
     (lane/qa9-far, 12-targets 11: under the entry every blow lands weaker, so far under it a safe hunt kills little and pays little). Pure. */
 export function aboveWords(r, level, risk) {
   const gap = Number.isInteger(level) ? r.band[0] - level : 0;
+  const loss = safeRisk(risk) ? LOSES_GOLD_UNDER[risk] : null;
+  if (loss && gap >= loss.may) return t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose');
   if (safeRisk(risk)) return t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe');
   return (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS);
 }
@@ -152,20 +159,36 @@ export function aboveWords(r, level, risk) {
 export function rangeWords(r, level, cutPermille, risk, levelXp) {
   if (!Number.isInteger(level) || level >= r.band[0]) return null;
   const gap = r.band[0] - level;
+  const safe = safeRisk(risk), die = dieWords(level, cutPermille, levelXp);
+  return [t('hunts.range_under', { count: gap }), aboveWords(r, level, risk),
+    safe ? '' : die].filter(Boolean).join(LINES);
+}
+
+/** WHAT ONE DEATH TAKES, as a label: the one line for every place that says it (a ground on Bold, a boss room: room-death.js). Arguments as rangeWords'. Pure. */
+export function dieWords(level, cutPermille, levelXp) {
   const cut = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
   /* one decimal at most: 6% x (1 - 750/1000) = 1.5%. The share a death takes at THIS Level (lane/level-costs: the lesser of the share
      and the hours, src/core/action-rules.js levelDeathShare), so past Level 63 the line says the smaller share the hours make */
   const full = levelDeathShare(level) * 100;
   const loss = Math.round(full * (1000 - cut) / 100) / 10;
-  const safe = safeRisk(risk);
   /* QA pass 2: with the hero's server Level XP, the line says the XP the engine's own rule takes (levelDeathLoss, the death notice's
      unit), cut as the server cuts it (hr_blessing_take: loss - floor(loss x permille / 1000)), not a share the player cannot check */
   const xp = Number.isInteger(levelXp) && levelXp >= 0 ? deathXpPreview(levelXp, cut) : null;
   /* a hero at the foot of Level 1 has no Level XP to lose (QA pass 9 F8: "Death: about −0 Level XP") */
-  const die = xp === 0 ? t('hunts.range_die_none') : xp !== null ? (cut ? t('hunts.range_die_xp_blessed', { xp: whole(xp) }) : t('hunts.range_die_xp', { xp: whole(xp) }))
+  return xp === 0 ? t('hunts.range_die_none') : xp !== null ? (cut ? t('hunts.range_die_xp_blessed', { xp: whole(xp) }) : t('hunts.range_die_xp', { xp: whole(xp) }))
     : cut ? t('hunts.range_die_blessed', { loss }) : t('hunts.range_die', { loss });
-  return [t('hunts.range_under', { count: gap }), aboveWords(r, level, risk),
-    safe ? '' : die].filter(Boolean).join(LINES);
+}
+
+/** The same for another hero of the party, by its name, from its own Level XP. Pure. */
+export function seatDieWords(name, cutPermille, levelXp) {
+  const xp = deathXpPreview(levelXp, cutPermille);
+  return xp === 0 ? t('hunts.seat_die_none', { name }) : t(cutPermille > 0 ? 'hunts.seat_die_blessed' : 'hunts.seat_die', { name, xp: whole(xp) });
+}
+
+/** A GROUND ON BOLD IN THIS HERO'S RANGE (QA pass 11 F1's sweep: the page said "Can die" and named the cost only under the entry): what a death
+    takes, '' on a Risk that has none, and under the entry, where rangeWords has said it. Pure. */
+export function boldDieWords(r, risk, level, cutPermille, levelXp) {
+  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ? dieWords(level, cutPermille, levelXp) : '';
 }
 
 /** The Level XP one death takes from a hero holding `levelXp`, after the server's Blessing cut `cutPermille`. Pure. */

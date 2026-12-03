@@ -18,7 +18,7 @@ const FULL = Object.freeze(['bag_full', 'storage_full']);
    out of gold" over a purse of 20,000 with 100,000 to keep). The reserve is the server's (hunt-sections.js goldFloorOf), the end card's words. */
 const goldOutRow = (cs, name, session) => {
   const floor = sessionFloorOf(cs, session);
-  return floor === null ? t('away.needs_gold_out_plain', { name }) : t('away.needs_gold_out', { name, gold: gold(floor) });
+  return floor === 0 ? t('away.needs_gold_gone', { name }) : floor === null ? t('away.needs_gold_out_plain', { name }) : t('away.needs_gold_out', { name, gold: gold(floor) });
 };
 
 export default Object.freeze({

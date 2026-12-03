@@ -1356,7 +1356,8 @@ export function nextGoal(facts) {
     }
   }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
-  if (facts.tally && facts.tally.held === 0) {
+  /* ...only in town: every Take is off mid-hunt (QA pass 11 F8) */
+  if (facts.tally && facts.tally.held === 0 && !facts.huntId) {
     lines.push(t('coach.goal_tally'));
     ids.push('tally');
   }

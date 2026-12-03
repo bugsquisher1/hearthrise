@@ -38,6 +38,7 @@ import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.j
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { afterLeave, disbandParty } from '../../session/party-intents.js';
 import { runIntent } from '../intent-words.js';
+import { ASK_STANDS_MS } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { short, whole } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
@@ -183,9 +184,9 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */
     if (!sc.disbandArmed) {
       sc.disbandArmed = true;
-      sc.msg = 'Press Sure? to disband the party';
+      const said = sc.msg = 'Press Sure? to disband the party';
       repaint();
-      setTimeout(() => { if (sc.disbandArmed) { sc.disbandArmed = false; sc.msg = ''; repaint(); } }, DISBAND_ARMED_MS);
+      setTimeout(() => { if (sc.disbandArmed || sc.msg === said) { sc.disbandArmed = false; sc.msg = ''; repaint(); } }, DISBAND_ARMED_MS);
       return true;
     }
     sc.disbandArmed = false;
@@ -193,8 +194,8 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   } else return false;
   return true;
 }
-/* Sure? stands as long as the game's other two-press confirms (inventory/outfit-bundle.js ARM_MS; QA pass 6: it reset too soon) */
-export const DISBAND_ARMED_MS = 10000;
+/* Sure? stands as long as every other question (armed-ask.js; QA pass 6: it reset too soon) */
+export const DISBAND_ARMED_MS = ASK_STANDS_MS;
 /** Disband's word: "Sure?" while a first press has armed it. */
 export const disbandWord = (sc) => (sc.disbandArmed ? 'Sure?' : 'Disband');
 

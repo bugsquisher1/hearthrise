@@ -20,9 +20,15 @@
 //   holdAsks(win, sc, rest)     `sc` is a scratch window `win` asks from; `rest` its drawn confirms, each at nothing asked
 //   leaveAsks(win)              the window was left: every ask it holds ends
 //   followAsks(wm)              the shell's mount: every window left from now on; answers the unmount, which leaves them all
+// ONE AGE FOR ALL (QA pass 11 F4, designer, 12-targets 18: Enter anyway stood 14 s in Hunts and 49 s on the end card, the 53,616 gp block 35 s, Disband 10 s): a question
+// nobody answers in ASK_STANDS_MS is asked no more, and its button is its first words again, wherever it stands. An answer line stands as long (intent-words.js).
+//   ageAsks(now)                the shell's display tick and every press: ends what has stood too long (a purchase in flight is no question); true when one ended
 // A DOUBLE-CLICK ANSWERS NOTHING (F15): the press that answers is a press of its own, for every control at once (press-ack.js).
-// No DOM, no clock.
+// No DOM, no clock: `now` is the shell's.
 // ════════════════════════════════════════════════════════════════════════
+
+/** How long a question, and an answer line, stands unanswered. */
+export const ASK_STANDS_MS = 30000;
 
 /** Ask `key`: its words go on the window's line, and are what keeps it asked. */
 export function armAsk(sc, key, words, at) {
@@ -74,6 +80,32 @@ export function leaveAsks(win) {
     dropAsk(sc);
     Object.assign(sc, rest);
   }
+}
+
+/* When each question was first seen up: a spoken ask by its own object, a drawn one by its scratch, key and value (a new value is a new question). */
+const SPOKEN = new WeakMap();
+const DRAWN = new WeakMap();
+const old = (at, now) => now - at >= ASK_STANDS_MS;
+
+/** Every question up at `now` (ms): one that has stood ASK_STANDS_MS ends, its words and its button's with it. True when one ended. */
+export function ageAsks(now) {
+  let ended = false;
+  for (const held of HELD.values()) for (const [sc, rest] of held) {
+    if (sc.pending) continue;
+    if (sc.asked) {
+      if (!SPOKEN.has(sc.asked)) SPOKEN.set(sc.asked, now);
+      else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }
+    }
+    for (const k of Object.keys(rest)) {
+      let seen = DRAWN.get(sc);
+      if (!seen) { seen = new Map(); DRAWN.set(sc, seen); }
+      const up = seen.get(k);
+      if (sc[k] === rest[k]) seen.delete(k);
+      else if (!up || up.v !== sc[k]) seen.set(k, { v: sc[k], at: now });
+      else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }
+    }
+  }
+  return ended;
 }
 
 /** Follow the windows of one shell (window-manager.js): one that closes, or that shows a page in its place, was left; the unmount (a hero switch, a sign-out) leaves

@@ -57,7 +57,8 @@ export function riskLines(r, xpH, rates) {
   out.push({ text: r.low ? blowLine('report.low', 'report.low_spell', { pm: r.low[0], by: r.low[1], blow: r.low[2] }) : t('report.low_none') });
   out.push({ text: r.close > 0 ? t('report.close', { count: r.close }) : t('report.close_none') });
   for (const [item, ms] of r.dry) out.push({ text: ms >= 0 ? t('report.dry', { item: itemName(item), time: spanWords(ms) }) : t('report.dry_some', { item: itemName(item) }) });
-  if (r.ranOut) out.push({ text: t('report.ran_' + r.ranOut) });
+  /* (a purse run out over a reserve of 0 reached no reserve: the card's `floor`, summary-model.js goldOutWords) */
+  if (r.ranOut) out.push({ text: r.ranOut === 'gold_out' && rates && rates.floor === 0 ? t('report.ran_gold_gone') : t('report.ran_' + r.ranOut) });
   for (const [xp, saved, blessings] of r.deaths) {
     const hours = Number.isFinite(xpH) && xpH > 0 && xp > 0 ? (xp / xpH) * 3600000 : null;
     out.push({ text: hours !== null ? t('report.death_hours', { xp: whole(xp), time: spanWords(hours) }) : t('report.death', { xp: whole(xp) }) });

@@ -1853,7 +1853,7 @@ async function huntBarWords(o, tag, fails) {
   const b = await read();
   if (!b.squeezed) { fails.push('PH-37 [' + tag + '] CONTROL: the sheet did not squeeze the hunt bar'); return; }
   /* (QA pass 13: name, depth, clock and presses on three rows stood over the hero, in every window) */
-  if (b.bar > 96 || !b.acts.length) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar is ' + b.bar + ' px tall over the hunt, with ' + b.acts.length + ' presses');
+  if (b.bar > 96 || !b.acts.length) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar is ' + b.bar + ' px tall over the hunt, with ' + b.acts.length + ' presses: ' + JSON.stringify(await page.evaluate(() => ['.ht-bar', '.ht-name', '.ht-mark', '.is-leave'].map((q) => { const r = document.querySelector(q.startsWith('.ht-bar') ? q : '.ht-bar ' + q).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }))));
   if (!b.name || !b.mark || b.acts.some((x) => !x)) fails.push('PH-37 [' + tag + '] beside a sheet the hunt bar loses words or presses: ' + JSON.stringify(b));
   if (b.cardUp) fails.push('PH-37 [' + tag + '] beside a sheet the coach card stands under the squeezed hunt bar, over its own words');
   await page.click('[data-hs-win="chat"] [data-hs-close="chat"]', { timeout: 2500 }).catch(() => null);
@@ -2514,7 +2514,7 @@ const MUTANTS = [
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
-  ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; }\n', ''],
+  ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],
   ['PH-37 a squeezed bar keeps the clock, Details and Summary', 'src/styles/hunt.css', '> :is(.ht-clock, [data-hs-act="details"], [data-hs-act="summary"]),', '> .ht-none,'],
   ['PH-37 the card stands under the squeezed bar', 'src/styles/hunt.css', '  .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }\n', ''],
   ['PH-38 a seat keeps its role, state and Remove on lines of their own', 'src/styles/hunt.css', '.is-tight .hp-line.is-sub { display: contents; }\n', ''],

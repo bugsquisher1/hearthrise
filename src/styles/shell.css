@@ -139,7 +139,8 @@
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; }
 /* ...a strip as wide as the bar: title, words and presses in a line or two (QA pass 9: it kept its title alone, so a four-seat party at 1440x900
    read "Depth 1 of 20" and "Action bar" over nothing), short enough to stay above the hero; longer words scroll in it. */
-.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) { display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 12px; box-sizing: border-box; left: var(--coach-l, 0); top: calc(100% + 12px); width: var(--coach-w, 100%); max-height: none; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) { display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 12px; box-sizing: border-box; top: calc(100% + 12px); width: var(--coach-w, 100%); max-height: none; }
+.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer { left: var(--coach-l, 0); }
 /* (narrow, beside Chat at 1093 px: the title with its corner's presses, then the words beside theirs, or a third line stood over the hero's name) */
 .hs-widget.is-hunt-topbar.is-coach-narrow > .hs-pointer:not(.is-min) { row-gap: 6px; padding-right: 12px; }
 .hs-widget.is-hunt-topbar.is-coach-narrow > .hs-pointer:not(.is-min) > b { flex: 1 0 100%; box-sizing: border-box; padding-right: 56px; }

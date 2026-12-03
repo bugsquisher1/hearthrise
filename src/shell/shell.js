@@ -273,7 +273,7 @@ export function mountShell(root, o) {
       for (const e of edgeEls) {
         const keep = unsqueeze(e, hud.row(e.getAttribute('data-hs-widget')).keepClear);
         const home = rel(e), others = edgeEls.filter((o) => o !== e).map(rel);
-        const left = squeezeInto(e, keep, fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left, () => squeezeOfDock(home, fixed, others, DOCK_EDGE));
+        const left = squeezeInto(e, keep, fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left, () => squeezeOfDock(home, fixed, edgeEls.filter((o) => o !== e).map((o) => rel(o.firstElementChild || o)), DOCK_EDGE));   // beside what is drawn: the party's box is wider than its panel
         if (left === home.left) { dockHome.delete(e); continue; }
         dockHome.set(e, home.left);
         if (left !== null) e.style.left = left + 'px';

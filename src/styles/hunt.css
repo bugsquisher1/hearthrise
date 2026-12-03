@@ -722,7 +722,6 @@ label.st-line { cursor: pointer; }
      board below the screen. It ends above the bar (at most 100 px tall, 2 px up) and scrolls inside. */
   .hp-party { max-height: calc(100vh - 160px); }
   .hp-lv { display: none; }
-  .hs-widget.is-party { min-width: 0; }   /* as wide as the panel it draws: the hunt bar beside a sheet starts at its edge (QA pass 13) */
   /* The hold switch on one line in the phone's 200 px board: the short labels (party-hold.js holdHtml). */
   .hp-hold-wide { display: none; }
   .hp-hold-narrow { display: inline; }
@@ -888,7 +887,7 @@ label.st-line { cursor: pointer; }
   /* ...and the name its own line in it, whole (QA pass 4: "The S..." at 66 of 99 px): it wraps at its words rather than give way to an ellipsis. */
   .app .hs-widget.is-squeezed .ht-bar .ht-name { flex: 1 0 100%; white-space: normal; overflow: visible; text-overflow: clip; }
   /* ...and so does its Risk and depth (QA pass 10: "sk Steady"); the coach card, with no room for its words under that bar, waits for the sheet to close. */
-  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; }
+  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }
   .hs-widget.is-hunt-topbar.is-squeezed > .hs-pointer { display: none; }
   .ht-bar .hh-tool { padding: 0 8px; }
   /* THE HUNT BAR ON A PHONE: one line, never over the Party panel (QA 10-24: "Leaving in 32s" ran 88 px over it).
@@ -965,5 +964,6 @@ label.st-line { cursor: pointer; }
   :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }
   /* Summary and Leave are not one thumb apart (panel 2026-11-01: 7 px, "I wanted Summary"). */
   .ht-bar [data-hs-act="leave"] { margin-left: 10px; }
+  .hs-widget.is-squeezed .ht-bar [data-hs-act="leave"] { margin-left: 0; }
 }
 .hs-win-body.is-page .ca-close { display: none; }   /* a page of Hunt prep: the header's Back and Close stand in for it (window-head.js) */

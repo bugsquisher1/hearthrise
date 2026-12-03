@@ -1074,26 +1074,26 @@ Section 2.4 stands: one Risk safer for that hunt only. The top bar reads "Risk S
 
 **The split rule explains it:** a kill pays each hero a share of its OWN Level (04 section 7), and a Level's XP an hour is not the same from Level to Level (Level 9 34,317, 10 56,322, 15 44,432, 16 80,485), so a hero one Level apart reads 0.8 of its mates and later more. No change. A party's end card and return card say "Level XP a kill: Each hero's own Level".
 
-### 21.6 Under a ground's floor, coin is the floor's (item 15, FG-1 on Careful)
+### 21.6 Under a ground's floor, coin and drops are the floor's (item 15, FG-1 and FG-2 on Careful)
 
-**How it plays:** a hero too weak for a ground falls back under Depth 1 and the monsters thin out. It used to be the best gold in the game.
+**How it plays:** a hero too weak for a ground falls back under Depth 1 and the monsters thin out. It used to be the best gold and the best drops in the game.
 
-**Found:** a kill's coin carries the pull's share (a thin pull pays each kill more), and under the floor the pull goes on thinning while `PAY.coinFloor` holds. At step 0 Muster Barrows paid 2.3 times its floor's coin a kill. Not only far heroes: a lone Level 55 hammer on Careful, at its Level, netted 16,949 gold an hour against Steady's 2,701.
+**Found:** a kill's coin and drops carry the pull's share (a thin pull pays each kill more), and under the floor the pull goes on thinning while the pay floors hold. At step 0 Muster Barrows paid a kill 2.3 times its floor's coin, and a lone hero's kill rolled 2.0 times its floor's table (1.15 of the reference's). Not only far heroes: a lone Level 55 hammer on Careful, at its Level, netted 16,949 gold an hour against Steady's 2,701. FG-2 reads kills, so it never saw the doubled roll.
 
-**Ruled: under the floor a kill's coin keeps the floor's share** (`src/core/hunt/danger.js dangerDial`, one line, at its own depth ratio). Neither `POWER.underEntrySteps` (a weaker hero only falls further under the floor, where the coin was) nor the Barrows' coin (its own company would pay for it). It moves nothing at or over a floor, so no cut band, no Steady cell, no fight, XP or drop: only Careful hunts under the floor of Muster Barrows, Hask's Ford and the two staged Catacomb wings (the four grounds whose floor is not at step 0 to 45). The server's coin ceiling a kill is the top's and is unchanged (`gen-danger --check`).
+**Ruled, two dials.** (1) Under the floor a kill's coin and drops keep the floor's share (`src/core/hunt/danger.js paidOn`, each at its own depth ratio). It moves nothing at or over a floor, to the bit (every step of every ground and party size compared), so no cut band, no Steady four and no fight: only hunts under the floor of Muster Barrows, Hask's Ford and the two staged Catacomb wings. (2) `POWER.underEntrySteps` 10 to 13, for FG-2's kills at Level 30 (0.64 of an at-Level hero's to 0.53; 12 reads 0.56). Not the Barrows' coin: its own company would pay for it. The server's coin ceiling a kill is the top's and is unchanged (`gen-danger --check`).
 
-**MEASURED** (1 h x 2 seeds, Level held, Careful, of the hero's own ground's best stance):
+**MEASURED** (1 h x 2 seeds, Level held, net gold of its own ground's Steady; before -> now):
 
-| Lone hero | Muster Barrows, net gold, before -> now | Hask's Ford |
+| Lone hammer, mage, bow on Careful | Muster Barrows | Hask's Ford |
 |---|---|---|
-| Level 20 hammer, mage, bow | 0.96, 0.97, 0.63 -> 0.48, 0.34, 0.20 | 0.72, 0.80, 0.60 -> 0.49, 0.50, 0.36 |
-| Level 30 hammer, mage, bow | **1.27, 1.24**, 0.63 -> 0.62, 0.53, 0.24 | 0.84, 0.84, 0.71 -> 0.58, 0.55, 0.46 |
-| Level 40 hammer, mage, bow (15 under) | 1.75, 2.59, 1.01 -> 0.94, 1.16, 0.57 | in reach |
-| Levels 2, 5, 10, four styles | -> 0.26 at most | -> 0.38 at most |
+| Level 20 | 0.96, 0.97, 0.63 -> 0.24, 0.07, 0.08 | 0.72, 0.80, 0.60 -> 0.34, 0.36, 0.14 |
+| Level 30 | **1.27, 1.24**, 0.63 -> 0.44, 0.38, 0.21 | 0.84, 0.84, 0.71 -> 0.48, 0.35, 0.30 (15 under) |
+| Level 40 (15 under) | 1.75, 2.59, 1.01 -> 0.70, 0.81, 0.54 | in reach |
+| Levels 2, 5, 10 | at most 0.26 (at 10 steps) | at most 0.38 (at 10 steps) |
 
-At the Level: the four on Careful over Steady, gold, 0.74 -> 0.68 at 55 and 0.76 -> 0.72 at 60 (C-5), lone heroes on Careful 0.58 to 0.63 of what they were. Section 11's Steady rows and its FG-5 stretch (1 to 9 under) on Steady are unchanged to the gold piece; a stretch on Careful at the Barrows (Level 46 to 50) still out-earns Steady there, so it stays a choice. `tests/far-ground.mjs` has the rows at 20 and 30, `tests/hunt-core/danger.mjs` the case `underfloor`. STAGED with the one edge deploy, S-49.
+Kills of an at-Level hero's: Level 30 0.64, 0.63 -> 0.53, 0.52. Deaths 0 on Careful and Steady, Bold dies. At the Level, the four on Careful over Steady in gold 0.74 -> 0.66 at 55 and 0.76 -> 0.66 at 60 (C-5's 0.55 to 0.70), lone heroes on Careful 0.50 to 0.58 of what they were.
 
-**Found, not fixed:** 10 to 19 Levels under is outside FG's band and a Level 40 mage on Careful at the Barrows still reads 1.16 of its own gold (its own ground, the Warrens, is the one 21.2 says is under the wage).
+**FG-5 a stretch stays a choice** (10 -> 13 steps, Steady, Level XP of its own ground): Level 10 at the Glade (6 under) 0.56 -> 0.52, Level 44 at the Slake (6) 1.16 -> 1.10, Level 52 at the Barrows (3) 0.52 -> 0.51, Level 46 (9) 0.44 -> 0.40, Level 27 at the Warrens (5) 0.54 -> 0.53. At or over the entry nothing moves. `tests/far-ground.mjs` has the rows at 20 and 30, `tests/hunt-core/danger.mjs` the case `underfloor`. STAGED with the one edge deploy, S-49. Section 11's numbers were read at 10.
 
 ### 21.7 The small words (A14, item 16)
 

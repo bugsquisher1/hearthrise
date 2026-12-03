@@ -7,8 +7,8 @@
 // Every screen reads one table now (tests/hunt-floor-warning.mjs G8, tests/needs-you.mjs NY-TOP hold the readers). This holds the table.
 //   GA-SHAPE  every Danger scale ground has a row for 2 and for 4: whole permille at three Levels or two, climbing from its band's floor to its top (the Mill
 //             Cellar's from 2, its first Level has no room for the sim's held Level), and the reader is straight between them and held past them
-//   GA-PLAY   three of its cells, the QA four's own (the starter tank, bow, mage and staff at Level 14 in the Sewer, Wickstead and the Glade), played again on
-//             the real settle: each pays within OFF_PM of its row, and the Glade pays the least of the three by more than a tie, as the list says
+//   GA-PLAY   three of its cells, the QA four's own grounds (the starter tank, bow, mage and staff at Level 16, where the Sewer, Wickstead and the Glade all
+//             hold it), played again on the real settle: each pays within OFF_PM of its row, and the Glade pays the least of the three by more than a tie, as the list says
 //
 //   node tests/ground-advice.mjs            the guard (3 cells x 2 seeds x 1 h, about 20 s)
 //   node tests/ground-advice.mjs --mutate   planted tables and readings must each turn their own arm red
@@ -31,7 +31,7 @@ import { depthStep, wage, levelStep } from '../src/core/wage.js';
 import { playCells, tableRate } from '../tools/balance-program/redesign/held-four.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const LEVEL = 14, FOUR = ['tank', 'bow', 'mage', 'healer'], PLAYED = ['millrace_sewer', 'wickstead', 'mosslight_glade'];
+const LEVEL = 16, FOUR = ['tank', 'bow', 'mage', 'healer'], PLAYED = ['millrace_sewer', 'wickstead', 'mosslight_glade'];
 /* a cell is 2 seeds of an hour; the table's own spread between two such readings is under 60 */
 export const OFF_PM = 120;
 const WORLD_FILE = join(tmpdir(), 'hr-ground-advice-world.json');

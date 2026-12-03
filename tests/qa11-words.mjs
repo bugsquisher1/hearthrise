@@ -49,9 +49,9 @@ async function pure(base) {
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
     if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
     if (!/^Blessings: none \(first: 900 gp/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
-    /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line, and no death; under another account's leader it says the one Risk that kills */
+    /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'Falls back under 45% health · No deaths / Falls back under 25% health · No deaths') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (safe.join(' / ') !== 'Falls back under 45% health (tank 31.5%) · No deaths / Falls back under 25% health (tank 17.5%) · No deaths') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
     if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Can die only on Bold') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
@@ -173,6 +173,7 @@ const MUTANTS = [
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
+  ['QW-DIE the tank's own line is the party's', 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose')", "t('hunts.far_may_lose')"],
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', 'if (loss && gap >= loss.may)', 'if (loss && gap >= loss.sure)'],
   ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000", "label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: 6000"],

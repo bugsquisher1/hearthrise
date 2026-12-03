@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/room-risk.js — THE RISK PICK ON A BOSS PANEL (spec BR-1 parts 4, 6 and 7, 12-targets 15.2), for both panels that have one
 // (./boss-call-pane.js, ./boss-hall-pane.js): Careful, Steady, Bold, the pick remembered per room by the server (session/room-risk.js), and what
-// it means over it (../room-death.js: "Falls back under 25% health · No deaths", or what a death takes on Bold).
+// it means over it (../room-death.js: "Falls back under 25% health (tank 17.5%) · No deaths", or what a death takes on Bold).
 //
 //   riskHtml(press)                 the panel's death lines, then the pick and its press in one row (built once)
 //   patchRisk(box, ctx, o)          { room: the room's hunt, sc, party, now, off }: draws the pick and the lines, answers { risk, lines, safe }; a

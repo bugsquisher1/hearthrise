@@ -199,15 +199,17 @@ function dataInputs() {
     costIn: costInputs(),
     stamina: { freeH: STAMINA_MAX_MS.free / 3600000, refillH: STAMINA_REFILL.perDay * STAMINA_REFILL.maxMinPerBuy / 60, players: MODEL.REFERENCE_PLAYERS },
     luckTop: LUCK.MAGIC_FIND_MAX,
-    /* G7: each scale ground's band in its own steps and its base item Level (the wage step its reference depth pays), and the coin rule */
-    scale: { grounds: Object.entries(DZ.DANGER_GROUNDS).map(([id, g]) => ({ id, gearLevel: g.gearLevel, refStep: g.refStep, floorStep: g.floorStep, topStep: g.topStep })),
-      floor: DZ.PAY.floor, gapMax: DZ.PAY.gapMax, payStepCoin: WAGE.WAGE.payStepCoin },
+    /* G7: each scale ground's band in its own steps, its Levels and its base item Level, and the coin rule */
+    scale: { grounds: Object.entries(DZ.DANGER_GROUNDS).map(([id, g]) => ({ id, gearLevel: g.gearLevel, entryLevel: g.entryLevel, refLevel: g.refLevel, refStep: g.refStep, floorStep: g.floorStep, topStep: g.topStep })),
+      gapMax: DZ.PAY.gapMax, payStepCoin: WAGE.WAGE.payStepCoin, coinBelow: DZ.PAY.coinBelow, coinFloor: DZ.PAY.coinFloor, levelSteps: DZ.PAY.levelSteps },
   };
 }
-/** G7: what a hold at `step` of ground `g` pays in the wage's unit: the engine's coin rule (src/data/danger.js PAY: the depth ratio on the gap,
-    held at the pay floor under the reference and at gapMax over it) on the wage its reference depth was calibrated to (wage(gearLevel)). */
-function depthPay(sc, g, step) {
-  return WAGE.wage(g.gearLevel) * Math.max(sc.floor, (1 + sc.payStepCoin) ** Math.min(step - g.refStep, sc.gapMax));
+/** G7: what an hour held at `step` of ground `g` pays a company of Level `L` in the wage's unit: the engine's coin rule (src/core/hunt/danger.js
+    coinDepthRatio, an hour's: the gap with the Level's steps in it, at and over the reference the wage's ratio, under it coinBelow to coinFloor) on
+    the wage its reference hour was calibrated to (wage(refLevel), K-5). Read at the Level a company crosses over: the next ground's entry (K-6, 27 F-1b). */
+function depthPay(sc, g, step, L) {
+  const gap = Math.min(sc.gapMax, g.topStep - g.refStep, step - g.refStep + (L >= g.entryLevel ? sc.levelSteps * (g.refLevel - L) : 0));
+  return WAGE.wage(g.refLevel) * (gap >= 0 ? (1 + sc.payStepCoin) ** gap : Math.max(sc.coinFloor, (1 + sc.coinBelow) ** gap));
 }
 /** G7's pairs: each scale ground of a base item Level against the best-paying top of the Level before it (grounds of one Level, the two
     Catacomb wings, are each other's alternatives, never "the next ground"). [{ prev, next }] in the judge's order. */
@@ -215,8 +217,7 @@ function g7Pairs(sc) {
   const levels = [...new Set(sc.grounds.map((g) => g.gearLevel))].sort((a, b) => a - b);
   const at = (L) => sc.grounds.filter((g) => g.gearLevel === L).sort((a, b) => (a.id < b.id ? -1 : 1));
   return levels.slice(1).flatMap((L, i) => {
-    const prev = at(levels[i]).reduce((m, g) => (depthPay(sc, g, g.topStep) > depthPay(sc, m, m.topStep) ? g : m));
-    return at(L).map((next) => ({ prev, next }));
+    return at(L).map((next) => ({ prev: at(levels[i]).reduce((m, g) => (depthPay(sc, g, g.topStep, next.entryLevel) > depthPay(sc, m, m.topStep, next.entryLevel) ? g : m)), next }));
   });
 }
 
@@ -317,11 +318,11 @@ function judge(I) {
     /* G7 (re-aimed, C-11): read from data, consecutive scale grounds by base item Level */
     const sc = I.data.scale;
     const rows = g7Pairs(sc).map(({ prev, next: g }) => {
-      const v = depthPay(sc, g, g.floorStep) / depthPay(sc, prev, prev.topStep);
-      return row(prev.id + ' -> ' + g.id, v, band('G7'), f2, ' (' + kG(depthPay(sc, g, g.floorStep)) + ' at depth 1 / ' + kG(depthPay(sc, prev, prev.topStep)) + ' at depth 20)');
+      const X = g.entryLevel, a = depthPay(sc, g, g.floorStep, X), b = depthPay(sc, prev, prev.topStep, X);
+      return row(prev.id + ' -> ' + g.id, a / b, band('G7'), f2, ' (Level ' + X + ': ' + kG(a) + ' at depth 1 / ' + kG(b) + ' at depth 20)');
     });
     line('G7', rows.length ? rows : [{ at: sc.grounds.map((g) => g.id).join(', ') || 'none', value: NaN, status: 'n/a', shown: 'one base item Level on the scale' }],
-      rows.length ? 'a hold\'s coin in the wage\'s unit: wage(gearLevel) x the depth ratio (src/data/danger.js PAY); a Level\'s grounds against the best top of the Level before' : 'judged once a second base item Level is on the scale');
+      rows.length ? 'a hold\'s coin in the wage\'s unit at the next ground\'s entry Level: wage(refLevel) x the depth ratio with the Level in it (src/data/danger.js PAY); a Level\'s grounds against the best top of the Level before' : 'judged once a second base item Level is on the scale');
   }
   line('G8', GC.DEADLY_POINTS.map((p) => { const r = R('four-real:' + p.id); return row(p.id, r ? r.incomePerH - r.storePerH * (1 - GC.G8_OWN_SHARE) : NaN, band('G8'), kG); }),
     'store x' + (1 - GC.G8_OWN_SHARE) + ' (a quarter own); linings not built (L32)');

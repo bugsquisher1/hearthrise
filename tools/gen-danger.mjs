@@ -82,6 +82,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     pay_step_xp_ppm: ppm(PAY.payStepXp, 'payStepXp'), pay_step_coin_ppm: ppm(wage.WAGE.payStepCoin, 'payStepCoin'), gap_max: PAY.gapMax,
     ref_kills_head: PAY.refKillsHead, hours_ceiling: LH.ceiling, hours_half: LH.half, hours_early: LH.early, hours_first_s: LH.firstS, hours_pause_at: LH.pauseAt, ramp_top: model.RAMP_TOP, default_risk: data.DEFAULT_RISK,
   };
+  /* (the Level's steps move a gap inside its ceilings, gap_max and the band's top, so the two bounds below hold it: a whole number of steps, never against the hero under its reference) */
+  if (!Number.isInteger(PAY.levelSteps) || PAY.levelSteps < 0) throw new Error('gen-danger: PAY.levelSteps ' + PAY.levelSteps + ' is no whole number of steps');
   for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
@@ -120,7 +122,11 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     let share = 0, pw = 1;
     /* (every party size: a formula ground's pull is sized to the party, src/core/hunt/danger.js formulaPull; any other ground reads none) */
     for (let s = 0; s <= DANGER.stepMax; s++, pw *= 1 + DANGER.powerStep) for (const n of [1, 2, 3, 4]) share = Math.max(share, core.dangerDial(g, s, n).hpPm / 1000 / pw);
-    const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm));
+    /* THE GAP READS THE HERO'S LEVEL (lane/f1-pay-gap; src/core/hunt/danger.js levelGap): the most a kill's coin pays is a hero's at its ground's entry
+       Level, the furthest under refLevel (levelSteps adds to its gap there, held to the same ceiling) */
+    const { entryLevel: el, refLevel: rl } = DANGER_GROUNDS[id];
+    if (!(Number.isInteger(el) && Number.isInteger(rl) && el >= 1 && el <= rl)) throw new Error('gen-danger: ' + id + ' Levels ' + el + ' / ' + rl + ' are not entry at or under reference');
+    const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
     ground.push({ id, ref, floor: lo, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
@@ -366,6 +372,9 @@ async function selftest() {
   /* a staged ground is judged, never served: the wings are in the data and out of the rows */
   { const r = rowsOf(base); if (r.ground.some((g) => g.id.startsWith('catacomb_'))) bites.push('a staged ground was written to the catalogue'); }
   tryRows('a pay step no whole ppm', (d) => ({ PAY: { ...d.PAY, payStepXp: 0.0070001 } }));
+  tryRows('a Level that moves the gap by part of a step', (d) => ({ PAY: { ...d.PAY, levelSteps: 2.5 } }));
+  tryRows('a Level that raises an outgrown ground', (d) => ({ PAY: { ...d.PAY, levelSteps: -3 } }));
+  tryRows('a ground entered past its reference Level', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refLevel: d.DANGER_GROUNDS.muster_barrows.entryLevel - 1 } } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
   /* the hours formula's levers (core-model.js LEVEL_HOURS): a half of 0 never levels off, a fraction has no whole twin */
   for (const [k, v] of [['half', 0], ['ceiling', 19.5], ['early', -1], ['firstS', 0], ['pauseAt', 1]]) {
@@ -381,7 +390,7 @@ async function selftest() {
   /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
   for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');
   if (bites.length) { console.error('gen-danger --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-danger --selftest: 20 refusals bite, a staged ground stays out, every row carries its floor');
+  console.log('gen-danger --selftest: 23 refusals bite, a staged ground stays out, every row carries its floor');
 }
 
 if (isMain(import.meta.url)) {

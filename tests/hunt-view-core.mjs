@@ -69,6 +69,8 @@ async function load(base) {
     CFG: await u('src/session/config.js'),
     HP: await u('src/shell/hud-predict.js'),
     HL: await u('src/hunt-view/hud-ledger.js'),
+    G: await u('src/data/hunt-grounds.js'),
+    D: await u('src/core/hunt/danger.js'),
     base,
   };
 }
@@ -508,6 +510,12 @@ async function rules(M) {
     const off = st(undefined), on = st(6400);
     /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
     ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
+    /* ...and the multiple is the viewer's own, by its Level (27 F-1b, hunt-rewards.js payKill): a Level 75 beside a Level 60 on the Barrows */
+    const at = (lv, risk = 'steady') => M.HL.viewerCoinPm({ sides: [{ mi: {}, member: { unitId: 1 } }, { mi: { self: true }, member: { unitId: 2 } }], where: { ground: M.G.HUNT_GROUNDS.muster_barrows },
+      world: { risk, danger: 610, units: [{ id: 1, side: 'hero', heroLv: 60 }, { id: 2, side: 'hero', heroLv: lv }] } });
+    const g = M.G.HUNT_GROUNDS.muster_barrows, plain = M.D.dangerDial(g, 610).coinPm;
+    ok('HUD-4', at(60) === plain && Math.abs(at(75) / (plain * M.D.coinLevelRatio(g, 610, 75)) - 1) < 1e-12 && at(75) < 0.9 * plain && at(60, '') === undefined,
+      'the gold line at the reference reads ' + at(60) + ' for a Level 60 and ' + at(75) + ' for a Level 75 of the dial\'s ' + plain + ', ' + at(60, '') + ' off the scale');
   }
 
   { // HUD-5 BETWEEN SAVES AT THE INSTANT SHOWN (QA pass 11 B; hud-ledger.js playedAt): inside a swing mana is its start, what the events moved by then
@@ -582,6 +590,8 @@ const MUTANTS = [
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
+  ['the gold line reads no Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 'dangerDial(ground, step).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null)', 'dangerDial(ground, step).coinPm'],
+  ['the gold line reads a mate\'s Level (HUD-4)', 'src/hunt-view/hud-ledger.js', 's.sides.find((x) => x.mi && x.mi.self === true), id = me', 's.sides.find((x) => x.mi), id = me'],
   ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],
   ['a monster newer than the pose reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', 'const kind = x.kind || cs.timeline.kindOf(u);', 'const kind = x.kind;'],
   ['a hero only the live view knows reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', '    if (m) heroes.set(x.unit, m.name);\n', ''],

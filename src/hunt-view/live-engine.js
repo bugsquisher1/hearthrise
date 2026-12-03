@@ -48,9 +48,8 @@ import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
-import { noteGains, noteEnd, hudGainsSince } from './hud-ledger.js';
+import { noteGains, noteEnd, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
-import { dangerOn, dangerDial } from '../core/hunt/danger.js';
 
 /* How many swings of world hashes are kept to judge a server commit against. */
 const KEEP_HASHES = 64;
@@ -290,8 +289,8 @@ export function createLiveEngine(o) {
     s.world = sim.world;
     s.next = sim.nextSwingAtMs;
     noteEnd(s, sim, at);
-    /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at */
-    noteGains(s, sim, monsters, s.world && dangerOn(s.world) ? dangerDial(s.where.ground, s.world.danger).coinPm : undefined);
+    /* the swing's coin multiple for the HUD's gold line (display only): the scale's dial at the step the world stands at, at the viewer's Level */
+    noteGains(s, sim, monsters, viewerCoinPm(s));
     if (s.world) {
       const text = encodeWorld(s.world);
       s.hashes.set(s.world.swing, worldHash(text));

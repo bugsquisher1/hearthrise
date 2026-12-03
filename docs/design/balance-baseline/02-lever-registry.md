@@ -33,20 +33,20 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 7 | 6 | 0 | 0 | 1 | 2 | 5 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
 | Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 19 | 10 | 0 | 2 | 7 | 2 | 9 | 11 |
+| Monster XP and loot values | 20 | 11 | 0 | 2 | 7 | 2 | 10 | 12 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 9 | 4 | 3 | 2 | 0 | 1 | 1 | 2 |
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 49 | 36 | 2 | 11 | 0 | 0 | 43 | 36 |
-| **All** | **243** | 136 | 29 | 51 | 27 | 27 | 134 | 137 |
+| **All** | **244** | 137 | 29 | 51 | 27 | 27 | 135 | 138 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 736 (in 257 files, 21129 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 736 (in 257 files, 21416 typed numbers) |
 | Claimed by a lever | 304 |
 | Claimed by a not-a-lever reason | 432 |
 | Unclaimed | 0 |
@@ -275,6 +275,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.pay` Pay by depth | Monster XP and loot values | played by the V1 probe only. The server bounds it (hr_danger_level_xp_max, 1055) |
 | not-in-runs | `danger.pay-floor` Pay floor under the reference step | Monster XP and loot values | played by the V1 probe from a held start (lane/r9 tools/balance-program/redesign/r9). The server bounds only the most a kill pays (hr_danger_level_xp_max), which the floor never raises |
+| not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
 | not-in-runs | `danger.power-gear` The power step on gear | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / -ahead / -offense-back / -defense-back / -tier-back-under-cap). No matrix run plans a stance |
 | not-in-runs | `danger.power-gear-below` The power step under the ground's gear Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / power-tier-ahead) |
 | not-in-runs | `danger.power-skill` The power step on skill | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta. Candidate skill-weight-off pairs the weight away) |
@@ -368,6 +369,7 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 |---|---|---|---|---|---|
 | `level.hero-hp` Hero HP a Level | 16 | 11 | 77 | knob `heroHp` | global |
 | `danger.pay` Pay by depth | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
+| `danger.pay-level` The pay gap reads the hero's Level | 16 | 6 | 75 | NOT PLAYABLE (not-in-runs) | global |
 | `danger.power-step` Danger power step | 15 | 19 | 77 | NOT PLAYABLE (not-in-runs) | global |
 | `level.hours` Hours a Level takes | 15 | 2 | 77 | NOT PLAYABLE (not-in-runs) | global |
 | `mon.rows` A monster row's stats (formula rows and hand rows) | 13 | 19 | 77 | patch | content |
@@ -390,7 +392,6 @@ Ranked by the formulas a lever's own formulas feed directly (COMPUTED from the 1
 | `skill.reference-career` The reference hero monsters are written against | 11 | 9 | 77 | patch | content |
 | `mf.encounter-size` A formula monster size by encounter type | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
 | `mf.mend` A Warder's mend | 11 | 8 | 78 | NOT PLAYABLE (not-in-runs) | archetype |
-| `danger.pay-floor` Pay floor under the reference step | 10 | 6 | 76 | NOT PLAYABLE (not-in-runs) | global |
 <!-- END GENERATED:REACH -->
 
 ## 6. Keeping it true

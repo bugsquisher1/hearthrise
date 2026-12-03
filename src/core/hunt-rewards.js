@@ -59,6 +59,7 @@ import { resolveHearthfind } from './hearthfind.js';
 import { magicXpFor } from './hunt/xp-share.js';
 import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
+import { coinLevelRatio } from './hunt/danger.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
 import { trainingSwing } from './hunt/training.js';
@@ -152,8 +153,13 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   /* The remainder's first seat moves with the kill: the dead monster's unit and the swing, both on the stored world, so
      any cut of the windows pays the same shares, and no die is drawn (the loot stream below stays where it was). */
   const shares = splitEven(Math.max(0, gp), present.length, (Number(monId) || 0) + (Number(world.swing) || 0));
+  /* (on the scale each hero's share is paid by its own Level's gap, danger.js coinLevelRatio, as its Level XP is) */
+  const owned = (id, n) => {
+    const k = coinPm === null || !ctx.ground ? 1 : coinLevelRatio(ctx.ground, ctx.tier.step, (unitIn(world)(id) || {}).heroLv);
+    return k === 1 ? n : Math.floor(n * k);
+  };
   present.forEach((m, i) => {
-    const g = applyGoldFind(shares[i], m.bonus);
+    const g = applyGoldFind(owned(ids[i], shares[i]), m.bonus);
     if (g > 0) { m.state.gold = (m.state.gold || 0) + g; call(m.fx, 'onLoot', g, row); }
   });
   const lead = killer || present[0];

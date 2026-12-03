@@ -690,7 +690,8 @@ const ARMS = {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where user_id = any ($1::uuid[])", [U]);
       await db.query('delete from public.hr_rate_counters');
       let ans;
-      try { ans = step === 'ground' ? await start(db, A, on) : await as(db, A, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [called.call_id, idem()]); } catch (e) { ans = { ok: false, error: String(e.message).split('\n')[0] }; }
+      await db.query('savepoint pf_restart');   // the arm is one transaction: a raised check is this start's answer, not the harness's end
+      try { ans = step === 'ground' ? await start(db, A, on) : await as(db, A, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [called.call_id, idem()]); } catch (e) { ans = { ok: false, error: String(e.message).split('\n')[0] }; await db.query('rollback to savepoint pf_restart'); }
       const at = (await db.query('select hunt_id, risk, room_risk from public.hunt_instances where id = $1', [pid])).rows[0];
       const want = step === 'ground' ? { hunt_id: on, risk: def, room_risk: null } : { hunt_id: called.hunt_id, risk: null, room_risk: def };
       if (err(ans) !== 'ok' || ans.entered !== 3 || JSON.stringify(at) !== JSON.stringify(want)) p.push(`the restart ${n + 1}, a ${step}, answered ${JSON.stringify(err(ans))}, the instance reads ${JSON.stringify(at)}, want ${JSON.stringify(want)}`);

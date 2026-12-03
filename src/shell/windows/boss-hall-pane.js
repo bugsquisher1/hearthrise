@@ -107,7 +107,7 @@ export function hallHtml() {
     /* what a death in there costs, on any Risk (../room-death.js), above the press and again in the confirm */
     + '<ul class="hw-before hw-room-die"></ul>'
     + '<button type="button" class="hh-tool hw-call-press" data-hs-act="hall-warn"></button>'
-    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-room-note-die is-short"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
+    + '<div class="hw-confirm hw-call-warn" role="group" aria-label="' + BOSS_HALL_WORDS.sure + '"><p class="hw-confirm-q"></p><p class="hw-confirm-note hw-hall-note-alone" hidden></p><p class="hw-confirm-note hw-hall-note-a"></p><p class="hw-confirm-note hw-room-note-die hw-before-line is-short"></p><p class="hw-confirm-note hw-hall-note-b"></p>'
     /* nobody walking in can take today's prize: said in the confirm, where the key is about to be used */
     + '<p class="hw-confirm-note hw-hall-note-loot" hidden></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary is-on" data-hs-act="hall-go"></button>'

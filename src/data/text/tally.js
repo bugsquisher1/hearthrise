@@ -61,7 +61,7 @@ export const TALLY_TEXT = Object.freeze({
   board_party: 'Best with a party',
   /* how long a task's count is to hunt at its ground's floor, "1 h" or "5 m" (tally.js rowLevelWords), alone and in a party of four */
   board_time: '{time} hunt',
-  board_times: '{solo} solo, {four} party',
+  board_times: '{solo} h ({four} h party)',
   take_held_why: 'Task already held',
   no_weight: 'Pick an armor weight first',
 

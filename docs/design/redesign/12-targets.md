@@ -991,7 +991,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 ## 17. How long a Tally task takes (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F3)
 
-**How it plays:** Tamsin's board reads "200 Gray Wolves · Level 5 · 6 h solo, 1 h 30 m party".
+**How it plays:** Tamsin's board reads "200 Gray Wolves · Level 5 · 6 h (1.5 h party)".
 
 **The estimate's source was no measurement:** `hoursPm` is the length her gold is priced at (1 h unless a row says), so every row past the rats read "1 h hunt" whatever it counts.
 

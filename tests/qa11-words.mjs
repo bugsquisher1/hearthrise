@@ -67,10 +67,10 @@ async function pure(base) {
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
       if (t.hunt === 'mill_cellar') { if (!/ · 5 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       if (!(t.soloPm > 0 && t.fourPm > 0 && t.fourPm <= t.soloPm)) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
-      if (!/ solo, .+ party$/.test(words) || / hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
+      if (!/^Level \d+ · [\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }
     const wolves = TW.rowLevelWords({ task: 'thicket_gray_wolves', bandMin: 5 });
-    if (wolves !== 'Level 5 · 6 h solo, 1 h 30 m party') fails.push('QW-TALLY 200 Gray Wolves reads ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5 · 6 h (1.5 h party)') fails.push('QW-TALLY 200 Gray Wolves reads ' + JSON.stringify(wolves));
   }
 
   { // QW-PRICE
@@ -126,7 +126,8 @@ async function pure(base) {
     if (lost.join(' | ') !== '270,536 Level XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
     const ON = await imp('src/social/players-online.js');
     if (ON.onlineWords(1) !== '1 hero online' || ON.onlineWords(4) !== '4 heroes online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
-    const SO = await imp('src/app/slot-offer.js');
+    const SO = await imp('src/app/slot-offer.js'), { RECRUITS } = await imp('src/data/recruits.js');
+    if (SO.RECRUIT_LEVEL !== RECRUITS.atLevel) fails.push('QW-UNIT the Characters line names Level ' + SO.RECRUIT_LEVEL + ', the recruit press opens at ' + RECRUITS.atLevel);
     const line = (...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level })));
     if (line(3) !== 'Heroes: 1 of 4 · Recruit more at Level 5' || line(5) !== 'Heroes: 1 of 4 · Recruit more in All characters' || line(5, 5, 5, 5) !== 'Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify([line(3), line(5), line(5, 5, 5, 5)]));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');

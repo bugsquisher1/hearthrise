@@ -846,7 +846,7 @@ All in 0.85 to 0.97. The full-day company reads 96 to 99% at every price tried, 
 | FG-4 | One engine | Watched and closed answer alike |
 | FG-5 | A stretch stays a choice | 1 to 9 Levels under pays what its depth pays. At or over the entry nothing moves, to the bit |
 
-**Ruled: each Level under a ground's entry takes 10 steps off what a hero does, on every stance** (`POWER.underEntrySteps`, the same number). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do.
+**Ruled: each Level under a ground's entry takes 13 steps off what a hero does, on every stance** (`POWER.underEntrySteps`; 10 when this table was read, 13 since 21.6). Its blows, its heals and its shields land that many steps weaker. On Bold the blows it takes are also that many steps harder, as before. One lever, no new number, no Level gate, no pay rule and no drop rule: XP, coin and drops fall together because kills do.
 
 **Why.** A Level is one 0.35% step and a monster's blow is a share of the hero's own health, so with no step under the entry a Level 1 hero fought a Level 97 monster in practice gear at 0.75 of the strength of a Level 97 hero in the ground's own kit. The steps stood on Bold alone, so the two stances that cannot die had no cost at all. Not a pay cut: the fight says it, so a player can see it. Not a step on the blows a safe hero takes: a blow past a stance's line is a death (C-3). The heals too, or the staff alone kept climbing: a Level 1 staff on Steady held Depth 20 on Pyre Field.
 

@@ -211,7 +211,7 @@ export function patchKick(b, m, sc) {
   attr(b, 'data-seat', String(m.seat));
   text(b, askStands(sc, 'kick' + m.seat) ? t('controls.sure') : t('controls.remove'));
 }
-export function kickSeat(ctx, cs, sc, repaint, btn) {
+export function removeSeat(ctx, cs, sc, repaint, btn) {
   const seat = Number(btn.getAttribute('data-seat')), m = rosterOf(cs).members.find((x) => x.seat === seat);
   if (!m) return;
   if (asksFirst(sc, { key: 'kick' + seat, words: t('party.kick_ask', { name: m.name }) })) { repaint(); return; }
@@ -286,5 +286,5 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, ruleView(rosterOf(cs)))) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
-  if (action === 'kick') kickSeat(ctx, cs, sc, repaint, btn);
+  if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

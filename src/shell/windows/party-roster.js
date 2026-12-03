@@ -28,7 +28,7 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
-import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, kickSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
+import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
 import { rejoinOf } from './hunts.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
@@ -176,6 +176,6 @@ export function actRoster(ctx, action, repaint, sc, el) {
       () => (slot === null ? t('party.lead_unpinned') : t('party.lead_pinned')), ctx.character);
     return true;
   }
-  if (action === 'kick' && el) { kickSeat(ctx, ctx.character, sc, repaint, el); return true; }
+  if (action === 'kick' && el) { removeSeat(ctx, ctx.character, sc, repaint, el); return true; }
   return leaveOrDisband(ctx, ctx.character, sc, repaint, action);
 }

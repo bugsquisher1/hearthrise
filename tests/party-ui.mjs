@@ -2196,7 +2196,7 @@ const PAGE_MUTANTS = [
   /* UI-9 (Tyler live v0.2.53): a party formed in town has a screen */
   ['the Party window in a party opens on Invites', 'src/shell/windows/party.js', "  const tab = picked || (mine ? 'party' : 'invites');", "  const tab = picked || 'invites';"],
   ['Your party lists no seats', 'src/shell/windows/party-roster.js', "  rows(root.querySelector('.hw-seats'), r.members, {", "  rows(root.querySelector('.hw-seats'), [], {"],
-  ['Leave party stays on while in flight', 'src/shell/windows/party-roster.js', "for (const b of root.querySelectorAll('.hw-party-acts button')) prop(b, 'disabled', sc.pending);", "for (const b of root.querySelectorAll('.hw-party-acts button')) prop(b, 'disabled', false);"],
+  ['Leave party stays on while in flight', 'src/shell/widgets/party-panel.js', "prop(b, 'disabled', pending || !!why);", "prop(b, 'disabled', !!why);"],
   ["a member is offered the leader's hunt pick", 'src/styles/windows.css', '.hw-party-acts [hidden] { display: none; }', ''],
   ['Your party has no Leave', 'src/shell/windows/party-roster.js', "  return leaveOrDisband(ctx, ctx.character, sc, repaint, action);", "  return false;"],
   ['a tab press re-reads the character', 'src/app/boot.js', "    else if (what === 'show') goTo(slot, null);", "    else if (what === 'show') { goTo(slot, null); account.character(slot).load(); }"],

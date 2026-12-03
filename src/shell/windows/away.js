@@ -293,6 +293,21 @@ async function regearPress(ctx, body, slots) {
   if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);
 }
 
+/* A PRESS AND WHAT IT ANSWERED, BOTH IN VIEW (QA pass 11 B: in a short card the armed question lay on the Enter anyway press it asked for). The
+   card's lines stand in its flow under their press (summary.css), never stuck over it; after a press the body moves just enough to show the
+   line whole above the foot, then the press above it. A phone's press in the foot answers on the first hero's row. Only the card's own body moves. */
+function showAnswer(body, el) {
+  if (!body || body.isConnected === false || !el || typeof el.getBoundingClientRect !== 'function') return;
+  const own = el.closest('.haway-carry, .haway-needs, .haway-hero') || body.querySelector('.haway-heroes > .haway-hero');
+  const line = own && own.querySelector('.hh-intent-msg:not(:empty)');
+  if (!line) return;
+  const foot = body.querySelector('.haway-foot'), box = body.getBoundingClientRect();
+  const under = line.getBoundingClientRect().bottom - Math.min(box.bottom, foot ? foot.getBoundingClientRect().top : box.bottom);
+  if (under > 0) body.scrollTop += under + 8;
+  const over = box.top - el.getBoundingClientRect().top;
+  if (over > 0 && own.contains(el)) body.scrollTop -= over + 8;
+}
+
 /* The window a Needs you press opens for another hero than the one on screen (the hero is shown first). */
 const NEEDS_OPENS = Object.freeze({ ground: 'hunts', bless: 'shop', prep: 'hunt-prep', bag: 'inventory', recruits: 'characters' });
 
@@ -305,25 +320,25 @@ function dismissAll(ctx) {
 
 renderAway.act = function actAway(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
+  /* said at once (a question) or when the server answers: either way in view with its press */
+  const answered = (r) => { const show = () => showAnswer(body, el); show(); if (r && typeof r.then === 'function') r.then(show, show); return true; };
   if (action === 'away-ok') { ctx.wm.close('away'); return true; }
   /* Carry on: the account's one press; each hero that went has its away line read, and the card goes once none is left */
   if (action === 'away-carry') {
-    pressCarry(ctx, () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); }, (slots) => {
+    return answered(pressCarry(ctx, () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); }, (slots) => {
       for (const a of linesOf(ctx)) if (slots.includes(a.slot)) ctx.alerts.dismiss(a.key);
       if (!linesOf(ctx).length) ctx.wm.close('away');
-    });
-    return true;
+    }));
   }
   /* a company plan line: ONE hr_company_line_set for every hero (../carry-on.js) */
   if (action === 'away-line') {
-    pressLine(ctx, () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); }, el.getAttribute('data-line'), el.getAttribute('data-value'));
-    return true;
+    return answered(pressLine(ctx, () => { if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx); }, el.getAttribute('data-line'), el.getAttribute('data-value')));
   }
   /* a Needs you row's press: the window that decides it, the hero it names first (another hero's is shown first, as the hero rows do) */
   if (action === 'away-need') {
     const slot = Number(el.getAttribute('data-slot')), go = el.getAttribute('data-go'), hunt = el.getAttribute('data-hunt');
     /* "Equip upgrades and go back in" (D-2 rule 8): the card stays while the heroes come home, are dressed and go back; off until then */
-    if (go === 'regear') { regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)); return true; }
+    if (go === 'regear') return answered(regearPress(ctx, body, (el.getAttribute('data-slots') || '').split(',').filter(Boolean).map(Number)));
     const own = ctx.character && ctx.character.slot === slot;
     ctx.wm.close('away');
     if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
@@ -342,7 +357,7 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     return true;
   }
   const go = action === 'away-summary' ? 'summary' : el.getAttribute('data-go');
-  if (go === 'again') { if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a); return true; }
+  if (go === 'again') return answered(againAsked(ctx, a) ? renderAway.patch(body, ctx) : restart(ctx, body, a));
   /* the next ground after a ground outgrown: Hunts on that ground, the hero on screen's (as the summary's Go to does, ../goto.js); another hero's is shown first */
   if (go === 'ground') {
     const hunt = awayBlockOf(heroOf(ctx, a), a).ground;

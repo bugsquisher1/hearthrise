@@ -22,6 +22,7 @@ import { SKILLS_DEF, COMBAT_SKILLS } from '../data/skills.js';
 import { SKILL_GUIDE } from '../data/skill-guide.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { shownBand } from './hunt-list.js';
 import { DEATH_XP_LOSS, DEATH_HOURS } from '../data/hunt-sessions.js';
@@ -88,7 +89,7 @@ export function groundPages() {
   return groundsInOrder().map(({ g, row }) => {
     const rares = raresOf(g.hunt).map((r) => ({ id: r.id, name: r.name, from: r.carrier.name, chance: r.chance }));
     const mats = materialsOf(g.hunt).slice(0, MATERIALS_SHOWN).map((m) => ({ id: m.id, name: m.name, from: null, chance: m.chance }));
-    return { id: g.hunt, name: row.name || g.hunt, theme: row.theme || '', band: shownBand(g.hunt),
+    return { id: g.hunt, name: huntName(g.hunt), theme: row.theme || '', band: shownBand(g.hunt),
       monsters: residentsOf(g.hunt).map((m) => ({ id: m.id, name: m.name, level: m.level, boss: m.boss })),
       drops: rares.concat(mats) };
   });

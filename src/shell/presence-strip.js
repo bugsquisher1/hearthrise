@@ -8,8 +8,7 @@
 import { rows, text, cls, element } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { presenceOf } from '../social/ground-presence.js';
-import { HUNT_INDEX } from '../data/hunts.js';
-import { partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf, huntName } from '../session/party-sections.js';
 
 /** The strip's skeleton, placed in a ground's page header. */
 export function stripHtml() {
@@ -44,7 +43,7 @@ export function patchStrip(det, ctx, hunt, repaint) {
   const s = presenceOf(ctx.account, ctx.character, hunt, repaint);
   box.hidden = !s;
   if (!s) return;
-  const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;
+  const ground = huntName(hunt);
   const own = ownPartyAt(ctx.character, hunt), other = othersOf(s, ctx.character, own);
   text(box.querySelector('.hw-hd-near-head'), headWords(other.total, ground, own));
   rows(box.querySelector('.hw-hd-near-list'), other.parties, {

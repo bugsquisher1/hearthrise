@@ -29,6 +29,7 @@ import { listWords } from '../render/format.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
+import { MONSTERS } from '../data/monsters.js';
 
 /* the window's one home is src/data/hunt-tuning.js (the Balance Lab reads the same window) */
 export const EXPLAIN_WINDOW_MS = HUNT_TUNING.explainWindowMs;
@@ -114,7 +115,8 @@ function explainFall(events, fall, who, words) {
 
   const last = hits.length ? hits[hits.length - 1] : null;
   const killingBlow = last ? { by: last.an || 'Something', amount: last.amount, ability: typeof last.ability === 'string' ? last.ability : null } : null;
-  const killer = typeof fall.monster === 'string' ? spell(fall.monster) : null;
+  /* by its name, never its id ("came from a rat king called") */
+  const killer = typeof fall.monster === 'string' ? (Object.hasOwn(MONSTERS, fall.monster) ? MONSTERS[fall.monster].name : spell(fall.monster)) : null;
 
   const lines = [];
   /* the bar's rules, a sentence of their own on the same line (copy 11-06: no "; " joins) */

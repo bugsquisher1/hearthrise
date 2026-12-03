@@ -141,6 +141,8 @@
 .haway-rest-head:empty { display: none; }
 .haway-stamina { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .haway-msg:empty { display: none; }
+/* in the card's flow under their press, never stuck over it (QA pass 11 B); the press brings its answer into view (away.js showAnswer) */
+.hs-win .haway .hh-intent-msg:not(:empty) { position: static; }
 /* in view while a long card scrolls above the action bar (QA pass 10), as the summary's foot is */
 .haway-foot { bottom: -12px; position: sticky; z-index: 2; justify-content: flex-end; margin: 0 -12px; padding: 6px 12px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .haway-foot [hidden] { display: none; }

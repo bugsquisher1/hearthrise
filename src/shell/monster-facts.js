@@ -25,6 +25,7 @@
 import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { ITEMS } from '../data/items.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { huntName } from '../session/party-sections.js';
 import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { atTier } from '../core/hunt/dial.js';
 import { partyNote, shownBand } from './hunt-list.js';
@@ -51,7 +52,7 @@ export function homesOf(id) {
     if (!here && !bigPullOf(g.hunt).some((r) => r.id === id)) continue;
     const row = HUNT_INDEX[g.hunt] || {};
     const grouped = !!here && here.boss && g.pockets.some((p) => p.forParty && p.spawns.some((s) => s.monster === id));
-    out.push({ hunt: g.hunt, name: row.name || g.hunt, band: shownBand(g.hunt), ground: g,
+    out.push({ hunt: g.hunt, name: huntName(g.hunt), band: shownBand(g.hunt), ground: g,
       how: !here ? 'pull' : here.boss ? 'boss' : here.band, warn: grouped ? partyNote(g.hunt) : '' });
   }
   return out.sort((a, b) => ((a.band || [0])[0] - (b.band || [0])[0]) || (a.name < b.name ? -1 : 1));

@@ -365,20 +365,22 @@ const cases = {
     const { TIME_BLOCKS } = await import(pathToFileURL(join(M.root, 'src/data/time-blocks.js')).href + V);
     const BLOCK = { available: true, price: blockPrice({ kind: 'hunt', level: 20, n: 1 }), blockMs: TIME_BLOCKS.hunt.blockMin * 60000 };
     const TOP_UP = 'Press + beside stamina: ' + BLOCK.blockMs / 3600000 + ' h for ' + BLOCK.price.toLocaleString('en-US') + ' gp';
-    const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotCost: 50000, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, partyGround: M.hl.partyGroundFor(charLevel), ...more });
+    const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotCost: 50000, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null,
+      /* the ground the Hunts window recommends (src/shell/hunt-list.js advisedHunt: the server's pay) */
+      advised: charLevel < 5 ? 'mill_cellar' : 'wickstead', ...more });
     const THICKET = 'meadowbrook_thicket', WICK = 'wickstead', GLADE = 'mosslight_glade', WARRENS = 'coppercap_warrens';
     const walk = [
       /* Level, the facts of the stop, what the card's one line must say */
       /* one hero first (Tyler RD-Q6 a): the server's recruit press, once ready, leads the line */
       ['one hero, the recruits ready', 10, { roster: roster(1), gold: 15000, visited: new Set([THICKET]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
-      ['two heroes, the Glade unwalked', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Next step up: Mosslight Glade, Level 16'],
+      ['two heroes, the Glade unwalked', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Better gear: Mosslight Glade, Level 16'],
       ['the Glade walked, 41k: the hero, never the Farmstead', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Fieldworth Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Next goal: a third hero slot, 50,000 gp'],
       ['the purse is there', 18, { gold: 50000, visited: new Set([THICKET, WICK, GLADE]) }, 'Buy a third hero slot for 50,000 gp'],
       /* an empty slot with the purse for the next one: the recruits, never a sale (lane/c-hollow-proofs: at 15,000 gp the purse was too short for any
          offer, so the mutant that sells a slot past an empty one escaped once its plant could load) */
       ['the purse is there, the recruits ready', 18, { gold: 50000, roster: roster(1), visited: new Set([THICKET, WICK, GLADE]), recruits: { ready: true, count: 3, level: 10 } }, 'Open All characters and recruit 3 heroes'],
-      ['the Warrens fifteen Levels up, unwalked', 17, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Next step up: Coppercap Warrens, Level 32'],
-      ['sixteen Levels under names no dare', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
+      ['the Glade walked, the Warrens fifteen Levels up: no dare', 17, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
+      ['the same at sixteen', 16, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE]) }, 'Find a party for Wickstead'],
       ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
       ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
       /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
@@ -403,11 +405,15 @@ const cases = {
     if (!/^Harvest 2 Turnip plots on the Farm/.test(ripe.text)) return 'ready crops read ' + ripe.text;
     /* a party hears the step for the party, and no pitch */
     const inParty = at(11, { inParty: true, visited: new Set([THICKET]), gold: 0 });
-    /* (a party's step up is one that pays it: 12-targets 21. At 11 the next ground that does is Wickstead, at the Level the list sends it there) */
-    if ([inParty.text, ...inParty.also].some((t) => /Invite|Next step up/.test(t)) || ![inParty.text, ...inParty.also].some((t) => /^Next ground: Wickstead, Level 1[2-6]\+$/.test(t))) return 'in a party it reads ' + JSON.stringify(inParty);
-    /* no ground a party suits holds Levels 1-4 (the Cellar: a four earns 0.42 of its heroes alone), so a lone Level 3 hears no pitch (lane/a-party-coach-card) */
+    /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
+    if ([inParty.text, ...inParty.also].some((t) => /Invite|Find a party|Next ground/.test(t)) || ![inParty.text, ...inParty.also].includes('Better gear: Mosslight Glade, Level 16')) return 'in a party it reads ' + JSON.stringify(inParty);
+    const walked = at(17, { visited: new Set([THICKET, WICK, GLADE]) });
+    if (![walked.text, ...walked.also].includes('Next ground: Coppercap Warrens, Level 32+ with a party')) return 'with the Glade walked it reads ' + JSON.stringify(walked);
+    const five = at(5, { visited: new Set([THICKET]), advised: THICKET });
+    if (![five.text, ...five.also].includes('Next ground: Wickstead, Level 8+') || ![five.text, ...five.also].includes('Better gear: Mosslight Glade, Level 16')) return 'at 5 it reads ' + JSON.stringify(five);
+    /* a hero in its first Levels, before its recruits, hears no pitch (lane/a-party-coach-card) */
     const cellar = at(3, { visited: new Set(['mill_cellar']) });
-    if (M.hl.partyGroundFor(3) !== null || [cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);
+    if ([cellar.text, ...cellar.also].some((t) => /^Find a party for/.test(t))) return 'a lone Level 3 hears a party pitch: ' + JSON.stringify(cellar);
     /* a stamina quote the purse can't pay, or a hero with plenty left, says nothing */
     const tops = (more) => whatNext(at(20, { visited: new Set([GLADE, WARRENS]), refill: BLOCK, ...more })).includes('beside stamina');
     if (tops({ gold: BLOCK.price - 1, staminaMs: 60000 }) || tops({ gold: BLOCK.price + 3000, staminaMs: 1800000 })
@@ -1589,7 +1595,9 @@ const cases = {
     /* the player has set the bar (a conditioned slot, shown and stored), so the guide is done */
     const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' };
     const sewerEnv = { ...env(M.xp.charXpForLevel(L), 'millrace_sewer'), hunt_settings: { preset: 1, slots: [eat], bar: [eat], role: 'tank' },
-      skills: { melee: { xp: 0, level: 11 } } };
+      skills: { melee: { xp: 0, level: 11 } },
+      /* what the server says each ground pays this hero (12-targets 22.5): Wickstead most */
+      gold_estimate: { level: L, grounds: { millrace_sewer: { open: 0, pay: 500, xp: 1, gold: 1 }, wickstead: { open: 0, pay: 700, xp: 1, gold: 1 } } } };
     const html = renderLaunchers({ character: { read: (k) => sewerEnv[k] }, glyphs: {}, hud: { isShown: () => false },
       wm: { openIds: () => [], rows: () => [], row: () => null } });
     const goal = (/data-tutorial="([a-z0-9_]+)"/.exec(html) || [])[1] || '';
@@ -1604,12 +1612,11 @@ const cases = {
       const past = M.tut.currentCard({ ...s.facts, charLevel: L, levelXp: M.xp.charXpForLevel(L), skillLevel: L });
       if (past && past.id === c.id) return 'the chain card ' + c.id + ' is asked of a hero at Level ' + L + ', past the Thicket';
     }
-    if (next && !html.includes(next.name)) return 'the what-next line does not name ' + next.name + ': ' + html;
+    if (!next || html.includes(next.name) || !html.includes('Better gear: Mosslight Glade, Level 16')) return 'the what-next lines do not name the better gear alone: ' + html;
     /* THE PARTY PITCH, NOT A PARTY WALL (playtest 2026-10-24): a solo hero hears of the party ground its Level fits and
-       how to make a party; a hero in a party does not. The ground is the one the Hunts window's party advice picks, where a pair is measured to earn
-       the most (src/data/ground-pay.js, 12-targets 21: at Level 16 Wickstead 745 of the reference hour, the Sewer 675, the Glade 590). */
-    const pg = M.hl.partyGroundFor(L), pitch = 'Find a party for ' + (pg && M.HUNTS[pg] ? M.HUNTS[pg].name : '(none)');
-    if (pitch !== 'Find a party for Wickstead' || !html.includes(pitch) || html.includes('Find a party for The Sewer')) return 'a solo Level ' + L + ' hero hears ' + JSON.stringify(pitch) + ', not the party advice\'s ground: ' + html;
+       how to make a party; a hero in a party does not. The ground is the one the Hunts window recommends (the server's pay). */
+    const pitch = 'Find a party for Wickstead';
+    if (!html.includes(pitch) || html.includes('Find a party for The Sewer')) return 'a solo Level ' + L + ' hero hears ' + JSON.stringify(pitch) + ', not the party advice\'s ground: ' + html;
     const partyEnv = { ...sewerEnv, party: { id: '0a47c0de-0000-4000-a000-00000000aa01', members: [{ seat: 0, name: 'Mira' }, { seat: 1, name: 'Tyler' }], self_seat: 0, leader_seat: 0 } };
     const withParty = renderLaunchers({ character: { read: (k) => partyEnv[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
     if (withParty.includes('make a second hero')) return 'a hero in a party is told to make a party: ' + withParty;
@@ -2376,10 +2383,8 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "text: lines[0], also: lines.slice(1) }", "text: lines.join(' '), also: [] }"]] },
   { name: 'the deed speaks over the hero the purse is saving for (played 11-04)', case: 'what-next-one-goal',
     edits: [['src/data/hunt-tutorial.js', "if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;", "if (purse === null) return null;"]] },
-  { name: 'the next step up names a ground already hunted', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', 'if (step && !visited(step.hunt)) {', 'if (step) {']] },
-  { name: 'the next step up reaches past its dare', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99']] },
+  { name: 'the better gear names a ground already hunted', case: 'what-next-one-goal',
+    edits: [['src/data/hunt-tutorial.js', 'const better = step && !visited(step.hunt);', 'const better = !!step;']] },
   { name: 'an empty slot is sold another slot', case: 'what-next-one-goal',
     edits: [['src/data/hunt-tutorial.js', 'return purse !== null && slot && nth && !emptySlot(f) ? { purse, slot, nth } : null;', 'return purse !== null && slot && nth ? { purse, slot, nth } : null;']] },
   /* THE RETIRED REFILL (lane/w-wage; R8 215f80457 moved the line to bought blocks): a stamina line that still reads the refill's 4 h quote

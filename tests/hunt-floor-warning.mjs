@@ -161,6 +161,8 @@ async function run(base) {
   }
   ok('G8', goal(14, 'wickstead', false, ['wickstead']).some((l) => l === 'Better gear: Mosslight Glade, Level 16') && !goal(14, 'wickstead', false, ['wickstead']).some((l) => /Coppercap/.test(l)) && !goal(17, 'wickstead', true, ['wickstead']).some((l) => /Coppercap/.test(l)),
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
+  const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
+  ok('G8', STEP.gearStep(faraway, 39, 'hasks_ford') === null && STEP.gearStep(faraway, 40, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than fifteen Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
   ok('G8', riskSays(true, 'millrace_sewer') === 'Hunts → The Sewer → Risk' && riskSays(false, 'millrace_sewer') === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
@@ -466,6 +468,7 @@ const MUTANTS = [
   ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || (advice.said', 'return (advice.said'],
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
+  ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],

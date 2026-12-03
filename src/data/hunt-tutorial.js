@@ -1363,8 +1363,9 @@ export function nextGoal(facts) {
     lines.push(t('coach.goal_saving', { nth: offer.nth, gold: gp(offer.slot) }));
     ids.push('saving', String(offer.slot));
   }
-  /* THE PARTY PITCH (designer playtest 2026-10-24): a hero with no party hears of one, for the ground the Hunts window recommends it: one ground, one name. */
-  const fits = solo && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;
+  /* THE PARTY PITCH (designer playtest 2026-10-24): a hero with no party hears of one, for the ground the Hunts window recommends it: one ground, one name
+     (never in its first Levels, before its recruits: STEP_UP.fromLevel). */
+  const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;
   if (fits) {
     lines.push(t('coach.goal_party', { ground: HUNT_INDEX[fits].name }));
     ids.push('party', fits);

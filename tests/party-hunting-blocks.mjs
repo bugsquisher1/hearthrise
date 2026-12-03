@@ -411,6 +411,12 @@ const ARMS = {
 
   'PB-PANEL': async (db, M) => {
     const p = [];
+    /* THE PRICE IN THIS COMPANY'S OWN PAY (12-targets 22.5): the price a head over the server's own gold an hour on the ground its window recommends */
+    const { advisedHunt } = await imp('src/shell/hunt-list.js'), { HUNT_INDEX } = await imp('src/data/hunts.js');
+    const costOf = (acc, slot, each, none) => { const cs = acc.character(slot), hunt = advisedHunt(cs), gold = hunt && cs.read('gold_estimate').grounds[hunt].gold;
+      if (none) return hunt ? 'CONTROL: a company with a Level 1 reads ' + hunt : '';   // (this replay plays the Cellar off the scale: nothing measured, nothing said)
+      if (!(gold > 0)) p.push('CONTROL: the server sent ' + NAMES[slot] + ' no pay: ' + JSON.stringify(cs.read('gold_estimate')));
+      return 'Price: About ' + Math.max(1, Math.round(each / gold)) + ' h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name); };
     const p1 = await price(db, 1), p2 = await price(db, 2);
     const { gold: g } = await imp('src/render/format.js');
     await company(db, M, { third: true });
@@ -423,8 +429,9 @@ const ARMS = {
       const wren0 = staminaOf(acc.character(0)).msLeft;
       const panel = await panelOf(acc, 1);
       let l = panel.read();
-      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn · ' + g(p1) + ' each', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)',
+      const want = { quote: 'Party block: +2 h each for ' + g(2 * p1), for: 'For Wren and Bryn · ' + g(p1) + ' each',
         skip: '', go: 'Buy +2 h each for ' + g(2 * p1) };
+      if (l.cost !== costOf(acc, 1, p1)) p.push(`Bryn's panel cost reads "${l.cost}", want "${costOf(acc, 1, p1)}"`);
       for (const [k, v] of Object.entries(want)) if (l[k] !== v) p.push(`Bryn's panel ${k} reads "${l[k]}", want "${v}"`);
       /* Buy asks first, naming both; the second press sends ONE hr_time_buy at the total */
       await panel.act('stam-go');
@@ -441,21 +448,21 @@ const ARMS = {
       const wren1 = staminaOf(acc.character(0)).msLeft;
       if (wren1 !== wren0 + BLOCK) p.push(`Wren's open session shows ${wren1} ms after Bryn's press (was ${wren0}), want +2 h from the answer's envelope`);
       if (panel.read().msg !== 'Stamina added') p.push('the panel says "' + panel.read().msg + '" after the press');
-      /* the day's second, both at n 2: one price each again, and the price says 6 h */
+      /* the day's second, both at n 2: one price each again, and the price says more hours */
       panel.repaint();
       l = panel.read();
-      if (l.for !== 'For Wren and Bryn · ' + g(p2) + ' each' || l.cost !== 'Price: 6 h of hunting pay at Level ' + LEVEL + ' (party of 4)') p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
+      if (l.for !== 'For Wren and Bryn · ' + g(p2) + ' each' || l.cost !== costOf(acc, 1, p2)) p.push('after one block Bryn\'s panel reads ' + JSON.stringify(l));
       /* Tess, seated with another account's hero: her own block, and Marlow named */
       const tess = await panelOf(acc, 2);
       const t = tess.read();
-      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)', skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
+      const wantT = { quote: 'Party block: +2 h for ' + g(p1), for: 'For Tess', cost: costOf(acc, 2, p1, true), skip: 'Not covered: Marlow (another player)', go: 'Buy +2 h for ' + g(p1) };
       for (const [k, v] of Object.entries(wantT)) if (t[k] !== v) p.push(`Tess's panel ${k} reads "${t[k]}", want "${v}"`);
       /* a hero alone: one block at her Level, no party lines */
       await db.query('delete from public.hunt_party_members where user_id = $1 and slot = 2', [A]);
       await acc.character(2).load();
       tess.repaint();
       const alone = tess.read();
-      if (alone.quote !== 'One block: +2 h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== 'Price: 4 h of hunting pay at Level ' + LEVEL + ' (party of 4)') {
+      if (alone.quote !== 'One block: +2 h for ' + g(p1) || alone.for !== '' || alone.skip !== '' || alone.cost !== costOf(acc, 2, p1)) {
         p.push('Tess alone reads ' + JSON.stringify(alone));
       }
     } finally { await acc.signOut().catch(() => {}); }

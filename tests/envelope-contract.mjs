@@ -255,12 +255,12 @@ function contract(R, cs, body, tl) {
   const dg = R.DG.dangerOf(cs);
   need('danger', !!dg && dg.risk === null && dg.playing === null && typeof dg.held === 'object',
     'dangerOf yields ' + JSON.stringify(dg) + ' from ' + JSON.stringify(body.danger));
-  // the Hunts window's gold line (1060-gold-estimate-catalogue.generated.sql `gold_estimate`, gold-estimate-sections.js goldEstimateOf): every
-  // scale ground at every Risk, the server's number or null under the band floor; the reader hands back exactly what the server sent
-  const ge = body.gold_estimate, geg = ge && ge.grounds && ge.grounds.muster_barrows;
-  need('gold_estimate', !!geg && isNum(ge.level) && ['careful', 'steady', 'bold'].every((r) => r in geg && R.GE.goldEstimateOf(cs, 'muster_barrows', r) === geg[r])
-    && R.GE.goldEstimateOf(cs, 'mill_cellar', 'steady') === null,
-    'goldEstimateOf yields ' + JSON.stringify(['careful', 'steady', 'bold'].map((r) => R.GE.goldEstimateOf(cs, 'muster_barrows', r))) + ' from ' + JSON.stringify(ge));
+  // what an hour of each ground pays this company (1119-ground-pay.generated.sql `gold_estimate`, gold-estimate-sections.js estimateOf, paysOf): every ground
+  // it may enter, the server's numbers; the readers hand back exactly what the server sent
+  const ge = body.gold_estimate, geg = ge && ge.grounds && Object.entries(ge.grounds);
+  need('gold_estimate', !!geg && isNum(ge.level) && geg.length > 0 && geg.every(([h, g]) => { const e = R.GE.estimateOf(cs, h); return !!e && e.open === g.open && e.xp === g.xp && e.gold === g.gold && isNum(g.pay) && R.GE.paysOf(cs)[h] === g.pay; })
+    && R.GE.estimateOf(cs, 'the_burning_tower') === null,
+    'paysOf yields ' + JSON.stringify(R.GE.paysOf(cs)) + ' from ' + JSON.stringify(ge));
   // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111), no plan ground, no seat
   const co = R.CO.companyPlanOf(cs);
   need('company', !!co && co.wearOn === true && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
@@ -724,8 +724,9 @@ const DB_MUTANTS = [
   ['trade_jobs', 'public.hr_trade_quotes_of(uuid,integer,text)', "'inputs', r.inputs, 'quote',", "'input', r.inputs, 'quote',"],
   ['trade_jobs', 'public.hr_trade_job_quotes(integer)', "'last', (select jsonb_build_object(", "'newest', (select jsonb_build_object("],
   ['work_day', 'public.hr_work_day_view(uuid,integer)', "'left_ms', greatest(0, v_cap - v_t),", "'left', greatest(0, v_cap - v_t),"],
-  /* lane/gold-per-hour: the Hunts window's gold line reads grounds (src/session/gold-estimate-sections.js goldEstimateOf) */
+  /* lane/gold-per-hour: the Hunts window's estimate and every recommendation read grounds (src/session/gold-estimate-sections.js) */
   ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('level', v_lv, 'grounds', v_out)", "jsonb_build_object('level', v_lv, 'ground', v_out)"],
+  ['gold_estimate', 'public.hr_gold_estimate_view(uuid,integer)', "jsonb_build_object('open', g.open, 'pay',", "jsonb_build_object('open', g.open, 'pays',"],
   /* lane/d-rivets-learn: a gated bench opens off this key (src/session/bench-sections.js learnedRecipesOf) */
   ['hallmark', 'public.hr_hallmark_view(uuid,integer)', "'per_day', v_limit);", "'perday', v_limit);"],
   ['hall_works', 'public.hr_hall_work_quote(uuid)', "'owned', v_owned, 'count', v_count,", "'have', v_owned, 'count', v_count,"],

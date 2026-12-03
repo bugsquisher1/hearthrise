@@ -20,7 +20,7 @@
 // mutant-anchors: none — --selftest plants defects in an in-memory copy of the data; no tracked file is patched
 //
 // REFUSES (throws, nothing written): a ground id or a shape that is not a lower-case word, an open scale ground with no row or with a shape missing, a row that
-// is not eight whole numbers, Levels that do not climb or start under the ground's floor, a hold under the ground's floor step, a permille outside
+// is not eight whole numbers (an own bar's seven), Levels that do not climb or start under the ground's floor, a hold under the ground's floor step, a permille outside
 // [-1000, 4000], and a ground that is not on the scale.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
@@ -57,14 +57,14 @@ export function rowsOf(d) {
     for (const s of SHAPES) {
       const rows = d.pay[g][s], own = d.own[g] && d.own[g][s];
       if (!Array.isArray(rows) || !rows.length) { problems.push(g + ' ' + s + ' has no row'); continue; }
-      if (!Array.isArray(own) || own.length !== 3 || own.some((v) => !whole(v) || v < -1000 || v > 2000)) problems.push(g + ' ' + s + ': its own bar is not three whole numbers');
+      if (!Array.isArray(own) || !own.length || own.some((o, i) => !Array.isArray(o) || o.length !== 7 || o.some((v) => !whole(v) || v < -2000 || v > 4000) || (i > 0 && o[0] <= own[i - 1][0]))) problems.push(g + ' ' + s + ': its own bar is not seven whole numbers a Level');
       rows.forEach((r, i) => {
         if (!Array.isArray(r) || r.length !== 8 || r.some((v) => !whole(v))) { problems.push(g + ' ' + s + ': a row is not eight whole numbers: ' + JSON.stringify(r)); return; }
         if (r[0] < d.floorLevel[g] || (i > 0 && r[0] <= rows[i - 1][0])) problems.push(g + ' ' + s + ': Levels do not climb from the floor at ' + r[0]);
         if (r[7] < d.floorStep[g]) problems.push(g + ' ' + s + ' holds step ' + r[7] + ', under its floor ' + d.floorStep[g]);
         if (r.slice(1, 7).some((v) => v < -1000 || v > 4000)) problems.push(g + ' ' + s + ': a pay outside [-1000, 4000] permille: ' + JSON.stringify(r));
       });
-      out.push({ hunt: g, shape: s, flat: [d.floorLevel[g], d.floorStep[g], ...(own || []), ...rows.flat()], levels: rows.map((r) => r[0]), hold: rows.map((r) => r[7]) });
+      out.push({ hunt: g, shape: s, own: (own || []).flat(), flat: [d.floorLevel[g], d.floorStep[g], ...rows.flat()], levels: rows.map((r) => r[0]), hold: rows.map((r) => r[7]) });
     }
   }
   if (!out.length) problems.push('no ground is measured');
@@ -75,15 +75,15 @@ export function rowsOf(d) {
     for (const [L, open] of [[lo - 1, 0], [lo, r.flat[1]], [mid, r.hold[0] - 7], [last, 4000], [last + 1, 4000]]) if (L >= 1) {
       const c = r.shape === 'four' ? { size: 4, role: null, own: open > 3999 ? 3 : 0 } : r.shape === 'pair' ? { size: 2, role: null, own: 1 } : { size: 1, role: r.shape, own: open > 3999 ? 1 : 0 };
       const p = d.payPm(r.hunt, { ...c, level: L, open });
-      pins.push({ hunt: r.hunt, ...c, L, open, want: p ? [p.xp, p.gold, p.net] : null });
+      pins.push({ hunt: r.hunt, ...c, L, open, want: p ? [p.xp, p.gold, p.net, p.sure ? 1 : 0] : null });
     }
-    if (r.shape === 'pair') { const c = { size: 3, role: null, own: 2 }, p = d.payPm(r.hunt, { ...c, level: mid, open: r.hold[0] - 7 }); pins.push({ hunt: r.hunt, ...c, L: mid, open: r.hold[0] - 7, want: p ? [p.xp, p.gold, p.net] : null }); }
+    if (r.shape === 'pair') { const c = { size: 3, role: null, own: 2 }, p = d.payPm(r.hunt, { ...c, level: mid, open: r.hold[0] - 7 }); pins.push({ hunt: r.hunt, ...c, L: mid, open: r.hold[0] - 7, want: p ? [p.xp, p.gold, p.net, p.sure ? 1 : 0] : null }); }
   }
   return { rows: out, pins, grounds: [...new Set(out.map((r) => r.hunt))] };
 }
 
 export function buildSql(r) {
-  const rowCase = r.rows.map((x) => `    when '${x.hunt} ${x.shape}' then '{${x.flat.join(',')}}'::int[]`).join('\n');
+  const rowCase = r.rows.flatMap((x) => [`    when '${x.hunt} ${x.shape}' then '{${x.flat.join(',')}}'::int[]`, `    when '${x.hunt} ${x.shape} own' then '{${x.own.join(',')}}'::int[]`]).join('\n');
   const pinValues = r.pins.map((p) => `    ('${p.hunt}', ${p.size}, ${p.role ? `'${p.role}'` : 'null'}, ${p.L}, ${p.open}, ${p.own}, ${p.want ? `'{${p.want.join(',')}}'` : 'null'}::int[])`).join(',\n');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — WHAT AN HOUR OF A GROUND PAYS THIS COMPANY  (GENERATED — DO NOT EDIT)
@@ -94,13 +94,14 @@ export function buildSql(r) {
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
 -- WHAT (lane/qa12-advice, designer, 2026-12-03; docs/design/redesign/12-targets.md 22.5, RC-1 to RC-4): the Hunts window's Level XP and gold an hour, and
 -- the number every recommendation picks by, for THIS company: its heroes, its lowest Level, the bar it plays, and the step the server would open its hunt at.
---   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (${r.grounds.length} grounds x ${SHAPES.length} shapes), flat: the floor Level, the floor step, what an own
---                                                      bar adds (Level XP, gold, gold after the store, permille), then eight numbers a measured Level
---   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm: { xp, gold, net } permille of a reference hour, or null where nobody
+--   hr_ground_pay_rows(hunt, shape)                    internal: the measured rows (${r.grounds.length} grounds x ${SHAPES.length} shapes), flat: the floor Level, the floor step, then eight
+--                                                      numbers a measured Level; <shape> own: seven a Level, what a recorded player's bar adds
+--   hr_ground_pay(hunt, size, role, level, open, own)  internal, the twin of payPm: { xp, gold, net, sure } permille of a reference hour, or null where nobody
 --                                                      measured. Pinned at ${r.pins.length} values (§3)
 --   SECTION \`gold_estimate\` (hr_gold_estimate_view, RESTATED from 1060): { level, grounds: { <hunt>: { open, pay, xp, gold } } }: the step the hunt would
 --                                                      open at (hr_danger_freeze's own rule: the least over the seats), the pick's permille, and about
---                                                      the Level XP and the gold before supplies an hour a head, two figures. null with no hero or no ground
+--                                                      the Level XP and the gold before supplies an hour a head, two figures, null on a
+--                                                      bar of its own nobody could be sure of. null with no hero or no ground
 --   hr_gold_estimate(hunt, risk, level)                DROPPED (1060's; nothing reads it)
 -- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window, Next ground, Needs you, the coach). Nothing that moves value.
 -- ORDER: 1119 in its name, after 1060-gold-estimate-catalogue.generated.sql (the section it restates), 1061 (floor_step, hr_danger_hours_for), 1105 and
@@ -129,8 +130,8 @@ end $mig$;
 -- ── §1 THE ROWS AND THE TWIN (internal) ──────────────────────────────────────
 create or replace function public.hr_ground_pay_rows(p_hunt text, p_shape text)
 returns int[] language sql immutable parallel safe set search_path = public, pg_catalog as $fn$
-  -- GROUND PAY (${OUT_NAME}; src/data/ground-pay.js): [floor Level, floor step, own bar: xp, gold, net], then [Level, xp, gold, net from Depth 1,
-  -- xp, gold, net from its own hold, the step that opens at] a measured Level. Permille of a reference hour (xp: the hours table's; gold: the wage's).
+  -- GROUND PAY (${OUT_NAME}; src/data/ground-pay.js): [floor Level, floor step], then [Level, xp, gold, net from Depth 1, xp, gold, net from its own
+  -- hold, the step that opens at] a measured Level; own: [Level, the six a recorded player''s bar adds] a Level. Permille of a reference hour (xp: the hours table's; gold: the wage's).
   select case p_hunt || ' ' || p_shape
 ${rowCase}
     end;
@@ -139,27 +140,37 @@ $fn$;
 create or replace function public.hr_ground_pay(p_hunt text, p_size int, p_role text, p_level int, p_open int, p_own int)
 returns int[] language plpgsql immutable set search_path = public, pg_catalog as $fn$
 declare
-  v_shape text; v_shapes text[]; r int[]; n int; i int; a int; b int; k int; d int; v_span int; v_deep int; f int; g int; v_sum int[] := '{0,0,0}';
+  v_shape text; v_shapes text[]; r int[]; o int[]; n int; i int; a int; b int; k int; d int; m int; c int; e int; w int; v int; v_span int; v_deep int; f int; g int; v_more int; v_sum int[] := '{0,0,0}'; v_sure int := 1;
 begin
   -- GROUND PAY (${OUT_NAME}; src/core/gold-estimate.js payPm): the Level straight between two measured ones, the depth straight between a company that
-  -- opens at the floor and one at its own hold, an own bar's half way to the played one a hero. Whole integers throughout, as the JS.
+  -- opens at the floor and one at its own hold, a bar of its own half way to the played one a hero, sure where that is within a quarter of both. Whole
+  -- integers throughout, as the JS.
   v_shapes := case when p_size >= 4 then array['four'] when p_size = 3 then array['pair', 'four'] when p_size = 2 then array['pair'] else array[p_role] end;
   foreach v_shape in array v_shapes loop
-    r := public.hr_ground_pay_rows(p_hunt, v_shape);
+    r := public.hr_ground_pay_rows(p_hunt, v_shape); o := public.hr_ground_pay_rows(p_hunt, v_shape || ' own');
     if r is null or p_level < r[1] or p_level > r[array_length(r, 1) - 7] then return null; end if;
-    n := (array_length(r, 1) - 5) / 8; i := 0;
-    while i < n - 1 and r[5 + 8 * (i + 1) + 1] <= p_level loop i := i + 1; end loop;
-    a := 5 + 8 * i; b := 5 + 8 * least(i + 1, n - 1);
+    n := (array_length(r, 1) - 2) / 8; i := 0;
+    while i < n - 1 and r[2 + 8 * (i + 1) + 1] <= p_level loop i := i + 1; end loop;
+    a := 2 + 8 * i; b := 2 + 8 * least(i + 1, n - 1);
     k := greatest(0, p_level - r[a + 1]); d := greatest(1, r[b + 1] - r[a + 1]);
+    m := array_length(o, 1) / 7; i := 0;
+    while i < m - 1 and o[7 * (i + 1) + 1] <= p_level loop i := i + 1; end loop;
+    c := 7 * i; e := 7 * least(i + 1, m - 1);
+    w := greatest(0, p_level - o[c + 1]); v := greatest(1, o[e + 1] - o[c + 1]);
     v_span := greatest(1, r[a + 8] + (r[b + 8] - r[a + 8]) * k / d - r[2]);
     v_deep := least(v_span, greatest(0, p_open - r[2]));
     for j in 1..3 loop
       f := r[a + 1 + j] + (r[b + 1 + j] - r[a + 1 + j]) * k / d;
       g := r[a + 4 + j] + (r[b + 4 + j] - r[a + 4 + j]) * k / d;
-      v_sum[j] := v_sum[j] + f + (g - f) * v_deep / v_span + r[2 + j] * p_own / (2 * p_size);
+      f := f + (g - f) * v_deep / v_span;
+      v_more := o[c + 1 + j] + (o[e + 1 + j] - o[c + 1 + j]) * w / v;
+      g := o[c + 4 + j] + (o[e + 4 + j] - o[c + 4 + j]) * w / v;
+      v_more := (v_more + (g - v_more) * v_deep / v_span) * p_own / p_size;
+      if j < 3 and not (5 * v_more <= 2 * f and -4 * v_more <= f) then v_sure := 0; end if;
+      v_sum[j] := v_sum[j] + f + v_more / 2;
     end loop;
   end loop;
-  return array[v_sum[1] / array_length(v_shapes, 1), v_sum[2] / array_length(v_shapes, 1), v_sum[3] / array_length(v_shapes, 1)];
+  return array[v_sum[1] / array_length(v_shapes, 1), v_sum[2] / array_length(v_shapes, 1), v_sum[3] / array_length(v_shapes, 1), v_sure];
 end $fn$;
 
 -- Whole gold or XP to two significant figures, halves up (src/core/gold-estimate.js roundAbout).
@@ -207,7 +218,7 @@ begin
     -- the pick's number is its next two hours: the one from where it opens, then the one from its own hold (${'`'}4000${'`'}: past every hold, the row's end)
     h := public.hr_ground_pay(g.hunt_id, v_n, v_role, v_low, 4000, v_own);
     v_out := v_out || jsonb_build_object(g.hunt_id, jsonb_build_object('open', g.open, 'pay', (p[1] + p[3] + h[1] + h[3]) / 4,
-      'xp', public.hr_round_about(floor(v_rate * p[1])::bigint), 'gold', public.hr_round_about(v_wage * p[2] / 1000)));
+      'xp', case when p[4] = 1 then public.hr_round_about(floor(v_rate * p[1])::bigint) end, 'gold', case when p[4] = 1 then public.hr_round_about(v_wage * p[2] / 1000) end));
   end loop;
   return case when v_out = '{}'::jsonb then null else jsonb_build_object('level', v_lv, 'grounds', v_out) end;
 end $fn$;
@@ -301,7 +312,7 @@ async function selftest() {
   plant('a Level under the floor', (d) => { d.pay.wickstead.four[0][0] = 7; });
   plant('a hold under the floor step', (d) => { d.pay.muster_barrows.four[0][7] = 1; });
   plant('a pay past the bound', (d) => { d.pay.wickstead.four[0][1] = 9000; });
-  plant('an own bar of two numbers', (d) => { d.own.wickstead.four.pop(); });
+  plant('an own bar of six numbers', (d) => { d.own.wickstead.four[0].pop(); });
   plant('a ground off the scale', (d) => { d.pay.the_burning_tower = d.pay.wickstead; });
   plant("a ground that is no word", (d) => { d.pay["x';--"] = d.pay.wickstead; });
   const sql = buildSql(rowsOf(base));

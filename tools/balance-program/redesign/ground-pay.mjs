@@ -69,7 +69,7 @@ function cut(rows, off) {
   const fit = (a, b, i) => rows[a].map((v, k) => (k === 0 ? 0 : v + ((rows[b][k] - v) * (rows[i][0] - rows[a][0])) / Math.max(1, rows[b][0] - rows[a][0])));
   const walk = (a, b) => {
     let worst = 0, at = -1;
-    for (let i = a + 1; i < b; i++) { const f = fit(a, b, i); for (let k = 1; k < 8; k++) { const d = Math.abs(f[k] - rows[i][k]) / (k === 7 ? 12 / off : 1); if (d > worst) { worst = d; at = i; } } }
+    for (let i = a + 1; i < b; i++) { const f = fit(a, b, i); for (let k = 1; k < rows[i].length; k++) { const d = Math.abs(f[k] - rows[i][k]) / (k === 7 ? 12 / off : 1); if (d > worst) { worst = d; at = i; } } }
     if (worst > off) { keep.add(at); walk(a, at); walk(at, b); }
   };
   if (rows.length > 2) walk(0, rows.length - 1);
@@ -91,8 +91,8 @@ function write(files) {
         return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
       pay[g][s] = cut(rows, 45);
       n += pay[g][s].length;
-      const diff = [0, 1, 2].map((k) => { const ds = levels.flatMap((L) => ['floor', 'hold'].map((t) => at([g, L, s, 'own'].join(' '), t)[k] - at([g, L, s, 'given'].join(' '), t)[k])); return ten(ds.reduce((a, b) => a + b, 0) / ds.length); });
-      own[g][s] = diff;
+      own[g][s] = cut(levels.map((L) => { const at2 = (bar, t) => at([g, L, s, bar].join(' '), t); return [L, ...['floor', 'hold'].flatMap((t) => [0, 1, 2].map((k) => ten(at2('own', t)[k] - at2('given', t)[k])))]; }), 90);
+      n += own[g][s].length;
     }
   }
   const block = (o, f) => Object.entries(o).map(([g, v]) => `  ${g}: Object.freeze({\n` + Object.entries(v).map(([s, r]) => `    ${s}: ${f(r)},`).join('\n') + '\n  }),').join('\n');

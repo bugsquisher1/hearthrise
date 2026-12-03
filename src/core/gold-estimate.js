@@ -5,11 +5,11 @@
 // THE QUESTION. A player asks "where does my company earn most, now": on its own bar, at its Level, from the depth it opens at. The answer is measured
 // play (src/data/ground-pay.js), never a formula and never a veteran's hour.
 //
-//   payPm(hunt, c)      { xp, gold, net } permille of a reference hour, or null where nothing was measured. `c`:
+//   payPm(hunt, c)      { xp, gold, net, sure } permille of a reference hour, or null where nothing was measured. `c`:
 //                         level  the company's lowest Level           size   its heroes
 //                         role   a lone hero's role                   own    how many of its heroes play moves past their role's given ones
 //                         open   the step the hunt would open at (the server's: hr_danger_freeze's own start)
-//   estimate(hunt, c)   { open, pay, xp, gold }: xp at `c.me` (the hero's own Level, else the company's) and gold an hour a head, two figures
+//   estimate(hunt, c)   { open, pay, xp, gold }: xp and gold null where it is not `sure`; xp at `c.me` (the hero's own Level, else the company's) and gold an hour a head, two figures
 //                         each, from where it opens; pay the pick's number, permille (half Level XP over the hours table, half gold after the store over
 //                         the wage), over its next two hours: the one from where it opens, then the one from its own hold
 //
@@ -17,9 +17,9 @@
 //   the shape   a lone hero its role's rows, two the pair's, four the four's, three the mean of the two
 //   the Level   straight between two measured Levels; under the ground's floor or past the last measured Level, null (say nothing)
 //   the depth   straight between a company that opens at the floor and one that opens at its own hold (the row's last number), held at both ends
-//   the bar     a company of `own` heroes of `size` on bars of their own pays own / (2 x size) of the way to the played bar's hour
-//               (GROUND_PAY_OWN): a bar somebody built stands somewhere between the given one and a veteran's, and the middle of the two is
-//               within 25% of either (tests/ground-advice.mjs)
+//   the bar     a bar somebody built stands somewhere between the given one and a recorded player's (GROUND_PAY_OWN, what that one adds), so `own` heroes of
+//               `size` on bars of their own are told the middle, and it is `sure` only where the middle is within 25% of both ends: past that no number is
+//               honest for a bar nobody measured, and none is shown (the pick still reads the middle)
 //
 // PURE ESM, dual-runtime. No clock, no randomness. The client never runs this: it renders the server's `gold_estimate` section.
 // ════════════════════════════════════════════════════════════════════════
@@ -36,27 +36,35 @@ const lerp = (a, b, n, d) => a + Math.trunc(((b - a) * n) / d);
 /** The measured shapes a company reads: [shape] or, for three heroes, the pair's and the four's (their mean). */
 export const shapesOf = (size, role) => (size >= 4 ? ['four'] : size === 3 ? ['pair', 'four'] : size === 2 ? ['pair'] : [role]);
 
-/* one shape's [xp, gold, net] permille, or null */
+/* rows [[Level, v1 .. vn]] read straight between two Levels: the reader of value k */
+function between(rows, level) {
+  let i = 0;
+  while (i < rows.length - 1 && rows[i + 1][0] <= level) i++;
+  const a = rows[i], b = rows[Math.min(i + 1, rows.length - 1)], n = Math.max(0, level - a[0]), d = Math.max(1, b[0] - a[0]);
+  return (k) => lerp(a[k], b[k], n, d);
+}
+/* one shape's [xp, gold, net, sure] permille, or null */
 function shapePay(hunt, shape, c) {
   const rows = own(GROUND_PAY, hunt) && own(GROUND_PAY[hunt], shape) ? GROUND_PAY[hunt][shape] : null;
   const floor = HUNT_INDEX[hunt] ? HUNT_INDEX[hunt].band[0] : null;
   if (!rows || floor === null || c.level < floor || c.level > rows[rows.length - 1][0]) return null;
-  let i = 0;
-  while (i < rows.length - 1 && rows[i + 1][0] <= c.level) i++;
-  const a = rows[i], b = rows[Math.min(i + 1, rows.length - 1)];
-  const n = Math.max(0, c.level - a[0]), d = Math.max(1, b[0] - a[0]);
-  const at = (k) => lerp(a[k], b[k], n, d);
+  const at = between(rows, c.level), mine = between(GROUND_PAY_OWN[hunt][shape], c.level);
   const from = DANGER_GROUNDS[hunt].floorStep, span = Math.max(1, at(7) - from), deep = Math.min(span, Math.max(0, c.open - from));
-  const mine = GROUND_PAY_OWN[hunt][shape];
-  return [0, 1, 2].map((k) => lerp(at(1 + k), at(4 + k), deep, span) + Math.trunc((mine[k] * c.own) / (2 * c.size)));
+  let sure = true;
+  const out = [0, 1, 2].map((k) => {
+    const v = lerp(at(1 + k), at(4 + k), deep, span), more = Math.trunc((lerp(mine(1 + k), mine(4 + k), deep, span) * c.own) / c.size);
+    if (k < 2 && !(5 * more <= 2 * v && -4 * more <= v)) sure = false;
+    return v + Math.trunc(more / 2);
+  });
+  return [...out, sure];
 }
 
-/** What `hunt` pays company `c`, permille of a reference hour: { xp, gold, net }, or null. Pure. */
+/** What `hunt` pays company `c`, permille of a reference hour: { xp, gold, net, sure }, or null. Pure. */
 export function payPm(hunt, c) {
   const got = shapesOf(c.size, c.role).map((s) => shapePay(hunt, s, c));
   if (!got.length || got.some((x) => !x)) return null;
   const [xp, gold, net] = [0, 1, 2].map((k) => Math.trunc(got.reduce((t, x) => t + x[k], 0) / got.length));
-  return { xp, gold, net };
+  return { xp, gold, net, sure: got.every((x) => x[3]) };
 }
 
 /** Whole `g` to two significant figures, halves up. */
@@ -74,6 +82,6 @@ export function estimate(hunt, c) {
   const p = payPm(hunt, c);
   if (!p) return null;
   const me = Number.isInteger(c.me) ? c.me : c.level, h = payPm(hunt, { ...c, open: PAST_HOLD });
-  return { open: c.open, pay: Math.trunc((p.xp + p.net + h.xp + h.net) / 4), xp: roundAbout(Math.floor(((charXpForLevel(me + 1) - charXpForLevel(me)) * p.xp) / (hoursForLevel(me) * 1000))),
-    gold: roundAbout(Math.floor((wage(levelStep(c.level)) * p.gold) / 1000)) };
+  return { open: c.open, pay: Math.trunc((p.xp + p.net + h.xp + h.net) / 4), xp: !p.sure ? null : roundAbout(Math.floor(((charXpForLevel(me + 1) - charXpForLevel(me)) * p.xp) / (hoursForLevel(me) * 1000))),
+    gold: !p.sure ? null : roundAbout(Math.floor((wage(levelStep(c.level)) * p.gold) / 1000)) };
 }

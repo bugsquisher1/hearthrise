@@ -65,8 +65,6 @@ export function builtWhileAway(cs, a) {
 }
 const builtLine = (n) => { const name = n === null ? null : workName(n); return name ? t('away.built_work', { work: name }) : ''; };
 
-/* Spans this near are one: the heroes open, and are stamped, moments apart. */
-const ONE_SPAN_MS = 60000;
 const goneOf = (a) => (a.facts && a.facts.gone) || 0;
 const awayFor = (ms) => t('away.card_gone', { time: spanWords(ms) });
 
@@ -205,11 +203,18 @@ renderAway.patch = function patchAway(body, ctx) {
   /* ...each row's words, and its press only where the hero's own block below does not carry the same move (needs-you.js pressHeld) */
   const blocks = new Map(list.map((a) => [a, awayBlockOf(heroOf(ctx, a), a)]));
   const held = list.map((a) => blocks.get(a).go + ':' + a.slot);
+  /* a hero's press, its row's and the foot's copy: its words ("Sending…" while its ask is out), its go */
+  const pressOf = (el, a) => {
+    text(el, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : blocks.get(a).label);
+    attr(el, 'data-go', blocks.get(a).go);
+    prop(el, 'disabled', !!a.pending);
+  };
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
     Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
   /* ONE SPAN A CARD, or each hero's own on its line (QA pass 11: "Away 10 h 23 min" over a hero's 30 min): the head says one only for all of them */
-  const spans = list.map(goneOf), longest = Math.max(0, ...spans), one = longest - Math.min(...spans) < ONE_SPAN_MS;
-  text(root.querySelector('.haway-gone'), one && longest > 0 ? awayFor(longest) : '');
+  /* (under a minute apart is one: the heroes open, and are stamped, moments apart) */
+  const spans = list.map(goneOf), longest = Math.max(0, ...spans), one = longest - Math.min(...spans) < 60000;
+  text(root.querySelector('.haway-gone'), one && longest ? awayFor(longest) : '');
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);
@@ -242,9 +247,7 @@ renderAway.patch = function patchAway(body, ctx) {
       text(li.querySelector('.haway-when'), b.when);
       text(li.querySelector('.haway-stamina'), b.stamina);
       const go = li.querySelector('[data-hs-act="away-go"]');
-      text(go, a.pending ? t('heroes.sending') : againArmed(ctx, a) ? t('controls.enter_anyway') : b.label);
-      attr(go, 'data-go', b.go);
-      prop(go, 'disabled', !!a.pending);
+      pressOf(go, a);
       /* ONE gold press on the card: the first hero's next move */
       cls(go, 'is-primary', list.indexOf(a) === 0 && !carry);
       const bless = li.querySelector('[data-hs-act="away-bless"]');
@@ -262,14 +265,9 @@ renderAway.patch = function patchAway(body, ctx) {
     },
   });
   /* the foot's copy of the first hero's press (shown on a phone only): its words, its go, its alert, off while that ask is out */
-  const first = list[0] || null, lead = blocks.get(first);
-  const pending = !!(first && first.pending);   // that hero's ask is out: the press says "Sending…", as the row's does
-  const footGo = root.querySelector('.haway-foot-go');
+  const first = list[0], footGo = root.querySelector('.haway-foot-go');
   prop(footGo, 'hidden', !first || carry);
-  text(footGo, !first ? '' : pending ? t('heroes.sending') : againArmed(ctx, first) ? t('controls.enter_anyway') : lead.label);
-  attr(footGo, 'data-alert', first ? first.key : null);
-  attr(footGo, 'data-go', lead ? lead.go : null);
-  prop(footGo, 'disabled', pending);
+  if (first) { attr(footGo, 'data-alert', first.key); pressOf(footGo, first); }
   showAnswer(body);
 };
 

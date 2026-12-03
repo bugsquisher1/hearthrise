@@ -376,14 +376,7 @@ export function createAlertCenter(account, opts) {
     const session = a.facts && a.facts.ask;
     if (!session || !a.stamp || pastAsked.has(cs.slot + ':' + session)) return;
     pastAsked.add(cs.slot + ':' + session);
-    askPastHunt(account, cs, session).then((past) => {
-      if (!past || !alerts.includes(a)) return;
-      const again = awayRecapFrom(cs, a.stamp);
-      if (!again || again.id !== a.id) return;
-      /* a hunt's line (its id matched the asked one): a bench line carries no `said` */
-      Object.assign(a, { facts: again.facts, said: /** @type {{ said?: string }} */ (again).said, text: again.text });
-      changed();
-    }).catch(() => {});
+    askPastHunt(account, cs, session).then((past) => { if (past) retell(cs, a, null); }).catch(() => {});
   }
 
   /* EARLIER HUNTS KEEP EVERY HUNT (post-140 audit C4): a hunt that ended unseen under a newer session (the yard its plan opened) is read
@@ -445,9 +438,13 @@ export function createAlertCenter(account, opts) {
   function askJob(cs, a) {
     if (!a.askJob || !a.stamp) return;
     const last = askLastJob(account, cs, a.askJob, () => scan(cs));
-    const again = last && alerts.includes(a) ? awayRecapFrom(cs, a.stamp, last) : null;
+    if (last) retell(cs, a, last);
+  }
+  /* An away line still up, judged again against its own stamp: what it says, its id kept. */
+  function retell(cs, a, last) {
+    const again = /** @type {any} */ (alerts.includes(a) ? awayRecapFrom(cs, a.stamp, last) : null);
     if (!again || again.id !== a.id) return;
-    Object.assign(a, { facts: again.facts, text: again.text, askJob: null });
+    Object.assign(a, { facts: again.facts, said: again.said, text: again.text, askJob: again.askJob });
     changed();
   }
 

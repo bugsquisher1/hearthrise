@@ -41,8 +41,6 @@ export const AWAY_TEXT = Object.freeze({
   /* how long ago the hunt ended ({time}), or that it has with no time said */
   card_ended_ago: 'Hunt ended {time} ago',
   card_ended: 'Hunt ended',
-  /* A town job's line on the card, after the card's own head ({who} "Tess at work: Mine Copper Ore", {facts} what it made and where it stands). */
-  card_work: '{who} · {facts}',
   /* A run of fuel still burning says how it ends (retention dive 2026-11-20); its press opens the Work window. */
   work_how_bench: 'Runs until out of materials',
   see_hero: 'See your hero',

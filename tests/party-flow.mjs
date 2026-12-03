@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -674,6 +674,28 @@ const ARMS = {
     if (again.refusals !== 0) p.push(`the restarted hunt inherited ${again.refusals} strikes from the last one`);
     const eng = await played();
     if (eng.length !== 3 || eng.some((d) => d !== 0)) p.push(`the engine reads density ${JSON.stringify(eng)} for the members, want 0 each`);
+    /* ...AND THE RISK THE LAST HUNT FROZE (QA pass 12, P1: after any Danger ground a party's call was a 409 until it was remade; 1117-boss-room-risk.sql
+       hr_danger_freeze): the same instance restarted from a Danger ground into a called room and back. Each start opens, on its own Risk alone. */
+    const on = await one(db, 'select g.hunt_id from public.hr_danger_grounds g join public.hr_hunts h using (hunt_id) order by h.band_min, g.hunt_id limit 1');
+    const called = (await db.query('select call_id, hunt_id, boss_id, wins from public.hr_boss_calls order by boss_level, call_id limit 1')).rows[0];
+    const def = await one(db, 'select default_risk from public.hr_danger_rules where id');
+    for (const [uid, slot] of [[A, 0], [A, 1], [B, 0]]) {
+      await db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value, updated_at) values ($1, $2, 'stat', 'ev:kill_monster:' || $3::text, '', $4, now())
+        on conflict (user_id, slot, kind, key, period_key) do update set value = excluded.value`, [uid, slot, called.boss_id, called.wins]);
+    }
+    for (const [n, step] of ['ground', 'room', 'ground', 'room', 'room', 'ground'].entries()) {
+      for (const { id } of (await db.query('select id from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid])).rows) {
+        await db.query(`select public.hr_hunt_close($1::uuid, 'left', now(), true)`, [id]);
+      }
+      await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where user_id = any ($1::uuid[])", [U]);
+      await db.query('delete from public.hr_rate_counters');
+      let ans;
+      await db.query('savepoint pf_restart');   // the arm is one transaction: a raised check is this start's answer, not the harness's end
+      try { ans = step === 'ground' ? await start(db, A, on) : await as(db, A, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [called.call_id, idem()]); } catch (e) { ans = { ok: false, error: String(e.message).split('\n')[0] }; await db.query('rollback to savepoint pf_restart'); }
+      const at = (await db.query('select hunt_id, risk, room_risk from public.hunt_instances where id = $1', [pid])).rows[0];
+      const want = step === 'ground' ? { hunt_id: on, risk: def, room_risk: null } : { hunt_id: called.hunt_id, risk: null, room_risk: def };
+      if (err(ans) !== 'ok' || ans.entered !== 3 || JSON.stringify(at) !== JSON.stringify(want)) p.push(`the restart ${n + 1}, a ${step}, answered ${JSON.stringify(err(ans))}, the instance reads ${JSON.stringify(at)}, want ${JSON.stringify(want)}`);
+    }
     return p;
   },
 
@@ -1311,6 +1333,8 @@ MUTANTS.push(
   { arm: 'PF-RESTART', file: RESET, why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
+  { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
+    find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
   { arm: 'PF-KICK-HUNT', file: ALONE, why: 'a kicked hunter keeps hunting and sharing',
     find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;', repl: '  if false then\n    v_leaving := true;' },
   { arm: 'PF-KICK-HUNT', file: ALONE, why: 'a kick pends a walking hunter at now(), inside the look-ahead its viewer was shown',

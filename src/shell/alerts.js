@@ -84,10 +84,8 @@ import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
 import { runRulesOf } from '../data/tower.js';
 
-const tallyLabel = (task) => { const row = tallyTask(task); return row ? row.label : 'a tally'; };
-
 const residueOf = (cs) => {
-  const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts;
+  const r = cs?.record?.residue?.alerts;
   return r && typeof r === 'object' ? r : {};
 };
 const who = (cs) => nameOf(cs) || 'Character ' + (cs.slot + 1);
@@ -133,8 +131,6 @@ export function setAlertShown(cs, kind, on) {
   return cs.setResidue('alerts', { off: Array.from(off), seen: Array.isArray(r.seen) ? r.seen : [] });
 }
 
-const supplyWords = (id) => itemName(id);
-
 /**
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
@@ -154,7 +150,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home) {
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
-      text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + tallyLabel(p.task) + '.' });
+      text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
   const h = huntOf(cs);
   if (!h) return out;
@@ -200,7 +196,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home) {
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
-        text: who(cs) + ' is out of ' + supplyWords(l.item) + '.' });
+        text: who(cs) + ' is out of ' + itemName(l.item) + '.' });
     }
     const noShot = noShotWords(cs);
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
@@ -297,9 +293,6 @@ export function createAlertCenter(account, opts) {
   const heroAt = (party, seat) => account.characters().find((o) => { const m = partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
   const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0); };
   const ownSeatOf = (cs) => (party, seat) => { const o = heroAt(party, seat); return !!o && o !== cs; };
-  /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
-     hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
-  const seenByAny = (id) => account.characters().some((o) => wasSeen(o, id));
   /* No stamp over a card still being read, on screen or on the way out (a page only hidden may flicker back, so it stamps as ever); every other stamp is
      away-recap.js's own, and a line read is retired there (`told`: shown, and past the read), so it never comes back (audit 2026-11-18 A23). */
   const stampAway = (cs, leaving) => ((leaving ? cardUnread(cs) : cardYoung(cs)) ? false : stampNow(cs, leaving, (id) => wasSeen(cs, id)));
@@ -325,7 +318,9 @@ export function createAlertCenter(account, opts) {
     const mine = seenOf(cs.slot);
     const stored = residueOf(cs).seen;
     if (wasSeen(cs, c.id)) return false;
-    if (DEDUPE.has(c.kind) && seenByAny(c.id)) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
+    /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
+       hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
+    if (DEDUPE.has(c.kind) && account.characters().some((o) => wasSeen(o, c.id))) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
     /* TOLD ONCE, WHICHEVER WAY (QA pass 10: a hunt left by hand, its end card read, read "has ended · Start again" on the next load of another
@@ -459,7 +454,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account.characters(), alertShown), homeSeat);
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat);
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
@@ -486,8 +481,6 @@ export function createAlertCenter(account, opts) {
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
     if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
-    /* An invite the server no longer lists (answered elsewhere, expired, its party gone) leaves the lines. */
-    const live = new Set(now.filter((c) => c.kind === 'invite').map((c) => c.id));
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next
        hunt): once the server says another session is open, an ended, death or low line of an older one goes. */
     const h = huntOf(cs);
@@ -499,7 +492,7 @@ export function createAlertCenter(account, opts) {
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
-      if (a.own && toldByParty(account.character(a.slot), account.characters(), alertShown) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      if (a.own && toldByParty(account.character(a.slot), account, alertShown) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
@@ -512,7 +505,8 @@ export function createAlertCenter(account, opts) {
       if (pickOver(a, now)) { alerts.splice(i, 1); any = true; continue; }
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
-      if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
+      if (stale || seenEnd || added || (a.kind === 'invite' && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;

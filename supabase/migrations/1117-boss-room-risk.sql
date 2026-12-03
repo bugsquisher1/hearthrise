@@ -24,7 +24,9 @@
 --   when the hunt is no room. hr_boss_room (internal): is this hunt a called room or a keyed hall (hr_boss_calls, hr_boss_halls)?
 -- hr_hunt_room_risk_set(p_slot, p_hunt, p_risk, p_idem) -> { ok, hunt, risk, envelope }   client verb (authenticated), hr_hunt_risk_set's rules:
 --   refuses bad_slot, bad_idem, bad_room, bad_risk, no_character, not_leader, rate_limited; a replayed key answers the first answer.
--- hr_danger_freeze: also freezes room_risk. hr_boss_call and hr_boss_hall_enter open the room inside their own transaction, so the Risk is written
+-- hr_danger_freeze: also freezes room_risk, and owns the whole change of hunt: a party's instance outlives its hunts, so it reads everything first and
+--   writes risk, danger, danger_top and room_risk in ONE update (QA pass 12: as this file landed first it wrote the room's Risk while the last
+--   ground's still stood, and every call after a Danger ground failed the check). hr_boss_call and hr_boss_hall_enter open the room inside their own transaction, so the Risk is written
 --   there from the server's own plan and neither verb takes one: no client argument reaches it.
 -- hr_hunt_instance_read: each member's options carry that Risk as `risk` (a room's `danger` null): the one read both doors make.
 -- hr_hunt_settle_session: `fell_back` is proven in a room frozen on a stance that breaks off; anywhere else it is refused (end_not_proven).
@@ -68,7 +70,7 @@ begin
   if to_regprocedure('public.hr_party_notice(uuid,integer,text,uuid,integer,text,text)') is null then
     raise exception 'PRECONDITION: apply 1112-party-notice-risk.sql first (hr_party_notice''s Risk)'; end if;
   for r in select * from (values
-    ('public.hr_danger_freeze()', '14f1aeab0fe469a09fe114a3d1996476', 'cee97c50232ef8aac0c1a0c3dc0f71ae'),
+    ('public.hr_danger_freeze()', '14f1aeab0fe469a09fe114a3d1996476', '02be9cc683820fd2489e3f88c0e9e810'),
     ('public.hr_danger_view(uuid,integer)', '3f3e3e2adc3e99afeb7996480da35cd5', 'ee85fbe98f3a5419553a79761138602e'),
     ('public.hr_hunt_party_warn(integer,text,uuid)', 'fb43a89f89d4ad421e11814972921b2e', '394480069cfc1ea2f77da2be4d08c071'),
     ('public.hr_hunt_instance_read(uuid,integer)', 'f90bff161e33d7db33ac8ff585156ede', '2e5d08fc525e5f5a5ed8dc6d7571a4cf'),
@@ -122,7 +124,7 @@ CREATE OR REPLACE FUNCTION public.hr_danger_freeze()
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
-declare v_i public.hunt_instances%rowtype; v_lu uuid; v_ls int; v_risk text; v_start int; v_margin int; v_floor int;
+declare v_i public.hunt_instances%rowtype; v_lu uuid; v_ls int; v_room text; v_risk text; v_start int; v_margin int; v_floor int;
 begin
   -- DANGER-SCALE (1056-danger-scale.sql): the instance's first session (density still null: hr_hunt_density_freeze fires after this one,
   -- by name) freezes the leader's stance and the start step; nothing writes them again until a restart nulls density.
@@ -131,18 +133,20 @@ begin
   select p.leader_user, p.leader_slot into v_lu, v_ls from public.hunt_parties p where p.id = new.instance_id and p.closed_at is null;
   -- BOSS-ROOM-RISK (1117-boss-room-risk.sql; 12-targets 15.2 BR-1): a boss room stands on no Danger step, so its Risk is the leader's for that
   -- room (hr_room_risk_of: the pick, else the plan's, else the default), frozen here in the same insert that opens it, and the step stays null.
-  -- Any other ground clears it: a party's instance outlives its hunts.
-  v_risk := public.hr_room_risk_of(coalesce(v_lu, new.user_id), coalesce(v_ls, new.slot), v_i.hunt_id);
-  if v_risk is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_risk where id = new.instance_id; end if;
+  -- ONE HUNT, ONE WRITE OF ALL FOUR (QA pass 12): a party's instance outlives its hunts, so the row still holds what the last one froze, and a
+  -- ground's Risk and a room's never stand together (hunt_instances_room_risk_ck). Everything is read first, then written at once: a room or a
+  -- ground off the scale by the first update, a ground on it by the last. Neither leaves the last hunt's behind for a second write to clear.
+  v_room := public.hr_room_risk_of(coalesce(v_lu, new.user_id), coalesce(v_ls, new.slot), v_i.hunt_id);
   select hp.risk into v_risk from public.hero_plans hp where hp.user_id = coalesce(v_lu, new.user_id) and hp.slot = coalesce(v_ls, new.slot);
   -- DANGER-FALLS (1057-danger-falls.sql): on a ground the scale opens on, a plan that names no stance plays the catalogue's default
   -- (hr_danger_rules.default_risk, src/data/danger.js DEFAULT_RISK: 02 package 8, the first party ground runs on Steady); no verb first
   if v_risk is null and exists (select 1 from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id) then
     select r.default_risk into v_risk from public.hr_danger_rules r where r.id;
   end if;
-  if v_risk is null or not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk)
+  if v_room is not null or v_risk is null or not exists (select 1 from public.hr_danger_stances s where s.risk = v_risk)
      or not exists (select 1 from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id) then
-    if v_i.risk is not null then update public.hunt_instances set risk = null, danger = null, danger_top = null where id = new.instance_id; end if;
+    if v_i.risk is not null or v_i.room_risk is distinct from v_room then
+      update public.hunt_instances set risk = null, danger = null, danger_top = null, room_risk = v_room where id = new.instance_id; end if;
     return null;
   end if;
   select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
@@ -155,7 +159,7 @@ begin
     from (select m.user_id, m.slot from public.hunt_party_members m where m.party_id = new.instance_id
           union select new.user_id, new.slot) s
     left join public.hunt_density d on d.user_id = s.user_id and d.slot = s.slot and d.hunt_id = v_i.hunt_id;
-  update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start where id = new.instance_id;
+  update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start, room_risk = null where id = new.instance_id;
   return null;
 end $function$;
 
@@ -348,14 +352,17 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 --     no plan plays the default, a plan's Risk when the room has no pick, the room's pick over it; the step null, the scale's Risk null, both doors'
 --     read carries it; (d) a forged flip after the call moves nothing frozen; (e) the settle takes fell_back on Careful and Steady (no debit, no
 --     Blessing, no win, the series over) and refuses it on Bold and on a ground; (f) the warning: Bold tells the other account's seat and nobody else,
---     Steady and Careful tell nobody, a ground's is unchanged; (g) a ground clears a party's room Risk.
+--     Steady and Careful tell nobody, a ground's is unchanged; (g) a ground clears a party's room Risk; (h) ONE PARTY'S INSTANCE THROUGH EVERY HUNT
+--     IT STARTS (QA pass 12: the first call after any Danger ground was a 409, and (c) to (g) never made one: a hero alone gets a new instance a
+--     hunt, and (g)'s party called first and hunted after): ground to room on each Risk, room to ground, room to room on another Risk, a keyed hall
+--     both ways, after a leave, a fall back, a death and a series, and under a new leader.
 do $chk$
 declare
   c_a constant uuid := '000000d8-0000-4000-a000-000011170001';
   c_b constant uuid := '000000d8-0000-4000-a000-000011170002';
   k   constant text := '000000d8-0000-4000-a000-0000';
   c   public.hr_boss_calls%rowtype; v jsonb; q jsonb; v_role text; v_sig text; v_hall text; v_ground text; v_pid uuid; v_s uuid; v_i uuid; v_xp bigint; v_held int;
-  v_at timestamptz; v_u uuid; v_n int := 0; v_plan text; v_pick text; v_want text; v_def text; v_kill text;
+  v_at timestamptz; v_u uuid; v_n int := 0; v_plan text; v_pick text; v_want text; v_def text; v_kill text; v_r record; v_h public.hr_boss_halls%rowtype; v_room text;
 begin
   -- (a)
   if (select data_type from information_schema.columns where table_schema = 'public' and table_name = 'hunt_instances' and column_name = 'room_risk') is distinct from 'text'
@@ -558,6 +565,62 @@ begin
     v := public.hr_hunt_party_start(0, v_ground, (k || '11171002')::uuid);
     if coalesce(v->>'ok', '') <> 'true' or (select room_risk from public.hunt_instances where id = v_pid) is not null or (select risk from public.hunt_instances where id = v_pid) is null then
       raise exception '1117 §4(g): the party''s next ground answered %, the instance reads %', v, (select to_jsonb(i) - 'world' from public.hunt_instances i where id = v_pid); end if;
+
+    -- (h) THE SAME INSTANCE, HUNT AFTER HUNT. Each row opens on what the row before left on the instance: `kind` through its own verb, by `lead`, on
+    -- `plan` (the leader's ground Risk) and `pick` (its Risk for the room); exactly one of `risk` and `room` stands, the step with the first alone,
+    -- every seat's read says it, and the hunt then ends `ending` for everyone.
+    select * into v_h from public.hr_boss_halls where hunt_id = v_hall;
+    update public.player_state set level_xp = public.hr_char_xp_for_level(150) where user_id in (c_a, c_b) and slot = 0;
+    insert into public.player_inventory (user_id, slot, item_id, qty) values (c_a, 0, v_h.key_item, 9) on conflict (user_id, slot, item_id) do update set qty = 9;
+    v_want := 'left';
+    for v_r in select * from (values
+        ( 1, 'call',   c_a, 'steady',  'steady',  1, null,      'steady',  'fell_back'),
+        ( 2, 'ground', c_a, 'bold',    null,      0, 'bold',    null,      'died'),
+        ( 3, 'call',   c_a, 'bold',    'careful', 1, null,      'careful', 'left'),
+        ( 4, 'ground', c_a, 'careful', null,      0, 'careful', null,      'left'),
+        ( 5, 'call',   c_a, 'careful', 'bold',    1, null,      'bold',    'died'),
+        ( 6, 'call',   c_a, 'careful', 'careful', 1, null,      'careful', 'left'),
+        ( 7, 'ground', c_a, 'steady',  null,      0, 'steady',  null,      'left'),
+        ( 8, 'call',   c_a, 'steady',  'bold',    3, null,      'bold',    'boss_felled'),
+        ( 9, 'ground', c_a, 'steady',  null,      0, 'steady',  null,      'left'),
+        (10, 'hall',   c_a, 'steady',  'bold',    0, null,      'bold',    'died'),
+        (11, 'call',   c_a, 'steady',  'careful', 1, null,      'careful', 'fell_back'),
+        (12, 'hall',   c_a, 'steady',  'steady',  0, null,      'steady',  'fell_back'),
+        (13, 'ground', c_a, 'bold',    null,      0, 'bold',    null,      'left'),
+        (14, 'call',   c_b, null,      'careful', 1, null,      'careful', 'left'),
+        (15, 'ground', c_b, null,      null,      0, v_def,     null,      'left'),
+        (16, 'hall',   c_a, 'bold',    'careful', 0, null,      'careful', 'left')
+      ) t(n, kind, lead, plan, pick, fights, risk, room, ending) order by n loop
+      perform public.hr_hunt_close(x.id, v_want, now(), true) from public.hunt_sessions x where x.instance_id = v_pid and x.ended_at is null;
+      v_want := v_r.ending;
+      update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 600 * 60000, stamina_at = now() - interval '1 hour' where user_id in (c_a, c_b) and slot = 0;
+      delete from public.hr_rate_counters where user_id in (c_a, c_b);
+      update public.hunt_parties set leader_user = v_r.lead, leader_slot = 0 where id = v_pid;
+      perform set_config('request.jwt.claim.sub', v_r.lead::text, true);
+      if v_r.plan is not null then v := public.hr_hunt_risk_set(0, v_r.plan, (k || '111721' || lpad(v_r.n::text, 2, '0'))::uuid); end if;
+      if v_r.pick is not null then
+        v := public.hr_hunt_room_risk_set(0, case v_r.kind when 'hall' then v_hall else c.hunt_id end, v_r.pick, (k || '111722' || lpad(v_r.n::text, 2, '0'))::uuid);
+        if coalesce(v->>'ok', '') <> 'true' then raise exception '1117 §4(h) %: CONTROL: the pick answered %', v_r.n, v - 'envelope'; end if;
+      end if;
+      if v_r.kind = 'ground' then
+        v := public.hr_hunt_party_start(0, v_ground, (k || '111723' || lpad(v_r.n::text, 2, '0'))::uuid);
+      elsif v_r.kind = 'hall' then
+        v := public.hr_boss_hall_enter(0, v_h.hall_id, (k || '111723' || lpad(v_r.n::text, 2, '0'))::uuid);
+      else
+        q := public.hr_boss_call_quote(v_r.lead, 0, c.call_id);
+        v := public.hr_boss_call(0, c.call_id, v_r.fights, (q->>'price')::bigint, (k || '111723' || lpad(v_r.n::text, 2, '0'))::uuid);
+      end if;
+      if coalesce(v->>'ok', '') <> 'true' or (select count(*) from public.hunt_sessions where instance_id = v_pid and ended_at is null) <> 2
+         or not exists (select 1 from public.hunt_instances i where i.id = v_pid and i.hunt_id = case v_r.kind when 'ground' then v_ground when 'hall' then v_hall else c.hunt_id end
+                          and i.risk is not distinct from v_r.risk and i.room_risk is not distinct from v_r.room
+                          and (i.danger is null) = (v_r.risk is null) and i.danger_top is not distinct from i.danger) then
+        raise exception '1117 §4(h) %: a % after %, want Risk % and room Risk %, answered %, the instance reads %', v_r.n, v_r.kind, (select hunt_id from public.hunt_sessions where instance_id = v_pid and ended_at is not null order by ended_at desc, id limit 1),
+          v_r.risk, v_r.room, v - 'boss_call', (select to_jsonb(i) - 'world' from public.hunt_instances i where id = v_pid); end if;
+      select string_agg(coalesce(m->'session'->'options'->>'risk', '-') || '/' || (jsonb_typeof(m->'session'->'options'->'danger') = 'number')::text, ' ') into v_room
+        from jsonb_array_elements(public.hr_hunt_instance_read(v_r.lead, 0)->'members') m;
+      if v_room is distinct from coalesce(v_r.risk, v_r.room) || '/' || (v_r.risk is not null)::text || ' ' || coalesce(v_r.risk, v_r.room) || '/' || (v_r.risk is not null)::text then
+        raise exception '1117 §4(h) %: the engine reads % for a % on %', v_r.n, v_room, v_r.kind, coalesce(v_r.risk, v_r.room); end if;
+    end loop;
     raise exception using errcode = 'HRN13', message = '1117 §4 complete - rolling back';
   exception when sqlstate 'HRN13' then
     null;

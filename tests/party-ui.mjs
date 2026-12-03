@@ -22,6 +22,7 @@
 //   SH-1  [page] the rare line shows Share (the invite line does not); a press makes ONE PNG card at
 //         CARD.px times its size, puts it on the clipboard and says so on the line
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
+//   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
@@ -1219,6 +1220,43 @@ async function pureRules(M, base) {
     return JSON.stringify(doors) === JSON.stringify(['1:hunt-summary', '1:null', '1:null']) || 'the line\'s button went ' + JSON.stringify(doors);
   });
 
+  /* AL-QA12 (QA pass 12). A boss room ends for everyone at once and brings nobody home, so it has no `end_by`: four own heroes turned back in Krell's Hall
+     read three "has ended" lines beside the summary. One line, whichever record says it first: the hero on screen's own summary, else the first hero's;
+     a death stays each hero's own, a hero that ended at another instant its own, and off a room every line stands. */
+  await t('AL-QA12', async () => {
+    const AT = '2026-12-03T08:07:00.5+00:00', LATE = '2026-12-03T08:07:30+00:00';
+    const run = async ({ ground, why, view, order = [0, 1, 2], at2 = AT }) => {
+      const srv = fakeServer();
+      for (const s of [0, 1, 2]) { srv.env[s] = Object.assign(clone(srv.env[0]), { name: ['Agnes', 'Mira', 'Piet'][s] }); srv.env[s].party.self_seat = s; }
+      srv.env[3] = Object.assign(clone(srv.env[0]), { name: 'Orla', party: null, hunt: null });
+      const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
+      const cs = [];
+      for (const s of [0, 1, 2, 3]) { cs[s] = (await acc.open(s)).session; await cs[s].load(); }
+      acc.view(view);
+      for (const s of [0, 1, 2]) {
+        const env = srv.env[s];
+        env.party.members = env.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+        env.hunt = Object.assign({}, env.hunt, { session_id: '5d1c0f2e-0000-4000-8000-0000000000d' + s, hunt_id: ground, ended: true,
+          session: Object.assign({}, env.hunt.session, { phase: 'ended', end_reason: why, ended_at: s === 2 ? at2 : AT }) });
+      }
+      for (const s of order) await cs[s].load();
+      for (const s of order) await cs[s].load();
+      return centre.list().filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text.replace(/^(\S+?)(’s)? .*/, '$1')).sort().join();
+    };
+    const HALL = 'krells_hold_hall', ROOM = 'millrace_sewer_called', all = [];
+    for (const order of [[0, 1, 2], [2, 1, 0]]) {
+      for (const [ground, why] of [[HALL, 'fell_back'], [HALL, 'boss_felled'], [ROOM, 'boss_time']]) {
+        all.push([ground + ' ' + why + ' on screen ' + order, await run({ ground, why, view: 1, order }), '']);
+        all.push([ground + ' ' + why + ' off screen ' + order, await run({ ground, why, view: 3, order }), 'Agnes']);
+      }
+      all.push(['a later end ' + order, await run({ ground: HALL, why: 'fell_back', view: 0, order, at2: LATE }), 'Piet']);
+      all.push(['a ground\'s ends ' + order, await run({ ground: 'mill_cellar', why: 'stamina', view: 3, order }), 'Agnes,Mira,Piet']);
+      all.push(['a room\'s deaths ' + order, await run({ ground: ROOM, why: 'died', view: 0, order }), 'Mira,Piet']);
+    }
+    const bad = all.filter(([, got, want]) => got !== want);
+    return !bad.length || bad.map(([n, got, want]) => n + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)).join(' | ');
+  });
+
   /* AL-QA10 (QA pass 10). TOLD ONCE, WHICHEVER WAY, IS TOLD.
      a  a hunt left by hand on the hero on screen (its end card was its notice) raises no "has ended" on the next load of another hero
      b  an own hero that leaves off screen while its party hunts on is ONE line, its own, whichever record says it first, and no line when
@@ -2032,6 +2070,12 @@ const PURE_MUTANTS = [
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
+  /* AL-QA12 (QA pass 12) */
+  ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
+  ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],
+  ['a room\'s deaths are one line (AL-QA12)', 'src/shell/party-end-lines.js', "h.endReason !== 'died' && ", ''],
+  ['the hero on screen is not who says it (AL-QA12)', 'src/shell/party-end-lines.js', '(o.slot === account.viewed || o.slot < cs.slot)', 'o.slot < cs.slot'],
+  ['the line said first is not taken back for the hero on screen (AL-QA12)', 'src/shell/alerts.js', 'if (a.own && toldByParty(', 'if (a.own && !roomOfHunt((huntOf(account.character(a.slot)) || {}).huntId) && toldByParty('],
   /* AL-QA11 (QA pass 11) */
   ['a hero home is offered a hunt to see (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : false;'],
   ['a hero still hunting is offered its summary (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : !!h;'],

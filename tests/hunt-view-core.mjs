@@ -104,6 +104,18 @@ async function rules(M) {
     ok('TL-4', at && at.x > 1 && at.x < 3 && done && done.x === 3, 'a disagreeing pose must be walked to, got ' + JSON.stringify(at) + ' then ' + JSON.stringify(done));
   }
 
+  { // TL-7 A CLOCK THAT STOOD (timeline.js T3c, QA pass 11): the client's clock stops while the server's runs on 10 minutes (a laptop asleep).
+    // The first answer after it puts the view on the server's clock; a late answer, and a small drift either way, still ease.
+    const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+    tl.ingest({ serverNowMs: 1000000 }, 50000);
+    tl.ingest({ serverNowMs: 1016000 }, 50000 + 16000 + 4000);   // 4 s late
+    ok('TL-7', Math.abs(tl.serverNowAt(70000) - 1019600) < 1, 'a late answer must ease in a tenth of the way, the server clock reads ' + tl.serverNowAt(70000));
+    tl.ingest({ serverNowMs: 1032000 }, 82000 - 1500);           // 1.5 s early: skew
+    ok('TL-7', Math.abs(tl.serverNowAt(80500) - 1030290) < 1, 'a small early answer must ease in a tenth of the way, the server clock reads ' + tl.serverNowAt(80500));
+    tl.ingest({ serverNowMs: 1032000 + 600000 }, 80600);
+    ok('TL-7', tl.serverNowAt(80600) === 1632000, 'after the client\'s clock stood 10 min the view reads ' + (1632000 - tl.serverNowAt(80600)) + ' ms behind the server');
+  }
+
   { // TL-2, TL-5 through a real CharacterSession: a new envelope mid-animation
     const clock = { t: 100000 };
     const first = clone(FIXTURE);
@@ -143,10 +155,11 @@ async function rules(M) {
     const { cs } = session(M, { hr_load: () => ({ ok: true, body: clone(next) }) }, clock);
     await cs.load();
     const DAY = 24 * 3600000;
-    next = clone(FIXTURE); next.hunt_server_now_ms = 2000000 + DAY + 1000;
-    clock.t = 101000;
+    /* (the device's clock a day AHEAD: the eased offset lags it still; a server clock moved on is taken whole, TL-7) */
+    next = clone(FIXTURE); next.hunt_server_now_ms = 2000000 + 1000;
+    clock.t = 101000 + DAY;
     await cs.load();
-    const truth = 2000000 + DAY + 1000, got = M.H.serverClockOf(cs), eased = M.H.serverNowOf(cs);
+    const truth = 2000000 + 1000, got = M.H.serverClockOf(cs), eased = M.H.serverNowOf(cs);
     ok('TL-9', Number.isFinite(got) && Math.abs(got - truth) < 1000 && Math.abs(eased - truth) > 3600000,
       'after a day jump the stamp clock must be the answer clock (' + truth + '), got ' + got + ' (eased playback clock ' + eased + ')');
   }
@@ -476,6 +489,7 @@ const MUTANTS = [
   ['a shooter\'s blow reads as a hit (LOG-9)', 'src/hunt-view/combat-log.js', "      if (!how && !n.isHero(ev.u) && shot(n, ev.u)) return line('taken', t('log.shot',", "      if (false) return line('taken', t('log.shot',"],
   ['a spell hit reads its id (LOG-6)', 'src/render/source-names.js', '  const spell = spellRow(id);\n', '  const spell = null;\n'],
   ['an event is delivered twice', 'src/hunt-view/timeline.js', '      if (seen.has(k)) continue;\n', ''],
+  ['a client clock that stood is eased in like skew (TL-7)', 'src/hunt-view/timeline.js', '    if (offset !== null && m <= offset - CLOCK_STOOD_MS) offset = null;', ''],
   ['the clock offset jumps to each batch', 'src/hunt-view/timeline.js', 'offset = offset === null ? m : offset + (m - offset) * cfg.skew;', 'offset = m;'],
   ['a new envelope clears the timeline', 'src/session/character-session.js', '  _play(body, asked) {\n', '  _play(body, asked) {\n    this.timeline = createTimeline();\n'],
   ['a gap invents motion', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / (cur.dur || cfg.tileMs));', 'const f = (t - cur.atMs) / (cur.dur || cfg.tileMs);'],

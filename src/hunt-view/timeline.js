@@ -19,6 +19,10 @@
 //   T3 the server→client clock offset is measured per batch but only ever
 //      moves `skew` of the way to a new measurement, so a new batch or a new
 //      envelope never restarts or rewinds a running animation.
+//   T3c A CLOCK THAT STOOD is not skew: a measurement CLOCK_STOOD_MS or more EARLIER than the offset is taken whole. A late answer only ever
+//      measures later, so an earlier one that far is a client clock that stopped (a laptop asleep: performance.now stands on macOS, Linux
+//      and Android) or a server clock moved on. Eased in, the view waited on a past the server had left: 10 minutes asleep and nothing
+//      moved for the 99 s it was watched (QA pass 11).
 //   T4 a snapshot pose that disagrees with where the timeline left a unit adds
 //      ONE walking step toward it (reconcile gently); it never teleports a unit
 //      that is mid-step and never rewrites a step already played.
@@ -73,6 +77,8 @@
 const DEFAULTS = Object.freeze({ delayMs: 600, tileMs: 312, skew: 0.1, maxSteps: 64, maxEvents: 4096, forgetMs: 15000 });
 
 const isInt = (v) => Number.isSafeInteger(v);
+/* T3c: past any answer's lateness the offset could hold (a first answer 5 s late eases in as before). */
+const CLOCK_STOOD_MS = 8000;
 /* T8: an eased unit rolls at most this fast (a tile in 60 ms is a quarter tile a 60 fps frame). */
 const EASE_MS_PER_TILE = 60;
 
@@ -103,6 +109,7 @@ export function createTimeline(o) {
     if (!isInt(serverNowMs) || !Number.isFinite(clientNowMs)) return;
     const m = clientNowMs - serverNowMs;
     lastM = m;
+    if (offset !== null && m <= offset - CLOCK_STOOD_MS) offset = null;   // T3c
     offset = offset === null ? m : offset + (m - offset) * cfg.skew;
   }
 

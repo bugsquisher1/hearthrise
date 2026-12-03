@@ -9,7 +9,8 @@
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
 // new company; `hold`: DANGER.startMargin under what that company held after its hour from the floor, a returning one), one hour on Steady, the Level held, the
-// MID kit, each store use at the server's price. A cell is { xpPm, grPm, netPm, held }: Level XP over the hours table, coin and sold loot over the wage, the
+// MID kit, each store use at the server's price. THE CELLAR (12-targets 22.9, QA pass 13: 21,000 and 12,000 told at Level 1, 15,127 and 6,908 made): it ends itself at
+// Level 5, 7 to 17 minutes in, so its cells are that hunt, in the start kit, the Level not held, its rates an hour over the minutes hunted. A cell is { xpPm, grPm, netPm, held }: Level XP over the hours table, coin and sold loot over the wage, the
 // same less the store's bill, and the step it held, permille.
 // PURE ESM; Node only.
 // ════════════════════════════════════════════════════════════════════════
@@ -25,6 +26,7 @@ import { depthStep, wage, levelStep } from '../../../src/core/wage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const KNOTS = Object.freeze([2, 4, 5, 8, 10, 12, 14, 16, 18, 20, 23, 27, 32, 38, 45, 50, 55, 60, 70, 85, 110]);
+const CELLAR_KNOTS = Object.freeze([1, 2, 4]);
 /* past a band's top the pay moves slowly: these are enough */
 const PAST = Object.freeze([23, 32, 45, 60, 85, 110]);
 export const SHAPE_STYLES = Object.freeze({ four: ['tank', 'bow', 'mage', 'healer'], pair: ['tank', 'healer'], melee_dps: ['hammer'], ranger: ['bow'], mage: ['mage'], healer: ['healer'], tank: ['tank'] });
@@ -32,7 +34,7 @@ export const OPEN = Object.freeze(Object.keys(DANGER_GROUNDS).filter((g) => HUNT
 
 /** One cell of the grid as held-four.mjs plays it. `hours`, `seeds`, `windowMs` may be moved by a caller (tests/ground-advice.mjs). */
 export const cellOf = (ground, L, shape, bar, start, more = {}) => ({ id: [ground, L, shape, bar].join(' '), ground, L, styles: SHAPE_STYLES[shape], risk: 'steady', hours: 1, seeds: 1,
-  holdLevel: true, windowMs: 30000, start, ...(bar === 'given' ? { startBar: true } : {}), ...more });
+  holdLevel: ground !== 'mill_cellar', ...(ground === 'mill_cellar' ? { gear: 'low' } : {}), windowMs: 30000, start, ...(bar === 'given' ? { startBar: true } : {}), ...more });
 
 /** A played cell's numbers: { xp, gold, net } a head an hour and { xpPm, grPm, netPm, held, deaths }. */
 export async function readCell(c, x) {
@@ -47,9 +49,9 @@ export async function readCell(c, x) {
 
 async function measure(out, workers, seed) {
   const grid = [];
-  for (const g of OPEN) for (const L of KNOTS) {
+  for (const g of OPEN) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : KNOTS) {
     const [lo, hi] = HUNT_INDEX[g].band;
-    if (g === 'mill_cellar' ? L > 4 : L < lo || (L > hi + 12 && !PAST.includes(L))) continue;
+    if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
     for (const shape of Object.keys(SHAPE_STYLES)) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
   }
   const res = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};

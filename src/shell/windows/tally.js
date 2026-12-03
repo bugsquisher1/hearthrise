@@ -81,7 +81,7 @@ export function rowLevelWords(r) {
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
   const lvl = r.bandMin ? t('tally.board_level', { level: r.bandMin }) : '';
   const time = both ? t('tally.board_times', { solo: row.soloPm.map((x) => x / 1000).join('–'), four: row.fourPm / 1000 })
-    : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords(row.hoursPm * 3600) }) : '';
+    : row && row.hoursPm > 0 ? t('tally.board_time', { time: hoursWords((row.timePm || row.hoursPm) * 3600) }) : '';
   return [lvl, time].filter(Boolean).join(' · ');
 }
 

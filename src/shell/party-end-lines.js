@@ -39,7 +39,9 @@ export function seatEnds(p, hero, ownSeat) {
 
 /** THE OWN HERO THAT CAME HOME WHILE ITS PARTY HUNTS ON (QA pass 10: "Alma's hunt ... has ended" and "Alma: Left the hunt · The rest hunt on"
     for one leave): { id, text }, its own seat's end in the party's words, or null when its party does not hunt on. `home(party, seat)`: an own
-    hero's seat whose own hunt is over or being left (QA pass 12: "Ferrin hunts on alone" while he left too, off a section older than his). Pure. */
+    hero's seat whose own hunt is over or being left (QA pass 12: "Ferrin hunts on alone" while he left too, off a section older than his). Pure.
+    @param {any} cs
+    @param {(party: string, seat: number) => boolean} [home] */
 export function ownSeatEnd(cs, home = () => false) {
   const p = partyMembershipOf(cs), s = p && p.seats.find((x) => x.seat === p.me), on = p ? p.seats.filter((x) => x.hunting && !home(p.id, x.seat)) : [];
   if (!s || !s.ended || !on.length) return null;

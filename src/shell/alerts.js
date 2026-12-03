@@ -139,7 +139,6 @@ const supplyWords = (id) => itemName(id);
  * What this character's record says happened, as candidate alerts (pure).
  * @param {(party: string, seat: number) => boolean} ownSeat  another open own hero's seat (it tells its own end)
  * @param {boolean} told  an own hero its end brought home says it (party-end-lines.js toldByParty)
- * @param {(party: string, seat: number) => boolean} home  an own hero's seat that is home or leaving (ownSeatEnd)
  * @returns {Candidate[]}
  */
 function candidatesOf(cs, viewed, ownSeat, told, home) {

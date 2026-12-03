@@ -479,7 +479,7 @@ const MUTANTS = [
   ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
   ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
   ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
-  ['the ticks are the browser\'s blue again (TB-9, UI audit 2026-11-18)', 'src/styles/app.css', ':where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); }\n', ''],
+  ['the ticks are the browser\'s blue again (TB-9, UI audit 2026-11-18)', 'src/styles/app.css', ':where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); color-scheme: dark; }\n', ''],
   ['the arrows do not walk the menu', 'src/shell/launcher-menu.js', '      items[to].focus();', '      void to;'],
   ['the row leaves the group\'s ring to the coach, so every paint rebuilds it', 'src/shell/launcher.js', "+ (inside && !shown ? ' data-coach-ring=\"\"' : '')", "+ ''"],
   ['the group keeps its ring while its menu is open', 'src/shell/launcher.js', "+ (inside && !shown ? ' data-coach-ring=\"\"' : '')", "+ (inside ? ' data-coach-ring=\"\"' : '')"],

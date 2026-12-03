@@ -274,6 +274,10 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-02 (lane/qa8-notices, QA pass 8 P3: "Healing: Heal 100%" beside "Greater Mend used 108 times"), TIMELINE AND TALLY ONLY:
    every world hash and every kill count held (245 / 520 / 148 / 108 / 171). Cause: a cast heal event names its spell (src/core/hunt/heal-rules.js
    landHeal `ability: row.id`), so the heal events and the report ledger heal-by-source keys move; no HP, blow or roll moves. */
+/* RE-PINNED 2026-12-02 (lane/qa11-design2, 12-targets 21.6), muster-steps-4 ONLY (the tally from settle 1, the world and timeline from settle 5, every
+   kill count held, the other four scenarios to the byte): this four opens at step 0, under Muster's floor of 520, where a kill's coin and drops keep the
+   floor's share now (src/core/hunt/danger.js paidOn). Proof: paidOn answering the step itself, on a copy of this tree with the under-entry lever's 13
+   kept, holds all five old pins (exit 0, 11 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

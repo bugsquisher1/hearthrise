@@ -282,69 +282,69 @@
   "muster-steps-4": {
    "settles": 12,
    "kills": 171,
-   "world": "e3004e67b680",
-   "timeline": "635752493019",
-   "tally": "1d95368b73fc",
+   "world": "723a44886f49",
+   "timeline": "29a524a98c05",
+   "tally": "57bb0f1eab56",
    "each": [
     {
      "world": "bbbdc914e35a",
      "timeline": "97f4cd6ec93e",
-     "tally": "1d6d41c7bc9d"
+     "tally": "2d6fe2b6800b"
     },
     {
      "world": "0f99ef2235b4",
      "timeline": "90cbcaa9ed95",
-     "tally": "43148c93a46d"
+     "tally": "bf646d9efb2e"
     },
     {
      "world": "b822350277f8",
      "timeline": "d1d1fc1cd186",
-     "tally": "ef979787a758"
+     "tally": "5908db3eb13b"
     },
     {
      "world": "fb113e43a72e",
      "timeline": "37d54e2c75d8",
-     "tally": "3aa21d30350d"
+     "tally": "48f6b5026dbb"
     },
     {
-     "world": "80489ce36ccb",
-     "timeline": "e280f52b5838",
-     "tally": "02a5b43afdef"
+     "world": "f02a4644f163",
+     "timeline": "261223d044bb",
+     "tally": "492e48b632a1"
     },
     {
-     "world": "49acd25c8354",
+     "world": "9f10ad1b9203",
      "timeline": "e0bea04c0e40",
-     "tally": "6a548086292e"
+     "tally": "6c224dd80739"
     },
     {
-     "world": "1571b10fd97a",
+     "world": "c9fc256ac1ee",
      "timeline": "54b46cb2b890",
-     "tally": "dcd1787c6ebf"
+     "tally": "f2b416e14782"
     },
     {
-     "world": "3ed52584dc24",
+     "world": "b138d3c0a6b8",
      "timeline": "fb4a566e4941",
-     "tally": "e77633aff231"
+     "tally": "e962a66786b6"
     },
     {
-     "world": "9833e4eaf11e",
+     "world": "594e1a559446",
      "timeline": "dd3e854b455f",
-     "tally": "b36a78923cba"
+     "tally": "330cb4a0b25d"
     },
     {
-     "world": "7a7f02b8b1e3",
+     "world": "e0b1f2b71506",
      "timeline": "24c3b6fead2b",
-     "tally": "ca42dfe3810c"
+     "tally": "7285ea2a39bc"
     },
     {
-     "world": "c5f9662e566c",
+     "world": "65b26cc094d3",
      "timeline": "45ae42bdd4c3",
-     "tally": "a2f858ebe9d1"
+     "tally": "6942562e0ed0"
     },
     {
-     "world": "750110febaef",
+     "world": "3844dd331c72",
      "timeline": "6b6adadc87de",
-     "tally": "85e9afa0cf9f"
+     "tally": "240bc3b03c95"
     }
    ]
   }

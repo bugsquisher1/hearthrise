@@ -39,8 +39,7 @@
    "formula": "P21",
    "rule": ["partyClassXp"],
    "offPath": {
-    "partyVsAlone": "the Party window's measured line (src/shell): read by the page, never by the engine",
-    "partyBestLine": "the Hunts window's party advice (src/shell/hunt-list.js): read by the page, never by the engine"
+    "partyVsAlone": "the Party window's measured line (src/shell): read by the page, never by the engine"
    },
    "contract": [
     { "id": "payShape", "says": "partyClassXp answers a whole permille above 0 and a list of classes, for parties of 0 to 100 heroes and roles it does not know" },

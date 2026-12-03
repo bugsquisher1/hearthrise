@@ -61,7 +61,7 @@ export function itemName(id) {
     (QA pass 10: "2 Blank Rune", pass 11: "2 Bronze Bar", "5 Mudlark Hook"): src/data/plurals.js manyName. */
 export function itemNameFor(id, n) {
   if (n === 1 && hasText('item.one_' + id)) return t('item.one_' + id);
-  return n === 1 ? itemName(id) : manyName(itemName(id));
+  return n === 1 || n === undefined ? itemName(id) : manyName(itemName(id));
 }
 
 /* A RUNE SPELL spends any tier of its family (src/data/runes.js; src/core/hunt/abilities.js runeFor), so the screen

@@ -81,7 +81,7 @@ try {
     bagView: { cat: id(32, 1), sort: id(32, 2), advanced: true }, storeView: { cat: id(32, 1), sort: id(32, 2) }, marketView: { cat: id(32, 1), sort: id(32, 2), deliver: 'storage', source: 'storage' },
     marketSeen: Number.MAX_SAFE_INTEGER,
     alerts: { off: Array.from({ length: 16 }, (_, i) => id(32, i)), seen: Array.from({ length: ALERTS_SEEN_MAX }, (_, i) => 'abcdefgh:' + String(i).padStart(4, '0').padEnd(120, 'a')) },
-    awaySeen: { s: 's'.repeat(64), at: Number.MAX_SAFE_INTEGER, xp: Number.MAX_SAFE_INTEGER, gold: Number.MAX_SAFE_INTEGER, kills: Number.MAX_SAFE_INTEGER, sx: Number.MAX_SAFE_INTEGER, n: Number.MAX_SAFE_INTEGER },
+    awaySeen: { s: 's'.repeat(64), at: Number.MAX_SAFE_INTEGER, xp: Number.MAX_SAFE_INTEGER, gold: Number.MAX_SAFE_INTEGER, kills: Number.MAX_SAFE_INTEGER, sx: Number.MAX_SAFE_INTEGER, n: Number.MAX_SAFE_INTEGER, b: Object.fromEntries(Array.from({ length: 48 }, (_, i) => [id(64, i), 999])) },
     winSize: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [id(32, i), [4096, 4096]])),
     panelAlpha: 100, coach: { min: true, seen: 'a'.repeat(256), read: Array.from({ length: COACH_READ_MAX }, (_, i) => id(64, i)), back: 'b'.repeat(64) },
     townZoom: { z: 2, at: Number.MAX_SAFE_INTEGER }, shareReplay: { on: true, at: Number.MAX_SAFE_INTEGER }, idleMotion: { on: true, at: Number.MAX_SAFE_INTEGER },

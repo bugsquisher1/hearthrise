@@ -835,8 +835,8 @@ export const MONSTERS = {
   /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy, in one room a party pays to enter. A CALLED BOSS PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Stats are the only dials, through the normal paths: measured on tools/balance-sim/boss-call-table.mjs. His to-hit was a low `baseAcc` that took it off the old 85% ceiling so Defense and a shield counted; since the to-hit ratio (src/data/to-hit.js, L15) they always count, and each called row's aim and evasion land the chances its `baseAcc` landed on the reference hero of its Level (ported 2026-11-20). Art: monster-art.js HUNT_ART_ALIAS. ══ */
   rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
-    spells: ['tail_lash', 'squeal'],
     /* (BR-1's targets, 12-targets 15.2 part 5, tools/balance-sim/boss-call-table.mjs --target: hp 2000 and atk 42 won the mixed four 65% on Bold, 42% on Steady; now 88% and 67%, a tier under 1%) */
+    spells: ['tail_lash', 'squeal'],
     hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): the Rat King's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],

@@ -113,7 +113,7 @@ const mutants = [
     edits: [[MON, "  bog_vine: {", "  bog_vine: { spells: ['spore_cloud'],"]] },
   { name: 'the Rat King leads with his pulse', case: 'boss-kits', edits: [[MON, "party takes */\n    spells: ['tail_lash', 'squeal'],", "party takes */\n    spells: ['squeal', 'tail_lash'],"]] },
   { name: 'the called Chief\'s own Slag Rain is another spell (a cone)', case: 'boss-kits', edits: [[MS, "  slag_rain_called: { n: 'Slag Rain', shape: 'group',", "  slag_rain_called: { n: 'Slag Rain', shape: 'cone', len: 2,"]] },
-  { name: 'the called Rat King casts nothing', case: 'boss-kits', edits: [[MON, "    spells: ['tail_lash', 'squeal'],\n    hp: 2000,", '    hp: 2000,']] },
+  { name: 'the called Rat King casts nothing', case: 'boss-kits', edits: [[MON, "    spells: ['tail_lash', 'squeal'],\n    hp: 1900,", '    hp: 1900,']] },
   { name: 'a regular carries two spells', case: 'boss-kits', edits: [[MON, "    spells: ['spore_cloud'],\n", "    spells: ['spore_cloud', 'venom_spray'],\n"]] },
   { name: 'Spring Tide fires between pulls', case: 'hero-area-rows',
     edits: [[AB, ", { metric: 'in_fight', op: 'eq', value: true }, { metric: 'self_mana_pct'", ", { metric: 'self_mana_pct'"]] },

@@ -14,7 +14,7 @@
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
-//             name none; a boss room names it on any Risk, for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
+//             name none; a boss room names it on Bold, and on a safe Risk where it falls back (BR-1), for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
 //   QW-GOLD   F2: a ground so far above a hero that it loses gold says so, by the measured lines (Steady from 20 Levels under, Careful from 60)
 //   QW-TALLY  F3: every task a lone hero and a four can both take says both times, the four's never the longer, and no row says one time for all
 //   QW-PRICE  F5: before Enter a store supply is priced by the ground's whole range, the server's rule; with no ground picked by its own row
@@ -45,10 +45,14 @@ async function pure(base) {
     if (HL.boldDieWords(hold, 'bold', 60, 0, xp) !== '' || !/\nDeath: about −/.test(HL.rangeWords(hold, 60, 0, 'bold', xp))) fails.push('QW-DIE under the entry the death is said ' + JSON.stringify(HL.boldDieWords(hold, 'bold', 60, 0, xp)) + ' beside rangeWords');
     const RD = await imp('src/shell/room-death.js');
     const hero = (level, held) => cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name: 'Fenn', blessings: { held: [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held }] } });
-    const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null);
+    const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
     const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
-    if (said[0] !== 'Can die on any Risk (no fall back here)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^Blessings: none \(first: 900 gp/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null)[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null)));
+    if (said[0] !== 'Can die (no fall back)' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 of 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
+    if (!/^Blessings: none \(first: 900 gp/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
+    /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line, and no death; under another account's leader it says the one Risk that kills */
+    const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
+    if (safe.join(' / ') !== 'Falls back under 45% health · No deaths / Falls back under 25% health · No deaths') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Can die only on Bold') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
   { // QW-GOLD

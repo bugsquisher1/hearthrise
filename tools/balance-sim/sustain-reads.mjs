@@ -14,7 +14,10 @@
 //
 // HP ANCHORS. The unit book's HP at the window's start (out.units[id][2]) and the settle's HP at its end (delta.hp), 0 at a death. A hunt
 // that ended another way this window leaves no end HP in the answer (the hero goes home whole), so that window's regeneration is not read
-// and its hunted time is booked as unread (`regenUnreadH`).
+// and its hunted time is booked as unread (`regenUnreadH`). So is a window whose hero opened it over its own max HP: only a cell that HOLDS
+// its Level does that (cell.mjs holdLevel: a Level gained in one window raised the hero standing in the world, raise-only as the engine has it, and
+// the next window's state is the held Level's, so the settle's end HP is clamped under a max the hero no longer has). No hunt loses a Level, so the
+// engine moved no HP: the two ends of that window are read off two maxima and close nothing (a lone Level 1 bow at the Slake, 156 to 150).
 // SHORT OF MANA AT A DEATH. A hero whose last word in the death explanation's window before a party death (src/data/hunt-tuning.js
 // explainWindowMs, the window src/hunt-view/death-explain.js tells the player about) was a rule waiting for mana, with no cast of its own
 // after that wait.
@@ -53,7 +56,7 @@ export function readSustainWindow(TALLY, out, c) {
     roster.heroes.push(id);
     const from = out.units && out.units[id] ? out.units[id][2] : null, died = ((p.summary && p.summary.deathLog) || []).length > 0;
     const to = died ? 0 : p.hunt && p.hunt.ended ? null : p.delta && p.delta.hp;
-    if (Number.isInteger(from) && Number.isInteger(to)) roster.hp[id] = [from, to];
+    if (Number.isInteger(from) && Number.isInteger(to) && !(p.maxHp > 0 && from > p.maxHp)) roster.hp[id] = [from, to];
     else if (c.byKey[p.key]) c.byKey[p.key].regenUnreadMs += (p.hunt && p.hunt.paid_ms) || 0;
   }
   const t = TALLY.tallyEvents(out.events || [], roster);

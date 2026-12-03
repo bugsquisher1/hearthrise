@@ -66,7 +66,13 @@ export function builtWhileAway(cs, a) {
 const builtLine = (n) => { const name = n === null ? null : workName(n); return name ? t('away.built_work', { work: name }) : ''; };
 
 const goneOf = (a) => (a.facts && a.facts.gone) || 0;
-const awayFor = (ms) => t('away.card_gone', { time: spanWords(ms) });
+const awayFor = (ms) => (ms ? t('away.card_gone', { time: spanWords(ms) }) : '');
+/** ONE SPAN A CARD (QA pass 11: "Away 10 h 23 min" over a hero's 30 min): the absence every line tells, or 0 where they differ and each hero's line
+    says its own (under a minute apart is one: the heroes open, and are stamped, moments apart). Pure. */
+export function oneSpanOf(list) {
+  const all = list.map(goneOf), most = Math.max(0, ...all);
+  return most - Math.min(...all) < 60000 ? most : 0;
+}
 
 const linesOf = (ctx) => (ctx.alerts ? ctx.alerts.list().filter((a) => a.kind === 'away') : []).sort((a, b) => a.slot - b.slot);
 const heroOf = (ctx, a) => ctx.peers().find((p) => p.slot === a.slot) || null;
@@ -211,10 +217,8 @@ renderAway.patch = function patchAway(body, ctx) {
   };
   patchNeeds(root.querySelector('.haway-needs'), { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn },
     Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx)));
-  /* ONE SPAN A CARD, or each hero's own on its line (QA pass 11: "Away 10 h 23 min" over a hero's 30 min): the head says one only for all of them */
-  /* (under a minute apart is one: the heroes open, and are stamped, moments apart) */
-  const spans = list.map(goneOf), longest = Math.max(0, ...spans), one = longest - Math.min(...spans) < 60000;
-  text(root.querySelector('.haway-gone'), one && longest ? awayFor(longest) : '');
+  const one = oneSpanOf(list);
+  text(root.querySelector('.haway-gone'), awayFor(one));
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);

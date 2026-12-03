@@ -496,19 +496,29 @@ async function wordsArm() {
       : k === 'party' && me !== null ? { id: PID, hunt: 'mosslight_glade', max: 4, leader_seat: lead, self_seat: me, members: seatRows } : undefined) });
     const acct = (...all) => ({ characters: () => all, character: (s) => all.find((o) => o.slot === s) || null });
     const B = who(0, 'Brannoc', 'steady', 0), H = who(2, 'Hew', 'careful', 2), U = who(3, 'Ulla', 'bold', null);
-    const lead = (a, slot, joins) => { const c = S.leadOf(a, slot, joins || null); return c ? c.slot : null; };
+    const G = await imp('src/shell/go-ask.js'), MG = 'mosslight_glade';
+    const lead = (a, slot, joins) => G.leadRisk(a, slot, MG, joins || null);
     const got = [lead(acct(B, H, U), 2), lead(acct(B, H, U), 0), lead(acct(B, H, U), 3), lead(acct(B, H, U), 3, 'Hew'), lead(acct(H, U), 2)];
-    if (JSON.stringify(got) !== '[0,0,3,0,null]') bad.push('CO-WORDS the Risk a seat plays is read off ' + JSON.stringify(got));
+    if (JSON.stringify(got) !== '["steady","steady","bold","steady",null]') bad.push('CO-WORDS the Risk a seat plays is read off ' + JSON.stringify(got));
     /* the card's own lines, drawn by the real block over plain elements */
     const plan = I.planOf({ go: 3, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Brannoc', hunt: 'mosslight_glade', party: true }, { slot: 2, state: 'go', name: 'Hew', hunt: 'mosslight_glade', party: true },
       { slot: 3, state: 'go', name: 'Ulla', hunt: 'mosslight_glade' }] });
-    const say = async (a) => {
-      const D = await imp('src/session/danger-sections.js');
-      return S.carryLinesOf(plan, (slot) => { const c = S.leadOf(a, slot, null), d = c ? D.dangerOf(c) : null; return c ? (d ? d.risk : null) : undefined; }).map((l) => l.text);
-    };
-    const own = await say(acct(B, H, U)), guest = await say(acct(H, U));
+    const say = (a) => S.carryLinesOf(plan, G.leadRisk.bind(null, a)).map((l) => l.text);
+    const own = say(acct(B, H, U)), guest = say(acct(H, U));
     if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady) · With party|Hew: Mosslight Glade (Steady) · With party|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
     if (guest[1] !== 'Hew: Mosslight Glade · With party') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
+    /* THE ASK READS THE SAME RISK (qa11-fixes' report): Fenn, in the first slot, leads nothing and plays Brannoc's Bold, so the press is asked of a death risk, not of
+       Fenn's own Steady; two solo heroes on two Risks are two warnings, and the key names them */
+    const levelled = (c, level) => Object.assign({}, c, { read: (k) => (k === 'level' ? { xp: 1, level, into: 1, need: 99 } : c.read(k)) });
+    const FAR = { hunt: 'krells_hold', state: 'go' }, party = acct(levelled(who(0, 'Fenn', 'steady', 1), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8));
+    const ask = G.carryAskOf(party, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
+    if (!ask || !/\(death risk\): Fenn \(8\), Brannoc \(8\)/.test(ask.words) || /Steady|steady/.test(ask.key)) bad.push('CO-WORDS the ask of a Bold leader\'s party reads ' + JSON.stringify(ask));
+    const solos = acct(levelled(who(0, 'Fenn', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', null), 8));
+    const two = G.carryAskOf(solos, { heroes: [{ slot: 0, name: 'Fenn', ...FAR }, { slot: 1, name: 'Brannoc', ...FAR }] });
+    if (!two || !/\(death risk\): Brannoc \(8\)/.test(two.words) || /\(death risk\): Fenn/.test(two.words) || two.key === ask.key) bad.push('CO-WORDS two solo heroes on two Risks are asked ' + JSON.stringify(two));
+    /* a pending seat joins its partner's party: the ask reads that party's Risk */
+    const pend = G.carryAskOf(acct(levelled(who(0, 'Ulla', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8)), { heroes: [{ slot: 0, name: 'Ulla', joins: 'Brannoc', ...FAR }] });
+    if (!pend || !/\(death risk\): Ulla \(8\)/.test(pend.words)) bad.push('CO-WORDS a pending seat\'s ask reads ' + JSON.stringify(pend));
   }
   /* THE STORE STOPS AT THE GOLD TO KEEP (QA pass 6: "Short: 49 Cooked Shrimp (store refills in the hunt)" over a purse of 20,000 with
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
@@ -1244,10 +1254,17 @@ const MUTANTS = [
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });", "        : t('away.carry_parked', { name }) });"] },
   /* QA pass 11 B: a member's own Risk inside its leader's party */
-  { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads)/, src: ['src/shell/carry-on.js',
+  { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads|the ask of a Bold)/, src: ['src/shell/go-ask.js',
     '  return !p || p.isLeader ? c : all.find(', '  return !p || p ? c : all.find('] },
   { name: 'another account\'s leader\'s Risk is guessed', arm: 'words', want: /^CO-WORDS a guest of another/, src: ['src/shell/carry-on.js',
-    "  if (r === undefined) return '';\n", ''] },
+    "  return r === undefined ? '' : t('hunts.stance_'", "  return t('hunts.stance_'"] },
+  /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
+  { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
+    'risk: leadRisk(account, slot, hunt, joins) };', 'risk: cs ? riskOn(cs, hunt) : null };'] },
+  { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
+    'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
+  { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',
+    "const k = h.hunt + ':' + h.risk;", 'const k = h.hunt;'] },
   /* QA pass 6: the refill promised while the reserve stops the store */
   { name: 'a short line promises a refill the reserve stops', arm: 'words', want: /^CO-WORDS a hero the reserve stops/, src: ['src/shell/carry-on.js',
     "    const kept = sold.length && typeof reserveOf === 'function' ? reserveOf(h.slot) : null;", '    const kept = null;'] },

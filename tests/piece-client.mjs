@@ -103,6 +103,10 @@ async function pure(base) {
   const block = AW.awayBlockOf(lit, { session: 's1', facts: { hunt: 'muster_barrows' } });
   if (!block || (block.pieces || []).map((p) => p.id).join(',') !== [A, B, C].join(',')) out.push('PC-3 the return card lists ' + JSON.stringify(block && (block.pieces || []).map((p) => p.id)));
   if ((AW.awayBlockOf(lit, { session: 's1', work: 'w1', facts: {} }).pieces || []).length) out.push('PC-3 a town job\'s card lists pieces');
+  /* THE ABSENCE'S PIECES (QA pass 11's class): the stamp's hunt's, found after it by the server's time; a yard that took over keeps that hunt's */
+  const last = Math.max(...block.pieces.map((p) => p.atMs));
+  const after = [last - 1, last].map((at) => AW.awayBlockOf(lit, { session: 'yard', at, stamp: { s: 's1', at }, facts: { hunt: 'muster_barrows', tookOver: true } }).pieces.length);
+  if (after.join() !== block.pieces.length + ',0') out.push('PC-3 the pieces since the stamp read ' + JSON.stringify(after));
 
   /* PC-4 */
   const sent = [];
@@ -190,7 +194,8 @@ const MUTANTS = [
   ['a drop is said every time', 'src/shell/piece-words.js', ".filter((p) => !told('piece:' + p.id))", '.filter(() => true)'],
   ['the sale sends its own price', 'src/session/piece-intents.js', 'p_gold: piece.sell,', 'p_gold: piece.sell + 1,'],
   ['an ok answer is read again', 'src/session/piece-intents.js', 'await cs.load(b);', 'await cs.load();'],
-  ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.session) : [],', 'pieces: [],'],
+  ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],', 'pieces: [],'],
+  ['the whole hunt\'s pieces are the absence\'s', 'src/session/piece-sections.js', ' && (since === undefined || p.atMs > since)', ''],
   ['the share card stands the base', 'src/shell/share-card.js', "standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item)", 'standing: standingOf(a.item)'],
   ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (piece && !(plainStepsPm(slot, id) > pieceAt)) continue;', 'if (false) continue;'],
   ['a Trait is worth no steps', 'src/core/upgrade-pick.js', 'steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];', 'steps += 0;'],

@@ -141,7 +141,7 @@ async function run(base) {
       }
       /* ...and the gear: a ground whose gear beats the advised one's, or none */
       const step = stepOf(a, lv);
-      if (step && (!(DANGER_GROUNDS[step.hunt].gearLevel > DANGER_GROUNDS[a.row.hunt].gearLevel) || step.band[0] - lv > 15)) sent.push(who + ' is told of better gear in ' + step.hunt + ' over ' + a.row.hunt);
+      if (step && (!(DANGER_GROUNDS[step.hunt].gearLevel > DANGER_GROUNDS[a.row.hunt].gearLevel) || step.band[0] - lv > 5)) sent.push(who + ' is told of better gear in ' + step.hunt + ' over ' + a.row.hunt);
     }
   }
   ok('G8', !sent.length && said > 300 && moved > 20 && stayed > 1000, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: said ' + said + ', moved ' + moved + ', stayed ' + stayed));
@@ -170,7 +170,7 @@ async function run(base) {
   ok('G8', goal(14, 'wickstead', false, ['wickstead']).some((l) => l === 'Better gear: Mosslight Glade, Level 16') && !goal(14, 'wickstead', false, ['wickstead']).some((l) => /Coppercap/.test(l)) && !goal(17, 'wickstead', true, ['wickstead']).some((l) => /Coppercap/.test(l)),
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
   const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
-  ok('G8', STEP.gearStep(faraway, 39, 'hasks_ford') === null && STEP.gearStep(faraway, 40, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than fifteen Levels up, or in the first Levels');
+  ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Better gear|^Find a party/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
   ok('G8', riskSays(true, 'millrace_sewer') === 'Hunts → The Sewer → Risk' && riskSays(false, 'millrace_sewer') === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));

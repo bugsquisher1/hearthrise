@@ -87,7 +87,7 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelWords({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] });
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/ · 5 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/ · 10 m hunt$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       if (!(Array.isArray(t.soloPm) && t.soloPm.length === 2 && t.soloPm[0] < t.soloPm[1] && t.fourPm > 0 && t.fourPm <= t.soloPm[0])) fails.push('QW-TALLY ' + t.id + ' holds no two times: ' + JSON.stringify([t.soloPm, t.fourPm]));
       if (!/^Level \d+ · [\d.]+–[\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }

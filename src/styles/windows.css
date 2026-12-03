@@ -901,7 +901,7 @@
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
-  .hw-hd-near { margin-top: 0; }
+  .hw-hd-head > .hw-hd-near { margin: 0; }
   .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
   .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; }
   .hw-hunt-detail .hw-hd-mon-name { align-self: end; margin: 0; white-space: normal; text-align: left; }

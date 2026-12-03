@@ -157,7 +157,7 @@ export const SHELL_WINDOWS = Object.freeze([
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', typing: true, share: 0.28 }),
+    startsOpen: 'chatOpen', typing: true, share: 0.281 }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

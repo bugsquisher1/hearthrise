@@ -784,13 +784,13 @@ async function runTests(mods) {
     }
   });
   t('W15c Chat takes a share of a narrow World until the player sizes it; a window sliding out is no part of the cap (QA pass 13)', () => {
-    const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', resizable: true, share: 0.28 }].concat(['a', 'b', 'c'].map((k) => ({ id: 'w' + k, label: k, key: k, width: 300 })));
+    const rows = [{ id: 'chat', label: 'Chat', key: 'enter', width: 400, height: 280, home: 'bl', resizable: true, share: 0.281 }].concat(['a', 'b', 'c'].map((k) => ({ id: 'w' + k, label: k, key: k, width: 300 })));
     let saved = null;
     const { wm, env } = harness(WM, { windows: rows, width: 1264, reduced: false, sizeOf: (id) => (id === 'chat' ? saved : null) });
     const wide = () => wm.layout().find((e) => e.id === 'chat').width;
     wm.open('chat');
-    eq(wide(), 354, 'at 1280x720 it ends left of the hero at the Great Hearth');
-    env.width = 1424; eq(wide(), 399, 'a wide World gives it its row\'s width');
+    eq(wide(), 355, 'at 1280x720 it ends left of the hero at the Great Hearth');
+    env.width = 1424; eq(wide(), 400, 'a 1440 px screen gives it its row\'s width');
     env.width = 1900; eq(wide(), 400, 'never more than its row\'s width');
     env.width = 900; eq(wide(), WM.RESIZE_MIN.w, 'never under its minimum');
     saved = { w: 520, h: 300 }; env.width = 1264;

@@ -24,7 +24,9 @@
 //
 //   AW-65 A STORAGE PRESS ANSWERS IN VIEW (Andy, analytics 11-02: 14 presses in 25 s): at 1366x768 with both grids long and the bag
 //         scrolled into reach, "Putting it away…" and the result or the refusal stand in view and off the stack pressed; no stack moves
-//         from under the hand; a hero out hunting is told why at the press, and the line goes once the hero is home
+//         from under the hand, by an answer, its going, or any repaint (run 47041810311: 2 px on GitHub, where the repaint came after
+//         the press), in Storage or in the bag, Shop, Work, Market, Hunts, House or Tally, at 1366x768 and on a phone (STILL_LIST);
+//         a hero out hunting is told why at the press, and the line goes once the hero is home
 //   AW-18 AMOUNTS (Tyler live 10-18, "it's all or nothing"): in Storage a press
 //         moves ONE, Shift-press the whole stack, and a right-click asks how many
 //         (Enter confirms); each is ONE hr_bank_move naming exactly that count, and
@@ -48,6 +50,59 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { clone, wait, reloadAndPlay, pushEnvelope, openWin, count, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
 
+/* AW-65, every window: each scroll region that shows a row of `id` is stood at its end, and a trim pass (a repaint's), an answer, and the answer's
+   going from the new end move none of the rows in view. The page's own window-fit module (its ?v= is the boot module's), in one task, so no tick
+   of the shell lands between two reads. A window with nothing to scroll in this fixture is held to less than its content (`short`). What sticks to
+   the region (a foot) is the region's own edge, not its list; Tamsin's answer stands over her rows in the flow (tally.js), so there the rows are what
+   comes after it (`under`). { regions, moved: ["which, what, px"], why } */
+const STILL_LIST = async ({ id, short, under }) => {
+  const boot = document.querySelector('script[type="module"][src*="src/app/boot.js"]');
+  const win = document.querySelector('.hs-win[data-hs-win="' + id + '"]');
+  if (!boot || !win) return { regions: 0, moved: [], why: 'not open' };
+  const F = await import(new URL('src/shell/window-fit.js' + new URL(boot.src).search, boot.src.replace(/src\/app\/boot\.js.*$/, '')).href);
+  const body = win.querySelector('[data-hs-body]'), lines = Array.from(win.querySelectorAll('.hh-intent-msg')), line = lines.find((m) => m.parentElement.getClientRects().length) || lines[0];
+  if (!line) return { regions: 0, moved: [], why: 'no answer line' };
+  if (short) {
+    const st = document.createElement('style');
+    st.textContent = '.hs-win[data-hs-win="' + id + '"] { max-height: ' + Math.round(body.offsetTop + Math.min(body.clientHeight, body.scrollHeight) * .6) + 'px !important; bottom: auto !important; }';
+    document.head.appendChild(st);
+  }
+  const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => setTimeout(ok, 20)), 20)));
+  F.trimEnds(win);
+  await painted();
+  const regions = Array.from(win.querySelectorAll('*')).filter((e) => e.clientHeight && e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY) && !/^(TEXTAREA|SELECT|INPUT)$/.test(e.tagName));
+  const stuck = (e, s) => { for (let a = e; a && a !== s; a = a.parentElement) if (a === line || getComputedStyle(a).position === 'sticky') return true; return false; };
+  const moved = [];
+  for (const s of regions) {
+    const name = s.classList[0];
+    for (const r of regions) r.scrollTop = 0;
+    line.textContent = '';
+    F.trimEnds(win);
+    await painted();
+    let rows = [];
+    const mark = () => { const b = s.getBoundingClientRect(); rows = Array.from(s.querySelectorAll('*')).filter((e) => { const q = e.getBoundingClientRect(); return q.height > 0 && q.bottom > b.top && q.top < b.top + s.clientHeight && !stuck(e, s) && (!under || (line.compareDocumentPosition(e) & 4)); }).map((e) => [e, e.getBoundingClientRect().top]); };
+    const look = (what) => { const px = rows.map(([e, y]) => e.getBoundingClientRect().top - y).sort((x, y) => Math.abs(y) - Math.abs(x))[0] || 0; if (Math.abs(px) > 0.05) moved.push(name + ', ' + what + ', ' + px.toFixed(1) + ' px'); };
+    /* one task from here */
+    s.scrollTop = 1e6;
+    mark();
+    F.trimEnds(win);
+    look('a repaint');
+    line.textContent = 'Deposited 1 Copper Ore';
+    F.trimEnds(win);
+    look('an answer');
+    s.scrollTop = 1e6;
+    F.trimEnds(win);
+    mark();
+    line.textContent = '';
+    F.trimEnds(win);
+    look('the answer going');
+  }
+  for (const r of regions) r.scrollTop = 0;
+  F.trimEnds(win);
+  return { regions: regions.length, moved };
+};
+const LISTS = [['t', 'storage'], ['b', 'inventory'], ['v', 'shop', 'Sell'], ['g', 'skills-trade', 'Skills', true], ['m', 'market', 'Sell'], ['h', 'hunts'], ['e', 'house', null, true], ['q', 'tally', null, true, true]];
+
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
@@ -61,33 +116,36 @@ async function checks(overrides, shots, opts) {
       const long = (e) => { e.bank = Object.assign({}, stored); e.inventory = Object.assign({}, e.inventory, bagFull, { copper_ore: 14 }); };
       /* The line as a player sees it: its words, in the scrolled body's view or not, and whether it lies on the stack. The bag scrolled into
          reach is the window's body or, side by side (UI audit 2026-11-18 #4), the bag's own well; the stack is whole in view or not. */
-      const lineNow = (page) => page.evaluate(([w, st]) => {
+      const lineNow = (page, scroll) => page.evaluate(([w, st, to]) => {
         const body = document.querySelector(w + '[data-hs-body]'), m = document.querySelector(w + '.hh-intent-msg'), s = document.querySelector(st);
+        if (to) s.scrollIntoView({ block: 'end' });
         const well = s.closest('.hw-store-well');
         const b = body.getBoundingClientRect(), r = m.getBoundingClientRect(), k = s.getBoundingClientRect(), v = (well || body).getBoundingClientRect();
         return { text: m.textContent, scrolled: body.scrollTop + (well ? well.scrollTop : 0), inView: r.height > 0 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1, onStack: r.height > 0 && r.top < k.bottom && k.top < r.bottom,
           sending: s.classList.contains('is-sending'), stackTop: Math.round(k.top), stackWhole: k.top >= v.top - 1 && k.bottom <= v.bottom + 1, lineH: Math.round(r.height) };
-      }, [W65, STACK]);
+      }, [W65, STACK, !!scroll]);
       const reach = async (page) => {
         await openWin(page, 't', 'storage');
         await page.waitForTimeout(300);
-        await page.locator(STACK).scrollIntoViewIfNeeded();
-        await page.evaluate((st) => document.querySelector(st).scrollIntoView({ block: 'end' }), STACK);
-        await page.waitForTimeout(100);
+        /* read in the scroll's own task: every repaint from here must find the stack where the scroll left it */
+        return lineNow(page, true);
       };
       {
         const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: (e) => { long(e); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
         if (!up) fails.push('AW-65 the town did not mount');
         else {
-          await reach(page);
-          const before = await lineNow(page);
+          const before = await reach(page);
           if (!before.scrolled) fails.push('AW-65 CONTROL: the window does not scroll, so this proves nothing');
+          /* a repaint moves no list that stands scrolled, whenever it comes: on GitHub it came after the press */
+          await pushEnvelope(page, s);
+          const painted = await lineNow(page);
+          if (painted.stackTop !== before.stackTop || painted.scrolled !== before.scrolled) fails.push('AW-65 a repaint slid the stack from under the hand: ' + JSON.stringify([before, painted]));
           s.delayMs = 700;
           await page.click(STACK);
           await page.waitForTimeout(150);
           const waiting = await lineNow(page);
           if (!/^Depositing/.test(waiting.text) || !waiting.inView || !waiting.sending) fails.push('AW-65 a press in a scrolled bag, while it waits: ' + JSON.stringify(waiting));
-          await wait(page, (w) => /^Put away/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
+          await wait(page, (w) => /^Deposited/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
           await page.waitForTimeout(150);
           const done = await lineNow(page);
           if (!done.inView) fails.push('AW-65 the result of a press in a scrolled bag is out of sight: ' + JSON.stringify(done));
@@ -100,7 +158,7 @@ async function checks(overrides, shots, opts) {
           /* The next press lands where the hand is: its answer moves nothing now the line is up. */
           await page.click(STACK);
           await page.waitForTimeout(100);
-          await wait(page, (w) => /^Put away/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
+          await wait(page, (w) => /^Deposited/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
           await page.waitForTimeout(150);
           const twice = await lineNow(page);
           if (twice.stackTop !== done.stackTop) fails.push('AW-65 the stack moved under the hand: y ' + done.stackTop + ' then ' + twice.stackTop);
@@ -123,20 +181,36 @@ async function checks(overrides, shots, opts) {
         const { ctx, page, errors, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: (e) => { long(e); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
         if (!up) fails.push('AW-65 the phone\'s town did not mount');
         else {
-          await reach(page);
-          const before = await lineNow(page);
+          const before = await reach(page);
           /* the stack stands at the foot of the sheet's view, where the line comes: else neither rule is reached */
           const atFoot = await page.evaluate(([w, st]) => { const b = document.querySelector(w + '[data-hs-body]').getBoundingClientRect(), k = document.querySelector(st).getBoundingClientRect();
             return k.bottom > b.bottom - 40 && k.bottom <= b.bottom + 1; }, [W65, STACK]);
           if (!before.scrolled || !atFoot) fails.push('AW-65 CONTROL: the phone\'s sheet does not scroll the stack to its foot, so this proves nothing: ' + JSON.stringify(before));
           await page.click(STACK);
-          await wait(page, (w) => /^Put away/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
+          await wait(page, (w) => /^Deposited/.test(document.querySelector(w + '.hh-intent-msg').textContent), W65, 4000);
           await page.waitForTimeout(150);
           const done = await lineNow(page);
           if (!done.inView) fails.push('AW-65 on a phone the result of a press in a scrolled bag is out of sight: ' + JSON.stringify(done));
           if (done.onStack) fails.push('AW-65 on a phone the answer lies on the stack just pressed: ' + JSON.stringify(done));
         }
         if (errors.length) fails.push('AW-65 console errors (phone): ' + errors.slice(0, 2).join(' | '));
+        await ctx.close();
+      }
+      /* NO ANSWER MOVES A SCROLLED LIST, in any window that lists (STILL_LIST) */
+      for (const viewport of [{ width: 1366, height: 768 }, { width: 922, height: 423 }]) {
+        const { ctx, page, errors, up } = await open({ viewport, mutateEnv: (e) => { long(e); e.trade_jobs = tradeJobsFixture(e.now, { cooking: 30 }); for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 400 }); } });
+        const at = ' at ' + viewport.width + 'x' + viewport.height;
+        if (!up) fails.push('AW-65 the town did not mount' + at);
+        else for (const [key, id, tab, short, under] of LISTS) {
+          if (!(await openWin(page, key, id))) { fails.push('AW-65 the ' + key.toUpperCase() + ' key did not open ' + id + at); continue; }
+          await page.waitForTimeout(300);
+          if (tab) await page.evaluate(([w, x]) => { const b = Array.from(document.querySelectorAll('[data-hs-win="' + w + '"] [role="tab"]')).find((e) => e.textContent.trim() === x); if (b) b.click(); }, [id, tab]);
+          await page.waitForTimeout(400);
+          const r = await page.evaluate(STILL_LIST, { id, short: !!short, under: !!under });
+          if (!r.regions) fails.push('AW-65 CONTROL: ' + id + ' scrolls nothing' + at + (r.why ? ' (' + r.why + ')' : ''));
+          if (r.moved.length) fails.push('AW-65 a scrolled list moved in ' + id + at + ': ' + r.moved.join(' | '));
+        }
+        if (errors.length) fails.push('AW-65 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();
       }
       {
@@ -424,6 +498,8 @@ const MUTANTS = [
   ['AW-65 a press\'s answer takes its row from the bag (UI audit #4)', 'src/styles/windows.css', '.hw-store > .hh-intent-msg:empty { display: block; visibility: hidden; min-height: calc(1lh + 12px); }\n', ''],
   ['AW-65 the answer stays behind a scrolled bag', 'src/styles/windows.css', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { padding: 6px 10px; }'],
   ['AW-65 a result lies on the stack pressed', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', '    if (p.refused) clearOfAnswer(p.el);\n'],
+  ['AW-65 a list that stands scrolled is fitted afresh (run 47041810311)', 'src/shell/window-fit.js', 'held.has(e) || (e.scrollTop > 0 && seen.has(e))', 'held.has(e)'],
+  ['AW-65 an answer that leaves takes its room with it', 'src/shell/window-fit.js', "'display:block;min-width:", "'min-width:"],
   ['AW-65 a press mid-hunt says nothing', 'src/shell/windows/storage.js', 'if (off || !row) { sayAway(cs, sc, repaint); return true; }', 'if (off || !row) return true;'],
   ['AW-65 a right-click mid-hunt says nothing', 'src/shell/windows/storage.js', '    else sayAway(cs, sc, repaint);\n', ''],
   ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds\n", ''],

@@ -512,8 +512,7 @@ select.ca-token { field-sizing: content; }
 .ca-rs { width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; font-variant-numeric: lining-nums tabular-nums; }
 .ca-rs:hover:not(:disabled) { background: var(--surf-panel); }
 .ca-rs.is-on { background: var(--bg-3); color: var(--gold-2); }
-.ca-msg { margin: 0; font-size: var(--t-small); color: var(--ink-2); }
-.ca-msg:empty { display: none; }
+.ca-msg { flex: 1; margin: auto 0; font-size: var(--t-small); color: var(--ink-2); }
 .ca-msg.is-error { color: var(--red); }
 /* The footer stays in reach while the body scrolls (the 922 x 423 sheet is short). */
 .hc-foot { position: sticky; bottom: -12px; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; margin: 0 -12px -12px; padding: 6px 12px 8px; border-top: 1px solid var(--line-soft); background: var(--bg-1); }
@@ -865,6 +864,7 @@ label.st-line { cursor: pointer; }
   .ca-ico, .ca-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); } /* whole pixels: 28 drew 16-px art at 0.875x */
   .ca-token, .ca-step, .ca-form .hh-tool { min-height: 40px; }
   .ca-foot { flex: none; position: static; min-height: 48px; margin: 0 -8px; align-items: center; }
+  .ca-msg { flex: 1 0 100%; }
   /* a phone's press on a slot opens this, and a player may have meant to use it (QA 2026-11-04): the bar is idle by ruling, so the foot says so */
   .ca-self { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
   .ht-bar { gap: 6px; padding: 2px 4px; }

@@ -804,15 +804,14 @@
      moves them and the bulk moves; the storage under it, its head, its pockets and the House's next chest; the press's answer last. */
   .hs-win[data-hs-win="storage"] .hs-win-body { display: block; overflow: auto; }
   .hw-store { display: flex; flex-direction: column; }
-  .hw-store > [data-well="bag"] { order: 1; }
+  .hw-store > [data-well="bag"] { order: 1; margin-top: 6px; }
   .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }
   .hw-store > :is(.hw-store-bankhead, [data-well="bank"], .hw-store-room) { order: 3; }
   .hw-store > .hh-intent-msg { order: 4; }
-  .hw-store > .hw-store-note { align-self: stretch; margin: 6px 2px 0; }
+  .hw-store > .hw-store-note { align-self: stretch; }
   .hw-store:has(> .hh-intent-msg:not(:empty)) > .hw-store-note { visibility: visible; }
   .hw-store > .hh-intent-msg:empty { display: none; }
   .hw-store-well { min-height: 0; overflow: visible; }
-  .hw-store > [data-well="bag"] { margin-top: 6px; }
   .hw-store > .hw-store-do { margin-top: 6px; padding-top: 0; border-top: 0; }
   .hw-store > .hw-store-bankhead { margin-top: 14px; }
   .hw-shop > .hw-tabs { top: -8px; margin-top: -8px; padding-top: 8px; }   /* the sheet's body padding */
@@ -1259,7 +1258,7 @@
    board two lines a row with a sunk Take, then her pick folded to one line behind Change. The HUD's stick is shell.css. ── */
 .hw-tally { display: flex; flex-direction: column; font-variant-numeric: lining-nums tabular-nums; }
 /* her answer to a press, under her words (tally.js): in flow, held at the top while the window scrolls, never over a row from the foot */
-.hs-win .hw-tally > .ht-msg:not(:empty) { top: 0; bottom: auto; margin: 0 0 10px; }
+.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }
 .ht-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
 .ht-who { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
 .ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }

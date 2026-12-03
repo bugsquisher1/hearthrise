@@ -1171,9 +1171,10 @@ async function huntsWholeRows(page, tag, fails) {
   await page.waitForTimeout(500);
   const flick = await read();
   if (flick.cut !== 0) fails.push('PH-34 [' + tag + '] a scroll that stopped part-way rests with the top line cut by ' + flick.cut + ' px (scrolled ' + flick.at + ')');
-  const box = await page.evaluate(() => { const r = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list').getBoundingClientRect(); return [r.left + r.width / 2, r.top + 30]; });
+  /* past half a line, as a wheel's notch is: the lines keep the height they stood at (a list that stands scrolled is not fitted again, window-fit.js), so 37 px of a 77 px line rests back where it was */
+  const box = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="hunts"] .hw-hunt-list'), r = l.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 30, Math.round(l.querySelector('.hw-hunt').offsetHeight * 0.6)]; });
   await page.mouse.move(box[0], box[1]);
-  await page.mouse.wheel(0, 37);
+  await page.mouse.wheel(0, box[2]);
   await page.waitForTimeout(700);
   const wheel = await read();
   if (wheel.cut !== 0 || wheel.at === flick.at) fails.push('PH-34 [' + tag + '] a wheel over the list rests with the top line cut by ' + wheel.cut + ' px (scrolled ' + flick.at + ' -> ' + wheel.at + ')');

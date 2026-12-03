@@ -38,7 +38,7 @@ const PHONE_BAR_GAP = 2;
 /* The least room the hunt's coach card docks into (its title, three lines and its foot), and a tip's width (shell.css .hs-pointer) when the
    card's own is not measured (the block offer stands wider). */
 const COACH_MIN_ROOM = 120;
-const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240;
+const COACH_WIDE = 260, OFFER_WIDE = 400, STRIP_MIN_PX = 240, STRIP_LINE_PX = 560;
 /* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
 const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
@@ -263,6 +263,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     else if (was !== [at.x + 'px', at.y + 'px', at.h + 'px'].join()) { host.style.setProperty('--coach-x', at.x + 'px'); host.style.setProperty('--coach-y', at.y + 'px'); host.style.setProperty('--coach-h', at.h + 'px'); }
     host.classList.toggle('is-coach-docked', !!at);
     host.classList.toggle('is-coach-tight', tight);
+    host.classList.toggle('is-coach-narrow', tight && strip < STRIP_LINE_PX);
     host.classList.toggle('is-coach-out', tight && strip < STRIP_MIN_PX);   // a window holds its row: it waits, as a plate under the dock does
   }
 

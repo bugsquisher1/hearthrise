@@ -51,7 +51,7 @@ export function leadOf(account, slot, joins) {
   let c = all.find((o) => o.slot === slot) || null;
   if (c && joins && !partyMembershipOf(c)) c = all.find((o) => nameOf(o) === joins) || c;
   const p = c && partyMembershipOf(c);
-  return !p || p.isLeader ? c : all.find((o) => { const m = partyMembershipOf(o) || {}; return m.id === p.id && m.isLeader; }) || null;
+  return !p || p.isLeader ? c : all.find((o) => { const m = partyMembershipOf(o); return !!m && m.id === p.id && m.isLeader; }) || null;
 }
 
 /* What a hero goes back on: on a Danger scale ground its Risk, the server's default where its plan names none (visual pass 2: "The Muster

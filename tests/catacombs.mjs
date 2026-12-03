@@ -127,10 +127,23 @@ async function dress(db, style, level) {
     await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, slot, item]);
   }
 }
+/* `o.food` STORES the hero's bar, its store slot buying that food: a stored bar is the player's and no start-food rule moves it
+   (1120-start-food.sql §4(d)), so an arm that needs a death at a measured room stays off the start food's lever (START_FOOD_PM). The
+   bar stored is the one the hero holds (hr_hunt_settings_view), only the store slot's item changed; no store slot is a HARNESS error. */
+async function storeFood(db, food) {
+  const bar = await one(db, `select public.hr_hunt_settings_view($1, 0)->'slots'`, [UID]);
+  const slots = (typeof bar === 'string' ? JSON.parse(bar) : bar) || [];
+  const store = slots.filter((s) => s && s.id === 'd_food_store' && s.action && s.action.type === 'consume');
+  if (store.length !== 1) throw new Error(`HARNESS: the hero's bar has ${store.length} store food slot(s), want 1: ${JSON.stringify(slots).slice(0, 300)}`);
+  store[0].action.id = food;
+  await db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots) values ($1, 0, public.hr_hunt_active_set($1, 0), 'Descent', $2::jsonb)
+                  on conflict (user_id, slot, preset) do update set slots = excluded.slots`, [UID, JSON.stringify(slots)]);
+}
 async function descender(db, M, o = {}) {
   await rewind(db);
   await H.character(db, M, UID, { level: o.level || 12, inv: {}, gold: 200000 });
   if (o.style) await dress(db, o.style, o.level || 12);
+  if (o.food) await storeFood(db, o.food);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   await db.query('update public.hr_tick_config set enabled = true where id');
   await switchOn(db, [UID]);
@@ -181,8 +194,11 @@ async function doorsArm(db, M) {
          to read (ESCAPED on run 45221888675). Measured on set f385c30e1: this hero clears door 40 and falls in room 46, 15.6 of SPAN's
          20 minutes (Levels 48 to 55 in their kits clear 40 too, 46 does not). The CONTROL below turns red the day it stops reaching a key.
          RE-MEASURED on lane/gear-phase-b merged with the skills clock (set 31077c8bf; 12-targets 8.3's ladder): Levels 50 and 52 in their kits
-         stop at room 39, 55 clears door 40, so the arm's hero is a Level 55 hammer. */
-      const h = await descender(db, M, { wing: 'bone', level: 55, style: 'hammer' });
+         stop at room 39, 55 clears door 40, so the arm's hero is a Level 55 hammer.
+         ITS BAR IS STORED ON SALTED SHRIMP (lane/set-reds-1203f): the untouched bar buys the Level's store food since 1120-start-food.sql
+         (Lobster at 55), and on it this hero stood alive in room 59 when SPAN ran out on both doors, so no death was read ("ended null").
+         Measured on set 1983b7eb12 with the stored bar: door 40 minted, the fall in room 49 on both doors. */
+      const h = await descender(db, M, { wing: 'bone', level: 55, style: 'hammer', food: 'salted_shrimp' });
       const s0 = await state(db, h);
       const seen = new Set();
       try {
@@ -218,7 +234,7 @@ async function doorsArm(db, M) {
     if (!Object.keys(want).length) bad.push(`${tag} CONTROL: the descent cleared no keyed door (top room ${run.top_floor}), so no mint was read`);
     if (JSON.stringify(s1.keys || {}) !== JSON.stringify(want)) bad.push(`${tag} the doors minted ${JSON.stringify(s1.keys)}, not ${JSON.stringify(want)}`);
     if (Number(s1.tower_keys) !== 0) bad.push(`${tag} a Tower key row was journalled`);
-    if (s1.end !== 'died' || run.end_reason !== 'died') bad.push(`${tag} the descent ended ${s1.end} (run ${run.end_reason}), not died`);
+    if (s1.end !== 'died' || run.end_reason !== 'died') bad.push(`${tag} the descent ended ${s1.end} (run ${run.end_reason}) at room ${run.top_floor}, not died`);
     if (Number(s1.death_rows) !== 0) bad.push(`${tag} the death journalled ${s1.death_rows} death_xp row(s): Dunn carries you up for nothing`);
     if (!(Number(s1.level_xp) > Number(s0.level_xp))) bad.push(`${tag} the Level XP did not rise`);
     if (Number(s1.coin_rows) !== 0 || Number(s1.ev) !== Number(s0.ev)) bad.push(`${tag} coin (${s1.coin_rows} rows) or a Bestiary count moved`);
@@ -509,6 +525,9 @@ const MUTANTS = [
     find: "greatest(1, (select count(*) from public.player_state ps where ps.user_id = p_user))", replace: "1" },
   { name: 'a wing mints the Tower\'s keys', arm: 'doors', want: /^CB-DOORS .*minted/, fn: 'public.hr_tower_key_mint()',
     find: "k.ground = new.hunt_id and k.from_landing <= v_l", replace: "k.ground = 'the_burning_tower' and k.from_landing <= v_l" },
+  /* the arm's hero must DIE on both doors for this to read anything (its stored Salted Shrimp bar, lane/set-reds-1203f) */
+  { name: 'a descent\'s death leaves its run unended', arm: 'doors', want: /^CB-DOORS .*not died/, fn: 'public.hr_tower_run_end()',
+    find: 'end_reason = new.end_reason,', replace: "end_reason = nullif(new.end_reason, 'died')," },
   { name: 'a party run ranks on the solo board', arm: 'board', want: /^CB-BOARD a party descent/, fn: 'public.hr_run_board_of(text,integer)',
     find: "case when coalesce(p_party, 1) > 1 and r.board_party is not null then r.board_party else r.board end", replace: "r.board" },
   { name: 'the record is the hero\'s on any ground', arm: 'start', want: /^CB-START (the section|a Flooded door)/, fn: 'public.hr_run_record(uuid,integer,text)',

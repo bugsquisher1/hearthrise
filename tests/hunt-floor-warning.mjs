@@ -126,7 +126,10 @@ async function run(base) {
       said++;
       const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt) && HL.fitsGroup(r, size, lv) && lv < DANGER_GROUNDS[r.hunt].gearLevel + 2 * GEAR_STEPS.tierSteps);
       const top = Math.max(...may.map((r) => a.pays[r.hunt]));
-      if (!may.some((r) => r.hunt === a.row.hunt) || a.pays[a.row.hunt] < top - HL.TIE_PM) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
+      /* ...or, past the best-paying ground's band (12-targets 22.9), the furthest along the road that pays NEXT_BAND_PM of it, never a ground outgrown while one does */
+      const bestRow = HL.bestPaid(may, a.pays), later = lv > bestRow.band[1] ? may.filter((r) => r.band[1] > bestRow.band[1] && a.pays[r.hunt] * 1000 >= top * HL.NEXT_BAND_PM) : [];
+      if (later.length ? a.row.band[0] !== Math.max(...later.map((r) => r.band[0])) : a.row.hunt !== bestRow.hunt) sent.push(who + ' is sent to ' + a.row.hunt + ', the road says ' + (later.map((r) => r.hunt).join() || bestRow.hunt));
+      if (!may.some((r) => r.hunt === a.row.hunt) || (!later.length && a.pays[a.row.hunt] < top - HL.TIE_PM)) sent.push(who + ' is sent to ' + a.row.hunt + ', which pays ' + a.pays[a.row.hunt] + ' of ' + top);
       if (lv > a.row.band[1] + GEAR_STEPS.tierSteps) sent.push(who + ' is sent to ' + a.row.hunt + ', ' + (lv - a.row.band[1]) + ' Levels past its band');
       for (const was of rows) {
         const next = HL.nextGroundFrom(was.hunt, a, rows), out = Number.isInteger(was.endsAt) && lv >= was.endsAt;
@@ -134,7 +137,7 @@ async function run(base) {
         if (next.hunt !== a.row.hunt) sent.push(who + ' is moved on to ' + next.hunt + ', the list says ' + a.row.hunt);
         if (out) continue;
         moved++;
-        if (Object.hasOwn(a.pays, was.hunt) && a.pays[next.hunt] * 1000 < a.pays[was.hunt] * HL.MOVE_ON_PM) sent.push(who + ' is moved on from ' + was.hunt + ' to less pay');
+        if (Object.hasOwn(a.pays, was.hunt) && a.pays[next.hunt] * 1000 < a.pays[was.hunt] * (lv > was.band[1] ? HL.NEXT_BAND_PM : HL.MOVE_ON_PM)) sent.push(who + ' is moved on from ' + was.hunt + ' to less pay');
       }
       /* ...and the gear: a ground whose gear beats the advised one's, or none */
       const step = stepOf(a, lv);
@@ -143,7 +146,7 @@ async function run(base) {
   }
   ok('G8', !sent.length && said > 300 && moved > 20 && stayed > 1000, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: said ' + said + ', moved ' + moved + ', stayed ' + stayed));
   const wickHeld = { wickstead: DANGER_GROUNDS.wickstead.topStep }, four15 = await advice(15, 4), four20 = await advice(20, 4, { held: wickHeld }), three19 = await advice(19, 3, { held: wickHeld });
-  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'wickstead' && three19.row.hunt === 'wickstead' && (await advice(60, 4)).row.band[0] >= 45,
+  ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === 'mosslight_glade' && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
   ok('G8', (await advice(8, 4)).row.hunt === 'wickstead' && (await advice(5, 1, { role: 'melee_dps' })).row.hunt === 'meadowbrook_thicket', 'a four at 8 and a fresh club at 5 are sent to ' + (await advice(8, 4)).row.hunt + ' and ' + (await advice(5, 1, { role: 'melee_dps' })).row.hunt);
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
@@ -472,6 +475,8 @@ const MUTANTS = [
   ['an outgrown ground is paid its hold for good (27 F-1)', 'src/core/gold-estimate.js', 'const v = lerp(at(1 + k), at(4 + k), deep, span)', 'const v = (c.level > HUNT_INDEX[hunt].band[1] ? 1000 : 1) + lerp(at(1 + k), at(4 + k), deep, span)'],
   ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
   ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
+  ['an outgrown ground is kept for what it pays (QA pass 13)', 'src/shell/hunt-list.js', 'return { row: next || best, said: true };', 'return { row: best, said: true };'],
+  ['an outgrown ground gives way to any ground', 'src/shell/hunt-list.js', ' && pays[r.hunt] * 1000 >= enough).sort(', ').sort('],
   ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', 'return out || (advice.said', 'return (advice.said'],
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],

@@ -832,10 +832,10 @@ export const MONSTERS = {
       /* the Cauldron and his Rares keep him in the trophy band (125-150 h) and the rare band (20 h) a hero on the tier path (drop-tables.mjs); the Cauldron 274 h since steel is item Level 40 (lane/scale-grounds-2) */
       { id: 'verdigris_cake', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 315, ch: 0.00127, band: 'trophy' }] },
 
-  /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy, in one room a party pays to enter. A CALLED BOSS PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Stats are the only dials, through the normal paths: measured on tools/balance-sim/boss-call-table.mjs. His to-hit was a low `baseAcc` that took it off the old 85% ceiling so Defense and a shield counted; since the to-hit ratio (src/data/to-hit.js, L15) they always count, and each called row's aim and evasion land the chances its `baseAcc` landed on the reference hero of its Level (ported 2026-11-20). Art: monster-art.js HUNT_ART_ALIAS. ══ */
+  /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy, in one room a party pays to enter. A CALLED BOSS PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Stats are the only dials, through the normal paths: measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
   rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
-    /* (BR-1's targets, 12-targets 15.2 part 5, tools/balance-sim/boss-call-table.mjs --target: hp 2000 and atk 42 won the mixed four 65% on Bold, 42% on Steady; now 88% and 67%, a tier under 1%) */
+    /* (12-targets 15.2 part 5: the mixed four 88% on Bold, 67% on Steady, a tier under 1%) */
     spells: ['tail_lash', 'squeal'],
     hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): the Rat King's rows, joined below (CALLED TABLES), then his call-only piece */
@@ -850,7 +850,7 @@ export const MONSTERS = {
     hp: 6000, atk: 110, aim: 14, evasion: 9, def: 28, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): Chief Coppercap's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'cauldron_lid', ch: .008, band: 'rare' }],
-    /* (BR-1: an enrage of 1400 and a crew at atk 70 won 100% on Bold, 56% on Steady and a tier under 58% on Bold; now 100%, 65% and 23%) */
+    /* (12-targets 15.2 part 5: the mixed four 99% on Bold, 60% on Steady, a tier under 21%) */
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1350, guardPm: 800 } },
   /* His adds, the Warrens' own diggers: called too, no boss, as the King's. His crew, under him: lower Level, softer, surer blows. While one stands he takes 80% of a blow
      (`guardPm`, boss-phases.js): burning him through them lost to the careless four (53% before), and Target on Lowest HP is the add wave's answer (board, 2026-11-05). */

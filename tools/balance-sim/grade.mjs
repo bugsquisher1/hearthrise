@@ -102,7 +102,6 @@ export async function buildGrid(root, mode, opts = {}) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   const G = await import(u('src/data/hunt-grounds.js'));
   const { HUNT_INDEX } = await import(u('src/data/hunts.js'));
-  const BAG = (await import(u('src/data/supplies.js'))).BAG_GUIDE_BY_HUNT;
   const { storeFoodAt } = await import(u('src/core/store-food.js'));
   const wi = opts.whatIf || null, tag = wi ? ',w=' + createHash('sha256').update(JSON.stringify(wi)).digest('hex').slice(0, 8) : '';
   const jobs = [];

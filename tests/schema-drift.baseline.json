@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-03",
- "digest": "b642c471d7fc2eeddcd7e630c4eddb25bb4d9af1da52f56926e511a4142586da",
+ "digest": "5cb6bc9664cdb2c6283fc46675ba950fec9a3a1af2ad71b057e1c9612f758f68",
  "counts": {
   "relations": 389,
-  "functions": 1033,
+  "functions": 1034,
   "policies": 125,
   "indexes": 548,
   "triggers": 127,
@@ -1189,6 +1189,7 @@
    "hr_stamina_refill(p_slot integer, p_price bigint, p_idem uuid)",
    "hr_stamina_refill_quote(p_user uuid, p_slot integer)",
    "hr_stamina_view(p_user uuid, p_slot integer)",
+   "hr_start_food(p_level integer)",
    "hr_state_of(p_user uuid, p_slot integer)",
    "hr_state_sections_of(p_user uuid, p_slot integer)",
    "hr_storage_chest_build(p_slot integer, p_chest text, p_price bigint, p_idem uuid)",

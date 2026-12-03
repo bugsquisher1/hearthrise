@@ -499,7 +499,7 @@ const MUTANTS = [
   ['AW-65 the answer stays behind a scrolled bag', 'src/styles/windows.css', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }', '.hs-win .hh-intent-msg:not(:empty, .ca-msg) { padding: 6px 10px; }'],
   ['AW-65 a result lies on the stack pressed', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', '    if (p.refused) clearOfAnswer(p.el);\n'],
   ['AW-65 a list that stands scrolled is fitted afresh (run 47041810311)', 'src/shell/window-fit.js', 'held.has(e) || (e.scrollTop > 0 && seen.has(e))', 'held.has(e)'],
-  ['AW-65 an answer that leaves takes its room with it', 'src/shell/window-fit.js', "'display:block;min-width:", "'min-width:"],
+  ['AW-65 an answer that leaves takes its room with it', 'src/shell/window-fit.js', "{ display: 'block', minWidth:", '{ minWidth:'],
   ['AW-65 a press mid-hunt says nothing', 'src/shell/windows/storage.js', 'if (off || !row) { sayAway(cs, sc, repaint); return true; }', 'if (off || !row) return true;'],
   ['AW-65 a right-click mid-hunt says nothing', 'src/shell/windows/storage.js', '    else sayAway(cs, sc, repaint);\n', ''],
   ['AW-65 the why stays up in town', 'src/shell/windows/storage.js', "  if (!away && (sc.msg === STORE_AWAY || sc.msg === STORE_TRAINING)) sc.msg = '';   // back in town, it no longer holds\n", ''],

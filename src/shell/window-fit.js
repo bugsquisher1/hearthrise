@@ -147,7 +147,7 @@ export function trimEnds(frame) {
      a line with words is painted: windows.css), or a list at its end slid down by the line when its words aged off */
   for (const m of frame.querySelectorAll('.hh-intent-msg')) {
     if (!stands) m.removeAttribute('style');
-    else if (m.offsetHeight && m.textContent) m.style.cssText = 'display:block;min-width:min(100%,' + m.offsetWidth + 'px);min-height:' + m.offsetHeight + 'px';
+    else if (m.offsetHeight && m.textContent) Object.assign(m.style, { display: 'block', minWidth: `min(100%,${m.offsetWidth}px)`, minHeight: m.offsetHeight + 'px' });
   }
   lastPass.set(frame, passInputs(frame, view));
 }

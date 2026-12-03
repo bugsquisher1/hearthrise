@@ -26,14 +26,13 @@
 import { CONSUMABLES } from '../../data/consumables.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, settingsOf } from '../../session/hunt-sections.js';
-import { carriedOf } from '../../session/item-sections.js';
 import { text, attr } from '../../render/paint.js';
 import { whole, gold, hoursMinutes } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { staminaPlusHtml } from './stamina-buy.js';
 import { t } from '../../render/player-text.js';
-import { huntGains, predictedVitals } from '../hud-predict.js';
+import { vitalsNow, carriedNow } from '../hud-predict.js';
 
 /* THE RING on a 120-unit grid, centre (60, 60), drawn smooth (no crispEdges) at any size the stylesheet gives it.
    From the outside in: the steel bezel (r 59), the gauge channel (r 52, 10 wide) with HP on its left from the bottom
@@ -97,7 +96,7 @@ export function patchHub(el, ctx) {
   const hero = h && !h.ended ? h.hero : null;
   /* heroVitalsOf: hunting, HP is the bar's over the hero's head (the live timeline), never the last
      commit's; out of a hunt, the character's own vitals with mana full (Tyler 10-19). */
-  const v = predictedVitals(heroVitalsOf(cs), huntGains(cs));   // the XP ring rises between saves (../hud-predict.js), display only
+  const v = vitalsNow(cs, heroVitalsOf(cs));   // the XP ring rises between saves (../hud-predict.js), display only
   const stam = staminaOf(cs);
   const level = v.level;
   const xp = v.xpPct;
@@ -123,7 +122,7 @@ export function patchHub(el, ctx) {
   attr(el.querySelector('.hb-medal'), 'title', level === null ? t('hud.level') : xp === null ? t('hud.level') + ' ' + level
     : t('hud.level_to_next', { level, pct: Math.floor(Math.max(0, Math.min(1, xp)) * 100), next: level + 1 }));
   text(el.querySelector('.hb-stam-v'), hoursMinutes(stam ? stam.shownMs : null));
-  const food = foodOf(carriedOf(cs));
+  const food = foodOf(carriedNow(cs));   // the uses played since the save taken off (../hud-predict.js), display only
   const sock = el.querySelector('.hb-socket.is-food');
   const ico = sock.querySelector('.hb-socket-ico');
   /* Out of own food with a store food on the bar, the socket says that's what the hero eats (blind playtest 2026-10-31:

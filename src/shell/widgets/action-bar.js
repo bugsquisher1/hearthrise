@@ -42,6 +42,7 @@ import { staminaBuyHtml, patchStaminaBuy, actStaminaBuy } from './stamina-buy.js
 import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWithin } from '../bar-draft.js';
 import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
+import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
 import { resetConfigureView } from '../windows/configure-action.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
@@ -161,7 +162,7 @@ export function renderActionBar(ctx) {
     + '</div>';
 }
 
-function patchSlot(li, s, w, ctx, bag, conflict, why) {
+function patchSlot(li, s, w, ctx, bag, used, conflict, why) {
   const key = s.empty ? '' : s.action.type + ':' + s.action.id;
   if (li.getAttribute('data-item') !== key) {
     attr(li, 'data-item', key);
@@ -170,8 +171,9 @@ function patchSlot(li, s, w, ctx, bag, conflict, why) {
     keyedChild(li.querySelector('.hb-slot-ico'), key, () => element(ctx.doc, actionIconHtml(ctx.glyphs, s.action)));
     attr(li, 'draggable', s.empty ? null : 'true');
   }
-  /* The count: the server's own count for a slot naming one item (a store item has none); the loaded ammo's is the bag's. */
-  const n = s.empty || s.action.type === 'ability' ? null : Number.isInteger(s.count) && !KINDS.has(s.action.id) ? s.count : carried(s.action, bag);
+  /* The count: the server's own count for a slot naming one item (a store item has none); the loaded ammo's is the bag's. Either less the
+     uses the screen has played since that save (../hud-predict.js; display only). */
+  const n = s.empty || s.action.type === 'ability' ? null : Number.isInteger(s.count) && !KINDS.has(s.action.id) ? stockNow(s.count, used, s.action.id) : carried(s.action, bag);
   /* WHY it cannot fire (slot-waits.js slotWhy): struck when the server would not fire it, a glyph either way. A `rest` reason
      is words only: the slot looks as it always does (a food slot at full health is not broken). */
   const seen = why && !why.rest ? why : null;
@@ -185,13 +187,19 @@ function patchSlot(li, s, w, ctx, bag, conflict, why) {
   attr(li, 'aria-label', 'Slot ' + (li.getAttribute('data-slot') * 1 + 1) + ': ' + (s.empty ? 'empty, press to configure' : actionName(s.action) + (why ? ': ' + why.text : '') + (conflict ? ', never fires' : '')));
 }
 
+/* The bar's facts, the hero's stock as the screen plays it (../hud-predict.js: the saved bag less the uses played since; display only). */
+function factsNow(cs) {
+  const since = suppliesSince(cs);
+  return { ...whyFacts(cs), bag: carriedNow(cs, since), used: since?.used };
+}
+
 /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */
 function tipHtml(i, ctx) {
   const set = settingsOf(ctx.character);
   const s = set && set.slots[i];
   if (!s || s.empty) return '<b>Slot ' + (i + 1) + '</b><p>Empty, press to set a spell, rune or item</p>';
   const wires = Array.from({ length: SLOTS }, (_, k) => wireSlot(set.slots[k]));
-  const facts = whyFacts(ctx.character);
+  const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
   return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">Slot ' + (i + 1) + '</small>'
     + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
@@ -251,11 +259,11 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   const casts = watchCasts(ctx);
   const now = ctx.now();
   /* Read once for the whole bar; each slot's reason comes from these (slot-waits.js). */
-  const facts = whyFacts(cs);
+  const facts = factsNow(cs);
   for (const li of el.querySelectorAll('.hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));
     const sl = slots[i] || { empty: true };
-    patchSlot(li, sl, wires[i], ctx, facts.bag, conflicts.get(i), slotWhy(sl, facts));
+    patchSlot(li, sl, wires[i], ctx, facts.bag, facts.used, conflicts.get(i), slotWhy(sl, facts));
     patchCooldown(li, sl, casts, now);
   }
   const set = s && s.presets.find((p) => p.preset === s.preset);

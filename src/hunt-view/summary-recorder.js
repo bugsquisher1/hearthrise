@@ -10,7 +10,7 @@
 // field `huntSummaries`, with the death explanation (death-explain.js) taken
 // from those events. It authors no number: it reads the server's sections.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf } from '../session/hunt-sections.js';
+import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf, liveHeroOf, unitOfSeat } from '../session/hunt-sections.js';
 import { roleIdOf, partyMembershipOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
@@ -70,7 +70,7 @@ function namerOf(cs) {
   return {
     name(u) {
       const h = huntOf(cs), p = partyOf(cs);
-      const m = p && p.members.find((x) => x.unit === u);
+      const m = p && p.members.find((x) => unitOfSeat(cs, x.unit, x.seat) === u);
       if (m) return m.name;
       if (h && h.hero.unit === u && h.hero.name) return h.hero.name;
       const x = h && h.units.get(u);
@@ -83,10 +83,12 @@ function namerOf(cs) {
 function vitalsOf(cs, u) {
   const p = partyOf(cs);
   if (!p) return { self: null, others: [] };
-  const self = p.members.find((m) => m.unit === u);
+  /* as the screen plays it, the last save's only without a prediction (hunt-sections.js liveHeroOf): a save can be 90 s old */
+  const all = p.members.map((m) => { const unit = unitOfSeat(cs, m.unit, m.seat); return { ...m, unit, ...liveHeroOf(cs, unit) }; });
+  const self = all.find((m) => m.unit === u);
   return {
     self: self ? { mana: self.mana, manaMax: self.manaMax } : null,
-    others: p.members.filter((m) => m.unit !== u && m.mana !== null && m.manaMax !== null).map((m) => ({ name: m.name, mana: m.mana, manaMax: m.manaMax })),
+    others: all.filter((m) => m.unit !== u && m.mana !== null && m.manaMax !== null).map((m) => ({ name: m.name, mana: m.mana, manaMax: m.manaMax })),
   };
 }
 

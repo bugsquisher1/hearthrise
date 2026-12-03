@@ -832,7 +832,7 @@ export const MONSTERS = {
       /* the Cauldron and his Rares keep him in the trophy band (125-150 h) and the rare band (20 h) a hero on the tier path (drop-tables.mjs); the Cauldron 274 h since steel is item Level 40 (lane/scale-grounds-2) */
       { id: 'verdigris_cake', everyHours: 36.4, ch: 0.011, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 315, ch: 0.00127, band: 'trophy' }] },
 
-  /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy, in one room a party pays to enter. A CALLED BOSS PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Stats are the only dials, through the normal paths: measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
+  /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy. HE PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
   rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
     /* (12-targets 15.2 part 5: the mixed four 88% on Bold, 67% on Steady, a tier under 1%) */

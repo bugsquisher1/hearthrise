@@ -968,7 +968,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 | 4 | One pick, remembered | The panel carries the same Careful, Steady, Bold pick, remembered per room (default the ground's). Nobody flips the plan for a boss and forgets it overnight |
 | 5 | The targets | At his Level, on the hall card's bar, a mixed four: Steady wins at least half, Bold at least 0.85 (the bar the row was built to), one tier under at most 0.4. The boss rows (`hp`, `atk`, `phases`) are the lever, never a Risk's pay |
 | 6 | Members | A leader's call on Bold warns its other accounts' members first, by section 12's notice, "{who} calls out {boss} on Bold · Death risk" |
-| 7 | The words | `room-death.js` reads the room's Risk: on Bold the lines above without "any Risk", on the two safe ones "Falls back under 25% health · No deaths" with the stance's own number |
+| 7 | The words | `room-death.js` reads the room's Risk: on Bold the lines above without "any Risk", on the two safe ones "Falls back under 25% health (tank 17.5%) · No deaths" with the stance's own numbers (22.1) |
 | 8 | Tests | `tests/boss-call.mjs` and `boss-hall.mjs`: 0 deaths on Careful and Steady over 200 fights at the floor kit, viewed and closed alike (the parity set), Bold dies, no pay on a fall back. CP-ROOM moves with part 7 |
 | | Owner | systems-engineer (xhigh), backend-architect for the migration. Level XP and a key's use: on the Security list. One combat batch, under the world-tick parity rule |
 
@@ -985,7 +985,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 Krell's enrage alone meets Steady, but then every party wins on the food a step under his card's (`tests/boss-hall-advice.mjs` HA-FLOOR), so his fight is longer and its end softer. The Risk is its own column on the instance (`room_risk`): `risk` there means on the Danger scale to nine readers, and a room is on none.
 
-## 16. A ground that loses gold says so (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F2)
+## 16. A ground that loses gold says so (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F2; its rule and table are replaced by 22.2)
 
 **How it plays:** a Level 5 on Steady opens Krell's Hold and reads "80 Levels under" and "Few kills, loses gold".
 
@@ -1003,7 +1003,7 @@ Krell's enrage alone meets Steady, but then every party wins on the food a step 
 
 **Found, for the next balance pass (FG-1 is breached on Careful).** A lone Level 30 on Careful at Muster Barrows, 25 under, nets 11,270 gold an hour (hammer) and 11,427 (mage) against 8,856 and 9,234 on its own ground's best stance (Mosslight Glade, Steady, 2 seeds): 1.27 and 1.24 against the 0.8 band. A Level 20 there reads 0.96. Its XP is 0.37 to 0.42, so it is a gold hour, not a levelling one. `tests/far-ground.mjs` holds no row between 20 and 44, which is why it is green. Add `[30, 'hammer', 'mosslight_glade', 'muster_barrows']` with the fix: the lever is section 11's (`POWER.underEntrySteps` or the Barrows' coin), not a word.
 
-## 17. How long a Tally task takes (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F3)
+## 17. How long a Tally task takes (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F3; its counts and hours are replaced by 22.3)
 
 **How it plays:** Tamsin's board reads "200 Gray Wolves · Level 5 · 6 h (1.5 h party)".
 
@@ -1120,3 +1120,84 @@ Kills of an at-Level hero's: Level 30 0.64, 0.63 -> 0.53, 0.52. Deaths 0 on Care
 | "Party bonus: a deeper hold in The Sewer" | "Party bonus: more XP and gold each (holds deeper in The Sewer)" (C-6, party-pay) |
 | "Invite: right-click…" at 4 of 4 | Not said to a full party |
 | The deed's sign on the lamp | The lamp one tile down the lane (14, 10). `tests/world-town-home.mjs` holds every picture the home can draw off the sign |
+
+## 22. QA pass 12 player B: the room's line, a far ground's words, the Tally's hours and the lone shield (2026-12-03, designer, lane/qa12-design)
+
+### 22.1 A boss room's line has two numbers
+
+**How it plays:** the Chief's panel and its confirm read "Falls back under 25% health (tank 17.5%) · No deaths" on Steady and "45% (tank 31.5%)" on Careful. The tank is the hero holding the pack, as on a ground (`HOLDER.linePm` 700). A second tank reads the party's line until it holds. A Steady four that wins with its tank at 22% is inside what it read. No rule moves.
+
+### 22.2 A far ground's words are that ground's (replaces section 16's rule)
+
+**How it plays:** a Level 30 at Muster Barrows reads "Few kills, can lose gold" on Steady and on Careful, at Hask's Ford on Careful "Few kills, low pay", at the Pyre Field "Few kills, loses gold" on both. Under a ground's entry Careful's line reads "Backs off early · No deaths" and Bold's "Pushes deeper · Can die": neither says a pay.
+
+**Found:** one rule of Levels under cannot say it. The bar decides as much as the gap: a new hero's bar buys Salted Shrimp, a veteran's buys the ground's guide food and runes, and the same Level 30 club at the Barrows on Steady makes 1,373 an hour on the first and loses 5,235 on the second. Section 16 measured the second alone.
+
+**MEASURED at 13 steps** (the real settle, Level held, MID kit, from the floor, store uses at the server's price: a lone hammer, bow, mage and shield, both bars, 1 h x 2 seeds, 528 cells; the starter four, both bars, 1 h, 132 cells; 0 deaths; section 16's rule was wrong in 30 of the 528 and said the weak word on every Careful ground that always lost). Levels under from which every cell lost, and from which some did:
+
+| Ground | Steady loses | Careful loses | Careful can lose |
+|---|---|---|---|
+| Mosslight Glade (16) | never (11 under read) | never | never |
+| Coppercap Warrens (32) | 27 | 27 | 10 |
+| Hask's Ford (45) | 35 | never (40 read: 5 of 8) | 16 |
+| The Slake (50) | 30 | 30 | 11 |
+| Muster Barrows (55) | 45 | never (50 read: 7 of 8) | 10 |
+| The Pyre Field (70) | 20 | 30 | 10 |
+| Krell's Hold (85) | 25 | 35 | 10 |
+
+On Steady every ground but the Glade can lose from 10 under. A ground with no row says "can lose gold", so a new ground is measured when it opens (`tests/qa11-words.mjs` QW-GOLD holds every open one to a row; `tests/far-ground.mjs` FG-6 plays nine lines again on both bars).
+
+**Careful under the entry out-earns Steady** in gold in 358 of 402 cells (QA read 2,927 to 1,638 at Level 30) at 0.95 to 1.00 of its XP: it leaves a pull before the food bill. Bold's "Better pay" is as untrue there (section 11: 0.13 of its own gold). So neither Risk names a pay under the entry. At the entry the lines stand.
+
+**Found, for the next balance pass (C-5).** At the entry a LONE hero on Careful makes more gold than on Steady in its first hour in 45 of 72 cells (nine grounds, four ways, both bars, 2 seeds), XP 0.95 of it. C-5's 0.55 to 0.70 is a four's at its hold. An hour from the floor is all that was read.
+
+### 22.3 The Tally's hours (TL-2, replaces section 17's counts and times)
+
+**How it plays:** Tamsin's board reads "12 Turncoats · Level 8 · 1.5–2.5 h (0.5 h party)". The first number is the quickest way to fight, the second the slowest, for a hero who has just reached the ground.
+
+**Found:** section 17's hours were a hammer's, a bow's and a mage's from a HELD start on a veteran's bar. The shield and the staff, the slowest two, were never in it, and neither was the hero at the floor.
+
+**Ruled:** the slowest lone way at the ground's entry Level, in its floor kit, on the bar it was given, from Depth 1 finishes in at most 2.5 h, so three tasks fit a 10 h day for everyone. Eight counts move (`1118-tally-hours.generated.sql`, STAGED, S-51). Her gold does not (35% of an hour's wage). An open task keeps the count it was taken at.
+
+**MEASURED** (hours at the new counts; 2 h x 2 seeds, Steady, the starter four an hour):
+
+| Task | Was | Hammer, axes, bow, mage, staff, shield | A four | Board |
+|---|---|---|---|---|
+| 45 Gray Wolves | 60 | 1.6, 1.5, 1.7, 1.8, 2.2, 2.4 | 0.3 | 1.5–2.5 (0.5) |
+| 12 Turncoats | 20 | 1.5, 1.5, 1.8, 1.8, 2.0, 2.2 | 0.5 | 1.5–2.5 (0.5) |
+| The Rat King, 5 | 5 | 1.0, 1.0, 1.3, 1.4, 1.4, 1.4 | 0.8 | 1–1.5 (1) |
+| 24 Glade Poachers | 35 | 1.7, 1.6, 2.0, 1.8, 2.3, 2.4 | 0.4 | 1.5–2.5 (0.5) |
+| 30 Goblin Diggers | 30 | 1.2, 1.3, 1.6, 1.4, 2.1, 1.8 | 0.4 | 1–2 (0.5) |
+| 30 Fordsunk | 40 | 1.4, 1.5, 2.0, 1.6, 2.4, 2.3 | 0.4 | 1.5–2.5 (0.5) |
+| 32 Mudlarks | 45 | 1.4, 1.4, 1.6, 1.5, 2.5, 2.0 | 0.4 | 1.5–2.5 (0.5) |
+| 25 Barrow Knights | 30 | 1.7, 1.7, 2.0, 1.7, 2.1, 2.4 | 0.3 | 1.5–2.5 (0.5) |
+| 28 Stokers | 35 | 1.5, 1.6, 1.7, 1.5, 2.4, 2.2 | 0.4 | 1.5–2.5 (0.5) |
+| 15 Gatekeepers | 20 | 1.6, 1.7, 1.9, 1.4, 2.5, 2.3 | 0.9 | 1.5–2.5 (1) |
+
+`tests/tally-hours.mjs` plays three rows again (TH-1 alone, TH-2 a four, TH-3 three fit a day). PLAYED on a local world: a Level 8 shield in the practice kit had 12 Turncoats at 2.5 h, a Level 5 club 45 wolves between 1.5 and 2 h. **Walk-through:** step 1, a Level 8 hero opens Tamsin's board in town and takes the Turncoats. Step 2, Wickstead opens at 8. Step 3, the kills count while hunting, watched or not. Step 4, back in town she pays. Her materials moved off the boot path to `src/data/tally-materials.js` (no client module reads them), and the old per-row gold, read by nothing since every ground joined the scale, is gone.
+
+### 22.4 A lone shield
+
+**Ruled: a fair pick at Level 10, and the slow one. The task was at fault, not the kit and not the recommendation.**
+
+- **The task:** 20 Turncoats took a lone shield 3.6 h (5.5 an hour; QA read 5), a club 2.4 h.
+- **The kit:** the shield earns 0.62 to 0.77 of a club's Level XP at every floor to Level 32 and 0.8 to 0.9 of the staff's. Taking the shield off gives 7 to 14% (sword alone at Wickstead 25,721 XP an hour, with the shield 22,603, the club 36,451), so it is the one-handed sword, not the shield, and a lone hero changes weapon free. On a bar with Flame Strike the shield passes the club (27,159 to 22,509 at Wickstead, 159,874 to 128,452 at the Slake): it holds the top depth alone, and its rune moves are what it lacked. It never dies and always makes gold.
+- **The recommendation:** Wickstead is the shield's best ground at 8, 10 and 14 (31,465 XP an hour at 10; the Thicket 25,419, the Sewer 21,904, the Glade 19,170).
+- **The target it meets:** every way alone earns at least 0.6 of the best way's Level XP at a floor to Level 32.
+
+### 22.5 QA pass 12 player A, items 5 and 6: why the advice and the estimate miss play (measured, NOT built)
+
+The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1 h), a head an hour, Level XP and gold before supplies. Player A's reads sit beside the first column:
+
+| Four at | Given bar, from Depth 1 | Given bar, from its hold | Veteran's bar, from its hold (what the tables hold) |
+|---|---|---|---|
+| 15, the Thicket | 31,609 / 9,995 (A: 28,539 / 8,668) | 39,664 / 12,498 | 49,723 / 15,990 |
+| 15, Wickstead | 34,854 / 9,525 | 40,146 / 10,449 (A: 36,704 / 9,595) | 51,812 / 13,528 |
+| 20, the Glade | 35,327 / 6,820 (A: 34,957 / 7,217) | 38,178 / 7,966 (A: 39,174 / 8,692) | 59,814 / 12,140 |
+| 20, Wickstead | | 57,245 / 10,894 (A: 56,395 / 9,664) | 75,785 / 13,597 |
+
+1. **The bar.** `GROUND_PAY`, `ALONE_GOLD_PM` and `groundPm` are a veteran's bar (rune spells, guide food, Talents). The bar a four is given makes 0.64 to 0.80 of it, and reads as A played. "Est. 16,000" is the Thicket's 15,990 exactly.
+2. **The depth.** They start every ground at its hold. A party opens a new ground at Depth 1 (0.80 of its hold's XP at the Thicket) and a known one at its own hold.
+3. **The band.** The pick asks first which bands hold the Level, so at 20 Wickstead (8 to 18) is never compared, and it pays a four 1.5 times the Glade.
+
+**Ruled, for the next lane:** RC-1 the three tables are re-measured on the given bar (`held-four.mjs` `startBar`), two rows a ground, from Depth 1 and from the hold. RC-2 a party's pay reads the depth it would open at: the server's held step less the start margin, straight between the two rows. RC-3 a party's candidates are every ground its lowest Level may enter and has not outgrown by the door, not only the bands that hold it; the pick, "Next step up", "Next ground" and the list's tag all call the one rule at the one Level. RC-4 the estimate is the same rows' gold before supplies at the depth it would open at, a four's a head, and alone by the hero's own way, or it is not shown. Stage 6's pay gap (21.2) is what would make the next ground pay more. Until it lands the advice says the truth.

@@ -46,8 +46,8 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 735 (in 257 files, 16883 typed numbers) |
-| Claimed by a lever | 303 |
+| Top-level bindings in the rule code that hold a typed number | 737 (in 258 files, 16857 typed numbers) |
+| Claimed by a lever | 305 |
 | Claimed by a not-a-lever reason | 432 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |

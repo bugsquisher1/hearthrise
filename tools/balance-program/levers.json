@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "7aae6a1413d71ca6",
+ "authored": "d7307712db883733",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 735,
-  "typed": 16883,
-  "files": 257,
-  "lever": 303,
+  "bindings": 737,
+  "typed": 16857,
+  "files": 258,
+  "lever": 305,
   "notLever": 432,
   "unclaimed": 0
  },
@@ -7012,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 53,
+    "mentionCount": 54,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7786,7 +7786,7 @@
      "tests/hunt-floor-warning.mjs",
      "tests/party-ui.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7855,7 +7855,7 @@
      "tests/hunt-core/targeting.mjs",
      "tests/hunt-live.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8052,7 +8052,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8221,7 +8221,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8302,7 +8302,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12114,7 +12114,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12189,7 +12189,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12265,7 +12265,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 40,
+    "mentionCount": 41,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16771,12 +16771,12 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 93,
+     "line": 96,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
    ],
-   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...); soloPm and fourPm are the measured hours the board says, alone and in a four, display only (12-targets 17)",
+   "definition": "a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task's hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs)",
    "range": "whole",
    "touches": "early gold and pieces",
    "outcomes": [],
@@ -16793,10 +16793,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/qa11-words.mjs",
      "tests/tally-first-task-fits.mjs",
+     "tests/tally-hours.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16808,7 +16809,9 @@
    "rows": {
     "what": "the task limits",
     "homes": [
-     "src/data/tally-tasks.js#TALLY_RULES"
+     "src/data/tally-tasks.js#TALLY_RULES",
+     "src/data/tally-materials.js#TALLY_MATERIALS",
+     "src/data/tally-tasks.js#BOARD_HOURS"
     ]
    },
    "flags": [],
@@ -18831,6 +18834,23 @@
     "heldMax",
     "paidPerDay",
     "sharePm"
+   ],
+   "typed": 3,
+   "bindings": 1
+  },
+  "src/data/tally-materials.js#TALLY_MATERIALS": {
+   "pin": "count",
+   "keys": [
+    "qty"
+   ],
+   "typed": 27,
+   "bindings": 1
+  },
+  "src/data/tally-tasks.js#BOARD_HOURS": {
+   "pin": "count",
+   "keys": [
+    "fourPm",
+    "soloPm"
    ],
    "typed": 3,
    "bindings": 1
@@ -20902,13 +20922,10 @@
    "pin": "count",
    "keys": [
     "count",
-    "fourPm",
-    "gold",
     "hoursPm",
-    "qty",
     "soloPm"
    ],
-   "typed": 70,
+   "typed": 14,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

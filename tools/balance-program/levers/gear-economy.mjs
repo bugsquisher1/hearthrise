@@ -769,8 +769,8 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('econ.tally', 'economy', 'content', 'Tally task rewards', {
     at: [at('src/data/tally-tasks.js', 'export const TALLY_TASKS')],
-    rows: rows('the task limits', [home('src/data/tally-tasks.js#TALLY_RULES', 'count')]),
-    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; off it the measured gold (25 rats for 25 gold ...); soloPm and fourPm are the measured hours the board says, alone and in a four, display only (12-targets 17)',
+    rows: rows('the task limits', [home('src/data/tally-tasks.js#TALLY_RULES', 'count'), home('src/data/tally-materials.js#TALLY_MATERIALS', 'count'), home('src/data/tally-tasks.js#BOARD_HOURS', 'count')]),
+    def: 'a kill count and gold a task, three held, three paid a day; on a Danger-scale ground the gold is sharePm 350 of the task\'s hours (taskHoursPm 1000) of wage at refLevel, a list price; the materials she gives once every piece is given; soloPm and fourPm (BOARD_HOURS unless a row says) are the measured hours the board says, alone from the quickest way to the slowest and in a four, display only (12-targets 22, tests/tally-hours.mjs)',
     range: 'whole',
     touches: 'early gold and pieces', out: [], f: [],
     perturb: NP('outside-hunt', 'the cells hold no task'),

@@ -61,9 +61,10 @@ export const HUNTS_TEXT = Object.freeze({
   seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
   seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
   seat_die_none: 'Death, {name}: No Level XP to lose',
-  /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line; Bold never falls back */
+  /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
+     (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
   room_die: 'Can die (no fall back)',
-  room_safe: 'Falls back under {pct}% health · No deaths',
+  room_safe: 'Falls back under {pct}% health (tank {tank}%) · No deaths',
   room_leader: 'Can die only on Bold',
   room_warned: 'Party warned',
   /* The away card: the hunt's best find, gear or a Rare (src/shell/away-recap.js). */
@@ -176,6 +177,9 @@ export const HUNTS_TEXT = Object.freeze({
   stance_line_careful: 'Backs off early · No deaths · Lower pay',
   stance_line_steady: 'Holds a safe depth · No deaths',
   stance_line_bold: 'Pushes deeper · Better pay · Can die',
+  /* under the ground's entry: the same without the pay (company-pane.js) */
+  stance_under_careful: 'Backs off early · No deaths',
+  stance_under_bold: 'Pushes deeper · Can die',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',
   stance_next_is: 'Next hunt: {stance}',

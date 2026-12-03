@@ -10,7 +10,7 @@
 //
 // Real RPCs and the REAL hunt settle (supabase/functions/hr-accrue/hunt-settle.js over
 // the replayed chain, the tests/hunt-sessions-settle.mjs harness), production untouched:
-//   TT-1  CATALOGUE  the server's tasks, materials and limits are src/data/tally-tasks.js;
+//   TT-1  CATALOGUE  the server's tasks, materials and limits are src/data/tally-tasks.js and tally-materials.js;
 //                    its pieces are the generator's Scarce armour of each ground.
 //   TT-2  COUNT      a party of two holds the cellar task: through the world tick (browser
 //                    closed) and the player's settle (hunt viewed), EVERY hero's task moves by
@@ -768,7 +768,7 @@ async function forgedKm(db, M, X) {
 
 async function loadReaders(root) {
   return {
-    T: await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href),
+    T: { TALLY_RULES: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href)).TALLY_RULES, TALLY_TASKS: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-materials.js')).href)).tallyRows(), tallyTask: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href)).tallyTask },
     S: await import(pathToFileURL(join(root, 'src', 'session', 'tally-sections.js')).href),
     W: await import(pathToFileURL(join(root, 'src', 'data', 'refusal-words.js')).href),
     CSN: await import(pathToFileURL(join(root, 'src', 'session', 'character-session.js')).href),

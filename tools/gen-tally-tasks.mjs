@@ -3,7 +3,7 @@
 // tools/gen-tally-tasks.mjs — GENERATE TAMSIN'S TALLY CATALOGUE.
 //
 // src/data/tally-tasks.js is the single source of the kill tasks (the monster,
-// the ground, the count, the gold, the materials) and their rules; the loot
+// the ground, the count, the gold; their materials src/data/tally-materials.js) and their rules; the loot
 // bands (src/data/monsters.js `band: 'scarce'` rows, src/data/loot-bands.js) are
 // the single source of what Tamsin can pick. Postgres must know both to do what
 // only it may: count the server's kills against a held task, pay it once, and
@@ -68,7 +68,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lone hero finishes in about 2 h. 1066 is history from here. The held-row step is GONE with it: 1066 and before brought a held copy down to a cut
    count, and TL-1 rules an open task keeps the count it was taken at (the first take after the cut reads the row). No file after this one writes
    hero_tally_tasks. No gold, piece or material moves. */
-export const OUT_FILE = '1113-tally-counts.generated.sql';
+/* TL-2 (lane/qa12-design, 2026-12-03; 12-targets section 22): eight counts again (the slowest lone way to fight finishes in 2.5 h, so three fit in a 10 h
+   day), read by a hero at its ground's floor in its floor kit. 1113 is history from here, still STAGED ahead of this file. No gold, piece or material moves. */
+export const OUT_FILE = '1118-tally-hours.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**
@@ -357,7 +359,8 @@ end $$;
 /** The data, read from a tree (the repo, or a mutant copy). */
 export async function inputs(root) {
   const u = (p) => pathToFileURL(join(root, ...p.split('/'))).href;
-  const tally = await import(u('src/data/tally-tasks.js'));
+  const { tallyRows } = await import(u('src/data/tally-materials.js'));
+  const tally = { ...await import(u('src/data/tally-tasks.js')), TALLY_TASKS: tallyRows() };
   const { MONSTERS } = await import(u('src/data/monsters.js'));
   const { ITEMS } = await import(u('src/data/items.js'));
   const { HUNTS } = await import(u('src/data/hunts.js'));

@@ -1162,6 +1162,12 @@ jobs:
         run: |
           node tests/rule-slots.mjs
           node tools/mutant-gate.mjs node tests/rule-slots.mjs --selftest
+      # tests/tally-hours.mjs
+      - name: Tally hours - Tamsin's board says the hours a lone hero and a four really take
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-hours.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/tally-hours.mjs --mutate --reuse-world
       # tests/temper-steps.mjs
       - name: Temper on steps (ranks by Level, prices, the seat, the gear part both paths read) and carry-over's quote
         if: ${{ !cancelled() }}

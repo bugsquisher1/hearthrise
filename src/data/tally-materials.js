@@ -1,0 +1,23 @@
+// src/data/tally-materials.js — WHAT TAMSIN GIVES ONCE A GROUND'S PIECES ARE ALL GIVEN OR WORN: per task (src/data/tally-tasks.js), in turn.
+// The server pays from hr_tally_materials, generated from here by tools/gen-tally-tasks.mjs, and the board's answer names what it will pay, so no
+// client module reads this file (lane/qa12-design: it stood on the town's boot path). Why each is what it is: tally-tasks.js, above its row.
+//
+// PURE ESM. Data.
+import { TALLY_TASKS } from './tally-tasks.js';
+
+export const TALLY_MATERIALS = Object.freeze({
+  cellar_giant_rats: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }],
+  thicket_gray_wolves: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }],
+  wickstead_turncoats: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }],
+  sewer_rat_king: [{ item: 'silk_thread', qty: 3 }, { item: 'copper_ore', qty: 8 }, { item: 'bone_chips', qty: 3 }],
+  glade_poachers: [{ item: 'magic_essence', qty: 2 }, { item: 'bone_chips', qty: 4 }, { item: 'copper_ore', qty: 4 }],
+  warrens_goblin_diggers: [{ item: 'copper_ore', qty: 8 }, { item: 'coal', qty: 4 }, { item: 'iron_ore', qty: 3 }],
+  ford_fordsunk: [{ item: 'grave_dust', qty: 6 }, { item: 'bone_chips', qty: 8 }, { item: 'big_bones', qty: 6 }],
+  slake_mudlarks: [{ item: 'grave_dust', qty: 8 }, { item: 'coal', qty: 8 }, { item: 'copper_ore', qty: 10 }],
+  barrows_barrow_knights: [{ item: 'grave_dust', qty: 10 }, { item: 'big_bones', qty: 8 }, { item: 'bone_chips', qty: 10 }],
+  pyre_stokers: [{ item: 'grave_dust', qty: 12 }, { item: 'coal', qty: 12 }, { item: 'big_bones', qty: 10 }],
+  hold_gatekeepers: [{ item: 'grave_dust', qty: 14 }, { item: 'coal', qty: 14 }, { item: 'rune_ore', qty: 6 }],
+});
+
+/** The task rows with their materials: what the generator and the checks read. */
+export const tallyRows = (tasks = TALLY_TASKS) => tasks.map((t) => Object.freeze({ ...t, materials: Object.freeze(TALLY_MATERIALS[t.id].map((m) => Object.freeze({ ...m }))) }));

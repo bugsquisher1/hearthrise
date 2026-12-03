@@ -276,7 +276,7 @@ async function pureRules(M) {
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
     const sent = calls.filter((c) => c.name === 'hr_chat_send');
-    if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_kind,p_slot' || sent[0].args.p_kind !== 'global'
+    if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_idem,p_kind,p_slot' || !UUID_RE.test(sent[0].args.p_idem) || sent[0].args.p_kind !== 'global'
       || sent[0].args.p_body !== 'hi [[item:bronze_sword]]') fail('CL-2 sent ' + JSON.stringify(sent.map((c) => c.args)));
     if (chat.lines('global').length !== 1) fail('CL-2 the line showed before the server answered');
     release();

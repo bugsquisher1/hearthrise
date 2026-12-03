@@ -50,15 +50,12 @@ const KEYLESS = Object.freeze({
   hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo', hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
-  hr_chat_send: 'a chat line: lost and pressed again it can stand twice', hr_whisper_send: 'a whisper: lost and pressed again it can stand twice',
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
   hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
 });
-/* On the client's list with no function on the chain (the bestiary's fee went with its ladder); nothing to key. */
-const GONE = Object.freeze(['hr_bestiary_activate']);
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */
 function fakeWorld(o = {}) {
@@ -260,7 +257,7 @@ async function rules(base) {
     if (called.size < 140) fails.push('LA-9 too few client RPCs were read: ' + called.size);
     for (const n of called) {
       const head = bodies.has(n) ? bodies.get(n).slice(0, bodies.get(n).search(/\breturns\b/i)) : null;
-      if (head === null) { if (!GONE.includes(n)) fails.push('LA-9 ' + n + ' is on no migration'); continue; }
+      if (head === null) { fails.push('LA-9 ' + n + ' is on no migration'); continue; }
       const keyed = /\bp_idem\b/i.test(head);
       if (!keyed && !Object.hasOwn(KEYLESS, n)) fails.push('LA-9 ' + n + ' takes no key on the server and is not on KEYLESS: a lost answer can be charged twice');
       if (keyed && Object.hasOwn(KEYLESS, n)) fails.push('LA-9 ' + n + ' takes a key now: take it off KEYLESS');

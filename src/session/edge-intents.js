@@ -177,7 +177,7 @@ export function edgeBody(slot, verb, fields, intentId) {
 }
 
 /**
- * An intent's answer with `paid`: the gold THIS intent moved, the server's receipt (spend.js; none on a replay). The
+ * An intent's answer with `paid`: the gold THIS intent moved, the server's receipt (spend.js; a replay's `decided`: what its key moved). The
  * purse moves with every hero's hunt and any window settled first, so its difference is not what the shop paid
  * (blind playtest 2026-10-31: "Sell for 10,000", "The shop paid 10,012").
  * @param ask   (send) => the session's tracked answer
@@ -189,13 +189,14 @@ export async function withReceipt(ask, send) {
   let replayed = false;
   const r = await ask(async () => {
     const ans = await send();
-    receipt = ans && ans.body && ans.body.receipt && typeof ans.body.receipt === 'object' ? ans.body.receipt : null;
     replayed = !!(ans && ans.body && ans.body.replayed === true);
+    receipt = ans && ans.body && (replayed ? ans.body.decided : ans.body.receipt);
+    if (!receipt || typeof receipt !== 'object') receipt = null;
     if (receipt && Number.isSafeInteger(receipt.gold)) paid = receipt.gold;
     return ans;
   });
   if (!r || !r.ok) return r;
-  /* `receipt`: the market's own object (listed, bought, cancelled), null on a replay; the envelope says the balance either way. */
+  /* `receipt`: the market's own object (listed, bought, cancelled); the envelope says the balance either way. */
   return Object.assign({}, r, paid !== null ? { paid } : null, receipt ? { receipt } : null, replayed ? { replayed } : null);
 }
 

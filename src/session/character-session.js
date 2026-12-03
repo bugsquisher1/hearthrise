@@ -414,13 +414,6 @@ export class CharacterSession {
     return this._ask('blessing_buy', () => this._server.rpc('hr_blessing_buy', { p_slot: this.slot, p_tier: tier, p_price: quotedPrice, p_idem: newIdem() }));
   }
 
-  /** Activate a bestiary stage for one monster kind at the server's quoted fee (refused `quote_changed` otherwise). */
-  async activateBestiaryStage(monster, stage, quotedFee) {
-    if (this._closed || !ITEM.test(String(monster)) || !Number.isInteger(stage) || stage < 1 || stage > 4
-      || !Number.isSafeInteger(quotedFee) || quotedFee < 0) return { ok: false, error: 'bad_intent' };
-    return this._ask('bestiary_activate', () => this._server.rpc('hr_bestiary_activate', { p_slot: this.slot, p_monster: monster, p_stage: stage, p_price: quotedFee, p_idem: newIdem() }));
-  }
-
   /** Change this hero's name at the price the `rename` section quoted (Tyler 10-22: the first name is free,
       a new one costs a lot of gold). The server checks the name rules, that nobody has it, the hunt and the
       price, and refuses `quote_changed` rather than charge another sum. */

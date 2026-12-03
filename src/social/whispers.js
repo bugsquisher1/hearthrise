@@ -8,7 +8,7 @@
 //   open(id, name)        start or show one (the right-click menu's "Message")
 //   close(tab)            put one away (its lines stay until the page reloads)
 //   lines(tab)            its lines, oldest first
-//   send(tab, text, links) ONE hr_whisper_send(p_slot, p_target, p_body); the
+//   send(tab, text, links) ONE hr_whisper_send(p_slot, p_target, p_body, p_idem); the
 //                         server refuses across a block, either way, as
 //                         `unavailable` (it never says who blocked whom)
 //   load()                hr_whispers_recent once, on sign-in: a conversation left unanswered opens with what was not READ yet
@@ -244,7 +244,7 @@ export class WhisperStore {
     const body = bodyOf(text, links);
     if (!body) return { ok: false, error: 'empty' };
     if (body.length > CHAT_LIMITS.bodyMax) return { ok: false, error: 'too_long' };
-    const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: id, p_body: body }));
+    const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: id, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
     if (this._take(b.line, false)) this._changed();

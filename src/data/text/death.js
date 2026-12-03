@@ -20,8 +20,6 @@ export const DEATH_TEXT = Object.freeze({
   /* No Blessing was held. {free} is free_until while Blessings are free for this hero, else nothing. */
   no_blessing: 'No Blessings{free} · Shop → Services',
   free_until: ' (free until Level {level})',
-  /* ...as one label on a line that says the death (the return card's Needs you row) */
-  unblessed: 'No Blessing active',
   /* {count} is how many Blessings the death used up (the row's `blessings`), {xp} what they kept. */
   blessing_kept: { one: 'Blessing saved {xp}, used up', other: '{count} Blessings saved {xp}, used up' },
   blessing_used: { one: 'Blessing used up', other: '{count} Blessings used up' },

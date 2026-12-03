@@ -149,7 +149,7 @@ function savedWords(row) {
     row, a row past the ledger's 30 days). What the hero holds NOW is the press's business (blessingsMissing), never this label's. Pure. */
 export function deathBlessingWords(row) {
   if (!row || row.saved === undefined) return '';
-  if (row.saved === null) return row.blessings > 0 ? t('death.blessing_used', { count: row.blessings }) : t('death.unblessed');
+  if (row.saved === null) return row.blessings > 0 ? t('death.blessing_used', { count: row.blessings }) : t('report.death_unblessed');
   return savedWords(Object.assign({}, row, { saved: row.saved.level > 0 ? { level: row.saved.level } : {} }));
 }
 

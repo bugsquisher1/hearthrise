@@ -338,7 +338,7 @@ const MUTANTS = [
   ['a Close hunt is a decision', 'NY-NEAR', 'src/shell/needs-you/near-death.js', "riskWord(r.low.pm, r.close) !== 'near'", "riskWord(r.low.pm, r.close) === 'safe'"],
   ['the highest fall is named first', 'NY-NEAR', 'src/shell/needs-you/near-death.js', 'near.sort((a, b) => a.low.pm - b.low.pm || a.cs.slot - b.cs.slot);', 'near.sort((a, b) => b.low.pm - a.low.pm || a.cs.slot - b.cs.slot);'],
   /* QA pass 11 B: the death's own Blessing */
-  ['a used Blessing reads as none active', 'NY-BLESS', 'src/shell/death-popup.js', "  if (!row || row.saved === undefined) return '';\n", "  if (row && typeof row === 'object') return t('death.unblessed');\n"],
+  ['a used Blessing reads as none active', 'NY-BLESS', 'src/shell/death-popup.js', "  if (!row || row.saved === undefined) return '';\n", "  if (row && typeof row === 'object') return t('report.death_unblessed');\n"],
   ['a row that did not say reads as none active', 'NY-BLESS', 'src/shell/death-popup.js', "  if (!row || row.saved === undefined) return '';\n  if (row.saved === null)", "  if (!row) return '';\n  if (!row.saved)"],
   ['the Needs you row says no Blessing at all', 'NY-BLESS', 'src/shell/needs-you/death.js', ', deathBlessingWords(row)].filter', '].filter'],
   ['the hunt report guesses none active', 'NY-BLESS', 'src/hunt-view/hunt-report.js', 'Math.max(nat(d.blessings) || 0, d.saved === null ? 0 : 1)', 'nat(d.blessings) || 0'],

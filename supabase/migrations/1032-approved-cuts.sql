@@ -1615,7 +1615,7 @@ begin
   -- (b) THE THREE RESTATED BODIES.
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_state_of(uuid,integer)'::regprocedure) <> '4d4deea9ef47e58083ccbde727dbad20'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_server_now()'::regprocedure) <> 'c2f9a557ce4b6f3eb51a110d5167bdd8'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> 'e2af9f791457942c87e71b3e9fdc8b34' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '64bb0e3d724c8ed7649d8df980f59d07' then
     raise exception 'approved-cuts §7(b): a restated body is not this file''s image'; end if;
   if exists (select 1 from pg_proc p where p.oid in ('public.hr_state_of(uuid,integer)'::regprocedure, 'public.hr_server_now()'::regprocedure)
               and (not p.prosecdef or p.prorettype <> 'jsonb'::regtype or p.proconfig is null)) then

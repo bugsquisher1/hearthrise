@@ -222,7 +222,8 @@ function patchClimb(root, cs, tw, sc, peers) {
   stat(root, 'time', t('tower.time_value', { floor: tw.rules.floorLimitMs / 60000 }));
   /* in a party the climb starts where every seat has been: the server's own checkpoints, read from its lowest seat's record */
   stat(root, 'party', partyMembershipOf(cs) && tw.checkpoints.length ? t('tower.start_floor', { floor: tw.checkpoints[tw.checkpoints.length - 1] + 1 }) : '');
-  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!run);
+  const out = huntOf(cs);
+  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);
   patchStarts(root.querySelector('.tt-start-pick'), tw, landing, sc.pending);
   rows(root.querySelector('.tt-before'), towerBeforeLines(cs, tw), {
     key: (l) => l.id,

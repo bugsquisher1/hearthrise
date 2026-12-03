@@ -1179,7 +1179,7 @@ const MUTANTS = [
   ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);", ''],
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
   ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: sticky; order: 3; margin-top: -60px;'],
-  ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!run);\n", ''],
+  ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
   ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
   ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: null, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],

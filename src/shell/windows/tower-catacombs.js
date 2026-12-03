@@ -288,7 +288,8 @@ export function patchCatacombs(pane, cs, cat, sc, before, peers) {
   });
   prop(sel, 'value', door === null ? '' : String(door));
   prop(sel, 'disabled', sc.pending || !w || !w.checkpoints.length);
-  cls(pane.querySelector('.tk-foot'), 'is-running', !!run);
+  const out = huntOf(cs);
+  cls(pane.querySelector('.tk-foot'), 'is-running', !!out && !out.ended);
   const block = descentBlock(cs, cat, w, door, peers);
   const go = pane.querySelector('.tk-go');
   prop(go, 'disabled', sc.pending || !!block);

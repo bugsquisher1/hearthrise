@@ -1736,9 +1736,9 @@ async function longNames(o, tag, fails, phone) {
       return Array.from(document.querySelectorAll('.char-tab')).map((b) => {
         const n = b.querySelector('.char-tab-name'), g = document.createRange(), r = window.__r(b), seen = n.getClientRects().length > 0;
         g.selectNodeContents(n);
-        const t = g.getBoundingClientRect();
+        const t = g.getBoundingClientRect(), nb = n.getBoundingClientRect();   // its words against its own box: scrollWidth rounds a fraction up
         return { name: n.textContent, shown: b.classList.contains('is-shown'), seen, w: Math.round(r.width), in: r.left >= box.left - 0.5 && r.right <= box.right + 0.5,
-          whole: seen && n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
+          at: [t.right - nb.right, t.bottom - nb.bottom, r.right - t.right].map((x) => Math.round(x * 10) / 10), whole: seen && t.right <= nb.right + 0.5 && t.bottom <= nb.bottom + 1 && t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.bottom <= strip.bottom + 0.5 };
       });
     });
     if (f.map((t) => t.name).sort().join() !== LONG_NAMES.slice().sort().join()) { fails.push('PH-36 [' + tag + '] CONTROL: the strip holds ' + f.map((t) => t.name)); return; }

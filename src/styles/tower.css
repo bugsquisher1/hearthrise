@@ -70,7 +70,7 @@ button.tt-lbl:focus-visible { outline: 2px solid var(--gold); outline-offset: -2
 .tt-mk[data-who="party"] { --tr-mk: var(--world-plate-peer); }
 .tt-mk-who { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--ink-2);
   font-variant-numeric: lining-nums tabular-nums; }
-.tt-mk-who b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--ink-2); }
+.tt-mk-who b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size-adjust: var(--f-ui-aspect); color: var(--ink-2); }
 .tt-mk[data-who="you"] .tt-mk-who, .tt-mk[data-who="you"] .tt-mk-who b { color: var(--gold-2); }
 .tt-mk[data-who="party"] .tt-mk-who b { color: var(--world-plate-peer); }
 .tt-mk-well { display: grid; place-items: center; width: calc(var(--tr-hw) + 4px); height: calc(var(--tr-hh) + 4px); background: var(--bg-0); box-shadow: var(--steel-well); }

@@ -304,9 +304,12 @@
 .char-strip.is-tight .world-scene { min-width: 0; padding: 0 8px; }
 .app:has(.char-strip.is-tight) .hw-account { display: block; }
 /* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
+.char-strip.is-names .char-tab { gap: 4px; padding-inline: 4px; }
+.is-names .char-tool-wide { display: none; }
+.is-names .char-tool-short { display: inline; }
 .is-names .char-tab-row:has(.is-shown) { flex: none; }
 .is-names .char-tab .char-tab-doing { display: none; }
-.is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 2px; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
+.is-names .char-tab .char-tab-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: min-content; max-width: 100%; padding-right: 1px; font-size-adjust: var(--f-ui-aspect); line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
 .char-tool { font: inherit; font-size: 0.85rem; color: var(--ink-3); background: none; border: 0; padding: 0 0.6rem; cursor: pointer; }
 .char-tool:hover { color: var(--ink); }
 .char-tool-short, .char-tool-now, .char-tool .char-all-badge { display: none; }

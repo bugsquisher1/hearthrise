@@ -1159,7 +1159,7 @@ const MUTANTS = [
   ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
   ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],
   ['TW-12 a hidden pane makes the shown one a row', 'src/shell/window-fit.js', '.filter((k) => k.getClientRects().length);', ';'],
-  ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--ink-2); }', 'white-space: nowrap; color: var(--ink-2); }'],
+  ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;', 'white-space: nowrap;'],
   ['TW-12 a name on two lines runs into the next', 'src/shell/tower-stage.js', 'const MK_H = 50; ', 'const MK_H = 44; '],
   ['TW-12 the phone\'s names lose their room', 'src/styles/tower.css', '  .tt-stage { --tr-col-x: 132px; }', '  .tt-stage { --tr-col-x: 110px; }'],
   ['TW-12 four heroes on floor 1 stand under the stage', 'src/shell/tower-stage.js', 'marks[i].y = Math.min(marks[i].y, foot - MK_H / 2);', ';'],

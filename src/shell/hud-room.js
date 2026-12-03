@@ -40,7 +40,7 @@ const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
-export const BAR_PANELS = '.hb-buy, .hb-drop, .hb-pl-fold';
+export const BAR_PANELS = '.hb-buy, .hb-drop';
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
 const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
 

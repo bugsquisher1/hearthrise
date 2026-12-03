@@ -194,7 +194,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card) {
   /* The character ON SCREEN gets its hunt summary instead (it opens by itself: src/shell/shell.js followSummary), the
      one notice of a return (designer walk 2026-10-25 #5): its line is marked seen, never shown. */
   else if (h.ended) out.push(seatEnd ? { id: 'ended:' + h.sessionId, kind: 'party', session: null, quiet: viewed, rest: true, text: seatEnd.text }
-    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told || card === 'same', own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
+    : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h) }) });
   else {
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,

@@ -95,7 +95,7 @@ export const WORK_TEXT = Object.freeze({
   job_fee: 'Fee {fee}',
   job_fee_short: 'Fee {fee} · Need {short} more',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
-  jobs_one: 'One job at a time · Collect or stop this one first',
+  jobs_one: 'One job at a time · Stop this one first',
   job_day_used: 'No town work left today',
   job_shut: 'Not open yet',
   job_inputs: 'Uses {list} each',

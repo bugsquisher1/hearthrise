@@ -679,6 +679,8 @@
     "node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate": "in-page-21",
     "node tests/field-contrast.mjs": "in-page-21",
     "node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate": "in-page-21",
+    "node tests/question-rows.mjs": "in-page-21",
+    "node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate": "in-page-21",
     "node tools/gen-town-stations.mjs --check": "in-page-24",
     "node tools/mutant-gate.mjs node tools/gen-town-stations.mjs --selftest": "in-page-24",
     "node tests/town-stands.mjs": "in-page-24",

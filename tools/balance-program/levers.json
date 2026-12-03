@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "e167a41c92e9bd28",
+ "authored": "8d3db36c8e56d57d",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 736,
-  "typed": 21129,
+  "typed": 21416,
   "files": 257,
   "lever": 304,
   "notLever": 432,
@@ -7012,7 +7012,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 54,
+    "mentionCount": 55,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7100,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7922,7 +7922,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7990,7 +7990,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8444,7 +8444,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9562,7 +9562,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9630,7 +9630,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9655,7 +9655,7 @@
     }
    ],
    "definition": "from a ground's entryLevel up, each Level of a hero over the row's refLevel takes levelSteps own steps off the gap its Level XP and its share of the coin are paid by, and each Level under it adds them (src/core/hunt/danger.js levelGap, inside gapOf's ceilings and the pay floors); drops read no Level, and under the entry nothing moves",
-   "range": "whole steps, 2 (1 to 3): at 3 the reference company at its band's top reads 0.77 to 0.80 of the hours table on five grounds (C7's 0.8), at 1 a Level 60 four is paid most in the Thicket. 0 is F-1",
+   "range": "whole steps, 2 (1 to 3): at 3 the reference company at its band's top reads 0.77 to 0.80 of the hours table on five grounds (C7's 0.8), at 1 a Level 55 four is paid most in the Thicket. 0 is F-1",
    "touches": "Level XP and coin by the hero's Level against the ground's: which ground pays a company most, and the pace inside a band. Never a fight, a drop or a server ceiling but the coin's at a ground's entry Level (tools/gen-danger.mjs)",
    "outcomes": [
     "levelXpPerH",
@@ -9697,7 +9697,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11626,9 +11626,9 @@
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs"
+     "tests/ground-advice.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11701,9 +11701,9 @@
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs"
+     "tests/ground-advice.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11800,9 +11800,9 @@
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs"
+     "tests/ground-advice.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12104,9 +12104,9 @@
      "tests/drop-formula.mjs",
      "tests/gear-stats.mjs",
      "tests/gear-steps.mjs",
-     "tests/hunt-core/amount.mjs"
+     "tests/ground-advice.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {

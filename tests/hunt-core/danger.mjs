@@ -1073,7 +1073,7 @@ const MUTANTS = [
   { name: 'a Level under the entry moves the gap (12-targets 11)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level >= row.entryLevel ?', 'Number.isInteger(level) ?']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'PAY.levelSteps * (row.refLevel - level)', 'PAY.levelSteps * (level - row.refLevel)']] },
   { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0) + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0)) + levelGap(row, level);']] },
-  { name: 'a Level is worth one step (under the table one tier on, no more)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2 });', 'levelSteps: 1 });']] },
+  { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2 });', 'levelSteps: 1 });']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: share * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */

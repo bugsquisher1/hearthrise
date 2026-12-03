@@ -497,7 +497,7 @@ export const WORLD = [
   L('danger.pay-level', 'monster-rewards', 'global', 'The pay gap reads the hero\'s Level', {
     at: [at(DZ, 'coinFloor: 0.4, levelSteps: 2 });')],
     def: 'from a ground\'s entryLevel up, each Level of a hero over the row\'s refLevel takes levelSteps own steps off the gap its Level XP and its share of the coin are paid by, and each Level under it adds them (src/core/hunt/danger.js levelGap, inside gapOf\'s ceilings and the pay floors); drops read no Level, and under the entry nothing moves',
-    range: 'whole steps, 2 (1 to 3): at 3 the reference company at its band\'s top reads 0.77 to 0.80 of the hours table on five grounds (C7\'s 0.8), at 1 a Level 60 four is paid most in the Thicket. 0 is F-1',
+    range: 'whole steps, 2 (1 to 3): at 3 the reference company at its band\'s top reads 0.77 to 0.80 of the hours table on five grounds (C7\'s 0.8), at 1 a Level 55 four is paid most in the Thicket. 0 is F-1',
     touches: 'Level XP and coin by the hero\'s Level against the ground\'s: which ground pays a company most, and the pace inside a band. Never a fight, a drop or a server ceiling but the coin\'s at a ground\'s entry Level (tools/gen-danger.mjs)', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22', 'C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'level: the rule at every ground, step and Level, the bounds, one tier past every band\'s top, in play on both paths']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs'),

@@ -116,7 +116,7 @@ export const DANGER = Object.freeze({
 //               paid by, and each Level under it adds them, between the ceilings and floors above: past its band a ground fades, and it pays the company that
 //               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
 //               2: the most whole steps that keep the reference company at its band's top inside C7's 0.8 (3 reads 0.77 to 0.80 on five grounds), and
-//               the least that keep every company's best-paying ground within a gear tier of it (1 leaves a Level 60 four in the Thicket)
+//               the least that keep the ground a company is paid most within a gear tier of it (1 leaves a Level 55 four in the Thicket)
 export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).

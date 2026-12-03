@@ -295,6 +295,7 @@ declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000001120a1';
   k   constant text := '000000d7-0000-4000-b000-0000112';
   v jsonb; v_hunt text; v_party uuid; v_n int; r record;
+  v_s0 uuid; v_s1 uuid;   -- the press's two sessions, named by id: hunt_sessions keeps milliseconds (hr_hunt_clock_ms), now() microseconds
 begin
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure) <> '625528619eb4b69a1a20c3b51dbcaabe'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_home_with(uuid,integer,uuid)'::regprocedure) <> '655e86f7cfef9c14477ddf514fe19d3d' then
@@ -342,21 +343,25 @@ begin
        or (select count(*) from public.hunt_sessions h where h.user_id = c_a and h.ended_at is null and h.instance_id = v_party) <> 2
        or (select leader_slot from public.hunt_parties where id = v_party) <> 0 then
       raise exception 'carry-on-company-home §4(b): the press answered %', v - 'envelopes'; end if;
+    select h.id into v_s0 from public.hunt_sessions h where h.user_id = c_a and h.slot = 0 and h.ended_at is null and h.instance_id = v_party;
+    select h.id into v_s1 from public.hunt_sessions h where h.user_id = c_a and h.slot = 1 and h.ended_at is null and h.instance_id = v_party;
 
     -- (c) the rest hunted on: her Leave is hers alone
     perform public.hr_hunt_close(h.id, case h.slot when 0 then 'left' else 'stamina' end, now(), true)
       from public.hunt_sessions h where h.user_id = c_a and h.ended_at is null;
-    update public.hunt_sessions set ended_at = ended_at + interval '1 second' where user_id = c_a and slot = 1 and instance_id = v_party and entered_at = now();
+    update public.hunt_sessions set ended_at = ended_at + interval '1 second' where id = v_s1;
+    if (select count(*) from public.hunt_sessions h where h.id in (v_s0, v_s1) and h.ended_at is not null) <> 2 then
+      raise exception 'carry-on-company-home §4(c)-harness: the press''s two sessions did not end (% / %)', v_s0, v_s1; end if;
     v := public.hr_carry_on_plan_of(c_a, null);
     if (select string_agg(h->>'state', ',' order by (h->>'slot')::int) from jsonb_array_elements(v->'heroes') h) <> 'parked,go,parked' then
       raise exception 'carry-on-company-home §4(c): a Leave while the rest hunted on reads %', v->'heroes'; end if;
-    update public.hunt_sessions set end_reason = 'party_member_left' where user_id = c_a and slot = 1 and instance_id = v_party and entered_at = now();
+    update public.hunt_sessions set end_reason = 'party_member_left' where id = v_s1;
     v := public.hr_carry_on_plan_of(c_a, null);
     if (select string_agg(h->>'state', ',' order by (h->>'slot')::int) from jsonb_array_elements(v->'heroes') h) <> 'parked,go,parked' then
       raise exception 'carry-on-company-home §4(c): a Leave a second before another''s cascade reads %', v->'heroes'; end if;
 
     -- (d) the company stays
-    update public.hunt_sessions set ended_at = now() where user_id = c_a and instance_id = v_party and entered_at = now();
+    update public.hunt_sessions set ended_at = now() where id in (v_s0, v_s1);
     v := public.hr_carry_on_plan_of(c_a, null);
     if (v->>'go')::int <> 2 then raise exception 'carry-on-company-home §4(d)-harness: one instant again reads %', v->'heroes'; end if;
     update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = c_a and slot = 1;

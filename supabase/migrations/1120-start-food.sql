@@ -13,7 +13,8 @@
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
 --   hr_start_food(level)   internal: the weakest store food one bite of which heals 250 permille of a Level's bare health (src/data/start-kit.js
---                          START_FOOD_PM), else the strongest: the twin of src/core/store-food.js storeFoodAt (tests/start-food.mjs, every Level)
+--                          START_FOOD_PM), else the strongest: the twin of src/core/store-food.js storeFoodAt (tests/start-food.mjs, every Level);
+--                          plpgsql in the plan-cache shape (tests/settle-budget.mjs SB-3: every settle's bar view calls it)
 --   hr_hunt_settings_view  one splice after the ⟦starter-bar⟧ block: its `d_food_store` slot names that food at the hero's Level. The engine places
 --                          the same bar (conditions.js heroSlots), so the slot a player sees is the one the settle runs.
 -- A stored bar is the player's and is untouched. No value moves here: a use is priced, clamped and journalled by hr_hunt_apply_member as before.
@@ -38,8 +39,15 @@ begin
 end $mig$;
 
 -- ── §1 THE STORE FOOD OF A LEVEL (internal) ──────────────────────────────────
+-- PLAN-CACHE shape (tools/gen-plan-cache.mjs plpgsqlBody): every settle's view of the bar calls it, and a SET-clause SQL function is
+-- re-planned on every call on PostgreSQL 17 (tests/settle-budget.mjs SB-3); the SQL body is verbatim inside.
 create or replace function public.hr_start_food(p_level int)
-returns text language sql stable security definer set search_path = public, pg_catalog as $fn$
+returns text language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+-- PLAN-CACHE (1120-start-food.sql): the SQL body below, verbatim, planned once per backend.
+#variable_conflict use_column
+begin
+  return (select hr_q.v from (
+
   -- START-FOOD (1120-start-food.sql; src/core/store-food.js storeFoodAt): a food that heals enough comes first, the weakest of those; else the strongest
   select b.basic_id
     from public.hr_hunt_basic_supplies b
@@ -47,6 +55,8 @@ returns text language sql stable security definer set search_path = public, pg_c
    where b.kind = 'heal'
    order by (b.heals::bigint * 1000 < h.need), case when b.heals::bigint * 1000 < h.need then -b.heals else b.heals end
    limit 1
+  ) as hr_q(v) limit 1);
+end
 $fn$;
 revoke execute on function public.hr_start_food(int) from public, anon, authenticated, service_role;
 
@@ -83,6 +93,8 @@ begin
   -- (a) the grant: no client role runs it
   if has_function_privilege('anon', 'public.hr_start_food(integer)', 'execute') or has_function_privilege('authenticated', 'public.hr_start_food(integer)', 'execute')
      or has_function_privilege('service_role', 'public.hr_start_food(integer)', 'execute') then raise exception 'VERIFY(a): a client role executes hr_start_food'; end if;
+  if (select l.lanname from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = 'public.hr_start_food(integer)'::regprocedure) <> 'plpgsql' then
+    raise exception 'VERIFY(a): hr_start_food is not plpgsql (a SQL copy is re-planned per call on PostgreSQL 17)'; end if;
   -- (b) the rule, on the store's own rows at every Level to 400: it heals the share and nothing weaker does, or it is the strongest there is
   for v_lv in 1..400 loop
     if not exists (select 1 from public.hr_hunt_basic_supplies b where b.kind = 'heal' and b.basic_id = public.hr_start_food(v_lv)

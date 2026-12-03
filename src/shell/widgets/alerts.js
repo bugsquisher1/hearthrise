@@ -63,8 +63,9 @@ export function renderAlerts() {
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
    supply: QA pass 11): the line opens that hunt's summary. */
 const toSummary = (ctx, a) => {
+  if (a.action !== 'restart' && a.action !== 'show') return false;
   const cs = ctx.peers().find((p) => p.slot === a.slot), h = huntOf(cs);
-  return a.action === 'restart' ? !!partyMembershipOf(cs) : a.action === 'show' && !!h && h.ended;
+  return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
 
 function alertRow(ctx) {

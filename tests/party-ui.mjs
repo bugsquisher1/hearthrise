@@ -1988,8 +1988,8 @@ const PURE_MUTANTS = [
   ['Start again sends a seat\'s restart, always refused (AL-PARTY)', 'src/shell/widgets/alerts.js', "  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key);", "  if (false) { ctx.alerts.dismiss(key);"],
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-QA11 (QA pass 11) */
-  ['a hero home is offered a hunt to see (AL-QA11)', 'src/shell/widgets/alerts.js', " : a.action === 'show' && !!h && h.ended;", ' : false;'],
-  ['a hero still hunting is offered its summary (AL-QA11)', 'src/shell/widgets/alerts.js', "a.action === 'show' && !!h && h.ended;", "a.action === 'show' && !!h;"],
+  ['a hero home is offered a hunt to see (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : false;'],
+  ['a hero still hunting is offered its summary (AL-QA11)', 'src/shell/widgets/alerts.js', ' : !!h && h.ended;', ' : !!h;'],
   ['one end that brings the party home is two lines (AL-QA11)', 'src/shell/party-end-lines.js', 'k.endedAtMs === h.endedAtMs && shows(', 'false && shows('],
   ['the line said first is never taken back (AL-QA11)', 'src/shell/alerts.js', 'if (a.own && toldByParty(', 'if (false && toldByParty('],
   ['an older end silences this one (AL-QA11)', 'src/shell/party-end-lines.js', ' && k.endedAtMs === h.endedAtMs', ''],

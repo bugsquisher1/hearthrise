@@ -540,7 +540,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
         });
         if (!(r.bar > 0) || r.bottom > r.bar || r.h < 420) fails.push('CT-8 [' + at + '] the window is ' + r.h + ' px, ends at ' + r.bottom + ' with the bar at ' + r.bar);
         if (!r.go) fails.push('CT-8 [' + at + '] Enter is not whole in the window\'s view');
-        if (vp.height === 900 && r.door > 0.45) fails.push('CT-8 [' + at + '] the door takes ' + Math.round(r.door * 100) + '% of the window');
+        if (process.env.HR_DEBUG) console.log(at, JSON.stringify(r));
+        if (vp.height === 900 && r.door > 0.4) fails.push('CT-8 [' + at + '] the door takes ' + Math.round(r.door * 100) + '% of the window');
         if (r.alone.length) fails.push('CT-8 [' + at + '] a head with its rows under the door: ' + JSON.stringify(r.alone));
         if (!(r.presses > 6) || !r.keys) fails.push('CT-8 CONTROL [' + at + '] ' + r.presses + ' presses, ' + r.keys + ' chest keys');
         else if (r.odd.length) fails.push('CT-8 [' + at + '] not in the window\'s face: ' + JSON.stringify(Array.from(new Set(r.odd))));

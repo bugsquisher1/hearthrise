@@ -1184,3 +1184,20 @@ On Steady every ground but the Glade can lose from 10 under. A ground with no ro
 - **The kit:** the shield earns 0.62 to 0.77 of a club's Level XP at every floor to Level 32 and 0.8 to 0.9 of the staff's. Taking the shield off gives 7 to 14% (sword alone at Wickstead 25,721 XP an hour, with the shield 22,603, the club 36,451), so it is the one-handed sword, not the shield, and a lone hero changes weapon free. On a bar with Flame Strike the shield passes the club (27,159 to 22,509 at Wickstead, 159,874 to 128,452 at the Slake): it holds the top depth alone, and its rune moves are what it lacked. It never dies and always makes gold.
 - **The recommendation:** Wickstead is the shield's best ground at 8, 10 and 14 (31,465 XP an hour at 10; the Thicket 25,419, the Sewer 21,904, the Glade 19,170).
 - **The target it meets:** every way alone earns at least 0.6 of the best way's Level XP at a floor to Level 32.
+
+### 22.5 QA pass 12 player A, items 5 and 6: why the advice and the estimate miss play (measured, NOT built)
+
+The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1 h), a head an hour, Level XP and gold before supplies. Player A's reads sit beside the first column:
+
+| Four at | Given bar, from Depth 1 | Given bar, from its hold | Veteran's bar, from its hold (what the tables hold) |
+|---|---|---|---|
+| 15, the Thicket | 31,609 / 9,995 (A: 28,539 / 8,668) | 39,664 / 12,498 | 49,723 / 15,990 |
+| 15, Wickstead | 34,854 / 9,525 | 40,146 / 10,449 (A: 36,704 / 9,595) | 51,812 / 13,528 |
+| 20, the Glade | 35,327 / 6,820 (A: 34,957 / 7,217) | 38,178 / 7,966 (A: 39,174 / 8,692) | 59,814 / 12,140 |
+| 20, Wickstead | | 57,245 / 10,894 (A: 56,395 / 9,664) | 75,785 / 13,597 |
+
+1. **The bar.** `GROUND_PAY`, `ALONE_GOLD_PM` and `groundPm` are a veteran's bar (rune spells, guide food, Talents). The bar a four is given makes 0.64 to 0.80 of it, and reads as A played. "Est. 16,000" is the Thicket's 15,990 exactly.
+2. **The depth.** They start every ground at its hold. A party opens a new ground at Depth 1 (0.80 of its hold's XP at the Thicket) and a known one at its own hold.
+3. **The band.** The pick asks first which bands hold the Level, so at 20 Wickstead (8 to 18) is never compared, and it pays a four 1.5 times the Glade.
+
+**Ruled, for the next lane:** RC-1 the three tables are re-measured on the given bar (`held-four.mjs` `startBar`), two rows a ground, from Depth 1 and from the hold. RC-2 a party's pay reads the depth it would open at: the server's held step less the start margin, straight between the two rows. RC-3 a party's candidates are every ground its lowest Level may enter and has not outgrown by the door, not only the bands that hold it; the pick, "Next step up", "Next ground" and the list's tag all call the one rule at the one Level. RC-4 the estimate is the same rows' gold before supplies at the depth it would open at, a four's a head, and alone by the hero's own way, or it is not shown. Stage 6's pay gap (21.2) is what would make the next ground pay more. Until it lands the advice says the truth.

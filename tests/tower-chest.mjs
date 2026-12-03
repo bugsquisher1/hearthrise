@@ -289,6 +289,16 @@ async function mintArm(db, M) {
     if (!(total(r.second.keys) > total(r.first.keys)) || !(r.second.mint_rows > r.first.mint_rows)) {
       bad.push(`${tag} the second climb through the same landings minted no more keys (${JSON.stringify(r.first.keys)} -> ${JSON.stringify(r.second.keys)})`);
     }
+    /* ...LANDING BY LANDING: every keyed landing the first climb took and the second took again mints again. The totals alone read a
+       weekly-capped mint as green once the second climb reached a NEW landing (the Level's store food, 1120-start-food.sql, carried
+       the climber to 50: "keys drop once a week" ESCAPED on run 47147410260, lane/set-reds-1203f). */
+    const times = (list, l) => list.filter((x) => x === l).length;
+    const again = [...new Set(r.first.landings)].filter((l) => M.CH.keyForLanding(l) && times(r.second.landings, l) > times(r.first.landings, l));
+    if (!again.length) bad.push(`${tag} CONTROL: the second climb took none of the first climb's keyed landings again (${r.first.landings} -> ${r.second.landings})`);
+    for (const l of again) {
+      const a = Number((r.first.per_landing || {})[l] || 0), b = Number((r.second.per_landing || {})[l] || 0);
+      if (!(b > a)) bad.push(`${tag} the second climb through the same landings minted no more keys (landing ${l}: ${a} -> ${b} tower_key rows)`);
+    }
   }
   /* THE OPEN TABLE ON THE MINT: a run's own row raised the way the settle raises it (hr_tower_write: the top floor, over windows), past a
      climb's reach, each landing the key of the highest Tower row at or under it; a window that raises no floor mints nothing, and a window
@@ -342,6 +352,8 @@ async function state(db) {
       'withheld', (select count(*) from public.player_ledger g where g.user_id = $1 and g.intent = 'tower_key_withheld'),
       'keys', coalesce((select jsonb_object_agg(i.item_id, i.qty) from public.player_inventory i where i.user_id = $1 and i.slot = 0 and i.item_id like 'tower\\_key\\_%'), '{}'::jsonb),
       'mint_rows', (select count(*) from public.player_ledger g where g.user_id = $1 and g.intent = 'tower_key'),
+      'per_landing', coalesce((select jsonb_object_agg(x.l, x.n) from (select coalesce(g.meta->>'landing', '?') as l, count(*) as n from public.player_ledger g
+                                where g.user_id = $1 and g.intent = 'tower_key' group by 1) x), '{}'::jsonb),
       'mint_bad', (select count(*) from public.player_ledger g where g.user_id = $1 and g.intent = 'tower_key' and (g.qty <> 1 or g.session_id is null or g.kind <> 'hunt')))`, [UID]);
 }
 

@@ -1256,9 +1256,9 @@ async function nodeRules(M) {
         ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs, `answered short of the end it wants ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
         const floor = LIVE_H.server(LM, [frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]).live('a');
         r.check(null, { hunt_live: floor });
-        ok('LV-44', r.link.want && r.link.confirming() === 'end', `a floor's start point short of the end left it wanting ${r.link.want}, ${r.link.confirming()}`);
+        ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs * 2, `a floor's start point short of the end left it wanting ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
         r.link.missed(); r.link.missed();
-        ok('LV-44', r.link.askDelayMs(NaN) === askMs * 2, 'an end no answer comes for is asked every ' + r.link.askDelayMs(NaN) + ' ms');
+        ok('LV-44', r.link.askDelayMs(NaN) === askMs * 8, 'an end no answer comes for is asked every ' + r.link.askDelayMs(NaN) + ' ms');
         r.frames(end.at + 3000);
         ok('LV-44', r.asks.length === 1, `one end was asked about ${r.asks.length} times by the frame loop`);
         ok('LV-44', r.link.ended(), 'CONTROL: the prediction did not end');
@@ -2124,9 +2124,10 @@ const MUTANTS = [
   ['an end is asked as a plain save (LV-44)', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return ', /^LV-44: a death on screen/],
   ['an end is asked before its last blow (LV-44)', 'src/hunt-view/hud-ledger.js', 'shown: end > at ? Math.max(', 'shown: end < at ? Math.max(', /^LV-44: a death was asked/],
   ['an end is asked at its boundary only (LV-44)', 'src/hunt-view/hud-ledger.js', "Math.max(at, ...sim.events.filter((e) => e.type === 'dmg' || e.type === 'kill').map((e) => e.atMs)) : at };", 'end : at };', /^LV-44: a death was asked/],
-  ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],
+  ['an end answered short is forgotten (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    if (!(this.settledToMs >= this._end)) return;\n', /^LV-44: a floor's start point short/],
+  ['an end a start point answers is asked every liveAskMs (LV-44)', 'src/session/live-link.js', ' if (asked) this._tries = ++this._endN; return; }', ' return; }', /^LV-44: a floor's start point short/],
   ['an end is asked at every frame (LV-44)', 'src/session/live-link.js', 'if (!e || e.at === this._endAsked || now < e.shown) return;', 'if (!e || now < e.shown) return;', /^LV-44: (one end was|an end no answer)/],
-  ['a mate\'s end is asked about for ever (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; return; }\n', '    this.want = true; return;\n', /^LV-44: (denied|a mate's end is still)/],
+  ['a mate\'s end is asked about for ever (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    this.want = true; return;\n', /^LV-44: (denied|a mate's end is still)/],
   ['a denied end leaves the prediction standing (LV-44)', 'src/session/live-link.js', '    this._denied = this.engine.ended();\n', '', /^LV-44: a denied end/],
   ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
   ['only the first hero\'s end is foreseen (LV-44)', 'src/hunt-view/hud-ledger.js', 'Object.values(sim.members).map(', 'Object.values(sim.members).slice(0, 1).map(', /^LV-44: a mate's end: /],

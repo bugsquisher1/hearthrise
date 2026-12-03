@@ -121,6 +121,7 @@ export class LiveLink {
     /** @type {number | null} */
     this._end = null;
     this._endAsked = null;
+    this._endN = 0;   // the answers short of it: each one backs the next ask off, a start point's too
     this._denied = false;
     /* Was this character's last engine ask answered by a commit (afterCommit)? */
     this._commit = false;
@@ -241,7 +242,7 @@ export class LiveLink {
     if (asked === true) this._commit = !!body.hunt_check && body.accrued === true;
     if (asked === true && this.want) this._tries = body.hunt_check ? 1 : this._tries + 1;   // a commit just landed: the very next ask finds the floor (hunt-settle.js askOf)
     if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
-    this._settledEnd();
+    this._settledEnd(asked === true);
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
     const now = this._tl.serverNowAt(this._now());
@@ -491,15 +492,15 @@ export class LiveLink {
     const e = this.failure === null ? this.engine.end() : null;
     if (!e || e.at === this._endAsked || now < e.shown) return;
     this._end = this._endAsked = e.at;
-    this.want = true; this._tries = 0;
+    this.want = true; this._tries = this._endN = 0;
     this._asked?.();
   }
 
   /* An answer while the hunt is open and an end is on screen: settled short of it, asked again. Settled past it the end was a mate's, or it is
      none (a purse the loot filled): a prediction that stopped there starts again from the next start point, whatever that agrees with. */
-  _settledEnd() {
+  _settledEnd(asked) {
     if (this._end === null) return;
-    if (!(this.settledToMs >= this._end)) { this.want = true; return; }
+    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }
     this._end = null;
     this._denied = this.engine.ended();
   }

@@ -32,10 +32,9 @@ import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { CATACOMB_WING_GROUNDS } from './catacomb-wings.js';
 /* THE MEASURED LINES' LABELS (lane/retire-tier-chain, 2026-11-26). Each ground's Party window lines were measured on the three ways a ground was
-   hunted before the Danger scale (the old tiers, retired with it: 12-targets 8.4 item 4). The window reads the plain one (PLAIN_LINE); the Hunts
-   window's party advice reads the best of them (partyBestLine), so it sends a party where it sent one. Neither describes a party on the scale,
-   where a kill pays each hero a share of its own Level (xp-share.js depthSplit): both wait on a measure there (27 E-10, stage 6; CONFLICTS
-   2026-11-26), and the labels go with that measure. */
+   hunted before the Danger scale (the old tiers, retired with it: 12-targets 8.4 item 4). No line describes a party on the scale, where a kill pays
+   each hero a share of its own Level (xp-share.js depthSplit): the Hunts window's party advice reads src/data/ground-pay.js, measured there
+   (12-targets 21), and these wait on 27 E-10, stage 6. */
 const LINE_KEYS = Object.freeze(['normal', 'dangerous', 'deadly']);
 const PLAIN_LINE = 'normal';
 
@@ -176,19 +175,6 @@ export function partyVsAlone(groundId, roles, tier = PLAIN_LINE) {
   if (oneRole && roles.every((r) => r === roles[0]) && Object.hasOwn(oneRole, roles[0])) return oneRole[roles[0]];
   const cells = tab[n];
   return cells[Math.min(Math.max(classes.length, 1), cells.length) - 1];
-}
-
-/* A PARTY THAT HOLDS EVERY CLASS IT CAN (PARTY_CLASSES order: a Melee, a Ranger, a Mage, a Healer, then round again): the party the lines are the most for. */
-const MIXED_ROLES = Object.values(PARTY_CLASSES).map((c) => c.roles[0]);
-
-/** THE MOST A MIXED PARTY OF `size` EARNS ON THIS GROUND against the same heroes alone, on the line that pays it best (PARTY_VS_ALONE), whole percent;
-    null under two heroes or with no line. The one reading of "does a party belong here" (lane/a-party-advice-glade): the Hunts window's party advice
-    (src/shell/hunt-list.js fitsGroup, at or over 0) and its Next step up on a tie of floors (hunt-tutorial.js nextStepUp) read it. */
-export function partyBestLine(groundId, size) {
-  if (!Number.isInteger(size) || size < 2) return null;
-  const roles = Array.from({ length: size }, (_, i) => MIXED_ROLES[i % MIXED_ROLES.length]);
-  const lines = Object.keys(Object.hasOwn(PARTY_VS_ALONE, groundId) ? PARTY_VS_ALONE[groundId] : {}).map((tier) => partyVsAlone(groundId, roles, tier)).filter(Number.isInteger);
-  return lines.length ? Math.max(...lines) : null;
 }
 
 /** Every problem with the tables, as strings. Empty = valid. `grounds`: the ground ids a row may name. */

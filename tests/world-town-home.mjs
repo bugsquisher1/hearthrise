@@ -569,7 +569,7 @@ function plantIn(dir, rel, edits) {
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
   ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
-  ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/house-layouts.js', [["deed: p('signpost', 10, 11),", "deed: p('signpost', 14, 8),"]]],
+  ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/maps/home_cottage.js', [["{ id: 'lamppost', x: 14, y: 10 }", "{ id: 'lamppost', x: 14, y: 9 }"]]],
   ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],
   ['R', 'the roof lifts for the first unit inside', 'src/world/core/compose.js', [['const heroId = heroBuilding(map.buildings, hero);', 'const heroId = heroBuilding(map.buildings, (state.units || []).find((u) => heroBuilding(map.buildings, u)) || hero);']]],
   ['R', 'a walker drawn where the server put it, hedge or not', 'src/world/town-scene.js', [['const at = standOn(map, [w.x, w.y]);', 'const at = [w.x, w.y];']]],

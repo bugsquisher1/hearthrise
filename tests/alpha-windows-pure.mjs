@@ -1429,7 +1429,7 @@ const MUTANTS = [
   ['plans: AW-64s a slot\'s cost says one store rune a cast', 'src/shell/cast-facts.js', "k.rune.source === 'store' ? t('bar.cost_price_casts',", "false ? t('bar.cost_price_casts',"],
   ['plans: AW-64s the shop rune list says each', 'src/data/text/bar.js', "  shop_rune_plain: '{name}, {price} g per {n} casts',", "  shop_rune_plain: '{name}, {price} g each',"],
   ['plans: AW-64s the creation card says one rune a cast', 'src/data/how-to-play.js', "cost: 'Fireball uses Fire runes and some mana.", "cost: 'Each Fireball uses 1 rune and some mana."],
-  ['plans: AW-64 the store\'s arrows read as one gold a shot', 'src/shell/hunt-go.js', "+ ' gp per ' + CHARGE_SHEAF + ' shots)'));", "+ ' gp)'));"],
+  ['plans: AW-64 the store\'s arrows read as one gold a shot', 'src/shell/hunt-go.js', "+ ' gp ' + t('prep.per_shots', { n: CHARGE_SHEAF }) + ')'));", "+ ' gp)'));"],
   ['plans: AW-27 three spells read as a fallback ("then")', 'src/shell/hunt-go.js', "+ ' gp ' + A_CAST + ')').join('. ');", "+ ' gp ' + A_CAST + ')').join(', then ');"],
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '  return full ? count : count +', '  return count +'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],

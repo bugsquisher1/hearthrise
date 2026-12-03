@@ -147,6 +147,8 @@
     "node tools/mutant-gate.mjs node tests/flame-rules.mjs --mutate": "economy-selftests",
     "node tools/gen-flame-temper.mjs --check": "economy-selftests",
     "node tools/mutant-gate.mjs node tools/gen-flame-temper.mjs --selftest": "economy-selftests",
+    "node tests/ground-advice.mjs --keep-world": "economy-selftests",
+    "node tools/mutant-gate.mjs node tests/ground-advice.mjs --mutate --reuse-world": "economy-selftests",
     "node tests/imbue.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/imbue.mjs --mutate": "economy-selftests",
     "node tests/kit-recipes.mjs": "economy-selftests",

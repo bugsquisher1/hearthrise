@@ -97,7 +97,7 @@ export async function loadGridData(root = ROOT) {
   const rowsStaged = rowsOpen.concat(staged.map((g) => {
     const row = G.HUNT_GROUNDS[g], h = H.HUNT_INDEX[row.hunt];
     return { hunt: row.hunt, name: h.name, theme: h.theme || '', band: [...h.band], endsAt: null, groupFit: row.pockets.some((p) => p.forParty) ? 'party' : row.groupFit,
-      soloFrom: Number.isInteger(row.soloFrom) ? row.soloFrom : null, partyBest: Object.fromEntries([2, 3, 4].map((n) => [n, PCX.partyBestLine(g, n)])), heroes: 4 };
+      soloFrom: Number.isInteger(row.soloFrom) ? row.soloFrom : null, heroes: 4 };
   }));
   const lines = SL.loadLines(join(root, 'tools', 'balance-sim', 'skill-lines.json')) || SL.loadLines();
   const model = await imp('tools/balance-program/model.mjs'), measure = await imp('tools/balance-program/measure.mjs');

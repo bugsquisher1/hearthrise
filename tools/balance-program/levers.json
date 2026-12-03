@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "587b1da59be8deb9",
+ "authored": "7c47b7042c717cc2",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 729,
-  "typed": 16646,
-  "files": 256,
+  "bindings": 735,
+  "typed": 16882,
+  "files": 257,
   "lever": 303,
-  "notLever": 426,
+  "notLever": 432,
   "unclaimed": 0
  },
  "problems": [],
@@ -7342,7 +7342,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7421,7 +7421,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7497,7 +7497,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7567,7 +7567,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7636,7 +7636,7 @@
      "tests/danger-db.mjs",
      "tests/early-pace.mjs"
     ],
-    "mentionCount": 33,
+    "mentionCount": 34,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7781,10 +7781,12 @@
      "tests/boss-call-window.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/no-kills.mjs",
+     "tests/hunt-floor-warning.mjs",
+     "tests/party-ui.mjs",
      "tests/plan-share.mjs",
      "tests/settle-properties.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8050,7 +8052,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8219,7 +8221,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8300,7 +8302,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10602,9 +10604,10 @@
     "mentions": [
      "tests/catacombs.mjs",
      "tests/hunt-core/tower-weapons-play.mjs",
-     "tests/tower-chest.mjs"
+     "tests/tower-chest.mjs",
+     "tests/tower-window.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10739,7 +10742,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12111,7 +12114,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12186,7 +12189,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12262,7 +12265,7 @@
      "tests/drop-formula.mjs",
      "tests/far-ground.mjs"
     ],
-    "mentionCount": 36,
+    "mentionCount": 40,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13854,7 +13857,7 @@
    "sites": [
     {
      "file": "src/data/party-class-xp.js",
-     "line": 61,
+     "line": 60,
      "text": "export const SOLO_XP_PM = 1150;",
      "binding": "SOLO_XP_PM"
     }
@@ -13913,7 +13916,7 @@
    "sites": [
     {
      "file": "src/data/party-class-xp.js",
-     "line": 86,
+     "line": 85,
      "text": "export const PARTY_CLASS_XP = row([880, 1500], [990, 1600, 1700], [970, 1580, 1670, 1700]);",
      "binding": "PARTY_CLASS_XP"
     }
@@ -14239,7 +14242,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-window.mjs"
     ],
-    "mentionCount": 63,
+    "mentionCount": 65,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15343,12 +15346,13 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/charge-sheaf.mjs",
      "tests/econ-levers.mjs",
      "tests/hunt-core/drop-tables.mjs",
      "tests/supplies-catalogue.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16243,10 +16247,11 @@
     "mentions": [
      "tests/hunt-core/sewer.mjs",
      "tests/needs-you.mjs",
+     "tests/qa11-words.mjs",
      "tests/recruits-world.mjs",
      "tests/recruits.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16376,11 +16381,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/craft-wages.mjs",
      "tests/perk-channel.mjs",
+     "tests/qa11-words.mjs",
      "tests/room-identity-perks.mjs",
-     "tests/room-purpose.mjs",
-     "tests/wage-prices.mjs"
+     "tests/room-purpose.mjs"
     ],
-    "mentionCount": 9,
+    "mentionCount": 10,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16766,7 +16771,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 91,
+     "line": 94,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -16786,11 +16791,12 @@
     "asserts": [],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/qa11-words.mjs",
      "tests/tally-first-task-fits.mjs",
      "tests/tally-tasks.mjs",
      "tests/wage-prices.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17212,6 +17218,30 @@
   {
    "at": "src/data/party-class-xp.js#lines",
    "why": "a builder of the printed lines"
+  },
+  {
+   "at": "src/data/ground-pay.js#row",
+   "why": "the GROUND_PAY row builder: its number is the party size 4 as a key"
+  },
+  {
+   "at": "src/data/ground-pay.js#GROUND_PAY",
+   "why": "the MEASURED pay each ground gives a party, the Hunts list's advice (12-targets 21; tests/ground-advice.mjs plays it again); no fight, purse or gate reads it"
+  },
+  {
+   "at": "src/data/ground-pay.js#TIE_PM",
+   "why": "the advice's tie (the measure's own noise); display"
+  },
+  {
+   "at": "src/data/ground-pay.js#MOVE_ON_PM",
+   "why": "C-11's 1.1x, the advice's own threshold to say move on; display"
+  },
+  {
+   "at": "src/data/ground-pay.js#ALONE_GOLD_PM",
+   "why": "a measured share the Hunts window prints beside the gold estimate; display"
+  },
+  {
+   "at": "src/data/ground-pay.js#groundPay",
+   "why": "the party size 4 as a key"
   },
   {
    "at": "src/data/party-class-xp.js#row",
@@ -20872,11 +20902,13 @@
    "pin": "count",
    "keys": [
     "count",
+    "fourPm",
     "gold",
     "hoursPm",
-    "qty"
+    "qty",
+    "soloPm"
    ],
-   "typed": 50,
+   "typed": 69,
    "bindings": 1
   },
   "src/data/companions.js#COMPANIONS": {

@@ -81,7 +81,7 @@ export function setupsOf(cs) {
 
 const KIND_WORDS = Object.freeze({ food: 'Food', drink: 'Drink', rune: 'Runes' });
 /* A STORE RUNE IS A SHEAF OF CASTS (supply-basics.js CHARGE_SHEAF, the server's hr_hunt_basic_supplies.sheaf; QA pass 11 A9) */
-const A_CAST = 'per ' + CHARGE_SHEAF + ' casts';
+const A_CAST = t('prep.per_casts', { n: CHARGE_SHEAF });
 
 /* WHAT A STORE USE WILL COST ON A GROUND NOT YET ENTERED (QA pass 11 F5: the page read Salted Shrimp (4 gp) and the Depth 1 hunt charged 3). A use is
    priced at the depth the hunt stands at (1062-store-step.sql hr_store_step), and in town the server's row is priced at the hero's Level, so the
@@ -263,7 +263,7 @@ function shotLine(s, cs, carried) {
   }
   const parts = (dry ? [dry] : [])
     .concat(plan.own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (o.id === worn ? ' (loaded)' : '')))
-    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp per ' + CHARGE_SHEAF + ' shots)'));
+    .concat(plan.store.map((st) => st.name + ' (' + useAt({ price: st.price, to: dearest(s, st.id) }) + ' gp ' + t('prep.per_shots', { n: CHARGE_SHEAF }) + ')'));
   const idle = plan.own.length && !plan.own[0].free ? []
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.order.includes(r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);

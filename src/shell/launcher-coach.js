@@ -28,6 +28,8 @@ import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { partyGroundFor } from './hunt-list.js';
+import { partyMembershipOf } from '../session/party-sections.js';
+import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
 
@@ -160,11 +162,18 @@ export function coachFactsOf(cs, account) {
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    /* the party pitch's ground: where the Hunts window's party advice sends a party of this hero's Level (the server's), null when none suits */
-    partyGround: partyGroundFor((levelOf(cs) || {}).level),
+    /* the party pitch's ground: where the Hunts window's party advice sends THIS party (its seats, else the account's heroes) at this hero's Level
+       (the server's), null when none suits */
+    partyGround: partyGroundFor((levelOf(cs) || {}).level, crewSize(cs, roster)),
   };
   if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;
+}
+
+/* How many the advice is for: the party this hero sits in, else the account's heroes (a hero alone makes its first party with one more). */
+function crewSize(cs, roster) {
+  const p = partyMembershipOf(cs), n = p && p.seats.length > 1 ? p.seats.length : (roster || []).length;
+  return Math.max(2, Math.min(PARTY.maxSize, n));
 }
 
 /** Record `card` as read for the ACCOUNT (src/session/account-coach.js, display state): its Got it press, or a card the

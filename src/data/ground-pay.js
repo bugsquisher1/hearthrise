@@ -31,12 +31,18 @@ export const GROUND_PAY = Object.freeze({
   muster_barrows: row([[55, 520], [65, 600], [75, 710]], [[55, 860], [65, 890], [75, 950]]),
   pyre_field: row([[70, 730], [80, 700], [90, 680]], [[70, 880], [80, 850], [90, 880]]),
   krells_hold: row([[85, 690], [98, 680], [110, 720]], [[85, 940], [98, 960], [110, 1000]]),
+  carters_rest: row([[110, 810], [118, 910], [125, 890]], [[110, 1040], [118, 1240], [125, 1250]]),
+  ox_road: row([[112, 530], [121, 580], [130, 600]], [[112, 810], [121, 790], [130, 860]]),
+  wyvern_roost: row([[128, 640], [139, 700], [150, 750]], [[128, 740], [139, 800], [150, 860]]),
+  catacomb_flooded_wing: row([[150, 750], [160, 740], [170, 730]], [[150, 810], [160, 860], [170, 850]]),
+  catacomb_bone_wing: row([[165, 760], [175, 780], [185, 720]], [[165, 890], [175, 850], [185, 870]]),
 });
 export const TIE_PM = 50;
 export const MOVE_ON_PM = 1100;
 const ALONE_GOLD_PM = Object.freeze({
   mill_cellar: 520, millrace_sewer: 610, meadowbrook_thicket: 620, wickstead: 450, mosslight_glade: 570, coppercap_warrens: 530,
-  hasks_ford: 630, the_slake: 600, muster_barrows: 490, pyre_field: 670, krells_hold: 720,
+  hasks_ford: 630, the_slake: 600, muster_barrows: 490, pyre_field: 670, krells_hold: 720, carters_rest: 750, ox_road: 560, wyvern_roost: 570,
+  catacomb_flooded_wing: 680, catacomb_bone_wing: 640,
 });
 
 /** What ground `hunt` pays a party of `size` at `level`, permille of the reference hour, or null. Pure. */

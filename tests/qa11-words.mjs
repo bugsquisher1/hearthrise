@@ -10,11 +10,12 @@
 // ci-run: node tests/qa11-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
 //
-// mutant-anchors: src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
+// mutant-anchors: src/shell/windows/company-pane.js src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
 //             name none; a boss room names it on Bold, and on a safe Risk where it falls back (BR-1), for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
+//   QW-RISK   pass 12: under a ground's entry neither Careful's line nor Bold's says a pay the hero does not get
 //   QW-GOLD   F2, pass 12: a ground so far above a hero that it loses gold says so, by that ground's own measured lines (tests/far-ground.mjs FG-6 plays them)
 //   QW-TALLY  F3: every task a lone hero and a four can both take says both times, the four's never the longer, and no row says one time for all
 //   QW-PRICE  F5: before Enter a store supply is priced by the ground's whole range, the server's rule; with no ground picked by its own row
@@ -66,6 +67,19 @@ async function pure(base) {
     /* every ground a hero can stand 10 Levels under has its own lines, and one with none promises no pay */
     for (const r of rows) if (r.band[0] > 10 && !HL.LOSES_GOLD_UNDER[r.hunt]) fails.push('QW-GOLD ' + r.hunt + ' has no measured lines');
     if (HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful') !== CAN) fails.push('QW-GOLD an unmeasured ground promises ' + HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful'));
+  }
+
+  { // QW-RISK: under the entry no Risk's line promises pay (Careful out-earned Steady there, Bold dies); at the entry it does
+    const PANE = await imp('src/shell/windows/company-pane.js');
+    const el = (a = {}) => ({ a, textContent: '', hidden: false, disabled: false, getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
+    const line = (risk, level) => {
+      const note = el(), box = Object.assign(el(), { querySelectorAll: () => [], querySelector: (q) => (q === '.hw-stance-note' ? note : null) });
+      PANE.patchStance({ querySelector: () => box }, { character: cs({ danger: { risk, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
+      return note.textContent;
+    };
+    const reads = [['careful', 54, 'Backs off early · No deaths'], ['careful', 55, 'Backs off early · No deaths · Lower pay'], ['bold', 30, 'Pushes deeper · Can die'], ['bold', 60, 'Pushes deeper · Better pay · Can die'],
+      ['steady', 30, 'Holds a safe depth · No deaths'], ['careful', null, 'Backs off early · No deaths · Lower pay']];
+    for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
   { // QW-TALLY
@@ -183,8 +197,10 @@ const MUTANTS = [
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', "may && (risk === 'steady' || gap >= may)", "may && risk === 'steady'"],
   ['QW-GOLD one rule for every ground', 'src/shell/hunt-list.js', 'LOSES_GOLD_UNDER[r.hunt] || [0, 0, 1]', '[20, 60, 20]'],
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
-  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45, party: false,", "label: 'Gray Wolves', count: 200, party: false, soloPm: [6000, 7000],"],
-  ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm), materials", "gold: Math.round(goldOf(r, hoursPm) * r.count / 45), materials"],
+  ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
+  ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45, party: false", "label: 'Gray Wolves', count: 200, party: false, soloPm: [6000, 7000]"],
+  ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
   ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],

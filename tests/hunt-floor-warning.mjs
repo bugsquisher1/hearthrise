@@ -437,8 +437,8 @@ const MUTANTS = [
   ['the note sends a lone hero to bring a party again', 'src/data/text/hunts.js', "right_but_tough: '{ground}: right for {levels}, tough monsters',", "right_but_tough: '{ground}: right for {levels}, bring a party',"],
   /* "the Warrens forgets its solo break-even" retired with the words it guarded (Tyler 2026-11-08: no ground is solo or party; the card no longer
      says "alone it pays from Level 45"). soloFrom is the advice's again since 2026-11-19 (the soloFrom mutant above): no card word, a lone hero sent there from it. */
-  ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "(gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS)", 'ABOVE_LEVEL_WORDS'],
-  ['a safe stance reads the risk of Bold (QA9 far)', 'src/shell/hunt-list.js', 'if (safeRisk(risk)) return t(gap', 'if (false) return t(gap'],
+  ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "far ? FAR_WORDS : ABOVE_LEVEL_WORDS", 'ABOVE_LEVEL_WORDS'],
+  ['a safe stance reads the risk of Bold (QA9 far)', 'src/shell/hunt-list.js', 'if (!safeRisk(risk)) return far', 'if (true) return far'],
   ['a safe stance far under reads as near', 'src/shell/hunt-list.js', "if (!far) return t('hunts.above_level_safe');", "return t('hunts.above_level_safe');"],
   ['the words forget what dying costs', 'src/shell/hunt-list.js', ",\n    safe ? '' : die]", "]"],
   ['the fight reads a hero Level again (S2)', 'src/core/hunt/damage.js', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow));', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow) + (t.heroLv ? 0 : 0));'],

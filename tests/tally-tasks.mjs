@@ -768,7 +768,7 @@ async function forgedKm(db, M, X) {
 
 async function loadReaders(root) {
   return {
-    T: { TALLY_RULES: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href)).TALLY_RULES, TALLY_TASKS: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-materials.js')).href)).tallyRows() },
+    T: { TALLY_RULES: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href)).TALLY_RULES, TALLY_TASKS: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-materials.js')).href)).tallyRows(), tallyTask: (await import(pathToFileURL(join(root, 'src', 'data', 'tally-tasks.js')).href)).tallyTask },
     S: await import(pathToFileURL(join(root, 'src', 'session', 'tally-sections.js')).href),
     W: await import(pathToFileURL(join(root, 'src', 'data', 'refusal-words.js')).href),
     CSN: await import(pathToFileURL(join(root, 'src', 'session', 'character-session.js')).href),

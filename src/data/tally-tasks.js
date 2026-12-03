@@ -60,9 +60,6 @@ export const TALLY_RULES = Object.freeze({
   sharePm: 350,
   /* the hours of wage her gold is priced at unless the row says (never the count's length: soloPm, fourPm) */
   taskHoursPm: 1000,
-  /* how long a count is to hunt unless its row says (below) */
-  soloPm: Object.freeze([1500, 2500]),
-  fourPm: 500,
   /* The armour weights a hero may ask her for (core-model.js ARMOUR_WEIGHT's values). */
   weights: Object.freeze(['heavy', 'medium', 'light']),
   /* Her default slot order: the next piece is the first slot in this order she has not given yet. */
@@ -89,9 +86,11 @@ function goldOf(r, hoursPm) {
   const g = onScale(r.hunt);
   return g && Number.isInteger(g.refLevel) ? wageListPrice(Math.round((TALLY_RULES.sharePm * hoursPm) / 1000), g.refLevel) : 0;
 }
+/* how long a count is to hunt unless its row says (above) */
+const BOARD_HOURS = { soloPm: Object.freeze([1500, 2500]), fourPm: 500 };
 const row = (r) => {
   const hoursPm = r.hoursPm || TALLY_RULES.taskHoursPm;
-  return Object.freeze({ soloPm: TALLY_RULES.soloPm, fourPm: TALLY_RULES.fourPm, ...r, hoursPm, gold: goldOf(r, hoursPm) });
+  return Object.freeze({ ...BOARD_HOURS, ...r, hoursPm, gold: goldOf(r, hoursPm) });
 };
 
 export const TALLY_TASKS = Object.freeze([

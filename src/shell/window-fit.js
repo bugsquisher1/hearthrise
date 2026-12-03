@@ -11,8 +11,9 @@
 //      whenever its content needs more, at any height. A floating window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
-//   3. A WHOLE ROW AT THE FOOT. As it opens (never once the player has scrolled or pressed in it) a scroll region shows no row cut through: it ends on the top of the row its
-//      foot line crosses (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
+//   3. A WHOLE ROW AT THE FOOT. As it opens (never once the player has scrolled or pressed in it, nor while a list they were shown
+//      stands scrolled: `kept`) a scroll region shows no row cut through: it ends on the top of the row its foot line crosses
+//      (that row starts below, whole, one scroll away). Rows are found, not declared: the outermost box
 //      the line crosses that is repeated beside its like (a list's line, a bag's slot, a creature grid's card, a
 //      paragraph among paragraphs), so no window lists its rows. A section head whose section starts below the foot line goes with it (QA pass 11:
 //      an "Enemies" with no enemies), and where that is more than the region may give up, the row stays, its top in view. Display only: nothing here reads or writes the game.
@@ -35,9 +36,27 @@ function watch(frame, view) {
      window's Skills, opened from a Jobs list trimmed to a whole row, kept that list's height and cut its last row 21 px short at 922x423) */
   const take = (ev) => {
     const tab = !!ev.target.closest && !!ev.target.closest('[role="tab"]');
-    for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) held.delete(a); else if (a.hasAttribute && scrolls(a, view)) held.add(a); }
+    for (let a = ev.target; a && a !== frame; a = a.parentElement) { if (tab) { held.delete(a); shown.delete(a); } else if (a.hasAttribute && scrolls(a, view)) held.add(a); }
   };
   for (const type of HOLD) frame.addEventListener(type, take, { passive: true, capture: true });
+}
+/* A LIST THAT STANDS SCROLLED KEEPS ITS HEIGHT (GitHub run 47041810311, AW-65: a press's answer slid Storage's stack 2 px from under the hand). A
+   region scrolled with no press in it (Tab, a link's row) was fitted afresh by the next repaint: where it stood its last rows end whole, so it was
+   handed back the room it gave up at rest, and a list at its end slid by that room (Storage 6 px, Shop 24, the Market 35, Hunts 39). So a region
+   the player has been SHOWN (a frame painted since a pass fitted it, the view this size) is fitted again only once it is back at its top; until
+   then a pass leaves its height as it was. */
+const shown = new WeakMap();
+const sizeOf = (view) => view.innerWidth + 'x' + view.innerHeight;
+const kept = (e, view) => held.has(e) || (e.scrollTop > 0 && shown.get(e) === sizeOf(view));
+/* ...and AN ANSWER THAT LEAVES TAKES NO ROOM WITH IT: while a list stands scrolled, a line that has spoken keeps the box it stood in
+   (windows.css), or a list at its end slid down by the line when its words aged off. */
+const SPOKE = 'data-hs-spoke', SPOKE_H = '--hs-spoke', SPOKE_W = '--hs-spoke-w';
+function keepLines(frame, scrolled) {
+  for (const m of frame.querySelectorAll('.hh-intent-msg')) {
+    if (!scrolled) { if (m.hasAttribute(SPOKE)) { m.removeAttribute(SPOKE); m.style.removeProperty(SPOKE_H); m.style.removeProperty(SPOKE_W); } continue; }
+    const h = m.textContent ? m.offsetHeight : 0;
+    if (h > (parseFloat(m.style.getPropertyValue(SPOKE_H)) || 0)) { m.style.setProperty(SPOKE_H, h + 'px'); m.style.setProperty(SPOKE_W, m.offsetWidth + 'px'); m.setAttribute(SPOKE, ''); }
+  }
 }
 /* A row hidden by this little is whole to the eye (its border, its pad). */
 const CUT_MIN_PX = 4;
@@ -100,7 +119,8 @@ function holdInside(w, layer, gap) {
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */
 function clearTrims(root) {
-  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!held.has(e)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
+  const view = root.ownerDocument.defaultView;
+  for (const e of root.querySelectorAll('[' + TRIM + ']')) if (!kept(e, view)) { e.style.maxHeight = ''; e.style.removeProperty(MORE); e.removeAttribute(TRIM); }
 }
 
 /* WHAT A PASS MEASURES, as the last pass left it: the view, the frame's box, and each scroll region's content, size, scroll and hold. While
@@ -122,14 +142,20 @@ export function trimEnds(frame) {
   const view = frame.ownerDocument.defaultView;
   watch(frame, view);
   if (lastPass.get(frame) === passInputs(frame, view)) return;   // nothing the pass measures has moved: its trims stand, nothing is written
+  const fitted = [];
   clearTrims(frame);
   /* outer regions first (document order): a region that a nested one crosses gives the nested one the cut */
   for (const s of frame.querySelectorAll('*')) {
-    if (held.has(s) || !scrolls(s, view)) continue;   // a region the player has touched keeps its height: nothing moves under the hand
+    if (!scrolls(s, view)) continue;
+    fitted.push(s);
+    if (kept(s, view)) continue;   // a region the player has touched, or that stands scrolled, keeps its height: nothing moves under the hand
     const at = restCut(s, view);
     if (at) shrink(at.el, at.cut, view, at.el === s);
   }
+  keepLines(frame, fitted.some((s) => s.scrollTop > 0 && kept(s, view)));
   lastPass.set(frame, passInputs(frame, view));
+  const size = sizeOf(view);
+  view.requestAnimationFrame(() => view.setTimeout(() => { for (const s of fitted) shown.set(s, size); }, 0));
 }
 
 /* Does `e` scroll on y, with more than it shows? */
@@ -199,7 +225,7 @@ function restCut(s, view) {
       if (!q.height) continue;
       const t = q.top - origin, b = q.bottom - origin;
       if (!(t < line - CUT_MIN_PX && b > line + CUT_MIN_PX)) continue;
-      if (scrolls(k, view)) { if (!held.has(k) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
+      if (scrolls(k, view)) { if (!kept(k, view) && b - line <= k.clientHeight * ROW_SHARE) nested = { el: k, cut: Math.ceil(b - line) }; continue; }
       const whole = Math.ceil(line - t);
       if (!PART.test(k.tagName) && kids.some((o) => o !== k && o.tagName === k.tagName && o.classList[0] === k.classList[0]) && ok(whole)) { most = Math.max(most, whole); continue; }
       const inner = need(k, depth + 1);

@@ -114,6 +114,9 @@
    small grey text under the last row (Tyler 2026-11-01: "it was hard to see"). */
 .hs-win .hh-intent-msg:where(:not(.ca-msg)) { margin-top: 6px; font-size: var(--t-small); color: var(--ink); }
 .hs-win .hh-intent-msg:not(:empty, .ca-msg) { position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }
+/* a line that has spoken keeps its room while a list in its window stands scrolled (window-fit.js keepLines): its going slides nothing */
+.hs-win .hh-intent-msg[data-hs-spoke] { box-sizing: border-box; min-height: var(--hs-spoke); }
+.hs-win .hh-intent-msg[data-hs-spoke]:empty { display: block; visibility: hidden; min-width: min(100%, var(--hs-spoke-w)); min-height: var(--hs-spoke); }
 .is-pending .hh-intent-msg { color: var(--ink-2); }
 /* A sunk field (shell.css, Forged Steel), its magnifier inside. */
 .hw-search { flex: 1; display: flex; align-items: center; gap: 6px; padding-left: 8px; color: var(--ink-3); }
@@ -1260,7 +1263,7 @@
    board two lines a row with a sunk Take, then her pick folded to one line behind Change. The HUD's stick is shell.css. ── */
 .hw-tally { display: flex; flex-direction: column; font-variant-numeric: lining-nums tabular-nums; }
 /* her answer to a press, under her words (tally.js): in flow, held at the top while the window scrolls, never over a row from the foot */
-.hs-win .hw-tally > .ht-msg:not(:empty) { top: 0; bottom: auto; margin: 0 0 10px; }
+.hs-win .hw-tally > .ht-msg:is(:not(:empty), [data-hs-spoke]) { top: 0; bottom: auto; margin: 0 0 10px; }
 .ht-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
 .ht-who { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
 .ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }

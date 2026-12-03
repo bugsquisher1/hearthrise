@@ -109,8 +109,8 @@ export function renderConfigureAction(ctx) {
     + runesHtml()
     + '<div class="ca-move-phone">' + tool('up', 'Earlier') + tool('down', 'Later') + '</div>'
     + '</div></div></div>'
-    + '<p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p>'
-    + '<div class="hc-foot ca-foot"><p class="ca-self hw-phone-only">Fires automatically, set when below</p>' + tool('clear', 'Empty slot') + tool('cancel', 'Cancel') + tool('save', 'Save', ' is-primary') + '</div>'
+    /* the answer stands in the foot, beside the presses: this window is centered, and a row that came with the answer moved every line of the list */
+    + '<div class="hc-foot ca-foot"><p class="hh-intent-msg ca-msg" role="status" aria-live="polite"></p><p class="ca-self hw-phone-only">Fires automatically, set when below</p>' + tool('clear', 'Empty slot') + tool('cancel', 'Cancel') + tool('save', 'Save', ' is-primary') + '</div>'
     + '</div></div>';
 }
 

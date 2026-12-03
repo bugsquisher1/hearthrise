@@ -131,6 +131,8 @@ export const AWAY_TEXT = Object.freeze({
   carry_press: 'Carry on',
   carry_head: 'Back to last hunt',
   carry_go: '{name}: {ground} ({tier})',
+  /* ...where no Risk is played (off the scale), or it is another account's leader's */
+  carry_go_plain: '{name}: {ground}',
   carry_party: 'With party',
   carry_storage: 'From Storage: {items}',
   /* a crafted line the store never sells (designer 2026-12-02, QA pass 6): no refill is promised */

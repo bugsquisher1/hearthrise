@@ -16,7 +16,7 @@
 import { askVia } from './intent-ledger.js';
 import { refusalOf } from './refusal.js';
 import { afterRefusal } from './quoted-ask.js';
-import { partyPeersOf, settleTownActivity } from './party-intents.js';
+import { partyPeersOf, settleTownActivity, seatsOf } from './party-intents.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { quoteOf } from './boss-quote.js';
 
@@ -41,7 +41,7 @@ export function callOut(account, cs, call, fights, price) {
       /* the refusal's own facts, the server's: the seat that can't pay (its name), and the most fights a call may queue */
       const who = body && typeof body.who === 'string' && body.who.trim() ? body.who.trim().slice(0, 40) : quote ? quote.who : null;
       return Object.assign(r, { verb: r.verb || VERB, quote, who, max: body && Number.isInteger(body.max_fights) ? body.max_fights : quote ? quote.maxFights : null,
-        seats: Array.isArray(body && body.seats) ? body.seats.slice(0, 8) : [] });
+        seats: seatsOf(body || {}) });
     }
     await Promise.all(Array.from(new Set(peers)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
     return { ok: true, quote: quoteOf(body.boss_call) };
@@ -66,7 +66,7 @@ export function openHall(account, cs, hall) {
     if (!(ans && ans.ok && body && body.ok === true)) {
       await afterRefusal(cs, ans);
       const r = refusalOf(ans || {});
-      return Object.assign(r, { verb: r.verb || HALL_VERB, seats: Array.isArray(body && body.seats) ? body.seats.slice(0, 8) : [] });
+      return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });
     }
     await Promise.all(Array.from(new Set(peers)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
     return { ok: true, alone: body.alone === true };

@@ -27,15 +27,14 @@
 //     finished over that pays the next day
 //   · "Keep this task" takes it again the moment it pays
 //
-// The numbers are PROVISIONAL (the designer re-tunes them after combat balance):
-// a count is about an hour at the ground's floor from measured kill rates, the
-// gold about 35% of the ground's hourly coin for that hour. Postgres gets
+// A task is an evening's goal for a four and about 2 h for a lone hero, measured (12-targets
+// section 17, TL-1), the gold a share of an hour of wage (below). Postgres gets
 // hr_tally_tasks / hr_tally_pieces / hr_tally_materials GENERATED from this file
 // by `node tools/gen-tally-tasks.mjs` (`--check` fails the build on drift).
 //
 // HER GOLD ON THE DANGER SCALE IS HOURS OF WAGE (lane/prices-wage-hours, 2026-11-23; 27-formula-overhaul.md E-6, the Coordinator's seam
 // with lane/scale-early-grounds): on a ground whose hour pays the wage (a DANGER_GROUNDS row), her gold is the rule above as a formula,
-// TALLY_RULES.sharePm of the task's hours (`hoursPm`, the count's length: TALLY_RULES.taskHoursPm unless a row says) of wage at the
+// TALLY_RULES.sharePm of the task's hours (`hoursPm`: TALLY_RULES.taskHoursPm unless a row says) of wage at the
 // ground's refLevel, as a list price (src/data/wage.js wageListPrice). A task on a ground off the scale keeps its measured gold (`gold`,
 // 35% of that ground's own coin) until the ground joins the scale (stage 6), and then reads the formula with no edit here.
 //
@@ -59,7 +58,7 @@ export const TALLY_RULES = Object.freeze({
   paidPerDay: 3,
   /* her pay on the scale: sharePm of the task's hours of wage (the file's rule, "about 35% of the ground's hourly coin for that hour") */
   sharePm: 350,
-  /* a task's length unless its row says: "a count is about an hour at the ground's floor" */
+  /* the hours of wage her gold is priced at unless the row says (never the count's length: soloPm, fourPm) */
   taskHoursPm: 1000,
   /* The armour weights a hero may ask her for (core-model.js ARMOUR_WEIGHT's values). */
   weights: Object.freeze(['heavy', 'medium', 'light']),

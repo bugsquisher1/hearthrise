@@ -971,6 +971,8 @@
     "node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate": "db-replay-17",
     "node tests/one-town-work-cut.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate": "db-replay-17",
+    "node tests/players-online-db.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/players-online-db.mjs --mutate": "db-replay-17",
     "node tests/time-offer-card.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/time-offer-card.mjs --mutate": "db-replay-17",
     "node tests/tp-im-server.mjs": "db-replay-17",

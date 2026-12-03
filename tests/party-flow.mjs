@@ -1219,7 +1219,7 @@ const MUTANTS = [
     repl: '' },
   /* qa 11-11: the bug itself. A hunt's open and close took the party verbs' rule, so the caller's own other clients heard nothing. */
   { arm: 'PF-OWN-NUDGE', file: ONCE, why: 'a hunt\'s open and close spare the caller\'s own other clients (2027-02-11\'s party rule)',
-    find: '  perform public.hr_hero_nudge(new.user_id, new.slot);\n', repl: '  perform public.hr_party_nudge(new.user_id, new.slot);\n' },
+    find: '  perform public.hr_hero_nudge(new.user_id, new.slot);\n', repl: '  if auth.uid() is distinct from new.user_id then perform public.hr_hero_nudge(new.user_id, new.slot); end if;\n' },
   /* 2027-04-10: the bug the settle guard fixes. An end inside a settle was nudged on top of the frame its commit point sends. */
   { arm: 'PF-OWN-NUDGE', file: ONCE, why: 'a close inside a settle is nudged on top of its frame (two pushes)',
     find: "    if coalesce(current_setting('hr.frame_defer', true), '') <> '' and public.hr_frame_wanted(new.user_id, new.slot) then\n      return null;\n    end if;\n",

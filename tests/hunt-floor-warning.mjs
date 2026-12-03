@@ -361,7 +361,7 @@ async function run(base) {
     ok('W2', !(await sentBy({ me: 1, lead: 0, hunting: false })).length, 'a member sends a dropped pick');
     ok('W2', !(await sentBy({ me: 0, lead: 0, hunting: true })).length, 'a hunt that began is taken back');
     ok('W2', !(await sentBy(null)).length, 'a hero in no party sends a dropped pick');
-    ok('W2', (await sentBy({ me: 0, lead: 0, hunting: false }, new Error('network'))).length === 1, 'CONTROL: a lost drop was not sent');
+    ok('W2', await sentBy({ me: 0, lead: 0, hunting: false }, new Error('network')).then((c) => c.length === 1, () => false), 'a lost drop threw, or was not sent');
   }
   ok('W2', /res && res\.belowRange && row \? '\. ' \+ aboveWords\(row, levelOf\(cs\), riskOn\(cs, hunt\)\)/.test(win), 'a below_range enter does not repeat the warning');
   const cs = read('src/session/character-session.js');

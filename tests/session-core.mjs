@@ -158,7 +158,7 @@ async function load(base) {
     E: await import(u('src/session/envelope.js')),
     R: await import(u('src/session/residue.js')),
     C: await import(u('src/session/character-session.js')),
-    A: await import(u('src/session/account-session.js')),
+    A: await import(u('src/session/account-session.js')), RO: await import(u('src/session/roster-read.js')),
     AC: await import(u('src/session/account-coach.js')),
     S: await import(u('src/session/server.js')),
     AU: await import(u('src/net/auth.js')),
@@ -366,7 +366,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, AC, S, AU, NB, AR, SI, CFG, TP, HSX, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, HSX, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2881,7 +2881,7 @@ async function rules(M) {
     const v = CS.heroVitalsOf(cs);
     if (v.level !== NEED_LV - 1 || v.into !== 40 || v.need !== 9000 || Math.abs(v.xpPct - 40 / 9000) > 1e-12) return 'heroVitalsOf reads ' + JSON.stringify([v.level, v.into, v.need, v.xpPct]);
     /* the Characters screen and the hero strip's rows (one hr_load answer each) */
-    const row = A.heroOf(lvEnv(1, NEED_LV - 1));
+    const row = RO.heroOf(lvEnv(1, NEED_LV - 1));
     if (row.level !== NEED_LV - 1) return 'the roster says Level ' + row.level + ', the server ' + (NEED_LV - 1);
     /* A GATE READS THE SERVER'S LEVEL: this build's curve would call the hero NEED_LV + 1 and offer a press the server refuses */
     const block = GG.wearBlock(cs, iron[0]);
@@ -2898,7 +2898,7 @@ async function rules(M) {
       const cs = asCs(body);
       const v = CS.heroVitalsOf(cs);
       if (CS.levelOf(cs) !== null || v.level !== null || v.into !== null || v.need !== null || v.xpPct !== null) return what + ': a Level was drawn anyway: ' + JSON.stringify([CS.levelOf(cs), v.level]);
-      if (A.heroOf(body).level !== null) return what + ': the roster drew Level ' + A.heroOf(body).level;
+      if (RO.heroOf(body).level !== null) return what + ': the roster drew Level ' + RO.heroOf(body).level;
       /* the rest of the hero still reads: the server's HP is not held back by a missing Level */
       if (v.hp !== 50 || v.hpMax !== 60) return what + ': the hero\'s HP went with the Level: ' + JSON.stringify([v.hp, v.hpMax]);
     }
@@ -3208,7 +3208,7 @@ const MUTANTS = [
   ['one topic for every slot', 'src/session/frame-channel.js', "return 'hr:' + uid.toLowerCase() + ':' + slot;", "return 'hr:' + uid.toLowerCase();"],
   ['the pick is not sent (ACC-5)', 'src/session/account-session.js', "        p_set: typeof set === 'string' ? set.slice(0, 32) : null, p_idem: key || newIdem() });", "        p_set: null, p_idem: key || newIdem() });"],
   ['a hero is handed no coach (ACC-5)', 'src/session/account-session.js', 'Object.assign(cs, { accountCoach: this.coach });', ''],
-  ['the roster never says a hero is hunting', 'src/session/account-session.js', '    doing: doingOf(body),\n', '    doing: null,\n'],
+  ['the roster never says a hero is hunting', 'src/session/roster-read.js', '    doing: doingOf(body),\n', '    doing: null,\n'],
   ['a stale coach answer takes a card back (ACC-COACH)', 'src/session/account-coach.js', '|| b.v < this.v) return false;', ') return false;'],
   ['a mark resends what the account already holds (ACC-COACH)', 'src/session/account-coach.js', "const add = set ? ids(cardIds).filter((id) => !set.has(id)) : [];", 'const add = set ? ids(cardIds) : [];'],
   ['a bar card is taught for every hero (ACC-COACH)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;'],
@@ -3216,7 +3216,7 @@ const MUTANTS = [
   ['a frame never marks the re-read as fed', 'src/session/character-session.js', '    this._fed = deferred === true;', '    this._fed = false;'],
   ['the roster reads its heroes one after another', 'src/session/account-session.js', "    const answers = await Promise.all(owned.map((slot) => (slot === 0 ? first : this.server.rpc('hr_load', { p_slot: slot }))));",
     "    const answers = [];\n    for (const slot of owned) answers.push(slot === 0 ? first : await this.server.rpc('hr_load', { p_slot: slot }));"],
-  ['the other heroes open one after another', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._open(slot)));', '    for (const slot of want) await this._open(slot);'],  ['a hero shows its own copy of the account purse', 'src/session/account-session.js', '    cs.accountPurse = () => this._purse;\n', ''],
+  ['the other heroes open one after another', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));', '    for (const slot of want) await this._openOnce(slot);'],  ['a hero shows its own copy of the account purse', 'src/session/account-session.js', '    cs.accountPurse = () => this._purse;\n', ''],
   ['the purse is the last answer, not the newest version', 'src/session/item-sections.js', '  return b.v > a.v ? b : a;', '  return b;'],
   ['another hero is not re-rendered for a new purse', 'src/session/account-session.js', "if (other !== cs && typeof other.notePurse === 'function') other.notePurse();", 'void other;'],
   ['limit off by one', 'src/session/account-session.js', 'if (this._chars.size >= this.limit()) return', 'if (this._chars.size > this.limit()) return'],
@@ -3399,7 +3399,7 @@ const MUTANTS = [
     + "  if (!isObj(b) && mutX !== null) b = { xp: mutX, level: mutLv(mutX), into: mutX - mutXp(mutLv(mutX)), need: mutXp(mutLv(mutX) + 1) - mutXp(mutLv(mutX)) };\n  if (!isObj(b)) return null;\n"],
   ['a Level block with no Level in it is drawn', 'src/session/character-sections.js', '  if (xp === null || !level || into === null || !need) return null;\n', '  if (xp === null) return null;\n'],
   ['the XP ring is filled from the Level XP, not the server\'s two marks', 'src/session/character-sections.js', 'xpPct: lv && lv.need > 0 ? Math.max(0, Math.min(1, lv.into / lv.need)) : null,', 'xpPct: lv && lv.need > 0 ? Math.max(0, Math.min(1, (lv.xp % lv.need) / lv.need)) : null,'],
-  ['the roster works the Level out of Level XP', 'src/session/account-session.js', '  const lv = levelOf(read);\n', "  const lv = Number.isSafeInteger(st.level_xp) ? { level: 1 + Math.floor(st.level_xp / 1000) } : null;\n"],
+  ['the roster works the Level out of Level XP', 'src/session/roster-read.js', '  const lv = levelOf(read);\n', "  const lv = Number.isSafeInteger(st.level_xp) ? { level: 1 + Math.floor(st.level_xp / 1000) } : null;\n"],
   ['the residue drops the stamp\'s Level (the return line names none)', 'src/session/residue.js', "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])", "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n'])"],
   ['a client module takes the Level curve again', 'src/session/party-sections.js', "import { heroVitalsOf } from './character-sections.js", "import { charLevelFromXp } from '../core/xp.js';\nimport { heroVitalsOf } from './character-sections.js"],
   ['a client module reads level_xp again', 'src/session/tutorial-sections.js', '  const lv = levelOf(cs);\n  if (!lv) return null;\n', "  const lv = levelOf(cs);\n  if (!lv || !(cs.read('state').level_xp >= 0)) return null;\n"],

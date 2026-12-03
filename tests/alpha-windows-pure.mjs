@@ -1165,7 +1165,7 @@ async function panelLeftovers(base) {
   if (how(party(false, true, 'mill_cellar'), 'mill_cellar') !== 'enter') fails.push('AW-61 a member going back in: ' + how(party(false, true, 'mill_cellar'), 'mill_cellar'));
   if (!/^off:Party hunting elsewhere/.test(how(party(true, true, 'wickstead'), 'mill_cellar'))) fails.push('AW-61 Hunt again elsewhere with the party out: ' + how(party(true, true, 'wickstead'), 'mill_cellar'));
   /* THE ROSTER LINE: a fuel run past its end is not "fueling". */
-  const { heroOf } = await imp('src/session/account-session.js');
+  const { heroOf } = await imp('src/session/roster-read.js');
   const body = (left, ageMs) => ({ ok: true, name: 'Tess', now: '2026-11-01T12:00:00.000Z', inventory: { bones: left },
     state: { level_xp: 0, gold: 1, gold_v: 1, active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: new Date(Date.parse('2026-11-01T12:00:00.000Z') - ageMs).toISOString() } });
   if (!/fueling the Great Hearth/.test(heroOf(body(1000, 60000)).doing || '')) fails.push('AW-61 a run with bones left reads ' + heroOf(body(1000, 60000)).doing);
@@ -1368,7 +1368,7 @@ const MUTANTS = [
   ['item truth: panel: a member starts a hunt', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } : { how: null, why: t('summary.again_leader') };", "return party.isLeader ? { how: 'party', why: '' } : { how: 'enter', why: '' };"],
   ['item truth: panel: a member cannot go back in', 'src/hunt-view/summary-model.js', "return party.hunt === hunt ? { how: 'enter', why: '' } :", "return false ? { how: 'enter', why: '' } :"],
   ['item truth: panel: the leader enters alone', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } :", "return party.isLeader ? { how: 'enter', why: '' } :"],
-  ['item truth: panel: a finished job reads working', 'src/session/account-session.js', "return a.kind === 'busy' && !fuelRunOver(read, Date.parse(body.now)) ? a.text : null;", "return a.kind === 'busy' ? a.text : null;"],
+  ['item truth: panel: a finished job reads working', 'src/session/roster-read.js', "return a.kind === 'busy' && !fuelRunOver(read, Date.parse(body.now)) ? a.text : null;", "return a.kind === 'busy' ? a.text : null;"],
   ['item truth: panel: a run is over at once', 'src/session/hearth-sections.js', '  return nowMs - since >= coverOf(r, row) * fuelEachMs(row);', '  return true;'],
   ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
   ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) had.id = id;\n      else alerts.say(', '      alerts.say('],

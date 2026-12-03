@@ -116,8 +116,6 @@ function huntOpenIn(h) {
   return !!h && typeof h === 'object' && typeof h.session_id === 'string' && h.ended !== true;
 }
 
-export { heroOf } from './roster-read.js';
-
 export class AccountSession {
   /**
    * @param {object} o

@@ -189,9 +189,9 @@ export function createServerLink(o) {
       if (args && typeof args.p_idem === 'string' && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));
       return post(path, args, !!(opt && opt.keepalive));
     },
-    accrue: (body) => {
-      const path = '/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion;
-      return body && typeof body.intentId === 'string' ? keys.press(path, body, 'intentId', (b) => post(path, b)) : post(path, body);
+    accrue: (asked) => {
+      const ask = (body) => post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body);
+      return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
     },
     report: (body) => post('/functions/v1/bug-report-bridge', body),
     intents: createIntentLedger(),

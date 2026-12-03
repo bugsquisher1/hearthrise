@@ -663,7 +663,8 @@ export function createCanvasBackend(o) {
       const cx = (clientX - r.left) * (W / r.width), cy = (clientY - r.top) * (H / r.height);
       const named = plateHits.filter((q) => cx >= q.l && cx <= q.r && cy >= q.t && cy <= q.b).reverse()
         .map((q) => ({ id: q.id, tx: null, ty: null, ref: q.ref }));
-      return { tile: [Math.floor(X / T), Math.floor(Y / T)], hits: named.concat(hitsUnder(last, X, Y)) };
+      const hits = named.concat(hitsUnder(last, X, Y));
+      return { tile: [Math.floor(X / T), Math.floor(Y / T)], hits };
     },
     /** The client point over the middle of tile (x, y) in the last frame, or null. */
     screenOf(tx, ty) {

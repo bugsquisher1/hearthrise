@@ -615,11 +615,10 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (!(lx < view.ox + view.w && ly < view.oy + view.h && lx + f.w > view.ox && ly + f.h > view.oy)) continue;
     /** @type {{[k: string]: any}} */
     const e = { id, set: f.set, sx: f.sx, sy: f.sy, w: f.w, h: f.h, x: px - f.ax, y: py - f.ay, cx: px, cy: py, ax: f.ax, ay: f.ay,
-      blend: s.blend === 'add' ? 'add' : 'over', angle: 0 };
+      blend: s.blend === 'add' ? 'add' : 'over', angle: 0, tx: a.x, ty: a.y };
     /* AN OBJECT STANDING ON ART (the Hearth Chest on the Hearth's ledge, lane/fix137-hearth-chest-art): its manifest ellipse at its foot,
        drawn just under it here (the floor's shadow mask lies under every sprite, so under the ledge it stands on); one rule, one alpha */
-    /* ...and a thing of its own under a tap, over the art it stands on (QA pass 11: a tap on the chest was a tap on the Great Hearth) */
-    if (e.blend === 'over' && s.shadow && s.shadow.kind === 'ellipse') Object.assign(e, { shade: ellipseShadow(s.shadow, px, py), tx: a.x, ty: a.y });
+    if (e.blend === 'over' && s.shadow && s.shadow.kind === 'ellipse') e.shade = ellipseShadow(s.shadow, px, py);
     effects.push(e);
   }
   /* EFFECTS ({ id, x, y in tiles, age ms, lift, on, angle? }): a vfx clip centred at its anchor
@@ -654,7 +653,7 @@ export function composeFrame(map, book, state, view, tables, T) {
 
 /**
  * The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own
- * shade, the Hearth Chest), then the standing sprites, then the decals. A showing roof hides what is below it. Pure.
+ * shade: a tap on the Hearth Chest was a tap on the Great Hearth, QA pass 11), then the standing sprites, then the decals. A showing roof hides them. Pure.
  */
 export function hitsUnder(list, X, Y) {
   const under = (d) => X >= d.x && X < d.x + d.w && Y >= d.y && Y < d.y + d.h;

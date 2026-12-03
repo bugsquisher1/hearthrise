@@ -5,11 +5,11 @@
 //   node tests/window-doors.mjs            the rules
 //   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
 //
-// ci-step: in-page-44 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect and Report a problem load on their first open, on the tab their press asked for, and a lost file is asked for again
+// ci-step: in-page-44 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js
+// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -37,6 +37,11 @@
 //   WD-FRIENDS Settings' Blocked players as its first open with block-list.js lost once, then Enter in its name field asks
 //   WD-INSPECT a friend's Inspect gear as its first open with inspect.js lost once, then the worn piece and its tooltip
 //              WD-REPORT, WD-FRIENDS, WD-INSPECT: shut while it loads it stays shut, and opens again
+//   WD-OUTFIT  the Character window's Outfit tab with outfit.js lost once, then the wardrobe, a card's press heard. Shut while the tab loads, the
+//              window stays shut and opens again on the tab, drawn
+//   WD-FACTION the Faction tab (its section sent) with faction.js lost once, then the side's name
+//   WD-CRIER   the chat's Crier button with chat-crier.js lost once, then the bar at the server's price, its press heard, the button shuts it.
+//              Shut while it loads it stays shut, and opens again
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, openWin, reloadAndPlay, wait, plain, mutate } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
@@ -103,6 +108,9 @@ async function hold(page, file) {
   await page.route('**/' + file + '*', async (r) => { await gate; return r.continue(); });
   return go;
 }
+/* a factions section, its switch on, the hero on no side (2027-04-23-faction-section.sql hr_faction_section) */
+const FACTIONS = { faction: null, can_join: false, joined_at: null, swap: null, swap_ready_at: null, standing: { last_ember: 0, first_flame: 0 }, today_ms: 0,
+  day_cap_ms: 86400000, pieces: [], swap_need_ms: 36000000, cooldown_ms: 604800000 };
 const LOST = 'Not loaded, trying again', LOADING = 'Loading…';
 const listOnMarket = async (page, item) => {
   await page.click('.hw-pocket[data-item="' + item + '"]', { button: 'right' });
@@ -533,6 +541,92 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    { // WD-OUTFIT, WD-FACTION: a tab of the Character window that loads the first time it is shown
+      const { ctx, page, up, errors } = await open({ mutateEnv: (e) => { inTown(e); e.factions = FACTIONS; } });
+      if (!up || !(await openWin(page, 'c', 'character'))) fails.push('HARNESS WD-OUTFIT the Character window did not open');
+      else {
+        const pane = (id) => '[data-hs-win="character"] .hw-cs-pane[data-pane="' + id + '"]';
+        const paneSays = (id, words, ms) => wait(page, ([q, x]) => ((document.querySelector(q + ' > [data-hs-door]') || {}).textContent || '') === x, [pane(id), words], ms);
+        if (await page.evaluate((q) => !!document.querySelector(q + ' .hw-of-preview'), pane('outfit'))) fails.push('WD-OUTFIT the Outfit tab is drawn before it was shown');
+        const lost = await lose(page, 'src/shell/windows/character/outfit.js');
+        await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
+        if (!(await paneSays('outfit', LOST, 4000))) fails.push('WD-OUTFIT a lost file reads ' + JSON.stringify(await page.evaluate((q) => (document.querySelector(q) || {}).textContent, pane('outfit'))));
+        if (!(await wait(page, (q) => document.querySelector(q + ' > .hw-of .hw-of-preview, ' + q + ' .hw-of-preview'), pane('outfit'), 12000))) fails.push('WD-OUTFIT the Outfit tab never came after outfit.js was lost once (' + lost.asks + ' asks)');
+        else {
+          const card = '[data-hs-win="character"] .hw-of-card:not(.is-worn)';
+          const pick = await page.evaluate((q) => { const b = document.querySelector(q); if (!b) return null; b.click(); return b.getAttribute('data-outfit'); }, card);
+          if (!pick || !(await wait(page, (id) => { const b = document.querySelector('[data-hs-win="character"] .hw-of-card[data-outfit="' + id + '"]'); return b && b.getAttribute('aria-pressed') === 'true'; }, pick, 2000))) fails.push('WD-OUTFIT a press on the loaded tab is not heard (' + JSON.stringify(pick) + ')');
+        }
+        const gone = await lose(page, 'src/shell/windows/character/faction.js');
+        await page.click('[data-hs-win="character"] .hw-tab[data-tab="faction"]');
+        if (!(await paneSays('faction', LOST, 4000))) fails.push('WD-FACTION a lost file reads ' + JSON.stringify(await page.evaluate((q) => (document.querySelector(q) || {}).textContent, pane('faction'))));
+        if (!(await wait(page, (q) => document.querySelector(q + ' .hw-fx-who'), pane('faction'), 12000))) fails.push('WD-FACTION the Faction tab never came after faction.js was lost once (' + gone.asks + ' asks)');
+        if (lost.again.length) fails.push('WD-OUTFIT modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+        const bad = errors.filter((e) => !/outfit\.js|faction\.js|ERR_FAILED|Failed to fetch/.test(e));
+        if (bad.length) fails.push('WD-OUTFIT console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    { // WD-OUTFIT: the window shut while its tab loads opens again on that tab, drawn
+      const { ctx, page, up } = await open({ mutateEnv: inTown });
+      if (!up || !(await openWin(page, 'c', 'character'))) fails.push('HARNESS WD-OUTFIT the Character window did not open');
+      else {
+        const go = await hold(page, 'src/shell/windows/character/outfit.js');
+        await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
+        if (!(await wait(page, (x) => ((document.querySelector('[data-hs-win="character"] [data-pane="outfit"] > [data-hs-door]') || {}).textContent || '') === x, LOADING, 3000))) fails.push('WD-OUTFIT a tab still loading has no line');
+        await shutWin(page, 'character');
+        go();
+        await page.waitForTimeout(800);
+        if (await page.$('[data-hs-win="character"]')) fails.push('WD-OUTFIT shut while its tab loaded the window came back by itself');
+        await openWin(page, 'c', 'character');
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="character"] [data-pane="outfit"] .hw-of-preview'), null, 6000))) fails.push('WD-OUTFIT shut while its tab loaded it opens again on ' + JSON.stringify(await tabOn(page, 'character')) + ' with no wardrobe');
+      }
+      await ctx.close();
+    }
+    { // WD-CRIER: the Crier's bar loads on its button's first press; lost once it says so; shut while it loads it stays shut
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
+      const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
+      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');
+      else {
+        await page.route('**/rpc/hr_town_sinks_view*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, hunting: false, level: 12,
+          powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 300, booked_s: 0, last: null }, round: { n: 0, per_day: 3, price: 5000, seconds: 45, book_s: 180, booked_s: 0, last: null },
+          crier: { n: 0, per_day: 5, price: 1000, min_level: 10, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: null } }) }));
+        await page.click('[data-hs-win="chat"] [data-tab="global"]');
+        const lost = await lose(page, 'src/shell/windows/chat-crier.js');
+        await page.click(BTN);
+        if (!(await wait(page, ([q, x]) => { const b = document.querySelector(q); return !!b && b.classList.contains('is-on') && ((b.querySelector(':scope > [data-hs-door]') || {}).textContent || '') === x; }, [BAR, LOST], 4000))) fails.push('WD-CRIER a lost file reads ' + JSON.stringify(await page.evaluate((q) => (document.querySelector(q) || {}).textContent, BAR)));
+        if (!(await wait(page, (q) => /Cry it: 1,000 gp/.test((document.querySelector(q + ' .hc-cry') || {}).textContent || ''), BAR, 12000))) fails.push('WD-CRIER the bar never came, with the price the server read, after chat-crier.js was lost once (' + lost.asks + ' asks)');
+        else {
+          await page.click('[data-hs-win="chat"] .hc-cry');
+          if (!(await wait(page, (q) => ((document.querySelector(q + ' .hc-crier-msg') || {}).textContent || '') !== '', BAR, 2000))) fails.push('WD-CRIER a press in the loaded bar is not heard');
+          await page.click(BTN);
+          if (await page.evaluate((q) => document.querySelector(q).classList.contains('is-on'), BAR)) fails.push('WD-CRIER its button does not shut the loaded bar');
+        }
+        if (lost.again.length) fails.push('WD-CRIER modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+        const bad = errors.filter((e) => !/chat-crier|ERR_FAILED|Failed to fetch/.test(e));
+        if (bad.length) fails.push('WD-CRIER console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    { // WD-CRIER: shut while it loads
+      const { ctx, page, up } = await open({ mutateEnv: inTown });
+      const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
+      if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');
+      else {
+        await page.click('[data-hs-win="chat"] [data-tab="global"]');
+        const go = await hold(page, 'src/shell/windows/chat-crier.js');
+        await page.click(BTN);
+        if (!(await wait(page, ([q, x]) => ((document.querySelector(q + ' > [data-hs-door]') || {}).textContent || '') === x, [BAR, LOADING], 3000))) fails.push('WD-CRIER a bar still loading has no line');
+        await page.click(BTN);
+        go();
+        await page.waitForTimeout(800);
+        const shut = await page.evaluate(([b, q]) => [document.querySelector(q).classList.contains('is-on'), document.querySelector(b).getAttribute('aria-expanded')], [BTN, BAR]);
+        if (JSON.stringify(shut) !== '[false,"false"]') fails.push('WD-CRIER shut while it loaded it reads ' + JSON.stringify(shut) + ', want shut');
+        await page.click(BTN);
+        if (!(await wait(page, (q) => document.querySelector(q + '.is-on .hc-cry'), BAR, 6000))) fails.push('WD-CRIER shut while it loaded it never opens again');
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -563,10 +657,16 @@ const MUTANTS = [
   ['WD-INSPECT its door fetches a file that is not there', 'src/shell/windows/inspect-door.js', "new URL('./inspect.js'", "new URL('./inspects.js'"],
   ['WD-INSPECT a worn piece is never heard', 'src/shell/windows/inspect.js', "renderInspect.events = Object.freeze(['mouseover', 'mouseout']);", 'renderInspect.events = Object.freeze([]);'],
   ['WD-CLAN a window\'s own events never reach it', 'src/shell/window-door.js', 'return (w && w.events) || []; }', 'return w ? [] : []; }'],
+  ['WD-OUTFIT a lost tab is never asked for again', 'src/shell/window-door.js', '      if (!door.body) { text(waits, door.words()); door.load(again); return null; }', '      if (!door.body) { text(waits, door.words()); return null; }'],
+  ['WD-OUTFIT a loaded tab keeps its loading line', 'src/shell/window-door.js', '      if (waits) place.innerHTML = draw(door.body);', '      void waits;'],
+  ['WD-OUTFIT a press on the loaded tab is not heard', 'src/shell/windows/character/index.js', "if (sc.tab === 'outfit' && outfit && outfit.actOutfit(", "if (sc.tab === 'outfit' && false && outfit.actOutfit("],
+  ['WD-FACTION its door fetches a file that is not there', 'src/shell/windows/character/index.js', "new URL('./faction.js'", "new URL('./factions.js'"],
+  ['WD-CRIER its door fetches a file that is not there', 'src/shell/windows/chat-crier-door.js', "new URL('./chat-crier.js'", "new URL('./crier.js'"],
+  ['WD-CRIER its button never shuts the bar', 'src/shell/windows/chat-crier-door.js', '  if (OPEN.has(body)) OPEN.delete(body); else OPEN.add(body);', '  OPEN.add(body);'],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
 const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', '    tabWanted.delete(id);\n    if (rows.get(id).startsOpen)', '    if (rows.get(id).startsOpen)'] };
 
-const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends and Inspect load on their first open, where their press said, and a lost file is asked for again',
+const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs and the Crier\'s bar load on their first open, where their press said, and a lost file is asked for again',
   pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

@@ -149,17 +149,17 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
 
 renderCharacter.events = Object.freeze(['input']);
 
-renderCharacter.act = function actCharacter(ctx, body, action, ev, t) {
+renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
-  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
-  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, t, repaint)) return true;
+  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
+  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, el, repaint)) return true;
   const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction'));
-  if (sc.tab === 'outfit' && outfit && outfit.actOutfit(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'deaths' && actDeaths(sc, action, ev, t, repaint)) return true;
+  if (sc.tab === 'outfit' && outfit && outfit.actOutfit(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'deaths' && actDeaths(sc, action, ev, el, repaint)) return true;
   return false;
 };

@@ -14,6 +14,10 @@ export const DEATH_TEXT = Object.freeze({
   killed: 'Killed by {monster}',
   lost: 'Death cost: {xp}',
   lost_none: 'Death cost: no XP',
+  /* the Deaths tab's row (windows/character/deaths.js lostWords) */
+  lost_level: '{xp} Level XP lost',
+  lost_skills: '{xp} skill XP lost',
+  lost_nothing: 'No XP lost',
   town: '{name}: back in town · Full HP and mana',
   /* Said only when the row's level_to is under its level_from. */
   level_dropped: '{name}: Level {from} to Level {to}',

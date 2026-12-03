@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { t } from '../render/player-text.js';
+import { RECRUITS } from '../data/recruits.js';
 
 /**
  * The roster rows the characters screen shows: every hero (and a hero still to be named), and an empty slot only while the account
@@ -36,6 +37,9 @@ export function playLineOf(stated, limit, rows) {
   if (stated === null) return '';
   if (stated <= 1) return t('slots.play_one');
   const most = Math.min(stated, limit);
+  /* ONE HERO (QA pass 11 F8: "Heroes at once: up to 4" and no way or word to hero 2): the recruit press, at its Level and where it is */
+  const held = (Array.isArray(rows) ? rows : []).filter((r) => r && r.exists);
+  if (held.length === 1 && rows.length === 1 && most > 1) return t(held[0].level >= RECRUITS.atLevel ? 'slots.play_recruit_now' : 'slots.play_recruit', { most, level: RECRUITS.atLevel });
   const empty = (Array.isArray(rows) ? rows : []).filter((r) => r && !r.exists).length;
   return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });
 }

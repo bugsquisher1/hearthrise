@@ -145,7 +145,7 @@ function gearRow(doc, act, label) {
 }
 
 /* THE ITEM BOX for `skill` (the run's, else the picked one): the hours left, the switch, the sealed ones held, the Arms Master's rows. */
-function patchGear(root, tr, skill, sc) {
+function patchGear(root, tr, skill, sc, purse) {
   const box = root.querySelector('.tw-gear');
   prop(box, 'hidden', !tr.rate || !skill);
   if (!tr.rate || !skill) return;
@@ -183,10 +183,11 @@ function patchGear(root, tr, skill, sc) {
     build: () => gearRow(doc, 'gear-buy', t('training.press_buy')),
     patch: (row, o) => {
       text(row.querySelector('.tw-gear-name'), itemName(o.item));
-      text(row.querySelector('.tw-gear-fig'), t('training.gear_price', { gold: whole(o.price) }));
+      const short = purse !== null && purse < o.price ? o.price - purse : 0;
+      text(row.querySelector('.tw-gear-fig'), t(short ? 'training.gear_price_short' : 'training.gear_price', { gold: whole(o.price), short: whole(short) }));
       const b = row.querySelector('.tw-gear-press');
       attr(b, 'data-item', o.item);
-      prop(b, 'disabled', sc.pending);
+      prop(b, 'disabled', sc.pending || short > 0);
     },
   });
   /* THE CONFIRM (the House dummy's pattern): Buy only asks; Buy in the confirm sends the one purchase at the price shown. An ask whose
@@ -247,7 +248,7 @@ renderTraining.patch = function patchTraining(body, ctx) {
   prop(root.querySelector('.tw-max'), 'hidden', !most);
   text(root.querySelector('.tw-max'), most);
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);
-  patchGear(root, tr, run ? run.skill : skill, sc);
+  patchGear(root, tr, run ? run.skill : skill, sc, purse);
 
   /* THE PRESS: Start while nothing runs (off, with why), Stop while one does */
   const block = run ? '' : startBlock(cs, tr, skill, where);

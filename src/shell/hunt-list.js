@@ -137,13 +137,21 @@ export const ABOVE_LEVEL_WORDS = t('hunts.above_level');
 /* FAR under a floor: the words and the list line lean harder. Display only. */
 const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
+/* A FAR GROUND LOSES GOLD (QA pass 11 F2: a Level 5 on Steady lost 7,245 gold an hour at Krell's Hold under "Few kills, low pay"). MEASURED on the
+   real engine (12-targets section 16: 244 cells, Levels 5 to 60 over every open ground above them, alone in three styles and in a four, an hour each,
+   store uses at the server's price): on Steady 20 Levels under or more loses gold (77 of 78 cells). On Careful 60 under or more always does (20 of 20),
+   and from 20 a four did in 16 of 18 while a lone hero went either way. `sure`: it loses. `may`: it can. */
+export const LOSES_GOLD_UNDER = Object.freeze({ steady: Object.freeze({ sure: 20, may: 20 }), careful: Object.freeze({ sure: 60, may: 20 }) });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
 /** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady
     (lane/qa9-far, 12-targets 11: under the entry every blow lands weaker, so far under it a safe hunt kills little and pays little). Pure. */
 export function aboveWords(r, level, risk) {
   const gap = Number.isInteger(level) ? r.band[0] - level : 0;
-  if (safeRisk(risk)) return t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe');
+  if (safeRisk(risk)) {
+    const loss = LOSES_GOLD_UNDER[risk];
+    return t(gap >= loss.sure ? 'hunts.far_loses_gold' : gap >= loss.may ? 'hunts.far_may_lose' : gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe');
+  }
   return (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS);
 }
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);

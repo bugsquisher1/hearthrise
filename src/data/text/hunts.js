@@ -46,6 +46,9 @@ export const HUNTS_TEXT = Object.freeze({
   /* on Careful and Steady nobody dies; under the entry a hero's blows and heals land weaker (src/core/hunt/amount.js underEntrySteps) */
   above_level_safe: 'Fewer kills, better loot',
   far_above_safe: 'Few kills, low pay',
+  /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */
+  far_may_lose: 'Few kills, can lose gold',
+  far_loses_gold: 'Few kills, loses gold',
   range_under: { one: '{count} Level under', other: '{count} Levels under' },
   range_die: 'Death: −{loss}% Level XP',
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */

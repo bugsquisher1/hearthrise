@@ -76,7 +76,7 @@ export const HUD_TEXT = Object.freeze({
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18). The server's total, every hero
      playing in a browser or still active with the game closed; on hover or focus, its lines by what they are doing. {n} a whole
      number. online_none: no fresh answer from the server. */
-  online_n: '{n} online',
+  online_n: { one: '{n} hero online', other: '{n} heroes online' },
   online_none: '— online',
   online_hunting: 'Hunting {n}',
   online_tower: 'Tower {n}',

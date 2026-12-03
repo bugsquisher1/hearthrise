@@ -45,6 +45,9 @@
 //   TT-10 PROJECTION the client's reader (src/session/tally-sections.js) reads the real section
 //                    and is REPLACED by the next envelope, never merged.
 //   TT-11 REAPPLY    a second apply of both files is byte-identical (bodies, rows, constraints).
+//   TT-13 KEEPS      a task open when its count is cut keeps the count it was taken at (TL-1, 12-targets 17): the
+//                    catalogue file applied over a held 112/200 and a done 200/200 moves neither, the next
+//                    settle counts the open one on past the row's count, and a new take reads the row.
 //   TT-11b REAPPLY   the same for 2027-04-08-tally-worn.generated.sql + 2027-04-08-tally-worn.sql (the
 //                    tier book, the pick), at their own position in the chain.
 // --selftest also requires 2027-04-08-tally-worn.sql's §4 to REFUSE a pick that pays a worn piece.
@@ -56,6 +59,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { OUT_FILE as CUR } from '../tools/gen-tally-tasks.mjs';
 
 const MIG = '2026-12-23-tally-tasks.sql';
 const CAT = '2026-12-23-tally-catalogue.generated.sql';
@@ -65,6 +69,13 @@ const WICKSTEAD = 'wickstead_turncoats';
 const WORN = '2027-04-08-tally-worn.sql';
 const WORN_CAT = '2027-04-08-tally-worn.generated.sql';
 const idem = () => crypto.randomUUID();
+/* the catalogue file of today (tools/gen-tally-tasks.mjs OUT_FILE), and the statement every one before 1113 carried */
+const HELD_STEP = `update public.hero_tally_tasks h
+   set target = c.target, kills = least(h.kills, c.target),
+       done_at = case when h.kills >= c.target then coalesce(h.done_at, now()) end
+  from public.hr_tally_tasks c
+ where c.task_id = h.task_id and h.target > c.target;
+`;
 
 /* ── THE PLANTED DEFECTS ─────────────────────────────────────────────────────
    db:  a live body edited inside the arm's transaction (fn, find, replace).
@@ -126,6 +137,10 @@ export const MUTANTS = {
       ['  SEEN.set(raw, out);\n  return out;', '  SEEN.set(raw, out);\n  FIRST = FIRST || out;\n  return FIRST;']]] },
   notice_every_page: { arm: 'TT-12', why: 'the payment notice is not keyed by the claim: every page tells it again',
     js: ['src/shell/alerts.js', [["out.push({ id: 'tally:' + p.claim,", "out.push({ id: 'tally:' + p.claim + ':' + Math.random(),"]]] },
+  cut_moves_open: { arm: 'TT-13', why: 'a cut count brings an open task down to it',
+    file: [CUR, 'delete from public.hr_tally_pieces;\n', HELD_STEP + 'delete from public.hr_tally_pieces;\n'] },
+  open_ends_at_row: { arm: 'TT-13', why: 'an open task finishes at the row\'s count',
+    db: ['public.hr_tally_count(uuid,integer,uuid,jsonb)', 'select t.place, t.kills, t.target, c.monster_id', 'select t.place, t.kills, least(t.target, c.target) as target, c.monster_id'] },
   reapply_dupes: { arm: 'TT-11', why: 'a second apply re-seeds the section registry under a new key',
     file: [MIG, "  ('tally', 'hr_tally_section',", "  ('tally_' || md5(clock_timestamp()::text), 'hr_tally_section',"] },
 };
@@ -634,6 +649,42 @@ const ARMS = {
       if (ac2.list().some((a) => a.kind === 'tally')) problems.push(`${path}: the same payment notified again on the next page`);
       ac2.destroy();
       await db.query('rollback to savepoint tt12');
+    }
+    return problems;
+  },
+
+  'TT-13': async (db, M, X) => {
+    const problems = [];
+    const row = X.T.tallyTask(THICKET).count, rats = X.T.tallyTask(CELLAR);
+    const sql = (X.patchFile && X.patchFile[0] === CUR ? X.patchFile[1] : readFileSync(join(X.H.ROOT, 'supabase', 'migrations', CUR), 'utf8')).replace(/\r\n/g, '\n');
+    const U = X.H.UIDS[0];
+    const h = await X.H.hunter(db, M, { ...X.H.STRONG, minutesAgo: 12, beforeEnter: async () => {
+      await take(db, U, CELLAR, 'light');
+      await take(db, U, THICKET, null);
+    } });
+    /* as a hero holds them from before a cut: 140 rats past the row's count asked, one under it counted; 200 wolves done */
+    await db.query('update public.hero_tally_tasks set target = $3, kills = $4 where user_id = $1 and task_id = $2', [U, CELLAR, rats.count + 140, rats.count - 1]);
+    await db.query('update public.hero_tally_tasks set target = $3, kills = $3, done_at = now() where user_id = $1 and task_id = $2', [U, THICKET, row + 140]);
+    const held = () => q(db, 'select task_id, kills, target, done_at from public.hero_tally_tasks where user_id = $1 order by place', [U]);
+    const a = JSON.stringify(await held());
+    await db.exec(sql);
+    const b = JSON.stringify(await held());
+    if (a !== b) problems.push('the catalogue moved what a hero holds: ' + a + ' -> ' + b);
+    await db.query('savepoint tt13');
+    for (const door of ['closed', 'viewed']) {
+      await asUser(db, '');
+      const go = doorsOf(M, X.H, X.H.makeExec(db), U, h.sid)[door], before = await ratKills(db, U);
+      let v = await go(h.from + 5 * 60000);
+      const killed = (await ratKills(db, U)) - before, r = await heldRow(db, U, CELLAR);
+      if (!(killed > 1)) problems.push(door + ': CONTROL: the settle killed ' + killed + ' rats');
+      if (!r || r.done_at || r.target !== rats.count + 140 || r.kills !== rats.count - 1 + killed) problems.push(door + ': the open task reads ' + JSON.stringify(r) + ' after ' + killed + ' rats, taken at ' + (rats.count + 140));
+      await leaveAt(db, X.H, U, h.sid, h.from + 6 * 60000);
+      for (let i = 0; i < 3 && v && v.outcome === 'paid' && !v.ended; i++) v = await go(h.from + 7 * 60000);
+      const paid = await payRows(db, U, THICKET);
+      if (paid.length !== 1 || Number(paid[0].gold) !== X.T.tallyTask(THICKET).gold) problems.push(door + ': the done task at its old count paid ' + JSON.stringify(paid));
+      const again = await take(db, U, THICKET, null), w = await heldRow(db, U, THICKET);
+      if (!again || again.ok !== true || !w || w.target !== row) problems.push(door + ': a new take after the cut holds ' + JSON.stringify(w) + ', the row counts ' + row);
+      await db.query('rollback to savepoint tt13');
     }
     return problems;
   },

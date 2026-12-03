@@ -101,7 +101,7 @@ export const TALLY_TASKS = Object.freeze([
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
   row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, gold: 25, hoursPm: 90, party: false,
     materials: [{ item: 'copper_ore', qty: 4 }, { item: 'silk_thread', qty: 1 }] }),
-  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: 6000, fourPm: 1500,
+  row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000, fourPm: 500,
     materials: [{ item: 'wolf_pelt', qty: 1 }, { item: 'bones', qty: 6 }] }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the
@@ -109,7 +109,7 @@ export const TALLY_TASKS = Object.freeze([
      first picks here are the Iron Platebody and Platelegs (its Scarce rows), worn at 15: a goal for Levels 8-14. */
   /* piecesFrom the Glade (lane/scale-grounds-sweep): Wickstead drops bronze since 12-targets 8.3, so her Wickstead pieces are iron's, the hand-up a tier
      over the ground's own as the Glade's are the Warrens' */
-  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 50, gold: 780, party: false, soloPm: 5500, fourPm: 1500, piecesFrom: 'mosslight_glade',
+  row({ id: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', label: 'Turncoats', count: 20, gold: 780, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'mosslight_glade',
     materials: [{ item: 'silk_thread', qty: 4 }, { item: 'wolf_pelt', qty: 6 }] }),
   /* The designer's Sewer materials (2026-10-23). */
   row({ id: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', label: 'the Rat King', count: 5, gold: 1020, party: true, soloPm: 1500, fourPm: 500,
@@ -117,7 +117,7 @@ export const TALLY_TASKS = Object.freeze([
   /* THE LEVEL 18-30 GOAL (designer 2026-11-02, lane/b-rulings-1102): no ground offered a new piece from 18 to 30, and the Glade drops Iron about hourly, so her
      Iron here paid nothing a hero lacked. She pays the Steel set instead, once each, worn at 30: a set to finish before the Warrens. Steel bids 0.14 of book
      (10-23), so it is no faucet, and paid-per-day caps it. */
-  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 60, gold: 920, party: false, soloPm: 3500, fourPm: 1000, piecesFrom: 'coppercap_warrens',
+  row({ id: 'glade_poachers', hunt: 'mosslight_glade', monster: 'glade_poacher', label: 'Glade Poachers', count: 35, gold: 920, party: false, soloPm: 2000, fourPm: 500, piecesFrom: 'coppercap_warrens',
     materials: [{ item: 'magic_essence', qty: 2 }, { item: 'bone_chips', qty: 4 }, { item: 'copper_ore', qty: 4 }] }),
   row({ id: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', label: 'Goblin Diggers', count: 30, gold: 1090, party: true, soloPm: 1500, fourPm: 500,
     materials: [{ item: 'copper_ore', qty: 8 }, { item: 'coal', qty: 4 }, { item: 'iron_ore', qty: 3 }] }),

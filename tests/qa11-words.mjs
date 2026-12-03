@@ -70,7 +70,13 @@ async function pure(base) {
       if (!/^Level \d+ · [\d.]+ h \([\d.]+ h party\)$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words));
     }
     const wolves = TW.rowLevelWords({ task: 'thicket_gray_wolves', bandMin: 5 });
-    if (wolves !== 'Level 5 · 6 h (1.5 h party)') fails.push('QW-TALLY 200 Gray Wolves reads ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5 · 2 h (0.5 h party)') fails.push('QW-TALLY 60 Gray Wolves reads ' + JSON.stringify(wolves));
+    /* TL-1 (12-targets 17): a task past the rats is an evening's goal for a four and about 2 h alone; her gold is the task's hours of wage, so a count never moves it */
+    const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];
+    if (counts.join() !== '60,20,35') fails.push('QW-TALLY the three counts read ' + counts);
+    const gold = [tl1.thicket_gray_wolves.gold, tl1.wickstead_turncoats.gold, tl1.glade_poachers.gold];
+    if (gold.join() !== '4700,4700,4900') fails.push('QW-TALLY her gold moved with the counts: ' + gold);
+    for (const t of TALLY_TASKS.filter((x) => x.soloPm)) if (t.soloPm > 2000 || t.fourPm >= 1000) fails.push('QW-TALLY ' + t.id + ' takes ' + t.soloPm / 1000 + ' h alone, ' + t.fourPm / 1000 + ' h in a four');
   }
 
   { // QW-PRICE
@@ -165,6 +171,8 @@ const MUTANTS = [
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose')", "t('hunts.far_may_lose')"],
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', 'if (loss && gap >= loss.may)', 'if (loss && gap >= loss.sure)'],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 60, gold: 480, party: false, soloPm: 2000", "label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: 6000"],
+  ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm), materials", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60), materials"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && row.soloPm > 0 && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
   ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],

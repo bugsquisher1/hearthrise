@@ -2,6 +2,14 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-03 lane/pace-20plus (the pace past 20, food, the road, the sinks)
+- Before touching a pay lever ask what the measured bar is MADE of, one part at a time. "A third slower past 20" was one slot: the Level 1 food. Drink, moves and rune tiers were tenths.
+- A threshold and a stance line are one number. Food at 45 to 50% under a clean line of 45% reads as a weak hero, a weak stance (C-5) and a weak ground at once.
+- A wider sample beats a dial: C-5's 45 of 72 was two bars pooled (Shrimp, and a bar that eats on Careful's own line). Split before tuning.
+- The recommendation's two QA complaints (sent to less pay, kept on old drops) are one missing number: what the next tier is worth. Until coin says it, a line (0.75) with both hours on the page.
+- When a sink "does not exist", read the file that names the next buy first: the House was 11.6M deep and one `||` hid it.
+- A played company needs its loot sold (bag full ends the hunt) and its heroes dressed, or the play measures the script.
+
 ## 2026-11-28 lane/kit-bands-6-9 (bands 5 to 8, the supply-ladder flags)
 - A ladder "a band late" is often a rung kept for a cut item (Copper's). Re-key the names onto the rungs before touching gates: stats and gates by rung never move, so no measured band moves.
 - Gates derived from old careers past the measured range land past their own band. Cap a rung's gate at its band's gear item Level; rungs under the cap keep the measurement (BD-10 re-derives both).

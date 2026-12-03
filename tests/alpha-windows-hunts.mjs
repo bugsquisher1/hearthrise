@@ -1003,7 +1003,7 @@ async function checks(overrides, shots, opts) {
         await pushEnvelope(page, s);
         /* (The hunt's end may bring its summary forward; the Hunts window is opened again as a player would.) */
         await openWin(page, 'h', 'hunts');
-        const back = await wait(page, (w) => /^Pick a hunt/.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
+        const back = await wait(page, (w) => /^(Pick a hunt|Recommended: )/.test(document.querySelector(w + '.hw-hunts-now').textContent), W, 4000);
         const after = await page.evaluate((w) => [(document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, document.querySelector(w + '.hw-hd-name').textContent,
           document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').disabled].join(':'), W);
         if (go.join() !== 'meadowbrook_thicket' || !hunting || !back || after !== 'meadowbrook_thicket:Meadowbrook Thicket:false') fails.push('AW-29 the round trip reads ' + JSON.stringify({ go, hunting, back, after }));

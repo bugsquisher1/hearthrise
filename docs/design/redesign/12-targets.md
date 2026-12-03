@@ -1219,7 +1219,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 
 **One source.** The server answers it (`gold_estimate`, `1119-ground-pay.generated.sql`, STAGED): for every ground the company may enter, the step it would open at (`hr_danger_freeze`'s own rule, the least over the seats), about its Level XP and gold an hour a head, and the pick's number. The browser holds no table and picks by nothing else (`src/shell/hunt-list.js` `adviceOf`). `tests/ground-advice.mjs` GA-ONE holds every screen to it.
 
-**The rows** (`src/data/ground-pay.js`, written by `tools/balance-program/redesign/ground-pay.mjs`): eleven open grounds, 21 Levels to 110 and past each band's top, seven shapes (the starter four, the pair, each role alone), two bars, from Depth 1 and from the company's OWN hold after that hour, 1 h x 2 seeds a cell, 9,856 hours played. Three heroes read between two and four.
+**The rows** (`src/data/ground-pay.js`, written by `tools/balance-program/redesign/ground-pay.mjs`): eleven open grounds, 21 Levels to 110 and past each band's top, seven shapes (the starter four, the pair, each role alone), two bars, from Depth 1 and from the company's OWN hold after that hour, 1 h x 2 seeds a cell, 4,928 hours played. Three heroes read between two and four.
 
 **Ruled on the way:**
 - **The pick is the next two hours:** the one from where it opens, then the one from its own hold. A new ground is not marked down for its first climb alone.
@@ -1232,16 +1232,16 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 - **Past Level 110, or with no row: nothing is said.** No tag, no line, no name.
 - **Stamina** reads "Price: About 6 h of hunting pay in Wickstead": the price over the same number.
 
-**MEASURED, told against played** (the real engine, other seeds than the table's, 2 seeds x 1 h): seventeen cells within 11% (`tests/ground-advice.mjs`). Over all 4,928 given-bar reads of the two seed files every Level XP and all but one gold stand within 25% of the line; on a played bar 100% of XP and 99% of gold where a line is shown (an own bar shows none in 24% of cells).
+**MEASURED, told against played** (the real engine, other seeds than the table's, 2 seeds x 1 h): seventeen cells within 11% (`tests/ground-advice.mjs`). Over the 2,464 given-bar cells of the two seed files every Level XP and all but one gold stand within 25% of the line; on a played bar every XP and 99% of gold where a line is shown (none is in 26% of those cells).
 
 | Company (QA pass 12's read) | The line said | Now told | QA made |
 |---|---|---|---|
 | Four, 15, the Thicket, Depth 1 | 16,000 | 32,000 XP, 10,000 gold | 28,539, 8,668 |
 | Four, 15, Wickstead, Depth 9 | 16,000 | 38,000, 10,000 | 36,704, 9,595 |
 | Four, 20, the Glade, Depth 1 | 12,000 | 37,000, 7,700 | 34,957, 7,217 |
-| Four, 20, Wickstead, Depth 13 | 13,000 | 59,000, 11,000 | 56,395, 9,664 |
-| Recommended to a four at 20 | Mosslight Glade | Wickstead or the Sewer, by its holds | |
-| A lone Level 14 | Glade on the list, Coppercap from the coach | Wickstead, better gear Glade, on both | |
+| Four, 20, Wickstead, Depth 13 | 16,000 | 59,000, 11,000 | 56,395, 9,664 |
+| Recommended: a four at 15, a three at 19, a four at 20, each by its own holds | The Thicket, the Sewer, the Glade | Wickstead, Wickstead, Wickstead | |
+| A lone club at 14: what is next | The Glade on the list, Coppercap Warrens from the coach | Better gear: Mosslight Glade, on both | |
 
 **PLAYED** on a local world (a fresh club from Level 1): the Thicket at 5, told 42,000 and 8,400, made 43,264 and 10,461. Wickstead at 8, told 38,000 and 9,400, made 33,570 and 10,243. A four at 9 in Wickstead, told 25,000 and 9,500, made 22,109 and 8,573. The list, the coach and the page named the same grounds each time.
 

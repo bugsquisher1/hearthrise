@@ -113,6 +113,7 @@ async function run(base) {
   /* G8 THE ONE RECOMMENDATION (12-targets 22.5; tests/ground-advice.mjs plays the table). QA pass 12 A: a Level 20 four was sent to the Glade (34,957 XP an
      hour) past Wickstead (56,395), a three of 19 to the Sewer past its own Wickstead record, a Level 14 read the Glade on the list and Coppercap Warrens
      from the coach, and a four of 17 "Next step up Coppercap" over "Next ground: Glade". */
+  const hwSrc = read('src/shell/windows/hunts.js');
   const { DANGER_GROUNDS, GEAR_STEPS } = await import(pathToFileURL(join(base, 'src/data/danger.js')).href);
   const advice = async (lv, size, more = {}) => { const pays = await paysFor(base, { level: lv, size, ...more }); return { ...HL.recommendation(Array(size).fill(lv), size, rows, pays), levels: Array(size).fill(lv), pays }; };
   const stepOf = (a, lv) => STEP.gearStep(rows, lv, a.said ? a.row.hunt : null);
@@ -148,6 +149,9 @@ async function run(base) {
   const mute = { ...HL.recommendation([20, 20], 2, rows, null), levels: [20, 20], pays: null };
   ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
     && (HL.nextGroundFrom('mill_cellar', mute, rows) || {}).hunt === mute.row.hunt && HL.recommendation(111, 1, rows, await paysFor(base, { level: 111 })).said === false, 'with no number it says ' + JSON.stringify(mute));
+  /* ...and it names both its numbers over the list (12-targets 22.6), or nothing */
+  ok('G8', HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h each' && HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 1) === 'Recommended: Wickstead · Est. 38,000 Level XP/h · 10,000 gold/h'
+    && HL.adviceWords(four15, null, 4) === '' && HL.adviceWords(mute, { open: 0, xp: 1, gold: 1 }, 2) === '' && hwSrc.includes('adviceWords(rec, rec.said ? estimateOf(cs, rec.row.hunt) : null, size)') && hwSrc.includes('text(nowEl, said || leadWords('), 'the advice reads ' + JSON.stringify(HL.adviceWords(four15, { open: 0, xp: 38000, gold: 10000 }, 4)));
   ok('G8', HL.recommendation([], 1, rows, {}).said === false && !HL.bestPaid(rows, {}) && !HL.bestPaid(rows, null), 'a hero whose Level the server has not said is sent somewhere');
   /* ...and the coach names the list's own grounds: Better gear, Find a party, the Risk card; never a ground ahead of the better gear while that is new */
   const goal = (lv, advised, inParty, visited = []) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
@@ -469,6 +473,7 @@ const MUTANTS = [
   ['better gear is the next floor up, whatever it drops', 'src/data/hunt-tutorial.js', 'gearOf(r.hunt) > gearOf(advised) && r.band[0] - level', 'r.band[0] - level'],
   ['the coach\'s next ground is past the better gear (Coppercap at 14)', 'src/data/hunt-tutorial.js', '(!better || HUNT_INDEX[h].band[0] < step.band[0])', '!(step && step.hunt === h)'],
   ['better gear reaches past its dare', 'src/data/hunt-tutorial.js', 'r.band[0] - level <= STEP_UP.mostUnder', 'r.band[0] - level <= 99'],
+  ['the advice names no number', 'src/shell/hunt-list.js', 'return a && a.said && est ? t(', 'return false ? t('],
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the party pitch names another ground', 'src/data/hunt-tutorial.js', "const fits = solo && facts.charLevel >= STEP_UP.fromLevel && typeof facts.advised === 'string' && Object.hasOwn(HUNT_INDEX, facts.advised) ? facts.advised : null;", "const fits = solo && typeof facts.advised === 'string' ? 'millrace_sewer' : null;"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],

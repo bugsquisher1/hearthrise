@@ -293,6 +293,11 @@ export function adviceOf(cs, rows = huntRows()) {
   const levels = [].concat(adviceLevels(lv.level, p)).filter(Number.isInteger), pays = paysOf(cs);
   return { ...recommendation(levels, p ? p.seats.length : 1, rows, pays), levels, pays };
 }
+/** "Recommended: Wickstead · Est. 38,000 Level XP/h · 9,400 gold/h each": the advice with both its numbers (the server's, on Steady), '' where there is none to
+    say or no number to say it by. `n`: the company's heroes. Pure. */
+export function adviceWords(a, est, n) {
+  return a && a.said && est ? t('hunts.advice', { ground: a.row.name, xp: whole(est.xp), gold: whole(est.gold), each: n > 1 ? t('hunts.est_each') : '' }) : '';
+}
 /** The recommended ground's id, where there is one to say. */
 export function advisedHunt(cs) {
   const a = adviceOf(cs);

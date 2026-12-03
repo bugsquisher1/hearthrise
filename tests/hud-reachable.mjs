@@ -25,8 +25,9 @@
 //   HR-2 IN REACH (the same): every member's HP and mana, every Remove, Leave party and Disband, the analyzer's fold and its XP
 //        per hour each come into view by scrolling their own panel and take a press there; the page itself never scrolls
 //   HR-3 THE BAR STAYS HOME (the same; Tyler 10-22): it is centred, a tall panel neither slides nor pushes it
-//   HR-4 A PANEL THE PLAYER MOVED (saved in the residue at 1920x1080, folded to its title in the corner the bar then clears):
-//        at a smaller window its title is on screen and takes a press, never behind the bar
+//   HR-4 A PANEL THE PLAYER MOVED (saved in the residue at 1920x1080, folded to its title in the corner the bar then clears), with Chat
+//        shut and with the Chat the player opened in the hunt (Enter): at a smaller window its title is on screen and takes a press,
+//        never behind the bar
 //   HR-5 WINDOWS (each size): every window's head and close are on screen and take a press. Two docked at 1920x1080 and a float
 //        dragged to the far corner stay in reach when the window shrinks to 1024x600, and go back to their places when it grows
 //   HR-6 THE ALERTS BLOCK NOTHING (each size, solo and a party of 4, Chat open): the card and its button are on screen and pressable
@@ -249,12 +250,22 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const { ctx, page, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { hudLayout: moved }); });
       if (up) {
         if (!(await page.evaluate(() => { const q = document.querySelector('[data-hs-widget="analyzer"]').getBoundingClientRect(); return q.left < 40 && q.bottom > innerHeight - 40; }))) fails.push('HR-4 CONTROL: the saved place did not land in the corner at 1920x1080');
-        for (const [w, h] of SIZES) {
-          await size(page, w, h);
-          const t = await presses(page, '.ha-analyzer .hs-wfold');
-          if (!t.length || !t[0].ok) fails.push('HR-4 ' + w + 'x' + h + ': the moved, folded analyzer\'s title cannot be pressed: ' + JSON.stringify(t[0] || null));
-          const b = await boxes(page);
-          if (b.analyzer && b['action-bar'] && crossing(b.analyzer, b['action-bar'])) fails.push('HR-4 ' + w + 'x' + h + ': the moved analyzer lies on the action bar');
+        /* Chat stands in a hunt only when the player opened it there (QA pass 10), in the corner this panel was moved to. */
+        for (const chat of [false, true]) {
+          if (chat) {
+            await size(page, 1920, 1080);
+            await page.keyboard.press('Enter');
+            await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000);
+          }
+          for (const [w, h] of SIZES) {
+            const at = w + 'x' + h + (chat ? ' with Chat open' : '');
+            await size(page, w, h);
+            const t = await presses(page, '.ha-analyzer .hs-wfold');
+            if (!t.length || !t[0].ok) fails.push('HR-4 ' + at + ': the moved, folded analyzer\'s title cannot be pressed: ' + JSON.stringify(t[0] || null));
+            const b = await boxes(page);
+            if (b.analyzer && b['action-bar'] && crossing(b.analyzer, b['action-bar'])) fails.push('HR-4 ' + at + ': the moved analyzer lies on the action bar');
+            if (chat !== await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"]'))) fails.push('HR-4 CONTROL ' + at + ': Chat is ' + (chat ? 'not ' : '') + 'on screen');
+          }
         }
         /* open at the smallest: the moved panel still ends above the bar */
         await page.click('.ha-analyzer .hs-wfold');

@@ -42,6 +42,14 @@ export function ownSeatEnd(cs) {
   return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 
+/** THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): line `a` is a far pick's
+    and this read's lines (`now`, the notices newest first) hold a newer one. A hero sits in one party, so the newest pick is its party's. Pure. */
+export function olderPick(a, now) {
+  const far = (c) => c.kind === 'partywarn' && c.id.startsWith('party:');
+  const pick = far(a) ? now.find(far) : null;
+  return !!pick && pick.id !== a.id;
+}
+
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */
 export function partyStillHunts(cs) {
   const p = partyMembershipOf(cs);

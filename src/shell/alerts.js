@@ -59,7 +59,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, olderPick } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -492,9 +492,6 @@ export function createAlertCenter(account, opts) {
        hunt): once the server says another session is open, an ended, death or low line of an older one goes. */
     const h = huntOf(cs);
     const open = h && !h.ended ? h.sessionId : null;
-    /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): the leader's newest pick, the
-       first in the section (newest first), takes every older one's line down with it. A hero sits in one party, so the newest pick is its party's. */
-    const pick = now.find((c) => c.kind === 'partywarn' && c.id.startsWith('party:'));
     /* The live lines this read says of the open hunt, by id, and the ones it no longer says (LIVE, above). */
     const said = new Map(now.filter((c) => LIVE.test(c.id)).map((c) => [c.id, c.text]));
     const unsaid = (id) => !!open && LIVE.test(id) && id.split(':')[1] === open && !said.has(id);
@@ -503,13 +500,14 @@ export function createAlertCenter(account, opts) {
       const a = alerts[i];
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
-      const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open || (!!pick && a.id.startsWith('party:') && a.id !== pick.id));
+      const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
       /* AN END ALREADY SEEN IS OVER (party panel 2026-11-03: "Pip left the hunt, so Kell came home too" outlived that hunt's summary): the player closed the summary, or dismissed the death. */
       const seenEnd = !!a.session && (a.kind === 'ended' || a.kind === 'trained' || a.kind === 'death') && (summaryClosedFor(cs, a.session) || deathSeen(cs, a.session));
       /* A new spell prompt is answered once the server's bar holds every move it named (added here, or by hand). */
       const added = a.kind === 'spell' && Array.isArray(a.spells) && a.spells.every((id) => movesOnBar(settingsOf(cs)).has(id));
       /* A live line goes when the server stops saying it, and its words are this read's (LIVE, above). */
       if (unsaid(a.id)) { alerts.splice(i, 1); any = true; continue; }
+      if (olderPick(a, now)) { alerts.splice(i, 1); any = true; continue; }
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       if (stale || seenEnd || added || (a.kind === 'invite' && !live.has(a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }

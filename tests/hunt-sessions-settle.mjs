@@ -227,6 +227,8 @@
 //              commits the instance ONCE, the rest `instance_settled`, no
 //              envelope built; a backlog past the span cap is one slice a
 //              fire, never one per member, the rest the next fire's.
+//   LEAVE-FLOOR  a mate's pending leave holds back no start point (QA pass 11): viewed, an ask inside the floor is answered one until
+//              the leave's instant comes, then it settles at once and the leaver goes; the browser closed, the same rows.
 //   VIEWED-ENVELOPE  the hunt viewed: a landed settle reads no envelope beside
 //              the commit's projection (which names every member's frozen-row key
 //              at its window's start: hunt_check.peers); an early answer reads the
@@ -4347,6 +4349,69 @@ const DB_ARMS = {
     if (t.outcome !== 'nothing' || envs() !== 0 || (t.body && 'state' in t.body)) problems.push(`the tick door's early answer (${t.outcome}/${t.reason}) read ${envs()} envelope(s) or carries one`);
     return problems;
   }),
+  /* LEAVE-FLOOR (QA pass 11, the stall; hunt-settle.js askOf): a party of two, one presses Leave (its instant 34 s ahead). VIEWED: until that
+     instant its mate's ask inside the floor is answered the start point, the leave in it and the whole character (though the ask holds its
+     version), and settles nothing; so is an ask of an instance settled to its own now; a hunt with no world yet, and a door that is not
+     viewed, get none. Once the instant has come the ask settles at once, inside the floor, and the leaver's hunt ends. BROWSER CLOSED: the
+     tick's settle at that same instant writes the same rows. */
+  'LEAVE-FLOOR': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const h = await hunter(db, M, { party: [{ ...STRONG, minutesAgo: 2 }, { ...STRONG }] });
+    await asUser(db, UIDS[0]);
+    const line = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    if (!line || line.ok !== true) return ['the leader\'s line was refused: ' + JSON.stringify(line)];
+    const now = Math.floor(Number(await one(db, 'select extract(epoch from now()) * 1000')));
+    const base = makeExec(db);
+    const seen = [];
+    const exec = async (sql, p) => { seen.push(String(sql)); return base(sql, p); };
+    const commits = () => seen.filter((s) => s.includes('hr_hunt_apply_instance(')).length;
+    const have = async () => Number(await one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [UIDS[0]]));
+    const ask = async (o) => { seen.length = 0; return M.HS.settleHunt({ exec, user: UIDS[0], slot: 0, mode: 'settle', bucket: null, project: true, live: true, have: await have(), grounds: groundsOf(M), ...o }); };
+    const liveOf = (v) => (v && v.body && v.body.hunt_live) || null;
+    const at = (ms) => db.query('update public.hunt_sessions set leave_at = to_timestamp($2::double precision / 1000) where id = $1', [h.sids[1], ms]);
+    /* the walk in: settled ahead of now and no world */
+    await db.query('savepoint walk');
+    await db.query(`update public.hunt_instances set settled_to = now() + interval '9 seconds', next_swing_at = now() + interval '9 seconds' where id = $1`, [h.inst]);
+    await db.query(`update public.hunt_sessions set hunt_from = now() + interval '9 seconds', settled_to = now() + interval '9 seconds', next_swing_at = now() + interval '9 seconds' where instance_id = $1`, [h.inst]);
+    const walk = await ask();
+    if (walk.reason !== 'not_due' || liveOf(walk)) problems.push(`a hunt not begun answered ${walk.outcome}/${walk.reason}${liveOf(walk) ? ' with a start point' : ''}`);
+    await db.query('rollback to savepoint walk');
+    await settleTo(db, M, now - 5000);
+    await asUser(db, UIDS[1]);
+    const lv = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    const leaveAt = Number(await one(db, 'select floor(extract(epoch from leave_at) * 1000)::bigint from public.hunt_sessions where id = $1', [h.sids[1]]));
+    if (!lv || lv.ok !== true || !(leaveAt > now + 20000)) return [...problems, `CONTROL: the leave answered ${JSON.stringify(lv).slice(0, 160)} and lands ${leaveAt - now} ms from now`];
+    /* pending, not due: the start point */
+    const pend = await ask();
+    const peer = liveOf(pend) && pend.body.hunt_live.members.find((m) => !m.self);
+    if (pend.outcome !== 'nothing' || pend.reason !== 'below_min_span' || !liveOf(pend) || commits() !== 0) problems.push(`a viewed ask inside the floor while a mate's leave was pending answered ${pend.outcome}/${pend.reason}, ${liveOf(pend) ? 'a' : 'no'} start point, ${commits()} commit(s)`);
+    else if (!peer || !peer.frozen || peer.frozen.session.leaveAtMs !== leaveAt) problems.push(`the start point's mate leaves at ${peer && peer.frozen && peer.frozen.session.leaveAtMs}, not ${leaveAt}`);
+    if (!pend.body.state || pend.body.hunt_slim === true) problems.push('the floor\'s answer while a leave was pending left the character out (its session moved, its version did not)');
+    const dark = await ask({ live: undefined });
+    if (dark.reason !== 'below_min_span' || liveOf(dark) || commits() !== 0) problems.push(`a collect inside the floor answered ${dark.outcome}/${dark.reason}`);
+    /* settled to its own now: early, the start point all the same */
+    await db.query('savepoint early');
+    await settleTo(db, M, now);
+    const early = await ask();
+    if (early.outcome !== 'nothing' || early.reason !== 'not_due' || !liveOf(early) || commits() !== 0) problems.push(`a viewed ask of an instance settled past now answered ${early.outcome}/${early.reason}, ${liveOf(early) ? 'a' : 'no'} start point, ${commits()} commit(s)`);
+    await db.query('rollback to savepoint early');
+    /* due: the ask settles at once, inside the floor */
+    await at(now - 2500);
+    const rows = async () => Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i])));
+    await db.query('savepoint due');
+    const due = await ask();
+    const viewed = await rows();
+    if (due.outcome !== 'paid' || commits() !== 1 || viewed[1].session.end_reason !== 'left' || viewed[0].session.ended_at !== null) {
+      problems.push(`an ask inside the floor past the leave's instant answered ${due.outcome}/${due.reason}; the leaver ended ${viewed[1].session.end_reason}, the mate ${viewed[0].session.end_reason}`);
+    }
+    await db.query('rollback to savepoint due');
+    const t = await M.HS.settleHunt({ exec: base, user: UIDS[0], slot: 0, mode: 'tick', grounds: groundsOf(M) });
+    const closed = await rows();
+    if (t.outcome !== 'paid') problems.push(`CONTROL: the tick answered ${t.outcome}/${t.reason}`);
+    if (canon(viewed) !== canon(closed)) problems.push(`the leave landed differently viewed and closed ${firstDiff(canon(closed), canon(viewed))}`);
+    return problems;
+  }),
   /* PARTY-LEAVE (1093-party-rule.sql: ONE rule a party, its leader's line "If one comes home"), through the replayed chain, BOTH
      PATHS: a party of four accounts, seat 3 (a member) says its OWN line on, which moves nothing. (a) The leader has said nothing:
      every seat reads the rest hunt on (the helper, each party section, each engine hero); a forged cascade end for seat 3 is
@@ -5801,6 +5866,14 @@ const MUTANTS = [
   { arm: 'TICK-ONE-READ', name: '[settle-cost] the read builds the caller\'s envelope again', file: join(FN, 'hunt-settle.js'),
     from: "         r.inst                                                                     as inst,\n",
     to: "         r.inst                                                                     as inst,\n         case when r.allowed then public.hr_state_of($1::uuid, $2::int) end as state,\n" },
+  { arm: 'LEAVE-FLOOR', name: '[stall] a pending leave settles every ask (no start point until it lands)', file: join(FN, 'hunt-settle.js'),
+    from: '  const come = (at) => at !== null && at !== undefined && Number(at) <= nowMs;', to: '  const come = (at) => at !== null && at !== undefined;' },
+  { arm: 'LEAVE-FLOOR', name: '[stall] a leave that is due waits out the floor', file: join(FN, 'hunt-settle.js'),
+    from: 'members.some((m) => come(m.session.leave_at_ms) || come(m.session.change_at_ms));', to: 'members.some((m) => come(m.session.change_at_ms));' },
+  { arm: 'LEAVE-FLOOR', name: '[stall] an ask of an instance settled past now gets no start point', file: join(FN, 'hunt-settle.js'),
+    from: "  if (ask === 'early' && !(o.live === true && typeof inst.world === 'string')) return notDue();", to: "  if (ask === 'early') return notDue();" },
+  { arm: 'LEAVE-FLOOR', name: '[stall] the floor\'s answer leaves a pending leave out of a held character', file: join(FN, 'hunt-settle.js'),
+    from: '    const env = held && !pending ?', to: '    const env = held ?' },
   { arm: 'VIEWED-ENVELOPE', name: '[settle-cost] a viewed early answer carries no envelope', file: join(FN, 'hunt-settle.js'),
     from: '    if (o.project !== true) return null;\n    if (memo === undefined) {', to: '    return null;\n    if (memo === undefined) {' },
   { arm: 'VIEWED-ENVELOPE', name: '[settle-cost] the tick door reads an envelope for its early answer', file: join(FN, 'hunt-settle.js'),

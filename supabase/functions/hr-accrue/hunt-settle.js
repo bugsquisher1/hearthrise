@@ -10,7 +10,7 @@
 //                    (mode 'tick': no rate gate, a derived intent key)
 //   hunt_settle      the player's "bring me up to date" (mode 'settle': the
 //                    `accrue` rate bucket, the HUNT_SETTLE_MIN_MS floor unless
-//                    a leave / change is pending)
+//                    a pending leave / change has come due: askOf)
 // and from the collect every settle-before-mutate verb runs (set-activity.js
 // collectCurrentWindow routes a hunter here, mode 'settle', so a purchase or a
 // meal mid-hunt prices the hunt at the state BEFORE it — Security F1's rule).
@@ -194,9 +194,24 @@ function kindsOf(inst, worldText, tower) {
    collect): a settle asked for inside this of the last one prices nothing and
    writes nothing — the ledger-volume fuse on a client-driven door. 15 s, below
    the 20 s mid-hunt slack (settings and bag verbs refuse `settle_first` past
-   it), so "settle, then edit" always lands. A pending leave/change is never
-   held back. */
+   it), so "settle, then edit" always lands. A leave / change is never held
+   back ONCE IT IS DUE (askOf). */
 export const HUNT_SETTLE_MIN_MS = 15000;
+
+/* WHAT AN ASK AT `nowMs` GETS from an instance settled to `fromMs` (pure):
+     'settle'  the window is owed past the floor, or something in it has come due: pay it
+     'floor'   settled inside the floor: a viewed ask gets the start point, anyone else nothing
+     'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
+   A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, up to
+   34 s ahead (1052-settle-flush.sql), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
+   viewer in the party settled and answered a commit, never a start point: a view that had differed, run out of seeds, been reloaded or
+   been switched to stood still until a mate's leave landed (played: 12-22 s; up to 45 s with the ask's back-off on top). */
+export function askOf({ nowMs, fromMs, minMs, members, enabled }) {
+  if (!(nowMs > fromMs)) return 'early';
+  const come = (at) => at !== null && at !== undefined && Number(at) <= nowMs;
+  const due = enabled === false || members.some((m) => come(m.session.leave_at_ms) || come(m.session.change_at_ms));
+  return !due && nowMs - fromMs < minMs ? 'floor' : 'settle';
+}
 
 /* THE FLUSH (30-plan L12; 1052-settle-flush.sql). A viewed poll that says `confirm` (src/session/hunt-ask.js) runs the engine,
    answers the check and saves only when flushDue names a reason: the tick's 90 s flush, a cut window, a pending leave, an end, a
@@ -640,10 +655,14 @@ export async function readHuntSettle(o, mode) {
     || inst.enabled === false;
   const notDue = async () => ({ answer: { outcome: 'nothing', reason: 'not_due', status: 200,
     body: { ok: true, settled: false, reason: 'not_due', ...(await envOf()) } } });
-  if (!(nowMs > fromMs)) return notDue();
   const minMs = Number.isFinite(Number(o.minWindowMs)) ? Math.max(0, Number(o.minWindowMs))
     : (mode === 'settle' ? HUNT_SETTLE_MIN_MS : 0);
-  const below = !pending && nowMs - fromMs < minMs;
+  const ask = askOf({ nowMs, fromMs, minMs, members: r.members, enabled: inst.enabled });
+  /* EARLY, a viewed ask of a hunt under way gets the start point too (its world stands at the boundary ahead): answered nothing, the ask a
+     commit's "you differ" sends 0.3 s later spent three or four of the hero's engine asks before one landed. A hunt with no world yet (the
+     walk in) has none to start from. */
+  if (ask === 'early' && !(o.live === true && typeof inst.world === 'string')) return notDue();
+  const below = ask !== 'settle';
   if (below && o.live !== true) {
     return { answer: { outcome: 'nothing', reason: 'below_min_span', status: 200,
       body: { ok: true, settled: false, reason: 'below_min_span', ...(await envOf()) } } };
@@ -671,11 +690,14 @@ export async function readHuntSettle(o, mode) {
        the whole character, 43 ms and 75 KB, 4,904 times in ten days for clients that already held it). The ask says which
        version its client holds whole (`have`, request.js readHave); when the row this read just saw is at EXACTLY that
        version, the answer is the start point, the clock and that version, marked hunt_slim. Any other `have` (behind,
-       ahead, absent, an older client) gets the whole character as before: a client is never left on an old version. */
+       ahead, absent, an older client) gets the whole character as before: a client is never left on an old version.
+       WHILE A LEAVE OR CHANGE PENDS it is always whole: a leave moves the session's version, not the hero's, so a held hero may not
+       hold the leave the screen counts down to. */
     const held = Number.isSafeInteger(o.have) && o.have === Number(mine.state.version);
-    const env = held ? { hunt_slim: true, version: o.have, now: new Date(read.now).toISOString() } : await envOf();
-    return { answer: { outcome: 'nothing', reason: 'below_min_span', status: 200,
-      body: { ok: true, settled: false, reason: 'below_min_span', ...env, hunt_live: huntLive(inst, members, user, slot) } } };
+    const env = held && !pending ? { hunt_slim: true, version: o.have, now: new Date(read.now).toISOString() } : await envOf();
+    const reason = ask === 'early' ? 'not_due' : 'below_min_span';
+    return { answer: { outcome: 'nothing', reason, status: 200,
+      body: { ok: true, settled: false, reason, ...env, hunt_live: huntLive(inst, members, user, slot) } } };
   }
   const endMs = Number.isFinite(Number(o.atMs)) ? Math.min(nowMs, Math.floor(Number(o.atMs))) : nowMs;
   const toMs = Math.min(endMs, fromMs + HUNT_SETTLE_SPAN_MS);

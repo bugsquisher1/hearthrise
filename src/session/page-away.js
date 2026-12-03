@@ -9,6 +9,17 @@
 // Old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden. Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
 
+/**
+ * A view back on screen (a hero switched to, a page shown again) asks its ONE settle. One that brought nothing (over budget, refused, lost)
+ * still owes the view a start point: it is asked again as soon as it fits (live-link.js missed), never left to the ordinary poll with the
+ * picture standing. @param {any} cs  the CharacterSession
+ */
+export async function backHello(cs) {
+  let took = false;
+  try { took = await cs.hello(); } catch (e) { /* the next ask retries */ }
+  if (!took && !cs._closed && cs._viewed && cs._huntOpen()) { cs.liveLink.missed(); cs._armHuntPoll(); }
+}
+
 /** @param {object} cs  the CharacterSession  @param {boolean} away */
 export function pageAway(cs, away) {
   if (cs._closed || cs._away === away) return;
@@ -21,5 +32,5 @@ export function pageAway(cs, away) {
     return;
   }
   const joined = cs.connect();
-  if (cs._huntOpen()) { if (cs._viewed) cs.hello(); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();
+  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();
 }

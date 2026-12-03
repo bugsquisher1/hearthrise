@@ -1295,7 +1295,7 @@ async function nodeRules(M) {
         ok('LV-44', r.link.confirming() === 'end', 'a plain read took the mate\'s end off the ask');
         r.check(end.at + 2000);
         ok('LV-44', r.link.confirming() !== 'end', 'a mate\'s end is still asked about with the server past it');
-        r.link.want = false;
+        ok('LV-44', !r.link.want, 'a mate\'s end the server agrees with asked for a start point besides');
         r.frames(end.at + 6000);
         ok('LV-44', r.asks.length === 1 && r.link.confirming() === true, `a mate's one end was asked ${r.asks.length} times; the view asks ${r.link.confirming()}`);
       }
@@ -2128,7 +2128,9 @@ const MUTANTS = [
   ['an end a start point answers is asked every liveAskMs (LV-44)', 'src/session/live-link.js', ' if (asked) this._tries = ++this._endN; return; }', ' return; }', /^LV-44: a floor's start point short/],
   ['an end is asked at every frame (LV-44)', 'src/session/live-link.js', 'if (!e || e.at === this._endAsked || now < e.shown) return;', 'if (!e || now < e.shown) return;', /^LV-44: (one end was|an end no answer)/],
   ['a mate\'s end is asked about for ever (LV-44)', 'src/session/live-link.js', '    if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }\n', '    this.want = true; return;\n', /^LV-44: (denied|a mate's end is still)/],
-  ['a denied end leaves the prediction standing (LV-44)', 'src/session/live-link.js', '    this._denied = this.engine.ended();\n', '', /^LV-44: a denied end/],
+  ['a denied end leaves the prediction standing (LV-44)', 'src/session/live-link.js', '    if (this.engine.ended()) this._denied = this.want = true;\n', '    if (this.engine.ended()) this.want = true;\n', /^LV-44: a denied end/],
+  ['a denied end wants no start point (LV-44)', 'src/session/live-link.js', '    if (this.engine.ended()) this._denied = this.want = true;\n', '    if (this.engine.ended()) this._denied = true;\n', /^LV-44: denied/],
+  ['a mate\'s end asks for a start point besides (LV-44)', 'src/session/live-link.js', '    if (asked === true && this._end !== null) this.want = false;', '    if (false) this.want = false;', /^LV-44: a mate's end the server/],
   ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
   ['only the first hero\'s end is foreseen (LV-44)', 'src/hunt-view/hud-ledger.js', 'Object.values(sim.members).map(', 'Object.values(sim.members).slice(0, 1).map(', /^LV-44: a mate's end: /],
   /* QA pass 11, the stall: a prediction out of seeds, and a joining view (LV-39) */

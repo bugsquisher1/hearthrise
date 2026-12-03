@@ -237,6 +237,7 @@ export class LiveLink {
     this._need();
     this.hold(body.hunt && body.hunt.pose);   // joining: the answer's snapshot forgets what the server no longer lists
     const before = this.engine.seededUntil();
+    if (asked === true && this._end !== null) this.want = false;   // the end's own want: this answer says what it still wants
     this._take(body);
     if (this._fail()) return;
     if (asked === true) this._commit = !!body.hunt_check && body.accrued === true;
@@ -502,7 +503,7 @@ export class LiveLink {
     if (this._end === null) return;
     if (!(this.settledToMs >= this._end)) { this.want = true; if (asked) this._tries = ++this._endN; return; }
     this._end = null;
-    this._denied = this.engine.ended();
+    if (this.engine.ended()) this._denied = this.want = true;
   }
 
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */

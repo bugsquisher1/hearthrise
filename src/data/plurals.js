@@ -1,0 +1,25 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/plurals.js — THE NAME OF MORE THAN ONE (QA pass 11 A14: "Uses 2 Bronze Bar per 30 Coarse Whetstone", "5 Mudlark Hook").
+//
+//   manyName(name)   an item's name beside any count but one: its last word's plural ("Bronze Bars", "Seam Jaspers", "Ledger Leaves"), a mass noun
+//                    ("Copper Ore", "Raw Shrimp") or a name already in the plural ("Big Bones") as it is
+//
+// src/shell/widgets/bits.js itemNameFor is the one caller beside a count on a screen (it also knows the one-form of a name in the plural, text
+// row item.one_<id>); the data layer's own sentences (src/data/hunt-tutorial.js) call this. PURE ESM. Data and one pure reader.
+// ════════════════════════════════════════════════════════════════════════
+
+/* THE WORDS THAT NEVER TAKE AN S: what a player counts by the stack (ore, fish, meat, cloth, drinks, herbs). Every other last word does, so a new
+   item reads right with no row here unless it is one of these. */
+const MASS = new Set(['Chitin', 'Choirbone', 'Cider', 'Coal', 'Cordial', 'Dust', 'Emberfruit', 'Essence', 'Fleece', 'Food', 'Frostfin', 'Fur', 'Gel', 'Gilding',
+  'Goldenroot', 'Goldgill', 'Ichor', 'Jelly', 'Juice', 'Lobster', 'Meat', 'Moonbloom', 'Moonfish', 'Mortar', 'Ore', 'Pikeperch', 'Pithwood', 'Shark', 'Shrimp',
+  'Steel', 'Swordfish', 'Tallow', 'Tea', 'Thread', 'Trout', 'Weed', 'Wheat', 'Wire']);
+const ODD = Object.freeze({ Leaf: 'Leaves', Tooth: 'Teeth', Potato: 'Potatoes', Tomato: 'Tomatoes', Staff: 'Staves' });
+
+/** The name of more than one. Pure. */
+export function manyName(name) {
+  const m = /^(.* )?([A-Za-z'-]+)$/.exec(String(name));
+  if (!m || MASS.has(m[2]) || /s$/.test(m[2])) return name;
+  const w = m[2];
+  const many = Object.hasOwn(ODD, w) ? ODD[w] : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(x|z|ch|sh)$/.test(w) ? w + 'es' : w + 's';
+  return (m[1] || '') + many;
+}

@@ -176,6 +176,8 @@ export const HUNTS_TEXT = Object.freeze({
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',
   stance_next_is: 'Next hunt: {stance}',
+  /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
+  stance_after: 'Safer after a death, this hunt only',
   stance_next: 'Applies from next hunt',
   stance_leader: 'Risk set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */

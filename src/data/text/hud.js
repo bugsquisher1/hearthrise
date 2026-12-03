@@ -118,6 +118,7 @@ export const HUD_TEXT = Object.freeze({
   last_hunt: 'Last hunt: {ground}',
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
+  depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
   leave_failed: 'Hunt not ended · {why}',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */

@@ -169,6 +169,6 @@ export function jobRefusal(r, cs) {
   if (r.error === 'busy') return t(Object.hasOwn(DOING, b.doing) ? DOING[b.doing] : 'work.block_busy');
   if (r.error === 'rung_locked' && Number.isInteger(b.need)) return needsWords(b.trade, b.need, b.level);
   if (r.error === 'band_locked') return bandWords(b.band);
-  if (r.error === 'short_inputs' && typeof r.item === 'string') return t('work.job_short_item', { item: itemName(r.item) });
+  if (r.error === 'short_inputs' && typeof r.item === 'string') return t('work.job_short_item', { item: itemNameFor(r.item, 2) });
   return null;
 }

@@ -97,9 +97,10 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const pull = pullAt(n0, s);
   const share = n0 / pull;
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * share;
+  const row = groundRow(ground), paid = row ? n0 / pullAt(n0, Math.max(s, row.floorStep)) : share;   // (under the floor a kill's coin is the floor's share)
   /** @type {Record<string, any>} */
   const dial = { id: 'danger', step: s, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each, aimPm: 1000, lvPm: 1000,
-    xpPm: 1000, coinPm: share * coinDepthRatio(ground, s) * PAY.coinPm };
+    xpPm: 1000, coinPm: paid * coinDepthRatio(ground, s) * PAY.coinPm };
   /* a ground with its own coin level (coinLevelOf) pays that over PAY.coinPm; every other ground's dial is untouched to the bit */
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;

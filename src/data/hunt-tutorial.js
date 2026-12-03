@@ -93,6 +93,7 @@ import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
 import { HEARTH_FUELS } from './hearth.js';
 import { RECRUITS } from './recruits.js';
+import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
 import { t } from './player-text.js';
@@ -1133,7 +1134,7 @@ const SAY = Object.freeze({
        list with the count still short set on the row (windows/work.js reads ring.count), and the job ends there with the hero waiting in town. */
     const job = jobFor(need.id);
     const n = need.qty - need.have;
-    if (job) return { text: t('coach.home_job', { verb: job.name.split(' ')[0], n, item: name(need.id) }), anchor: 'crafting', ring: { job: job.id, count: n } };
+    if (job) return { text: t('coach.home_job', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id)) }), anchor: 'crafting', ring: { job: job.id, count: n } };
     return { text: t('coach.home_gather', { item: name(need.id), have: need.have, qty: need.qty }) };
   },
 });

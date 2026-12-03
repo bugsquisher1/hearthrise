@@ -22,7 +22,8 @@
 import { ALERT_KINDS } from '../../data/alerts.js';
 import { summaryOf } from '../command-model.js';
 import { alertShown, setAlertShown } from '../alerts.js';
-import { huntName } from '../../session/party-sections.js';
+import { huntName, partyMembershipOf } from '../../session/party-sections.js';
+import { PARTY } from '../../data/party.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { gold, whole, hoursMinutes } from '../../render/format.js';
 import { renameOf, goldOf } from '../../session/item-sections.js';
@@ -74,10 +75,11 @@ export function partyRowWords(party) {
   return t(party.isLeader ? 'heroes.party_leads' : 'heroes.party_in', { hunt: huntName(party.hunt) });
 }
 
-/** The Parties line: how many heroes are in a party, then how to invite, as two labels (QA pass 9: they ran together with no break). Pure. */
-export function partiesLine(inParty, total, phone) {
+/** The Parties line: how many heroes are in a party, then how to invite, as two labels (QA pass 9: they ran together with no break). `full`: this
+    hero's party holds every seat, so there is nobody to invite (QA pass 11 A14: "Invite: right-click…" at 4 of 4). Pure. */
+export function partiesLine(inParty, total, phone, full = false) {
   const count = inParty ? t('heroes.parties_some', { count: inParty, total }) : t('heroes.parties_none');
-  return count + ' · ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
+  return full ? count : count + ' · ' + t(phone ? 'heroes.parties_how_phone' : 'heroes.parties_how');
 }
 
 export function renderCharacters(ctx) {
@@ -168,7 +170,7 @@ function patchRename(root, ctx, peers) {
   const short = !!q && purse !== null && purse < q.price;
   const why = q && !q.available ? t(Object.prototype.hasOwnProperty.call(RENAME_WHY, q.why) ? RENAME_WHY[q.why] : 'heroes.rename_cant', { name }) : '';
   text(panel.querySelector('.hw-rename-quote'), !q ? t('heroes.rename_unpriced')
-    : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' '));
+    : [t('heroes.rename_quote', { price: gold(q.price), level: whole(q.level) }), why || (short ? t('heroes.rename_short', { gold: gold(purse) }) : '')].filter(Boolean).join(' · '));
   const can = !!q && q.available && !short && !sc.pending;
   /* the question is the one asked (armed-ask.js): another price, or the hero called something else, takes it back */
   if (sc.confirm && (!can || renameAsk(name, sc.typed, q) !== sc.confirm)) sc.confirm = null;
@@ -199,7 +201,8 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
     patch: (li, x) => patchRow(li, x, ctx),
   });
   const inParty = peers.filter((cs) => summaryOf(cs).party).length;
-  text(root.querySelector('.hw-parties-line'), partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone())));
+  const seats = (partyMembershipOf(ctx.character) || { seats: [] }).seats;
+  text(root.querySelector('.hw-parties-line'), partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()), seats.length >= PARTY.maxSize));
   text(root.querySelector('.hw-parties-msg'), scratchOf(ctx.character).partyMsg);
   patchRename(root, ctx, peers);
   patchRecruits(root, ctx);

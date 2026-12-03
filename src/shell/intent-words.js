@@ -29,6 +29,7 @@ import { factionRefusal } from './faction-words.js';
 import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
 import { ASK_STANDS_MS } from './armed-ask.js';
+import { manyName } from '../data/plurals.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -179,10 +180,10 @@ export function refusalText(r, cs) {
   /* A house build one material short across the bag and Storage (2027-01-10-house-from-storage.sql): the server's counts. */
   const c = r && r.error === 'insufficient_item' && r.item && own(ITEMS, r.item) ? r.counts : null;
   if (c && c.bag !== null && c.storage !== null) {
-    return 'Not enough ' + ITEMS[r.item].n + ': ' + whole(c.bag) + ' in bag, ' + whole(c.storage) + ' in Storage, need ' + whole(c.need);
+    return 'Not enough ' + manyName(ITEMS[r.item].n) + ': ' + whole(c.bag) + ' in bag, ' + whole(c.storage) + ' in Storage, need ' + whole(c.need);
   }
   /* "That many" of WHAT (blind playtest 2026-10-31): the item the server's refusal named. */
-  if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return 'Not enough ' + ITEMS[r.item].n + ' left';
+  if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return 'Not enough ' + manyName(ITEMS[r.item].n) + ' left';
   /* The locked stack that stopped a bulk deposit (hr_bank_move_many names it): "Wolf Pelt is locked. Unlock it first." */
   if (r && r.error === 'item_locked' && r.item && own(ITEMS, r.item)) return t('item.locked_unlock_first', { item: ITEMS[r.item].n });
   return refusalWords(r && r.error, r && r.verb);

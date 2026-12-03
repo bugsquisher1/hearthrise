@@ -293,10 +293,9 @@ async function runBuy(o, plan, deliver) {
     g.lines.shift();
   }
   sc.pending = false;
-  const name = itemName(item);
   if (stop && answerLost(stop)) { sc.msg = LOST_WORDS; repaint(); return; }
   dropGesture(sc);
-  const done = g.bought ? 'Bought ' + whole(g.bought) + ' ' + name + ' for ' + goldWords(g.spent) : '';
+  const done = g.bought ? 'Bought ' + whole(g.bought) + ' ' + itemNameFor(item, g.bought) + ' for ' + goldWords(g.spent) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
   sc.msg = !stop ? done + (g.deliver === 'storage' ? ', sent to storage' : ', sent to bag')
     : raced && g.bought ? done + ', the rest sold first'

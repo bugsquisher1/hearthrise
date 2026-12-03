@@ -9,7 +9,8 @@ export const PARTY_TEXT = Object.freeze({
   /* a seat the server cannot name */
   a_member: 'A party member',
   /* ON A DANGER SCALE GROUND (every open ground): a party's bonus is the deeper hold, and depth pays each hero more (12-targets C-6) */
-  depth_pay: 'Party bonus: a deeper hold in {place}',
+  /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
+  depth_pay: 'Party bonus: more XP and gold each (holds deeper in {place})',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
   lead_pin: 'Lead',

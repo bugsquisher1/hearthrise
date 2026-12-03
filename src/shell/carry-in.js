@@ -32,7 +32,7 @@ import { shortOf } from './item-lore.js';
 import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
 import { amountHtml, amountOf, stepAmount } from './widgets/amount.js';
 import { runIntent } from './intent-words.js';
-import { itemName } from './widgets/bits.js';
+import { itemNameFor } from './widgets/bits.js';
 import { runeSupplyOf } from '../core/hunt/conditions.js';
 import { whole } from '../render/format.js';
 
@@ -96,8 +96,7 @@ export function carryWords(row) {
     `body` (its scratch `sc`: pending and the answer's line). */
 export function askCarry(ctx, body, sc, repaint, row, at) {
   const cs = ctx.character;
-  const name = itemName(row.id);
-  openFloatMenu(ctx.doc, amountHtml({ title: 'Carry how many ' + name + ' into this hunt?', verb: 'Carry', max: row.max, value: row.max, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: 'Carry how many ' + itemNameFor(row.id, 2) + ' into this hunt?', verb: 'Carry', max: row.max, value: row.max, act: 'amt-go' }), at, {
     label: 'Carry how many',
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');
@@ -106,7 +105,7 @@ export function askCarry(ctx, body, sc, repaint, row, at) {
       closeFloatMenu(ctx.doc);
       if (!sc.pending) {
         runIntent(sc, repaint, () => carryIntoHunt(ctx.account, cs, row.id, n), 'Carrying it in…',
-          (r) => 'Carried ' + whole(r.qty) + ' ' + name + ' into this hunt.' + (row.wait ? ' ' + row.wait : ''), cs);
+          (r) => 'Carried ' + whole(r.qty) + ' ' + itemNameFor(row.id, r.qty) + ' into this hunt.' + (row.wait ? ' ' + row.wait : ''), cs);
       }
     },
     onClose: () => {},

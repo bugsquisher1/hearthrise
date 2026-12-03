@@ -15,7 +15,8 @@
 //                         (danger-sections.js depthOf), never a raw step. `held` the depth the hunt stood at (an ended one's
 //                         risk_end / danger_end, an open one's `danger` section), `deep` the deepest the report counted, `n` the
 //                         falls back the report keeps (the last HUNT_REPORT.fallsMax), `last` the newest one's hero, HP permille (0:
-//                         it died) and monster. Null off the scale.
+//                         it died) and monster, `after` true when a hero died in it (the rest of the hunt played one Risk safer:
+//                         danger.js RISKS afterDeath). Null off the scale.
 //                         THE LEDGER (19-power-ledger L7) rides it: `heal` [[source, pm]] the company's healing by source (the largest
 //                         HUNT_REPORT.ledgerShown, each a share of all of it), `took` [[name, seat, pm]] each seat's share of the damage
 //                         taken, largest first, `sup` [[depth, gold an hour]] the store supplies at the depths held longest (at least
@@ -44,7 +45,7 @@ export function depthFacts(rep, o = {}) {
   if (!held && !deep) return null;
   const falls = rep && Array.isArray(rep.falls) ? rep.falls : [], f = falls.length ? falls[falls.length - 1] : null;
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
+    of: (held || deep).of, n: falls.length, last: f ? [f.name || '', f.pm, f.monster] : null, after: falls.some((x) => x.pm === 0) || (Array.isArray(o.deaths) && o.deaths.length > 0), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
 
 /* THE LEDGER'S FACTS (the header's `heal`, `took`, `sup`): shares in permille of the whole, the server's counters only. */

@@ -129,7 +129,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = p ? depthOf(hunt, p.step) : null;
-  return at ? t('hud.depth_now', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
+  /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
+  return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
 }
 
 /** Hunt details is pressed while the analyzer shows open: shown, and not folded to its title. */

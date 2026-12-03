@@ -20,7 +20,7 @@
 import { ITEMS } from '../data/items.js';
 import { whole } from '../render/format.js';
 import { kindOf } from './bag-model.js';
-import { itemName } from './widgets/bits.js';
+import { itemName, itemNameFor } from './widgets/bits.js';
 import { int, count, whenMs, isObj } from './market-news.js';
 import { t } from '../render/player-text.js';
 
@@ -222,9 +222,8 @@ export function listingWords(l, now) {
 
 /** History's line for one row, in the design's words. */
 export function historyWords(h, now) {
-  const name = itemName(h.item);
   const when = ageWords(h.at, now);
-  const n = whole(h.qty) + ' ' + name;
+  const n = whole(h.qty) + ' ' + itemNameFor(h.item, h.qty);
   const lines = {
     sold: 'Sold ' + n + ' for ' + goldWords((h.each || 0) * h.qty) + '. Received: ' + goldWords(h.gold),
     bought: 'Bought ' + n + ' for ' + goldWords(Math.abs(h.gold)) + '.',

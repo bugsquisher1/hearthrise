@@ -99,7 +99,7 @@ export class CharacterSession {
     this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity;   // the push's last whole envelope (a delta's base), the last whole-frame ask
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     this._poll = new HuntPoll({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), fire: () => this._huntPoll() });
-    this._pace = new AskPacer({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
+    this._pace = new AskPacer({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), second: () => this.liveLink.afterCommit() });
     this._reads = new ReadGate({ read: () => this._loadOnce(), setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
     /* Played a poll behind, the buffer holds two windows of steps and a unit gone from the pose must
        outlive the delay before it is forgotten (timeline.js T5). */

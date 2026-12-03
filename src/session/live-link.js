@@ -117,6 +117,8 @@ export class LiveLink {
     this._short = 0;
     this._reseeded = null;
     this._joining = false;
+    /* Was this character's last engine ask answered by a commit (afterCommit)? */
+    this._commit = false;
     /* The hero units the server's poses listed while a prediction was held (_lost). */
     this._posed = new Set();
     /** What the live view did (tools: the world stage's data-live): each commit's verdict, every restart. */
@@ -183,7 +185,7 @@ export class LiveLink {
   off() {
     if (this.engine.running() || this.engine.stalled() || this._joining) { this.engine.stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
-    this._pending = null; this._posed.clear();
+    this._pending = null; this._posed.clear(); this._commit = false;
   }
 
   /* A HERO THAT LEFT (QA pass 10: a member gone home fought on in the prediction for up to a poll): the server's pose listed it and no longer
@@ -220,6 +222,9 @@ export class LiveLink {
    * ONLY AN ASK'S ANSWER COUNTS AGAINST THE NEXT ONE (_tries, _short). A pushed frame or a plain read never carries a start point or
    * seeds, so counted they backed the ask off to a whole poll (every mate's settle pushes a frame) and it was put off again at the next
    * frame: a page reloaded while a mate's leave was pending asked three times in 8 s, then not for 41 (QA pass 11).
+   * A COMMIT RESTARTS THE BACK-OFF: the server's floor (15 s) hands the next ask its start point. Counted against it, a view backed off to
+   * the ordinary poll (16 s) asked just past the floor every time, so every ask settled and none was ever answered one (a hero switched to
+   * while a leave was pending stood for 80 s and on).
    */
   from(body, asked) {
     this._need();
@@ -227,7 +232,8 @@ export class LiveLink {
     const before = this.engine.seededUntil();
     this._take(body);
     if (this._fail()) return;
-    if (asked === true && this.want) this._tries++;
+    if (asked === true) this._commit = !!body.hunt_check && body.accrued === true;
+    if (asked === true && this.want) this._tries = body.hunt_check ? 1 : this._tries + 1;   // a commit just landed: the very next ask finds the floor (hunt-settle.js askOf)
     if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }
     /* An answer that left the look-ahead short makes the next early ask wait twice as long (refillDelayMs). */
     const after = this.engine.seededUntil();
@@ -324,6 +330,9 @@ export class LiveLink {
    * start point from the saved world).
    */
   confirming() { return this.failure === null && !this.want && !this._joining && this.engine.running(); }
+
+  /** Is the ask due now the second half of one a commit just answered (ask-pacer.js)? The floor holds its start point. */
+  afterCommit() { return this.want && this._commit; }
 
   /** A setup intent the server took mid-hunt: ask for a start point at once (it carries the new setup). */
   ask() { if (this.engine.running() || this.engine.stalled()) { this.want = true; this._tries = 0; } }

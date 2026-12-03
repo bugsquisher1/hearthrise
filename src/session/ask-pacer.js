@@ -16,6 +16,10 @@
 // instant it fits (not a miss), and any other caller owes ONE catch-up then.
 // A refusal (429) holds every ask for liveRefillMs (the look-ahead's margin;
 // measured, a whole poll starved the viewed prediction).
+// THE SECOND HALF OF ONE ASK (`second`: a view that wants its start point, just answered by a commit,
+// live-link.js afterCommit) may borrow the token after the last one: the server's floor holds the start
+// point only for the 15 s after that commit, and a view that spent its burst getting there stood up to
+// 10 s more for it (QA pass 11). Paid back before the next ask, so the sustained rate is the same.
 // Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
@@ -23,9 +27,10 @@ import { SESSION_CONFIG } from './config.js';
 const MINUTE_MS = 60000;
 
 export class AskPacer {
-  /** @param {{now: () => number, setTimer: Function, clearTimer: Function}} o */
+  /** @param {{now: () => number, setTimer: Function, clearTimer: Function, second?: () => boolean}} o */
   constructor(o) {
     this._now = o.now;
+    this._second = o.second || (() => false);
     this._set = o.setTimer;
     this._clear = o.clearTimer;
     this._tokens = SESSION_CONFIG.engineAskBurst;     // the asks that fit now (a full burst at first)
@@ -43,8 +48,8 @@ export class AskPacer {
 
   /** How long (ms) until one more ask fits this character's budget: 0 when it fits now. */
   waitMs() {
-    const now = this._fill();
-    const short = this._tokens >= 1 ? 0 : Math.ceil((1 - this._tokens) * MINUTE_MS / SESSION_CONFIG.engineAsksPerMin);
+    const now = this._fill(), need = this._second() ? 0 : 1;
+    const short = this._tokens >= need ? 0 : Math.ceil((need - this._tokens) * MINUTE_MS / SESSION_CONFIG.engineAsksPerMin);
     return Math.max(short, this._holdUntil - now, 0);
   }
 

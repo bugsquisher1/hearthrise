@@ -89,6 +89,9 @@
 //         peer's XP, so a Level or skill it gains is one the prediction cannot foresee. A commit naming a peer key the prediction does
 //         not run (hunt_check.peers, member.js frozenKey) asks for a start point though its world agrees; that start point restarts the
 //         prediction; the commits after it match, and a commit with nothing moved asks for nothing.
+//   LV-39 A MATE'S PENDING LEAVE NEVER STANDS THE PICTURE STILL (QA pass 11): a prediction that differs while a mate's leave is pending is
+//         handed its start point with the next ask (the edge's own askOf), so something standing on screen moves the whole time; one that
+//         runs dry asks at once, and a joining view's settle that brought nothing is asked again at once.
 //   LV-4  THE PAGE (headless Chrome, the real client, the same server answers): the hunt
 //         draws, no page error, and the frame loop holds budget against the frozen sim
 //         (prototypes/hunt-sim) measured the same way.
@@ -185,7 +188,9 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      fps         frames drawn per second (default 60; a long hunt draws fewer to stay quick)
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
-     clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now) */
+     clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now)
+     leaving     { at, leaveAt } (server ms): the second member presses Leave at `at` and goes at `leaveAt` (hr_hunt_leave)
+     gate        another rule for what an ask gets than the edge's askOf (LV-39's control) */
 /* The hunt section's pose of the instance's stored world (hr_state_of hunt.pose: its units at the last commit). */
 function poseOf(LM, inst) {
   const w = LM.WS.decodeStored(JSON.parse(inst.world));
@@ -225,13 +230,17 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
   const answer = () => {
     {
       const s = clock.t + OFF;
-      if (s <= srv.inst.settled_to_ms) return { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'not_due' }) };
-      if (s >= T0 && s - lastCommit >= 15000) {
+      const start = (reason) => ({ ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason, hunt_live: clone(srv.live(viewer)) }) });
+      /* what the edge does with an ask now is the edge's own rule (hunt-settle.js askOf); `gate` plays another (LV-39's control) */
+      const leave = o.leaving && s >= o.leaving.at ? o.leaving.leaveAt : null;
+      const gate = (o.gate || LM.HS.askOf)({ nowMs: s, fromMs: s <= srv.inst.settled_to_ms ? srv.inst.settled_to_ms : lastCommit, minMs: LM.HS.HUNT_SETTLE_MIN_MS, enabled: true, members: [{ session: { leave_at_ms: leave, change_at_ms: null } }] });
+      if (gate === 'early') return srv.inst.world && !o.gate ? start('not_due') : { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'not_due' }) };
+      if (gate === 'settle') {
         const c = srv.commit(s);
         lastCommit = s;
         if (c) { windows.add(c.tl.hunt_track); return { ok: true, body: Object.assign(env(), { accrued: true, settled: true, hunt_check: c.check }, c.tl) }; }
       }
-      return { ok: true, body: Object.assign(env(), { accrued: false, settled: false, reason: 'below_min_span', hunt_live: clone(srv.live(viewer)) }) };
+      return start('below_min_span');
     }
   };
   const timers = [];
@@ -262,6 +271,10 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
     clock.t = s - OFF;
     /* `unview` [from, to]: another hero is viewed; this one goes quiet and is viewed again at `to` */
     const unviewed = !!o.unview && s >= o.unview[0] && s < o.unview[1];
+    if (o.leaving && s >= o.leaving.at && mis.length > 1) {
+      mis[1].huntSession.leaveAtMs = o.leaving.leaveAt;
+      if (mis[1].unitId === null && mis[1].huntSession.swingIndex > 0) mis.splice(1, 1);   // its hunt ended: the database's read no longer hands it to the engine
+    }
     if (unviewed && !quiet) { quiet = true; cs.setViewed(false); }
     if (!unviewed && quiet) { quiet = false; cs.setViewed(true); scene = mount(); }
     if ((o.otherFirst || (unviewed && !(o.quietBefore && s >= o.unview[1] - o.quietBefore))) && s > T0 && s - lastCommit >= 15000) {
@@ -1135,6 +1148,66 @@ async function nodeRules(M) {
     ok('LV-38', !link.want, 'the same hero gone was asked about twice');
   }
 
+  { // LV-39 A MATE'S PENDING LEAVE NEVER STANDS THE PICTURE STILL (QA pass 11; played on the local world: 12-22 s, 49 s after a reload).
+    // A party of two, the mate presses Leave at 30 s and goes at 64 s; from the press every commit says the viewer's prediction differs until
+    // it is handed a start point (a real difference does exactly that). The edge's own rule answers the asks (askOf), so a start point
+    // comes with the first ask after the commit and something on screen moves the whole time. CONTROL: under the rule the edge had (a
+    // pending leave settles every ask) the same hunt stands. The settle's half, viewed and closed: hunt-sessions-settle LEAVE-FLOOR.
+    const T0 = LIVE_H.T0;
+    const play = async (gate) => {
+      const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
+      for (const m of mis) m.hero = Object.assign({}, m.hero, { leaveTogether: false });
+      let off = true, starts = 0, seen = null, since = null, still = 0, at = 0, askedAt = 0;
+      const leaving = { at: T0 + 30000, leaveAt: T0 + 64000 };
+      await playLive(M, LM, book, mis, 90000, ({ s, f, cs }) => {
+        at = s;
+        if (s < leaving.at || s > leaving.leaveAt) { seen = null; return; }
+        const now = JSON.stringify(f.units.filter((u) => !u.under).map((u) => [u.unit, Math.round(u.x * 100), Math.round(u.y * 100), u.bar])) + cs.live.nextAt();   // the standing: a corpse that fades is no hunt
+        if (now !== seen) { seen = now; since = s; } else if (s - since > still) still = s - since;
+      }, { fps: 20, clears: true, leaving, gate, tamper: (b) => {
+        if (at < leaving.at) return;
+        askedAt++;
+        if (b.hunt_live) { off = false; starts++; }
+        if (b.hunt_check && off) b.hunt_check.world_hash = 'not yours';
+      } });
+      return { still: Math.round(still), starts, asks: askedAt, gone: mis.length === 1 };
+    };
+    const old = ({ nowMs, fromMs, minMs, members }) => (!(nowMs > fromMs) ? 'early' : members[0].session.leave_at_ms === null && nowMs - fromMs < minMs ? 'floor' : 'settle');
+    const was = await play(old), is = await play(null);
+    console.log(`  LV-39 a mate's leave pending 34 s: the picture stood at most ${is.still} ms (${is.starts} start point(s), ${is.asks} asks); under the edge's old rule ${was.still} ms (${was.starts}, ${was.asks} asks)`);
+    ok('LV-39', was.still > 5000, `CONTROL: under the old rule the picture stood only ${was.still} ms, so the measure cannot see the stall`);
+    ok('LV-39', is.gone && was.gone, 'CONTROL: the mate never left');
+    ok('LV-39', is.still <= 3000, `the picture stood still ${is.still} ms while a mate's leave was pending`);
+    ok('LV-39', is.starts >= 1, 'no ask was answered with a start point while the leave was pending');
+    /* AFTER AN OUTAGE, HANDED ITS START POINT AT ONCE: nine asks in a row bring nothing (the burst is spent), then nineteen (the ask backed off
+       to 16 s, past the 15 s floor). The server then answers as ever, a commit first, so the very next ask must find the floor. */
+    for (const last of [12, 22]) {
+      let n = 0, real = null, back = null, dry = 0, now = T0;
+      await playLive(M, LM, book, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)], last === 12 ? 120000 : 300000, ({ s, cs }) => {
+        now = s;
+        if (real !== null && back === null && cs.live.running()) back = s - real;
+        if (real === null && cs.live.stalled()) dry++;
+      }, { fps: 10, clears: true, seedless: (k) => { n = k; return k >= 3 && k < last; }, tamper: (b) => { if (n >= last && real === null && b.hunt_check) real = now; } });
+      console.log(`  LV-39 ${last - 3} asks that bring nothing: dry ${dry} frames; the live view back ${back} ms after the first commit answered`);
+      ok('LV-39', dry > 0 && real !== null, `CONTROL: the view never ran dry (${dry}) or no commit answered it (${real})`);
+      ok('LV-39', back !== null && back <= 3000, `a backed-off view was back ${back === null ? 'never' : back + ' ms'} after the server answered its first commit`);
+    }
+    /* A PREDICTION THAT RUNS OUT asks at once, not at the next ordinary poll; and a joining view's settle that brought nothing still owes its start point. */
+    const { LiveLink } = await import(pathToFileURL(join(M.base, 'src/session/live-link.js')).href + V);
+    const srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)]);
+    let clock = T0, armed = 0;
+    const link = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {}, asked: () => { armed++; } });
+    link.from({ hunt_live: srv.live('a'), hunt_server_now_ms: T0 }, true);
+    for (; clock <= T0 + 28000; clock += 16) link.advance(clock);
+    ok('LV-39', !link.want && armed === 0 && link.running(), 'CONTROL: the prediction ran dry before its look-ahead ended');
+    for (; clock <= T0 + 40000; clock += 16) link.advance(clock);
+    ok('LV-39', link.stats.starves === 1 && link.want && armed === 1, `a prediction that ran dry asked ${armed} time(s) (want a start point: ${link.want}; starves ${link.stats.starves})`);
+    const joined = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    joined.join(null);
+    joined.missed();
+    ok('LV-39', joined.want && joined.askDelayMs(NaN) === M.CFG.SESSION_CONFIG.liveAskMs, `a joining view whose settle brought nothing asks again in ${joined.askDelayMs(NaN)} ms`);
+  }
+
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
     // to each JS engine (V8's Math.hypot differs from the rounded root on a third of integer pairs; roles.js's kite
     // compared two of them), so a Firefox prediction cannot leave the edge's V8 on one. sqrt and the rounders are exact.
@@ -1832,6 +1905,11 @@ const MUTANTS = [
   ['a member who left is asked about at the next poll (LV-38)', 'src/session/live-link.js', '    if (this._lost(body.hunt && body.hunt.pose)) { this.want = true; this._tries = 0; }\n', '', /^LV-38: a pose that stopped/],
   ['a member who left is asked about at every frame (LV-38)', 'src/session/live-link.js', '    for (const x of gone) this._posed.delete(x.unit);\n', '', /^LV-38: the same hero/],
   ['a member who just joined is asked about (LV-38)', 'src/session/live-link.js', 'this._posed.has(x.unit) && !units.includes(x.unit)', '!units.includes(x.unit)', /^LV-38: a hero no pose/],
+  /* QA pass 11, the stall: a prediction out of seeds, and a joining view (LV-39) */
+  ['a prediction that ran dry waits for the ordinary poll (LV-39)', 'src/session/live-link.js', ' if (this._dry()) { this.want = true; this._asked?.(); }', '', /^LV-39: a prediction that ran dry/],
+  ['the second half of an ask waits for the budget (LV-39)', 'src/session/ask-pacer.js', 'need = this._second() ? 0 : 1;', 'need = 1;', /^LV-39: a backed-off view/],
+  ['a commit counts against the ask for a start point (LV-39)', 'src/session/live-link.js', 'this._tries = body.hunt_check ? 1 : this._tries + 1;', 'this._tries = this._tries + 1;', /^LV-39: a backed-off view/],
+  ['a joining view whose settle brought nothing waits (LV-39)', 'src/session/live-link.js', '    if (this.joining() || this._dry()) this.want = true;\n', '', /^LV-39: a joining view/],
   /* Live v0.2.114 ("1 / 415" after a reload): the snapshot's HP is the base a server window ends at (LV-36). */
   ["the snapshot's HP is never booked (LV-36)", 'src/hunt-view/timeline.js', '    noteUnits(rows, pose.at_ms);\n', '', /^LV-36: browser closed/],
   /* Smoke 11-06 (150/150 at Level 4): every hunt readout's max HP is the server's latest, never the playback book's (LV-35). */

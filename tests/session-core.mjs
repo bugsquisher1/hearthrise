@@ -30,6 +30,8 @@
 //   CHAN-2 a frame never asks the engine, not even across a version gap: the frame IS the state
 //   HUNT-3 a frame while a hunt is open DEFERS the re-read a whole delay (the poll is the fallback): a
 //          character fed by frames sends no hello while the frames come
+//          (never an ask for a start point: no frame carries one, and none counts against it)
+//   BACK-1 a hero switched to, or a page shown again, whose one settle brought nothing asks again within a second
 //   HUNT-4 the push is the feed: an unviewed hunter fed a frame every 10 s makes no call; a lost channel brings
 //          the re-read at once (not a whole deferral later), a flapping one asks once, a quiet one keeps its minute
 //   ASK-1  one character sustains at most 6 engine asks a minute (the accrue budget is the ACCOUNT's 30): a
@@ -607,8 +609,10 @@ async function rules(M) {
     return (cs.record.version === 5 && cs.read('state').gold === 5) || 'the frame past the gap was not applied whole';
   });
   /* HUNT-3 (2026-12-25-frame-push-revive.sql): a frame while a hunt is open is the settle the re-read would have
-     fetched (another member's hello, the world tick), so the re-read waits a whole delay from the frame. */
-  await t('HUNT-3', async () => {
+     fetched (another member's hello, the world tick), so the re-read waits a whole delay from the frame. A view that
+     WANTS ITS START POINT is the exception (QA pass 11, the stall): no frame carries one, so an ask for it is never put
+     off by a frame, and however many frames land between, its back-off counts only the asks it sent. */
+  for (const wants of [false, true]) await t('HUNT-3', async () => {
     const open = (v) => env(v, { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended: false } });
     const srv = fakeServer({ 0: open(1) });
     const hub = fakeHub();
@@ -616,11 +620,19 @@ async function rules(M) {
     const armed = new Map();
     const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, channel: hub.channel, now: () => clock,
       setTimer: (fn, ms) => { armed.set(++seq, { fn, at: clock + ms }); return seq; }, clearTimer: (id) => { armed.delete(id); } });
+    const paced = (c) => { c.liveLink.failure = 'this hunt is not predicted'; c.liveLink.want = false; c._poll.stop(); c._armHuntPoll(); };   // the server-paced view: it asks for no start point
     await cs.load(); cs.connect();
+    if (!wants) paced(cs);
     const due = () => Math.min(...Array.from(armed.values()).map((a) => a.at));
     const first = due();
     if (armed.size !== 1 || !Number.isFinite(first)) return 'an open hunt armed ' + armed.size + ' re-reads';
     clock = first - 1;
+    if (wants) {
+      for (let v = 2; v < 12; v++) hub.send(C.frameTopic(UID, 0), { t: 'state', frame: v, env: open(v) });
+      if (cs.record.version !== 11) return 'the frames were not applied: ' + cs.lastVerdict;
+      if (armed.size !== 1 || due() !== first) return 'ten frames moved the ask for a start point from ' + first + ' to ' + due() + ' (' + armed.size + ' armed)';
+      return cs.liveLink.askDelayMs(NaN) === CFG.SESSION_CONFIG.liveAskMs || 'ten frames backed the ask off to ' + cs.liveLink.askDelayMs(NaN) + ' ms with none sent';
+    }
     hub.send(C.frameTopic(UID, 0), { t: 'state', frame: 2, env: open(2) });
     if (cs.record.version !== 2) return 'the frame was not applied: ' + cs.lastVerdict;
     if (armed.size !== 1) return 'a frame left ' + armed.size + ' re-reads armed (one timer per session)';
@@ -1275,10 +1287,29 @@ async function rules(M) {
     const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, setTimer: (fn, ms) => { armed.push({ fn, ms }); return armed.length; }, clearTimer: () => {} });
     await cs.load();
     const waits = [];
-    for (let i = 0; i < 8 && armed.length; i++) { waits.push(armed[0].ms); armed.shift().fn(); await new Promise((r) => setImmediate(r)); }
+    /* the first wait is the first read's (no ask yet), each later one its failed ask's */
+    for (let i = 0; i < 9 && armed.length; i++) { waits.push(armed[0].ms); armed.shift().fn(); await new Promise((r) => setImmediate(r)); }
     const live = CFG.SESSION_CONFIG.liveAskMs;
-    return (waits.length === 8 && waits[0] === live && waits[3] >= live * 8 && waits[7] === CFG.SESSION_CONFIG.huntPollMs)
+    return (waits.length === 9 && waits[0] === live && waits[4] >= live * 8 && waits[8] === CFG.SESSION_CONFIG.huntPollMs)
       || 'failed asks did not back off to the ordinary poll: ' + waits.join(',');
+  });
+  /* BACK-1 (QA pass 11, the stall): a hero switched to, or a page shown again, asks one settle. One that brings nothing leaves the picture
+     holding the snapshot, so the start point is asked again within a second, never left to the ordinary poll. Both ways back. */
+  for (const way of ['setViewed', 'setAway']) await t('BACK-1', async () => {
+    const open = (v) => env(v, { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended: false, pose: { at_ms: 1, units: [] } } });
+    const srv = {
+      rpc: async () => ({ ok: true, status: 200, body: open(1), closed: false }),
+      accrue: async () => ({ ok: false, status: 0, body: null, closed: false, error: 'network' }),
+    };
+    let seq = 0;
+    const armed = new Map();
+    const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, viewed: way !== 'setViewed', now: () => 0,
+      setTimer: (fn, ms) => { armed.set(++seq, ms); return seq; }, clearTimer: (id) => { armed.delete(id); } });
+    await cs.load();
+    if (way === 'setAway') { cs.setAway(true); armed.clear(); cs.liveLink.want = false; cs.liveLink.join(null); cs.setAway(false); } else cs.setViewed(true);
+    for (let k = 0; k < 8; k++) await new Promise((r) => setImmediate(r));
+    const next = Math.min(...armed.values());
+    return (cs.liveLink.joining() && next <= 1000) || way + ': a view back whose settle brought nothing asks again in ' + next + ' ms (joining ' + cs.liveLink.joining() + ')';
   });
   /* HUNT-2 (AWAY / pending leave, live v0.2.1 "Leave hunt does nothing"): a leave with hunting time owed
      answers `pending`; the hunter's settle that follows ends it, and that envelope REPLACES the open hunt. */
@@ -1328,13 +1359,9 @@ async function rules(M) {
       setTimer: (fn, ms) => { armed.push({ fn, ms, live: true }); return armed.length; },
       clearTimer: (id) => { if (armed[id - 1]) armed[id - 1].live = false; } });
     const fire = async () => { const a = armed.filter((x) => x.live); if (a.length !== 1) return false; a[0].live = false; a[0].fn(); await new Promise((r) => setImmediate(r)); return true; };
+    /* the server-paced view: the ordinary re-read alone is armed (the asks for a start point are HUNT-1F's and HUNT-3's) */
     await cs.load();
-    /* the live view's start-point asks back off first (live-link.js askDelayMs), up to the ordinary poll */
-    for (let i = 0; i < 12; i++) {
-      const a = armed.filter((x) => x.live);
-      if (a.length === 1 && a[0].ms === CFG.SESSION_CONFIG.huntPollMs) break;
-      if (!(await fire())) return 'the live ask did not arm once';
-    }
+    cs.liveLink.failure = 'this hunt is not predicted'; cs.liveLink.want = false; cs._poll.stop(); cs._armHuntPoll();
     let live = armed.filter((x) => x.live);
     if (live.length !== 1 || live[0].ms !== CFG.SESSION_CONFIG.huntPollMs) return 'no ordinary re-read before the leave: ' + JSON.stringify(live.map((x) => x.ms));
     clientT = 1000;
@@ -3142,6 +3169,10 @@ const MUTANTS = [
   ['a dropped channel is never re-joined', 'src/session/character-session.js', "this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));", "this._retry = null;"],
   ['a version gap asks the engine', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    if (f.env && this._record && f.env.version > this._record.version + 1) this.hello();\n    return f.env !== null && this._take(f.env, FRAME_EVENT);'],
   ['a frame does not defer the re-read', 'src/session/character-session.js', '    if (deferred && !this.liveLink.want) this._poll.defer(ms); else this._poll.arm(ms);', '    this._poll.arm(ms);'],
+  /* QA pass 11, the stall: a view that wants its start point is never put off by frames, and a way back asks again at once */
+  ['a frame puts off the ask for a start point', 'src/session/character-session.js', '    if (deferred && !this.liveLink.want) this._poll.defer(ms);', '    if (deferred) this._poll.defer(ms);'],
+  ['a frame backs off the ask for a start point', 'src/session/live-link.js', '    if (asked === true && this.want) this._tries =', '    if (this.want) this._tries ='],
+  ['a view back whose settle brought nothing waits for the ordinary poll', 'src/session/page-away.js', '{ cs.liveLink.missed(); cs._armHuntPoll(); }', '{ cs._armHuntPoll(); }'],
   ['the defer keeps the earlier re-read', 'src/session/hunt-poll.js', '    this.stop();\n    this.arm(ms);', '    this.arm(ms);'],
   ['an open hunt is never re-read', 'src/session/character-session.js', "    this._emit(why);\n    this._armHuntPoll(why === FRAME_EVENT);", "    this._emit(why);"],
   ['a frame does not mark the record whole', 'src/session/character-session.js', 'this._record = r.record; this._wholeAt = r.record.version;', 'this._record = r.record; if (why !== FRAME_EVENT) this._wholeAt = r.record.version;'],

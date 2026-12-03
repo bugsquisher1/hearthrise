@@ -36,6 +36,7 @@
 //         past its last swing, all of it before its first
 //   HUD-2 the HUD shows the SAVED figures plus that, recomputed on every read: a save that credits less than the prediction ran
 //         (it ran ahead) REPLACES it, the XP ring never shows a whole Level the save has not, and no prediction shows without one
+//         LOOT IS NEVER PREDICTED: the Unsold loot value is the save's, as the list under it is (QA pass 11: 2 gp over "Nothing yet", 311 over 309)
 //   HUD-3 display only: only the two HUD widgets read src/shell/hud-predict.js, and it asks the server nothing
 //   HUD-4 on the Danger scale the gold line between saves reads the swing's coin multiple (the dial's coinPm, as payKill pays), not the
 //         row's bare roll: a kill at coinPm 6400 shows 6.4 x its coin (lane/arch-pass; it read 1x and stepped up 6.4x at each save)
@@ -445,6 +446,8 @@ async function rules(M) {
     cs.liveLink.failure = null;
     const a = shown();
     ok('HUD-2', a.levelXp === 5470 && a.kills === 166 && a.gold === M.H.analyzerOf(cs).hero.gold + 2, 'between saves the HUD reads ' + JSON.stringify([a.levelXp, a.kills, a.gold]) + ', want the save plus 70 Level XP, 2 kills, 2 coin');
+    const held = M.H.analyzerOf(cs).hero;
+    ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
     await cs.load();
@@ -516,6 +519,7 @@ const MUTANTS = [
   /* HUD-1..3 (lane/c-settle-flush): the HUD between saves */
   ['the ledger ignores the save (gains since the prediction began)', 'src/hunt-view/hud-ledger.js', '{ if (r.at <= atMs) base = r; else break; }', '{ break; }'],
   ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', "const at = a && Number.isFinite(a.settledMs) ? a.settledMs : h.poseAtMs;", 'const at = 0;'],
+  ['the loot value is predicted over the saved list', 'src/shell/hud-predict.js', 'balance: add(hero.balance, f.gold), predicted', 'lootValue: add(hero.lootValue, 2), balance: add(hero.balance, f.gold + 2), predicted'],
   ['the XP ring fills a Level the save has not', 'src/shell/hud-predict.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['a monster newer than the pose reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', 'const kind = x.kind || cs.timeline.kindOf(u);', 'const kind = x.kind;'],

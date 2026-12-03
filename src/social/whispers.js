@@ -126,7 +126,7 @@ export class WhisperStore {
 
   /** Another tab of this login read a conversation up to `at` (QA pass 11: its dot and its alert stayed here until a reload). */
   heard(m) {
-    if (!UUID.test(m.id) || !Number.isSafeInteger(m.at) || m.at <= this._readAt(m.id)) return;
+    if (!(m.at > this._readAt(m.id))) return;   // raise-only; the residue's own rule drops a forged shape
     this._keepMark(m.id, m.at);
     this.recheck();
   }

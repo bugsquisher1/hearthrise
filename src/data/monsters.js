@@ -835,7 +835,6 @@ export const MONSTERS = {
   /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy. HE PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
   rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 25, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true,
     elements: { ember: 25, frost: -15, poison: 50 },
-    /* (12-targets 15.2 part 5: the mixed four 88% on Bold, 67% on Steady, a tier under 1%) */
     spells: ['tail_lash', 'squeal'],
     hp: 1900, atk: 38, aim: 41, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): the Rat King's rows, joined below (CALLED TABLES), then his call-only piece */
@@ -850,7 +849,6 @@ export const MONSTERS = {
     hp: 6000, atk: 110, aim: 14, evasion: 9, def: 28, xp: 0, gp: [0, 0], speed: 2800,
     /* A WIN PAYS HIS OWN TABLE (Tyler 2026-11-14): Chief Coppercap's rows, joined below (CALLED TABLES), then his call-only piece */
     drops: [{ id: 'cauldron_lid', ch: .008, band: 'rare' }],
-    /* (12-targets 15.2 part 5: the mixed four 99% on Bold, 60% on Steady, a tier under 21%) */
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1350, guardPm: 800 } },
   /* His adds, the Warrens' own diggers: called too, no boss, as the King's. His crew, under him: lower Level, softer, surer blows. While one stands he takes 80% of a blow
      (`guardPm`, boss-phases.js): burning him through them lost to the careless four (53% before), and Target on Lowest HP is the add wave's answer (board, 2026-11-05). */

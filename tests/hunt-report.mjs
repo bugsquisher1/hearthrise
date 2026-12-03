@@ -202,7 +202,7 @@ const ARMS = {
     const DIED = [{ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }], BACK = [{ at: 1, from: 650, to: 632, hero: 2, pm: 230, monster: 'rat', name: 'Cole' }];
     const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/\(([^)]*)\)/.exec(X.W.causeLine(d)) || [])[1]);
     /* ...and the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
-    const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
+    const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, hunt_id: MUSTER, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
     if (falls.join() !== '1,0,0') out.push('the coach counts falls ' + falls.join() + ' of a fall back, a death and both, want 1,0,0');
     if (stances.join(', ') !== 'Steady after a death, Steady after a death, Steady, Bold') out.push('the Risk a hunt ended on reads ' + stances.join(', '));
     if (!/Fell back once · Hero at 9% \(unknown\)$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));

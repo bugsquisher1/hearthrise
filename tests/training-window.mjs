@@ -305,7 +305,7 @@ async function checks() {
         why: (document.querySelector('.hd-why') || {}).textContent || '', next: (document.querySelector('.hd-next') || {}).textContent || '' }));
       if (r.held.join() !== 'Defense') fails.push('TR-4 the held skills are not the server\'s: ' + r.held.join());
       if (!/250,000/.test(r.next)) fails.push('TR-4 the next price is not the server\'s: ' + r.next);
-      if (!r.offAll || !/^Next unlock: 250,000 gold · Gold: 5,200 gp$/.test(r.why)) fails.push('TR-4 short of the price, Unlock is not off with why: ' + JSON.stringify(r));
+      if (!r.offAll || !/^Need 244,800 gp more$/.test(r.why)) fails.push('TR-4 short of the price, Unlock is not off with why: ' + JSON.stringify(r));
       await ctx.close();
       const s2 = world({ gold: 300000 });
       const o2 = await open(s2);

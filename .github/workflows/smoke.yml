@@ -5935,6 +5935,12 @@ jobs:
         run: |
           node tests/confirm-press.mjs
           node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
+      # tests/field-contrast.mjs
+      - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/field-contrast.mjs
+          node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-24: Town stands and Phone touch, split out of in-page-13 (lane a-ci-speed, 2026-11-01). Run 41339988105
@@ -7669,6 +7675,12 @@ jobs:
         run: |
           node tests/qa11-words.mjs
           node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
+      # tests/qa12-words.mjs
+      - name: QA pass 12 words - a death's one unit, the dummy's price once, carried up, rooms on the return card, System by time, party controls
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/qa12-words.mjs
+          node tools/mutant-gate.mjs node tests/qa12-words.mjs --mutate
       # tests/qa7-ui.mjs
       - name: QA pass 7 - Bless all blesses every hero, a tank unit is drawn, the leader in the party ask, /w whispers, phone hunt bar, max health in the compare
         if: ${{ !cancelled() }}

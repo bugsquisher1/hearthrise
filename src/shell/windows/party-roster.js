@@ -28,7 +28,9 @@ import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
-import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer } from '../widgets/party-panel.js';
+import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, kickSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
+import { rejoinOf } from './hunts.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
 import { patchRoleGlyph } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
@@ -56,7 +58,8 @@ function seatHtml(glyphs) {
   return '<li class="hw-line hw-seat"><span class="hw-ico hw-roleglyph" aria-hidden="true"></span>'
     + '<span class="hw-line-name"><b><span class="hw-seat-name"></span>'
     + '<span class="hw-seat-lead" title="Party leader" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span></b><small></small></span>'
-    + '<span class="hw-seat-state"></span><button type="button" class="hh-tool hw-seat-leadpin" data-hs-act="lead-pin" hidden>' + t('party.lead_pin') + '</button></li>';
+    + '<span class="hw-seat-state"></span><button type="button" class="hh-tool hw-seat-leadpin" data-hs-act="lead-pin" hidden>' + t('party.lead_pin') + '</button>'
+    + '<button type="button" class="hh-tool hw-seat-kick" data-hs-act="kick" hidden></button></li>';
 }
 
 /** One seat's second line: "Lv 12 · Melee (shield)" (no weapon worn: "No weapon"). */
@@ -135,6 +138,9 @@ export function patchRoster(root, ctx, sc, p) {
       prop(pin, 'hidden', !company || r.anyHunting || m.seat === r.leaderSeat);
       attr(pin, 'data-slot', own.has(m.seat) ? String(own.get(m.seat)) : null);
       prop(pin, 'disabled', sc.pending);
+      const kick = li.querySelector('[data-hs-act="kick"]');
+      prop(kick, 'hidden', !r.isLeader || m.seat === r.selfSeat);
+      patchKick(kick, m, sc);
     },
   });
   text(root.querySelector('.hw-party-next'), nextStep(p, r));
@@ -147,11 +153,15 @@ export function patchRoster(root, ctx, sc, p) {
   const classLine = classLineOf(p, r);
   text(root.querySelector('.hw-party-class'), classLine);
   prop(root.querySelector('.hw-party-class'), 'hidden', !classLine);
-  const hunts = root.querySelector('[data-hs-act="party-hunts"]');
-  prop(hunts, 'hidden', !(r.isLeader && !r.anyHunting));
+  /* a seat its party hunts on without: Rejoin, in the Hunts window, which opens on that ground (QA pass 12: the window said only "Left the hunt") */
+  const hunts = root.querySelector('[data-hs-act="party-hunts"]'), h = huntOf(ctx.character), back = rejoinOf(p, h && !h.ended ? h : null);
+  prop(hunts, 'hidden', !back && !(r.isLeader && !r.anyHunting));
+  text(hunts, t(back ? 'hunts.rejoin' : 'controls.pick_hunt'));
   prop(root.querySelector('[data-hs-act="disband"]'), 'hidden', !r.isLeader);
   text(root.querySelector('[data-hs-act="disband"]'), disbandWord(sc));
-  for (const b of root.querySelectorAll('.hw-party-acts button')) prop(b, 'disabled', sc.pending);
+  patchOff(root.querySelector('[data-hs-act="leave"]'), leaveOff(r), sc.pending);
+  patchOff(root.querySelector('[data-hs-act="disband"]'), disbandOff(r), sc.pending);
+  prop(hunts, 'disabled', sc.pending);
   patchRule(root, ruleView(r), sc.pending);
 }
 
@@ -166,5 +176,6 @@ export function actRoster(ctx, action, repaint, sc, el) {
       () => (slot === null ? t('party.lead_unpinned') : t('party.lead_pinned')), ctx.character);
     return true;
   }
+  if (action === 'kick' && el) { kickSeat(ctx, ctx.character, sc, repaint, el); return true; }
   return leaveOrDisband(ctx, ctx.character, sc, repaint, action);
 }

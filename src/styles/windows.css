@@ -1467,7 +1467,6 @@
 
 /* ── The Clan (src/shell/windows/clan.js), the friend link and quiet presence (friends.js), the presence strip (presence-strip.js) and
       the Hearthrise's fire (hearth-fire.js): lane/c-social FB-12. A clan's list reads like a register, a member's line like a roster. ── */
-.hcl-msg { min-height: 1em; margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
 .hcl-none, .hcl-mine, .hcl-admin, .hcl-inv-head, .hcl-out-head, .hcl-empty, .hcl-alone { display: none; }
 .hcl-none.is-on, .hcl-mine.is-on, .hcl-admin.is-on, .hcl-inv-head.is-on, .hcl-out-head.is-on, .hcl-empty.is-on, .hcl-alone.is-on { display: block; }
 .hcl-explain { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }

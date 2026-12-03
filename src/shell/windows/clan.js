@@ -42,7 +42,6 @@ export function memberLine(m) {
 
 export function renderClan() {
   return '<div class="hcl">'
-    + '<p class="hcl-msg" role="status" aria-live="polite"></p>'
     + '<section class="hcl-none">'
     + '<h3 class="hs-sub">' + esc(t('clan.none_title')) + '</h3><p class="hcl-explain">' + esc(t('clan.none_explain')) + '</p>'
     + '<h3 class="hs-sub hcl-inv-head">' + esc(t('clan.invites_head')) + '</h3><ul class="hcl-list is-invites"></ul>'
@@ -65,7 +64,7 @@ export function renderClan() {
     + '<h3 class="hs-sub hcl-out-head">' + esc(t('clan.invited_head')) + '</h3><ul class="hcl-list is-invited"></ul>'
     + '<button type="button" class="hh-tool" data-hs-act="policy"></button></div>'
     + '<button type="button" class="hh-tool hcl-leave" data-hs-act="leave"></button>'
-    + '</section></div>';
+    + '</section><p class="hh-intent-msg hcl-msg" role="status" aria-live="polite"></p></div>';
 }
 
 async function load(ctx, body, st) {

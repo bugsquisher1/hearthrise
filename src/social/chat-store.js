@@ -133,6 +133,7 @@ export class ChatStore {
       this._lines.set(tab, keep);
     }
     for (const row of b.lines) this._take(row, false);
+    for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at);
     this._listen();
     this._changed();
     return true;
@@ -169,7 +170,7 @@ export class ChatStore {
       if (key === this._key && ans.ok && b && b.ok === true && Array.isArray(b.lines)) {
         let any = false;
         for (const row of b.lines) if (this._take(row, true)) any = true;
-        if (any) this._changed();
+        if (any) { for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at); this._changed(); }
       }
     } catch (e) { /* the next join asks again */ } finally {
       c.busy = false;

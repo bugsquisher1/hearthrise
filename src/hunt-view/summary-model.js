@@ -79,7 +79,7 @@ export const FORFEIT_WORDS = Object.freeze({ server: t('summary.forfeit_server')
 /** A RUN KILLS NOBODY (QA passes 10 F11 and 11): THE ONE RULE for every surface that names why a hero came home from a climb or a descent (the party
     panel, its window and the alerts' seat lines, the end card, the alert that brought the others home, the away card, the combat log's fall).
     null off a run ground. Pure.
-      seat  a seat's own fall ("Spat out", "Carried out")      own  the same on its own card ("Spat out, no XP lost")
+      seat  a seat's own fall ("Spat out", "Carried up")      own  the same on its own card ("Spat out, no XP lost")
       fell(name)  the fall as an event ("Beryl was spat out")  home(by)  what brought the others home ("Party came home · Beryl spat out · No XP lost") */
 export function runFallWords(hunt) {
   const run = runRulesOf(hunt);

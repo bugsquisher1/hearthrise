@@ -140,9 +140,9 @@ const xpWords = (m) => {
 
 /* "Your Blessing kept 300 Level XP, and is now used up." / "Your 3 Blessings kept ..., and are now used up.", the count the server's
    (the row's `blessings`, the tiers the death used); one when it did not say. */
-function keptWords(row, xp) {
+function savedWords(row, xp = xpWords(row.saved)) {
   const n = Number.isSafeInteger(row.blessings) && row.blessings > 1 ? row.blessings : 1;
-  return xp ? t('death.blessing_kept', { count: n, xp }) : t('death.blessing_used', { count: n });
+  return Object.keys(row.saved).length ? t('death.blessing_kept', { count: n, xp }) : t('death.blessing_used', { count: n });
 }
 
 /** THIS DEATH'S BLESSING AS ONE LABEL, from its server row alone (QA pass 11 B: "Ulla died · Death cost 135,906 Level XP · No Blessing active"
@@ -151,7 +151,7 @@ function keptWords(row, xp) {
 export function deathBlessingWords(row) {
   if (!row || row.saved === undefined) return '';
   if (row.saved === null) return row.blessings > 0 ? t('death.blessing_used', { count: row.blessings }) : t('report.death_unblessed');
-  return row.saved.level > 0 ? keptWords(row, deathXp(row.saved.level, anySkill(row.saved))) : keptWords(row, '');
+  return savedWords(Object.assign({}, row, { saved: row.saved.level > 0 ? { level: row.saved.level } : {} }), deathXp(row.saved.level, anySkill(row.saved)));
 }
 
 /**
@@ -179,7 +179,7 @@ export function deathWords(cs, d) {
     /* undefined: the server did not say whether a Blessing was used, so nothing is said about one. */
     saved: row.saved === undefined ? ''
       : row.saved === null ? t('death.no_blessing', { free: freeWords(cs) })
-      : keptWords(row, xpWords(row.saved)),
+      : savedWords(row),
     town: t('death.town', { name: who }),
     bless: t(used ? 'death.bless_again' : 'death.bless'),
   };

@@ -267,7 +267,7 @@ ARMS['NY-BLESS'] = async (X) => {
   const row = (over) => Object.assign({ id: 9, at: '2026-11-21T09:00:00Z', hunt: 'mill_cellar', session: FIXTURE.hunt.session_id, monster: 'rat', xp: 135906, xp_lost: { level: 135906 } }, over);
   const CASES = [
     ['used', row({ saved: { level: 135905 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing saved 135,905 Level XP, used up', 'Blessing saved 135,905 Level XP, used up', 'Blessings saved 135,905 Level XP'],
-    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing saved 135,905 Level XP, used up', 'Blessing saved 135,905 Level XP and 40 Melee XP, used up', 'Blessings saved 135,905 Level XP'],
+    ['used, skills too', row({ saved: { level: 135905, melee: 40 }, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing saved 135,905 Level XP + skill XP, used up', 'Blessing saved 135,905 Level XP and 40 Melee XP, used up', 'Blessings saved 135,905 Level XP + skill XP'],
     ['used, no Level XP kept', row({ saved: {}, blessings: 1 }), 'Ulla died · Death cost 135,906 Level XP · Blessing used up', 'Blessing used up', ''],
     ['none', row({ saved: null }), 'Ulla died · Death cost 135,906 Level XP · No Blessing active', 'No Blessings · Shop → Services', 'No Blessing active'],
     ['not said', row({}), 'Ulla died · Death cost 135,906 Level XP', '', ''],

@@ -29,6 +29,9 @@
 //             takes, before the press and inside the confirm, in the engine's number with the server's Blessing cut. The pick sends ONE intent and moves only with
 //             the envelope; a leader's press on Bold tells the other accounts' seats first, and asks nothing if that was refused; a member reads its leader's
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
+//   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
+//             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0)
+//   CP-AGE-BAR QA pass 12: the bar's stamina question ages as every other (it stood 70 s)
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
 // ════════════════════════════════════════════════════════════════════════
@@ -64,9 +67,11 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
+  'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
 });
-const ASKS = /class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
+const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
 export function sweep(read, files) {
   const out = [];
   let asking = 0;
@@ -76,7 +81,7 @@ export function sweep(read, files) {
     const by = HELD_BY[f] || f;
     if (!/holdAsks\(/.test(read(by).replace(/import [^\n]*\n/g, ''))) out.push('CP-SWEEP ' + f + ' asks and ' + (by === f ? 'holds its ask under no window' : by + ' holds it under no window') + ' (armed-ask.js holdAsks): it outlives a close');
   }
-  if (asking < 18) out.push('CP-SWEEP CONTROL: only ' + asking + ' modules ask');
+  if (asking < 24) out.push('CP-SWEEP CONTROL: only ' + asking + ' modules ask');
   return out;
 }
 function windowFiles(dir = 'src/shell/windows', out = []) {
@@ -105,7 +110,7 @@ async function ages(src) {
 async function pureRules(over = {}) {
   const fails = [];
   const read = (f) => (over[f] !== undefined ? over[f] : readFileSync(join(ROOT, f), 'utf8'));
-  fails.push(...sweep(read, windowFiles()));
+  fails.push(...sweep(read, windowFiles().concat(windowFiles('src/shell/widgets'))));
   fails.push(...(await ages(read('src/shell/armed-ask.js'))));
   return fails;
 }
@@ -303,6 +308,94 @@ async function checks(overrides, shots, opts = {}) {
         if ((await asks()).length !== 2) fails.push('CP-AGE CONTROL: asked ' + JSON.stringify(await asks()));
         await older(page, 31000);
         if ((await asks()).length) fails.push('CP-AGE 31 s later the Shop still asks ' + JSON.stringify(await asks()));
+      }
+      await ctx.close();
+    }
+
+    /* ── CP-GOLD: gold for a service or a thing kept (the server's quotes stubbed) ── */
+    {
+      const { ctx, page, errors, s, up } = await open({ mutateEnv: (e) => {
+        homeFrom(NEAR)(e);
+        e.state = Object.assign({}, e.state, { gold: 127449 });
+        e.titles = { worn: null, rows: [{ id: 'ratbane', words: 'Ratbane', have: 2500, kills: 2500, price: 1500, held: false, worn: false }] };
+      } });
+      if (!up) fails.push('CP-GOLD CONTROL: the page did not mount');
+      else {
+        await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
+          const name = r.request().url().split('?')[0].split('/').pop(), ok = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+          const money = { hr_clan_found: 1, hr_title_buy: 1, hr_town_show: 1, hr_town_works_give: 1, hr_crier_send: 1 };
+          if (money[name]) { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: false, error: 'rate_limited' }); }
+          if (name === 'hr_clan_roster') return ok({ ok: true, clan: null, invites: [], price: 100000 });
+          if (name === 'hr_clan_browser') return ok({ ok: true, clans: [] });
+          if (name === 'hr_town_sinks_view') return ok({ ok: true, powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 600, booked_s: 0, last: null }, round: { n: 0, per_day: 2, price: 5000, seconds: 30, book_s: 600, booked_s: 0, last: null },
+            crier: { n: 0, per_day: 3, price: 1000, min_level: 1, max_letters: 120, last_line: 'Selling hides', muted_until: null } });
+          if (name === 'hr_town_works_view') return ok({ ok: true, project: 'weighhouse_hall', total: 0, goal: 250000, stage: 0, stage_at: [0, 25000], left: 250000, per_day: 78000, given_today: 0, left_today: 78000, max_gift: 78000, min_gift: 100,
+            gold: 0, place: null, last_gift: null, finished: false, plaque: [] });
+          return r.fallback();
+        });
+        const paid = () => s.calls.filter((c) => /hr_(clan_found|title_buy|town_show|town_works_give|crier_send)$/.test(c.name)).length;
+        const says2 = (b, l) => says(page, b, l);
+        /* each: the window is up, its press, its line; a double-click asks and pays nothing, the next press is the answer and sends ONE */
+        const asks = async (what, btn, line, gp, word) => {
+          const was = await says2(btn, line), before = paid();
+          if (!(await press(page, btn, 'CP-GOLD', { dbl: true, ms: 700 }))) return;
+          const now = await says2(btn, line), want = 'Sure? | Pay ' + gp.toLocaleString('en-US') + ' gp? · Gold left: ' + (127449 - gp).toLocaleString('en-US');
+          if (paid() !== before || now !== want) { fails.push('CP-GOLD ' + what + ' (' + word + ') reads ' + JSON.stringify(was) + ', then sent ' + (paid() - before) + ' on a double-click and reads ' + JSON.stringify(now) + ', want ' + JSON.stringify(want)); return; }
+          await apart(page);
+          await press(page, btn, 'CP-GOLD', { ms: 500 });
+          if (paid() !== before + 1) fails.push('CP-GOLD the answer to ' + what + ' sent ' + (paid() - before));
+          await apart(page);
+        };
+        const K = '[data-hs-win="clan"] ', V = '[data-hs-win="havora"] ', C = '[data-hs-win="character"] ', T = '[data-hs-win="chat"] ';
+        await press(page, '[data-hs-group="social"]', 'CP-GOLD');
+        await press(page, '[data-hs-open="clan"]', 'CP-GOLD');
+        if (!(await wait(page, (q) => { const b = document.querySelector(q); return b && !b.disabled; }, K + '[data-hs-act="found"]'))) fails.push('CP-GOLD CONTROL: the clan quotes no price');
+        else {
+          await page.fill(K + '.hcl-fname', 'The Wardens'); await page.fill(K + '.hcl-ftag', 'WRD');
+          await asks('founding a clan', K + '[data-hs-act="found"]', K + '.hcl-msg', 100000, 'Found');
+          await shot(page, 'clan-asked');
+        }
+        if (await openWin(page, 'x', 'havora')) {
+          await page.waitForTimeout(600);
+          await asks('a powder', V + '[data-hs-act="powder"]', V + '.hh-intent-msg', 2000, 'Throw');
+          await press(page, V + '[data-tab="round"]', 'CP-GOLD');
+          await asks('a round', V + '[data-hs-act="round"]', V + '.hh-intent-msg', 5000, 'Stand a round');
+          await press(page, V + '[data-tab="works"]', 'CP-GOLD', { ms: 900 });
+          const gifts = paid();
+          await press(page, V + '.hv-works-gifts [data-hs-act="works-give"]:not([disabled])', 'CP-GOLD', { ms: 500 });
+          if (paid() !== gifts + 1) fails.push('CP-GOLD a small gift asked, or sent ' + (paid() - gifts));
+          await apart(page);
+          await asks('a gift of most of the purse', V + '.hv-works-max', V + '.hh-intent-msg', 78000, 'Give the gold left today');
+          await shot(page, 'works-asked');
+        } else fails.push('CP-GOLD X did not open Havora');
+        if (await openWin(page, 'c', 'character')) {
+          await press(page, C + '[data-tab="titles"]', 'CP-GOLD');
+          await asks('a title', C + '[data-hs-act="title-go"][data-title="ratbane"]', C + '.hw-cs-titles .hh-intent-msg', 1500, 'Claim');
+        } else fails.push('CP-GOLD C did not open Character');
+        await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
+        await page.waitForTimeout(700);
+        await page.fill(T + '.hc-field', 'Selling hides').catch(() => null);
+        await asks('the Town Crier', T + '[data-hs-act="crier-go"]', T + '.hc-crier-msg', 1000, 'Cry it');
+        if (errors.length) fails.push('CP-GOLD console errors: ' + errors.join(' | ').slice(0, 300));
+      }
+      await ctx.close();
+    }
+
+    /* ── CP-AGE-BAR: the bar's stamina question ── */
+    {
+      const { ctx, page, s, up } = await open({ mutateEnv: homeFrom(NEAR) });
+      if (!up) fails.push('CP-AGE-BAR CONTROL: the page did not mount');
+      else {
+        const go = () => page.evaluate(() => { const b = document.querySelector('.hb-buy .hb-buy-go'); return b ? b.textContent : null; });
+        await press(page, '[data-hs-act="stam-buy"]', 'CP-AGE-BAR', { ms: 500 });
+        const first = await go();
+        await press(page, '.hb-buy .hb-buy-go', 'CP-AGE-BAR', { ms: 700 });
+        const asked = await go();
+        if (!first || first === asked || !/1,400 gp/.test(asked || '')) fails.push('CP-AGE-BAR CONTROL: the bar reads ' + JSON.stringify([first, asked]));
+        await older(page, 31000);
+        if (await go() !== first) fails.push('CP-AGE-BAR 31 s later the bar\'s stamina question still reads ' + JSON.stringify(await go()));
+        await press(page, '.hb-buy .hb-buy-go', 'CP-AGE-BAR', { ms: 600 });
+        if (sent(s, 'hr_time_buy').length) fails.push('CP-AGE-BAR one press bought on a question asked 31 s ago');
       }
       await ctx.close();
     }
@@ -545,6 +638,17 @@ const MUTANTS = [
   ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "toldDrawn(sc, ctx.character, () => !!sc.warned,", "toldDrawn(sc, ctx.character, () => true,"],
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
+  ['CP-GOLD every gold ask goes unasked', 'src/shell/intent-words.js', "  return asksFirst(sc, { key: what + price,", "  return price < 0 && asksFirst(sc, { key: what + price,"],
+  ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', "    if (!r || r.price === null || paysFirst(st, ctx.character, 'found', r.price)) {", "    if (!r || r.price === null) {"],
+  ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
+  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
+  ['CP-GOLD a small gift asks too', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'true;'],
+  ['CP-GOLD a powder is thrown on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'powder', price)) {", 'if (false) {'],
+  ['CP-GOLD a round is stood on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price)) {", 'if (false) {'],
+  ['CP-GOLD the Crier cries on one press', 'src/shell/windows/chat-crier.js', "if (paysFirst(s, ctx.character, viaDraft ? 'cry' : 'again', s.quote.price)) {", 'if (false) {'],
+  ['CP-AGE-BAR the bar\'s question is held nowhere', 'src/shell/widgets/stamina-buy.js', "asking: null }, { asking: null }); STATE", "asking: null }); STATE"],
+  ['CP-SWEEP the bar\'s stamina question is held nowhere', 'src/shell/widgets/stamina-buy.js', "s = holdAsks('stamina', { open: false, pending: false, msg: '', off: null, asking: null }, { asking: null });", "s = { open: false, pending: false, msg: '', off: null, asking: null };"],
+  ['CP-SWEEP the Farm asks and holds it nowhere', 'src/shell/windows/farm-body.js', "s = holdAsks('farm', {", "s = Object({"],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],
 ];
 /* the structural rule is judged on the planted text, never the page */

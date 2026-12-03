@@ -94,7 +94,7 @@ const ARMS = {
     const out = [];
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
     const want = {
-      word: 'near', low: [63, 'rat', 'basic'], close: 2, dry: [['cooked_shrimp', 4500000]], ranOut: 'heals_out', deaths: [[5000, 1250, 1]],
+      word: 'near', low: [63, 'rat', 'basic'], close: 2, dry: [['cooked_shrimp', 4500000]], ranOut: 'heals_out', deaths: [[5000, 1250, 1, 1]],
       rules: [['e0001aa01', 'power_strike', 0, 40, '', 'd', 400], ['e0001bb02', 'mend', 1, 0, 'cooldown', '', -1],
         ['d_food', 'cooked_shrimp', 2, 6, '', 'h', 1000], ['d_drink', 'thin_turnip_juice', 3, 0, 'never_true', '', -1]],
       depth: null,
@@ -144,7 +144,7 @@ const ARMS = {
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
     const risk = X.W.riskLines(f, 10000).map((l) => l.text), rules = X.W.rulesLines(f, null).map((l) => l.text);
     const want = ['Near death', 'Lowest health 6% (Giant Rat)', '2 close calls under 25% health', 'Out of Cooked Shrimp at 1 h 15 min',
-      'Hunt ended · Out of food', 'Death cost 5,000 Level XP (about 30 min of hunting)', 'Blessings saved 1,250 Level XP'];
+      'Hunt ended · Out of food', 'Death cost 5,000 Level XP + skill XP (about 30 min of hunting)', 'Blessings saved 1,250 Level XP'];
     if (JSON.stringify(risk) !== JSON.stringify(want)) out.push('the risk block reads ' + JSON.stringify(risk) + '\n      want ' + JSON.stringify(want));
     if (!X.W.riskLines(f, 10000)[0].word) out.push('the word is not the first line');
     if (rules.length !== 4 || rules[0] !== 'Power Strike used 40 times · 40% of own damage' || rules[2] !== 'Mend never used (on cooldown)'

@@ -8,6 +8,7 @@
 export const WORK_TEXT = Object.freeze({
   /* The Havora window's Works tab (src/shell/windows/havora/works.js): the gift buttons and why one is off. {gold} a formatted amount. */
   works_give: 'Give {gold}',
+  works_typed: 'Give',
   works_still_needs: 'Still needs {gold}',
   works_max_today: 'Max today: {gold}',
   works_give_all: 'Give all {gold}',

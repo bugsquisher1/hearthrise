@@ -116,7 +116,7 @@ export function worksHtml() {
     + '<p class="hw-why hv-works-why"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy hv-works-max" data-hs-act="works-max"></button></div>'
     + '<div class="hv-works-typed"><span class="hw-cap">Or give</span><input type="number" inputmode="numeric" class="hv-works-amount" aria-label="Gold to give" min="1" step="100"><span class="hw-cap">gp</span>'
-    + '<button type="button" class="hh-tool" data-hs-act="works-typed">Give</button></div>'
+    + '<button type="button" class="hh-tool" data-hs-act="works-typed"></button></div>'
     + '</div>'
     + '<p class="hw-cap hv-works-me"></p>'
     + '<h3 class="hv-works-head">The plaque</h3>'
@@ -168,7 +168,7 @@ export function patchWorks(pane, ctx) {
   }
   const typedGo = pane.querySelector('[data-hs-act="works-typed"]');
   prop(typedGo, 'disabled', off || poor);
-  text(typedGo, payWord(sc, 'works-typed', sc.given, 'Give'));
+  text(typedGo, payWord(sc, 'works-typed', sc.given, say('work.works_typed')));
   const max = pane.querySelector('.hv-works-max');
   prop(max, 'hidden', !w || w.maxGift === 0 || poor);
   text(max, w && w.maxGift && !poor ? payWord(sc, 'works-max', room, maxWords(w, purse)) : '');

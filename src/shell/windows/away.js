@@ -357,7 +357,7 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     return true;
   }
   const go = action === 'away-summary' ? 'summary' : el.getAttribute('data-go');
-  if (go === 'again') return answered(againAsked(ctx, a) ? renderAway.patch(body, ctx) : restart(ctx, body, a));
+  if (go === 'again') { if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a).then(() => showAnswer(body, el)); return answered(); }
   /* the next ground after a ground outgrown: Hunts on that ground, the hero on screen's (as the summary's Go to does, ../goto.js); another hero's is shown first */
   if (go === 'ground') {
     const hunt = awayBlockOf(heroOf(ctx, a), a).ground;

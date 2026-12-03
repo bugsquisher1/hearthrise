@@ -421,7 +421,8 @@ export function actCoach(ctx, el, action, ev) {
   const cs = ctx.character;
   const card = cs && heldCard(ctx);
   if (!card || typeof cs.setResidue !== 'function') return true;
-  if (action === 'coach-open') { RESTED.delete(cs); const ring = el.ownerDocument && el.ownerDocument.querySelector('[data-coach-ring]'); if (ring) revealInWindow(ring); }
+  if (action === 'coach-open') RESTED.delete(cs);
+  if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
   if (action === 'coach-got') {
     /* THE PRESS ANSWERS THE CARD IT WAS DRAWN ON: the box redraws on a paint or the display tick, so the next card may already be the held one
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */

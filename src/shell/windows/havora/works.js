@@ -203,6 +203,7 @@ export function patchWorks(pane, ctx) {
 /* The server's answer, in the giver's words. A gift that finishes it says so. */
 function thanks(r, row) {
   const name = row.name;
+  if (r.total === null) return 'Gave ' + gold(r.amount) + '.';   // a replayed gift's answer holds no totals
   if (r.total !== null && r.total === r.goal) return 'Gave ' + gold(r.amount) + '. That finished ' + name.replace(/^The /, 'the ') + '.';
   return 'Gave ' + gold(r.amount) + '. ' + name + ' stands at ' + whole(r.total) + ' of ' + gold(r.goal) + '.';
 }

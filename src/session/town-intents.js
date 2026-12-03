@@ -57,7 +57,7 @@ export function readSinks(account, cs) {
   });
 }
 
-/* One press. `verb` lets src/shell/sink-words.js say a refusal in the place's own words, with the server's numbers. */
+/* One press (a replayed key's answer carries no figures: hr_apply keeps the decision, so the price is the one the key was decided at). `verb` lets src/shell/sink-words.js say a refusal in the place's own words, with the server's numbers. */
 function buyShow(account, cs, show, price, verb) {
   return askVia(cs, 'town_show', async () => {
     const ans = await account.server.rpc('hr_town_show', { p_slot: cs.slot, p_show: show, p_price: price, p_idem: globalThis.crypto.randomUUID() });
@@ -72,7 +72,7 @@ function buyShow(account, cs, show, price, verb) {
     if (town && b.me && typeof town.noteStand === 'function') town.noteStand(b.me);
     if (town && verb === 'town_powder' && typeof town.noteBurn === 'function') town.noteBurn(show);
     if (typeof cs.load === 'function') await cs.load();
-    return { ok: true, show, price: int(b.price), n: int(b.n), perDay: int(b.per_day), behind: word(b.behind) };
+    return { ok: true, show, price: int(b.price) ?? price, n: int(b.n), perDay: int(b.per_day), behind: word(b.behind) };
   });
 }
 
@@ -129,6 +129,6 @@ export function giveToWorks(account, cs, project, amount) {
     }
     /* the purse re-reads in the background: the answer's own numbers go on screen now (QA pass 4), the envelope's gold when it lands */
     if (typeof cs.load === 'function') Promise.resolve(cs.load()).catch(() => {});
-    return { ok: true, project, amount: int(b.amount), total: int(b.total), goal: int(b.goal), stage: int(b.stage), givenToday: int(b.given_today), leftToday: int(b.left_today) };
+    return { ok: true, project, amount: int(b.amount) ?? amount, total: int(b.total), goal: int(b.goal), stage: int(b.stage), givenToday: int(b.given_today), leftToday: int(b.left_today) };
   });
 }

@@ -26,12 +26,12 @@ export const HOLD_MS = 120000;
 const KEEP_MS = 12 * 3600000;
 /* An ask out this long with no answer is as unknown as a lost one: the same press again rides on it. */
 const RIDE_MS = 2000;
-const WAITS_MS = Object.freeze([1000, 2000, 4000, 5000]);
+const WAITS_MS = Object.freeze([1000, 2000, 3000]);
 const ONCE_MORE_MS = 300;
 
 /* On a RESEND these say nothing of the first ask: not sent, a spent budget, a hunt to settle before the key is read. */
 const codeOf = (ans) => (ans.body && typeof ans.body.error === 'string' ? ans.body.error : ans.error || '');
-const NO_WORD = new Set(['offline', 'no_token', 'rate_limited', 'settle_first', 'http_401', 'http_429']);
+const NO_WORD = new Set(['offline', 'no_token', 'rate_limited', 'settle_first', 'intent_in_flight']);
 const unsure = (ans) => lostAnswer(ans) || (!ans.closed && (ans.status === 401 || ans.status === 429 || NO_WORD.has(codeOf(ans))));
 const yes = (ans) => !!(ans.ok && ans.body && ans.body.ok === true);
 const refusal = (error) => ({ ok: false, status: 0, body: null, closed: false, error });

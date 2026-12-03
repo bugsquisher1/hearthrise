@@ -24,7 +24,9 @@
 --   when the hunt is no room. hr_boss_room (internal): is this hunt a called room or a keyed hall (hr_boss_calls, hr_boss_halls)?
 -- hr_hunt_room_risk_set(p_slot, p_hunt, p_risk, p_idem) -> { ok, hunt, risk, envelope }   client verb (authenticated), hr_hunt_risk_set's rules:
 --   refuses bad_slot, bad_idem, bad_room, bad_risk, no_character, not_leader, rate_limited; a replayed key answers the first answer.
--- hr_danger_freeze: also freezes room_risk. hr_boss_call and hr_boss_hall_enter open the room inside their own transaction, so the Risk is written
+-- hr_danger_freeze: also freezes room_risk, and owns the whole change of hunt: a party's instance outlives its hunts, so it reads everything first and
+--   writes risk, danger, danger_top and room_risk in ONE update (QA pass 12: as this file landed first it wrote the room's Risk while the last
+--   ground's still stood, and every call after a Danger ground failed the check). hr_boss_call and hr_boss_hall_enter open the room inside their own transaction, so the Risk is written
 --   there from the server's own plan and neither verb takes one: no client argument reaches it.
 -- hr_hunt_instance_read: each member's options carry that Risk as `risk` (a room's `danger` null): the one read both doors make.
 -- hr_hunt_settle_session: `fell_back` is proven in a room frozen on a stance that breaks off; anywhere else it is refused (end_not_proven).

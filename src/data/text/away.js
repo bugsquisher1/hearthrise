@@ -143,7 +143,8 @@ export const AWAY_TEXT = Object.freeze({
   carry_leader: '{name}: waiting for {leader} (party leader)',
   /* a hero at a job (1073): it stays at it, and the press leaves it out */
   carry_working: '{name} is working: {job}',
-  carry_parked: '{name}: unchanged',
+  carry_busy: '{name}: hunting {ground}',
+  carry_training: '{name}: training',
   carry_went: { one: '{count} hero sent out', other: '{count} heroes sent out' },
   carry_went_none: 'No heroes sent out',
   /* The end card's press for a party of the player's own heroes (21-combat change 9): {count} the party's own heroes. */

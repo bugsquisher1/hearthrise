@@ -35,6 +35,7 @@ import { openJobOf } from '../session/trade-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
 import { onScale } from '../session/danger-sections.js';
 import { DEFAULT_RISK } from '../data/danger.js';
+import { END_WORDS } from '../hunt-view/summary-model.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
 import { carryAskOf, leadPlays } from './go-ask.js';
@@ -53,16 +54,22 @@ const playsOn = (h, riskOf) => {
   return r?.from && r.from !== r.risk ? t('report.stance_after', { stance }) : stance;
 };
 
-/** The plan's lines, one a hero (busy heroes say nothing here: their own block does), in slot order. Pure. `riskOf(slot, hunt, joins)`:
+/** The plan's lines, one a hero, in slot order: where it goes, or that it stays and why (QA pass 13: a press never sends some and leaves one
+    unsaid, so one out hunting is named too). Pure. `riskOf(slot, hunt, joins)`:
     the Risk that hero would play (go-ask.js leadPlays), read only for a hero going back to a Danger scale ground. `reserveOf(slot)`: that hero's gold to keep when
     the purse sits at or under it (the store then sells nothing, so a short line is not refilled in the hunt), else null. */
 export function carryLinesOf(plan, riskOf = null, reserveOf = null) {
   const out = [];
   for (const h of plan && Array.isArray(plan.heroes) ? plan.heroes : []) {
     const name = h.name || t('away.your_hero');
-    /* a hunting hero planned in beside another (the party door, 1051): it joins once its hunt ends, at the next Start */
-    if (h.state === 'busy') { if (h.joins) out.push({ slot: h.slot, go: false, text: t('away.carry_joins', { name, partner: h.joins }) }); continue; }
-    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_parked', { name }) }); continue; }
+    /* out hunting or training; one planned in beside another (the party door, 1051) joins once its hunt ends, at the next Start */
+    if (h.state === 'busy') {
+      out.push({ slot: h.slot, go: false, text: h.joins ? t('away.carry_joins', { name, partner: h.joins })
+        : h.why === 'training' || !h.hunt ? t('away.carry_training', { name }) : t('away.carry_busy', { name, ground: huntName(h.hunt) }) });
+      continue;
+    }
+    /* taken out by the player's own hand, that hero alone (1120: a Leave that brought the party home goes back with it) */
+    if (h.state === 'parked') { out.push({ slot: h.slot, go: false, text: t('away.carry_no', { name, why: lower(END_WORDS[h.why] || END_WORDS.left) }) }); continue; }
     if (h.state === 'no') {
       out.push({ slot: h.slot, go: false, text: h.why === 'party_leader' && h.leader ? t('away.carry_leader', { name, leader: h.leader })
         : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')) }) });
@@ -104,19 +111,14 @@ const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state 
 const STATE = new WeakMap();
 function stateOf(ctx) {
   let s = STATE.get(ctx);
-  if (!s) { s = holdAsks('away', { plan: null, scope: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }); STATE.set(ctx, s); }
+  if (!s) { s = holdAsks('away', { plan: null, asking: false, pending: false, line: false, msg: '', key: null, said: null }); STATE.set(ctx, s); }
   return s;
 }
 /* Each hero's hunt as the envelope says it: a hunt that starts or ends changes what one press would do. */
 const keyOf = (ctx) => ctx.peers().map((p) => { const h = huntOf(p), j = openJobOf(p); return p.slot + ':' + (h ? h.sessionId + (h.ended ? '.' : '') : '') + (j ? '@' + j.id : ''); }).join('|');
-/* A HERO AT A JOB STAYS AT IT (1073: the server raises HRJ01 for any start, and one hero's would refuse the whole press): the open heroes it
-   works are left out of the plan and the press, and said. Null: every hero. An account whose every hero works has nothing to carry on. */
+/* A HERO AT A JOB STAYS AT IT: the server's plan refuses it by name (1080, trade_job_open) and its line says the job. The card's press names no
+   slots: a list lifts the rule that the player's own stop stands (the end card's press), so one hero at a job sent out those taken out by hand. */
 const workersOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []).filter((o) => openJobOf(o));
-function scopeFor(ctx) {
-  const busy = new Set(workersOf(ctx).map((o) => o.slot));
-  const owned = typeof ctx.account.lastRoster === 'function' ? (ctx.account.lastRoster() || []).filter((r) => r.exists).map((r) => r.slot) : [];
-  return busy.size ? (owned.length ? owned : ctx.account.characters().map((o) => o.slot)).filter((x) => !busy.has(x)) : null;
-}
 const pressFrom = (ctx) => ctx.character || ctx.peers()[0] || null;
 
 /* THE COMPANY'S PLAN LINES: each a pair of presses, the server's value pressed (companyPlanOf, the section), both off while one is out. */
@@ -152,7 +154,8 @@ export function patchCarry(el, ctx) {
     const floor = c ? goldFloorOf(c) : null, purse = c ? goldOf(c) : null;
     return floor !== null && floor > 0 && purse !== null && purse <= floor ? floor : null;
   };
-  const list = plan ? carryLinesOf(plan, leadPlays.bind(null, ctx.account), reserveOf).concat(workersOf(ctx).map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
+  const work = workersOf(ctx);
+  const list = plan ? carryLinesOf(plan, leadPlays.bind(null, ctx.account), reserveOf).filter((l) => !work.some((o) => o.slot === l.slot)).concat(work.map((o) => ({ slot: o.slot, go: false, text: t('away.carry_working', { name: nameOf(o) || t('away.your_hero'), job: openJobOf(o).name }) })))
     .sort((a, b) => a.slot - b.slot) : [];
   const live = !!(s.plan && s.plan.go > 0);
   /* a hero that would walk in under its ground's floor is asked about first, as Enter does (go-ask.js, QA pass 10 F3); the ask goes when the plan it was about moves */
@@ -190,14 +193,12 @@ export function patchCarry(el, ctx) {
 async function readPlan(ctx, refresh) {
   const s = stateOf(ctx), cs = pressFrom(ctx);
   if (!ctx.account || !cs || s.asking) return;
-  const key = s.key, scope = scopeFor(ctx);
-  if (scope && !scope.length) { s.plan = null; refresh(); return; }
+  const key = s.key;
   s.asking = true;
   let r;
-  try { r = await carryOnPlan(ctx.account, cs, scope); } catch (e) { r = { ok: false }; }
+  try { r = await carryOnPlan(ctx.account, cs, null); } catch (e) { r = { ok: false }; }
   s.asking = false;
   s.plan = r && r.ok ? r.plan : null;
-  s.scope = scope;
   /* a hero's hunt moved while this read was out: read once more for the newer key */
   if (s.key !== key && !s.pending) { readPlan(ctx, refresh); return; }
   refresh();
@@ -226,7 +227,7 @@ export async function pressCarry(ctx, refresh, dismissSlots) {
   s.pending = true; s.msg = ''; s.said = null;
   refresh();
   let r;
-  try { r = await carryOn(ctx.account, cs, plan.gold, s.scope, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
+  try { r = await carryOn(ctx.account, cs, plan.gold, null, jobs, wear); } catch (e) { r = { ok: false, error: 'network' }; }
   s.pending = false;
   /* a refusal says why (quote_changed / nothing_to_carry_on bring the server's plan as it stands now); an answer says who went */
   s.msg = !(r && r.ok) ? refusalText(r, cs) : r.plan.went > 0 ? t('away.carry_went', { count: r.plan.went }) : t('away.carry_went_none');

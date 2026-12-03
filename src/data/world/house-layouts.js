@@ -47,7 +47,7 @@ export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_
 export const ROOM_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
-    bought: Object.freeze({ deed: p('signpost', 15, 7), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 18, 9) }),
+    bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
     trophyMounts: Object.freeze([[5, 1], [6, 1], [4, 1], [3, 1], [11, 1], [12, 1]]),
     rooms: Object.freeze({
       kitchen: room([[p('hearth', 7, 2)], [p('bucket', 9, 2)], [p('herbs_hanging', 9, 1)], [p('counter', 5, 2)], [p('basket', 6, 3)]]),

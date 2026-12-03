@@ -24,6 +24,7 @@ export const REPORT_TEXT = Object.freeze({
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
   ran_gold_out: 'Hunt ended · Gold reserve reached',
+  ran_gold_gone: 'Hunt ended · Out of gold',
   ran_heals_out: 'Hunt ended · Out of food',
   ran_ammo_out: 'Hunt ended · Out of ammo',
   ran_runes_out: 'Hunt ended · Out of runes',

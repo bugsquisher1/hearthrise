@@ -206,7 +206,8 @@ async function checks(overrides) {
     {
       const { ctx, page } = await open(null, QUOTE({}));
       const r = await page.evaluate(async () => {
-        const hrefOf = (name) => Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href).find((h) => h.includes(name));
+        /* (they load with a ground's boss panels, src/shell/windows/boss-door.js: no preload names them, so they are asked for at the page's own stamp) */
+        const hrefOf = (name) => { const all = Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href); return all.find((h) => h.includes(name)) || new URL('/src/session' + name + new URL(all[0]).search, location.href).href; };
         const Q = await import(hrefOf('/boss-quote.js'));
         const I = await import(hrefOf('/boss-intents.js'));
         const asked = [];

@@ -10,7 +10,7 @@
 // ci-run: node tests/qa11-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
 //
-// mutant-anchors: src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
+// mutant-anchors: src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
@@ -97,6 +97,9 @@ async function pure(base) {
     if (tip(0) !== 'away.next_gold_gone' || tip(300) !== 'away.next_gold' || tip(null) !== 'away.next_gold') fails.push('QW-BROKE the tip reads ' + JSON.stringify([tip(0), tip(300), tip(null)]));
     const card = AH.endCardAfter(cs({ state: { active_kind: 'idle' }, hunt: { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000aa', hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended', entered_at: '1969-12-31T20:00:00Z', ended_at: '1969-12-31T23:59:00Z' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: 0 } }), '5d1c0f2e-0000-4000-8000-0000000000aa');
     if (card !== 'Tip: sell loot or pack supplies') fails.push('QW-BROKE the end card\'s tip over a reserve of 0 reads ' + JSON.stringify(card));
+    const RP = await imp('src/shell/hunt-report.js'), rep = { word: 'safe', low: null, close: 0, dry: [], ranOut: 'gold_out', deaths: [], rules: [], depth: null };
+    const ran = (floor) => RP.riskLines(rep, null, { floor }).map((l) => l.text).find((x) => /^Hunt ended/.test(x));
+    if (ran(0) !== 'Hunt ended · Out of gold' || ran(300) !== 'Hunt ended · Gold reserve reached') fails.push('QW-BROKE the report reads ' + JSON.stringify([ran(0), ran(300)]));
     const sid = '5d1c0f2e-0000-4000-8000-0000000000aa';
     const hero = (floor) => cs({ name: 'Wren', hunt: { session_id: sid, hunt_id: 'meadowbrook_thicket', ended: true, hero: {}, session: { id: sid, hunt: 'meadowbrook_thicket', end_reason: 'gold_out', preset: 0, phase: 'ended' } }, hunt_settings: { preset: 0, presets: [], slots: [], store: [], gold_floor: floor } });
     const need = (floor) => (NY.rowOf({ peers: () => [hero(floor)], plan: null }) || {}).text;
@@ -140,6 +143,9 @@ async function pure(base) {
     const held = { rat_tail: 2345, bones: 10, silk_thread: 5 }, sales = [];
     const sell = async (lines) => { let paid = 0; sales.push(lines.map((l) => l.item + ':' + l.qty).join(',')); for (const l of lines) { held[l.item] -= l.qty; paid += l.qty; } return { ok: true, paid }; };
     const left = () => ['rat_tail', 'silk_thread'].filter((i) => held[i] > 0).map((item) => ({ item, qty: Math.min(1000, held[item]) }));
+    const BT = await imp('src/shell/back-in-town.js');
+    const sale = BT.townSteps({ bag: [{ id: 'rat_tail', qty: 2345 }], rules: { loot: {}, locked: new Set() }, bids: new Map([['rat_tail', 2]]) }).steps.find((x) => x.id === 'sell');
+    if (!sale || sale.title !== 'Sell junk for 4,690 gp') fails.push('QW-UNIT a stack of 2,345 is offered as ' + JSON.stringify(sale && sale.title));
     const r = await HX.sellOut(sell, left, [{ item: 'rat_tail', qty: 1000 }]);
     if (sales.join(' / ') !== 'rat_tail:1000 / rat_tail:1000 / rat_tail:345' || r.paid !== 2345 || held.silk_thread !== 5) fails.push('QW-UNIT one press of Sell junk sold ' + JSON.stringify([sales, r]));
     let n = 0;
@@ -165,6 +171,7 @@ const MUTANTS = [
   ['QW-BROKE a reserve of 0 is a reserve', 'src/hunt-view/summary-model.js', 'const gone = floor === 0;', 'const gone = false;'],
   ['QW-BROKE the tip lowers a reserve of 0', 'src/shell/after-hunt.js', "h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : ", ''],
   ['QW-BROKE Needs you names a reserve of 0', 'src/shell/needs-you/cannot-start.js', "floor === 0 ? t('away.needs_gold_gone', { name }) : ", ''],
+  ['QW-BROKE the report names a reserve of 0', 'src/shell/hunt-report.js', "r.ranOut === 'gold_out' && rates && rates.floor === 0 ?", 'false ?'],
   ['QW-HOME the deed has no sign', 'src/world/home-scene.js', "if (bought.deed) out.push(", "if (false) out.push("],
   ['QW-HOME an unbuilt chest stands', 'src/world/home-scene.js', "depot.chests.filter((c) => c.built).length", "depot.chests.length"],
   ['QW-HOME the dummy stands unbought', 'src/world/home-scene.js', "training.dummy && training.dummy.owned.length", "training.dummy"],
@@ -173,6 +180,7 @@ const MUTANTS = [
   ['QW-UNIT heroes read as players', 'src/social/players-online.js', "t('hud.online_n', { count: n, n: whole(n) })", "whole(n) + ' online'"],
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "if (held.length === 1 && rows.length === 1 && most > 1)", "if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
+  ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'SALES_PER_PRESS * sellQty(Infinity)', 'sellQty(Infinity)'],
   ['QW-UNIT one sale and the rest stays', 'src/shell/windows/hunt-summary.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
   ['QW-UNIT the press sells what it did not name', 'src/shell/windows/hunt-summary.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
   ['QW-UNIT a short purse reads only the price', 'src/shell/windows/training.js', '(purse !== null && purse < price ?', '(false ?'],

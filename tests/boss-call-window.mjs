@@ -391,7 +391,8 @@ async function checks(overrides) {
     {
       const { ctx, page } = await open({}, QUOTE({ available: false, why: 'call_leader' }));
       const r = await page.evaluate(async () => {
-        const hrefOf = (name) => new URL(Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href).find((h) => h.includes(name)));
+        /* (the boss panels load with their ground, src/shell/windows/boss-door.js: no preload names them, so they are asked for at the page's own stamp) */
+        const hrefOf = (name) => { const all = Array.from(document.querySelectorAll('link[rel="modulepreload"]'), (l) => l.href); return new URL(all.find((h) => h.includes(name)) || '/src/shell/windows' + name + new URL(all[0]).search, location.href); };
         const L = await import(hrefOf('/boss-loss.js').href);
         const S = await import(hrefOf('/summary-model.js').href);
         const B = await import(hrefOf('/boss-bar.js').href);

@@ -34,7 +34,7 @@
 // card that now has nothing left is listed as done, so the player sees what happened;
 // the first open step is the card's ONE gold press, else Hunt again is (after a ground outgrown, the next ground is).
 // ════════════════════════════════════════════════════════════════════════
-import { sellPlan, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
+import { sellPlan, sellQty, isStartKit, lootToSell, kindOf, upgradeNeeds } from './bag-model.js';
 import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { nextBuyOf } from './next-buy.js';
@@ -53,6 +53,8 @@ import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
+/** How many sales one press of Sell makes (hunt-summary.js sellOut): a stack of more than this many thousands takes another press. */
+export const SALES_PER_PRESS = 8;
 const names = (ids) => listWords(ids.map(itemName));
 /* The most plans one "Always sell these" press sets: each is one hr_loot_rule_set, and they share the server's `hunt` rate bucket (30 a minute,
    hr_rpc_gate) with Hunt again and every bag write, so one press never spends it; a longer list takes the next press. */
@@ -126,7 +128,10 @@ export function townSteps(o) {
   const marked = new Set(planned(bag, rules, 'sell').map((r) => r.id));
   const junk = new Set(rules ? lootToSell(bag, (o && o.needs) || null).filter((id) => !rules.loot[id] && !isStartKit(id)) : []);
   const sale = sellPlan(bag, bag.filter((r) => marked.has(r.id) || junk.has(r.id)).map((r) => r.id), { locked: rules ? rules.locked : null, bids });
-  const lines = sale.lines, total = sale.total;   // one sale's worth: sellPlan stops at SELL_LINES_MAX
+  const lines = sale.lines;   // one sale's worth: sellPlan stops at SELL_LINES_MAX
+  /* ...and the press sells on until these stacks are gone (hunt-summary.js sellOut), so the title says what they all bring */
+  const held = new Map(bag.map((r) => [r.id, r.qty]));
+  const total = lines.reduce((n, l) => n + bids.get(l.item) * Math.max(l.qty, Math.min(held.get(l.item), SALES_PER_PRESS * sellQty(Infinity))), 0);
   const allJunk = lines.length > 0 && lines.every((l) => kindOf(l.item) === 'junk');
   const allMarked = lines.every((l) => marked.has(l.item));
   add({ id: 'sell', count: lines.length, title: allJunk ? t('summary.sell_junk', { total: gold(total) }) : t('summary.sell_n', { count: lines.length, total: gold(total) }),

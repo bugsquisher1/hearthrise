@@ -39,7 +39,7 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell, SALES_PER_PRESS } from '../back-in-town.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
@@ -430,7 +430,6 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
    vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
    `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */
-const SALES_PER_PRESS = 8;
 export async function sellOut(send, leftOf, first) {
   const named = new Set(first.map((l) => l.item));
   let lines = first, paid = 0, r = null;

@@ -21,6 +21,7 @@
 import { escapeHtml as esc } from '../utils/dom.js';
 import { sepHtml } from '../render/format.js';
 import { revealInWindow } from './widgets/bits.js';
+import { trimEnds } from './window-fit.js';
 
 const ATTR = 'data-hs-goto';
 const FIND = 'data-hs-find';
@@ -107,6 +108,7 @@ export function seekRow(wm, id, body) {
   /* after the frame is placed and sized (paintWindows sets the width after the first repaint) */
   queueMicrotask(() => {
     revealInWindow(row);
+    trimEnds(row.closest('.hs-win'));   // it opens at its row, before the player is shown it: what stands there ends on a whole row (window-fit.js `shown`)
     row.classList.add('is-found');
     row.ownerDocument.defaultView.setTimeout(() => row.classList.remove('is-found'), FOUND_MS);
   });

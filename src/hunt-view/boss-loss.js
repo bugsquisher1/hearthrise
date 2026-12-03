@@ -57,8 +57,16 @@ function factFor(phase, role, fired, guarded) {
   return count(W.ate, sum(fired, ['eat']));
 }
 
+/* What a party of these roles lacked: a tank, a healer, both, or neither (null). Null too while a role is unknown: nothing is named that was not read. */
+function lackOf(roles) {
+  if (!Array.isArray(roles) || !roles.length || !roles.every(Boolean)) return null;
+  const W = BOSS_CALL_WORDS.loss.lacks, tank = roles.includes('tank'), healer = roles.includes('healer');
+  return tank && healer ? null : tank ? W.healer : healer ? W.tank : W.both;
+}
+
 /**
- * @param {{hunt: string|null, reason: string|null, fight: {boss_pm?: number, fired?: Object}|null, role: string|null}} o
+ * @param {{hunt: string|null, reason: string|null, fight: {boss_pm?: number, fired?: Object}|null, role: string|null, roles?: (string|null)[]|null}} o
+ *   `roles`: every hero's of the party that fought (a lone hero's own), or null
  * @returns {string|null}
  */
 export function lossLine(o) {
@@ -72,7 +80,7 @@ export function lossLine(o) {
   const lead = (o.reason === 'boss_time' ? W.time : W.fell)[phase].replace('{pct}', String(Math.max(1, Math.ceil(f.boss_pm / 10))));
   /* A boss whose adds shield him has his own answer to the wave (the designer's line) and to his enrage. */
   const guarded = isGuarded(MONSTERS[call.monster]);
-  const answer = guarded && phase === 'adds' ? W.answer.guarded : guarded && phase === 'enrage' ? W.answer.enrageGuarded : W.answer[phase];
-  /* three labels, one a line (the label form, Tyler 2026-11-14): the summary keeps the breaks (.hsum-loss pre-line) */
-  return lead + '\n' + factFor(phase, o.role, fired, guarded) + '\n' + answer;
+  const answer = guarded && phase === 'adds' ? W.answer.guarded : guarded && phase === 'enrage' ? W.answer.enrageGuarded : phase === 'first' ? lackOf(o.roles) : W.answer[phase];
+  /* up to three labels, one a line (the label form, Tyler 2026-11-14): the summary keeps the breaks (.hsum-loss pre-line) */
+  return [lead, factFor(phase, o.role, fired, guarded), answer].filter(Boolean).join('\n');
 }

@@ -35,6 +35,12 @@ function inParty(cs, rep) {
   return p ? p.seats.length > 1 : cs.read('party') === undefined ? null : false;
 }
 
+/* The roles of the party this hero sits in as the card is made (the hero's own outside one); null while the server has said neither. */
+function rolesOf(cs) {
+  const p = partyMembershipOf(cs);
+  return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];
+}
+
 /* THE HUNT REPORT'S FACTS for session `s` (./hunt-report.js): the server's report counters `rep` (report-sections.js), the death log's rows
    for this session, its end and its start, and on the Danger scale the Risk and step it stood at: an ended session's own (risk_end /
    danger_end), an open one's the `danger` section's playing hunt. The same for a hunt viewed and closed: every input is a server number. */
@@ -180,7 +186,7 @@ export function attach(cs) {
     const f = factionOf(cs);
     const line = Object.assign(levelLine(s.id, startOf(cs), levelOf(cs), skillLevelsOf(cs), trainedIn(s, an)),
       { standing: standingLine(s.id, startOf(cs), f ? f.standing : null) });
-    cs.setResidue('huntSummaries', withSummary(summariesOf(cs), buildSummary(s, an, deaths, roleIdOf(cs), stop, line, factsOf(cs, huntReportOf(cs), s))));
+    cs.setResidue('huntSummaries', withSummary(summariesOf(cs), buildSummary(s, an, deaths, roleIdOf(cs), stop, line, factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));
   });
   return a;
 }

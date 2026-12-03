@@ -399,11 +399,15 @@ async function checks(overrides) {
         const P = await import(hrefOf('/boss-call-pane.js').href);
         const BC = await import(hrefOf('/boss-calls.js').href);
         const room = 'millrace_sewer_called';
-        const line = (reason, boss_pm, fired, role, hunt = room) => L.lossLine({ hunt, reason, fight: { boss_pm, fired }, role });
+        const line = (reason, boss_pm, fired, role, hunt = room, roles = null) => L.lossLine({ hunt, reason, fight: { boss_pm, fired }, role, roles });
         const lines = {
           enrageTank: line('died', 230, { eat: 6, challenge: 2 }, 'tank'), enrageHealer: line('party_member_died', 230, { greater_mend: 9, circle_of_renewal: 3, eat: 1 }, 'healer'),
           addsMage: line('died', 410, { fireball: 0, frost_lance: 4 }, 'mage'), addsHealer: line('died', 410, { greater_mend: 2, eat: 9 }, 'healer'), addsTank: line('party_member_died', 410, { challenge: 1 }, 'tank'),
-          first: line('died', 800, { eat: 1 }, 'melee_dps'), time: line('boss_time', 230, { eat: 1 }, 'tank'), floor: line('died', 3, { eat: 1 }, 'tank'),
+          first: line('died', 800, { eat: 1 }, 'melee_dps'),
+          /* LOST BEFORE HIS ADDS: the line names what this party lacked, or nothing (QA pass 12) */
+          firstWhole: line('fell_back', 990, { eat: 19 }, 'tank', 'krells_hold_hall', ['tank', 'healer', 'tank', 'healer']), firstNoHealer: line('fell_back', 990, { eat: 19 }, 'tank', room, ['tank', 'mage']),
+          firstNoTank: line('died', 800, { eat: 1 }, 'mage', room, ['mage', 'healer']), firstAlone: line('died', 800, { eat: 1 }, 'melee_dps', room, ['melee_dps']), firstHalfRead: line('died', 800, { eat: 1 }, 'tank', room, ['tank', null]),
+          addsWhole: line('died', 410, { challenge: 1 }, 'tank', room, ['tank', 'healer']), time: line('boss_time', 230, { eat: 1 }, 'tank'), floor: line('died', 3, { eat: 1 }, 'tank'),
           won: line('boss_felled', 0, { eat: 1 }, 'tank'), left: line('left', 230, { eat: 1 }, 'tank'), normal: line('died', 230, { eat: 1 }, 'tank', 'millrace_sewer'),
           none: L.lossLine({ hunt: room, reason: 'died', fight: null, role: 'tank' }),
           /* The Chief's diggers shield him (isGuarded): his add wave and his enrage have their own answers. */
@@ -418,6 +422,7 @@ async function checks(overrides) {
         const ended = S.endedSessionOf(sess);
         const built = S.buildSummary(ended, null, [], 'tank');
         const kept = S.sanitizeSummaries([built])[0];
+        const early = S.buildSummary(Object.assign({}, ended, { fight: { boss_pm: 990, fired: { eat: 6 } } }), null, [], 'tank', null, null, null, ['tank', 'melee_dps']).loss;
         /* `call`: the session's series as hr_hunt_view writes it (2027-04-24-boss-call-series.sql), or none */
         const bar = (hunt, hp, over, played, kind = 'rat_king_called', call = null) => {
           const el = document.createElement('div');
@@ -436,7 +441,7 @@ async function checks(overrides) {
           const b = S.buildSummary(e, null, [], 'tank');
           return { call: e && e.call, line: b.series, kept: (S.sanitizeSummaries([b])[0] || {}).series };
         };
-        return { lines, ended: ended && ended.fight, loss: built.loss, kept: kept && kept.loss,
+        return { lines, early, ended: ended && ended.fight, loss: built.loss, kept: kept && kept.loss,
           series: { short: seriesOf(CALL, 'stamina'), free: seriesOf({ fights: 1, fight: 1, won: 1, fee: 0, stamina_ms: 120000, paid_gold: 0, paid_stamina_ms: 120000 }, 'boss_felled'), none: seriesOf(null, 'boss_felled'),
             forged: seriesOf({ fights: '5', fight: 3, won: 2 }, 'stamina'), lost: built.series,
             words: { stamina: S.endWords('stamina', false, null, 'A', null, room), gold: S.endWords('gold_out', false, null, 'A', null, room), ground: S.endWords('stamina', false, null, 'A', null, 'millrace_sewer'),
@@ -464,7 +469,14 @@ async function checks(overrides) {
       for (const [k, x] of Object.entries(l)) if (/Challenge (off|on)|off your tank|Keep Challenge|Take Challenge/.test(x || '')) fails.push('BW-6 ' + k + ' tells the player what to do with Challenge: ' + JSON.stringify(x));
       if (/Challenge/.test(l.enrageTank || '')) fails.push('BW-6 the King, whose rats shield nothing, is asked about Challenge in his enrage: ' + JSON.stringify(l.enrageTank));
       if (/shield/.test(l.addsMage || '')) fails.push('BW-6 the King, whose rats shield nothing, reads ' + JSON.stringify(l.addsMage));
-      want('BW-6', 'first', /^Lost before his adds, boss at 80%\nFood eaten: 1\n/);
+      want('BW-6', 'first', /^Lost before his adds, boss at 80%\nFood eaten: 1$/);
+      want('BW-6', 'firstWhole', /^Lost before his adds, boss at 99%\nFood eaten: 19$/);
+      want('BW-6', 'firstNoHealer', /^Lost before his adds, boss at 99%\nFood eaten: 19\nTip: Bring a healer$/);
+      want('BW-6', 'firstNoTank', /^Lost before his adds, boss at 80%\nFood eaten: 1\nTip: Bring a tank$/);
+      want('BW-6', 'firstAlone', /\nTip: Bring a tank and a healer$/);
+      want('BW-6', 'firstHalfRead', /^Lost before his adds, boss at 80%\nFood eaten: 1$/);
+      want('BW-6', 'addsWhole', /\nTip: Turning Cut, Fireball or Target on Lowest HP clears adds$/);
+      if (!/\nTip: Bring a healer$/.test(r.early || '')) fails.push('BW-6 the card of a party with no healer reads ' + JSON.stringify(r.early));
       want('BW-6', 'time', /^Time up after his enrage, boss at 23%\n/);
       want('BW-6', 'floor', /at 1%\n/);
       for (const n of ['won', 'left', 'normal', 'none']) if (l[n] !== null) fails.push('BW-6 ' + n + ' has a line: ' + l[n]);
@@ -543,6 +555,10 @@ const MUTANTS = [
   { name: 'every repaint asks again', file: 'src/shell/windows/boss-call-pane.js', from: 'if (!sc.asking && !v.now && now - sc.at > QUOTE_STANDS_MS) {', to: 'if (!sc.asking && !v.now && (!sc.quote || now - sc.at > QUOTE_STANDS_MS)) {', want: /BW-4/ },
   { name: 'a won fight gets a losing line', file: 'src/hunt-view/boss-loss.js', from: '|| !LOST.includes(o.reason)) return null;', to: ') return null;', want: /BW-6/ },
   { name: 'the line reads the wrong phase', file: 'src/hunt-view/boss-loss.js', from: "return bossPm <= ph.enragePm ? 'enrage' : bossPm <= ph.addsPm ? 'adds' : 'first';", to: "return bossPm <= ph.addsPm ? 'adds' : 'first';", want: /BW-6/ },
+  { name: 'a party that has a healer is told to bring one', file: 'src/hunt-view/boss-loss.js', from: 'return tank && healer ? null : tank ? W.healer', to: 'return tank ? W.healer', want: /BW-6 firstWhole/ },
+  { name: 'a party with no tank is told nothing', file: 'src/hunt-view/boss-loss.js', from: 'healer ? W.tank : W.both', to: 'healer ? null : W.both', want: /BW-6 firstNoTank/ },
+  { name: 'a lack is named off a role nobody read', file: 'src/hunt-view/boss-loss.js', from: ' || !roles.every(Boolean)) return null;', to: ') return null;', want: /BW-6 firstHalfRead/ },
+  { name: 'the card never reads the party', file: 'src/hunt-view/summary-model.js', from: 'role: role || null, roles: roles || null }),', to: 'role: role || null }),', want: /BW-6 the card of a party/ },
   { name: 'a shielded boss\'s wave reads the plain answer', file: 'src/hunt-view/boss-loss.js', from: "guarded && phase === 'adds' ? W.answer.guarded : ", to: '', want: /BW-6/ },
   { name: 'a shielded boss\'s enrage reads the plain answer', file: 'src/hunt-view/boss-loss.js', from: "guarded && phase === 'enrage' ? W.answer.enrageGuarded : ", to: '', want: /BW-6/ },
   { name: 'the tank is asked about his food', file: 'src/hunt-view/boss-loss.js', from: "if (role === 'tank' && (phase === 'adds' ||", to: "if (role === 'nobody' && (phase === 'adds' ||", want: /BW-6/ },

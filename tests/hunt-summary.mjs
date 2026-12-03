@@ -367,6 +367,31 @@ async function runTests(M) {
     eq(store.length, 1, 'a second envelope for the same session adds nothing');
   });
 
+  /* A LOST BOSS ROOM'S TIP NAMES WHAT THE PARTY LACKED (QA pass 12: "Bring a healer" to a party of two healers): the card is made off the
+     party the server names, the hero's own role outside one, and nothing is named for a party nobody read. */
+  await t('A8 a lost boss room\'s card names what this party lacked, or nothing', async () => {
+    const card = async (party, role) => {
+      const body = (over) => { const e = endedEnv(over ? 8 : 7);
+        const s = { id: 'sess-room', hunt: 'krells_hold_hall', preset: 1, phase: over ? 'ended' : 'hunting', bag: [], tally: { deaths: 0, fight: { boss_pm: 990, fired: { eat: 4 } } },
+          ...(over ? { entered_at: '2026-12-03T10:00:00Z', ended_at: '2026-12-03T10:01:00Z', end_reason: 'fell_back' } : {}) };
+        e.hunt = { session: s, pose: null };
+        delete e.party; if (party !== undefined) e.party = party;
+        if (role) e.role = role;
+        return e; };
+      const cs = sessionOn([], () => body(true));
+      await cs._take(body(false), 'load');
+      ok(await cs.load(), 'the ended envelope applied');
+      return (M.REC.summariesOf(cs)[0] || {}).loss;
+    };
+    const seats = (...w) => ({ id: '7f000000-0000-4000-a000-000000000001', leader_seat: 0, self_seat: 0, max: 4, members: w.map((weapon, seat) => ({ seat, name: 'H' + seat, weapon, hunting: false })) });
+    const lead = 'Lost before his adds, boss at 99%\nFood eaten: 4';
+    eq(await card(seats('shield', 'staff', 'shield', 'staff')), lead, 'a party with a tank and a healer is told nothing');
+    eq(await card(seats('shield', 'bow')), lead + '\nTip: Bring a healer', 'a party with no healer');
+    eq(await card(seats('shield', null)), lead, 'a seat whose role the server did not say');
+    eq(await card(null, { weapon: 'shield', id: 'tank' }), lead + '\nTip: Bring a healer', 'a hero alone');
+    eq(await card(undefined, { weapon: 'shield', id: 'tank' }), lead, 'a server that said nothing of a party');
+  });
+
   /* THE LEVEL LINE (UI audit 2026-11-18 #1: a 6 h hunt never said "Level 5 to 8"), from two server answers: the stamp of the server's Level
      and skill levels while the session had paid nothing, and the server's Level and skill levels as it ends. Never this build's curve. */
   await t('L1 the level line is two server answers: the stamp of this session and the levels now', async () => {
@@ -1071,6 +1096,9 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  { test: 'A8', file: RECORDER, from: 'factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));', to: 'factsOf(cs, huntReportOf(cs), s))));' },
+  { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];", to: "return p ? p.seats.map((s) => s.role) : [roleIdOf(cs)];" },
+  { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : ", to: 'return ' },
   { test: 'S1', file: MODEL, from: "    : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)\n", to: '' },
   { test: 'L3', file: MODEL, from: '    if (ID.test(side) && from !== null && Number.isSafeInteger(ms) && ms > from) out.push([side, ms - from]);', to: '    if (ID.test(side) && Number.isSafeInteger(ms) && ms > 0) out.push([side, ms]);' },
   { test: 'L3', file: RECORDER, from: "cs.setResidue('huntStart', f ? { s: s.id, lv: lv.level, sk, fx: Object.assign({}, f.standing) } : { s: s.id, lv: lv.level, sk });", to: "cs.setResidue('huntStart', { s: s.id, lv: lv.level, sk });" },

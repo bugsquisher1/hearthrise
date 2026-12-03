@@ -48,12 +48,13 @@
 // PURE ESM. No I/O, no Deno, no globals.
 // ============================================================================
 
-import { INTENT_ERRORS, catalogueGet } from './intents.js';
+import { INTENT_ERRORS, catalogueGet, intentNameOf } from './intents.js';
 import { settleBeforeMutate } from './settle-first.js';
 import { UNLOCK_OFFERS, UNLOCK_REFUSALS } from './unlock-catalogue.js';
 import { isGoldLadderOffer } from './gold-ladder-catalogue.js';
 import { isCompanionOffer } from './companion-catalogue.js';
 import { gateAndRead, refusalBody, shapeRefusal } from './spend.js';
+import { decidedFirst } from './envelope.js';
 
 /** The verb's own name — returned in every body so one client dispatcher can
     route a response without remembering what it asked for. */
@@ -135,6 +136,11 @@ export function resolveUnlockOffer(offerId) {
  *          the same object the shell serialises.
  */
 export async function runUnlockBuy(o) {
+  const press = {};
+  return decidedFirst({ ...o, verb: VERB }, press, await buyOnce(o, press));
+}
+
+async function buyOnce(o, press) {
   const { exec, user, slot, intentId, offer: offerId } = o;
 
   /* (0) SHAPE FIRST — refused before ANY database work, so a malformed client
@@ -159,6 +165,7 @@ export async function runUnlockBuy(o) {
 
   /* (1) GATE + READ — spend.js's, so the bucket comes from the registry and an
          unknown one fails closed in the database. */
+  press.name = intentNameOf(VERB, offer.id);   // the function's own name adds the rung (hr_press_decided reads it without)
   const read = await gateAndRead({ exec, user, slot, verb: VERB });
   if (read.refusal) return read.refusal;
 

@@ -53,7 +53,7 @@ import {
    open?" read. A hunter's window is the SESSION's — a collect for a hunter is a
    hunt settle, and a hunter may not switch (hr_hunt_leave moves the pointer). */
 import { settleHunt, huntOpenOf, HUNT_SETTLE_MIN_MS, OWED_WINDOW_REASONS } from './hunt-settle.js';
-import { refusalBody } from './envelope.js';
+import { refusalBody, decidedFirst } from './envelope.js';
 import { FUEL_RUNS } from './catalogue.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { MONSTERS } from '../../../src/data/monsters.js';
@@ -256,6 +256,11 @@ export const APPLY_SQL = `
  *          the same object the shell serialises.
  */
 export async function runSetActivity(o) {
+  const press = {};
+  return decidedFirst({ ...o, verb: VERB }, press, await switchOnce(o, press));
+}
+
+async function switchOnce(o, press) {
   const { exec, user, slot, intentId, activity } = o;
 
   /* (0) SHAPE FIRST — refused before ANY database work, so a malformed client
@@ -320,6 +325,7 @@ export async function runSetActivity(o) {
     };
   }
 
+  press.name = intentNameFor(VERB, decl.kind, decl.id);
   /* (1) GATE + READ. The bucket comes out of the registry, never a literal. */
   /* `readSql`: gm-stop.js only. The Game Master's stop is rated at its own gate, and neither the hero's budget nor its ban may refuse it. */
   const [read] = await exec(o.readSql || READ_SQL, [user, slot, rateBucketFor(VERB)]);

@@ -81,6 +81,32 @@ export async function refusalBody(o) {
   };
 }
 
+/* A PRESS ALREADY DECIDED (1121-press-key-first.sql). A verb's key is read inside its commit, so the resend of a press the server acted on
+   (its answer lost) could be refused on the way there: the rate gate, the settle, `hunt_open`, `already_full`. A REFUSED keyed press
+   therefore asks once, and only then: is this key decided, for this hero and this very request? Its decision is the answer. A press refused
+   in its own right, or still out, keeps its refusal. One indexed read: no state, no write, no budget; a database without the function
+   (42883) or a read that fails keeps the refusal. */
+export const DECIDED_SQL = 'select public.hr_press_decided($1::uuid, $2::int, $3::uuid, $4::text) as said';
+
+/**
+ * @param o      { exec, user, slot, verb, intentId }
+ * @param press  { name: the journal name this request commits under (absent: refused on shape), receipt, field: the decision's own object }
+ * @param out    the verb's { status, body }
+ */
+export async function decidedFirst(o, press, out) {
+  if ((out.status !== 409 && out.status !== 429) || !press.name || !o.intentId) return out;
+  let said = null;
+  try {
+    const [row] = await o.exec(DECIDED_SQL, [o.user, o.slot, o.intentId, press.name]);
+    said = row && row.said;
+  } catch { return out; }
+  if (!said || typeof said !== 'object') return out;
+  /* the refusal's envelope stays (it is the state now); what it refused goes */
+  const { error: _e, stage: _s, detail: _d, needs: _n, offer: _o, ...env } = out.body;
+  if (said.ok !== true) return { status: 409, body: { ...env, ok: false, verb: o.verb, error: said.error, stage: 'decided', detail: said, replayed: true } };
+  return { status: 200, body: { ...env, ok: true, verb: o.verb, receipt: null, decided: (press.field ? said[press.field] : press.receipt) ?? null, replayed: true } };
+}
+
 /** Re-exported so a caller needs one import to reason about the taxonomy. */
 export { refusalCarriesState, STATELESS_REFUSALS };
 

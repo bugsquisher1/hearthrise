@@ -85,7 +85,7 @@ export function patchControls(root, cs) {
     const v = s ? valueOf(s, out.getAttribute('data-show'), cs) : null;
     text(out, v === null ? '–' : v);
   }
-  patchFollow(root.querySelector('select[data-opt="target_mode"]'), follow);
+  patchFollow(root.querySelector('select[data-opt="target_mode"]'), follow, s ? valueOf(s, 'target_mode', cs) : null);
   cls(root, 'is-pending', pending);
 }
 
@@ -104,12 +104,14 @@ export function followOf(cs, party = partyOf(cs)) {
     shown: (mode) => (alone && mode === 'follow' ? DEFAULT_TARGET_MODE : mode) };
 }
 
-/** Patch a Target select's Follow option from followOf's reading. */
-export function patchFollow(select, follow) {
+/** Patch a Target select's Follow option from followOf's reading, and its tooltip: the stored pick `mode` in full, since a closed select cuts a long name. */
+export function patchFollow(select, follow, mode) {
   const opt = select && select.querySelector('option[value="follow"]');
   if (!opt) return;
   prop(opt, 'hidden', follow.alone);
   text(opt, follow.words);
+  const as = follow.shown(mode);
+  attr(select, 'title', as === 'follow' ? follow.words : (TARGET_MODES[as] || { label: null }).label);
 }
 
 /** The member a "follow" hero follows: in a hunt the one who walks in front (the server's pull leader), in town the party's leader; null alone. Pure. */

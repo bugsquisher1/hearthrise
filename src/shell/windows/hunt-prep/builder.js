@@ -154,6 +154,15 @@ export function fightsLine(roleHint, role, gear) {
 
 const pct = (pm) => Math.abs(Math.round((pm - 1000) / 10));
 
+/** The copy's TARGET, in the bar's own words and by its one rule for a target that follows (settings-intent.js followOf): the copy keeps the stored
+    pick, it only reads as it fights. Exported for tests/party-ui.mjs (FOLLOW). */
+export function patchDraftTarget(select, d, off, cs) {
+  const follow = followOf(cs);
+  prop(select, 'disabled', off || !d || d.targetMode === null);
+  patchFollow(select, follow, d ? d.targetMode : null);
+  if (d && d.targetMode !== null) prop(select, 'value', follow.shown(d.targetMode));
+}
+
 /* STANCE, TARGET, DISTANCE, GOLD from the draft; each control is off until the draft holds that value (the server never sent one). */
 function patchOptions(root, sc, off, cs) {
   const d = sc.draft;
@@ -161,12 +170,7 @@ function patchOptions(root, sc, off, cs) {
   const st = d && d.stance ? HUNT_STANCES[d.stance] : null;
   text(root.querySelector('.hpb-stance-line'), !st ? '' : st.dealt === 1000 && st.taken === 1000 ? t('prep.stance_balanced')
     : st.dealt >= 1000 ? t('prep.stance_more', { dealt: pct(st.dealt), taken: pct(st.taken) }) : t('prep.stance_less', { dealt: pct(st.dealt), taken: pct(st.taken) }));
-  const target = root.querySelector('.hpb-target');
-  prop(target, 'disabled', off || !d || d.targetMode === null);
-  /* the bar's own words and rule for a target that follows (settings-intent.js followOf): a copy keeps the stored pick, it only reads as it fights */
-  const follow = followOf(cs);
-  patchFollow(target, follow);
-  if (d && d.targetMode !== null) prop(target, 'value', follow.shown(d.targetMode));
+  patchDraftTarget(root.querySelector('.hpb-target'), d, off, cs);
   const chase = root.querySelector('.hpb-chase');
   attr(chase, 'aria-pressed', String(!!d && d.chase === true));
   prop(chase, 'disabled', off || !d || d.chase === null);

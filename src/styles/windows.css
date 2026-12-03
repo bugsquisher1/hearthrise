@@ -92,27 +92,22 @@
 .hw-plancopy { display: none; margin-top: 8px; }
 .hw-plancopy.is-on { display: block; }
 .hw-plancopy-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.hw-plancopy-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
-.hw-plancopy-confirm.is-on { display: block; }
-.hw-plancopy-q { margin: 0; font-weight: 700; color: var(--ink); }
-.hw-plancopy-do { display: flex; gap: 6px; margin-top: 8px; }
-.hw-plancopy-do .hw-primary { display: inline-block; }
 /* The Services tab's stamina quote: the tab's 8 px rhythm under its stamina line, not a bare paragraph's 16 px (visual pass 2). */
 .hw-stam-quote { margin: 0 0 8px; font-size: var(--t-small); color: var(--ink); }
 /* Its well and gold bar are the Forged Steel confirmation's (shell.css). */
-.hw-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
-.hw-confirm.is-on { display: block; }
-/* A QUESTION MOVES NO ROW (QA pass 13): where rows stand under it, it lies over them, at its press; the Shop's sale under its stuck tabs. */
-.hw-shop > .hw-pane, .hw-services, .hw-work-blocks { position: relative; }
+.hw-confirm, .hw-plancopy-confirm { display: none; margin-top: 8px; padding: 8px 10px; }
+.hw-confirm.is-on, .hw-plancopy-confirm.is-on { display: block; }
+/* A question moves no row: it lies over those under it (QA pass 13). */
+.hw-services, .hw-work-blocks { position: relative; }
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
-.hw-sell-ask > .hw-confirm, .hw-services > .hw-confirm:not(.hw-bless-confirm), .hw-work-blocks > .hw-confirm { position: absolute; left: 0; right: 0; z-index: 1; margin: 0; }
-.hw-confirm-q { margin: 0; font-weight: 700; color: var(--ink); white-space: pre-line; }
+:is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
+.hw-confirm-q, .hw-plancopy-q { margin: 0; font-weight: 700; color: var(--ink); white-space: pre-line; }
 .hw-confirm-note { margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-2); white-space: pre-line; }
 .hw-confirm-note:empty { display: none; }
 .hw-sell-note { margin: 6px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-sell-note:empty { display: none; }
-.hw-confirm-do { display: flex; gap: 6px; margin-top: 8px; }
-.hw-confirm-do .hw-primary { display: inline-block; }
+.hw-confirm-do, .hw-plancopy-do { display: flex; gap: 6px; margin-top: 8px; }
+:is(.hw-confirm-do, .hw-plancopy-do) .hw-primary { display: inline-block; }
 .hw-pane:has(.hw-confirm.is-on) .hw-pick .hw-primary { display: none; }
 /* The answer to a press stays in view wherever the window is scrolled, in the confirmation's well (shell.css), not
    small grey text under the last row (Tyler 2026-11-01: "it was hard to see"). */
@@ -178,9 +173,7 @@
 .hw-pocket.is-locked .hw-lock { display: block; }
 .hw-barkey { position: absolute; left: 1px; top: -1px; font-size: var(--t-micro); font-weight: 700; line-height: 1; color: var(--gold-2); paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
 .hw-barkey:empty { display: none; }
-/* the Level or skill a pocket's piece still asks of this hero (pockets.js patchNeed) */
-.hw-need { position: absolute; left: 1px; bottom: 1px; font-size: var(--t-micro); font-weight: 800; line-height: 1; color: var(--red); paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); pointer-events: none; }
-.hw-pocket.is-locked .hw-need { left: 14px; }
+.hw-need { top: 11px; color: var(--red); }   /* under the key: the Level a piece still asks (pockets.js patchNeed) */
 .hw-pick { display: none; align-items: center; gap: 8px; min-height: 56px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .hw-pick.is-on { display: flex; }
 .hw-pick-ico { width: 40px; height: 40px; display: grid; place-items: center; }
@@ -243,7 +236,7 @@
 .hw-tip-delta .is-gain { color: var(--green); }
 .hw-tip-delta .is-loss { color: var(--red); }
 .hw-tip-need { margin: 6px 0 0; color: var(--ink-2); }
-.hw-tip-need.is-short { color: var(--red); }
+:is(.hw-tip-need, .hw-before-line, .hw-check, .hw-char-ready, .hw-mat).is-short { color: var(--red); }
 .hw-tip-line { margin: 6px 0 0; }
 .hw-tip-line small { display: block; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink-3); }
 
@@ -542,7 +535,6 @@
 /* Before you go: plain lines, what the bar spends and what it costs; a line that stops the hunt reads red. */
 .hw-before { margin: 0; padding: 0; list-style: none; }
 .hw-before-line { padding: 1px 0; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.hw-before-line.is-short { color: var(--red); }
 /* a line's Withdraw (a food or drink only Storage holds, hunt-go.js supplyWords `take`): a link after the words */
 .hw-before-do:empty { display: none; }
 .hw-before-take { margin-left: 6px; }
@@ -673,12 +665,9 @@
 .hw-work-row .hw-line-name .hw-work-lv.is-short { color: var(--ink); font-weight: 700; }
 .hw-work-why { color: var(--ink-3); }
 .hw-work-why:empty, .hw-job-inputs:empty { display: none; }
-/* a job's start and end move no row: its line, the why and each quote keep their room (QA pass 13) */
-.hw-jobs-now { display: flex; box-sizing: border-box; min-height: 46px; }
-.hw-jobs-now > :is(p, span):empty { display: none; }
-.hw-jobs-now > p { flex: 1; margin: 0; }
-.hw-jobs-why:is(:empty, *) { display: block; min-height: 1lh; }
-.hw-job-quote.is-quiet { visibility: hidden; }
+/* ...nor does a job's start: its line, the why and each quote keep their room */
+.hw-jobs-now { display: flex; min-height: 34px; }
+.hw-jobs-now > :empty { display: none; }
 .hw-work-row.is-on .hw-line-name b, .hw-work-row.is-on .hw-work-why { color: var(--gold-2); }
 .hw-work-row.is-locked .hw-ico { opacity: .5; }
 
@@ -694,7 +683,6 @@
 .hw-ready-line { margin: 0; color: var(--red); }
 .hw-ready-row.is-ready .hw-ready-line { color: var(--green); }
 .hw-checks { margin: 4px 0 0; padding: 0 0 0 14px; font-size: var(--t-micro); color: var(--ink-2); }
-.hw-check.is-short { color: var(--red); }
 /* A setup's Delete asks once: "Delete it?" in red (.is-danger, setups.js) with Keep beside it, in the place Use stood. */
 .hw-keep { display: none; }
 .hw-setup.is-arming .hw-keep { display: inline-block; }
@@ -889,11 +877,10 @@
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one
      word a line). */
   .hw-loot-row { flex-wrap: wrap; padding: 4px 0; }
-  .hw-loot-row > .hh-select { flex: 1 0 100%; min-height: 40px; }
+  .hw-loot-row > .hh-select { flex: 1 0 100%; }
   /* THE PICKED ITEM STAYS IN REACH (QA 10-24: Equip sat under 42 stacks, a scroll away): its line pins to the
      sheet's foot while the bag scrolls, on the sheet's own floor. */
   .hw-pick.is-on { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px 0; padding: 6px 10px 8px; background: var(--bg-1); border-top: 2px solid var(--steel-sep); }
-  .hw-work-row .hh-tool, .hw-work-now .hh-tool, .hw-jobs-now .hh-tool { min-height: 40px; }
   /* Hunts on the sheet: the list first; a pick opens the ground's page in its place, with the way back on top. */
   .hw-hunts-cols { display: flex; flex-direction: column; }
   /* WHOLE LINES (audit 2026-11-15 F27, still open 2026-11-18: in a hunt the sheet held two 87 px lines and a scroll left the top one cut): a
@@ -991,7 +978,6 @@
 .hw-char-gauges .hh-gauge-text { line-height: 16px; }
 .hw-char-facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-char-ready { color: var(--green); }
-.hw-char-ready.is-short { color: var(--red); }
 .hw-command .hw-tools .hw-primary:not(.is-on) { display: none; }
 .hw-char-do { display: flex; flex-direction: column; gap: 4px; }
 /* The phone's routes in this sheet (characters.js): an Invite on each other hero, the icons by name, Character list and
@@ -1060,10 +1046,9 @@
   .hw-party-acts { flex-wrap: wrap; }
   .hw-party-acts .hw-primary { flex: 1 0 100%; margin-right: 0; }
   .hw-party-acts .hh-tool { flex: 1 1 0; }
-  .hw-char-invite:not([hidden]) { display: inline-grid; place-items: center; min-height: 40px; }
+  .hw-char-invite:not([hidden]) { display: inline-grid; place-items: center; }
   .hw-char { flex-wrap: wrap; }
   .hw-char-do { flex: 1 0 100%; flex-direction: row; justify-content: flex-end; }
-  .hw-char-do .hh-tool { min-height: 40px; }
   .hw-icon-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; margin: 0 0 8px; padding: 0; list-style: none; }
   .hw-icon-name { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
   .hw-icon-name .hs-glyph { flex: none; }
@@ -1184,7 +1169,6 @@
 .hw-estate.is-locked .hw-line-name b, .hw-estate.is-locked .hw-line-name small { color: var(--ink-3); }
 .hw-mats { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; padding: 0; list-style: none; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hw-mats:empty { display: none; }
-.hw-mat.is-short { color: var(--red); }
 .hw-mat-where { display: block; color: var(--ink-2); font-size: var(--t-micro); }
 .hw-mat-where:empty { display: none; }
 /* The ask and the server's answer stay on screen wherever the ledger is scrolled (the report window's foot). */
@@ -1262,7 +1246,6 @@
 .hr-you-next:empty, .hr-near:empty { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hr-line { grid-template-columns: 44px minmax(0, 1fr) auto; min-height: 40px; padding: 2px 2px 2px 6px; }
-  .hr-pick .hh-select { min-height: 40px; }
 }
 /* ── Tamsin's tally (src/shell/windows/tally.js): her ledger, not a card grid (mocks 2026-11-11). Her line on top (name in
    the display face, the day's count, one thing she says on a gold rule), your tallies first as entries with her tally

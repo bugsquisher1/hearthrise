@@ -29,7 +29,7 @@ export function cornerCount(qty) {
 export function pocketHtml(id, glyphs, act) {
   return '<li class="hw-pocket is-' + kindOf(id) + '" role="option" tabindex="-1" draggable="true" data-hs-act="' + esc(act || 'pocket') + '" data-item="' + esc(id) + '" aria-label="' + esc(itemName(id)) + '">'
     + '<span class="hw-ico">' + itemIconHtml(glyphs, id) + '</span>'
-    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-need"></small></li>';
+    + '<b class="hw-count"></b><i class="hw-new" aria-hidden="true"></i><span class="hw-lock">' + glyphSvg(glyphs, 'uiLock') + '</span><small class="hw-barkey"></small><small class="hw-barkey hw-need"></small></li>';
 }
 
 /** What this hero is short of to wear the pocket's item (gear-gate.js rowNeed): its number in the corner, the words (", Requires Level 10") for its name. */

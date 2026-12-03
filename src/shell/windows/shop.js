@@ -126,7 +126,9 @@ function patchBuy(root, st, ctx) {
         const does = toolEffect(o.item);
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
-        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need || rowNeed(st.cs, o.item) ? ', ' + (need || rowNeed(st.cs, o.item)) : '')
+        /* what this hero cannot wear yet, on the row: buying it is still allowed */
+        const mine = rowNeed(st.cs, o.item);
+        text(li.querySelector('small'), gold(o.price) + ' each' + (held ? ', ' + whole(held) + ' in the bag' : '') + (does ? ', ' + does + ' in bag' : '') + (need ? ', ' + need : '') + (!need && mine ? ', ' + mine : '')
           + (short ? ', need ' + gold(short) + ' more' : ''));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');

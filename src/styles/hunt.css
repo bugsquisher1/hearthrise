@@ -661,7 +661,6 @@ label.st-line { cursor: pointer; }
 /* Help's notes (how the game works) are read, not set: the heading and its text always show. */
 .st-row.is-note .st-label { display: block; margin: 0; font-family: var(--f-label); font-weight: 700; color: var(--ink); }
 .st-row.is-note .st-help { display: block; color: var(--ink-2); }
-.st-row input[type="checkbox"], .st-row input[type="range"] { accent-color: var(--gold); }
 .st-select { min-height: 32px; }
 .st-help { display: none; margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.4; }
 .st-row:hover .st-help, .st-row:focus-within .st-help { display: block; }

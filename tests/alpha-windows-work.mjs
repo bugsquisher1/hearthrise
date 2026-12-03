@@ -565,7 +565,7 @@ async function checks(overrides, shots, opts) {
         if (limited.why !== 'Too fast, job prices update shortly' || limited.loading) fails.push('AW-22 a refused first read reads ' + JSON.stringify(limited));
         s.quotesGate = null;
         if (await reloadAndPlay(page) && await openWin(page, 'g', 'skills-trade')) {
-          await wait(page, (w) => document.querySelector(w + ' .hw-jobs-why').textContent !== '', W);
+          await wait(page, (w) => document.querySelector(w + ' .hw-jobs-why').textContent.trim() !== '', W);
           const gm = await page.evaluate((w) => ({ why: document.querySelector(w + ' .hw-jobs-why').textContent, loading: document.querySelector(w + ' .hw-jobs-loading').getClientRects().length }), W);
           if (gm.why !== 'Not with a Game Master\'s account' || gm.loading) fails.push('AW-22 a Game Master\'s Jobs list reads ' + JSON.stringify(gm));
         } else fails.push('AW-22 the reload did not come back');

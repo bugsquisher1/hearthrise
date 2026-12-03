@@ -239,7 +239,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;
     /* never Chat at its home (a crier's link): it is the player's corner, not a step on the way, and its close would be their pick */
     /* ...and Tamsin's board, however it was opened: the coach rings it before the first Enter, and it lay over the hero (QA pass 13) */
-    queueMicrotask(() => { for (const id of new Set(['hunts', by, 'tally'])) if (id && !(ctx.wm.row(id) || {}).home) ctx.wm.close(id); });
+    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); });
   }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);

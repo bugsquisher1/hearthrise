@@ -494,9 +494,8 @@ export function createAlertCenter(account, opts) {
     for (let i = alerts.length - 1; i >= 0; i--) {
       const a = alerts[i];
       /* ...and its own line that the rest hunt on goes once they do not (QA pass 12) */
-      const told = a.own && toldByParty(account.character(a.slot), account, alertShown);
-      if (told) taken.add(a.id);   // ...and out of the System tab: the party's line is there (QA pass 13: two for one death)
-      if (told || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
+      /* ...out of the System tab too (`taken`): the party's line is there (QA pass 13: two for one death) */
+      if (a.own && toldByParty(account.character(a.slot), account, alertShown) && taken.add(a.id) || (a.rest && !ownSeatEnd(account.character(a.slot), homeSeat))) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);

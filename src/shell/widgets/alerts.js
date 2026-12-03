@@ -78,7 +78,7 @@ function alertRow(ctx) {
 
 renderAlerts.patch = function patchAlerts(el, ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`) */
-  const list = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away' && !a.log).slice(0, ALERTS_SHOWN) : [];
+  const list = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log).slice(0, ALERTS_SHOWN) : [];
   cls(el.querySelector('.hw-alerts'), 'is-empty', !list.length);
   const asks = asksOf(el);
   if (asks.asked && !list.some((a) => a.key === asks.msgAt)) dropAsk(asks);

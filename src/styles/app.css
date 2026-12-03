@@ -34,8 +34,7 @@
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 /* THE ONE TICK COLOUR (UI audit 2026-11-18: the bag's Advanced view and All characters' alert boxes drew the browser's blue, Settings' gold):
    every box, choice and slider the game draws is gold. Zero specificity, so a control styled on purpose keeps its own. */
-:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); }
-:where(input[type="checkbox"], input[type="radio"]) { color-scheme: dark; }   /* an unticked box is dark, never the browser's white (QA pass 13) */
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); color-scheme: dark; }
 /* THE ONE FACE (QA pass 11: the Catacombs' vault doors and the chest's keys stood in the browser's own font): a control's words are its window's. */
 :where(button, input, select, textarea) { font-family: inherit; }
 /* clip, never hidden: a hidden box still scrolls when told to (a focus, a scroll-into-view), and at 667 x 375 a

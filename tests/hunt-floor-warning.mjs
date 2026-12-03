@@ -44,7 +44,7 @@ async function run(base) {
   const STEP = await import(pathToFileURL(join(base, 'src/data/hunt-tutorial.js')).href + '?t=' + Math.random());
   const { SESSION_LIMITS, DEATH_XP_LOSS } = await import(pathToFileURL(join(base, 'src/data/hunt-sessions.js')).href + '?t=' + Math.random());
   ok('W1', !('belowRangeRefuse' in SESSION_LIMITS), 'the data still holds a refuse margin: ' + SESSION_LIMITS.belowRangeRefuse);
-  const row = { band: [40, 60] };
+  const row = { hunt: 'mosslight_glade', band: [40, 60] };   // (a ground that never loses gold: hunt-list.js LOSES_GOLD_UNDER)
   /* LABELS, one a line (Tyler 2026-11-14: everything outside lore reads like "Recommended: 4+ players") */
   const lost = 'Death: −' + Math.round(DEATH_XP_LOSS * 100) + '% Level XP';
   const one = HL.rangeWords(row, 39), near = HL.rangeWords(row, 34), far = HL.rangeWords(row, 28), at = HL.rangeWords(row, 40);
@@ -439,7 +439,7 @@ const MUTANTS = [
      says "alone it pays from Level 45"). soloFrom is the advice's again since 2026-11-19 (the soloFrom mutant above): no card word, a lone hero sent there from it. */
   ['far under reads as near (the words never lean harder)', 'src/shell/hunt-list.js', "(gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS)", 'ABOVE_LEVEL_WORDS'],
   ['a safe stance reads the risk of Bold (QA9 far)', 'src/shell/hunt-list.js', 'if (safeRisk(risk)) return t(gap', 'if (false) return t(gap'],
-  ['a safe stance far under reads as near', 'src/shell/hunt-list.js', "t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe')", "t('hunts.above_level_safe')"],
+  ['a safe stance far under reads as near', 'src/shell/hunt-list.js', "if (!far) return t('hunts.above_level_safe');", "return t('hunts.above_level_safe');"],
   ['the words forget what dying costs', 'src/shell/hunt-list.js', ",\n    safe ? '' : die]", "]"],
   ['the fight reads a hero Level again (S2)', 'src/core/hunt/damage.js', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow));', 'swing(inst, sc, u, t, monsterAccuracy(blowRow, t.def), monsterMaxHit(blowRow) + (t.heroLv ? 0 : 0));'],
   ['a gap row comes back in the data (S2)', 'src/data/hunt-tuning.js', '  partyShareRangePm: 667,', '  partyShareRangePm: 667,\n  underFloorAtkPm: 50,'],

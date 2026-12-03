@@ -127,21 +127,23 @@ export const ABOVE_LEVEL_WORDS = t('hunts.above_level');
 /* FAR under a floor: the words and the list line lean harder. Display only. */
 const FAR_UNDER_LEVELS = 10;
 const FAR_WORDS = t('hunts.far_above_level');
-/* A FAR GROUND LOSES GOLD (QA pass 11 F2: a Level 5 on Steady lost 7,245 gold an hour at Krell's Hold under "Few kills, low pay"). MEASURED on the
-   real engine (12-targets section 16: 244 cells, Levels 5 to 60 over every open ground above them, alone in three styles and in a four, an hour each,
-   store uses at the server's price): on Steady 20 Levels under or more loses gold (94 of 95 cells). On Careful 60 under or more always does (20 of 20),
-   and from 20 a four did in 16 of 18 while a lone hero went either way. `sure`: it loses. `may`: it can. */
-export const LOSES_GOLD_UNDER = Object.freeze({ steady: Object.freeze({ sure: 20, may: 20 }), careful: Object.freeze({ sure: 60, may: 20 }) });
+/* A FAR GROUND LOSES GOLD (QA pass 11 F2, and pass 12: one rule of Levels under was wrong on ground after ground, a Level 30 on Steady at the Barrows
+   read "loses gold" and made it). EACH GROUND'S OWN LINES, MEASURED on the real engine at 13 steps (12-targets section 22: a lone hammer, bow, mage and
+   shield and the starter four, the bar a new hero is given and a veteran's, 1 h x 2 seeds, 660 cells, store uses at the server's price), in Levels
+   under the entry, [Steady loses, Careful loses, Careful can lose]: every cell from there down lost gold; from "can lose" some did. 0: never. On Steady
+   any ground can lose from FAR_UNDER_LEVELS. tests/far-ground.mjs plays cells of it. A ground with no row can lose (nothing measured promises pay). */
+export const LOSES_GOLD_UNDER = Object.freeze({ mosslight_glade: [0, 0, 0], coppercap_warrens: [27, 27, 10], hasks_ford: [35, 0, 16], the_slake: [30, 30, 11],
+  muster_barrows: [45, 0, 10], pyre_field: [20, 30, 10], krells_hold: [25, 35, 10] });
 /* Careful and Steady fall back before a death (CLAUDE.md §6): no line may threaten one on them. */
 const safeRisk = (risk) => risk === 'careful' || risk === 'steady';
 /** The line on what a ground above the hero means on its Risk: the risk and the loot on Bold (and unread), the kills on Careful and Steady
     (lane/qa9-far, 12-targets 11: under the entry every blow lands weaker, so far under it a safe hunt kills little and pays little). Pure. */
 export function aboveWords(r, level, risk) {
-  const gap = Number.isInteger(level) ? r.band[0] - level : 0;
-  const loss = safeRisk(risk) ? LOSES_GOLD_UNDER[risk] : null;
-  if (loss && gap >= loss.may) return t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose');
-  if (safeRisk(risk)) return t(gap >= FAR_UNDER_LEVELS ? 'hunts.far_above_safe' : 'hunts.above_level_safe');
-  return (gap >= FAR_UNDER_LEVELS ? FAR_WORDS : ABOVE_LEVEL_WORDS);
+  const gap = Number.isInteger(level) ? r.band[0] - level : 0, far = gap >= FAR_UNDER_LEVELS;
+  if (!safeRisk(risk)) return far ? FAR_WORDS : ABOVE_LEVEL_WORDS;
+  if (!far) return t('hunts.above_level_safe');
+  const [steady, careful, may] = LOSES_GOLD_UNDER[r.hunt] || [0, 0, 1], sure = risk === 'steady' ? steady : careful;
+  return t(sure && gap >= sure ? 'hunts.far_loses_gold' : may && (risk === 'steady' || gap >= may) ? 'hunts.far_may_lose' : 'hunts.far_above_safe');
 }
 /** cutPermille: the share of a death's XP loss the held Blessings remove, the server's (item-sections.js blessingsOf permille, hr_blessing_view);
     0 or absent says the unblessed share (designer re-read 2026-11-11: "lose 6%" with 3 of 3 on, where a death took 1.5%).

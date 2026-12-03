@@ -73,8 +73,11 @@ export function patchStance(det, ctx, o) {
   const later = !!live && plan !== live.risk;
   /* every reason the pick is off is said on the line under it (say-why SW-2): a member's Risk is its leader's, and before the server's
      section comes the pick is being read; a press out says Sending… on the page's line. A plan with no Risk reads the default's line (R5). */
+  /* UNDER THE ENTRY NEITHER RISK'S PAY IS WHAT ITS LINE SAYS (QA pass 12: "Lower pay" on Careful, which made 2,927 an hour where Steady made 1,638;
+     12-targets section 22: Careful out-earned Steady in 358 of 402 cells, and Bold dies): the line leaves the pay out, the warning says it */
+  const lv = goldEstimateLevelOf(ctx.character), under = lv && risk !== 'steady' && lv < DANGER_GROUNDS[o.hunt].entryLevel;
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
-    : t('hunts.stance_line_' + risk) + (live && live.from !== live.risk ? ' · ' + t('hunts.stance_after') : '') + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
+    : t((under ? 'hunts.stance_under_' : 'hunts.stance_line_') + risk) + (live && live.from !== live.risk ? ' · ' + t('hunts.stance_after') : '') + (later ? ' · ' + t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   const held = d ? depthOf(o.hunt, live ? live.step : d.held[o.hunt]) : null;
@@ -82,7 +85,7 @@ export function patchStance(det, ctx, o) {
   const gold = risk ? goldEstimateOf(ctx.character, o.hunt, risk) : null;
   /* the estimate is the four's hour at the ground's reference Level and held depth (src/data/gold-estimate.js groundPm); under either a four earns
      less (QA pass 9, measured: a Level 6 four on Meadowbrook Thicket made 0.61 of it) and a hero alone less still, so the line says whose hour it is */
-  const lv = goldEstimateLevelOf(ctx.character), ref = (DANGER_GROUNDS[o.hunt] || {}).refLevel;
+  const ref = (DANGER_GROUNDS[o.hunt] || {}).refLevel;
   const at = Number.isInteger(ref) ? depthOf(o.hunt, DANGER_GROUNDS[o.hunt].refStep) : null;
   const party = partyMembershipOf(ctx.character), share = party && party.seats.length > 1 ? null : aloneGoldPm(o.hunt);
   text(box.querySelector('.hw-stance-gold'), gold === null || !at ? '' : t('hunts.gold_about', { gold: whole(gold), level: whole(Math.max(ref, lv || 0)), depth: at.depth })

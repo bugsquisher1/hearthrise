@@ -136,10 +136,11 @@ import { ROOM_PERKS } from '../src/data/perks.js';
 import { SPEED_KEYS, speedKeyFor } from '../src/core/pacing.js';
 import { GEAR_STEPS } from '../src/data/danger.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
-import { TALLY_TASKS } from '../src/data/tally-tasks.js';
+import { tallyRows } from '../src/data/tally-materials.js';
 import { HEARTHFIND_TROPHIES, HEARTHFIND_ITEMS, HEARTHFIND_SET_NAME, HEARTHFIND_SET_TITLE, HEARTHFIND_PLINTH } from '../src/data/hearthfind.js';
 import { latestBodies, clientRpcNames, serverEntryNames, reachedFunctions } from './_sql-bodies.mjs';
 import { GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS } from '../src/data/gold-ladders.js';
+const TALLY_TASKS = tallyRows();
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */

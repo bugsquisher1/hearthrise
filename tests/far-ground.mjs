@@ -11,10 +11,13 @@
 //   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's
 //   FG-3  Careful and Steady never die there (C-3), and Bold does
 //   FG-4  one engine: the watched and the closed far hunt answer alike, digit for digit
+//   FG-6  the page's words are the pay's (src/shell/hunt-list.js aboveWords, LOSES_GOLD_UNDER; QA pass 12: "loses gold" over a Level 30 that made
+//         1,861 an hour, "can lose gold" over ones that lost 2.7k to 3.5k): "loses gold" where every played cell loses, "low pay" where every one
+//         pays, "can lose gold" where some do and some do not, on the bar a new hero is given and on a veteran's
 // MEASURED BEFORE THE RULE (the steps on Bold alone): a Level 20 on Steady at Hask's Ford 1.09 of its own XP, a Level 60 at Krell's Hold 1.12 of
 // its XP and 1.36 of its gold, a Level 1 hero on Careful at Muster Barrows 1.10 of its gold and 1.32x an at-Level hero's gear; 29 red here. Section 11's table.
 //
-//   node tests/far-ground.mjs            the guard (9 rows x 5 to 6 cells x 1 h, about a minute)
+//   node tests/far-ground.mjs            the guard (9 rows x 5 to 6 cells and 18 word cells x 1 h, about a minute)
 //   node tests/far-ground.mjs --mutate   planted readings must each turn their own arm red (the rule in the engine is tests/hunt-core/amount.mjs
 //                                        `under`, whose mutants take it off each stance, off the heals and onto the blows it takes)
 // ci-step: economy-selftests | Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there
@@ -32,6 +35,7 @@ import { storeUsePrice } from '../src/data/supply-basics.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { depthStep } from '../src/core/wage.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+import { aboveWords } from '../src/shell/hunt-list.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* [the hero's Level, its style, its own ground, the far ground] */
@@ -41,11 +45,21 @@ export const ROWS = Object.freeze([
   /* 12-targets 21: under its floor the Barrows' coin paid over the floor's, 0.97 of a Level 20's own gold and 1.27 of a Level 30's on Careful */
   [20, 'mage', 'mosslight_glade', 'muster_barrows'], [30, 'hammer', 'mosslight_glade', 'muster_barrows'], [30, 'mage', 'mosslight_glade', 'muster_barrows'], [44, 'bow', 'coppercap_warrens', 'krells_hold'], [60, 'hammer', 'muster_barrows', 'krells_hold'],
 ]);
+/* FG-6's cells: [the hero's Level, the far ground, the Risk, what its line must say, [style, the new hero's bar?] x 2] */
+export const WORDS = Object.freeze([
+  [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [30, 'hasks_ford', 'careful', 'low', ['hammer', true], ['mage', false]],
+  [30, 'muster_barrows', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
+  [30, 'pyre_field', 'careful', 'loses', ['hammer', true], ['hammer', false]], [40, 'pyre_field', 'careful', 'loses', ['hammer', true], ['bow', false]],
+  [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],
+  [5, 'coppercap_warrens', 'steady', 'loses', ['bow', true], ['bow', false]],
+]);
+const SAYS = Object.freeze({ low: 'Few kills, low pay', can: 'Few kills, can lose gold', loses: 'Few kills, loses gold' });
 export const SAFE = Object.freeze(['careful', 'steady']);
 export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 const HOURS = 1, SEEDS = 2;
 const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
 const key = (r, what) => r.join(':') + ':' + what;
+const wordKey = (x, i) => 'words:' + x.slice(0, 3).join(':') + ':' + x[4 + i].join(':');
 
 /** The measured world: { [row:what]: { ground, xp, net, kills, deaths } }, what = own:<stance> | far:<stance> | level | closed. */
 export async function measure() {
@@ -58,6 +72,7 @@ export async function measure() {
     add(r, 'level', { ground: far, L: DANGER_GROUNDS[far].entryLevel });
   }
   add(ROWS[2], 'closed', { ground: ROWS[2][3], start: DANGER_GROUNDS[ROWS[2][3]].floorStep, windowMs: 600000 });
+  for (const x of WORDS) for (const i of [0, 1]) cells.push({ id: wordKey(x, i), ground: x[1], L: x[0], styles: [x[4 + i][0]], risk: x[2], start: DANGER_GROUNDS[x[1]].floorStep, hours: HOURS, seeds: SEEDS, holdLevel: true, windowMs: 10000, startBar: x[4 + i][1] });
   const got = await playCells(ROOT, cells);
   const w = {};
   for (const c of cells) {
@@ -92,6 +107,16 @@ export function judge(w) {
     }
     if (!(at('far:bold').deaths > 0)) red.push(`FG-3 ${name} on bold: no death, so a far ground is no risk on Bold`);
   }
+  for (const x of WORDS) {
+    const [L, ground, risk, want] = x, name = `Level ${L} at ${ground} on ${risk}`, nets = [0, 1].map((i) => (w[wordKey(x, i)] || {}).net);
+    const said = aboveWords({ hunt: ground, band: [DANGER_GROUNDS[ground].entryLevel] }, L, risk);
+    lines.push(`  ${name.padEnd(40)} says "${said}", net an hour ${nets.map((n) => Math.round(n)).join(', ')}`);
+    if (said !== SAYS[want]) red.push(`FG-6 ${name} reads "${said}", want "${SAYS[want]}"`);
+    if (!nets.every(Number.isFinite)) red.push(`FG-6 ${name}: a cell was never measured`);
+    else if (want === 'loses' && !nets.every((n) => n < 0)) red.push(`FG-6 ${name} loses gold and made ${Math.round(Math.max(...nets))} an hour`);
+    else if (want === 'low' && !nets.every((n) => n > 0)) red.push(`FG-6 ${name} pays and lost ${Math.round(-Math.min(...nets))} an hour`);
+    else if (want === 'can' && !(nets.some((n) => n < 0) && nets.some((n) => n > 0))) red.push(`FG-6 ${name} can lose gold and every cell read one side: ${nets.map(Math.round).join(', ')}`);
+  }
   const a = w[key(ROWS[2], 'far:steady')], b = w[key(ROWS[2], 'closed')];
   if (!a || !b || JSON.stringify(a) !== JSON.stringify(b)) red.push('FG-4 the watched far hunt and the closed one differ (one engine, any cut)');
   return { lines, red };
@@ -108,6 +133,10 @@ export function mutants(w) {
     ['Steady dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:steady').deaths = 1; })],
     ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
     ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],
+    ['a ground that loses gold paid', 'FG-6', plant((m) => { m[wordKey(WORDS[4], 0)].net = 900; })],
+    ['a ground that pays lost', 'FG-6', plant((m) => { m[wordKey(WORDS[1], 1)].net = -900; })],
+    ['a ground that can lose always pays', 'FG-6', plant((m) => { m[wordKey(WORDS[2], 1)].net = 900; })],
+    ['a word cell was never played', 'FG-6', plant((m) => { delete m[wordKey(WORDS[0], 0)]; })],
     ['the closed hunt plays another hunt', 'FG-4', plant((m) => { m[key(ROWS[2], 'closed')].kills += 1; })],
   ];
 }

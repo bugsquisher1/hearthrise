@@ -15,7 +15,7 @@
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
 //             name none; a boss room names it on Bold, and on a safe Risk where it falls back (BR-1), for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
-//   QW-GOLD   F2: a ground so far above a hero that it loses gold says so, by the measured lines (Steady from 20 Levels under, Careful from 60)
+//   QW-GOLD   F2, pass 12: a ground so far above a hero that it loses gold says so, by that ground's own measured lines (tests/far-ground.mjs FG-6 plays them)
 //   QW-TALLY  F3: every task a lone hero and a four can both take says both times, the four's never the longer, and no row says one time for all
 //   QW-PRICE  F5: before Enter a store supply is priced by the ground's whole range, the server's rule; with no ground picked by its own row
 //   QW-BROKE  F6: a reserve of 0 and an empty purse reads Out of gold on the end card, the return card and Needs you, with no reserve to lower
@@ -56,12 +56,16 @@ async function pure(base) {
   }
 
   { // QW-GOLD
-    const hold = row('krells_hold'), floor = hold.band[0];
-    const at = (under, risk) => (HL.rangeWords(hold, floor - under, 0, risk) || '').split('\n')[1];
-    const want = { steady: [[9, 'Fewer kills, better loot'], [19, 'Few kills, low pay'], [20, 'Few kills, loses gold'], [80, 'Few kills, loses gold']],
-      careful: [[9, 'Fewer kills, better loot'], [19, 'Few kills, low pay'], [20, 'Few kills, can lose gold'], [59, 'Few kills, can lose gold'], [60, 'Few kills, loses gold']],
-      bold: [[80, 'Much higher risk, better loot']] };
-    for (const [risk, list] of Object.entries(want)) for (const [under, words] of list) if (at(under, risk) !== words) fails.push('QW-GOLD ' + under + ' Levels under on ' + risk + ' reads ' + JSON.stringify(at(under, risk)));
+    const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
+    const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, low pay', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
+    const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
+      ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [44, CAN], [45, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
+      ['hasks_ford', 'careful', [[15, LOW], [16, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[15, CAN], [35, LOSES]]], ['the_slake', 'careful', [[10, LOW], [11, CAN], [30, LOSES]]],
+      ['mosslight_glade', 'steady', [[11, LOW], [15, LOW]]], ['pyre_field', 'steady', [[19, CAN], [20, LOSES]]], ['pyre_field', 'careful', [[29, CAN], [30, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]]];
+    for (const [hunt, risk, list] of want) for (const [under, words] of list) if (at(hunt, under, risk) !== words) fails.push('QW-GOLD ' + under + ' Levels under ' + hunt + ' on ' + risk + ' reads ' + JSON.stringify(at(hunt, under, risk)));
+    /* every ground a hero can stand 10 Levels under has its own lines, and one with none promises no pay */
+    for (const r of rows) if (r.band[0] > 10 && !HL.LOSES_GOLD_UNDER[r.hunt]) fails.push('QW-GOLD ' + r.hunt + ' has no measured lines');
+    if (HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful') !== CAN) fails.push('QW-GOLD an unmeasured ground promises ' + HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful'));
   }
 
   { // QW-TALLY
@@ -175,9 +179,11 @@ const MUTANTS = [
   ['QW-DIE a Bold ground says it twice under the entry', 'src/shell/hunt-list.js', "Number.isInteger(level) && level >= r.band[0] ? dieWords", "Number.isInteger(level) ? dieWords"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],
-  ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "t(gap >= loss.sure ? 'hunts.far_loses_gold' : 'hunts.far_may_lose')", "t('hunts.far_may_lose')"],
-  ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', 'if (loss && gap >= loss.may)', 'if (loss && gap >= loss.sure)'],
-  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45, gold: 480, party: false, soloPm: [1500, 2500]", "label: 'Gray Wolves', count: 200, gold: 480, party: false, soloPm: [6000, 7000]"],
+  ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "sure && gap >= sure ? 'hunts.far_loses_gold' :", "false ? 'hunts.far_loses_gold' :"],
+  ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', "may && (risk === 'steady' || gap >= may)", "may && risk === 'steady'"],
+  ['QW-GOLD one rule for every ground', 'src/shell/hunt-list.js', 'LOSES_GOLD_UNDER[r.hunt] || [0, 0, 1]', '[20, 60, 20]'],
+  ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
+  ['QW-TALLY a day of wolves for a lone hero', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45, party: false,", "label: 'Gray Wolves', count: 200, party: false, soloPm: [6000, 7000],"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm), materials", "gold: Math.round(goldOf(r, hoursPm) * r.count / 45), materials"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],

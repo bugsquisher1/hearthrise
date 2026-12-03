@@ -177,6 +177,9 @@ export const HUNTS_TEXT = Object.freeze({
   stance_line_careful: 'Backs off early · No deaths · Lower pay',
   stance_line_steady: 'Holds a safe depth · No deaths',
   stance_line_bold: 'Pushes deeper · Better pay · Can die',
+  /* under the ground's entry: the same without the pay (company-pane.js) */
+  stance_under_careful: 'Backs off early · No deaths',
+  stance_under_bold: 'Pushes deeper · Can die',
   stance_saved: 'Risk saved: {stance} (from next hunt)',
   stance_saved_now: 'Risk saved: {stance}',
   stance_next_is: 'Next hunt: {stance}',

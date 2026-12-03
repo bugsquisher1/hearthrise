@@ -71,7 +71,7 @@ export function mutants(w) {
   const rows = (id, f) => TALLY_TASKS.map((x) => (x.id === id ? { ...x, ...f } : x));
   const T = 'wickstead_turncoats', two = rows(T, { count: 20, soloPm: [2000, 2000] });
   return [
-    ['QA pass 12\'s own row: 20 Turncoats, 2 h', ['TH-1', 'TH-3'], judge(w, two)],
+    ['QA pass 12: 20 Turncoats, 2 h', ['TH-1', 'TH-2', 'TH-3'], judge(w, two)],
     ['a board time no lone hero is that slow for', ['TH-1'], judge(w, rows(T, { soloPm: [2500, 3000] }))],
     ['a party time twice too short', ['TH-2'], judge(w, rows(T, { fourPm: 250 }))],
     ['200 wolves', ['TH-1', 'TH-2', 'TH-3'], judge(w, rows('thicket_gray_wolves', { count: 200 }))],

@@ -210,7 +210,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await press(page, W + '[data-hs-act="house-yes"]', 'HW-8');
         await idle(page);
         const short = await txt(page, '.hh-intent-msg') || '';
-        if (short !== 'Not enough Normal Log: 40 in bag, 19 in Storage, need 60') fails.push('HW-8 the shortfall reads ' + JSON.stringify(short));
+        if (short !== 'Not enough Normal Logs: 40 in bag, 19 in Storage, need 60') fails.push('HW-8 the shortfall reads ' + JSON.stringify(short));
       }
       await ctx.close();
     }

@@ -317,7 +317,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = s.calls.filter((c) => /harvest/.test(c.name)).slice(1);
         if (hv.length !== 1 || hv[0].name !== 'hr_farm_harvest' || hv[0].body.p_plot_idx !== 1) fails.push('FW-8 Harvest (grows back) sent ' + JSON.stringify(hv));
         const line2 = await txt(page, W + '.hh-intent-msg');
-        if (!/^Harvested 2 Tomato, .* · Regrows \(2 more times after\)$/.test(line2 || '')) fails.push('FW-8 the regrow line reads ' + JSON.stringify(line2));
+        if (!/^Harvested 2 Tomatoes, .* · Regrows \(2 more times after\)$/.test(line2 || '')) fails.push('FW-8 the regrow line reads ' + JSON.stringify(line2));
       }
       await ctx.close();
     }

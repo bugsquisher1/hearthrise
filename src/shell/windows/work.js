@@ -9,7 +9,8 @@
 //   the work day   today's town work left as the server counted it at its last settle (the `work_day` section)
 //   the blocks     bought town work and its "buy daily" rule (./time-rule-pane.js; 1071-work-blocks.sql)
 //   the Jobs list  every recipe the company may run, the server's whole-day quote, Start, Collect and Stop (./work-jobs.js)
-//   the Hallmark   a crafted piece's step and reforge (./hallmark-pane.js), only while the server offers this hero one
+//   the Hallmark   a crafted piece's step and reforge (./hallmark-pane.js), only while the server offers this hero one, and loaded then
+//                  (lane/boot-doors2, the town's boot path, SITE-10)
 //   the trades     the company's trade Levels, the server's `trade_jobs.trades` (./skills.js tradeLedger)
 // Buttons are off while a press is in flight and wherever the server's numbers say no; the server re-checks all of it.
 // ════════════════════════════════════════════════════════════════════════
@@ -24,11 +25,12 @@ import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
 import { jobsPaneHtml, patchJobsPane, actJobsPane } from './work-jobs.js';
 import { hallmarkOf } from '../../session/jewelry-sections.js';
-import { hallmarkPaneHtml, patchHallmarkPane, actHallmarkPane } from './hallmark-pane.js';
+import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
 import { buryLine, buryingOf, stopBury } from './inventory/bury.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
 
+const HALLMARK = paneDoor(new URL('./hallmark-pane.js', import.meta.url).href + new URL(import.meta.url).search);
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs' }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
 
@@ -47,7 +49,7 @@ export function renderWork() {
     /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17) */
     + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     + jobsPaneHtml()
-    + hallmarkPaneHtml()
+    + '<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>'
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -79,8 +81,10 @@ renderWork.patch = function patchWork(body, ctx) {
   patchJobsPane(root, ctx, sc);
   /* a crafted piece's Hallmark or reforge, while the server offers this hero one at that bench */
   const h = hallmarkOf(cs), bench = JEWEL_STEP_BENCHES.find((s) => !!h && h.offers.concat(h.reforges).some((o) => o.skill === s));
-  prop(root.querySelector('.hw-hallmark'), 'hidden', !bench);
-  if (bench) patchHallmarkPane(root, ctx, sc, bench);
+  const mark = root.querySelector('.hw-hallmark');
+  prop(mark, 'hidden', !bench);
+  const pane = bench ? HALLMARK.show(mark, (m) => m.hallmarkPaneHtml(), () => ctx.refresh('skills-trade')) : null;
+  if (pane) pane.patchHallmarkPane(root, ctx, sc, bench);
   tradeLedger.patch(root, ctx);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   cls(root, 'is-pending', sc.pending);
@@ -97,7 +101,8 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
     return true;
   }
   if (action.indexOf('wblock-') === 0 || action === 'time-rule') return actTimeRule(ctx, action, el, sc, repaint);
-  if (action.indexOf('hallmark-') === 0) return actHallmarkPane(ctx, action, el, sc, repaint);
+  const pane = action.indexOf('hallmark-') === 0 ? HALLMARK.shown(body.querySelector('.hw-hallmark')) : null;
+  if (pane) return pane.actHallmarkPane(ctx, action, el, sc, repaint);
   if (action === 'work-go' || action.indexOf('tjob-') === 0) return actJobsPane(ctx, action, el, sc, repaint);
   return false;
 };

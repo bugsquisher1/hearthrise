@@ -1,41 +1,30 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/chat-crier.js — THE TOWN CRIER, ON THE CHAT'S GLOBAL TAB.
+// src/shell/windows/chat-crier.js — THE TOWN CRIER'S BAR, UNDER THE CHAT'S FIELD.
 //
-// A button on the Global tab opens a small bar under the field: the line in the field goes out to everyone online, on a gold band under the Crier's mark, for the price the server
+// A button on the Global tab (./chat-crier-door.js: this bar loads on its first press) opens a small bar under the field: the line in the field goes out to everyone online, on a gold band under the Crier's mark, for the price the server
 // quotes (hr_town_sinks_view on opening and after each press). Cry it sends ONE hr_crier_send with the price the player saw; a press on the last line cries that
 // line again. Every number is the server's, and every refusal is the server's in the Crier's words (src/shell/sink-words.js). Display scratch only.
 // ════════════════════════════════════════════════════════════════════════
 import { CRIER } from '../../data/chat-channels.js';
 import { readSinks } from '../../session/town-intents.js';
-import { text, cls, prop } from '../../render/paint.js';
+import { text, prop } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
-import { escapeHtml as esc } from '../../utils/dom.js';
 import { refusalText, refusalWords, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 
 const STATE = new WeakMap();
-const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('chat', { open: false, quote: null, asking: false, stale: true, pending: false, msg: '' }); STATE.set(body, s); } return s; };
+const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('chat', { quote: null, asking: false, stale: true, pending: false, msg: '' }); STATE.set(body, s); } return s; };
 
 /** "Cry it: 1,000 gp". Pure. */
 export function cryWords(price) {
   return CRIER.cry + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');
 }
 
-/** The mark at the head of a paid line (src/shell/windows/chat.js). */
-export function crierMarkHtml() {
-  return '<span class="hc-crier-mark">' + esc(CRIER.mark) + '</span>';
-}
-
-/** The button on the input's row (built once, with the chat's skeleton). */
-export function crierButtonHtml() {
-  return '<button type="button" class="hh-tool is-link hc-crier-open" data-hs-act="crier" aria-expanded="false">' + esc(CRIER.label) + '</button>';
-}
-
-/** The bar under the input (built once, with the chat's skeleton). */
+/** The bar's inside (the door holds its place). */
 export function crierBarHtml() {
-  return '<div class="hc-crier"><div class="hc-crier-do"><button type="button" class="hh-tool is-primary hc-cry" data-hs-act="crier-go"></button>'
+  return '<div class="hc-crier-do"><button type="button" class="hh-tool is-primary hc-cry" data-hs-act="crier-go"></button>'
     + '<button type="button" class="hh-tool hc-again" data-hs-act="crier-again"></button></div>'
-    + '<p class="hc-crier-msg" role="status" aria-live="polite"></p></div>';
+    + '<p class="hc-crier-msg" role="status" aria-live="polite"></p>';
 }
 
 function ask(body, ctx) {
@@ -50,16 +39,14 @@ function ask(body, ctx) {
   });
 }
 
-/** Called from the chat's patch. `global`: the Global tab is on show. */
-export function patchCrier(body, ctx, global) {
+/** The bar was opened or shut: its line goes, and it asks the server again. */
+export function turnCrier(body) {
+  Object.assign(stateOf(body), { msg: '', stale: true });
+}
+
+/** Paint the open bar (the door calls it only then). */
+export function patchCrier(body, ctx) {
   const s = stateOf(body);
-  const btn = body.querySelector('.hc-crier-open');
-  prop(btn, 'hidden', !global);
-  btn.setAttribute('aria-expanded', String(global && s.open));
-  const bar = body.querySelector('.hc-crier');
-  cls(bar, 'is-on', global && s.open);
-  cls(body.querySelector('.hc-chat'), 'is-crying', global && s.open);
-  if (!global || !s.open) return;
   if (s.stale) ask(body, ctx);
   const q = s.quote;
   /* the server's quote says a mute stands: both presses are off and the line says why, before any press */
@@ -91,11 +78,9 @@ async function press(ctx, body, words, viaDraft) {
   ctx.refresh('chat');
 }
 
-/** The chat's act hook: true when the action was the Crier's. */
-export function actCrier(ctx, body, action, ev) {
-  if (ev.type !== 'click') return false;
+/** A press in the bar: true when the action was the Crier's. */
+export function actCrier(ctx, body, action) {
   const s = stateOf(body);
-  if (action === 'crier') { s.open = !s.open; s.msg = ''; if (s.open) s.stale = true; ctx.refresh('chat'); return true; }
   if (action === 'crier-go') {
     const field = body.querySelector('.hc-field');
     if (!field.value.trim()) { s.msg = CRIER.empty; ctx.refresh('chat'); return true; }

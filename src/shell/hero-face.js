@@ -7,8 +7,7 @@
 // partyPeopleOf), recolored as the World does it. With no colors, or until the art has come, the canvas is clear and the plain head shows.
 // Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { outfitArt, outfitMasks, drawOutfit } from '../render/outfit-sprite.js';
-import { dyesOf } from './windows/character/outfit.js';
+import { outfitArt, outfitMasks, drawOutfit, dyesOf } from '../render/outfit-sprite.js';
 import { lookColors } from '../data/outfits.js';
 import { attr } from '../render/paint.js';
 

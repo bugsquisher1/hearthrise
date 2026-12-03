@@ -33,7 +33,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { isWhisperTab } from '../../social/whispers.js';
 import { linkLabel } from '../../social/chat-lines.js';
 import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat-combat.js';
-import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier.js';
+import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
 import { standingOf } from '../item-standing.js';
 import { glyphSvg } from '../launcher.js';

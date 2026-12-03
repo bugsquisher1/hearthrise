@@ -65,9 +65,9 @@ function keptWords(o) {
   return Object.keys(b).map((p) => perkName(p) + ' ' + pctOf(a[p] || 0) + ' → ' + pctOf(b[p])).join(', ');
 }
 
-/** The section's skeleton, above the skill's rows. */
+/** The section's inside (./work.js holds its place, above the skill's rows). */
 export function hallmarkPaneHtml() {
-  return '<section class="hw-hallmark"><h3 class="hs-sub">Hallmark</h3>'
+  return '<h3 class="hs-sub">Hallmark</h3>'
     + '<p class="hs-note hw-hallmark-how">Fine piece + gem: pick its second perk, no roll, no fail</p>'
     + '<p class="hs-note hw-hallmark-day"></p>'
     + '<ul class="hw-ledger hw-hallmark-rows"></ul><p class="hh-empty hw-hallmark-none"></p>'
@@ -77,7 +77,7 @@ export function hallmarkPaneHtml() {
     + '<div class="hw-confirm hw-hallmark-ask" role="alertdialog" aria-label="Confirm"><p class="hw-confirm-q"></p>'
     + '<p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="hallmark-yes"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="hallmark-no">Cancel</button></div></div></section>';
+    + '<button type="button" class="hh-tool" data-hs-act="hallmark-no">Cancel</button></div></div>';
 }
 
 /**

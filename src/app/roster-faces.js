@@ -15,9 +15,8 @@
 // dyed hero in view (src/world/hero-dye.js): each figure is drawn as the art is
 // first, then in its colors. Display only: sends nothing.
 // ════════════════════════════════════════════════════════════════════════
-import { outfitArt, outfitMasks, drawOutfit, FIGURE } from '../render/outfit-sprite.js';
+import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../render/outfit-sprite.js';
 import { loadAtlasManifest } from '../world/atlas.js';
-import { dyesOf } from '../shell/windows/character/outfit.js';
 import { lookColors } from '../data/outfits.js';
 
 /** Draw every [data-face] canvas under `root` from its roster row's look. Resolves once drawn (or once the art failed or the list went). */

@@ -54,6 +54,12 @@ import { renderFactionJoin } from './windows/faction-join.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
 
+/* The World's data that a window behind a door reads too, and nothing else of the town: named here so the site keeps it in the chunk the game and
+   the World share, instead of a chunk of its own (tools/lib/site-delivery.mjs: one chunk for each set of entries that reach a file). */
+import '../data/world/motion.js';
+import '../data/world/monster-names.js';
+import '../data/gold-sinks.js';
+
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,
   inventory: renderInventory,

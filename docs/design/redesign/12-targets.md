@@ -1036,3 +1036,73 @@ Section 13's smallest honest option is built: the signpost on the lane with the 
 | "Sell junk for 7,209" left 345 | One sale takes 1,000 of a stack. The press sells on until what it named is gone, and its title says the whole sum |
 | The Deaths tab's one total | One unit for a death everywhere: Level XP. The opened row lists the skills |
 | The Catacombs' end card and "Great Hearth" | "Rooms cleared: 1 to 7". Hunt again off names the menu's word, "Start: Burning Tower → Catacombs" |
+
+## 21. QA pass 11 player A: pay, words and one recommendation (2026-12-02, designer, lane/qa11-design2)
+
+### 21.1 A store rune or arrow is two (A9)
+
+**How it plays:** you cast Fireball 24 times and 12 Plain Fire Runes are gone. Every screen says so before you cast: "1 Plain Fire Rune per 2 casts (1 g)".
+
+**Ruled: the engine's count is the target, the words were wrong.** A store charge sells a sheaf of 2 (8.9.1, S-42). Your own rune or arrow is one use each. No engine, price or server change. The cost line, the shop rune list, the Ammo table's head, Before you go, Hunt prep, the Tower's and the Catacombs' and both creation cards read `CHARGE_SHEAF`. The report's supplies count buys, as the purse does.
+
+### 21.2 One recommendation, one measure (A10)
+
+**How it plays:** the Hunts list, the summary's Next ground, Needs you's "Ready for" and the coach's lines name one ground for your party, the one that pays it most. None of them sends a party to less pay.
+
+**Ruled:** a party's advice is `src/data/ground-pay.js`, each ground's MEASURED pay to a pair and a four at three Levels (half Level XP over the hours table, half net gold over the wage), and nothing else. Two grounds within 50 permille are one pay: the higher floor, then the ground built for a party. A party is sent off a ground that still takes it only where the next pays 1.1 of it (C-11's own number). "Next step up" and the coach's "Next ground" name a ground to a party only where it pays at its floor what the best ground there does. A hero alone keeps the ruled lone road (the highest floor that suits it). The retired tiers' party lines (`partyBestLine`) are gone.
+
+**MEASURED** (the real settle, `held-four.mjs`, the starter four, Steady from its held start, MID kit, Level held, 2 seeds, a head an hour; XP over the hours table, net gold over the wage):
+
+| Four at | The Sewer | Wickstead | Meadowbrook Thicket | Mosslight Glade |
+|---|---|---|---|---|
+| 14 | 1.03, 0.96 | 1.18, 0.80 | 1.16, 1.01 | 0.86, 0.62 |
+| 16 | 1.03, 0.93 | 1.23, 0.75 | 1.19, 0.99 | 0.95, 0.66 |
+| 18 | 1.04, 0.91 | 1.23, 0.73 | 1.20, 0.98 | 0.95, 0.65 |
+
+- **Do Wickstead and the Glade pay a four what they should at 14 to 16? In Level XP yes** (C7's 0.8 to 1.2 of the table, Wickstead at its edge), in gold Wickstead yes and the Glade low (0.92 of the wage gross at 16, 0.83 at 24). QA's lower numbers are the first hours there: a first hunt climbs from the floor, its Sewer stood at its hold.
+- **The cause is F-1 (27), not these two rows.** A four past a ground's reference holds above it and is paid for the steps, so the ground it has outgrown pays 1.0 to 1.2 of the table and the next one's floor cannot reach C-11's 1.1. **The dial is stage 6's:** the pay gap reads the hero's Level (27 S-5). Second, the Glade's coin: `DANGER_GROUNDS.mosslight_glade.coinPm` 7,900 to about 9,200, with `coppercap_warrens` 3,900 to about 4,700 and `meadowbrook_thicket` 38,800 to about 34,000, re-cut together by `tools/new-ground.mjs` on the econ set (NG-8's 0.95 to 1.05 reads 0.83, 0.80 and 1.12 today). Money, so not set alone here. Carter's Rest (staged) reads 1.31 and wants the same pass before it opens.
+
+### 21.3 Whose hour the estimate is (A11)
+
+**Ruled:** the line says it: "Party of 4, Level 10, Depth 11: Est. 16,000 gold/hr each (before supplies)", and a hero alone reads " · Alone: About 60%", measured (0.45 to 0.72 of the estimate by ground). **GE-2 (SPEC, server):** `hr_gold_estimate_view` sends `alone` beside `grounds`, and both read the three measured Levels of `ground-pay.js` (gross) where `groundPm` reads one, so a Level 5 four in the Thicket reads 11,000 and not 16,000 (measured 11,274). `src/core/gold-estimate.js`, `tools/gen-gold-estimate.mjs` (1060, still STAGED, regenerated in place), envelope-contract and the pins. Backend-architect, small, display only.
+
+### 21.4 A death settles the Risk, said (A12)
+
+Section 2.4 stands: one Risk safer for that hunt only. The top bar reads "Risk Steady after a death", the ground's page "Safer after a death, this hunt only · Next hunt: Bold", the end card and the return "Held Depth 5 of 20 (Steady after a death)". The coach's Fell back card counts no hunt somebody died in. PLAYED (a Level 5 four on Bold in the Glade, one death, the rest hunted on).
+
+### 21.5 Two heroes, one hunt, two XPs (A13)
+
+**The split rule explains it:** a kill pays each hero a share of its OWN Level (04 section 7), and a Level's XP an hour is not the same from Level to Level (Level 9 34,317, 10 56,322, 15 44,432, 16 80,485), so a hero one Level apart reads 0.8 of its mates and later more. No change. A party's end card and return card say "Level XP a kill: Each hero's own Level".
+
+### 21.6 Under a ground's floor, coin is the floor's (item 15, FG-1 on Careful)
+
+**How it plays:** a hero too weak for a ground falls back under Depth 1 and the monsters thin out. It used to be the best gold in the game.
+
+**Found:** a kill's coin carries the pull's share (a thin pull pays each kill more), and under the floor the pull goes on thinning while `PAY.coinFloor` holds. At step 0 Muster Barrows paid 2.3 times its floor's coin a kill. Not only far heroes: a lone Level 55 hammer on Careful, at its Level, netted 16,949 gold an hour against Steady's 2,701.
+
+**Ruled: under the floor a kill's coin keeps the floor's share** (`src/core/hunt/danger.js dangerDial`, one line, at its own depth ratio). Neither `POWER.underEntrySteps` (a weaker hero only falls further under the floor, where the coin was) nor the Barrows' coin (its own company would pay for it). It moves nothing at or over a floor, so no cut band, no Steady cell, no fight, XP or drop: only Careful hunts under the floor of Muster Barrows, Hask's Ford and the two staged Catacomb wings (the four grounds whose floor is not at step 0 to 45). The server's coin ceiling a kill is the top's and is unchanged (`gen-danger --check`).
+
+**MEASURED** (1 h x 2 seeds, Level held, Careful, of the hero's own ground's best stance):
+
+| Lone hero | Muster Barrows, net gold, before -> now | Hask's Ford |
+|---|---|---|
+| Level 20 hammer, mage, bow | 0.96, 0.97, 0.63 -> 0.48, 0.34, 0.20 | 0.72, 0.80, 0.60 -> 0.49, 0.50, 0.36 |
+| Level 30 hammer, mage, bow | **1.27, 1.24**, 0.63 -> 0.62, 0.53, 0.24 | 0.84, 0.84, 0.71 -> 0.58, 0.55, 0.46 |
+| Level 40 hammer, mage, bow (15 under) | 1.75, 2.59, 1.01 -> 0.94, 1.16, 0.57 | in reach |
+| Levels 2, 5, 10, four styles | -> 0.26 at most | -> 0.38 at most |
+
+At the Level: the four on Careful over Steady, gold, 0.74 -> 0.68 at 55 and 0.76 -> 0.72 at 60 (C-5), lone heroes on Careful 0.58 to 0.63 of what they were. Section 11's Steady rows and its FG-5 stretch (1 to 9 under) on Steady are unchanged to the gold piece; a stretch on Careful at the Barrows (Level 46 to 50) still out-earns Steady there, so it stays a choice. `tests/far-ground.mjs` has the rows at 20 and 30, `tests/hunt-core/danger.mjs` the case `underfloor`. STAGED with the one edge deploy, S-49.
+
+**Found, not fixed:** 10 to 19 Levels under is outside FG's band and a Level 40 mage on Careful at the Barrows still reads 1.16 of its own gold (its own ground, the Warrens, is the one 21.2 says is under the wage).
+
+### 21.7 The small words (A14, item 16)
+
+| Finding | Ruled and built |
+|---|---|
+| "Uses 2 Bronze Bar per 30 Coarse Whetstone", "5 Mudlark Hook" | Every counted item takes its plural (`src/data/plurals.js manyName` through `itemNameFor`), a mass noun its own name |
+| "24,000 gp at Level 8 Gold: 8,694 gp" | Two labels with a dot between |
+| "Name taken" for one name typed twice | "Two recruits named Brannock · Pick another name", nothing sent |
+| "3 to 20 letters" | "3 to 20 letters or numbers" |
+| "Party bonus: a deeper hold in The Sewer" | "Party bonus: more XP and gold each (holds deeper in The Sewer)" (C-6, party-pay) |
+| "Invite: right-click…" at 4 of 4 | Not said to a full party |
+| The deed's sign on the lamp | The lamp one tile down the lane (14, 10). `tests/world-town-home.mjs` holds every picture the home can draw off the sign |

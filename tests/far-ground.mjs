@@ -14,7 +14,7 @@
 // MEASURED BEFORE THE RULE (the steps on Bold alone): a Level 20 on Steady at Hask's Ford 1.09 of its own XP, a Level 60 at Krell's Hold 1.12 of
 // its XP and 1.36 of its gold, a Level 1 hero on Careful at Muster Barrows 1.10 of its gold and 1.32x an at-Level hero's gear; 29 red here. Section 11's table.
 //
-//   node tests/far-ground.mjs            the guard (6 rows x 5 to 6 cells x 1 h, under a minute)
+//   node tests/far-ground.mjs            the guard (9 rows x 5 to 6 cells x 1 h, about a minute)
 //   node tests/far-ground.mjs --mutate   planted readings must each turn their own arm red (the rule in the engine is tests/hunt-core/amount.mjs
 //                                        `under`, whose mutants take it off each stance, off the heals and onto the blows it takes)
 // ci-step: economy-selftests | Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there

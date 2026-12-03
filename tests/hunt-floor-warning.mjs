@@ -165,6 +165,12 @@ async function run(base) {
   ok('G8', !sent.length && pushed > 20 && stepped > 5, (sent.length ? sent.slice(0, 3).join('; ') + ' (' + sent.length + ')' : 'CONTROL: pushed ' + pushed + ', stepped ' + stepped));
   const qa = [14, 15, 16].map((lv) => [HL.nextGroundFrom('millrace_sewer', [lv, lv, lv, lv], 4, rows), (STEP.nextStepUp(rows, lv, false) || {}).hunt]);
   ok('G8', qa.every(([n, s]) => n === null && s !== 'mosslight_glade'), 'the QA four of the Sewer at 14 to 16 is sent to ' + JSON.stringify(qa.map(([n, s]) => [n && n.hunt, s])));
+  /* ...and the coach's lines: its Next step up, its Next ground and its Risk card read the same table (played: the card said Meadowbrook Thicket, the list the Sewer) */
+  const goal = (lv, inParty) => { const g = STEP.nextGoal({ charLevel: lv, role: 'tank', skillLevel: lv, defenseXp: 90, land: { planted: 0, ready: {} }, inParty, gold: 0, slotCost: 50000, slotsOwned: 4, roster: [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: 'H' + slot, open: true, hunting: null })),
+    visited: new Set(['mill_cellar', 'meadowbrook_thicket', 'millrace_sewer', 'wickstead']), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null, partyGround: HL.partyGroundFor(lv, 4) }); return g ? [g.text].concat(g.also).join(' | ') : ''; };
+  ok('G8', [14, 15].every((lv) => !/Mosslight/.test(goal(lv, true)) && /Next step up: Mosslight Glade/.test(goal(lv, false))), 'the coach tells a four at 14 and 15 ' + JSON.stringify([14, 15].map((lv) => goal(lv, true))) + ' and a hero alone ' + JSON.stringify(goal(14, false)));
+  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty) => (STEP.cardFor(risk, { charLevel: 5, inParty, partyGround: HL.partyGroundFor(5, 4) }) || {}).text;
+  ok('G8', riskSays(true) === 'Hunts → The Sewer → Risk' && riskSays(false) === 'Hunts → Meadowbrook Thicket → Risk', 'the Risk card sends a four at 5 to ' + riskSays(true) + ' and a hero alone to ' + riskSays(false));
   ok('G8', (HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows) || {}).hunt === 'millrace_sewer', 'a four out of the Cellar at 5 is sent to ' + JSON.stringify(HL.nextGroundFrom('mill_cellar', [5, 5, 5, 5], 4, rows)));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = HL.recommendation(22, 1, rows);
@@ -415,7 +421,9 @@ const MUTANTS = [
   ['a party\'s advice is the highest floor again (the Glade at 16)', 'src/shell/hunt-list.js', 'const payOf = (r) => (group ? groundPay(r.hunt, partySize, lo) || 0 : 0);', 'const payOf = () => 0;'],
   ['a party is moved on to less pay (Ready for Wickstead)', 'src/shell/hunt-list.js', 'there * 1000 < here * MOVE_ON_PM ? null : rec.row;', 'false ? null : rec.row;'],
   ['a four is kept in the Cellar it has outgrown', 'src/shell/hunt-list.js', '>= 2 && !out && here !== null', '>= 2 && here !== null'],
-  ['the next step up pays a party less (the Glade at 14)', 'src/data/hunt-tutorial.js', ' || pay(r) <= pay(best)) ? best : null;', ' || true) ? best : null;'],
+  ['the next step up pays a party less (the Glade at 14)', 'src/data/hunt-tutorial.js', 'return paysParty(rows, best) ? best : null;', 'return best;'],
+  ['the coach\'s next ground pays a party less', 'src/data/hunt-tutorial.js', ' && (solo || paysParty(groundHunts().map(adviceRow), adviceRow(h))));', ');'],
+  ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.partyGround) - Number(a.id === f.partyGround) : 0) || ', ''],
   ['a tie leaves the ground built for a party (the Sewer at 5)', 'src/shell/hunt-list.js', "|| partyFirst(x, y) ||", '||'],
   ['a ground nobody measured is a party\'s', 'src/shell/hunt-list.js', 'return groundPay(r.hunt, n, Number.isInteger(level) ? level : r.band[0]) !== null;', 'return true;'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */

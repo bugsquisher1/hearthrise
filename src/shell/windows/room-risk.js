@@ -69,11 +69,13 @@ export function actRisk(ctx, sc, repaint, el, room) {
   runIntent(sc, repaint, () => setRoomRisk(ctx.account, cs, room, risk), t('heroes.sending'), () => '', cs);
 }
 
-/* Another account's hero sits in the party: no open hero of this account holds that seat. */
+/* Another account's hero sits in the party: no open hero of this account holds that seat and none of its roster bears that name (a hero not open
+   here is told nothing either way: the server skips the leader's own account). */
 function strangersIn(ctx, party) {
   const mine = new Set((typeof ctx.peers === 'function' ? ctx.peers() || [] : []).concat(ctx.character)
     .map((p) => { const m = p ? partyMembershipOf(p) : null; return m && m.id === party.id ? m.me : null; }));
-  return party.seats.some((s) => !mine.has(s.seat));
+  const named = new Set((typeof ctx.account.lastRoster === 'function' ? ctx.account.lastRoster() || [] : []).map((r) => r.name));
+  return party.seats.some((s) => !mine.has(s.seat) && !named.has(s.name));
 }
 
 export function warnFirst(ctx, sc, repaint, room, party) {

@@ -1030,6 +1030,12 @@
         "gzipBytes": 843530,
         "on": "2026-12-02",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 843710,
+        "on": "2026-12-03",
+        "why": "qa11-stall: the live view never stands waiting for its start point (live-link.js, page-away.js, ask-pacer.js) and a clock that stood is taken whole (timeline.js), all on the town hero's own session path"
       }
     ]
   }

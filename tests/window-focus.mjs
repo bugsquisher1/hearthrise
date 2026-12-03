@@ -10,7 +10,7 @@
 // ci-run: node tests/window-focus.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
 //
-// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js
+// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js
 // mutant-writes-tree: no — page mutants are served overrides
 //
 // QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
@@ -25,6 +25,8 @@
 //   WF-3  A PRESS A KEY MADE: Enter on an icon, Enter on a menu's line (back to its group's icon), Enter on a creature in Hunts (the
 //         page it opens, and the creature again after Back): the same. A mouse press on an icon leaves the focus out of the window, and
 //         a window the game opens itself takes none
+//   WF-5  A PRESS KEEPS ITS PLACE: Buy in the Shop pressed by Enter (off while the server answers) has the focus again with the answer, so
+//         a second Enter is Buy's, not Chat's (src/shell/press-ack.js)
 //   WF-4  ESCAPE IN A FIELD (Settings' search): leaves the field for its window, still open, its words kept; the next closes it
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
@@ -46,7 +48,8 @@ const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { time
 async function stub(page) {
   const env = clone(BASE_ENV), residue = {};
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
-  env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
+  env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });
+  env.shop = Object.assign({}, env.shop, { offers: [{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 5 }] });
   let version = 1;
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
@@ -199,6 +202,24 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     await page.click('.hs-launchers > [data-hs-open="inventory"]');
     await shut(page, 'inventory');
 
+    /* ── WF-5 ── */
+    await drop(page);
+    await page.keyboard.press('v');
+    await frameHas(page, 'shop');
+    const BUY = '[data-hs-win="shop"] [data-hs-act="buy"]:not(:disabled)';
+    if (!(await wait(page, (s) => Array.from(document.querySelectorAll(s)).some((b) => b.getClientRects().length), BUY, 4000))) fails.push('WF-5 fixture: nothing in the Shop can be bought');
+    else {
+      await page.evaluate((s) => { const b = Array.from(document.querySelectorAll(s)).find((x) => x.getClientRects().length); b.id = 'wf-buy'; b.focus(); }, BUY);
+      await page.keyboard.press('Enter');
+      await wait(page, () => { const b = document.getElementById('wf-buy'); return !!b && !b.hasAttribute('aria-busy') && !b.disabled; }, null, 4000);
+      await page.waitForTimeout(400);
+      const now = await page.evaluate(() => ({ id: document.activeElement.id, tag: document.activeElement.tagName, answered: Array.from(document.querySelectorAll('[data-hs-win="shop"] .hh-intent-msg')).map((m) => m.textContent).join('') }));
+      if (!now.answered) fails.push('WF-5 fixture: the Shop said nothing to the press');
+      else if (now.id !== 'wf-buy') fails.push('WF-5 Buy pressed by Enter lost the focus to ' + JSON.stringify(now) + ' once its answer came');
+    }
+    await page.keyboard.press('Escape');
+    await shut(page, 'shop');
+
     /* ── WF-4 ── */
     await drop(page);
     await page.keyboard.press('Escape');
@@ -231,6 +252,7 @@ const MUTANTS = [
   ['a press a key made is a pointer\'s (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(false, () => onClick(e))'],
   ['a mouse press moves the focus (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(true, () => onClick(e))'],
   ['a menu\'s line is looked for after its menu is gone (WF-3)', 'src/shell/window-focus.js', "at = el.closest('[data-hs-group-box]') || el;", 'at = el;'],
+  ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
   ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
 ];
 

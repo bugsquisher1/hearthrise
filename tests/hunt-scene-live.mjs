@@ -1214,7 +1214,7 @@ async function nodeRules(M) {
     const closed = LIVE_H.server(LM, mis);
     closed.commit(at);
     const world = LM.WS.decodeStored(JSON.parse(closed.inst.world));
-    const g = cs.live.gainsSince(LIVE_H.T0), shown = g.playedAt(closed.inst.settled_to_ms);
+    const g = cs.live.gainsSince(LIVE_H.T0), shown = g.playedAt(closed.inst.settled_to_ms) || { heroes: {}, used: {} };
     const truth = world.units.filter((u) => u.side === 'hero').map((u) => [u.id, u.mana, Array.isArray(u.otHp), Array.isArray(u.otMana)]);
     const hud = truth.map(([id]) => { const x = shown.heroes[id] || {}; return [id, x.mana, x.eating, x.drinking]; });
     const bagLeft = mis[0].huntSession.bag.cooked_shrimp.left, hudLeft = START - (shown.used.cooked_shrimp || 0);
@@ -1222,7 +1222,7 @@ async function nodeRules(M) {
     ok('LV-39', truth.length === 2 && bagLeft < START, 'CONTROL: the closed run spent nothing');
     ok('LV-39', JSON.stringify(hud) === JSON.stringify(truth) && hudLeft === bagLeft, 'browser closed the server holds ' + JSON.stringify(truth) + ' and ' + bagLeft + ' shrimp, the HUD showed ' + JSON.stringify(hud) + ' and ' + hudLeft);
     /* A SAVE REPLACES IT: the save at that instant is the base, and nothing played before it is taken off again */
-    const after = cs.live.gainsSince(closed.inst.settled_to_ms).playedAt(closed.inst.settled_to_ms);
+    const after = cs.live.gainsSince(closed.inst.settled_to_ms).playedAt(closed.inst.settled_to_ms) || { used: {} };
     ok('LV-39', !after.used.cooked_shrimp, 'a save that already holds the uses had ' + JSON.stringify(after.used) + ' taken off it again');
   }
   { // LV-39b A CALLED ROOM'S BOSS BAR BEFORE ANY SAVE: the pose lists nothing, the canvas plays him: the bar reads the HP he is drawn with, from the first blow.
@@ -2043,7 +2043,7 @@ const MUTANTS = [
   ['food counts the save\'s stock, not the uses played since (LV-39)', 'src/shell/hud-predict.js', 'qty: stockNow(l.qty, since.used, l.id)', 'qty: l.qty', /^LV-39: the (food|HUD)/],
   ['a use counts only at its swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'for (const m of played) if (m.item)', 'for (const m of played) if (false)', /^LV-39: the (food|row) moved/],
   ['a save\'s own uses are taken off twice (LV-39)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-39: a save that already holds/],
-  ['mana drops only at the swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'start + (next ? sum(played) + Math.round((end.mana - start - all) * f) : 0)', 'start', /^LV-39: the (mana|mateMana) moved/],
+  ['mana drops only at the swing\'s end (LV-39)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-39: the (mana|mateMana) moved/],
   ['the analyzer names no supply before the save (LV-39)', 'src/shell/hud-predict.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-39: the row moved/],
   ['the boss bar looks for him in the pose alone (LV-39b)', 'src/shell/widgets/boss-bar.js', "new Set(tl && typeof tl.units === 'function' ? tl.units() : [])", 'new Set()', /^LV-39b: the boss bar/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],

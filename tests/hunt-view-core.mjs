@@ -453,6 +453,18 @@ async function rules(M) {
     walk(join(M.base, 'src'));
     const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/vitals-hub.js'];
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the three HUD widgets may)');
+    /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
+    const readers = [];
+    const look = (d) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const f = join(d, e.name);
+        if (e.isDirectory()) look(f);
+        else if (/\.js$/.test(e.name) && /import \{[^}]*\b(liveHeroOf|playedSince)\b[^}]*\} from/.test(readFileSync(f, 'utf8'))) readers.push(f.slice(M.base.length + 1).split('\\').join('/'));
+      }
+    };
+    look(join(M.base, 'src'));
+    const readouts = ['src/hunt-view/scene.js', 'src/hunt-view/summary-recorder.js', 'src/session/character-sections.js', 'src/shell/hud-predict.js', 'src/shell/widgets/party-panel.js'];
+    ok('HUD-3', readers.sort().join() === readouts.join(), 'what plays between saves is read by ' + readers.join(', ') + ' (only the readouts may)');
     const own = readFileSync(join(M.base, 'src/shell/hud-predict.js'), 'utf8');
     ok('HUD-3', !/\b(rpc|accrue|edgeIntent)\(|intents\.js/.test(own), 'the prediction module asks the server something');
   }
@@ -482,6 +494,10 @@ async function rules(M) {
     ok('HUD-5', uses.join() === '0,0,1,1,1,2,2', 'the uses shown read ' + uses.join() + ', want 0,0,1,1,1,2,2');
     ok('HUD-5', !at(2000, 3000).used.cooked_shrimp && at(2000, 3500).used.cooked_shrimp === 1 && !at(4000, 3600).used.cooked_shrimp && at(2000, 4000).bought.salted_shrimp === 3,
       'a save at the second swing counts ' + JSON.stringify([at(2000, 3000).used, at(2000, 3500).used, at(4000, 3600).used, at(2000, 4000).bought]));
+    /* a rune version that costs 9 over its row's 20: nothing before the cast, all of it at the cast */
+    const rune = [led[0], { ...led[1], heroes: hero(100), moves: [] }, { ...led[2], heroes: hero(71), moves: [{ at: 3000, u: 1, mana: -20, item: null }] }];
+    const dips = [2000, 2999, 3000, 4000].map((t) => M.HL.hudGainsSince(rune, 0).playedAt(t).heroes[1].mana);
+    ok('HUD-5', dips.join() === '100,100,71,71', 'mana round a dearer cast reads ' + dips.join() + ', want 100,100,71,71');
     ok('HUD-5', M.HL.hudGainsSince([{ at: 0, lx: 0, kills: {}, share: {} }], 0).playedAt(100) === null, 'before the first swing the ledger names heroes');
     const body = clone(FIXTURE);
     body.version += 5; body.hunt.hero = Object.assign({}, body.hunt.hero, { hp: 604, hp_max: 591 });
@@ -532,6 +548,8 @@ const MUTANTS = [
   ['the HUD keeps what the prediction ran past a lower save', 'src/shell/hud-predict.js', "const at = a && Number.isFinite(a.settledMs) ? a.settledMs : h.poseAtMs;", 'const at = 0;'],
   ['the XP ring fills a Level the save has not', 'src/shell/hud-predict.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
+  ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
+  ['a dearer cast drains mana before it plays (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const cast = rest < 0 ?', 'const cast = false ?'],
   ['a monster newer than the pose reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', 'const kind = x.kind || cs.timeline.kindOf(u);', 'const kind = x.kind;'],
   ['a hero only the live view knows reads Someone (LOG-5)', 'src/hunt-view/combat-log.js', '    if (m) heroes.set(x.unit, m.name);\n', ''],
 ];

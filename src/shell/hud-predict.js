@@ -105,7 +105,7 @@ export function suppliedHero(hero, since, cs) {
   let cost = 0;
   for (const [id, n] of Object.entries(since.bought)) cost += n * (price(id) || 0);
   return Object.assign({}, hero, { supplies: suppliesWith(hero.supplies, since, price), waste: hero.waste === null ? null : hero.waste + cost,
-    balance: hero.balance === null ? null : hero.balance - cost });
+    storePaid: Number.isFinite(hero.storePaid) ? hero.storePaid + cost : hero.storePaid, balance: hero.balance === null ? null : hero.balance - cost });
 }
 
 /** The analyzer's hero view with the gains added to the saved totals (a new object; balance moves with coin and loot). Pure. */

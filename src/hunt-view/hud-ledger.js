@@ -72,11 +72,12 @@ const less = (a, b) => Object.fromEntries(Object.keys(a || {}).map((k) => [k, a[
 /**
  * THE HEROES AND THE VIEWER'S SUPPLIES AT SERVER INSTANT `t` (the one on screen): { heroes: { unit: { mana, manaMax, shield, eating, drinking,
  * aggro } }, used, bought } with used / bought counted since `base` (the saved point's record), or null before the first swing. Inside a swing
- * mana is the swing's start, what moved it by `t`, and the rest (regen, a drink's ticks) spread over the swing, as the HP bar is (timeline.js T13).
+ * mana is the swing's start, what moved it by `t`, and the rest (regen, a drink's ticks) spread over the swing, as the HP bar is (timeline.js T13);
+ * a rest that is spent (a rune version that costs more than its row) is its last cast's, so mana never falls before the cast plays.
  */
 function playedAt(ledger, base, t) {
-  let k = 0;
-  while (k + 1 < ledger.length && ledger[k + 1].at <= t) k++;
+  let k = ledger.length - 1;
+  while (k > 0 && ledger[k].at > t) k--;
   const from = ledger[k], next = ledger[k + 1];
   const ends = (next || from).heroes;
   if (!ends) return null;
@@ -89,7 +90,10 @@ function playedAt(ledger, base, t) {
     const all = next ? sum(next.moves) : 0, was = from.heroes && from.heroes[u];
     /* before the first swing's end: the swing's end with its moves given back */
     const start = was ? was.mana : Math.max(0, Math.min(end.manaMax, end.mana - all));
-    heroes[u] = Object.assign({}, was || end, { mana: Math.max(0, Math.min(end.manaMax, start + (next ? sum(played) + Math.round((end.mana - start - all) * f) : 0))), manaMax: end.manaMax });
+    const rest = next ? end.mana - start - all : 0;
+    const cast = rest < 0 ? next.moves.filter((m) => String(m.u) === u && m.mana < 0).pop() : null;
+    const moved = sum(played) + (cast ? (cast.at <= t ? rest : 0) : Math.round(rest * f));
+    heroes[u] = Object.assign({}, was || end, { mana: Math.max(0, Math.min(end.manaMax, start + moved)), manaMax: end.manaMax });
   }
   const used = base.at > from.at ? {} : less(from.used, base.used);
   if (base.at <= from.at) for (const m of played) if (m.item) used[m.item] = (used[m.item] || 0) + 1;

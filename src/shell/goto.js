@@ -108,7 +108,7 @@ export function seekRow(wm, id, body) {
   /* after the frame is placed and sized (paintWindows sets the width after the first repaint) */
   queueMicrotask(() => {
     revealInWindow(row);
-    trimEnds(row.closest('.hs-win'));   // at its row before the scroll holds it: what stands there ends on a whole row (window-fit.js)
+    trimEnds(row.closest('.hs-win'));   // at its row in the task that opened it: what stands there ends on a whole row (window-fit.js `seen`)
     row.classList.add('is-found');
     row.ownerDocument.defaultView.setTimeout(() => row.classList.remove('is-found'), FOUND_MS);
   });

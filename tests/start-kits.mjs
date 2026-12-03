@@ -14,6 +14,9 @@
 //   K-REMADE  a hero made in a slot already paid gets the practice weapons and nothing else
 //   K-BODY    the designer's NK-1 (2026-11-30, 1097-start-body.sql): every set's first hero in a slot also wears the set's body piece
 //             (START_BODY), none of it in the bag; a hero remade in a paid slot wears none
+//   K-SPEND   QA pass 13 (lane/qa13-orphans: a Club hero's kit held 50 Bronze Arrows): every set's first hero holds the hero kit's
+//             food and only the ammo its worn weapon spends (an ammo line's reqSkill is the skill of that weapon's role, hunt-tutorial.js
+//             ROLE_SKILL), bag and ammo slot together: arrows for the bow, whetstones for the sword, axes and club, neither for a caster
 //   K-SEED    L-02: the live account and each of its heroes is marked paid; its next hero in a new slot gets the hero kit, no account kit
 //   K-COACH   L-03: the live account is taught every card any of its heroes read; the heroes' rows are not written
 //
@@ -27,6 +30,7 @@ import { isMain } from './_is-main.mjs';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_CURRENCY, START_BODY } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
+import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
 
 const KITS = '1038-start-kits.sql';
 /* the creation's last statement in the chain (1097 restates 1038's hr_create_character__as whole, with the body) */
@@ -63,6 +67,12 @@ const same = (a, b) => JSON.stringify(Object.keys(a).sort().map((k) => [k, a[k]]
 /* what a set wears: its first item a slot (items.js slot), the same rule the generator writes */
 const wearsOf = (set) => { const w = {}; for (const id of STARTER_SETS[set]) if (!w[ITEMS[id].slot]) w[ITEMS[id].slot] = id; return w; };
 const practiceBag = (set) => { const worn = new Set(Object.values(wearsOf(set))); return Object.fromEntries([...PRACTICE].filter((id) => !worn.has(id)).map((id) => [id, 1])); };
+/* K-SPEND: the hero kit a set is paid, judged from the data here, never read back from the catalogue: every line that is no ammo, and an
+   ammo line only where its reqSkill is the combat skill of the role the set's worn weapon plays */
+const heroKit = (set) => {
+  const skill = ROLE_SKILL[roleForWeapon(wornRoleKey(wearsOf(set), ITEMS))];
+  return Object.fromEntries(Object.entries(HERO_KIT).filter(([id]) => ITEMS[id].slot !== 'ammo' || ITEMS[id].reqSkill === skill));
+};
 
 export async function rules(db) {
   const fails = [];
@@ -75,10 +85,10 @@ export async function rules(db) {
   const sets = Object.keys(STARTER_SETS);
   const r0 = await make(NEW, 0, 'mage', 'Kitguard Mab');
   arm('K-ONCE', r0 && r0.ok === true, 'the first hero answered ' + JSON.stringify(r0));
-  arm('K-ONCE', same(await bagOf(db, NEW, 0), { ...ACCOUNT_KIT, ...HERO_KIT, ...practiceBag('mage') }), 'the first hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 0)));
+  arm('K-ONCE', same(await bagOf(db, NEW, 0), { ...ACCOUNT_KIT, ...heroKit('mage'), ...practiceBag('mage') }), 'the first hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 0)));
   arm('K-ONCE', await purse(db, NEW) === START_CURRENCY.gold, 'the purse holds ' + await purse(db, NEW) + ', the kit pays ' + START_CURRENCY.gold);
   const r1 = await make(NEW, 1, 'tank', 'Kitguard Odo');
-  arm('K-ONCE', r1 && r1.ok === true && same(await bagOf(db, NEW, 1), { ...HERO_KIT, ...practiceBag('tank') }), 'the second hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 1)));
+  arm('K-ONCE', r1 && r1.ok === true && same(await bagOf(db, NEW, 1), { ...heroKit('tank'), ...practiceBag('tank') }), 'the second hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 1)));
   arm('K-ONCE', await purse(db, NEW) === START_CURRENCY.gold, 'the second hero paid gold: the purse holds ' + await purse(db, NEW));
   const led = (await db.query("select slot, meta->>'account_kit' a, meta->>'hero_kit' h, gold from public.player_ledger where user_id = $1 and intent = 'create_character' order by slot", [NEW])).rows;
   arm('K-ONCE', JSON.stringify(led.map((r) => [r.slot, r.a, r.h, Number(r.gold)])) === JSON.stringify([[0, 'true', 'true', START_CURRENCY.gold], [1, 'false', 'true', 0]]), 'the journal reads ' + JSON.stringify(led));
@@ -91,7 +101,7 @@ export async function rules(db) {
     const r = await make(uid, 0, set, 'Kitpick ' + set.replace('_', ' ').slice(0, 10));
     /* the set's own pieces, and (a weapon that shoots) one of the hero kit's shots in the ammo slot, the rest of that stack in the bag */
     const role = roleForWeapon(wornRoleKey(wearsOf(set), ITEMS));
-    const shots = Object.keys(HERO_KIT).filter((id) => shootsItem(role, ITEMS[id]));
+    const shots = Object.keys(heroKit(set)).filter((id) => shootsItem(role, ITEMS[id]));
     const worn = await wornOf(db, uid, 0);
     const own = { ...wearsOf(set), ...(shots.length ? { ammo: worn.ammo } : {}) };
     const { body, ...picked } = worn;
@@ -102,7 +112,13 @@ export async function rules(db) {
       const left = (await bagOf(db, uid, 0))[worn.ammo] || 0;
       arm('K-PICK', left === HERO_KIT[worn.ammo] - 1, set + ' holds ' + left + ' of the kit\'s ' + HERO_KIT[worn.ammo] + ' ' + worn.ammo + ' beside the one loaded');
     }
+    /* K-SPEND: the hero kit's lines this hero holds, bag and ammo slot together, are exactly the ones its weapon spends */
+    const bag = await bagOf(db, uid, 0);
+    const held = Object.fromEntries(Object.keys(HERO_KIT).map((id) => [id, (bag[id] || 0) + (worn.ammo === id ? 1 : 0)]).filter(([, n]) => n > 0));
+    arm('K-SPEND', same(held, heroKit(set)), set + '\'s first hero holds ' + JSON.stringify(held) + ' of the hero kit, its weapon spends ' + JSON.stringify(heroKit(set)));
   }
+  arm('K-SPEND', !heroKit('club').bronze_arrows && heroKit('ranger').bronze_arrows > 0 && heroKit('club').coarse_whetstone > 0 && !heroKit('mage').coarse_whetstone,
+    'CONTROL: the rule this arm judges no longer reads arrows to the bow and whetstones to the club: ' + JSON.stringify({ club: heroKit('club'), ranger: heroKit('ranger'), mage: heroKit('mage') }));
   /* K-REMADE: slot 2's kit marked paid as a hero once made there was; the hero made there now gets the practice weapons alone */
   await db.query("insert into public.account_kits (user_id, grant_key, slot) values ($1, 'hero:2', 2)", [NEW]);
   await as(db, NEW, 'select public.hr_create_character(2)');
@@ -115,7 +131,8 @@ export async function rules(db) {
   const goldBefore = await purse(db, LIVE);
   await as(db, LIVE, 'select public.hr_create_character(2)');
   const third = await bagOf(db, LIVE, 2);
-  arm('K-SEED', await purse(db, LIVE) === goldBefore && Object.keys(ACCOUNT_KIT).every((id) => !third[id]) && Object.keys(HERO_KIT).every((id) => third[id] === HERO_KIT[id]),
+  arm('K-SEED', await purse(db, LIVE) === goldBefore && Object.keys(ACCOUNT_KIT).every((id) => !third[id]) && Object.entries(heroKit('tank')).every(([id, n]) => third[id] === n)
+    && Object.keys(HERO_KIT).every((id) => id in heroKit('tank') || !third[id]),
     'the live account\'s next hero got ' + JSON.stringify(third) + ' and the purse moved ' + (await purse(db, LIVE) - goldBefore));
   /* K-COACH (L-03) */
   const coach = (await db.query('select read, taught from public.account_coach where user_id = $1', [LIVE])).rows[0];
@@ -141,6 +158,8 @@ const MUTANTS = [
      the default set over its pick (a Club first hero is offered the wrong recruits), so the patched replay died before this arm ran. */
   ['the pick is ignored, every hero wears the default set (K-PICK)', null, { fn: 'public.hr_create_character__as(integer,text)',
     find: "     where l.kit = 'practice' and l.set_id = v_set and l.worn;", repl: "     where l.kit = 'practice' and l.default_set and l.worn;" }, 'K-PICK'],
+  ['every set is paid every hero kit line, arrows for a club (K-SPEND)', null, { fn: 'public.hr_create_character__as(integer,text)',
+    find: "       where l.kit = 'hero' and (l.sets is null or v_set = any(l.sets));", repl: "       where l.kit = 'hero';" }, 'K-SPEND'],
   ['the live accounts are not marked paid (K-SEED)', KITS, [BLIND_KITS, [' group by ps.user_id\n', ' group by ps.user_id having false\n'],
     ['  if v_bad > 0 then\n    raise exception \'start-kits §2:', '  if false then\n    raise exception \'start-kits §2:']], 'K-SEED'],
   ['the coach seed reads one hero only (K-COACH)', COACH, [BLIND_COACH, ['               where p2.user_id = ps.user_id and r.id', '               where p2.user_id = ps.user_id and p2.slot = 0 and r.id'],

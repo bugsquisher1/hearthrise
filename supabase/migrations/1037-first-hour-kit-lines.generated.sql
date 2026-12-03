@@ -5,13 +5,15 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: 72bf092ed1e53840cd208cbedc0ff04e31263c6a15b51ef59fdc007a4ac1ac6a
+--   catalogue digest: 245e8f2500ea775886a6d122a1ce64c0973ea894db2e51760fa62794cc32634e
 --   14 lines · sets: club, dual_axes, healer, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
+--   hero kit by set: bronze_arrows ranger, coarse_whetstone club/dual_axes/tank
 --   hr_start_body digest: a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9 · club bronze_platebody, dual_axes bronze_platebody, healer apprentice_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
---   kit 'hero'      once a slot (account_kits 'hero:<slot>'), into that slot's first hero's bag
+--   kit 'hero'      once a slot (account_kits 'hero:<slot>'), into that slot's first hero's bag; a line with `sets` only to a hero who
+--                   picked one of them (ammo goes only to the sets whose weapon spends it, lane/qa13-orphans: no arrows for a Club)
 --   kit 'practice'  to every hero: the picked set's worn rows in their equip slot, every other practice row in the bag
 -- A pick is a set_id of these rows; default_set marks the set a hero made with no pick wears. Server-only: no client grant.
 -- `loads` (lane/recruits-ammo-talents, 2026-11-23), on a set's worn weapon line: the kit shot that weapon looses (hunt-roles.js
@@ -38,25 +40,29 @@ alter table public.hr_start_kit_lines add column if not exists loads text;
 alter table public.hr_start_kit_lines drop constraint if exists hr_start_kit_lines_loads_ck;
 alter table public.hr_start_kit_lines add constraint hr_start_kit_lines_loads_ck
   check (loads is null or (kit = 'practice' and worn and equip_slot = 'weapon'));
+alter table public.hr_start_kit_lines add column if not exists sets text[];
+alter table public.hr_start_kit_lines drop constraint if exists hr_start_kit_lines_sets_ck;
+alter table public.hr_start_kit_lines add constraint hr_start_kit_lines_sets_ck
+  check (sets is null or (kit = 'hero' and cardinality(sets) > 0));
 alter table public.hr_start_kit_lines enable row level security;
 comment on table public.hr_start_kit_lines is '1037-first-hour-kit-lines.generated.sql: the starting kit by part (account once, hero once a slot, practice weapons to every hero with the picked set worn, and the kit shot a set''s worn weapon loads), generated from src/data/start-kit.js. Read by hr_create_character__as. Server-only.';
 
 delete from public.hr_start_kit_lines;
-insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, worn, default_set, loads) values
-  ('shrimp','account',10,null,null,false,false,null),
-  ('turnip_seed','account',8,null,null,false,false,null),
-  ('bronze_arrows','hero',50,null,null,false,false,null),
-  ('coarse_whetstone','hero',10,null,null,false,false,null),
-  ('cooked_shrimp','hero',150,null,null,false,false,null),
-  ('practice_club','practice',1,'club','weapon',true,false,null),
-  ('practice_hatchets','practice',1,'dual_axes','weapon',true,false,null),
-  ('practice_staff','practice',1,'healer','weapon',true,false,null),
-  ('practice_wand','practice',1,'mage','weapon',true,false,null),
-  ('practice_spellbook','practice',1,'mage','shield',true,false,null),
-  ('practice_bow','practice',1,'ranger','weapon',true,false,'bronze_arrows'),
-  ('practice_crossbow','practice',1,'ranger','weapon',false,false,null),
-  ('practice_sword','practice',1,'tank','weapon',true,true,null),
-  ('practice_shield','practice',1,'tank','shield',true,true,null);
+insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, worn, default_set, loads, sets) values
+  ('shrimp','account',10,null,null,false,false,null,null),
+  ('turnip_seed','account',8,null,null,false,false,null,null),
+  ('bronze_arrows','hero',50,null,null,false,false,null,array['ranger']::text[]),
+  ('coarse_whetstone','hero',10,null,null,false,false,null,array['club','dual_axes','tank']::text[]),
+  ('cooked_shrimp','hero',150,null,null,false,false,null,null),
+  ('practice_club','practice',1,'club','weapon',true,false,null,null),
+  ('practice_hatchets','practice',1,'dual_axes','weapon',true,false,null,null),
+  ('practice_staff','practice',1,'healer','weapon',true,false,null,null),
+  ('practice_wand','practice',1,'mage','weapon',true,false,null,null),
+  ('practice_spellbook','practice',1,'mage','shield',true,false,null,null),
+  ('practice_bow','practice',1,'ranger','weapon',true,false,'bronze_arrows',null),
+  ('practice_crossbow','practice',1,'ranger','weapon',false,false,null,null),
+  ('practice_sword','practice',1,'tank','weapon',true,true,null,null),
+  ('practice_shield','practice',1,'tank','shield',true,true,null,null);
 
 create table if not exists public.hr_start_body (
   set_id     text not null primary key check (set_id ~ '^[a-z][a-z0-9_]{0,31}$'),
@@ -103,10 +109,18 @@ begin
   select string_agg(l.set_id || ':' || l.loads, ', ') into v_bad from public.hr_start_kit_lines l
    where l.loads is not null
      and (not exists (select 1 from public.hr_item_slots s where s.item_id = l.loads and s.equip_slot = 'ammo')
-          or not exists (select 1 from public.hr_start_kit_lines k where k.item_id = l.loads and k.kit in ('account', 'hero')));
+          or not exists (select 1 from public.hr_start_kit_lines k where k.item_id = l.loads and k.kit in ('account', 'hero')
+                          and (k.sets is null or l.set_id = any(k.sets))));
   if v_bad is not null then raise exception 'hr_start_kit_lines: a set loads a shot that is no kit ammo: %', v_bad; end if;
   if (select count(*) from public.hr_start_kit_lines where loads is not null) <> 1 then
     raise exception 'hr_start_kit_lines: % sets load a shot, the generator emitted 1', (select count(*) from public.hr_start_kit_lines where loads is not null);
+  end if;
+  -- a hero line's sets are practice sets, and the lines that name sets are the generator's
+  select string_agg(l.item_id || ':' || x.s, ', ') into v_bad from public.hr_start_kit_lines l cross join lateral unnest(l.sets) x(s)
+   where not exists (select 1 from public.hr_start_kit_lines p where p.kit = 'practice' and p.set_id = x.s);
+  if v_bad is not null then raise exception 'hr_start_kit_lines: a hero line names a set that is no practice set: %', v_bad; end if;
+  if (select count(*) from public.hr_start_kit_lines where sets is not null) <> 2 then
+    raise exception 'hr_start_kit_lines: % hero lines name sets, the generator emitted 2', (select count(*) from public.hr_start_kit_lines where sets is not null);
   end if;
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
@@ -124,5 +138,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
     raise exception 'hr_start_body is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 14 lines, digest 72bf092ed1e53840cd208cbedc0ff04e31263c6a15b51ef59fdc007a4ac1ac6a; hr_start_body OK — 6 rows, digest a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9';
+  raise notice 'hr_start_kit_lines OK — 14 lines, digest 245e8f2500ea775886a6d122a1ce64c0973ea894db2e51760fa62794cc32634e; hr_start_body OK — 6 rows, digest a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9';
 end $$;

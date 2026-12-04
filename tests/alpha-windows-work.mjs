@@ -914,6 +914,10 @@ const MUTANTS = [
   ['jobs: a value breaks across a line', 'src/shell/windows/work-jobs.js', "const keep = (s) => String(s).replace(/ /g, '\\u00a0');", 'const keep = (s) => String(s);'],
   ['jobs: a shut band reads its inputs in the server\'s order', 'src/shell/job-words.js', 'for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {', 'for (const id of inputs) {'],
   ['jobs: a quote hides the work rule', 'src/shell/windows/work-jobs.js', "  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;", '  return words;'],
+  /* QA pass 14 */
+  ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
+  ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
+  ['skills: a trade\'s next is its Level line only', 'src/shell/windows/skills.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],
   ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],

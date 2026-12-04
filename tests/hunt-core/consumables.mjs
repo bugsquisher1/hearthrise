@@ -209,12 +209,13 @@ const cases = {
     return b.length === 1 && b[0].next === null && b[0].slot === null ? null : 'with no slot to take over the event read ' + JSON.stringify(b);
   },
   /* THE STARTER BAR (Tyler 2026-10-21): a NEW hero (nothing stored) runs slot 1 Cooked Shrimp (own, the kit's 20),
-     slot 2 Salted Shrimp (store), both "My HP % below 60", slot 3 Thin Turnip Juice "My mana % below 30"; a hero
-     with anything stored runs only what it stored (the game never adds a food). */
+     slot 2 Salted Shrimp (store), both "My HP % below 60", slot 3 its own Turnip Juice and slot 4 the store's Thin Turnip
+     Juice, both "My mana % below 30" (QA pass 14: own stock first, the store behind it, for drink as for food;
+     1125-drink-own-first.sql); a hero with anything stored runs only what it stored (the game never adds a food). */
   'starter-bar': (M) => {
     const bar = M.conditions.heroSlots([], 'tank').filter((r) => r.slot.action.type === 'consume')
       .map((r) => [r.slot.action.id, r.slot.conditions.map((c) => c.metric + ' ' + c.op + ' ' + c.value).join()].join(' '));
-    const want = ['cooked_shrimp self_hp_pct lt 60', 'salted_shrimp self_hp_pct lt 60', 'thin_turnip_juice self_mana_pct lt 30'];
+    const want = ['cooked_shrimp self_hp_pct lt 60', 'salted_shrimp self_hp_pct lt 60', 'turnip_juice self_mana_pct lt 30', 'thin_turnip_juice self_mana_pct lt 30'];
     if (JSON.stringify(bar) !== JSON.stringify(want)) return 'a new hero\'s food and drink are ' + JSON.stringify(bar);
     if (M.kit.START_INVENTORY.cooked_shrimp !== M.kit.HERO_KIT.cooked_shrimp || !(M.kit.HERO_KIT.cooked_shrimp >= 60)) return 'the kit carries ' + M.kit.START_INVENTORY.cooked_shrimp + ' Cooked Shrimp, not the 60 slot 1 eats (lane/a29-econ, the audit R-11)';
     const stored = M.conditions.heroSlots([{ action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' }], 'tank');
@@ -352,6 +353,8 @@ const mutants = [
     edits: [['src/core/hunt/consumables.js', "slot: Number.isInteger(r.at) ? r.at + 1 : null };", "slot: 1 };"]] },
   { name: 'the starter bar forgets the store shrimp', case: 'starter-bar',
     edits: [['src/data/start-kit.js', "  startSlot('d_food_store', 'salted_shrimp', 'self_hp_pct', 60),\n", '']] },
+  { name: 'the starter bar forgets its own drink (the store\'s juice only)', case: 'starter-bar',
+    edits: [['src/data/start-kit.js', "  startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30),\n", '']] },
   { name: 'every hero gets the starter food, not only a new one', case: 'starter-bar',
     edits: [['src/core/hunt/conditions.js', '  const fresh = !list.some(keep);', '  const fresh = !has(\'consume\');']] },
   { name: 'an empty stack stops eating (the store never takes over)', case: 'never-stops-when-out',

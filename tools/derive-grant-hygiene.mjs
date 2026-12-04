@@ -434,10 +434,12 @@ export const LINKS = [
      (hr_hunt_watch_note, created and granted to hr_engine by 1060-watched-stamp.sql) at the HEAD of c_engine_allow. */
   /* ...and (lane/qa13-server2, 2026-12-03) ONE INSERTION more, the same way: a refused press's decision read
      (hr_press_decided, created and granted to hr_engine by 1121-press-key-first.sql) at the HEAD of c_engine_allow. */
+  /* ...and (lane/sec-fix-b, 2026-12-04) ONE INSERTION more, the same way: unlock_buy's shown-price door
+     (hr_unlock_buy's six-argument overload, created and granted to hr_engine by 1130-unlock-shown-price.sql) at the HEAD of c_engine_allow. */
   {
     base: '1004-tick-pack-heroes.sql',
     target: '1032-approved-cuts.sql',
-    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided'],
+    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided', 'unlock_shown_price'],
   },
 ];
 
@@ -472,6 +474,25 @@ export function innerBody(block) {
    already authorised for." Both justifications below re-derive that claim
    rather than asserting it — see the migration header for the long form. */
 export const PATCHES = [
+  /* ── LINK 25, SIXTH PATCH — UNLOCK_BUY'S SHOWN PRICE (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'unlock_shown_price',
+    name: 'the c_engine_allow array head (link 25, unlock_buy at the shown price)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-04 — UNLOCK_BUY AT THE SHOWN PRICE (lane/sec-fix-b, Security B-4) ──
+    -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
+    -- removals do not move. The function is 1130-unlock-shown-price.sql's.
+    -- SELF-VALIDATING, NO NEW TARGET: the same caller-supplied surface as the
+    -- five-argument hr_unlock_buy below (p_user the engine's VERIFIED subject,
+    -- a slot it owns, a version, a key, an OFFER ID) plus p_price, the gold the
+    -- player was SHOWN, which can only REFUSE: it is compared with the offer
+    -- row's gold under the hero's lock and the row's FOR SHARE lock, and an
+    -- equal price hands the call to the five-argument verb unchanged. It moves
+    -- no value of its own and charges nothing a client names.
+    'hr_unlock_buy(uuid,integer,bigint,uuid,text,bigint)',
+`,
+    where: 'after',
+  },
   /* ── LINK 25, FIFTH PATCH — A REFUSED PRESS'S DECISION (an insertion at the head of c_engine_allow) ── */
   {
     id: 'press_decided',

@@ -141,6 +141,19 @@ const MUTATIONS = {
     find: 'const BUY_SQL = `\n  select public.hr_unlock_buy($1::uuid, $2::int, $3::bigint, $4::uuid, $5::text) as res`;',
     repl: 'const BUY_SQL = `\n  select public.hr_unlock_buy($1::uuid, $2::int, $3::bigint, $4::uuid, $5::text, $6::jsonb) as res`;',
   },
+  /* Security part B, B-4 (lane/sec-fix-b; 1130-unlock-shown-price.sql): the price the window showed can only refuse */
+  shown_never_sent: {
+    file: FN('unlock-buy.js'),
+    why: 'B-4: the edge drops the shown price, so a House window painted before a re-price is charged the new one',
+    find: '  const shown = o.shown === undefined ? null : o.shown;',
+    repl: '  const shown = null;',
+  },
+  shown_not_compared: {
+    migration: '1130-unlock-shown-price.sql',
+    why: 'B-4: the six-argument door never compares the shown price with the row\'s, so a stale price is charged',
+    find: '  if found and p_price is distinct from v_gold then',
+    repl: '  if false then',
+  },
   partial_debit_not_rolled_back: {
     migration: BUY_FILE,
     /* Since 2027-01-10-house-from-storage.sql the materials are decided whole and taken FIRST and
@@ -283,6 +296,19 @@ const MUTATIONS = {
    A top-level statement (a do-block, a revoke) is not a function body and is
    not replayed over, so it is out of this control's class. */
 const FN_HEAD = /create\s+or\s+replace\s+function\s+(?:public\.)?"?(\w+)"?\s*\(/gi;
+/* A function is its name AND its arity: an overload is another function (1130-unlock-shown-price.sql adds hr_unlock_buy's six-argument
+   door beside the five-argument verb, and replays over nothing). Top-level commas of the argument list, nested parentheses skipped. */
+function fnKey(sql, m) {
+  let depth = 1, commas = 0, any = false;
+  for (let i = m.index + m[0].length; i < sql.length && depth > 0; i++) {
+    const c = sql[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (depth === 1 && c === ',') commas++;
+    else if (depth === 1 && !/\s/.test(c)) any = true;
+  }
+  return m[1].toLowerCase() + '/' + (any ? commas + 1 : 0);
+}
 
 function enclosingFunction(sql, pos) {
   let name = null;
@@ -292,7 +318,7 @@ function enclosingFunction(sql, pos) {
     if (!q) continue;
     const open = m.index + q.index + q[0].length;
     const close = sql.indexOf(q[1], open);
-    if (pos >= open && close > pos) name = m[1].toLowerCase();
+    if (pos >= open && close > pos) name = fnKey(sql, m);
   }
   return name;
 }
@@ -306,7 +332,7 @@ async function liveBodyControl(catalogue = MUTATIONS) {
   const lastToucher = (fn) => {
     let last = null;
     for (const [name, sql] of chain) {
-      for (const m of sql.matchAll(FN_HEAD)) if (m[1].toLowerCase() === fn) last = name;
+      for (const m of sql.matchAll(FN_HEAD)) if (fnKey(sql, m) === fn) last = name;
     }
     return last;
   };
@@ -1205,6 +1231,50 @@ async function run(mutate) {
     }
     ok(await rungOf(db, UID2, 'room:garden') === Number(multi.value) - 1,
       'U16: a refused purchase granted the rung anyway');
+  } catch (e) { if (!(e instanceof Red)) throw e; }
+
+  // ── U-SHOWN · THE PRICE THE WINDOW SHOWED (Security part B, B-4; 1130-unlock-shown-price.sql) ──
+  /* hr_unlock_buy charged the offer row's gold with no echo of the price the House window, the key ring or the bag's Expand showed, so a
+     window painted before a re-price was charged the new one. The press now carries `shown`: one gold under is refused quote_changed with
+     the row's price and nothing moves; at the price it buys exactly as before; the same key pressed again after a re-price answers its
+     decision, never quote_changed. A mutant replaying to a file before 1130 has no six-argument door: there is nothing here to grade. */
+  try {
+    const door = (await db.query("select to_regprocedure('public.hr_unlock_buy(uuid,integer,bigint,uuid,text,bigint)') is not null as d")).rows[0].d;
+    if (door || !mutate) {
+      ok(door, 'U-SHOWN: the six-argument hr_unlock_buy (1130-unlock-shown-price.sql) is not on the chain');
+      const UID3 = '00000000-0000-4000-b354-000000000003';
+      await db.exec(`
+        insert into auth.users (id) values ('${UID3}') on conflict (id) do nothing;
+        do $$ begin
+          perform set_config('request.jwt.claim.sub', '${UID3}', true);
+          perform public.hr_create_character(0);
+        end $$;`);
+      await setGold((sql, p) => db.query(sql, p).then((r) => r.rows), UID3, 0, 5000000);
+      const [o] = (await db.query("select offer_id, gold::text as gold from public.hr_unlock_offers where offer_id like 'bank.%' and refusal is null "
+        + "and coalesce(gold, 0) > 0 and coalesce(items, '{}'::jsonb) = '{}'::jsonb order by value limit 1")).rows;
+      ok(o, 'U-SHOWN-CONTROL: no priced bag rung to buy');
+      const price = Number(o.gold);
+      const cap = async () => Number((await db.query('select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID3])).rows[0].bank_cap);
+      const g3 = async () => Number((await state(db, UID3)).gold);
+      const doBuy3 = (x) => buy.runUnlockBuy({ exec, user: UID3, slot: 0, ...x });
+      const g0 = await g3(), c0 = await cap();
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [UID3]);
+      const stale = await doBuy3({ intentId: uuid(), offer: o.offer_id, shown: price - 1 });
+      ok(stale.status === 409 && stale.body.ok === false && stale.body.error === 'quote_changed' && Number(stale.body.detail && stale.body.detail.price) === price,
+        `U-SHOWN: ${o.offer_id} shown at ${price - 1} (the row says ${price}) answered ${stale.status} ${JSON.stringify(stale.body).slice(0, 220)}`);
+      ok(await g3() === g0 && await cap() === c0, `U-SHOWN: a stale price moved the purse ${g0} -> ${await g3()} or the cap ${c0} -> ${await cap()}`);
+      const key = uuid();
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [UID3]);
+      const good = await doBuy3({ intentId: key, offer: o.offer_id, shown: price });
+      ok(good.status === 200 && good.body.ok === true && await g3() === g0 - price && await cap() > c0,
+        `U-SHOWN: shown at its price the rung answered ${good.status} ${JSON.stringify(good.body).slice(0, 160)}; the purse paid ${g0 - await g3()} of ${price}`);
+      await db.query('update public.hr_unlock_offers set gold = gold + 1 where offer_id = $1', [o.offer_id]);
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [UID3]);
+      const again = await doBuy3({ intentId: key, offer: o.offer_id, shown: price });
+      await db.query('update public.hr_unlock_offers set gold = gold - 1 where offer_id = $1', [o.offer_id]);
+      ok(again.body.error !== 'quote_changed' && again.body.replayed === true && await g3() === g0 - price,
+        `U-SHOWN: the same key after a re-price answered ${JSON.stringify(again.body).slice(0, 160)} (it was bought: its decision, never a new price)`);
+    }
   } catch (e) { if (!(e instanceof Red)) throw e; }
 
   await db.close?.();

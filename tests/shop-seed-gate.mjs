@@ -27,6 +27,8 @@
 //                tier the same press sells, at the catalogue price, one `shop` ledger row
 //   SG-KEY       a key refused while shut buys ONCE when pressed again after the gates open; its replay moves nothing
 //   SG-OPEN      a seed the field takes (the first crop) sells to a new company: the gate shuts only what the field refuses
+//   SG-SHOWN     (Security part B, B-4) every Buy row the section lists shows what shop_buy charges, so the window's `shown` echo always
+//                matches; at the row's price it buys, one gold under is refused quote_changed with the server's price, nothing moved
 //   SG-SHAPE     offerGate fails closed: a seed the section does not list is offer_not_served, a malformed `needs` shuts its row, an empty
 //                one does not, and a tool or a piece the section does not list keeps today's door (the catalogue's)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
@@ -170,6 +172,29 @@ const ARMS = {
     return p;
   },
 
+  /* THE PRICE THE ROW SHOWED (Security part B, B-4): every Buy row the section lists shows exactly what shop_buy charges, so the window's
+     echo (src/shell/windows/shop.js sends `shown: o.price`) always matches; that echo buys at the row's price, and one gold under it is
+     refused quote_changed with the server's price, nothing moved. */
+  'SG-SHOWN': async (db, M, SB) => {
+    const p = [];
+    await hero(db, M);
+    const { GOLD_OFFERS } = await import(pathToFileURL(join(ROOT, EDGE + 'catalogue.js')).href);
+    const rows = ((await section(db)).offers || []);
+    if (rows.length < 5) return ['harness: the Shop section lists ' + rows.length + ' rows'];
+    for (const x of rows) if (!GOLD_OFFERS[x.offer] || GOLD_OFFERS[x.offer].gold !== x.price) p.push('the row ' + x.offer + ' shows ' + x.price + ', shop_buy charges ' + (GOLD_OFFERS[x.offer] && GOLD_OFFERS[x.offer].gold));
+    const row = rows.find((x) => !x.needs || Object.keys(x.needs).length === 0);
+    const g0 = await purse(db), h0 = await held(db, row.item);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
+    const stale = await SB.runShopBuy({ exec: H.makeExec(db), user: UID, slot: 0, intentId: idem(), offer: row.offer, qty: 1, shown: row.price - 1 });
+    if (stale.status !== 409 || !stale.body || stale.body.error !== 'quote_changed' || stale.body.price !== row.price || await purse(db) !== g0 || await held(db, row.item) !== h0)
+      p.push('a row shown one gold under answered ' + stale.status + ' ' + JSON.stringify(stale.body && { error: stale.body.error, price: stale.body.price }));
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
+    const r = await SB.runShopBuy({ exec: H.makeExec(db), user: UID, slot: 0, intentId: idem(), offer: row.offer, qty: 1, shown: row.price });
+    if (r.status !== 200 || !r.body || r.body.ok !== true || await purse(db) !== g0 - row.price || await held(db, row.item) !== h0 + 1)
+      p.push('the window\'s own echo of ' + row.offer + ' answered ' + r.status + ' ' + JSON.stringify(r.body && r.body.error) + ', paid ' + (g0 - await purse(db)) + ' of ' + row.price);
+    return p;
+  },
+
   'SG-SHAPE': async (db, M, SB) => {
     const p = [];
     const c = await probeCrop(db);
@@ -209,7 +234,8 @@ const SQL_MUTANTS = [
 ];
 /* EDGE MUTANTS, planted in a temp copy of the edge and src: [arm, name, file, find, repl]. */
 const EDGE_MUTANTS = [
-  ['SG-REFUSE', 'shop_buy hands no gate to the apply', EDGE + 'shop-buy.js', '      gate: (env) => offerGate(env, offer),\n', ''],
+  ['SG-REFUSE', 'shop_buy hands no gate to the apply', EDGE + 'shop-buy.js', '      gate: (env) => offerGate(env, offer) || shownGate(shown, offer),\n', ''],
+  ['SG-SHOWN', 'the shown price is never compared (B-4)', EDGE + 'shop-buy.js', '  if (shown === null || shown === undefined || shown === offer.gold) return null;\n', '  return null;\n'],
   ['SG-REFUSE', 'the value intent never asks the gate', EDGE + 'spend.js', "const shut = typeof plan.gate === 'function' ? plan.gate(env) : null;", 'const shut = null;'],
   ['SG-SHAPE', 'a seed the section does not list is sold', EDGE + 'shop-buy.js', '  if (!row && offer.grant.some((g) => SEED_ITEMS.has(g.id))) return { error: OFFER_NOT_SERVED, offer: offer.id };\n', ''],
   ['SG-SHAPE', 'a malformed needs reads as open', EDGE + 'shop-buy.js', 'if (needs !== undefined && needs !== null && !(isObj(needs) && Object.keys(needs).length === 0)) {',

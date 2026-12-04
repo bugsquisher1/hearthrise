@@ -4,7 +4,7 @@
 //
 // The server's `key_ring` section (2027-04-27-tower-chest.sql hr_key_ring_section; src/session/item-sections.js keyRingOf) says
 // whether this hero owns one, its price while it doesn't, and the keys on it. No section (the Tower off for the account): no tab.
-// Unlock is ONE unlock_buy naming the server's offer id and no number (hr_unlock_buy prices it); the button stays off while the
+// Unlock is ONE unlock_buy naming the server's offer id and the gold shown (hr_unlock_buy prices it; another price refuses); the button stays off while the
 // press is out, and the tab changes only from the answer's envelope. The keys themselves move on the server: a key that lands
 // goes onto the ring there, never here.
 // ════════════════════════════════════════════════════════════════════════
@@ -50,9 +50,9 @@ export function patchRing(root, st, doc, glyphs) {
 export function unlockRing(st, repaint) {
   const ring = keyRingOf(st.cs);
   if (!ring || ring.unlocked || !ring.offer) return;
-  const offer = ring.offer.offer;
+  const offer = ring.offer.offer, shown = ring.offer.gold;
   st.sc.menu = null;
   st.sc.msgAt = null;
   /* a refusal re-reads the hero in the session (character-session.js _settled): the offer shown is the server's again */
-  return runIntent(st.sc, repaint, () => st.cs.edgeIntent('unlock_buy', { offer }), t('bag.ring_unlocking'), () => t('bag.ring_unlocked'), st.cs);
+  return runIntent(st.sc, repaint, () => st.cs.edgeIntent('unlock_buy', { offer, shown }), t('bag.ring_unlocking'), () => t('bag.ring_unlocked'), st.cs);
 }

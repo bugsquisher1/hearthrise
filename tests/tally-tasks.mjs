@@ -38,6 +38,9 @@
 //                    (Wickstead's tier-2 body); both settle doors, wearing the Cellar's one light piece,
 //                    she pays the gold and its first material, and gives no piece.
 //   TT-7  KEEP       "Keep this task": paid, then held again at once with a fresh count; off: gone.
+//   TT-14 TERMS      (Security part E, E-3; 1131-tally-terms-at-take.sql) a task pays the gold and the material it was TAKEN on: the
+//                    catalogue's gold and material qty x10 under the held task, her board line and the town visit's payment are the
+//                    take's (purse, bag, ledger); kept, the re-take holds the new catalogue's; a held task's gold cannot be rewritten.
 //   TT-8  OWN        no verb takes a target hero; a stranger's drop / set touches only its own
 //                    rows; no client may write a tally table.
 //   TT-9  REFUSE     the refusals in words: weight_needed, tally_full, tally_in_town (taking a
@@ -129,6 +132,20 @@ export const MUTANTS = {
   pick_worn_same_weight: { arm: 'TT-6b', why: 'only armor of her weight counts as worn: a better piece of another weight is paid over',
     db: ['public.hr_tally_pick(uuid,integer,text)', 'and w.tier >= p.tier)',
       'and w.tier >= p.tier and exists (select 1 from public.hr_items i where i.item_id = e.item_id and i.armour_weight = p.weight))'] },
+  /* Security part E, E-3 (1131-tally-terms-at-take.sql): a held task pays the terms it was taken on */
+  pays_catalogue_gold: { arm: 'TT-14', why: 'E-3: the claim pays the catalogue\'s gold at the collect, not the held task\'s',
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', 'select t.place, t.task_id, t.kills, t.keep, c.hunt_id, t.gold, c.target as now_target',
+      'select t.place, t.task_id, t.kills, t.keep, c.hunt_id, c.gold, c.target as now_target'] },
+  pays_catalogue_material: { arm: 'TT-14', why: 'E-3: the claim pays her material at the catalogue\'s qty of the collect',
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', 'v_pick := public.hr_tally_held_pick(p_user, p_slot, v_r.task_id);', 'v_pick := public.hr_tally_pick(p_user, p_slot, v_r.task_id);'] },
+  take_freezes_nothing: { arm: 'TT-14', why: 'E-3: a re-take keeps the old terms (a kept task never takes the catalogue of its new take)',
+    db: ['public.hr_tally_task_terms()', "if tg_op = 'INSERT' or (old.done_at is not null and new.done_at is null) or new.task_id is distinct from old.task_id then",
+      "if tg_op = 'INSERT' then"] },
+  terms_rewritable: { arm: 'TT-14', why: 'E-3: a held task\'s gold may be rewritten after its take',
+    db: ['public.hr_tally_task_terms()', '  elsif new.gold is distinct from old.gold or new.reward_item is distinct from old.reward_item or new.reward_qty is distinct from old.reward_qty then',
+      '  elsif false then'] },
+  board_shows_catalogue: { arm: 'TT-14', why: 'E-3: her board line shows the catalogue\'s gold for a held task, so it says one price and she pays another',
+    db: ['public.hr_tally_view(integer)', "'gold', coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold)", "'gold', t.gold"] },
   keep_ignored: { arm: 'TT-7', why: '"Keep this task" is never honoured',
     db: ['public.hr_tally_claim(uuid,integer,uuid)', '    if v_r.keep then', '    if false then'] },
   drop_any_hero: { arm: 'TT-8', why: 'a drop finds and deletes that task on any hero in the slot',
@@ -515,6 +532,48 @@ const ARMS = {
     await finish(db, U, CELLAR);
     v = await rpc(db, U, 'select public.hr_tally_collect(0, $1::uuid)', [idem()]);
     if (await heldRow(db, U, CELLAR)) problems.push('a task with keep off is still held after it paid');
+    return problems;
+  },
+
+  /* TT-14 TERMS (Security part E, E-3; 1131-tally-terms-at-take.sql): a task pays the gold and material it was TAKEN on. The finding: a
+     task finished at 420 paid 4,200 after a x10 catalogue change. Her pick forced to the task's materials (the ground's pieces set aside). */
+  'TT-14': async (db, M, X) => {
+    const problems = [];
+    const U = X.H.UIDS[0];
+    await X.H.character(db, M, U, {});
+    await db.query('delete from public.hr_tally_pieces where hunt_id = (select hunt_id from public.hr_tally_tasks where task_id = $1)', [CELLAR]);
+    const gold = Number(await one(db, 'select gold::text from public.hr_tally_tasks where task_id = $1', [CELLAR]));
+    const mat = (await q(db, 'select item_id, qty from public.hr_tally_materials where task_id = $1 order by ord limit 1', [CELLAR]))[0];
+    if (!(gold > 0) || !mat) return ['CONTROL: the cellar task has no gold or no material'];
+    const t = await take(db, U, CELLAR, 'heavy');
+    if (!t || t.ok !== true) return ['CONTROL: the take answered ' + JSON.stringify(t)];
+    await rpc(db, U, 'select public.hr_tally_set(0, $1, true, null, null, $2::uuid)', [CELLAR, idem()]);   // kept: its re-take is a new take
+    /* the re-render, applied under the held task */
+    await db.query('update public.hr_tally_tasks set gold = gold * 10 where task_id = $1', [CELLAR]);
+    await db.query('update public.hr_tally_materials set qty = qty * 10 where task_id = $1', [CELLAR]);
+    await finish(db, U, CELLAR);
+    const line = ((await rpc(db, U, 'select public.hr_tally_view(0)')).board || []).find((b) => b.task === CELLAR);
+    if (!line || Number(line.gold) !== gold || !line.pick || line.pick.item !== mat.item_id || Number(line.pick.qty) !== Number(mat.qty)) {
+      problems.push('her board line for the held task reads ' + JSON.stringify(line && { gold: line.gold, pick: line.pick }) + ', taken at ' + gold + ' gold and ' + mat.qty + ' ' + mat.item_id); }
+    const g0 = await purse(db, U);
+    const v = await rpc(db, U, 'select public.hr_tally_collect(0, $1::uuid)', [idem()]);
+    const paid = v && v.paid && v.paid[0];
+    const rows = await payRows(db, U, CELLAR);
+    const last = rows[rows.length - 1];
+    if (!paid || Number(paid.gold) !== gold || await purse(db, U) - g0 !== gold || paid.item !== mat.item_id || Number(paid.qty) !== Number(mat.qty)
+        || !last || Number(last.gold) !== gold || Number(last.qty) !== Number(mat.qty)) {
+      problems.push('with the catalogue moved x10 under it the task paid ' + JSON.stringify(paid) + ' (purse +' + (await purse(db, U) - g0) + ', ledger ' + JSON.stringify(last) + '), taken at ' + gold + ' gold and ' + mat.qty + ' ' + mat.item_id);
+    }
+    /* kept, it is held again at once: a new take, on the catalogue of THAT take */
+    const again = (await q(db, 'select gold::text from public.hero_tally_tasks where user_id = $1 and slot = 0 and task_id = $2', [U, CELLAR]))[0];
+    if (!again || Number(again.gold) !== gold * 10) problems.push('the kept task taken again holds ' + JSON.stringify(again) + ', the catalogue of its new take says ' + gold * 10);
+    /* nothing moves a held task's terms */
+    await db.query('savepoint tt14');
+    let moved = null;
+    try { await db.query('update public.hero_tally_tasks set gold = 1 where user_id = $1 and slot = 0 and task_id = $2', [U, CELLAR]); moved = 'moved'; }
+    catch (e) { moved = /HRT22|take/.test(String(e.message)) ? null : String(e.message).slice(0, 120); }
+    await db.query('rollback to savepoint tt14');
+    if (moved) problems.push('a held task\'s gold could be rewritten (' + moved + ')');
     return problems;
   },
 

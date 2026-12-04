@@ -113,7 +113,7 @@ begin
   if v_md5 not in ('da61e5f17e005006466464900f8100ac', 'c2f9a557ce4b6f3eb51a110d5167bdd8') then
     raise exception 'PIN: hr_server_now moved (md5 %): re-derive this restatement from the new body', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure;
-  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '64bb0e3d724c8ed7649d8df980f59d07') then
+  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '8a861af33bdbb82595b1c0f0e5a370ef') then
     raise exception 'PIN: hr_assert_grant_hygiene is neither link 24''s body nor this file''s own: md5 % - re-derive (tools/derive-grant-hygiene.mjs)', v_md5; end if;
 
   -- NOTHING STRANDED (measured 0 live). A value held in a cut thing would be lost with it: refuse and let a human decide.
@@ -699,6 +699,17 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
+    -- ── ADDED 2026-12-04 — UNLOCK_BUY AT THE SHOWN PRICE (lane/sec-fix-b, Security B-4) ──
+    -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
+    -- removals do not move. The function is 1130-unlock-shown-price.sql's.
+    -- SELF-VALIDATING, NO NEW TARGET: the same caller-supplied surface as the
+    -- five-argument hr_unlock_buy below (p_user the engine's VERIFIED subject,
+    -- a slot it owns, a version, a key, an OFFER ID) plus p_price, the gold the
+    -- player was SHOWN, which can only REFUSE: it is compared with the offer
+    -- row's gold under the hero's lock and the row's FOR SHARE lock, and an
+    -- equal price hands the call to the five-argument verb unchanged. It moves
+    -- no value of its own and charges nothing a client names.
+    'hr_unlock_buy(uuid,integer,bigint,uuid,text,bigint)',
     -- ── ADDED 2026-12-03 — A REFUSED PRESS'S DECISION (lane/qa13-server2) ──
     -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
     -- removals do not move. The function is 1121-press-key-first.sql's.
@@ -1615,7 +1626,7 @@ begin
   -- (b) THE THREE RESTATED BODIES.
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_state_of(uuid,integer)'::regprocedure) <> '4d4deea9ef47e58083ccbde727dbad20'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_server_now()'::regprocedure) <> 'c2f9a557ce4b6f3eb51a110d5167bdd8'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '64bb0e3d724c8ed7649d8df980f59d07' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '8a861af33bdbb82595b1c0f0e5a370ef' then
     raise exception 'approved-cuts §7(b): a restated body is not this file''s image'; end if;
   if exists (select 1 from pg_proc p where p.oid in ('public.hr_state_of(uuid,integer)'::regprocedure, 'public.hr_server_now()'::regprocedure)
               and (not p.prosecdef or p.prorettype <> 'jsonb'::regtype or p.proconfig is null)) then

@@ -888,6 +888,16 @@
         "bytes": 3802820,
         "on": "2026-12-04",
         "why": "qa14-trades: core/trades.js setGoods counts a free shot (Bronze Arrows) at its kind's least spent rate, so the first arrow rung lands 1,500 a set like its neighbours (QA pass 14 item 1); 184 B"
+      },
+      {
+        "bytes": 3806202,
+        "on": "2026-12-04",
+        "why": "lane/sec-fix-b, Security part B B-4: shop_buy and unlock_buy read the shown price (request.js readShown, shop-buy.js shownGate, unlock-buy.js BUY_SHOWN_SQL, intents.js QUOTE_CHANGED, index.ts), each with its contract comment"
+      },
+      {
+        "bytes": 3806530,
+        "on": "2026-12-04",
+        "why": "sec-fix-a (one NPC sale view, open grounds only) + sec-fix-b (shop_buy checks the shown price) together (+328 B)"
       }
     ]
   }

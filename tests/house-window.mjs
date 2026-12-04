@@ -261,7 +261,7 @@ const MUTANTS = [
   ['a held room still claims its perk', 'src/shell/windows/house.js', 'const idle = r.held || (open && !useful);', 'const idle = open && !useful;'],
   ['the deed still says it opens a held room', 'src/shell/windows/house.js', 'r.opens === tier.tier && !r.held', 'r.opens === tier.tier'],
   ['the reader invents a home', 'src/session/home-sections.js', "  const h = read(cs, 'home');\n", "  const h = read(cs, 'home') || { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Home', tier: 1, need: 0, gold: 1, items: {} }], rooms: [] };\n"],
-  ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer })", "cs.edgeIntent('shop_buy', { offer, qty: 1 })"],
+  ['the room rung goes to the wrong verb', 'src/session/home-intents.js', "cs.edgeIntent('unlock_buy', { offer, shown: shownGold })", "cs.edgeIntent('shop_buy', { offer, qty: 1, shown: shownGold })"],
   ['the Storage is not counted (the bag alone pays)', 'src/shell/windows/house.js', 'const inStorage = stored ? stored.get(it.id) || 0 : null;', 'const inStorage = null;'],
   ['the head still says the hero pays from their own gold and bag', 'src/data/text/house.js', "Gold: shared purse · Materials: {name}\\'s bag, then Storage',\n\n  /* The deed. */", "Gold and materials: {name}\\'s own gold and bag',\n\n  /* The deed. */"],
   ['the refusal drops the server\'s counts', 'src/session/refusal.js', '    counts: countsOf(named),\n', '    counts: null,\n'],

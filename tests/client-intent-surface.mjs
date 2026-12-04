@@ -269,14 +269,15 @@ export const CLIENT_FUNCTIONS = Object.freeze({
 export const CLIENT_EDGE_INTENTS = Object.freeze({
   equip: ['equip'],
   vendor_sell_many: ['lines'],
-  shop_buy: ['offer', 'qty'],
+  /* shown (Security B-4): the unit gold the Buy row showed, a consent echo that can only refuse quote_changed (hr-accrue request.js readShown) */
+  shop_buy: ['offer', 'qty', 'shown'],
   eat: ['item'],
   /* the Character window's ask: the slot only; the engine computes the sheet (hr-accrue character-sheet.js) */
   sheet: [],
   /* the Inventory's Bury: an artisan recipe by id, or idle to stop; the engine collects before it switches (hr-accrue set-activity.js) */
   set_activity: ['activity'],
   /* the House window: a property tier or room rung by offer id; hr_unlock_buy prices, gates and debits it (home-intents.js buyHome) */
-  unlock_buy: ['offer'],
+  unlock_buy: ['offer', 'shown'],   // shown: the gold the window showed, compared under the lock (1130-unlock-shown-price.sql)
   /* the Weighhouse (market lane 2; hr-accrue market.js): one `market` object per ask, its subfields pinned below;
      src/session/market-intents.js sends them for the market window (lane 4) */
   market_list: ['market'],
@@ -417,7 +418,7 @@ if (process.argv.includes('--selftest')) {
     ['the catch-up layer adds a field to the body it forwards', { ...real, [CATCH]: real[CATCH].replace('const next = { ...body, intentId: newIdem() };', 'const next = { ...body, intentId: newIdem(), gold: 500 };') }, 'IS-2'],
     ['a body forwarded under a new key outside the catch-up layer', plant('src/app/boot.js', 'const next = { ...body, intentId: newIdem() }; server.accrue(next);'), 'IS-2'],
     ['an engine intent the pin does not name', plant('src/shell/windows/inventory/actions.js', "cs.edgeIntent('grant_gold', { qty: 5 });"), 'IS-5'],
-    ['the builder grew a price field', { ...real, [EDGE]: real[EDGE].replace("shop_buy: Object.freeze(['offer', 'qty']),", "shop_buy: Object.freeze(['offer', 'qty', 'price']),") }, 'IS-5'],
+    ['the builder grew a price field', { ...real, [EDGE]: real[EDGE].replace("shop_buy: Object.freeze(['offer', 'qty', 'shown']),", "shop_buy: Object.freeze(['offer', 'qty', 'shown', 'price']),") }, 'IS-5'],
     ['the builder grew a verb', { ...real, [EDGE]: real[EDGE].replace("eat: Object.freeze(['item']),", "eat: Object.freeze(['item']),\n  grant_gold: Object.freeze(['qty']),") }, 'IS-5'],
     ['the buyer\'s market wire grew an ask', { ...real, [EDGE]: real[EDGE].replace("market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver']),", "market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver', 'ask_each']),") }, 'IS-5'],
     ['a market subfield named like a value, pinned too', { ...real, [EDGE]: real[EDGE].replace("market_cancel: Object.freeze(['listing']),", "market_cancel: Object.freeze(['listing', 'refund_gold']),") }, 'IS-5'],

@@ -6,10 +6,10 @@
 // its own catalogue under the character lock:
 //   equip             { equip: { <equip slot>: <item id> | null } }   wear / take off
 //   vendor_sell_many  { lines: [{ item, qty }] }                       sell stacks to the shop
-//   shop_buy          { offer, qty }                                   buy a server-priced offer
+//   shop_buy          { offer, qty, shown }                            buy a server-priced offer
 //   eat               { item }                                         eat one food now
 //   sheet             {}                                               compute the character sheet
-//   unlock_buy        { offer }                                        a house tier or room rung (the
+//   unlock_buy        { offer, shown }                                 a house tier or room rung (the
 //                                                                      server prices, gates and debits it)
 //   set_activity      { activity: { kind: 'artisan', id: 'fuel_<item>', count? } | { kind: 'idle' } }  (count: a run of N; none
 //                                                                      burns the stack) start a run of fuel into the Great
@@ -26,7 +26,7 @@
 // exception: market_list's `ask_each`, the seller's own price for their own
 // goods, which the server bounds between the shop's bid and its ceiling (the
 // buyer is charged the server's listing row, never a number from a body;
-// market_buy's `max_each` can only refuse). edgeBody refuses an unknown verb or
+// market_buy's `max_each` can only refuse; `shown`, the gold shown, too). edgeBody refuses an unknown verb or
 // field rather than drop it, so a typo is loud, never silent.
 // tests/client-intent-surface.mjs pins this table and MARKET_FIELDS (IS-5): a
 // new verb or field is a reviewed edit there as well as here.
@@ -37,14 +37,14 @@ import { refusalOf } from './refusal.js';
 export const EDGE_INTENTS = Object.freeze({
   equip: Object.freeze(['equip']),
   vendor_sell_many: Object.freeze(['lines']),
-  shop_buy: Object.freeze(['offer', 'qty']),
+  shop_buy: Object.freeze(['offer', 'qty', 'shown']),
   eat: Object.freeze(['item']),
   /* The character sheet: the slot and nothing else (hr-accrue character-sheet.js). */
   sheet: Object.freeze([]),
   /* Town work: a run of fuel into the Great Hearth by its recipe id (windows/inventory/bury.js); idle stops it. */
   set_activity: Object.freeze(['activity']),
   /* A property tier or a room rung of the account's house, by offer id only (hr_unlock_buy prices it). */
-  unlock_buy: Object.freeze(['offer']),
+  unlock_buy: Object.freeze(['offer', 'shown']),
   /* The Weighhouse (hr-accrue market.js, 2027-01-12-market-account.sql): one `market` object each; mine carries none. */
   market_list: Object.freeze(['market']),
   market_cancel: Object.freeze(['market']),
@@ -69,7 +69,7 @@ export const MARKET_FIELDS = Object.freeze({
 const MARKET_OPTIONAL = Object.freeze({ market_browse: true });
 
 /* The engine's own bounds (request.js MAX_SELL_LINES, MAX_QTY, CATALOGUE_ID_RE, OFFER shape). */
-export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 100000000, marketPrice: 1000000000, marketItems: 50 });
+export const EDGE_LIMITS = Object.freeze({ sellLines: 64, qty: 1000, marketQty: 100000000, marketPrice: 1000000000, marketItems: 50, shown: 1000000000000 });
 const ID = /^[a-z0-9_]{1,64}$/;
 /* A Hearth fuel row's id (src/data/hearth.js fuelRecipeId). */
 const FUEL_ID = /^fuel_[a-z0-9_]+$/;
@@ -118,6 +118,8 @@ const FIELD = Object.freeze({
   },
   offer: (v) => (typeof v === 'string' && v.length <= 64 && OFFER.test(v) ? v : null),
   qty: (v) => (qtyOk(v) ? v : null),
+  /* the gold shown: refused quote_changed unless it is the charge (request.js readShown) */
+  shown: (v) => (Number.isSafeInteger(v) && v >= 0 && v <= EDGE_LIMITS.shown ? v : null),
   /* The verb's own subfields only (MARKET_FIELDS); a missing one is refused unless the verb's are optional. */
   market(v, verb) {
     const allowed = Object.prototype.hasOwnProperty.call(MARKET_FIELDS, verb) ? MARKET_FIELDS[verb] : null;

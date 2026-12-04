@@ -64,8 +64,9 @@ begin
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- a retry after 1123-farm-press-tries.sql (1079's retry keeps a harvest carrying this file's splice): it holds this file's splice and
-       -- the Press tries; the splices below find their post text and move nothing
-       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 = '6be89bbe82955bafb6d7e83d208d6c01')
+       -- the Press tries; the splices below find their post text and move nothing (or after 1129-terms-at-start.sql, fafbe9c9: the same,
+       -- with the plot's own per_try and the bag's room in it)
+       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 in ('6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778'))
        -- a retry after 1129-press-keys-hold.sql (the Storage verbs' key read again under their locks, the offer's early read bound to
        -- no name): it holds this file's splices or replaces them; §2 leaves its three bodies as they stand
        and (v_r.fn, v_md5) not in (('public.hr_bank_move(integer,text,bigint,text,uuid)', 'f8ae099836b49910911500d9b8d37fac'),
@@ -300,9 +301,10 @@ begin
     if not has_function_privilege('authenticated', v_fn, 'execute') or has_function_privilege('anon', v_fn, 'execute') then
       raise exception 'press-key-first §4(a): % is not authenticated''s alone', v_fn; end if;
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5
-       -- (a retry after 1123-farm-press-tries.sql: the harvest kept with this file's splice in it, as §0 reads)
+       -- (a retry after 1123-farm-press-tries.sql or 1129-terms-at-start.sql: the harvest kept with this file's splice in it, as §0 reads)
        and not (v_fn = 'public.hr_farm_harvest(integer,integer,uuid)'
-                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) = '6be89bbe82955bafb6d7e83d208d6c01')
+                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure)
+                    in ('6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778'))
        -- (a retry after 1129-press-keys-hold.sql: its three bodies, as §0 reads)
        and (v_fn, (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure)) not in
            (('public.hr_bank_move(integer,text,bigint,text,uuid)', 'f8ae099836b49910911500d9b8d37fac'),

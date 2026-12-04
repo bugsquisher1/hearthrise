@@ -111,6 +111,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     count_cap: 'More than one work day',
     quote_changed: 'Price changed, check it again',
     short_inputs: 'Not enough materials',
+    storage_full: 'Storage full · Make room first',
   }),
   trade_job_end: Object.freeze({
     not_open: 'Jobs are not open yet',

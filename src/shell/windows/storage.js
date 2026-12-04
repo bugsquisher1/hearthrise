@@ -91,7 +91,7 @@ export function renderStorage(ctx) {
     + '<div class="hw-store-bank hw-store-well" data-well="bank"><p class="hh-empty hw-store-none" data-none="bank"></p><ul class="hw-pockets" data-side="bank" role="listbox" aria-label="' + t('bag.store_in_storage') + '"></ul></div>'
     + '<div class="hw-store-bag hw-store-well" data-well="bag"><p class="hh-empty hw-store-none" data-none="bag"></p><ul class="hw-pockets" data-side="bag" role="listbox" aria-label="' + t('bag.store_in_bag') + '"></ul></div>'
     + '<p class="hs-note hw-store-room"></p>'
-    /* Expand: the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and no number. */
+    /* Expand: the bag's next rung, at the server's price (hr_bag_expand_view); one unlock_buy naming the offer and the gold shown (another price refuses). */
     + '<div class="hw-tools hw-store-grow"><button type="button" class="hh-tool" data-hs-act="expand"></button><p class="hw-why"></p></div>'
     + '<div class="hw-tools hw-store-do"><button type="button" class="hh-tool" data-hs-act="dispatch">' + t('controls.dispatch_loot') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="deposit-materials"></button><p class="hw-why"></p><p class="hw-why hw-store-mats-why"></p></div>'
@@ -306,8 +306,8 @@ function move(cs, sc, repaint, id, qty, dir) {
 function expand(cs, sc, repaint) {
   const grow = bagExpandOf(cs);
   if (!grow || !grow.next || expandBlock(grow, goldOf(cs))) return;
-  const offer = grow.next.offer;
-  return runIntent(sc, repaint, () => cs.edgeIntent('unlock_buy', { offer }),
+  const offer = grow.next.offer, shown = grow.next.gold;
+  return runIntent(sc, repaint, () => cs.edgeIntent('unlock_buy', { offer, shown }),
     t('bag.store_expanding'), () => { const g = bagExpandOf(cs); return g ? t('bag.store_expanded', { n: whole(g.cap) }) : t('bag.store_expanded_plain'); }, cs);
 }
 

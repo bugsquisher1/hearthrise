@@ -34,10 +34,7 @@
 // STARTING VALUES (JUDGMENT): each row's hours are the whole milli-hours whose list price is its 2026-11-22 gold at its step, so
 // every tag reads what it read; the tier steps are read off what each tier's materials come from (the Thicket's pelts and copper
 // 10, iron and willow 30, steel and bear 55, Krell's chains and runewood 90).
-// The designer moves hours, never gold. READ AGAIN (designer, lane/qa14-econ, 2026-12-04; 12-targets 23.1): the first grounds are on the
-// Danger scale and pay the whole wage, so the garden's and cellar's first four rungs and every chest are a hero's real hours now, each
-// first three tiers' rows about 16, 88 and 102 hours of wage in all (deeds in src/data/shops.js PROPERTY_HOURS_PM), so a company that buys
-// its House as it opens holds under 3 days of its pay through its first week (tools/balance-program/redesign/sinks/first-weeks.mjs).
+// The designer moves hours, never gold. The first three tiers are a hero's hours on the Danger scale (12-targets 23.1).
 //
 // PURE ESM DATA. Data, the rows' price helpers and the wage's one price function. Node and Deno both.
 // ════════════════════════════════════════════════════════════════════════

@@ -57,9 +57,7 @@ const equipOffer = (item) => ({ id: "equip." + item, table: "equip", name: ITEMS
   grant: [{ kind: "item", id: item, amount: 1 }], repeatable: true });
 const bundleOffer = (item, count) => ({ id: "seed." + item, table: "seed", name: ITEMS[item].n, cost: [gold(storeAsk(ITEMS[item].v, count))],
   grant: [{ kind: "item", id: item, amount: count }], repeatable: true });
-/** Every deed's price in milli-hours of wage at its tier's step (the property ladder's one price home; tests/wage-prices.mjs reads it).
-    THE FIRST WEEKS' HOUSE (designer, lane/qa14-econ, 2026-12-04; 12-targets 23.1): the hours are a hero's pay on the Danger scale, where the
-    first grounds now pay the whole wage (they were priced at about 1/30 of it): the first three deeds 2, 20 and 30 hours; the Keep and the Castle stand. */
+/** Every deed's price in milli-hours of wage at its tier's step (the property ladder's one price home; tests/wage-prices.mjs reads it). 12-targets 23.1. */
 export const PROPERTY_HOURS_PM = Object.freeze({ homestead: 2000, farmstead: 20000, manor: 30000, keep: 37402, castle: 135516 });
 /** A property deed: its PROPERTY_HOURS_PM at its tier's step, its materials, the tier it grants. */
 function propertyOffer(id, items) {

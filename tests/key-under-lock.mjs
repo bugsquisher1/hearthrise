@@ -685,9 +685,11 @@ const DB_MUTANTS = [
     edits: [{ find: HOLD, replace: '' }] },
   { arm: 'KL-KEYED', name: 'the helper WAITS on the key instead of trying it (a client could stall the never-wait sweeps)', fn: HELPER,
     edits: [{ find: HOLD, replace: "  perform pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0));\n" }] },
-  { arm: 'KL-KEYED', name: 'a held verb (the harvest) goes on past the helper\'s answer unless it is intent_mismatch', fn: RACE_SIGS.harvest,
+  /* (anchored on the plot upgrade, not the harvest: set-reds-1205a restates hr_farm_harvest whole, and no anchor here may sit in a body
+     another lane is rewriting) */
+  { arm: 'KL-KEYED', name: 'a held verb (the plot upgrade, gold) goes on past the helper\'s answer unless it is intent_mismatch', fn: RACE_SIGS.upgrade,
     edits: [{ find: '  if v_cached is not null then return v_cached; end if;\n', replace: '' }] },
-  { arm: 'KL-RACE', name: 'a held verb (the harvest) goes on past the helper\'s answer unless it is intent_mismatch (the raced harvest runs)', fn: RACE_SIGS.harvest,
+  { arm: 'KL-RACE', name: 'a held verb (the plot upgrade, gold) goes on past the helper\'s answer unless it is intent_mismatch (the raced upgrade runs)', fn: RACE_SIGS.upgrade,
     edits: [{ find: '  if v_cached is not null then return v_cached; end if;\n', replace: '' }] },
   { arm: 'KL-KEYED', name: 'a held verb (the Farm\'s tend, gold and goods) reads player_intents itself before its lock', fn: 'public.hr_farm_tend(integer,text,bigint,uuid)',
     edits: [{ find: '  v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n',

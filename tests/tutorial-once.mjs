@@ -164,6 +164,10 @@ export async function rules(base) {
     const sh = L.coachFactsOf(open[1], { characters: () => open, lastRoster: () => null });
     const b = (sh.roster || []).find((h) => h.slot === 0);
     if (!b || b.joins !== 1) fails.push('TO-9 the shell\'s roster drops the planned seat: ' + JSON.stringify(sh.roster));
+    /* ...and the coach's facts keep it (tutorial-sections.js reads the shell's facts through its own bounds) */
+    const S = await imp('src/session/tutorial-sections.js');
+    const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
+    if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
   return fails;
 }

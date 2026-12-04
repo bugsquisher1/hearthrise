@@ -339,6 +339,17 @@ function startRow(ctx, id, sc, repaint) {
   runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
 }
 
+/** A START PRESSED OVER A COUNT NOT YET IN (QA pass 16 B, played: the first Start after typing a count only committed the number). The press
+    goes down first; the field's change then asks that count's quote and the row is drawn again under the pointer, so the button moves and
+    the click lands on the row. The press is taken here, at its pointerdown, and goes when that quote is in (actJobsPane tjob-count). */
+export function holdTyped(ctx, el, sc) {
+  const li = el.closest('.hw-job'), field = li && li.querySelector('.hw-job-count');
+  if (!field || field.ownerDocument.activeElement !== field || sc.pending) return;
+  const id = el.getAttribute('data-id'), w = jobListOf(ctx.character).rows.find((x) => x.id === id);
+  const n = Number.parseInt(field.value, 10);
+  if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
+}
+
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;

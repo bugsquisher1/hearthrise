@@ -23,7 +23,7 @@ import { runIntent, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
-import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine } from './work-jobs.js';
+import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine, holdTyped } from './work-jobs.js';
 import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
@@ -110,6 +110,8 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   if (ev.type === 'pointerdown') {
     const why = action === 'work-go' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) sayOff(sc, repaint, why);
+    /* ...and a Start pressed over a count typed and not yet in is taken now (work-jobs.js holdTyped: the row moves under the press) */
+    else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);
     return false;
   }
   if (ev.type === 'change') return action === 'tjob-count' ? actJobsPane(ctx, action, el, sc, repaint) : false;

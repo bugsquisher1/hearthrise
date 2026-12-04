@@ -735,6 +735,22 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(2200);
           const typed = sent(s, 'hr_trade_job_start').slice(starts0);
           if (typed.length !== 1 || typed[0].body.p_count !== 4 || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 4)) fails.push('AW-22 a count typed, then one Start, sent ' + JSON.stringify(typed.map((c) => c.body)));
+          /* ...and the row redrawn under the press (played on the local world: the quote's Loading… moved Start, and the click landed on the row):
+             the press went down on Start and comes up beside it, and still ONE hr_trade_job_start at the typed count */
+          const starts1 = sent(s, 'hr_trade_job_start').length;
+          s.env.trade_jobs.job = null;
+          await pushEnvelope(page, s);
+          await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 8000);
+          await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '3');
+          const go = await page.$(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]'), gb = await go.boundingBox();
+          const nb = await (await page.$(W + ' .hw-job[data-id="meal_b0"] .hw-job-name')).boundingBox();
+          await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(nb.x + 2, nb.y + nb.height / 2);
+          await page.mouse.up();
+          await page.waitForTimeout(2200);
+          const moved = sent(s, 'hr_trade_job_start').slice(starts1);
+          if (moved.length !== 1 || moved[0].body.p_count !== 3) fails.push('AW-22 a count typed, Start pressed and the row moved under it, sent ' + JSON.stringify(moved.map((c) => c.body)));
           s.countMs = 0;
           /* THE HEARTH: a fuel run the server's pointer holds shows its line and its Stop here too, and Stop is ONE set_activity idle */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
@@ -849,6 +865,7 @@ const MUTANTS = [
   ['AW-22 a shut row\'s Start is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && ', 'const startable = (r, v) => !!r.quote && '],
   /* QA pass 16 B: a count typed, then Start: the press was eaten by the quote's Loading…, or held and never sent */
   ['AW-22 a Start goes off while its count is quoted', 'src/shell/windows/work-jobs.js', "  prop(go, 'disabled', (off && !quoting) || sc.pending);", "  prop(go, 'disabled', off || sc.pending);"],
+  ['AW-22 a Start pressed over a typed count is not taken at its press', 'src/shell/windows/work.js', "    else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);\n", ''],
   ['AW-22 a held Start is never sent', 'src/shell/windows/work-jobs.js', 'if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint();', 'repaint();'],
   ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', '  if (!r || !startable(r, v)) {', '  if (!r || !r.quote) {'],
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) : ', ' : '],

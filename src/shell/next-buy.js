@@ -9,7 +9,9 @@
 //            is the plan's (weightFits, designer ruling 2b of 2026-11-18): a bare slot any weight, a worn piece off the
 //            weight chosen at Tamsin's only that weight at its tier or higher, so a better piece of a worn off weight is never the buy
 //   find     no Shop piece fills a bare armor slot, or one worn off the chosen weight: the piece of the hero's weight the plan
-//            would then put on and where it comes from (a bench, a ground's drop), its Show opening there (findPiece)
+//            would then put on and where it comes from (a bench, a ground's drop), its Show opening there (findPiece); a bare jewelry
+//            slot the same. NEVER FAR BEHIND (12-targets 23.8 (1)): a bare slot's Shop piece more than a gear tier under what the hero's
+//            Level wears is never the buy, nor any find, so past the Shop's top tier the line names the ground that drops the hero's piece
 // ...then THE WHOLE SHELF (balance program L03, 2026-11-20; retention dive: at Level 9 with 14,206 gold "between 220 and 300,000 the
 // screen names nothing"): each shelf's next rung, the CHEAPEST the purse covers, else the nearest with how much more it needs:
 //   room     the cheapest next House room rung the house is ready for, materials in hand (home-sections.js; the first rung of a
@@ -28,8 +30,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
 import { ROOM_PERKS } from '../data/perks.js';
-import { EQUIP_SLOT_META } from '../data/gathering.js';
+import { EQUIP_SLOT_META, EQUIP_SLOTS, expandItemSlot } from '../data/gathering.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
+import { MATERIAL_TIERS } from '../data/gear-tiers.js';
 import { upgradePlan, preferredWeight, meets, offWeight, weightFits } from './upgrade-plan.js';
 import { wherePlaces } from './item-lore.js';
 import { itemName } from './widgets/bits.js';
@@ -68,6 +71,14 @@ function findOffhand(o) {
 
 const weightOf = (it) => (it && ARMOUR_WEIGHT[it.armourClass]) || null;
 
+/* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1), QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100). A piece is
+   named only within TIERS_BEHIND gear tiers of the highest MATERIAL_TIERS row the hero's Level wears; past that the line is a find of the
+   hero's own piece. A row's tier is its `tier`, else the tier its Level is worn at, so a new tier row moves the rule with no code. */
+const TIERS_BEHIND = 1;
+const tierAt = (lv) => MATERIAL_TIERS.reduce((top, m) => (m.level <= lv && m.tier > top ? m.tier : top), 1);
+const tierOf = (it) => (Number.isInteger(it.tier) ? it.tier : tierAt(Number(it.reqLv) || 1));
+const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
+
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a
    bare slot, and a heavy piece of their tier or higher moves them off (designer ruling 2b of 2026-11-18). */
@@ -77,7 +88,7 @@ function gearBuy(o) {
   const price = new Map(offers.map((x) => [x.item, x.price]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
-  const picks = plan.picks.filter((p) => price.has(p.id));
+  const picks = plan.picks.filter((p) => price.has(p.id) && (p.replaces || fitsLevel(ITEMS[p.id], o.level)));
   if (!picks.length) return null;
   /* a bare slot first, then the cheapest, then by id (one answer for one envelope) */
   picks.sort((a, b) => (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));
@@ -106,25 +117,43 @@ function piecesFor(slot, weight) {
   return BY_SLOT.get(slot + ':' + weight) || [];
 }
 
+/* Every jewelry row by the worn slot it goes in (ring1 and ring2 both read the rings), and those worn slots in the doll's order, built once
+   from the catalogue: 23.8 (1) "findPiece reads the earrings, ring and necklace slots as it reads armor". */
+let JEWELS = null;
+function jewels() {
+  if (!JEWELS) {
+    JEWELS = new Map();
+    for (const [id, it] of Object.entries(ITEMS)) {
+      if (!it || it.type !== 'jewelry' || !it.slot) continue;
+      for (const s of expandItemSlot(it.slot)) { if (!JEWELS.has(s)) JEWELS.set(s, []); JEWELS.get(s).push(id); }
+    }
+  }
+  return JEWELS;
+}
+const jewelSlots = () => EQUIP_SLOTS.filter((s) => jewels().has(s));
+
 /* WHERE THE HERO'S WEIGHT COMES FROM (the full-game audit's A11): an armor slot bare, or worn off the weight chosen at Tamsin's, that no Shop piece
    fills. Names the best piece of the hero's weight for the slot the hero can wear now that the game hands out somewhere (item-lore.js wherePlaces:
    a bench, the Shop, a ground's drop), else the first one it grows into, and where it comes from, linked there. For a worn slot only a piece the
    plan would move it to (weightFits: the same tier or higher), so the line never names one Equip upgrades leaves in the bag. From the catalogue
-   rows, so the drop homes move the answer with no code here. Bare slots first, in the doll's order. */
+   rows, so the drop homes move the answer with no code here. Bare slots first, in the doll's order, the jewelry slots after the armor (no
+   weight). Never a piece more than a tier behind the hero's Level (fitsLevel, 23.8): a slot with no fitting piece anywhere names nothing. */
 function findPiece(o) {
   const w = o.prefer, eq = o.equipment || {};
-  if (!w) return null;
   const level = Number.isInteger(o.level) ? o.level : null;
-  const open = ARMOUR_SLOTS.filter((s) => !eq[s]).concat(ARMOUR_SLOTS.filter((s) => eq[s] && offWeight(ITEMS[eq[s]], o.chosen)));
+  const open = (w ? ARMOUR_SLOTS.filter((s) => !eq[s]) : []).concat(jewelSlots().filter((s) => !eq[s]))
+    .concat(w ? ARMOUR_SLOTS.filter((s) => eq[s] && offWeight(ITEMS[eq[s]], o.chosen)) : []);
   for (const slot of open) {
-    const worn = eq[slot] ? ITEMS[eq[slot]] : null;
-    const found = piecesFor(slot, w).filter((id) => weightFits(worn, ITEMS[id], o.chosen))
+    const worn = eq[slot] ? ITEMS[eq[slot]] : null, jewel = !ARMOUR_SLOTS.includes(slot);
+    const pool = jewel ? jewels().get(slot) : piecesFor(slot, w).filter((id) => weightFits(worn, ITEMS[id], o.chosen));
+    const found = pool.filter((id) => fitsLevel(ITEMS[id], level))
       .map((id) => ({ id, it: ITEMS[id], where: wherePlaces(id)[0] || null })).filter((x) => x.where && x.where.place);
     const now = found.filter((x) => meets(x.it, o.skills, level)).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
     const later = found.filter((x) => !meets(x.it, o.skills, level)).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
     const p = now[0] || later[0];
     if (!p) continue;
-    const kind = t('summary.find_kind', { weight: t('summary.weight_' + w), slot: ((EQUIP_SLOT_META[slot] || {}).label || slot).toLowerCase() });
+    const label = ((EQUIP_SLOT_META[slot] || {}).label || slot).replace(/ \d$/, '').toLowerCase();
+    const kind = jewel ? label : t('summary.find_kind', { weight: t('summary.weight_' + w), slot: label });
     return { kind: 'find', title: t(now[0] ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
       words: p.where.words, icon: p.id, place: p.where.place };
   }

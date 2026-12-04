@@ -142,10 +142,8 @@ export const START_BAR = Object.freeze([
      STARTER_SETS   every practice weapon, to EVERY hero: the picked set in hand, the rest in the bag. A hero made
                     again in a slot that was paid gets these and nothing else: practice items sell for nothing
    The pick is the player's at creation (hr_create_hero p_set, checked against these rows). */
-/* ONE COOK TRY OF RAW SHRIMP (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"). One Raw Shrimp
-   cooks into one Cooked Shrimp, and a Cook Shrimp try spends a whole set (src/core/trades.js jobRecipes meal_b0: 146 for 146), so the
-   kit holds exactly one try: the tutorial's Cook card works on the first press, and it lands about an hour of a Level 1 hero's food on
-   top of HERO_KIT's 150 (lane/kit-sizes), never ten hours. tests/start-kits.mjs K-COOK holds it to the recipe. */
+/* ONE COOK TRY OF RAW SHRIMP (lane/job-input-ratio, designer 2026-12-03): a try spends 146 for 146 (jobRecipes meal_b0), so the kit is
+   exactly the tutorial's one Cook press, about an hour of Level 1 food. tests/catalogue-coherence.mjs C21 holds it to the recipe. */
 export const ACCOUNT_KIT = Object.freeze({
   turnip_seed: 8,
   shrimp: 146,

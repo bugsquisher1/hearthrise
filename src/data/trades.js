@@ -62,13 +62,10 @@ export const TRADE_LEVERS = Object.freeze({
   masteryCap: 3,
   /* 09 4.3: the job fee, a share of the made good's catalogue value V, burned */
   jobFee: 0.25,
-  /* ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"): the
-     most goods a job makes from one good of each town input. A cook or a press is the raw good made ready (meal 1: one Raw Shrimp is
-     one Cooked Shrimp, one Turnip one Turnip Juice), a refine is one raw good made into one (ore to bar, log to plank), and any other
-     make turns one good into at most `make` (a bar into 15 whetstones). src/core/trades.js jobRecipes counts a gathered good in these
-     terms, so the Catch try lands what the Cook try spends. A CHARGE set is held to its hour of shots instead (lane/kit-sizes): its bars,
-     planks and blanks are the town's counted materials, which the hall, the properties, the chests and the shop count too, so they are
-     never cut finer for one line. A hunted input (bones, a rare part) binds a whole set by the cover rule and is never counted here */
+  /* ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"): a
+     cook or a press makes one good from one raw good, a refine one from one, any other make at most `make` from one good of each town
+     input. A charge set is held to its hour of shots (lane/kit-sizes): bars, planks and blanks are counted by the hall, chests and shop
+     too, so they are never cut finer for one line. A hunted input binds a set by the cover rule */
   perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),
   /* 09 2.5, 4.6: the store's basics sit storeLag item steps (one gear tier) behind the hero's band and cost storeCeiling (STORE_KIT) times
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */

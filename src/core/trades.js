@@ -183,8 +183,7 @@ export function setGoods(kindId, face) {
   return 1;
 }
 
-/** THE MOST GOODS ONE TOWN INPUT MAY MAKE in a recipe of `kindId` (TRADE_LEVERS.perInput, lane/job-input-ratio): a meal-line make (a cook
-    or a press) and a refine one, any other make `make`; null for a charge, which its hour of shots holds instead (setGoods). */
+/** The most goods one town input may make in a recipe of `kindId` (TRADE_LEVERS.perInput); null for a charge (setGoods holds it). */
 export function perInputCap(kindId) {
   const k = KINDS[kindId];
   if (!k) return null;
@@ -196,12 +195,9 @@ export function perInputCap(kindId) {
 
 /** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue, out }, `out` the
     goods one made set lands. A recipe whose face or any input has no named good is left out (it ships with its face).
-    A GOOD IS COUNTED AS ITS CONSUMER SPENDS IT (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"):
-    the catalogue counts a town input in units (a raw unit is the gathering behind one meal set), and a set of a kit kind lands setGoods'
-    hour of uses. So a material face is DENOMINATED: one unit of it is D goods, the least whole number that keeps every consumer at or under
-    its perInputCap (a Raw Shrimp is one Cooked Shrimp's worth: D 146 at band 0; a bar, a plank or a blank stays 1, as no capped consumer
-    asks more). The recipe that makes the face lands D a set (Catch Shrimp 146), the recipe that spends it n x D (Cook Shrimp 146 for 146),
-    and the set's work, fee and value are unchanged. A hunted input is the cover rule's count, never denominated. */
+    A GOOD IS COUNTED AS ITS CONSUMER SPENDS IT (lane/job-input-ratio, designer 2026-12-03): one unit of a material is D goods, the least
+    that keeps every consumer at its perInputCap, so Catch Shrimp lands 146 and Cook Shrimp spends 146 for 146. Work, fee and value do not
+    move; a hunted input keeps the cover rule's count. */
 export function jobRecipes(cat = null) {
   const c = cat || tradeCatalogue();
   const out = [];

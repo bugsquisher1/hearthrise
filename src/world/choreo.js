@@ -25,6 +25,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { walkable } from './core/path.js';
 import { diagonalOf } from './core/facing.js';
+import { MINUS } from '../render/format.js';
 
 export const WINDUP_MS = 400;
 export const FAST_TICK_MS = 1200;
@@ -212,7 +213,7 @@ export function createChoreo(map, o) {
       if (!quiet) {
         if (b.killed) floats.push({ at: fAt, text: String(b.foeDmg), kind: 'kill', t0: t });
         else if (b.foeDmg > 0) floats.push({ at: fAt, text: String(b.foeDmg), kind: b.crit ? 'crit' : 'hit', t0: t });
-        if (b.heroDmg > 0) floats.push({ at: hAt, text: '-' + b.heroDmg, kind: 'hurt', t0: t });
+        if (b.heroDmg > 0) floats.push({ at: hAt, text: MINUS + b.heroDmg, kind: 'hurt', t0: t });
       }
       if (b.killed) { kill(b, t); return; }
       if (b.foeDmg > 0) foe.act = { name: 'hit', t0: t };

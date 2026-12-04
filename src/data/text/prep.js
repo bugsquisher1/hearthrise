@@ -59,7 +59,7 @@ export const PREP_TEXT = Object.freeze({
   stance: 'Stance',
   stance_balanced: 'Normal damage dealt and taken',
   stance_more: '+{dealt}% damage dealt, +{taken}% damage taken',
-  stance_less: '-{dealt}% damage dealt, -{taken}% damage taken',
+  stance_less: '−{dealt}% damage dealt, −{taken}% damage taken',
   target: 'Target',
   target_line: 'Target priority',
   distance: 'Distance',
@@ -161,9 +161,9 @@ export const PREP_TEXT = Object.freeze({
      `_free` while the next one costs nothing, `_cost` once it has a price, the bare row if the server hasn't said which. */
   blessings_none: 'Blessings: none (Shop → Services)',
   blessings_none_cost: 'Blessings: none (first: {price}, Shop → Services)',
-  blessings_some: 'Blessings: {on} of {of}, -{pct}% death XP loss',
-  blessings_some_cost: 'Blessings: {on} of {of}, -{pct}% death XP loss, next {price}',
-  blessings_all: 'Blessings: {of} of {of}, -{pct}% death XP loss',
+  blessings_some: 'Blessings: {on} of {of}, −{pct}% death XP loss',
+  blessings_some_cost: 'Blessings: {on} of {of}, −{pct}% death XP loss, next {price}',
+  blessings_all: 'Blessings: {of} of {of}, −{pct}% death XP loss',
   /* How long the gold lasts (readiness.js): the gold, and the analyzer's supply spend an hour on the running hunt or, in town, the last one. */
   /* BEFORE YOU GO's own lines (src/shell/hunt-go.js). {left} "2 h 5 min"; {gold} "500 gp"; {setup} a setup's name. */
   go_bare_food: 'HP returns only between fights',

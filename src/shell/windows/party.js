@@ -110,6 +110,10 @@ renderParty.patch = function patchParty(body, ctx) {
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
+/** Who an invite went to, as the server spells the hero (its answer's `invited`), else as the account's roster or the box had it (QA pass 15 B:
+    "Invite sent to avalyn"). Pure. */
+export const inviteeName = (r, typed) => (r && typeof r.invited === 'string' && r.invited ? r.invited : typed);
+
 renderParty.act = function actParty(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
   const cs = ctx.character;
@@ -123,7 +127,7 @@ renderParty.act = function actParty(ctx, body, action, ev, el) {
     /* the invitee as the account's own roster spells it when it is one of this account's heroes (the server finds a name in any case) */
     const own = ctx.account && typeof ctx.account.characters === 'function'
       ? ctx.account.characters().map((o) => nameOf(o)).find((n) => typeof n === 'string' && n.toLowerCase() === name.toLowerCase()) : null;
-    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), 'Inviting…', () => { box.value = ''; return 'Invite sent to ' + name + '.'; });
+    runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), 'Inviting…', (r) => { box.value = ''; return 'Invite sent to ' + inviteeName(r, own || name) + '.'; });
     return true;
   }
   if (action === 'accept' || action === 'decline') {

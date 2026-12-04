@@ -363,7 +363,7 @@ async function pure(base) {
     /* The next envelope REPLACES the bests (a better party hunt landed, the solo one is gone from this read). */
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 20500, balance_h: -450 } } } };
     const b = card(M.HS.huntBestsOf(characterOf(env)), 'mill_cellar');
-    if (b.line !== 'Best 20,500 Level XP/h' || (b.page || []).join('|') !== 'Best in a party: 20,500 Level XP/h, balance -450 gp/h') fails.push('HS-24 the picker is not replaced by the next envelope: ' + JSON.stringify(b));
+    if (b.line !== 'Best 20,500 Level XP/h' || (b.page || []).join('|') !== 'Best in a party: 20,500 Level XP/h, balance \u2212450 gp/h') fails.push('HS-24 the picker is not replaced by the next envelope: ' + JSON.stringify(b));
   }
 
   /* HS-25 THE HUNT SUMMARY: the hunt's balance and the server's balance per hour to everyone; raw XP per hour only to premium;

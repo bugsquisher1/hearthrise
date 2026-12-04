@@ -499,7 +499,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short: 5 Cooked Shrimp · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\) · From Storage: 40 Cooked Shrimp · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Bless again: 450 gp · Loot plan first · Stops gathering$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn: stays in town (no stamina left)' || txt[2] !== 'Tess: waiting for Marlow (party leader)' || txt[3] !== 'Dorn: stays in town (left the hunt)' || txt[4] !== 'Ash: hunting Mill Cellar') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
@@ -559,9 +559,9 @@ async function wordsArm() {
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
-  if (!/ · Short: 5 Cooked Shrimp · Short: 3 Salted Shrimp \(store refills in the hunt\)$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
+  if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Store refills in the hunt$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
-  if (!/ · Short: 5 Cooked Shrimp · Short: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
+  if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
       || /store refills in the hunt/.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left

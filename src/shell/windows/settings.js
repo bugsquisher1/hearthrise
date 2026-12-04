@@ -16,6 +16,7 @@ import { keyLabel } from '../launcher.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { keylessOn, withoutKeys } from '../key-words.js';
 
 function control(r) {
   const sid = 'data-sid="' + esc(r.id) + '" data-hs-act="set"';
@@ -32,6 +33,9 @@ function control(r) {
   if (r.type === 'note') return '';
   return '<kbd class="hs-key">' + esc(keyLabel(r.key)) + '</kbd>';
 }
+
+/** A Help note's lines as this screen reads them: every window key taken off where there are no keys (key-words.js withoutKeys). Pure. */
+export const noteLines = (help, keyless) => String(help || '').split('\n').map((l) => (keyless ? withoutKeys(l) : l));
 
 function rowHtml(r) {
   /* A control's whole line is its LABEL (QA phone playtest 10-24: a press on the words did nothing and the box was
@@ -71,12 +75,15 @@ renderSettings.patch = function patchSettings(body, ctx) {
   let active = root.getAttribute('data-cat');
   if (!live.includes(active)) active = live[0] || '';
   let any = false;
+  const keyless = keylessOn(ctx);
   for (const r of SETTINGS) {
     const el = root.querySelector('[data-row="' + r.id + '"]');
     const shown = visible(ctx, r) && found.has(r.id);
     attr(el, 'hidden', !shown);
     if (!shown) continue;
     any = true;
+    /* A Help note names no key on a touch screen or the phone layout (QA pass 15: "Farm (J)" on a phone): its lines as the screen has keys */
+    if (r.type === 'note') { const lines = noteLines(r.help, keyless); el.querySelectorAll('.st-help').forEach((p, i) => text(p, lines[i] || '')); }
     const c = el.querySelector('[data-sid]');
     if (!c || r.type === 'action') continue;
     const v = read(ctx, r);

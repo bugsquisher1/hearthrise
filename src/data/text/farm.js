@@ -86,6 +86,8 @@ export const FARM_TEXT = Object.freeze({
   tend_head: 'Tend the field',
   tend_pick: 'Plant with',
   tend_pick_own: 'The same crop as before',
+  /* a field never planted has no crop of its own to go back in (src/shell/windows/farm-tend.js ownCrop; QA pass 15) */
+  tend_pick_none: 'Pick a crop',
   tend_harvest: { one: 'Harvest {count} ready plot', other: 'Harvest {count} ready plots' },
   tend_plant_own: { one: 'Replant {count} plot (same crop)', other: 'Replant {count} plots (same crop)' },
   tend_plant_pick: { one: 'Plant {crop} in {count} plot', other: 'Plant {crop} in {count} plots' },

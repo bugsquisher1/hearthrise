@@ -82,6 +82,7 @@ import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf, weightOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { MINUS } from '../render/format.js';
 import { baneKindName } from './bag-model.js';
 
 export { meets, offWeight, weightFits, preferredWeight, threatsAt } from '../core/upgrade-pick.js';
@@ -102,7 +103,7 @@ function defGains(before, after, cost) {
     const label = t('shop.def_' + k);
     const d = cost ? b[k] - a[k] : a[k] - b[k];
     if (d < EPS) continue;
-    out.push({ label, text: (cost ? '-' : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
+    out.push({ label, text: (cost ? MINUS : '+') + Math.round(d) + (k === 'guard' ? ' Defense' : ' ' + label + ' armor') });
   }
   return out;
 }

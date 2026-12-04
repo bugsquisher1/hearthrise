@@ -98,11 +98,22 @@ export function classXpLine(roles, hunt) {
   return ground && Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, ground.id) ? t('party.depth_pay', { place: huntName(hunt) }) : '';
 }
 
+/** Has this party outgrown ground `hunt`? A seat at its exit Level (hunt-grounds.js endsAtLevel: the door refuses it), or every seat past the
+    top of its band. The server's Levels; display only. Pure. */
+export function partyOutgrew(hunt, members) {
+  const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === hunt);
+  const lv = members.map((m) => m.level).filter(Number.isInteger);
+  if (!g || !lv.length) return false;
+  if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;
+  return Array.isArray(g.band) && Number.isInteger(g.band[1]) && lv.every((l) => l > g.band[1]);
+}
+
 /** The line before a hunt starts, on the party's last ground, else the ground the Hunts window recommends this party (`cs`: the viewed hero, advisedHunt, the
     server's pay; 12-targets 23.2: one name on every screen), else the road by Level; '' for no line. */
 export function classLineOf(p, r, cs = null) {
   if (r.anyHunting || r.members.length < 2) return '';
-  const hunt = p.hunt || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;
+  /* a last ground the party has outgrown is not where it goes next (QA pass 15 B: the line named the Mill Cellar to a party past Level 5) */
+  const hunt = (p.hunt && !partyOutgrew(p.hunt, r.members) ? p.hunt : null) || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;
   return hunt ? classXpLine(r.members.map((m) => m.role), hunt) : '';
 }
 

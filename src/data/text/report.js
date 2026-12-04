@@ -53,7 +53,9 @@ export const REPORT_TEXT = Object.freeze({
   fell_monster: 'unknown',
   /* THE EARNED LINE (src/shell/hunt-report.js earnedLine): the server's gold an hour and store supplies an hour, beside the Hunts window's estimate */
   /* coins and loot, so it never reads as a second Balance an hour beside the card's (audit 2026-11-29 R-18) */
-  earned: 'Coins and loot/hr: {gold} · Supplies/hr: {supplies}',
+  /* STORE supplies: the gold the hunt paid the store; carried food and drink cost none, so a hunt fed from the bag reads 0 here and its counts stand in
+     Supplies used (QA pass 15: "Supplies/hr at Depth 1: 0" beside 3 Shrimp eaten). The analyzer's rows say it the same way (hud.js an_supplies_*). */
+  earned: 'Coins and loot/hr: {gold} · Store supplies/hr: {supplies}',
   earned_only: 'Coins and loot/hr: {gold}',
   /* THE LEDGER LINES (19-power-ledger L7; src/shell/hunt-report.js ledgerLines): the company's healing by source, damage taken by seat and
      the store's supplies an hour at each depth it held, from the server's report counters. {list} is parts joined by " · " */
@@ -65,7 +67,7 @@ export const REPORT_TEXT = Object.freeze({
   ledger_xp: 'Level XP a kill: Each hero\'s own Level',
   ledger_part: '{what} {pct}%',
   ledger_seat: 'Seat {n}',
-  ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',
+  ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',
 
   /* THE RULES BLOCK */
   rules_head: 'What the bar did',

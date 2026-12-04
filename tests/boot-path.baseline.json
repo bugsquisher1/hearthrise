@@ -340,6 +340,14 @@
         "rounds": 2,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133675,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "qa15-words: the one minus in format.js (sign-in) and the stamina line's cap rule (town), a few bytes over the rounded ceiling"
       }
     ],
     "town": [
@@ -1174,6 +1182,22 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821926,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa15-words +0.9 KB: the bar recap counts each food a slot ate, the stamina line reads its day, Help true and keyless, the return card's short line and the invite's real name"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821936,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa15-words: the one minus in format.js (sign-in) and the stamina line's cap rule (town), a few bytes over the rounded ceiling"
       }
     ]
   }

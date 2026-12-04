@@ -43,7 +43,9 @@ export const HUD_TEXT = Object.freeze({
   stam_ask: 'Buy {hours} of stamina for {price}?',
   stam_buy: 'Buy stamina',
   stam_head: 'Stamina',
+  /* {cap} the day: the cap plus today's bought blocks (stamina-buy.js staminaNowWords); past it, the cap it rests over (QA pass 15) */
   stam_now: '{left} of {cap}',
+  stam_now_over: '{left} · Day: {cap} + bought',
   stam_premium: 'Premium: +{hours} h stamina cap',
   stam_unpriced: 'No block price yet',
   stam_quote: 'One block: +{hours} for {price}',
@@ -136,7 +138,8 @@ export const HUD_TEXT = Object.freeze({
      (src/shell/result-block.js goldFig; post-patch audit 2026-11-18). The Party tab's row is the same figure, summed. */
   an_gold: 'Coins',
   an_loot_value: 'Unsold loot value',
-  an_supplies_cost: 'Supplies cost',
+  /* the store's bill only (the server's waste): carried supplies cost nothing and stand in Supplies used (QA pass 15) */
+  an_supplies_cost: 'Store supplies cost',
   an_balance: 'Profit',
   an_sec_rates: 'Per hour',
   an_level_xp_h: 'Level XP per hour',
@@ -146,7 +149,7 @@ export const HUD_TEXT = Object.freeze({
   /* Level XP before the party, solo and live-event shares (xp-share.js `raw`): it says the event too, so a weekend never goes unsaid */
   an_raw_xp_h: 'Base Level XP per hour (no bonuses)',
   an_gold_loot_h: 'Coins and loot value per hour',
-  an_supplies_h: 'Supplies per hour',
+  an_supplies_h: 'Store supplies per hour',
   an_balance_h: 'Profit per hour',
   an_sec_supplies: 'Supplies used',
   an_sec_loot: 'Loot collected',

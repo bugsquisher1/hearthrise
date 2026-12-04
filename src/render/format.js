@@ -17,6 +17,9 @@ export const sepHtml = (cls = '', hidden = false) => '<span class="hh-sep' + (cl
 export const SEP_PART = Object.freeze({ sep: true });
 export const withSeps = (parts) => parts.flatMap((p, i) => (i ? [SEP_PART, p] : [p]));
 const ok = (v) => typeof v === 'number' && Number.isFinite(v);
+/** THE ONE MINUS (QA pass 15: "-572 gp" beside "−679 gp"): every negative number and every signed line the player reads takes the true
+    minus, the sign the talents, the item lines and the cards already write; Intl's hyphen never reaches a screen. */
+export const MINUS = '\u2212';
 
 /* ONE formatter (perf lane 2026-10-29): toLocaleString('en-US') builds a new Intl.NumberFormat every call, 1.5% of a
    4x-CPU hunt's main thread from the party panel and the bar's display tick; the same rule, made once. */
@@ -24,13 +27,15 @@ const EN_US = new Intl.NumberFormat('en-US');
 
 /** 1,234,567 */
 export function whole(v) {
-  return ok(v) ? EN_US.format(Math.round(v)) : DASH;
+  if (!ok(v)) return DASH;
+  const n = Math.round(v);
+  return n < 0 ? MINUS + EN_US.format(-n) : EN_US.format(n || 0);   // (a -0 reads 0)
 }
 
 /** 950 / 1.2k / 34.5k / 1.2kk (the Tibia-style million mark players read on hunts). */
 export function short(v) {
   if (!ok(v)) return DASH;
-  const a = Math.abs(v), sign = v < 0 ? '-' : '';
+  const a = Math.abs(v), sign = v < 0 ? MINUS : '';
   if (a < 1000) return sign + Math.round(a);
   if (a < 1e6) return sign + trim(a / 1e3) + 'k';
   return sign + trim(a / 1e6) + 'kk';

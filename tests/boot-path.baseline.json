@@ -340,6 +340,14 @@
         "rounds": 2,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133675,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "lane/qa15-party (QA pass 15 B, P2): a party's Start leaves an away seat in town and the leader is asked first: go-ask.js awaySeatsOf, askedPressWords and partyWentWords, the Wait press in hunts.js and hunt-summary.js, the answer's left through party-intents.js, five label rows in text/hunts.js (sign-in carries the text table); the dead Enter it replaces had no words to cut"
       }
     ],
     "town": [
@@ -1174,6 +1182,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821545,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "lane/qa15-party (QA pass 15 B, P2): a party's Start leaves an away seat in town and the leader is asked first: go-ask.js awaySeatsOf, askedPressWords and partyWentWords, the Wait press in hunts.js and hunt-summary.js, the answer's left through party-intents.js, five label rows in text/hunts.js (sign-in carries the text table); the dead Enter it replaces had no words to cut"
       }
     ]
   }

@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -55,6 +55,9 @@
 //         poll): the inbox's `social` event, on the inbox join the whispers hold, is ONE hr_social_state now; a burst is one more
 //         read at the end of CHAT_LIMITS.friendsNudgeGapMs; a (re)join reads too; a poll sent before that read and answered after
 //         it never puts the ask back out; a destroyed session reads nothing and leaves the inbox
+//   CN-3  THE OPEN CLAN WINDOW FOLLOWS THE CLAN (QA pass 16 A): a clan word reads the roster again at once (a removed member's window
+//         leaves the clan), and an open window reads it again every CHAT_LIMITS.clanRosterMs (the leader's "Invited" goes after an
+//         accept), never sooner and never two reads at once
 //   FR-2  [page] A FRIEND ROW IS ONE HERO (2027-01-17-social-pass.sql): every row
 //         (Friends, Asks for you, Your asks, Blocked) shows the server's CURRENT name
 //         and is patched at the next read (a rename, a switch of heroes); a row's
@@ -162,10 +165,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
-    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch };
+    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
+    'src/shell/windows/clan.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin };
 }
 
 /* ── PURE ── */
@@ -850,6 +854,52 @@ async function pureRules(M) {
     watch.destroy();
     soc.destroy();
     if (rt.clanLeft !== true) fail('CN-2 a destroyed session still hears its clan word');
+    if (soc.clanWords !== 2) fail('CN-3 the session counted ' + soc.clanWords + ' clan words, want 2 (an open Clan window reads again on each)');
+  }
+
+  // CN-3 THE OPEN CLAN WINDOW FOLLOWS THE CLAN (QA pass 16 A: a removed member's open window kept "2 members" and Leave clan; the leader's kept
+  // "Invited · Withdraw" after the accept until reopened): a clan word reads the roster again at once, and an open window reads it again every
+  // CHAT_LIMITS.clanRosterMs (a join, a leave or a rank pushes nothing), never while a read is in flight
+  {
+    const W = M.clanWin;
+    const A = 'aaaaaaaa-0000-4000-8000-0000000000a1', B = 'aaaaaaaa-0000-4000-8000-0000000000b2', C = 'aaaaaaaa-0000-4000-8000-0000000000c3';
+    const clanCard = (n) => ({ id: 'eeeeeeee-0000-4000-8000-0000000000e1', name: 'Probe Wardens', tag: 'PWD', join_policy: 'invite', members: n, member_cap: 12, leader: 'Kell' });
+    const member = (id, name, role) => ({ id, name, slot: 0, role, level: 5, online: true });
+    let roster = { ok: true, clan: clanCard(2), role: 'leader', me: A, members: [member(A, 'Kell', 'leader'), member(B, 'Bram', 'member')],
+      invited: [{ id: C, name: 'Cole' }], invites: [], price: null };
+    const { acct, calls } = fakeAccount({ hr_clan_roster: () => roster, hr_clan_browser: { ok: true, clans: [] } });
+    acct.social = { clanWords: 0 };
+    let now = 1000;
+    const stub = () => { const e = { textContent: '', value: '', hidden: false, disabled: false, attrs: {}, on: new Set(), style: {} };
+      e.classList = { contains: (c) => e.on.has(c), toggle: (c, on) => (on ? e.on.add(c) : e.on.delete(c)) };
+      e.hasAttribute = (n) => n in e.attrs; e.getAttribute = (n) => (n in e.attrs ? e.attrs[n] : null);
+      e.setAttribute = (n, v) => { e.attrs[n] = String(v); }; e.removeAttribute = (n) => { delete e.attrs[n]; };
+      return e; };
+    const els = new Map();
+    const body = { querySelector: (s) => (/hcl-list/.test(s) ? null : (els.get(s) || els.set(s, stub()).get(s))), querySelectorAll: () => [] };
+    const ctx = { account: acct, now: () => now, doc: null };
+    const reads = () => calls.filter((c) => c.name === 'hr_clan_roster').length;
+    const settle = async () => { W.renderClan.patch(body, ctx); for (let i = 0; i < 6; i++) await tick(); W.renderClan.patch(body, ctx); };
+    W.renderClan.patch(body, ctx);
+    await settle();
+    if (reads() !== 1 || !/^2 /.test(body.querySelector('.hcl-count').textContent)) fail('CN-3 the first read: ' + reads() + ' read(s), count ' + JSON.stringify(body.querySelector('.hcl-count').textContent));
+    /* the accept lands on the server: nothing is pushed to the leader, and the window reads again once the clock says so, never before */
+    roster = Object.assign({}, roster, { clan: clanCard(3), members: roster.members.concat(member(C, 'Cole', 'member')), invited: [] });
+    now += M.chans.CHAT_LIMITS.clanRosterMs - 1;
+    await settle();
+    if (reads() !== 1) fail('CN-3 the open window read again before CHAT_LIMITS.clanRosterMs: ' + reads());
+    now += 1;
+    await settle();
+    if (reads() !== 2 || !/^3 /.test(body.querySelector('.hcl-count').textContent)) fail('CN-3 the leader\'s open window still says ' + JSON.stringify(body.querySelector('.hcl-count').textContent) + ' after the accept (' + reads() + ' reads)');
+    /* removed: the server's word reads the roster again at once, and the window is the no-clan face */
+    roster = { ok: true, clan: null, role: null, me: A, members: [], invited: [], invites: [], price: 100000 };
+    acct.social.clanWords += 1;
+    await settle();
+    if (reads() !== 3 || body.querySelector('.hcl-mine').classList.contains('is-on') || !body.querySelector('.hcl-none').classList.contains('is-on'))
+      fail('CN-3 a removal left the open window on the clan (' + reads() + ' reads)');
+    /* never two reads at once */
+    const st = { read: true, loading: true, pending: false, words: 0, readAt: 0 };
+    if (W.rosterDue(st, 1, 10 ** 9)) fail('CN-3 a read is due while one is in flight');
   }
   return fails;
 }
@@ -1835,7 +1885,11 @@ const PURE_MUTANTS = [
     "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());\n", ''],
   ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
   ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "    if (w.kind === 'removed') this.chat.refresh();\n", ''],
-  ['a clan word is said by nobody (CN-2)', 'src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
+  ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],
+  ['the open Clan window reads its roster once (CN-3)', 'src/shell/windows/clan.js', '  if (rosterDue(st, words, now)) {', '  if (!st.read) {'],
+  ['the open Clan window reads on its clock alone (CN-3)', 'src/shell/windows/clan.js', 'return words !== st.words || (now', 'return (now'],
+  ['two roster reads at once (CN-3)', 'src/shell/windows/clan.js', '  if (st.loading || st.pending) return false;\n', ''],
+  ['a clan word is said by nobody (CN-2)','src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
   ['a not_in_clan answer keeps the tab (CN-2)', 'src/social/chat-store.js', "      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();\n", ''],
   ['the inbox drops the social event (FR-NUDGE)', 'src/social/realtime.js', ', social: () => { for (const fn of Array.from(box.social)) fn(); } },', ' },'],
   ['a burst of nudges reads once each (FR-NUDGE)', 'src/social/social-session.js', '    if (this._nudgeDue || this._dead) return;\n', '    if (this._dead) return;\n'],

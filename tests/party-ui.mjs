@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -33,6 +33,8 @@
 //         moves only from the re-read; a refusal re-reads at most once (A20); a malformed one sends nothing
 //   PR-1  THE ROLE IS THE WEAPON'S: seats read roleForWeapon (a pick only where the weapon
 //         allows it); no client module keeps its own weapon-to-role table
+//   PR-AWAY AN AWAY SEAT IS LIVE (QA pass 16 A): its keep counts down on the server's clock, and the viewed hero's party is read
+//         again every townPollMs while a seat is away, so a member's return shows (never two reads at once, none with no seat away)
 //   PR-5  WHO HOLDS THE PACK (bug #59, Andy 10-22): with two tanks each tank's row says when it holds
 //         ("Holding this lap" / "Holds next lap" / "Too weak to hold") from the live engine's world (the
 //         engine's own holderTank), the footer explains the turns; non-tanks say nothing; the lines go in
@@ -172,6 +174,8 @@ async function load(base, gen = 0) {
     PEL: await import(u('src/shell/party-end-lines.js')),
     HPB: await import(u('src/shell/windows/hunt-prep/builder.js')),
     PT: await import(u('src/render/player-text.js')),
+    TP: await import(u('src/session/town-poll.js')),
+    CFG: await import(u('src/session/config.js')),
   };
 }
 
@@ -602,6 +606,49 @@ async function pureRules(M, base) {
     if (!later.ok || later.pending !== true) return 'a pending own invite answered ' + JSON.stringify(later);
     const mp = readFileSync(join(ROOT, 'src/shell/menu-providers.js'), 'utf8');
     if (!mp.includes("r.pending ? say('party.joins_later'")) return 'the party menu toasts "joined" over a pending seat';
+    return true;
+  });
+
+  /* PR-AWAY (QA pass 16 A: a member who came back still read "Away, seat kept 2 min", frozen for 3 min on both screens): an away seat's keep
+     counts down on the server's clock from the answer's own instant, and while the viewed hero's party holds an away seat the hero is read
+     again (one hr_load) at most every townPollMs since its last ask or answer, never two at once, never once no seat is away. */
+  await t('PR-AWAY', async () => {
+    const P = '11111111-0000-4000-8000-00000000000d';
+    const at = Date.parse('2026-12-04T20:00:00Z');
+    const party = (away) => ({ id: P, hunt: 'millrace_sewer', max: 4, open: true, self: null, leader: null, self_seat: 0, leader_seat: 0,
+      members: [{ seat: 0, unit: null, hunting: false, name: 'Brannoc', level: 7, weapon: 'club', hp: 190, hp_max: 190, away: false, seat_ms: null },
+                { seat: 1, unit: null, hunting: false, name: 'Tavish', level: 7, weapon: 'bow', hp: 150, hp_max: 150, away, seat_ms: away ? 150000 : null }] });
+    let sec = party(true), clock = at, loads = 0, mono = 0;
+    const cs = { read: (k) => (k === 'party' ? sec : k === 'now' ? new Date(at).toISOString() : undefined), serverNow: () => clock, now: () => mono, receivedAt: 0,
+      load: async () => { loads++; return true; } };
+    const said = () => M.PP.stateWords(M.PP.rosterOf(cs).members.find((m) => m.seat === 1));
+    if (said() !== 'Away, seat kept 3 min') return 'at the answer the seat reads ' + said();
+    clock = at + 61000;
+    if (said() !== 'Away, seat kept 2 min') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
+    clock = at + 10 * 60000;
+    if (said() !== 'Away, seat kept 1 min' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
+    /* no server clock yet: the answer's own figure, never a guess */
+    const bare = Object.assign({}, cs, { serverNow: () => null });
+    if (M.PS.partyMembershipOf(bare).seats[1].seatMs !== 150000) return 'with no server clock the keep reads ' + M.PS.partyMembershipOf(bare).seats[1].seatMs;
+    /* the re-read: due at once (no answer since 0 for townPollMs), then not again until townPollMs after the ask */
+    const POLL = M.CFG.SESSION_CONFIG.townPollMs;
+    const settled = () => new Promise((r) => setTimeout(r, 0));
+    mono = POLL;
+    const first = M.TP.settleAwaySeat(cs);
+    await settled();
+    if (!first || loads !== 1) return 'an away seat on the viewed party asked no read (' + loads + ')';
+    mono = POLL + POLL - 1;
+    const early = M.TP.settleAwaySeat(cs);
+    await settled();
+    if (early || loads !== 1) return 'an away seat asked again inside townPollMs (' + loads + ')';
+    mono = POLL + POLL;
+    const due = M.TP.settleAwaySeat(cs);
+    await settled();
+    if (!due || loads !== 2) return 'an away seat was not read again after townPollMs (' + loads + ')';
+    /* back: the answer says no seat is away, and nothing is asked any more */
+    sec = party(false);
+    mono += 10 * POLL;
+    if (M.TP.settleAwaySeat(cs) || loads !== 2) return 'a party with no away seat was read again (' + loads + ')';
     return true;
   });
 
@@ -2196,6 +2243,11 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* PR-AWAY (QA pass 16 A) */
+  ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
+  ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],
+  ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
+  ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
   ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],

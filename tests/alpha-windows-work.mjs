@@ -200,6 +200,27 @@ async function jobsRules(base) {
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
   if (!/^Lv 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
+  /* AW-J1n QA PASS 14: the Skills tab names the trade's next job as the Jobs list shows it, from the server's quotes. At Woodcutting 15
+     (hero Level 5) it said "Lv 21: Chop Willow Logs" while Chop Oak Logs, Level 11, waited on Mosslight Glade and the list hid it */
+  {
+    const wc = tradeJobsFixture(now, { woodcutting: 15 });
+    const row = (id, name, band, rl, quote) => ({ id, name, trade: 'woodcutting', kind: 'log', band, face: id.replace('log_b', 'log'), r_level: rl, inputs: {}, quote });
+    wc.recipes = [row('log_b0', 'Chop Normal Logs', 0, 1, { ok: true, count: 10, fee: 0, ends_at: now }), row('log_b1', 'Chop Oak Logs', 1, 11, { ok: false, error: 'band_locked', band: 1 }),
+      row('log_b2', 'Chop Willow Logs', 2, 21, { ok: false, error: 'rung_locked', level: 15, need: 21 })];
+    const WJ0 = await imp('src/shell/windows/work-jobs.js');
+    const want = (what, got, expected) => { if (got !== expected) fails.push('AW-J1n ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(expected)); };
+    const was = seen.answer;
+    seen.answer = () => ({ ok: true, body: quotesAnswer(wc, now, 7) });
+    const hero = heroOf(5);
+    hero.sections = { trade_jobs: { trades: wc.trades, job: null } };
+    want('the Skills line before the quotes are read', SK.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv 21: Chop Willow Logs');
+    await ask(hero, true);
+    seen.answer = was;
+    want('the Skills line at Woodcutting 15, Oak behind a ground', SK.tradeNextLine(hero, 'woodcutting', 15).one, 'Chop Oak Logs · Hunt Mosslight Glade first');
+    const rows5 = JQ.jobListOf(hero).rows;
+    const fold = WJ0.foldRows(rows5, (r) => !!(r.quote && r.quote.ok), (r) => WJ0.farRow(r, 5));
+    if (fold.shown.map((r) => r.id).join() !== 'log_b0,log_b1') fails.push('AW-J1n the Jobs list at Level 5 shows ' + fold.shown.map((r) => r.id).join() + ', want log_b0,log_b1 (the Skills tab\'s Oak)');
+  }
   const tbl = tradeXpTable();
   const mid = SK.tradeProgress({ xp: tbl[4] + 10, level: 5 });
   if (!mid || mid.into !== 10 || mid.need !== tbl[5] - tbl[4] || SK.tradeProgress({ xp: 0, level: 5 }) !== null || SK.tradeProgress({ xp: tbl[5], level: 5 }) !== null)

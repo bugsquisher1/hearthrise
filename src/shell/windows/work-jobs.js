@@ -71,14 +71,27 @@ export function hourGoodsOf(face) {
 
 /** WHICH ROWS SHOW (QA pass 8: a Level 7 hero's list ran to Level 81): every row the server quotes open, and of the shut ones only each
     trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. A shut row whose input sits
-    on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too, and
-    is never a trade's next unlock. Answers { shown, hidden }. */
+    on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too,
+    except each trade's LEAD (leadRow), the one the Skills tab names, so the two never disagree (QA pass 14). Answers { shown, hidden }. */
 export function foldRows(rows, isOpen, isFar = (_r) => false) {
   const next = {};
   const far = (r) => !isOpen(r) && isFar(r);
   for (const r of rows) if (!isOpen(r) && !far(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);
-  const shown = rows.filter((r) => isOpen(r) || (!far(r) && r.rLevel <= next[r.trade]));
+  const leads = new Set([...new Set(rows.map((r) => r.trade))].map((tr) => leadRow(rows, tr)).filter(Boolean));
+  const shown = rows.filter((r) => isOpen(r) || leads.has(r) || (!far(r) && r.rLevel <= next[r.trade]));
   return { shown, hidden: rows.length - shown.length };
+}
+
+/** A TRADE'S NEXT UNLOCK (QA pass 14: at Woodcutting 15 the Skills tab promised "Lv 21: Chop Willow Logs" while Chop Oak Logs, Level 11,
+    waited on Mosslight Glade): of the rows the server shuts by the trade Level or the band, the lowest Level, then the shallowest band,
+    then the server's order; null when none is shut so. The Jobs list always shows it and the Skills tab names it in its words. Pure. */
+export function leadRow(rows, trade) {
+  let lead = null;
+  for (const r of rows) {
+    if (r.trade !== trade || !r.quote || r.quote.ok || !['rung_locked', 'band_locked'].includes(r.quote.error)) continue;
+    if (!lead || r.rLevel < lead.rLevel || (r.rLevel === lead.rLevel && r.band < lead.band)) lead = r;
+  }
+  return lead;
 }
 
 /** THE COMPANY'S REACH: the highest Level among the account's heroes (a band opens on any hero's depth record, 1073 hr_trade_band_open),

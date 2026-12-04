@@ -53,6 +53,8 @@ export const WORK_TEXT = Object.freeze({
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
   skill_more: '+{count} more',
+  /* a trade's next job that waits on a ground, not a Level: its name and the Jobs row's own words (skills.js tradeNextLine, QA pass 14) */
+  skill_next_gate: '{name} · {gate}',
   /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it, named, so it never reads as the hero's own Level (play pass 11-28) */
   row_level: 'Needs {skill} {level}',
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
@@ -79,7 +81,7 @@ export const WORK_TEXT = Object.freeze({
   job_quote_kit: 'Makes about {made} ({hunt} of hunting) · Cost {fee} · {hours}',
   job_quote_kit_free: 'Makes about {made} ({hunt} of hunting) · {hours}',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
-  jobs_more: '{n} more jobs at higher Levels',
+  jobs_more: '{n} more jobs to unlock',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'With daily blocks',
   /* the time left fits no try of this job (1109 work_cap need_ms) */

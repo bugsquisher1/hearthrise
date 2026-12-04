@@ -243,6 +243,42 @@ const CHAIN_AT = 3;
 const codeOnly = (src) => src.replace(/\r\n/g, '\n').split('\n')
   .filter((l) => !/^\s*--/.test(l)).join('\n');
 
+/* ── COMMENTS READ AS A LEXER READS THEM (2026-12-04, 1129-press-keys-hold.sql) ────────────────────────────────────────
+   codeOnly() drops every line that starts with `--`, which is right for prose and wrong inside a STRING: 1129's splice anchor
+   ends on a body comment line (`  -- THE STACKS, in list order,$a$,`), so the line went and took the `$a$` that closes the
+   anchor with it; the VALUES list no longer parsed, the splice read as a patch of anything (`all`) and every name 1129 calls
+   or pins (hr_intent_replay, hr_note_rejection, hr_social_name, hr_social_resolve) was credited to it. The attribution
+   reader now reads this instead: a `--` comment or a block comment becomes spaces (newlines kept, so offsets and line
+   anchors hold) only where it IS a comment. In a file, `$tag$` opens a body that is CODE (a function or a do block), and
+   inside it a single-quoted string or another `$tag$` is a STRING, kept whole, comment-looking text and all. The tracking
+   rules keep codeOnly() (unchanged: no body leaves or joins the tracked set). */
+export function sqlCode(src) {
+  const s = String(src).replace(/\r\n/g, '\n');
+  let out = '';
+  let body = null;   // the tag of the code body we are in, or null at file level
+  const blank = (t) => t.replace(/[^\n]/g, ' ');
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (ch === '-' && s[i + 1] === '-') { const e = s.indexOf('\n', i); const j = e < 0 ? s.length : e; out += blank(s.slice(i, j)); i = j; continue; }
+    if (ch === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); const j = e < 0 ? s.length : e + 2; out += blank(s.slice(i, j)); i = j; continue; }
+    if (ch === "'") {
+      let j = i + 1;
+      while (j < s.length && !(s[j] === "'" && s[j + 1] !== "'")) j += s[j] === "'" ? 2 : 1;
+      out += s.slice(i, j + 1); i = j + 1; continue;
+    }
+    const tag = ch === '$' ? /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(s.slice(i, i + 64)) : null;
+    if (tag) {
+      if (body === null) { body = tag[0]; out += tag[0]; i += tag[0].length; continue; }        // a body opens: code
+      if (tag[0] === body) { body = null; out += tag[0]; i += tag[0].length; continue; }        // the body closes
+      const close = s.indexOf(tag[0], i + tag[0].length);                                       // a string inside the body
+      const j = close < 0 ? s.length : close + tag[0].length;
+      out += s.slice(i, j); i = j; continue;
+    }
+    out += ch; i += 1;
+  }
+  return out;
+}
+
 /* ── AN ABSENCE ASSERTION (2027-04-24-tower-climb.sql §10a, lane/fix135-drift-absent) ─────────────────────
    `if to_regclass('public.tower_landings') is not null or to_regprocedure('public.hr_tower_starts(uuid,integer)')
    is not null then raise …` says the file needs that body GONE. The loop over-collect below took the literal as a
@@ -455,12 +491,14 @@ export function anchoredPatches(sql, { oneScope = false, settings = true, values
   const names = new Set();
   let all = false;
   const kept = settings ? settingStashes(sql) : new Map();   // file-wide: a setting outlives the block that set it
+  const unread = [];
   for (const scope of oneScope ? [sql] : plpgsqlScopes(sql)) {
     const r = anchoredPatchesIn(scope, kept, values);
     for (const n of r.names) names.add(n);
     all = all || r.all;
+    unread.push(...r.unread);
   }
-  return { names, all };
+  return { names, all, unread };
 }
 
 /* ── A BODY KEPT IN A SETTING (the retry keep, 2026-12-03) ────────────────────────────────────────────────────────────
@@ -572,13 +610,41 @@ export function valuesLoops(sql) {
     if (rows.some((r) => r.length !== cols.length)) continue;
     loops.push({ rec: h[1].toLowerCase(), at: h.index, start, end, cols, rows, literal: rows.every((r) => r.every((c) => LITERAL_CELL.test(c))) });
   }
+  /* `foreach <v> in array array['public.a(…)', …] loop` (2026-12-14-shared-farm.sql, 2026-10-22-closed-mode-ungated-rpcs.sql) binds
+     <v> to each literal: one column named for the variable, read as `pg_get_functiondef(<v>::regprocedure)` (2026-12-04) */
+  for (const h of sql.matchAll(/\bforeach\s+([a-z_][a-z0-9_]*)\s+in\s+array\s+array\s*\[/gi)) {
+    const start = h.index + h[0].length;
+    const cells = [];
+    let cell = '', end = -1;
+    for (let i = start; i < sql.length && end < 0; i += 1) {
+      const ch = sql[i];
+      if (ch === "'") {
+        let j = i + 1;
+        while (j < sql.length && !(sql[j] === "'" && sql[j + 1] !== "'")) j += sql[j] === "'" ? 2 : 1;
+        cell += sql.slice(i, j + 1); i = j; continue;
+      }
+      if (ch === ']') { end = i; cells.push(cell.trim()); break; }
+      if (ch === ',') { cells.push(cell.trim()); cell = ''; continue; }
+      cell += ch;
+    }
+    if (end < 0 || !cells.length) continue;
+    const v = h[1].toLowerCase();
+    loops.push({ rec: v, at: h.index, start, end, cols: [v], rows: cells.map((c) => [c]), literal: cells.every((c) => LITERAL_CELL.test(c)) });
+  }
+  /* EVERY OTHER LOOP that binds a variable (`for a, b, c in …`, `for v in 1 .. n`, `foreach v in array c_list`, a query) is a
+     binding this reader cannot read: an entry with no columns, so a read bound by it nearest is unresolved, never bound by an
+     older loop of the same name (2027-04-19-key-under-lock.sql: a foreach of v_sig, then `for v_sig, v_fn, v_as in …` rebinds it) */
+  for (const h of sql.matchAll(/\b(for|foreach)\s+([a-z_][a-z0-9_]*(?:\s*,\s*[a-z_][a-z0-9_]*)*)\s+in\b/gi)) {
+    if (loops.some((l) => l.at === h.index)) continue;
+    for (const v of h[2].split(',')) loops.push({ rec: v.trim().toLowerCase(), at: h.index, start: h.index, end: h.index, cols: null, rows: [], literal: false });
+  }
   /* a loop written INSIDE another's cells (a replacement body that has its own VALUES loop) is that list's data, never a binding */
-  return loops.filter((l) => !loops.some((o) => o !== l && l.at > o.start && l.at < o.end));
+  return loops.filter((l) => !loops.some((o) => o !== l && l.at > o.start && l.at < o.end)).sort((a, b) => a.at - b.at);
 }
 /** The names `<rec>.<field>` takes in the VALUES loop that binds `rec` before `at`, or null when that is not a list of literal public signatures. */
 export function valuesTargets(loops, rec, field, at) {
   const loop = loops.filter((l) => l.rec === rec && l.at < at).pop();
-  const col = loop ? loop.cols.indexOf(field) : -1;
+  const col = loop && loop.cols ? loop.cols.indexOf(field) : -1;
   if (col < 0) return null;
   const names = new Set();
   for (const r of loop.rows) {
@@ -608,7 +674,7 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*oid\s*\)\s+from\s+pg_proc\s+where\s+proname\s*=\s*'([a-z_0-9]+)'/g)) out.add(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*::\s*regprocedure\s*\)/g)) {
       const [base, field] = m[1].split('.');
-      const bound = field ? valuesTargets(loops, base, field, at) : null;
+      const bound = valuesTargets(loops, base, field || base, at);   // `rec.col` of a VALUES loop, or a foreach array's own variable
       if (bound) { for (const n of bound) out.add(n); continue; }
       let found = 0;
       for (const c of sql.matchAll(new RegExp(`\\b${base}\\s+constant\\s+text\\s*:=\\s*'([^']+)'`, 'g'))) { put(c[1]); found += 1; }
@@ -616,6 +682,19 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
     }
     return out;
   };
+
+  /* EVERY ASSIGNMENT `lhs := rhs` of the scope. In a DECLARE section a line reads `name [constant] type [not null] := rhs`,
+     so its target is the line's FIRST word: read as "the word before :=", `v_def text := replace(pg_get_functiondef(…))`
+     assigned the body to a variable called `text` and its execute connected to nothing (1069, 1120, 1125; 2026-12-04). */
+  const declEnd = /^\s*declare\b/i.test(sql) ? (/\bbegin\b/i.exec(sql) || { index: -1 }).index : -1;
+  const assigns = [];
+  for (const m of sql.matchAll(/:=/g)) {
+    const from = sql.lastIndexOf(';', m.index) + 1;
+    const head = sql.slice(from, m.index);
+    const lhs = m.index < declEnd ? /^\s*(?:declare\s+)?([a-z_][a-z0-9_]*)/i.exec(head) : /([a-z_][a-z0-9_]*)\s*$/i.exec(head);
+    const semi = sql.indexOf(';', m.index);
+    if (lhs) assigns.push({ lhs: lhs[1], at: m.index, from, rhs: sql.slice(m.index + 2, semi < 0 ? sql.length : semi) });
+  }
 
   // (1) SEED — the variables an installed definition lands in. A read that lands
   //     in no variable (a bare `select pg_get_functiondef(…);`) cannot be fed to
@@ -627,22 +706,22 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
     const from = sql.lastIndexOf(';', m.index) + 1;
     const to = sql.indexOf(';', m.index) < 0 ? sql.length : sql.indexOf(';', m.index);
     // the assignment target precedes the call; an `into` target follows it
-    const asg = [...sql.slice(from, m.index).matchAll(/([a-z_][a-z0-9_]*)\s*:=/g)].pop();
+    const asg = assigns.filter((a) => a.from === from && a.at < m.index).pop();
     const into = /\binto\s+(?:strict\s+)?([a-z_][a-z0-9_]*)/i.exec(sql.slice(m.index, to));
-    const lhs = asg ? asg[1] : (into ? into[1] : null);
+    const lhs = asg ? asg.lhs : (into ? into[1] : null);
     if (!lhs) continue;
     const names = sigNamesIn(sql.slice(from, to), m.index);
     for (const n of (names.size ? names : [null])) add(lhs, n);
   }
   /* …and a body kept in a setting (settingStashes) lands in a variable the same way: `v := current_setting('hr.keep_x')`. */
   const keptIn = (s) => [...s.matchAll(/current_setting\s*\(\s*'([^']+)'/gi)].filter((x) => kept.has(x[1])).map((x) => kept.get(x[1]));
-  for (const m of sql.matchAll(/([a-z_][a-z0-9_]*)\s*:=\s*([^;]*)/g)) for (const ns of keptIn(m[2])) for (const n of ns) add(m[1], n);
+  for (const a of assigns) for (const ns of keptIn(a.rhs)) for (const n of ns) add(a.lhs, n);
 
   // (2) PROPAGATE — `v_new := replace(v_src, anchor, repl)` carries the body on.
   for (let pass = 0; pass < 4; pass += 1) {
-    for (const m of sql.matchAll(/([a-z_][a-z0-9_]*)\s*:=\s*([^;]*)/g)) {
+    for (const a of assigns) {
       for (const [v, ns] of [...taint]) {
-        if (v !== m[1] && mentions(v, m[2])) for (const n of ns) add(m[1], n);
+        if (v !== a.lhs && mentions(v, a.rhs)) for (const n of ns) add(a.lhs, n);
       }
     }
   }
@@ -650,22 +729,62 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
   // (3) EXECUTE — only now is a body actually reinstalled.
   const names = new Set();
   let all = false;
+  const unread = [];   // why `all`: each execute the reader cannot name, with its kind
+  const said = (m, kind) => unread.push(`${kind}: execute ${m[1].replace(/\s+/g, ' ').trim().slice(0, 90)}`);
+  /* A VARIABLE THAT ONLY EVER HOLDS LITERAL TEXT (`bag constant text := 'select …'`, `c_snap constant text := $q$…$q$`, adjacent or
+     ||-joined literals) is executed as that text: a literal-headed execute by another name (1072, 1074, 2026-08-14, 2027-05-04).
+     A literal create in it is `authored` already; nothing it runs was read from a body. */
+  const LIT_ONLY = /^\s*(?:(?:'(?:[^']|'')*'|(\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$)[\s\S]*?\1)\s*(?:\|\|\s*)?)+$/;
+  const literalVar = (v) => !taint.has(v) && assigns.some((a) => a.lhs.toLowerCase() === v)
+    && assigns.filter((a) => a.lhs.toLowerCase() === v).every((a) => LIT_ONLY.test(a.rhs));
   for (const m of sql.matchAll(EXEC_STMT)) {
     if (EXEC_LITERAL_HEAD.test(m[1])) continue;
+    const only = /^\s*([a-z_][a-z0-9_]*)\s*(?:\b(?:into|using)\b[\s\S]*)?$/i.exec(m[1]);
+    if (only && literalVar(only[1].toLowerCase())) continue;
     let hit = 0;
+    let open = false;
     for (const ns of keptIn(m[1])) {   // `execute current_setting('hr.keep_x')`: the stash's own targets
       hit += 1;
-      for (const n of ns) { if (n === null) all = true; else names.add(n); }
+      for (const n of ns) { if (n === null) open = true; else names.add(n); }
     }
     for (const [v, ns] of taint) {
       if (!mentions(v, m[1])) continue;
       hit += 1;
-      for (const n of ns) { if (n === null) all = true; else names.add(n); }
+      for (const n of ns) { if (n === null) open = true; else names.add(n); }
     }
-    if (!hit) all = true;
+    if (open) { all = true; said(m, 'a definition read it cannot name'); }
+    if (!hit) { all = true; said(m, 'SQL no definition read it follows'); }
   }
-  return { names, all };
+  return { names, all, unread };
 }
+
+/* ── NAMING IS NOT TOUCHING: THE CENSUS OF UNREAD PATCHERS (2026-12-04) ───────────────────────────────────────────────────
+   Three staged files in two days were called stale-staged off bodies they only NAME (1017/1040 a keep put-back, 1124 a VALUES
+   splice, 1129 an anchor ending on a comment line). Each time the reader could not name what an `execute` installs, read the
+   file as a patch of anything (`all`) and credited every body the file mentions: an existence check, a pin, a call. So on the
+   real chain `all` credits NOTHING by itself any more. A file is credited with a body only when it
+     (1) creates it literally (`create … function` / `aggregate`), or
+     (2) executes a definition read the reader resolves to it (a literal signature, a `constant`, a VALUES or foreach-array
+         loop, a keep setting), or
+     (3) is declared HERE with the bodies it patches, because its execute is one the reader cannot name.
+   Any other file the reader reads as `all` stops the sweep (a harness error naming the file and the execute), so a new shape is
+   met at authoring time, never as a false verdict at a reseed: teach anchoredPatches the shape, or declare it here with its
+   targets and the reason. `patches: '*'` is the old reading, every body the file reads, for a patcher whose targets are
+   computed at apply time; [] says its unread executes install no body. A declaration the reader no longer needs, or a
+   target the file never reads, is red too. Synthetic sources (the selftest) keep the reader's raw verdict unless a census is
+   planted, so the reader's own arms stay readable. */
+export const UNREAD_PATCHERS = {
+  '2026-09-08-hearthfind.sql': { patches: [],
+    why: 'its one unread execute re-adds the player_ledger kind check (DDL on a table, built from the kinds); no body read flows into it' },
+  '2026-09-12-hr-rejections-journal.sql': { patches: '*',
+    why: 'splices the refusal journal into every gated wrapper whose __ungated twin exists, a set it reads from pg_proc at apply '
+      + 'time (and seven c_targets by index): no static list names them, so every body it reads is credited' },
+  '2026-09-23-m8-parties-s2-1-hunt-tables.sql': { patches: [],
+    why: 'its unread execute is the self-check probe (insert/update/delete on party_hunt and party_tick_lease through format)' },
+  '2027-04-19-key-under-lock.sql': { patches: [],
+    why: 'its self-check installs RENAMED copies (hr__klu_scaled/_hearth/_stamina, then *_old) of three bodies to race them; '
+      + 'the originals are not reinstalled' },
+};
 
 /**
  * Every function whose LIVE body this repo has an opinion about.
@@ -676,9 +795,12 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
  * @param {Map<string,[string,string][]>} [patches] filename -> [[find, replace]] applied to the disk
  *        text (LF), each anchor exactly once — the --mutate plants, so the sweep reads the same
  *        mutated chain the replay builds.
- * @param {{oneScope?: boolean, noSettings?: boolean, noValues?: boolean}} [plant] the selftest's planted readers: `oneScope`
- *        reads a file as ONE variable namespace, as the sweep did before 2026-11-19; `noSettings` ignores a body kept in a
- *        setting and `noValues` a VALUES loop's targets, as it did before 2026-12-03 (anchoredPatches, settingStashes, valuesLoops)
+ * @param {{oneScope?: boolean, noSettings?: boolean, noValues?: boolean, lineComments?: boolean, census?: object|null}} [plant]
+ *        the selftest's planted readers: `oneScope` reads a file as ONE variable namespace, as the sweep did before 2026-11-19;
+ *        `noSettings` ignores a body kept in a setting and `noValues` a VALUES loop's targets, as it did before 2026-12-03;
+ *        `lineComments` reads comments line by line, as before 2026-12-04 (anchoredPatches, settingStashes, valuesLoops,
+ *        sqlCode); `census` the UNREAD_PATCHERS to grade against (null: the raw verdict, `all` credits every body read;
+ *        default: UNREAD_PATCHERS on the real chain, null for synthetic sources)
  * @returns {Promise<Map<string,{rules:Set<string>, files:Set<string>}>>} name -> provenance
  */
 export async function sweep(sources, patches, plant = {}) {
@@ -710,6 +832,11 @@ export async function sweep(sources, patches, plant = {}) {
   };
   const restated = new Map();
   const aggregated = new Map();   // name -> Set(file) that creates it as an aggregate (attribution only)
+  /* the census this sweep grades `all` against (UNREAD_PATCHERS): the real chain's by default, none for synthetic sources */
+  const census = plant.census !== undefined ? plant.census : (sources ? null : UNREAD_PATCHERS);
+  const unreadPatchers = [];
+  const declaredIn = new Map();   // file -> the Set of bodies the census declares it patches
+  const creditedIn = new Set();   // `${file}\0${name}`: a declared target the file really reads (so the credit landed)
   const shapeless = [];
   const ord = await applyOrder(sources);
   const builtIn = new Map();   // name -> Set(file) that CREATES or PATCHES it
@@ -745,13 +872,28 @@ export async function sweep(sources, patches, plant = {}) {
     /* (attribution) the two shapes that RESTATE a body — see ATTRIBUTION above.
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
-    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
+    /* the attribution reader reads comments as a lexer does (sqlCode): a comment-looking line inside a string is the string's */
+    const patched = anchoredPatches(plant.lineComments ? sql : sqlCode(raw),
+      { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
     /* `create [or replace] aggregate public.<name>(` installs a body too (measured since 2026-11-21: hr_ledger_meta_fold, 1047).
        Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
        VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */
     const aggregates = new Set([...sql.matchAll(/create\s+(?:or\s+replace\s+)?aggregate\s+public\.([a-z_0-9]+)\s*\(/gi)].map((m) => m[1]));
     for (const n of aggregates) aggregated.set(n, (aggregated.get(n) || new Set()).add(f));   // attributed after the sweep, below
-    const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
+    /* NAMING IS NOT TOUCHING (UNREAD_PATCHERS): on a graded sweep `all` credits only what the census declares */
+    const declared = census ? census[f] : undefined;
+    if (census && patched.all && !declared && ord.has(f)) {
+      unreadPatchers.push(`${f}: the reader cannot name what it installs (${[...new Set(patched.unread)].join('; ')})`);
+    }
+    if (census && declared && !patched.all) unreadPatchers.push(`${f}: declared in UNREAD_PATCHERS, but the reader names every body it installs now: remove the declaration`);
+    const credit = !census ? (patched.all ? '*' : null)
+      : (declared && patched.all ? (declared.patches === '*' ? '*' : new Set(declared.patches)) : null);
+    if (credit instanceof Set) declaredIn.set(f, credit);
+    const restates = (n) => {
+      const yes = authored.has(n) || patched.names.has(n) || credit === '*' || (credit instanceof Set && credit.has(n));
+      if (yes && credit instanceof Set && credit.has(n)) creditedIn.add(`${f}\u0000${n}`);
+      return yes;
+    };
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a
     // file may drop a function without ever reading a body back.
@@ -863,6 +1005,20 @@ export async function sweep(sources, patches, plant = {}) {
       if (!found) shapeless.push(`${f}: pg_get_functiondef(${v}::regprocedure) — cannot resolve the signature`);
     }
     if (!hits) shapeless.push(`${f}: uses pg_get_functiondef and yielded NO signature`);
+  }
+
+  if (census) {
+    for (const f of Object.keys(census)) if (!files.includes(f)) unreadPatchers.push(`${f}: declared in UNREAD_PATCHERS and no such migration: remove the declaration`);
+    for (const [f, set] of declaredIn) {
+      for (const n of set) if (!creditedIn.has(`${f}\u0000${n}`)) unreadPatchers.push(`${f}: declares it patches ${n}, a body the file never reads: correct the declaration`);
+    }
+  }
+  if (unreadPatchers.length) {
+    throw harness(
+      'NAMING IS NOT TOUCHING: THE SWEEP CANNOT SAY WHAT A MIGRATION INSTALLS:\n  - '
+      + `${unreadPatchers.join('\n  - ')}\n`
+      + '  Crediting every body such a file names is what called three honest STAGED notes stale-staged (2026-12-03/04).\n'
+      + '  Teach anchoredPatches() the shape, or declare the file in UNREAD_PATCHERS with the bodies it patches and why.');
   }
 
   if (shapeless.length) {
@@ -2251,6 +2407,124 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     else { console.error(`  ✗  ${id} — ${said}`); process.exitCode = 1; bad += 1; }
   }
 
+  /* ── NAMING IS NOT TOUCHING (2026-12-04, 1129-press-keys-hold.sql on the set reseed; UNREAD_PATCHERS) ──
+     The reader's new shapes, each beside an existence check of A (A only named) in the PIN_A_B block: a splice anchor that ends
+     on a comment line (sqlCode), a DECLARE-line body read, a variable that only holds literal SQL, a foreach array, and a loop
+     that REBINDS the read's variable (unread, so the raw verdict credits both). Then the census on a graded sweep: an unread
+     patcher stops the sweep unless declared; a declaration credits only its targets ('*' the old reading); a stale or wrong
+     declaration is red; through classify() a declared target's STAGED note is still stale-staged. And the REAL 1129. */
+  const READ_B = (body) => `${PIN_A_B}do $mig$\ndeclare v_r record; v_def text; v_sig text; v_x int; v_n bigint;\n${body}end $mig$;\n`;
+  const COMMENT_ANCHOR = VSPLICE(`'${BSIG_I}'`, { repl: '$b$ select 2;\n  -- the stacks, in order,$b$' })
+    .replace('$a$ select 1 $a$', '$a$ select 1;\n  -- the stacks, in order,$a$');
+  const DECL_READ = `${PIN_A_B}do $mig$\ndeclare\n  v_fn constant text := '${BSIG_I}';\n  v_def text := replace(pg_get_functiondef(v_fn::regprocedure), chr(13), '');\n`
+    + "begin\n  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
+  const LITERAL_VAR = `${PIN_A_B}do $mig$\ndeclare\n  c_q constant text := 'select count(*) from pg_proc '\n    'where proname = $1';\n  v_n bigint;\n`
+    + `begin\n  execute c_q into v_n using '${B}';\nend $mig$;\n`;
+  const FOREACH = READ_B(`begin\n  foreach v_sig in array array['${BSIG_I}'] loop\n    v_def := pg_get_functiondef(v_sig::regprocedure);\n`
+    + "    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\n");
+  const REBOUND = READ_B(`begin\n  foreach v_sig in array array['${ASIG_I}'] loop\n    perform md5(pg_get_functiondef(v_sig::regprocedure));\n  end loop;\n`
+    + `  for v_sig, v_x in select * from (values ('${BSIG_I}', 1)) t loop\n    v_def := pg_get_functiondef(v_sig::regprocedure);\n`
+    + "    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\n");
+  const ONLY_B = { a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'] };
+  const NAMING = {
+    comment_line_ends_an_anchor: { third: COMMENT_ANCHOR, ...ONLY_B,
+      what: 'the 1129 shape: the anchor and its replacement end on a comment line inside their dollar quotes; read as a lexer reads it, the list parses and only B is touched' },
+    comment_line_planted_line_reader: { third: COMMENT_ANCHOR, plant: { lineComments: true }, ...BOTH,
+      what: 'the pre-fix line reader drops that line with the closing $a$: the splice reads as anything and A is credited (the case bites)' },
+    declare_line_body_read: { third: DECL_READ, ...ONLY_B,
+      what: 'a body read in a DECLARE line (`v_def text := replace(pg_get_functiondef(v_fn::regprocedure), …)`) lands in v_def, not in `text`' },
+    literal_variable_execute: { third: LITERAL_VAR, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql'],
+      what: 'an execute of a variable that only holds literal SQL (adjacent literals) installs no read body: nothing is touched' },
+    literal_then_read_into_is_a_patch: {
+      third: READ_B(`  v_q text := 'select 1';\nbegin\n  select pg_get_functiondef('${BSIG_I}'::regprocedure) into v_q;\n  execute v_q;\n`), ...ONLY_B,
+      what: 'a variable that starts as a literal and is then handed a body read (`select … into`) is a patch of that body, not literal SQL' },
+    foreach_array_binds: { third: FOREACH, ...ONLY_B,
+      what: 'foreach v_sig in array array[B] binds the read: B is touched, A is not' },
+    rebound_variable_is_unread: { third: REBOUND, ...BOTH,
+      what: 'a foreach over A, then `for v_sig, v_x in …` rebinds v_sig before the patch read: the read is unbound (raw verdict: both), never A by the older loop' },
+  };
+  for (const [id, c] of Object.entries(NAMING)) {
+    const t = await sweep(new Map(filesOf(c.third)), undefined, c.plant || {});
+    const ga = filesFor(t, A), gb = filesFor(t, B);
+    if (t.has(A) && t.has(B) && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else {
+      console.error(`  ✗  ${id} — A tracked ${t.has(A)} ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B tracked ${t.has(B)} ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})\n     ${c.what}`);
+      process.exitCode = 1; bad += 1;
+    }
+  }
+  /* the census on a graded sweep (planted), over a patcher the reader cannot name (ONE_BLOCK_LOOP: an unnest loop) */
+  const F3 = '9100-03-last.sql';
+  const CENSUS = {
+    census_undeclared_unread_is_red: { third: ONE_BLOCK_LOOP, census: {}, harness: 'the reader cannot name what it installs',
+      what: 'a patcher the reader cannot name, undeclared: the sweep stops and names the file, never credits what it mentions' },
+    census_declared_credits_its_targets: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: [B], why: 'planted' } }, ...ONLY_B,
+      what: 'declared with its target B: B is touched, A (named in its existence check) is not' },
+    census_star_is_the_old_reading: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: '*', why: 'planted' } }, ...BOTH,
+      what: 'declared `*` (targets computed at apply time): every body it reads is credited, as before, by a written decision' },
+    census_stale_declaration_is_red: { third: SPLICE_B, census: { [F3]: { patches: [B], why: 'planted' } }, harness: 'remove the declaration',
+      what: 'a file the reader names in full needs no declaration: a leftover one is red, so the census only shrinks' },
+    census_wrong_target_is_red: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: ['hr_selftest_never_read'], why: 'planted' } }, harness: 'a body the file never reads',
+      what: 'a declared target the file never reads is a typo or a stale list: red' },
+  };
+  for (const [id, c] of Object.entries(CENSUS)) {
+    let t = null, msg = null;
+    try { t = await sweep(new Map(filesOf(c.third)), undefined, { census: c.census }); } catch (e) { if (!e.harness) throw e; msg = String(e.message); }
+    if (c.harness) {
+      if (msg && msg.includes(c.harness)) console.log(`  ok  ${id.padEnd(32)} HARNESS: …${c.harness}`);
+      else { console.error(`  ✗  ${id} — expected a harness error naming "${c.harness}", got ${msg ? msg.split('\n')[1] : 'none'}\n     ${c.what}`); process.exitCode = 1; bad += 1; }
+      continue;
+    }
+    const ga = t ? filesFor(t, A) : null, gb = t ? filesFor(t, B) : null;
+    if (t && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else { console.error(`  ✗  ${id} — ${msg ? `HARNESS ${msg.split('\n')[1]}` : `A ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})`}\n     ${c.what}`); process.exitCode = 1; bad += 1; }
+  }
+  const NAMING_HONESTY = [
+    ['honesty_census_named_only_silent', ONE_BLOCK_LOOP, { census: { [F3]: { patches: [B], why: 'planted' } } }, []],
+    ['honesty_census_declared_target_red', ONE_BLOCK_LOOP, { census: { [F3]: { patches: [A], why: 'planted' } } }, [`stale-staged ${F3}`]],
+    ['honesty_comment_anchor_silent', COMMENT_ANCHOR, false, []],
+    ['honesty_planted_line_reader_red', COMMENT_ANCHOR, { lineComments: true }, [`stale-staged ${F3}`]],
+  ];
+  for (const [id, third, plant, want] of NAMING_HONESTY) {
+    const got = await verdict(third, plant);
+    if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
+    else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+  /* the REAL 1129: graded alone, its note STAGED, production carrying every body the chain builds */
+  const R1129 = '1129-press-keys-hold.sql';
+  const REAL_NAMING = [];
+  {
+    const src = new Map([[R1129, await readFile(join(MIGDIR, R1129), 'utf8')]]);
+    const now = await sweep(src, undefined, { census: {} }), was = await sweep(src, undefined, { lineComments: true });
+    const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
+    const NAMED = ['hr_intent_replay', 'hr_note_rejection', 'hr_social_name', 'hr_social_resolve'];
+    const MADE = ['hr_bank_move', 'hr_bank_move_many', 'hr_offer_send'];
+    const order = { order: [R1129], _order_notes: { [R1129]: 'STAGED, NOT APPLIED (planted).' } };
+    const md5 = 'e'.repeat(32);
+    const keys = (t, n) => classify(order, { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] })
+      .findings.map((f) => f.key);
+    const RED = `stale-staged ${R1129}`;
+    REAL_NAMING.push(
+      ['real_1129_named_is_not_touched', NAMED.every((n) => fp(now, n) !== null && !fp(now, n).length && (fp(was, n) || []).includes(R1129))
+        && MADE.every((n) => (fp(now, n) || []).includes(R1129)),
+        `${NAMED.map((n) => `${n} ${JSON.stringify(fp(now, n))} (line reader ${JSON.stringify(fp(was, n))})`).join(', ')}; `
+        + `${MADE.map((n) => `${n} ${JSON.stringify(fp(now, n))}`).join(', ')}`],
+      ['real_1129_honesty_named_silent', NAMED.every((n) => !keys(now, n).length && keys(was, n).join() === RED),
+        NAMED.map((n) => `${n}: ${JSON.stringify(keys(now, n))} (line reader ${JSON.stringify(keys(was, n))})`).join(', ')],
+      ['real_1129_honesty_patched_red', ['hr_bank_move', 'hr_offer_send'].every((n) => keys(now, n).join() === RED),
+        ['hr_bank_move', 'hr_offer_send'].map((n) => `${n}: ${JSON.stringify(keys(now, n))}`).join(', ')],
+    );
+    /* the REAL chain is graded by UNREAD_PATCHERS: one execute the reader cannot follow, planted in 1129, stops the sweep */
+    const PUT = '    execute replace(v_def, v_r.find, v_r.repl);\n';
+    let msg = null;
+    try { await sweep(undefined, new Map([[R1129, [[PUT, `${PUT}    execute v_unread_probe;\n`]]]])); } catch (e) { if (!e.harness) throw e; msg = String(e.message); }
+    REAL_NAMING.push(['real_chain_is_graded', !!msg && msg.includes(`${R1129}: the reader cannot name what it installs`),
+      msg ? `HARNESS: ${msg.split('\n')[1].trim().slice(0, 110)}` : 'the real chain swept an undeclared unread patcher silently']);
+  }
+  for (const [id, ok, said] of REAL_NAMING) {
+    if (ok) console.log(`  ok  ${id.padEnd(36)} ${said}`);
+    else { console.error(`  ✗  ${id} — ${said}`); process.exitCode = 1; bad += 1; }
+  }
+
   /* ── AN AGGREGATE IS MEASURED (2026-11-21, hr_ledger_meta_fold) ─────────────
      On a bare PGlite, bodyQuery() itself: an aggregate has a row (the measurement before this fix read prokind f/p and
      had none, so the swept name stayed untracked forever: the planted old query is red here), and its hash moves with
@@ -2333,7 +2607,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   console.log(`\nall ${Object.keys(cases).length + Object.keys(SHAPES).length + Object.keys(ONCE).length
     + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3
     + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length
-    + Object.keys(VALUES_CASES).length + 1 + VALUES_HONESTY.length + REAL_VALUES.length} planted defects caught by their NAMED assertion`);
+    + Object.keys(VALUES_CASES).length + 1 + VALUES_HONESTY.length + REAL_VALUES.length
+    + Object.keys(NAMING).length + Object.keys(CENSUS).length + NAMING_HONESTY.length + REAL_NAMING.length} planted defects caught by their NAMED assertion`);
 }
 
 // ── --mutate: the same proof, against the REAL migration text ──────────────

@@ -73,6 +73,7 @@ import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
 import { END_ORDER, STAMINA_LOW_MIN } from './hunt-sessions.js';
 import { nextUnlock } from './skill-unlocks.js';
+import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
 import { CROPS } from './gathering.js';
 import { KIT_RECIPES, TRADES, faceOf } from './trades.js';
@@ -1227,6 +1228,27 @@ export function wornByRole(id, role) {
   return !(Number(it[p.accuracyBonusField]) < 0) && !(Number(it[p.strengthBonusField]) < 0);
 }
 
+/** Would a hero holding `worn` (an item id, or null) wield `id` as its next weapon? For the coach's NAMING only, never a gate: a weapon of
+    the family in its hands (the item's weaponType: a club hears of hammers, never an Iron Sword; QA pass 16 B), anything else, or any weapon
+    while the server has not said what the hero holds. */
+export function wieldsLike(id, worn) {
+  const it = ITEMS[id], w = worn ? ITEMS[worn] : null;
+  return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;
+}
+
+/* WHERE A NAMED PIECE COMES FROM (QA pass 16 B: "Klappa's Klub" named with no word of where): the open ground, lowest floor first, whose
+   monsters or own rows drop it (catalogue-coherence.js reachableSources' door), or null for a piece the Shop or the kit gives. */
+let DOORS = null;
+function dropGroundOf(id) {
+  if (!DOORS) DOORS = reachableSources();
+  const m = /^drops (from|on) (\S+)$/.exec(DOORS.get(id) || '');
+  if (!m) return null;
+  const holds = (g) => (m[1] === 'on' ? g.id === m[2]
+    : (g.pockets || []).flatMap((p) => (p.pack || []).concat(p.spawns || [], p.adds || [])).concat((HUNT_INDEX[g.hunt] || {}).spawns || []).some((s) => s.monster === m[2]));
+  const hunt = groundHunts().find((h) => Object.values(OPEN_GROUNDS).some((g) => g.hunt === h && holds(g)));
+  return hunt ? HUNT_INDEX[hunt].name : null;
+}
+
 /** The playable hunts (a ground row, not `staged`: built but not open is never a goal), lowest band floor first. */
 const groundHunts = () => Array.from(new Set(Object.values(HUNT_GROUNDS).map((g) => g.hunt)))
   .filter((h) => HUNT_INDEX[h] && HUNT_INDEX[h].staged !== true).sort((a, b) => HUNT_INDEX[a].band[0] - HUNT_INDEX[b].band[0]);
@@ -1399,12 +1421,18 @@ export function nextGoal(facts) {
   /* THE NEXT GEAR, BY LEVEL (Tyler 2026-10-24): the lowest Level above the hero's that opens a piece a player can get
      (skill-unlocks.js: reachable only) and the role wears; with no role from the server yet, every such piece. */
   const role = ROLE_SKILL[facts.role] ? facts.role : null;
-  const gear = nextUnlock(LEVEL_REQ, facts.charLevel, role ? (id) => wornByRole(id, role) : null);
+  /* A PIECE THE HERO CAN GET AND WIELD (QA pass 16 B, 12-targets 24.6: "Iron Sword" told to a club, "Klappa's Klub" with no word of where): a weapon
+     of the family in the hero's hands, and the line names the ground that drops it */
+  const worn = role ? (id) => wornByRole(id, role) : null;
+  const keep = worn ? (id) => worn(id) && wieldsLike(id, facts.weapon) : null;
+  const gear = nextUnlock(LEVEL_REQ, facts.charLevel, keep);
   const gat = /^Next at level (\d+): /.exec(gear);
   if (gat) {
     /* (gear drops: no bench makes a piece since the cut, so the line never says "made in") */
     const named = firstNamed(gear.slice(gat[0].length));
-    lines.push(t('coach.goal_gear', { level: gat[1], gear: named.words }));
+    const id = Object.keys(ITEMS).find((x) => ITEMS[x].n === named.first && ITEMS[x].reqSkill === LEVEL_REQ && (!keep || keep(x)));
+    const where = id ? dropGroundOf(id) : null;
+    lines.push(where ? t('coach.goal_gear_at', { level: gat[1], gear: named.first, ground: where }) : t('coach.goal_gear', { level: gat[1], gear: named.words }));
     ids.push('gear', gat[1]);
   }
   /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */

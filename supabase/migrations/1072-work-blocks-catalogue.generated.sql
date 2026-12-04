@@ -104,7 +104,7 @@ alter table public.hr_time_blocks add constraint hr_time_blocks_lead_ck check (l
 -- the offer (its kind, milli-days of the company's pay, the card's choices). Rewritten whole.
 delete from public.hr_time_standing;
 insert into public.hr_time_standing (id, reserve_hours_pm, offer_kind, offer_days_pm, offer_choices) values
-  (true, 20000, 'hunt', 3000, array[1, 2]);
+  (true, 20000, 'hunt', 750, array[1, 2]);
 
 -- ── §2b THE PRICE'S SQL TWIN (internal) ──────────────────────────────────────
 create or replace function public.hr_time_block_price(p_kind text, p_level int, p_n int)
@@ -149,7 +149,7 @@ begin
   end loop;
   if (select count(*) from public.hr_time_standing) <> 1
      or not exists (select 1 from public.hr_time_standing s where s.reserve_hours_pm = 20000 and s.offer_kind = 'hunt'
-                      and s.offer_days_pm = 3000 and s.offer_choices = array[1, 2]) then
+                      and s.offer_days_pm = 750 and s.offer_choices = array[1, 2]) then
     raise exception 'VERIFY(a): the standing rule''s row is not src/data/time-blocks.js STANDING'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) g(r) where has_table_privilege(g.r, 'public.hr_time_standing', 'select')) then
     raise exception 'VERIFY(b): a client role reads the standing rule''s catalogue'; end if;

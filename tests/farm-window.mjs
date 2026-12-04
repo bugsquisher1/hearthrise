@@ -273,7 +273,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!opened) fails.push('FW-7 the window did not open');
       else {
         if (errors.length) fails.push('FW-7 console errors: ' + errors.join(' | ').slice(0, 300));
-        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared land: /.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
+        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared land: any hero can harvest any plot /.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');

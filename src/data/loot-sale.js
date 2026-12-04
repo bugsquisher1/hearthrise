@@ -10,13 +10,8 @@
 // ground's income dial; an item more than one ground drops sells at the highest of their dials." A drop that is ALSO gathered, farmed or made at a
 // bench (coal and copper ore today) is not only a hunt's: it keeps its whole sale, so the dial never cuts a gatherer's or a crafter's pay.
 //
-// ONLY THE GROUNDS A PLAYER CAN ENTER (hunt-grounds.js OPEN_GROUNDS, OPEN_HALL_GROUNDS; Security review 2026-12-04 Part A F1). The edge
-// prices vendor_sell here over every pack in src/data; the SQL doors (Dispatch, the Shop's bids, the analyzer) pay hr_hunt_vendor_value,
-// rendered in the whole view (tools/pack/whole.mjs: the base and the shipped packs). A staged pack's dial (or its x1 wing) moved 17 sales
-// on the edge alone: two prices for one item. A staged ground prices no live sale; the day its pack opens, its ship file moves those rows
-// (tools/pack/sql.mjs PACK_MOVABLE) and the edge that deploys with it moves the same sales. tests/vendor-one-price.mjs holds the two equal.
-// A CUT GROUND (`rosterGround`: the Catacombs' wings, catacomb-wings.js) is its source ground's rooms and monsters, so it reads that
-// ground's dial, as a keyed hall reads its pack's.
+// OPEN GROUNDS ONLY (Security review 2026-12-04 F1): the SQL doors' hr_hunt_vendor_value holds the shipped packs, so a staged ground
+// prices no live sale (tests/vendor-one-price.mjs). A cut ground (`rosterGround`, the Catacomb wings) reads its source ground's dial.
 //
 // The dial moves the SALE, never the book value (`v`): book is what an item is worth to a crafter (a bench row's inputs against its
 // output, tests/craft-wages.mjs, tests/style-gear.mjs SG-4), the House's and the Weighhouse ceiling's measure, and none of those is the
@@ -35,7 +30,7 @@ import { GEAR_LADDERS } from './gear-tiers.js';
 /** The monsters a ground places: its pockets' packs, spawns and a hall's adds. */
 const placed = (g) => (g.pockets || []).flatMap((p) => [...(p.pack || []), ...(p.spawns || []), ...(p.adds || [])].map((s) => s.monster));
 
-/** A ground's dial, permille: its own row's, a keyed hall's pack's (`hall`), a cut ground's source ground's (`rosterGround`). */
+/** A ground's dial, permille (a keyed hall reads its pack's, a cut ground its source's). */
 export const dialPmOf = (gid, g) => Math.round(1000 * (GROUND_GP_FIT[g.hall || g.rosterGround || gid] || 1));
 
 /** Every id a job or a crop produces (src/data/trades.js jobFaces; the bench and the gathering nodes left with the cut, 09-crafting 4.17):
@@ -47,8 +42,7 @@ export function producedIds(jobs = jobFaces()) {
   return s;
 }
 
-/** `{ itemId: permille }` for every item some open ground drops whose sale is dialed (under 1000); an item missing here sells at 1000.
-    `grounds` defaults to the open ones; a measure of a staged pack as if open passes its own. */
+/** `{ itemId: permille }` for every item some open ground drops whose sale is dialed (under 1000); an item missing here sells at 1000. */
 export function saleFitPm(grounds = { ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS }, monsters = MONSTERS, produced = producedIds()) {
   const best = Object.create(null);
   for (const [gid, g] of Object.entries(grounds)) {

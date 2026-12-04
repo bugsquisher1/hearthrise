@@ -327,7 +327,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (w === 1024) {   // Character opened for a moment lies over the World (Tyler 10-19): the hero stays where Chat left it
           await blur(page);
           await page.keyboard.press('c');
-          if (!(await wait(page, () => document.querySelector('[data-hs-win="character"]:not(.is-entering)')))) fails.push('HR-19 CONTROL ' + at + ': c opened no Character');
+          if (!(await wait(page, () => document.querySelector('[data-hs-win="character"]:not(.is-leaving)')))) fails.push('HR-19 CONTROL ' + at + ': c opened no Character');
           const o = await drawn(page);
           if (Math.abs(o.x - r.x) > 1) fails.push('HR-19 ' + at + ': opening Character moved the World, the hero from ' + r.x + ' to ' + o.x);
         }
@@ -339,7 +339,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       else {
         await blur(page);
         await page.keyboard.press('Enter');
-        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-entering)') && window.__world && window.__world.heroAt()))) fails.push('HR-19 CONTROL in a hunt: Enter opened no Chat');
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)') && window.__world && window.__world.heroAt()))) fails.push('HR-19 CONTROL in a hunt: Enter opened no Chat');
         else { await blur(page); under('1024x768 in a hunt', await drawn(page)); }
       }
       await ctx.close();

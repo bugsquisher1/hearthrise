@@ -1078,6 +1078,12 @@
         "gzipBytes": 820116,
         "on": "2026-12-04",
         "why": "first-hour-rulings: the sure-rung lever (core/trades.js, data/trades.js) and the hall's one-food rule (shell/weak-food.js), +0.1 KB on a base already at its 800.8 ceiling"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 820327,
+        "on": "2026-12-04",
+        "why": "camera-chat: Chat at its home is a keep-only camera cover (shell/hud-room.js homeKeep, world/core/camera.js keep strips, canvas-backend sameInset), so the hero is never drawn under Chat (designer 2026-12-03), +0.2 KB town"
       }
     ]
   }

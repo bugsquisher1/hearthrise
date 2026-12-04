@@ -444,6 +444,14 @@ export function huntAgainOf(summary) {
  *   { how: 'party' }  the leader, nobody out: the party's Start, everyone walks in
  *   { how: null, why } off, and why. Display only: the server checks every intent (a member's own hr_hunt_enter is not refused yet).
  */
+/** The way in's word for a seat its party hunts without (`party`): "Rejoin" when the server says the seat came home from that hunt (its
+    `ended`, 1093-party-rule.sql), "Join" for one that never went (QA pass 14: a hero new to the party read "Rejoin"). A text key. Pure.
+    Hunts' Enter, the party panel's seat and the summary's press back in (QA pass 15: it read "Hunt again" beside the seat's "Rejoin") say it. */
+export function rejoinWord(party) {
+  const mine = party ? party.seats.find((s) => s.seat === party.me) : null;
+  return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';
+}
+
 export function againRoute(party, hunt) {
   if (!party) return { how: 'enter', why: '' };
   if (party.seats.some((s) => s.seat !== party.me && s.hunting)) {

@@ -982,6 +982,8 @@ export function slotWords(ix) {
   return 'slots ' + listed(n.map(String));
 }
 const priceOf = (f, id) => { const r = Array.isArray(f.store) ? f.store.find((x) => x && x.id === id) : null; return r && Number.isInteger(r.price) ? r.price : null; };
+/* Does the hunt (or, in town, the bag) still hold `id`? Unknown counts say yes. */
+const stocked = (f, id) => !f.carried || (f.carried[id] || 0) > 0;
 const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => on(s) && test(s)) : -1);
 /* What a heal at `pct` wastes on a pool of `max`: the Configure action's own sum (src/shell/action-table.js wasteLine). */
 export const wasteAt = (amount, pct, max) => amount - Math.round((max * (100 - pct)) / 100);
@@ -1017,8 +1019,10 @@ const SAY = Object.freeze({
     if (!fam || !RUNE_FAMILIES[fam] || !st || !name(st.id)) return null;
     return { text: t('coach.spell_runes', { slot: slotWords([i]), rune: name(st.id) }), barSlot: i, store: st.id };
   },
+  /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp. A slot with none carried is no press: the card names one that has
+     food, or passes by (the hunt's own low-food card and the alert say the fix: cook more, carry it in). */
   food_when: (f) => {
-    const i = slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null);
+    const i = slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null && stocked(f, s.id));
     if (i < 0) return null;
     const s = f.slots[i], pct = hpBelow(s), heal = CONSUMABLES[s.id].amount;
     const max = Number.isFinite(f.hpMax) && f.hpMax > 0 ? f.hpMax : null;

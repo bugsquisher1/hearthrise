@@ -1007,6 +1007,19 @@ async function checks(overrides, shots, opts) {
         const after = await page.evaluate((w) => [(document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, document.querySelector(w + '.hw-hd-name').textContent,
           document.querySelector(w + '.hw-hunt-detail .hw-hunt-enter').disabled].join(':'), W);
         if (go.join() !== 'meadowbrook_thicket' || !hunting || !back || after !== 'meadowbrook_thicket:Meadowbrook Thicket:false') fails.push('AW-29 the round trip reads ' + JSON.stringify({ go, hunting, back, after }));
+        /* QA pass 15: the Cellar picked by hand, then outgrown (Level 5, its exit): the window opens again on the advice, never on the Cellar
+           with Enter off; while it stays open the hand's pick stands */
+        await page.click(W + '.hw-hunt[data-hunt="mill_cellar"]');
+        s.env.state = Object.assign({}, s.env.state, { level_xp: LEVEL_5_XP });
+        await pushEnvelope(page, s);
+        await page.waitForTimeout(300);
+        const kept = await page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
+        await page.click(W + '.hs-close');
+        await wait(page, () => !document.querySelector('[data-hs-win="hunts"]'), null, 3000);   // gone, not sliding out: the next H is a new opening
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(300);
+        const grown = await page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
+        if (kept !== 'mill_cellar' || !grown || grown === 'mill_cellar') fails.push('AW-29 the Cellar picked by hand and outgrown: open ' + kept + ', opened again on ' + grown);
       }
       await ctx.close();
     }
@@ -1128,6 +1141,8 @@ const MUTANTS = [
   ['the amount picker sends the whole stack', 'src/shell/widgets/amount.js', "  return n ? clampAmount(n.value, n.getAttribute('data-max')) : 1;", "  return n ? clampAmount(n.getAttribute('data-max'), n.getAttribute('data-max')) : 1;"],
   ['Enter in the amount picker does nothing', 'src/shell/windows/float-menu.js', "      if (e.key === 'Enter' && def) { e.preventDefault(); e.stopPropagation(); def.click(); }\n", ''],
   ['coach: the Hunts window stays over the hunt it entered (AW-29)', 'src/shell/windows/hunts.js', "  const thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } };\n", '  const thenClose = () => {};\n'],
+  ['AW-29 Hunts opens again on the Cellar picked by hand and outgrown (QA pass 15)', 'src/shell/windows/hunts.js', ' if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }', ' }'],
+  ['AW-29 the hand\'s pick gives way inside one opening (QA pass 15)', 'src/shell/windows/hunts.js', '  if (sc.opened && !sc.auto && !sc.door) {', '  if (!sc.auto && !sc.door) {'],
   /* The Hunts window, master-detail (designer plan 2026-10-22): AW-25 .. AW-29. */
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],
   ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/shell/bag-model.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],

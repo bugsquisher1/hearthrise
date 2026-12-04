@@ -334,7 +334,9 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  */
 export function openingPick(rec, list, last) {
   const advised = rec && rec.row ? rec.row : list[0] || null;
-  const was = last && last.endReason !== 'died' ? list.find((r) => r.hunt === last.huntId) : null;
+  /* ...and only one the company can still enter (QA pass 15: Hunts opened on the outgrown Mill Cellar, its Enter off) */
+  const top = rec && Array.isArray(rec.levels) && rec.levels.length ? Math.max(...rec.levels) : null;
+  const was = last && last.endReason !== 'died' ? list.find((r) => r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt)) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;
 }
 

@@ -68,9 +68,10 @@ begin
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     -- A RETRY AFTER 1093-party-rule.sql (staged after this file) finds the party view at 1093's image: this file's splices in it,
-    -- each seat's own end and the invites added. The splices below then find their post text and move nothing.
+    -- each seat's own end and the invites added. The splices below then find their post text and move nothing. After 1124-removed-by.sql,
+    -- at 1124's image: 1093's with the remover named in a seat's end; the same.
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
-       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 = '751f7874baf1187f56d987705d7ffbb8') then
+       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('751f7874baf1187f56d987705d7ffbb8', '40d6f44dc3d7a3efca242b685841fea0')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;

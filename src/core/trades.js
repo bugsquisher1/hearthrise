@@ -183,26 +183,39 @@ export function setGoods(kindId, face) {
   return 1;
 }
 
+/** THE MOST GOODS ONE TOWN INPUT MAY MAKE in a recipe of `kindId` (TRADE_LEVERS.perInput, lane/job-input-ratio): a meal-line make (a cook
+    or a press) and a refine one, any other make `make`; null for a charge, which its hour of shots holds instead (setGoods). */
+export function perInputCap(kindId) {
+  const k = KINDS[kindId];
+  if (!k) return null;
+  if (k.line === 'charge') return null;
+  if (k.line === 'meal') return TRADE_LEVERS.perInput.meal;
+  if (k.stage === 'refine') return TRADE_LEVERS.perInput.refine;
+  return k.stage === 'make' ? TRADE_LEVERS.perInput.make : null;
+}
+
 /** Every recipe a job may run, frozen: { id, kind, trade, stage, band, name, rung, R, face, inputs: { item: n }, imbue, out }, `out` the
-    goods one made set lands (setGoods). A recipe whose face or any input has no named good is left out (it ships with its face). */
+    goods one made set lands. A recipe whose face or any input has no named good is left out (it ships with its face).
+    A GOOD IS COUNTED AS ITS CONSUMER SPENDS IT (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"):
+    the catalogue counts a town input in units (a raw unit is the gathering behind one meal set), and a set of a kit kind lands setGoods'
+    hour of uses. So a material face is DENOMINATED: one unit of it is D goods, the least whole number that keeps every consumer at or under
+    its perInputCap (a Raw Shrimp is one Cooked Shrimp's worth: D 146 at band 0; a bar, a plank or a blank stays 1, as no capped consumer
+    asks more). The recipe that makes the face lands D a set (Catch Shrimp 146), the recipe that spends it n x D (Cook Shrimp 146 for 146),
+    and the set's work, fee and value are unchanged. A hunted input is the cover rule's count, never denominated. */
 export function jobRecipes(cat = null) {
   const c = cat || tradeCatalogue();
   const out = [];
-  const row = (id, kind, band, name, rung, face, inputs, imbue) => {
-    const k = c.kinds[kind];
-    if (!face || Object.keys(inputs).some((i) => !i || i === 'null' || !(inputs[i] > 0))) return;
-    out.push(Object.freeze({ id, kind, trade: k.trade, stage: k.stage, band, name, rung, R: rungLevel(rung), face,
-      inputs: Object.freeze(inputs), imbue: imbue || null, out: setGoods(kind, face) }));
-  };
+  const pending = [];
+  const row = (id, kind, band, name, rung, face, town, hunted, imbue) => pending.push({ id, kind, band, name, rung, face, town, hunted, imbue });
   for (const n of c.named) {
-    const inputs = {};
+    const town = {}, hunted = {};
     let ok = true;
-    for (const i of n.inputs) { if (!i.face) ok = false; else inputs[i.face] = (inputs[i.face] || 0) + i.n; }
+    for (const i of n.inputs) { if (!i.face) ok = false; else town[i.face] = (town[i.face] || 0) + i.n; }
     for (const h of n.hunted) {
       const u = huntedUnits(h.stream, h.pm, c);
-      if (!h.face || !u) ok = false; else inputs[h.face] = (inputs[h.face] || 0) + u;
+      if (!h.face || !u) ok = false; else hunted[h.face] = (hunted[h.face] || 0) + u;
     }
-    if (ok) row(n.id, n.kind, n.band, n.name, n.rung, n.face, inputs, null);
+    if (ok) row(n.id, n.kind, n.band, n.name, n.rung, n.face, town, hunted, null);
   }
   const imb = c.kinds.imbuement;
   for (const j of IMBUE_JOBS) {
@@ -214,7 +227,32 @@ export function jobRecipes(cat = null) {
       const u = huntedUnits(h.stream, h.pm, c);
       if (!face || !u) ok = false; else inputs[face] = (inputs[face] || 0) + u;
     }
-    if (ok) row(j.id, 'imbuement', j.band, j.name, imb.opens, j.face, inputs, j.imbue);
+    if (ok) row(j.id, 'imbuement', j.band, j.name, imb.opens, j.face, {}, inputs, j.imbue);
+  }
+  /* THE DENOMINATIONS: a face's D grows until every capped consumer fits; a chain is a few steps deep, so this settles in a few passes */
+  const D = new Map();
+  const dOf = (face) => D.get(face) || 1;
+  const goodsOf = (p) => (KINDS[p.kind] && KINDS[p.kind].line ? setGoods(p.kind, p.face) : dOf(p.face));
+  for (let pass = 0, moved = true; moved; pass++) {
+    if (pass > 16) throw new Error('trades: the input denominations do not settle');
+    moved = false;
+    for (const p of pending) {
+      const cap = perInputCap(p.kind);
+      if (cap == null) continue;
+      for (const [f, n] of Object.entries(p.town)) {
+        const need = Math.ceil(goodsOf(p) / (n * cap));
+        if (need > dOf(f)) { D.set(f, need); moved = true; }
+      }
+    }
+  }
+  for (const p of pending) {
+    const inputs = {};
+    for (const [f, n] of Object.entries(p.town)) inputs[f] = (inputs[f] || 0) + n * dOf(f);
+    for (const [f, n] of Object.entries(p.hunted)) inputs[f] = (inputs[f] || 0) + n;
+    const k = c.kinds[p.kind];
+    if (!p.face || Object.keys(inputs).some((i) => !i || i === 'null' || !(inputs[i] > 0))) continue;
+    out.push(Object.freeze({ id: p.id, kind: p.kind, trade: k.trade, stage: k.stage, band: p.band, name: p.name, rung: p.rung, R: rungLevel(p.rung),
+      face: p.face, inputs: Object.freeze(inputs), imbue: p.imbue || null, out: goodsOf(p) }));
   }
   return Object.freeze(out);
 }

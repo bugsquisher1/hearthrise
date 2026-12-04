@@ -1507,6 +1507,7 @@ const ARMS = {
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
     await setBank(db, u, 'copper_ore', 143);
+    await setBank(db, u, 'shrimp', 10 * SH);
     /* the real client: the list, then a picked amount, through the session modules the Work window calls */
     const c = viewedClient(db, u);
     await loadClient(db, c, u);
@@ -1527,6 +1528,15 @@ const ARMS = {
     if (c.calls.slice(calls0).join() !== 'hr_trade_job_count_quote') p.push('the pick asked ' + c.calls.slice(calls0));
     if (!e.picked || e.count !== 123 || !e.quote || !e.quote.ok || e.quote.count !== 123 || e.quote.fee !== Number(srv.fee) || !(e.quote.made > 0)) {
       p.push('the picked 123 reads ' + js(e) + ', the start decides ' + js(srv));
+    }
+    /* a priced row (Smelt's bars pay no fee): a picked Cook Shrimp count is the start's own fee for it, never the whole row's */
+    const meal = jobListOf(c.cs).rows.find((x) => x.id === 'meal_b0');
+    if (!meal || !meal.quote || !meal.quote.ok || !(meal.quote.count >= 4) || !(meal.quote.fee > 0)) p.push('CONTROL: the list offers Cook Shrimp as ' + js(meal && meal.quote));
+    else {
+      const n = meal.quote.count - 3;
+      await new Promise((res) => pickCount(c.account, c.cs, 'meal_b0', n, res));
+      const m = rowQuoteOf(c.cs, meal), ms = await quote(db, u, 'meal_b0', n);
+      if (!m.quote || m.quote.count !== n || m.quote.fee !== Number(ms.fee) || !(m.quote.fee < meal.quote.fee)) p.push(`a picked ${n} Cook Shrimp reads ${js(m.quote)}, the start decides ${js(ms)}`);
     }
     const s = startRowOf(c.cs, row);
     const g0 = await purse(db, u), calls1 = c.calls.length;

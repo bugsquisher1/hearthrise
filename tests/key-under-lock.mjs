@@ -38,10 +38,13 @@
 //               Storage, journal) and answers the first press's decision, word for word
 //   KL-KEYED    THE CLASS, DERIVED FROM THE CHAIN END (1130-keys-under-lock.sql; lane/keys-under-lock, 2026-12-04). F3 was one verb of 56
 //               that read their key through hr_intent_replay only before their first lock (or took none), acted, and wrote their decision
-//               `on conflict do nothing`. 1130 makes the helper take the key's OWN lock before it reads (KEY-HOLD), so every such read
-//               is under a lock that serialises the key. The census reads every function on the chain end that reads a key (a call of
-//               hr_intent_replay, or a select from player_intents), triggers aside, and needs each to be one of:
-//                 HELD        its first key read is the helper's, and the helper holds the key before it reads
+//               `on conflict do nothing`. 1130 makes the helper CLAIM the key's own lock before it reads, with a try (KEY-HOLD): a key
+//               another open press holds answers intent_in_flight at once, so every such read is made with the key held and nothing
+//               ever waits on a key (a WAIT in the helper is red here too: it would let a client stall the server's never-wait sweeps).
+//               The census reads every function on the chain end that reads a key (a call of hr_intent_replay, or a select from
+//               player_intents), triggers aside, and needs each to be one of:
+//                 HELD        its first key read is the helper's, the helper claims the key before it reads, and the body STOPS on
+//                             that read's answer (returns or raises when it is not null: the in-flight refusal must end the press)
 //                 CLAIMS      it (or a function it hands its key to) claims the key atomically after its first read: insert ...
 //                             on conflict do nothing / if not found, or hr_apply, which claims under its lock
 //                 UNDER_LOCK  it reads its key again after its first lock (2027-04-19-key-under-lock.sql's house rule)
@@ -52,10 +55,12 @@
 //               KL-RACE verbs in the class, is a CONTROL red. `--census` prints every verdict.
 //   KL-RACE     THE RACED PRESS, GENERALISED FROM KL-BANK, on verbs of the class that move gold or goods: hr_farm_upgrade_plot (gold),
 //               hr_farm_harvest (crops to the bag), hr_farm_plant (a seed spent), hr_login_claim (a reward item). Press A; this backend
-//               then holds A's key lock (pg_locks: a racing press of the key waits for A); press B is the body as it runs after the
-//               FIRST lock it meets, derived from the code (afterWait): with the hold that lock is inside its first key read, so it runs
-//               whole; without it, every key read before the verb's own first lock ran before A committed and answers nothing. B moves
-//               nothing (plots, tier, bag, Storage, purse, company XP, progress, versions, journal) and answers A's stored decision
+//               then holds A's key (pg_locks: a press of the key while A is open cannot claim it). Press B, the one that raced A, is the
+//               body as the helper lets it run, derived from the helper's own text (raced()): with the try, its FIRST key read answers
+//               what the helper answers for a held key (that answer read from the helper's body); with a wait, it ran after A
+//               committed, whole; with neither, every key read before the verb's own first lock ran before A committed and answers
+//               nothing. B moves nothing (plots, tier, bag, Storage, purse, company XP, progress, versions, journal, keys) and answers
+//               the held-key refusal (or, waiting, A's decision); then B's re-ask, the whole body after A, answers A's stored decision
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Key under lock — a second press of one key moves nothing (scaled hours, the Hearth, stamina) and the class census"):
 //  A SECOND PRESS OF ONE KEY ANSWERS THE FIRST, UNDER THE LOCK (2027-04-19-key-under-lock.sql, lane/c-audit-db-fixes): the audit's P1.
@@ -64,8 +69,9 @@
 //  free. The second press is played as the body it runs after the lock; KL-CLASS holds every definer verb of that shape to a read under
 //  its lock or a named check that refuses the second press. KL-TIME holds hr_time_buy (the hunting block that replaced the refill,
 //  1058-hunting-blocks.sql) to the same; KL-AGAIN re-applies the file at its own place. --mutate restores each old body (and drops a safe
-//  verb's check): 8 mutants, KL-BANK's two among them (each Storage verb without its read under the lock, 1129). 1130 adds five: the
-//  helper without its key hold (KL-KEYED and KL-RACE each), a held verb reading player_intents itself before its lock, a NEW keyed verb
+//  verb's check): 8 mutants, KL-BANK's two among them (each Storage verb without its read under the lock, 1129). 1130 adds eight: the
+//  helper without its claim (KL-KEYED and KL-RACE each), the helper waiting on the key instead of trying it, a held verb that goes on
+//  past the helper's answer (KL-KEYED and KL-RACE each), a held verb reading player_intents itself before its lock, a NEW keyed verb
 //  planted without the rule, and the member apply's internal prize probe made callable by clients.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -85,9 +91,13 @@ const ARMS = ['KL-HEARTH', 'KL-TIME', 'KL-CLASS', 'KL-AGAIN', 'KL-BANK', 'KL-KEY
 
 /* ── THE KEYED-VERB CENSUS (KL-KEYED; 1130-keys-under-lock.sql) ─────────────────────────────────────────────────────────────────────
    Pure: it reads function bodies (prosrc), never runs one, so the same reading judges the chain end and a planted mutant. */
-/* The helper's hold: the key's own lock, after its null guard and before its read (1130's §4(b) reads the same text). */
-export const HOLD = "perform pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0));";
-const HOLD_RE = /pg_advisory_xact_lock\(\s*hashtextextended\(\s*'hr:intent:'\s*\|\|\s*p_uid::text\s*\|\|\s*':'\s*\|\|\s*p_idem::text\s*,\s*0\s*\)\s*\)/i;
+/* The helper's claim: the key's own lock, TRIED after its null guard and before its read, a held key answered at once (1130's §4(b)
+   reads the same text). The lock's key is hr_hunt_restock's ('hr:intent:<user>:<key>', 2027-02-21-hunt-carry-in.sql). */
+export const HOLD = "  if not pg_try_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0)) then\n"
+  + "    return jsonb_build_object('ok', false, 'error', 'intent_in_flight');\n  end if;\n";
+const LOCK_KEY = String.raw`hashtextextended\(\s*'hr:intent:'\s*\|\|\s*p_uid::text\s*\|\|\s*':'\s*\|\|\s*p_idem::text\s*,\s*0\s*\)`;
+const TRY_RE = new RegExp(String.raw`if\s+not\s+pg_try_advisory_xact_lock\(\s*` + LOCK_KEY + String.raw`\s*\)\s+then\s+return\s+(jsonb_build_object\([^;]*\))\s*;\s*end\s+if\s*;`, 'i');
+const WAIT_RE = new RegExp(String.raw`\bpg_advisory_xact_lock\(\s*` + LOCK_KEY + String.raw`\s*\)`, 'i');
 const NULL_GUARD = 'if p_uid is null or p_idem is null then return null; end if;';
 /* A lock statement (a try-lock counts: it holds what it gets), as KL-CLASS reads one, plus share locks and LOCK TABLE. */
 const LOCK_SRC = String.raw`\bpg_(?:try_)?advisory_xact_lock\s*\(|\bhr_hunt_lock\(|\bfor\s+(?:no\s+key\s+)?update\b|\bfor\s+(?:key\s+)?share\b|\block\s+table\b`;
@@ -127,10 +137,34 @@ function splitArgs(s) {
   return out;
 }
 
-/** Does this hr_intent_replay body hold the key before it reads? */
+/** How this hr_intent_replay body holds the key before it reads: { mode: 'try', refusal } (1130: a held key answers `refusal`, the
+    SQL expression it returns), { mode: 'wait' } (it waits on the key), or { mode: null } (it reads with nothing held). */
 export function helperHolds(src) {
-  const s = stripSql(src), m = HOLD_RE.exec(s), read = s.search(new RegExp(READ_SRC, 'i')), guard = s.indexOf(NULL_GUARD);
-  return !!m && read > m.index && guard >= 0 && guard < m.index;
+  const s = stripSql(src), read = s.search(new RegExp(READ_SRC, 'i')), guard = s.indexOf(NULL_GUARD);
+  const before = (at) => at >= 0 && read > at && guard >= 0 && guard < at;
+  const t = TRY_RE.exec(s);
+  if (t && before(t.index)) return { mode: 'try', refusal: t[1] };
+  const w = WAIT_RE.exec(s);
+  if (w && before(w.index) && !/pg_try_advisory_xact_lock\(\s*$/i.test(s.slice(0, w.index))) return { mode: 'wait' };
+  return { mode: null };
+}
+
+/** Does the body stop on its FIRST helper read's answer (return or raise when it is not null)? The in-flight refusal must end a press:
+    a body that only stops on intent_mismatch and goes on would run while another press holds the key. */
+function stopsOnFirstRead(s) {
+  const k = s.indexOf('hr_intent_replay(');
+  if (k < 0) return false;
+  const open = s.indexOf('(', k), body = parenBody(s, open), after = open + body.length + 2;
+  /* `if public.hr_intent_replay(...) is not null then return|raise` */
+  if (/if\s+(?:public\.)?$/i.test(s.slice(Math.max(0, k - 20), k))) return /^\s*is\s+not\s+null\s+then\s+(?:return|raise)\b/i.test(s.slice(after));
+  /* `v := public.hr_intent_replay(...)` or `select public.hr_intent_replay(...) into v` */
+  const assign = /([a-z_][a-z0-9_]*)\s*:=\s*(?:public\.)?$/i.exec(s.slice(Math.max(0, k - 60), k));
+  const into = /^\s*into\s+([a-z_][a-z0-9_]*)/i.exec(s.slice(after));
+  const v = assign ? assign[1] : into ? into[1] : null;
+  if (!v) return false;
+  const tail = s.slice(after, after + 900);
+  const stop = new RegExp(String.raw`if\s+` + v + String.raw`\s+is\s+not\s+null\s+then\s+(?:(?:return|raise)\b|if\b[\s\S]{0,400}?\breturn\b[\s\S]{0,400}?end\s+if\s*;\s*(?:return|raise)\b)`, 'i');
+  return stop.test(tail);
 }
 
 /** The overload of `name` a call with `n` arguments reaches, never the calling body itself (`self`, its signature): the one with exactly
@@ -162,7 +196,8 @@ export function keyCensus(rows, { held: forced } = {}) {
   const byName = new Map();
   for (const r of rows) { if (!byName.has(r.name)) byName.set(r.name, []); byName.get(r.name).push({ ...r, s: stripSql(r.src) }); }
   const helper = (byName.get('hr_intent_replay') || [])[0];
-  const held = forced !== undefined ? forced : !!helper && helperHolds(helper.src);
+  const hold = helper ? helperHolds(helper.src) : { mode: null };
+  const held = forced !== undefined ? forced : hold.mode !== null;
   const lockers = lockerSet(byName);
   const keyed = new Set([...byName].filter(([n, fs]) => n !== 'hr_intent_replay'
     && fs.some((f) => /hr_intent_replay\(|public\.player_intents\b|public\.hr_apply\(/i.test(f.s))).map(([n]) => n));
@@ -233,7 +268,10 @@ export function keyCensus(rows, { held: forced } = {}) {
         return cl && cl.at < at;
       });
       let verdict, why;
-      if (i0 >= 0 && ev[i0].k === 'RH' && held) [verdict, why] = ['HELD', 'its first key read is the helper\'s, under the key\'s own lock'];
+      if (i0 >= 0 && ev[i0].k === 'RH' && held) {
+        [verdict, why] = stopsOnFirstRead(f.s) ? ['HELD', 'its first key read is the helper\'s, made with the key claimed']
+          : ['RED', 'reads its key through the helper but goes on past a non-null answer (the in-flight refusal must end the press)'];
+      }
       else if (i0 >= 0 && ev.slice(i0 + 1).some((e) => e.k === 'CLAIM')) [verdict, why] = ['CLAIMS', 'claims its key atomically after its first read'];
       else if (l0 >= 0 && ev.slice(l0 + 1).some((e) => e.k === 'RH' || e.k === 'RD')) [verdict, why] = ['UNDER_LOCK', 'reads its key again after its first lock'];
       else if (!writes) [verdict, why] = ['READ_ONLY', 'writes nothing'];
@@ -242,7 +280,7 @@ export function keyCensus(rows, { held: forced } = {}) {
       out.push({ name: n, sig: f.sig, verdict, why, events: ev.map((e) => e.k + (e.via ? '<' + e.via + '>' : '')).join(' ') });
     }
   }
-  return { held, rows: out.sort((a, b) => a.sig.localeCompare(b.sig)) };
+  return { held, hold, rows: out.sort((a, b) => a.sig.localeCompare(b.sig)) };
 }
 const censusRows = (db) => q(db, `select p.oid::regprocedure::text as sig, p.proname as name, p.prosrc as src, p.prorettype::regtype::text as ret,
     has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
@@ -256,11 +294,16 @@ const RACE_SIGS = Object.freeze({
   login: 'public.hr_login_claim(integer,uuid)',
 });
 
-/* THE PRESS THAT RACED, AS IT RUNS AFTER THE FIRST LOCK IT MEETS (KL-RACE; afterLock generalised and derived from the code). With the
-   hold, that lock is inside its first key read, so it runs whole. Without it, the first lock is the verb's own (a lock statement or a
-   call of a function that takes one), and every key read before it ran before the first press committed and saw nothing: each answers
-   null (public.hr__kl_unread). Installed as public.<as>; returns 'whole' or the number of reads it answered null. */
-async function afterWait(db, sig, as) {
+/* THE PRESS THAT RACED A FIRST PRESS STILL OPEN, AS THE HELPER LETS IT RUN (KL-RACE; afterLock generalised, derived from the helper's
+   own text). PGlite is one backend, so a key this session holds is never refused to it: the race is played by installing the body the
+   racing press runs, as public.<as>, after the first press. Returns { mode, n }:
+     'try'   (1130) its FIRST key read is refused: that read answers what the helper answers for a held key (the expression read from
+             the helper's body, public.hr__kl_held), and the body must stop there
+     'wait'  it waited on the key at its first read until the first press committed: it runs whole
+     'whole' the re-ask after the first press committed (`again`): the body as it is
+     null    no claim: the first lock it meets is the verb's own (a lock statement or a call of a function that takes one), and each of
+             its n key reads before it ran before the first press committed and saw nothing (public.hr__kl_unread) */
+async function raced(db, sig, as, again = false) {
   const fns = await censusRows(db);
   const byName = new Map();
   for (const r of fns) { if (!byName.has(r.name)) byName.set(r.name, []); byName.get(r.name).push({ ...r, s: stripSql(r.src) }); }
@@ -269,7 +312,16 @@ async function afterWait(db, sig, as) {
   const head = 'FUNCTION public.' + sig.slice('public.'.length, sig.indexOf('(')) + '(';
   if (def.split(head).length !== 2) throw new Error('harness: the header of ' + sig + ' is not found once');
   const body = def.replace(head, () => 'FUNCTION public.' + as + '(');
-  if (helper && helperHolds(helper.src)) { await db.exec(body); return 'whole'; }
+  const hold = helper ? helperHolds(helper.src) : { mode: null };
+  if (again) { await db.exec(body); return { mode: 'whole', n: 0 }; }
+  if (hold.mode === 'wait') { await db.exec(body); return { mode: 'wait', n: 0 }; }
+  if (hold.mode === 'try') {
+    const k = blankSql(body).indexOf('public.hr_intent_replay(');
+    if (k < 0) throw new Error('harness: ' + sig + ' reads no key through the helper');
+    await db.exec(`create or replace function public.hr__kl_held(uuid, integer, uuid, text) returns jsonb language sql as $h$ select ${hold.refusal} $h$`);
+    await db.exec(body.slice(0, k) + 'public.hr__kl_held(' + body.slice(k + 'public.hr_intent_replay('.length));
+    return { mode: 'try', n: 1, refusal: await one(db, `select ${hold.refusal} as v`) };
+  }
   const lockers = lockerSet(byName), blank = blankSql(body);
   let first = Infinity;
   const lm = new RegExp(LOCK_SRC, 'i').exec(blank);
@@ -285,7 +337,7 @@ async function afterWait(db, sig, as) {
   if (!n) throw new Error('harness: ' + sig + ' has no key read before its first lock');
   await db.exec("create or replace function public.hr__kl_unread(uuid, integer, uuid, text) returns jsonb language sql as 'select null::jsonb'");
   await db.exec(out + body.slice(from));
-  return n;
+  return { mode: null, n };
 }
 const keyHeld = async (db, uid, key) => (await one(db, `select exists (select 1 from pg_locks l, (select hashtextextended('hr:intent:' || $1 || ':' || $2, 0) as h) k
     where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted and l.objsubid = 1
@@ -482,9 +534,13 @@ const DB_ARMS = {
     const tally = (c) => Object.entries(c.rows.reduce((a, r) => ({ ...a, [r.verdict]: (a[r.verdict] || 0) + 1 }), {})).map(([k, v]) => k + ' ' + v).join(', ');
     if (CENSUS) for (const r of live.rows) console.log('  ' + r.verdict.padEnd(10) + ' ' + r.sig + '  [' + r.events.slice(0, 140) + ']');
     if (!live.held) {
-      bad.push('hr_intent_replay no longer takes the key\'s lock after its null guard and before its read (' + HOLD + '): ' + exposed.length
+      bad.push('hr_intent_replay no longer claims the key\'s lock after its null guard and before its read (' + normSql(HOLD) + '): ' + exposed.length
         + ' keyed verbs read their key only before their first lock with nothing under it, e.g. ' + exposed.slice(0, 8).map((r) => r.name).join(', '));
     } else {
+      if (live.hold.mode === 'wait') {
+        bad.push('hr_intent_replay WAITS on the key before it reads: a key a client holds (any press under the auto-buy key it can compute) would '
+          + 'stall the server\'s never-wait sweeps and every hero they hold; claim it with a try and answer intent_in_flight (1130-keys-under-lock.sql)');
+      }
       for (const r of live.rows) if (r.verdict === 'RED') {
         bad.push(r.sig + ' ' + r.why + ' [' + r.events.slice(0, 120) + ']: read it through hr_intent_replay (which holds the key), claim it atomically, '
           + 'or read it again under the lock (1130-keys-under-lock.sql)');
@@ -494,11 +550,12 @@ const DB_ARMS = {
     for (const sig of Object.values(RACE_SIGS)) {
       if (!exposed.some((r) => r.sig === sig.slice('public.'.length))) bad.push('CONTROL: ' + sig + ' (a KL-RACE verb) is not in the class the hold closes, so its race proves nothing about the class');
     }
-    if (!bad.length) console.log('  KL-KEYED: ' + live.rows.length + ' functions read a key (' + tally(live) + '); without the hold ' + exposed.length + ' of them read it only before their first lock');
+    if (!bad.length) console.log('  KL-KEYED: ' + live.rows.length + ' functions read a key (' + tally(live) + '); without the claim ' + exposed.length + ' of them read it only before their first lock');
     return bad;
   },
 
-  /* THE RACED PRESS on verbs of the class that move gold or goods (afterWait: the body as it runs after the first lock it meets). */
+  /* THE RACED PRESS on verbs of the class that move gold or goods (raced(): the body as the helper lets a press run while another holds
+     its key), then its re-ask after the first press committed. */
   'KL-RACE': async (db, M) => {
     const bad = [];
     const [tier] = await q(db, `select plot_level, req_farm_level from public.hr_plot_tier where plot_level > 1 and gold_cost > 0 order by plot_level limit 1`);
@@ -538,12 +595,24 @@ const DB_ARMS = {
       const s1 = await snap();
       if (!a || a.ok !== true) return ['harness: ' + name + ' (' + what + ') answered ' + JSON.stringify(a).slice(0, 200)];
       const as = 'hr__kl_race_' + name.slice(3);   // one throwaway a verb (an overload with a default would make the name ambiguous)
-      const how = await afterWait(db, sig, as);
-      if (how === 'whole' && !(await keyHeld(db, UID, k))) bad.push(name + ': the first press does not hold its key to its commit, so a racing press of the key does not wait for it');
+      const how = await raced(db, sig, as);
+      if (how.mode && !(await keyHeld(db, UID, k))) bad.push(name + ': the first press does not hold its key to its commit, so a press of the key while it is open is not refused');
       const b = await press(db, sql(as), args(k));
       const s2 = await snap(), said = await stored(k);
-      if (s2 !== s1) bad.push(name + ' (' + what + '): the press that raced the first, run after the lock it waited on (' + (how === 'whole' ? 'its first key read' : how + ' read(s) answered nothing') + '), moved ' + s1.slice(0, 400) + ' to ' + s2.slice(0, 400));
-      else if (JSON.stringify(b) !== JSON.stringify(said)) bad.push(name + ' (' + what + '): the press that raced the first answered ' + JSON.stringify(b).slice(0, 200) + ', want its stored decision ' + JSON.stringify(said).slice(0, 160));
+      const played = how.mode === 'try' ? 'its first key read refused (the key held)' : how.mode === 'wait' ? 'after waiting on the key' : how.n + ' key read(s) before its lock answering nothing';
+      if (s2 !== s1) { bad.push(name + ' (' + what + '): the press that raced the first (' + played + ') moved ' + s1.slice(0, 400) + ' to ' + s2.slice(0, 400)); continue; }
+      const want = how.mode === 'try' ? how.refusal : said;
+      if (!b || b.ok !== want.ok || b.error !== want.error || (how.mode !== 'try' && JSON.stringify(b) !== JSON.stringify(said))) {
+        bad.push(name + ' (' + what + '): the press that raced the first (' + played + ') answered ' + JSON.stringify(b).slice(0, 200) + ', want ' + JSON.stringify(want).slice(0, 160));
+        continue;
+      }
+      /* THE RE-ASK (src/session/press-keys.js: intent_in_flight says nothing, so the same key is sent again): after the first press, whole */
+      if (how.mode === 'try') {
+        await raced(db, sig, as, true);
+        const c = await press(db, sql(as), args(k));
+        if ((await snap()) !== s1) bad.push(name + ' (' + what + '): the re-ask of the raced key moved something');
+        else if (JSON.stringify(c) !== JSON.stringify(said)) bad.push(name + ' (' + what + '): the re-ask of the raced key answered ' + JSON.stringify(c).slice(0, 200) + ', want its stored decision ' + JSON.stringify(said).slice(0, 160));
+      }
     }
     return bad;
   },
@@ -610,10 +679,16 @@ const DB_MUTANTS = [
   { arm: 'KL-BANK', name: 'the Storage move reads its key only before the hero\'s row (F3: the stack moves twice)', fn: SIG.bank, edits: [{ find: BANK.under, replace: '' }] },
   { arm: 'KL-BANK', name: 'the bulk Storage move reads its key only before the hero\'s lock (a landed press answered insufficient_item)', fn: SIG.many, edits: [{ find: MANY.under, replace: '' }] },
   /* 1130-keys-under-lock.sql: the class */
-  { arm: 'KL-KEYED', name: 'the helper reads before it holds the key (1130 undone: the class reads its keys before its locks again)', fn: HELPER,
-    edits: [{ find: '  ' + HOLD + '\n', replace: '' }] },
-  { arm: 'KL-RACE', name: 'the helper reads before it holds the key (a raced harvest, upgrade, planting or login reward runs again)', fn: HELPER,
-    edits: [{ find: '  ' + HOLD + '\n', replace: '' }] },
+  { arm: 'KL-KEYED', name: 'the helper reads without claiming the key (1130 undone: the class reads its keys before its locks again)', fn: HELPER,
+    edits: [{ find: HOLD, replace: '' }] },
+  { arm: 'KL-RACE', name: 'the helper reads without claiming the key (a raced upgrade, harvest, planting or login reward runs again)', fn: HELPER,
+    edits: [{ find: HOLD, replace: '' }] },
+  { arm: 'KL-KEYED', name: 'the helper WAITS on the key instead of trying it (a client could stall the never-wait sweeps)', fn: HELPER,
+    edits: [{ find: HOLD, replace: "  perform pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0));\n" }] },
+  { arm: 'KL-KEYED', name: 'a held verb (the harvest) goes on past the helper\'s answer unless it is intent_mismatch', fn: RACE_SIGS.harvest,
+    edits: [{ find: '  if v_cached is not null then return v_cached; end if;\n', replace: '' }] },
+  { arm: 'KL-RACE', name: 'a held verb (the harvest) goes on past the helper\'s answer unless it is intent_mismatch (the raced harvest runs)', fn: RACE_SIGS.harvest,
+    edits: [{ find: '  if v_cached is not null then return v_cached; end if;\n', replace: '' }] },
   { arm: 'KL-KEYED', name: 'a held verb (the Farm\'s tend, gold and goods) reads player_intents itself before its lock', fn: 'public.hr_farm_tend(integer,text,bigint,uuid)',
     edits: [{ find: '  v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n',
       replace: '  select i.result into v_cached from public.player_intents i where i.user_id = v_uid and i.intent_id = p_idem;\n' }] },

@@ -117,6 +117,8 @@ export const HUD_TEXT = Object.freeze({
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
   leave_failed: 'Hunt not ended · {why}',
+  /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
+  leave_twice: 'Leave hunt? Backspace again · Esc to stay',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
   an_title: 'Hunt analyzer',

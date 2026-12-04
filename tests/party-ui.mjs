@@ -92,7 +92,8 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -2358,7 +2359,10 @@ function copySrc() {
    imports the graph under its own `?gen=N` (this resolve hook carries N down every import inside the copy, so
    every module is a new instance that reads the planted text), runs, and puts the line back. A later
    generation imports in ~0.3 s. Only --mutate registers the hook; the plain run and the clean control
-   import from the tree exactly as before. */
+   import from the tree exactly as before.
+   BATCHES (QA pass 14: the 141st generation ran the heap out at 4 GB, every graph held to the end): the pure mutants run PURE_BATCH to a
+   child process (--pure-batch a:b), each with its own heap, and the parent adds up their counts. */
+const PURE_BATCH = 40;
 const GEN_HOOK = `let root;
 export async function initialize(d) { root = d.root; }
 export async function resolve(spec, ctx, next) {
@@ -2382,23 +2386,19 @@ async function main() {
       : 'party-ui: alerts once per event id; party controls intent-only; roles from the weapon' + (onlyPure ? '' : '; strip, alerts, Party and command centre in the page') + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
+  const batchAt = process.argv.indexOf('--pure-batch'), batch = batchAt > 0 ? String(process.argv[batchAt + 1] || '').split(':').map(Number) : null;
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  if (batch) { await pureBatch(picked(PURE_MUTANTS).slice(batch[0], batch[1]), counts); console.log('PURE-BATCH ' + JSON.stringify(counts)); process.exit(0); }
   const clean = await cleanControl(async () => [...await pureRules(await load(ROOT), ROOT), ...(onlyPure ? [] : await pageRules(null, null))]);
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  const tmp = copySrc();
-  register('data:text/javascript,' + encodeURIComponent(GEN_HOOK), { data: { root: pathToFileURL(tmp).href } });
-  let gen = 0;
-  try {
-    for (const [name, file, from, to] of picked(PURE_MUTANTS)) {
-      const text = readFileSync(join(tmp, file), 'utf8');
-      if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-      writeFileSync(join(tmp, file), text.replace(from, to));
-      const g = ++gen;
-      try { console.log(report(name, await judge(async () => pureRules(await load(tmp, g), tmp)), counts)); }
-      finally { writeFileSync(join(tmp, file), text); }
-    }
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  for (let a = 0; a < picked(PURE_MUTANTS).length; a += PURE_BATCH) {
+    const r = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), '--mutate', '--pure-batch', a + ':' + (a + PURE_BATCH), ...(only ? ['--only=' + only] : [])], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64 << 20 });
+    const out = String(r.stdout || ''), sum = /^PURE-BATCH (.*)$/m.exec(out);
+    process.stdout.write(out.replace(/^PURE-BATCH .*\n?/m, ''));
+    if (!sum) { console.log('  ✗ pure mutants ' + a + ' to ' + (a + PURE_BATCH) + ' — HARNESS: the batch ended ' + (r.status === null ? 'by ' + r.signal : 'with ' + r.status) + ' and no count'); counts.harness++; continue; }
+    for (const [k, v] of Object.entries(JSON.parse(sum[1]))) counts[k] += v;
+  }
   for (const [name, file, from, to] of onlyPure ? [] : picked(PAGE_MUTANTS)) {
     const text = await readFile(join(ROOT, file), 'utf8');
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
@@ -2407,6 +2407,23 @@ async function main() {
   const n = picked(PURE_MUTANTS).length + (onlyPure ? 0 : picked(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'party-ui --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'party-ui --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
+}
+
+/* One batch of pure mutants, each in a generation of its own (GENERATIONS above), into `counts`. */
+async function pureBatch(rows, counts) {
+  const tmp = copySrc();
+  register('data:text/javascript,' + encodeURIComponent(GEN_HOOK), { data: { root: pathToFileURL(tmp).href } });
+  let gen = 0;
+  try {
+    for (const [name, file, from, to] of rows) {
+      const text = readFileSync(join(tmp, file), 'utf8');
+      if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+      writeFileSync(join(tmp, file), text.replace(from, to));
+      const g = ++gen;
+      try { console.log(report(name, await judge(async () => pureRules(await load(tmp, g), tmp)), counts)); }
+      finally { writeFileSync(join(tmp, file), text); }
+    }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 main();

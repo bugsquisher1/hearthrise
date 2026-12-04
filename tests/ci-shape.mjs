@@ -54,9 +54,9 @@
 //               508,182 ran), while our lenient parser read it fine (lane/ci-inpage-shard, 2026-11-28)
 //   CI-SHAPE-16 a step's note is ONE line of at most STEP_NOTE_MAX characters: every comment line inside a job's steps (outside a
 //               run: block and the generated regions) counted from one step to the next. The file reached 506,963 bytes of its
-//               508,000 with 212 KB of step prose, most of it the story of the guard its run: line names; that prose lives in
+//               508,000 with 208 KB of step prose, most of it the story of the guard its run: line names; that prose lives in
 //               the guard's own header (under "CI notes, moved from .github/workflows/smoke.yml"), a note on no one step in its
-//               job's comment, and the file went to 323,794 bytes (lane/workflow-room, 2026-12-03)
+//               job's comment, and the file went to about 324,000 bytes (lane/workflow-room, 2026-12-03)
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns

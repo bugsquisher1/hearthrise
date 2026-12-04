@@ -241,9 +241,10 @@ env:
 # of that note were 11 KB of it (lane/ci-inpage-shard, 2026-11-28). tests/ci-shape.mjs CI-SHAPE-15 holds the file's size.
 #
 # A STEP'S NOTE IS ONE LINE (lane/workflow-room, 2026-12-03; tests/ci-shape.mjs CI-SHAPE-16). What a guard proves, what it costs and
-# why it sits where it does is said in that guard's own header, which its run: line names: about 200 KB of step prose moved there,
-# verbatim, each under "CI notes, moved from .github/workflows/smoke.yml". A note on no one step, or on a step whose file is the
-# mutant gate's own (tools/lib/workflow-delta.mjs GATE_OWN: an edit there is the full sweep), moved into its job's comment.
+# why it sits where it does is said in that guard's own header, which its run: line names: 184 KB of step prose (287 notes) moved
+# there, verbatim, each under "CI notes, moved from .github/workflows/smoke.yml". A note on no one step, or on a step whose only file
+# is the mutant gate's own (tools/lib/workflow-delta.mjs GATE_OWN, the full sweep) or one more than six guards load (each of them
+# re-proved), moved into its job's comment, under "FROM THIS JOB'S STEPS".
 # Said once here, for every job's "Install node modules (no browser)" step:
 # node_modules, NO browser. `playwright install --with-deps` is ~2 minutes
 # and buys nothing for a guard that never opens a page, so it stays in the

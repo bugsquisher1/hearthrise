@@ -286,7 +286,7 @@ begin
 
     -- (e)
     perform public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null;
-    update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where instance_id = v_pid;
+    update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where user_id in (c_a, c_b, c_c);
     update public.player_state set active_kind = 'idle', active_id = null where user_id in (c_a, c_b, c_c);
     update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = c_b and slot = 0;
     update public.social_presence set seen_at = now() - interval '5 minutes' where user_id = c_c;

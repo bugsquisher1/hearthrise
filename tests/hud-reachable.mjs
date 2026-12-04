@@ -66,8 +66,8 @@
 //        a line planted on its answer crosses no press of the window's own foot
 //   HR-19 THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (QA pass 13, 1280x720: it stood on half the hero at the Great Hearth; designer 2026-12-03:
 //        1024x768 drew it at x 260 under Chat's 21-304): in town at 1024x768, 1280x720 and 1366x768, on the Hearth's first stand, the Chat open at
-//        start ends 24 px left of the hero as the World draws it (camera.js keep-only cover); at 1024x768 opening Character moves no hero; in a
-//        hunt with Chat the player opened, the same (a sized one: tests/shell-core.mjs W15c)
+//        start ends 24 px left of the hero as the World draws it (camera.js keep-only cover) and takes at most 0.3 of the World; at 1024x768
+//        opening Character moves no hero; in a hunt with Chat the player opened, the same (a sized one: tests/shell-core.mjs W15c)
 //   HR-13 A SHEET HELD ABOVE THE BAR KEEPS THE CARD'S PRESS IN VIEW (v0.2.141 visual gate: with a yard session open the phone's sheet stops
 //        above the action bar, 275 px, and Open Training lay under the sticky OK): at 922x423 on a hunt's screen, the card's one gold press
 //        is the hero's, in the foot beside OK, and every press is whole in view as it opens
@@ -313,7 +313,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     { // HR-19 the hero is never drawn under Chat at its home (designer 2026-12-03): three sizes on the Hearth's stand, a window opened for a moment moving nothing, a hunt
       /* the hero as the World draws it, Chat's right edge at its home (null: not at its home), past the camera's ease (camera.js INSET_EASE_MS) */
       const drawn = async (page) => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const h = window.__world.heroAt(), c = document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)');
-        return { x: Math.round(h.x), right: c ? Math.round(c.getBoundingClientRect().right) : null }; }); };
+        const q = c && c.getBoundingClientRect();
+        return { x: Math.round(h.x), right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
       const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24) fails.push('HR-19 ' + at + ': Chat ends at ' + r.right + ', on the hero drawn at ' + r.x); };
       const blur = (page) => page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
       for (const [w, h] of [[1024, 768], [1280, 720], [1366, 768]]) {
@@ -324,6 +325,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const r = await drawn(page);
         if (r.x > 620) fails.push('HR-19 CONTROL ' + at + ': the Hearth leans no camera here, the hero is drawn at ' + r.x);
         under(at + ' on the Hearth\'s stand', r);
+        /* ...and leaves the World its ground: an unsized Chat takes a share of a narrow World (QA pass 13; the share's sizing: shell-core W15c) */
+        if (r.wide > 0.3 * r.world) fails.push('HR-19 ' + at + ': Chat at its home takes ' + r.wide + ' px of a ' + r.world + ' px World');
         if (w === 1024) {   // Character opened for a moment lies over the World (Tyler 10-19): the hero stays where Chat left it
           await blur(page);
           await page.keyboard.press('c');

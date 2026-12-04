@@ -28,6 +28,14 @@
 //      key. submit() must call sendSupabase only as a FALLBACK — never
 //      unconditionally, never in a Promise.all fan-out beside sendRelay.
 //
+//   4. THE DIRECT INSERT IS GONE AT THE CHAIN END (pre-EA Security review part D,
+//      D-1, 2026-12-04). Claim 1's backstop counts created_at, a column that
+//      insert wrote, so a backdated row (two days back, pre-marked fixed, 200 KB)
+//      was never counted: 200 of 200 landed past it. On the REPLAYED chain an
+//      admitted player's direct insert, backdated or not, is refused by the grant
+//      (1032-approved-cuts.sql §5b), and bug_report_submit still files the report.
+//      --mutate plants the old grant and policy back and requires RED.
+//
 // Every mutation is applied to the migration's REAL BYTES; a lift whose anchor
 // stops matching ABORTS rather than silently stubbing.
 //
@@ -243,6 +251,80 @@ async function run() {
   }
 
   await db.close();
+}
+
+// ── 4. THE TABLE'S OTHER DOOR IS SHUT, ON THE REPLAYED CHAIN (pre-EA Security review part D, D-1 High, 2026-12-04) ──
+// The reviewer's exploit (.claude/coordination/security-review-2026-12-04/part-d.md, probe BR): an admitted player's own PostgREST insert
+// with created_at two days back, status 'fixed', resolved true and a 200 KB description. The 40-a-day backstop counts created_at, a
+// column that insert wrote, so after it refused row 41, 200 of 200 backdated rows landed, every one hidden from triage, and the disk is
+// the one shared database's. Since 1032-approved-cuts.sql §5b the table takes NO client write: the run above reproduces the old
+// posture on its own three files; this arm reads the CHAIN END, where every direct insert, backdated or not, is refused by the grant
+// (42501 permission denied, never a row policy's refusal), while the relay's bug_report_submit still files the report.
+const D1_UID = '000000c0-0000-4000-a000-00005ec0d001';
+/* --mutate: the door as it stood (1003 kept it, 2026-08-11's policy admitted it) must turn this arm red */
+const D1_PLANT = 'grant insert on public.bug_reports to authenticated;\n'
+  + 'grant usage, select on sequence public.bug_reports_id_seq to authenticated;\n'
+  + 'create policy "bugs anyone submits" on public.bug_reports for insert to authenticated with check (auth.uid() = user_id)';
+async function chainEndGuard(plant = null) {
+  let bootReplay;
+  try { ({ bootReplay } = await import('./schema-replay.mjs')); }
+  catch (e) { harness(`tests/schema-replay.mjs would not load: ${e?.message || e}`); }
+  let db;
+  try { ({ db } = await bootReplay()); }
+  catch (e) { harness(`the chain would not replay: ${String(e?.message || e).slice(0, 300)}`); }
+  const q = async (sql, args) => (await db.query(sql, args)).rows;
+  if (!quiet) process.stdout.write('── the chain end: the direct insert (Security part D, D-1)\n');
+  await db.exec('begin');
+  try {
+    if (plant) await db.exec(plant);
+    await q('insert into auth.users (id) values ($1) on conflict do nothing', [D1_UID]);
+    await q(`insert into public.profiles (id, display_name) values ($1, 'Probe Reporter') on conflict (id) do nothing`, [D1_UID]);
+    await q(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'bug-triage D-1') on conflict (user_id) do nothing`, [D1_UID]);
+    await q(`select set_config('request.jwt.claim.sub', $1, true)`, [D1_UID]);
+    await db.exec('set local role authenticated');
+    const filed = (await q(`select public.bug_report_submit('probe report', 'what happened', 'v0', '{}'::jsonb, '[]'::jsonb, null) as r`))[0].r;
+    if (!filed || filed.ok !== true || filed.status !== 'accepted') fail(`D-1 CONTROL: the relay's RPC no longer files a report: ${JSON.stringify(filed)}`);
+    else pass('D-1 CONTROL: bug_report_submit, the relay\'s door, still files the report (accepted)');
+    const tries = [
+      ['backdated two days, pre-marked fixed, a 200 KB description',
+        `insert into public.bug_reports (user_id, summary, description, created_at, status, resolved)
+         values ($1, 'probe backdated', repeat('x', 200000), now() - interval '2 days', 'fixed', true)`],
+      ['dated now', `insert into public.bug_reports (user_id, summary) values ($1, 'probe now')`],
+    ];
+    for (const [what, sql] of tries) {
+      await db.exec('savepoint d1');
+      let res;
+      try { await q(sql, [D1_UID]); res = 'LANDED'; await db.exec('release savepoint d1'); }
+      catch (e) {
+        await db.exec('rollback to savepoint d1');
+        /* the TABLE's grant, checked before any sequence, row policy or trigger: nothing of the row is read */
+        res = /permission denied for table bug_reports/i.test(String(e?.message)) ? 'refused' : `refused by something else: ${String(e?.message).slice(0, 160)}`;
+      }
+      if (res !== 'refused') fail(`D-1: an admitted player's direct insert (${what}) ${res} — the backstop counts created_at, which that insert writes (part-d D-1)`);
+      else pass(`D-1: a direct insert (${what}) is refused by the grant (permission denied)`);
+    }
+    await db.exec('reset role');
+    const n = Number((await q('select count(*)::int as n from public.bug_reports where user_id = $1', [D1_UID]))[0].n);
+    if (n !== 1) fail(`D-1: the account holds ${n} report row(s), want the relay's one`);
+    else pass('D-1: the account holds exactly the one report the relay filed');
+  } finally {
+    await db.exec('rollback');
+    await db.exec('reset role').catch(() => {});
+  }
+}
+
+/* --mutate for arm 4: the old door planted back must turn it red */
+async function chainMutate() {
+  process.stdout.write('\n── MUTATION: the direct insert planted back must turn the chain-end arm red\n');
+  const before = problems.length;
+  const wasQuiet = quiet;
+  quiet = true;
+  try { await chainEndGuard(D1_PLANT); } finally { quiet = wasQuiet; }
+  const caught = problems.length - before;
+  problems.length = before;
+  if (!caught) { process.stderr.write('  RED     direct-insert-regranted: SLIPPED — the grant and policy of 2026-08-11 back, and the arm stayed green\n'); return 1; }
+  process.stdout.write(`  ok      direct-insert-regranted: caught (${caught}) — a backdated, pre-marked "fixed" row lands past the backstop\n`);
+  return 0;
 }
 
 // ── The relay is the writer of record ──────────────────────────────────────
@@ -616,7 +698,7 @@ async function toolMutate() {
 
 export async function bugTriageGuard() {
   problems = []; quiet = true; harnessErr = null;
-  try { relayWriterGuard(); toolVocabularyGuard(); await rejectionQueueGuard(); await run(); return problems; }
+  try { relayWriterGuard(); toolVocabularyGuard(); await rejectionQueueGuard(); await run(); await chainEndGuard(); return problems; }
   catch (e) { return [harnessErr ? `bug-triage harness: ${harnessErr}` : `bug-triage guard failed to run — ${e?.message || e}`]; }
   finally { quiet = false; }
 }
@@ -631,12 +713,13 @@ if (isMain(import.meta.url)) {
     process.stdout.write('\n── the server\'s half of the queue (hr_rejections in `list`)\n');
     await rejectionQueueGuard();
     await run();
+    await chainEndGuard();
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     process.exit(2);
   }
   if (process.argv.includes('--mutate')) {
-    const bad = await mutate() + await toolMutate();
+    const bad = await mutate() + await toolMutate() + await chainMutate();
     if (bad) { process.stderr.write(`\n${bad} mutation(s) NOT caught\n`); code = 1; }
   }
   if (problems.length) { process.stderr.write(`\nbug-triage: ${problems.length} FAILURE(S)\n`); code = 1; }

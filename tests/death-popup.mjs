@@ -45,6 +45,8 @@
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
 //                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
+//   DP-10 A NEWER FIGHT  the Defeated card up (undismissed, as after a reload), the server's hunt section names a newer running session: the
+//                  card yields (QA pass 15 B: it sat over the next boss fight)
 //   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too", of a hero it ended off screen, stands
 //                  once that hero is shown with its summary (none beside the summary of the hero on screen: QA pass 13), and goes when the summary is closed, with no new answer from the server, and with or without a stored card to mark closed
 //
@@ -353,6 +355,17 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (!seenOf(s2).includes(SEEN)) fails.push('DP-2 [' + tag + '] Hunt summary did not store the dismissal');
         }
         await c.ctx.close();
+        /* DP-10 AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card came back on every reload and sat over the next
+           boss fight): with the card up, the server's hunt section names a newer running session and the card yields */
+        const s10 = scripted(true);
+        const g10 = await fresh(s10);
+        if (!g10.ok || !(await popWaits(g10.page))) fails.push('DP-10 [' + tag + '] CONTROL: a death while away opened no popup on load');
+        else {
+          s10.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000aa', ended: false });
+          await pushEnvelope(g10.page, s10, 0);
+          if (!(await wait(g10.page, (q) => !document.querySelector(q), POP, 3000))) fails.push('DP-10 [' + tag + '] a new hunt started and the Defeated card still covers it');
+        }
+        await g10.ctx.close();
         /* DP-3 AN OLDER ROW: a death row with no `saved` key (past the ledger's 30 days, hr_death_log_view) says
            nothing about a Blessing; every other line is still the row's. */
         const older = clone(ROW); delete older.saved; delete older.blessings; delete older.level_from; delete older.level_to;
@@ -515,6 +528,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['the Defeated card covers the next fight (DP-10, QA pass 15 B)', 'src/shell/death-popup.js', "&& ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }", "&& false) { ctx.wm.close('death'); return; }"],
   ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', '  const gap = (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at;', '  const gap = band[0] - at;'],
   ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
   ['a death teaches nothing: the card has no why', 'src/shell/death-popup.js', '    why: whyWords(cs, d),', "    why: '',"],  ['a death opens no popup', 'src/shell/death-popup.js', "    ctx.wm.open('death');", '    void 0;'],

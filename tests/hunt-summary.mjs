@@ -283,6 +283,17 @@ async function runTests(M) {
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');
   });
 
+  /* S10 (QA pass 15 B: a party member's Rat King card read no Top loot though the ledger paid it Bones): a card stored from the envelope that said
+     the hunt ended takes the server's loot of THAT session when it lands later; another session's analyzer, or a card that has loot, takes nothing */
+  await t('S10 a card stored before its loot landed takes the server\'s rows of that session', () => {
+    const card = { id: 'sess-rk', hunt: 'rat_king_called', at: 1, reason: 'won', ms: 60000, loot: [], supplies: [], bag: [], deaths: [], kills: 1, xp: 10, gold: 0, lootValue: 0 };
+    const an = (id, loot) => ({ session: { id }, hero: { loot, lootValue: 4, supplies: [] } });
+    const late = MD.withLateLoot(card, an('sess-rk', [{ item: 'bones', count: 1, value: 4 }]));
+    eq(late && late.loot, [['bones', 1]], 'the server\'s Bones fill the card');
+    eq([MD.withLateLoot(card, an('sess-other', [{ item: 'bones', count: 1 }])), MD.withLateLoot(late, an('sess-rk', [{ item: 'bones', count: 2 }])), MD.withLateLoot(card, an('sess-rk', []))],
+      [null, null, null], 'another session\'s loot, a card with loot already, or none: nothing');
+  });
+
   /* S8 (the designer's coherence pass 2026-11-15, walk rows 5 and 7): an hour of Defense at the yard read "You left the hunt. Monsters 0,
      Level XP 0, Gold 0 gp" and left out the Defense 18 to 20 and the 176 g; its 12-hour end read "The hunt reached its time limit." */
   await t('S8 a training session\'s card is the skill it gave and the fee it cost, from the server, in the yard\'s own words', () => {
@@ -1175,6 +1186,7 @@ const MUTANTS = [
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
+  { test: 'S10', file: MODEL, from: '  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;', to: '  return null;' },
   { test: 'A2', file: RECORDER, from: "const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };", to: "const ex = { deaths: [] };" },
   /* the level line (L1, L2) */
   { test: 'L1', file: MODEL, from: "const mine = isObj(start) && start.s === sessionId ? start : null;", to: "const mine = isObj(start) ? start : null;" },

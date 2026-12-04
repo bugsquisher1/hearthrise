@@ -24,6 +24,8 @@
 //                                character's ONE bar intent (bar-assign.js
 //                                addMovesOrOpen), the same way; with the bar full
 //                                it opens Hunt prep on that hero instead
+//   Accept                       a clan's invite (1127-clan-nudge.sql): the account's ordinary join
+//                                verb, the same way; the server decides it afresh
 // ════════════════════════════════════════════════════════════════════════
 import { ALERTS_SHOWN } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
@@ -36,9 +38,10 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
+import { join as joinClan } from '../../session/clan-intents.js';
 import { t } from '../../render/player-text.js';
 
-const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character' });
+const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
 const SHARE_WORDS = Object.freeze({
   copied: 'Card copied', shared: 'Card shared', saved: 'Card saved to downloads',
@@ -149,6 +152,17 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
   if (action !== 'alert-do') return;
+  /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn): a
+     refusal in the clan's own words */
+  if (a.action === 'clanjoin') {
+    if (!a.clanId) return;
+    ctx.alerts.mark(a.key, true, '');
+    renderAlerts.patch(el, ctx);
+    const r = await joinClan(ctx.account, a.clanId).catch(() => ({ ok: false, error: 'network' }));
+    if (r.ok) ctx.alerts.dismiss(a.key); else ctx.alerts.mark(a.key, false, refusalWords(r.error, 'clan'));
+    renderAlerts.patch(el, ctx);
+    return;
+  }
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
   if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }

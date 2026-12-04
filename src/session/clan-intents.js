@@ -13,7 +13,7 @@
 // Every answer is checked for shape: a malformed one is a refusal, never a guess.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { CLAN_RANKS, CLAN_POLICIES } from '../data/clans.js';
+import { CLAN_RANKS, CLAN_POLICIES, CLAN_RULES } from '../data/clans.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -82,6 +82,31 @@ export async function browse(account, query) {
   const r = await ask(account, 'clan_browse', (server) => server.rpc('hr_clan_browser', { p_query: q || null, p_limit: 50 }));
   if (!r.ok) return r;
   return { ok: true, clans: (Array.isArray(r.body.clans) ? r.body.clans : []).map(cardOf).filter(Boolean), mine: str(r.body.mine) };
+}
+
+/**
+ * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Sure?"). The
+ * server's own rules (hr_clan_found, in its order: bad_name, name_charset, bad_tag), mirrored so a refusal is rare, never so it can be skipped: the
+ * server checks them again, and its blocked-word list, before any charge. The refusal code, or null when the shape is the server's. Pure.
+ */
+export function foundFault(name, tag) {
+  const n = String(name || '').replace(/\s+/g, ' ').trim();
+  const g = String(tag || '').trim().toUpperCase();
+  if (n.length < CLAN_RULES.nameMin || n.length > CLAN_RULES.nameMax) return 'bad_name';
+  if (!/^[A-Za-z0-9][A-Za-z0-9 _'’.-]*[A-Za-z0-9]$/.test(n)) return 'name_charset';
+  if (g.length < CLAN_RULES.tagMin || g.length > CLAN_RULES.tagMax || !/^[A-Z0-9]+$/.test(g)) return 'bad_tag';
+  return null;
+}
+
+/** Is that name or tag some clan's already? One browser read each (the server's own search): 'name_taken', 'tag_taken', or null (free, or the
+    read failed: the server answers the press then, before any charge). */
+export async function foundTaken(account, name, tag) {
+  const n = String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const g = String(tag || '').trim().toUpperCase();
+  const [a, b] = await Promise.all([browse(account, n), browse(account, g)]);
+  if (a.ok && a.clans.some((c) => c.name.toLowerCase() === n)) return 'name_taken';
+  if (b.ok && b.clans.some((c) => (c.tag || '').toUpperCase() === g)) return 'tag_taken';
+  return null;
 }
 
 /** Found a clan at the price the server quoted. The character is re-read so the purse changes only from the envelope. */

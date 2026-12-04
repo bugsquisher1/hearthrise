@@ -8,7 +8,17 @@
 // answer, so it does not fade. A line whose request was answered or whose message was read goes at once, wherever that was done (party
 // panel 2026-11-03: "Kell wants to be your friend" stood through a whole hunt after Accept). Nothing here gates or spends anything, and
 // no message's text is shown: the chat is where it is read.
+// A CLAN'S WORD (1127-clan-nudge.sql; QA pass 15 B: an invite and a removal told nobody) is said the moment the server pushes it: an invite
+// with Accept (the account's ordinary join, the server's to decide), a removal naming the clan and who removed this account. Each push is news.
 // ════════════════════════════════════════════════════════════════════════
+
+import { t } from '../render/player-text.js';
+
+/** A clan's word in the alert's own words (1127-clan-nudge.sql's payload). Pure. */
+export function clanAlertWords(w) {
+  const name = (w.tag ? '[' + w.tag + '] ' : '') + w.clan;
+  return t(w.kind === 'invite' ? 'clan.invite_alert' : 'clan.removed_alert', { name, by: w.by || '?' });
+}
 
 /** @returns {{destroy(): void}} */
 export function mountSocialWatch(account, alerts) {
@@ -39,6 +49,16 @@ export function mountSocialWatch(account, alerts) {
     }
   }
 
+  let n = 0;   // each push is news: a renewed invite says it again
+  function clanWord(w) {
+    const cs = viewed();
+    if (!cs) return;
+    const id = (w.kind === 'invite' ? 'claninvite:' + w.clanId : 'clanout:' + w.clan) + ':' + Date.now() + ':' + (++n);
+    if (w.kind === 'invite' && w.clanId) alerts.say(cs, { id, kind: 'claninvite', session: null, clanId: w.clanId, transient: true, text: clanAlertWords(w) });
+    else if (w.kind === 'removed') alerts.say(cs, { id, kind: 'clan', session: null, transient: true, text: clanAlertWords(w) });
+  }
+
   const off = social.subscribe(check);
-  return { destroy() { off(); } };
+  const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};
+  return { destroy() { off(); offClan(); } };
 }

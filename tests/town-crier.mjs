@@ -71,6 +71,8 @@ export const MUTANTS = {
     js: ['src/session/town-intents.js', [["mutedUntil: typeof c.muted_until === 'string' && c.muted_until ? c.muted_until : null", 'mutedUntil: null']]] },
   button_has_no_price: { arm: 'TC-CLIENT', why: 'the Crier\'s button hides the server\'s price',
     js: ['src/shell/windows/chat-crier.js', [["return CRIER.cry + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');", 'return CRIER.cry;']]] },
+  level_after_price: { arm: 'TC-CLIENT', why: 'a hero under the Crier\'s Level is asked the price, then refused (QA pass 15 B)',
+    js: ['src/shell/windows/chat-crier.js', [['  if (!q || !Number.isSafeInteger(q.minLevel) || !lv || lv.level >= q.minLevel) return \'\';', '  return \'\';']]] },
 };
 
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;
@@ -347,6 +349,12 @@ const ARMS = {
     const crierRow = { n: 0, per_day: 5, price: 1000, min_level: 10, max_letters: 120, gap_s: 30, on: true, wait_s: 0, last_line: null };
     if (sinks({ ...crierRow, muted_until: '2026-11-06T03:00:00+00:00' }).crier.mutedUntil !== '2026-11-06T03:00:00+00:00') out.push('a quoted mute never reaches the tab');
     if (sinks({ ...crierRow, muted_until: null }).crier.mutedUntil !== null) out.push('no mute reads as one');
+    /* QA pass 15 B: the server's Level gate is said BEFORE any price is asked, from the projected Level, in the refusal's own words */
+    const at = (level) => ({ slot: 0, read: (k) => (k === 'level' ? { xp: 0, level, into: 0, need: 100 } : k === 'name' ? 'Dunmore' : null) });
+    const q10 = sinks(crierRow).crier;
+    if (X.CC.crierBlock(at(1), q10) !== 'Requires Level 10 (Dunmore: Level 1)') out.push('a Level 1 hero\'s bar reads: ' + JSON.stringify(X.CC.crierBlock(at(1), q10)));
+    if (X.CC.crierBlock(at(10), q10) !== '') out.push('a Level 10 hero is held back: ' + X.CC.crierBlock(at(10), q10));
+    if (X.CC.crierBlock({ slot: 0, read: () => null }, q10) !== '') out.push('an unknown Level held the press (the server answers it)');
     return out;
   },
 };

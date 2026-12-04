@@ -591,7 +591,7 @@ export async function checks(overrides, shots, opts = {}) {
       else {
         await page.route('**/rpc/hr_town_sinks_view*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, hunting: false, level: 12,
           powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 300, booked_s: 0, last: null }, round: { n: 0, per_day: 3, price: 5000, seconds: 45, book_s: 180, booked_s: 0, last: null },
-          crier: { n: 0, per_day: 5, price: 1000, min_level: 10, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: null } }) }));
+          crier: { n: 0, per_day: 5, price: 1000, min_level: 1, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: null } }) }));
         await page.click('[data-hs-win="chat"] [data-tab="global"]');
         const lost = await lose(page, 'src/shell/windows/chat-crier.js');
         await page.click(BTN);

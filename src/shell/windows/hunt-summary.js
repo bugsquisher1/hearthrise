@@ -261,7 +261,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
     const climb = climbEnd(tw, cur, TOWER_RULES.hunt);
-    const why = climb || cur.live ? '' : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).join(' · ');
+    /* ...and a climb's card names how it ended at its head like every other card (QA pass 15 B: a death on Floor 69 read only "New best", the
+       "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
+       and the floor it ended on from the climb's own end row */
+    const out = climb && climb.rows.find((r) => r.id === 'out');
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).join(' · ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).join(' · ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -269,7 +273,12 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* its presses: Open chest when it earned keys, Climb again (the Tower window's own door) */
     const toTower = root.querySelector('[data-hs-act="tower"]'), toClimb = root.querySelector('[data-hs-act="tower-climb"]');
     prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);
-    prop(toClimb, 'hidden', !climb || !tw);
+    /* ...and a descent's card (the Catacombs) has its own door too, the Tower window's Catacombs tab (QA pass 15 B: a greyed gold Hunt again
+       stood there reading "Hunt again off"): the same press, in the descent's word */
+    const run = runRulesOf(cur.hunt);
+    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);
+    prop(toClimb, 'hidden', !(climb && tw) && !descent);
+    text(toClimb, t(descent ? 'catacomb.descend_again' : 'tower.climb_again'));
     /* A Call out series: how many fights the server counted, how many were won, what it charged (hunt-view/boss-loss.js seriesLine). */
     text(root.querySelector('.hsum-series'), cur.series || '');
     prop(root.querySelector('.hsum-series'), 'hidden', !cur.series);
@@ -329,6 +338,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);
     patchTown(root, ctx, sc, town);
     cls(go, 'is-primary', town.primary === 'again');
+    /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
+    if (!trainAgain && (huntOpen || !again || !route.how || !!job)) cls(go, 'is-primary', false);
     /* A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the window led with a greyed Hunt again and "Hunt again off: Ground
        outgrown", the Next ground row under the sticky foot): the foot's gold press is that ground, Show's own link, and Hunt again goes */
     /* ...and so is Recruit your party (FB-5, art review 2026-11-21 #2; Tyler RD-Q6 a): its press is the foot's, a link to All characters, where
@@ -347,6 +358,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(go, 'hidden', true);
       cls(toTower, 'is-primary', town.primary === 'again' && climb.keys.length > 0);
       cls(toClimb, 'is-primary', town.primary === 'again' && !climb.keys.length);
+      againWhy = '';
+    } else if (descent) {
+      prop(go, 'hidden', true);
+      cls(toClimb, 'is-primary', town.primary === 'again');
       againWhy = '';
     } else prop(go, 'hidden', !!cur.live || !!way);
     /* the hunt on now has no Hunt again: it is the hunt */
@@ -485,6 +500,8 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     const list = sanitizeSummaries(summariesOf(cs));
     const cur = list.find((s) => s.id === sc.pick) || list[0];
     if (towerOf(cs) && climbEnd(towerOf(cs), cur, TOWER_RULES.hunt)) ctx.wm.openTab('tower', action === 'tower' ? 'chest' : 'climb');
+    /* ...or a descent's: the Catacombs tab, its own door */
+    else if (action === 'tower-climb' && cur && (runRulesOf(cur.hunt) || {}).family === 'catacomb' && catacombOf(cs)) ctx.wm.openTab('tower', 'catacomb');
     return true;
   }
   if (action === 'expand') { ctx.show('storage'); return true; }

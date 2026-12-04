@@ -274,8 +274,12 @@ export class ChatStore {
     const ans = await askVia(this._account, 'chat_send', () => this._account.server.rpc('hr_chat_send', { p_slot: cs.slot, p_kind: kind, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true) {
+      const error = (b && typeof b.error === 'string' && b.error) || ans.error || 'refused';
+      /* THE SERVER SAYS THIS ACCOUNT HAS NO SUCH CHANNEL (QA pass 15 B: a removed member's Clan tab stood and answered "Not in a clan" until a
+         reload): the tabs follow the server's channels again, so the tab goes with its answer */
+      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();
       /* Global's slow mode (31-1) says how long this account waits, in the server's whole seconds */
-      return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused', waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null };
+      return { ok: false, error, waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null };
     }
     this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
     if (this._take(b.line, false)) this._changed();

@@ -31,7 +31,8 @@
 //             the envelope; a leader's press on Bold tells the other accounts' seats first, and asks nothing if that was refused; a member reads its leader's
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
-//             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0)
+//             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0).
+//             QA pass 15 B: a clan's name is checked (its shape, then whether a clan has it) before the price is asked, and Make leader asks once, naming who gets it
 //   CP-AGE-BAR QA pass 12: the bar's stamina question ages as every other (it stood 70 s)
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
@@ -43,6 +44,7 @@ import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from
 import { ROOT } from './_client-harness.mjs';
 
 const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
+const UID_ME = 'eeeeeeee-0000-4000-8000-00000000f001', UID_KELL = 'eeeeeeee-0000-4000-8000-00000000f002';   // CP-HAND's clan: this account leads, Kell is a member
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const { levelDeathLoss } = await import(pathToFileURL(join(ROOT, 'src/core/action-rules.js')).href);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
@@ -326,8 +328,17 @@ async function checks(overrides, shots, opts = {}) {
           const name = r.request().url().split('?')[0].split('/').pop(), ok = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
           const money = { hr_clan_found: 1, hr_title_buy: 1, hr_town_show: 1, hr_town_works_give: 1, hr_crier_send: 1 };
           if (money[name]) { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: false, error: 'rate_limited' }); }
-          if (name === 'hr_clan_roster') return ok({ ok: true, clan: null, invites: [], price: 100000 });
-          if (name === 'hr_clan_browser') return ok({ ok: true, clans: [] });
+          if (name === 'hr_clan_rank') { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: true }); }
+          /* a clan of its own once CP-HAND plays: this account leads it, Kell is a member */
+          if (name === 'hr_clan_roster') return ok(s.mine ? { ok: true, role: 'leader', me: UID_ME, price: null, invites: [], invited: [],
+            clan: { id: 'eeeeeeee-0000-4000-8000-0000000000e1', name: 'The Wardens', tag: 'WRD', join_policy: 'open', members: 2, member_cap: 12, leader: 'Me' },
+            members: [{ id: UID_ME, name: 'Me', role: 'leader', level: 20, online: true }, { id: UID_KELL, name: 'Kell', role: 'member', level: 18, online: true }] }
+            : { ok: true, clan: null, invites: [], price: 100000 });
+          /* QA pass 15 B: a taken name is said before the price; "Old Guard" is some clan's already */
+          if (name === 'hr_clan_browser') {
+            const q = String((JSON.parse(r.request().postData() || '{}') || {}).p_query || '').toLowerCase();
+            return ok({ ok: true, clans: q && 'old guard'.includes(q) ? [{ id: 'eeeeeeee-0000-4000-8000-0000000000e2', name: 'Old Guard', tag: 'OLD', join_policy: 'open', members: 3, member_cap: 12 }] : [] });
+          }
           if (name === 'hr_town_sinks_view') return ok({ ok: true, powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 600, booked_s: 0, last: null }, round: { n: 0, per_day: 2, price: 5000, seconds: 30, book_s: 600, booked_s: 0, last: null },
             crier: { n: 0, per_day: 3, price: 1000, min_level: 1, max_letters: 120, last_line: 'Selling hides', muted_until: null } });
           if (name === 'hr_town_works_view') return ok({ ok: true, project: 'weighhouse_hall', total: 0, goal: 250000, stage: 0, stage_at: [0, 25000], left: 250000, per_day: 78000, given_today: 0, left_today: 78000, max_gift: 78000, min_gift: 100,
@@ -352,9 +363,34 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, '[data-hs-open="clan"]', 'CP-GOLD');
         if (!(await wait(page, (q) => { const b = document.querySelector(q); return b && !b.disabled; }, K + '[data-hs-act="found"]'))) fails.push('CP-GOLD CONTROL: the clan quotes no price');
         else {
+          /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Sure?" and nothing sent */
+          const FOUND = K + '[data-hs-act="found"]';
+          for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits']]) {
+            await page.fill(K + '.hcl-fname', nm); await page.fill(K + '.hcl-ftag', tg);
+            const before = paid();
+            await press(page, FOUND, 'CP-GOLD', { ms: 700 });
+            const now = await says2(FOUND, K + '.hcl-msg');
+            if (paid() !== before || now !== 'Found for 100,000 gold | ' + want) fails.push('CP-GOLD the name ' + JSON.stringify(nm + ' [' + tg + ']') + ' reads ' + JSON.stringify(now) + ', want its fault before any price (QA 15 B)');
+            await apart(page);
+          }
           await page.fill(K + '.hcl-fname', 'The Wardens'); await page.fill(K + '.hcl-ftag', 'WRD');
-          await asks('founding a clan', K + '[data-hs-act="found"]', K + '.hcl-msg', 100000, 'Found');
+          await asks('founding a clan', FOUND, K + '.hcl-msg', 100000, 'Found');
           await shot(page, 'clan-asked');
+          /* CP-HAND (QA pass 15 B): Make leader asks once, naming who gets the clan; the answer sends ONE hr_clan_rank */
+          s.mine = true;   // the window's next read (a search re-reads the roster) finds the clan this account leads
+          await press(page, K + '[data-hs-act="search"]', 'CP-GOLD', { ms: 900 });
+          const HAND = K + '[data-hs-act="hand"][data-id="' + UID_KELL + '"]';
+          const ranks = () => s.calls.filter((c) => c.name === 'hr_clan_rank').length;
+          if (!(await wait(page, (q) => !!document.querySelector(q), HAND))) fails.push('CP-GOLD CONTROL: the roster shows no Make leader for Kell');
+          else {
+            await press(page, HAND, 'CP-GOLD', { dbl: true, ms: 700 });
+            const asked = await says2(HAND, K + '.hcl-msg');
+            if (ranks() !== 0 || asked !== 'Sure? | Make Kell the clan leader? You become an officer') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
+            await apart(page);
+            await press(page, HAND, 'CP-GOLD', { ms: 600 });
+            const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');
+            if (sent.length !== 1 || sent[0].body.p_rank !== 'leader' || sent[0].body.p_target !== UID_KELL) fails.push('CP-GOLD the answer sent ' + JSON.stringify(sent));
+          }
         }
         if (await openWin(page, 'x', 'havora')) {
           await page.waitForTimeout(600);
@@ -640,7 +676,11 @@ const MUTANTS = [
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-GOLD every gold ask goes unasked', 'src/shell/intent-words.js', "  return asksFirst(sc, { key: what + price,", "  return price < 0 && asksFirst(sc, { key: what + price,"],
-  ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', "    if (!r || r.price === null || paysFirst(st, ctx.character, 'found', r.price)) {", "    if (!r || r.price === null) {"],
+  ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', '    if (!askStands(st, key + r.price)) {', '    if (false) {'],
+  /* QA pass 15 B: the name is checked before the price, and Make leader asks once */
+  ['CP-GOLD a malformed clan name is asked the price first', 'src/shell/windows/clan.js', "    if (fault) { st.msg = refusalWords(fault, 'clan'); renderClan.patch(body, ctx); return true; }\n", ''],
+  ['CP-GOLD a taken clan name is asked the price first', 'src/shell/windows/clan.js', "        if (taken) st.msg = refusalWords(taken, 'clan');\n        else paysFirst(st, ctx.character, key, r.price);", '        paysFirst(st, ctx.character, key, r.price);'],
+  ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
   ['CP-GOLD a small gift asks too', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'true;'],

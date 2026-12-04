@@ -195,6 +195,11 @@ export function followDeaths(ctx) {
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
   let showing = null;
   const check = () => {
+    /* AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card from a Coppercap death came back on every reload and sat
+       over the next boss fight): once the server's hunt section names a newer, running session, the card this follower opened yields (and is
+       read: the close below records it). A card the player opened by its key is the player's own. */
+    const h = huntOf(cs);
+    if (showing !== null && h && !h.ended && h.sessionId && h.sessionId !== showing && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
     const d = deathPopupOf(cs);
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === cs.slot && !!a.facts && a.facts.deathSession === d.session);

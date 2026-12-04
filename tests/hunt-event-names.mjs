@@ -25,6 +25,7 @@
 //   EN-HEAL    every heal the engine lands names what made it (a move, status, reaction or leech, a monster's spell, a food's item); its
 //              log line names it too ("with Cooked Shrimp"), a party heal names each hero it lands on, its caster too, and a heal of
 //              nothing is no line (QA pass 9: "Tessaly heals for 6.", "Mirelle heals for 0 with Circle of Renewal")
+//   EN-HERO    a hero is named, never its role key (QA pass 15 B: "Giant Rat hits Tank"): the party's one member of that role, else "Ally"
 //   EN-ONCE    the log says a status once until it ends (no refresh is news), and says nothing of a dead unit's statuses
 //   EN-FLOAT   the screen's floats (src/hunt-view/scene.js): a status tick floats nothing of its own (its dmg or heal does), a heal of
 //              nothing floats nothing, a heal is never a damage number, a `dot` flies no bolt, every float is words or a number in a
@@ -284,6 +285,29 @@ const ARMS = {
     if (!food || !party || !zero) out.push(food + ' food heals, ' + party + ' party heals and ' + zero + ' heals of nothing read: the arm read nothing');
     return dedupe(out);
   },
+  /* QA pass 15 B: "Giant Rat hits Tank", "Melee dps hits...": a hero unit's kind is its role key, so a party member the sections had not tied to
+     its unit was spelled from it. The party's one member of that role is that hero; two of a role untied read "Ally", never the role. */
+  'EN-HERO': (X) => {
+    const out = [];
+    const subs = [];
+    const members = [{ seat: 0, unit: 1, name: 'Rhosyn', weapon: 'bow' }, { seat: 1, unit: null, name: 'Pellam', weapon: 'shield' },
+      { seat: 2, unit: null, name: 'Quillon', weapon: 'sword' }, { seat: 3, unit: null, name: 'Bram', weapon: 'sword' }];
+    const sections = {
+      hunt: { session_id: '5d1c0f2e-0000-4000-8000-0000000000e1', hunt_id: 'mill_cellar', ended: false, hero: { unit: 1, name: 'Rhosyn' },
+        pose: { units: [{ u: 1, kind: 'ranger', side: 'hero' }, { u: 2, kind: 'tank', side: 'hero' }, { u: 3, kind: 'melee_dps', side: 'hero' }, { u: 9, kind: 'rat', side: 'monster' }] } },
+      party: { self: 1, self_seat: 0, leader_seat: 0, members },
+    };
+    const cs = { read: (k) => sections[k] || null, live: null, timeline: { subscribe: (fn) => { subs.push(fn); return () => {}; }, kindOf: () => null } };
+    const log = X.L.logFor(cs);
+    const said = () => log.lines().map((l) => l.text);
+    for (const fn of subs) fn({ id: 1, key: 'e1', type: 'dmg', u: 9, t: 2, amount: 30, atMs: 1000 });
+    for (const fn of subs) fn({ id: 2, key: 'e2', type: 'dmg', u: 3, t: 9, amount: 12, atMs: 1100 });
+    const got = said();
+    if (got[0] !== 'Giant Rat hits Pellam for 30.') out.push('the party\'s one tank reads ' + JSON.stringify(got[0]));
+    if (got[1] !== 'Ally hits Giant Rat for 12.') out.push('two Melee heroes, neither tied to its unit, read ' + JSON.stringify(got[1]) + ' (want Ally, never the role)');
+    if (got.some((s) => /\b(Tank|Melee dps|Ranger)\b/.test(s))) out.push('a hero read as its role: ' + JSON.stringify(got));
+    return out;
+  },
   'EN-ONCE': (X, P) => {
     const out = [];
     const subs = [];
@@ -388,6 +412,8 @@ async function runAll(X, P, only) {
 }
 
 const MUTANTS = [
+  /* QA pass 15 B: a hero read as its role key */
+  ['a hero reads as its role', 'EN-HERO', 'src/hunt-view/combat-log.js', '      if (kind && Object.hasOwn(HUNT_ROLES, kind)) {', '      if (false) {'],
   /* QA pass 11 B: a death in a called room, by its id */
   ['the Deaths tab keeps its own names', 'EN-GROUND', 'src/shell/windows/character/deaths.js', "'Died in ' + huntName(row.hunt)", "'Died in ' + (String(row.hunt).endsWith('_called') ? row.hunt : huntName(row.hunt))"],
   ['a surface falls back to the id', 'EN-GROUND', 'src/shell/presence-strip.js', 'const ground = huntName(hunt);', 'const ground = (HUNT_INDEX[hunt] && HUNT_INDEX[hunt].name) || hunt;'],

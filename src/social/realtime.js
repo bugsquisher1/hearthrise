@@ -11,7 +11,9 @@
 //                                                   TO it (event 'whisper'), the lines of
 //                                                   its party and of its clan (event 'line'),
 //                                                   a friend's ask, answer or removal (event
-//                                                   'social': no state, 1091-social-nudge.sql)
+//                                                   'social': no state, 1091-social-nudge.sql), a clan's
+//                                                   invite or removal of it (event 'clan': the server's
+//                                                   words, 1127-clan-nudge.sql, clanWordOf)
 // A message is { t, line } with `line` the server's row (hr_chat_row /
 // hr_whisper_row), handed on as the server wrote it. GLOBAL COMES IN SMALL
 // BATCHES (31-1, supabase/migrations/1041-social-clans.sql hr_chat_global_flush):
@@ -19,7 +21,7 @@
 // subscription any more: the WAL poller those cost (38.6 % of database time,
 // 2026-10-23) has nothing to decode (tests/realtime-cost.mjs).
 // createSocialRealtime(client, token) answers { chat(uid, channels, onRow, onJoin),
-// whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), bindings() }, each subscription returning leave().
+// whispers(uid, onRow, onJoin), social(uid, onNudge, onJoin), clan(uid, onWord), bindings() }, each subscription returning leave().
 // onJoin() runs after EVERY (re)join of a topic the subscription listens on, so
 // its store re-reads the history it may have missed while the socket was down:
 // a blip loses nothing. ONE CLIENT HOLDS AT MOST THREE CHAT JOINS, under
@@ -35,6 +37,14 @@ const PUBLIC = /^(global|system)$/;
 const INBOX = /^(party|clan):[0-9a-f-]{36}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineOf = (m) => (m && m.payload && m.payload.line) || null;
+/** A clan's word as the server wrote it (1127-clan-nudge.sql): { kind: 'invite'|'removed', clan, tag, clanId, by }, or null. Words only: an Accept
+    is the ordinary join verb, which the server decides afresh. Pure. */
+export function clanWordOf(m) {
+  const p = m && m.payload;
+  const s = (v, n) => (typeof v === 'string' && v && v.length <= n ? v : null);
+  if (!p || p.t !== 'clan' || (p.kind !== 'invite' && p.kind !== 'removed') || !s(p.clan, 24)) return null;
+  return { kind: p.kind, clan: p.clan, tag: s(p.tag, 8), clanId: typeof p.clan_id === 'string' && UUID.test(p.clan_id) ? p.clan_id : null, by: s(p.by, 24) };
+}
 const linesOf = (m) => (m && m.payload && Array.isArray(m.payload.lines) ? m.payload.lines : []);
 
 /**
@@ -59,9 +69,10 @@ export function createSocialRealtime(client, token) {
     if (inbox && inbox.uid === uid) return inbox;
     if (inbox) { leave(inbox.ch); inbox = null; }
     if (held() >= CHAT_LIMITS.realtimeBindingsMax) return null;
-    const box = { uid, ch: null, line: new Set(), whisper: new Set(), social: new Set(), join: new Set() };
+    const box = { uid, ch: null, line: new Set(), whisper: new Set(), social: new Set(), clan: new Set(), join: new Set() };
     const fan = (set) => (m) => { const row = lineOf(m); for (const fn of Array.from(set)) fn(row); };
-    box.ch = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper), social: () => { for (const fn of Array.from(box.social)) fn(); } },
+    box.ch = join('chat:inbox:' + uid.toLowerCase(), { line: fan(box.line), whisper: fan(box.whisper),
+      clan: (m) => { const w = clanWordOf(m); if (w) for (const fn of Array.from(box.clan)) fn(w); }, social: () => { for (const fn of Array.from(box.social)) fn(); } },
       () => { for (const fn of Array.from(box.join)) fn(); });
     inbox = box;
     return box;
@@ -75,7 +86,7 @@ export function createSocialRealtime(client, token) {
     return () => {
       box[kind].delete(onRow);
       if (onJoin) box.join.delete(onJoin);
-      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size) { leave(box.ch); inbox = null; }
+      if (inbox === box && !box.line.size && !box.whisper.size && !box.social.size && !box.clan.size) { leave(box.ch); inbox = null; }
     };
   }
   return {
@@ -111,6 +122,11 @@ export function createSocialRealtime(client, token) {
     social(uid, onNudge, onJoin) {
       if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
       return onInbox(uid, 'social', onNudge, onJoin);
+    },
+    /** A clan's invite of this account or removal of it (1127-clan-nudge.sql): onWord(clanWordOf). Rides the inbox: no join of its own. */
+    clan(uid, onWord) {
+      if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
+      return onInbox(uid, 'clan', onWord, null);
     },
     /** How many topic joins this client holds now (a test probe and a cost readout). */
     bindings: held,

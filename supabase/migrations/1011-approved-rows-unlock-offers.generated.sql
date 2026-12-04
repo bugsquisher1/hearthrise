@@ -8,7 +8,7 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: e8a56fd7c8c48fabb4adff6a6715e2c7a419141234f018966b75bf4316843761
+--   offer digest: 318b7a3c87f60e2685bb70061f0609797954cf11696e84f189b7d1f69baf302b
 --   45 authored unlock offers · 15 sellable (property=5 · room=10) · refused: held=30
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
@@ -159,8 +159,8 @@ values
   ('room.forge.5', 'room', 'Forge — The Deep Forge', 'room:forge', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 600, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
   ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 2500, '{"wheat":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 9000, '{"pumpkin":5}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 60000, '{"goldenroot":15,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
+  ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 9000, '{"pumpkin":180}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 60000, '{"goldenroot":405,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.garden.5', 'room', 'Garden — The Orchard', 'room:garden', 5, 600000, '{"ford_weed":30,"moonbloom":12,"yew_plank":40}'::jsonb, 4, null, null, 'gen-unlock-offers'),
   ('room.kitchen.1', 'room', 'Kitchen — Hearthstone', 'room:kitchen', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.kitchen.2', 'room', 'Kitchen — Iron Stove', 'room:kitchen', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),

@@ -160,11 +160,12 @@ export const ROOM_RUNGS = Object.freeze({
     rung("Library — The Scriptorium", 13776, { magic_essence: 10, oak_plank: 100, silk_thread: 40 }, 3),
     rung("Library — The Great Library", 46075, { magic_essence: 60, priests_cord: 20, yew_plank: 40 }, 5),
   ]),
+  /* a crop a rung asks is whole Press tries, as a plot grows (tests/farm-company.mjs FC-TRIES) */
   garden: roomLadder('garden', [
     rung("Garden — Kitchen Garden", 46, { wheat: 20 }),
     rung("Garden — Walled Garden", 193, { wheat: 60 }),
-    rung("Garden — The Beds", 696, { pumpkin: 5 }),
-    rung("Garden — The Glasshouse", 4133, { goldenroot: 15, oak_plank: 50, silk_thread: 20 }, 3),
+    rung("Garden — The Beds", 696, { pumpkin: 180 }),
+    rung("Garden — The Glasshouse", 4133, { goldenroot: 405, oak_plank: 50, silk_thread: 20 }, 3),
     rung("Garden — The Orchard", 37402, { ford_weed: 30, moonbloom: 12, yew_plank: 40 }, 4),
   ]),
   trophy: roomLadder('trophy', [

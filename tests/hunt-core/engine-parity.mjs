@@ -278,6 +278,12 @@ const SEED = '-4611686018427387904';
    kill count held, the other four scenarios to the byte): this four opens at step 0, under Muster's floor of 520, where a kill's coin and drops keep the
    floor's share now (src/core/hunt/danger.js paidOn). Proof: paidOn answering the step itself, on a copy of this tree with the under-entry lever's 13
    kept, holds all five old pins (exit 0, 11 mutants caught). */
+/* RE-PINNED 2026-12-04 (lane/qa14-server2, QA pass 14: pressed Turnip Juice never drunk), THE BAR'S BOOKKEEPING ONLY, all five scenarios, every kill
+   count held (245 / 520 / 148 / 108 / 171). Cause: the start bar holds the hero's own Turnip Juice before the store's drink (src/data/start-kit.js
+   START_BAR d_drink_own; 1125-drink-own-first.sql). No pinned hero carries Turnip Juice, so the slot waits on no_stock: the report's rule rows list it
+   (every tally from settle 1) and a drinker keeps its reason in ruleWait['#d_drink_own'] (the world and timeline where it first waits: warrens-4 at
+   settle 10, glade-4 3, glade-1-kite 5, sewer-2 11; muster-steps-4's world held). warrens-4 diffed both ways at every settle: the same events, own uses
+   and store buys. Proof: this tree with the d_drink_own row taken out of START_BAR holds every old pin (exit 0). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -284,6 +284,11 @@ const SEED = '-4611686018427387904';
    (every tally from settle 1) and a drinker keeps its reason in ruleWait['#d_drink_own'] (the world and timeline where it first waits: warrens-4 at
    settle 10, glade-4 3, glade-1-kite 5, sewer-2 11; muster-steps-4's world held). warrens-4 diffed both ways at every settle: the same events, own uses
    and store buys. Proof: this tree with the d_drink_own row taken out of START_BAR holds every old pin (exit 0). */
+/* RE-PINNED 2026-12-04 (lane/sec-fix-a, the pre-EA Security review Part A F1: one NPC sale price), muster-steps-4's TALLY ONLY: its world and
+   timeline hold at every settle, its kills (171) and the four tier scenarios to the byte. Cause: the run totals carry the shop's bid for the
+   loot (catalogue.js vendorPriceOf), and src/data/loot-sale.js dials only the open grounds now: Grave Dust and Gold Bars, which Muster drops,
+   sold at the staged Catacomb wings' x1 (19 and 16) and now at the shipped grounds' 0.7 (13 and 11), the price hr_hunt_vendor_value already
+   paid. Proof: the base's src/data/loot-sale.js laid back over this tree holds all five old pins (exit 0, 11 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

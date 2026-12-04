@@ -88,8 +88,8 @@ begin
        -- restates them whole again, and 1097 splices them again)
        and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = 'a4bfea7ba9912c9b9f221b533ff445eb')
        and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 = '2ce6dea7e582e6786eaa37870569f4ed')
-       -- ...or 1120-start-food.sql's (this file's plus its starter-bar splice)
-       and not (v_r.fn = 'public.hr_hunt_settings_view(uuid,integer)' and v_md5 = 'cf1360caad36867aad50097489e745f0') then
+       -- ...or 1120-start-food.sql's (this file's plus its starter-bar splice), or 1125-drink-own-first.sql's (1120's plus its own drink)
+       and not (v_r.fn = 'public.hr_hunt_settings_view(uuid,integer)' and v_md5 in ('cf1360caad36867aad50097489e745f0', 'f97c9df84fc5752e1918987e7e6be736')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;
     end if;
   end loop;

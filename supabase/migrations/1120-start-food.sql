@@ -34,7 +34,8 @@ begin
      or to_regclass('public.hr_hunt_basic_supplies') is null then
     raise exception 'PRECONDITION: hr_max_hp, hr_level_of and hr_hunt_basic_supplies must exist'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_settings_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('5922a5ff5d2ff8a651f9c73d648d0272', 'cf1360caad36867aad50097489e745f0') then
+  -- (f97c9df8: 1125-drink-own-first.sql's splice of this file's own, a retry of the staged tail after it; its anchor below is still found)
+  if v_md5 is null or v_md5 not in ('5922a5ff5d2ff8a651f9c73d648d0272', 'cf1360caad36867aad50097489e745f0', 'f97c9df84fc5752e1918987e7e6be736') then
     raise exception 'PIN: hr_hunt_settings_view is neither 1062-store-step.sql''s image nor this file''s own: md5 % - another file moved it; re-pin', v_md5; end if;
 end $mig$;
 

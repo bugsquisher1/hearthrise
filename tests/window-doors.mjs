@@ -3,9 +3,10 @@
 // tests/window-doors.mjs — A WINDOW THAT LOADS ON ITS FIRST OPEN OPENS WHERE ITS PRESS SAID (lane/boot-doors, SITE-10).
 //
 //   node tests/window-doors.mjs            the rules
-//   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
+//   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
+//                                          each over the blocks of the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
-// ci-step: in-page-44 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
+// ci-step: in-page-59 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
@@ -123,8 +124,8 @@ const menuLine = async (page, label) => {
 const sellOn = (page) => page.evaluate(() => { const p = document.querySelector('[data-hs-win="market"] .hw-mk-sell .hw-mk-sheet.is-on'); return p ? p.querySelector('.hw-mk-name').textContent : null; });
 
 export async function checks(overrides, shots, opts = {}) {
-  return pageRun(Object.assign({ [PANE]: EMIT }, overrides), shots, opts, null, async ({ fails, open, shot }) => {
-    { // WD-MARKET
+  return pageRun(Object.assign({ [PANE]: EMIT }, overrides), shots, opts, null, async ({ fails, open, shot, runs }) => {
+    if (runs('WD-MARKET')) { // WD-MARKET
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       if (!up) fails.push('HARNESS WD-MARKET the screen did not mount');
       else {
@@ -154,7 +155,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-MARKET: the alert's Open Trade
+    if (runs('WD-MARKET')) { // WD-MARKET: the alert's Open Trade
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       await page.route('**/rpc/hr_offer_view*', (r) => r.fulfill({ contentType: 'application/json',
         body: JSON.stringify({ ok: true, for_you: [Object.assign({ expires_at: new Date(Date.now() + 864e5).toISOString() }, LIST)], for_you_total: 1, yours: [], locked: false }) }));
@@ -166,7 +167,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-SHUT: the Market
+    if (runs('WD-SHUT')) { // WD-SHUT: the Market
       const { ctx, page, up } = await open({ mutateEnv: withTower });
       if (!up) fails.push('HARNESS WD-SHUT the screen did not mount');
       else {
@@ -198,7 +199,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-ASK: the market's answers ride the envelope (the stub's every answer is the envelope)
+    if (runs('WD-ASK')) { // WD-ASK: the market's answers ride the envelope (the stub's every answer is the envelope)
       const item = { item_id: 'copper_ore', listable: true, floor: 1, ceiling: 100, lowest: 12, for_sale: 5, last_each: null, last_at: null };
       const { ctx, page, up } = await open({ mutateEnv: (e) => { inTown(e); Object.assign(e, { rules: { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 300, ttl_h: 168, max_listings: 20, max_lists_per_day: 40 },
         items: [item], item, asks: [{ each: 12, qty: 5, listings: [{ id: LIST.id, qty: 5, mine: false }] }], listings: [], history: [] }); } });
@@ -221,7 +222,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-TOWER
+    if (runs('WD-TOWER')) { // WD-TOWER
       const { ctx, page, up, errors } = await open({ mutateEnv: withTower });
       if (!up) fails.push('HARNESS WD-TOWER the screen did not mount');
       else {
@@ -241,7 +242,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-CARD: the climb runs, the hero reloads after it ended, the card's file is lost once
+    if (runs('WD-CARD')) { // WD-CARD: the climb runs, the hero reloads after it ended, the card's file is lost once
       const running = (e) => { e.hunt = Object.assign({}, e.hunt, { hunt_id: 'the_burning_tower' }); e.tower = tower({ run: { session: SID, start: 21, top: 29, floors: 9, floor: 30 } }); e.entry_gates = GATES; };
       const { ctx, page, s, up } = await open({ mutateEnv: running });
       const bar = up && await wait(page, () => document.querySelector('.ht-tower:not([hidden])'));
@@ -263,7 +264,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-TRAIN
+    if (runs('WD-TRAIN')) { // WD-TRAIN
       const { ctx, page, s, up } = await open({ mutateEnv: withYard });
       if (!up) fails.push('HARNESS WD-TRAIN the screen did not mount');
       else {
@@ -290,7 +291,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-HAVORA
+    if (runs('WD-HAVORA')) { // WD-HAVORA
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       const tap = (tab) => page.evaluate((x) => window.__emit('keeper', { window: 'havora', tab: x }), tab);
       if (!up || !(await wait(page, () => typeof window.__emit === 'function'))) fails.push('HARNESS WD-HAVORA the World did not mount');
@@ -312,7 +313,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-HAVORA: shut while it loads
+    if (runs('WD-HAVORA')) { // WD-HAVORA: shut while it loads
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       if (!up || !(await wait(page, () => typeof window.__emit === 'function'))) fails.push('HARNESS WD-HAVORA the World did not mount');
       else {
@@ -328,7 +329,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-CLAN
+    if (runs('WD-CLAN')) { // WD-CLAN
       const asks = [];
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       await page.route('**/rpc/hr_clan_*', (r) => {
@@ -353,7 +354,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-HOUSE: the Town menu's line is the House's first open
+    if (runs('WD-HOUSE')) { // WD-HOUSE: the Town menu's line is the House's first open
       const { ctx, page, up, errors } = await open({ mutateEnv: withHome });
       if (!up) fails.push('HARNESS WD-HOUSE the screen did not mount');
       else {
@@ -378,7 +379,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-HOUSE: the World's tap on the home's sign as the first open; Escape while it loads shuts it for good
+    if (runs('WD-HOUSE')) { // WD-HOUSE: the World's tap on the home's sign as the first open; Escape while it loads shuts it for good
       const { ctx, page, up } = await open({ mutateEnv: withHome });
       if (!up || !(await wait(page, () => typeof window.__emit === 'function'))) fails.push('HARNESS WD-HOUSE the World did not mount');
       else {
@@ -396,7 +397,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-SETTINGS: the fight settings' Effects door is Settings' first open, in a hunt
+    if (runs('WD-SETTINGS')) { // WD-SETTINGS: the fight settings' Effects door is Settings' first open, in a hunt
       const { ctx, page, up, errors } = await open();
       const DOOR = '[data-hs-widget="action-bar"] .hb-effects';
       if (!up || !(await wait(page, (q) => document.querySelector(q), DOOR))) fails.push('HARNESS WD-SETTINGS the bar holds no Effects door');
@@ -421,7 +422,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-SETTINGS: shut while it loads, on the category it was asked for
+    if (runs('WD-SETTINGS')) { // WD-SETTINGS: shut while it loads, on the category it was asked for
       const { ctx, page, up } = await open();
       const DOOR = '[data-hs-widget="action-bar"] .hb-effects';
       if (!up || !(await wait(page, (q) => document.querySelector(q), DOOR))) fails.push('HARNESS WD-SETTINGS the bar holds no Effects door');
@@ -438,7 +439,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-REPORT: Settings, Help's press is its first open, one door behind another
+    if (runs('WD-REPORT')) { // WD-REPORT: Settings, Help's press is its first open, one door behind another
       const { ctx, page, s, up, errors } = await open({ mutateEnv: inTown });
       if (!up) fails.push('HARNESS WD-REPORT the screen did not mount');
       else {
@@ -466,7 +467,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-REPORT: shut while it loads
+    if (runs('WD-REPORT')) { // WD-REPORT: shut while it loads
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       if (!up) fails.push('HARNESS WD-REPORT the screen did not mount');
       else {
@@ -482,7 +483,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-FRIENDS, WD-INSPECT: Settings' Blocked players is Friends' first open; a friend's Inspect gear is Inspect's
+    if (runs('WD-FRIENDS', 'WD-INSPECT')) { // WD-FRIENDS, WD-INSPECT: Settings' Blocked players is Friends' first open; a friend's Inspect gear is Inspect's
       const asks = [];
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       await page.route('**/rpc/hr_social_*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(SOCIAL) }));
@@ -523,7 +524,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-FRIENDS, WD-INSPECT: shut while they load
+    if (runs('WD-FRIENDS', 'WD-INSPECT')) { // WD-FRIENDS, WD-INSPECT: shut while they load
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       if (!up) fails.push('HARNESS WD-FRIENDS the screen did not mount');
       else {
@@ -541,7 +542,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-OUTFIT, WD-FACTION: a tab of the Character window that loads the first time it is shown
+    if (runs('WD-OUTFIT', 'WD-FACTION')) { // WD-OUTFIT, WD-FACTION: a tab of the Character window that loads the first time it is shown
       const { ctx, page, up, errors } = await open({ mutateEnv: (e) => { inTown(e); e.factions = FACTIONS; } });
       if (!up || !(await openWin(page, 'c', 'character'))) fails.push('HARNESS WD-OUTFIT the Character window did not open');
       else {
@@ -567,7 +568,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-OUTFIT: the window shut while its tab loads opens again on that tab, drawn
+    if (runs('WD-OUTFIT')) { // WD-OUTFIT: the window shut while its tab loads opens again on that tab, drawn
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       if (!up || !(await openWin(page, 'c', 'character'))) fails.push('HARNESS WD-OUTFIT the Character window did not open');
       else {
@@ -583,7 +584,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-CRIER: the Crier's bar loads on its button's first press; lost once it says so; shut while it loads it stays shut
+    if (runs('WD-CRIER')) { // WD-CRIER: the Crier's bar loads on its button's first press; lost once it says so; shut while it loads it stays shut
       const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
       const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
       if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');
@@ -608,7 +609,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    { // WD-CRIER: shut while it loads
+    if (runs('WD-CRIER')) { // WD-CRIER: shut while it loads
       const { ctx, page, up } = await open({ mutateEnv: inTown });
       const BTN = '[data-hs-win="chat"] .hc-crier-open', BAR = '[data-hs-win="chat"] .hc-crier';
       if (!up || !(await wait(page, () => document.querySelector('[data-hs-win="chat"] [data-tab="global"]'), null, 6000))) fails.push('HARNESS WD-CRIER the chat has no Global tab');

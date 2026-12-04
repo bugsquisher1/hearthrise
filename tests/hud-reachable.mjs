@@ -3,7 +3,7 @@
 // tests/hud-reachable.mjs — EVERY PANEL AND WINDOW STAYS IN REACH AT EVERY DESKTOP SIZE; THE AWAY CARD TELLS THE TRUTH AND BLOCKS NOTHING.
 //
 //   node tests/hud-reachable.mjs                 the rules
-//   node tests/hud-reachable.mjs --mutate        every planted defect must turn a named rule RED
+//   node tests/hud-reachable.mjs --mutate        every planted defect must turn a named rule RED (each runs only the blocks of the rule its name ends on)
 //   node tests/hud-reachable.mjs --mutate --only <words>   only the mutants whose name holds <words>
 //   node tests/hud-reachable.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's in-page-46 and in-page-54)
 //   node tests/hud-reachable.mjs --shots <dir>   also write a screenshot per size, solo and in a party of 4
@@ -79,6 +79,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { mutantShard } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
@@ -193,9 +194,11 @@ const paneSrc = await readFile(join(ROOT, PANE), 'utf8');
 if (!paneSrc.includes('    runtime.sync();\n')) throw new Error('hud-reachable: the hook anchor moved');
 const HOOKS = { [PANE]: paneSrc.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') };
 
-async function checks(overrides, shots, { stopAtFirst = false } = {}) {
+async function checks(overrides, shots, { stopAtFirst = false, rules = null } = {}) {
   const fails = [];
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); throw STOP; };
+  /* `rules`: a mutant runs only the blocks that read its rule (rulesOf), as phone-touch's BLOCKS_OF; the plain run and the clean control read every block */
+  const run = (...ids) => !rules || ids.some((r) => rules.includes(r));
   const { server, port } = await serve(Object.assign({}, HOOKS, overrides));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -230,7 +233,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   };
   try {
     /* HR-1, HR-2, HR-3: the panels, each size, solo and a party of 4, resized live as a player drags a window narrower. */
-    for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) {
+    if (run('HR-1', 'HR-2', 'HR-3')) for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) {
       const { ctx, page, up, errors } = await open(prep);
       if (!up) { fails.push('HR-1 ' + tag + ': the screen did not mount'); await ctx.close(); continue; }
       const seats = tag === 'solo' ? 2 : 4;
@@ -288,7 +291,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-16 the party panel holds its seats
+    if (run('HR-16')) { // HR-16 the party panel holds its seats
       const { ctx, page, up } = await open(partyOf4, { width: 1280, height: 720 });
       if (up && await wait(page, () => document.querySelectorAll('.hp-m').length === 4)) {
         for (const [w, h] of [[1280, 720], [1366, 768], [1093, 614], [1024, 576], [1440, 900]]) {
@@ -310,7 +313,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-19 the hero is never drawn under Chat at its home (designer 2026-12-03): three sizes on the Hearth's stand, a window opened for a moment moving nothing, a hunt
+    if (run('HR-19')) { // HR-19 the hero is never drawn under Chat at its home (designer 2026-12-03): three sizes on the Hearth's stand, a window opened for a moment moving nothing, a hunt
       /* the hero as the World draws it, Chat's right edge at its home (null: not at its home), past the camera's ease (camera.js INSET_EASE_MS) */
       const drawn = async (page) => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const h = window.__world.heroAt(), c = document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)');
         const q = c && c.getBoundingClientRect();
@@ -348,7 +351,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-17 Chat never lies on the coach's card
+    if (run('HR-17')) { // HR-17 Chat never lies on the coach's card
       const over = (page) => page.evaluate(() => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
         const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win'));
         return { card: !!c, shown: !!q, wide: q && !c.classList.contains('is-min') ? Math.round(q.width) : Infinity, w, chat: !!chat }; });
@@ -372,7 +375,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (!said.size) fails.push('HR-17 CONTROL: no size shows a card beside Chat');
     }
 
-    { // HR-4 a panel the player moved
+    if (run('HR-4')) { // HR-4 a panel the player moved
       const moved = { desktop: { analyzer: { anchor: 'bl', dx: 12, dy: 12, folded: true }, tally: { anchor: 'br', dx: 12, dy: 0 } } };
       const { ctx, page, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { hudLayout: moved }); });
       if (up) {
@@ -404,7 +407,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-5 a wide saved Chat beside a four-seat panel at the smallest size: no column clears, its head stays in reach
+    if (run('HR-5')) { // HR-5 a wide saved Chat beside a four-seat panel at the smallest size: no column clears, its head stays in reach
       const { ctx, page, up } = await open((env) => { partyOf4(env); env.client_state = Object.assign({}, env.client_state, { winSize: { chat: [900, 400] } }); }, { width: 1024, height: 600 });
       if (up) {
         await page.keyboard.press('Enter');
@@ -418,7 +421,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-5 windows
+    if (run('HR-5', 'HR-18')) { // HR-5 windows
       const { ctx, page, up } = await open();
       if (up) {
         /* every window the top bar reaches: its icons and its groups' lines (tests/_bar.mjs) */
@@ -484,7 +487,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 
     /* A party invite waiting: the alert lines' own card (the return is its own window since UI audit 2026-11-18 #2, HR-12). */
     const invited = (env) => { env.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: env.hunt.hunt_id }]; };
-    for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
+    if (run('HR-6', 'HR-11')) for (const [tag, prep] of [['solo', null], ['party of 4', partyOf4]]) { // HR-6 the alerts block nothing
       const { ctx, page, up } = await open((env) => { if (prep) prep(env); invited(env); });
       if (up) {
         if (!(await wait(page, () => /invites/.test(document.querySelector('.hw-alert-text')?.textContent || '')))) fails.push('HR-6 CONTROL ' + tag + ': no alert line came up');
@@ -528,7 +531,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-7 the away card follows the server
+    if (run('HR-7')) { // HR-7 the away card follows the server
       const { ctx, page, s, up } = await open((env) => stamped(env));
       if (up) {
         const AWAY = '[data-hs-win="away"]';
@@ -578,7 +581,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ended.ctx.close();
     }
 
-    { // HR-15 an alert never covers the hero
+    if (run('HR-15')) { // HR-15 an alert never covers the hero
       const invites = (n) => ['Bramwell', 'Odette', 'Sorrel', 'Fenwick'].slice(0, n).map((from, i) => ({ id: '0b1e5a7c-0000-4000-8000-00000000001' + i, from, hunt: 'millrace_sewer' }));
       const read = () => {
         const p = window.__world.heroAt(), box = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; };
@@ -634,7 +637,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-9 a hunt in view is never an absence: the clock passes the stamp's age with the page open, no card; the stamp renews
+    if (run('HR-9')) { // HR-9 a hunt in view is never an absence: the clock passes the stamp's age with the page open, no card; the stamp renews
       const { ctx, page, s, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: env.hunt_server_now_ms - 596000, xp: env.state.level_xp, gold: 0, kills: 1 } }); });
       if (up) {
         /* the stamp turns ten minutes old with the page open */
@@ -647,7 +650,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-12 while you were away is one card
+    if (run('HR-12')) { // HR-12 while you were away is one card
       const AWAY = '[data-hs-win="away"]';
       const back = (env) => {
         stamped(env, {});
@@ -719,7 +722,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
     }
 
-    { // HR-13 a sheet held above the bar keeps the card's press in view (v0.2.141 gate: a yard session's sheet, 275 px, hid Open Training)
+    if (run('HR-13')) { // HR-13 a sheet held above the bar keeps the card's press in view (v0.2.141 gate: a yard session's sheet, 275 px, hid Open Training)
       const AWAY = '[data-hs-win="away"]';
       /* a hunt's screen on a phone (signIn's control waits for the desktop's panels, which a solo phone folds away: the bar is the control) */
       const { ctx, page } = await open((env) => stamped(env), { width: 922, height: 423 });
@@ -749,7 +752,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-8 the phone keeps its own rules
+    if (run('HR-8')) { // HR-8 the phone keeps its own rules
       const { ctx, page, up } = await open((env) => { partyOf4(env); stamped(env); }, { width: 922, height: 423 });
       if (await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.hp-m'))) {
         await settle(page);
@@ -764,7 +767,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     const NAME24 = 'Boss killing setup num 2';
     const SAYS = [{}, { '.is-food .hb-socket-k': 'Food: 44 gp' }, { '.is-food .hb-socket-k': 'Food ×1,888' },
       { '[data-v="hp"]': '2,888/2,888', '[data-v="mana"]': '2,888/2,888', '[data-r="hp"]': '+188/s regen', '[data-r="mana"]': '+18.8/s', '.is-food .hb-socket-k': 'Food: 248 gp', '.hb-stam-v': '12:59h' }];
-    for (const [w, h] of [[1014, 652], [1024, 768], [1280, 720], [922, 423], [844, 390]]) {
+    if (run('HR-14')) for (const [w, h] of [[1014, 652], [1024, 768], [1280, 720], [922, 423], [844, 390]]) {
       const at = w + 'x' + h, phone = h < 541;
       const { ctx, page, up, s } = await open((env) => { env.hunt_settings.presets[0].name = NAME24; env.hunt_settings.store = env.hunt_settings.store.filter((b) => b.id !== 'salted_shrimp').concat({ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 12, mana: 0, price: 44 }); }, { width: w, height: h });
       if (!up && !(await wait(page, () => document.querySelector('.hb-bar')))) { fails.push('HR-14 ' + at + ': the bar did not mount'); await ctx.close(); continue; }
@@ -847,7 +850,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
       await scrollBack(page);
     };
-    { // HR-10 desktop
+    if (run('HR-10')) { // HR-10 desktop
       const { ctx, page, up } = await open(partyOf4);
       if (up) {
         await wait(page, () => document.querySelectorAll('.hp-m').length === 4);
@@ -876,7 +879,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       } else fails.push('HR-10 the screen did not mount');
       await ctx.close();
     }
-    for (const [w, h] of [[922, 423], [667, 375]]) { // HR-10 phones
+    if (run('HR-10')) for (const [w, h] of [[922, 423], [667, 375]]) { // HR-10 phones
       const { ctx, page } = await open(partyOf4, { width: w, height: h });
       if (await wait(page, () => document.querySelector('.hb-bar') && document.querySelector('.hp-m'))) {
         await settle(page);
@@ -896,6 +899,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const STOP = Symbol('first red');
+/* The rule a mutant's name ends on, "(HR-15)": it runs the blocks that read that rule and no other (in-page-46 and in-page-54 were cancelled
+   at their 49 and 40 min on runs 47270531852 and 47277923590, every mutant caught: a mutant walked every block before its own, 2 to 5 min
+   each on the runner). A name with no rule runs every block; a rule no block reads runs none, and the mutant reads ESCAPED. */
+const rulesOf = (name) => { const m = /\((HR-\d+)\)\s*$/.exec(name); return m ? [m[1]] : null; };
 
 const MUTANTS = [
   ['a seat keeps its four lines where the panel has no room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-tight', phone || ", "el.classList.toggle('is-tight', phone && "],
@@ -957,15 +964,13 @@ async function main() {
     console.log(fails.length ? 'hud-reachable: ' + fails.length + ' rule(s) RED' : 'hud-reachable: every panel and window in reach at ' + SIZES.length + ' desktop sizes, solo and in a party of 4; the away card follows the server and blocks nothing');
     process.exit(fails.length ? 1 : 0);
   }
-  /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const ALL = scopedMutants('tests/hud-reachable.mjs', MUTANTS);
-  /* --shard=K/N (lane/ci-reds-1127: 27 mutants ran 27-33 min alone, in-page-46 36.5 min whole on 45948810667): every Nth mutant from the
-     Kth, as tests/tally-window.mjs does; the clean control runs in every shard that holds one. Malformed: exit 2. */
-  const sh = process.argv.find((a) => a.startsWith('--shard'));
-  const sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
-  if (sh && (!sm || +sm[1] < 1 || +sm[1] > +sm[2])) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
-  const MINE = sm ? ALL.filter((_, i) => i % +sm[2] === +sm[1] - 1) : ALL;
-  if (sm) console.log('  shard ' + sm[1] + '/' + sm[2] + ': ' + MINE.length + ' of ' + ALL.length + ' mutants');
+  /* --shard=K/N (lane/ci-reds-1127: 27 mutants ran 27-33 min alone, in-page-46 36.5 min whole on 45948810667): every Nth mutant of the
+     MUTANTS literal from the Kth (tests/_mutant-shard.mjs; tests/page-mutant-shards.mjs books each shard's job against its timeout), then a
+     gated push proves only the shard's mutants its diff touches (tools/lib/mutant-scope.mjs), the nightly all of them. Malformed: exit 2. */
+  const shard = mutantShard('tests/hud-reachable.mjs', MUTANTS);
+  if (shard.harness) { console.error('  ' + shard.harness); process.exit(2); }
+  if (shard.line) console.log(shard.line);
+  const MINE = scopedMutants('tests/hud-reachable.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
   const clean = await cleanControl(() => checks(null, null));
   console.log(clean.line);
@@ -976,9 +981,9 @@ async function main() {
     if (only && !name.includes(only)) continue;
     const text = await readFile(join(ROOT, file), 'utf8');
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, null, { stopAtFirst: true })), counts));
+    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, null, { stopAtFirst: true, rules: rulesOf(name) })), counts));
   }
-  console.log(exitOf(counts) ? 'hud-reachable --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hud-reachable --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'hud-reachable --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hud-reachable --mutate' + shard.tag + ': ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 

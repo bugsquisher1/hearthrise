@@ -5,7 +5,7 @@
 //   node tests/question-rows.mjs                          the rules
 //   node tests/question-rows.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
 //
-// ci-step: in-page-21 | A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
+// ci-step: in-page-58 | A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
 // ci-run: node tests/question-rows.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
 //

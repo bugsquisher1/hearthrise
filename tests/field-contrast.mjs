@@ -6,7 +6,7 @@
 //   node tests/field-contrast.mjs                          the rules
 //   node tests/field-contrast.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (tests/_mutant-verdict.mjs)
 //
-// ci-step: in-page-21 | Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
+// ci-step: in-page-59 | Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
 // ci-run: node tests/field-contrast.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
 //

@@ -1947,6 +1947,10 @@ jobs:
   # 2026-11-27 (lane/ci-reds-1127): HUD in reach --mutate in two shards (tests/hud-reachable.mjs --shard), 1/2 here, 2/2 in in-page-54;
   # timeout 69 -> 49. 36.5 min whole on 45948810667 (plain 3.7, the gate 1.2, the clean control 4.3, 27 mutants 27.4). Here, on that
   # run's own mutant times: setup 1.1 + plain 3.7 + gate 1.2 + control 4.3 + shard 1/2 (14 mutants) 14.1 = 24.4 min; x2 = 49.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 49 on every push of next from 47249509715 on, every mutant it reached caught: the
+  # rules grew (HR-15 to HR-19, 47 mutants, plain 6.7) and a mutant walked every block before its own, 2.2 min each. Each mutant now runs
+  # only the blocks of the rule its name ends on. Measured locally (the runner's pace: plain 6.5 here): setup 0.9 + plain 6.7 + the gate
+  # 0.7 + control 6.6 + shard 1/2 (24 mutants) 7.0 = 21.9 min; x2 = 44, under 49. tests/page-mutant-shards.mjs books it.
   in-page-46:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -4264,6 +4268,8 @@ jobs:
   # in-page-44: Auth lock and Live events, split out of in-page-23 (lane/ci-speed, 2026-11-18). The full sweep 44144849725 ran
   # in-page-23 for 39.9 min (Call out 29.6 once lane c-boss-call-b grew its mutants) and the nightly 44139839256 had Auth lock
   # at 11.5: 51.5 min of steps in one job. Here: Auth lock 11.5 + Live events 7.5 + setup 1.3 = 20.3 min; x2 = 41.
+  # 2026-12-04 (lane/inpage-timeouts): Window doors registered itself here and the job was CANCELLED at its 41 on every push of next from
+  # 47240334179 on (its mutants walked every door before their own: 30.8 min for 27 of 32). It moved to in-page-59: the two steps above again.
   in-page-44:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -4304,15 +4310,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/window-doors.mjs
-      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/window-doors.mjs
-          node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-13 ── THE SOCIAL HALF OF in-page-2, SPLIT OUT 2026-10-24.
   # release/v0.2.38 (run 40043808165) CANCELLED in-page-2 at its 36-min limit
@@ -4639,6 +4636,10 @@ jobs:
   # 2026-11-01: HUD in reach joins it, about 14 min with every mutant on a loaded PC: 29.7 min; x2 = 60.
   # 2026-11-18 (lane/ci-speed): Death popup and HUD in reach moved to in-page-46. Here: Observability 16.6 + Report a problem 1.7 +
   # setup 1.0 = 19.3 min (nightly 43931474595); x2 = 39.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47079818052 (or before), inside Confirm press:
+  # four guards had registered themselves here past that budget. Confirm press and Question rows moved to in-page-58, Field contrast and
+  # Window focus to in-page-59; this is its own two steps again (Observability 17.0 + Report a problem 1.6 + setup 0.6 on 47277923590 =
+  # 19.2 min).
   in-page-21:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -4680,33 +4681,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/confirm-press.mjs
-      - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/confirm-press.mjs
-          node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
-      # tests/field-contrast.mjs
-      - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/field-contrast.mjs
-          node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
-      # tests/question-rows.mjs
-      - name: A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/question-rows.mjs
-          node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
-      # tests/window-focus.mjs
-      - name: A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/window-focus.mjs
-          node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-24: Town stands and Phone touch, split out of in-page-13 (lane a-ci-speed, 2026-11-01). Run 41339988105
   # measured in-page-13 at 37.0 min: 23.6 stays, 13.3 + setup here, x2 = 30. 2026-11-17 (lane/fix135-ci-budget): Phone
@@ -4760,6 +4734,9 @@ jobs:
 
   # in-page-54: HUD in reach --mutate, shard 2 of 2 (lane/ci-reds-1127, 2026-11-27; see in-page-46). On 45948810667's mutant times: setup
   # 1.1 + the gate 1.2 + the clean control 4.3 + 13 mutants 13.4 = 20.0 min; x2 = 40. Registered by the guard's own header.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47249509715 on (control 6.7 + 17 of 23 mutants in
+  # 32.2, 1.9 min each, every one caught; see in-page-46). Each mutant now runs its own rule's blocks. Measured locally: setup 0.7 + the
+  # gate 0.6 + control 6.8 + 23 mutants 6.7 (17.4 s each) = 14.8 min; x2 = 30, with 20 min for the install's own deadlines 35, under 40.
   in-page-54:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -5215,6 +5192,88 @@ jobs:
       - name: Hunt live view mutants, shard 4 of 4
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/hunt-live.mjs --mutate --shard=4/4
+
+  # in-page-59: Window doors, Window focus and Field contrast (lane/inpage-timeouts, 2026-12-04). Window doors registered itself in
+  # in-page-44 and the other two in in-page-21 after those jobs' x2 budgets were set; both were then CANCELLED at their own limits on
+  # every push of next (in-page-21 from 47079818052 or before, in-page-44 from 47240334179). Measured locally (the runner's pace:
+  # hud-reachable's plain run 6.5 min here, 6.7 on 47277923590), each mutant over its own rule's blocks: setup and the gate's plan 2.5 +
+  # Window doors 8.7 (plain 2.0, control 1.9, 32 mutants 4.9) + Window focus 2.2 + Field contrast 2.8 = 16.2 min; x2 = 32, with 20 min
+  # for the install's own deadlines 37. Registered by the guards' own headers.
+  in-page-59:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 37
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/field-contrast.mjs
+      - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/field-contrast.mjs
+          node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
+      # tests/window-doors.mjs
+      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-doors.mjs
+          node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
+      # tests/window-focus.mjs
+      - name: A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-focus.mjs
+          node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # in-page-58: Confirm press and Question rows, out of in-page-21 (lane/inpage-timeouts, 2026-12-04; see in-page-59). Measured locally:
+  # setup and the gate's plan 2.5 + Confirm press 9.7 (plain 1.2, control 1.3, 50 mutants 7.2, each over its own rule's blocks; 37 min
+  # projected before, from 47277923590's 31 in 18.4) + Question rows 3.5 (plain 0.35; its proof booked at 9 mutants x a plain run, its
+  # control being RED at 75a44d8c14: QR-START [phone]) = 15.7 min; x2 = 31, with 20 min for the install's own deadlines 36.
+  in-page-58:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 36
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/confirm-press.mjs
+      - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/confirm-press.mjs
+          node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
+      # tests/question-rows.mjs
+      - name: A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/question-rows.mjs
+          node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── settle-properties ── PROPERTY TESTS OVER THE HUNT SETTLE (lane/b-settle-properties, 2026-11-18; fast-check, MIT,
   # a dev dependency only). The hunt core's sibling, in its own job: economy-selftests measured 25.9 min, and this guard's

@@ -901,8 +901,8 @@ const MUTANTS = [
   ['the coach\'s strip starts under Chat (HR-17)', 'src/shell/hud-room.js', "...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap))", ')'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281 })', 'typing: true })'],
   ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', 'return homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', 'return hudInsetOf(widgets, box);'],
-  ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],
+  ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],   // index 7: both HR-19 camera mutants in shard 2/2
   ['the away card rises over the bar (HR-7)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }", "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false, rise: true }"],
   ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
   ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],

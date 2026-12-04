@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 51980,
+  "replay_ms": 4042,
   "counts": {
     "tracked_names": 1235,
     "entries": 1037
@@ -1472,7 +1472,6 @@
       "touched_by": [
         "1004-tick-pack-heroes.sql",
         "1032-approved-cuts.sql",
-        "1059-no-party-finder.sql",
         "1121-press-key-first.sql",
         "2026-08-11-grant-hygiene.sql",
         "2026-08-16-client-write-grant-sweep-5.sql",
@@ -1481,7 +1480,6 @@
         "2026-08-16-unlock-buy.sql",
         "2026-08-17-market-v2.sql",
         "2026-08-20-live-progress-engine-allow.sql",
-        "2026-09-03-intent-mismatch-class.sql",
         "2026-09-10-attended-loot-credit.sql",
         "2026-09-10-dungeon-settle.sql",
         "2026-09-11-quartermaster-buy.sql",
@@ -1491,7 +1489,6 @@
         "2026-09-23-m8-parties-s2-3-engine-allowlist.sql",
         "2026-09-23-world-tick-shadow-state-chain.sql",
         "2026-09-28-grant-hygiene-hr-ops.sql",
-        "2026-09-28-settle-before-mutate.sql",
         "2026-10-06-world-tick-parity-probe.sql",
         "2026-10-10-world-tick-presence-horizon.sql",
         "2026-10-22-hunt-sessions-settle.sql",
@@ -5031,8 +5028,7 @@
         "restate"
       ],
       "touched_by": [
-        "1056-danger-scale.sql",
-        "1062-store-step.sql"
+        "1056-danger-scale.sql"
       ],
       "live": null,
       "replay": {
@@ -5811,6 +5807,7 @@
       "touched_by": [
         "1079-one-town-work-cut.sql",
         "1121-press-key-first.sql",
+        "1123-farm-press-tries.sql",
         "2026-08-20-server-farming.sql",
         "2026-08-22-server-farming-complete.sql",
         "2026-09-03-intent-mismatch-class.sql",
@@ -5827,12 +5824,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e51716feaddf648318693a553ed86a9f",
-        "norm_len": 9948,
+        "md5": "405c9f4e04e676e369b2cdd775a21fd6",
+        "norm_len": 10781,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1079-one-town-work-cut.sql, 1121-press-key-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1121-press-key-first.sql."
+      "why": "STAGED for the v0.2.144 release by 1079-one-town-work-cut.sql, 1121-press-key-first.sql, 1123-farm-press-tries.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1123-farm-press-tries.sql."
     },
     {
       "sig": "hr_farm_harvest_clear(p_slot integer, p_plot_idx integer, p_idem uuid)",
@@ -10310,6 +10307,7 @@
         "restate"
       ],
       "touched_by": [
+        "1124-removed-by.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-29-party-security.sql",
         "2026-10-31-live-horizon.sql",
@@ -10323,11 +10321,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "86d51e5527873dafc4b6d08b1faa842f",
-        "norm_len": 3614,
+        "md5": "b58f8917914af8cd277bce210831f93f",
+        "norm_len": 3796,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1124-removed-by.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1124-removed-by.sql."
     },
     {
       "sig": "hr_hunt_party_leave(p_slot integer, p_idem uuid)",
@@ -11133,6 +11132,7 @@
         "restate"
       ],
       "touched_by": [
+        "1124-removed-by.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -11145,11 +11145,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2162d086fd859e49fc2b6ec6d7648328",
-        "norm_len": 4521,
+        "md5": "aefb9e843e5485328fec48d4d10df8fd",
+        "norm_len": 4879,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1124-removed-by.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1124-removed-by.sql."
     },
     {
       "sig": "hr_hunt_seed_horizon(p_session uuid)",
@@ -13511,7 +13512,6 @@
       ],
       "touched_by": [
         "1092-market-reserved.sql",
-        "1123-market-key-first.sql",
         "2026-08-17-market-v2.sql",
         "2027-01-12-market-account.sql"
       ],
@@ -14164,7 +14164,6 @@
       "touched_by": [
         "2026-09-12-hr-rejections-journal.sql",
         "2026-09-14-rejection-field-detail.sql",
-        "2026-09-28-settle-before-mutate.sql",
         "2027-04-19-key-under-lock.sql",
         "2027-05-04-setup-swap-mid-hunt.sql"
       ],
@@ -14389,7 +14388,6 @@
       ],
       "touched_by": [
         "2026-09-23-m8-parties-s2-1-hunt-tables.sql",
-        "2026-09-28-settle-before-mutate.sql",
         "2026-10-08-world-tick-party-drop.sql"
       ],
       "live": {
@@ -16038,8 +16036,7 @@
         "restate"
       ],
       "touched_by": [
-        "1121-press-key-first.sql",
-        "1123-market-key-first.sql"
+        "1121-press-key-first.sql"
       ],
       "live": null,
       "replay": {
@@ -16348,7 +16345,6 @@
       ],
       "touched_by": [
         "2026-08-11-player-state.sql",
-        "2026-09-03-intent-mismatch-class.sql",
         "2026-09-03-intent-mismatch-escalates.sql",
         "2026-09-07-companion-codes-severity.sql",
         "2026-09-12-hr-rejections-journal.sql",
@@ -16456,8 +16452,7 @@
         "restate"
       ],
       "touched_by": [
-        "2026-08-11-apply-engine.sql",
-        "2026-09-28-settle-before-mutate.sql"
+        "2026-08-11-apply-engine.sql"
       ],
       "live": {
         "md5": "34f422a6eb646d7cbfd1554eb8eb2970",
@@ -18333,7 +18328,6 @@
       ],
       "touched_by": [
         "1061-store-step-catalogue.generated.sql",
-        "1062-store-step.sql",
         "1081-bench-cut-store-terms-catalogue.generated.sql"
       ],
       "live": null,
@@ -18353,8 +18347,7 @@
         "restate"
       ],
       "touched_by": [
-        "1062-store-step.sql",
-        "1097-charge-sheaf.sql"
+        "1062-store-step.sql"
       ],
       "live": null,
       "replay": {

@@ -1946,7 +1946,7 @@ async function pageRules(overrides, shots) {
         const w1 = sent(s, 'hr_hunt_party_warn').slice(warned0);
         if (w1.length !== 1 || w1[0].body.p_hunt !== 'millrace_sewer' || sent(s, 'hr_hunt_party_start').length !== started0) fails.push('UI-TRUTH [' + tag + '] the first press sent warn ' + JSON.stringify(w1.map((c) => c.body)) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0));
         const warnSaid = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-warn').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (!/^Under Level \d+ \(death risk\): Mira \(3\) · Party warned · Press Enter anyway to go$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
+        if (!/^Under Level \d+ \(death risk\): Mira \(3\) · Party warned · Press again to go$/.test(warnSaid[0]) || !/^Under Level \d+ \(death risk\): Mira \(3\)$/.test(warnSaid[1]) || warnSaid[2] !== 'Enter anyway') fails.push('UI-TRUTH [' + tag + '] the warning reads ' + JSON.stringify(warnSaid));
         /* Someone sits down under the floor after that warning: this press tells them too, and still starts nothing. */
         const late = Object.assign(clone(mira), { seat: 2, unit: null, name: 'Oren', level: 3 });
         s.env[0].party.members.push(late);
@@ -1973,7 +1973,7 @@ async function pageRules(overrides, shots) {
         s.env[0].party.members.pop();
         mira.level = hadLevel;
         await pushEnvelope(page, s, 0);
-        /* UI-ASK (QA pass 9 F1, P1, played: a Level 10 leader alone in its party, the Pyre Field, Bold; "Press Enter anyway to go", Hunts closed and opened, the
+        /* UI-ASK (QA pass 9 F1, P1, played: a Level 10 leader alone in its party, the Pyre Field, Bold; "Press again to go", Hunts closed and opened, the
            ground picked again: no note, the button read "Enter with party", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
            anyway; a warning that left the screen was never given, so the next press asks again and starts nothing. */
         const all = s.env[0].party.members;
@@ -1998,7 +1998,7 @@ async function pageRules(overrides, shots) {
           if (how !== 'the first time' && (await ask()) !== 'Enter with party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
           await page.click(go);
           await page.waitForTimeout(250);
-          if ((await ask()) !== 'Enter anyway|Press Enter anyway to go') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
+          if ((await ask()) !== 'Enter anyway|Press again to go') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
           if (sent(s, 'hr_hunt_party_start').length !== starts) { fails.push('UI-ASK [' + tag + '] ' + how + ' one press walked the leader in, the warning gone'); break; }
         }
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Tyler', error: 'away' }] });

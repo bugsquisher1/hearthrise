@@ -560,10 +560,10 @@ async function wordsArm() {
     const press = () => S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
     const paid = () => asked.filter((n) => n === 'hr_carry_on').length;
     await press();
-    if (!/^Bless again: 450 gp · Press Enter anyway to go$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
+    if (!/^Bless again: 450 gp · Press again to go$/.test(sc.msg) || paid()) bad.push('CO-WORDS the first press of Hunt again reads ' + JSON.stringify(sc.msg) + ' and sent ' + JSON.stringify(asked));
     sc.msg = '';
     await press();
-    if (paid() || !/Press Enter anyway to go$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
+    if (paid() || !/Press again to go$/.test(sc.msg)) bad.push('CO-WORDS a bill that left the screen was paid on one press: ' + JSON.stringify(asked));
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }

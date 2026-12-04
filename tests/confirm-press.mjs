@@ -148,7 +148,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
         if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
         const asked = await said();
-        if (!/^Enter anyway \| \d+ Levels under · .*Press Enter anyway to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        if (!/^Enter anyway \| \d+ Levels under · .*Press again to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
         await shot(page, 'again-asked');
         /* CP-LEAVE: closed and opened, at once and after the slide-out */
         for (const ms of [30, 500]) {
@@ -488,13 +488,13 @@ async function checks(overrides, shots, opts = {}) {
         if (got.threw) fails.push('HARNESS CP-AWAY threw: ' + got.threw);
         else {
           const floor = HUNT_INDEX[FAR].band[0];
-          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press Enter anyway to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
+          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
-          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press Enter anyway to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
+          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
           if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt again sent ' + JSON.stringify(got.awaySent));
-          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
+          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
-          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press Enter anyway to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
+          if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
           if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Free · Used up on death', 'Bless 2 heroes? Next is free · Each priced when bought · Used up on death', 'Bless 2 heroes? Next costs 40 gp · Each priced when bought · Used up on death'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
         }

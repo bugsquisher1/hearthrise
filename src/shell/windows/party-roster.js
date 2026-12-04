@@ -26,7 +26,7 @@
 import { HUNT_ROLES, roleForWeapon } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS } from '../../data/danger.js';
-import { recommendation } from '../hunt-list.js';
+import { recommendation, advisedHunt } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
 import { rejoinOf, rejoinOff } from './hunts.js';
@@ -98,10 +98,11 @@ export function classXpLine(roles, hunt) {
   return ground && Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, ground.id) ? t('party.depth_pay', { place: huntName(hunt) }) : '';
 }
 
-/** The line before a hunt starts, on the party's last ground or the one the Hunts window opens on; '' for no line. */
-export function classLineOf(p, r) {
+/** The line before a hunt starts, on the party's last ground, else the ground the Hunts window recommends this party (`cs`: the viewed hero, advisedHunt, the
+    server's pay; 12-targets 23.2: one name on every screen), else the road by Level; '' for no line. */
+export function classLineOf(p, r, cs = null) {
   if (r.anyHunting || r.members.length < 2) return '';
-  const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;
+  const hunt = p.hunt || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;
   return hunt ? classXpLine(r.members.map((m) => m.role), hunt) : '';
 }
 
@@ -150,7 +151,7 @@ export function patchRoster(root, ctx, sc, p) {
   const unpin = root.querySelector('[data-hs-act="lead-unpin"]');
   prop(unpin, 'hidden', !company || !pinned || r.anyHunting);
   prop(unpin, 'disabled', sc.pending);
-  const classLine = classLineOf(p, r);
+  const classLine = classLineOf(p, r, ctx.character);
   text(root.querySelector('.hw-party-class'), classLine);
   prop(root.querySelector('.hw-party-class'), 'hidden', !classLine);
   /* a seat its party hunts on without: Rejoin, in the Hunts window, which opens on that ground (QA pass 12: the window said only "Left the hunt") */

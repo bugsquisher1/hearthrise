@@ -378,13 +378,27 @@ export function bestLine(bests, hunt) {
  * Where the character's Level stands against a ground's band, for the list line: `words` and the
  * `tone` its token colour reads from. 'in' inside the band; 'above' under the floor; 'far' FAR_UNDER_LEVELS or more under;
  * 'below' over the band's top (little XP). Null when the Level is not known. Display only.
+ * A HERO ALONE (`alone`, with the list `rows`) reads the lone road (12-targets 23.2, QA pass 14 B: a lone Level 34 was recommended Mosslight
+ * Glade "Below level" beside Coppercap Warrens "In range"): a ground built for a party reads "Alone from Level 45" until its soloFrom
+ * (`alone: true` on the answer, so the page shows it too), and a ground stays "In range alone" past its band's top until the next ground the
+ * road sends a hero alone to opens (loneTop). The advice, Next ground, the coach and the party line read the same road (recommendation).
  */
-export function fitWords(r, level) {
+export function fitWords(r, level, alone = false, rows = null) {
   if (!Number.isInteger(level)) return null;
   /* A GROUND THIS HERO HAS OUTGROWN (its endsAt: the server refuses it, 2027-05-28-cellar-outgrown.sql) */
   if (Number.isInteger(r.endsAt) && level >= r.endsAt) return { words: t('hunts.fit_outgrown'), tone: 'below' };
   if (rangeWords(r, level)) return r.band[0] - level < FAR_UNDER_LEVELS ? { words: t('hunts.fit_above'), tone: 'above' } : { words: t('hunts.fit_far'), tone: 'far' };
+  if (alone && Number.isInteger(r.soloFrom) && !fitsGroup(r, 1, level)) return { words: t('hunts.fit_alone_from', { level: r.soloFrom }), tone: 'above', alone: true };
+  if (alone && rows && level > r.band[1] && level <= loneTop(r, rows)) return { words: t('hunts.fit_alone_in'), tone: 'in', alone: true };
   return level > r.band[1] ? { words: t('hunts.fit_below'), tone: 'below' } : { words: t('hunts.fit_in'), tone: 'in' };
+}
+
+/** THE LONE ROAD'S TOP of ground `r` among `rows`: the Level under the next ground a hero alone is sent to (its floor, or its soloFrom where it
+    is built for a party; one built for a party with no soloFrom never takes a hero alone), never under the band's own top. Pure. */
+export function loneTop(r, rows) {
+  const next = rows.filter((q) => q.band[0] > r.band[0] && (q.groupFit !== 'party' || Number.isInteger(q.soloFrom)))
+    .map((q) => Math.max(q.band[0], q.groupFit === 'party' ? q.soloFrom : 0) - 1);
+  return Math.max(r.band[1], next.length ? Math.min(...next) : r.band[1]);
 }
 
 /** Who may come: "Alone or with up to 3 more" on every ground, or "One hero". No ground is solo or party (Tyler 2026-11-08): a boss built

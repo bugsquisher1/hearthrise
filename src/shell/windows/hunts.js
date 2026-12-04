@@ -279,7 +279,7 @@ renderHunts.patch = function patchHunts(body, ctx) {
       /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first; keys-2: 15 Tabs to Enter) */
       attr(li, 'tabindex', on ? '0' : '-1');
       attr(li, 'data-hs-first', on);
-      const fit = fitWords(r, level);
+      const fit = fitWords(r, level, size < 2, list);
       const band = li.querySelector('.hw-hunt-fit');
       text(band, fit ? fit.words : '');
       attr(band, 'data-tone', fit ? fit.tone : null);

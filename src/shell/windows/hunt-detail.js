@@ -29,7 +29,7 @@ import { rowNeed, withNeed } from '../gear-gate.js';
 import { factionOf } from '../../session/faction-sections.js';
 import { sideName } from '../faction-words.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
-import { bandWords, fitWords, heroWords, partyNote, healerNote, bestWords } from '../hunt-list.js';
+import { bandWords, fitWords, heroWords, partyNote, healerNote, bestWords, huntRows } from '../hunt-list.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { residentsOf, scarceSetOf, raresOf, bigPullParts, lootOf } from '../hunt-ground-facts.js';
@@ -204,13 +204,13 @@ function wantArt(doc, ids, repaint) {
 /** Write the ground's facts for row `r` into the page `det` (patched in place: only what changed is written). */
 export function patchGround(det, ctx, r, o) {
   const { level, bests, repaint } = o;
-  const fit = fitWords(r, level);
+  const fit = fitWords(r, level, (o.size || 1) < 2, huntRows());
   text(det.querySelector('.hw-hd-name'), r.name);
   /* Under the floor the warning line under it speaks (hunts.js rangeWords); in or over the band, its words close the line. */
   const band = det.querySelector('.hw-hd-band');
   text(band.querySelector('.hw-hd-levels'), bandWords(r, level));
   const fitEl = band.querySelector('.hw-hunt-fit');
-  const fitWordsShown = fit && (fit.tone === 'in' || fit.tone === 'below') ? fit.words : '';
+  const fitWordsShown = fit && (fit.tone === 'in' || fit.tone === 'below' || fit.alone) ? fit.words : '';
   text(fitEl, fitWordsShown);
   /* the dot is text, so a reader gets "Level 1–8 · In range", not "1–8In range" */
   prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);

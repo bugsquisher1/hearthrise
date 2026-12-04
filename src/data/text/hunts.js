@@ -93,6 +93,9 @@ export const HUNTS_TEXT = Object.freeze({
   fit_far: 'Far above level',
   fit_below: 'Below level',
   fit_in: 'In range',
+  /* a hero alone (hunt-list.js fitWords, 12-targets 23.2): a ground built for a party before its soloFrom, and the lone road's ground past its band */
+  fit_alone_from: 'Alone from Level {level}',
+  fit_alone_in: 'In range alone',
   /* a ground whose hunt ends at a Level this hero stands at (hunt-grounds.js endsAtLevel: the Mill Cellar's 5): the server refuses it */
   fit_outgrown: 'Outgrown',
   heroes_up_to: 'Players: 1 to {max}',

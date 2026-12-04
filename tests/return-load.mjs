@@ -50,6 +50,7 @@ import { extname, join, normalize } from 'node:path';
 import { leaseBrowser } from './_chrome.mjs';
 import { ROOT } from './_client-harness.mjs';
 import { readBuild, stampFile } from '../tools/lib/version-stamp.mjs';
+import { judgePlanted, harnessFail } from './_mutant-verdict.mjs';
 
 const REAL = readBuild(ROOT).version;
 const NEXT = '9.9.9';
@@ -532,7 +533,7 @@ async function checks(overrides, only) {
     try {
       const r = await RULES[id](open);
       if (r !== true) fails.push(id + ': ' + r);
-    } catch (e) { fails.push(id + ': threw ' + String(e && e.message).split('\n')[0]); }
+    } catch (e) { fails.push(harnessFail(id, e)); }   // a throw is the harness's, never the rule's catch
     for (const o of opened) { await o.ctx.close().catch(() => {}); await o.s.close().catch(() => {}); await o.other.close().catch(() => {}); }
     await browser.close();
   }
@@ -597,9 +598,11 @@ async function main() {
     if (missing) { console.log('  ✗ ' + name + ' — anchor not found in ' + file); bad++; continue; }
     for (const [a, b] of pairs) text = text.replace(a, b);
     const rule = /\((RL-\d+)\)/.exec(name)[1];
-    const fails = await checks({ [file]: text }, [rule]);
-    if (fails.length) console.log('  ✓ ' + name + ' — caught (' + fails[0].split(':')[0] + ')');
-    else { console.log('  ✗ ' + name + ' — NOT caught'); bad++; }
+    /* CAUGHT BY ITS NAMED RULE, NEVER BY A CRASH (tests/_mutant-verdict.mjs): a plant that does not parse, a throw out of the run, or a
+       rule line that only says it threw is HARNESS, and a red from another rule than the one the mutant names is not its catch */
+    const v = await judgePlanted({ [file]: text }, () => checks({ [file]: text }, [rule]));
+    if (v.kind === 'caught' && v.rule === rule) console.log('  ✓ ' + name + ' — caught by ' + v.rule);
+    else { console.log('  ✗ ' + name + ' — ' + (v.kind === 'harness' ? 'HARNESS: ' + v.why : v.kind === 'caught' ? 'red on ' + v.rule + ', not ' + rule : 'NOT caught')); bad++; }
   }
   console.log(bad ? 'return-load --mutate: ' + bad + ' escaped' : 'return-load --mutate: ' + chosen.length + '/' + chosen.length + ' mutants caught');
   process.exit(bad ? 1 : 0);

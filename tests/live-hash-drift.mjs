@@ -2104,18 +2104,19 @@ const MUTATIONS = {
      exactly the shape of all seven divergences this baseline records. This guard
      is the only thing in the repository that can see it. */
   comment_edited_after_apply: {
-    // FINAL BODY, PINNED BY NONE: hr_lb_skills (the ranked board's skill list) — four restatements, last
-    // 2027-01-31-total-level-flame.sql §1, and no file reads its prosrc (sweep rules restate,chain; no pin).
-    // NOT hr_renown_of (its home until 2027-02-10): 2027-02-10-settle-plan-cache.generated.sql md5-pins its
-    // pre-image AND its own post-image, so a plant in either file stops the chain replaying (a pin's catch,
-    // not this guard's). A later file that pins or restates hr_lb_skills must move this plant again.
-    file: '2027-01-31-total-level-flame.sql',
-    what: 'a comment is edited into hr_lb_skills AFTER the file was applied, so the repo stops '
+    // FINAL BODY, PINNED BY NONE: hr_tick_cron_note (the world tick's cron journal) — three restatements, last
+    // 2026-09-28-tick-harvest-off-rpc-surface.sql §3, and no file reads its prosrc (sweep rules restate,chain; no pin).
+    // NOT hr_lb_skills (its home until 2026-12-03): 1079-one-town-work-cut.sql md5-pins its pre-image, and NOT
+    // hr_renown_of (until 2027-02-10): 2027-02-10-settle-plan-cache.generated.sql pins it, so a plant there stops
+    // the chain replaying (a pin's catch, not this guard's). A later file that pins or restates hr_tick_cron_note
+    // must move this plant again.
+    file: '2026-09-28-tick-harvest-off-rpc-surface.sql',
+    what: 'a comment is edited into hr_tick_cron_note AFTER the file was applied, so the repo stops '
         + 'describing the body production actually runs. Behaviour is unchanged, so every other '
         + 'guard in this repo stays green',
-    expect: 'replay hr_lb_skills()',
-    find: "    'cooking','crafting','smithing','runecrafting','stonemason','bountyHunter'\n  ]\n$function$;",
-    repl: "    'cooking','crafting','smithing','runecrafting','stonemason','bountyHunter'\n  ]  -- [edited after apply]\n$function$;",
+    expect: 'replay hr_tick_cron_note(p_outcome text, p_ms integer, p_rostered integer, p_eff integer, p_detail jsonb)',
+    find: '  values (p_outcome, coalesce(p_ms, 0), coalesce(p_rostered, 0), p_eff, v_detail);\nend $$;',
+    repl: '  values (p_outcome, coalesce(p_ms, 0), coalesce(p_rostered, 0), p_eff, v_detail);  -- [edited after apply]\nend $$;',
   },
   gate_bucket_added: {
     // FINAL BODY: hr_rpc_gate's last author is 2026-10-25-character-sheet.sql §2a
@@ -2138,15 +2139,16 @@ const MUTATIONS = {
      replay by that pin (v0.2.44 run 40131714242), which proves nothing about this rule. hr_market_rules is restated
      by one file (2027-01-12-market-account.sql) and pinned by none; when a later file pins it, `only` names it. */
   restated_once_untracked: {
-    /* hr_market_browse, not hr_market_rules or hr_market_mine: later files md5-PIN both (rules restate + pin), so
-       this rule's catch must be planted on a body restateOnlyOf() still names. */
-    file: '2027-01-12-market-account.sql',
-    only: 'hr_market_browse',
-    what: 'a comment is edited into hr_market_browse (restated by ONE migration, pinned by none) after it was '
+    /* hr_chat_epoch_forward (the chat history epoch's forward-only trigger, one file names it), not hr_market_browse
+       (its home until 2026-12-03: 1092-market-reserved.sql restates and pins it) nor hr_market_rules / hr_market_mine
+       (later files md5-PIN both, rules restate + pin): this rule's catch must be planted on a body restateOnlyOf() still names. */
+    file: '2026-11-19-chat-stream-safe.sql',
+    only: 'hr_chat_epoch_forward',
+    what: 'a comment is edited into hr_chat_epoch_forward (restated by ONE migration, pinned by none) after it was '
         + 'applied, and a new body is created once and never pinned: both are bodies production is believed to carry',
-    expect: ['replay hr_market_browse(p_user uuid, p_slot integer, p_items text[], p_after text, p_limit integer)', 'untracked hr_mut_restated_once'],
-    find: "  return jsonb_build_object('ok', true, 'items', v_items, 'next', v_next, 'rules', public.hr_market_rules());\nend $$;\n",
-    repl: "  return jsonb_build_object('ok', true, 'items', v_items, 'next', v_next, 'rules', public.hr_market_rules()); -- [edited after apply]\nend $$;\n"
+    expect: ['replay hr_chat_epoch_forward()', 'untracked hr_mut_restated_once'],
+    find: '  return new;\nend $$;\nrevoke execute on function public.hr_chat_epoch_forward() from public, anon, authenticated, service_role;\n',
+    repl: '  return new;  -- [edited after apply]\nend $$;\nrevoke execute on function public.hr_chat_epoch_forward() from public, anon, authenticated, service_role;\n'
         + 'create or replace function public.hr_mut_restated_once(p_slot integer) returns integer language sql stable as $m$ select p_slot $m$;\n'
         + 'revoke execute on function public.hr_mut_restated_once(integer) from public, anon, authenticated, service_role;\n',
   },
@@ -2154,7 +2156,8 @@ const MUTATIONS = {
      lockdown.sql, the A9 gate), so no file wrote it under its own name, the sweep never derived it, and the name
      filter the measurement then had kept it out of both hashes: its drift was measured by nobody. The plant makes a
      body the same way. The source name is restated once and never built at the chain end (rule `restate` skips
-     it), so `untracked hr_mut_renamed_twin` can only come from the catalogue. Same anchor as the case above. */
+     it), so `untracked hr_mut_renamed_twin` can only come from the catalogue. Anchored after hr_market_browse's body in
+     2027-01-12: it only plants beside that body, so a later pin of hr_market_browse does not move this case. */
   renamed_body_untracked: {
     file: '2027-01-12-market-account.sql',
     what: 'a migration makes a body by `alter function … rename to`, the A9 idiom that hid clan_feast_call__ungated: '

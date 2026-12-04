@@ -9,7 +9,7 @@
    Farming, 4.5's curve): a crop with a Farming job (`grain_b<band>`, its `band`) opens with that job, at trade Level 1 + 10 x band
    (src/core/trades.js rungLevel(bandRung), TRADE_LEVERS.rungs span 10). Wheat and potato have no job (the job's crop order skips them,
    09 4.14), so each sits on the rung of the job crop before it in the order, carrot's. tests/kit-recipes.mjs KR-CROPS holds both.
-   `xp` is the plot's own harvest XP (hr_crops.xp), the farm writer's until it credits the company's `crop_xp` (the server lane). */
+   `yield` is Press tries a harvest (1123-farm-press-tries.sql: a try is a Pull job's set, 146 Turnips); `xp` a tutorial mark. */
 export const CROPS={
   turnip:{name:'Turnip',icon:'🥕',hours:4,prod:'turnip',yield:[2,4],xp:336,band:0,req:1,seed:'turnip_seed'},
   carrot:{name:'Carrot',icon:'🥕',hours:6,prod:'carrot',yield:[2,4],xp:504,band:1,req:11,seed:'carrot_seed'},

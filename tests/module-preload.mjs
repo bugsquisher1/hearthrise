@@ -27,9 +27,9 @@
 //         with the rest of the page (tools/build-site.mjs SITE-9). The list carries none; boot.js adds its own stamp.
 //   MP-3  non-vacuity: the entry is found in play.html and the whole graph is deep
 //         (a reader that stopped at the first level would pass MP-1 vacuously)
-//   MP-4  the classic scripts at the end of the body (supabase-js, storage)
-//         are preloaded too: each blocks the parser, so unpreloaded they came one
-//         round trip after another, after the modules (measured 10-24)
+//   MP-4  the classic scripts after the block (the https move and the async kill-switch at the end of <head> since QA pass 14,
+//         then the body's: supabase-js, storage) are preloaded too: each blocks the parser or waits behind one, so
+//         unpreloaded they came one round trip after another, after the modules (measured 10-24)
 //   MP-6  THE FIRST-LOAD CEILING: the sign-in half (its modules and the body's classic scripts, as files on disk) stays
 //         under BOOT_BUDGET in count and bytes. A big eager import into the entry's graph (the session, the shell, a
 //         data table) goes red here with the file that brought it, instead of quietly putting it back in front of the
@@ -124,9 +124,12 @@ const LATE = 'src/utils/late-import.js';
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
 
-/** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. */
+/** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. Read with its
+    comments blanked (QA pass 14: a block comment and `import { renderWiki } from './windows/wiki.js';` on one line in src/shell/renderers.js
+    was no line-start import, so the Book's module was never preloaded and came a round late; a JSDoc `import('./x.js')` type is no load). */
 export function importsOf(file, src, staticOnly = false) {
   const out = [];
+  src = strip(src).noC;
   for (const re of staticOnly ? [STATIC_RE, BARE_RE] : [STATIC_RE, BARE_RE, DYNAMIC_RE]) {
     re.lastIndex = 0;
     let m;
@@ -158,10 +161,11 @@ export function entryOf(html) {
   return m ? m[1] : null;
 }
 
-/** The classic <script src> tags after the block (the body's), in page order, queries stripped. */
+/** The classic <script src> tags after the block, an async one too (left to its tag it is asked for only once the parser is past the
+    blocking one before it: SITE-10 rounds), in page order, queries stripped. */
 export function classicOf(html) {
   const b = html.indexOf(END);
-  return [...html.slice(b < 0 ? 0 : b).matchAll(/<script src="([^"?]+)(?:\?v=[^"]*)?"><\/script>/g)].map((m) => m[1]);
+  return [...html.slice(b < 0 ? 0 : b).matchAll(/<script (?:async )?src="([^"?]+)(?:\?v=[^"]*)?"><\/script>/g)].map((m) => m[1]);
 }
 
 /** The generated block for `modules` and the body's `classic` scripts at `query` (the source's: '?v=X.Y.Z' or ''). The entry is listed too, so its own
@@ -293,6 +297,8 @@ if (process.argv.includes('--selftest')) {
   const cases = [
     ['the shipped page', html, readFile, list, sizeOf, null],
     ['a module the sign-in half gained, not listed', html, withBoot("\nimport { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
+    /* QA pass 14: src/shell/renderers.js read `/* … *\/import { renderWiki } …` on one line, and the Book's module was never preloaded */
+    ['an import behind a comment on its own line, not listed', html, withBoot("\n/* a note */import { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
     /* the page's own line endings (a Windows checkout is CRLF): the planted edit lands either way */
     ['a module dropped from the block', html.replace(new RegExp('<link rel="modulepreload" href="' + deep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '(?:\\?v=[^"]*)?">\\r?\\n'), ''), readFile, list, sizeOf, 'MP-1'],
     ['a module listed that nothing loads', html.replace(END, '<link rel="modulepreload" href="' + extra + version + '">\n' + END), readFile, list, sizeOf, 'MP-1'],

@@ -6273,6 +6273,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/return-load.mjs
+      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-load.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
   in-page-15:
     runs-on: ubuntu-latest
@@ -6307,6 +6315,14 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/return-load.mjs
+      - name: Return load mutants (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-5 ── SPLIT OUT OF db-replay-3 2026-10-06 (CI-SPLIT-5). The
   # GitHub run for e585a031 (branch next, run 37470960216) CANCELLED db-replay-3

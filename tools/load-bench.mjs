@@ -47,6 +47,9 @@ const PROFILES = {
   phone: { latency: 150, downKbps: 1600, upKbps: 750, cpu: 4, viewport: { width: 844, height: 390 }, touch: true },
   '4g': { latency: 100, downKbps: 9000, upKbps: 1500, cpu: 1, viewport: { width: 1366, height: 768 }, touch: false },
   '4gslow': { latency: 100, downKbps: 9000, upKbps: 1500, cpu: 4, viewport: { width: 1366, height: 768 }, touch: false },
+  /* Chrome DevTools' own presets, to the decimal, so a QA pass's "Fast 3G" reads the same line here (Slow 4G is the old Fast 3G) */
+  fast3g: { latency: 562.5, downKbps: 1440, upKbps: 675, cpu: 1, viewport: { width: 1280, height: 720 }, touch: false },
+  fast4g: { latency: 165, downKbps: 8100, upKbps: 1350, cpu: 1, viewport: { width: 1280, height: 720 }, touch: false },
 };
 const EDGE_HIT_MS = 25, EDGE_MISS_MS = 40, ETAG_FLIP = 0.28;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -115,9 +118,9 @@ function pagesMimic({ certificate, worldPort }) {
       t = t.replace(/https:\/\/[a-z0-9]+\.supabase\.co/g, origin).replace(/wss:\/\/[a-z0-9]+\.supabase\.co/g, origin.replace('https', 'wss'));
       t = t.replace(/publishableKey:\s*(['"])[^'"]+\1/g, "publishableKey:'local-world-publishable'");
       t = t.replace(/(['"]?)hearthrise\.net\1:\s*(['"])production\2/g, "'127.0.0.1':'production'");
-      if (rel === 'src/platform/sw-killswitch.js') {
-        t = state.worker ? t.replace("'https://hearthrise.net'", "'" + origin + "'") : t.replace('var WORKER_ON = true;', 'var WORKER_ON = false;');
-      }
+      /* the worker runs only on the production origin: on, this origin is named in its place (either quote: a built site minifies the
+         kill-switch); off, the origin is left alone, so the kill-switch registers nothing here */
+      if (rel === 'src/platform/sw-killswitch.js' && state.worker) t = t.replace(/(['"])https:\/\/hearthrise\.net\1/, "'" + origin + "'");   // a site with no worker has no origin to name
       raw = Buffer.from(t, 'utf8');
     }
     const row = { raw, gzip: TEXT.has(ext) ? gzipSync(raw, { level: 6 }) : null, etag: '"' + createHash('md5').update(raw).digest('hex').slice(0, 16) + '"', type: MIME[ext] || 'application/octet-stream', lastModified: new Date(site.deployed).toUTCString() };
@@ -285,6 +288,13 @@ async function walk(opened, url, account, { settleMs = 2000 } = {}) {
   out.settled = summarise(reqs, z);
   out.metricsSettled = await perfMetrics(cdp);
   out.sheetsAtFrame = [...reqs.values()].filter((r) => r.kind === 'atlas' && r.end && (r.end - z) * 1000 <= out.marks.painted).map((r) => new URL(r.url).pathname.split('/').pop().replace(/^atlas-|[-.].*$/g, ''));
+  /* what each stage waited on: the requests finished by its mark (ms from the page's start), new from the wire or not, and their bytes */
+  const by = (ms) => {
+    const done = [...reqs.values()].filter((r) => r.end && (r.end - z) * 1000 <= ms);
+    return { requests: done.length, fetched: done.filter((r) => r.from === 'network' && (r.wireStatus ?? r.status) !== 304).length, bytes: done.reduce((a, r) => a + (r.bytes || 0), 0) };
+  };
+  out.townAt = out.marks.frame;
+  out.stages = { signin: out.marks.signin === undefined ? null : by(out.marks.signin), chars: out.marks.chars === undefined ? null : by(out.marks.chars), town: by(out.marks.frame) };
   out.waterfall = [...reqs.values()].map((r) => [new URL(r.url).pathname.split('/').slice(-2).join('/'), r.kind, Math.round((r.start - z) * 1000), r.end ? Math.round((r.end - z) * 1000) : null, r.bytes, r.from, r.wireStatus ?? r.status]);
   out.stand = stand;
   out.errors = errors.filter((e) => !/ERR_NAME_NOT_RESOLVED|Failed to fetch|net::ERR_/.test(e)).slice(0, 8);
@@ -404,7 +414,7 @@ async function browser(profile, spki) {
   return { ctx, close: async () => { await ctx.close().catch(() => {}); try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch (e) { /* the OS tidies its own temp */ } } };
 }
 
-const keep = (r) => ({ stand: r.stand, sheetsAtFrame: r.sheetsAtFrame, waterfall: r.waterfall, form: r.form, chars: r.chars, charsFrom: r.charsFrom, town: r.town, total: r.total, marks: r.marks, settled: r.settled, metricsFirstScreen: r.metricsFirstScreen, metricsTown: r.metricsTown, metricsSettled: r.metricsSettled, errors: r.errors, server: r.server, wallMs: r.wallMs });
+const keep = (r) => ({ townAt: r.townAt, stages: r.stages, stand: r.stand, sheetsAtFrame: r.sheetsAtFrame, waterfall: r.waterfall, form: r.form, chars: r.chars, charsFrom: r.charsFrom, town: r.town, total: r.total, marks: r.marks, settled: r.settled, metricsFirstScreen: r.metricsFirstScreen, metricsTown: r.metricsTown, metricsSettled: r.metricsSettled, errors: r.errors, server: r.server, wallMs: r.wallMs });
 
 function serverSum(log) {
   let bytes = 0, ok = 0, not = 0;
@@ -460,7 +470,8 @@ async function runLocal(o) {
           const tag = site.label + (worker === 'on' ? '+worker' : '');
           const bank = async (scenario, r) => {
             results.push({ site: tag, profile: profileName, scenario, run, ...keep(r) });
-            console.log(`[${run}] ${tag} ${profileName} ${scenario}: form ${Math.round(r.form ?? -1)} chars ${Math.round(r.chars ?? -1)} town ${Math.round(r.town ?? -1)} total ${Math.round(r.total ?? -1)} stand ${r.stand} sheets-in ${(r.sheetsAtFrame || []).join('+')} last-sheet ${Math.round((r.settled.kinds.atlas || {}).lastMs ?? -1)} server ${Math.round(r.server.bytes / 1024)}K ${r.server.ok}/${r.server.notModified}${r.errors.length ? ' ERRORS ' + JSON.stringify(r.errors) : ''}`);
+            const st = (s) => (s ? s.requests + 'req/' + s.fetched + 'new/' + Math.round(s.bytes / 1024) + 'K' : '-');
+            console.log(`[${run}] ${tag} ${profileName} ${scenario}: form ${Math.round(r.form ?? -1)} chars ${Math.round(r.chars ?? -1)} town ${Math.round(r.town ?? -1)} total ${Math.round(r.total ?? -1)} town-at ${Math.round(r.townAt ?? -1)} stages signin ${st(r.stages.signin)} chars ${st(r.stages.chars)} town ${st(r.stages.town)} stand ${r.stand} sheets-in ${(r.sheetsAtFrame || []).join('+')} last-sheet ${Math.round((r.settled.kinds.atlas || {}).lastMs ?? -1)} server ${Math.round(r.server.bytes / 1024)}K ${r.server.ok}/${r.server.notModified}${r.errors.length ? ' ERRORS ' + JSON.stringify(r.errors) : ''}`);
             await clearBudgets();
           };
           mimic.flush();
@@ -539,12 +550,14 @@ function table(results) {
     rows.get(key).push(r);
   }
   const out = [];
-  out.push('site | profile | scenario | n | form ms | chars ms | town ms | total ms | wire KB (page) | server KB | server 200/304 | task ms | script ms');
+  out.push('site | profile | scenario | n | form ms | chars ms | town ms | total ms | town-at ms | town req/new/KB | wire KB (page) | server KB | server 200/304 | task ms | script ms');
   for (const [key, list] of [...rows.entries()].sort()) {
     const wire = list.map((r) => Object.values(r.settled.kinds).reduce((a, k) => a + k.bytes, 0));
     const met = (name) => Math.round(median(list.map((r) => (r.metricsTown || {})[name] * 1000)) || 0);
     const m = (f) => { const v = median(list.map(f)); return v === null ? '-' : Math.round(v); };
-    out.push([key, list.length, m((r) => r.form), m((r) => r.chars), m((r) => r.town), m((r) => r.total), Math.round(median(wire) / 1024), m((r) => (r.server ? r.server.bytes / 1024 : null)),
+    const town = (f) => m((r) => (r.stages ? f(r.stages.town) : null));
+    out.push([key, list.length, m((r) => r.form), m((r) => r.chars), m((r) => r.town), m((r) => r.total), m((r) => r.townAt),
+      town((s) => s.requests) + '/' + town((s) => s.fetched) + '/' + town((s) => s.bytes / 1024), Math.round(median(wire) / 1024), m((r) => (r.server ? r.server.bytes / 1024 : null)),
       m((r) => r.server && r.server.ok) + '/' + m((r) => r.server && r.server.notModified), met('TaskDuration'), met('ScriptDuration')].join(' | '));
   }
   out.push('');

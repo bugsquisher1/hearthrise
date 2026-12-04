@@ -47,6 +47,7 @@
   "the hunt panels never mount": "B-8",
   "the keepalive never reaches the fetch (B-17)": "B-17",
   "the loading bar never moves": "B-16",
+  "the loading bar reads full on the page's own files (QA pass 14, B-16)": "B-16",
   "the loading shell stays over the first screen": "B-16",
   "the notice page boots the app": "N-1",
   "the oldest hero answer is the purse": "B-11",

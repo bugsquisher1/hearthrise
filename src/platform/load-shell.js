@@ -18,8 +18,13 @@
   if (!shell) return;
   var fill = shell.querySelector('.boot-shell-fill');
   var line = shell.querySelector('.boot-shell-line');
-  var total = doc.querySelectorAll('link[rel="modulepreload"]').length;
-  var landed = 0;
+  var SIGN_IN_SHARE = 30;                       // % of the bar the page's own files fill (play.html's tags and preloads)
+  var GAME_SHARE = 60;                          // % the game half's files fill (the preloads boot.js adds): 90 at most, never full
+  var landed = {};                              // url -> true: every resource of this page that has finished loading
+  var shown = 0;
+  var pageOwn = {};                             // url -> true: the script files the page names itself, as this script runs
+  var named = doc.querySelectorAll('link[rel="modulepreload"], link[rel="preload"][as="script"], script[src]');
+  for (var n = 0; n < named.length; n++) pageOwn[named[n].href || named[n].src] = true;
   var failed = false;
   var RETRY_KEY = 'hr.loadRetry';                // "<release>:<reloads spent>", in the tab store
   var RETRY_PAUSES = [800, 2500];                // ms before each reload: the origin gets a moment to answer
@@ -47,7 +52,11 @@
     again.type = 'button';
     again.className = 'boot-shell-again';
     again.textContent = 'Reload';
-    again.addEventListener('click', function () { win.location.reload(); });
+    /* With the worker in the way (sw.js) the press starts clean, in case a file it holds is the one that cannot load. */
+    again.addEventListener('click', function () {
+      var worker = win.navigator.serviceWorker && win.navigator.serviceWorker.controller;
+      if (worker) win.location.search = (win.location.search ? win.location.search + '&' : '?') + 'reset-sw=1'; else win.location.reload();
+    });
     shell.appendChild(again);
   }
 
@@ -67,12 +76,28 @@
     if (!win.HearthriseRetryLoad()) sayFailed();
   }
 
-  function paint() { if (fill && total) fill.style.width = Math.min(100, Math.round(landed / total * 100)) + '%'; }
+  /* THE BAR TELLS THE TRUTH (QA pass 14, 2026-12-04: it read full at 20 s and at 40 s while nothing could be used). It counts only the
+     page's own script files that have landed, of the ones it has asked for: the sign-in half's (the tags and preloads in the page) up to
+     SIGN_IN_SHARE, then the game half's (the preloads boot.js adds as it starts it) up to SIGN_IN_SHARE + GAME_SHARE. The rest is
+     the first screen taking over: the shell goes, so the bar never reads full while the shell is up. It never moves back. */
+  function paint() {
+    if (!fill) return;
+    var own = 0, ownIn = 0, game = 0, gameIn = 0;
+    var tags = doc.querySelectorAll('link[rel="modulepreload"], link[rel="preload"][as="script"], script[src]');
+    for (var i = 0; i < tags.length; i++) {
+      var url = tags[i].href || tags[i].src;
+      if (!url) continue;
+      if (pageOwn[url]) { own++; if (landed[url]) ownIn++; } else { game++; if (landed[url]) gameIn++; }
+    }
+    var share = (own ? ownIn / own * SIGN_IN_SHARE : 0) + (game ? gameIn / game * GAME_SHARE : 0);
+    shown = Math.max(shown, Math.min(SIGN_IN_SHARE + GAME_SHARE, Math.round(share)));
+    fill.style.width = shown + '%';
+  }
   try {
     var watching = new win.PerformanceObserver(function (list) {
       if (!shell.parentNode) { watching.disconnect(); return; }   // the first screen has taken over
       var entries = list.getEntries();
-      for (var i = 0; i < entries.length; i++) if (/\.js(\?|$)/.test(entries[i].name)) landed++;
+      for (var i = 0; i < entries.length; i++) landed[entries[i].name] = true;
       paint();
     });
     watching.observe({ type: 'resource', buffered: true });

@@ -308,6 +308,22 @@
         "gzipBytes": 136604,
         "on": "2026-12-04",
         "why": "job-input-ratio: src/core/trades.js perInputCap + TRADE_LEVERS.perInput, the one-input-one-good rule every job row and the Work window read at boot (+0.5 KB town, +<0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133469,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "the files and rounds ceilings pinned at the measure"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133512,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "qa14-econ lone-hero labels (+0.2 KB) and qa14-phone touch key hints off + Work sheet order (+0.2 KB), merged after qa14-load's cut"
       }
     ],
     "town": [
@@ -1105,15 +1121,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 821591,
+        "gzipBytes": 818670,
+        "files": 29,
+        "rounds": 3,
         "on": "2026-12-04",
-        "why": "qa14-econ: hunt-list fitWords/loneTop ('In range alone', 'Alone from Level N') and the Party window's same advice (+0.2 KB town)"
+        "why": "the files and rounds ceilings pinned at the measure"
       },
       {
         "modules": 19,
-        "gzipBytes": 821757,
+        "gzipBytes": 819033,
+        "files": 29,
+        "rounds": 3,
         "on": "2026-12-04",
-        "why": "qa14-phone: no key hints on touch/phone layout, Work sheet order (first Start above the fold), a greyed Start's real reason (+0.2 KB town)"
+        "why": "qa14-econ lone-hero labels (+0.2 KB) and qa14-phone touch key hints off + Work sheet order (+0.2 KB), merged after qa14-load's cut"
       }
     ]
   }

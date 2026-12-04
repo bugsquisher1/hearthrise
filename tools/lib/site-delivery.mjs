@@ -123,6 +123,18 @@ export function minifyModule(esbuild, text) {
   return { code, drift: code !== next, parsed };
 }
 
+/* THE CLASSIC SCRIPTS (QA pass 14, 2026-12-04): the page's own classic scripts (the platform scripts every visit runs first, the glyph
+   atlas) were served as written, comments and all, on the boot path of every stage. Each is minified as a SCRIPT (no format, so a top-level
+   name stays the global it is), held to the same two-target check as a module. src/vendor/ and AS_IS stay byte for byte. */
+export const minifiableScript = (rel, text) => rel.startsWith('src/') && rel.endsWith('.js') && !rel.startsWith(VENDOR) && !(rel in AS_IS) && !isEsm(text);
+
+/** One classic script, minified, with the module's `drift` (TARGET against esnext) and its text as `parsed`. */
+export function minifyScript(esbuild, text) {
+  const o = (target) => ({ loader: 'js', minify: true, target, supported: SUPPORTED, charset: 'utf8', legalComments: 'none' });
+  const code = esbuild.transformSync(text, o(TARGET)).code;
+  return { code, drift: code !== esbuild.transformSync(text, o('esnext')).code, parsed: text };
+}
+
 /* THE STYLESHEETS (lane/css-minify, 2026-11-28): every published src/**.css is served with its comments and its whitespace
    gone, nothing else. Whitespace only, on purpose: esbuild's full CSS minify also merges and drops rules and rewrites values,
    and measured on the 12 stylesheets that buys 80 bytes of gzip past this (125.7 -> 59.7 KB, full minify 59.6). No target, so

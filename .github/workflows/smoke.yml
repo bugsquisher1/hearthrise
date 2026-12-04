@@ -3202,6 +3202,9 @@ jobs:
   # 2026-11-18 (lane/ci-speed): timeout 36 -> 40: the full sweep measured 19.3 min, x2, with 20 min for the install's own deadlines.
   # 2026-11-18 (lane/b-catacombs-client): + the Catacombs tab, plain 0.8 + --mutate 2.2 (21 mutants, each its own arm) measured on
   # Tyler's PC under load = 22.3 min; x2 = 45.
+  # 2026-12-04 (lane/inpage-timeouts4): 34.5 of 45 on the full sweep 47348407743, the Tower 22.1 of it (96 mutants now, each in its own arm:
+  # plain 3.5 + control 3.5 + 15.1). Its rules and mutants moved to in-page-61 and in-page-62; here Faction 7.6 + the art check + Catacombs
+  # 4.1 + setup 0.7 = 12.4 min.
   in-page-39:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -3226,12 +3229,10 @@ jobs:
           node tests/faction-window.mjs
           node tools/mutant-gate.mjs node tests/faction-window.mjs --mutate
 
-      - name: Tower window (play.html)
+      - name: Tower window art
         if: ${{ !cancelled() }}
         run: |
           node tools/world-art/tower-window-art.mjs --check
-          node tests/tower-window.mjs
-          node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate
 
       - name: Catacombs tab (play.html)
         if: ${{ !cancelled() }}
@@ -5118,6 +5119,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # in-page-61: the Tower window's rules and its mutants shard 1 of 2, out of in-page-39 (lane/inpage-timeouts4, 2026-12-04; see there). On
+  # 47348407743's own times (plain 208 s, control 208 s, 96 mutants 9.5 s each): setup and the gate's plan 3.2 + plain 3.5 + control 3.5 + 48
+  # mutants 7.6 = 17.7 min; x2 = 35, with 20 min for the install's own deadlines 38. tests/page-mutant-shards.mjs books it.
+  in-page-61:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 38
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/tower-window.mjs
+      - name: Tower window, the rules and mutants shard 1 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tower-window.mjs
+          node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
+      # ── END SELF-REGISTERED GUARDS ──
+
   # artisan-selftest-2: hunt-live --mutate, shard 2 of 2 (see artisan-selftest's header). About 15 min + setup; x2 = 32.
   # 2026-11-27 (lane/ci-job-budgets): shard 2 of 4 (see artisan-selftest's header), timeout 32 -> 37. CANCELLED at its own 32 on
   # 45885226247, 45897216951 and 45919097452, nothing red; green at 31.2 of 32 on 45931376842. Here: setup 0.4 + the gate's first
@@ -6199,6 +6230,34 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # in-page-62: the Tower window's mutants shard 2 of 2 (lane/inpage-timeouts4, 2026-12-04; see in-page-61). Setup and the gate's plan 3.2 +
+  # control 3.5 + 48 mutants 7.6 = 14.2 min; x2 = 28, with 20 min for the install's own deadlines 35.
+  in-page-62:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/tower-window.mjs
+      - name: Tower window, mutants shard 2 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page ── THE PLAYER'S-EYE HALF: everything that needs a real Chromium.
   # The 1,150-test headless suite, the Hunt card's rendered copy and the visual

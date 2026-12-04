@@ -605,7 +605,9 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    try { for (const f of FILES) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+    /* ...and 1130-lever-sweep.sql after them: it restates hr_company_line_set and hr_party_leave_together_of (the line held to the seed
+       horizon), so a retry of the staged tail lays it again over theirs, as the chain does */
+    try { for (const f of [...FILES, '1130-lever-sweep.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
   });
@@ -1252,8 +1254,10 @@ async function carryArm(db, M) {
 async function shift(db, secs) {
   const back = (c) => `${c} = ${c} - make_interval(secs => ${Number(secs)})`;
   await db.query(`update public.hunt_instances set ${['settled_to', 'next_swing_at'].map(back).join(', ')} where id in (select instance_id from public.hunt_sessions where user_id = any ($1))`, [[A, B]]);
-  await db.query(`update public.player_state ps set ${back('stamina_at')} where user_id = any ($1)`, [[A, B]]);
-  await db.query(`update public.hunt_sessions set ${['entered_at', 'hunt_from', 'settled_to', 'next_swing_at', 'leave_at', 'ended_at'].map(back).join(', ')} where user_id = any ($1)`, [[A, B]]);
+  /* (every instant a hunt reads moves: the line's hold, 1130-lever-sweep.sql; a carry on its way, 1129-carry-horizon.sql) */
+  await db.query(`update public.player_state ps set ${back('stamina_at')}, ${back('party_leave_together_from')} where user_id = any ($1)`, [[A, B]]);
+  await db.query(`update public.hunt_sessions set ${['entered_at', 'hunt_from', 'settled_to', 'next_swing_at', 'leave_at', 'ended_at', 'carry_at'].map(back).join(', ')} where user_id = any ($1)`, [[A, B]]);
+  await db.query(`update public.hunt_bag_pending set ${back('lands_at')} where user_id = any ($1)`, [[A, B]]);
 }
 const settleNow = async (db, M, uid = A) => tickUntilHome(db, M, uid, { toMs: await nowMs(db) });
 /* Four of the account's heroes in one party led by slot 0, out on the Thicket for `secs` seconds of the engine's hunting. */
@@ -1348,9 +1352,14 @@ async function homeArm(db, M) {
     if (await endsOf(db, A) !== oneEnd(['left', 'open', 'open', 'open'])) { bad.push(`CO-HOME HARNESS: under The rest hunt on the Leave ended ${await endsOf(db, A)}`); return; }
     const mid = await plan(db, A);
     if (JSON.stringify(words(mid)) !== JSON.stringify(['Wren: stays in town (left the hunt)'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ': hunting Meadowbrook Thicket')))) bad.push(`CO-HOME the rest hunt on: the card reads ${JSON.stringify(words(mid))}`);
+    /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the line said while the party hunts plays from the party's seed horizon
+       (34 s past the saved clock), so the hunt is saved to the press, a window runs past the horizon, and Bryn's stamina runs out after it */
+    await settleNow(db, M);
     await as(db, A, `select public.hr_company_line_set('if_one_falls', 'all_home', $1::uuid)`, [idem()]);
-    await db.query(`update public.player_state set stamina_ms = 20000 where user_id = $1 and slot = 1`, [A]);
-    await shift(db, 120);
+    await db.query(`update public.player_state set stamina_ms = 60000 where user_id = $1 and slot = 1`, [A]);
+    await shift(db, 40);
+    await settleNow(db, M);
+    await shift(db, 80);
     await settleNow(db, M);
     if (await endsOf(db, A) !== oneEnd(['left', 'stamina', 'party_member_left', 'party_member_left'])) bad.push(`CO-HOME HARNESS: the second end ended ${await endsOf(db, A)}`);
     await shift(db, 3600);

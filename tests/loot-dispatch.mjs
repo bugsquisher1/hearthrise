@@ -77,16 +77,19 @@ const purse = async (db, uid) => Number(await goldOf((sql, p) => db.query(sql, p
 const version = async (H, db, uid) => Number(await H.one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [uid]));
 const n = (o, k) => Number((o || {})[k] || 0);
 
-/* A real hunt: run A with no plan to read the pickups, roll back, plan, run B; then the hero is still hunting. */
+/* A real hunt: run A with no plan to read the pickups, roll back, plan IN TOWN, enter the same hunt again (the same pinned dice), run B;
+   then the hero is still hunting. LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the commit reads the loot plan and the
+   member read a lock, so both are set before Enter (mid-hunt they answer hunt_open). */
 async function huntWithPlans(db, ctx) {
   const { H, M } = ctx;
   const uid = H.UIDS[0];
-  const h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14 });
-  const cuts = H.ticksOf(90000, 12 * 60000)(h.from);
-  const go = async () => { for (const t of cuts) await H.settleTo(db, M, t); return bagOf(H, db, uid); };
+  const seq = (await db.query('select last_value::text as v, is_called as c from public.hr_test_uuid_seq')).rows[0];
   await db.query('savepoint ld_a');
+  const h0 = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14 });
+  const cuts = H.ticksOf(90000, 12 * 60000)(h0.from);
+  const go = async () => { for (const t of cuts) await H.settleTo(db, M, t); return bagOf(H, db, uid); };
   const A = await go();
-  const loot = (await H.one(db, 'select loot from public.hunt_session_tally where session_id = $1', [h.sid])) || {};
+  const loot = (await H.one(db, 'select loot from public.hunt_session_tally where session_id = $1', [h0.sid])) || {};
   await db.query('rollback to savepoint ld_a');
   const priced = [];
   for (const k of Object.keys(loot).sort()) {
@@ -95,12 +98,17 @@ async function huntWithPlans(db, ctx) {
   }
   if (priced.length < 4) return { control: `the hunt picked up ${priced.length} priced kinds outside the start kit (need 4): ${JSON.stringify(loot)}` };
   const [depIt, sellIt, keepIt, lockIt] = priced;
-  await db.query('delete from public.hr_rate_counters');
   const say = async (sql, params) => { const r = await asAuth(db, uid, sql, params); if (!r || r.ok !== true) throw new Error(sql.slice(14, 40) + ' refused ' + JSON.stringify(r)); };
-  await say("select public.hr_loot_rule_set(0, $1, 'deposit', $2::uuid)", [depIt, idem()]);
-  await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
-  await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [lockIt, idem()]);
-  await say('select public.hr_item_lock(0, $1, true, $2::uuid)', [lockIt, idem()]);
+  /* the same hunt again: the dice are the instance's (pinned by the uuid sequence), so the sequence goes back to where the first began */
+  await db.query('select setval($1::regclass, $2::bigint, $3::boolean)', ['public.hr_test_uuid_seq', seq.v, seq.c]);
+  const h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14, beforeEnter: async () => {
+    await db.query('delete from public.hr_rate_counters');
+    await say("select public.hr_loot_rule_set(0, $1, 'deposit', $2::uuid)", [depIt, idem()]);
+    await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
+    await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [lockIt, idem()]);
+    await say('select public.hr_item_lock(0, $1, true, $2::uuid)', [lockIt, idem()]);
+  } });
+  if (h.sid !== h0.sid) return { control: `the second Enter is another hunt (${h.sid} vs ${h0.sid}): the dice are not the same` };
   const B = await go();
   return { uid, h, A, B, depIt, sellIt, keepIt, lockIt, last: cuts.at(-1) };
 }
@@ -324,9 +332,19 @@ const ARMS = {
       from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1`)).rows);
     const rows = async () => JSON.stringify((await db.query('select proname, identity_args, grantee, note from public.hr_client_rpc_baseline order by 1, 2, 3')).rows);
     const before = JSON.stringify([await inventory(db), await bodies(), await rows()]);
-    /* this file and 2027-04-24-loot-plan-copy.sql (F11), each applied again: nothing moves (each one's self-check runs again and rolls back) */
-    try { for (const m of [MIG, join(ROOT, 'supabase', 'migrations', '2027-04-24-loot-plan-copy.sql')]) await db.exec(readFileSync(m, 'utf8').replace(/\r\n/g, '\n')); }
-    catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
+    /* this file and 2027-04-24-loot-plan-copy.sql (F11), each applied again: nothing moves (each one's self-check runs again and rolls back).
+       1130-lever-sweep.sql (Security 2026-12-04 E-2) moved the verb on after them (it answers hunt_open in a hunt): this file's §0 accepts only
+       its own image, so that goes back first (this file's own text, inside the arm's rolled-back transaction), and 1130 is laid again after
+       the two, as a retry of the staged tail does. */
+    const own = readFileSync(MIG, 'utf8').replace(/\r\n/g, '\n');
+    const head = own.indexOf('create or replace function public.hr_loot_rule_set(p_slot int, p_item text, p_rule text, p_idem uuid)');
+    if (head < 0) return ['HARNESS: ' + FILE + ' no longer restates hr_loot_rule_set'];
+    try {
+      await db.exec(own.slice(head, own.indexOf('end $$;', head) + 'end $$;'.length));
+      for (const m of [MIG, join(ROOT, 'supabase', 'migrations', '2027-04-24-loot-plan-copy.sql'), join(ROOT, 'supabase', 'migrations', '1130-lever-sweep.sql')]) {
+        await db.exec(readFileSync(m, 'utf8').replace(/\r\n/g, '\n'));
+      }
+    } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = JSON.stringify([await inventory(db), await bodies(), await rows()]);
     return before === after ? [] : ['a second apply moved the schema, a body or a baseline row'];
   },

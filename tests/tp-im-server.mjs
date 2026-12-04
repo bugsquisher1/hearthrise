@@ -27,8 +27,9 @@
 //               and the envelope read rank 1. A stale price is quote_changed, the key pressed again moves nothing, anon is refused. An Iron
 //               piece with only Fine salts held is insufficient_item for Tempering Salts (a cheap band's kit never pays a dear band's rank,
 //               nor the other way); Bronze and Dawnsteel are kits_owed (no row; no item yet); nothing moves on any refusal
-//   TP-BOTH     BOTH PATHS (CLAUDE.md §4): a Level 40 hunter tempers its weapon mid-hunt from Storage; the next settle's perk read carries
-//               temperSteps { weapon: 1 } on the tick door (browser closed) and on the player door (hunt viewed) alike, and {} before
+//   TP-BOTH     BOTH PATHS (CLAUDE.md §4): a Level 40 hunter tempers its weapon from Storage in town; every settle's perk read carries
+//               temperSteps { weapon: 1 } on the tick door (browser closed) and on the player door (hunt viewed) alike; a rank asked
+//               mid-hunt answers hunt_open and moves nothing (1130-lever-sweep.sql, Security 2026-12-04 C-2: a settle reads the ranks)
 //   IM-LOCK     THE BAND LOCK (item 3a): Brute Edge (band 70) on a Level 59 hero is band_locked and moves nothing, and the section says it
 //               is not wearable; at Level 60 it applies from Storage alone at applyFee's price (the band's, 1078), 20 hunted hours, and
 //               the section agrees
@@ -265,21 +266,35 @@ const ARMS = {
         if (rows && rows[0] && Object.prototype.hasOwnProperty.call(rows[0], 'perks')) seen.push(rows[0].perks);
         return rows;
       };
-      const h = await H.hunter(db, M, { ...H.STRONG, level: 40, minutesAgo: 50, gold: 10000000, beforeEnter: () => wear(db, 'weapon', 'steel_sword') });
-      await lit(db);
-      const il = await ilOf(db, 'steel_sword'), Q = rankQuote('weapon', 1, il), kit = temperKitAt(il);
-      await hold(db, kit, 0, Q.kits);
+      /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): every settle reads the ranks (hr_perks_of), so a rank is bought in town:
+         the hero tempers its weapon from Storage before Enter, and a rank asked mid-hunt answers hunt_open and moves nothing */
+      let il = 0, Q = null, kit = null, r = null;
+      const h = await H.hunter(db, M, { ...H.STRONG, level: 40, minutesAgo: 50, gold: 10000000, beforeEnter: async () => {
+        await wear(db, 'weapon', 'steel_sword');
+        await lit(db);
+        il = await ilOf(db, 'steel_sword'); Q = rankQuote('weapon', 1, il); kit = temperKitAt(il);
+        await hold(db, kit, 0, Q.kits);
+        r = await temper(db, 'weapon', Q.fee);
+      } });
       await settleOn(db, M, door, h.from + 20 * MIN, exec);
       const before = seen.length ? seen[seen.length - 1][UID + ':0'] : null;
-      const r = await temper(db, 'weapon', Q.fee);
+      /* a second rank, mid-hunt: refused, the kits and the purse unmoved */
+      const Q2 = rankQuote('weapon', 2, il);
+      await hold(db, kit, 0, Q2.kits);
+      const gold0 = Number(await one(db, 'select coalesce((select gold from public.account_wallet where user_id = $1), 0)::text', [UID]));
+      const mid = await temper(db, 'weapon', Q2.fee);
+      const gold1 = Number(await one(db, 'select coalesce((select gold from public.account_wallet where user_id = $1), 0)::text', [UID]));
       seen.length = 0;
       await settleOn(db, M, door, h.from + 40 * MIN, exec);
       const after = seen.length ? seen[seen.length - 1][UID + ':0'] : null;
       const open = await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [UID]);
       got[door] = JSON.stringify({ before: before && before.temperSteps, after: after && after.temperSteps });
-      if (!r || r.ok !== true || (await held(db, kit)).storage !== 0) p.push(door + ': the rank mid-hunt answered ' + JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 200));
-      if (!before || JSON.stringify(before.temperSteps) !== '{}' || !after || !after.temperSteps || after.temperSteps.weapon !== 1 || open !== 1) {
-        p.push(door + ': the settle read temperSteps ' + got[door] + ' with ' + open + ' hunt open, want {} then { weapon: 1 } on a hunt still running');
+      if (!r || r.ok !== true) p.push(door + ': the rank in town answered ' + JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 200));
+      if (!mid || mid.error !== 'hunt_open' || (await held(db, kit)).storage !== Q2.kits || gold1 !== gold0) {
+        p.push(door + ': a rank mid-hunt answered ' + JSON.stringify(mid && { ...mid, envelope: undefined }).slice(0, 200) + ' and moved the kits or the purse, want hunt_open and nothing moved');
+      }
+      if (!before || !before.temperSteps || before.temperSteps.weapon !== 1 || !after || !after.temperSteps || after.temperSteps.weapon !== 1 || open !== 1) {
+        p.push(door + ': the settle read temperSteps ' + got[door] + ' with ' + open + ' hunt open, want { weapon: 1 } before and after the refused rank, on a hunt still running');
       }
       await db.query('rollback to savepoint tp_door');
     }

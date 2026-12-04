@@ -4493,9 +4493,12 @@ const DB_ARMS = {
      tick's settle at that same instant writes the same rows. */
   'LEAVE-FLOOR': async (db, M) => inTx(db, async () => {
     const problems = [];
-    const h = await hunter(db, M, { party: [{ ...STRONG, minutesAgo: 2 }, { ...STRONG }] });
-    await asUser(db, UIDS[0]);
-    const line = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    /* the leader says The rest hunt on in town, before Enter (1130-lever-sweep.sql: said while the party hunts, it plays from the seed horizon) */
+    let line = null;
+    const h = await hunter(db, M, { party: [{ ...STRONG, minutesAgo: 2 }, { ...STRONG }], beforeEnter: async () => {
+      await asUser(db, UIDS[0]);
+      line = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    } });
     if (!line || line.ok !== true) return ['the leader\'s line was refused: ' + JSON.stringify(line)];
     const now = Math.floor(Number(await one(db, 'select extract(epoch from now()) * 1000')));
     const base = makeExec(db);

@@ -16,6 +16,9 @@
 // QA pass 14: Escape left the Bag's search for the Bag, the next Backspace started a leave nobody can take back. Such a key acts only from
 // the World or the HUD (nothing focused, or a HUD control), never from inside a window, a sheet or a dialog; and a row that asks `twice`
 // takes a second press inside TWICE_MS: the first one says so in its widget's status line, and Escape or any other key lets it go.
+// QA pass 15: a press by MOUSE leaves the focus on its icon, a HUD control, so with the bar's stamina panel open two presses left the
+// hunt. Such a key never acts while a window other than the HUD's own (Chat, `startsOpen`) is open or a popup is shown (a dialog, a
+// question, a menu: the stamina panel, the icon row's menus, the float menu), however it was opened and wherever the focus stands.
 // ════════════════════════════════════════════════════════════════════════
 import { keyBelongsToField } from '../utils/dom.js';
 import { HOTKEYS } from '../data/hunt-hud.js';
@@ -25,6 +28,8 @@ import { t } from '../render/player-text.js';
 const TWICE_MS = 4000;
 /* Where a HUD key never acts from: a window (a sheet on a phone), a dialog over the bar, a question. */
 const AWAY = '.hs-win, [role="dialog"], [role="alertdialog"]';
+/* A popup shown anywhere on the page (a window's frame is a dialog too: the window manager's list judges those). */
+const POPUP = '[role="dialog"]:not(.hs-win), [role="alertdialog"], [role="menu"]';
 
 /* What Tab can stop on. */
 const STOPS = ['a[href]', 'button', 'input', 'select', 'textarea', 'summary', '[tabindex]'].join();
@@ -82,6 +87,8 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
   }
   /* The World or the HUD has the keys: nothing focused, or a control of the HUD outside every window and dialog. */
   const onWorld = (el) => !el || el === doc.body || el === doc.documentElement || (boxes.some((x) => x.contains(el)) && !el.closest(AWAY));
+  /* A window that is not the HUD's own is open, or a popup is shown: the player is not at the World, whatever has the focus. */
+  const busy = () => wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen) || Array.from(doc.querySelectorAll(POPUP)).some((x) => x.getClientRects().length > 0);
   /* A `twice` key's first press: { k, line, words, timer } while it waits for the second. */
   let armed = null;
   function letGo() {
@@ -93,7 +100,7 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
   /* A HOTKEYS row's HUD control, pressed as a click does. */
   function press(e) {
     const k = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !keyBelongsToField(e.target, e.key) && onWorld(e.target) && !modal() ? HOTKEYS.find((h) => h.widget && h.code === e.key) : null;
-    const b = k && boxes.map((x) => x.querySelector('[data-hs-widget="' + k.widget + '"] [data-hs-act="' + k.act + '"]')).find(open);
+    const b = k && !busy() && boxes.map((x) => x.querySelector('[data-hs-widget="' + k.widget + '"] [data-hs-act="' + k.act + '"]')).find(open);
     if (!b) return false;
     if (k.twice && (!armed || armed.k !== k)) {
       const line = b.closest('[data-hs-widget]').querySelector('[role="status"]'), words = t(k.twice);

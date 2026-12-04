@@ -20,6 +20,17 @@ import { HOTKEYS } from '../data/hunt-hud.js';
 /* What Tab can stop on. */
 const STOPS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 
+/** Tab (Shift+Tab) `e` goes round `box`'s own stops, from outside it to its first (last); false when it has none. A modal, and a
+    panel that holds the keys while it is open (widgets/stamina-buy.js). */
+export function tabRound(box, e) {
+  const doc = box.ownerDocument, stops = Array.from(box.querySelectorAll(STOPS)).filter((x) => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length > 0 && !x.closest('[inert]'));
+  const n = stops.length, i = stops.indexOf(doc.activeElement);
+  if (!n) return false;
+  e.preventDefault();
+  stops[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
+  return true;
+}
+
 /* A control's name in its widget, the same after a redraw: its group's icon for a line of that group's menu. */
 function nameOf(el) {
   const box = el.closest('[data-hs-widget]'), at = el.closest('[data-hs-group-box]') || el;
@@ -57,9 +68,7 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
   function hold(e) {
     const m = e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey ? modal() : null;
     if (!m) return false;
-    const stops = Array.from(m.querySelectorAll(STOPS)).filter((x) => x.tabIndex >= 0 && open(x)), n = stops.length, i = stops.indexOf(doc.activeElement);
-    if (!n) take(m);
-    else stops[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
+    if (!tabRound(m, e)) take(m);
     return true;
   }
   /* A HOTKEYS row's HUD control, pressed as a click does. */

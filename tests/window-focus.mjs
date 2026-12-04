@@ -10,7 +10,7 @@
 // ci-run: node tests/window-focus.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
 //
-// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js src/shell/windows/hunts.js
+// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js src/shell/windows/hunts.js src/shell/widgets/stamina-buy.js
 // mutant-writes-tree: no — page mutants are served overrides
 //
 // QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
@@ -33,7 +33,8 @@
 //   WF-8  H TO HUNTING IN TWO PRESSES: H puts the focus on Hunts' picked line, the list's one Tab stop; Down and Up pick the next and
 //         the last line (the page follows) and keep the focus; Enter on the line presses the page's Enter, never Chat's
 //   WF-7  A MODAL HOLDS TAB (Configure action by K): forty Tabs and forty Shift+Tabs stay inside it; the focus put behind it comes back in
-//         on the next Tab; Escape closes it and the focus goes back to the icon it was opened from
+//         on the next Tab; Escape closes it and the focus goes back to the icon it was opened from. The bar's stamina panel, opened by
+//         Enter on its +, takes the focus, holds Tab, and Escape gives the + the focus again
 //   WF-6  LEAVE HUNT BY ITS KEY (out on the fixture's hunt): Backspace with nothing focused sends ONE hr_hunt_leave; in Chat's field,
 //         held, or under a modal it sends none; the button's tip and the Settings key list name it
 // ════════════════════════════════════════════════════════════════════════
@@ -305,6 +306,17 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!(await shut(page, modalId))) fails.push('WF-7 Escape did not close the modal');
       else if ((await at(page)).open !== 'inventory') fails.push('WF-7 the modal closed and the focus is at ' + JSON.stringify(await at(page)) + ', want the bag\'s icon it was opened from');
     }
+    /* the bar's stamina panel (a dialog over the bar), opened by Enter on its + */
+    await page.focus('.hb-stam-buy');
+    await page.keyboard.press('Enter');
+    const inBuy = () => page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'));
+    if (!(await wait(page, () => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'), null, 3000))) fails.push('WF-7 Enter on the stamina + left the focus at ' + JSON.stringify(await at(page)));
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press(i % 2 ? 'Shift+Tab' : 'Tab');
+      if (!(await inBuy())) { fails.push('WF-7 Tab ' + (i + 1) + ' left the open stamina panel for ' + JSON.stringify(await at(page))); break; }
+    }
+    await page.keyboard.press('Escape');
+    if (await page.evaluate(() => !document.activeElement || !document.activeElement.matches('.hb-stam-buy') || document.querySelector('.hb-buy.is-on'))) fails.push('WF-7 the stamina panel closed and the focus is at ' + JSON.stringify(await at(page)) + ', want its +');
 
     /* ── WF-6 ── */
     const out = await ctx2.newPage(), hc = [];
@@ -361,6 +373,8 @@ const MUTANTS = [
   ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
   ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
   ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],
+  ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
+  ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
   ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
   ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && !modal() ?', '!modal() ?'],
   ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],

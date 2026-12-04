@@ -9,11 +9,16 @@
 -- §1 hunt_sessions.removed_by_user uuid, removed_by_slot int   NEW, both null or both set (hunt_sessions_removed_by_ck). A FLAG, NOT AN END
 --    REASON: the removed hero's hunt still ends `left`, so END_ORDER, the engine, RESUME_AFTER_END and hr_hunt_end_reasons do not move (no
 --    engine deploy, no world-tick parity cost). Written by one server body; no client can write hunt_sessions (it reads its own rows).
--- §2 hr_hunt_party_kick   in the branch that schedules the kicked seat's leave (its open session in this party, no leave or change already
---    pending), the flag := the leader's hero (auth.uid(), p_slot). A seat that pressed Leave first keeps its own Leave and no flag.
+-- §2 hr_hunt_party_kick   RESTATED WHOLE (2027-05-11-party-alone.sql's body + REMOVED-BY). In the branch that schedules the kicked seat's
+--    leave (its open session in this party, no leave or change already pending), the flag := the leader's hero (auth.uid(), p_slot). A seat
+--    that pressed Leave first keeps its own Leave and no flag.
 -- §3 THE READERS name the remover at read time, by the name its hero bears then (hr_character_name), never a stored or client string, and
 --    only for a hunt the removal ended (`left`) or is about to (still open):
 --      hr_hunt_section_view (the `hunt` section)   + `removed_by`; the key is absent otherwise, so every other envelope is byte-identical.
+--    RESTATED WHOLE (2026-10-27-core-bodies.sql's body with 2027-01-25-town-defaults.sql's mana splice folded in + REMOVED-BY): this pays
+--    the RESTATEMENT-DEBT-ACK town-defaults left, owed by the next file to touch the body (tests/patch-chain-guard.mjs PATCH-1).
+--    BOTH BODIES ARE BYTE FOR BYTE the text the earlier splices produced plus this file's change (prosrc md5 = §0's post pins), so no pin
+--    of this file or any other moves.
 --    It is the one reader: the removed hero's own end card and the line its account reads of it ("{name}'s hunt ... has ended: {why}",
 --    src/shell/party-end-lines.js whyEnded) both read that section. PARTY_SPEC 5 A also named the party view's seat rows: NOT BUILT, as a
 --    kick takes the seat at once (its member row goes), so no seat of the party shows a removed hero's end; only a re-join while the party
@@ -31,10 +36,11 @@
 --
 -- EDGE: none. ORDER: 1124 in its name, after 2027-05-11-party-alone.sql (hr_hunt_party_kick) and 2027-01-25-town-defaults.sql
 --   (hr_hunt_section_view), whose images §0 pins. Both are APPLIED and no staged file restates either, so a second apply of the staged tail
---   finds this file's own images.
+--   finds this file's own images, and §2 and §3 write the same text again.
 -- COST (100x players): two nullable columns on hunt_sessions (null on every hunt no leader ended: no bytes on the row's heap past the null
 --   bitmap); one name read a removed hero's section shown. No statement is added to a settle.
--- REVERSIBLE: restate the two bodies from §0's pre images; drop the constraint and the two columns.
+-- REVERSIBLE: restate the two bodies from §0's pre images (the kick: 2027-05-11-party-alone.sql; the section: core-bodies plus the
+--   town-defaults splice); drop the constraint and the two columns. Grants: `create or replace` keeps each function's ACL; §4 asserts them.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -71,43 +77,153 @@ comment on column public.hunt_sessions.removed_by_user is
 comment on column public.hunt_sessions.removed_by_slot is
   '1124-removed-by.sql: the slot of that leader hero; null with removed_by_user';
 
--- ── §2 / §3 THE SPLICES (marker REMOVED-BY; one anchor each) ─────────────────
-do $mig$
-declare v_r record; v_def text; v_n int;
+-- ── §2 THE KICK, RESTATED WHOLE (2027-05-11-party-alone.sql's body; marker REMOVED-BY) ─────────────────
+create or replace function public.hr_hunt_party_kick(p_slot integer, p_seat integer, p_idem uuid)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+declare
+  -- PARTY-SECURITY (2026-10-29-party-security.sql): a kicked hunter leaves at the next settle
+  -- past the live horizon (2026-10-31-live-horizon.sql).
+  c_verb constant text := 'hunt_party_kick';
+  v_uid uuid := auth.uid(); v_r jsonb; v_pid uuid; v_p public.hunt_parties%rowtype; v_t record;
+  v_s public.hunt_sessions%rowtype; v_leaving boolean := false;
 begin
-  for v_r in select * from (values
-    (1, 'public.hr_hunt_party_kick(integer,integer,uuid)',
-     $a$    if v_s.leave_at is null and v_s.change_at is null then
-      update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1 where id = v_s.id;
-    end if;
-$a$,
-     $b$    if v_s.leave_at is null and v_s.change_at is null then
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);
+  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
+  if not public.hr_rpc_gate('party') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if p_seat is null or p_seat < 0 or p_seat > 4 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_seat')); end if;
+  v_pid := public.hr_hunt_party_of(v_uid, p_slot);
+  if v_pid is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_party')); end if;
+  select * into v_p from public.hunt_parties where id = v_pid for update;
+  if not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;
+  select m.user_id, m.slot into v_t from public.hunt_party_members m where m.party_id = v_pid and m.seat = p_seat;
+  if v_t.user_id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_seat')); end if;
+  if v_t.user_id = v_uid and v_t.slot = p_slot then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_seat', 'why', 'self')); end if;
+  -- A HUNTER OF THIS PARTY leaves its hunt at leave_at, exactly as its own Leave; out of the member set from then on.
+  v_s := public.hr_hunt_lock(v_t.user_id, v_t.slot);
+  if v_s.id is not null and v_s.instance_id = v_pid then
+    v_leaving := true;
+    -- ALWAYS PENDING (live-horizon, 2026-10-31): as its own Leave, never before the last swing shown.
+    if v_s.leave_at is null and v_s.change_at is null then
       -- REMOVED-BY (1124-removed-by.sql): the leave this kick schedules says who scheduled it, the leader's hero; the end stays `left`.
       update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1,
              removed_by_user = v_uid, removed_by_slot = p_slot where id = v_s.id;
     end if;
-$b$),
-    (2, 'public.hr_hunt_section_view(uuid,integer)',
-     $a$    'instance', jsonb_build_object('id', i.id, 'kind', i.kind, 'world_swing', i.world_swing, 'settled_to', i.settled_to));
-end$a$,
-     $b$    'instance', jsonb_build_object('id', i.id, 'kind', i.kind, 'world_swing', i.world_swing, 'settled_to', i.settled_to))
+  end if;
+  delete from public.hunt_party_members where party_id = v_pid and user_id = v_t.user_id and slot = v_t.slot;
+  -- PARTY-TRUTH (2027-02-18-party-truth.sql): the removed hero hears who removed it.
+  perform public.hr_party_notice(v_t.user_id, v_t.slot, 'removed', v_uid, p_slot);
+  -- PARTY-ALONE (2027-05-11-party-alone.sql): a leader the kick left alone, with nothing to wait for, is in no party before its
+  -- answer reads its party (its own client re-reads it: no push).
+  perform public.hr_party_close_if_alone(v_pid);
+  v_r := jsonb_build_object('ok', true, 'leaving', v_leaving, 'party', public.hr_hunt_party_view(v_uid, p_slot));
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  return v_r;
+end $$;
+
+-- ── §3 THE SECTION, RESTATED WHOLE (core-bodies + the town-defaults mana splice; marker REMOVED-BY) ────────
+create or replace function public.hr_hunt_section_view(p_user uuid, p_slot integer)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $$
+declare
+  s       public.hunt_sessions%rowtype;
+  i       public.hunt_instances%rowtype;
+  ps      public.player_state%rowtype;
+  v_shape public.hr_hunt_world_shape%rowtype;
+  v_wj    jsonb;
+  v_uf    jsonb;
+  v_units jsonb := '[]'::jsonb;
+  v_me    jsonb;
+  v_u     jsonb;
+  v_side  text;
+  v_kind  text;
+  v_pose  jsonb;
+  v_hpx   bigint;
+  v_lv    int;
+  v_lo    bigint;
+  v_hi    bigint;
+  v_hpmax numeric;
+  v_mpmax numeric;
+  v_vit   jsonb;
+begin
+  select * into s from public.hunt_sessions h where h.user_id = p_user and h.slot = p_slot
+   order by (h.ended_at is null) desc, h.entered_at desc, h.id limit 1;
+  if s.id is null then return null; end if;
+  select * into i from public.hunt_instances where id = s.instance_id;
+  select * into ps from public.player_state where user_id = p_user and slot = p_slot;
+  select * into v_shape from public.hr_hunt_world_shape where id;
+  if s.ended_at is null and i.world is not null then
+    begin
+      v_wj := i.world::jsonb;
+    exception when others then
+      v_wj := null;
+    end;
+  end if;
+  if v_wj is not null and jsonb_typeof(v_wj) = 'object' and v_shape.id
+     and (v_wj->>'v') = v_shape.version::text and (v_wj->>'s') = v_shape.shape::text
+     and jsonb_typeof(v_wj->'u') = 'array' then
+    v_uf := v_shape.fields->'unit';
+    for v_u in select e from jsonb_array_elements(v_wj->'u') e loop
+      v_side := case when v_u->>((v_uf->>'side')::int) = 'hero' then 'hero' else 'monster' end;
+      v_kind := v_u->>((v_uf->>'kind')::int);
+      v_units := v_units || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(
+        'u', v_u->((v_uf->>'id')::int), 'side', v_side,
+        'kind', case when v_side = 'monster' then v_kind end,
+        'boss', case when v_side = 'monster' then exists (select 1 from public.hr_activities a
+                                                            where a.kind = 'combat' and a.activity_id = v_kind and a.is_boss) end,
+        'alive', v_u->((v_uf->>'alive')::int),
+        'x', v_u->((v_uf->>'x')::int), 'y', v_u->((v_uf->>'y')::int),
+        'hp', v_u->((v_uf->>'hp')::int), 'hp_max', v_u->((v_uf->>'maxHp')::int))));
+      if v_side = 'hero' and s.unit_id is not null and (v_u->>((v_uf->>'id')::int))::int = s.unit_id then v_me := v_u; end if;
+    end loop;
+    v_pose := jsonb_build_object('at_ms', floor(extract(epoch from i.settled_to) * 1000)::bigint,
+                                 'world_swing', i.world_swing, 'units', v_units);
+  end if;
+  -- LEVEL progress through its current Level (CORE_MODEL.md §2: kills only).
+  v_vit := public.hr_vitals_of(p_user, p_slot);
+  v_hpx := ps.level_xp;
+  v_lv := (v_vit->>'level')::int;
+  v_lo := public.hr_char_xp_for_level(v_lv);
+  v_hi := public.hr_char_xp_for_level(v_lv + 1);
+  v_hpmax := coalesce((v_me->>((v_uf->>'maxHp')::int))::numeric, (v_vit->>'max_hp')::numeric);
+  v_mpmax := coalesce((v_me->>((v_uf->>'maxMana')::int))::numeric, (v_vit->>'max_mana')::numeric);
+  return jsonb_build_object(
+    'session_id', s.id, 'hunt_id', s.hunt_id, 'ended', s.ended_at is not null,
+    'hero', jsonb_build_object(
+      'unit', s.unit_id,
+      'name', public.hr_character_name(p_user, p_slot),
+      'level', v_lv,
+      'hp', coalesce(v_me->((v_uf->>'hp')::int), to_jsonb(ps.hp)),
+      'hp_max', to_jsonb(v_hpmax),
+      -- TOWN-DEFAULTS (2027-01-25-town-defaults.sql): before the hero stands in the world (a new hunt, a walk-in) it
+      -- has its full mana, as its HP has its stored value (hunt-spawn.js heroUnit: mana ?? maxMana).
+      'mana', coalesce(v_me->((v_uf->>'mana')::int), case when s.ended_at is null then to_jsonb(v_mpmax) end), 'mana_max', to_jsonb(v_mpmax),
+      -- Per minute, at rest, times Prayer's regen rate (permille, hr_regen_permille).
+      'hp_regen', floor(v_hpmax * public.hr_hunt_limit('ooc_regen_permille_s') * 60 * (v_vit->>'regen_pm')::int / 1000000)::bigint,
+      'mana_regen', case when v_mpmax is not null then floor(v_mpmax * public.hr_hunt_limit('mana_regen_pct_min') * (v_vit->>'regen_pm')::int / 100000)::bigint end,
+      'regen_pm', (v_vit->>'regen_pm')::int,
+      'shield', v_me->((v_uf->>'shield')::int),
+      'xp_pct', case when v_hi is not null and v_hi > v_lo then round(least(1, greatest(0, (v_hpx - v_lo)::numeric / (v_hi - v_lo))), 4) end),
+    'pose', v_pose,
+    'loot', coalesce((select jsonb_agg(jsonb_build_object('item', l.key, 'count', floor(l.value::numeric)::bigint) order by l.key)
+                        from public.hunt_session_tally t, jsonb_each_text(coalesce(t.loot, '{}'::jsonb)) l
+                       where t.session_id = s.id and l.value ~ '^[0-9]+(\.[0-9]+)?$' and l.value::numeric >= 1), '[]'::jsonb),
+    'session', public.hr_hunt_view(s.id),
+    'instance', jsonb_build_object('id', i.id, 'kind', i.kind, 'world_swing', i.world_swing, 'settled_to', i.settled_to))
     -- REMOVED-BY (1124-removed-by.sql): a hunt its party's leader ended (or is ending) names that leader's hero as it is called now; no key else
     || case when s.removed_by_user is not null and (s.ended_at is null or s.end_reason = 'left')
             then jsonb_build_object('removed_by', public.hr_character_name(s.removed_by_user, s.removed_by_slot)) else '{}'::jsonb end;
-end$b$)
-  ) t(n, fn, find, repl)
-    order by n loop
-    v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
-    v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
-    -- a second apply: the body already holds the replacement (one whose anchor is gone, or one that keeps its anchor's text)
-    if (v_n = 0 or strpos(v_r.repl, v_r.find) > 0) and strpos(v_def, v_r.repl) > 0 then continue; end if;
-    if v_n <> 1 then raise exception 'REMOVED-BY splice %: % holds its anchor % times, want 1', v_r.n, v_r.fn, v_n; end if;
-    execute replace(v_def, v_r.find, v_r.repl);
-  end loop;
-end $mig$;
+end $$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
--- (a) THE GRANTS AND THE PINS: no client writes hunt_sessions; the kick stays authenticated's alone; every body is its post pin
+-- (a) THE GRANTS AND THE PINS: no client writes hunt_sessions; the kick stays authenticated's alone and the section is no client's (the
+--     restatements kept each ACL); every body is its post pin
 -- (b) A KICKED HUNTER carries its leader (user and slot); a hero that pressed Leave first does not; the leader's own session does not
 -- (c) THE READERS: the kicked hero's hunt section names the leader while it leaves and once it ended `left`, by the leader's name NOW (a
 --     rename reads true); no key on an unremoved hunt; an end other than `left` names nobody
@@ -127,6 +243,9 @@ begin
   if not has_function_privilege('authenticated', 'public.hr_hunt_party_kick(integer,integer,uuid)', 'execute')
      or has_function_privilege('anon', 'public.hr_hunt_party_kick(integer,integer,uuid)', 'execute') then
     raise exception 'removed-by §4(a): the kick is not authenticated''s alone'; end if;
+  if has_function_privilege('anon', 'public.hr_hunt_section_view(uuid,integer)', 'execute')
+     or has_function_privilege('authenticated', 'public.hr_hunt_section_view(uuid,integer)', 'execute') then
+    raise exception 'removed-by §4(a): a client may read any hero''s hunt section'; end if;
   for v_fn, v_md5 in select * from (values
     ('public.hr_hunt_party_kick(integer,integer,uuid)', '1ecd6ab6a8d332ee3bc60059314cad6b'),
     ('public.hr_hunt_section_view(uuid,integer)', 'aa3b58b138503aeb3b8bc7fdcd5a0abe')

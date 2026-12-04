@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "e2eff44b2b58852f",
+ "authored": "4c57dea624d1b379",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 738,
-  "typed": 21630,
+  "typed": 21631,
   "files": 258,
   "lever": 305,
   "notLever": 433,
@@ -10809,7 +10809,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 69,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11417,7 +11417,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11515,7 +11515,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13823,7 +13823,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 124,
+    "mentionCount": 125,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14375,7 +14375,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 69,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15013,14 +15013,14 @@
     "mentions": [
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/craft-wages.mjs",
      "tests/econ-levers.mjs",
      "tests/gold-intents.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunting-blocks.mjs",
-     "tests/level-costs.mjs",
-     "tests/party-pay.mjs"
+     "tests/level-costs.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15090,14 +15090,14 @@
     "mentions": [
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/craft-wages.mjs",
      "tests/econ-levers.mjs",
      "tests/gold-intents.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunting-blocks.mjs",
-     "tests/level-costs.mjs",
-     "tests/party-pay.mjs"
+     "tests/level-costs.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15565,30 +15565,36 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 47,
+     "line": 48,
      "text": "yield: Object.freeze({ atReq: 0.75, noFailSpan: 15, cap: 1.25, masteryReturn: 0.1, benchMax: 0.1 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 52,
+     "line": 54,
      "text": "quality: Object.freeze({ fineBase: 0.1, fineTop: 0.6, masterTop: 0.5, steps: 5, live: false }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 54,
+     "line": 56,
      "text": "speedAt99: 1.25,",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 62,
+     "line": 64,
      "text": "masteryCap: 3,",
+     "binding": "TRADE_LEVERS"
+    },
+    {
+     "file": "src/data/trades.js",
+     "line": 49,
+     "text": "sureRungs: 1,",
      "binding": "TRADE_LEVERS"
     }
    ],
-   "definition": "for a rung opening at R worked at trade Level L: yield 0.75 + 0.25 x min(L - R, 15) / 15 (+0.10 Mastery, +0.10 bench, at most 1.25); Fine 0.10 + 0.50 x (L - R) / (99 - R), Master 0.50 x the same with the Mastery, rolled first; speed 1 + 0.25 x L / 99; a Fine or Master good is 5 / 10 item steps up; while quality.live is false (a switch, not a lever: 09 4.11 row 6) every job lands Plain and the cascade waits",
+   "definition": "for a rung opening at R worked at trade Level L: yield 0.75 + 0.25 x min(L - R, 15) / 15 (+0.10 Mastery, +0.10 bench, at most 1.25), the first sureRungs (1) rungs at 1.00 from their own Level (no safer recipe below them, so a first Cook always lands); Fine 0.10 + 0.50 x (L - R) / (99 - R), Master 0.50 x the same with the Mastery, rolled first; speed 1 + 0.25 x L / 99; a Fine or Master good is 5 / 10 item steps up; while quality.live is false (a switch, not a lever: 09 4.11 row 6) every job lands Plain and the cascade waits",
    "range": "09 4.4 and 4.7 (Masteries: three an account, CR-Q1 a). SQL twins hr_trade_yield_pm, hr_trade_fine_pm, hr_trade_master_pm, hr_trade_speed_pm (1063, generated, swept by TF-TWIN)",
    "touches": "material waste on the newest rung (the XP route), the quality of made kit, the value of a work-hour (0.11 to 0.19 hours of wage at Level 1, 0.28 at 50 on the first rung, 0.46 at 99 with a Mastery and a bench: measured.txt)",
    "outcomes": [],
@@ -15638,13 +15644,13 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 57,
+     "line": 59,
      "text": "table: Object.freeze({ hoursTo99: 1000, curve: 1.045, xpPerHour: 3600, maxLevel: 99 }),",
      "binding": "TRADE_LEVERS"
     },
     {
      "file": "src/data/trades.js",
-     "line": 60,
+     "line": 62,
      "text": "xp: Object.freeze({ windowLevels: 20, floor: 0.25 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15697,7 +15703,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 64,
+     "line": 66,
      "text": "jobFee: 0.25,",
      "binding": "TRADE_LEVERS"
     }
@@ -15748,7 +15754,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 69,
+     "line": 71,
      "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15807,7 +15813,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 72,
+     "line": 74,
      "text": "store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15866,7 +15872,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 75,
+     "line": 77,
      "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15918,7 +15924,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 78,
+     "line": 80,
      "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15969,7 +15975,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 164,
+     "line": 166,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }

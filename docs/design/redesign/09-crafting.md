@@ -520,7 +520,7 @@ tool speed     1 at or above the job's band, powerStep ^ (tool band step - job b
 OSRS gives each action its own low and high value. We keep the shape and make the pair global. For a recipe that opens at trade Level R, worked at Level L:
 
 ```
-t          = clamp((L - R) / noFailSpan, 0, 1)
+t          = clamp((L - R) / noFailSpan, 0, 1), or 1 on the first sureRungs rungs
 yield      = yieldAtReq + (1 - yieldAtReq) x t                      0.75 at R, 1.00 at R + 15
            + masteryReturn                 if the company holds the Mastery        (+0.10)
            + bench bonus                   from the hall room or castle works      (up to +0.10)
@@ -575,6 +575,7 @@ store bid   = floorShare x V, falling a fixed step for each unit the store alrea
 | `floorShare`, `storeBudget` | 0.4, 1 h of wage | 0.2 to 0.5, 0.5 to 2 | The vendor floor and its daily cap |
 | `qualitySteps` | 5 | 3 to 8 | Steps for each quality rung |
 | `yieldAtReq`, `noFailSpan`, `yieldCap` | 0.75, 15, 1.25 | | The yield curve |
+| `sureRungs` | 1 | 0 to 1 | Rungs that never fail: the first, which has no safer recipe below it (the designer, 2026-12-03: a first Cook of two tries landed nothing 1 time in 16) |
 | `fineBase`, `fineTop`, `masterTop` | 0.10, 0.60, 0.50 | | The quality cascade |
 | `tradeHoursTo99`, `tradeCurve` | 1,000 h, 1.045 | 600 to 1,500 | The trade table |
 | `masteryCap`, `masteryReturn` | 3, 0.10 | 2 to 4 | Specialization |

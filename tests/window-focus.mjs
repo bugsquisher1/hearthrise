@@ -6,7 +6,7 @@
 //   node tests/window-focus.mjs --mutate   every planted defect must turn a named rule RED
 //   ... --mutate --only=<name fragment>    just those mutants, after the clean control
 //
-// ci-step: in-page-21 | A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
+// ci-step: in-page-59 | A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
 // ci-run: node tests/window-focus.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
 //

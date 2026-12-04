@@ -32,6 +32,9 @@
 //   pages: deploying <sha>   a deploy is queued or running
 //   pages: RED …             the newest deploy failed, was cancelled or timed out: the site still serves the old version
 //
+// A RED JOB'S LINE names its failed steps; a job cut off by its own timeout-minutes reads "OUT OF TIME", with the step that was
+// running and its minutes (jobWhy, lane/inpage-timeouts 2026-12-04), never a bare "cancelled".
+//
 // THE NIGHTLY LINE (lane/ci-speed, 2026-11-18): beside the release run, whether the last nightly sweep is green, and when it is
 // red, cancelled, stale or unreadable, which jobs every release runs in FULL because of it (tools/lib/nightly-health.mjs, the
 // gate's own reading, cached 30 min). A finished release run then says "FULL: … ran every proof because the nightly did not prove them".

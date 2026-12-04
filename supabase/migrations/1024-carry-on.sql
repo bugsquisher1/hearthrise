@@ -418,7 +418,10 @@ do $chk$
 declare
   v_u    constant uuid := '000000c0-0000-4000-a000-0000ca770001';
   k      constant text := '000000c0-0000-4000-a000-0000ca77d';
-  c_food constant text := 'cooked_shrimp';
+  -- A FOOD THE PROBES' BAR DOES NOT NAME (1127-storage-first.sql, amended in place, STAGED): every start now also draws the bar's own food and
+  -- drink from Storage (the untouched bar names Cooked Shrimp and Turnip Juice), so this check of the last hunt's line keeps to a line no
+  -- bar draws: what it measures, the top-up to the loaded count, is unchanged.
+  c_food constant text := 'cooked_trout';
   c_hunt constant text := 'mill_cellar';
   v jsonb; v2 jsonb; v_plan jsonb; v_s0 uuid; v_s1 uuid; v_n int;
 begin

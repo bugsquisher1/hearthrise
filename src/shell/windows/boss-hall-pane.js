@@ -20,7 +20,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { hallStateOf } from '../../session/boss-quote.js';
 import { hoursWords } from '../../render/format.js';
-import { weakFoodOf, weakFoodWords, groundFloor, hallFloor, notSaid } from '../weak-food.js';
+import { weakFoodOf, weakFoodWords, groundFloor, hallFloor, hallFood, notSaid } from '../weak-food.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { storeName } from '../bar-draft.js';
 import { openHall } from '../../session/boss-intents.js';
@@ -144,7 +144,8 @@ export function patchHall(det, ctx, at, hall = hallFromGround(at.hunt)) {
   text(box.querySelector('.hw-hall-table summary'), W.loot.table.replace('{n}', String(table.length)));
   rows(box.querySelector('.hw-hall-drops'), table, { key: (x) => x, build: () => element(box.ownerDocument, '<li class="hw-before-line"></li>'), patch: (li, x) => text(li, x) });
   /* WHAT WINS HERE (the hall's measured food and bar line, boss-halls.js food and words.bars): said before the key is spent, red when this bar's food is under it */
-  const advice = hall.storeFloor ? hallWords(W.food, hall).replace('{food}', storeName(hall.storeFloor)) + (hall.bars ? ' ' + W.tips : '') : hall.bars ? W.tips : '';
+  /* ...the food this hero needs here (weak-food.js hallFood: the stronger of the hall's own floor and its Level's, the one food every page names) */
+  const advice = hall.storeFloor ? hallWords(W.food, hall).replace('{food}', storeName(hallFood(hall, heroVitalsOf(cs).level))) + (hall.bars ? ' ' + W.tips : '') : hall.bars ? W.tips : '';
   const bars = box.querySelector('.hw-hall-bars');
   text(bars, advice);
   prop(bars, 'hidden', !advice);

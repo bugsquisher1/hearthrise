@@ -163,7 +163,7 @@ end $mig$;
 -- (a) the body is this file's; neither function reaches a client role.
 -- (b) ★ THE QA REPRO: a hero with 1 h 26 m of town work left, 300 shrimp in Storage and a deep purse. Cook Shrimp's row counts the
 --     attempts the time to its stop fits, never more (before midnight that is under the whole day's cap 1073 quoted), its fee is that
---     count's, its time fits before the stop, `made` is its expectation and under its count (a Level 1 yield misses); Catch Shrimp (a
+--     count's, its time fits before the stop, `made` is its expectation on the yield twin (a sure first rung: every set, lane/first-hour-rulings); Catch Shrimp (a
 --     gather row, no inputs) the same; and the job a press of the row starts has no set the day leaves unstarted.
 -- (c) THE RULE: with a standing work rule of one block, the row counts the block when the rule can buy it before midnight (rule_ms > 0,
 --     the count past the stop), and the job it starts wants the block (hr_trade_job_wants_block), so the rule buys for it.
@@ -173,7 +173,7 @@ do $chk$
 declare
   c_u constant uuid := '000000d7-0000-4000-a000-000000001109';
   v jsonb; q jsonb; r record; v_base bigint; v_stop timestamptz; v_left bigint; v_fit bigint; v_blk bigint; v_rule bigint; v_one bigint;
-  v_mid timestamptz;
+  v_mid timestamptz; v_y int;
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_trade_quotes_of(uuid,integer,text)'::regprocedure)
@@ -213,11 +213,13 @@ begin
     for r in select x.recipe, x.kind, x.rung, x.band, x.out from public.hr_trade_recipes x where x.recipe in ('meal_b0', 'fish_b0') order by x.recipe loop
       q := public.hr_trade_quotes_of(c_u, 0, r.recipe)->0->'quote';
       v_fit := (public.hr_trade_job_bound(r.kind, r.rung, (q->>'level')::int, false, 0, 1000, 100000, v_left)->>'attempts')::bigint;
+      v_y := public.hr_trade_yield_pm((q->>'level')::int, (select 1 + (r.rung - 1) * l.rung_span from public.hr_trade_levers l), false, 0);
       if coalesce(q->>'ok', '') <> 'true' or (q->>'count')::bigint <> least(v_fit, (q->>'count_cap')::bigint)
          or (q->>'fee')::bigint <> public.hr_trade_job_fee(r.kind, r.band, (q->>'count')::int)
          or now() + (q->>'spent_ms')::bigint * interval '1 millisecond' > v_stop or (q->>'rule_ms')::bigint <> 0
          or (v_stop < v_mid and (q->>'count')::bigint >= (q->>'count_cap')::bigint)
-         or not ((q->>'made')::bigint between 1 and (q->>'count')::bigint * r.out - 1) then
+         or (q->>'made')::bigint < 1 or (q->>'made')::bigint <> ((q->>'count')::bigint * (case when (select k.stage from public.hr_trade_kinds k where k.kind = r.kind) = 'gather'
+              then v_y else least(v_y, 1000) end) * greatest(1, r.out) + 500) / 1000 then
         raise exception 'job-quote-time-left §4(b): % with % ms to the stop quotes % (fits %)', r.recipe, v_left, q, v_fit; end if;
     end loop;
     if (select count(*) from public.hr_trade_recipes where recipe in ('meal_b0', 'fish_b0')) <> 2 then

@@ -5,7 +5,7 @@
 // on the bar the game built; the Barrows' page warned, the Hold's page did not, and the hall below it said "Bar food: Salted Shrimp.
 // Change that slot" without saying which slot):
 //   a ground's page     Before you go (hunt-go.js beforeLines), the store food of the hero's Level (core/store-food.js: a quarter of its health a bite)
-//   a keyed hall        its door (windows/boss-hall-pane.js), the hall's own measured floor (boss-halls.js `storeFloor`), for each own hero
+//   a keyed hall        its door (windows/boss-hall-pane.js), the stronger of its measured floor (boss-halls.js `storeFloor`) and the Level's (hallFood), each own hero
 //   a bar slot          its hover while the hero hunts there (slot-waits.js), the slot's own food
 // THE RULE: the strongest store food the bar buys (a slot that is on and not set to leave instead of buying) heals less than the floor's
 // store food. A bar with no store food is never told (it eats its own stock, then nothing: food is optional, Tyler 2026-10-29).
@@ -33,9 +33,20 @@ const inBand = (hunt, level) => {
 export function groundFloor(hunt, level) {
   return hunt && Number.isInteger(level) && inBand(hunt, level) ? storeFoodAt(level) : null;
 }
-/** A keyed hall's own floor (boss-halls.js `storeFloor`) at `level`, or null (none, or under the hall's band). */
+/* ONE FOOD A HERO (the designer, lane/first-hour-rulings 2026-12-03): a hall asks for the stronger of its measured floor (boss-halls.js
+   `storeFloor`, the cheapest food every named party won on) and the Level's store food, which every ground page, the bar's hover and an
+   untouched bar already ask for. Krell's Lobster sat under every key holder's Level food, so the door said "Lobster or better" while the
+   ground's line, on the same page, said "Use Salted Swordfish". */
+const healsOf = (id) => (CONSUMABLES[id] && CONSUMABLES[id].amount) || 0;
+/** The food a keyed hall asks of a hero at `level` (the card's line): the stronger of its own floor and the Level's; its own with no Level sent. */
+export function hallFood(hall, level) {
+  if (!hall || !hall.storeFloor) return null;
+  const own = hall.storeFloor, theirs = Number.isInteger(level) && storeFoodAt(level);
+  return theirs && healsOf(theirs) > healsOf(own) ? theirs : own;
+}
+/** A keyed hall's floor at `level` (hallFood), or null (none, or under the hall's band). */
 export function hallFloor(hall, level) {
-  return hall && hall.storeFloor && inBand(hall.hunt, level) ? hall.storeFloor : null;
+  return hall && hall.storeFloor && inBand(hall.hunt, level) ? hallFood(hall, level) : null;
 }
 /** ONCE PER SLOT (B2: the Hold's page said "Pick Salted Trout" and "Pick Salted Swordfish" for slot 4): `weak` less the slots `said` already
     names, or null when none are left. The ground's line speaks first; a hall below it names only what that line did not. */

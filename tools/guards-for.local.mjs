@@ -61,10 +61,20 @@ export function byHandTools(root = process.cwd()) {
 export const pickTests = (entries, byHand = new Set()) => new Map([...entries]
   .filter(([t]) => t.startsWith('tests/') && !basename(t).startsWith('_') && !NEVER_SCHEDULED.includes(t) && !byHand.has(t)));
 
-/** The shortlist's rule: guard-deps touchedBy, then every test a fixture's run reaches (harness-deps), touchedBy's reason first. Pure. */
-export function touchedFor(changed, sources, graph) {
+/* THE PAGE'S GRAPH (lane/signin-weight, 2026-12-04). The guard that splits the page into its sign-in half and its game list reads every client
+   module through its imports, never by its name, so touchedBy picks it for no client edit: qa15-social gave a sign-in module (social-watch.js)
+   one import of the game's words, the whole text table (+39 KB gzip before the sign-in form), and its lane's shortlist held no guard that
+   reads that. Any changed client module picks these; the site build's boot path (tools/build-site.mjs --check, SITE-10) is named beside them. */
+export const GRAPH_GUARDS = Object.freeze(['tests/module-preload.mjs']);
+export const clientModule = (f) => /^src\/.+\.js$/.test(f) && !f.startsWith('src/vendor/');
+
+/** The shortlist's rule: guard-deps touchedBy, then every test a fixture's run reaches (harness-deps), touchedBy's reason first, then the
+    page's graph guards for a changed client module. Pure. */
+export function touchedFor(changed, sources, graph, graphGuards = GRAPH_GUARDS) {
   const t = touchedBy(changed, sources);
   for (const [k, why] of harnessPicks(changed, { graph, seeds: [...t.keys()] })) if (!t.has(k)) t.set(k, why);
+  const client = changed.find(clientModule);
+  if (client) for (const g of graphGuards) if (sources.has(g) && !t.has(g)) t.set(g, 'reads every client module\'s imports (' + basename(client) + ')');
   return t;
 }
 
@@ -290,6 +300,10 @@ function selftest() {
         && impl.touchedFor(['src/core/hunt-seed.js'], HARNESS_SOURCES, hg).has('tests/hunt-core/uses-h9.mjs'),
         'the shortlist is touchedBy\'s picks (its reason first) and the fixtures\', seeded with touchedBy\'s helpers'],
       [onTree(['src/core/hunt/danger.js'], 'touchedFor').has(EP), 'BY THE REAL TREE: the shortlist main() lists for a danger.js edit holds engine-parity'],
+      [(() => { const s = new Map([['tests/module-preload.mjs', '// reads the page'], ['tests/other.mjs', '// names nothing']]);
+        const t = impl.touchedFor(['src/shell/social-watch.js'], s, hg), v = impl.touchedFor(['src/vendor/x-1.0.0.js', 'tests/other.mjs'], s, hg);
+        return t.has('tests/module-preload.mjs') && !t.has('tests/other.mjs') && !v.has('tests/module-preload.mjs'); })(),
+        'a client module\'s edit picks the page\'s graph guard (qa15-social: social-watch.js gained the whole text table, +39 KB to the sign-in form, and no test was listed); a vendor file does not'],
       [!lean.has('tests/unit-sim.mjs') && !lean.has('tests/roster-ui.mjs') && hp(['src/shell/windows/party-roster.js']).size === 0,
         'LEAN: a test\'s own named file is not followed down its imports (unit-sim names combat-sim.js; roster-ui a window that imports the edited data)'],
       [['src/core/hunt/danger.js', 'src/core/combat-sim.js', 'src/data/monsters.js', 'src/data/danger.js', 'src/data/start-kit.js'].every((f) => onTree([f]).has(EP)),
@@ -365,6 +379,7 @@ function selftest() {
     /* THROUGH A FIXTURE (2026-11-29) */
     ['fixtures are not followed (the 11-29 gap: the econ lane\'s danger.js went red first on next)', { ...real, harness: () => new Map() }],
     ['main lists touchedBy alone', { ...real, touchedFor: (c, s) => touchedBy(c, s) }],
+    ['a client module\'s edit picks no page-graph guard (lane/signin-weight)', { ...real, touchedFor: (c, s, g) => touchedFor(c, s, g, []) }],
     ['a fixture loaded by a path string is not followed (engine-parity\'s join(ROOT, …play-ground.mjs))', { ...real, harness: (c, o) => harnessPicks(c, o, { loads: () => false }) }],
     ['the engine\'s imports below a fixture are not followed (only what it names)', { ...real,
       graphOf: (f, s) => harnessGraph(f, s, { imports: (rel, text) => (isFixture(rel) ? moduleImports(rel, text) : []) }) }],
@@ -402,23 +417,28 @@ function main(args) {
   console.log(`${changed.length} changed files vs ${named}${auto ? ` (the nearest base: ${auto.ahead} commit(s) since its merge base${auto.ahead === 0 ? ', so the diff is the uncommitted work' : ''})` : ''} → ${list.length} tests`);
   const handOnly = [...touched.keys()].filter((t) => byHand.has(t)).sort();
   if (handOnly.length) console.log(`  not run (by-hand tools no workflow runs, tests/guards-unregistered.json): ${handOnly.join(' ')}`);
+  /* the boot path's weight is the site build's (SITE-10), judged only on the default delivery: esbuild, a devDependency (borrow an install) */
+  const site = changed.some((f) => clientModule(f) || /^[^/]+\.html$/.test(f) || /^src\/.+\.css$/.test(f)) ? ['tools/build-site.mjs', '--check'] : null;
   if (!args.includes('--run')) {
     for (const [t, why] of list) console.log(`  node ${t}   (${why})`);
+    if (site) console.log(`  node ${site.join(' ')}   (a page, client module or stylesheet changed: SITE-10, the boot path's weight; needs esbuild)`);
     console.log(`  + the proofs a release runs for this diff: node tools/preflight.local.mjs --proofs --as-release --list --base ${base}`);
     return 0;
   }
 
   let red = 0;
-  for (const [t] of list) {
+  const runs = list.map(([t]) => [t]).concat(site ? [site] : []);
+  for (const argv of runs) {
+    const t = argv.join(' ');
     const t1 = Date.now();
-    const r = spawnSync('node', [t], { encoding: 'utf8', timeout: 15 * 60000 });
+    const r = spawnSync('node', argv, { encoding: 'utf8', timeout: 15 * 60000 });
     const secs = Math.round((Date.now() - t1) / 1000);
     if (r.status === 0) { console.log(`  ✓ ${t} (${secs}s)`); continue; }
     red++;
     const tail = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-12).join('\n      ');
     console.log(`  ✗ ${t} exit ${r.status ?? 'timeout'} (${secs}s)\n      ${tail}`);
   }
-  console.log(red ? `RED: ${red} of ${list.length}` : `GREEN: ${list.length} of ${list.length}`);
+  console.log(red ? `RED: ${red} of ${runs.length}` : `GREEN: ${runs.length} of ${runs.length}`);
 
   let proofs = 0;
   const pArgs = proofArgs(args, base);

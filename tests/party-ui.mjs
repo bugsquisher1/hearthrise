@@ -1128,6 +1128,43 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-QA13 (QA pass 13: a friend's low stamina filled System chat four times over): every own hero in the party read the same seat's low
+     stamina off its own hunt and raised its own line, one id each, and System chat keeps one line an id. One seat's low spell is ONE line
+     for the account while the server keeps saying it, its words re-read; a reload with both heroes says nothing; and once the server stops
+     saying it, a second low spell is news again, still once. */
+  await t('AL-QA13', async () => {
+    const srv = fakeServer();
+    const corwen = { unit: 3, seat: 2, name: 'Corwen', hunting: true, weapon: 'sword', role_pick: 'tank', hp: 200, hp_max: 220, stamina_low_ms: 12 * 60000 };
+    srv.env[0].party.members = clone(FIXTURE.characters[0].party.members).concat([corwen]);
+    srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
+    srv.env[1].party.self_seat = 1;
+    srv.env[1].hunt = Object.assign(clone(srv.env[0].hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c1' });
+    const seatOf = (e) => e.party.members.find((m) => m.seat === 2);
+    const lows = (c) => c.list().filter((a) => /^lowstam:/.test(a.id));
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
+    await a.load(); await b.load();
+    if (lows(centre).length !== 1 || !/^Corwen: 12 min of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) return 'two own heroes raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+    /* per tick: the server's number moves, the line is re-worded, never raised again (by either hero) */
+    for (const e of [srv.env[0], srv.env[1]]) seatOf(e).stamina_low_ms = 7 * 60000;
+    await a.load(); await b.load(); await b.load();
+    if (lows(centre).length !== 1 || !/^Corwen: 7 min of stamina left/.test(lows(centre)[0].text)) return 'a tick re-raised or kept old words: ' + JSON.stringify(lows(centre).map((x) => x.text));
+    /* a reload with both heroes, the server still saying it: no line */
+    await a.flushResidue(); await b.flushResidue();
+    const acc2 = account(M, srv);
+    const centre2 = M.AL.createAlertCenter(acc2);
+    await (await acc2.open(0)).session.load(); await (await acc2.open(1)).session.load();
+    if (lows(centre2).length) return 'a reload said it again: ' + JSON.stringify(lows(centre2).map((x) => x.text));
+    /* refilled (the server stops saying it), then low again: one new line, not one a hero */
+    for (const e of [srv.env[0], srv.env[1]]) seatOf(e).stamina_low_ms = null;
+    await a.load(); await b.load();
+    if (lows(centre).length) return 'a refill left the line up';
+    for (const e of [srv.env[0], srv.env[1]]) seatOf(e).stamina_low_ms = 5 * 60000;
+    await b.load(); await a.load();
+    return (lows(centre).length === 1 && /^Corwen: 5 min of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) || 'low again after a refill raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+  });
+
   /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
      jsonb timestamptz ("2026-12-02T16:03:11.123456+00:00"), and an id with its "+" was dropped by the saved list's sanitizer, so the close held
      for the page only. Every alert kind's id, built from the server's own value shapes, is kept by the saved list as the centre fires it. */
@@ -2192,7 +2229,8 @@ const PURE_MUTANTS = [
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],
-  ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/alerts.js', 'if (s.seat !== p.me && s.hunting && s.staminaLowMs !== null) {', 'if (false) {'],
+  ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/party-end-lines.js', '.filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null)', '.filter(() => false)'],
+  ['each own hero raises its own line for one seat\'s low stamina (AL-QA13)', 'src/shell/alerts.js', '    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }', ''],
   ['a friends-row invite that worked says nothing (PR-TRUTH)', 'src/shell/windows/friends.js', "r && typeof r.done === 'string' ? r.done\n", "false ? ''\n"],
   ['a low-stamina warning outlives its hunt (PR-TRUTH)', 'src/shell/alerts.js', "const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);", 'const stale = a.kind === \'partywarn\' && !a.session && !!open;'],
   ['a warned ground stays up over the hunt it warned of (PR-TRUTH)', 'src/shell/alerts.js', "const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);", 'const stale = a.kind === \'partywarn\' && !!a.session && a.session !== open;'],

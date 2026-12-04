@@ -58,8 +58,8 @@ import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
-import { noticeWords, staminaLowWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded } from './party-end-lines.js';
+import { noticeWords } from '../data/party-words.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -202,14 +202,9 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card) {
     }
     const noShot = noShotWords(cs);
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
-    /* A friend's stamina, before it sends anyone home (the server says only once it is low). */
+    /* A friend's stamina, before it sends anyone home: one line a seat (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
-    for (const s of p ? p.seats : []) {
-      if (s.seat !== p.me && s.hunting && s.staminaLowMs !== null) {
-        out.push({ id: 'lowstam:' + h.sessionId + ':' + s.seat, kind: 'partywarn', session: h.sessionId, text: staminaLowWords(s.name, s.staminaLowMs, who(cs), p.leaveTogether === true) });
-      }
-    }
-    out.push(...seatEnds(p, who(cs), ownSeat));
+    out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat));
   }
   return out;
 }
@@ -324,6 +319,11 @@ export function createAlertCenter(account, opts) {
     /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
        hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
     if (DEDUPE.has(c.kind) && account.characters().some((o) => wasSeen(o, c.id))) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
+    /* ONE WARNING A SEAT (QA pass 13: four own heroes in one party each raised the same friend's low stamina, and System chat said it four
+       times): a seat's low stamina already standing for another own hero of that party IS this line. Seen here, so it stays one line while
+       the server keeps saying it; when the server stops, forget() lets it be news again. */
+    const seatLine = c.party ? alerts.find((a) => a.kind === c.kind && a.party === c.party && a.seat === c.seat) : null;
+    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
     /* TOLD ONCE, WHICHEVER WAY (QA pass 10: a hunt left by hand, its end card read, read "has ended · Start again" on the next load of another

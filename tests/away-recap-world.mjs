@@ -23,7 +23,7 @@
 //         27-1), the hero's own Hunt again starts the hunt on the server and the card goes
 //   AR-10 THE YARD TOOK OVER (full-game audit 2026-11-18 A2): a hunt that died with the page closed and went on to the yard ("When the hunt
 //         ends: Train Melee") comes back as its card: the Levels, the death and what the Blessings saved, then the yard, still training.
-//         It dies on a tier ground (The Slake): on a Danger scale ground Careful and Steady fall back before a death (RD-Q3 a)
+//         It dies on Bold (Coppercap Warrens): on the Danger scale Careful and Steady fall back before a death (RD-Q3 a)
 //   AR-11 THE CELLAR OUTGROWN (the board's 2026-11-19 complete balance look, change 1; hunt-grounds.js endsAtLevel): a fresh hero's Cellar ends
 //         at Level 5 with the page closed; the card says why ("Ground outgrown"), its press is Go to the next ground (audit 2026-11-19 L2), never
 //         Hunt again, and the summary leads with Recruit your party (recruits at Level 5) with "Go on alone to" the next ground beside it
@@ -95,6 +95,17 @@ const cardOf = async (p, ms = 15000) => {
   return p.page.evaluate(() => document.querySelector('[data-hs-win="away"] [data-hs-body]')?.innerText.replace(/\s+/g, ' ').trim() || null);
 };
 const noCard = async (p) => { await p.page.waitForTimeout(6000); return cardOf(p, 500); };
+/* A HUNT LEFT BY HAND (AR-2, AR-4): a short watched stretch, then the player's Leave. The Cellar ends itself at Level 5 (hunt-grounds.js
+   endsAtLevel) and twelve skipped minutes now carry a fresh hero past it, so the hunt ended "outgrown" before the press, and the return
+   rightly told the night after an outgrown end (AR-12's rule): the subject was gone (lane/qa13-orphans). Two minutes stay under it, and
+   the control says so the day they no longer do. */
+const leaveByHand = async (p) => {
+  await world.skip(2);
+  await p.page.click('[data-hs-act="leave"]');
+  await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+  const ran = (await world.db.query('select h.end_reason from public.hunt_sessions h join auth.users u on u.id = h.user_id where u.email = $1', [p.email])).rows;
+  step('CONTROL the hunt was left by hand, not outgrown', ran.length === 1 && ran[0].end_reason === 'left', JSON.stringify(ran));
+};
 /* The setup a player reaches in hours, as this world's own rows (AR-10's way): a Level, and gold for the store's food. */
 const levelTo = async (p, L, gold) => {
   const uid = (await world.db.query('select id from auth.users where email = $1', [p.email])).rows[0].id;
@@ -123,9 +134,7 @@ try {
     const p = await open('mixer');
     await p.createHero('Mixer');
     await p.enterHunt('mill_cellar');
-    await world.skip(12);
-    await p.page.click('[data-hs-act="leave"]');
-    await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+    await leaveByHand(p);
     await p.page.keyboard.press('Escape');
     await startWork(p, 'fish_b0');
     await leave(p, 'town:job:%');
@@ -156,9 +165,7 @@ try {
     const p = await open('homebody');
     await p.createHero('Homer');
     await p.enterHunt('mill_cellar');
-    await world.skip(12);
-    await p.page.click('[data-hs-act="leave"]');
-    await p.page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 120000 });
+    await leaveByHand(p);
     await p.page.waitForTimeout(1000);
     await leave(p);
     await world.wait(120, { away: true });
@@ -332,15 +339,23 @@ try {
     await p.reload();
     if (!(await p.page.$('.hs-launchers'))) await p.page.click('[data-app="play"][data-slot="0"]');
     await p.page.waitForSelector('.hs-launchers');
-    /* The Slake, a tier ground far over Level 12: the one confirm, then Enter. Not Hask's Ford: the Ford is a Danger scale ground now, where
-       Careful and Steady fall back before a death, and Bold held Depth 1 for 100 s at Level 12 with 10 fall backs and no death (RD-Q3 a) */
+    /* Coppercap Warrens (entry Level 32), over Level 12, on Bold. Every ground is on the Danger scale now (The Slake too, lane/qa13-orphans: the
+       card read "Depth 1 of 20 (Steady)" and "Fell back 12+ times", no death), and on it Careful and Steady fall back before a death; only Bold
+       can die (RD-Q3 a). Not The Slake (entry 50): Bold died there in the seconds before the close, so the death was watched, not away. The
+       player's own press picks Bold, then Enter and each confirm it asks. */
     await p.page.click('[data-hs-open="hunts"]');
-    await p.page.click('.hw-hunt[data-hunt="the_slake"]');
-    await p.page.click('.hw-hunt-enter');
-    await p.page.waitForTimeout(500);
-    if (!(await p.page.$('[data-hs-act="leave"]'))) await p.page.click('.hw-hunt-enter');
+    await p.page.click('.hw-hunt[data-hunt="coppercap_warrens"]');
+    await p.page.waitForSelector('.hw-stance:not([hidden]) [data-hs-act="stance"][data-risk="bold"]:not([disabled])', { timeout: 30000 });
+    await p.page.click('.hw-stance [data-hs-act="stance"][data-risk="bold"]');
+    await p.page.waitForSelector('.hw-stance [data-risk="bold"][aria-pressed="true"]:not([disabled])', { timeout: 30000 });
+    for (let i = 0; i < 4 && !(await p.page.$('[data-hs-act="leave"]')); i++) {
+      await p.page.click('.hw-hunt-enter').catch(() => {});
+      await p.page.waitForTimeout(700);
+    }
     await p.page.waitForSelector('[data-hs-act="leave"]');
     await leave(p, '%-%-%-%-%');
+    const atClose = (await world.db.query('select count(*)::int n from public.hunt_sessions where user_id = $1 and ended_at is null', [uid])).rows[0].n;
+    step('CONTROL AR-10 the hunt was still running when the page closed (the death is the absence\'s)', atClose === 1, String(atClose));
     await world.wait(40, { away: true });
     /* the plan's deferred start (pg_cron's hr-hunt-after: a wait runs no job) */
     await world.cron('hr-hunt-after');
@@ -351,7 +366,7 @@ try {
     const line = await cardOf(q, 30000);
     await q.shot('ar10-yard-took-over');
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
-      !!line && /Yardley The Slake Level 12 → 1[12]/.test(line) && /Yardley died in The Slake · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
+      !!line && /Yardley Coppercap Warrens Level 12 → 1[12]/.test(line) && /Yardley died in Coppercap Warrens · Killed by .+ · Death cost: [\d,]+ Level XP/.test(line)
       && /\bBlessing saved [\d,]+ Level XP[^·]*, used up/.test(line) && /Yardley: training Melee at the yard · Still training/.test(line) && /Open Training/.test(line), line);
     await q.close();
   }
@@ -421,8 +436,11 @@ try {
     step('AR-12 the night after is told: away 10 h, in town, why the hunt ended, no figure, and the next ground is its press',
       !!line && /^Away 10 h \d+ min/.test(line) && /Nightjar In town/.test(line) && /Ground outgrown/.test(line) && !/Level \d+ → |Level XP|Kills/.test(line)
       && JSON.stringify(gold) === '["Go to Meadowbrook Thicket"]', JSON.stringify({ line, gold }));
-    /* said once: read (up past the alert centre's read time), the card leaves an idle stamp, and the next night away says nothing of the same hunt */
-    await q.page.waitForTimeout(9000);
+    /* said once: read, the card leaves an idle stamp, and the next night away says nothing of the same hunt. A hero AT REST's card is read when
+       it is CLOSED (QA pass 10, src/shell/alerts.js AWAY_KEPT_MS: a page left with it up keeps it for the next load), so the player presses OK;
+       before that ruling this walk read it by leaving it up 9 s, and the kept card came back (lane/qa13-orphans) */
+    await q.page.click('[data-hs-win="away"] [data-hs-act="away-ok"]');
+    await q.page.waitForFunction(() => !document.querySelector('[data-hs-win="away"]'), null, { timeout: 15000 });
     await leave(q, 'idle');
     await world.wait(480, { away: true });
     const r = await enter('nightafter');

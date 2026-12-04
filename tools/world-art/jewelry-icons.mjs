@@ -43,9 +43,12 @@ const CARNELIAN_CUT = Object.freeze({ '#c23a2a': '#f2a03a', '#8e1f1f': '#c23a2a'
 const JASPER_CUT = Object.freeze({ '#c23a2a': '#a8743a', '#5e1a1f': '#553a26', '#3e1216': '#3d2a1d' });
 /* The gems this script cuts: each tier's gem from a shipped gem it re-cuts. */
 const GEMS = Object.freeze({ road_carnelian: { from: 'ruby', cut: CARNELIAN_CUT }, seam_jasper: { from: 'ruby', cut: JASPER_CUT } });
-/* A PLAIN PIECE drawn from a shipped one (before its grades, which wear it): the Seam Jasper Band is the Banded Signet's steel ring
-   with its dark inner band re-cut to the jasper's earth, so the tier 3 ring reads apart from the tier 2 one at 1x. */
-const PLAINS = Object.freeze({ seam_jasper_band: { from: 'banded_signet', cut: Object.freeze({ '#1a2c44': '#553a26', '#17141a': '#2a1c14' }) } });
+/* A PLAIN PIECE drawn from a shipped one (before its grades, which wear it): the Seam Jasper Band is the Banded Signet's ring cut from
+   the jasper itself, its body (the steel's middle and shadow tones and the dark inner band) re-cut to the stone's ochre, blood and earth,
+   its light rim kept as steel so a Hallmarked grade still gilds it. QA pass 13: re-cutting only the inner band left the two rings, sold
+   side by side in the Shop, reading as one icon at 1x (tests/shelf-icons.mjs holds every shelf's wearables apart). */
+const PLAINS = Object.freeze({ seam_jasper_band: { from: 'banded_signet',
+  cut: Object.freeze({ '#5c6c7a': '#a8743a', '#3a4652': '#8e1f1f', '#1a2c44': '#553a26', '#17141a': '#2a1c14' }) } });
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function put(img, x, y, hex) {

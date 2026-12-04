@@ -320,6 +320,8 @@
     "node tests/names-selfcheck-collision.mjs": "client-guards-2",
     "node tools/mutant-gate.mjs node tests/names-selfcheck-collision.mjs --mutate": "client-guards-2",
     "node tests/selfcheck-no-global-dml.bypass.mjs": "client-guards-2",
+    "node tests/shelf-icons.mjs": "client-guards-2",
+    "node tools/mutant-gate.mjs node tests/shelf-icons.mjs --selftest": "client-guards-2",
     "node tests/hud-reachable.mjs": "in-page-46",
     "node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2": "in-page-46",
     "node tests/state-of-farm-projection.mjs": "economy-selftests-3",

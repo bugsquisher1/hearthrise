@@ -67,8 +67,11 @@ export function noticeWords(n, ctx = {}) {
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }
 
-/** "Mira has 14 min of stamina left. Their hunt ends then, and Oren comes home too." (`together`: this hero's own box). Pure. */
+/** "Mira: 14 min of stamina left, then Oren comes home too" (`together`: this hero's own box). `hero` is one name or the account's own heroes
+    in that party, all named in one line (QA pass 13: one line a seat, never one a hero): "then Oren and Tibb come home too". Pure. */
 export function staminaLowWords(member, ms, hero, together) {
   const min = Math.max(1, Math.ceil(ms / 60000));
-  return member + ': ' + min + ' min of stamina left' + (together ? ', then ' + hero + ' comes home too' : '');
+  const names = [].concat(hero);
+  const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  return member + ': ' + min + ' min of stamina left' + (together ? ', then ' + who + (names.length > 1 ? ' come' : ' comes') + ' home too' : '');
 }

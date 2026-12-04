@@ -20,6 +20,9 @@
 --    A hero remade in a paid slot gets no body, as it gets no kit food. The ledger row's meta names it ('body'; null when none was worn).
 --    Not in the bag, and no kit item for the sell and market rules (hr_start_inventory, hr_start_equipment): the same piece is crafted and
 --    dropped, and a player may sell or list it like any other.
+--    THE KIT CARRIES ONLY WHAT ITS WEAPON SPENDS (QA pass 13, lane/qa13-orphans, EDITED IN PLACE while STAGED): the hero kit's insert pays a
+--    line only to a set it names (1037 hr_start_kit_lines.sets; null: every set): Bronze Arrows to the bow, Coarse Whetstones to the sword,
+--    axes and club, neither to the wand or staff. A grant only narrows; §2 (a2) proves each set's hero kit line by line.
 -- REFUSAL CODES: none new.
 -- ── CONCURRENCY / IDEMPOTENCY ──────────────────────────────────────────────
 -- Unchanged: the body rides the hero kit's own 'hero:<slot>' insert (on conflict do nothing), inside the (user, slot) advisory lock.
@@ -161,7 +164,8 @@ begin
   v_hero := v_n = 1;
   if v_hero then
     insert into public.player_inventory (user_id, slot, item_id, qty)
-      select v_uid, v_slot, l.item_id, l.qty from public.hr_start_kit_lines l where l.kit = 'hero';
+      select v_uid, v_slot, l.item_id, l.qty from public.hr_start_kit_lines l
+       where l.kit = 'hero' and (l.sets is null or v_set = any(l.sets));   -- only what the picked weapon spends (1037 `sets`, QA pass 13)
     -- THE BODY (1097-start-body.sql, the designer's NK-1): the picked set's body piece (hr_start_body), WORN, with the hero kit, so once a
     -- slot (it sells). A new hero starts at its full health wearing it (hr_vitals_of: a heavy piece raises max HP).
     select b.item_id into v_body from public.hr_start_body b where b.set_id = v_set;
@@ -260,6 +264,16 @@ begin
             and slot = (case when v_slot < 4 then v_slot else v_slot - 2 end) and intent = 'create_character')
          is distinct from (select item_id from public.hr_start_body where set_id = v_set) then
         raise exception 'VERIFY(a): the % hero''s creation does not journal its body', v_set; end if;
+      -- (a2) THE KIT CARRIES ONLY WHAT ITS WEAPON SPENDS (QA pass 13): the hero kit's lines this set is paid (a line with no `sets`, or one
+      --      naming it), bag and ammo slot together, and no other hero line (no arrows for a club, no whetstone for a wand)
+      if (select jsonb_object_agg(k.item_id, coalesce((select i.qty from public.player_inventory i where i.user_id = (case when v_slot < 4 then c_new else c_old end)
+                and i.slot = (case when v_slot < 4 then v_slot else v_slot - 2 end) and i.item_id = k.item_id), 0)
+              + (select count(*) from public.player_equipment e where e.user_id = (case when v_slot < 4 then c_new else c_old end)
+                and e.slot = (case when v_slot < 4 then v_slot else v_slot - 2 end) and e.equip_slot = 'ammo' and e.item_id = k.item_id))
+            from public.hr_start_kit_lines k where k.kit = 'hero')
+         is distinct from (select jsonb_object_agg(k.item_id, case when k.sets is null or v_set = any(k.sets) then k.qty else 0 end)
+            from public.hr_start_kit_lines k where k.kit = 'hero') then
+        raise exception 'VERIFY(a2): the % hero''s hero kit is not the lines its set is paid', v_set; end if;
       v_slot := v_slot + 1;
     end loop;
     if v_slot <> 6 then raise exception 'VERIFY(a): % sets were made, the catalogue has 6', v_slot; end if;

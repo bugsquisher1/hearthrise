@@ -66,7 +66,7 @@ export const CLAN_TEXT = Object.freeze({
   link_copy: 'Copy link',
   link_copied: 'Link copied',
   link_wait: 'Getting your link…',
-  link_none: 'No link available · Try again later',
+  link_none: 'No link available',
   /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
   strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
   strip_none: 'No other party hunting {ground}',

@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/render/format.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js
+// mutant-anchors: src/render/format.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress rules
+// mutant-rule-functions: huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -159,8 +159,11 @@
 //   PH-41 NO KEY WHERE THERE ARE NO KEYS (QA pass 14: a phone whose browser reports a hover gets no :root.is-touch, and the Town sheet
 //         stood a key under every window): in the phone layout with a mouse (844x390, 667x375) and on a touch screen of desktop size
 //         (1024x768), the Town group's windows, a window's head and its help line, a hover chip and Settings (its tabs and a search) show no key
+//   PH-43 EVERY PLACEHOLDER FITS (667x375, 844x390, 1024x768, touch; the hero step at 667x375; QA pass 14): in Chat, Clan, Friends, Settings,
+//         Storage, the Book, the bag and the hero's name, the words a box shows before it is typed in fit it whole
 //   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
-//         job's Start is whole in the sheet with no scroll; with the day spent the block's Buy is, above the first job
+//         job's Start is whole in the sheet with no scroll; with the day spent the block's Buy is, above the first job; while a job runs a
+//         press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1044,6 +1047,7 @@ async function heroDoor(page, tag, fails) {
   await page.waitForTimeout(150);
   const on = await page.evaluate(RECT + `;[document.querySelector('.hero-confirm'), document.querySelector('.hero-back')].every((e) => window.__onScreen(window.__r(e)))`);
   if (!on) fails.push('PH-22 [' + tag + '] Enter town or its way back runs off the screen');
+  await placeholdersFit(page, tag, 'the hero step', fails);   // PH-43
   /* The step's box takes no height from its words, so its own height is what shows them. */
   const tall = await page.evaluate(() => Math.round(document.querySelector('.hero-body').getBoundingClientRect().height));
   if (tall < 150) fails.push('PH-22 [' + tag + '] How you fight is ' + tall + ' px tall');
@@ -1965,6 +1969,48 @@ async function workFirstPress(page, tag, spent, fails) {
   if (!spent && !whole(m.start)) fails.push('PH-42 [' + tag + '] with work left the first job\'s Start is not in the sheet unscrolled: ' + JSON.stringify(m));
   if (spent && (!whole(m.buy) || !m.start || m.buy.bottom > m.start.top)) fails.push('PH-42 [' + tag + '] with the day spent the block\'s Buy is not in the sheet above the jobs: ' + JSON.stringify(m));
 }
+/* ...and a press on a Start that is off (a job runs) puts its why on the window's line, never an older "Job started" (QA pass 14) */
+const workRunning = (env) => {
+  workCase(false)(env);
+  env.trade_jobs.job = { id: '11111111-1111-4111-8111-111111111111', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0,
+    started_at: env.now, ends_at: new Date(Date.parse(env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
+};
+async function workOffPress(page, tag, fails) {
+  await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
+  const GO = '[data-hs-win="skills-trade"] .hw-jobs-rows .hw-job .hw-work-go';
+  if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && b.disabled; }, GO, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no Start off while a job runs'); return; }
+  await page.tap(GO, { force: true }).catch(() => null);
+  await page.waitForTimeout(400);
+  const r = await page.evaluate((q) => ({ why: document.querySelector(q).getAttribute('data-off-why'), line: document.querySelector('[data-hs-win="skills-trade"] .hh-intent-msg').textContent }), GO);
+  if (!r.why || r.line !== r.why || /Makes/.test(r.why)) fails.push('PH-42 [' + tag + '] a press on an off Start does not put its why on the line: ' + JSON.stringify(r));
+}
+
+/* ── PH-43 ── Every placeholder a page shows fits its box whole (QA pass 14: "3 to 20 letters or num" at 844x390, "Message everyo" at 1024x768),
+   measured in the box's own font; a placeholder the page hides (the phone bag's, beside its kinds) is none. */
+const PLACEHOLDERS_CUT = () => {
+  const c = document.createElement('canvas').getContext('2d');
+  return Array.from(document.querySelectorAll('input[placeholder]')).filter((e) => e.getClientRects().length && e.offsetWidth && e.placeholder
+    && getComputedStyle(e, '::placeholder').opacity !== '0').map((e) => {
+    const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder');
+    c.font = p.fontStyle + ' ' + p.fontWeight + ' ' + p.fontSize + ' ' + p.fontFamily;
+    const words = p.textTransform === 'uppercase' ? e.placeholder.toUpperCase() : e.placeholder;
+    return { box: e.className, words: e.placeholder, room: Math.floor(e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), need: Math.ceil(c.measureText(words).width) };
+  }).filter((x) => x.need > x.room);
+};
+async function placeholdersFit(page, tag, where, fails) {
+  const cut = await page.evaluate(PLACEHOLDERS_CUT);
+  if (cut.length) fails.push('PH-43 [' + tag + '] ' + where + ': a placeholder is cut ' + JSON.stringify(cut));
+}
+async function placeholdersInTown(page, tag, fails) {
+  for (const id of ['chat', 'clan', 'friends', 'settings', 'storage', 'wiki', 'inventory']) {
+    await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-close')) b.click(); });
+    await page.waitForTimeout(150);
+    await pressBar(page, id, { tap: true }).catch(() => null);
+    if (!(await wait(page, (w) => { const e = document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') || document.querySelector('[data-hs-win="' + w + '"] input'); return !!e; }, id, 4000))) { fails.push('PH-43 [' + tag + '] CONTROL: ' + id + ' did not open'); continue; }
+    await page.waitForTimeout(250);
+    await placeholdersFit(page, tag, id, fails);
+  }
+}
 
 /* ── PH-17 ── The door: no keyboard thrown up on a phone, links a thumb can hit, and the desktop keeps its focus. */
 async function doorRule(browser, base, vp, phone, fails) {
@@ -2328,6 +2374,17 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'work-first-' + tag.replace(' ', '-'));
       await done(o, tag);
     }
+    if (run('workfold')) { // PH-42: an off Start's press
+      const o = await open({ width: 844, height: 390 }, ALPHA, workRunning, { touch: true });
+      if (o.up) { await workOffPress(o.page, '844x390 running', fails); await shot(o.page, 'work-off-press-844x390'); await done(o, '844x390 running'); } else { fails.push('PH-42 [844x390 running] the town did not mount'); await o.ctx.close(); }
+    }
+    for (const vp of run('placeholders') ? [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 1024, height: 768 }] : []) { // PH-43
+      const tag = tagOf(vp);
+      const o = await open(vp, ALPHA, townOnly, { touch: true });
+      if (!o.up) { fails.push('PH-43 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
+      await placeholdersInTown(o.page, tag, fails);
+      await done(o, tag);
+    }
     for (const vp of run('stack') ? [{ width: 667, height: 375 }, { width: 922, height: 423 }] : []) { // PH-15
       const tag = tagOf(vp);
       const invites = (env) => { env.party_invites = [1, 2, 3].map((n) => ({ id: '00000000-0000-4000-8000-00000000000' + n, hunt: 'mill_cellar', from: 'Mira' })); };
@@ -2585,7 +2642,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -2762,8 +2819,8 @@ const MUTANTS = [
      and 154 px (844x390) above the step's foot with or without the rule, and the lead 59 and 74 px, of which the wide font takes 19. No rule here
      reads the font's width any more; PH-7, PH-26 and PH-27 keep their own font-size-adjust lines. */
   ['PH-27 the tip never goes', 'src/styles/shell.css', "  .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }\n", ''],
-  ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 42px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
-  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 42px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 150px;'],
+  ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
+  ['PH-28 the longer lead runs past the step', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px;', '  .hero-how-lead { position: absolute; left: 0; top: 90px; width: 150px;'],
   ['PH-28 the name\'s label stands over its field', 'src/styles/app.css', '  .hero-form .auth-field { flex-direction: row; align-items: center; gap: 8px; }\n', ''],
   ['PH-28 a refusal pushes Enter town off the screen', 'src/styles/app.css', '  .auth-card.is-create:has(.auth-message:not(:empty)) .hero-body { height: min(calc(100vh - 176px), 246px); }\n', ''],
   ['PH-28 nothing says the column runs on', 'src/app/hero-create.js', '    if (more.hidden !== hide) more.hidden = hide;\n', ''],
@@ -2788,6 +2845,9 @@ const MUTANTS = [
   ['PH-41 a phone\'s help line names its shortcut','src/shell/shell.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, doc.documentElement.classList.contains('is-touch'))"],
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
   ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", "above = root.querySelector('.hw-work-company')"],
+  ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
+  ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
+  ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],
   ['PH-33 the widget keeps its 320 px floor beside a sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }\n', ''],
 ];
 

@@ -5,12 +5,12 @@
 <!-- play.html — THE CLIENT (rebuilt 2026-10-17). hearthrise.net/ is the static
      notice (index.html); this page is the game, behind the server's closed
      allowlist. Boot: src/app/boot.js. An http visit moves to https first
-     (hr-accrue answers https origins only), then the b124 kill-switch runs. -->
-<script src="src/platform/https-upgrade.js"></script>
-<script src="src/platform/sw-killswitch.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="application-name" content="Hearthrise">
-<meta name="robots" content="noindex">
+     (hr-accrue answers https origins only), then the b124 kill-switch runs.
+     THE ORDER IS THE LOAD (QA pass 14, 2026-12-04): Chromium's preload scanner asks for NOTHING in a document that carries a
+     CSP meta, so every file is asked for only when the parser reaches its tag. With the two blocking scripts first, the
+     stylesheets and modules waited two round trips (Fast 3G: 1.3 s). So every tag that asks for a file comes first, the
+     blocking scripts last in <head> (each preloaded by the block), and none of it waits on them
+     (tools/build-site.mjs SITE-10 rounds). -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self';
@@ -23,6 +23,9 @@
   base-uri 'self';
   form-action 'self';
 ">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="application-name" content="Hearthrise">
+<meta name="robots" content="noindex">
 <title>Hearthrise</title>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/brand/hearthrise-mark.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
@@ -37,6 +40,8 @@
 <link rel="stylesheet" href="src/styles/app.css">
 <!-- MODULE PRELOAD (generated: node tests/module-preload.mjs --write). The sign-in screen's modules, asked for at once
      while this page is parsed; the game's are src/app/game-modules.js, asked for by boot.js. Fetched, never run early. -->
+<link rel="preload" as="script" href="src/platform/https-upgrade.js">
+<link rel="preload" as="script" href="src/platform/sw-killswitch.js">
 <link rel="preload" as="script" href="src/platform/load-shell.js">
 <link rel="preload" as="script" href="src/vendor/supabase-js-2.103.0.umd.js">
 <link rel="preload" as="script" href="src/platform/storage.js">
@@ -77,6 +82,8 @@
 <link rel="modulepreload" href="src/social/realtime.js">
 <link rel="modulepreload" href="src/utils/dom.js">
 <!-- /MODULE PRELOAD -->
+<script src="src/platform/https-upgrade.js"></script>
+<script src="src/platform/sw-killswitch.js"></script>
 </head>
 <body class="client-page">
 <!-- THE LOADING SHELL (old-laptop player 10-31: a slow line stared at plain black until all 346 modules had arrived).

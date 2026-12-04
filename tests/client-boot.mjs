@@ -343,6 +343,12 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       if (!shown) fails.push('B-16 with the modules still on their way nothing was painted: no crest and no "Loading Hearthrise" on screen');
       const bar = await wait(page, () => { const f = document.querySelector('.boot-shell-fill'); return f && parseFloat(f.style.width) > 0; });
       if (!bar) fails.push('B-16 the loading bar never moved as the modules landed');
+      /* THE BAR TELLS THE TRUTH (QA pass 14: it read full at 20 s and 40 s while nothing could be used): with the entry held, every other
+         file of the page in, the bar stays inside the page's own share (load-shell.js SIGN_IN_SHARE), never near full */
+      await wait(page, () => performance.getEntriesByType('resource').some((e) => /\/src\/platform\/storage\.js/.test(e.name)) && document.readyState !== 'loading' || performance.now() > 4000);
+      await page.waitForTimeout(500);
+      const width = await page.evaluate(() => parseFloat((document.querySelector('.boot-shell-fill') || { style: {} }).style.width) || 0);
+      if (width >= 50) fails.push('B-16 with the entry still on its way the loading bar read ' + width + '% (nothing can be used yet)');
       if (await page.$('form[data-auth="sign-in"]')) fails.push('B-16 the sign-in screen came before its module');
       free();
       /* 372 modules on a busy disk: how fast they land is the machine's, not this rule's (read red twice with other lanes running) */
@@ -1641,6 +1647,7 @@ const MUTANTS = [
      in Node (tests/client-boot-pure.mjs, lane/c-rules-in-node 2026-11-20): a new one goes there, by the rule id that catches it here. */
   ['the loading shell stays over the first screen', 'src/app/boot.js', '    if (loading) loading.remove();\n', ''],
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
+  ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
   ['a module that cannot load is not said', 'src/platform/load-shell.js', "    failed = true;\n", "    return;\n"],
   ['one 503 stops the page again (B-19)', 'src/platform/load-shell.js', 'if (!win.HearthriseRetryLoad()) sayFailed();', 'sayFailed();'],
   ['the page reloads for ever (B-19)', 'src/platform/load-shell.js', 'if (spent >= RETRY_PAUSES.length) return null;', 'if (spent >= 99) return null;\n      spent = 0;'],

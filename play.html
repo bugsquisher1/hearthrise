@@ -9,8 +9,8 @@
      THE ORDER IS THE LOAD (QA pass 14, 2026-12-04): Chromium's preload scanner asks for NOTHING in a document that carries a
      CSP meta, so every file is asked for only when the parser reaches its tag. With the two blocking scripts first, the
      stylesheets and modules waited two round trips (Fast 3G: 1.3 s). So every tag that asks for a file comes first, the
-     blocking scripts last in <head> (each preloaded by the block), and none of it waits on them
-     (tools/build-site.mjs SITE-10 rounds). -->
+     https move last in <head> (preloaded by the block), and none of it waits on it (tools/build-site.mjs SITE-10 rounds).
+     The kill-switch is async: it is never the worker's to answer (sw.js), so blocking on it cost every return a round trip. -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self';
@@ -41,7 +41,6 @@
 <!-- MODULE PRELOAD (generated: node tests/module-preload.mjs --write). The sign-in screen's modules, asked for at once
      while this page is parsed; the game's are src/app/game-modules.js, asked for by boot.js. Fetched, never run early. -->
 <link rel="preload" as="script" href="src/platform/https-upgrade.js">
-<link rel="preload" as="script" href="src/platform/sw-killswitch.js">
 <link rel="preload" as="script" href="src/platform/load-shell.js">
 <link rel="preload" as="script" href="src/vendor/supabase-js-2.103.0.umd.js">
 <link rel="preload" as="script" href="src/platform/storage.js">
@@ -83,7 +82,7 @@
 <link rel="modulepreload" href="src/utils/dom.js">
 <!-- /MODULE PRELOAD -->
 <script src="src/platform/https-upgrade.js"></script>
-<script src="src/platform/sw-killswitch.js"></script>
+<script async src="src/platform/sw-killswitch.js"></script>
 </head>
 <body class="client-page">
 <!-- THE LOADING SHELL (old-laptop player 10-31: a slow line stared at plain black until all 346 modules had arrived).

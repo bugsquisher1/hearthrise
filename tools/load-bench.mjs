@@ -118,9 +118,9 @@ function pagesMimic({ certificate, worldPort }) {
       t = t.replace(/https:\/\/[a-z0-9]+\.supabase\.co/g, origin).replace(/wss:\/\/[a-z0-9]+\.supabase\.co/g, origin.replace('https', 'wss'));
       t = t.replace(/publishableKey:\s*(['"])[^'"]+\1/g, "publishableKey:'local-world-publishable'");
       t = t.replace(/(['"]?)hearthrise\.net\1:\s*(['"])production\2/g, "'127.0.0.1':'production'");
-      if (rel === 'src/platform/sw-killswitch.js') {
-        t = state.worker ? t.replace("'https://hearthrise.net'", "'" + origin + "'") : t.replace('var WORKER_ON = true;', 'var WORKER_ON = false;');
-      }
+      /* the worker runs only on the production origin: on, this origin is named in its place (either quote: a built site minifies the
+         kill-switch); off, the origin is left alone, so the kill-switch registers nothing here */
+      if (rel === 'src/platform/sw-killswitch.js' && state.worker) t = t.replace(/(['"])https:\/\/hearthrise\.net\1/, "'" + origin + "'");   // a site with no worker has no origin to name
       raw = Buffer.from(t, 'utf8');
     }
     const row = { raw, gzip: TEXT.has(ext) ? gzipSync(raw, { level: 6 }) : null, etag: '"' + createHash('md5').update(raw).digest('hex').slice(0, 16) + '"', type: MIME[ext] || 'application/octet-stream', lastModified: new Date(site.deployed).toUTCString() };

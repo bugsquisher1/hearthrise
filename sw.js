@@ -8,8 +8,8 @@
  * stamp one file's etag differently. Measured on a local copy of Pages (tools/load-bench.mjs): a return on Chrome's Fast 3G waited
  * 8.7 s for the town, 108 requests and 0.7 MB, before any of the server's own answers were the wait.
  *
- * ONE RULE: a same-origin GET whose version query is THIS worker's version comes from the cache, else from the network and is then
- * kept. Everything else is not its business: page HTML, Supabase, Sentry, PostHog, any other version, a file with no version (the
+ * ONE RULE: a same-origin GET whose version query is THIS worker's version (or a src/vendor/ bundle, whose name is its version: isKept)
+ * comes from the cache, else from the network and is then kept. Everything else is not its business: page HTML, Supabase, Sentry, PostHog, any other version, a file with no version (the
  * stylesheets' fonts and frames, the item icons: the browser's own cache keeps those). It never sees game state, because it never
  * answers for another host and never for an API path. The version is read from this file's own URL (no number in this text for a bump
  * to move), the cache is named after it, and a new release's page asks for a new worker, whose activation deletes the caches before it.
@@ -41,11 +41,14 @@ const STORE_PATIENCE_MS = 8000;  // hung, not busy: on a busy disk the network p
 const DEPLOY_SPREAD_MS = 10 * 60 * 1000;
 
 /* WHICH FILES THIS WORKER MAY KEEP AND ANSWER: this function, and nothing else decides it (the fill, the page's list, the fetch handler).
-   MAYBE_KEPT is the same rule for the browser's router, which only needs to be coarser: anything it lets through still has to pass isKept. */
-const MAYBE_KEPT = { search: 'v=*' };
+   A file at this version; or a third-party bundle under src/vendor/ asked for with no query, whose name pins its version (the telemetry
+   SDKs, sha384 too: src/net/observability-config.js), so it is as fixed as a stamped file. maybeKept is the same rule for the browser's
+   router, which only needs to be coarser: anything it lets through still has to pass isKept. */
+const VENDOR = '/src/vendor/';
+const maybeKept = () => ({ or: [{ urlPattern: new URLPattern({ search: 'v=*' }) }, { urlPattern: new URLPattern({ pathname: VENDOR + '*' }) }] });
 function isKept(url) {
-  return url.origin === self.location.origin && url.searchParams.get('v') === VERSION && url.pathname !== BRAKE && url.pathname !== SELF
-    && !/^\/(?:auth|rest|functions|realtime)\/v1\//.test(url.pathname);
+  if (url.origin !== self.location.origin || url.pathname === BRAKE || url.pathname === SELF || /^\/(?:auth|rest|functions|realtime)\/v1\//.test(url.pathname)) return false;
+  return url.searchParams.get('v') === VERSION || (url.pathname.startsWith(VENDOR) && !url.search);
 }
 
 /* One handle per run of this worker: after a wipe it can write nowhere a page can find, where asking again by name would bring the cache back. */
@@ -104,7 +107,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     /* Where the browser can (Chrome): what this worker never answers does not even wake it. Everywhere else the fetch handler's own test says the same. */
     try {
-      if (event.addRoutes) await event.addRoutes([{ condition: { not: { urlPattern: new URLPattern(MAYBE_KEPT) } }, source: 'network' }]);
+      if (event.addRoutes) await event.addRoutes([{ condition: { not: maybeKept() }, source: 'network' }]);
     } catch (e) { /* an older browser's router: the fetch handler answers */ }
     await fill();
     await self.skipWaiting();

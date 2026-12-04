@@ -1575,8 +1575,9 @@ const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: id
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
   with: 'public.hr_carry_on_home_with(uuid,integer,uuid)' };
 const MUTANTS = [
-  { name: 'Storage is read whole for every hero (not shared in order)', arm: 'closed', want: /^CO-CLOSED (Storage is not shared|the bags went|Storage kept|the press)/, fn: FN.plan,
-    find: 'v_avail := greatest(0, v_b.stored - coalesce((v_drawn->>v_b.item_id)::bigint, 0));', replace: 'v_avail := greatest(0, v_b.stored);' },
+  /* 1132-storage-share.sql: the card promises every hero its whole want of a short Storage (the press then hands it out first come) */
+  { name: 'Storage is planned whole for every hero (not split by want)', arm: 'closed', want: /^CO-CLOSED (Storage is not split|the bags went|Storage kept|the press)/, fn: FN.plan,
+    find: "  v_split := public.hr_hunt_draw_split(p_uid, v_wants, '{}'::jsonb);", replace: '  v_split := v_wants;' },
   { name: 'no Storage first: the bag goes as it is', arm: 'closed', want: /^CO-CLOSED (the bags went|Storage kept|\d+ withdraw)/, fn: FN.press,
     find: "        if public.hr_bank_move_stack(v_uid, v_slot, v_x->>'item', (v_x->>'qty')::bigint, 'withdraw', v_cap) is null then", replace: '        if false then' },
   { name: 'the party goes where the hero last was, not where its party is', arm: 'closed', want: /^CO-CLOSED/, fn: FN.plan,

@@ -4123,3 +4123,19 @@ go". Placeholders are measured in the box's own font under the test's wide fallb
 the hero name's word over a full-width box on a phone. Tamsin's name ran under her day count at 667: the count wraps under itself now.
 PH-41/42/43 in phone-touch, each mutant-proved. Miss: the local-world driver cannot play a second account in one world (createHero timed out);
 one world per size.
+
+## 2026-12-04 lane/qa16-polish (QA pass 16 player B: a sale confirm under the fold, four title toasts, the phone's hunt bag, the bar's words)
+Confirms: one page-level rule in press-ack.js (askInView): a confirm a press opened is revealed inside its window or panel the frame after, and
+again at 400 ms for an ask that waits on the server; revealInWindow moved there (bits.js re-exports; press-ack is on the boot path, ~1.3 KB on
+sign-in, the bundled weight check could not run here: no esbuild). The bag's sale confirm stands right under the selection row (it was under the
+plan's copy buttons). CP-INVIEW at 1280x720, 1024x600 and 844x390. Toasts: a kind with `merge` (titles) is one line for every hero it names
+(widgets/alerts.js shownAlerts): its close closes all, its press opens the viewed hero's Titles. Spells still raise a line a hero (each has its own
+Add to bar). Phone hunt bag: I moved the doll under the bag in a hunt (gear is locked there; 5 -> 9 a row at 844), and AW-100 went red: Tyler's
+11-17 ruling holds every worn slot in view at rest in a hunt too. Reverted; the rows are left for a ruling. An off press on the pinned picked line
+shows its why where the button stood (it was a sibling under the fold). Words: town food "Food: ~4 gp" read as minus 4, so "Food: 4 gp" and "about" stays in the tooltip; an own drink with none
+and a later slot of its kind is a quiet `rest` reason in town ("No Turnip Juice in bag: next drink slot is used"), still struck in a hunt; the
+crowns of non-leaders carry `hidden` (a reader heard every seat as leader) and "Not in a party" is hidden beside seats.
+Misses: (1) a heredoc edit is refused by the worktree guard, again; Edit or node -e. (2) my first PH-44 mutant removed one of two rules that each
+alone gave the bag its width: it escaped; the mutant must remove the pair. (3) a page.click on a missing control waits the full 120 s default.
+Left: at 844x390 the pinned pick line still covers most of a short hunt sheet; a phone's sheet head (42 px) and tabs plus find (94 px) cannot share
+a row at 358 px.

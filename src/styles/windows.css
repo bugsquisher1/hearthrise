@@ -853,12 +853,6 @@
   [data-hs-win="inventory"] :is(.hw-tabs, .hw-find, .hw-cats, .hw-inv-scroll) { grid-column: 2; }
   [data-hs-win="inventory"] .hw-doll { grid-column: 1; grid-row: 1 / span 4; }
   [data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { overflow-y: visible; }
-  /* IN A HUNT THE BAG LEADS (QA pass 16, 844x390: the sheet ends above the bar there, and five pockets a row beside the doll showed two and a half
-     rows): gear is locked while the hunt runs (the server refuses every equip), so the doll steps under the bag and the bag takes the sheet's
-     width, nine a row. In town the doll stands beside the toolbar as ever. */
-  #panel-world[data-scene="hunt"] [data-hs-win="inventory"] :is(.hw-tabs, .hw-find, .hw-cats, .hw-inv-scroll) { grid-column: 1 / -1; }
-  #panel-world[data-scene="hunt"] [data-hs-win="inventory"] .hw-doll { grid-column: 1 / -1; grid-row: auto; order: 1; }
-  #panel-world[data-scene="hunt"] [data-hs-win="inventory"] .hw-inv-foot { order: 2; }
   [data-hs-win="inventory"] .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
   /* ...and that foot sticks to the sheet's bottom edge (phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px screen, under
      the bag): the gold and Dispatch loot in reach as the sheet opens, the bag scrolling under them. In a hunt the sheet ends above the bar,
@@ -924,11 +918,6 @@
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
   .hw-pick.is-on .hw-pick-name { flex: 1 1 80px; }
-  /* AN OFF PRESS IS ITS REASON (QA pass 16, 844x390: Equip greyed mid-hunt, no reason in sight): the pinned line says why where the dead button
-     stood, so the line stays one row tall over a short sheet */
-  .hw-pick.is-on:has(> .hw-pick-why:not(:empty)) > .hw-primary:disabled { display: none; }
-  .hw-pick.is-on > .hw-pick-why { flex: 1 1 120px; order: 1; margin: 0; }
-  .hw-pick.is-on > .hw-more { order: 2; }
   .hw-upgrade-q { flex: 1 0 100%; }
   /* The search gives way and the sort keeps its select, in every window that has them (panel: Sort cut at the sheet's edge). */
   .hw-find .hw-search { flex: 1 1 0; min-width: 0; }

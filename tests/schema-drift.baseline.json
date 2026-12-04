@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-04",
- "digest": "a968b32a7c94f97d84122fac70b15fc62cd3ef30e8030052033905be5adbe23f",
+ "digest": "515656ffba8ed2a4e0a43ad67158561d97f8a43d6bb24fd9a76b0fd584a97b43",
  "counts": {
   "relations": 389,
-  "functions": 1042,
+  "functions": 1043,
   "policies": 125,
   "indexes": 548,
   "triggers": 129,
@@ -1358,6 +1358,7 @@
    "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
    "hr_trade_job_busy()",
    "hr_trade_job_close(p_user uuid, p_slot integer, p_at timestamp with time zone, p_early boolean)",
+   "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
    "hr_trade_job_end(p_slot integer, p_early boolean, p_idem uuid)",
    "hr_trade_job_fee(p_kind text, p_band integer, p_count integer)",
    "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",

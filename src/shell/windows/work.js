@@ -19,7 +19,7 @@ import { hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { workDayOf, workDayLeftAt } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
@@ -95,11 +95,21 @@ renderWork.patch = function patchWork(body, ctx) {
   cls(root, 'is-pending', sc.pending);
 };
 
+/* a press on an off Start reaches act (below) */
+renderWork.events = Object.freeze(['pointerdown']);
+
 renderWork.act = function actWork(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderWork.patch(body, ctx);
+  /* A PRESS ON A START THAT IS OFF (QA pass 14: "Job started" stood over a press that started nothing): its why replaces the window's line, as
+     the Shop's Buy does (breaker BR3). Nothing is sent. */
+  if (ev.type === 'pointerdown') {
+    const why = action === 'work-go' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
+    if (why) sayOff(sc, repaint, why);
+    return false;
+  }
+  if (ev.type !== 'click') return false;
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('skills-trade'); repaint(); return true; }
   if (action === 'work-stop') {
     if (buryingOf(cs)) stopBury(cs, sc, (fn, busy, done) => runIntent(sc, repaint, fn, busy, done, cs));

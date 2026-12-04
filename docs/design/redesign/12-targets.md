@@ -1357,3 +1357,44 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 **Found in the play, not explained:** at 92 hours the healer's hunt ended `server` (six refused settles, 2027-05-29-forfeit-plan) in the Warrens at Level 34 and each of its next two days ended the same way while the other three hunted on. Not seen in 27 seeded hours of the same cells with the refusal reasons logged, and the PC stood at 100%. For backend: the reason is not kept on the session.
 
 **Explained (backend, lane/qa13-server2, 2026-12-03): the play script, not the game.** The run moved time with `world.skip` alone, which moves the hunt rows back and leaves the clock on one real day, so every store buy of the 92 hours landed on one day key. The store's day cap is one food or drink every 2 s lane step for 24 hours (43,201 a hero), and the healer, who drinks every step, reached it first: each settle was then refused `too_many_buys` (`why: day`), and the sixth forfeited the hunt `server`. Replayed: four heroes over 190 skipped hours on the same chain, three seats ended `server` with exactly that code, the healer at 1,927 food and 41,274 drinks bought on one day key. In real time a hero hunts at most 12 h plus two bought blocks a day, so the cap cannot be reached. The reason is kept: the `window_forfeit` ledger row carries `code` and `detail`. Long plays cross days with `world.days(n)` (tools/qa/local-world.mjs, audit H-1).
+
+## 23. QA pass 14: where gold sits, the lone road's words, the start food and a gathering hour (2026-12-04, designer, lane/qa14-econ)
+
+### 23.1 Where gold sits in the first weeks
+
+**How it plays:** your first gold buys the Hearthside Homestead (26,000) once your first Mining and Woodcutting jobs bring its ore and logs. Each next room, chest and deed is a few hours to a day of your company's pay, so from Level 5 to 30 there is always a named thing to save for. Past that, when your purse holds 3 days of pay, the coach offers bought hunting time, and the Keep, the works and the glow wait further on.
+
+**Found (QA pass 14 B):** 587,000 gold alone at Level 36 on day 8, a four 300,000 to 400,000 a day, and the House said 400. Its first rows were priced when the first grounds paid about 1/30 of the wage (the `homestead-tiers.js` header asked to read them again when those grounds joined the Danger scale). They have, so a Level 10 hour pays 13,400 and the whole first House cost 87,000: one morning of a four.
+
+**The target, by stage:**
+- **Hour:** the store kit and the first deed. **Day:** a room rung, a chest or a deed, half a day to a day of a four's pay, two to four days of a hero alone. **Week:** the Manor, then bought blocks (9.3's card at 3 days of pay) and Temper from 40. **Month:** the Keep, the Castle, the works and the glow (9.5).
+- **The band (EL-WEEK, `tests/econ-levers.mjs`; `tools/balance-program/redesign/sinks/first-weeks.mjs`):** a company that buys its House as it opens holds at most 3 days of its net pay IDLE (no row open to it to save for) on every day of its first week: the four and each role alone. Measured on the given bar from `ground-pay.js`, the road's ground at each Level, a row bought once its tier's step is reached.
+
+**Ruled, the dial is the House's hours** (wage hours, so the price follows the pay; materials, gates, rows and the Keep, the Castle and the fifth rungs stand):
+
+| Row | Before | Now |
+|---|---|---|
+| Homestead, Farmstead, Manor deeds | 400 / 25,000 / 150,000 | 26,000 / 270,000 / 440,000 |
+| Garden 1-4 | 600 / 2,500 / 9,000 / 60,000 | 13,000 / 39,000 / 78,000 / 230,000 |
+| Cellar 1-4 | 1,200 / 4,000 / 12,000 / 70,000 | 80,000 / 160,000 / 400,000 / 460,000 |
+| Chests | 1,500 / 6,000 / 25,000 / 90,000 | 13,000 / 39,000 / 270,000 / 350,000 |
+
+**MEASURED (first-weeks.mjs, 10 h a hero, no blocks).** A four: day 1 (Level 1 to 14) mints 503,000, store kit 76,000, House 87,000 -> 208,000. Day 2 (14 to 18) 495,000, 62,000, House 0 -> 510,000. Day 7 (29 to 31) 428,000, 55,000, House 370,000 -> 1,020,000. Most idle purse in week one 6.3 -> 2.8 days of pay (2.35M -> 1.05M on day 6). Alone, every role: 5.5 to 7.6 -> 0 days idle (always saving for a named row; a lone melee at day 8 holds 274,000 against QA's 587,000). XP an hour does not move: no pay lever was touched. From day 10 a four idles past 3 days again; that is the block card's moment (9.3), not this band.
+
+**EL-SINK read again.** The 180-day companies that buy their hall swing with their saving cycle: the 6 h company read 0.898 to 0.993 over days 150 to 180 before this lane, so the day-180 reading passed or failed by phase. The arm now reads the mean of days 151 to 180, and the full day with its hall reads 0.97 to 0.98 at every works price (30 to 60 h) and every plan reserve (20 to 80 h) tried, so the top is 0.98. Means before -> now: full day with hall 0.971 -> 0.972, 6 h 0.948 -> 0.948, 2 h 0.935 -> 0.937. The reference (no hall) stays on day 180, 0.855. The works at four times their price no longer leave the band (the glows carry it), so the proof plants the works and glows unsold, and a one-day reading.
+
+**Not here:** the market (Trading paused) and shop gear at 1,500 are other owners'. The 22.8 coin rows (the Thicket 1.12 of the wage) would trim the first ten hours' gold by a tenth and are still the next balance lane's.
+
+### 23.2 A hero alone reads the lone road
+
+**How it plays:** alone at Level 34, the Hunts list reads "Mosslight Glade · Levels 16–31 · In range alone · Recommended" and "Coppercap Warrens · Levels 32–50 · Alone from Level 45 · Better gear". With a party the Warrens reads In range and is recommended.
+
+**Ruled: the recommendation is right, the words were wrong.** The Warrens is built for a party (soloFrom 45, ruled 2026-11-19), and alone it pays a Level 34 to 44 0.71 to 0.97 of the Glade (a lone tank 324 against 455). So a hero alone stays on the Glade to 44 and goes to Hask's Ford at 45, as 22.9 measured. Making the Warrens out-pay the Glade alone would undo its party ruling and re-cut its numbers for every shape. `src/shell/hunt-list.js fitWords(r, level, alone, rows)`: a ground built for a party reads "Alone from Level N" to a hero alone before its soloFrom, and a ground stays "In range alone" past its band's top until the next ground the lone road opens (`loneTop`). The Party window's line reads the same advice (`advisedHunt`) before its road by Level. Guard: `tests/ground-advice.mjs` GA-LONE (every role alone, Levels 5 to 110: the recommendation reads as its own, and no party ground reads In range to it). PLAYED on a local world (a fresh account, then its hero at 34): the list and the page read as above, no console error.
+
+### 23.3 The start food, alone (QA pass 14 A)
+
+**Ruled: the target holds, no dial.** 22 Cooked Shrimp in 10 minutes is 132 an hour, under the 140 measured for the hungriest style (the hammer) when 150 was set (lane/b-econ2: "about an hour for the hungriest style and an hour and a half for the others"). The Cellar ends at Level 5 in 9 to 21 minutes (`LEVEL_PACE.early`), so a club's 150 carry it through the Cellar and its first Thicket hour, and the store feeds it after (a hunt never stops for food). PLAYED: a fresh club's Cellar hunt ate 31 in 12 minutes.
+
+### 23.4 A gathering hour (QA pass 14 A)
+
+**Ruled: every gathering hour is worth the same, and the count is how small the good is.** One rule prices them (`src/core/trades.js`): a gathered unit is 70,000 micro-hours of work in every gather job, so an hour is about 14 units and 3,232 gold of work at band 0 whatever it gathers. A unit of ore is one Copper Ore because a bar takes one. A unit of shrimp is 146 Raw Shrimp because a meal is one bite. 2,190 shrimp an hour and 20,878 turnips in 10 hours are that same hour. "15 h of hunting" is a Level 1 hero's food. No lever moves. The job line's words are lane/qa14-trades'.

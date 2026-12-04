@@ -13,8 +13,7 @@
 //   NAMED           the kit recipes a player sees (src/data/trades.js KIT_RECIPES, 09 4.9): one kind at one band, opening at the band's
 //                   rung (bandRung), its inputs as the same band's items (faceOf). The catalogue resolves them as `named`.
 //   ONE CURVE       for a recipe that opens at R worked at trade Level L (09 4.4), in permille:
-//                     yieldPm   atReq + (1000 - atReq) x min(L - R, noFailSpan) / noFailSpan (+ Mastery, + bench), at most cap; a recipe on
-//                               the first sureRungs rungs reads L - R as noFailSpan (it never fails: no safer recipe sits below it)
+//                     yieldPm   atReq + (1000 - atReq) x min(L - R, noFailSpan) / noFailSpan (+ Mastery, + bench), at most cap (1000 on a sure rung)
 //                     finePm    fineBase + (fineTop - fineBase) x (L - R) / (99 - R)
 //                     masterPm  masterTop x (L - R) / (99 - R), only with the Mastery
 //                     speedPm   1000 + (speedAt99 - 1000) x L / 99

@@ -33,10 +33,7 @@ const inBand = (hunt, level) => {
 export function groundFloor(hunt, level) {
   return hunt && Number.isInteger(level) && inBand(hunt, level) ? storeFoodAt(level) : null;
 }
-/* ONE FOOD A HERO (the designer, lane/first-hour-rulings 2026-12-03): a hall asks for the stronger of its measured floor (boss-halls.js
-   `storeFloor`, the cheapest food every named party won on) and the Level's store food, which every ground page, the bar's hover and an
-   untouched bar already ask for. Krell's Lobster sat under every key holder's Level food, so the door said "Lobster or better" while the
-   ground's line, on the same page, said "Use Salted Swordfish". */
+/* ONE FOOD A HERO (the designer, 2026-12-03): a hall's own floor never asks for less than the Level's food every other page names */
 const healsOf = (id) => (CONSUMABLES[id] && CONSUMABLES[id].amount) || 0;
 /** The food a keyed hall asks of a hero at `level` (the card's line): the stronger of its own floor and the Level's; its own with no Level sent. */
 export function hallFood(hall, level) {

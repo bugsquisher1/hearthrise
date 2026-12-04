@@ -3,7 +3,8 @@
 // tests/confirm-press.mjs — A QUESTION IS ASKED BEFORE, ANSWERED ON PURPOSE, AND GONE ONCE LEFT (QA pass 10 F3, F4, F15; the portraits F9, the paid supplies F10).
 //
 //   node tests/confirm-press.mjs                          the rules
-//   node tests/confirm-press.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
+//   node tests/confirm-press.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
+//                                                         each over the blocks that read the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
 // ci-step: in-page-21 | Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
 // ci-run: node tests/confirm-press.mjs

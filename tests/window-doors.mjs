@@ -3,7 +3,8 @@
 // tests/window-doors.mjs — A WINDOW THAT LOADS ON ITS FIRST OPEN OPENS WHERE ITS PRESS SAID (lane/boot-doors, SITE-10).
 //
 //   node tests/window-doors.mjs            the rules
-//   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
+//   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
+//                                          each over the blocks of the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
 // ci-step: in-page-44 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
 // ci-run: node tests/window-doors.mjs

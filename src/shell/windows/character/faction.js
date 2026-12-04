@@ -26,12 +26,6 @@ import { t } from '../../../render/player-text.js';
 import { factionIconHtml } from '../../widgets/bits.js';
 import { people, sideName, sideMotto, faceOf, said, pieceName, spanWords, waitWords, nextSwapWords, swapReady, swapLeftWords, serverNowOf } from '../../faction-words.js';
 
-/** The tab's name. */
-export const FACTION_TAB = t('factions.tab');
-
-/** Is the tab offered for this hero (the server sends the section)? */
-export const factionShown = (cs) => factionOf(cs) !== null;
-
 /* THE PIECES WITH ART: every piece a listed look with a sheet needs. A piece outside it dresses only staged looks. */
 const DRAWN_PIECES = new Set(Object.entries(OUTFIT_ROWS).filter(([id, r]) => r.pieces && OUTFITS[id]).flatMap(([, r]) => r.pieces));
 /* Is this piece offered on the tab: held, or dressing a look that has its art? */

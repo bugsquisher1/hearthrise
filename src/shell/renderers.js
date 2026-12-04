@@ -16,10 +16,10 @@ import { renderAnalyzer } from './widgets/analyzer.js';
 import { renderActionBar } from './widgets/action-bar.js';
 import { renderConfigureAction } from './windows/configure-action.js';
 import { renderChat } from './windows/chat.js';
-import { renderFriends } from './windows/friends.js';
+import { renderFriends } from './windows/friends-door.js';
 import { renderClan } from './windows/clan-door.js';
-import { renderInspect } from './windows/inspect.js';
-import { renderSettings } from './windows/settings.js';
+import { renderInspect } from './windows/inspect-door.js';
+import { renderSettings } from './windows/settings-door.js';
 import { renderInventory } from './windows/inventory/index.js';
 import { renderWork } from './windows/work.js';
 import { renderCharacter } from './windows/character/index.js';
@@ -33,13 +33,13 @@ import { renderCharacters } from './windows/characters.js';
 import { renderAlerts } from './widgets/alerts.js';
 import { renderHuntSummary } from './windows/hunt-summary.js';
 import { renderAway } from './windows/away.js';
-import { renderReport } from './windows/report.js';
+import { renderReport } from './windows/report-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderDeath } from './windows/death.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
 import { renderEventPlate } from './widgets/event-plate.js';
-import { renderHouse } from './windows/house.js';
+import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
 import { renderTally } from './windows/tally.js';
 import { renderHonor } from './windows/honor-door.js';
@@ -53,6 +53,12 @@ import { renderTraining } from './windows/training-door.js';
 import { renderFactionJoin } from './windows/faction-join.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
+
+/* The World's data that a window behind a door reads too, and nothing else of the town: named here so the site keeps it in the chunk the game and
+   the World share, instead of a chunk of its own (tools/lib/site-delivery.mjs: one chunk for each set of entries that reach a file). */
+import '../data/world/motion.js';
+import '../data/world/monster-names.js';
+import '../data/gold-sinks.js';
 
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,

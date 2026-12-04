@@ -72,12 +72,6 @@ export function draftOf(cs, sc) {
 export const colorsShown = (cs, d) => { const o = outfitOf(cs); return d.colors || (o && o.base) || null; };
 
 const DYE_IDS = Array.from({ length: DYE_COUNT }, (_, i) => i);
-/** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */
-export function dyesOf(colors, doc) {
-  const css = doc && doc.defaultView ? doc.defaultView.getComputedStyle(doc.documentElement) : null;
-  const hex = (i) => (css && Number.isInteger(i) && i >= 0 && i < DYE_COUNT ? css.getPropertyValue('--dye-' + i).trim() || null : null);
-  return colors ? BASE_REGIONS.map((g) => hex(colors[g])) : [];
-}
 
 export const facingOf = (sc) => TURN[sc.dir % TURN.length];
 

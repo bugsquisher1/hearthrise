@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -1748,7 +1748,7 @@ const PAGE_MUTANTS = [
   ['a purse line pushes the custom gift under the Havora foot (CW-HAVORA-GIFT)', 'src/shell/windows/havora/works.js', "  if (purse < w.maxGift) return '';\n", ''],
   ['the Havora foot scrolls away (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { padding: 6px 0 12px;'],
   ['a sliver of the pane shows under the Havora foot (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { position: sticky; bottom: 0; padding: 6px 0 0;'],
-  ['the Crier shows off Global', 'src/shell/windows/chat-crier.js', "prop(btn, 'hidden', !global);", "prop(btn, 'hidden', false);"],
+  ['the Crier shows off Global', 'src/shell/windows/chat-crier-door.js', "prop(btn, 'hidden', !global);", "prop(btn, 'hidden', false);"],
   ['the Crier never re-reads', 'src/shell/windows/chat-crier.js', "  s.pending = false;\n  s.stale = true;\n", "  s.pending = false;\n"],
   ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
   ['a chat line never draws the title', 'src/shell/windows/chat.js', "const title = l.title ? ' <span class=\"hc-title\">' + esc(l.title) + '</span>' : '';", "const title = '';"],

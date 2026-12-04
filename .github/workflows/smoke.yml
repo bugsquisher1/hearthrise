@@ -5547,7 +5547,7 @@ jobs:
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/window-doors.mjs
-      - name: The Market, the Tower, a climb's end card and the Clan load on their first open, on the tab their press asked for, and a lost file is asked for again
+      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
         if: ${{ !cancelled() }}
         run: |
           node tests/window-doors.mjs

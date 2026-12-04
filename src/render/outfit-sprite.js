@@ -16,6 +16,7 @@
 import { loadAtlasSet } from '../world/atlas.js';
 import { recolourPixels, loadMasks } from '../world/hero-dye.js';
 import { heroSetsFor } from '../data/world/atlas-sets.js';
+import { BASE_REGIONS, DYE_COUNT } from '../data/outfits.js';
 
 /* every hero set asked for on this page: hero set -> Promise<{ manifest, image }> */
 const ART = new Map();
@@ -101,4 +102,11 @@ export function drawOutfit(canvas, art, sprite, o) {
   t.putImageData(pix, 0, 0);
   g.drawImage(tmp, cx, cy, cw, ch, 0, 0, cw * scale, ch * scale);
   return true;
+}
+
+/** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */
+export function dyesOf(colors, doc) {
+  const css = doc && doc.defaultView ? doc.defaultView.getComputedStyle(doc.documentElement) : null;
+  const hex = (i) => (css && Number.isInteger(i) && i >= 0 && i < DYE_COUNT ? css.getPropertyValue('--dye-' + i).trim() || null : null);
+  return colors ? BASE_REGIONS.map((g) => hex(colors[g])) : [];
 }

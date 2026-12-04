@@ -4,11 +4,12 @@
 // One window, its tabs, each its own module:
 //   sheet.js    Character: portrait, role, level, vitals, the combat skills,
 //               the engine's combat numbers, the bestiary, the XP bonuses
-//   outfit.js   Outfit: the preview, the outfit grid, the dyes, Save (one intent)
+//   outfit.js   Outfit: the preview, the outfit grid, the dyes, Save (one intent); loaded the first time it is shown
 //   glow.js     the Outfit tab's Weapon Glow row (a door: ./glow-body.js loads once the server sends the section)
 //   deaths.js   Deaths: the server's death log
 //   titles.js   Titles: what this hero has earned the right to be called
-//   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section)
+//   faction.js  Faction: the hero's side, standing, swap and the pieces standing buys (only while the server sends its section; loaded the
+//               first time it is shown)
 //   talents.js  Talents: the points to spend, the next fork, Spend as suggested (only while the server sends its section)
 //   state.js    the window's display scratch
 // Built once per opening, patched in place on every envelope and display tick
@@ -25,23 +26,29 @@
 import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
 import { outfitOf } from '../../../session/character-sections.js';
+import { factionOf } from '../../../session/faction-sections.js';
 import { heroSprite } from '../../../session/hero-look.js';
 import { attr, cls, prop } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { outfitArt, outfitMasks, drawOutfit, FIGURE } from '../../../render/outfit-sprite.js';
+import { outfitArt, outfitMasks, drawOutfit, dyesOf, FIGURE } from '../../../render/outfit-sprite.js';
 import { heroSetsFor, maskSetsFor } from '../../../data/world/atlas-sets.js';
 import { scratchOf } from './state.js';
 import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
-import { outfitHtml, patchOutfit, actOutfit, draftOf, dyesOf, colorsShown, facingOf, PREVIEW_SCALE } from './outfit.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { titlesHtml, patchTitles, actTitles } from './titles.js';
-import { factionHtml, patchFaction, actFaction, factionShown, FACTION_TAB } from './faction.js';
 import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
+import { paneDoor } from '../../window-door.js';
+import { t } from '../../../render/player-text.js';
 
-const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', FACTION_TAB], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
+/* the two tabs loaded the first time they are shown (lane/boot-doors2, the town's boot path, SITE-10) */
+const OUTFIT = paneDoor(new URL('./outfit.js', import.meta.url).href + new URL(import.meta.url).search);
+const FACTION = paneDoor(new URL('./faction.js', import.meta.url).href + new URL(import.meta.url).search);
+const paneOf = (body, id) => body.querySelector('.hw-cs-pane[data-pane="' + id + '"]');
+
+const TABS = Object.freeze([['sheet', 'Character'], ['outfit', 'Outfit'], ['titles', 'Titles'], ['faction', t('factions.tab')], ['talents', TALENTS_TAB], ['deaths', 'Deaths']]);
 /* The portrait and the wardrobe draw the FIGURE at art size; character.css sets them 2 whole device px an art px (--art-px). */
 const PORTRAIT_SCALE = 1;
 
@@ -78,9 +85,9 @@ export function renderCharacter(ctx) {
   return '<div class="hw-cs">'
     + '<div class="hw-tabs" role="tablist">' + TABS.map(([id, l], i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="cs-tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"' + (id === 'faction' || id === 'talents' ? ' hidden' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
     + '<div class="hw-cs-pane" data-pane="sheet">' + sheetHtml() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="outfit">' + outfitHtml(ctx.glyphs) + GLOW_HTML + '</div>'
+    + '<div class="hw-cs-pane" data-pane="outfit">' + OUTFIT.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="titles">' + titlesHtml() + '</div>'
-    + '<div class="hw-cs-pane" data-pane="faction">' + factionHtml() + '</div>'
+    + '<div class="hw-cs-pane" data-pane="faction">' + FACTION.html() + '</div>'
     + '<div class="hw-cs-pane" data-pane="talents">' + talentsHtml() + '</div>'
     + '<div class="hw-cs-pane" data-pane="deaths">' + deathsHtml() + '</div>'
     + '</div>';
@@ -107,7 +114,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   if (want && TABS.some(([id]) => id === want)) { sc.tab = want; sc.msg = ''; }
   wantArt(ctx.doc);
   /* The Faction tab is the server's to offer (its switch): hidden, and left for the sheet if it was open, while the section is absent. */
-  const fx = factionShown(cs);
+  const fx = factionOf(cs) !== null;
   if (!fx && sc.tab === 'faction') sc.tab = 'sheet';
   prop(root.querySelector('.hw-tab[data-tab="faction"]'), 'hidden', !fx);
   /* The Talents tab, the same: the server sends its section only while the Roads switch is on (1064-roads-sample.sql). */
@@ -121,32 +128,38 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
     const base = (outfitOf(cs) || {}).base || null;
     patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done', sc.sheetFailed === true);
   } else if (sc.tab === 'outfit') {
-    const d = draftOf(cs, sc);
+    const outfit = OUTFIT.show(paneOf(body, 'outfit'), (m) => m.outfitHtml(ctx.glyphs) + GLOW_HTML, () => ctx.refresh('character'));
+    if (!outfit) return;
+    const d = outfit.draftOf(cs, sc);
     /* every outfit in the grid and the big preview wear the colors being tried on: one set, across every outfit; a faction look at the creation
        defaults in its side's colors, as the World draws it (data/outfits.js lookColors) */
-    const shown = colorsShown(cs, d);
+    const shown = outfit.colorsShown(cs, d);
     const dyesFor = (id) => dyesOf(lookColors(id, shown), ctx.doc);
-    patchOutfit(body, ctx, sc, MASKS, (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE), () => renderCharacter.patch(body, ctx));
-    paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], facingOf(sc), PREVIEW_SCALE, dyesFor(d.outfit));
+    outfit.patchOutfit(body, ctx, sc, MASKS, (canvas, id) => paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE), () => renderCharacter.patch(body, ctx));
+    paintCanvas(ctx.doc, body.querySelector('.hw-of-preview'), OUTFITS[d.outfit], outfit.facingOf(sc), outfit.PREVIEW_SCALE, dyesFor(d.outfit));
     patchGlow(body, ctx, () => renderCharacter.patch(body, ctx));
   } else if (sc.tab === 'titles') patchTitles(body, ctx, sc);
-  else if (sc.tab === 'faction') patchFaction(body, ctx, sc);
+  else if (sc.tab === 'faction') {
+    const f = FACTION.show(paneOf(body, 'faction'), (m) => m.factionHtml(), () => ctx.refresh('character'));
+    if (f) f.patchFaction(body, ctx, sc);
+  }
   else if (sc.tab === 'talents') patchTalents(body, ctx, sc);
   else patchDeaths(body, ctx, sc);
 };
 
 renderCharacter.events = Object.freeze(['input']);
 
-renderCharacter.act = function actCharacter(ctx, body, action, ev, t) {
+renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
-  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = t.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
-  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, t, repaint)) return true;
-  if (sc.tab === 'outfit' && actOutfit(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'faction' && actFaction(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, t, repaint)) return true;
-  if (sc.tab === 'deaths' && actDeaths(sc, action, ev, t, repaint)) return true;
+  if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }
+  if (sc.tab === 'outfit' && ev.type === 'click' && actGlow(ctx, action, el, repaint)) return true;
+  const outfit = OUTFIT.shown(paneOf(body, 'outfit')), faction = FACTION.shown(paneOf(body, 'faction'));
+  if (sc.tab === 'outfit' && outfit && outfit.actOutfit(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'titles' && actTitles(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'faction' && faction && faction.actFaction(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'talents' && actTalents(ctx, sc, action, ev, el, repaint)) return true;
+  if (sc.tab === 'deaths' && actDeaths(sc, action, ev, el, repaint)) return true;
   return false;
 };

@@ -75,7 +75,10 @@ DELETE
 2. A town member who logs out keeps the seat 10 min (default) or leaves at once?
 3. Start with fewer than all ready (unready left behind) or all-or-none as built (default)?
 
-## 5. Two seat gaps (QA pass 13, backend spec, lane/qa13-server2 2026-12-03; not built)
+## 5. Two seat gaps (QA pass 13, backend spec, lane/qa13-server2 2026-12-03; A built, B not built)
+
+**A BUILT (lane/farm-removed, 2026-12-04, STAGED `1124-removed-by.sql`, `tests/removed-by.mjs`):** the row and the writer as specified. The reader is the `hunt` section alone (`removed_by`, only on a hunt ending or ended `left`), which the end card, the hunt history and the account's line read. The party view's seat reader is NOT built: a kick deletes the member row at once, so no seat of the party shows a removed hero's end (only a re-join while the party hunts on would).
+
 
 **A. A removed hero says who removed it.** How it plays: the leader removes a hunting hero; that hero walks home at the next settle past the live horizon (unchanged), and both its own end card and the seat the party sees read "Removed by {leader}", never "Left the hunt".
 - Row: `hunt_sessions.removed_by_user uuid, removed_by_slot int` (both null or both set; no client grant; RLS unchanged). A flag, not a new end reason: the end stays `left`, so the engine, `END_ORDER`, `RESUME_AFTER_END` and `hr_hunt_end_reasons` do not move (no combat-engine deploy, no world-tick parity cost).

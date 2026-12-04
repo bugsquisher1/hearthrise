@@ -46,7 +46,7 @@
 //  viewed (a CharacterSession's Enter is refused, its words say why), a yield /
 //  ground change / settle resume never counted twice, four on one network across
 //  accounts, and the party view's `ready` equal to what Start does. --mutate
-//  plants eleven defects on the chain end, each red on its arm.
+//  plants fifteen defects on the chain end, each red on its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -344,7 +344,7 @@ const MUTANTS = [
   { arm: 'PC-CLOSED', why: 'no guard trigger: the engine town door is uncapped', go: (db) => db.exec('drop trigger hr_play_cap_guard_upd on public.player_state') },
   /* A PARTY'S START TAKES THE PLAY LOCKS BEFORE ITS FIRST ENTER (PC-CLOSED's read of the body): none, after its enters, before its seats' characters */
   { arm: 'PC-CLOSED', why: 'a party\'s Start takes no play lock', go: (db) => plant(db, 'hr_hunt_party_start(integer,text,uuid)', '  perform public.hr_play_lock_seats(v_pid);\n', '') },
-  { arm: 'PC-CLOSED', why: 'a party\'s Start takes the play locks after it enters', go: (db) => movePlayLock(db, '  if v_n = 0 then return', (at) => at + '  perform public.hr_play_lock_seats(v_pid);\n') },
+  { arm: 'PC-CLOSED', why: 'a party\'s Start takes the play locks after it enters', go: (db) => movePlayLock(db, '  if v_n = 0 then return', (at) => '  perform public.hr_play_lock_seats(v_pid);\n' + at) },
   { arm: 'PC-CLOSED', why: 'a party\'s Start takes the play locks before its seats\' characters', go: (db) => movePlayLock(db, '  for v_m in select m.user_id, m.slot from public.hunt_party_members m\n', (at) => '  perform public.hr_play_lock_seats(v_pid);\n' + at) },
   { arm: 'PC-VIEWED', why: 'the hunt door counts after it writes (no clean refusal)', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if false then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'a yield counts as a start', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if true then\n    v_r := public.hr_play_refusal') },

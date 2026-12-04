@@ -15,6 +15,8 @@
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
 //   TO-7  the food card comes when the food will run out within the hour at the hunt's rate, never at the first meal (QA pass 14)
 //   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
+//   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
+//         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -182,6 +184,10 @@ const MUTANTS = [
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
+  /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
+  ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
+  ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],
+  ['the coach reads no planned seat (TO-9)', 'src/session/tutorial-sections.js', 'joins: Number.isInteger(h.joins) ? h.joins : null }))', 'joins: null }))', 'TO-9'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
 ];
 

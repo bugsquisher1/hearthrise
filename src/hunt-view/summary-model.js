@@ -111,9 +111,12 @@ export function runEndWords(reason, by, hunt) {
 
 /** The plain-words end reason (`forfeit`: the server forfeited the hunt's last window); an unknown name still reads as a sentence.
     LEAVE TOGETHER: a hero sent home by another member's end names that member (`by`, the server's end_by), what ended it
-    (`why`, end_by_why) and itself (`hero`), "Mira ran out of stamina, so Oren came home too." (party-words.js cameHomeWords). */
+    (`why`, end_by_why) and itself (`hero`), "Mira ran out of stamina, so Oren came home too." (party-words.js cameHomeWords).
+    On a `left` end `by` is the leader's hero that removed it (1124-removed-by.sql), "Removed by Bram". */
 export function endWords(reason, forfeit, by, hero, why, hunt) {
   if (typeof by === 'string' && by && (reason === 'party_member_left' || reason === 'party_member_died')) return runHomeWords(reason, by, hunt) || cameHomeWords(reason, by, why, hero);
+  /* A LEAVE ITS PARTY'S LEADER MADE (1124-removed-by.sql): "Removed by Bram", never "Left the hunt" */
+  if (typeof by === 'string' && by && reason === 'left') return t(forfeit === true ? 'summary.forfeit_removed' : 'summary.end_removed', { name: by });
   /* A CLIMB OR A DESCENT KILLS NOBODY (audit 2026-11-18 A5: the hunt history listed a climb as Died, though the Tower says it can't kill you; in the
      Unmarked Catacombs Keeper Dunn carries the hero up): the hero's own fall, and a member's the server could not name */
   const fell = runEndWords(reason, by, hunt);
@@ -235,6 +238,8 @@ export function endedSessionOf(cs) {
     by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,
     /* What ended that member (hr_hunt_view `end_by_why`), or null. */
     why: typeof s.end_by_why === 'string' ? s.end_by_why : null,
+    /* A LEAVE ITS PARTY'S LEADER MADE (1124-removed-by.sql): that leader's hero, the hunt section's `removed_by`, else null. */
+    removedBy: typeof h.removed_by === 'string' && h.removed_by.trim() ? h.removed_by.trim().slice(0, 40) : null,
     preset: int(s.preset), hoursLimit: int(s.hours_limit),
     enteredMs: ms(s.entered_at), endedMs: ms(s.ended_at), bag,
     tally: isObj(s.tally) ? s.tally : null,
@@ -365,7 +370,8 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
   const supplies = hero ? hero.supplies.filter((x) => id(x.item) && num(x.count) !== null).map((x) => [x.item, x.source, x.count])
     : countPairs(tl.supplies).map(([item, n]) => [item, 'own', n]);
   return sanitizeSummary({
-    id: s.id, hunt: s.hunt, at: s.endedMs, reason: s.reason, forfeit: s.forfeit === true, by: s.by || null, why: s.why || null, ms: dur,
+    /* `by`: who ended it, the member whose end sent this hero home or, on a `left` end, the leader's hero that removed it */
+    id: s.id, hunt: s.hunt, at: s.endedMs, reason: s.reason, forfeit: s.forfeit === true, by: s.by || (s.reason === 'left' && s.removedBy) || null, why: s.why || null, ms: dur,
     /* `xp` is LEVEL XP only (the tally's `level` key), never Level plus training (Tyler 2026-10-22). */
     kills: hero ? hero.kills : int(tl.kills), xp: hero ? hero.levelXp : isObj(tl.xp) ? num(tl.xp.level) : num(tl.xp), gold: hero ? hero.gold : num(tl.coins),
     /* `gold` is coin received (the server's coins); the loot's shop price is its own line (Brannoc 10-22). */

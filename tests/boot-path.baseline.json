@@ -1078,6 +1078,12 @@
         "gzipBytes": 820116,
         "on": "2026-12-04",
         "why": "first-hour-rulings: the sure-rung lever (core/trades.js, data/trades.js) and the hall's one-food rule (shell/weak-food.js), +0.1 KB on a base already at its 800.8 ceiling"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 820237,
+        "on": "2026-12-04",
+        "why": "farm-removed: 'Removed by <leader>' words and the hunt section's removed_by reader on the end card (+0.1 KB town)"
       }
     ]
   }

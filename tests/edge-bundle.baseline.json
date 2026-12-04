@@ -878,6 +878,11 @@
         "bytes": 3802537,
         "on": "2026-12-04",
         "why": "set-reds-1204a: press-decided.js (decidedFirst out of envelope.js, asks only on a never-read key or rate_limited) on top of first-hour-rulings' sure-rung yield (+337 B)"
+      },
+      {
+        "bytes": 3802636,
+        "on": "2026-12-04",
+        "why": "farm-removed: removed_by in the hunt section view and farm Press tries on top of set-reds-1204a (+99 B)"
       }
     ]
   }

@@ -57,8 +57,10 @@ const equipOffer = (item) => ({ id: "equip." + item, table: "equip", name: ITEMS
   grant: [{ kind: "item", id: item, amount: 1 }], repeatable: true });
 const bundleOffer = (item, count) => ({ id: "seed." + item, table: "seed", name: ITEMS[item].n, cost: [gold(storeAsk(ITEMS[item].v, count))],
   grant: [{ kind: "item", id: item, amount: count }], repeatable: true });
-/** Every deed's price in milli-hours of wage at its tier's step (the property ladder's one price home; tests/wage-prices.mjs reads it). */
-export const PROPERTY_HOURS_PM = Object.freeze({ homestead: 31, farmstead: 1865, manor: 10332, keep: 37402, castle: 135516 });
+/** Every deed's price in milli-hours of wage at its tier's step (the property ladder's one price home; tests/wage-prices.mjs reads it).
+    THE FIRST WEEKS' HOUSE (designer, lane/qa14-econ, 2026-12-04; 12-targets 23.1): the hours are a hero's pay on the Danger scale, where the
+    first grounds now pay the whole wage (they were priced at about 1/30 of it): the first three deeds 2, 20 and 30 hours; the Keep and the Castle stand. */
+export const PROPERTY_HOURS_PM = Object.freeze({ homestead: 2000, farmstead: 20000, manor: 30000, keep: 37402, castle: 135516 });
 /** A property deed: its PROPERTY_HOURS_PM at its tier's step, its materials, the tier it grants. */
 function propertyOffer(id, items) {
   const hoursPm = PROPERTY_HOURS_PM[id];
@@ -123,7 +125,7 @@ export const SHOP_OFFERS = [
      Level 45 to 60, 1.77M to 75, 1.89M to 90, and Tempering 4 to 6 asks 2.23M of it, so the House is the account's chase of months. A fifth
      rung is +2% at its bench (perks.js), a farm bed or a mount: capacity and comfort, never power.
      THE DEEDS RE-SPACED (Tyler 2026-11-20, call 26-3; 26-home.md §1): 400 / 25,000 / 150,000 / 600,000 / 2,500,000. A tier bought stays bought. */
-  /* PRICED IN HOURS OF WAGE (homestead-tiers.js): list prices 2,500,000 / 600,000 / 150,000 / 25,000 / 400. */
+  /* PRICED IN HOURS OF WAGE (homestead-tiers.js; PROPERTY_HOURS_PM above, 12-targets 23.1). */
   propertyOffer('castle', { gatekeepers_chain: 10, iron_bar: 120, oak_plank: 150, rune_bar: 20, yew_plank: 60 }),
   propertyOffer('farmstead', { cooked_shrimp: 10, copper_ore: 25, normal_plank: 40, wolf_pelt: 4 }),
   propertyOffer('homestead', { copper_ore: 20, normal_log: 30 }),

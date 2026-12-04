@@ -34,10 +34,10 @@ end $mig$;
 -- ord is unique: park the old order out of the way before the upsert re-numbers it.
 update public.hr_storage_chests set ord = ord + 1000000;
 insert into public.hr_storage_chests (chest_id, name, ord, stacks, req_property_tier, gold, items) values
-  ('millrace_crate', 'Millrace Crate', 1, 20, 0, 1500, '{"normal_log":40}'::jsonb),
-  ('thicketwood_chest', 'Thicketwood Chest', 2, 30, 1, 6000, '{"bronze_bar":10,"normal_plank":30}'::jsonb),
-  ('ironbanded_strongbox', 'Ironbanded Strongbox', 3, 50, 2, 25000, '{"iron_bar":65}'::jsonb),
-  ('stonecross_vault', 'Stonecross Vault', 4, 100, 3, 90000, '{"oak_plank":75,"steel_bar":30}'::jsonb)
+  ('millrace_crate', 'Millrace Crate', 1, 20, 0, 13000, '{"normal_log":40}'::jsonb),
+  ('thicketwood_chest', 'Thicketwood Chest', 2, 30, 1, 39000, '{"bronze_bar":10,"normal_plank":30}'::jsonb),
+  ('ironbanded_strongbox', 'Ironbanded Strongbox', 3, 50, 2, 270000, '{"iron_bar":65}'::jsonb),
+  ('stonecross_vault', 'Stonecross Vault', 4, 100, 3, 350000, '{"oak_plank":75,"steel_bar":30}'::jsonb)
   on conflict (chest_id) do update set name = excluded.name, ord = excluded.ord, stacks = excluded.stacks,
     req_property_tier = excluded.req_property_tier, gold = excluded.gold, items = excluded.items;
 delete from public.hr_storage_chests where chest_id <> all (array['millrace_crate', 'thicketwood_chest', 'ironbanded_strongbox', 'stonecross_vault']);

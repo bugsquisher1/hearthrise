@@ -8,7 +8,7 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: 318b7a3c87f60e2685bb70061f0609797954cf11696e84f189b7d1f69baf302b
+--   offer digest: c2b797ed5e3a34cfda1ef21bb5170d163f5cfc50c29601c31d23593741bb9202
 --   45 authored unlock offers · 15 sellable (property=5 · room=10) · refused: held=30
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
@@ -143,24 +143,24 @@ insert into public.hr_unlock_offers
   (offer_id, table_name, name, unlock_id, value, gold, items, req_property_tier, req_item, refusal, source)
 values
   ('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, 2500000, '{"gatekeepers_chain":10,"iron_bar":120,"oak_plank":150,"rune_bar":20,"yew_plank":60}'::jsonb, 4, null, null, 'gen-unlock-offers'),
-  ('property.farmstead', 'property', 'Fieldworth Farmstead', 'property:farmstead', 2, 25000, '{"cooked_shrimp":10,"copper_ore":25,"normal_plank":40,"wolf_pelt":4}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('property.homestead', 'property', 'Hearthside Homestead', 'property:homestead', 1, 400, '{"copper_ore":20,"normal_log":30}'::jsonb, 0, null, null, 'gen-unlock-offers'),
+  ('property.farmstead', 'property', 'Fieldworth Farmstead', 'property:farmstead', 2, 270000, '{"cooked_shrimp":10,"copper_ore":25,"normal_plank":40,"wolf_pelt":4}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('property.homestead', 'property', 'Hearthside Homestead', 'property:homestead', 1, 26000, '{"copper_ore":20,"normal_log":30}'::jsonb, 0, null, null, 'gen-unlock-offers'),
   ('property.keep', 'property', 'Ironvale Keep', 'property:keep', 4, 600000, '{"bear_claw":1,"bear_pelt":5,"big_bones":20,"iron_bar":48,"oak_plank":60,"seam_jasper":1,"steel_bar":35,"willow_plank":50}'::jsonb, 3, null, null, 'gen-unlock-offers'),
-  ('property.manor', 'property', 'Stonecross Manor', 'property:manor', 3, 150000, '{"iron_bar":24,"iron_ore":40,"oak_plank":65,"road_carnelian":1,"silk_thread":8}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.cellar.1', 'room', 'Cellar — Root Cellar', 'room:cellar', 1, 1200, '{"normal_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.cellar.2', 'room', 'Cellar — Stone Cellar', 'room:cellar', 2, 4000, '{"oak_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.cellar.3', 'room', 'Cellar — The Vault', 'room:cellar', 3, 12000, '{"willow_log":50}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.cellar.4', 'room', 'Cellar — The Cask Room', 'room:cellar', 4, 70000, '{"maple_plank":30,"oak_plank":60,"pumpkin_cider":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
+  ('property.manor', 'property', 'Stonecross Manor', 'property:manor', 3, 440000, '{"iron_bar":24,"iron_ore":40,"oak_plank":65,"road_carnelian":1,"silk_thread":8}'::jsonb, 2, null, null, 'gen-unlock-offers'),
+  ('room.cellar.1', 'room', 'Cellar — Root Cellar', 'room:cellar', 1, 80000, '{"normal_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
+  ('room.cellar.2', 'room', 'Cellar — Stone Cellar', 'room:cellar', 2, 160000, '{"oak_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
+  ('room.cellar.3', 'room', 'Cellar — The Vault', 'room:cellar', 3, 400000, '{"willow_log":50}'::jsonb, 2, null, null, 'gen-unlock-offers'),
+  ('room.cellar.4', 'room', 'Cellar — The Cask Room', 'room:cellar', 4, 290000, '{"maple_plank":30,"oak_plank":60,"pumpkin_cider":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.cellar.5', 'room', 'Cellar — The Deep Cellar', 'room:cellar', 5, 700000, '{"barrow_nail":20,"goldenroot_tea":20,"yew_plank":30}'::jsonb, 5, null, null, 'gen-unlock-offers'),
   ('room.forge.1', 'room', 'Forge — Field Forge', 'room:forge', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.2', 'room', 'Forge — Stone Forge', 'room:forge', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.3', 'room', 'Forge — Double Bellows', 'room:forge', 3, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.4', 'room', 'Forge — The Great Bellows', 'room:forge', 4, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.5', 'room', 'Forge — The Deep Forge', 'room:forge', 5, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
-  ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 600, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 2500, '{"wheat":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 9000, '{"pumpkin":180}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 60000, '{"goldenroot":405,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
+  ('room.garden.1', 'room', 'Garden — Kitchen Garden', 'room:garden', 1, 13000, '{"wheat":20}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.2', 'room', 'Garden — Walled Garden', 'room:garden', 2, 39000, '{"wheat":60}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.3', 'room', 'Garden — The Beds', 'room:garden', 3, 78000, '{"pumpkin":180}'::jsonb, 1, null, null, 'gen-unlock-offers'),
+  ('room.garden.4', 'room', 'Garden — The Glasshouse', 'room:garden', 4, 230000, '{"goldenroot":405,"oak_plank":50,"silk_thread":20}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.garden.5', 'room', 'Garden — The Orchard', 'room:garden', 5, 600000, '{"ford_weed":30,"moonbloom":12,"yew_plank":40}'::jsonb, 4, null, null, 'gen-unlock-offers'),
   ('room.kitchen.1', 'room', 'Kitchen — Hearthstone', 'room:kitchen', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.kitchen.2', 'room', 'Kitchen — Iron Stove', 'room:kitchen', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
@@ -365,13 +365,13 @@ begin
 end $$;
 
 -- ── THE DEED LADDER, AS THE PURCHASE SEES IT (src/data/shops.js property.*; Tyler 2026-11-20, balance call 26-3) ──
--- 400 / 25,000 / 150,000 / 600,000 / 2,500,000 gold. Proved by EXECUTING hr_unlock_buy as a probe account with every deed's
+-- 26,000 / 270,000 / 440,000 / 600,000 / 2,500,000 gold. Proved by EXECUTING hr_unlock_buy as a probe account with every deed's
 -- gold and materials: a deed above the next one is refused (the spine), each is then bought in order for exactly its gold, and the
 -- account ends at the top tier. Rolled back whole (a sentinel exception); a second apply proves it byte-identical.
 do $$
 declare
   c_u    uuid := gen_random_uuid();
-  c_want text := '1:400,2:25000,3:150000,4:600000,5:2500000';
+  c_want text := '1:26000,2:270000,3:440000,4:600000,5:2500000';
   v      jsonb;
   v_r    record;
   v_g0   bigint;

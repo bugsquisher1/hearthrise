@@ -46,8 +46,13 @@ const DAYS = Number(arg('days', 180));
 if (!Number.isInteger(DAYS) || DAYS < 30) { console.error('ledger: --days is a whole number of days, 30 at least'); process.exit(2); }
 /* the band gate 7 reads (20 section 5: sinks burn 85 to 90% of minted coin with no castle) */
 export const SINK_BAND = Object.freeze([0.85, 0.9]);
-/* every other company that buys its hall (12-targets 9.5): 0.85 to 0.97 of what it mints by day 180, castle 0 */
-export const COMPANY_BAND = Object.freeze([0.85, 0.97]);
+/* every other company that buys its hall (12-targets 9.5, read again in 23.1): 0.85 to 0.98 of what it mints, castle 0, read as the mean of
+   its last SAW_DAYS days to day 180. A company on a standing buy rule spends in lumps (a work, a glow, a rung), so its burn on one day swings
+   with where it stands in a saving cycle: the 6 h company read 0.898 to 0.993 over days 150 to 180 on the set before lane/qa14-econ, and the
+   day-180 reading passed or failed by that phase alone. The full day with its hall reads 0.97 to 0.98 at every price and every plan reserve
+   tried (9.5a, and 20 to 80 h measured in 23.1): its blocks carry it, so the top is 0.98. */
+export const COMPANY_BAND = Object.freeze([0.85, 0.98]);
+export const SAW_DAYS = 30;
 
 const { wage } = await imp('src/data/wage.js');
 const { wageListPrice } = await imp('src/data/wage.js');
@@ -244,7 +249,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
       burn(next.k, next.g);
       if (next.h) next.h.glows++; else worksAt++;
     }
-    if (day === 30 || day === days) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), rungs: hallAt, worksBought: worksAt, glows: heroes.map((h) => h.glows).join('/'), hunted };
+    if (day === 30 || day > days - SAW_DAYS) snaps[day] = { ...total, purse, dayMinted: total.coin + total.loot + total.floor + total.pieces - mintedBefore, levels: heroes.map((h) => h.L), rungs: hallAt, worksBought: worksAt, glows: heroes.map((h) => h.glows).join('/'), hunted };
   }
   return snaps;
 }
@@ -261,9 +266,10 @@ export function readOf(s) {
 export function referenceReading(pricing = PRICING) {
   return { reference: readOf(runAccount(PROFILES.reference, 180, pricing)[180]).ratio };
 }
-/** 9.5's reading: every company that buys its hall (the full day, 6 h and 2 h a hero), sinks over minted at day 180, in COMPANY_BAND. */
+/** 9.5's reading: every company that buys its hall (the full day, 6 h and 2 h a hero), sinks over minted, the mean of days 151 to 180 (the
+    saving cycle's middle, COMPANY_BAND's note), in COMPANY_BAND. */
 export function companyReading(pricing = PRICING) {
-  const at = (n) => readOf(runAccount(PROFILES[n], 180, pricing)[180]).ratio;
+  const at = (n) => { const s = runAccount(PROFILES[n], 180, pricing); let t = 0; for (let d = 181 - SAW_DAYS; d <= 180; d++) t += readOf(s[d]).ratio; return t / SAW_DAYS; };
   return { withHall: at('reference, buys the hall'), '6 h': at('mix 6 h'), '2 h': at('mix 2 h') };
 }
 

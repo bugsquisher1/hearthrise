@@ -34,8 +34,10 @@
 // STARTING VALUES (JUDGMENT): each row's hours are the whole milli-hours whose list price is its 2026-11-22 gold at its step, so
 // every tag reads what it read; the tier steps are read off what each tier's materials come from (the Thicket's pelts and copper
 // 10, iron and willow 30, steel and bear 55, Krell's chains and runewood 90).
-// The designer moves hours, never gold. The first rows (steps 1 to 10) re-state the off-scale grounds' pay (about 1/30 of the wage at
-// Level 1 today): read them again when the first grounds join the Danger scale.
+// The designer moves hours, never gold. READ AGAIN (designer, lane/qa14-econ, 2026-12-04; 12-targets 23.1): the first grounds are on the
+// Danger scale and pay the whole wage, so the garden's and cellar's first four rungs and every chest are a hero's real hours now, each
+// first three tiers' rows about 16, 88 and 90 hours of wage in all (deeds in src/data/shops.js PROPERTY_HOURS_PM), so a company that buys
+// its House as it opens holds under 3 days of its pay through its first week (tools/balance-program/redesign/sinks/first-weeks.mjs).
 //
 // PURE ESM DATA. Data, the rows' price helpers and the wage's one price function. Node and Deno both.
 // ════════════════════════════════════════════════════════════════════════
@@ -162,10 +164,10 @@ export const ROOM_RUNGS = Object.freeze({
   ]),
   /* a crop a rung asks is whole Press tries, as a plot grows (tests/farm-company.mjs FC-TRIES) */
   garden: roomLadder('garden', [
-    rung("Garden — Kitchen Garden", 46, { wheat: 20 }),
-    rung("Garden — Walled Garden", 193, { wheat: 60 }),
-    rung("Garden — The Beds", 696, { pumpkin: 180 }),
-    rung("Garden — The Glasshouse", 4133, { goldenroot: 405, oak_plank: 50, silk_thread: 20 }, 3),
+    rung("Garden — Kitchen Garden", 1000, { wheat: 20 }),
+    rung("Garden — Walled Garden", 3000, { wheat: 60 }),
+    rung("Garden — The Beds", 6000, { pumpkin: 180 }),
+    rung("Garden — The Glasshouse", 16000, { goldenroot: 405, oak_plank: 50, silk_thread: 20 }, 3),
     rung("Garden — The Orchard", 37402, { ford_weed: 30, moonbloom: 12, yew_plank: 40 }, 4),
   ]),
   trophy: roomLadder('trophy', [
@@ -176,10 +178,10 @@ export const ROOM_RUNGS = Object.freeze({
     rung("Trophy Room — The Long Gallery", 37402, { hasks_coin: 5, war_crown: 1, warrant_seal: 10, yew_plank: 30 }, 4),
   ]),
   cellar: roomLadder('cellar', [
-    rung("Cellar — Root Cellar", 90, { normal_log: 60 }),
-    rung("Cellar — Stone Cellar", 298, { oak_log: 60 }),
-    rung("Cellar — The Vault", 895, { willow_log: 50 }),
-    rung("Cellar — The Cask Room", 4822, { maple_plank: 30, oak_plank: 60, pumpkin_cider: 30 }, 3),
+    rung("Cellar — Root Cellar", 6000, { normal_log: 60 }),
+    rung("Cellar — Stone Cellar", 12000, { oak_log: 60 }),
+    rung("Cellar — The Vault", 30000, { willow_log: 50 }),
+    rung("Cellar — The Cask Room", 20000, { maple_plank: 30, oak_plank: 60, pumpkin_cider: 30 }, 3),
     rung("Cellar — The Deep Cellar", 37944, { barrow_nail: 20, goldenroot_tea: 20, yew_plank: 30 }, 5),
   ]),
   workshop: roomLadder('workshop', [
@@ -215,8 +217,8 @@ const chest = (id, name, stacks, tier, hoursPm, items) => Object.freeze({ id, na
   cost: Object.freeze({ gold: wageListPrice(hoursPm, PROPERTY_TIERS[tier].step), ...items }) });
 
 export const STORAGE_CHESTS = Object.freeze([
-  chest("millrace_crate", "Millrace Crate", 20, 0, 116, { normal_log: 40 }),
-  chest("thicketwood_chest", "Thicketwood Chest", 30, 1, 464, { bronze_bar: 10, normal_plank: 30 }),
-  chest("ironbanded_strongbox", "Ironbanded Strongbox", 50, 2, 1865, { iron_bar: 65 }),
-  chest("stonecross_vault", "Stonecross Vault", 100, 3, 6199, { oak_plank: 75, steel_bar: 30 }),
+  chest("millrace_crate", "Millrace Crate", 20, 0, 1000, { normal_log: 40 }),
+  chest("thicketwood_chest", "Thicketwood Chest", 30, 1, 3000, { bronze_bar: 10, normal_plank: 30 }),
+  chest("ironbanded_strongbox", "Ironbanded Strongbox", 50, 2, 20000, { iron_bar: 65 }),
+  chest("stonecross_vault", "Stonecross Vault", 100, 3, 24000, { oak_plank: 75, steel_bar: 30 }),
 ]);

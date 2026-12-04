@@ -76,7 +76,7 @@ export function patchCrier(body, ctx) {
   const again = body.querySelector('.hc-again');
   const last = q && q.lastLine;
   prop(again, 'hidden', !last);
-  if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last, ctx.character)); again.title = last; }
+  if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last)); again.title = last; }   // off with Cry it, which says the need
   prop(again, 'disabled', off);
   /* one line under the buttons: the server's answer while it stands, what the Crier does otherwise */
   text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : need || (q ? CRIER.note(q) : 'Asking the Crier…')));

@@ -1457,7 +1457,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         else if (/^rgba\(0, 0, 0, 0\)$|transparent/.test(look.band) || (look.plain && (look.plain.band === look.band || look.plain.mark || look.plain.name >= look.name))) fails.push('CW-CRIER [' + tag + '] a paid line reads like a plain one: ' + JSON.stringify(look));
         const sent = s.cries || [];
         if (sent.length !== 2 || sent[1].p_price !== 1000 || sent[1].p_body !== 'selling rat tails' || sent[1].p_idem === sent[0].p_idem || !sent[1].p_idem) fails.push('CW-CRIER [' + tag + '] the rpc was ' + JSON.stringify(sent));
-        if (!await wait(page, () => /Cry it: 2,000 gp/.test((document.querySelector('[data-hs-win="chat"] .hc-cry') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] the button did not re-read the next price');
+        /* ...past the fixture's 1,200 gp purse, so it reads its need, off (QA pass 16: a price the purse can't pay is never offered) */
+        if (!await wait(page, () => /^Need 2,000 gp$/.test((document.querySelector('[data-hs-win="chat"] .hc-cry') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] the button did not re-read the next price');
         if (!await wait(page, () => /Again: selling rat tails/.test((document.querySelector('[data-hs-win="chat"] .hc-again') || {}).textContent || ''))) fails.push('CW-CRIER [' + tag + '] the last line is not one press away');
         /* the bar never eats the log: the paid line itself stays on screen with the bar open */
         const seen = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="chat"] .hc-log.is-on'); return l ? l.getBoundingClientRect().height : 0; });
@@ -1608,19 +1609,23 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!insp) fails.push('CW-4 [' + tag + '] Inspect did not show the worn sword');
         if (reached) fails.push('CW-4 [' + tag + '] a press on the menu reached the World (' + reached + ')');
         if (shots) await page.screenshot({ path: join(shots, 'inspect-' + tag + '.png') });
-        /* QA pass 16: an action against another player asks once: Block reads Sure? and its question, sends nothing; a closed menu forgets it */
+        /* QA pass 16: an action against another player asks once: Block reads Sure? and its question, sends nothing; a closed menu forgets it (on the
+           desktop: the phone's long press is SH-1's, tests/phone-touch.mjs) */
+        if (!phone) {
         const blocks = () => s.calls.filter((c) => c.name === 'hr_block_set').length, b0 = blocks();
-        const blockRow = async () => { await nameBox.click({ button: 'right' }); await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="block"]'), null, 2000);
-          return page.evaluate(() => [document.querySelector('.hw-menu.is-on [data-hs-act="block"]').textContent, (document.querySelector('.hw-menu.is-on .hw-menu-say') || {}).textContent || ''].join(' | ')); };
-        if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] CONTROL: the menu\'s Block reads otherwise');
-        await page.click('.hw-menu.is-on [data-hs-act="block"]');
+        const blockRow = async () => { await page.click('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-name[data-hs-player-id]', { button: 'right', timeout: 4000 }).catch(() => null); await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="block"]'), null, 2000);
+          return blockSays(); };
+        const blockSays = () => page.evaluate(() => [(document.querySelector('.hw-menu.is-on [data-hs-act="block"]') || {}).textContent, (document.querySelector('.hw-menu.is-on .hw-menu-say') || {}).textContent || ''].join(' | '));
+        if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] CONTROL: the menu\'s Block reads ' + JSON.stringify(await blockSays()));
+        await page.click('.hw-menu.is-on [data-hs-act="block"]', { timeout: 4000 }).catch(() => null);
         await page.waitForTimeout(300);
-        const said = await page.evaluate(() => [document.querySelector('.hw-menu.is-on [data-hs-act="block"]').textContent, document.querySelector('.hw-menu.is-on .hw-menu-say').textContent].join(' | '));
+        const said = await blockSays();
         if (!/^Sure\? \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(200);
         if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] a menu opened again still asks its Block');
         await page.keyboard.press('Escape');
+        }
       }
       /* The Friends window opens on N with its block list (the `blocked-players` settings row's panel). */
       await page.mouse.click(2, vp.height - 2);

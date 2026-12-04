@@ -29,7 +29,7 @@
 //
 // A KEEP-ONLY COVER (game designer 2026-12-03: the hero is never drawn under
 // Chat at its home). The inset's `keep` strips (Chat at its home, on a walked
-// map: shell.js insetNow) never move the centring; the hero is held clear of
+// map; a phone's open sheet, anywhere: shell.js insetNow) never move the centring; the hero is held clear of
 // them, and a showpiece leans only as far as that allows. A window opened for
 // a moment is in neither, so it never moves the World (Tyler 10-19).
 //

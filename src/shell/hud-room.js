@@ -58,6 +58,21 @@ export function homeKeep(inset, layer, on) {
   if (on) for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
   return left > 0 ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom: 0 } }) : inset;
 }
+/**
+ * A PHONE'S SHEET IS KEEP-ONLY TOO, in town and in a hunt (QA pass 14, 844x390: a sheet opened in a hunt took the coach card's cover
+ * away and covered none itself, so the hero was framed 196 px right, behind it). A sheet is for a task (first-hour rulings 2026-12-03):
+ * it never centres the World, but the hero is held clear of its column, on the side it stands, the camera moving only that far.
+ * `width`: the World's (the layer shares its box).
+ */
+export function sheetKeep(inset, layer, width) {
+  const k = { left: 0, right: 0, top: 0, bottom: 0 };
+  for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal):not(.is-leaving)')) {
+    if (!(w.offsetWidth > 0 && w.offsetHeight > 0)) continue;
+    if (w.offsetLeft + w.offsetWidth / 2 < width / 2) k.left = Math.max(k.left, w.offsetLeft + w.offsetWidth);
+    else k.right = Math.max(k.right, width - w.offsetLeft);
+  }
+  return k.left > 0 || k.right > 0 ? Object.assign(inset, { keep: { left: Math.round(k.left), right: Math.round(k.right), top: 0, bottom: 0 } }) : inset;
+}
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
 const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
 

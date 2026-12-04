@@ -86,8 +86,8 @@ const ARMS = ['KL-HEARTH', 'KL-TIME', 'KL-CLASS', 'KL-AGAIN', 'KL-BANK', 'KL-KEY
 /* ── THE KEYED-VERB CENSUS (KL-KEYED; 1130-keys-under-lock.sql) ─────────────────────────────────────────────────────────────────────
    Pure: it reads function bodies (prosrc), never runs one, so the same reading judges the chain end and a planted mutant. */
 /* The helper's hold: the key's own lock, after its null guard and before its read (1130's §4(b) reads the same text). */
-export const HOLD = "perform pg_advisory_xact_lock(hashtextextended('hr:key:' || p_uid::text || ':' || p_idem::text, 0));";
-const HOLD_RE = /pg_advisory_xact_lock\(\s*hashtextextended\(\s*'hr:key:'\s*\|\|\s*p_uid::text\s*\|\|\s*':'\s*\|\|\s*p_idem::text\s*,\s*0\s*\)\s*\)/i;
+export const HOLD = "perform pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0));";
+const HOLD_RE = /pg_advisory_xact_lock\(\s*hashtextextended\(\s*'hr:intent:'\s*\|\|\s*p_uid::text\s*\|\|\s*':'\s*\|\|\s*p_idem::text\s*,\s*0\s*\)\s*\)/i;
 const NULL_GUARD = 'if p_uid is null or p_idem is null then return null; end if;';
 /* A lock statement (a try-lock counts: it holds what it gets), as KL-CLASS reads one, plus share locks and LOCK TABLE. */
 const LOCK_SRC = String.raw`\bpg_(?:try_)?advisory_xact_lock\s*\(|\bhr_hunt_lock\(|\bfor\s+(?:no\s+key\s+)?update\b|\bfor\s+(?:key\s+)?share\b|\block\s+table\b`;
@@ -276,7 +276,7 @@ async function afterWait(db, sig, as) {
   await db.exec(out + body.slice(from));
   return n;
 }
-const keyHeld = async (db, uid, key) => (await one(db, `select exists (select 1 from pg_locks l, (select hashtextextended('hr:key:' || $1 || ':' || $2, 0) as h) k
+const keyHeld = async (db, uid, key) => (await one(db, `select exists (select 1 from pg_locks l, (select hashtextextended('hr:intent:' || $1 || ':' || $2, 0) as h) k
     where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted and l.objsubid = 1
       and l.classid = ((k.h >> 32) & 4294967295)::oid and l.objid = (k.h & 4294967295)::oid) as v`, [uid, key])) === true;
 const SIG = Object.freeze({

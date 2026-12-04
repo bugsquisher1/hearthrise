@@ -20,8 +20,8 @@
 --
 -- ── THE FIX: ONE BODY, THE CLASS ─────────────────────────────────────────────
 -- The replay is a property of the KEY, so the key is what serialises. hr_intent_replay, the one read every keyed verb that does not
--- claim its key atomically goes through (119 call sites), now takes the key's own transaction lock BEFORE it reads:
---     pg_advisory_xact_lock(hashtextextended('hr:key:' || p_uid::text || ':' || p_idem::text, 0))     (marker KEY-HOLD)
+-- claim its key atomically goes through (119 functions on the chain end), now takes the key's own transaction lock BEFORE it reads:
+--     pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0))     (marker KEY-HOLD)
 --   held to the end of the press. A second press of one key waits AT ITS FIRST READ until the first press commits or rolls back; its
 --   read is the next statement of a VOLATILE function (READ COMMITTED: a fresh snapshot), so it sees the first press's decision and
 --   answers it, word for word, moving nothing. That is "read under the lock" for every caller at once, wherever its own locks are
@@ -31,6 +31,9 @@
 --   through the helper is right by construction; tests/key-under-lock.mjs KL-KEYED fails one that reads player_intents itself without
 --   a lock or an atomic claim. The per-verb re-reads under the hero lock (2027-04-19-key-under-lock.sql, 1129) stay: harmless, and the
 --   KL-CLASS / KL-BANK guards keep them.
+-- THE HOUSE ALREADY HAD THIS LOCK FOR ONE VERB: hr_hunt_restock (2027-02-21-hunt-carry-in.sql) takes exactly this key lock,
+--   'hr:intent:<user>:<key>', before its read ("two calls with one key ... on any slot queue here"). The helper takes the SAME lock
+--   (the same namespace, so the restock's two acquisitions are one re-entrant hold), and the restock's own line stays as it is.
 -- Verbs that read player_intents THEMSELVES are untouched: each claims its key atomically (insert ... on conflict do nothing / if not
 --   found -> intent_in_flight) under its locks (hr_apply, the market verbs, hr_offer_decline, hr_unlock_buy, hr_trophy_claim), or is
 --   read-only (hr_press_decided), or reads under its caller's lock (hr_boss_prize_take, inside the member apply) - KL-KEYED derives each.
@@ -44,10 +47,11 @@
 --     because the claimer holds the key's lock until it commits).
 --
 -- ── CONCURRENCY ────────────────────────────────────────────────────────────
--- Lock order: the key's lock is taken at a verb's FIRST key read, which is before every other lock in all but four bodies: the server's
---   own block sweeps (hr_time_auto_buy, hr_time_auto_party, hr_time_party_buy: keys md5-derived from hero, kind, day and n, which no
---   client can name) and hr_put_client_state__ungated / hr_trait_buy__ungated / hr_faction_locked (client keys, read after the hero lock;
---   their verbs read first or are the only reader). Two transactions can contend on a key lock only if they hold the SAME (account,
+-- Lock order: the key's lock is taken at a verb's FIRST key read, which is before every other lock in all but seven bodies (measured,
+--   KL-KEYED's census): the server's own block sweeps (hr_time_auto_buy, hr_time_auto_party, hr_time_party_buy: keys md5-derived from
+--   hero, kind, day and n, which no client can name), hr_hunt_restock (its first lock IS this key lock), hr_faction_locked (its verbs
+--   read the key first, so the hold is already theirs, re-entrant) and hr_put_client_state__ungated / hr_trait_buy__ungated (their
+--   gated doors read no key, so each is the key's only reader). Two transactions can contend on a key lock only if they hold the SAME (account,
 --   key); a cycle needs that one account to send one key to two DIFFERENT verbs at once, one reading before its hero lock and one after:
 --   PostgreSQL's deadlock detector aborts one of the two (40P01), self-only, for a request that answers intent_mismatch anyway. No lock
 --   another account can hold is added to any path. The sweep takes one key lock a block it buys (bounded by the blocks bought, not the
@@ -74,7 +78,7 @@ begin
     raise exception 'PRECONDITION: hr_record_rejection or player_intents is missing'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_intent_replay(uuid,integer,uuid,text)');
   if v_md5 is null then raise exception 'PIN: hr_intent_replay is missing'; end if;
-  if v_md5 is distinct from 'fe3422c281352842fb9ef26d1e31d71b' and v_md5 is distinct from '9dfa9d13e99f59f8c0a53cdcc8f004e8' then
+  if v_md5 is distinct from 'fe3422c281352842fb9ef26d1e31d71b' and v_md5 is distinct from '309fcfd3b18c5193881a3069302709da' then
     raise exception 'PIN: hr_intent_replay is neither the image this file was written against (fe3422c2...) nor its own: md5 % - another file moved it; re-pin', v_md5; end if;
 end $mig$;
 
@@ -98,7 +102,7 @@ begin
   -- KEY-HOLD (1130-keys-under-lock.sql; the class of Security review 2026-12-04 Part A F3): the key's own lock, held to the end of the
   -- press, BEFORE the read. A second press of this key waits here until the first commits, then reads (a fresh snapshot: this function
   -- is VOLATILE) and answers the first press's decision. Every verb that reads its key through this helper reads it under a lock.
-  perform pg_advisory_xact_lock(hashtextextended('hr:key:' || p_uid::text || ':' || p_idem::text, 0));
+  perform pg_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0));
 
   select * into v_row from public.player_intents
    where user_id = p_uid and intent_id = p_idem;
@@ -145,7 +149,7 @@ declare
   c_k1 constant uuid := '000000c0-0000-4000-b000-0000f1300001';
   c_k2 constant uuid := '000000c0-0000-4000-b000-0000f1300002';
   c_k3 constant uuid := '000000c0-0000-4000-b000-0000f1300003';
-  c_post constant text := '9dfa9d13e99f59f8c0a53cdcc8f004e8';
+  c_post constant text := '309fcfd3b18c5193881a3069302709da';
   v jsonb; v2 jsonb; v_src text; v_hold int; v_read int; v_n0 int; v_n1 int; v_hunt text; v_kind text; v_rows bigint; v_ver bigint;
 begin
   -- (a)
@@ -164,7 +168,7 @@ begin
   -- (b)
   select regexp_replace(replace(prosrc, chr(13), ''), '--[^\n]*', '', 'g') into v_src
     from pg_proc where oid = 'public.hr_intent_replay(uuid,integer,uuid,text)'::regprocedure;
-  v_hold := strpos(v_src, 'perform pg_advisory_xact_lock(hashtextextended(''hr:key:'' || p_uid::text || '':'' || p_idem::text, 0));');
+  v_hold := strpos(v_src, 'perform pg_advisory_xact_lock(hashtextextended(''hr:intent:'' || p_uid::text || '':'' || p_idem::text, 0));');
   v_read := strpos(v_src, 'from public.player_intents');
   if v_hold = 0 or v_read = 0 or v_hold > v_read or strpos(v_src, 'if p_uid is null or p_idem is null then return null; end if;') > v_hold then
     raise exception 'keys-under-lock §4(b): the key''s lock is not taken after the null guard and before the read (hold %, read %)', v_hold, v_read; end if;
@@ -182,7 +186,7 @@ begin
     select count(*) into v_n1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid();
     if v_n1 <> v_n0 then raise exception 'keys-under-lock §4(c): a keyless read took a lock (% -> %)', v_n0, v_n1; end if;
     if public.hr_intent_replay(c_u, 0, c_k1, 'probe') is not null then raise exception 'keys-under-lock §4(c): an unknown key answered'; end if;
-    if not exists (select 1 from pg_locks l, (select hashtextextended('hr:key:' || c_u::text || ':' || c_k1::text, 0) as h) k
+    if not exists (select 1 from pg_locks l, (select hashtextextended('hr:intent:' || c_u::text || ':' || c_k1::text, 0) as h) k
                     where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted and l.objsubid = 1
                       and l.classid = ((k.h >> 32) & 4294967295)::oid and l.objid = (k.h & 4294967295)::oid) then
       raise exception 'keys-under-lock §4(c): an unknown key''s read does not hold the key''s lock'; end if;
@@ -203,7 +207,7 @@ begin
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_hunt_target_kind_set(0, v_hunt, v_kind, c_k3);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'keys-under-lock §4(d)-harness: the press answered %', v; end if;
-    if not exists (select 1 from pg_locks l, (select hashtextextended('hr:key:' || c_u::text || ':' || c_k3::text, 0) as h) k
+    if not exists (select 1 from pg_locks l, (select hashtextextended('hr:intent:' || c_u::text || ':' || c_k3::text, 0) as h) k
                     where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted and l.objsubid = 1
                       and l.classid = ((k.h >> 32) & 4294967295)::oid and l.objid = (k.h & 4294967295)::oid) then
       raise exception 'keys-under-lock §4(d): a press of the class does not hold its key to its commit'; end if;

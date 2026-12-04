@@ -72,8 +72,8 @@ async function pure(base) {
     const S = await imp('src/shell/widgets/stamina-buy.js');
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
-      S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '13 h · Day: 12 h + bought', ''], 'a bought block over the day, a day under it, a block from an earlier day, no read');
+      S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
+    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h · Day: 12 h + bought', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT
@@ -135,7 +135,8 @@ const MUTANTS = [
   ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Store supplies/hr at Depth {depth}: {gold}',", "ledger_sup: 'Supplies/hr at Depth {depth}: {gold}',"],
   ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nAt a job: stop it before a hunt\\n', '\\nStarting a hunt stops the job\\n'],
   ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero\\nLevel '", "'All 4 hero slots are yours from the start\\nLevel '"],
-  ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', 'const day = st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', 'const day = st.capMs;'],
+  ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],
+  ['QW-STAM under the cap reads the bought day', 'src/shell/widgets/stamina-buy.js', 'const day = st.shownMs <= st.capMs ? st.capMs :', 'const day = false ? st.capMs :'],
   ['QW-STAM over the day reads "of"', 'src/shell/widgets/stamina-buy.js', 'return st.shownMs <= day ?', 'return true ?'],
   ['QW-UNIT the quote names no goods', 'src/shell/windows/work-jobs.js', "item: face ? itemNameFor(face, n) : ''", "item: ''"],
   ['QW-UNIT the row passes no goods', 'src/shell/windows/work-jobs.js', ': quoteWords(q, hours, perHour, r.face);', ': quoteWords(q, hours, perHour);'],

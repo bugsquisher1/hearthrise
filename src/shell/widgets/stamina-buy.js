@@ -102,11 +102,12 @@ export function staminaBuyHtml() {
 }
 
 /** THE STAMINA NOW, OUT OF THE DAY IT HAS (QA pass 15: "13 h 17 m of 12 h"): a bought block lifts the pool past the day's cap, so the line
-    reads it out of the cap plus today's bought blocks, both the server's ("13 h 17 m of 14 h"). Stamina past even that (a block bought on an
+    reads stamina past the cap out of the cap plus today's bought blocks, both the server's ("13 h 17 m of 14 h"); under the cap, out of the cap. Stamina past even that (a block bought on an
     earlier day still unspent) says the cap it rests over: "13 h 17 m · Day: 12 h + bought". '' with no stamina read. */
 export function staminaNowWords(st, q) {
   if (!st) return '';
-  const day = st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);
+  /* under the cap the pool refills to the cap, so that is its "of"; only stamina past it is read against the bought day */
+  const day = st.shownMs <= st.capMs ? st.capMs : st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);
   return st.shownMs <= day ? t('hud.stam_now', { left: hoursWords(st.shownMs), cap: hoursWords(day) })
     : t('hud.stam_now_over', { left: hoursWords(st.shownMs), cap: hoursWords(st.capMs) });
 }

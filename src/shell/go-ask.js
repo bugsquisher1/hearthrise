@@ -49,7 +49,8 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * button read "Enter with party" over an armed confirm). A leader's OTHER seats under the floor hear it first (`tell`: hr_hunt_party_warn goes
  * with the ask); heroes of this account left idle in town are named beside Bring (R-12; never a Rejoin); a hero above whom the ground stands reads
  * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
- * @returns {{ key: string, words: string, tell: boolean }|null}
+ * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
+ * @returns {{ key: string, words: string, tell: boolean, without?: string[] }|null}
  */
 export function enterAskOf(o) {
   const { r, party } = o;

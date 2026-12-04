@@ -302,6 +302,12 @@
         "gzipBytes": 136598,
         "on": "2026-12-04",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136604,
+        "on": "2026-12-04",
+        "why": "job-input-ratio: src/core/trades.js perInputCap + TRADE_LEVERS.perInput, the one-input-one-good rule every job row and the Work window read at boot (+0.5 KB town, +<0.1 KB sign-in)"
       }
     ],
     "town": [
@@ -1054,6 +1060,12 @@
         "gzipBytes": 818615,
         "on": "2026-12-04",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 819141,
+        "on": "2026-12-04",
+        "why": "job-input-ratio: src/core/trades.js perInputCap + TRADE_LEVERS.perInput, the one-input-one-good rule every job row and the Work window read at boot (+0.5 KB town, +<0.1 KB sign-in)"
       }
     ]
   }

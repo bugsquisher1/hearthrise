@@ -222,10 +222,11 @@ const MUTATIONS = {
         + '                        where bl.table_name = c.relname and bl.grantee = gg)',
        "                          and pp.cmd in ('INSERT','UPDATE','DELETE','ALL'))\n"
         + '       and false'],
-      ["             'bug_reports:authenticated:INSERT'])\n"
+      /* arm 3's live set is EMPTY since lane/sec-fix-d (Security D-1: bug_reports takes no client write) */
+      ['             ]::text[])\n'
         + '       and not exists (select 1 from public.hr_client_write_baseline bl\n'
         + '                        where bl.table_name = c.relname and bl.grantee = gg)',
-       "             'bug_reports:authenticated:INSERT'])\n"
+       '             ]::text[])\n'
         + '       and false'],
     ],
   },

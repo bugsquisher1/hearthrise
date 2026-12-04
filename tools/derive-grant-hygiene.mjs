@@ -436,10 +436,13 @@ export const LINKS = [
      (hr_press_decided, created and granted to hr_engine by 1121-press-key-first.sql) at the HEAD of c_engine_allow. */
   /* ...and (lane/sec-fix-b, 2026-12-04) ONE INSERTION more, the same way: unlock_buy's shown-price door
      (hr_unlock_buy's six-argument overload, created and granted to hr_engine by 1130-unlock-shown-price.sql) at the HEAD of c_engine_allow. */
+  /* ...and (lane/sec-fix-d, 2026-12-04, Security part D D-1) ONE REPLACEMENT: check (4) arm 3's live client write set is emptied
+     (bug_reports:authenticated:INSERT leaves it), because 1032 revokes that INSERT in the same file; its two removed lines join link 25's
+     declared removals (tests/chain-removals/1032-approved-cuts.mjs). */
   {
     base: '1004-tick-pack-heroes.sql',
     target: '1032-approved-cuts.sql',
-    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided', 'unlock_shown_price'],
+    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided', 'unlock_shown_price', 'bug_reports_closed'],
   },
 ];
 
@@ -492,6 +495,26 @@ export const PATCHES = [
     'hr_unlock_buy(uuid,integer,bigint,uuid,text,bigint)',
 `,
     where: 'after',
+  },
+  /* ── LINK 25, SIXTH PATCH — THE BUG REPORT TABLE TAKES NO CLIENT WRITE (Security part D, D-1, 2026-12-04) ──
+     A REPLACING patch: check (4) arm 3's live client write set loses its one pair, bug_reports:authenticated:INSERT. 1032-approved-cuts.sql
+     revokes that INSERT and drops the "bugs anyone submits" policy in the same file, so bug_report_submit (SECURITY DEFINER, the relay's
+     RPC) is the table's only writer: the direct PostgREST insert let any account backdate created_at past the 40-a-day backstop, mark its
+     rows fixed, and fill the disk. With the set empty, a regrant of that INSERT (or any client write) is a finding again. Its two removed
+     lines are declared in tests/chain-removals/1032-approved-cuts.mjs. */
+  {
+    id: 'bug_reports_closed',
+    name: "check (4)'s arm 3 live set, emptied (link 25, the bug report form's direct insert closed)",
+    find: `       and (c.relname || ':' || gg || ':' || pv) <> all (array[
+             -- the bug report form: one row a press, its own policy ("bugs anyone submits")
+             'bug_reports:authenticated:INSERT'])
+`,
+    add: `       and (c.relname || ':' || gg || ':' || pv) <> all (array[
+             -- EMPTY since 1032-approved-cuts.sql (Security part D, D-1): the bug report form's direct insert is closed, and
+             -- bug_report_submit (SECURITY DEFINER) is the table's only writer, so no client write on any table is live
+             ]::text[])
+`,
+    where: 'replace',
   },
   /* ── LINK 25, FIFTH PATCH — A REFUSED PRESS'S DECISION (an insertion at the head of c_engine_allow) ── */
   {

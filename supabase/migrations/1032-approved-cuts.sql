@@ -50,6 +50,10 @@
 --    account_wallet.hearth_tokens and hr_start_kit.hearth_tokens dropped.
 -- §5 THE DISCORD GIFT: four functions, the table (its hr_gm_wall trigger goes with it), the RPC's baseline row. The Vault
 --    secret hr_discord_gift_secret, if one was stored, is an operator's to delete (a migration does not touch the Vault).
+-- §5b THE BUG REPORT TABLE'S DIRECT INSERT (pre-EA Security review part D, D-1 High, lane/sec-fix-d 2026-12-04): the client's INSERT
+--    on public.bug_reports, its policy "bugs anyone submits" and the id sequence's use, so bug_report_submit (SECURITY DEFINER, the
+--    relay's RPC: bounded fields, created_at now(), 6 an hour and 20 a day) is the table's only writer. 1003-dead-client-writes.sql
+--    kept that pair live (its VERIFY(b) control holds at its own place in the chain, before this file). §7(e) proves it.
 -- §6 THE DETECTOR: link 25 of HR_GRANT_HYGIENE_CHAIN, DERIVED (tools/derive-grant-hygiene.mjs): the c_engine_allow entries of
 --    hr_quartermaster_buy and hr_dungeon_settle (and the claim comments above them) are replaced by a two-line note, so a
 --    re-created function of either signature granted to hr_engine reads engine_execute_outside_allowlist; with the two
@@ -57,6 +61,8 @@
 --    quietly regrant them (§7(c) proves both by planting them).
 --    Later staged files ride this one link (one staged file restates the detector): its head also allows hr_tick_town_state
 --    (1048), hr_hunt_watch_note (1060) and hr_press_decided (1121-press-key-first.sql, lane/qa13-server2 2026-12-03).
+--    And check (4) arm 3's live client write set is EMPTY (lane/sec-fix-d, D-1): 'bug_reports:authenticated:INSERT' left it with
+--    §5b, so any client INSERT, UPDATE or DELETE on any table outside hr_client_write_baseline is a finding.
 -- KEPT, on purpose: hr_rpc_gate's case labels 'hr_buy_gem_unlock' and 'hr_claim_discord_gift' (a quoted label is not a call:
 --    the 2026-12-04 and 2027-01-18 cuts' precedent; restating the gate for two inert labels is a wider diff than the cut);
 --    hr_unlocks' theme:* rows leave in this lane's unlock catalogue (tools/gen-unlocks.mjs RETIRED_UNLOCKS), not here.
@@ -70,7 +76,8 @@
 -- ── EXPLOIT SURFACE DELTA ──────────────────────────────────────────────────────────────────────────────────────────────────
 -- Only shrinks: two client RPCs fewer (hr_buy_gem_unlock: a gem spend; hr_claim_discord_gift: a code-gated grant), two engine
 --   writers fewer (hr_dungeon_settle: a scrip and item mint; hr_quartermaster_buy: a scrip-for-item trade), a tradeable item
---   the Shop bid 25,000 gold on, and an envelope that carries four keys fewer. No grant is added, no price, clamp or ledger
+--   the Shop bid 25,000 gold on, an envelope that carries four keys fewer, and one client table write (bug_reports INSERT, §5b:
+--   the backdated, pre-marked "fixed", unbounded report rows of Security D-1). No grant is added, no price, clamp or ledger
 --   rule moves.
 --
 -- ── REVERSIBILITY ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -79,7 +86,9 @@
 --   2026-10-19-account-wallet.sql, 2027-02-13-market-premium-bond.sql, 2026-10-18-discord-gift.sql) and the restated bodies
 --   from 2027-01-18-dead-surfaces-cut.sql (hr_state_of), 2026-08-11-authenticated-surface-lockdown.sql (hr_server_now),
 --   2027-03-14-jewelry-hallmark.sql (hr_market_items) and 1004-tick-pack-heroes.sql (the detector). The dropped tables held
---   no row on production and the dropped columns held only zeros (§0), so nothing is lost either way.
+--   no row on production and the dropped columns held only zeros (§0), so nothing is lost either way. §5b: re-run
+--   2026-08-11-bug-report-relay.sql §2 (the policy) and grant insert on public.bug_reports to authenticated (with usage on its
+--   sequence), and put 'bug_reports:authenticated:INSERT' back in the detector's live set (tools/derive-grant-hygiene.mjs).
 --
 -- ── COST (at 100x players) ─────────────────────────────────────────────────────────────────────────────────────────────────
 -- Per envelope: two function calls (hr_dungeon_cooldowns: a ledger scan over the account's 'dungeon' rows; hr_gem_unlocks_of:
@@ -113,7 +122,7 @@ begin
   if v_md5 not in ('da61e5f17e005006466464900f8100ac', 'c2f9a557ce4b6f3eb51a110d5167bdd8') then
     raise exception 'PIN: hr_server_now moved (md5 %): re-derive this restatement from the new body', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure;
-  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '8a861af33bdbb82595b1c0f0e5a370ef') then
+  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', 'ff3721ec86ea75bb206eb51471450961') then
     raise exception 'PIN: hr_assert_grant_hygiene is neither link 24''s body nor this file''s own: md5 % - re-derive (tools/derive-grant-hygiene.mjs)', v_md5; end if;
 
   -- NOTHING STRANDED (measured 0 live). A value held in a cut thing would be lost with it: refuse and let a human decide.
@@ -651,10 +660,23 @@ drop function if exists public.hr_discord_code_for(text);
 drop table if exists public.hr_discord_gift_claims;
 delete from public.hr_client_rpc_baseline where proname = 'hr_claim_discord_gift';
 
+-- ── §5b THE BUG REPORT TABLE'S DIRECT INSERT (Security part D, D-1, 2026-12-04; lane/sec-fix-d) ───────────────────────────
+-- The report form posts to the bug-report-bridge (src/session/server.js), whose bug_report_submit (SECURITY DEFINER) bounds every
+-- field, stamps created_at with now() and holds the 6 an hour and 20 a day caps. The table ALSO took a client's own PostgREST insert
+-- (2026-08-11-bug-report-relay.sql's "bugs anyone submits", user_id pinned and nothing else), so any account could write created_at two
+-- days back (the 40-a-day backstop counts created_at and never saw it), status 'fixed' (triage never looks) and a 200 KB description,
+-- without end: a full disk puts the project in read-only mode. No caller writes the table that way (src/ has no `.from(`), so the door
+-- closes: the INSERT, the policy, and the id sequence's use. The rows, the read policy ("bugs own readable"), the triggers and the RPC
+-- stay. The detector's live client write set (check (4) arm 3) is emptied in §6 below, so a regrant is a finding.
+revoke insert, update, delete on public.bug_reports from public, anon, authenticated;
+drop policy if exists "bugs anyone submits" on public.bug_reports;
+revoke usage, update on sequence public.bug_reports_id_seq from public, anon, authenticated;
+
 -- ── §6 THE DETECTOR: link 25 of HR_GRANT_HYGIENE_CHAIN, DERIVED ──────────────────────────────────────────────────────────────
 -- tools/derive-grant-hygiene.mjs extracts 1004-tick-pack-heroes.sql's detector (link 24) and REPLACES one block: the
 -- c_engine_allow entries of hr_quartermaster_buy and hr_dungeon_settle with their claim comments (declared removals in
--- tests/run-sql-tests.mjs PART 1f-ii), by a two-line note. Nothing else moves.
+-- tests/run-sql-tests.mjs PART 1f-ii), by a two-line note. And (lane/sec-fix-d, Security D-1) REPLACES check (4) arm 3's live
+-- client write set, 'bug_reports:authenticated:INSERT', by an empty set: §5b closed that door. Nothing else moves.
 revoke execute on function public.hr_assert_grant_hygiene(boolean)
   from public, anon, authenticated, service_role;
 
@@ -1401,8 +1423,9 @@ begin
      where c.relnamespace = 'public'::regnamespace and c.relkind in ('r','p')
        and has_table_privilege(gg, c.oid, pv)
        and (c.relname || ':' || gg || ':' || pv) <> all (array[
-             -- the bug report form: one row a press, its own policy ("bugs anyone submits")
-             'bug_reports:authenticated:INSERT'])
+             -- EMPTY since 1032-approved-cuts.sql (Security part D, D-1): the bug report form's direct insert is closed, and
+             -- bug_report_submit (SECURITY DEFINER) is the table's only writer, so no client write on any table is live
+             ]::text[])
        and not exists (select 1 from public.hr_client_write_baseline bl
                         where bl.table_name = c.relname and bl.grantee = gg)
   ) x;
@@ -1567,6 +1590,9 @@ revoke execute on function public.hr_assert_grant_hygiene(boolean)
 --   (d) A LIVE SYSTEM STILL WORKS: a real hero is created from the kit, its envelope carries every kept key and exactly the
 --       kept state scalars and none of the four cut keys; the clock answers a player without live_event_key; the market's
 --       rule still lists an item and still refuses the premium login reward as 'premium'; the hero slots still sell for gold
+--   (e) THE BUG REPORT TABLE TAKES NO CLIENT WRITE (§5b, Security D-1): no client write grant or permissive write policy, a request
+--       role's backdated insert refused by the grant, bug_report_submit still the player's definer door, and the old pair planted
+--       back (grant and policy) named by the detector
 do $$
 declare
   c_fns   constant text[] := array['hr_dungeon_settle', 'hr_quartermaster_buy', 'hr_dungeon_cooldowns', 'hr_dungeon_cooldown_divisor',
@@ -1626,7 +1652,7 @@ begin
   -- (b) THE THREE RESTATED BODIES.
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_state_of(uuid,integer)'::regprocedure) <> '4d4deea9ef47e58083ccbde727dbad20'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_server_now()'::regprocedure) <> 'c2f9a557ce4b6f3eb51a110d5167bdd8'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '8a861af33bdbb82595b1c0f0e5a370ef' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> 'ff3721ec86ea75bb206eb51471450961' then
     raise exception 'approved-cuts §7(b): a restated body is not this file''s image'; end if;
   if exists (select 1 from pg_proc p where p.oid in ('public.hr_state_of(uuid,integer)'::regprocedure, 'public.hr_server_now()'::regprocedure)
               and (not p.prosecdef or p.prorettype <> 'jsonb'::regtype or p.proconfig is null)) then
@@ -1732,6 +1758,42 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
   if exists (select 1 from auth.users where id = v_u) then raise exception 'approved-cuts §7: LEAKED a probe row'; end if;
+
+  -- (e) THE BUG REPORT TABLE TAKES NO CLIENT WRITE (§5b, Security D-1): no client INSERT, UPDATE or DELETE and no permissive client
+  --     write policy; a request role's insert is refused 42501; the relay's RPC is still the player's definer door; and the old pair
+  --     planted back (its grant AND its policy, which arm 2 exempts) is NAMED by arm 3, whose live set is now empty.
+  foreach v_txt in array array['anon', 'authenticated'] loop
+    if has_table_privilege(v_txt, 'public.bug_reports', 'insert') or has_table_privilege(v_txt, 'public.bug_reports', 'update')
+       or has_table_privilege(v_txt, 'public.bug_reports', 'delete') then
+      raise exception 'approved-cuts §7(e): % still writes public.bug_reports', v_txt; end if;
+  end loop;
+  if exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'bug_reports' and permissive = 'PERMISSIVE'
+              and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL')) then
+    raise exception 'approved-cuts §7(e): a permissive client write policy stands on bug_reports'; end if;
+  if not has_function_privilege('authenticated', 'public.bug_report_submit(text,text,text,jsonb,jsonb,text)', 'execute')
+     or has_function_privilege('anon', 'public.bug_report_submit(text,text,text,jsonb,jsonb,text)', 'execute')
+     or not (select p.prosecdef from pg_proc p where p.oid = 'public.bug_report_submit(text,text,text,jsonb,jsonb,text)'::regprocedure) then
+    raise exception 'approved-cuts §7(e): bug_report_submit is no longer the player''s definer door'; end if;
+  begin
+    execute 'set local role authenticated';
+    begin
+      insert into public.bug_reports (user_id, summary, created_at, status) values (v_u, 'approved-cuts §7(e)', now() - interval '2 days', 'fixed');
+      v_txt := 'landed';
+    -- the grant's refusal, not a row policy's (both are 42501): no grant is what §5b closes
+    exception when insufficient_privilege then v_txt := case when sqlerrm ~ 'permission denied' then 'refused' else 'reached RLS: ' || sqlerrm end;
+    end;
+    execute 'reset role';
+    if v_txt is distinct from 'refused' then raise exception 'approved-cuts §7(e): a request role''s backdated insert %', v_txt; end if;
+    execute 'grant insert on public.bug_reports to authenticated';
+    execute $p$create policy "bugs anyone submits" on public.bug_reports for insert to authenticated with check (auth.uid() = user_id)$p$;
+    v := public.hr_assert_grant_hygiene(false);
+    if not (coalesce(v->'client_truncate_grants', '[]'::jsonb) ? 'bug_reports:authenticated:INSERT') then
+      raise exception 'approved-cuts §7(e): the old pair planted back reads as allowed: %', v->'client_truncate_grants'; end if;
+    raise exception using errcode = 'HRC12', message = 'approved-cuts §7(e) regrant probe - rolling back';
+  exception when sqlstate 'HRC12' then null;
+  end;
+  execute 'reset role';
+  if has_table_privilege('authenticated', 'public.bug_reports', 'insert') then raise exception 'approved-cuts §7(e): LEAKED the planted grant'; end if;
   raise notice 'approved-cuts: the old dungeons and the scrip, the gem rows and the gem RPC, the bond and the Discord gift '
                'are gone; the envelope, the clock, the market rule and the hero slots answer; nothing can regrant a cut door';
 end $$;

@@ -11,7 +11,8 @@
        columns go in 1040-rested-bank-cut.sql, added by lane/c-formula-steps).
    HR_ASSERT_GRANT_HYGIENE: link 25 of HR_GRANT_HYGIENE_CHAIN replaces ONE block of link 24's c_engine_allow, the entries of
    hr_quartermaster_buy and hr_dungeon_settle with their claim comments (both functions are dropped in the same file), by a
-   two-line note (tools/derive-grant-hygiene.mjs patch old_dungeons_cut).
+   two-line note (tools/derive-grant-hygiene.mjs patch old_dungeons_cut), and (lane/sec-fix-d, Security D-1) check (4) arm 3's one live
+   pair, bug_reports:authenticated:INSERT, with its comment, by an empty set (patch bug_reports_closed).
    tests/run-sql-tests.mjs PART 1f-ii diffs each body against its predecessor's text and fails on any removed line not listed
    here. GENERATED from that same diff (run-sql-tests' applyBody, the multiset line walk).
 
@@ -121,4 +122,8 @@ export const HR_ASSERT_GRANT_HYGIENE = Object.freeze([
   "    -- membership with `<> all (...)`.",
   "    --",
   "    --",
+  /* check (4) arm 3's live client write set, emptied (lane/sec-fix-d, 2026-12-04, Security part D D-1; tools/derive-grant-hygiene.mjs patch
+     bug_reports_closed): 1032 §5b revokes the bug report form's direct INSERT, so its pair and the comment that justified it leave */
+  "             -- the bug report form: one row a press, its own policy (\"bugs anyone submits\")",
+  "             'bug_reports:authenticated:INSERT'])",
 ]);

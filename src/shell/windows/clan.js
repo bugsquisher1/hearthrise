@@ -10,7 +10,7 @@
 // Every name carries data-hs-player, so a right-click (a long press) opens the same player menu as anywhere. Every button is ONE ask and
 // stays off until the server answered; after a change the roster is read again, so every number on screen is the server's.
 // ════════════════════════════════════════════════════════════════════════
-import { readRoster, browse, found, foundFault, foundTaken, join, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
+import { readRoster, browse, found, foundFault, foundCheck, join, decline, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
 import { refusalWords, paysFirst, payWord } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
@@ -95,14 +95,16 @@ renderClan.patch = function patchClan(body, ctx) {
 };
 
 function patchNone(body, ctx, st, r) {
+  /* an invite: Join, or Decline (1129-clan-review-d.sql; Security part D, D-3: an invite could not be said no to, here or on its alert) */
   rows(body.querySelector('.hcl-list.is-invites'), r.invites, {
     key: (c) => c.id,
     build: (c) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><small class="hcl-sub"></small>'
-      + '<span class="hcl-acts"><button type="button" class="hh-tool" data-hs-act="join" data-id="' + esc(c.id) + '">' + esc(t('clan.join')) + '</button></span></li>'),
+      + '<span class="hcl-acts"><button type="button" class="hh-tool" data-hs-act="join" data-id="' + esc(c.id) + '">' + esc(t('clan.join')) + '</button>'
+      + '<button type="button" class="hh-tool" data-hs-act="decline" data-id="' + esc(c.id) + '">' + esc(t('clan.decline')) + '</button></span></li>'),
     patch: (el, c) => {
       text(el.querySelector('.hcl-who-name'), tagged(c));
       text(el.querySelector('.hcl-sub'), c.invitedBy ? t('clan.invited_by', { name: c.invitedBy }) : '');
-      prop(el.querySelector('button'), 'disabled', st.pending);
+      for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending);
     },
   });
   cls(body.querySelector('.hcl-inv-head'), 'is-on', r.invites.length > 0);
@@ -217,19 +219,23 @@ renderClan.act = function actClan(ctx, body, action, ev, el) {
   else if (action === 'join') {
     const c = (r && r.invites.concat(st.list || []).find((x) => x.id === id)) || null;
     settle(ctx, body, st, join(ctx.account, id), () => (c ? t('clan.joined', { name: c.name }) : ''));
+  } else if (action === 'decline') {
+    const c = (r && r.invites.find((x) => x.id === id)) || null;
+    settle(ctx, body, st, decline(ctx.account, id), () => (c ? t('clan.declined', { name: c.name }) : ''));
   } else if (action === 'found') {
     const name = field('.hcl-fname').value.trim();
     const tag = field('.hcl-ftag').value.trim();
     if (!r || r.price === null) return true;
-    /* THE NAME FIRST, THE PRICE AFTER (QA pass 15 B): its shape, then whether a clan has it, and only then "Pay 100,000 gp?" */
+    /* THE NAME FIRST, THE PRICE AFTER (QA pass 15 B): its shape, then the server's word on it (a staff word, Security D-2, or a clan has it),
+       and only then "Pay 100,000 gp?" */
     const fault = foundFault(name, tag);
     if (fault) { st.msg = refusalWords(fault, 'clan'); renderClan.patch(body, ctx); return true; }
     const key = foundKey(name, tag);
     if (!askStands(st, key + r.price)) {
       st.pending = true; st.msg = ''; renderClan.patch(body, ctx);
-      foundTaken(ctx.account, name, tag).then((taken) => {
+      foundCheck(ctx.account, name, tag).then((refused) => {
         st.pending = false;
-        if (taken) st.msg = refusalWords(taken, 'clan');
+        if (refused) st.msg = refusalWords(refused, 'clan');
         else paysFirst(st, ctx.character, key, r.price);
         renderClan.patch(body, ctx);
       });

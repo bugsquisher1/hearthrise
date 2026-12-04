@@ -55,6 +55,10 @@ const KEYLESS = Object.freeze({
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
   hr_presence_quiet_set: 'sets on or off', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
+  /* 1129-clan-review-d.sql (Security part D): the founding's check before the price, and an invite's no */
+  hr_clan_name_check: READ, hr_clan_invite_decline: 'revokes one invite: the same no again declines nothing',
+  /* 1128-job-amount.sql's quote for a count: a read that moves nothing (it stood red here on the set until lane/sec-fix-d) */
+  hr_trade_job_count_quote: READ,
 });
 
 /** A server that journals keys as the chain does, and loses a reply AFTER it acted. `plan` is what happens to each send's reply, in order. */
@@ -239,13 +243,13 @@ async function rules(base) {
     const w = fakeWorld({ plan: ['drop', late, late], load: env, hello: (x) => ({ ...env(x), accrued: true }) }), t = linkOf(M, w);
     const cs = new M.C.CharacterSession({ slot: 0, uid: UID, server: t.link, setTimer: () => 0, clearTimer: () => {}, now: () => t.now });
     await cs.load();
-    const r = await t.settle(cs.edgeIntent('shop_buy', { offer: 'supply.a', qty: 1 }));
+    const r = await t.settle(cs.edgeIntent('shop_buy', { offer: 'supply.a', qty: 1, shown: 10 }));
     if (!r.ok || w.gold !== 990 || keysOf(w) !== 1) fails.push(`LA-8 a resend refused settle_first ended ${JSON.stringify(r)}, paid ${1000 - w.gold} under ${keysOf(w)} keys`);
     /* the first ask refused settle_first wrote nothing: the catch-up's own retry stands */
     const w2 = fakeWorld({ plan: [late], load: env, hello: (x) => ({ ...env(x), accrued: true }) }), t2 = linkOf(M, w2);
     const cs2 = new M.C.CharacterSession({ slot: 0, uid: UID, server: t2.link, setTimer: () => 0, clearTimer: () => {}, now: () => t2.now });
     await cs2.load();
-    const r2 = await t2.settle(cs2.edgeIntent('shop_buy', { offer: 'supply.a', qty: 1 }));
+    const r2 = await t2.settle(cs2.edgeIntent('shop_buy', { offer: 'supply.a', qty: 1, shown: 10 }));
     if (!r2.ok || w2.gold !== 990) fails.push('LA-8 a plain settle_first is no longer caught up: ' + JSON.stringify(r2));
     cs.close(); cs2.close();
   }

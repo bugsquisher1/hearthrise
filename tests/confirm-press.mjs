@@ -32,7 +32,9 @@
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
 //             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0).
-//             QA pass 15 B: a clan's name is checked (its shape, then whether a clan has it) before the price is asked, and Make leader asks once, naming who gets it
+//             QA pass 15 B: a clan's name is checked (its shape, then whether a clan has it) before the price is asked, and Make leader asks once, naming who gets it.
+//             Security part D, D-2: the server's word on the name (hr_clan_name_check: a staff word like "Game Master", a taken name) is said before the price
+//   CP-CLAN-NO Security part D, D-3: a clan invite's alert reads Accept and Decline; Decline sends ONE hr_clan_invite_decline naming the clan
 //   CP-AGE-BAR QA pass 12: the bar's stamina question ages as every other (it stood 70 s)
 //   CP-PAID   F10: the analyzer's supply lines never come to another sum than the store was paid
 //   CP-FACE   F9: a Tower marker of a hero with colors is drawn in them
@@ -45,6 +47,7 @@ import { ROOT } from './_client-harness.mjs';
 
 const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN = 'mosslight_glade';
 const UID_ME = 'eeeeeeee-0000-4000-8000-00000000f001', UID_KELL = 'eeeeeeee-0000-4000-8000-00000000f002';   // CP-HAND's clan: this account leads, Kell is a member
+const INV_CLAN = 'eeeeeeee-0000-4000-8000-0000000000e2';   // CP-CLAN-NO: the clan whose invite waits for this account in the Clan window
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 const { levelDeathLoss } = await import(pathToFileURL(join(ROOT, 'src/core/action-rules.js')).href);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
@@ -316,7 +319,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── CP-GOLD: gold for a service or a thing kept (the server's quotes stubbed) ── */
-    if (runs('CP-GOLD')) {
+    if (runs('CP-GOLD', 'CP-CLAN-NO')) {
       const { ctx, page, errors, s, up } = await open({ mutateEnv: (e) => {
         homeFrom(NEAR)(e);
         e.state = Object.assign({}, e.state, { gold: 127449 });
@@ -333,11 +336,20 @@ async function checks(overrides, shots, opts = {}) {
           if (name === 'hr_clan_roster') return ok(s.mine ? { ok: true, role: 'leader', me: UID_ME, price: null, invites: [], invited: [],
             clan: { id: 'eeeeeeee-0000-4000-8000-0000000000e1', name: 'The Wardens', tag: 'WRD', join_policy: 'open', members: 2, member_cap: 12, leader: 'Me' },
             members: [{ id: UID_ME, name: 'Me', role: 'leader', level: 20, online: true }, { id: UID_KELL, name: 'Kell', role: 'member', level: 18, online: true }] }
-            : { ok: true, clan: null, invites: [], price: 100000 });
+            : { ok: true, clan: null, price: 100000, invites: s.declined ? [] : [{ id: INV_CLAN, name: 'Old Guard', tag: 'OLD', join_policy: 'invite', members: 3, member_cap: 12, invited_by: 'Kell' }] });
+          /* CP-CLAN-NO (Security part D, D-3): the invite's no */
+          if (name === 'hr_clan_invite_decline') { s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); s.declined = true; return ok({ ok: true, clan_id: INV_CLAN, declined: 1 }); }
           /* QA pass 15 B: a taken name is said before the price; "Old Guard" is some clan's already */
           if (name === 'hr_clan_browser') {
             const q = String((JSON.parse(r.request().postData() || '{}') || {}).p_query || '').toLowerCase();
             return ok({ ok: true, clans: q && 'old guard'.includes(q) ? [{ id: 'eeeeeeee-0000-4000-8000-0000000000e2', name: 'Old Guard', tag: 'OLD', join_policy: 'open', members: 3, member_cap: 12 }] : [] });
+          }
+          /* ...the server's word on a name before the price (1129-clan-review-d.sql hr_clan_name_check): "Old Guard" is taken, "Game Master" is a
+             staff word (Security part D, D-2) */
+          if (name === 'hr_clan_name_check') {
+            const q = String((JSON.parse(r.request().postData() || '{}') || {}).p_name || '').toLowerCase();
+            s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') });
+            return ok(q === 'old guard' ? { ok: false, error: 'name_taken' } : q === 'game master' ? { ok: false, error: 'name_reserved' } : { ok: true });
           }
           if (name === 'hr_town_sinks_view') return ok({ ok: true, powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 600, booked_s: 0, last: null }, round: { n: 0, per_day: 2, price: 5000, seconds: 30, book_s: 600, booked_s: 0, last: null },
             crier: { n: 0, per_day: 3, price: 1000, min_level: 1, max_letters: 120, last_line: 'Selling hides', muted_until: null } });
@@ -365,12 +377,25 @@ async function checks(overrides, shots, opts = {}) {
         else {
           /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Sure?" and nothing sent */
           const FOUND = K + '[data-hs-act="found"]';
-          for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits']]) {
+          for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits'],
+            ['Game Master', 'GM', 'Name reserved, pick another']]) {
             await page.fill(K + '.hcl-fname', nm); await page.fill(K + '.hcl-ftag', tg);
             const before = paid();
             await press(page, FOUND, 'CP-GOLD', { ms: 700 });
             const now = await says2(FOUND, K + '.hcl-msg');
             if (paid() !== before || now !== 'Found for 100,000 gold | ' + want) fails.push('CP-GOLD the name ' + JSON.stringify(nm + ' [' + tg + ']') + ' reads ' + JSON.stringify(now) + ', want its fault before any price (QA 15 B)');
+            await apart(page);
+          }
+          /* CP-CLAN-NO (Security part D, D-3): an invite waiting in the window reads Join and Decline; Decline sends ONE
+             hr_clan_invite_decline naming that clan, says so, and the invite goes with the server's next roster */
+          const NO = K + '[data-hs-act="decline"][data-id="' + INV_CLAN + '"]';
+          if (!(await wait(page, (q) => !!document.querySelector(q), NO))) fails.push('CP-CLAN-NO the window\'s invite has no Decline (part-d D-3)');
+          else {
+            await press(page, NO, 'CP-CLAN-NO', { ms: 900 });
+            const sentNo = s.calls.filter((c) => c.name === 'hr_clan_invite_decline');
+            if (sentNo.length !== 1 || sentNo[0].body.p_clan !== INV_CLAN) fails.push('CP-CLAN-NO the window\'s Decline sent ' + JSON.stringify(sentNo));
+            if (!(await wait(page, ([m, q]) => /Declined Old Guard/.test((document.querySelector(m) || {}).textContent || '') && !document.querySelector(q), [K + '.hcl-msg', NO])))
+              fails.push('CP-CLAN-NO after Decline the window reads ' + JSON.stringify(await says2(NO, K + '.hcl-msg')));
             await apart(page);
           }
           await page.fill(K + '.hcl-fname', 'The Wardens'); await page.fill(K + '.hcl-ftag', 'WRD');
@@ -438,7 +463,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── the heroes not on screen: the alert, the return card, the portrait; the real modules on the real page's DOM ── */
-    if (runs('CP-AWAY', 'CP-ROOM', 'CP-PAID', 'CP-FACE', 'CP-WORDS')) {
+    if (runs('CP-AWAY', 'CP-ROOM', 'CP-PAID', 'CP-FACE', 'CP-WORDS', 'CP-CLAN-NO')) {
       const { ctx, page, up } = await open({ mutateEnv: homeFrom(NEAR) });
       if (!up) fails.push('CP-AWAY CONTROL: the page did not mount');
       else {
@@ -534,6 +559,38 @@ async function checks(overrides, shots, opts = {}) {
           if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\) · Press again to go$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
           if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Free · Used up on death', 'Bless 2 heroes? Next is free · Each priced when bought · Used up on death', 'Bless 2 heroes? Next costs 40 gp · Each priced when bought · Used up on death'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
           if (got.faceBare !== 0 || !(got.face[0] > 40) || !(got.face[1] > 40) || !got.face[2]) fails.push('CP-FACE a portrait in a hero\'s colors draws ' + JSON.stringify([got.faceBare, got.face]));
+        }
+        /* CP-CLAN-NO (pre-EA Security review part D, D-3: a clan's invite alert had Accept and no way to say no): the line is made from the
+           data row as the alert centre makes it, reads Accept and Decline; Decline sends ONE hr_clan_invite_decline naming the clan and the line
+           goes; Accept is still the account's join */
+        const no = await page.evaluate(async () => {
+          const AL = await import('/src/shell/widgets/alerts.js'), AD = await import('/src/data/alerts.js');
+          const kind = AD.ALERT_KINDS.find((k) => k.id === 'claninvite'), clanId = 'eeeeeeee-0000-4000-8000-0000000000e1', sent = [], gone = [];
+          const cs = { slot: 0, status: 'open', record: { residue: {} }, read: () => undefined };
+          const mk = (key) => ({ key, slot: 0, kind: 'claninvite', action: kind.action, button: kind.button, decline: kind.decline || null, clanId,
+            text: 'Kell invited you to [WRD] The Wardens', msg: '', pending: false, glyph: kind.glyph });
+          const list = [mk('c1'), mk('c2')];
+          const account = { characters: () => [cs], server: { rpc: async (name, args) => { sent.push([name, args]); return { ok: true, body: { ok: true } }; } } };
+          const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
+            alerts: { list: () => list.filter((a) => !gone.includes(a.key)), mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } },
+              dismiss(k) { gone.push(k); }, subscribe: () => () => {} } };
+          const el = document.createElement('div'); document.body.appendChild(el);
+          el.innerHTML = AL.renderAlerts(ctx); el.setAttribute('data-shown', '2'); AL.renderAlerts.patch(el, ctx);
+          const btn = (key, act) => el.querySelector('[data-hs-act="' + act + '"][data-alert="' + key + '"]');
+          const out = { words: [btn('c1', 'alert-do').textContent, btn('c1', 'alert-no').textContent, btn('c1', 'alert-no').hidden] };
+          await AL.renderAlerts.act(ctx, el, 'alert-no', { type: 'click' }, btn('c1', 'alert-no'));
+          out.no = [sent.splice(0), gone.slice()];
+          await AL.renderAlerts.act(ctx, el, 'alert-do', { type: 'click' }, btn('c2', 'alert-do'));
+          out.yes = [sent.splice(0), gone.slice()];
+          el.remove();
+          return out;
+        }).catch((e) => ({ threw: String(e).slice(0, 400) }));
+        const ID = 'eeeeeeee-0000-4000-8000-0000000000e1';
+        if (no.threw) fails.push('HARNESS CP-CLAN-NO threw: ' + no.threw);
+        else {
+          if (JSON.stringify(no.words) !== '["Accept","Decline",false]') fails.push('CP-CLAN-NO a clan invite\'s alert reads ' + JSON.stringify(no.words) + ', want Accept and Decline (part-d D-3: no way to say no)');
+          if (JSON.stringify(no.no) !== JSON.stringify([[['hr_clan_invite_decline', { p_clan: ID }]], ['c1']])) fails.push('CP-CLAN-NO Decline sent ' + JSON.stringify(no.no) + ', want ONE hr_clan_invite_decline naming the clan, and the line gone');
+          if (JSON.stringify(no.yes) !== JSON.stringify([[['clan_join', { p_clan_id: ID }]], ['c1', 'c2']])) fails.push('CP-CLAN-NO Accept sent ' + JSON.stringify(no.yes) + ', want the join');
         }
         /* CP-ROOM: the two boss rooms, the real panes on the real page's DOM, a hero with a Blessing on */
         const xp = charXpForLevel(90) + 1234, half = levelDeathLoss(xp) - Math.floor(levelDeathLoss(xp) / 2);
@@ -679,7 +736,15 @@ const MUTANTS = [
   ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', '    if (!askStands(st, key + r.price)) {', '    if (false) {'],
   /* QA pass 15 B: the name is checked before the price, and Make leader asks once */
   ['CP-GOLD a malformed clan name is asked the price first', 'src/shell/windows/clan.js', "    if (fault) { st.msg = refusalWords(fault, 'clan'); renderClan.patch(body, ctx); return true; }\n", ''],
-  ['CP-GOLD a taken clan name is asked the price first', 'src/shell/windows/clan.js', "        if (taken) st.msg = refusalWords(taken, 'clan');\n        else paysFirst(st, ctx.character, key, r.price);", '        paysFirst(st, ctx.character, key, r.price);'],
+  ['CP-GOLD a taken clan name is asked the price first', 'src/shell/windows/clan.js', "        if (refused) st.msg = refusalWords(refused, 'clan');\n        else paysFirst(st, ctx.character, key, r.price);", '        paysFirst(st, ctx.character, key, r.price);'],
+  /* Security part D, D-2: the server's word on a name (a staff word, a taken name) is said before the price */
+  ['CP-GOLD the server\'s word on a name is dropped', 'src/session/clan-intents.js', '  return !r.ok && NAME_FAULTS.has(r.error) ? r.error : null;', '  return null;'],
+  /* Security part D, D-3: a clan's invite can be declined */
+  ['CP-CLAN-NO a clan invite has no Decline', 'src/data/alerts.js', "action: 'clanjoin', button: 'Accept', decline: 'Decline' })", "action: 'clanjoin', button: 'Accept' })"],
+  ['CP-CLAN-NO Decline accepts', 'src/shell/widgets/alerts.js', '(yes ? m.join(ctx.account, a.clanId) : m.decline(ctx.account, a.clanId))', 'm.join(ctx.account, a.clanId)'],
+  ['CP-CLAN-NO Decline names no clan', 'src/session/clan-intents.js', "server.rpc('hr_clan_invite_decline', { p_clan: id })", "server.rpc('hr_clan_invite_decline', {})"],
+  ['CP-CLAN-NO the window\'s invite has no Decline', 'src/shell/windows/clan.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"decline\" data-id=\"' + esc(c.id) + '\">' + esc(t('clan.decline')) + '</button></span></li>'),", "      + '</span></li>'),"],
+  ['CP-CLAN-NO the window\'s Decline joins', 'src/shell/windows/clan.js', 'settle(ctx, body, st, decline(ctx.account, id),', 'settle(ctx, body, st, join(ctx.account, id),'],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],

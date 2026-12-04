@@ -808,23 +808,11 @@ async function run(mutate) {
 
   // ── G-SHOWN. THE PRICE THE ROW SHOWED (Security part B, B-4) ─────────────
   /* shop_buy charged the catalogue's price with no echo of the one the Buy row showed, so a row painted before a price change was charged
-     the new price. `shown` is that echo: it can only refuse. (1) every row the Shop section lists shows exactly what the verb charges, so
-     the honest window's echo always matches; (2) a row shown one gold under is refused quote_changed with the server's price and the
-     envelope, nothing moves; (3) shown at the price, the purchase charges the catalogue's price; (4) a forged HIGHER echo charges nothing
-     more (it is refused too: never what anyone pays). */
+     the new price. `shown` is that echo: it can only refuse. (1) a row shown one gold under, one over, or unreadable is refused
+     quote_changed with the server's price and the envelope, nothing moves; (2) shown at the price, the purchase charges the catalogue's
+     price. (That every row the Shop section lists shows exactly what this verb charges, so the honest window's echo always matches, is
+     tests/shop-seed-gate.mjs SG-SHOWN: this chain carries no Shop section.) */
   {
-    await clearGate();
-    const shopRows = async () => {
-      const [r] = await exec('select public.hr_state_of($1::uuid, 0) as env', [UID]);
-      const env = r && r.env;
-      return env && env.shop && Array.isArray(env.shop.offers) ? env.shop.offers : [];
-    };
-    const rows = await shopRows();
-    ok(rows.length > 0 && rows.some((x) => x.offer === OFFER), `G-SHOWN-CONTROL: the Shop section lists ${rows.length} rows, ${OFFER} not among them`);
-    for (const x of rows) {
-      const g = cat.GOLD_OFFERS[x.offer];
-      ok(g && x.price === g.gold, `G-SHOWN: the Shop row ${x.offer} shows ${x.price} and shop_buy charges ${g && g.gold}: the window's echo would be refused`);
-    }
     const before = await state(db, UID);
     const bagBefore = await invOf(db, UID, 'hunter_necklace');
     for (const shown of [unitGold - 1, unitGold + 1, -1]) {

@@ -296,6 +296,19 @@ const MUTATIONS = {
    A top-level statement (a do-block, a revoke) is not a function body and is
    not replayed over, so it is out of this control's class. */
 const FN_HEAD = /create\s+or\s+replace\s+function\s+(?:public\.)?"?(\w+)"?\s*\(/gi;
+/* A function is its name AND its arity: an overload is another function (1130-unlock-shown-price.sql adds hr_unlock_buy's six-argument
+   door beside the five-argument verb, and replays over nothing). Top-level commas of the argument list, nested parentheses skipped. */
+function fnKey(sql, m) {
+  let depth = 1, commas = 0, any = false;
+  for (let i = m.index + m[0].length; i < sql.length && depth > 0; i++) {
+    const c = sql[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (depth === 1 && c === ',') commas++;
+    else if (depth === 1 && !/\s/.test(c)) any = true;
+  }
+  return m[1].toLowerCase() + '/' + (any ? commas + 1 : 0);
+}
 
 function enclosingFunction(sql, pos) {
   let name = null;
@@ -305,7 +318,7 @@ function enclosingFunction(sql, pos) {
     if (!q) continue;
     const open = m.index + q.index + q[0].length;
     const close = sql.indexOf(q[1], open);
-    if (pos >= open && close > pos) name = m[1].toLowerCase();
+    if (pos >= open && close > pos) name = fnKey(sql, m);
   }
   return name;
 }
@@ -319,7 +332,7 @@ async function liveBodyControl(catalogue = MUTATIONS) {
   const lastToucher = (fn) => {
     let last = null;
     for (const [name, sql] of chain) {
-      for (const m of sql.matchAll(FN_HEAD)) if (m[1].toLowerCase() === fn) last = name;
+      for (const m of sql.matchAll(FN_HEAD)) if (fnKey(sql, m) === fn) last = name;
     }
     return last;
   };

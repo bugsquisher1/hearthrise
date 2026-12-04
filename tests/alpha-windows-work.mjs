@@ -499,9 +499,9 @@ async function pure() {
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    { // AW-60 THE WINDOWS SAY IT (blind crafting panel 2026-11-01): the rules above, read where the player reads them
+    if (runs('AW-60', 'AW-60n')) { // AW-60 THE WINDOWS SAY IT (blind crafting panel 2026-11-01): the rules above, read where the player reads them
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
@@ -554,7 +554,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-22 THE JOBS LIST (09-crafting 4.17): the Work window is the town work; every number the server's; Start, the running line, Stop
+    if (runs('AW-22', 'AW-22T', 'AW-J1n')) { // AW-22 THE JOBS LIST (09-crafting 4.17): the Work window is the town work; every number the server's; Start, the running line, Stop
       const W = '[data-hs-win="skills-trade"]';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -759,7 +759,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
+    if (runs('AW-17', 'AW-17b', 'AW-73')) { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
       const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now);
         /* a Jobs list as long as the server's, so it scrolls and the sheet is trimmed to a whole row before the tab is pressed */

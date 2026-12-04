@@ -53,6 +53,9 @@ const SUITES = [
   { guard: 'tests/character-window.mjs', PLAIN_S: 61, START_S: 51, CONTROL_S: 54, MUTANT_S: 52 },
   { guard: 'tests/phone-touch.mjs', PLAIN_S: 350, START_S: 45, CONTROL_S: 350, MUTANT_S: 7.8 },
   { guard: 'tests/hud-reachable.mjs', PLAIN_S: 404, START_S: 40, CONTROL_S: 401, MUTANT_S: 18 },
+  /* tower-window: in-page-39 on the full sweep 47348407743 (plain 14:21:21-14:24:49, control to 14:28:17, 96 mutants to 14:43:25, each in
+     its own arm), the scope read as the others' (lane/inpage-timeouts4, 2026-12-04). */
+  { guard: 'tests/tower-window.mjs', PLAIN_S: 208, START_S: 40, CONTROL_S: 208, MUTANT_S: 9.5 },
 ];
 
 /** The suite's mutant names, in its MUTANTS literal's order (the order a shard deals them). Throws when unreadable. */

@@ -4,7 +4,15 @@
 //
 //   node tests/tower-window.mjs            the rules
 //   node tests/tower-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`TW-4 …`)
+//   node tests/tower-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth, with its own clean control (tests/_mutant-shard.mjs;
+//                                                    tests/page-mutant-shards.mjs books each shard's job against its timeout)
 //   node tests/tower-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
+//
+// ci-step: in-page-61 | Tower window, the rules and mutants shard 1 of 2 (play.html)
+// ci-run: node tests/tower-window.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
+// ci-step: in-page-62 | Tower window, mutants shard 2 of 2 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=2/2
 //
 // mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/session/character-sections.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css
 //
@@ -85,6 +93,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 /* the reveal's frame lays the chest's frame centred on its foot (tools/world-art/tower-art.mjs): CSS px from the reveal's left to the chest's */
@@ -1282,12 +1291,17 @@ async function main() {
       : 'tower-window: hidden with the switch off; the server\'s floors are the only picks and one start sends one floor; forged and stale floors never sent; the chest\'s odds are the server\'s and Use sends the saved stokes; off with why; a sheet on the phone; the climb\'s bar and end card in the Tower\'s words');
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await cleanControl(() => checks(null));
+  /* --shard=K/N (lane/inpage-timeouts4, 2026-12-04: 96 mutants, each in its own arm, ran 15.1 min after a 3.5 min plain run and a 3.5 min
+     control in in-page-39 on 47348407743, 34.5 of its 45): every Nth mutant from the Kth, each shard with its own clean control. */
+  const shard = mutantShard('tests/tower-window.mjs', MUTANTS);
+  if (shard.harness) { console.log('  ✗ ' + shard.harness); process.exit(2); }
+  if (shard.line) console.log(shard.line);
+  const clean = await cleanControl(() => checks(null), { argv: controlArgv() });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* --mutant=<part of a name>: those alone (a lane proves its own) */
   const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
-  const list = MUTANTS.filter(([name]) => !pick || name.includes(pick));
+  const list = shard.list.filter(([name]) => !pick || name.includes(pick));
   const counts = { caught: 0, harness: 0, escaped: 0 };
   for (const [name, file, from, to] of list) {
     const arm = armOf(name);
@@ -1296,8 +1310,8 @@ async function main() {
     if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
     console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, null, { arm })), counts));
   }
-  console.log(exitOf(counts) ? 'tower-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'tower-window --mutate: ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
+  console.log(exitOf(counts) ? 'tower-window --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'tower-window --mutate' + shard.tag + ': ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
   process.exit(exitOf(counts));
 }
 

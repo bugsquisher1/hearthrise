@@ -60,9 +60,9 @@ import { LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, 
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
+    if (runs('AW-78', 'AW-31', 'AW-98', 'AW-105', 'AW-105b')) { // AW-78 ONE GOLD PRESS ON THE WAY HOME (UX flow audit 2026-11-11, flow C; Tyler: after 4 h the summary's gold button was still the first tutorial card)
       /* The AW-31 hero (Level 5, no gear in the bag, the bar's lessons read) comes home from the Cellar with the fixture's loot plan: Rat Tail and
          Slime Gel marked Sell, Sticky Core marked Sell but locked. The card waiting is "Sell what only pays coin". */
       const home5 = (e) => {
@@ -206,7 +206,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    { // AW-98 THE NEXT BUY (lane/a-next-steps; audit 2026-11-15 F12/F20: gold piled up and Back in town said nothing once the bag was sorted)
+    if (runs('AW-98', 'AW-78')) { // AW-98 THE NEXT BUY (lane/a-next-steps; audit 2026-11-15 F12/F20: gold piled up and Back in town said nothing once the bag was sorted)
       /* The AW-78 hero with its loot sold and nothing to deposit or bless, the Shop offering a Leather Belt for an empty belt slot: the card names that ONE buy,
          last, its press a Show that is never gold, and the Show opens the Shop's Buy tab. On a phone the row stays inside the sheet. The hero wears Leather
          Boots, so its weight is medium: a heavy Bronze Belt is never its buy (the full-game audit's A11; tests/hunt-summary.mjs T5 holds that rule). */
@@ -249,7 +249,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
+    if (runs('AW-99')) { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
       /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 8 hero home from the Sewer with no Risk picked, every other card read, meets the
          one card in town; in Hunts its ring stands on the line of the first ground of the scale at its Level (the Thicket, band 5 to 15, from the
          recruits' Level 5), never on the page the window opened on (the advice's); pressed, that ground's page holds after the hunt (never the
@@ -296,7 +296,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
+    if (runs('AW-74')) { // AW-74 a seed says what the server still needs before it sells it, and its Buy is off (1089-shop-seed-gate.sql, audit 2026-11-29 R-14)
       const seeds = (e) => {
         /* the server's own `needs`: the carrot at its Farming, short of the plot tier; the wheat sent with none (the server sells it) on the
            same tier 1 land, so the row reads the SERVER's gate and never a sum of its own over the client's data */
@@ -322,7 +322,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5), THE CARD'S NEXT STEP, THE SALE IN VIEW (#6), SERVICES IN THE SHOP
+    if (runs('AW-31', 'AW-78')) { // AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5), THE CARD'S NEXT STEP, THE SALE IN VIEW (#6), SERVICES IN THE SHOP
       /* A Level 5 hero in the Cellar with loot and no gear in its bag (the bar's lessons read, a bar with nothing left to
          teach), so the card waiting in town is "Sell what only pays coin"; 25 more priced loot stacks make the Sell list
          run past the Shop's fold. */
@@ -434,7 +434,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-95 TOP LOOT IN SIGHT (first-30 play 2026-11-12): the loot list sat under the sticky foot, so a first gear drop went unseen
+    if (runs('AW-95', 'AW-66')) { // AW-95 TOP LOOT IN SIGHT (first-30 play 2026-11-12): the loot list sat under the sticky foot, so a first gear drop went unseen
       const card = { id: '11111111-0000-4000-8000-000000000095', hunt: 'mill_cellar', at: Date.parse('2026-10-17T12:30:00Z'), reason: 'left', ms: 910000, kills: 111, xp: 2327, gold: 111,
         lootValue: 325, balance: 426, balanceH: 1685, rawXpH: 8153, died: 0, loot: [['rat_tail', 29], ['bones', 13], ['slime_gel', 9], ['sticky_core', 4]],
         supplies: [['cooked_trout', 'own', 2]], preset: 0, hoursLimit: null, bag: [], deaths: [] };
@@ -464,7 +464,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-66 the summary's answer line and its width
+    if (runs('AW-66')) { // AW-66 the summary's answer line and its width
       const W66 = '[data-hs-win="hunt-summary"] ';
       const OVER = { hunt: 'mill_cellar', preset: 0, bag: [], end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'left', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' };
       const past = (id, at) => ({ id, hunt: 'mill_cellar', at, reason: 'party_member_left', by: 'Bramwell', why: 'left', ms: 3600000, kills: 1336, xp: 12176, gold: 1135, lootValue: 2243, balance: 3378, balanceH: 1944, rawXpH: 7009, died: 0, loot: [], supplies: [], preset: 0, hoursLimit: null, bag: [], deaths: [] });
@@ -528,7 +528,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-67 nothing lies on the press in hand
+    if (runs('AW-67', 'AW-93', 'AW-100', 'AW-71', 'AW-72')) { // AW-67 nothing lies on the press in hand
       const W67 = '[data-hs-win="inventory"] ';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -659,7 +659,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('AW-67 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    { // AW-106 a card that reports opens at its top, AW-107 a press and its question, AW-108 the plates clear the bar's panel: one hero, home in town
+    if (runs('AW-106', 'AW-107', 'AW-108', 'AW-109')) { // AW-106 a card that reports opens at its top, AW-107 a press and its question, AW-108 the plates clear the bar's panel: one hero, home in town
       const home = (e) => {
         e.state = Object.assign({}, e.state, { level_xp: LEVEL_5_XP });
         for (const id of ['bronze_sword', 'steel_sword', 'iron_helm', 'iron_platebody', 'shortbow']) delete e.inventory[id];

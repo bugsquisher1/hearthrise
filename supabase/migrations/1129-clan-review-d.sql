@@ -106,7 +106,7 @@ begin
   ) t(fn, pre) loop
     select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
-    if v_md5 is distinct from v_r.pre and strpos(v_src, 'CLAN-REVIEW-D (1129-clan-review-d.sql)') = 0 then
+    if v_md5 is distinct from v_r.pre and strpos(v_src, 'CLAN-REVIEW-D (1129-clan-review-d.sql') = 0 then
       raise exception 'PIN: % is neither the image this file was written against (%) nor this file''s: md5 % - another file moved it; re-derive',
         v_r.fn, v_r.pre, v_md5; end if;
   end loop;

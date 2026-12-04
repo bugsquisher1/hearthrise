@@ -56,6 +56,7 @@ export class SocialSession {
     this._rt = o.realtime || null;
     this._offNudge = null; this._nudgeDue = false; this._nudgeAt = -Infinity; this._dead = false;
     this._nudgeFns = new Set();   // onNudge: who else answers the burst
+    this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this.inspected = null;
     this.wanted = null;
@@ -88,6 +89,7 @@ export class SocialSession {
     this.whispers.load();
     const uid = this._account.userId;
     if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());
+    if (this._rt && typeof this._rt.clan === 'function' && typeof uid === 'string') this._offClan = this._rt.clan(uid, (w) => this._clanWord(w));
     this._presence();
     /* A HERO THAT OPENS IS STAMPED OPEN NOW, not at the next poll (QA pass 9 shot 42). The server pushes a hero's frames and nudges only while its
        character_presence stamp is fresh (hr_frame_wanted), and the poll above names only who is open already: after a reload, a recruit or a Play
@@ -115,6 +117,17 @@ export class SocialSession {
       for (const fn of Array.from(this._nudgeFns)) { try { fn(); } catch (e) { console.error('[social] a nudge listener failed', e); } }
     }, Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs()));
   }
+
+  /* A CLAN'S WORD (1127-clan-nudge.sql; QA pass 15 B): removed, the chat follows the server's channels again at once, so the Clan tab goes;
+     every word is handed to who listens (src/shell/social-watch.js says it). */
+  _clanWord(w) {
+    if (this._dead || !w) return;
+    if (w.kind === 'removed') this.chat.refresh();
+    for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
+  }
+
+  /** A clan's invite of this account or removal of it: fn({ kind, clan, tag, clanId, by }). @returns {() => void} */
+  onClan(fn) { this._clanFns.add(fn); return () => this._clanFns.delete(fn); }
 
   /** The inbox's nudge, once per coalesced burst (and after every (re)join), with nothing in it. @returns {() => void} */
   onNudge(fn) { this._nudgeFns.add(fn); return () => this._nudgeFns.delete(fn); }
@@ -208,6 +221,8 @@ export class SocialSession {
     this._poll = null;
     this._dead = true;
     if (this._offNudge) this._offNudge();
+    if (this._offClan) this._offClan();
+    this._clanFns.clear();
     this._nudgeFns.clear();
     for (const off of this._offs) off();
     this.online.destroy();

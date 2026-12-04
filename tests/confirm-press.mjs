@@ -640,7 +640,7 @@ const MUTANTS = [
   ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
   ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
   ['CP-GOLD every gold ask goes unasked', 'src/shell/intent-words.js', "  return asksFirst(sc, { key: what + price,", "  return price < 0 && asksFirst(sc, { key: what + price,"],
-  ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', "    if (!r || r.price === null || paysFirst(st, ctx.character, 'found', r.price)) {", "    if (!r || r.price === null) {"],
+  ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', '    if (!askStands(st, key + r.price)) {', '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
   ['CP-GOLD a small gift asks too', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'true;'],

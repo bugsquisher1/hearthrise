@@ -47,6 +47,8 @@ export const CLAN_TEXT = Object.freeze({
   make_officer: 'Make officer',
   make_member: 'Make member',
   hand_over: 'Make leader',
+  hand_ask: 'Make {name} the clan leader? You become an officer',
+  hand_done: '{name} leads the clan now',
   remove: 'Remove',
   invite_head: 'Invite',
   invite_hint: 'A hero\'s name',
@@ -59,6 +61,9 @@ export const CLAN_TEXT = Object.freeze({
   leave: 'Leave clan',
   leave_confirm: 'Leave for good',
   left: 'Left the clan',
+  /* the alerts (src/shell/social-watch.js, 1127-clan-nudge.sql) */
+  invite_alert: '{by} invited you to {name}',
+  removed_alert: 'Removed from {name} by {by}',
   loading: 'Loading the clan…',
   /* ── THE FRIEND LINK (GR-72), in the Friends window ── */
   link_head: 'Your friend link',

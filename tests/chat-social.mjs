@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -162,10 +162,10 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
-    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start };
+    'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch };
 }
 
 /* ── PURE ── */
@@ -186,6 +186,7 @@ function fakeRealtime() {
   rt.chat = (uid, channels, onRow, onJoin) => { rt.chatUid = uid; rt.chats.push(channels.slice()); rt.push = onRow; rt.joinChat = onJoin; return () => {}; };
   rt.whispers = (uid, onRow, onJoin) => { rt.whisperTo = uid; rt.pushW = onRow; rt.joinW = onJoin; return () => {}; };
   rt.social = (uid, onNudge, onJoin) => { rt.socialUid = uid; rt.nudge = onNudge; rt.joinS = onJoin; return () => { rt.socialLeft = true; }; };
+  rt.clan = (uid, onWord) => { rt.clanUid = uid; rt.clanWord = onWord; return () => { rt.clanLeft = true; }; };
   return rt;
 }
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
@@ -378,7 +379,7 @@ async function pureRules(M) {
     const topics = chans.map((c) => c.topic).join(',');
     if (topics !== 'chat:global,chat:system,chat:inbox:' + UID) fail('RT-2 the joins are ' + topics);
     if (chans.some((c) => !c.opts || !c.opts.config || c.opts.config.private !== true)) fail('RT-2 a chat topic was joined as a PUBLIC channel');
-    if (chans.some((c) => Object.keys(c.events).some((k) => !/^broadcast:(line|lines|whisper|social)$/.test(k)))) fail('RT-2 a join listens to something other than broadcast line/lines/whisper/social: ' + JSON.stringify(chans.map((c) => Object.keys(c.events))));
+    if (chans.some((c) => Object.keys(c.events).some((k) => !/^broadcast:(line|lines|whisper|social|clan)$/.test(k)))) fail('RT-2 a join listens to something other than broadcast line/lines/whisper/social/clan: ' + JSON.stringify(chans.map((c) => Object.keys(c.events))));
     const on = (topic, event) => { const c = chans.find((x) => x.topic === topic && !x.gone); return (c && c.events['broadcast:' + event]) || (() => {}); };
     const inboxCh = chans.find((x) => x.topic === 'chat:inbox:' + UID && !x.gone);
     on('chat:global', 'line')({ payload: { t: 'line', line: { id: 'g1' } } });
@@ -406,6 +407,14 @@ async function pureRules(M) {
     on('chat:inbox:' + UID, 'social')({ payload: { t: 'social', friends: ['forged'] } });
     if (nudged.length !== 1 || nudged[0].length !== 0) fail('FR-NUDGE the inbox\'s social event reached its listener as ' + JSON.stringify(nudged));
     if (cap < 3) fail('RT-1 the cap ' + cap + ' cannot hold global, system and the inbox');
+    /* CN-1 (1127-clan-nudge.sql; QA pass 15 B): a clan's word rides the same inbox join and hands on the server's words, checked; a shape it never sent is dropped */
+    const words = [];
+    r.clan(UID, (w) => words.push(w));
+    if (live() !== 1) fail('CN-1 the clan word took a join of its own (' + live() + ')');
+    on('chat:inbox:' + UID, 'clan')({ payload: { t: 'clan', kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', by: 'Kell' } });
+    on('chat:inbox:' + UID, 'clan')({ payload: { t: 'clan', kind: 'promote', clan: 'Probe Wardens' } });
+    on('chat:inbox:' + UID, 'clan')({ payload: { t: 'clan', kind: 'invite', clan: 'Probe Wardens', tag: 'PWD', clan_id: 'eeeeeeee-0000-4000-8000-0000000000e1', by: 'Kell' } });
+    if (JSON.stringify(words) !== JSON.stringify([{ kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', clanId: null, by: 'Kell' }, { kind: 'invite', clan: 'Probe Wardens', tag: 'PWD', clanId: 'eeeeeeee-0000-4000-8000-0000000000e1', by: 'Kell' }])) fail('CN-1 the inbox clan words reached their listener as ' + JSON.stringify(words));
   }
   // RC-1: A RECONNECT CATCHES UP. Every (re)join re-reads the history once per burst and ADDS what the socket
   //       missed, keeping what is shown; a whisper inbox (re)join does the same with hr_whispers_recent
@@ -796,6 +805,41 @@ async function pureRules(M) {
       if (reads() !== r0 + 1 || rt.socialLeft !== true) fail('FR-NUDGE a destroyed session still hears its inbox (left ' + rt.socialLeft + ')');
     }
   }
+
+  // CN-2 (1127-clan-nudge.sql; QA pass 15 B): an invite says itself with Accept; a removal says who did it and the Clan tab goes at once
+  {
+    const { acct, calls } = fakeAccount({ hr_social_poll: { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] }, hr_chat_recent: { ok: true, lines: [], party: null, clan: null } });
+    acct.characters = () => [];
+    const rt = fakeRealtime();
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, now: () => 0, later: () => {} } });
+    acct.social = soc;
+    const said = [];
+    const watch = M.watch.mountSocialWatch(acct, { list: () => [], dismiss: () => {}, say: (cs, c) => said.push(c) });
+    soc.start();
+    for (let i = 0; i < 5; i++) await tick();
+    if (rt.clanUid !== UID || typeof rt.clanWord !== 'function') fail('CN-2 the session does not hear its inbox clan word');
+    else {
+      const reads = () => calls.filter((c) => c.name === 'hr_chat_recent').length;
+      const r0 = reads();
+      rt.clanWord({ kind: 'invite', clan: 'Probe Wardens', tag: 'PWD', clanId: 'eeeeeeee-0000-4000-8000-0000000000e1', by: 'Kell' });
+      rt.clanWord({ kind: 'removed', clan: 'Probe Wardens', tag: 'PWD', clanId: null, by: 'Kell' });
+      for (let i = 0; i < 5; i++) await tick();
+      const inv = said.find((c) => c.kind === 'claninvite'), out = said.find((c) => c.kind === 'clan');
+      if (!inv || inv.text !== 'Kell invited you to [PWD] Probe Wardens' || inv.clanId !== 'eeeeeeee-0000-4000-8000-0000000000e1') fail('CN-2 an invite said ' + JSON.stringify(inv) + ' (QA 15 B: no toast, chat line or badge)');
+      if (!out || out.text !== 'Removed from [PWD] Probe Wardens by Kell') fail('CN-2 a removal said ' + JSON.stringify(out));
+      if (reads() !== r0 + 1) fail('CN-2 a removal re-read the channels ' + (reads() - r0) + ' time(s), want once (QA 15 B: the Clan tab stood until a reload)');
+      /* the server's not_in_clan on a send heals the tab too, with or without the push */
+      soc.chat.clan = 'clan:eeeeeeee-0000-4000-8000-0000000000e1';
+      acct.server.rpc = async (name, args) => { calls.push({ name, args }); return { ok: true, body: name === 'hr_chat_send' ? { ok: false, error: 'not_in_clan' } : { ok: true, lines: [], party: null, clan: null } }; };
+      const r1 = reads();
+      const sent = await soc.chat.send('clan', 'anyone here?', []);
+      for (let i = 0; i < 5; i++) await tick();
+      if (sent.ok !== false || sent.error !== 'not_in_clan' || reads() !== r1 + 1 || soc.chat.clan !== null) fail('CN-2 a not_in_clan answer left the Clan tab standing (reads ' + (reads() - r1) + ', clan ' + soc.chat.clan + ')');
+    }
+    watch.destroy();
+    soc.destroy();
+    if (rt.clanLeft !== true) fail('CN-2 a destroyed session still hears its clan word');
+  }
   return fails;
 }
 
@@ -840,7 +884,7 @@ async function stub(page, s) {
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, now(), kept(), { version: ++s.version }));
     if (name === 'hr_chat_recent') return json({ ok: true, party: null, clan: CLAN, lines: s.recent || [row({ body: 'welcome back', created_at: '2026-10-18T08:00:00Z' })] });
     if (name === 'hr_town_sinks_view') return json({ ok: true, hunting: false, level: 12, powder: { n: 0, per_day: 5, price: 2000, seconds: 30, book_s: 300, booked_s: 0, last: null }, round: { n: 0, per_day: 3, price: 5000, seconds: 45, book_s: 180, booked_s: 0, last: null },
-      crier: { n: s.cried || 0, per_day: 5, price: (s.cried || 0) ? 2000 : 1000, min_level: 10, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: s.lastCry || null } });
+      crier: { n: s.cried || 0, per_day: 5, price: (s.cried || 0) ? 2000 : 1000, min_level: 1, max_letters: 120, gap_s: 30, wait_s: 0, on: true, last_line: s.lastCry || null } });
     if (name === 'hr_crier_send') {
       (s.cries = s.cries || []).push(body);
       if (/www\./.test(body.p_body)) return json({ ok: false, error: 'crier_link' });
@@ -1759,6 +1803,10 @@ const PURE_MUTANTS = [
   /* FR-NUDGE (1091-social-nudge.sql; audit 2026-11-29 P-09): the bug itself (an ask waits for the poll), then each half of the read */
   ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',
     "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());\n", ''],
+  ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
+  ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "    if (w.kind === 'removed') this.chat.refresh();\n", ''],
+  ['a clan word is said by nobody (CN-2)', 'src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
+  ['a not_in_clan answer keeps the tab (CN-2)', 'src/social/chat-store.js', "      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();\n", ''],
   ['the inbox drops the social event (FR-NUDGE)', 'src/social/realtime.js', ', social: () => { for (const fn of Array.from(box.social)) fn(); } },', ' },'],
   ['a burst of nudges reads once each (FR-NUDGE)', 'src/social/social-session.js', '    if (this._nudgeDue || this._dead) return;\n', '    if (this._dead) return;\n'],
   ['a nudge inside the gap reads at once (FR-NUDGE)', 'src/social/social-session.js', 'Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs())', '0'],

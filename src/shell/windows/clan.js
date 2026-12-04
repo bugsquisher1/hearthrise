@@ -10,7 +10,7 @@
 // Every name carries data-hs-player, so a right-click (a long press) opens the same player menu as anywhere. Every button is ONE ask and
 // stays off until the server answered; after a change the roster is read again, so every number on screen is the server's.
 // ════════════════════════════════════════════════════════════════════════
-import { readRoster, browse, found, join, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
+import { readRoster, browse, found, foundFault, foundTaken, join, leave, invite, kick, revoke, rank, setPolicy } from '../../session/clan-intents.js';
 import { refusalWords, paysFirst, payWord } from '../intent-words.js';
 import { markPlayer } from '../context-menu.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
@@ -19,7 +19,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { CLAN_RULES } from '../../data/clans.js';
-import { holdAsks } from '../armed-ask.js';
+import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 
 const STATE = new WeakMap();
 const stateOf = (body) => {
@@ -29,6 +29,9 @@ const stateOf = (body) => {
 };
 
 const RANK_WORDS = Object.freeze({ leader: 'clan.rank_leader', officer: 'clan.rank_officer', member: 'clan.rank_member' });
+/* THE ASKS' KEYS: a hand-over names its member, a founding the name and tag it was checked with (another name is checked and asked again) */
+const handKey = (id) => 'hand:' + id;
+const foundKey = (name, tag) => 'found:' + String(name).replace(/\s+/g, ' ').trim().toLowerCase() + '|' + String(tag).trim().toUpperCase();
 const tagged = (c) => (c.tag ? '[' + c.tag + '] ' : '') + c.name;
 
 /** What a member is doing, in words, from the server's answer. Pure. */
@@ -123,7 +126,8 @@ function patchNone(body, ctx, st, r) {
   text(empty, st.query ? t('clan.list_no_match') : t('clan.list_empty'));
   const go = body.querySelector('[data-hs-act="found"]');
   const quoted = r.price !== null;   // the founding price is the server's (hr_clan_roster): until it says one, the press says it waits
-  text(go, quoted ? payWord(st, 'found', r.price, t('clan.found_go', { gold: whole(r.price) })) : t('clan.found_wait'));
+  const fk = foundKey(body.querySelector('.hcl-fname').value, body.querySelector('.hcl-ftag').value);
+  text(go, quoted ? payWord(st, fk, r.price, t('clan.found_go', { gold: whole(r.price) })) : t('clan.found_wait'));
   prop(go, 'disabled', st.pending || !quoted);
   prop(body.querySelector('[data-hs-act="search"]'), 'disabled', st.pending);
 }
@@ -140,7 +144,7 @@ function patchMine(body, ctx, st, r) {
     key: (m) => m.id,
     build: (m) => element(ctx.doc, '<li class="hcl-row"><span class="hf-dot"></span><b class="hcl-who-name"></b><small class="hcl-sub"></small><span class="hcl-acts">'
       + '<button type="button" class="hh-tool" data-hs-act="rank" data-id="' + esc(m.id) + '"></button>'
-      + '<button type="button" class="hh-tool" data-hs-act="hand" data-id="' + esc(m.id) + '">' + esc(t('clan.hand_over')) + '</button>'
+      + '<button type="button" class="hh-tool" data-hs-act="hand" data-id="' + esc(m.id) + '"></button>'
       + '<button type="button" class="hh-tool" data-hs-act="kick" data-id="' + esc(m.id) + '">' + esc(t('clan.remove')) + '</button></span></li>'),
     patch: (el, m) => {
       markPlayer(el, { kind: 'player', id: m.id, name: m.name, slot: m.slot });
@@ -152,7 +156,9 @@ function patchMine(body, ctx, st, r) {
       prop(rk, 'hidden', !lead || self);
       text(rk, t(m.role === 'officer' ? 'clan.make_member' : 'clan.make_officer'));
       attr(rk, 'data-rank', m.role === 'officer' ? 'member' : 'officer');
-      prop(el.querySelector('[data-hs-act="hand"]'), 'hidden', !lead || self);
+      const hand = el.querySelector('[data-hs-act="hand"]');
+      prop(hand, 'hidden', !lead || self);
+      text(hand, askStands(st, handKey(m.id)) ? t('controls.sure') : t('clan.hand_over'));
       prop(el.querySelector('[data-hs-act="kick"]'), 'hidden', self || !admin || m.role === 'leader' || (r.role === 'officer' && m.role !== 'member'));
       for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending);
     },
@@ -212,16 +218,37 @@ renderClan.act = function actClan(ctx, body, action, ev, el) {
     const c = (r && r.invites.concat(st.list || []).find((x) => x.id === id)) || null;
     settle(ctx, body, st, join(ctx.account, id), () => (c ? t('clan.joined', { name: c.name }) : ''));
   } else if (action === 'found') {
-    if (!r || r.price === null || paysFirst(st, ctx.character, 'found', r.price)) { renderClan.patch(body, ctx); return true; }
     const name = field('.hcl-fname').value.trim();
     const tag = field('.hcl-ftag').value.trim();
+    if (!r || r.price === null) return true;
+    /* THE NAME FIRST, THE PRICE AFTER (QA pass 15 B): its shape, then whether a clan has it, and only then "Pay 100,000 gp?" */
+    const fault = foundFault(name, tag);
+    if (fault) { st.msg = refusalWords(fault, 'clan'); renderClan.patch(body, ctx); return true; }
+    const key = foundKey(name, tag);
+    if (!askStands(st, key + r.price)) {
+      st.pending = true; st.msg = ''; renderClan.patch(body, ctx);
+      foundTaken(ctx.account, name, tag).then((taken) => {
+        st.pending = false;
+        if (taken) st.msg = refusalWords(taken, 'clan');
+        else paysFirst(st, ctx.character, key, r.price);
+        renderClan.patch(body, ctx);
+      });
+      return true;
+    }
+    paysFirst(st, ctx.character, key, r.price);
     const policy = field('.hcl-fopen').checked ? 'open' : 'invite';
     settle(ctx, body, st, found(ctx.account, ctx.character, name, tag, policy, r.price), () => t('clan.found_done', { name }));
   } else if (action === 'invite') ask();
   else if (action === 'revoke') settle(ctx, body, st, revoke(ctx.account, id), '');
   else if (action === 'kick') settle(ctx, body, st, kick(ctx.account, id), '');
   else if (action === 'rank') settle(ctx, body, st, rank(ctx.account, id, el.getAttribute('data-rank')), '');
-  else if (action === 'hand') settle(ctx, body, st, rank(ctx.account, id, 'leader'), '');
+  else if (action === 'hand') {
+    /* A HAND-OVER ASKS ONCE, LIKE LEAVE, NAMING WHO GETS THE CLAN (QA pass 15 B: one click gave it away) */
+    const m = r && r.members.find((x) => x.id === id);
+    if (!m) return true;
+    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) { renderClan.patch(body, ctx); return true; }
+    settle(ctx, body, st, rank(ctx.account, id, 'leader'), () => t('clan.hand_done', { name: m.name }));
+  }
   else if (action === 'policy') settle(ctx, body, st, setPolicy(ctx.account, r && r.clan && r.clan.policy === 'invite' ? 'open' : 'invite'), '');
   else if (action === 'leave') {
     if (!st.leaving) { st.leaving = true; renderClan.patch(body, ctx); return true; }

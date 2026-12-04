@@ -5,7 +5,7 @@
 //   node tests/social-layer.mjs            the arms
 //   node tests/social-layer.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql
+// mutant-anchors: supabase/migrations/1091-social-nudge.sql supabase/migrations/1127-clan-nudge.sql supabase/migrations/1129-clan-review-d.sql supabase/migrations/1134-name-confusables.sql
 // (SL-NUDGE's plants read hr_social_nudge's body from it, SL-CLAN-NUDGE's and SL-INVITE-NO's 1127's trigger, the part D arms' 1129's bodies;
 //  every arm reads the real replayed chain, and the migrations' own §4/§5/§7 self-checks run on the same replay)
 //
@@ -25,7 +25,9 @@
 //   THE PRE-EA SECURITY REVIEW, PART D (2026-12-04, part-d.md), each reviewer's probe as an arm (1129-clan-review-d.sql, 1127's cooldown):
 //   SL-NAMES      D-2: the seven staff-word clans the review founded ("Game Master" [GM], "Hearthrise Staff" [STAF] ...) are refused
 //                 name_reserved with no charge and no clan, the check before the price says so first, each is refused as a hero name, every
-//                 reserved tag beside a clean name is tag_reserved, a direct write to clans is refused by the trigger; clean names pass
+//                 reserved tag beside a clean name is tag_reserved, a direct write to clans is refused by the trigger; clean names pass.
+//                 LOOK-ALIKES (QA pass 16 item 3, 1134-name-confusables.sql: "Garne Master" was a hero): a staff word read as it looks (rn
+//                 is m, i is l, 1, 0, 4, 5) is refused as a hero and a clan, a look-alike tag (5TAF) as a tag; Garnet, Bernard, Lilian pass
 //   SL-INVITE-NO  D-3: an officer's invite loop (20 in a minute) pushes ONE alert, not one a renewal; the invited account declines, the
 //                 invite goes, the clan's next invite (officer or leader) is refused declined and pushes nothing, and the account cannot join
 //   SL-BAN        D-4: the leader bans with the longest ban; the officer's invite is refused target_banned, the ban stands, the exile cannot
@@ -283,6 +285,27 @@ const ARMS = {
       const v = await one(db, 'select public.hr_validate_display_name($1)', [n]);
       if (!v || v.ok !== true) bad.push('the clean hero name ' + n + ' answered ' + JSON.stringify(v));
     }
+    /* LOOK-ALIKES (QA pass 16 item 3; 1134-name-confusables.sql): "Garne Master" was a hero. A staff word read as it LOOKS (rn is m, i is
+       l, 1 is l, 0, 4, 5; a tag too) is refused at every door; a name that only shares letters with one (Garnet, Bernard, Lilian) passes */
+    for (const name of ['Garne Master', 'Gamernaster', 'Hearthrlse', 'Adrnin', 'Admln', 'Rnod', 'Offlcial Bob', 'Officia1', 'Deve1oper', 'Grn Bob', 'Systern']) {
+      const hero = await one(db, 'select public.hr_validate_display_name($1)', [name]);
+      if (!hero || hero.reason !== 'reserved') bad.push('the look-alike hero name "' + name + '" answered ' + JSON.stringify(hero) + ' (QA 16: "Garne Master" was accepted)');
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+      const check = await as(db, A, 'select public.hr_clan_name_check($1, $2)', [name, 'PLA']);
+      if (!check || check.error !== 'name_reserved') bad.push('the look-alike clan "' + name + '" answered ' + JSON.stringify(check));
+    }
+    for (const tag of ['5TAF', '0FCL', 'OFCI', 'HR5']) {
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+      const check = await as(db, A, 'select public.hr_clan_name_check($1, $2)', ['Probe Iron Vale', tag]);
+      if (!check || check.error !== 'tag_reserved') bad.push('the look-alike tag [' + tag + '] answered ' + JSON.stringify(check));
+    }
+    for (const n of ['Garnet', 'Bernard', 'Lilian', 'Arnold', 'Mirna', 'Admiral Vane', 'Gamekeeper']) {
+      const v = await one(db, 'select public.hr_validate_display_name($1)', [n]);
+      if (!v || v.ok !== true) bad.push('the clean hero name ' + n + ' answered ' + JSON.stringify(v) + ' (it only shares letters with a staff word)');
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+      const check = await as(db, A, 'select public.hr_clan_name_check($1, $2)', [n + ' Hall', 'PLB']);
+      if (!check || check.ok !== true) bad.push('the clean clan "' + n + ' Hall" answered ' + JSON.stringify(check));
+    }
     return bad;
   },
 
@@ -413,6 +436,11 @@ const MUTANTS = [
   /* the pre-EA Security review, part D (1129-clan-review-d.sql, 1127's cooldown): each finding back, one at a time */
   { arm: 'SL-NAMES', name: 'no word is reserved (part-d D-2)', sql: `create or replace function public.hr_name_reserved(p_text text, p_tag boolean default false)
       returns boolean language sql immutable as $f$ select false $f$` },
+  /* 1134-name-confusables.sql (QA pass 16 item 3): each look-alike rule back, one at a time */
+  { arm: 'SL-NAMES', name: 'a name is read by the fold alone, not as it looks (QA 16: Garne Master)', sql: `create or replace function public.hr_name_skeleton(p_folded text)
+      returns text language sql immutable as $f$ select coalesce(p_folded, '') $f$` },
+  { arm: 'SL-NAMES', name: 'a tag is read only as typed (5TAF)', sql: () => confusablesBody('hr_name_reserved',
+      '\n                or public.hr_name_skeleton(public.hr_name_fold(v_raw)) in (select public.hr_name_skeleton(lower(t)) from unnest(c_tags) t)', '') },
   { arm: 'SL-NAMES', name: 'the table guard forgets the tag', sql: () => reviewBody('hr_name_guard', "    if new.tag is not null and public.hr_name_reserved(new.tag, true) then\n      raise exception 'tag_reserved' using errcode = '23514'; end if;\n", '') },
   { arm: 'SL-INVITE-NO', name: 'every renewal pushes again (part-d D-3)', sql: () => clanNudgeBody('(old.created_at is not distinct from new.created_at or old.created_at > now() - c_renew)', 'old.created_at is not distinct from new.created_at') },
   { arm: 'SL-INVITE-NO', name: 'a no holds nothing off', sql: () => reviewBody('hr_clan_invite', "    return jsonb_build_object('ok', false, 'error', 'declined'); end if;\n", "    null; end if;\n") },
@@ -437,6 +465,15 @@ function reviewBody(fn, find, repl) {
   const body = at < 0 ? '' : src.slice(at, src.indexOf('end $fn$;', at) + 'end $fn$;'.length);
   if (!body || body.split(find).length !== 2) return "do $$ begin raise exception 'harness: the 1129 anchor is gone'; end $$";
   return body.replace(find, repl);
+}
+
+/* A body as 1134-name-confusables.sql writes it, one line planted (a gone anchor plants a raise: a harness, never a catch). */
+function confusablesBody(fn, find, repl) {
+  const src = readFileSync(join(ROOT, 'supabase/migrations/1134-name-confusables.sql'), 'utf8').replace(/\r\n/g, '\n');
+  const at = src.indexOf('create or replace function public.' + fn + '(');
+  const body = at < 0 ? '' : src.slice(at, src.indexOf('end $fn$;', at) + 'end $fn$;'.length);
+  if (!body || body.split(find).length !== 2) return "do $$ begin raise exception 'harness: the 1134 anchor is gone'; end $$";
+  return body.split(find).join(repl);
 }
 
 /* hr_social_nudge as 1091-social-nudge.sql writes it, one line planted; a gone anchor plants a raise (a harness, never a catch). */

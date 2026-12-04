@@ -8,7 +8,7 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: c2b797ed5e3a34cfda1ef21bb5170d163f5cfc50c29601c31d23593741bb9202
+--   offer digest: 78076558636d8219c1040022c91ea462d47ae282bdaff742e1357b0fff2e7db0
 --   45 authored unlock offers · 15 sellable (property=5 · room=10) · refused: held=30
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
@@ -150,7 +150,7 @@ values
   ('room.cellar.1', 'room', 'Cellar — Root Cellar', 'room:cellar', 1, 80000, '{"normal_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
   ('room.cellar.2', 'room', 'Cellar — Stone Cellar', 'room:cellar', 2, 160000, '{"oak_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),
   ('room.cellar.3', 'room', 'Cellar — The Vault', 'room:cellar', 3, 400000, '{"willow_log":50}'::jsonb, 2, null, null, 'gen-unlock-offers'),
-  ('room.cellar.4', 'room', 'Cellar — The Cask Room', 'room:cellar', 4, 290000, '{"maple_plank":30,"oak_plank":60,"pumpkin_cider":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
+  ('room.cellar.4', 'room', 'Cellar — The Cask Room', 'room:cellar', 4, 460000, '{"maple_plank":30,"oak_plank":60,"pumpkin_cider":30}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('room.cellar.5', 'room', 'Cellar — The Deep Cellar', 'room:cellar', 5, 700000, '{"barrow_nail":20,"goldenroot_tea":20,"yew_plank":30}'::jsonb, 5, null, null, 'gen-unlock-offers'),
   ('room.forge.1', 'room', 'Forge — Field Forge', 'room:forge', 1, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),
   ('room.forge.2', 'room', 'Forge — Stone Forge', 'room:forge', 2, null, null, null, null, 'held:its_room_is_not_built_yet', 'gen-unlock-offers'),

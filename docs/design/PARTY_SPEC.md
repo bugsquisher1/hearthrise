@@ -23,14 +23,17 @@ data/social-menu.js, menu-providers.js, migrations 2026-10-23-hunt-party.sql and
 4. The Party panel is on screen the whole time you are partied, in town and in the hunt: one row per member (role glyph
    from weapon, name, level, crown, HP/mana, "In town" or "Hunting"), Leave, and for the leader Disband.
 5. Members walk visibly in town, your own sibling too. The leader opens Hunts, picks a ground, presses Start with
-   party: everyone is moved in together with their own saved setup. If anyone is not ready, the panel names them and
-   nobody enters.
+   party: everyone is moved in together with their own saved setup. If anyone who is here is not ready, the panel names
+   them and nobody enters. A member who is away is not a reason to wait: the leader is asked ("Corwenna is away": Go
+   without Corwenna / Wait), and Go without leaves her seated with her seat kept, as Carry on does (§1.8, 2026-12-04).
 6. In the hunt the same panel shows live HP/mana (DPS/HPS expand for premium). Costs stay personal. Loot is split
    evenly by gold value; relics by the 1-100 roll (winner waits until everyone has one).
 7. Leader: Kick (town only) and Disband. Anyone: Leave (town only). Leader leaves -> next seat leads; last out closes.
 8. Edge cases. A death ends the hunt for the whole party; all return to town still partied (ruling 10-19). A logged-out
    town member shows "Away" for 10 min, then is dropped; a logged-out hunter keeps hunting server-side, as today. If a
-   member is in another hunt, Start is refused naming them.
+   member is in another hunt, Start is refused naming them. A Start (Enter with party or Carry on) never marches an away
+   member in and never waits for one: the seat stays in town, kept 10 min from its last sighting, and the member's own
+   Join walks it into the running hunt (`1127-party-start-leaves-away.sql`, QA pass 15 B).
 9. Strangers: the Party finder is one tab of the Party window: filter by ground and by the weapon the party lacks
    (default your own). One press Join.
 
@@ -63,7 +66,7 @@ DELETE
 | Up to 4, any role mix | party_max, no role rule | same | MATCH | hr_hunt_party_join |
 | Finder by missing weapon | filter, defaults to own weapon | same, as a tab | MATCH (placement GAP) | src/shell/windows/party-finder.js |
 | Loot split by value, rare roll | engine split and roll | same | MATCH (not re-verified live) | src/core/combat-sim.js |
-| Leader starts, all enter together or none | hr_hunt_party_start names not_ready seats | same | MATCH | 2026-10-25-party-invites.sql |
+| Leader starts, all enter together or none | hr_hunt_party_start names not_ready seats; an away seat is left seated, named in `left` (1127) | same, away seats asked about and left | MATCH | 1127-party-start-leaves-away.sql |
 | One death ends hunt for all, party kept | party_member_died rule | same | MATCH (party kept: verify) | src/core/action-rules.js, combat-sim.js |
 | Leave/kick while hunting | refused (hunt_open, member_hunting) | same, reason shown | MATCH (reason text GAP) | src/shell/windows/party.js, intent-words.js |
 | Member logs out | undefined | "Away" 10 min, then dropped | GAP | party view + sweep (server) |
@@ -73,7 +76,9 @@ DELETE
 ## 4. Open questions for Tyler
 1. Own-character invites skip the accept step (my default: yes, same account, one decision). OK?
 2. A town member who logs out keeps the seat 10 min (default) or leaves at once?
-3. Start with fewer than all ready (unready left behind) or all-or-none as built (default)?
+3. Start with fewer than all ready (unready left behind) or all-or-none as built (default)? (2026-12-04, built: an away
+   member is left behind on the leader's Go without; a member who is here and not ready still holds the Start back. For
+   the designer: CONFLICTS.md 2026-12-04 `lane/qa15-party`.)
 
 ## 5. Two seat gaps (QA pass 13, backend spec, lane/qa13-server2 2026-12-03; A built, B not built)
 

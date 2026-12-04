@@ -2,6 +2,13 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-04 · lane/qa15-ui (QA pass 15 player A: keys, Chat, coach, Hunts, summary words)
+1. *A focus rule cannot judge a mouse.* "Acts only from the World or a HUD control" passed with a popup open by mouse, because a click leaves the focus on its icon. The Leave key now also needs no window but the HUD's own (`startsOpen`, Chat) open and no dialog, question or menu shown, wherever the focus stands. State beats focus for a key nobody can take back.
+2. *A home window can be pushed into the fight by a layout rule written for town.* homeAt slides Chat past a four-seat panel; in a hunt that is the middle of the scene. A Chat carried in from town steps aside when its home is cramped; one opened in this hunt is the player's pick.
+3. *A pane's keys die between two shells.* The old shell's listener leaves with it and the new one arrives only after the World boots. world-pane holds the keys in between and presses them again on the document (never a HUD control's).
+4. *A scratch pick outlives its reason.* Hunts kept a Level 1 hand pick of the Cellar for the session; an opening now gives an outgrown hand pick back to the advice. A window re-opened while it slides out reuses its body, so "a fresh opening" is a new frame, not a key press.
+5. *Not reproduced:* the "Better gear found" launcher card over the open Bag (4 heroes, 1366x768). Every producer gates on coachCovered and the widget repaints on each window change; one hero never showed it. Next suspect: a screen layer left behind by a hero switch (count `[data-hs-hud]` after switches with four heroes).
+
 ## 2026-12-04 · lane/qa14-load (QA pass 14: Fast 3G first load and return; the waterfall, the worker, a truthful bar)
 1. *Measure on a copy of Pages, not on the local world.* QA's 92 s to the character list was the local world: HTTP/1.1 (six connections shared with the API), no-store, and the source's 634 unbundled modules. tools/load-bench.mjs (h2, gzip, etags, max-age, the 28% etag flip) read the bundled site at 19 s to town cold and 8.7-12.3 s back. Fix the tool before trusting it: it imported an export local-world no longer had.
 2. *Chromium's preload scanner asks for nothing in a document with a CSP meta,* wherever the meta sits (moving it first changed nothing, measured). So every file is asked for when the parser reaches its tag, and two blocking head scripts first put every stylesheet and module two round trips back (Fast 3G 1.3 s). Tags first, the https move last in <head>, the kill-switch async: sign-in 3.4 -> 2.0 s.

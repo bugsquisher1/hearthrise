@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "3fc4af95213731ee",
+ "authored": "b51db19b4d2049ba",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 738,
-  "typed": 21630,
+  "bindings": 739,
+  "typed": 21633,
   "files": 258,
   "lever": 305,
-  "notLever": 433,
+  "notLever": 434,
   "unclaimed": 0
  },
  "problems": [],
@@ -10809,7 +10809,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 71,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13659,9 +13659,15 @@
      "line": 131,
      "text": "startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60),",
      "binding": "START_BAR"
+    },
+    {
+     "file": "src/data/start-kit.js",
+     "line": 133,
+     "text": "startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30),",
+     "binding": "START_BAR"
     }
    ],
-   "definition": "a hero who never touched the bar eats at 60% HP and drinks at 30% mana",
+   "definition": "a hero who never touched the bar eats at 60% HP (its own food, then the store's) and drinks at 30% mana (its own Turnip Juice, then the store's)",
    "range": "percent",
    "touches": "a new player's survival and bill",
    "outcomes": [
@@ -14375,7 +14381,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 71,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16284,7 +16290,7 @@
    "sites": [
     {
      "file": "src/data/shops.js",
-     "line": 81,
+     "line": 79,
      "text": "export const HERO_SLOTS = Object.freeze({ count: 4, free: true });",
      "binding": "HERO_SLOTS"
     }
@@ -16379,7 +16385,7 @@
    "sites": [
     {
      "file": "src/data/shops.js",
-     "line": 85,
+     "line": 83,
      "text": "export const SHOP_OFFERS = [",
      "binding": "SHOP_OFFERS"
     }
@@ -16443,13 +16449,13 @@
    "sites": [
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 69,
+     "line": 66,
      "text": "export const PROPERTY_TIERS = Object.freeze([",
      "binding": "PROPERTY_TIERS"
     },
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 143,
+     "line": 140,
      "text": "export const ROOM_RUNGS = Object.freeze({",
      "binding": "ROOM_RUNGS"
     },
@@ -18704,7 +18710,7 @@
    "keys": [
     "·"
    ],
-   "typed": 3,
+   "typed": 4,
    "bindings": 1
   },
   "src/data/trades.js#BASE_KINDS": {

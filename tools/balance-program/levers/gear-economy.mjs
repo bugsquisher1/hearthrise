@@ -322,9 +322,10 @@ export const GEAR_ECONOMY = [
     perturb: P(),
     ev: 'CONFIRMED (read)' }),
   L('cons.start-bar', 'consumables', 'archetype', 'The start bar\'s thresholds', {
-    at: [at('src/data/start-kit.js', "startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60)")],
+    at: [at('src/data/start-kit.js', "startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60)"), at('src/data/start-kit.js', "startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30)")],
     names: ['START_BAR'],
-    def: 'a hero who never touched the bar eats at 60% HP and drinks at 30% mana',
+    /* four thresholds: own food and the store's at 60% HP, own Turnip Juice then the store's at 30% mana (QA pass 14, 1125-drink-own-first.sql) */
+    def: 'a hero who never touched the bar eats at 60% HP (its own food, then the store\'s) and drinks at 30% mana (its own Turnip Juice, then the store\'s)',
     range: 'percent',
     touches: 'a new player\'s survival and bill', out: SURVIVE, f: ['E20'],
     perturb: V('bar', 'cell.mjs takes eatPct / drinkPct / storeFood / storeDrink on a cell; the startBar cells read the start bar at the hero\'s Level as shipped'),

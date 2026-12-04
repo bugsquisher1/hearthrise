@@ -604,6 +604,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/trade-formulas.mjs', 'TF-09: rounded up once, finished goods only']], testReads: ['jobFee'],
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'STATED (09-crafting.md section 4.7)' }),
+  L('econ.per-input', 'economy', 'global', 'The most goods one input makes', {
+    at: [at('src/data/trades.js', 'perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),')],
+    def: 'a cook or a press makes one good from one raw good, a refine one from one, any other make at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a gathered good so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146). A charge is held to its hour of shots instead, a hunted input never counted',
+    range: 'the game designer 2026-12-03 (lane/job-input-ratio): meal and refine are 1 by rule (validate refuses more); make 10 to 20, the genre\'s bar into 15 arrowtips. A unit change only: a set\'s work, fee and value never move. SQL: hr_trade_recipes inputs and out (1063, generated)',
+    touches: 'what a player reads on a job row and how many raw goods a gather try lands; the NPC bid of a gathered good (a set\'s floor pay over its goods)', out: [], f: [],
+    tests: [['tests/catalogue-coherence.mjs', 'C21: one good in, a handful out at most'], ['tests/trade-jobs.mjs', 'TJ-KIT: the gather lands what its cook spends']], testReads: ['perInputCap', 'jobRecipes'],
+    perturb: NP('outside-hunt', 'a unit of town goods, never a pay or a cost'),
+    ev: 'RULED (CONFLICTS 2026-12-03 lane/job-input-ratio, QA pass 13 "1 Raw Shrimp into 146")' }),
   L('econ.store-lag', 'economy', 'global', 'The store a tier behind, and its floor', {
     at: [at('src/data/trades.js', 'store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),')],
     def: 'the store asks ceil(storeCeiling x V of the Plain good at the hero\'s band step less 20) for the meal and charge lines only, and bids floor(0.4 x V), at most 1 hour of wage an account a day',

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "67d75690c67e8ce1",
+ "authored": "f4d90c84d48c1155",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 245,
+  "levers": 246,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -82,12 +82,12 @@
    "rare-drops": 8,
    "equipment": 25,
    "imbuements": 2,
-   "economy": 49,
+   "economy": 50,
    "consumables": 10,
    "party": 6
   },
   "byClass": {
-   "global": 137,
+   "global": 138,
    "archetype": 30,
    "content": 51,
    "exception-intentional": 18,
@@ -98,7 +98,7 @@
    "not-playable:dead": 8,
    "patch": 78,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 39,
+   "not-playable:outside-hunt": 40,
    "not-playable:harness-fixed": 6,
    "not-playable:not-in-runs": 46,
    "variant": 5,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 139,
+   "asserted": 140,
    "mentioned only": 85,
    "none": 21
   },
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 737,
-  "typed": 21625,
-  "files": 257,
+  "bindings": 738,
+  "typed": 21630,
+  "files": 258,
   "lever": 305,
-  "notLever": 432,
+  "notLever": 433,
   "unclaimed": 0
  },
  "problems": [],
@@ -6270,7 +6270,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6656,7 +6656,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7786,7 +7786,7 @@
      "tests/hunt-floor-warning.mjs",
      "tests/party-ui.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7855,7 +7855,7 @@
      "tests/hunt-core/targeting.mjs",
      "tests/hunt-live.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10150,7 +10150,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10220,7 +10220,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10334,7 +10334,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10453,7 +10453,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 113,
+    "mentionCount": 114,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11417,7 +11417,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11515,7 +11515,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13756,9 +13756,10 @@
      }
     ],
     "mentions": [
+     "tests/catacombs.mjs",
      "tests/start-food.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13822,7 +13823,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 123,
+    "mentionCount": 124,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15540,11 +15541,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15612,11 +15614,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15670,11 +15673,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15720,11 +15724,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15737,13 +15742,72 @@
    "evidence": "STATED (09-crafting.md section 4.7)"
   },
   {
+   "id": "econ.per-input",
+   "category": "economy",
+   "name": "The most goods one input makes",
+   "sites": [
+    {
+     "file": "src/data/trades.js",
+     "line": 72,
+     "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),",
+     "binding": "TRADE_LEVERS"
+    }
+   ],
+   "definition": "a cook or a press makes one good from one raw good, a refine one from one, any other make at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a gathered good so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146). A charge is held to its hour of shots instead, a hunted input never counted",
+   "range": "the game designer 2026-12-03 (lane/job-input-ratio): meal and refine are 1 by rule (validate refuses more); make 10 to 20, the genre's bar into 15 arrowtips. A unit change only: a set's work, fee and value never move. SQL: hr_trade_recipes inputs and out (1063, generated)",
+   "touches": "what a player reads on a job row and how many raw goods a gather try lands; the NPC bid of a gathered good (a set's floor pay over its goods)",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/catalogue-coherence.mjs",
+      "what": "C21: one good in, a handful out at most",
+      "reads": [
+       "perInputCap",
+       "jobRecipes"
+      ]
+     },
+     {
+      "file": "tests/trade-jobs.mjs",
+      "what": "TJ-KIT: the gather lands what its cook spends",
+      "reads": [
+       "jobRecipes"
+      ]
+     }
+    ],
+    "mentions": [
+     "tests/catalogue-coherence.mjs",
+     "tests/kit-recipes.mjs",
+     "tests/trade-formulas.mjs",
+     "tests/vendor-shop-arbitrage.mjs"
+    ],
+    "mentionCount": 4,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a unit of town goods, never a pay or a cost",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "RULED (CONFLICTS 2026-12-03 lane/job-input-ratio, QA pass 13 \"1 Raw Shrimp into 146\")"
+  },
+  {
    "id": "econ.store-lag",
    "category": "economy",
    "name": "The store a tier behind, and its floor",
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 67,
+     "line": 75,
      "text": "store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15772,11 +15836,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15801,7 +15866,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 70,
+     "line": 78,
      "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15829,11 +15894,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15852,7 +15918,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 73,
+     "line": 81,
      "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15879,11 +15945,12 @@
      }
     ],
     "mentions": [
+     "tests/catalogue-coherence.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15902,7 +15969,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 159,
+     "line": 167,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }
@@ -20750,7 +20817,7 @@
     "windowLevels",
     "xpPerHour"
    ],
-   "typed": 31,
+   "typed": 32,
    "bindings": 1
   },
   "src/data/factions.js#FACTION_STOCK": {

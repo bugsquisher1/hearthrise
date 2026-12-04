@@ -229,12 +229,13 @@ export function jobRecipes(cat = null) {
     }
     if (ok) row(j.id, 'imbuement', j.band, j.name, imb.opens, j.face, {}, inputs, j.imbue);
   }
-  /* THE DENOMINATIONS: a face's D grows until every capped consumer fits; a chain is a few steps deep, so this settles in a few passes */
+  /* THE DENOMINATIONS: a face's D grows until every capped consumer fits. A chain is never deeper than the recipes it holds, so a pass
+     count past them is a loop in the rows, refused */
   const D = new Map();
   const dOf = (face) => D.get(face) || 1;
   const goodsOf = (p) => (KINDS[p.kind] && KINDS[p.kind].line ? setGoods(p.kind, p.face) : dOf(p.face));
   for (let pass = 0, moved = true; moved; pass++) {
-    if (pass > 16) throw new Error('trades: the input denominations do not settle');
+    if (pass > pending.length) throw new Error('trades: the input denominations do not settle');
     moved = false;
     for (const p of pending) {
       const cap = perInputCap(p.kind);

@@ -30,6 +30,8 @@ export const PARTY_TEXT = Object.freeze({
   rule_tip: 'When a hero leaves, dies or runs out of stamina or supplies',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
+  /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */
+  seat_removed: 'Removed by {name}',
   seat_died: 'Died',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',

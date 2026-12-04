@@ -13,11 +13,13 @@
 --    pending), the flag := the leader's hero (auth.uid(), p_slot). A seat that pressed Leave first keeps its own Leave and no flag.
 -- §3 THE READERS name the remover at read time, by the name its hero bears then (hr_character_name), never a stored or client string, and
 --    only for a hunt the removal ended (`left`) or is about to (still open):
---      hr_hunt_section_view (the `hunt` section: the end card and the account's line)   + `removed_by` (the key is absent otherwise, so
---                                                                                        every other envelope is byte-identical)
---      hr_hunt_party_view   members[].ended (a seat in town while its party hunts on)   + `by`
--- CLIENT: src/data/text party.seat_removed, summary.end_removed and forfeit_removed ("Removed by {name}"); hunt-sections.js and
---   party-sections.js read the keys; summary-model.js endWords and party-leave.js seatEndWords say them.
+--      hr_hunt_section_view (the `hunt` section)   + `removed_by`; the key is absent otherwise, so every other envelope is byte-identical.
+--    It is the one reader: the removed hero's own end card and the line its account reads of it ("{name}'s hunt ... has ended: {why}",
+--    src/shell/party-end-lines.js whyEnded) both read that section. PARTY_SPEC 5 A also named the party view's seat rows: NOT BUILT, as a
+--    kick takes the seat at once (its member row goes), so no seat of the party shows a removed hero's end; only a re-join while the party
+--    hunts on would, and that read is not worth a third restated body (and three staged files' pins).
+-- CLIENT: src/data/text party.seat_removed, summary.end_removed and forfeit_removed ("Removed by {name}"); hunt-sections.js reads the key;
+--   summary-model.js endWords and party-leave.js seatEndWords say it.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ──────────────────────────────────────────────
 -- The flag rides the kick's own update of the kicked session (under hr_hunt_lock and the party row lock the kick already holds), so it lands
@@ -27,12 +29,12 @@
 -- No grant, no client verb. The removed hero's own rows now hold its remover's account id; that account and slot already sat in its party
 -- (hr_social_party_view shows each seat's user), so nothing new is learned. The name is read at read time, so a rename reads true.
 --
--- EDGE: none. ORDER: 1124 in its name, after 2027-05-11-party-alone.sql (hr_hunt_party_kick), 2027-01-25-town-defaults.sql
---   (hr_hunt_section_view) and 1093-party-rule.sql (hr_hunt_party_view), whose images §0 pins. A second apply of the staged tail: 1025's,
---   1059's and 1093's party-view pins accept this file's image (each restates or splices its own; this file's splice runs again after them).
+-- EDGE: none. ORDER: 1124 in its name, after 2027-05-11-party-alone.sql (hr_hunt_party_kick) and 2027-01-25-town-defaults.sql
+--   (hr_hunt_section_view), whose images §0 pins. Both are APPLIED and no staged file restates either, so a second apply of the staged tail
+--   finds this file's own images.
 -- COST (100x players): two nullable columns on hunt_sessions (null on every hunt no leader ended: no bytes on the row's heap past the null
---   bitmap); one name read a removed seat or section shown. No statement is added to a settle.
--- REVERSIBLE: restate the three bodies from §0's pre images; drop the constraint and the two columns.
+--   bitmap); one name read a removed hero's section shown. No statement is added to a settle.
+-- REVERSIBLE: restate the two bodies from §0's pre images; drop the constraint and the two columns.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -44,8 +46,7 @@ begin
     raise exception 'PRECONDITION: hunt_sessions and hr_character_name are missing'; end if;
   for v_r in select * from (values
     ('public.hr_hunt_party_kick(integer,integer,uuid)', 'a5caaa70c20ce9cb009cf065c9d805ff', '1ecd6ab6a8d332ee3bc60059314cad6b'),
-    ('public.hr_hunt_section_view(uuid,integer)', '099a648b9e3c8aa9b191d0e003f75ccb', 'aa3b58b138503aeb3b8bc7fdcd5a0abe'),
-    ('public.hr_hunt_party_view(uuid,integer)', '751f7874baf1187f56d987705d7ffbb8', '40d6f44dc3d7a3efca242b685841fea0')
+    ('public.hr_hunt_section_view(uuid,integer)', '099a648b9e3c8aa9b191d0e003f75ccb', 'aa3b58b138503aeb3b8bc7fdcd5a0abe')
   ) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
@@ -93,16 +94,7 @@ end$a$,
     -- REMOVED-BY (1124-removed-by.sql): a hunt its party's leader ended (or is ending) names that leader's hero as it is called now; no key else
     || case when s.removed_by_user is not null and (s.ended_at is null or s.end_reason = 'left')
             then jsonb_build_object('removed_by', public.hr_character_name(s.removed_by_user, s.removed_by_slot)) else '{}'::jsonb end;
-end$b$),
-    (3, 'public.hr_hunt_party_view(uuid,integer)',
-     $a$                   select jsonb_build_object('why', e.end_reason, 'at', e.ended_at) from public.hunt_sessions e
-$a$,
-     $b$                   select jsonb_build_object('why', e.end_reason, 'at', e.ended_at)
-                          -- REMOVED-BY (1124-removed-by.sql): a seat its leader removed says who, by the name that hero bears now
-                          || case when e.end_reason = 'left' and e.removed_by_user is not null
-                                  then jsonb_build_object('by', public.hr_character_name(e.removed_by_user, e.removed_by_slot)) else '{}'::jsonb end
-                     from public.hunt_sessions e
-$b$)
+end$b$)
   ) t(n, fn, find, repl)
     order by n loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
@@ -118,7 +110,7 @@ end $mig$;
 -- (a) THE GRANTS AND THE PINS: no client writes hunt_sessions; the kick stays authenticated's alone; every body is its post pin
 -- (b) A KICKED HUNTER carries its leader (user and slot); a hero that pressed Leave first does not; the leader's own session does not
 -- (c) THE READERS: the kicked hero's hunt section names the leader while it leaves and once it ended `left`, by the leader's name NOW (a
---     rename reads true); no key on an unremoved hunt; an end other than `left` names nobody; the party view's seat names the remover
+--     rename reads true); no key on an unremoved hunt; an end other than `left` names nobody
 do $chk$
 declare
   c_a constant uuid := '000000c0-0000-4000-a000-0000f1c51241';
@@ -137,8 +129,7 @@ begin
     raise exception 'removed-by §4(a): the kick is not authenticated''s alone'; end if;
   for v_fn, v_md5 in select * from (values
     ('public.hr_hunt_party_kick(integer,integer,uuid)', '1ecd6ab6a8d332ee3bc60059314cad6b'),
-    ('public.hr_hunt_section_view(uuid,integer)', 'aa3b58b138503aeb3b8bc7fdcd5a0abe'),
-    ('public.hr_hunt_party_view(uuid,integer)', '40d6f44dc3d7a3efca242b685841fea0')
+    ('public.hr_hunt_section_view(uuid,integer)', 'aa3b58b138503aeb3b8bc7fdcd5a0abe')
   ) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
       raise exception 'removed-by §4(a): % did not land on its post pin %', v_fn, v_md5; end if;
@@ -201,18 +192,9 @@ begin
        or (public.hr_state_of(c_b, 0) -> 'hunt') ->> 'removed_by' is distinct from 'Zq Renamed' then
       raise exception 'removed-by §4(c): the ended hunt''s section (and envelope) read %, not the leader''s name now',
         (public.hr_state_of(c_b, 0) -> 'hunt') ->> 'removed_by'; end if;
-    -- the party view: B back in the party, in town while it hunts on, its seat names the remover
-    insert into public.hunt_party_members (party_id, user_id, slot, seat) values (v_pid, c_b, 0, 1);
-    if (select m -> 'ended' ->> 'by' from jsonb_array_elements(public.hr_hunt_party_view(c_a, 0) -> 'members') m where (m ->> 'seat')::int = 1)
-       is distinct from 'Zq Renamed'
-       or (select m -> 'ended' ->> 'why' from jsonb_array_elements(public.hr_hunt_party_view(c_a, 0) -> 'members') m where (m ->> 'seat')::int = 1)
-       is distinct from 'left' then
-      raise exception 'removed-by §4(c): the removed seat reads %',
-        (select m -> 'ended' from jsonb_array_elements(public.hr_hunt_party_view(c_a, 0) -> 'members') m where (m ->> 'seat')::int = 1); end if;
     -- an end other than `left` names nobody (a removed hero that died before its leave)
     update public.hunt_sessions set end_reason = 'died' where id = v_sb;
-    if public.hr_hunt_section_view(c_b, 0) ? 'removed_by'
-       or (select m -> 'ended' ? 'by' from jsonb_array_elements(public.hr_hunt_party_view(c_a, 0) -> 'members') m where (m ->> 'seat')::int = 1) then
+    if public.hr_hunt_section_view(c_b, 0) ? 'removed_by' then
       raise exception 'removed-by §4(c): a hunt that ended in a death names its remover'; end if;
     -- the constraint: both or neither
     begin

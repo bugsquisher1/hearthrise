@@ -27,9 +27,10 @@ import { runFallWords } from '../../hunt-view/summary-model.js';
 
 const SUPPLIES = new Set(['heals_out', 'ammo_out', 'runes_out']);
 /** A seat's own end in words, by the server's end reason ("Left the hunt", "Died", "Out of stamina" ...), on its party's ground `hunt`: a
-    climb or a descent kills nobody ("Spat out", "Carried up": summary-model.js runFallWords, the one rule). */
-export function seatEndWords(why, hunt) {
-  if (why === 'left') return t('party.seat_left');
+    climb or a descent kills nobody ("Spat out", "Carried up": summary-model.js runFallWords, the one rule). `by`: the hero its leader removed
+    it as, the server's (1124-removed-by.sql), "Removed by Bram". */
+export function seatEndWords(why, hunt, by = null) {
+  if (why === 'left') return by ? t('party.seat_removed', { name: by }) : t('party.seat_left');
   if (why === 'died') return (runFallWords(hunt) || { seat: t('party.seat_died') }).seat;
   if (why === 'stamina') return t('party.seat_stamina');
   if (why === 'gold_out') return t('party.seat_gold');

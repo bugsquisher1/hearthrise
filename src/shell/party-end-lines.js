@@ -69,9 +69,10 @@ export function pickOver(a, now) {
   return far(a) && (!pick || pick.id !== a.id);
 }
 
-/** Why hunt `h` ended, short, for the line of a hero not on screen (QA pass 13: "Dov's hunt ... has ended" and no reason). Pure. */
+/** Why hunt `h` ended, short, for the line of a hero not on screen (QA pass 13: "Dov's hunt ... has ended" and no reason; a removal names
+    its leader, 1124-removed-by.sql). Pure. */
 export function whyEnded(h) {
-  const w = seatEndWords(h.endReason, h.huntId);
+  const w = seatEndWords(h.endReason, h.huntId, h.removedBy);
   return w === t('party.seat_home') ? endWords(h.endReason, false, null, null, null, h.huntId) : w;
 }
 

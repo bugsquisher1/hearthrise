@@ -156,12 +156,15 @@ export const SUMMARY_TEXT = Object.freeze({
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',
+  /* a leave its party's leader made (1124-removed-by.sql: the server names that hero) */
+  end_removed: 'Removed by {name}',
   end_changed: 'Moved to another hunt',
   end_server: 'Ended by the server',
   end_plain: 'Hunt ended',
   /* the server forfeited the hunt's last window (six refused in a row) */
   forfeit_server: 'Stopped by the server · Last minutes not counted',
   forfeit_left: 'Left the hunt · Last minutes not counted',
+  forfeit_removed: 'Removed by {name} · Last minutes not counted',
   stamina_now: '{why} · Stamina: {left}',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Party hunting elsewhere',

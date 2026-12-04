@@ -1072,6 +1072,12 @@
         "gzipBytes": 819993,
         "on": "2026-12-04",
         "why": "qa13-layout: window-focus.js (a window opened by key takes focus, Escape returns it), kind-row.js (phone Storage/Market kinds) and the layout CSS the first window open needs (+0.9 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 820070,
+        "on": "2026-12-04",
+        "why": "set-reds-1204b: press-ack.js clearOfAnswer moves a control back up inside the list that scrolls under it (Work's Jobs list, its answer under the list: IP-7 at 667x375), net of float-menu.js's dead Esc line removed (+<0.1 KB town)"
       }
     ]
   }

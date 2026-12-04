@@ -139,24 +139,5 @@ export function patchRoleGlyph(el, role, glyphs) {
   el.setAttribute('data-role', String(role));
 }
 
-/**
- * Bring `el` into view INSIDE its window: the nearest scroll box between it and its [data-hs-win] moves, never the
- * page or the World (a coach ring below a window's fold; a confirmation under a long list, board 2026-10-25 #6:
- * "press Sell all loot and nothing seems to happen"). True when it scrolled.
- */
-export function revealInWindow(el) {
-  for (let p = el && el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) {
-    if (p.scrollHeight <= p.clientHeight + 1) continue;
-    const oy = p.ownerDocument.defaultView.getComputedStyle(p).overflowY;
-    if (oy !== 'auto' && oy !== 'scroll') continue;
-    const r = el.getBoundingClientRect(), b = p.getBoundingClientRect();
-    if (r.top < b.top) { p.scrollTop -= b.top - r.top + 8; return true; }
-    /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
-       Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
-    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
-    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
-    if (r.bottom > floor) { p.scrollTop += r.bottom - floor + 8; return true; }
-    return false;
-  }
-  return false;
-}
+/* Bring an element into view inside its window: press-ack.js, where a confirm a press opened is brought into view too. */
+export { revealInWindow } from '../press-ack.js';

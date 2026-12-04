@@ -26,10 +26,9 @@ export const HUD_TEXT = Object.freeze({
   charm: 'Charm',
   charm_empty: 'Charm socket: empty',
   /* out of own food, the store's price each, the server's (audit 2026-11-29 R-11: "Food: store" hid the spend); short, so it fits beside the
-     ring (QA pass 11), and the socket's tooltip says which food and that the price is each */
+     ring (QA pass 11), and the socket's tooltip says which food and that the price is each. One shape in town too: its price is the hero's Level's and a
+     hunt charges its depth's (QA pass 11 F5), which the tooltip says ("about"); a "~" before it read as a minus (QA pass 16: "Food: -4 gp") */
   food_store: 'Food: {price}',
-  /* in town the price is the hero's Level's, a hunt charges its depth's (QA pass 11 F5: 4 gp in town, 3 at Depth 1) */
-  food_store_town: 'Food: ~{price}',
   food_n: 'Food ×{n}',
   /* the socket's tooltip: {where} is where_hunt or where_bag */
   where_hunt: 'hunt bag',

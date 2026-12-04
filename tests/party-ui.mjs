@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js
+// mutant-anchors: src/data/alerts.js src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -23,6 +23,8 @@
 //         CARD.px times its size, puts it on the clipboard and says so on the line
 //   AL-QA11 (QA pass 11) an own hero's end that brings its party home is one line, and a hero home has a summary to open, never a hunt to see
 //   AL-QA12 (QA pass 12) a boss room's end for everyone (a fall back, a win, the limit) is one line: the hero on screen's summary, else the first own hero's
+//   AL-MERGE (QA pass 16) a kind that merges (titles) is ONE line for every hero it names: its close closes all, its press opens the hero on screen's Titles
+//   UI-NAMES (QA pass 16) a reader hears one "Party leader", the leader's seat, and no "Not in a party" beside the seats
 //   AL-PARTY (QA pass 10) the party's line opens the party on the hero on screen when it sits in it (F17: "Open your party" on Alma's line
 //         showed Agnes), else on the hero that heard; "Start again" on a hero in a party sends no restart (the server refuses a seat's
 //         always, F12): its button is the Hunt summary; a lone hero's is the restart still
@@ -480,6 +482,45 @@ async function pureRules(M, base) {
       await press([at(0, X), at(1, X), at(2, null)], 0, ended), await press([at(0, X), at(1, null), at(2, null)], 0, ended)];
     const want = ['0:hunt-party | 1 | 000', '1:hunt-party | 1 | 000', '1:hunt-summary | 1 | 000', ' | 1 | 010'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the presses did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
+  /* AL-MERGE (QA pass 16: four heroes earning the Warden at once stood four title lines over the fight). A kind that merges (data/alerts.js `merge`)
+     stands as ONE line for every hero it names: its close closes all of them, its press opens the hero on screen's Titles when it is one of them,
+     and another kind's line beside it stays its own. */
+  await t('AL-MERGE', async () => {
+    const heroes = [0, 1, 2, 3].map((slot) => ({ slot, read: () => undefined }));
+    const titles = heroes.map((h) => ({ key: 'title:warden:' + h.slot, kind: 'title', action: 'titles', button: 'Open Titles', slot: h.slot, session: null, text: 'New title for H' + h.slot }));
+    const other = { key: 'k-other', kind: 'work', action: 'bag', button: 'Open your inventory', slot: 1, session: null, text: 'Job done' };
+    const press = async (act, viewed) => {
+      const gone = [], tabs = [], went = [];
+      const ctx = { character: heroes[viewed], account: { characters: () => heroes }, peers: () => heroes, goTo: (slot, win) => went.push(slot + ':' + win),
+        wm: { openTab: (w, tab) => tabs.push(w + ':' + tab) }, alerts: { list: () => titles.concat(other), dismiss: (k) => gone.push(k), mark: () => {} } };
+      const keep = M.WA.renderAlerts.patch;
+      M.WA.renderAlerts.patch = () => {};
+      try { await M.WA.renderAlerts.act(ctx, {}, act, { type: 'click' }, { getAttribute: () => titles[0].key }); } finally { M.WA.renderAlerts.patch = keep; }
+      return [gone.length, tabs.join(), went.join()].join(' | ');
+    };
+    const got = [await press('alert-x', 0), await press('alert-do', 2)];
+    const want = ['4 |  | ', '4 | character:titles | '];
+    if (M.PT.t('heroes.title_ready_heroes', { count: 4 }) !== 'New titles for 4 heroes · Claim in Character → Titles') return 'the merged line reads ' + M.PT.t('heroes.title_ready_heroes', { count: 4 });
+    return JSON.stringify(got) === JSON.stringify(want) || 'the merged title line did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
+  });
+
+  /* UI-NAMES (QA pass 16: a reader heard every seat as "Party leader", and "Not in a party" beside them): the crown is the leader's seat's alone to a
+     reader as to the eye (the others carry `hidden`, not a style alone), and the empty line is hidden while seats stand. */
+  await t('UI-NAMES', async () => {
+    const srv = fakeServer();
+    srv.env[0].party = andyParty({ hunting: false });
+    const acc = account(M, srv);
+    const cs = (await acc.open(0)).session;
+    if (!cs) return 'the fixture character did not open';
+    const dom = fakeDom();
+    M.PP.renderPartyPanel.patch(dom.el, { character: cs, account: acc, doc: dom.doc, glyphs: {} });
+    const rows = dom.el.querySelector('.hp-members').kids;
+    if (rows.length < 2) return 'CONTROL: the panel holds ' + rows.length + ' seats';
+    const crowns = rows.filter((r) => !r.querySelector('.hp-lead').hidden).length;
+    const empty = dom.el.querySelector('.hp-party .hh-empty');
+    return (crowns === 1 && empty.hidden === true) || 'with ' + rows.length + ' seats a reader finds ' + crowns + ' crowns and "Not in a party" ' + (empty.hidden ? 'hidden' : 'said');
   });
 
   await t('PI-1', async () => {
@@ -2196,6 +2237,10 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* AL-MERGE, UI-NAMES (QA pass 16) */
+  ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
+  ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
+  ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],
   /* AL-PARTY, FOLLOW (QA pass 10 F12, F17) */
   ['Open your party takes a party mate off the screen (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.slot,'],
   ['Open your party opens the party of a hero in none (AL-PARTY)', 'src/shell/widgets/alerts.js', 'ctx.goTo(here ? ctx.character.slot : a.slot,', 'ctx.goTo(a.action === \'party\' ? ctx.character.slot : a.slot,'],

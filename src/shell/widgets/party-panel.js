@@ -54,7 +54,7 @@ function memberHtml(glyphs) {
     + '<span class="hp-portrait" aria-hidden="true"></span>'
     + '<div class="hp-main">'
     + '<div class="hp-line"><b class="hp-name"></b>'
-    + '<span class="hp-lead" title="Party leader">' + glyphSvg(glyphs, 'uiCrown') + '</span><span class="hp-lv"></span></div>'
+    + '<span class="hp-lead" role="img" aria-label="Party leader" title="Party leader" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span><span class="hp-lv"></span></div>'
     + '<div class="hp-line is-sub"><span class="hp-role"></span><span class="hp-state"></span>'
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'
@@ -74,7 +74,10 @@ function patchMember(el, m, party, glyphs) {
   text(el.querySelector('.hp-name'), m.name);
   text(el.querySelector('.hp-role'), role ? role.label : 'No weapon');
   text(el.querySelector('.hp-lv'), m.level === null ? '' : 'Lv ' + m.level);
-  cls(el.querySelector('.hp-lead'), 'is-on', m.seat === party.leaderSeat);
+  /* the crown is the leader's alone, to a reader too (QA pass 16: every seat was read "Party leader", the crown hidden by its style only) */
+  const lead = el.querySelector('.hp-lead');
+  cls(lead, 'is-on', m.seat === party.leaderSeat);
+  prop(lead, 'hidden', m.seat !== party.leaderSeat);
   text(el.querySelector('.hp-state'), stateWords(m));
   text(el.querySelector('.hp-turn'), m.turn || '');
   cls(el.querySelector('.hp-turn'), 'is-holding', m.holdIn === 'every' || m.holdIn === 'now');
@@ -248,6 +251,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const sc = scOf(el);
   const view = { leaderSeat: r.leaderSeat, selfSeat: r.selfSeat, canKick: r.inParty && r.isLeader, sc, roster: r, people: partyPeopleOf(ctx.character) };
   cls(el.querySelector('.hp-party'), 'is-empty', !r.members.length);
+  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
   rows(el.querySelector('.hp-members'), r.members, {

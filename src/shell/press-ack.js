@@ -29,7 +29,11 @@
 //                 Enter key, is swallowed when the control reads other words
 //                 than at the gesture's first press ("Enter" to "Enter
 //                 anyway"; a count or a price that moved is not a question),
-//                 or lands on a confirm that opened under the pointer.
+//                 or lands on a confirm that opened under the pointer;
+//   ...IN VIEW    a confirm a press opened stands where the hand is: its
+//                 window's scroll box brings it into view (askInView, QA pass
+//                 16: the bag's "Sell for 5,258 gp" opened under the fold at
+//                 1280x720, and the press looked dead).
 //
 // Display state only: it predicts no number and gates nothing the server owns
 // (CLAUDE.md §6); the control's own disabled state stays the component's.
@@ -60,6 +64,46 @@ function clearOfAnswer(el) {
   const own = box !== body && !box.contains(line);
   const a = line.getBoundingClientRect(), b = el.getBoundingClientRect(), foot = own ? Math.min(box.getBoundingClientRect().bottom, a.top) : a.top;
   if (b.bottom > foot && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
+}
+
+/* A confirm's box, never its parts (.hw-confirm-q, .hw-confirm-do) or a button named for one. */
+const isAsk = (el) => el.tagName !== 'BUTTON' && (el.getAttribute('role') === 'alertdialog' || /(^|\s)[\w-]*confirm(\s|$)/.test(el.className));
+const asksUp = (scope) => Array.from(scope.querySelectorAll(CONFIRM)).filter((c) => isAsk(c) && c.getClientRects().length);
+
+/* THE QUESTION OPENS WHERE THE HAND IS: a confirm that was not up before the press is brought into view inside the window or panel the press
+   was in, once, the frame after the press's own handling repainted it, and once more after an ask that waits on the server first (a clan's name)
+   (an answer the player has to scroll to find is a press that did nothing). */
+export const ASK_LATE_MS = 400;
+function askInView(el, setTimer) {
+  const scope = el.closest('[data-hs-win], [data-hs-widget]');
+  if (!scope || el.closest(CONFIRM)) return;
+  const was = new Set(asksUp(scope));
+  const view = el.ownerDocument.defaultView;
+  const look = () => { for (const c of asksUp(scope)) if (!was.has(c)) { was.add(c); revealInWindow(c); } };
+  setTimer(() => (view && view.requestAnimationFrame ? view.requestAnimationFrame(look) : look()), 0);
+  setTimer(look, ASK_LATE_MS);
+}
+
+/**
+ * Bring `el` into view INSIDE its window: the nearest scroll box between it and its [data-hs-win] moves, never the
+ * page or the World (a coach ring below a window's fold; a confirmation under a long list, board 2026-10-25 #6:
+ * "press Sell all loot and nothing seems to happen"). True when it scrolled. (widgets/bits.js re-exports it.)
+ */
+export function revealInWindow(el) {
+  for (let p = el && el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) {
+    if (p.scrollHeight <= p.clientHeight + 1) continue;
+    const oy = p.ownerDocument.defaultView.getComputedStyle(p).overflowY;
+    if (oy !== 'auto' && oy !== 'scroll') continue;
+    const r = el.getBoundingClientRect(), b = p.getBoundingClientRect();
+    if (r.top < b.top) { p.scrollTop -= b.top - r.top + 8; return true; }
+    /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
+       Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
+    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
+    if (r.bottom > floor) { p.scrollTop += r.bottom - floor + 8; return true; }
+    return false;
+  }
+  return false;
 }
 
 /**
@@ -110,6 +154,7 @@ export function mountPressAck(doc, ledger, o) {
         return;
       }
     }
+    if (e.type === 'click' || e.type === 'keydown') askInView(t, setTimer);
     const press = { el: t, open: 0, refused: false, settling: false, key: e.type === 'click' && e.isTrusted && !e.detail };
     armed = press;
     /* The press binds what its own handling starts: the timer fires after this task and its microtasks. */

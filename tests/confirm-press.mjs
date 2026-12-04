@@ -10,7 +10,7 @@
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //
-// mutant-anchors: src/shell/room-death.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
+// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
@@ -462,6 +462,47 @@ async function checks(overrides, shots, opts = {}) {
       await ctx.close();
     }
 
+    /* ── CP-INVIEW: a confirm opens where the hand is (QA pass 16: the bag's sale opened under the fold at 1280x720, the press looked dead) ── */
+    if (runs('CP-INVIEW')) for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 600 }, { width: 844, height: 390 }]) {
+      const at = viewport.width + 'x' + viewport.height;
+      const { ctx, page, up } = await open({ viewport, mutateEnv: homeFrom(NEAR) });
+      if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('CP-INVIEW CONTROL ' + at + ': the bag did not open'); await ctx.close(); continue; }
+      /* the Gear kind shows Sell all in the tools row, so a confirm drawn under the tools stands a row away from Sell selected (a phone picks it) */
+      await page.evaluate(() => {
+        const W = '[data-hs-win="inventory"] ', b = document.querySelector(W + '.hw-cat[data-cat="gear"]'), pick = document.querySelector(W + 'select.hw-catpick');
+        if (b && b.getClientRects().length) b.click();
+        else if (pick) { pick.value = 'gear'; pick.dispatchEvent(new Event('change', { bubbles: true })); }
+      });
+      await page.waitForTimeout(250);
+      const items = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="inventory"] .hw-pocket[data-item]')).map((li) => li.getAttribute('data-item')));
+      for (const id of items) await page.click(I + '.hw-pocket[data-item="' + id + '"]', { modifiers: ['Control'], timeout: 2500 }).catch(() => {});
+      /* as a player opens it: every box the window scrolls at its top */
+      await page.evaluate(() => { for (const e of document.querySelectorAll('[data-hs-win="inventory"], [data-hs-win="inventory"] *')) if (e.scrollTop) e.scrollTop = 0; });
+      if (!(await press(page, I + '[data-hs-act="sell-sel"]', 'CP-INVIEW', { ms: 700 }))) { await ctx.close(); continue; }
+      const g = await page.evaluate(() => {
+        const cf = document.querySelector('[data-hs-win="inventory"] .hw-confirm.is-on'), bulk = document.querySelector('[data-hs-win="inventory"] .hw-bulk.is-on');
+        if (!cf || !bulk) return null;
+        /* what the player can see of it: every box that clips it, and the screen */
+        let top = 0, bottom = innerHeight;
+        for (let p = cf.parentElement; p; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (cs.display === 'contents' || !/auto|scroll|hidden|clip/.test(cs.overflowY)) continue;   // a phone's columns are display: contents, no box
+          const b = p.getBoundingClientRect();
+          top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom);
+        }
+        const c = cf.getBoundingClientRect();
+        return { cf: [Math.round(c.top), Math.round(c.bottom)], bulk: Math.round(bulk.getBoundingClientRect().bottom), seen: [Math.round(top), Math.round(bottom)],
+          tools: !!document.querySelector('[data-hs-win="inventory"] .hw-tools [data-hs-act="sell-cat"].is-on') };
+      });
+      if (!g) fails.push('CP-INVIEW CONTROL ' + at + ': Sell selected asked nothing');
+      else {
+        if (!g.tools) fails.push('CP-INVIEW CONTROL ' + at + ': Sell all is not in the tools row');
+        if (g.cf[0] < g.seen[0] - 1 || g.cf[1] > g.seen[1] + 1) fails.push('CP-INVIEW ' + at + ': the sale\'s confirm opened out of view ' + JSON.stringify(g));
+        if (g.cf[0] - g.bulk > 16) fails.push('CP-INVIEW ' + at + ': the sale\'s confirm opened ' + (g.cf[0] - g.bulk) + ' px under the row that asked it ' + JSON.stringify(g));
+      }
+      await ctx.close();
+    }
+
     /* ── the heroes not on screen: the alert, the return card, the portrait; the real modules on the real page's DOM ── */
     if (runs('CP-AWAY', 'CP-ROOM', 'CP-PAID', 'CP-FACE', 'CP-WORDS', 'CP-CLAN-NO')) {
       const { ctx, page, up } = await open({ mutateEnv: homeFrom(NEAR) });
@@ -756,6 +797,9 @@ const MUTANTS = [
   ['CP-SWEEP the bar\'s stamina question is held nowhere', 'src/shell/widgets/stamina-buy.js', "s = holdAsks('stamina', { open: false, pending: false, msg: '', off: null, asking: null }, { asking: null });", "s = { open: false, pending: false, msg: '', off: null, asking: null };"],
   ['CP-SWEEP the Farm asks and holds it nowhere', 'src/shell/windows/farm-body.js', "s = holdAsks('farm', {", "s = Object({"],
   ['CP-SWEEP a window holds its confirm nowhere', 'src/shell/windows/house.js', "s = holdAsks('house', { ask: null, pending: false, msg: '' }, { ask: null });", "s = { ask: null, pending: false, msg: '' };"],
+  /* QA pass 16: a confirm opens where the hand is */
+  ['CP-INVIEW a confirm opens where it is drawn', 'src/shell/press-ack.js', "    if (e.type === 'click' || e.type === 'keydown') askInView(t, setTimer);\n", ''],
+  ['CP-INVIEW the sale asks under the tools', 'src/shell/windows/inventory/grid.js', "    + '<div class=\"hw-confirm\" role=\"alertdialog\"", "    + '<div class=\"hw-tools\"><button type=\"button\" class=\"hh-tool\" data-hs-act=\"select-outgrown\"></button><button type=\"button\" class=\"hh-tool\" data-hs-act=\"sell-cat\"></button></div>' + '<div class=\"hw-confirm\" role=\"alertdialog\""],
 ];
 /* the structural rule is judged on the planted text, never the page */
 const JUDGES = { 'CP-SWEEP': (over) => pureRules(over), 'CP-AGE a purchase in flight ages': (over) => pureRules(over) };

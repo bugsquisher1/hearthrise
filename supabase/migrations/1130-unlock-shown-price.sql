@@ -7,8 +7,8 @@
 --   (a gold spend: docs/design/redesign/13-security-list.md S-63).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 2027-01-10-house-from-storage.sql (hr_unlock_buy's live image) and
 --   1032-approved-cuts.sql (the detector, link 25, whose c_engine_allow names this file's function), every file on its base. EDGE FIRST is
---   not needed and EDGE AFTER is not safe: the edge that ships with this file calls the new signature, so this file applies BEFORE the
---   release's one edge deploy (an old edge keeps calling the five-argument verb, which is unchanged and still the engine's).
+--   safe: the release's edge calls the six-argument door only for a body carrying `shown`, which only the new client sends, and the client
+--   is pushed after every apply; until then an old client's body runs the five-argument verb, unchanged (EDGE-ORDER: after).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ────────────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@
 -- ── COST (100x players) ────────────────────────────────────────────────────
 -- One primary-key read of a ~100-row catalogue a purchase (FOR SHARE), one player_intents probe. No row, table, column or index.
 --
--- EDGE: unlock-buy.js BUY_SQL (six scalars, still no jsonb), request.js `price`, index.ts. CLIENT: the House window, the key ring and the
+-- EDGE: unlock-buy.js BUY_SHOWN_SQL (six scalars, still no jsonb), request.js `shown`, index.ts. CLIENT: the House window, the key ring and the
 --   bag's Expand send the gold they show (src/session/home-intents.js, src/shell/windows/inventory/key-ring.js, src/shell/windows/storage.js).
 -- REVERSIBLE: drop function public.hr_unlock_buy(uuid,integer,bigint,uuid,text,bigint) and point the edge back at the five-argument verb.
 -- WIPE: nothing to wipe.

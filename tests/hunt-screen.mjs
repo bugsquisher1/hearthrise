@@ -380,9 +380,11 @@ const NODES = `({ row: document.querySelector('.hp-m[data-key="0"]'), kills: doc
 /* A mutant needs ONE red rule: its run stops at the first (stopAtFirst), so the state waits a planted defect
    leaves hanging (LOAD_MS each) cost one wait, not twenty. The clean control and the plain run see every rule. */
 const STOP = Symbol('first red');
-async function checks(overrides, shots, { stopAtFirst = false } = {}) {
+/* `rules`: a mutant runs only the blocks that read its rules (rulesOf); the plain run and the clean control read every block. */
+async function checks(overrides, shots, { stopAtFirst = false, rules = null } = {}) {
   const fails = [];
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); throw STOP; };
+  const run = (...ids) => !rules || ids.some((r) => rules.includes(r));
   for (const f of await driveSelfCheck()) fails.push(f);
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
@@ -419,7 +421,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   /* mutant-rules-start */
   try {
     /* HS-27 runs FIRST: its mutants are caught (stopAtFirst) a page boot in, not after every rule before it (shard budget). */
-    { // HS-27 THE BAR IS CONFIGURABLE IN TOWN (Tyler 2026-10-25, a Level-30 hero in town: target, stance, chase and distance
+    if (run('HS-27', 'HS-7')) { // HS-27 THE BAR IS CONFIGURABLE IN TOWN (Tyler 2026-10-25, a Level-30 hero in town: target, stance, chase and distance
       // greyed out). Out of a hunt hr_hunt_settings_view projects the engine's pick for an unset option (role and party,
       // 2027-01-25-town-defaults.sql): every control the server sends is live and shows the SERVER's value, a press sends
       // ONE hr_action_set_options with an absolute value, and the re-read envelope's value replaces it. An option the
@@ -471,7 +473,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-1, HS-2, HS-4 numbers, HS-6
+    if (run('HS-1', 'HS-2', 'HS-4', 'HS-6', 'HS-18', 'HS-17')) { // HS-1, HS-2, HS-4 numbers, HS-6
       const { ctx, page, errors, s, up } = await open();
       if (!up) fails.push('HS-1 the hunt panels did not mount for the fixture character' + (errors.length ? ' (' + errors.slice(0, 3).join(' | ') + ')' : ''));
       else {
@@ -658,7 +660,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-3 intent-only edits on the bar's panel: confirmed, then refused; HS-12 the panel holds what Hunt settings held, and there is no Hunt settings window
+    if (run('HS-3', 'HS-12', 'HS-12b')) { // HS-3 intent-only edits on the bar's panel: confirmed, then refused; HS-12 the panel holds what Hunt settings held, and there is no Hunt settings window
       const { ctx, page, s, up } = await open();
       if (up) {
         /* Target, stance, chase and distance live ON the bar's panel, in view without opening anything (Tyler 10-19,
@@ -782,7 +784,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-29 THE FIRST TARGET (lane/c-target-kind, the Krell's Hold design's piece 4): in the fight settings' fold, the monster a hero
+    if (run('HS-29')) { // HS-29 THE FIRST TARGET (lane/c-target-kind, the Krell's Hold design's piece 4): in the fight settings' fold, the monster a hero
       // goes for first on THIS ground (None, then the ground's own monsters), shown from the server's `hunt_target_kind` section only. A
       // change sends ONE hr_hunt_target_kind_set naming the slot, the ground and the kind; the select is off and keeps the server's pick
       // until the re-read envelope says otherwise (CLAUDE.md §6); a refusal keeps the server's pick and says why; None clears it; a
@@ -843,7 +845,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    for (const vp of [{ width: 922, height: 423 }, { width: 667, height: 375 }]) { // HS-29 ON A PHONE (the gate's 922x423, the smallest
+    if (run('HS-29')) for (const vp of [{ width: 922, height: 423 }, { width: 667, height: 375 }]) { // HS-29 ON A PHONE (the gate's 922x423, the smallest
       // landscape phone): the fight settings' sheet, open and done sliding in, starts at its head INSIDE the sheet (never cut above it),
       // shows the First target (the server's Slime), the line naming the ground and the gold to keep, each on screen and not covered, and
       // its last row (the Effects door) is reached by scrolling the sheet, never cut off below it.
@@ -873,7 +875,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-4 no section / free character; HS-5 badge defaults
+    if (run('HS-4', 'HS-5')) { // HS-4 no section / free character; HS-5 badge defaults
       const { ctx, page, s, up } = await open();
       if (up) {
         delete s.env.hunt_analyzer;
@@ -962,7 +964,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-9 the Hunts window follows the server's hunt; HS-10 a hunt that is over keeps only its summary (Tyler 10-19)
+    if (run('HS-9', 'HS-10', 'HS-9b', 'HS-18', 'HS-10b')) { // HS-9 the Hunts window follows the server's hunt; HS-10 a hunt that is over keeps only its summary (Tyler 10-19)
       const { ctx, page, s, up } = await open();
       if (up) {
         const hunting = clone(s.env);
@@ -1046,7 +1048,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-15 LEAVE HUNT COUNTS DOWN TO THE SERVER'S CLOSE (live v0.2.20 "very buggy and delayed";
+    if (run('HS-15')) { // HS-15 LEAVE HUNT COUNTS DOWN TO THE SERVER'S CLOSE (live v0.2.20 "very buggy and delayed";
       // Tyler 10-20: "a countdown so they know it's not just stuck")
       /* ON THE PINNED CLOCK (2026-10-21, P1): this rule is about time, so the page's clock is paused once the
          screen is up and moves only through drive(); the stub's server clock is that same virtual time three
@@ -1140,7 +1142,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-16 PAST leave_at: "Leaving now…"; still open a while later: a plain still-processing line, still asked
+    if (run('HS-16')) { // HS-16 PAST leave_at: "Leaving now…"; still open a while later: a plain still-processing line, still asked
       let iso = null;
       const { ctx, page, s, errors, up } = await open({ prep: (sc) => {
         sc.clock = () => Date.now();
@@ -1169,7 +1171,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-30 A TRAINING SESSION'S HUNT BAR SAYS WHAT IS HAPPENING; HS-31 ITS ANALYZER SHOWS TRAINING, NEVER HUNTING ZEROS
+    if (run('HS-30', 'HS-31')) { // HS-30 A TRAINING SESSION'S HUNT BAR SAYS WHAT IS HAPPENING; HS-31 ITS ANALYZER SHOWS TRAINING, NEVER HUNTING ZEROS
       /* lane/a-training-display (lane/a-training-words, left over): at the yard the bar read "Training Yard 00:20:13 ... Leave hunt", the
          hero's tab "Hunting in Training Yard", and the analyzer "Monsters killed 0, Level XP 0, Gold 0". Every figure is the server's
          `training` section (src/session/training-sections.js) and `skill_levels`; the time left is its start plus its longest run. */
@@ -1213,7 +1215,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-13 no two hunt panels overlap at 1440x900 or on a narrower desktop (Tyler 10-19)
+    if (run('HS-13', 'HS-28')) { // HS-13 no two hunt panels overlap at 1440x900 or on a narrower desktop (Tyler 10-19)
       /* Below the fold width the analyzer and the Tally start folded (HS-28); this player opened them (residue hudLayout), so the
          narrow passes still have open edge panels for the hunt bar to slide or step clear of. */
       const { ctx, page, up } = await open({ prep: (s) => { s.env.client_state = { hudLayout: { desktop: { analyzer: { folded: false }, tally: { folded: false } } } }; } });
@@ -1252,7 +1254,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    for (const vp of [{ width: 1024, height: 768 }, { width: 1440, height: 900 }]) { // HS-28 THE FIGHT STAYS CLEAR AT 1024x768
+    if (run('HS-28')) for (const vp of [{ width: 1024, height: 768 }, { width: 1440, height: 900 }]) { // HS-28 THE FIGHT STAYS CLEAR AT 1024x768
       // (designer re-read 2026-11-11: the Party card, the analyzer and the Tally hid the fight). A lone hero holding a kill task:
       // below the fold width (tokens.css --hud-fold-below) the analyzer, the Tally and the Party panel start folded to their
       // titles, so no widget crosses the centre two thirds (both ways) of the playfield, the World between the hunt bar's foot
@@ -1302,7 +1304,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    for (const vp of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 922, height: 423 }]) { // HS-26 a docked window never covers the analyzer (r11)
+    if (run('HS-26')) for (const vp of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }, { width: 922, height: 423 }]) { // HS-26 a docked window never covers the analyzer (r11)
       const phone = vp.width < 1000, tag = vp.width + 'x' + vp.height;
       /* The phone hides the analyzer by default: this player shows it (a display preference, residue hudLayout). */
       const { ctx, page, up } = await open({ viewport: vp, prep: (s) => { if (phone) s.env.client_state = { hudLayout: { phone: { analyzer: { visible: true } } } }; } });
@@ -1350,7 +1352,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-7 Configure action: a bar slot opens it centred; registry pickers; one whole-bar intent; off until confirmed; refusals inline
+    if (run('HS-7', 'HS-3')) { // HS-7 Configure action: a bar slot opens it centred; registry pickers; one whole-bar intent; off until confirmed; refusals inline
       const { ctx, page, s, up } = await open();
       if (up) {
         await page.click('.hb-slot[data-slot="2"]');
@@ -1422,7 +1424,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-23 THE HEAL WARNING (designer 2026-10-21, Andy died in the Sewer healing at 40%)
+    if (run('HS-23')) { // HS-23 THE HEAL WARNING (designer 2026-10-21, Andy died in the Sewer healing at 40%)
       const { ctx, page, s, up } = await open({ prep: (st) => { st.env.hunt.hunt_id = 'millrace_sewer'; } });
       if (up) {
         await page.click('.hb-slot[data-slot="2"]');
@@ -1453,7 +1455,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       } else fails.push('HS-23 the screen did not mount on the Sewer');
       await ctx.close();
     }
-    { // HS-23 at 922x423 (v0.2.24 visual gate): the warning is on screen with Save, never scrolled away. The phone sheet
+    if (run('HS-23')) { // HS-23 at 922x423 (v0.2.24 visual gate): the warning is on screen with Save, never scrolled away. The phone sheet
       // keeps the sentence (and its warning, one line) above the only scrolling parts; the detail pane says it whole.
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, prep: (st) => { st.env.hunt.hunt_id = 'millrace_sewer'; } });
       if (up) {
@@ -1474,7 +1476,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-19 drag on the bar: onto an empty slot it moves; onto an action a menu (Swap / Insert / cancel); one intent per choice; the status line clears
+    if (run('HS-19', 'HS-22')) { // HS-19 drag on the bar: onto an empty slot it moves; onto an action a menu (Swap / Insert / cancel); one intent per choice; the status line clears
       const { ctx, page, s, up } = await open({ clock: true });
       if (up) {
         const wire = (x) => (x ? { action: x.action, conditions: x.conditions, join: x.join || 'and' } : null);
@@ -1579,7 +1581,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-20 every struck slot says why: a glyph on the slot, the reason first in its tooltip (the server's rules, action-facts.js reasonOf)
+    if (run('HS-20')) { // HS-20 every struck slot says why: a glyph on the slot, the reason first in its tooltip (the server's rules, action-facts.js reasonOf)
       const { ctx, page, s, up } = await open();
       if (up) {
         const why = (i) => page.evaluate((k) => {
@@ -1651,7 +1653,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-24 THE PICKER'S PERSONAL BESTS are the server's (hunt_bests), replaced by each envelope: the list line's best
+    if (run('HS-24', 'HS-25')) { // HS-24 THE PICKER'S PERSONAL BESTS are the server's (hunt_bests), replaced by each envelope: the list line's best
       // (or "No best yet") and the ground's page (a line per mode, or ONE "No best here yet", designer plan 2026-10-22 B #1)
       const { ctx, page, s, errors, up } = await open({ town: true, prep: (sc) => {
         sc.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 12400, balance_h: 3100 } } } };
@@ -1690,7 +1692,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     /* HS-25 THE HUNT SUMMARY shows the hunt's balance and the server's balance per hour to everyone; raw XP per hour only
        to premium. A hunt under the server's 10-minute rate window (`short`: no per_hour) shows its balance and no
        per-hour row at all, never a bare "–" (core-loop play 2026-10-30: a new hero's first 4-minute hunt). */
-    for (const [premium, short] of [[true, false], [false, false], [false, true]]) {
+    if (run('HS-25')) for (const [premium, short] of [[true, false], [false, false], [false, true]]) {
       const { ctx, page, s, up } = await open({ prep: (sc) => {
         sc.keepResidue = true;   // the stored summary is display residue: the server hands it back on a re-read
         sc.residueLate = true;   // ...but stores each put only when the test lands it (the crossed re-read below)
@@ -1746,7 +1748,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-32 SUMMARY IN A HUNT IS THE HUNT ON NOW; THE ANALYZER ENDS ON A WHOLE ROW (UI audit 2026-11-18)
+    if (run('HS-32')) { // HS-32 SUMMARY IN A HUNT IS THE HUNT ON NOW; THE ANALYZER ENDS ON A WHOLE ROW (UI audit 2026-11-18)
       /* a hero with an earlier hunt stored (Wickstead), hunting the Cellar; the analyzer opened (it starts folded below the fold width) */
       const OLD = { id: 'old-1', hunt: 'wickstead', at: Date.parse('2026-10-18T09:00:00Z'), reason: 'stamina', kills: 9, xp: 90, gold: 12, ms: 3600000, loot: [], supplies: [], preset: 1, bag: [], deaths: [] };
       for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 640 }]) {
@@ -1779,7 +1781,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
     }
 
-    { // HS-21 the cooldown ember: the hero's played `cast` cools that ability's slot for its catalogue cooldown; the ember rises as it runs out
+    if (run('HS-21')) { // HS-21 the cooldown ember: the hero's played `cast` cools that ability's slot for its catalogue cooldown; the ember rises as it runs out
       /* ON THE PINNED CLOCK (2026-10-21, P1): paused before the cast lands, so the cooldown cannot run out
          between two reads on a loaded box (it was read at 0.2 s left, then over); 1 s of page time apart. */
       const { ctx, page, s, up } = await open({ clock: true });
@@ -1827,7 +1829,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-11 a slot that can never fire: the same action under weaker conditions earlier shows "!" and why; emptying the earlier one clears it
+    if (run('HS-11')) { // HS-11 a slot that can never fire: the same action under weaker conditions earlier shows "!" and why; emptying the earlier one clears it
       const { ctx, page, s, up } = await open();
       if (up) {
         s.env.hunt_settings.slots[6] = { action: { type: 'ability', id: 'power_strike' }, conditions: [{ metric: 'enemies_in_aoe', op: 'lte', value: 1 }, { metric: 'self_hp_pct', op: 'gt', value: 50 }], join: 'and', usable: true, mana: 6 };
@@ -1843,7 +1845,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    for (const vp of shots ? [{ width: 1440, height: 900 }, { width: 922, height: 423 }] : [{ width: 1440, height: 900 }]) { // HS-8 in town
+    if (run('HS-8', 'HS-18')) for (const vp of shots ? [{ width: 1440, height: 900 }, { width: 922, height: 423 }] : [{ width: 1440, height: 900 }]) { // HS-8 in town
       const { ctx, page, s, up } = await open({ town: true, viewport: vp });
       const tag = vp.width + 'x' + vp.height;
       if (!up) { fails.push('HS-8 the town bar did not mount (' + tag + ')'); await ctx.close(); continue; }
@@ -1946,7 +1948,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HS-14 THE LEADER CHOOSES THE RISK: a member's picks are off and say so, a press sends nothing; the leader's are on, ONE intent a press
+    if (run('HS-14')) { // HS-14 THE LEADER CHOOSES THE RISK: a member's picks are off and say so, a press sends nothing; the leader's are on, ONE intent a press
       const { ctx, page, s, up } = await open({ town: true });
       if (up) {
         const seat = (n, name, weapon) => ({ unit: null, seat: n, hunting: false, name, level: 20, weapon });
@@ -1996,7 +1998,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    for (const town of [false, true]) { // HS-22 THE PHONE BAR at 922x423 (v0.2.23 gate: 874 x 178, 42% of the screen)
+    if (run('HS-22')) for (const town of [false, true]) { // HS-22 THE PHONE BAR at 922x423 (v0.2.23 gate: 874 x 178, 42% of the screen)
       const tag = town ? 'in town' : 'in a hunt';
       /* three party invites waiting: three alert lines, so the stack has a height to collide with */
       const { ctx, page, s, up } = await open({ viewport: { width: 922, height: 423 }, town, prep: (sc) => {
@@ -2093,7 +2095,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     }
     /* HS-22 on the smaller phones too (lane/b-widget-move-fold 10-25 reported 104 px at 844x390, which put a shown
        analyzer in the bar's row): at most 100 px tall at 844x390 and 667x375, in a hunt and in town. */
-    for (const [w, h] of [[844, 390], [667, 375]]) for (const town of [false, true]) {
+    if (run('HS-22')) for (const [w, h] of [[844, 390], [667, 375]]) for (const town of [false, true]) {
       const tag = w + 'x' + h + (town ? ' in town' : ' in a hunt');
       const { ctx, page, up } = await open({ viewport: { width: w, height: h }, town });
       const bh = up ? await page.evaluate(() => document.querySelector('.hb-bar').getBoundingClientRect().height) : null;
@@ -2227,6 +2229,18 @@ const MUTANTS = [
   ['the moved analyzer moves the camera (HS-26)', 'src/shell/shell.js', 'const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;', 'const left = r.left - b.left;'],
 ];
 
+/* THE RULES A MUTANT RUNS (lane/inpage-timeouts3, 2026-12-04: Hunt screen shard 9 of 13 ran 21.2 min of in-page-15's 34 on 47336044489, three of
+   its six mutants 4.6 to 4.9 min each, caught by HS-20, HS-21 and HS-32 after walking every block before theirs). A mutant runs only the blocks
+   that read the rule on record as its catch (tests/hunt-screen.mutant-rules.json, refreshed by tools/mutant-gate.mjs --rules-from) or a rule its
+   name says. A mutant with neither runs every block; a rule no block reads runs none, and the mutant reads ESCAPED. */
+async function caughtRules() {
+  try { return JSON.parse(await readFile(join(ROOT, 'tests', 'hunt-screen.mutant-rules.json'), 'utf8')); } catch { return {}; }
+}
+function rulesOf(name, caughtBy) {
+  const ids = [...new Set([caughtBy[name], ...(name.match(/\bHS-\d+[a-z]?\b/g) || [])].filter(Boolean))];
+  return ids.length ? ids : null;
+}
+
 /* Seconds per mutant on a GitHub runner (tests/hunt-screen.mutant-times.json); none read = every mutant booked alike. */
 async function mutantSeconds() {
   try { return JSON.parse(await readFile(join(ROOT, 'tests', 'hunt-screen.mutant-times.json'), 'utf8')).seconds || {}; } catch { return {}; }
@@ -2331,6 +2345,7 @@ async function main() {
   const clean = await cleanControl(() => checks(null, null));
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
+  const caughtBy = await caughtRules();
   /* A mutant is caught only by a NAMED rule (HS-n); a run that throws is HARNESS, never a catch (tests/_mutant-verdict.mjs). */
   const counts = { caught: 0, harness: 0, escaped: 0 };
   for (const [name, file, from, to] of mine) {
@@ -2339,7 +2354,7 @@ async function main() {
     const missing = pairs.find(([x]) => !text.includes(x));
     if (missing) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
     for (const [x, y] of pairs) text = text.replace(x, y);
-    console.log(report(name, await judge(() => checks({ [file]: text }, null, { stopAtFirst: true })), counts));
+    console.log(report(name, await judge(() => checks({ [file]: text }, null, { stopAtFirst: true, rules: rulesOf(name, caughtBy) })), counts));
   }
   console.log(exitOf(counts) ? 'hunt-screen --mutate' + tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate' + tag + ': ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));

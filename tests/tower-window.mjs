@@ -755,7 +755,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (sent.length !== 1 || sent[0].name !== 'hr_chest_open' || Object.keys(sent[0].body).sort().join() !== 'p_chest,p_count,p_idem,p_key,p_slot,p_stokes'
         || sent[0].body.p_stokes !== null || sent[0].body.p_count !== 1 || sent[0].body.p_key !== 'bronze' || sent[0].body.p_chest !== 'great_hearth') fails.push('TW-4 Use sent ' + JSON.stringify(sent));
       c = await chestView(page);
-      if (!drawn || c.result !== 'Palisade Sword Sword +1 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
+      /* a piece the hero is under says what it asks after its line (qa13-ui, gear-gate.js withNeed), as every row that lists it does */
+      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
         fails.push('TW-4 the answer reads ' + JSON.stringify([c.result, c.keysShown, c.hand]));
       /* THE REVEAL, WHERE THE CHEST SITS: the opened key's own strip, its box over the shut chest's place (2 CSS px an art px), the weapon the
          server named rising in its column; a repaint never replays it */
@@ -1181,6 +1182,7 @@ const MUTANTS = [
   ['TW-10 the gate is read as open when the server says shut', 'src/session/gate-sections.js', '  return Object.freeze({ need: g.need, level: g.level, ok: g.ok, short: shortOf(g.short, \'level\') });', '  return Object.freeze({ need: g.need, level: g.level, ok: true, short: shortOf(g.short, \'level\') });'],
   /* TW-4c, the Key Warden (lane/c-sweeps-coat-drop) */
   ['TW-4 a super-rare find is drawn as plain loot', 'src/shell/windows/tower-chest.js', '  const finds = r.opens.filter((o) => o.bundle);', '  const finds = [];'],
+  ['TW-4 a found piece never says the Level it asks (qa13-ui)', 'src/shell/windows/tower-chest.js', 'esc(withNeed(cs, id, sub))', 'esc(sub)'],
   ['TW-4 the reveal ignores the outfit', 'src/shell/windows/tower-chest.js', '  const bundle = r.opens.map((o) => o.bundle).find(Boolean) || null;', '  const bundle = null;'],
   ['TW-4 the open\'s answer drops the outfit', 'src/session/tower-intents.js', '    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null }));', '    outfit: null, bundle: null }));'],
   ['TW-4 the key tip hides the outfit\'s chance', 'src/session/tower-sections.js', '    outfits: Object.freeze(outfits),', '    outfits: Object.freeze([]),'],

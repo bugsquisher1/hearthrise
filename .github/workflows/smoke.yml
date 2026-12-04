@@ -2208,13 +2208,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/world-hunt.mjs
 
-      # The town and the home (lane W4): only the local hero's building lifts its
-      # roof; walking moves only G._world.pos and RESIDUE_FIELDS holds no world
-      # field; peers stand at their activity's station by sorted name, an empty
-      # plaza prints no count; furniture is REPLACED per envelope (kitchen
-      # 2 -> 3 -> {}); the mill hatch only navigates; steering + the 3 s walk
-      # home to the station; peers stand only on tiles no prop, tree, wall or
-      # roof shares (read off the drawn frame). --selftest plants 16 defects.
+      # The town and the home (lane W4): see tests/world-town-home.mjs header.
       - name: World town and home - mutation proof
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/world-town-home.mjs --selftest
@@ -2223,11 +2217,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/world-town-home.mjs
 
-      # Havora's stations (src/data/world/stations.js, the real-town plan of
-      # 2026-10-25): every stand walkable, reachable, in plain view, unique, inside
-      # its district and at the plan's count (Hearth Square >= 130, town >= 545);
-      # every activity, hunt and arrival resolves to a station of its kind; every
-      # tap opens a real window or skill. --selftest plants 11 defects.
+      # Havora's stations: see tests/town-stations.mjs header.
       - name: Town stations - mutation proof
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/town-stations.mjs --selftest
@@ -2236,11 +2226,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/town-stations.mjs
 
-      # The 64 px sandbox (src/data/world/sandbox.js): in by the Common's sign,
-      # the hd64 grid drawn at x1 from its own book, the keys walk, the wanderer
-      # stays in its leash, out by the exit sign; the town presence is parked
-      # (no leave, no sandbox tile); nothing it loads reaches the hunt engine or
-      # the session; the switch closes it. --mutate plants 8 defects.
+      # The 64 px sandbox: see tests/world-sandbox.mjs header.
       - name: World sandbox - mutation proof
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tests/world-sandbox.mjs --mutate

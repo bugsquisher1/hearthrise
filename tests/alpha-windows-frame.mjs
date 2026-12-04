@@ -212,6 +212,9 @@ async function checks(overrides, shots, opts) {
         /* AW-17 (desktop) neither skills window scrolls; the Work window's trades are the company's (09-crafting 4.17), with no combat
            skill among them, and a trade's unlock names the job it opens (Tyler 10-18: "and 1 more" read as nothing). */
         s.env.trade_jobs = tradeJobsFixture(s.env.now, { smithing: 5 });
+        /* the server quotes every job, a shut one with its reason (hr_trade_job_quotes); the Skills tab names the trade's lead shut row (work-jobs.js leadRow) */
+        s.env.trade_jobs.recipes.push({ id: 'bar_b1', name: 'Smelt Iron Bars', trade: 'smithing', kind: 'bar', band: 1, face: 'iron_bar', r_level: 11, inputs: { iron_ore: 1 },
+          quote: { ok: false, error: 'rung_locked', level: 5, need: 11 } });
         await pushEnvelope(page, s);
         for (const [key, id] of [['g', 'skills-trade']]) {
           await openWin(page, key, id);

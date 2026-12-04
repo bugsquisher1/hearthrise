@@ -8,7 +8,7 @@
 --   hr_clan_invite whole, splices hr_clan_found as 1121-press-key-first.sql left it (§0 pins both images), and restates
 --   2027-03-13-gm-tools.sql's hr_validate_display_name and 2026-10-11-name-moderation.sql's hr_name_guard whole.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §7 self-check.
--- EDGE: none. ON THE EA SECURITY LIST (13-security-list.md S-56): names other players see, a clan's invites, bans and journal.
+-- EDGE: none. ON THE EA SECURITY LIST (13-security-list.md S-57): names other players see, a clan's invites, bans and journal.
 --
 -- ── THE FINDINGS ─────────────────────────────────────────────────────────────
 -- D-2 (Medium) a clan could be founded as "Game Master" [GM], "Moderators" [MOD], "System" [SYS], "Hearthrise" [HR], "Admin" [ADM],
@@ -83,8 +83,9 @@
 --   2027-03-13-gm-tools.sql's hr_validate_display_name, 2026-10-11-name-moderation.sql's hr_name_guard and its clans trigger and
 --   2026-08-08-clan-seat.sql's "clan_ledger readable" (grant select to anon); drop hr_name_reserved, hr_clan_name_fault,
 --   hr_clan_name_check, hr_clan_invite_decline and their baseline rows; clan_invites.declined_at is inert without them.
--- CLIENT: src/session/clan-intents.js (foundCheck asks hr_clan_name_check before the price; decline), src/shell/windows/clan.js,
---   src/shell/widgets/alerts.js and src/data/alerts.js (a clan invite's alert: Accept and Decline), src/data/refusal-words.js.
+-- CLIENT: src/session/clan-intents.js (foundCheck asks hr_clan_name_check before the price; decline), src/shell/windows/clan.js (the
+--   check before the price; an invite's Join and Decline), src/shell/widgets/alerts.js and src/data/alerts.js (a clan invite's alert:
+--   Accept and Decline), src/data/refusal-words.js and src/data/text/clan.js (the words).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────

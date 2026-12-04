@@ -52,6 +52,27 @@ async function as(db, uid, sql, args) {
   await db.query('set role authenticated');
   try { return await one(db, sql, args); } finally { await db.query('reset role'); await db.query(`select set_config('request.jwt.claim.sub', '', false)`); }
 }
+/* THE CLIENT'S OWN MODULE speaking to the real function as PostgREST resolves it: by its argument NAMES, as the signed-in account (a name the
+   client sends that the function does not have is PGRST202 in production and a raise here) */
+async function clientAccount(db, uid) {
+  const M = await import(pathToFileURL(join(ROOT, 'src/session/clan-intents.js')).href);
+  const server = { rpc: async (name, args) => {
+    const keys = Object.keys(args || {});
+    if (!/^[a-z_]+$/.test(name) || keys.some((k) => !/^p_[a-z_]+$/.test(k))) throw Object.assign(new Error('harness: a strange call ' + name), { harness: true });
+    /* in a savepoint, so a call the function cannot take reads as the failed request it is, never a broken arm */
+    await db.query('savepoint sl_client');
+    try {
+      const body = await as(db, uid, `select public.${name}(${keys.map((k, i) => k + ' => $' + (i + 1)).join(', ')})`, keys.map((k) => args[k]));
+      await db.query('release savepoint sl_client');
+      return { ok: true, body };
+    } catch (e) {
+      await db.query('rollback to savepoint sl_client');
+      return { ok: false, error: 'rpc_failed: ' + String(e.message).slice(0, 120) };
+    }
+  } };
+  return { M, account: { server } };
+}
+
 async function players(db, list) {
   for (const [uid, name, ageHours] of list) {
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
@@ -253,6 +274,11 @@ const ARMS = {
     /* the controls: a clean name and tag pass every door */
     const clean = await as(db, A, 'select public.hr_clan_name_check($1, $2)', ['Probe Iron Vale', 'PIV']);
     if (!clean || clean.ok !== true) bad.push('a clean name and tag were refused: ' + JSON.stringify(clean));
+    /* the Clan window's own check before the price (clan-intents.js foundCheck) reaches the real function by its argument names */
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [A]);
+    const { M, account } = await clientAccount(db, A);
+    const said = [await M.foundCheck(account, 'Game Master', 'GM'), await M.foundCheck(account, 'Probe Iron Vale', 'GM'), await M.foundCheck(account, 'Probe Iron Vale', 'PIV')];
+    if (JSON.stringify(said) !== '["name_reserved","tag_reserved",null]') bad.push('the client\'s check before the price read ' + JSON.stringify(said));
     for (const n of ['Devon', 'Hrothgar', 'Stafford', 'Modesty', 'Sigmund']) {
       const v = await one(db, 'select public.hr_validate_display_name($1)', [n]);
       if (!v || v.ok !== true) bad.push('the clean hero name ' + n + ' answered ' + JSON.stringify(v));
@@ -285,9 +311,14 @@ const ARMS = {
     }
     if (ok < 2) return ['harness: the officer\'s loop sent ' + ok + ' invite(s)'];
     if (await pushes() !== 1) bad.push(ok + ' invites in one minute pushed ' + await pushes() + ' alerts to the invited account, want 1 (part-d D-3)');
-    const no = await as(db, C, 'select public.hr_clan_invite_decline($1::uuid)', [clan]);
-    if (!no || no.ok !== true || no.declined !== 1) bad.push('the invited account\'s no answered ' + JSON.stringify(no));
-    if (Number(await one(db, `select count(*) from public.clan_invites where clan_id = $1 and user_id = $2 and accepted_at is null and revoked_at is null`, [clan, C])) !== 0) bad.push('a declined invite still stands');
+    /* the no, as the alert's and the window's Decline sends it (clan-intents.js decline), by its argument names */
+    const { M, account } = await clientAccount(db, C);
+    const no = await M.decline(account, clan);
+    if (!no || no.ok !== true) bad.push('the invited account\'s no answered ' + JSON.stringify(no));
+    if (Number(await one(db, `select count(*) from public.clan_invites where clan_id = $1 and user_id = $2 and accepted_at is null and revoked_at is null`, [clan, C])) !== 0
+        || Number(await one(db, `select count(*) from public.clan_invites where clan_id = $1 and user_id = $2 and declined_at is not null`, [clan, C])) !== 1) bad.push('a declined invite still stands, or is not marked declined');
+    const twice = await as(db, C, 'select public.hr_clan_invite_decline($1::uuid)', [clan]);
+    if (!twice || twice.ok !== true || twice.declined !== 0) bad.push('a second no answered ' + JSON.stringify(twice));
     await db.query('delete from public.hr_rate_counters where user_id = any ($1::uuid[])', [[A, B, C]]);
     for (const who of [B, A]) {
       const again = await as(db, who, 'select public.hr_clan_invite($1)', [C]);
@@ -385,6 +416,15 @@ const MUTANTS = [
   { arm: 'SL-NAMES', name: 'the table guard forgets the tag', sql: () => reviewBody('hr_name_guard', "    if new.tag is not null and public.hr_name_reserved(new.tag, true) then\n      raise exception 'tag_reserved' using errcode = '23514'; end if;\n", '') },
   { arm: 'SL-INVITE-NO', name: 'every renewal pushes again (part-d D-3)', sql: () => clanNudgeBody('(old.created_at is not distinct from new.created_at or old.created_at > now() - c_renew)', 'old.created_at is not distinct from new.created_at') },
   { arm: 'SL-INVITE-NO', name: 'a no holds nothing off', sql: () => reviewBody('hr_clan_invite', "    return jsonb_build_object('ok', false, 'error', 'declined'); end if;\n", "    null; end if;\n") },
+  { arm: 'SL-INVITE-NO', name: 'the no takes an argument the client does not send', sql: `drop function public.hr_clan_invite_decline(uuid);
+      create function public.hr_clan_invite_decline(p_clan_id uuid) returns jsonb language sql as $f$ select '{"ok":true,"declined":0}'::jsonb $f$;
+      grant execute on function public.hr_clan_invite_decline(uuid) to authenticated` },
+  /* the same answers by position, under other argument names: only the client's call (by name, as PostgREST resolves it) can tell */
+  { arm: 'SL-NAMES', name: 'the check before the price takes arguments the client does not send', sql: `drop function public.hr_clan_name_check(text, text);
+      create function public.hr_clan_name_check(p_clan_name text, p_clan_tag text) returns jsonb language sql security definer set search_path = public as $f$
+        select case when public.hr_clan_name_fault(p_clan_name, p_clan_tag) is null then '{"ok":true}'::jsonb
+                    else jsonb_build_object('ok', false, 'error', public.hr_clan_name_fault(p_clan_name, p_clan_tag)) end $f$;
+      grant execute on function public.hr_clan_name_check(text, text) to authenticated` },
   { arm: 'SL-BAN', name: 'an officer lifts the leader\'s ban (part-d D-4)', sql: () => reviewBody('hr_clan_invite', "      if v_role <> 'leader' and v_ban.by_user is distinct from v_uid then\n", '      if false then\n') },
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },

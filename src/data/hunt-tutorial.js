@@ -1017,8 +1017,10 @@ const SAY = Object.freeze({
     if (!fam || !RUNE_FAMILIES[fam] || !st || !name(st.id)) return null;
     return { text: t('coach.spell_runes', { slot: slotWords([i]), rune: name(st.id) }), barSlot: i, store: st.id };
   },
+  /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp. A slot the SERVER struck (hr_hunt_settings_view `usable`, the bar's
+     own "Out of" line) is no press: the card names one that can fire, or passes by (the hunt's low-food card and the alert say the fix). */
   food_when: (f) => {
-    const i = slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null);
+    const i = slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null && s.usable !== false);
     if (i < 0) return null;
     const s = f.slots[i], pct = hpBelow(s), heal = CONSUMABLES[s.id].amount;
     const max = Number.isFinite(f.hpMax) && f.hpMax > 0 ? f.hpMax : null;

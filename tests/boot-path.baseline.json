@@ -1230,6 +1230,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa15-social clan push alerts + hunt summary/log names (~1.1 KB) and next-buy-tier's drop-source line (~0.3 KB); signin-weight cut the rest (+1.4 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 824829,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa15-ui: Leave key blocked by any open window/dialog, Chat steps aside for a four-seat hunt, held keys replayed across a hero switch, the outgrown pick gives way (+0.5 KB town)"
       }
     ]
   }

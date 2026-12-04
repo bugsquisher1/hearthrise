@@ -5,7 +5,7 @@
 //   node tests/hunt-summary.mjs             the tests, on the real modules
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
-// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js
+// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
 //       amounts, the healing gap, the empty mana, and the heal rule that waited
@@ -26,6 +26,7 @@
 //   (S7, an ended hunt naming the tier it ran at, left with the tiers: lane/retire-tier-chain 2026-11-26; the card names the ground alone)
 //   A1  Hunt again sends ONE hr_hunt_enter with the same ground, set, limits and
 //       bag; a call missing its ground sends nothing
+//   A9  back into the party's running hunt the press says the seat's word, Rejoin or Join (QA pass 15), never Hunt again
 //   A2  an ended session stores its summary ONCE (a second envelope for it adds
 //       nothing) and the stored card carries the death explanation
 //   A5  a new hunt after an ended one is told once (the shell closes the old summary)
@@ -340,6 +341,18 @@ async function runTests(M) {
   const sessionOn = (calls, body) => new CS.CharacterSession({ slot: 0, uid: 'u', now: () => 0,
     server: { rpc: async (name, args) => { calls.push({ name, args }); return name === 'hr_load' ? { ok: true, body: body() } : { ok: true, body: { ok: true } }; }, accrue: async () => ({ ok: true, body: {} }) },
     setTimer: () => 0, clearTimer: () => {} });
+
+  /* QA pass 15: home from a party hunt the others are still on, the card read "Hunt again" while the seat read "Rejoin": one word, one action */
+  await t('A9 back into the party\'s running hunt the press says the seat\'s word', async () => {
+    const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
+    const party = (ended, others) => ({ me: 0, isLeader: false, hunt: 'millrace_sewer', seats: [{ seat: 0, hunting: false, ended }, { seat: 1, hunting: others }] });
+    const word = (p) => W.t(MD.againWord(p, MD.againRoute(p, 'millrace_sewer')));
+    eq(word(party(true, true)), 'Rejoin', 'a seat home from its party\'s running hunt');
+    eq(word(party(false, true)), 'Join', 'a seat new to the party, its party out');
+    eq(word(null), 'Hunt again', 'a hero alone');
+    eq(MD.againWord(party(true, false), MD.againRoute(party(true, false), 'millrace_sewer')), 'controls.hunt_again', 'a member with nobody out (its press is off: the leader picks)');
+    ok(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8').includes('t(againWord(partyMembershipOf(cs), route))'), 'the card\'s press does not read its word from againWord');
+  });
 
   await t('A1 Hunt again sends ONE hr_hunt_enter with the same settings', async () => {
     const calls = [];
@@ -1154,6 +1167,9 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  /* QA pass 15: the press back into the party's running hunt says the seat's word */
+  { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
+  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },
   { test: 'A8', file: RECORDER, from: 'factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));', to: 'factsOf(cs, huntReportOf(cs), s))));' },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];", to: "return p ? p.seats.map((s) => s.role) : [roleIdOf(cs)];" },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : ", to: 'return ' },

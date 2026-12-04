@@ -221,6 +221,17 @@ async function pureRules(M) {
     if (a.steps('chat', true) || a.steps('chat', false)) fail('CW-8d the Chat being typed in steps aside');
     a.pass(false); a.keep('chat', false);
     if (puts.join() !== 'chatOpen') fail('CW-8d shutting Chat in town is not the player\'s pick: ' + puts.join());
+    /* QA pass 15 (1366x768, four seats): a Chat the player opened in town stands in the next hunt only where its home has room; cramped
+       (slid past the party panel, out over the fight) it steps aside for that hunt and is back in town. One opened in this hunt stays. */
+    a = make(); a.keep('chat', true); out.length = 0; a.pass(true);
+    if (a.steps('chat', false, false)) fail('CW-8d a Chat opened in town steps aside from a hunt with room at its home');
+    if (!a.steps('chat', false, true)) fail('CW-8d a Chat opened in town stands cramped over the fight for the whole hunt');
+    out.length = 0; a.pass(false);
+    if (out.join() !== 'open') fail('CW-8d the Chat that stepped aside from a cramped hunt is not back in town: ' + out.join());
+    a.pass(true); a.keep('chat', true);
+    if (a.steps('chat', false, true)) fail('CW-8d a Chat the player opened in this hunt steps aside when cramped');
+    a.pass(false); a.pass(true);
+    if (!a.steps('chat', false, true)) fail('CW-8d the Chat opened in the last hunt counts as opened in this one');
   }
   // CL-1
   const l = lineOf(row({ from_role: 'healer', created_at: '2026-10-18T09:05:00Z' }), { tz: 'utc' });
@@ -1061,12 +1072,13 @@ async function startOpen(browser, base) {
 /* CW-8d (see the head). */
 async function asideInHunt(browser, base) {
   const fails = [];
-  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
+  /* asked: QA pass 15, a four-seat party at 1366x768, Chat opened by the player in town (its X, then Enter) before the hunt */
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }, { width: 1366, height: 768, asked: true }]) {
     const tag = vp.width + 'x' + vp.height;
-    const ctx = await browser.newContext({ viewport: vp });
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
     try {
-      const s = { calls: [], version: 1, seats: 1, town: vp.width === 1440 };
+      const s = { calls: [], version: 1, seats: vp.asked ? 4 : 1, town: vp.width === 1440 || !!vp.asked };
       await stub(page, s);
       const enter = async () => {
         await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]') || document.querySelector('form[data-auth="sign-in"]'));
@@ -1090,6 +1102,16 @@ async function asideInHunt(browser, base) {
         /* the hunt starts on a screen that has Chat open: the player enters a ground, the next read is the hunt's */
         const t0 = await look();
         if (!t0.chat || !t0.home || t0.hunt) { fails.push('CW-8d [' + tag + '] CONTROL: in town Chat is not open at its home: ' + JSON.stringify(t0)); continue; }
+        if (vp.asked) {
+          await page.click('[data-hs-win="chat"] .hs-close');
+          await page.waitForTimeout(300);
+          await page.mouse.click(vp.width / 2, 120);
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(SESSION_CONFIG.residueDebounceMs + 200);
+          if (!(await look()).chat) { fails.push('CW-8d [' + tag + '] CONTROL: Enter in town did not open Chat again'); continue; }
+          await page.keyboard.press('Escape');   // its field's caret back to the window
+          s.calls.length = 0;
+        }
         await page.mouse.click(vp.width / 2, 120);
         await page.keyboard.press('h');
         await wait(page, () => document.querySelector('[data-hs-win="hunts"] .hw-hunt-enter'));
@@ -1102,7 +1124,11 @@ async function asideInHunt(browser, base) {
       }
       const itself = await look();
       if (!itself.hunt) { fails.push('CW-8d [' + tag + '] CONTROL: no hunt on screen: ' + JSON.stringify(itself)); continue; }
-      if (itself.chat) fails.push('CW-8d [' + tag + '] a Chat nobody opened stands over the hunt');
+      if (vp.asked) {
+        const room = await page.evaluate(() => { const r = (id) => document.querySelector('[data-hs-widget="' + id + '"]').getBoundingClientRect(); return Math.round(r('action-bar').top - r('party').bottom - 24); });
+        if (!(room < 160)) fails.push('CW-8d [' + tag + '] CONTROL: ' + room + ' px under the four-seat panel is room for Chat at home');
+        if (itself.chat && !itself.home) fails.push('CW-8d [' + tag + '] the Chat opened in town stands out over the fight, past the four-seat panel');
+      } else if (itself.chat) fails.push('CW-8d [' + tag + '] a Chat nobody opened stands over the hunt');
       if (picks()) fails.push('CW-8d [' + tag + '] stepping aside put the player\'s pick');
       await page.mouse.click(2, vp.height - 2);
       await page.keyboard.press('Enter');
@@ -1738,9 +1764,13 @@ const PURE_MUTANTS = [
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
-  ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', "if (ASKED.get(key()) === id || !wm.row(id).startsOpen) return false;", 'if (!wm.row(id).startsOpen) return false;'],
+  ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
+  ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
+  ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],
+  ['the Chat opened in this hunt steps aside cramped (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || now === id || (', ' || ('],
+  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      was = hunting;\n      now = '';\n", '      was = hunting;\n'],
   ['a Chat shut in a hunt stays shut in town (CW-8d)', 'src/shell/start-open.js', '      if (!was) keepStart(', '      keepStart('],
-  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) ASKED.set(key(), id);\n', ''],
+  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { ASKED.set(key(), id); now = id; }\n', ''],
   ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
   ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
@@ -1817,6 +1847,7 @@ const PURE_MUTANTS = [
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
+  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < RESIZE_MIN.h))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
   ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
   ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],

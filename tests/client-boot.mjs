@@ -66,6 +66,7 @@
 //        and the characters screens stand on Hearth Square (assets/brand/hearth-square.png, 1024x640 art px) drawn at a whole number of
 //        device px an art px, pixelated, fixed, under the scrim; it is asked for once, only after the crest has arrived, and Play leaves it
 //   B-4  a second character opens beside the first (two topics, one strip)
+//   B-24 A KEY AS THE HERO'S SCREEN COMES UP (QA pass 15): B pressed with the tab's press opens that hero's Bag once its screen is up
 //   B-5  sign out -> the sign-in screen, and no copy of the session is left in
 //        localStorage or sessionStorage (auth key, sb-*, the tab id, the heroes it had open)
 //   B-6  a password-reset link (#type=recovery) opens the set-new-password screen; an email link that came back with an error (expired, used
@@ -566,7 +567,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
          shown, not for a sleep. A trusted mouse press here, straight after B-4's seven window resizes, waited 30 s for the renderer to
          take it with the tab visible, stable and hit-tested (run 44379537315, the clean control; 506 presses at up to 8x CPU never
          took a second locally). B-5 is the sign-out, not the press: the strip's presses are B-9's. */
+      /* B-24 A KEY AS THE HERO'S SCREEN COMES UP (QA pass 15: the first hotkey within about a second of a switch was lost, 2 of 3): B pressed
+         in the same breath as the tab opens that hero's Bag once its screen is up; Escape shuts it again for B-5 */
       await page.dispatchEvent('.char-tab[data-app="show"][data-slot="0"]', 'click').catch(() => {});
+      await page.keyboard.press('b');
+      if (!(await wait(page, () => document.querySelector('#panel-world[data-slot="0"] [data-hs-win="inventory"]:not(.is-leaving)'), null, 8000))) fails.push('B-24 B pressed as hero 0\'s screen came up was lost: no Bag');
+      await page.keyboard.press('Escape');
+      await wait(page, () => !document.querySelector('[data-hs-win="inventory"]'), null, 3000);
       if (!(await wait(page, () => document.querySelector('#panel-world[data-slot="0"]') && document.querySelector('.char-tab[data-app="show"][data-slot="0"].is-shown'))))
         fails.push('HARNESS B-5: a press on hero 0\'s tab did not show hero 0, so the sign-out below would start from the other hero');
       await page.waitForTimeout(400);   // hero 0's one settle on being shown, before B-5 counts what the page asks
@@ -1646,6 +1653,7 @@ const MUTANTS = [
   /* The mutants planted in modules a page only hosts (the slot offer, the admission read, the server link, the legal Markdown) are proven
      in Node (tests/client-boot-pure.mjs, lane/c-rules-in-node 2026-11-20): a new one goes there, by the rule id that catches it here. */
   ['the loading shell stays over the first screen', 'src/app/boot.js', '    if (loading) loading.remove();\n', ''],
+  ['a key pressed as a hero\'s screen comes up is lost (QA pass 15, B-24)', 'src/app/world-pane.js', "  doc.addEventListener('keydown', holdKey, true);\n", ''],
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
   ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
   ['a module that cannot load is not said', 'src/platform/load-shell.js', "    failed = true;\n", "    return;\n"],

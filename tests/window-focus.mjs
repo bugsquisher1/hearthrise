@@ -40,7 +40,8 @@
 //   WF-9  NO LEAVE BY ACCIDENT (QA pass 14: Escape out of the Bag's search, then Backspace, started a leave nobody can take back): two
 //         presses from the Bag's frame, after an Escape out of its search, on its X or in the bar's stamina dialog send none; from the World
 //         one press (held as long as you like) only asks, in the bar's status line; Escape lets it go and opens nothing; after the wait a
-//         press asks again
+//         press asks again. QA pass 15: the stamina panel and the Bag opened by MOUSE (the focus left on the icon, a HUD control) and
+//         Chat's X pass none either
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -372,6 +373,20 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!(await wait(out, () => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'), null, 3000))) fails.push('WF-9 fixture: the stamina panel took no focus');
       else await twice('in the stamina panel');
       await out.keyboard.press('Escape');
+      /* QA pass 15: opened by MOUSE, the focus stays on the icon, a HUD control: the stamina panel and a window (the Bag) still pass no
+         Leave key, two quick presses or not */
+      await out.click('.hb-stam-buy');
+      if (!(await wait(out, () => !!document.querySelector('.hb-buy.is-on'), null, 3000))) fails.push('WF-9 fixture: a click opened no stamina panel');
+      else await twice('with the stamina panel opened by mouse');
+      await out.click('.hb-stam-buy');
+      await out.click('.hs-launchers > [data-hs-open="inventory"]');
+      if (!(await opened(out, 'inventory'))) fails.push('WF-9 fixture: a click opened no Bag out hunting');
+      else await twice('with the Bag opened by mouse');
+      await out.click('.hs-launchers > [data-hs-open="inventory"]');
+      await shut(out, 'inventory');
+      /* ...and Chat, the HUD's own window, passes it only from the World: never from a control inside it */
+      if (await out.$('[data-hs-win="chat"] .hs-close')) { await out.focus('[data-hs-win="chat"] .hs-close'); await twice('on the X of Chat'); }
+      else fails.push('WF-9 fixture: no Chat open out hunting');
       /* ...and from the World: a held key, however long, is one press, and one press only asks (the bar's status line says so); Escape lets
          it go and opens nothing; a second press after the wait asks again; two presses leave, once */
       await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
@@ -432,13 +447,17 @@ const MUTANTS = [
   ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
   ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
   ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
-  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) && !modal() ?', '!modal() ?'],
-  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) && !modal() ?', ' && !modal() ?'],
+  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) ?', 'true ?'],
+  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) ?', ' ?'],
   ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
   ['a held Leave key confirms itself (WF-9)', 'src/shell/window-focus.js', 'const k = !e.repeat && !e.ctrlKey', 'const k = !e.ctrlKey'],
   ['the Escape that lets the question go moves the windows too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
   ['the question never lets go by itself (WF-9)', 'src/shell/window-focus.js', 'timer: setTimeout(letGo, TWICE_MS) };', 'timer: 0 };'],
-  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],
+  ['a window or popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'const b = k && !busy() && boxes', 'const b = k && boxes'],
+  ['a window opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen) || Array', 'Array'],
+  ['a popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', ' || Array.from(doc.querySelectorAll(POPUP)).some((x) => x.getClientRects().length > 0);', ';'],
+  ['Chat open holds the Leave key (WF-6)', 'src/shell/window-focus.js', '!(wm.row(id) || {}).startsOpen', '!!id'],
+  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen)', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen && !(wm.row(id) || {}).modal)'],
 ];
 
 async function main() {

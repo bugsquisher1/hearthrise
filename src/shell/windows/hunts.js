@@ -49,6 +49,7 @@ import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { enterAskOf, aloneWords, planAskOf, askedPressWords, partyWentWords } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
+import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { detailHtml, patchGround, goHtml, patchGo } from './hunt-detail.js';
@@ -74,7 +75,7 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hun
 export function pickHunt(cs, hunt) {
   if (!cs) return;
   const sc = scratchOf(cs);
-  if (huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; }
+  if (huntRows().some((r) => r.hunt === hunt)) { sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.door = true; }
 }
 
 /** The ground this character's Hunts window has picked, or null before the window has picked one (the bar's First target in town). */
@@ -127,12 +128,8 @@ export function rejoinOf(party, now) {
   return party.seats.some((s) => s.seat !== party.me && s.hunting) ? party.hunt : null;
 }
 
-/** The way in's word for a seat its party hunts without (`party`): "Rejoin" when the server says the seat came home from that hunt (its
-    `ended`, 1093-party-rule.sql), "Join" for one that never went (QA pass 14: a hero new to the party read "Rejoin"). A text key. Pure. */
-export function rejoinWord(party) {
-  const mine = party ? party.seats.find((s) => s.seat === party.me) : null;
-  return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';
-}
+/* The way in's word for a seat its party hunts without: one rule, the summary's press says it too (../../hunt-view/summary-model.js). */
+export { rejoinWord };
 
 /** Why a party's hunt takes no one back in, or '': a called room and a keyed hall have one door, and it shuts behind the party (2027-04-20-boss-hall.sql
     `hall_only`). The way back in is a listed ground's own Enter. Pure. */
@@ -200,7 +197,7 @@ function carriedWords(lines) {
 /** The skeleton (built once per opening): the notes, then the list beside the picked ground's page. A fresh opening
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; dropAsk(sc); }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; dropAsk(sc); }
   return '<div class="hw-hunts">'
     + '<p class="hs-note hw-hunts-now"></p>'
     + '<div class="hw-hunts-cols"><ul class="hw-hunt-list" role="listbox" aria-label="' + t('hunts.win_list') + '"></ul>'
@@ -260,6 +257,10 @@ renderHunts.patch = function patchHunts(body, ctx) {
   const rec = adviceOf(cs, list) || { ...recommendation([], size, list), levels: [] };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
+  /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
+     as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
+  if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
+  sc.opened = false; sc.door = false;
   if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);

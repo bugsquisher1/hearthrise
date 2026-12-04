@@ -2407,6 +2407,115 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     else { console.error(`  ✗  ${id} — ${said}`); process.exitCode = 1; bad += 1; }
   }
 
+  /* ── NAMING IS NOT TOUCHING (2026-12-04, 1129-press-keys-hold.sql on the set reseed; UNREAD_PATCHERS) ──
+     The reader's new shapes, each beside an existence check of A (A only named) in the PIN_A_B block: a splice anchor that ends
+     on a comment line (sqlCode), a DECLARE-line body read, a variable that only holds literal SQL, a foreach array, and a loop
+     that REBINDS the read's variable (unread, so the raw verdict credits both). Then the census on a graded sweep: an unread
+     patcher stops the sweep unless declared; a declaration credits only its targets ('*' the old reading); a stale or wrong
+     declaration is red; through classify() a declared target's STAGED note is still stale-staged. And the REAL 1129. */
+  const READ_B = (body) => `${PIN_A_B}do $mig$\ndeclare v_r record; v_def text; v_sig text; v_x int; v_n bigint;\n${body}end $mig$;\n`;
+  const COMMENT_ANCHOR = VSPLICE(`'${BSIG_I}'`, { repl: '$b$ select 2;\n  -- the stacks, in order,$b$' })
+    .replace('$a$ select 1 $a$', '$a$ select 1;\n  -- the stacks, in order,$a$');
+  const DECL_READ = `${PIN_A_B}do $mig$\ndeclare\n  v_fn constant text := '${BSIG_I}';\n  v_def text := replace(pg_get_functiondef(v_fn::regprocedure), chr(13), '');\n`
+    + "begin\n  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
+  const LITERAL_VAR = `${PIN_A_B}do $mig$\ndeclare\n  c_q constant text := 'select count(*) from pg_proc '\n    'where proname = $1';\n  v_n bigint;\n`
+    + `begin\n  execute c_q into v_n using '${B}';\nend $mig$;\n`;
+  const FOREACH = READ_B(`begin\n  foreach v_sig in array array['${BSIG_I}'] loop\n    v_def := pg_get_functiondef(v_sig::regprocedure);\n`
+    + "    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\n");
+  const REBOUND = READ_B(`begin\n  foreach v_sig in array array['${ASIG_I}'] loop\n    perform md5(pg_get_functiondef(v_sig::regprocedure));\n  end loop;\n`
+    + `  for v_sig, v_x in select * from (values ('${BSIG_I}', 1)) t loop\n    v_def := pg_get_functiondef(v_sig::regprocedure);\n`
+    + "    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\n");
+  const ONLY_B = { a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'] };
+  const NAMING = {
+    comment_line_ends_an_anchor: { third: COMMENT_ANCHOR, ...ONLY_B,
+      what: 'the 1129 shape: the anchor and its replacement end on a comment line inside their dollar quotes; read as a lexer reads it, the list parses and only B is touched' },
+    comment_line_planted_line_reader: { third: COMMENT_ANCHOR, plant: { lineComments: true }, ...BOTH,
+      what: 'the pre-fix line reader drops that line with the closing $a$: the splice reads as anything and A is credited (the case bites)' },
+    declare_line_body_read: { third: DECL_READ, ...ONLY_B,
+      what: 'a body read in a DECLARE line (`v_def text := replace(pg_get_functiondef(v_fn::regprocedure), …)`) lands in v_def, not in `text`' },
+    literal_variable_execute: { third: LITERAL_VAR, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql'],
+      what: 'an execute of a variable that only holds literal SQL (adjacent literals) installs no read body: nothing is touched' },
+    foreach_array_binds: { third: FOREACH, ...ONLY_B,
+      what: 'foreach v_sig in array array[B] binds the read: B is touched, A is not' },
+    rebound_variable_is_unread: { third: REBOUND, ...BOTH,
+      what: 'a foreach over A, then `for v_sig, v_x in …` rebinds v_sig before the patch read: the read is unbound (raw verdict: both), never A by the older loop' },
+  };
+  for (const [id, c] of Object.entries(NAMING)) {
+    const t = await sweep(new Map(filesOf(c.third)), undefined, c.plant || {});
+    const ga = filesFor(t, A), gb = filesFor(t, B);
+    if (t.has(A) && t.has(B) && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else {
+      console.error(`  ✗  ${id} — A tracked ${t.has(A)} ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B tracked ${t.has(B)} ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})\n     ${c.what}`);
+      process.exitCode = 1; bad += 1;
+    }
+  }
+  /* the census on a graded sweep (planted), over a patcher the reader cannot name (ONE_BLOCK_LOOP: an unnest loop) */
+  const F3 = '9100-03-last.sql';
+  const CENSUS = {
+    census_undeclared_unread_is_red: { third: ONE_BLOCK_LOOP, census: {}, harness: 'the reader cannot name what it installs',
+      what: 'a patcher the reader cannot name, undeclared: the sweep stops and names the file, never credits what it mentions' },
+    census_declared_credits_its_targets: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: [B], why: 'planted' } }, ...ONLY_B,
+      what: 'declared with its target B: B is touched, A (named in its existence check) is not' },
+    census_star_is_the_old_reading: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: '*', why: 'planted' } }, ...BOTH,
+      what: 'declared `*` (targets computed at apply time): every body it reads is credited, as before, by a written decision' },
+    census_stale_declaration_is_red: { third: SPLICE_B, census: { [F3]: { patches: [B], why: 'planted' } }, harness: 'remove the declaration',
+      what: 'a file the reader names in full needs no declaration: a leftover one is red, so the census only shrinks' },
+    census_wrong_target_is_red: { third: ONE_BLOCK_LOOP, census: { [F3]: { patches: ['hr_selftest_never_read'], why: 'planted' } }, harness: 'a body the file never reads',
+      what: 'a declared target the file never reads is a typo or a stale list: red' },
+  };
+  for (const [id, c] of Object.entries(CENSUS)) {
+    let t = null, msg = null;
+    try { t = await sweep(new Map(filesOf(c.third)), undefined, { census: c.census }); } catch (e) { if (!e.harness) throw e; msg = String(e.message); }
+    if (c.harness) {
+      if (msg && msg.includes(c.harness)) console.log(`  ok  ${id.padEnd(32)} HARNESS: …${c.harness}`);
+      else { console.error(`  ✗  ${id} — expected a harness error naming "${c.harness}", got ${msg ? msg.split('\n')[1] : 'none'}\n     ${c.what}`); process.exitCode = 1; bad += 1; }
+      continue;
+    }
+    const ga = t ? filesFor(t, A) : null, gb = t ? filesFor(t, B) : null;
+    if (t && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else { console.error(`  ✗  ${id} — ${msg ? `HARNESS ${msg.split('\n')[1]}` : `A ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})`}\n     ${c.what}`); process.exitCode = 1; bad += 1; }
+  }
+  const NAMING_HONESTY = [
+    ['honesty_census_named_only_silent', ONE_BLOCK_LOOP, { census: { [F3]: { patches: [B], why: 'planted' } } }, []],
+    ['honesty_census_declared_target_red', ONE_BLOCK_LOOP, { census: { [F3]: { patches: [A], why: 'planted' } } }, [`stale-staged ${F3}`]],
+    ['honesty_comment_anchor_silent', COMMENT_ANCHOR, false, []],
+    ['honesty_planted_line_reader_red', COMMENT_ANCHOR, { lineComments: true }, [`stale-staged ${F3}`]],
+  ];
+  for (const [id, third, plant, want] of NAMING_HONESTY) {
+    const got = await verdict(third, plant);
+    if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
+    else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+  /* the REAL 1129: graded alone, its note STAGED, production carrying every body the chain builds */
+  const R1129 = '1129-press-keys-hold.sql';
+  const REAL_NAMING = [];
+  {
+    const src = new Map([[R1129, await readFile(join(MIGDIR, R1129), 'utf8')]]);
+    const now = await sweep(src, undefined, { census: {} }), was = await sweep(src, undefined, { lineComments: true });
+    const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
+    const NAMED = ['hr_intent_replay', 'hr_note_rejection', 'hr_social_name', 'hr_social_resolve'];
+    const MADE = ['hr_bank_move', 'hr_bank_move_many', 'hr_offer_send'];
+    const order = { order: [R1129], _order_notes: { [R1129]: 'STAGED, NOT APPLIED (planted).' } };
+    const md5 = 'e'.repeat(32);
+    const keys = (t, n) => classify(order, { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] })
+      .findings.map((f) => f.key);
+    const RED = `stale-staged ${R1129}`;
+    REAL_NAMING.push(
+      ['real_1129_named_is_not_touched', NAMED.every((n) => fp(now, n) !== null && !fp(now, n).length && (fp(was, n) || []).includes(R1129))
+        && MADE.every((n) => (fp(now, n) || []).includes(R1129)),
+        `${NAMED.map((n) => `${n} ${JSON.stringify(fp(now, n))} (line reader ${JSON.stringify(fp(was, n))})`).join(', ')}; `
+        + `${MADE.map((n) => `${n} ${JSON.stringify(fp(now, n))}`).join(', ')}`],
+      ['real_1129_honesty_named_silent', NAMED.every((n) => !keys(now, n).length && keys(was, n).join() === RED),
+        NAMED.map((n) => `${n}: ${JSON.stringify(keys(now, n))} (line reader ${JSON.stringify(keys(was, n))})`).join(', ')],
+      ['real_1129_honesty_patched_red', ['hr_bank_move', 'hr_offer_send'].every((n) => keys(now, n).join() === RED),
+        ['hr_bank_move', 'hr_offer_send'].map((n) => `${n}: ${JSON.stringify(keys(now, n))}`).join(', ')],
+    );
+  }
+  for (const [id, ok, said] of REAL_NAMING) {
+    if (ok) console.log(`  ok  ${id.padEnd(36)} ${said}`);
+    else { console.error(`  ✗  ${id} — ${said}`); process.exitCode = 1; bad += 1; }
+  }
+
   /* ── AN AGGREGATE IS MEASURED (2026-11-21, hr_ledger_meta_fold) ─────────────
      On a bare PGlite, bodyQuery() itself: an aggregate has a row (the measurement before this fix read prokind f/p and
      had none, so the swept name stayed untracked forever: the planted old query is red here), and its hash moves with
@@ -2489,7 +2598,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   console.log(`\nall ${Object.keys(cases).length + Object.keys(SHAPES).length + Object.keys(ONCE).length
     + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3
     + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length
-    + Object.keys(VALUES_CASES).length + 1 + VALUES_HONESTY.length + REAL_VALUES.length} planted defects caught by their NAMED assertion`);
+    + Object.keys(VALUES_CASES).length + 1 + VALUES_HONESTY.length + REAL_VALUES.length
+    + Object.keys(NAMING).length + Object.keys(CENSUS).length + NAMING_HONESTY.length + REAL_NAMING.length} planted defects caught by their NAMED assertion`);
 }
 
 // ── --mutate: the same proof, against the REAL migration text ──────────────

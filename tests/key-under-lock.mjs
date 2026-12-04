@@ -133,6 +133,15 @@ export function helperHolds(src) {
   return !!m && read > m.index && guard >= 0 && guard < m.index;
 }
 
+/** The overload of `name` a call with `n` arguments reaches, never the calling body itself (`self`, its signature): the one with exactly
+    n parameters, else one with more (defaults fill the rest). (sec-fix-b's 1130-unlock-shown-price.sql: the six-argument hr_unlock_buy
+    hands its key to the five-argument one, which claims it.) */
+function overloadOf(byName, name, n, self) {
+  const arity = (sig) => { const a = sig.slice(sig.indexOf('(') + 1, sig.lastIndexOf(')')).trim(); return a ? a.split(',').length : 0; };
+  const fs = (byName.get(name) || []).filter((f) => f.sig !== self);
+  return fs.find((f) => arity(f.sig) === n) || fs.find((f) => arity(f.sig) > n) || null;
+}
+
 /** Every function that takes a lock, or calls one that does (the helper aside: its lock is the hold, judged on its own). */
 function lockerSet(byName) {
   const lockers = new Set();
@@ -182,11 +191,13 @@ export function keyCensus(rows, { held: forced } = {}) {
     const re = new RegExp(CALL_SRC, 'gi');
     while ((m = re.exec(s))) {
       const g = m[1].toLowerCase();
-      if (g === 'hr_intent_replay' || g === 'hr_apply' || g === 'hr_hunt_lock' || g === f.name) continue;
+      if (g === 'hr_intent_replay' || g === 'hr_apply' || g === 'hr_hunt_lock') continue;
       const isLock = lockers.has(g), isKeyed = keyed.has(g);
       if (!isLock && !isKeyed) continue;
-      const callee = (byName.get(g) || [])[0];
-      const passes = isKeyed && callee && splitArgs(parenBody(s, s.indexOf('(', m.index))).some((x) => keys.has(x));
+      const args = splitArgs(parenBody(s, s.indexOf('(', m.index)));
+      const callee = overloadOf(byName, g, args.length, f.sig);
+      if (!callee) continue;   // the body calling itself (no other overload of its name)
+      const passes = isKeyed && args.some((x) => keys.has(x));
       if (passes) for (const e of events(callee, depth + 1, stack)) ev.push({ at: m.index + (e.at + 1) / 1e7, k: e.k, via: g });
       else if (isLock) ev.push({ at: m.index, k: 'LOCK', via: g });
     }

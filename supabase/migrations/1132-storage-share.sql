@@ -56,8 +56,8 @@
 -- None new: no client verb, argument, grant, table or column. Every helper is revoked from every client role and the engine (§4).
 --   The split moves only the account's OWN Storage into its OWN heroes' bags, journalled one bank_withdraw row a hero line, under
 --   hr_bank_move_stack's fuses. The setting is written only by these server functions; a client reaches no SQL that sets it, and even a
---   forged value could only move the account's own Storage into its own hero's bag (what Withdraw does by hand). Not on the pre-EA
---   Security list (no gold, Crowns, price, drop or trade moves; 1127's note says the same of the draw).
+--   forged value could only move the account's own Storage into its own hero's bag (what Withdraw does by hand). ON THE EA SECURITY
+--   LIST (13-security-list.md S-68): it moves items, the account's own, so the review reads it beside 1127.
 --
 -- ── COST (100x: 2,000 accounts x 4 heroes) ───────────────────────────────────
 -- Off the settle path: starts only. A press of n heroes computes n wants (1127's reads, once a hero, where 1127 did them once a door)

@@ -36,6 +36,7 @@
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
 -- Shrinks: no task can be taken where it can never be finished. No new verb, grant, table or column; the helper is owner-only (§4). No
 --   gold, item or XP moves that did not before (a let-go task pays nothing; a finished one pays as before, its terms the take's).
+--   ON THE EA SECURITY LIST (13-security-list.md S-67): hr_tally_claim pays gold and items.
 --
 -- ── COST (100x players) ──────────────────────────────────────────────────────
 -- A town visit: one indexed read of the hero's open tasks on grounds with an end Level (at most three rows), and the door's rule for each.

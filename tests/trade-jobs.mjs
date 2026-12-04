@@ -86,6 +86,11 @@
 //              Start answers not_ready naming it, entering nobody; Burn all (a fuel run declared with no count) is counted bag + Storage
 //   TJ-SURFACE anon reaches neither verb nor the read, no client reaches the settle, the sweep, the gates or the roller, and the seed
 //              never leaves the server
+//   TJ-AMOUNT  A JOB'S AMOUNT (QA pass 15 item 2, 1128-job-amount.sql): 143 Copper Ore in Storage and a deed that wants 20. Untouched, the
+//              row's Start sends the list's whole count (the old default). A picked 123 (the real client's job-quotes.js pickCount) is
+//              the server's own quote for 123 (hr_trade_job_count_quote: the start's fee, time and end; made by the list's rule); the
+//              Work window's Start (work-jobs.js startRowOf) sends exactly it, the job takes 123, Storage keeps the deed's 20 and the purse
+//              pays that fee to the coin; one RPC, its answer the envelope. 0 is one try, 999 or the whole count is no pick; anon reaches no read
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -106,6 +111,8 @@ const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
 const { HARNESS: H } = await import('./hunt-sessions-settle.mjs');
 const { CharacterSession } = await mod('src/session/character-session.js');
 const { startTradeJob, endTradeJob } = await mod('src/session/trade-intents.js');
+const { askJobQuotes, jobListOf, pickCount, rowQuoteOf } = await mod('src/session/job-quotes.js');
+const { startRowOf } = await mod('src/shell/windows/work-jobs.js');
 const T = await mod('src/core/trades.js');
 const { mulberry32 } = await mod('src/core/rng.js');
 const { workStopMs } = await mod('src/core/work-day.js');
@@ -1492,6 +1499,66 @@ const ARMS = {
     }
     return p;
   },
+
+  async 'TJ-AMOUNT'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await setBank(db, u, 'copper_ore', 143);
+    await setBank(db, u, 'shrimp', 10 * SH);
+    /* the real client: the list, then a picked amount, through the session modules the Work window calls */
+    const c = viewedClient(db, u);
+    await loadClient(db, c, u);
+    await new Promise((res) => { if (!askJobQuotes(c.account, c.cs, true, res)) res(); });
+    const row = jobListOf(c.cs).rows.find((x) => x.id === 'bar_b0');
+    if (!row || !row.quote || !row.quote.ok || row.quote.count !== 143) return ['the list offers Smelt as ' + js(row && row.quote)];
+    const whole = startRowOf(c.cs, row);
+    if (whole.quote !== row.quote || whole.picked) p.push('untouched, the Start sends ' + js(whole.quote) + ', not the list\'s whole count');
+    /* the clamps: 0 is one try, 999 and the whole count are no pick */
+    await new Promise((res) => pickCount(c.account, c.cs, 'bar_b0', 999, res));
+    if (rowQuoteOf(c.cs, row).picked) p.push('999 picked something: ' + js(rowQuoteOf(c.cs, row)));
+    await new Promise((res) => pickCount(c.account, c.cs, 'bar_b0', 0, res));
+    if (rowQuoteOf(c.cs, row).count !== 1) p.push('0 picked ' + js(rowQuoteOf(c.cs, row).count) + ', want one try');
+    /* THE QA REPRO: 123 of 143, the deed's 20 kept */
+    const calls0 = c.calls.length;
+    await new Promise((res) => pickCount(c.account, c.cs, 'bar_b0', 123, res));
+    const e = rowQuoteOf(c.cs, row), srv = await quote(db, u, 'bar_b0', 123);
+    if (c.calls.slice(calls0).join() !== 'hr_trade_job_count_quote') p.push('the pick asked ' + c.calls.slice(calls0));
+    if (!e.picked || e.count !== 123 || !e.quote || !e.quote.ok || e.quote.count !== 123 || e.quote.fee !== Number(srv.fee) || !(e.quote.made > 0)) {
+      p.push('the picked 123 reads ' + js(e) + ', the start decides ' + js(srv));
+    }
+    /* a priced row (Smelt's bars pay no fee): a picked Cook Shrimp count is the start's own fee for it, never the whole row's */
+    const meal = jobListOf(c.cs).rows.find((x) => x.id === 'meal_b0');
+    if (!meal || !meal.quote || !meal.quote.ok || !(meal.quote.count >= 4) || !(meal.quote.fee > 0)) p.push('CONTROL: the list offers Cook Shrimp as ' + js(meal && meal.quote));
+    else {
+      const n = meal.quote.count - 3;
+      await new Promise((res) => pickCount(c.account, c.cs, 'meal_b0', n, res));
+      const m = rowQuoteOf(c.cs, meal), ms = await quote(db, u, 'meal_b0', n);
+      if (!m.quote || m.quote.count !== n || m.quote.fee !== Number(ms.fee) || !(m.quote.fee < meal.quote.fee)) p.push(`a picked ${n} Cook Shrimp reads ${js(m.quote)}, the start decides ${js(ms)}`);
+    }
+    const s = startRowOf(c.cs, row);
+    const g0 = await purse(db, u), calls1 = c.calls.length;
+    const ans = await startTradeJob(c.account, c.cs, s.id, s.quote.count, s.quote.fee);
+    const job = await openJob(db, u);
+    if (!ans.ok || c.calls.slice(calls1).join() !== 'hr_trade_job_start' || !job || Number(job.count) !== 123) {
+      p.push('the Start answered ' + js(ans) + ' with calls ' + c.calls.slice(calls1) + ', job ' + js(job && job.count));
+    }
+    if (await bank(db, u, 'copper_ore') !== 20 || await purse(db, u) !== g0 - Number(srv.fee)) {
+      p.push(`Storage keeps ${await bank(db, u, 'copper_ore')} ore (want the deed's 20), the purse paid ${g0 - await purse(db, u)} (want ${srv.fee})`);
+    }
+    const seen = c.cs.read('trade_jobs');
+    if (!seen || !seen.job || seen.job.recipe !== 'bar_b0') p.push('the answer\'s envelope shows ' + js(seen && seen.job));
+    const r = await as(db, u, "select public.hr_trade_job_count_quote(0, 'bar_b0', 5)", [], 'anon');
+    if (!r || !r.thrown || !/permission denied/.test(r.thrown)) p.push('anon reached the count read: ' + js(r));
+    /* the list's own limit: 30 asks a minute an account, the 31st refused */
+    await clear(db);
+    for (let i = 0; i < 30; i++) await as(db, u, "select public.hr_trade_job_count_quote(0, 'bar_b0', 5)");
+    const lim = await as(db, u, "select public.hr_trade_job_count_quote(0, 'bar_b0', 5)");
+    if (!lim || lim.error !== 'rate_limited') p.push('the 31st count read in a minute answered ' + js(lim));
+    return p;
+  },
 };
 
 async function runArms(db, only) {
@@ -1596,6 +1663,13 @@ const MUTANTS = [
     find: "case when v_a->>'error' = 'insufficient_gold' then jsonb_build_object('quote'", repl: "case when false then jsonb_build_object('quote'" },
   { arm: 'TJ-AFFORD', name: 'the time of the row is the whole day\'s, not the count\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
     find: 'false, 0, 1000, m.n::int, 1000000000000)', repl: 'false, 0, 1000, n.n::int, 1000000000000)' },
+  /* THE AMOUNT (1128-job-amount.sql) */
+  { arm: 'TJ-AMOUNT', name: 'the count read answers the whole row whatever is picked', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
+    find: "or p_count >= (v_row->'quote'->>'count')::int then", repl: 'or true then' },
+  { arm: 'TJ-AMOUNT', name: 'the count read prices one try more than it says', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
+    find: "'fee', v_q->'fee'", repl: "'fee', to_jsonb(public.hr_trade_job_fee(r.kind, r.band, v_n + 1))" },
+  { arm: 'TJ-AMOUNT', name: 'the count read is not limited', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
+    find: 'if not public.hr_rate_ok(', repl: 'if false and not public.hr_rate_ok(' },
   { arm: 'TJ-RETRY', name: 'THE CHECK THIS REPLACED: the switch off after the cut refuses a retry',
     text: ["if v_lit is null or (v_lit and to_regprocedure('public.hr_hearth_fuel_of(text)') is null) then", "if v_lit is distinct from (to_regprocedure('public.hr_hearth_fuel_of(text)') is not null) then"] },
   { arm: 'TJ-RETRY', name: 'a lit switch before the cut is not refused',

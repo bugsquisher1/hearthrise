@@ -98,6 +98,8 @@ renderWork.patch = function patchWork(body, ctx) {
 
 /* a press on an off Start reaches act (below) */
 renderWork.events = Object.freeze(['pointerdown']);
+/* ...and a job's Amount answers on change (work-jobs.js tjob-count; QA pass 15) */
+renderWork.events = Object.freeze([...(renderWork.events || []), 'change']);
 
 renderWork.act = function actWork(ctx, body, action, ev, el) {
   const cs = ctx.character;
@@ -110,6 +112,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
     if (why) sayOff(sc, repaint, why);
     return false;
   }
+  if (ev.type === 'change') return action === 'tjob-count' ? actJobsPane(ctx, action, el, sc, repaint) : false;
   if (ev.type !== 'click') return false;
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('skills-trade'); repaint(); return true; }
   if (action === 'work-stop') {

@@ -38,7 +38,8 @@
 //              leader's line unsaid (its panel reads on) or only its own line off; the leader's line off (The rest hunt on), it hunts on
 //   CO-APPLY   a second apply of the press's owners in their order, 1051-company-start.sql, then 1107-start-packs-the-bag.sql and
 //              1108-carry-on-keeps-the-leader.sql (each restates hr_carry_on after it), then 1111-party-home-together.sql (which splices
-//              1051's hr_company_line_set) and 1120-carry-on-company-home.sql (which restates 1051's plan), moves no body and no baseline row
+//              1051's hr_company_line_set), 1120-carry-on-company-home.sql (which restates 1051's plan) and 1127-storage-first.sql (which
+//              restates 1120's plan with the bar's Storage draw), moves no body and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -98,8 +99,10 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
-/* The press's owners, in apply order: 1051 writes the company's functions, 1107 restates hr_carry_on and 1120 the plan after it (a retry runs all). */
-const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql', '1120-carry-on-company-home.sql'];
+/* The press's owners, in apply order: 1051 writes the company's functions, 1107 restates hr_carry_on, 1120 the plan after it and 1127 the plan
+   again with the bar's Storage draw (a retry runs all). */
+const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql', '1120-carry-on-company-home.sql',
+  '1127-storage-first.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();

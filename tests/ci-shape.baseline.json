@@ -130,6 +130,8 @@
     "node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world": "db-replay-8",
     "node tests/start-food.mjs": "db-replay-8",
     "node tools/mutant-gate.mjs node tests/start-food.mjs --mutate": "db-replay-8",
+    "node tests/storage-first.mjs": "db-replay-8",
+    "node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate": "db-replay-8",
     "node tools/balance-sim/sim.mjs --smoke": "economy-selftests",
     "node tests/balance-calibration.mjs": "economy-selftests",
     "node tools/mutant-gate.mjs node tests/balance-calibration.mjs --mutate": "economy-selftests",

@@ -11,7 +11,8 @@
 -- market's list: the gate, the RPC and the ask; E1 wants two), and it re-read a fresh refusal the key's own RPC had just journalled and
 -- answered it as a replay, its words stripped. The engine now asks only for a press refused before any statement read its key, or
 -- rate_limited (supabase/functions/hr-accrue/press-decided.js). That is whole only if the RPC that takes the key answers a decided key
--- before anything of its own can refuse it. hr_apply and hr_unlock_buy do (their one earlier refusal is their budget). These two did
+-- before anything of its own can refuse it. hr_apply and hr_unlock_buy do (ahead of their key: their budget, and the offer the edge has
+-- already resolved). These two did
 -- not: hr_market_place (hr_market_list's and hr_offer_send's one body) read the key after the catalogue, the switch, closed mode, the
 -- settle and the 'market' bucket; hr_market_buy after the switch, closed mode, the settle and the bucket. hr_market_cancel reads it after
 -- closed mode (refused 403, never a decided key's answer) and the bucket (rate_limited, which the engine asks about): unchanged.

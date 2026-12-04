@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 3623,
+  "replay_ms": 4399,
   "counts": {
-    "tracked_names": 1237,
-    "entries": 1039
+    "tracked_names": 1241,
+    "entries": 1043
   },
   "functions": [
     {
@@ -2926,16 +2926,17 @@
       "touched_by": [
         "1024-carry-on.sql",
         "1051-company-start.sql",
-        "1120-carry-on-company-home.sql"
+        "1120-carry-on-company-home.sql",
+        "1127-storage-first.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "6cb58bbe4d6bd948476acd139879067c",
-        "norm_len": 11171,
+        "md5": "5add156b023ab960158e6670f87fab4c",
+        "norm_len": 13441,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1120-carry-on-company-home.sql."
+      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql, 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
     },
     {
       "sig": "hr_carry_on_scope_ok(p_slots integer[])",
@@ -9441,6 +9442,42 @@
       "why": "2026-11-27 (Coordinator, --codediff, lane/retire-tier-chain 1072): STAGED CHANGE, not drift. Replay drops the tier branch (`declare v_tier text; v_size int` and the hr_ground_tiers size lookup) that froze a party's density from its picked tier: the tier chain is retired, so density freezes from the instance row alone. Live keeps the tier read until 1072 applies."
     },
     {
+      "sig": "hr_hunt_draw_items(p_slots jsonb)",
+      "name": "hr_hunt_draw_items",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1127-storage-first.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b28a1aefd6d6a68e1b858d4a2ecaf31f",
+        "norm_len": 991,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
+    },
+    {
+      "sig": "hr_hunt_draw_target(p_uid uuid, p_slot integer, p_item text, p_hours_ms bigint)",
+      "name": "hr_hunt_draw_target",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1127-storage-first.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "596f2539ff30634db1ca105072df0201",
+        "norm_len": 3072,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
+    },
+    {
       "sig": "hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid)",
       "name": "hr_hunt_enter",
       "tracked_by": [
@@ -9506,6 +9543,7 @@
         "restate"
       ],
       "touched_by": [
+        "1127-storage-first.sql",
         "2026-10-25-party-invites.sql",
         "2026-10-27-core-bodies.sql",
         "2026-10-28-hunt-enter-after-stamina.sql",
@@ -9522,11 +9560,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "97467f6c56f2a9b8b9e0c096f984a187",
-        "norm_len": 7752,
+        "md5": "6031bf64af5913bfc3c5b3c4ffcc23a9",
+        "norm_len": 9054,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1127-storage-first.sql."
     },
     {
       "sig": "hr_hunt_forfeit(p_instance uuid, p_code text, p_detail jsonb)",
@@ -11585,6 +11624,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_storage_draw(p_uid uuid, p_slot integer, p_bag jsonb, p_hours integer)",
+      "name": "hr_hunt_storage_draw",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1127-storage-first.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "aa02494d4b3d50327b57e690a419aaa0",
+        "norm_len": 2452,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
     },
     {
       "sig": "hr_hunt_supply_of(p_user uuid, p_slot integer, p_preset integer)",
@@ -21734,6 +21791,24 @@
       },
       "agree": false,
       "why": "STAGED for the v0.2.144 release by 1073-k1-job-slice.sql, 1110-meal-set-makes-a-kit.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1110-meal-set-makes-a-kit.sql."
+    },
+    {
+      "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
+      "name": "hr_trade_job_count_quote",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1128-job-amount.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "466f3bb03ad207c56cdabcf6cdd08578",
+        "norm_len": 3673,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1128-job-amount.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1128-job-amount.sql."
     },
     {
       "sig": "hr_trade_job_end(p_slot integer, p_early boolean, p_idem uuid)",

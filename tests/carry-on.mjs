@@ -1643,10 +1643,11 @@ const MUTANTS = [
   { name: 'the server picks from the browser\'s view (an empty bag)', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, src: ['supabase/functions/hr-accrue/company-wear.js',
     '    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => h.env[k], h.slot) })));', "    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => (k === 'inventory' ? {} : h.env[k]), h.slot) })));"] },
   { name: '"If one falls" writes no box', arm: 'lines', want: /^CO-LINES all come home/, fn: 'public.hr_company_line_set(text,text,uuid)',
-    find: 'set party_leave_together = (p_value =', replace: 'set party_leave_together = (null::text =' },
+    /* (1130-lever-sweep.sql: the box is written through hr_party_leave_together_put, the one writer; a null pick writes nothing) */
+    find: "perform public.hr_party_leave_together_put(v_uid, v_slot, p_value = 'all_home');", replace: "perform public.hr_party_leave_together_put(v_uid, v_slot, null::text = 'all_home');" },
   /* 1111: "The rest hunt on" left unsaid reads as the default, All come home */
   { name: '"The rest hunt on" unsays the box', arm: 'lines', want: /^CO-LINES the rest hunt on/, fn: 'public.hr_company_line_set(text,text,uuid)',
-    find: 'set party_leave_together = (p_value =', replace: "set party_leave_together = (nullif(p_value, 'hunt_on') =" },
+    find: "perform public.hr_party_leave_together_put(v_uid, v_slot, p_value = 'all_home');", replace: "perform public.hr_party_leave_together_put(v_uid, v_slot, nullif(p_value, 'hunt_on') = 'all_home');" },
   { name: 'the leader is not worked out at the press', arm: 'lead', want: /^CO-LEAD at the press/, fn: FN.press,
     find: '    update public.hunt_parties set leader_user = v_l.user_id, leader_slot = v_l.slot\n     where id = v_id and (leader_user, leader_slot) is distinct from (v_l.user_id, v_l.slot);\n    -- A PARTY',
     replace: '    -- A PARTY' },

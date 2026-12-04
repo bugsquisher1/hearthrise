@@ -2,6 +2,11 @@
 
 _Your private journal. Newest at top. Team-wide items also go to `DISCOVERIES.md` / `HANDOFFS.md`._
 
+## 2026-12-04 · lane/signin-weight (the set's sign-in stage +39 KB after qa15-social)
+1. *Not the bundler: one import.* social-watch.js (a sign-in module, imported by boot.js) took `t` from render/player-text.js, which is every text table (41 files). esbuild only ever puts on the sign-in stage what the entry's static graph reaches. Attribute per source module with the metafile's bytesInOutput (a spy on esbuild.build) on a `--deliver minify` build, base and tip side by side.
+2. *Three guards were red and nobody ran them.* MP-1/5/6 and SITE-10 all said so; the lane ran build-site with `--deliver plain` (no esbuild) and guards-for never listed module-preload, which reads every client module by its imports, never by name. guards-for now lists it (and names build-site --check) for any client edit.
+3. *A static import of a window's intents is the town's weight.* alerts.js imported clan-intents.js for one Accept press: 3.7 KB minified on the town path. On need by URL (lateImport, a RUNTIME_MODULES row), and MP-7 holds it there.
+
 ## 2026-12-04 · lane/qa14-load (QA pass 14: Fast 3G first load and return; the waterfall, the worker, a truthful bar)
 1. *Measure on a copy of Pages, not on the local world.* QA's 92 s to the character list was the local world: HTTP/1.1 (six connections shared with the API), no-store, and the source's 634 unbundled modules. tools/load-bench.mjs (h2, gzip, etags, max-age, the 28% etag flip) read the bundled site at 19 s to town cold and 8.7-12.3 s back. Fix the tool before trusting it: it imported an export local-world no longer had.
 2. *Chromium's preload scanner asks for nothing in a document with a CSP meta,* wherever the meta sits (moving it first changed nothing, measured). So every file is asked for when the parser reaches its tag, and two blocking head scripts first put every stylesheet and module two round trips back (Fast 3G 1.3 s). Tags first, the https move last in <head>, the kill-switch async: sign-in 3.4 -> 2.0 s.

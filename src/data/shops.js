@@ -126,7 +126,10 @@ export const SHOP_OFFERS = [
   /* PRICED IN HOURS OF WAGE (homestead-tiers.js; PROPERTY_HOURS_PM above, 12-targets 23.1). */
   propertyOffer('castle', { gatekeepers_chain: 10, iron_bar: 120, oak_plank: 150, rune_bar: 20, yew_plank: 60 }),
   propertyOffer('farmstead', { cooked_shrimp: 10, copper_ore: 25, normal_plank: 40, wolf_pelt: 4 }),
-  propertyOffer('homestead', { copper_ore: 20, normal_log: 30 }),
+  /* THE DOOR IS GOLD (the designer, 12-targets 23.5; QA pass 15 player A): the Homestead opens every House row and the dummy, and a company
+     hunts its first day before any hero works, so a deed that asked for ore and logs hid the whole House on day 1. Its rooms and chests
+     keep their town goods. */
+  propertyOffer('homestead', {}),
   propertyOffer('keep', { bear_claw: 1, bear_pelt: 5, big_bones: 20, iron_bar: 48, oak_plank: 60, seam_jasper: 1, steel_bar: 35, willow_plank: 50 }),
   propertyOffer('manor', { iron_bar: 24, iron_ore: 40, oak_plank: 65, road_carnelian: 1, silk_thread: 8 }),
   /* Every room rung, from its one home (homestead-tiers.js ROOM_RUNGS), in id order. */

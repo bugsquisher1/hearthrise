@@ -77,8 +77,9 @@ begin
      or to_regprocedure('public.hr_play_lock_seats(uuid)') is null then
     raise exception 'PRECONDITION: a table or helper this file reads is missing (apply 1051-company-start.sql first)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_party_start(integer,text,uuid)');
-  if v_md5 is null or v_md5 not in ('587acbaecb08e2446a864bd24e182cce', '75fffc503978589b0cb3df19b0f54ec2') then
-    raise exception 'PIN: hr_hunt_party_start prosrc md5 is %, expected 2027-01-19-play-cap.sql''s 587acbae or this file''s. Re-cut this file.', v_md5; end if;
+  -- ...or 1127-party-start-leaves-away.sql's (ea1769db: it restates this body after this file, so a retry of this file finds it).
+  if v_md5 is null or v_md5 not in ('587acbaecb08e2446a864bd24e182cce', '75fffc503978589b0cb3df19b0f54ec2', 'ea1769db980b3aca69b51658264d9eeb') then
+    raise exception 'PIN: hr_hunt_party_start prosrc md5 is %, expected 2027-01-19-play-cap.sql''s 587acbae, this file''s or 1127''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_enter(integer,text,jsonb,integer,integer,uuid)');
   if v_md5 is null or v_md5 not in ('98b15ea24cf86852d0ff371b35ceb9b2', '7ecb43a1f3d1a5b41a8832e3110d4e3a') then
     raise exception 'PIN: hr_hunt_enter prosrc md5 is %, expected 2027-02-20-party-leader-starts.sql''s 98b15ea2 or this file''s. Re-cut this file.', v_md5; end if;

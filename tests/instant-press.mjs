@@ -434,6 +434,8 @@ const MUTANTS = [
   ['every refusal opens the popup', 'src/shell/intent-words.js', 'if (PLAY_CAP.has(r.error)) return r.error;', "if (r.error) return 'too_many_playing';"],
   ['an alert also says the play cap on its line', 'src/shell/widgets/alerts.js', "playCapOf(r) ? '' : refusalWords(r.error, a.action === 'join' ? 'party_join' : undefined)", 'refusalWords(r.error)'],
   ['the answer covers the press', 'src/shell/press-ack.js', '    clearOfAnswer(p.el);\n', ''],
+  /* IP-7's job Start: Work's answer stands under its own list, so the press is moved back up in that list, never the body (QA pass 13) */
+  ['the answer under a list of its own hides the press at that list\'s foot', 'src/shell/press-ack.js', '  let box = el.parentElement;', '  let box = body;'],
   ['the answer to a press scrolls away', 'src/styles/windows.css', '{ position: sticky; bottom: 0; z-index: 1; padding: 6px 10px; }', '{ padding: 6px 10px; }'],
 ];
 

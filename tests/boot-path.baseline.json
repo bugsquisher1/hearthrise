@@ -1090,6 +1090,12 @@
         "gzipBytes": 821128,
         "on": "2026-12-04",
         "why": "keys-2: Backspace leaves the hunt, the Hunts list as one Tab stop, modal focus traps and the stamina-buy panel's focus (window-focus.js, hunts.js, stamina-buy.js; +0.8 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821192,
+        "on": "2026-12-04",
+        "why": "set-reds-1204b: press-ack.js scrolls the nearest scrolling list under a pressed control so a refusal's answer never moves the pressed row (+77 B town)"
       }
     ]
   }

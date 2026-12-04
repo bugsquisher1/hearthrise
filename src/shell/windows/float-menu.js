@@ -28,7 +28,7 @@ function menuEl(doc) {
     if (b && !b.disabled && OWNER) OWNER.onAct(b.getAttribute('data-hs-act'), e, b);
   });
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFloatMenu(doc); return; }
+    /* (Esc is the document's, below: its capture runs first wherever the focus is, so the menu never sees one) */
     /* A field in the menu (the amount picker, src/shell/widgets/amount.js): Enter presses its default button and the arrows stay the field's. */
     if (e.target.tagName === 'INPUT') {
       const def = el.querySelector('[data-hs-default]:not([disabled])');

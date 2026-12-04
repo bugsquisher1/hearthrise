@@ -46,14 +46,20 @@ const CONFIRM = '[role="alertdialog"], [class*="confirm"]';
 const wordsOf = (el) => (el.tagName === 'BUTTON' ? el.textContent.replace(/[\d.,\s]+/g, ' ').trim() : '');
 
 /* A window's answer stands at the foot of what shows (windows.css), so it may land on the control just pressed: the
-   list moves up from under it, and the player sees the press and its answer together. */
+   list moves up from under it, and the player sees the press and its answer together. Where the answer stands under a
+   list of its own (Work's Jobs list, QA pass 10), its room comes off that list's foot, and that list moves the control
+   back up into view (QA pass 13: a refused Start at the list's foot on a phone was hidden by its answer). */
 function clearOfAnswer(el) {
   const win = el.closest('[data-hs-win]');
   const line = win ? Array.from(win.querySelectorAll('.hh-intent-msg:not(:empty)')).find((m) => m.getClientRects().length) : null;
   const body = line ? win.querySelector('[data-hs-body]') : null;
   if (!body || !body.contains(el) || line.contains(el)) return;
-  const a = line.getBoundingClientRect(), b = el.getBoundingClientRect();
-  if (b.bottom > a.top && b.top < a.bottom) body.scrollTop += b.bottom - a.top + 8;
+  /* the box that scrolls under the control: the nearest that scrolls, else the body */
+  let box = el.parentElement;
+  while (box !== body && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  const own = box !== body && !box.contains(line);
+  const a = line.getBoundingClientRect(), b = el.getBoundingClientRect(), foot = own ? Math.min(box.getBoundingClientRect().bottom, a.top) : a.top;
+  if (b.bottom > foot && (own || b.top < a.bottom)) box.scrollTop += b.bottom - foot + 8;
 }
 
 /**

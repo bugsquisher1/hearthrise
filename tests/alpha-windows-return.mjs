@@ -418,6 +418,17 @@ async function checks(overrides, shots, opts) {
         const v2 = await svc();
         if (v2.tab !== 'services' || !v2.pane) fails.push('AW-31 R with the Shop closed opens ' + JSON.stringify(v2) + ', want the Shop on Services');
         if (shots) await shot(page, 'alpha-1440x900-shop-services');
+        /* ...and the summary was the one notice in the System tab too: an end the card on screen says is no System line (qa13-ui: an end
+           another hero's card says is one, so the toast's own filter (`log`) no longer witnesses the quiet line; this read does) */
+        const sysTab = '[data-hs-win="chat"] [data-hs-act="tab"][data-tab="system"]';
+        if (!(await page.evaluate((q) => !!document.querySelector(q), sysTab))) fails.push('HARNESS AW-31 the chat holds no System tab');
+        else {
+          await page.click(sysTab);
+          const sysSaid = await wait(page, () => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"].is-on'), null, 2000)
+            ? await page.evaluate(() => document.querySelector('[data-hs-win="chat"] .hc-log[data-log="system"]').textContent) : null;
+          if (sysSaid === null) fails.push('HARNESS AW-31 the System tab never showed its lines');
+          else if (/has ended/.test(sysSaid)) fails.push('AW-31 the System tab says the end its summary said: ' + JSON.stringify(sysSaid.slice(0, 200)));
+        }
       }
       if (errors.length) fails.push('AW-31 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

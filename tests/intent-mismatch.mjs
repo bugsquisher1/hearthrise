@@ -200,6 +200,23 @@ const MUTATIONS = {
         "    'public.hr_farm_harvest(int,int,uuid)',\n    'public.hr_farm_plant(int,int,text,uuid)',\n    'public.hr_farm_upgrade_plot(int,uuid)',\n    'public.hr_farm_water(int,int,uuid)',\n    'public.hr_put_client_state__ungated(int,jsonb,uuid)',\n    'public.hr_set_style__ungated(text,text,int,uuid)',\n    'public.hr_trait_buy__ungated(text,int,uuid)',\n    'public.hr_worker_assign(int,text,text,text,uuid)',\n    'public.hr_worker_hire(int,uuid)']\n  loop\n    v_src := replace(pg_get_functiondef(s::regprocedure), chr(13), '');\n    -- (a) THE GUARD IS THERE, exactly once."],
     ],
   },
+  second_read_drifts: {
+    /* lane/sec-fix-a (1129-press-keys-hold.sql): P6 now admits a SECOND read (the key read again under the verb's lock, the house
+       pattern), so P6b must hold every call to the write, not the first alone. This plants a second call asking about a label the body
+       never files, after the first: no probe can see it (the first read decides every answer), only P6b's per-call correspondence. On
+       hr_trait_buy__ungated alone: no file before REPLAY_UPTO pins its body (a pinned one, hr_put_client_state__ungated, refuses the
+       chain, a catch that proves nothing). */
+    why: 'hr_trait_buy__ungated gains a second hr_intent_replay call asking about a label it never files (`<label> || \':again\'`), '
+       + 'the first call left as it was. Behaviour is unchanged, so only P6b holding EACH call to the write can catch it: a '
+       + 'check of the first call alone (or a presence count) lets a drifted read-under-the-lock through.',
+    pairs: [
+      ["      || r.ind || 'if ' || r.var || ' ->> ''error'' = ''intent_mismatch'' then return ' || r.var || '; end if;';",
+        "      || r.ind || 'if ' || r.var || ' ->> ''error'' = ''intent_mismatch'' then return ' || r.var || '; end if;'\n"
+        + "      || case when r.sig = 'public.hr_trait_buy__ungated(text,int,uuid)' then chr(10) || r.ind || 'perform public.hr_intent_replay(v_uid, ' || r.slot || ', p_idem, ' || r.label || ' || '':again'');' else '' end;"],
+      ["    if (length(v_src) - length(replace(v_src, 'hr_intent_replay(', ''))) / length('hr_intent_replay(') <> 1 then",
+        '    if false then'],
+    ],
+  },
 };
 
 const UUID = () => crypto.randomUUID();
@@ -263,14 +280,18 @@ function parenBody(src, open) {
 const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 
 /** `hr_intent_replay(v_uid, <slot>, p_idem, <label>)` — the READ side. */
+/** EVERY `hr_intent_replay(…)` call of the body, in order: a verb that reads its key again under its lock (the house pattern,
+ *  2027-04-19-key-under-lock.sql; hr_bank_move since 1129-press-keys-hold.sql) calls it twice, and each call must ask about
+ *  exactly what the body files (P6b), so a drifted second read cannot hide behind a matched first one. */
 function guardArgs(src) {
-  const k = src.indexOf('hr_intent_replay(');
-  if (k === -1) return null;
-  const body = parenBody(src, src.indexOf('(', k));
-  if (body === null) return null;
-  const a = splitArgs(body);
-  if (a.length !== 4) return { argc: a.length, args: a.map(norm) };
-  return { uid: norm(a[0]), slot: norm(a[1]), idem: norm(a[2]), label: norm(a[3]) };
+  const out = [];
+  for (let k = src.indexOf('hr_intent_replay('); k !== -1; k = src.indexOf('hr_intent_replay(', k + 1)) {
+    const body = parenBody(src, src.indexOf('(', k));
+    if (body === null) { out.push(null); continue; }
+    const a = splitArgs(body);
+    out.push(a.length !== 4 ? { argc: a.length, args: a.map(norm) } : { uid: norm(a[0]), slot: norm(a[1]), idem: norm(a[2]), label: norm(a[3]) });
+  }
+  return out;
 }
 
 /** Every `insert into public.player_intents (cols) values (vals)` — the WRITE
@@ -555,8 +576,10 @@ function grade(o) {
     'P6 CHAIN-END: hr_claim_goal__ungated still exists after 2026-10-16-goal-board-retire.sql — the '
     + 'goals board must be retired, not left in place outside this sweep');
   for (const r of o.p6) {
-    ok(Number(r.guards) === 1,
-      `P6 CHAIN-END: ${r.sig} carries ${r.guards} hr_intent_replay call(s), expected exactly 1`
+    /* AT LEAST ONE: a verb that reads its key again under its lock (2027-04-19-key-under-lock.sql's house pattern; hr_bank_move since
+       1129-press-keys-hold.sql) carries two, and P6b holds EACH to the body's own write (a drifted second read is red there). */
+    ok(Number(r.guards) >= 1,
+      `P6 CHAIN-END: ${r.sig} carries ${r.guards} hr_intent_replay call(s), expected at least 1`
       + `${r.err ? ' (' + r.err + ')' : ''}. Either the migration stopped patching it, or a LATER `
       + 'migration restated the body from a template and deleted the hardening — which is the '
       + 'b484–b487 class. Re-applying 2026-09-03-intent-mismatch-class.sql is the fix.');
@@ -570,35 +593,36 @@ function grade(o) {
        compares against exactly what the write filed. Drift between them is
        invisible to every other check here and is not theoretical — it is one
        careless template-restatement away, and it does not fail loudly, it
-       refuses every legitimate retry of that verb in production. */
-    const g = r.guard;
-    ok(g && !g.argc,
-      `P6b: ${r.sig}'s hr_intent_replay call does not take four arguments `
-      + `(${JSON.stringify(g)}). The signature is (uid, slot, idem, intent).`);
-    if (!g || g.argc) continue;
-    ok(g.uid === 'v_uid' && g.idem === 'p_idem',
-      `P6b: ${r.sig} passes ${g.uid}/${g.idem} where v_uid/p_idem are expected — the guard must be `
-      + "asked about the caller's own key, not one the body computed.");
+       refuses every legitimate retry of that verb in production. EVERY call is held to it (guardArgs reads them all). */
     ok(Array.isArray(r.writes) && r.writes.length >= 1,
       `P6b: ${r.sig} calls the guard but has NO player_intents write site. A verb that reads the `
       + 'cache and never claims it re-executes on every retry.');
-    for (const w of (r.writes || [])) {
-      const cols = w.cols === 'user_id,intent_id,slot,intent,result,at';
-      ok(cols,
-        `P6b: ${r.sig} writes player_intents with the column list "${w.cols}". The comparison below `
-        + 'is positional, so a reordered or extended insert makes it compare the wrong things — fix '
-        + 'the extraction before trusting the rest of this check.');
-      if (!cols) continue;
-      ok(w.vals[2] === g.slot,
-        `P6b SLOT DRIFT in ${r.sig}: it FILES the key under slot \`${w.vals[2]}\` and asks the guard `
-        + `about \`${g.slot}\`. Those must be one expression.`);
-      ok(w.vals[3] === g.label,
-        `P6b LABEL DRIFT in ${r.sig}: it FILES the key under intent \`${w.vals[3]}\` and asks the `
-        + `guard about \`${g.label}\`. Every genuine retry of this verb now answers `
-        + 'intent_mismatch — a refusal for a call that already succeeded. This is exactly what a '
-        + 'template restatement that changed the WRITTEN label and left the guard argument alone '
-        + 'looks like; correct the table in §2 of 2026-09-03-intent-mismatch-class.sql and '
-        + 're-apply it.');
+    for (const g of (Array.isArray(r.guard) && r.guard.length ? r.guard : [null])) {
+      ok(g && !g.argc,
+        `P6b: ${r.sig}'s hr_intent_replay call does not take four arguments `
+        + `(${JSON.stringify(g)}). The signature is (uid, slot, idem, intent).`);
+      if (!g || g.argc) continue;
+      ok(g.uid === 'v_uid' && g.idem === 'p_idem',
+        `P6b: ${r.sig} passes ${g.uid}/${g.idem} where v_uid/p_idem are expected — the guard must be `
+        + "asked about the caller's own key, not one the body computed.");
+      for (const w of (r.writes || [])) {
+        const cols = w.cols === 'user_id,intent_id,slot,intent,result,at';
+        ok(cols,
+          `P6b: ${r.sig} writes player_intents with the column list "${w.cols}". The comparison below `
+          + 'is positional, so a reordered or extended insert makes it compare the wrong things — fix '
+          + 'the extraction before trusting the rest of this check.');
+        if (!cols) continue;
+        ok(w.vals[2] === g.slot,
+          `P6b SLOT DRIFT in ${r.sig}: it FILES the key under slot \`${w.vals[2]}\` and asks the guard `
+          + `about \`${g.slot}\`. Those must be one expression.`);
+        ok(w.vals[3] === g.label,
+          `P6b LABEL DRIFT in ${r.sig}: it FILES the key under intent \`${w.vals[3]}\` and asks the `
+          + `guard about \`${g.label}\`. Every genuine retry of this verb now answers `
+          + 'intent_mismatch — a refusal for a call that already succeeded. This is exactly what a '
+          + 'template restatement that changed the WRITTEN label and left the guard argument alone '
+          + 'looks like; correct the table in §2 of 2026-09-03-intent-mismatch-class.sql and '
+          + 're-apply it.');
+      }
     }
   }
 

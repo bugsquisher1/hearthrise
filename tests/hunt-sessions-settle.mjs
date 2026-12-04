@@ -4693,6 +4693,12 @@ const DB_ARMS = {
     const set = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     if (!set || set.ok !== true) return [...problems, 'the leader\'s line was refused: ' + JSON.stringify(set)];
+    /* LEVER-SWEEP (1130-lever-sweep.sql): pressed in the hunt, it is the pick at once and played from the seed horizon (above); the fixture
+       moves the hold behind the hunt, so the windows below play the rule's effect */
+    if (await shownAll() !== 'true,true,true,true' || await rules() !== 'false,false,false,false') {
+      problems.push(`pressed mid-hunt, All come home reads ${await shownAll()} in the party sections and ${await rules()} in the settle, want the pick at once and the old line until the horizon`);
+    }
+    await db.query('update public.player_state set party_leave_together_was = null, party_leave_together_from = null where user_id = $1 and slot = 0', [UIDS[0]]);
     if (await rules() !== 'true,true,true,true' || await heroRules() !== 'true,true,true,true') problems.push(`after the leader's All come home the rule reads ${await rules()} / the heroes ${await heroRules()}`);
     await db.query('savepoint party_home');
     const home = await go(ticksOf(90000, SPAN_MS));
@@ -4827,8 +4833,8 @@ const DB_ARMS = {
           const e = await ends();
           if (await deathAt() !== D || e[0].end_reason !== 'died') problems.push(`${door}/${how}: CONTROL: the leader ended ${e[0].end_reason}, not died at D`);
           for (const i of [1, 2]) {
-            if (e[i].ended_at && Date.parse(e[i].ended_at) === D) {
-              problems.push(`${door}/${how}: All come home pressed 2 s before the leader's death sent seat ${i} home at it (${e[i].end_reason})`);
+            if (e[i].end_reason === 'party_member_died') {
+              problems.push(`${door}/${how}: All come home pressed 2 s before the leader's death sent seat ${i} home with it (${e[i].end_reason} at ${e[i].ended_at})`);
             }
           }
         } finally { await db.query('rollback to savepoint lt_horizon'); }
@@ -6198,6 +6204,11 @@ const DB_MUTANTS = [
      lands_at is the press itself. Each lets the carry play inside the seeds shown, and the foreseen death is dodged. */
   { arm: 'CARRY-HORIZON', name: '[carry-horizon] a pending carry lands at the next commit, whatever its lands_at', fn: 'public.hr_hunt_carry_land()',
     find: '  v_upto := new.settled_to;\n', replace: "  v_upto := 'infinity'::timestamptz;\n" },
+  /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2, E-2): the put holds nothing, or the settle plays the pick. */
+  { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] a press while the party hunts is held to no horizon', fn: 'public.hr_party_leave_together_put(uuid,integer,boolean)',
+    find: '         party_leave_together_from = greatest(v_until, coalesce(party_leave_together_from, v_until))', replace: '         party_leave_together_from = null' },
+  { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] the settle plays the leader\'s pick inside the horizon', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then ps.party_leave_together else ps.party_leave_together end' },
   { arm: 'CARRY-HORIZON', name: '[carry-horizon] a carry lands at the press (lands_at = now())', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
   { arm: 'CARRY-IN', name: '[carry-in] one key moves the stack twice', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',

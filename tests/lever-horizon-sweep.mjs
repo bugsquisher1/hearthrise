@@ -192,6 +192,89 @@ export async function sweep(db, root) {
   return { rows, red: [...new Set(red)], stale, model: M };
 }
 
+/* THE PLAY (C-2, C-4, E-2, every verb 1130-lever-sweep.sql refuses, called the way a client calls it): a hero with its hunt open (the
+   switches lit inside the rolled-back transaction) asks each verb that answers hunt_open, and each answers hunt_open and moves nothing; the
+   same hero in town is not refused it (control). C-4: two stoke rules under two keys, then the FIRST key again: it answers its stored
+   answer and the newer rule stands. Returns the problems. */
+export async function play(db) {
+  const problems = [];
+  const one = async (s, p) => { const r = (await db.query(s, p)).rows[0]; return r ? Object.values(r)[0] : undefined; };
+  const U = '000000c1-0000-4000-a000-00001130a001';
+  const key = () => crypto.randomUUID();
+  await db.query('begin');
+  try {
+    await db.query("update public.hr_flags set enabled = true where key in ('temper_steps', 'inner_flame')");
+    await db.query('update public.hr_talent_rules set live = true where id');
+    await db.query('update public.hr_hunt_config set enabled = true where id');
+    await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [U]);
+    await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'lever-horizon-sweep play') on conflict (user_id) do nothing`, [U]);
+    await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [U]);
+    const c = await one('select public.hr_create_character(0)');
+    if (!c || !(c.ok === true || c.created === true)) return [`HARNESS: hr_create_character answered ${JSON.stringify(c)}`];
+    const item = await one('select item_id from public.hr_items order by item_id limit 1');
+    const eslot = await one('select equip_slot from public.hr_temper_slots order by equip_slot limit 1');
+    const ground = await one('select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id order by coalesce(h.band_min, 0), g.hunt_id limit 1');
+    const ASK = [
+      ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
+      ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],
+      ['hr_talent_spend', 'select public.hr_talent_spend(0, $1, null, $2::uuid)', () => ['no_such_node', key()]],
+      ['hr_talent_spend_plan', 'select public.hr_talent_spend_plan(0, $1, $2::uuid)', () => [ground, key()]],
+      ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
+      ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
+      ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
+      ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
+      ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
+      ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
+      ['hr_loot_rule_set', `select public.hr_loot_rule_set(0, $1, 'keep', $2::uuid)`, () => [item, key()]],
+      ['hr_companion_equip', 'select public.hr_companion_equip(0, null, true)', () => []],
+      ['hr_flame_stoke_set', `select public.hr_flame_stoke_set('{"keep": "off"}'::jsonb, 0, $1::uuid)`, () => [key()]],
+    ];
+    const ask = async (sql, args) => { await db.query('delete from public.hr_rate_counters where user_id = $1', [U]); return one(sql, args); };
+    /* CONTROL, in town: none of them answers hunt_open (each may refuse for its own reasons: a quote, a node, a source) */
+    await db.query('savepoint town');
+    for (const [verb, sql, args] of ASK) {
+      const r = await ask(sql, args());
+      if (r && r.error === 'hunt_open') problems.push(`${verb}: CONTROL: answered hunt_open in town`);
+    }
+    await db.query('rollback to savepoint town');
+    /* C-4: one key, one rule (in town) */
+    const k1 = key();
+    const r1 = await ask(`select public.hr_flame_stoke_set('{"keep": "off"}'::jsonb, 0, $1::uuid)`, [k1]);
+    const r2 = await ask(`select public.hr_flame_stoke_set('{"keep": "full"}'::jsonb, 0, $1::uuid)`, [key()]);
+    const r3 = await ask(`select public.hr_flame_stoke_set('{"keep": "off"}'::jsonb, 0, $1::uuid)`, [k1]);
+    const kept = await one('select stoke->>\'keep\' from public.company_flame where user_id = $1', [U]);
+    if (!r1 || r1.ok !== true || !r2 || r2.ok !== true) problems.push(`C-4: CONTROL: the two stoke rules answered ${JSON.stringify(r1)} / ${JSON.stringify(r2)}`);
+    else if (kept !== 'full' || !r3 || r3.ok !== true || (r3.stoke && r3.stoke.keep) !== 'off') {
+      problems.push(`C-4: a late retry of the first stoke key answered ${JSON.stringify(r3).slice(0, 160)} and left the rule ${kept}, want its stored answer and the newer rule (full) standing`);
+    }
+    /* the hunt open: every one answers hunt_open, and its table is unmoved */
+    const e = await ask('select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [ground, '[]', key()]);
+    if (!e || e.ok !== true) return [...problems, `HARNESS: hr_hunt_enter answered ${JSON.stringify(e).slice(0, 200)}`];
+    const image = () => one(`select md5(concat_ws('|', (select jsonb_agg(t order by t.equip_slot) from public.hero_temper t where t.user_id = $1),
+        (select jsonb_agg(t) from public.hero_talents t where t.user_id = $1), (select talent_auto from public.player_state where user_id = $1 and slot = 0),
+        (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
+        (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
+    const before = await image();
+    for (const [verb, sql, args] of ASK) {
+      const r = await ask(sql, args());
+      if (!r || r.error !== 'hunt_open') problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not hunt_open`);
+    }
+    if (await image() !== before) problems.push('a verb refused hunt_open moved what a settle reads');
+  } finally {
+    await db.query('rollback');
+    await db.query(`select set_config('request.jwt.claim.sub', '', false)`);
+  }
+  return problems;
+}
+
+const PLAY_VERBS = 13;
+/* the play's plants (each restated over the whole chain, put back after) */
+const PLAY_PLANTS = [
+  { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
+    find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
+  { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
+    find: '  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)\n    values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;\n', replace: '' },
+];
 /* --selftest: each plant is one body restated (or one verb added) in a rolled-back transaction; each must turn the sweep red */
 const PLANTS = [
   { name: 'the bar\'s hold trigger loses its horizon (hr_hunt_setup_hold: the setup held to now, so a bar change plays at once)',
@@ -241,7 +324,20 @@ async function main() {
           else { console.error(`✗ stayed GREEN on: ${p.name}`); bad++; }
         } finally { await db.query('rollback'); }
       }
-      console.log(bad ? `lever-horizon-sweep --selftest: ${bad} plant(s) survived` : `lever-horizon-sweep --selftest: all ${PLANTS.length} plants caught`);
+      const cleanPlay = await play(db);
+      if (cleanPlay.length) { console.error(`✗ CONTROL: the play is red on the clean chain: ${cleanPlay[0]}`); bad++; }
+      for (const p of PLAY_PLANTS) {
+        const def = String(await one('select pg_get_functiondef($1::regprocedure)', [p.fn])).split('\r').join('');
+        if (def.split(p.find).length !== 2) { console.error(`✗ plant "${p.name}": its anchor is not in ${p.fn} exactly once`); bad++; continue; }
+        await db.exec(def.replace(p.find, () => p.replace));
+        try {
+          const pr = await play(db);
+          if (pr.length) console.log(`✓ the play is red on: ${p.name}\n    ${pr[0].slice(0, 220)}`);
+          else { console.error(`✗ the play stayed GREEN on: ${p.name}`); bad++; }
+        } finally { await db.exec(def); }
+      }
+      const n = PLANTS.length + PLAY_PLANTS.length;
+      console.log(bad ? `lever-horizon-sweep --selftest: ${bad} plant(s) survived` : `lever-horizon-sweep --selftest: all ${n} plants caught`);
       process.exit(bad ? 1 : 0);
     }
     const v = await sweep(db, ROOT);
@@ -254,7 +350,10 @@ async function main() {
     for (const r of v.red) console.error('✗ ' + r);
     for (const c of v.stale) console.error(`✗ ACCEPTED row ${c} is stale: no client verb writes it any more (drop the row)`);
     const n = new Set(v.rows.map((r) => r.verb)).size;
-    if (v.red.length || v.stale.length) { console.error(`lever-horizon-sweep: ${v.red.length + v.stale.length} problem(s)`); process.exit(1); }
+    const pr = await play(db);
+    for (const p of pr) console.error('✗ PLAY: ' + p);
+    if (v.red.length || v.stale.length || pr.length) { console.error(`lever-horizon-sweep: ${v.red.length + v.stale.length + pr.length} problem(s)`); process.exit(1); }
+    console.log(`✓ the play: ${PLAY_VERBS} verbs answer hunt_open with the hero's hunt open, none in town; a stoke key replays its answer (C-4)`);
     console.log(`✓ lever-horizon-sweep: ${v.rows.length} settle-read writes by ${n} client verbs, each refused in a hunt, held to the horizon or ACCEPTED`);
     process.exit(0);
   } finally { await db.close?.(); await closeReplays?.(); }
